@@ -1,26 +1,26 @@
 {
   "version": 1,
   "product": "decapod-cloud-web",
-  "asset_release": "20261128-ia",
+  "asset_release": "20261128-hide-pricing",
   "contract_version": 1,
-  "source_revision": "364d8a2f6901d9be4588b808a8001cd522fcf777",
+  "source_revision": "3e08f72077e657c23212ec5f93cea7936d4a7009",
   "source_clean": true,
   "files": {
-    "cloud-flow.js": "c5eb662373c27153b8b07ae28ec0c36604b648007f8da233eabf22092faae1b9",
+    "cloud-flow.js": "a81b6c1504217f3ae28bb56265a0048eadeee9449a523eb8a4bac47dc2285850",
     "shared/commercial-ui.css": "da93d4e60301123f5c8c00b60184734e921d43a7a9c6f788636e17d6e24caa6e",
     "assets/fonts/Geist-Variable.woff2": "3626eba547294501c8a4d662c7d9ea3b49734409a4c5a1ccf12fa86429b1687e",
     "assets/fonts/GeistMono-Variable.woff2": "5d93ee62680bbec1abc5405c2658311f9396f6f9a821ef8551ec463887e600d4",
     "assets/fonts/OFL-LICENSE.txt": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
-    "pricing.html": "8899b6a8f35c56b2e9ff6dbc1747df7d46353efdf4d0d5d8dfe43a005c49f67a",
-    "pricing/index.html": "8899b6a8f35c56b2e9ff6dbc1747df7d46353efdf4d0d5d8dfe43a005c49f67a",
+    "pricing.html": "1c42913dc2b1def55aa7618fe1095b2f544b7111d3df5a08304172003a78c8f3",
+    "pricing/index.html": "1c42913dc2b1def55aa7618fe1095b2f544b7111d3df5a08304172003a78c8f3",
     "pricing.css": "9a17fed468b77e36126a833db2808c1f8cda285cc45b59a5765b29669b8876af",
-    "pricing.js": "cfd7413cea337dba587d610e05ff93a2752f83032dc56a95d4cc0bf8c8586e69",
-    "signup/index.html": "c9805dae3d6dfd62c06b7a57a19dadbb3028ebdf7856435dfd6c9a5567db4979",
+    "pricing.js": "7f2c33076f5286bf176a542e255821823c98d64ab9ba4cc3b679c73dcfba3dda",
+    "signup/index.html": "faef292b650d3dfe34438c501dfd86fca0684b6505e3b3a6395990eb864127a1",
     "signup/signup.css": "5f2cc0e01a14355b637782093c00ffc2fd0309378e6bb179dece6f5bbf18d456",
     "signup/signup.js": "8c51ad6fd67b4105614df8982b7b88b7492914783bfb216daf000ecafd57ab8a",
-    "admin/index.html": "b70cd9c90e5f6375e1955177654fea0ae8b036327edc2807a4eff1797f48b901",
+    "admin/index.html": "d035cf5b20846893ccc9da05e331be73149421c894743caaa7ab4674bae507f4",
     "admin/admin.css": "a7a5375928be44dc56e2dd66f2b05d239b0e371c32cb6b01d31d86d1e834c15d",
     "admin/admin.js": "40236d3a2fea0fdb6fc31fb9b5b1f8297c0d8b6021d418c3460bfa21ddf4b87b",
-    "404.html": "8d647135133f20152993fb99c255992cbfaa0fdfb8bb537459b7cd8f6c858c47"
+    "404.html": "c99a3961052b4aacb0e0f4cd98a102677beb166fac6a75df8515ff23565b60be"
   }
 }

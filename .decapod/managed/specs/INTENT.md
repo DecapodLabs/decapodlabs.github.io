@@ -21,6 +21,12 @@ Restore Decapod Labs' identity as an AI research and engineering organization an
 - **Technical Reference Reframing (`proof.html` & `trust/index.html`):** Present the historical `Pi 0.73.1 + Decapod 0.148.8` run as an Engineering Case Study & Evaluation Record (`Problem -> Mechanism -> Behavior -> Result -> Record` and `Evaluation Method & Findings`), preserving exact SHA-256 receipts, negative controls, and non-authoritative disclosures while retiring skeptic-facing pitch headings.
 - **Exploration Navigation & Design Docs (`docs/design-system/`):** Record the paragraph-level recovery inventory (`content-recovery-inventory.md`), corrected Lab positioning contract (`positioning-and-design-contract.md`), and neutral newcomer comprehension protocol (`first-use-research-script.md`, `0 external sessions run`, explicit Expert Review vs Untested Hypotheses labeling).
 
+## Hide `/pricing` Surface & Ingest `20261128-hide-pricing` Cloud Bundle — November 28, 2026
+
+Temporarily hide the public `/pricing` commercial surface while Stripe billing infrastructure is being recovered, keeping Decapod Local (`$0`, MIT/Apache, offline, zero signup) prominent and preserving full upstream `pricing.js`/`pricing.css` readiness in `DecapodLabs/propodus` for one-commit restoration:
+- **Navigation, Homepage & Discovery Removal (`index.html`, `clack/index.html`, `writing/index.html`, `tecr.html`, `proof.html`, `trust/index.html`, `offerings.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `?v=20261128-nopricing`):** Remove all `Pricing` links from `<header class="nav">` and `<footer class="footer">` across all 6 static pages (preserving `tecr.html` essay prose verbatim), replace the hero `Team Cloud →` link with `Explore Clack →` (`/clack/index.html`), update the `#cloud` Decapod Cloud card to badge `TEAM WORKSPACE` (`Invite & organization access · Zero per-agent seat tax`, CTA `Read Cloud docs →` `https://decapodlabs.ai/decapod/reference/cloud-projects.html`) with zero `$50`/`$552` pricing tags, redirect `offerings.html` to `https://decapodlabs.ai/` (`noindex,nofollow`), remove `/pricing` from `sitemap.xml` and `llms.txt`, add `Disallow: /pricing`, `/pricing.html`, and `/offerings.html` to `robots.txt`, and bump `?v=20261128-nopricing` across all 7 non-Propodus HTML entrypoints.
+- **Signed `20261128-hide-pricing` Cloud Bundle (`cloud-app-manifest.json`, `pricing.html`, `pricing/index.html`, `signup/index.html`, `admin/index.html`, `404.html`, `tests/publication_provenance_test.ts`):** Ingest the clean compiled Cloud bundle from `DecapodLabs/propodus@main` (`3e08f72077e657c23212ec5f93cea7936d4a7009`, `asset_release: 20261128-hide-pricing`, `source_clean: true`, `16/16` SHA-256 verified) serving `pricing.html` and `pricing/index.html` as minimal `noindex,nofollow` redirect shells to `/` (`meta http-equiv="refresh" content="0; url=/"`) with zero `$50`/`$552`/Stripe/slider markup and `/trust/index.html` footer intact, and removing `Pricing` / `View plans` links from `/signup`, `/admin`, and `404.html`.
+
 ## Presentation & Information-Architecture Polish, Writing Hub, Clack Showcase & `20261128-ia` Bundle — November 28, 2026
 
 Refine navigation, visual cadence, showcase ownership, and connected Cloud artifact alignment while preserving PR #109's autonomous-engineering framing and delivered privacy verification:
@@ -109,7 +115,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2c8152e0771886d00ade60245ba36a91b636215a8154fcef775433674d9ec62a`
+- Repository signal fingerprint: `022cdd1da1d0086ef4ab69ddba80b478002b9efc681e49799fb4407010fb1de8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
