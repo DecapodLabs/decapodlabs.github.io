@@ -33,7 +33,6 @@ This index covers public product information and documentation. Authenticated ac
 
 ## Products
 
-- [Pricing](https://decapodlabs.ai/pricing): Current Decapod Cloud terms and the free Decapod Local option.
 - [Clack for macOS](https://decapodlabs.ai/clack/): The coding workspace, its current download, and release information.
 
 ## Optional

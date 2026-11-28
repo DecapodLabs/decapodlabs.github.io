@@ -8,6 +8,9 @@ Disallow: /auth
 Disallow: /callback
 Disallow: /checkout
 Disallow: /billing
+Disallow: /pricing
+Disallow: /pricing.html
+Disallow: /offerings.html
 Disallow: /.decapod/
 
 Sitemap: https://decapodlabs.ai/sitemap.xml

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "015a37ee40de337fbe73ee7aaa38dcebef03257d",
+    "accepted_commit": "120992eda6e10f149ab02210fb89f2e097825dc9",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,36 +21,32 @@
     }
   },
   "change": {
-    "id": "change_01M8GXBKFRJBD77NHBM5GR3Y8C",
-    "base_commit": "015a37ee40de337fbe73ee7aaa38dcebef03257d",
+    "id": "change_01M8H4C362KKFFSQ176011HV6V",
+    "base_commit": "120992eda6e10f149ab02210fb89f2e097825dc9",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:clack-showcase-polish-112": {
-      "statement": "Clack Showcase Theater starts and loops at CLACK_START=3.35s skipping 0..3.3s intro, wraps all 3 tabs cleanly at 390px, fits video+pills+CTA above pinned footer at 1440x900, and bumps ?v=20261128-clack2 across all 7 non-Propodus pages",
-      "falsifier": "Video plays before 3.35s, any tab clips at 390px, Explore Clack CTA falls below pinned footer at 1440x900, check-site.ts/deno tests fail, or any non-Propodus page keeps stale ?v=20261128-clack",
+    "claim:hide-pricing-website-20261128": {
+      "statement": "All public /pricing navigation, footer, sitemap, llms.txt, and commercial $50/$552 pricing references are hidden across decapodlabs.github.io, /pricing and offerings.html redirect to / with noindex,nofollow, and the signed 20261128-hide-pricing Cloud bundle (3e08f72077e657c23212ec5f93cea7936d4a7009) verifies 16/16 SHA-256 digests",
+      "falsifier": "Any Pricing link or $50/$552 tag remains on public static pages or /pricing redirect shells, manifest SHA-256 verification fails, check-site.ts fails, or any deno test fails",
       "status": "supported",
       "proof_refs": [
-        "chrome-cdp:1440x900+390x844",
+        "chrome-cdp:/+pricing-redirect",
         "deno test tests/",
-        "scripts/check-site.ts"
+        "scripts/check-site.ts",
+        "verify-cloud-web-publication.mjs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-1-clack-showcase-polish",
-      "summary": "Polish Clack Showcase Theater: CLACK_START=3.35s gameplay cut, 0:27 badge, wrapped 390px tabs, 1440x900 viewport fit above footer, ?v=20261128-clack2 across 7 pages, updated living specs",
-      "input_digest": "sha256:62b8c70aacb4f520558208c9cc03a381c7a5109f347a049b69ea2bf33e67fb65"
-    },
-    {
-      "id": "cp_code_01m8gxb2379t7yqv_spec_review",
-      "summary": "Record explicit spec review dispositions for Clack Showcase Theater polish",
-      "input_digest": "sha256:86a51e6186ed7f368ba49072e3538f2328f7732e00e52c55ae45c9d938491f5a"
+      "id": "chk-1-hide-pricing-20261128",
+      "summary": "Hide /pricing across decapodlabs.github.io (?v=20261128-nopricing), redirect offerings.html and /pricing to / with noindex,nofollow, ingest signed 20261128-hide-pricing Propodus bundle (3e08f720), update tests and living specs",
+      "input_digest": "sha256:d9f7ff1cdf31e77bc6f51d9fa41cf7666d1e9d7f41cc581736f54e6b9caafc08"
     }
   ],
   "intents": {
-    "intent:change_01M8GXBKFRJBD77NHBM5GR3Y8C": {
+    "intent:change_01M8H4C362KKFFSQ176011HV6V": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -60,14 +56,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8GXBKFRJBD77NHBM5GR3Y8C",
+      "id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Polish Clack Showcase Theater: skip 3.35s intro, mobile tabs, desktop fit",
-      "refined_intent": "Polish Clack Showcase Theater: skip 3.35s intro, mobile tabs, desktop fit",
+      "raw_intent": "Hide /pricing across decapodlabs.github.io and ingest 20261128-hide-pricing Cloud bundle",
+      "refined_intent": "Hide /pricing across decapodlabs.github.io and ingest 20261128-hide-pricing Cloud bundle",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -80,7 +76,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Polish Clack Showcase Theater: skip 3.35s intro, mobile tabs, desktop fit",
+      "intent": "Hide /pricing across decapodlabs.github.io and ingest 20261128-hide-pricing Cloud bundle",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -90,51 +86,55 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Clack gameplay-only 3.35s start/loop cut, wrapped mobile tab layout, desktop stage viewport clamp, and ?v=20261128-clack2 cache token.",
-          "reviewed_code_fingerprint": "2c8152e0771886d00ade60245ba36a91b636215a8154fcef775433674d9ec62a",
-          "spec_material_hash": "135cd14a92aa869c660401515937fe9ee70b328ab3d0119661dc674e9aeaecee"
+          "reason": "Updated Signed Cloud Web Artifact Distribution for 20261128-hide-pricing (3e08f72077e657c23212ec5f93cea7936d4a7009) and static /pricing removal across all entrypoints",
+          "reviewed_code_fingerprint": "022cdd1da1d0086ef4ab69ddba80b478002b9efc681e49799fb4407010fb1de8",
+          "spec_material_hash": "32870636a8cfb209b4a5ee29137c167691cf17a0a5afe7241d4af948993e2048"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented 0:27 gameplay cut badge, 01-04 scene-jump pills (3.35/5.8/18.3/21.8s), Sound on restart at 3.35s, and responsive 3-tab wrap contract.",
-          "reviewed_code_fingerprint": "2c8152e0771886d00ade60245ba36a91b636215a8154fcef775433674d9ec62a",
-          "spec_material_hash": "416ede61688fef3776888bcfe7fb160243ba73252e786e5fbfee91fc77273137"
+          "reason": "Updated public navigation, footer, discovery (robots.txt/sitemap.xml/llms.txt), offerings.html, and hidden /pricing redirect contracts for 20261128-hide-pricing",
+          "reviewed_code_fingerprint": "022cdd1da1d0086ef4ab69ddba80b478002b9efc681e49799fb4407010fb1de8",
+          "spec_material_hash": "1000b93f7c9828b937e32247586a551aaef25aeecb7b100d95a7387a2fae2309"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static-only self-hosted media polish; zero external CDN/analytics and Propodus Cloud provenance boundaries unchanged.",
-          "reviewed_code_fingerprint": "2c8152e0771886d00ade60245ba36a91b636215a8154fcef775433674d9ec62a",
+          "reason": "No security boundary weakened: noindex,nofollow redirect shells preserve no-referrer, zero inline scripts, zero third-party trackers, and 16/16 SHA-256 manifest verification",
+          "reviewed_code_fingerprint": "022cdd1da1d0086ef4ab69ddba80b478002b9efc681e49799fb4407010fb1de8",
           "spec_material_hash": "62bb344f61469fd3f75f5c09e37936d8b4912412b38d5593b58f2503a16f9d5a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Polish Clack Showcase Theater: skip 3.35s intro, mobile tabs, desktop fit",
+      "title": "Hide /pricing across decapodlabs.github.io and ingest 20261128-hide-pricing Cloud bundle",
       "todo_ids": [
-        "code_01m8gxb2379t7yqv"
+        "cicd_01m8h2em8q2p4t5n"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795864706Z"
+      "updated_at": "1795871353Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:990338996a8c6f0c2df2a887bb7a35afb81e5263273a4d1ea84699576aff55ea",
+      "artifact_hash": "sha256:b65a7e2dd3eeed96c61fae299fe3d122ed6941fd91bd95adb50a457e696b8d11",
       "checks": [
         {
           "name": "check-site.ts",
           "status": "passed"
         },
         {
-          "name": "chrome-cdp-desktop-mobile",
+          "name": "chrome-cdp-redirect",
           "status": "passed"
         },
         {
           "name": "deno-tests",
+          "status": "passed"
+        },
+        {
+          "name": "verify-cloud-web-publication",
           "status": "passed"
         }
       ],
@@ -143,20 +143,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8GXBKFRJBD77NHBM5GR3Y8C",
+            "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8GXBKFRJBD77NHBM5GR3Y8C",
+            "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8GXBKJXEKVXM3NNBDWAJFP6",
+            "detail": "trajectory:branch_01M8H4C38Q9DPZZA68KV483DY0",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8GXBKFRJBD77NHBM5GR3Y8C",
+            "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -165,33 +165,38 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8GXBKJXEKVXM3NNBDWAJFP6": {
+          "branch_01M8H4C38Q9DPZZA68KV483DY0": {
             "evidence_only": true,
-            "id": "branch_01M8GXBKJXEKVXM3NNBDWAJFP6",
-            "intent_id": "intent:change_01M8GXBKFRJBD77NHBM5GR3Y8C",
+            "id": "branch_01M8H4C38Q9DPZZA68KV483DY0",
+            "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
                   "index.html",
-                  "main.js",
-                  "styles.css",
                   "clack/index.html",
                   "writing/index.html",
                   "tecr.html",
                   "proof.html",
                   "offerings.html",
                   "trust/index.html",
+                  "sitemap.xml",
+                  "robots.txt",
+                  "llms.txt",
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  "tests/support/delivered-website-privacy.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "Desktop 1440x900: currentTime=5.59s, is-ready=true, stageRect.bottom=829<=830, ctaAboveFooter=true, overflowX=0; Sound on restarted to 3.57s. Mobile 390x844: all 3 tabs 32..358 inside 27..363, overflowX=0, jsErrors=0. check-site.ts ok, 9/9 deno tests passed."
+                  "16/16 manifest SHA-256 verified (20261128-hide-pricing @ 3e08f72077e657c23212ec5f93cea7936d4a7009); check-site.ts ok (124 assets, 25 fragments); deno test tests/ 9/9 passed; Chrome CDP verified 7-link nav without Pricing, /pricing/ redirects to /, overflowX=0, jsErrors=0."
                 ],
                 "proof_refs": [
+                  "verify-cloud-web-publication",
                   "check-site.ts",
                   "deno-tests",
-                  "chrome-cdp-desktop-mobile"
+                  "chrome-cdp-redirect"
                 ],
                 "scope": [
                   "root"
@@ -206,21 +211,25 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Desktop 1440x900: currentTime=5.59s, is-ready=true, stageRect.bottom=829<=830, ctaAboveFooter=true, overflowX=0; Sound on restarted to 3.57s. Mobile 390x844: all 3 tabs 32..358 inside 27..363, overflowX=0, jsErrors=0. check-site.ts ok, 9/9 deno tests passed."
+        "16/16 manifest SHA-256 verified (20261128-hide-pricing @ 3e08f72077e657c23212ec5f93cea7936d4a7009); check-site.ts ok (124 assets, 25 fragments); deno test tests/ 9/9 passed; Chrome CDP verified 7-link nav without Pricing, /pricing/ redirects to /, overflowX=0, jsErrors=0."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8GXBKFRJBD77NHBM5GR3Y8C",
+      "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         "clack/index.html",
+        "cloud-app-manifest.json",
         "index.html",
-        "main.js",
+        "llms.txt",
         "offerings.html",
         "proof.html",
-        "styles.css",
+        "robots.txt",
+        "sitemap.xml",
         "tecr.html",
+        "tests/publication_provenance_test.ts",
+        "tests/support/delivered-website-privacy.ts",
         "trust/index.html",
         "writing/index.html"
       ],
@@ -230,10 +239,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8GXBKJXEKVXM3NNBDWAJFP6",
+      "run_id": "branch_01M8H4C38Q9DPZZA68KV483DY0",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8gxb2379t7yqv",
+      "task_id": "cicd_01m8h2em8q2p4t5n",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

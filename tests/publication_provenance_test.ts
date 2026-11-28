@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches signed cloud-app-manifest.json dig
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(typeof manifest.asset_release === 'string' && manifest.asset_release === '20261128-ia', 'manifest asset_release');
+  assert(typeof manifest.asset_release === 'string' && manifest.asset_release === '20261128-hide-pricing', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -53,9 +53,10 @@ Deno.test('Published Cloud web bundle matches signed cloud-app-manifest.json dig
 
   for (const pricingPath of ['pricing.html', 'pricing/index.html']) {
     const html = await Deno.readTextFile(pricingPath);
-    assert(!/UNDER WRAPS|coming soon|opening soon|\$550/i.test(html), `${pricingPath} must not contain pre-launch placeholders or $550`);
-    assert(html.includes('$50') && html.includes('$552'), `${pricingPath} must show real $50/$552 commercial pricing`);
-    assert(html.includes('Decapod Local') && html.includes('Free forever'), `${pricingPath} must include Decapod Local Free forever option`);
+    assert(html.includes('noindex,nofollow'), `${pricingPath} must declare noindex,nofollow while pricing is hidden`);
+    assert(/content="0;\s*url=\/"/i.test(html), `${pricingPath} must redirect to / while pricing is hidden`);
+    assert(!/\$50|\$552|checkout\.stripe\.com|type="range"|pricing-slider|UNDER WRAPS|coming soon|opening soon|\$550/i.test(html), `${pricingPath} must not expose commercial pricing, checkout, or pricing sliders while hidden`);
+    assert(html.includes('Decapod Local') && /free forever/i.test(html), `${pricingPath} must preserve Decapod Local Free forever guidance`);
   }
 
   for (const removedInternalPath of [
