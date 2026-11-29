@@ -21,6 +21,12 @@ Restore Decapod Labs' identity as an AI research and engineering organization an
 - **Technical Reference Reframing (`proof.html` & `trust/index.html`):** Present the historical `Pi 0.73.1 + Decapod 0.148.8` run as an Engineering Case Study & Evaluation Record (`Problem -> Mechanism -> Behavior -> Result -> Record` and `Evaluation Method & Findings`), preserving exact SHA-256 receipts, negative controls, and non-authoritative disclosures while retiring skeptic-facing pitch headings.
 - **Exploration Navigation & Design Docs (`docs/design-system/`):** Record the paragraph-level recovery inventory (`content-recovery-inventory.md`), corrected Lab positioning contract (`positioning-and-design-contract.md`), and neutral newcomer comprehension protocol (`first-use-research-script.md`, `0 external sessions run`, explicit Expert Review vs Untested Hypotheses labeling).
 
+## Clean Homepage Copy, Dedicated `/research/` Page & `Proof` Header Link (`?v=20261128-research`) — November 28, 2026
+
+Refine homepage copy to remove pretentious badges and forensic boilerplate, elevate `Proof` into the shared top navigation, rename homepage `#research` to `Thesis` (`/#thesis`, keeping `#research` alias), and establish `/research/` (`research/index.html`) as Decapod Labs' dedicated Research & Writings hub:
+- **Shared Navigation & Copy Cleanup (`index.html`, `clack/index.html`, `tecr.html`, `proof.html`, `trust/index.html`, `research/index.html`):** Standardize the 8-item header (`Architecture`, `Features`, `Showcase`, `Thesis`, `Proof`, `Research`, `Docs`, `Clack`) and footer (`Docs →`, `Proof`, `Research`, `Trust & Privacy →`, `Clack`, `GitHub ↗`, `For agents`); remove `.hero-identity` (`DECAPOD LABS · AI RESEARCH & ENGINEERING`) so the hero opens straight into `Metacognition for coding agents.`; change `#capabilitiesHeading` to `Make your agents think before they ship.`; tighten `#architecture` and `.swarm-note`; strip the robotic `pi-1758-tui-06` caption from `#proofs` while preserving all `check-launch.ts` video/chapter/PR #7 links; and update `tecr.html` backlink to `← Research` while keeping its essay body verbatim.
+- **Dedicated Research Page & Discovery (`research/index.html`, `writing/index.html`, `styles.css`, `sitemap.xml`, `robots.txt`, `llms.txt`):** Build `research/index.html` showcasing *Accountable Agentic Execution* (4-primitive grid: Intent, Custody, Trajectory, Proof + thin-waist/35-task harness summary + PDF/GitHub/Dashboard links), *The End of Continuous Rework* (`/tecr.html`), and a 2×2 writings & empirical studies grid (`Closed-Loop Metacognitive Governance`, `Autonomous Repair & Commit-Bound Proof`, `Agent-Host Activation Pilot`, `Kernel & Clack Release Dispatches`); redirect `writing/index.html` to `/research/index.html` (`noindex,follow`); replace `/writing/` with `/research/` in `sitemap.xml` and `llms.txt`; disallow `/writing` in `robots.txt`; and bump `?v=20261128-research` across all non-Propodus HTML pages while leaving all `20261128-hide-pricing` Propodus Cloud bundle bytes untouched.
+
 ## Metacognition Positioning, Studio Marketing Flare & Full-Site Search Surfacing (`?v=20261128-metacog`) — November 28, 2026
 
 Elevate **metacognition** as Decapod's defining intellectual and product hook with sharper studio marketing cadence and complete technical SEO across every public website surface while keeping `/pricing` hidden and all Propodus Cloud bundle bytes untouched:
@@ -121,7 +127,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593`
+- Repository signal fingerprint: `dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

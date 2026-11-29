@@ -1,6 +1,6 @@
 # Decapod Labs — Official Website
 
-This is the official Decapod Labs website—introducing agentic metacognition, the local-first Decapod governance kernel, [Writing & Announcements](https://decapodlabs.ai/writing/), and [Clack for macOS](https://decapodlabs.ai/clack/)—published from the **organization-level** GitHub Pages repository:
+This is the official Decapod Labs website—introducing agentic metacognition, the local-first Decapod governance kernel, [Research & Writings](https://decapodlabs.ai/research/), and [Clack for macOS](https://decapodlabs.ai/clack/)—published from the **organization-level** GitHub Pages repository:
 
 **https://decapodlabs.ai/**
 
@@ -12,7 +12,7 @@ GitHub Pages: Settings → Pages → **Deploy from a branch** → **main** → *
 
 The canonical public domain is `https://decapodlabs.ai`, configured by `CNAME` on the organization-level GitHub Pages repository. The `decapodlabs.github.io` hostname remains the hosting origin and redirects to the custom domain.
 
-Decapod Local is free forever and works offline without signup; commercial interactive application source, tests, and service orchestration are maintained outside this public repository while this repository publishes static marketing pages, [Writing & Announcements](https://decapodlabs.ai/writing/), the [Clack for macOS](https://decapodlabs.ai/clack/) download & gameplay showcase (linking to the published Apple silicon DMG, SHA-256 checksum, and release notes), and verified compiled browser presentation bundles (`cloud-app-manifest.json`).
+Decapod Local is free forever and works offline without signup; commercial interactive application source, tests, and service orchestration are maintained outside this public repository while this repository publishes static marketing pages, [Research & Writings](https://decapodlabs.ai/research/), the [Clack for macOS](https://decapodlabs.ai/clack/) download & gameplay showcase (linking to the published Apple silicon DMG, SHA-256 checksum, and release notes), and verified compiled browser presentation bundles (`cloud-app-manifest.json`).
 
 ## Local development
 

@@ -1,11 +1,12 @@
 # Interfaces
 
-## Public discovery interfaces (`?v=20261128-metacog`)
+## Public discovery & navigation interfaces (`?v=20261128-research`)
 
-- `GET /robots.txt` publishes cooperative crawl exclusions for account/authentication/transaction paths plus `/pricing`, `/pricing.html`, and `/offerings.html`, alongside absolute sitemap URLs (`/sitemap.xml` and `/decapod/sitemap.xml`). It is neither access control nor proof of noindex.
-- `GET /sitemap.xml` returns a standard sitemap of 7 canonical HTTPS public entrypoints with `<lastmod>2026-11-28</lastmod>`, excluding `/pricing`, customer query parameters, and authenticated pages.
-- `GET /llms.txt` returns a concise Markdown navigation index framing Decapod as metacognition and repo-native governance for AI coding agents, including `https://decapodlabs.ai/decapod/concepts/convergence.html`. Website-owned public HTML pages link it via both `rel="describedby"` and `rel="alternate" type="text/plain"`, and the homepage footer exposes `For agents`.
-- Structured data (`application/ld+json`): all 6 public pages (`index.html`, `clack/index.html`, `writing/index.html`, `tecr.html`, `proof.html`, `trust/index.html`) expose valid schema.org JSON-LD (`Organization`, `WebSite`, `SoftwareApplication`, `VideoObject`, `CollectionPage`, `TechArticle`, `WebPage`), complete OpenGraph (`og:locale=en_US`) and Twitter Card tags, and `?v=20261128-metacog` static asset versions while preserving all Propodus `cloud-app-manifest.json` (`20261128-hide-pricing`) bytes untouched.
+- `GET /robots.txt` publishes cooperative crawl exclusions for account/authentication/transaction paths plus `/pricing`, `/pricing.html`, `/offerings.html`, and `/writing`, alongside absolute sitemap URLs (`/sitemap.xml` and `/decapod/sitemap.xml`).
+- `GET /sitemap.xml` returns 7 canonical HTTPS public entrypoints (`/`, `/clack/`, `/trust/`, `/research/`, `/tecr.html`, `/proof.html`, `/decapod/`) with `<lastmod>2026-11-28</lastmod>`, excluding `/pricing` and `/writing/`.
+- `GET /research/` (`research/index.html`) serves the dedicated Research & Writings hub (featured *Accountable Agentic Execution* 4-primitive summary & links, *The End of Continuous Rework* card -> `/tecr.html`, and 2×2 writings/studies grid) with `CollectionPage` JSON-LD and `/trust/index.html` footer verified by `tests/trust_privacy_contract_test.ts`. `GET /writing/` (`writing/index.html`) redirects cleanly (`noindex,follow`, `0; url=/research/index.html`).
+- Shared 8-item `<nav class="nav-links">` across all website pages: `Architecture` (`/#architecture`), `Features` (`/#features`), `Showcase` (`/#showcase`), `Thesis` (`/#thesis`, preserving `#research` alias), `Proof` (`/proof.html`), `Research` (`/research/index.html`), `Docs` (`https://decapodlabs.ai/decapod/`), and `Clack` (`/clack/index.html`), paired with matching footer links (`Docs →`, `Proof`, `Research`, `Trust & Privacy →`, `Clack`, `GitHub ↗`, `For agents`).
+- `GET /llms.txt` frames Decapod as metacognition and repo-native governance for AI coding agents, linking `/research/` and `https://decapodlabs.ai/decapod/concepts/convergence.html`. All 6 public pages expose valid schema.org `application/ld+json`, `og:locale=en_US`, Twitter Cards, and `?v=20261128-research` while preserving all Propodus `cloud-app-manifest.json` (`20261128-hide-pricing`) bytes untouched.
 
 ## Hidden `/pricing` Redirect & Published Cloud Bundle Manifest (`cloud-app-manifest.json`, `20261128-hide-pricing`)
 
@@ -151,7 +152,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593`
+- Repository signal fingerprint: `dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

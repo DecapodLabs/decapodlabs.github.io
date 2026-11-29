@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3ccb7f21493bf4e8fd4b4de89195defbb9de8bf0",
+    "accepted_commit": "e46566e7914b156370fff442e44a9ac4556d0afa",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,17 +21,17 @@
     }
   },
   "change": {
-    "id": "change_01M8JB14YAQ8KA9NQ5WH93FE35",
-    "base_commit": "3ccb7f21493bf4e8fd4b4de89195defbb9de8bf0",
+    "id": "change_01M8JH97DDMBCP73HYYYSD8AF2",
+    "base_commit": "e46566e7914b156370fff442e44a9ac4556d0afa",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:metacognition-flare-seo-20261128": {
-      "statement": "Website centers Decapod on agentic metacognition with .hero-loop pills, sharpened film/architecture/features/research copy, valid schema.org JSON-LD + OG/Twitter metadata across all 6 public pages, sitemap lastmod, convergence link in llms.txt, ?v=20261128-metacog across 7 non-Propodus pages, zero forbidden strings, and 16/16 untouched Propodus bundle digests",
-      "falsifier": "Any JSON-LD fails JSON.parse, any page lacks canonical/OG/Twitter/llms alternate, overflowX > 0 at 1440x900 or 390x844, any forbidden word or /pricing link leaks, or any deno/check-site/manifest test fails",
+    "claim:clean-copy-research-proof-20261128": {
+      "statement": "Homepage removes .hero-identity and forensic pi-1758-tui-06 caption, updates #capabilitiesHeading to Make your agents think before they ship, renames #research to #thesis (with #research alias), adds Proof and Research to the 8-item shared header across all 6 public pages, launches dedicated /research/ page (4-primitive Accountable Agentic Execution, TECR, and 2x2 writings grid), redirects /writing/ to /research/index.html, and passes all static, provenance, trust, and Chrome CDP checks",
+      "falsifier": "Any removed badge/boilerplate remains, any page lacks the 8-item header, research/index.html fails layout/JSON-LD/trust checks, navRows > 1 or overflowX > 0 on 1440x900/390x844, or any deno/check-site/manifest gate fails",
       "status": "supported",
       "proof_refs": [
-        "chrome-cdp:hero-1440x900+390x844",
+        "chrome-cdp:home+research+writing-redirect",
         "deno test tests/",
         "scripts/check-site.ts",
         "verify-cloud-web-publication.mjs"
@@ -40,13 +40,13 @@
   },
   "checkpoints": [
     {
-      "id": "chk-1-metacognition-seo-20261128",
-      "summary": "Convey agentic metacognition with studio marketing flare (.hero-loop, sharpened hero/film/architecture/features/research copy) and full-site SEO (6-page JSON-LD, OG/Twitter, sitemap lastmod, llms.txt convergence, README cleanup, ?v=20261128-metacog)",
-      "input_digest": "sha256:a5cc357e02d48efc4d2b95bd48bfbf5b8d380a763bb9254648616b176ebc87e6"
+      "id": "chk-1-research-proof-clean-copy",
+      "summary": "Clean homepage copy (remove .hero-identity and forensic caption, update #features heading, rename #thesis), add Proof + Research header nav, launch dedicated research/index.html, redirect writing/index.html, update sitemap/robots/llms/tests/specs (?v=20261128-research)",
+      "input_digest": "sha256:b0b36e110e3d9ab3a667fbd64145094d0a6b791ea29b008f78f49bf81453c90f"
     }
   ],
   "intents": {
-    "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35": {
+    "intent:change_01M8JH97DDMBCP73HYYYSD8AF2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -56,14 +56,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
+      "id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Metacognition positioning, studio marketing flare, and full-site SEO across decapodlabs.github.io",
-      "refined_intent": "Metacognition positioning, studio marketing flare, and full-site SEO across decapodlabs.github.io",
+      "raw_intent": "Clean homepage copy, add Proof + Research nav, and build dedicated decapodlabs.ai/research page",
+      "refined_intent": "Clean homepage copy, add Proof + Research nav, and build dedicated decapodlabs.ai/research page",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -76,7 +76,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Metacognition positioning, studio marketing flare, and full-site SEO across decapodlabs.github.io",
+      "intent": "Clean homepage copy, add Proof + Research nav, and build dedicated decapodlabs.ai/research page",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -86,40 +86,40 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented metacognition positioning, .hero-loop strip, ?v=20261128-metacog versioning, sitemap lastmod, llms.txt convergence link, and 6-page JSON-LD/OG/Twitter SEO pass",
-          "reviewed_code_fingerprint": "54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593",
-          "spec_material_hash": "0b46e4ef476483b1d2771a810205c95c3c252d8b207e97ab390a0540ac79734d"
+          "reason": "Documented dedicated /research/ hub, /writing/ redirect, 8-item Architecture..Clack header with Thesis and Proof, cleaned homepage hero/architecture/proofs copy, and ?v=20261128-research",
+          "reviewed_code_fingerprint": "dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731",
+          "spec_material_hash": "45443449298069e059a3590b9f1f11a673d73e01f8cd9d5c2ac993e908bbb24d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented schema.org JSON-LD schemas across all 6 public pages, rel=alternate /llms.txt links, og:locale=en_US, sitemap.xml lastmod, and preserved 20261128-hide-pricing manifest bytes",
-          "reviewed_code_fingerprint": "54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593",
-          "spec_material_hash": "a7fadb0d0b280d0873f5de9eb2004f07a442f70318ce0a4ebe44d1870b3ee2fc"
+          "reason": "Documented /research/ CollectionPage, /writing/ noindex,follow redirect, robots.txt Disallow /writing, sitemap.xml & llms.txt /research/ updates, and 8-item shared header/footer contracts",
+          "reviewed_code_fingerprint": "dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731",
+          "spec_material_hash": "3ae3905c19018843fa3f4ddf4469a44a47ad10a3619eaf7cc5833b42bd4e852a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary changed: static JSON-LD uses non-executable application/ld+json blocks, zero external script src or trackers added, Propodus 20261128-hide-pricing bundle 16/16 SHA-256 unchanged",
-          "reviewed_code_fingerprint": "54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593",
+          "reason": "No security boundary changed: research/index.html has zero third-party scripts, zero email PII, includes /trust/index.html footer verified by trust_privacy_contract_test.ts, and preserves all 16/16 Propodus 20261128-hide-pricing manifest digests",
+          "reviewed_code_fingerprint": "dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731",
           "spec_material_hash": "62bb344f61469fd3f75f5c09e37936d8b4912412b38d5593b58f2503a16f9d5a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Metacognition positioning, studio marketing flare, and full-site SEO across decapodlabs.github.io",
+      "title": "Clean homepage copy, add Proof + Research nav, and build dedicated decapodlabs.ai/research page",
       "todo_ids": [
-        "code_01m8jb0j8sc4k2gp"
+        "feat_01m8jh8m2r8f4g2s"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795912122Z"
+      "updated_at": "1795918735Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8ce0cce19f4775d413f9af59e1216b0c9d37f14dfcd562870e488de3b091c534",
+      "artifact_hash": "sha256:78f00cfd6c70d681db754266e92927b01dc780f48dcdf4c4a2b012a4957c5682",
       "checks": [
         {
           "name": "check-site.ts",
@@ -147,20 +147,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
+            "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
+            "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8JB152H5MR8P0Y52WR25G2N",
+            "detail": "trajectory:branch_01M8JH97J560DNHSBDBNQZHMPP",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
+            "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -169,10 +169,10 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8JB152H5MR8P0Y52WR25G2N": {
+          "branch_01M8JH97J560DNHSBDBNQZHMPP": {
             "evidence_only": true,
-            "id": "branch_01M8JB152H5MR8P0Y52WR25G2N",
-            "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
+            "id": "branch_01M8JH97J560DNHSBDBNQZHMPP",
+            "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
             "steps": [
               {
                 "action": "verification",
@@ -180,19 +180,22 @@
                 "observations": [
                   "index.html",
                   "styles.css",
-                  "clack/index.html",
+                  "research/index.html",
                   "writing/index.html",
+                  "clack/index.html",
                   "tecr.html",
                   "proof.html",
                   "trust/index.html",
                   "offerings.html",
                   "sitemap.xml",
+                  "robots.txt",
                   "llms.txt",
                   "README.md",
+                  "tests/trust_privacy_contract_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "check-site.ts ok (124 assets, 25 fragments); deno test tests/ 9/9 passed; verify-cloud-web-publication 16/16 verified; 6/6 pages valid JSON-LD + og:locale + twitter:card + llms alternate; 0 regression hits; Chrome CDP 1440x900 (qsAboveFooter=true, overflowX=0) & 390x844 (overflowX=0, jsErrors=0)."
+                  "check-site.ts ok (126 assets, 25 fragments); deno test tests/ 9/9 passed (with research/index.html trust footer); verify-cloud-web-publication 16/16 verified; 6/6 pages valid JSON-LD; 0 regression hits; Chrome CDP 1440x900 & 390x844 navRows=1, overflowX=0, jsErrors=0, /writing/ -> /research/index.html."
                 ],
                 "proof_refs": [
                   "check-site.ts",
@@ -214,10 +217,10 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "check-site.ts ok (124 assets, 25 fragments); deno test tests/ 9/9 passed; verify-cloud-web-publication 16/16 verified; 6/6 pages valid JSON-LD + og:locale + twitter:card + llms alternate; 0 regression hits; Chrome CDP 1440x900 (qsAboveFooter=true, overflowX=0) & 390x844 (overflowX=0, jsErrors=0)."
+        "check-site.ts ok (126 assets, 25 fragments); deno test tests/ 9/9 passed (with research/index.html trust footer); verify-cloud-web-publication 16/16 verified; 6/6 pages valid JSON-LD; 0 regression hits; Chrome CDP 1440x900 & 390x844 navRows=1, overflowX=0, jsErrors=0, /writing/ -> /research/index.html."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
+      "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
@@ -228,9 +231,12 @@
         "llms.txt",
         "offerings.html",
         "proof.html",
+        "research/index.html",
+        "robots.txt",
         "sitemap.xml",
         "styles.css",
         "tecr.html",
+        "tests/trust_privacy_contract_test.ts",
         "trust/index.html",
         "writing/index.html"
       ],
@@ -240,10 +246,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8JB152H5MR8P0Y52WR25G2N",
+      "run_id": "branch_01M8JH97J560DNHSBDBNQZHMPP",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8jb0j8sc4k2gp",
+      "task_id": "feat_01m8jh8m2r8f4g2s",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
