@@ -157,7 +157,7 @@
         }
       }
       if (copy) copy.textContent = "Select text";
-      if (copyStatus) copyStatus.textContent = "Clipboard access unavailable—the command above is highlighted to copy manually.";
+      if (copyStatus) copyStatus.textContent = "Clipboard access unavailable. The command above is highlighted so you can copy it manually.";
     }
   });
 

@@ -8,7 +8,7 @@ This index covers public product information, research, and documentation. Authe
 
 ## Start here
 
-- [Decapod Labs](https://decapodlabs.ai/): Metacognition for coding agents—product overview, 14 kernel capabilities, Clack showcase, and research.
+- [Decapod Labs](https://decapodlabs.ai/): Metacognition for coding agents, covering the product overview, 14 kernel capabilities, Clack showcase, and research.
 - [Documentation](https://decapodlabs.ai/decapod/): Public Decapod documentation and chapter index.
 - [Documentation agent index](https://decapodlabs.ai/decapod/llms.txt): Full chapter-level Markdown navigation index generated from the Decapod mdBook.
 - [Quickstart](https://decapodlabs.ai/decapod/quickstart.html): Install Decapod and initialize a repository.
@@ -22,7 +22,7 @@ This index covers public product information, research, and documentation. Authe
 
 - [Features & capabilities](https://decapodlabs.ai/#features) explains how intent, the Constitution, living specs, context, durable memory, and work ownership fit together.
 - [Applied work](https://decapodlabs.ai/#showcase) showcases Clack for macOS and concurrent multi-agent engineering swarms governed by Decapod.
-- [Accountable Agentic Execution](https://github.com/DecapodLabs/accountable-agentic-execution) is a public technical report and reproducible evaluation harness in pre-results status.
+- [Accountable Agentic Execution](https://github.com/DecapodLabs/accountable-agentic-execution) is a public technical report and reproducible evaluation suite in pre-results status.
 - [Research & writings](https://decapodlabs.ai/research/): Papers, foundational essays, and empirical studies from Decapod Labs on agentic metacognition and accountable execution.
 
 ## Evaluation and boundaries

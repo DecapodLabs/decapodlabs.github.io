@@ -7,15 +7,15 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261128-hide-pricing">
+<meta name="decapod-asset-release" content="20261128-no-slop">
 <meta name="description" content="Verify GitHub repository ownership, configure repositories and seats, and complete Decapod Cloud subscription checkout.">
 <link rel="canonical" href="https://decapodlabs.ai/signup">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261128-hide-pricing">
-<link rel="stylesheet" href="/signup/signup.css?v=20261128-hide-pricing">
-<script src="/cloud-flow.js?v=20261128-hide-pricing" defer></script>
-<script src="/signup/signup.js?v=20261128-hide-pricing" defer></script>
-<title>Subscribe — Decapod Cloud</title>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261128-no-slop">
+<link rel="stylesheet" href="/signup/signup.css?v=20261128-no-slop">
+<script src="/cloud-flow.js?v=20261128-no-slop" defer></script>
+<script src="/signup/signup.js?v=20261128-no-slop" defer></script>
+<title>Subscribe · Decapod Cloud</title>
 </head>
 <body class="ds-body signup-page">
 <a class="ds-skip" href="#main">Skip to content</a>
@@ -270,11 +270,11 @@
                 <span class="ds-badge ds-badge-accent ds-tabular" id="quote-discount-badge" hidden></span>
               </div>
               <dl class="ds-dl ds-tabular">
-                <div><dt>Repositories</dt><dd id="summary-repo">—</dd></div>
-                <div><dt>Plan</dt><dd id="summary-plan">—</dd></div>
-                <div><dt>Total assignments</dt><dd id="summary-seats">—</dd></div>
-                <div id="summary-existing-row" hidden><dt>Existing capacity</dt><dd id="summary-existing">—</dd></div>
-                <div id="summary-discount-row" hidden><dt>Discounts</dt><dd id="summary-discount">—</dd></div>
+                <div><dt>Repositories</dt><dd id="summary-repo">None</dd></div>
+                <div><dt>Plan</dt><dd id="summary-plan">None</dd></div>
+                <div><dt>Total assignments</dt><dd id="summary-seats">0</dd></div>
+                <div id="summary-existing-row" hidden><dt>Existing capacity</dt><dd id="summary-existing">None</dd></div>
+                <div id="summary-discount-row" hidden><dt>Discounts</dt><dd id="summary-discount">None</dd></div>
               </dl>
 
               <div class="summary-total-box">
@@ -306,10 +306,10 @@
       </div>
 
       <dl class="ds-dl ds-tabular" id="ready-details" hidden style="margin-top:16px">
-        <div><dt>Primary / CLI repository</dt><dd id="ready-repo">—</dd></div>
-        <div><dt>Plan</dt><dd id="ready-plan">—</dd></div>
-        <div><dt>Total purchased seats</dt><dd id="ready-seats">—</dd></div>
-        <div id="ready-renewal-row" hidden><dt>Current period through</dt><dd id="ready-renewal">—</dd></div>
+        <div><dt>Primary / CLI repository</dt><dd id="ready-repo">None</dd></div>
+        <div><dt>Plan</dt><dd id="ready-plan">None</dd></div>
+        <div><dt>Total purchased seats</dt><dd id="ready-seats">0</dd></div>
+        <div id="ready-renewal-row" hidden><dt>Current period through</dt><dd id="ready-renewal">Not set</dd></div>
       </dl>
 
       <div id="ready-allocations-wrap" hidden style="margin-top:16px">
@@ -326,7 +326,7 @@
 
       <div class="cli-resume-box" style="margin-top:18px">
         <strong>Continue in Decapod CLI</strong>
-        <p id="ready-cli-instruction">Return to your terminal — any waiting <code class="ds-mono">decapod init --backend cloud</code> session resumes automatically for this repository without manual Admin setup.</p>
+        <p id="ready-cli-instruction">Return to your terminal. Any waiting <code class="ds-mono">decapod init --backend cloud</code> session resumes automatically for this repository with no manual Admin setup.</p>
         <pre class="ds-mono"><code>decapod cloud status</code></pre>
       </div>
 

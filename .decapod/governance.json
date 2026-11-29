@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e46566e7914b156370fff442e44a9ac4556d0afa",
+    "accepted_commit": "6d471a0ab084d2956ba93604dfafac13257165ca",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,17 +21,17 @@
     }
   },
   "change": {
-    "id": "change_01M8JH97DDMBCP73HYYYSD8AF2",
-    "base_commit": "e46566e7914b156370fff442e44a9ac4556d0afa",
+    "id": "change_01M8JM6D1P2F1BFW1432XFQNKW",
+    "base_commit": "6d471a0ab084d2956ba93604dfafac13257165ca",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:clean-copy-research-proof-20261128": {
-      "statement": "Homepage removes .hero-identity and forensic pi-1758-tui-06 caption, updates #capabilitiesHeading to Make your agents think before they ship, renames #research to #thesis (with #research alias), adds Proof and Research to the 8-item shared header across all 6 public pages, launches dedicated /research/ page (4-primitive Accountable Agentic Execution, TECR, and 2x2 writings grid), redirects /writing/ to /research/index.html, and passes all static, provenance, trust, and Chrome CDP checks",
-      "falsifier": "Any removed badge/boilerplate remains, any page lacks the 8-item header, research/index.html fails layout/JSON-LD/trust checks, navRows > 1 or overflowX > 0 on 1440x900/390x844, or any deno/check-site/manifest gate fails",
+    "claim:zero-em-dashes-no-slop-20261128": {
+      "statement": "All published HTML, JS, CSS, and llms.txt assets across decapodlabs.github.io (including the ingested 20261128-no-slop Propodus Cloud bundle @ 0f60f8c7824be7edcc9c53105b3e16900b8bb691) contain zero em-dashes, pass petergyang/no-ai-slop editorial polish with tecr.html letter-body verbatim, and enforce zero em-dashes via a deterministic Deno regression test",
+      "falsifier": "Any em-dash remains in any published website asset, any no-ai-slop banned word remains in non-Propodus prose, tecr.html letter-body changed, or any check-site/deno/manifest/CDP gate fails",
       "status": "supported",
       "proof_refs": [
-        "chrome-cdp:home+research+writing-redirect",
+        "chrome-cdp:zero-em-dashes",
         "deno test tests/",
         "scripts/check-site.ts",
         "verify-cloud-web-publication.mjs"
@@ -40,13 +40,13 @@
   },
   "checkpoints": [
     {
-      "id": "chk-1-research-proof-clean-copy",
-      "summary": "Clean homepage copy (remove .hero-identity and forensic caption, update #features heading, rename #thesis), add Proof + Research header nav, launch dedicated research/index.html, redirect writing/index.html, update sitemap/robots/llms/tests/specs (?v=20261128-research)",
-      "input_digest": "sha256:b0b36e110e3d9ab3a667fbd64145094d0a6b791ea29b008f78f49bf81453c90f"
+      "id": "chk-1-zero-em-dashes-no-slop",
+      "summary": "Rewrite all em-dashes with no-ai-slop editorial polish across decapodlabs.github.io (?v=20261128-noslop), ingest signed 20261128-no-slop Propodus bundle (0f60f8c7), add deterministic zero-em-dash Deno regression test, and update living specs",
+      "input_digest": "sha256:3f654f42a7bab15f309c2c1edf8256f5a2dacccb7c72169c1606f8769039bd4b"
     }
   ],
   "intents": {
-    "intent:change_01M8JH97DDMBCP73HYYYSD8AF2": {
+    "intent:change_01M8JM6D1P2F1BFW1432XFQNKW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -56,14 +56,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
+      "id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Clean homepage copy, add Proof + Research nav, and build dedicated decapodlabs.ai/research page",
-      "refined_intent": "Clean homepage copy, add Proof + Research nav, and build dedicated decapodlabs.ai/research page",
+      "raw_intent": "Eliminate em-dashes and apply no-ai-slop polish across decapodlabs.github.io (20261128-no-slop)",
+      "refined_intent": "Eliminate em-dashes and apply no-ai-slop polish across decapodlabs.github.io (20261128-no-slop)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -76,7 +76,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Clean homepage copy, add Proof + Research nav, and build dedicated decapodlabs.ai/research page",
+      "intent": "Eliminate em-dashes and apply no-ai-slop polish across decapodlabs.github.io (20261128-no-slop)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -86,55 +86,51 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented dedicated /research/ hub, /writing/ redirect, 8-item Architecture..Clack header with Thesis and Proof, cleaned homepage hero/architecture/proofs copy, and ?v=20261128-research",
-          "reviewed_code_fingerprint": "dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731",
-          "spec_material_hash": "45443449298069e059a3590b9f1f11a673d73e01f8cd9d5c2ac993e908bbb24d"
+          "reason": "Documented 20261128-no-slop Propodus bundle (0f60f8c7824be7edcc9c53105b3e16900b8bb691), zero em-dashes, no-ai-slop polish (?v=20261128-noslop), and deterministic zero-em-dash Deno regression gate",
+          "reviewed_code_fingerprint": "b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2",
+          "spec_material_hash": "0504f1eca20b6fa4d287701d63a52359ba3b5a336324074ab4341fe31db45530"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented /research/ CollectionPage, /writing/ noindex,follow redirect, robots.txt Disallow /writing, sitemap.xml & llms.txt /research/ updates, and 8-item shared header/footer contracts",
-          "reviewed_code_fingerprint": "dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731",
-          "spec_material_hash": "3ae3905c19018843fa3f4ddf4469a44a47ad10a3619eaf7cc5833b42bd4e852a"
+          "reason": "Documented ?v=20261128-noslop static pages, updated og:image:alt/twitter:image:alt, 20261128-no-slop manifest provenance, and zero-em-dash test contract",
+          "reviewed_code_fingerprint": "b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2",
+          "spec_material_hash": "90525f6054430dbbc136e8217f3c68a7497180ded2cf57c251a8b519198e6509"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary changed: research/index.html has zero third-party scripts, zero email PII, includes /trust/index.html footer verified by trust_privacy_contract_test.ts, and preserves all 16/16 Propodus 20261128-hide-pricing manifest digests",
-          "reviewed_code_fingerprint": "dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731",
+          "reason": "No security boundary weakened: all 16/16 Propodus 20261128-no-slop SHA-256 digests verified, zero trackers or inline script changes, trust/index.html v1.0.1 disclosures and proof.html witnesses preserved",
+          "reviewed_code_fingerprint": "b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2",
           "spec_material_hash": "62bb344f61469fd3f75f5c09e37936d8b4912412b38d5593b58f2503a16f9d5a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Clean homepage copy, add Proof + Research nav, and build dedicated decapodlabs.ai/research page",
+      "title": "Eliminate em-dashes and apply no-ai-slop polish across decapodlabs.github.io (20261128-no-slop)",
       "todo_ids": [
-        "feat_01m8jh8m2r8f4g2s"
+        "code_01m8jm5vtfbwy9kv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795918735Z"
+      "updated_at": "1795923110Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:78f00cfd6c70d681db754266e92927b01dc780f48dcdf4c4a2b012a4957c5682",
+      "artifact_hash": "sha256:844a174f86f0f0ffb591578478358ea1590d3017eb22044a11c2c853a2c80ed9",
       "checks": [
         {
           "name": "check-site.ts",
           "status": "passed"
         },
         {
-          "name": "chrome-cdp-1440-390",
+          "name": "chrome-cdp-zero-em-dashes",
           "status": "passed"
         },
         {
-          "name": "deno-tests",
-          "status": "passed"
-        },
-        {
-          "name": "json-ld-6-pages",
+          "name": "deno-tests-10-of-10",
           "status": "passed"
         },
         {
@@ -147,20 +143,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
+            "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
+            "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8JH97J560DNHSBDBNQZHMPP",
+            "detail": "trajectory:branch_01M8JM6D4KBJ03WV0DB4YGK294",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
+            "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -169,40 +165,38 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8JH97J560DNHSBDBNQZHMPP": {
+          "branch_01M8JM6D4KBJ03WV0DB4YGK294": {
             "evidence_only": true,
-            "id": "branch_01M8JH97J560DNHSBDBNQZHMPP",
-            "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
+            "id": "branch_01M8JM6D4KBJ03WV0DB4YGK294",
+            "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
                   "index.html",
-                  "styles.css",
                   "research/index.html",
-                  "writing/index.html",
-                  "clack/index.html",
-                  "tecr.html",
                   "proof.html",
                   "trust/index.html",
+                  "clack/index.html",
+                  "tecr.html",
+                  "writing/index.html",
                   "offerings.html",
-                  "sitemap.xml",
-                  "robots.txt",
+                  "main.js",
                   "llms.txt",
                   "README.md",
-                  "tests/trust_privacy_contract_test.ts",
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "check-site.ts ok (126 assets, 25 fragments); deno test tests/ 9/9 passed (with research/index.html trust footer); verify-cloud-web-publication 16/16 verified; 6/6 pages valid JSON-LD; 0 regression hits; Chrome CDP 1440x900 & 390x844 navRows=1, overflowX=0, jsErrors=0, /writing/ -> /research/index.html."
+                  "16/16 Propodus 20261128-no-slop bundle verified (0f60f8c7); check-site.ts ok (126 assets, 25 fragments); deno test tests/ 10/10 passed including deterministic zero-em-dash scan; 0 banned words; 6/6 valid JSON-LD; Chrome CDP verified 0 rendered em-dashes, overflowX=0, jsErrors=0."
                 ],
                 "proof_refs": [
-                  "check-site.ts",
-                  "deno-tests",
                   "verify-cloud-web-publication",
-                  "json-ld-6-pages",
-                  "chrome-cdp-1440-390"
+                  "check-site.ts",
+                  "deno-tests-10-of-10",
+                  "chrome-cdp-zero-em-dashes"
                 ],
                 "scope": [
                   "root"
@@ -217,26 +211,25 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "check-site.ts ok (126 assets, 25 fragments); deno test tests/ 9/9 passed (with research/index.html trust footer); verify-cloud-web-publication 16/16 verified; 6/6 pages valid JSON-LD; 0 regression hits; Chrome CDP 1440x900 & 390x844 navRows=1, overflowX=0, jsErrors=0, /writing/ -> /research/index.html."
+        "16/16 Propodus 20261128-no-slop bundle verified (0f60f8c7); check-site.ts ok (126 assets, 25 fragments); deno test tests/ 10/10 passed including deterministic zero-em-dash scan; 0 banned words; 6/6 valid JSON-LD; Chrome CDP verified 0 rendered em-dashes, overflowX=0, jsErrors=0."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8JH97DDMBCP73HYYYSD8AF2",
+      "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         "README.md",
         "clack/index.html",
+        "cloud-app-manifest.json",
         "index.html",
         "llms.txt",
+        "main.js",
         "offerings.html",
         "proof.html",
         "research/index.html",
-        "robots.txt",
-        "sitemap.xml",
-        "styles.css",
         "tecr.html",
-        "tests/trust_privacy_contract_test.ts",
+        "tests/publication_provenance_test.ts",
         "trust/index.html",
         "writing/index.html"
       ],
@@ -246,10 +239,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8JH97J560DNHSBDBNQZHMPP",
+      "run_id": "branch_01M8JM6D4KBJ03WV0DB4YGK294",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m8jh8m2r8f4g2s",
+      "task_id": "code_01m8jm5vtfbwy9kv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

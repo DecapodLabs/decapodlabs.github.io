@@ -1074,7 +1074,7 @@
         }
       }
       if (cliInstruction && resolvedProject) {
-        cliInstruction.textContent = "Return to your terminal — any waiting decapod init --backend cloud session for " +
+        cliInstruction.textContent = "Return to your terminal. Any waiting decapod init --backend cloud session for " +
           resolvedProject + " activates automatically with no manual Admin setup.";
       }
       renderReadyAllocations(lastReadyMeta);
@@ -1304,7 +1304,7 @@
             if (!detail) return;
             detail.textContent = info.phase === "checking"
               ? "Verifying Stripe payment settlement and repository authorization…"
-              : "Waiting for Stripe confirmation — refreshing automatically…";
+              : "Waiting for Stripe confirmation. Refreshing automatically…";
           },
           checkFn: async function () {
             if (contToken || !targetProjectRef) {
@@ -1409,7 +1409,7 @@
         "pending_timeout",
         "Settlement pending",
         "Still confirming your subscription",
-        "Your payment confirmation has not arrived from Stripe yet. Do not pay again — select Check status in a moment.",
+        "Your payment confirmation has not arrived from Stripe yet. Do not pay again; select Check status in a moment.",
         refDetail,
         true,
         false,
@@ -1462,7 +1462,7 @@
         } else if (count === 1) {
           repoLabel = orderAllocations[0].slug;
         } else {
-          repoLabel = preselectedRepo || activeProjectId || (resCount ? "Reserved slots only" : "—");
+          repoLabel = preselectedRepo || activeProjectId || (resCount ? "Reserved slots only" : "None");
         }
         if (resCount > 0 && count > 0) {
           repoLabel += " + " + resCount + " reserved slot" + (resCount === 1 ? "" : "s");
@@ -2689,7 +2689,7 @@
             : "Wait a moment before retrying.";
           setStatus("Too many checkout requests. " + waitSec + (checkoutRef ? " " + checkoutRef : ""), true);
         } else if (error && (error.status >= 500 || errCode === "service_unavailable" || errCode === "request_timeout")) {
-          setStatus("Could not confirm checkout status right now. Do not submit a duplicate payment — check your status in a moment." + (checkoutRef ? " " + checkoutRef : ""), true);
+          setStatus("Could not confirm checkout status right now. Do not submit a duplicate payment; check your status in a moment." + (checkoutRef ? " " + checkoutRef : ""), true);
         } else {
           setStatus("Checkout could not be opened." + (checkoutRef ? " " + checkoutRef : ""), true);
         }
