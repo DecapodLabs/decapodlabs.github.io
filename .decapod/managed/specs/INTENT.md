@@ -21,6 +21,12 @@ Restore Decapod Labs' identity as an AI research and engineering organization an
 - **Technical Reference Reframing (`proof.html` & `trust/index.html`):** Present the historical `Pi 0.73.1 + Decapod 0.148.8` run as an Engineering Case Study & Evaluation Record (`Problem -> Mechanism -> Behavior -> Result -> Record` and `Evaluation Method & Findings`), preserving exact SHA-256 receipts, negative controls, and non-authoritative disclosures while retiring skeptic-facing pitch headings.
 - **Exploration Navigation & Design Docs (`docs/design-system/`):** Record the paragraph-level recovery inventory (`content-recovery-inventory.md`), corrected Lab positioning contract (`positioning-and-design-contract.md`), and neutral newcomer comprehension protocol (`first-use-research-script.md`, `0 external sessions run`, explicit Expert Review vs Untested Hypotheses labeling).
 
+## Metacognition Positioning, Studio Marketing Flare & Full-Site Search Surfacing (`?v=20261128-metacog`) — November 28, 2026
+
+Elevate **metacognition** as Decapod's defining intellectual and product hook with sharper studio marketing cadence and complete technical SEO across every public website surface while keeping `/pricing` hidden and all Propodus Cloud bundle bytes untouched:
+- **Metacognition & Studio Copy (`index.html`, `styles.css`):** Lead `#heroHeading` with `Metacognition for coding agents.`, explain how Decapod supplies externalized metacognition (`01 Orient & reflect → 02 Isolate & coordinate → 03 Prove & deliver` via `.hero-loop` pills), sharpen `#film` (`Code generation is solved. Coherence is next.`), `#architecture` (`Your agent writes the code. Decapod supplies the judgment.` citing `decapod infer orientation`, `decapod govern plan reflect`, Constitution, living specs, context capsules, and epistemic custody), `#features` (`Built for agents that think before they ship.` upgrading card `04 / METACOGNITION` to link `concepts/convergence.html`), and `#research` (`RESEARCH & THESIS · AGENTIC METACOGNITION`).
+- **Full-Site SEO, Structured Data & Agent Discovery (`index.html`, `clack/index.html`, `writing/index.html`, `tecr.html`, `proof.html`, `trust/index.html`, `offerings.html`, `sitemap.xml`, `llms.txt`, `README.md`):** Stamp `?v=20261128-metacog` across all 7 non-Propodus pages, add complete OpenGraph (`og:locale=en_US`, `og:*`), Twitter Cards, `rel="alternate"` `/llms.txt` links, and valid JSON-LD schemas on all 6 public pages (`Organization`/`WebSite`/`SoftwareApplication`×2/`VideoObject` on `index.html`, `SoftwareApplication`+`VideoObject` on `clack/index.html`, `CollectionPage` on `writing/index.html`, `TechArticle` on `tecr.html` with essay prose verbatim, `TechArticle`+`VideoObject` on `proof.html`, `WebPage` on `trust/index.html`), add `<lastmod>2026-11-28</lastmod>` to all 7 entries in `sitemap.xml` (keeping `/pricing` excluded), link `concepts/convergence.html` in `llms.txt`, and clean stale `/pricing` (`$50`/`$552`) copy out of `README.md`.
+
 ## Hide `/pricing` Surface & Ingest `20261128-hide-pricing` Cloud Bundle — November 28, 2026
 
 Temporarily hide the public `/pricing` commercial surface while Stripe billing infrastructure is being recovered, keeping Decapod Local (`$0`, MIT/Apache, offline, zero signup) prominent and preserving full upstream `pricing.js`/`pricing.css` readiness in `DecapodLabs/propodus` for one-commit restoration:
@@ -115,7 +121,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `022cdd1da1d0086ef4ab69ddba80b478002b9efc681e49799fb4407010fb1de8`
+- Repository signal fingerprint: `54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

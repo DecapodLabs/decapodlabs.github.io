@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "120992eda6e10f149ab02210fb89f2e097825dc9",
+    "accepted_commit": "3ccb7f21493bf4e8fd4b4de89195defbb9de8bf0",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,17 +21,17 @@
     }
   },
   "change": {
-    "id": "change_01M8H4C362KKFFSQ176011HV6V",
-    "base_commit": "120992eda6e10f149ab02210fb89f2e097825dc9",
+    "id": "change_01M8JB14YAQ8KA9NQ5WH93FE35",
+    "base_commit": "3ccb7f21493bf4e8fd4b4de89195defbb9de8bf0",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:hide-pricing-website-20261128": {
-      "statement": "All public /pricing navigation, footer, sitemap, llms.txt, and commercial $50/$552 pricing references are hidden across decapodlabs.github.io, /pricing and offerings.html redirect to / with noindex,nofollow, and the signed 20261128-hide-pricing Cloud bundle (3e08f72077e657c23212ec5f93cea7936d4a7009) verifies 16/16 SHA-256 digests",
-      "falsifier": "Any Pricing link or $50/$552 tag remains on public static pages or /pricing redirect shells, manifest SHA-256 verification fails, check-site.ts fails, or any deno test fails",
+    "claim:metacognition-flare-seo-20261128": {
+      "statement": "Website centers Decapod on agentic metacognition with .hero-loop pills, sharpened film/architecture/features/research copy, valid schema.org JSON-LD + OG/Twitter metadata across all 6 public pages, sitemap lastmod, convergence link in llms.txt, ?v=20261128-metacog across 7 non-Propodus pages, zero forbidden strings, and 16/16 untouched Propodus bundle digests",
+      "falsifier": "Any JSON-LD fails JSON.parse, any page lacks canonical/OG/Twitter/llms alternate, overflowX > 0 at 1440x900 or 390x844, any forbidden word or /pricing link leaks, or any deno/check-site/manifest test fails",
       "status": "supported",
       "proof_refs": [
-        "chrome-cdp:/+pricing-redirect",
+        "chrome-cdp:hero-1440x900+390x844",
         "deno test tests/",
         "scripts/check-site.ts",
         "verify-cloud-web-publication.mjs"
@@ -40,13 +40,13 @@
   },
   "checkpoints": [
     {
-      "id": "chk-1-hide-pricing-20261128",
-      "summary": "Hide /pricing across decapodlabs.github.io (?v=20261128-nopricing), redirect offerings.html and /pricing to / with noindex,nofollow, ingest signed 20261128-hide-pricing Propodus bundle (3e08f720), update tests and living specs",
-      "input_digest": "sha256:d9f7ff1cdf31e77bc6f51d9fa41cf7666d1e9d7f41cc581736f54e6b9caafc08"
+      "id": "chk-1-metacognition-seo-20261128",
+      "summary": "Convey agentic metacognition with studio marketing flare (.hero-loop, sharpened hero/film/architecture/features/research copy) and full-site SEO (6-page JSON-LD, OG/Twitter, sitemap lastmod, llms.txt convergence, README cleanup, ?v=20261128-metacog)",
+      "input_digest": "sha256:a5cc357e02d48efc4d2b95bd48bfbf5b8d380a763bb9254648616b176ebc87e6"
     }
   ],
   "intents": {
-    "intent:change_01M8H4C362KKFFSQ176011HV6V": {
+    "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -56,14 +56,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
+      "id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Hide /pricing across decapodlabs.github.io and ingest 20261128-hide-pricing Cloud bundle",
-      "refined_intent": "Hide /pricing across decapodlabs.github.io and ingest 20261128-hide-pricing Cloud bundle",
+      "raw_intent": "Metacognition positioning, studio marketing flare, and full-site SEO across decapodlabs.github.io",
+      "refined_intent": "Metacognition positioning, studio marketing flare, and full-site SEO across decapodlabs.github.io",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -76,7 +76,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Hide /pricing across decapodlabs.github.io and ingest 20261128-hide-pricing Cloud bundle",
+      "intent": "Metacognition positioning, studio marketing flare, and full-site SEO across decapodlabs.github.io",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -86,51 +86,55 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated Signed Cloud Web Artifact Distribution for 20261128-hide-pricing (3e08f72077e657c23212ec5f93cea7936d4a7009) and static /pricing removal across all entrypoints",
-          "reviewed_code_fingerprint": "022cdd1da1d0086ef4ab69ddba80b478002b9efc681e49799fb4407010fb1de8",
-          "spec_material_hash": "32870636a8cfb209b4a5ee29137c167691cf17a0a5afe7241d4af948993e2048"
+          "reason": "Documented metacognition positioning, .hero-loop strip, ?v=20261128-metacog versioning, sitemap lastmod, llms.txt convergence link, and 6-page JSON-LD/OG/Twitter SEO pass",
+          "reviewed_code_fingerprint": "54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593",
+          "spec_material_hash": "0b46e4ef476483b1d2771a810205c95c3c252d8b207e97ab390a0540ac79734d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated public navigation, footer, discovery (robots.txt/sitemap.xml/llms.txt), offerings.html, and hidden /pricing redirect contracts for 20261128-hide-pricing",
-          "reviewed_code_fingerprint": "022cdd1da1d0086ef4ab69ddba80b478002b9efc681e49799fb4407010fb1de8",
-          "spec_material_hash": "1000b93f7c9828b937e32247586a551aaef25aeecb7b100d95a7387a2fae2309"
+          "reason": "Documented schema.org JSON-LD schemas across all 6 public pages, rel=alternate /llms.txt links, og:locale=en_US, sitemap.xml lastmod, and preserved 20261128-hide-pricing manifest bytes",
+          "reviewed_code_fingerprint": "54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593",
+          "spec_material_hash": "a7fadb0d0b280d0873f5de9eb2004f07a442f70318ce0a4ebe44d1870b3ee2fc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary weakened: noindex,nofollow redirect shells preserve no-referrer, zero inline scripts, zero third-party trackers, and 16/16 SHA-256 manifest verification",
-          "reviewed_code_fingerprint": "022cdd1da1d0086ef4ab69ddba80b478002b9efc681e49799fb4407010fb1de8",
+          "reason": "No security boundary changed: static JSON-LD uses non-executable application/ld+json blocks, zero external script src or trackers added, Propodus 20261128-hide-pricing bundle 16/16 SHA-256 unchanged",
+          "reviewed_code_fingerprint": "54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593",
           "spec_material_hash": "62bb344f61469fd3f75f5c09e37936d8b4912412b38d5593b58f2503a16f9d5a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Hide /pricing across decapodlabs.github.io and ingest 20261128-hide-pricing Cloud bundle",
+      "title": "Metacognition positioning, studio marketing flare, and full-site SEO across decapodlabs.github.io",
       "todo_ids": [
-        "cicd_01m8h2em8q2p4t5n"
+        "code_01m8jb0j8sc4k2gp"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795871353Z"
+      "updated_at": "1795912122Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b65a7e2dd3eeed96c61fae299fe3d122ed6941fd91bd95adb50a457e696b8d11",
+      "artifact_hash": "sha256:8ce0cce19f4775d413f9af59e1216b0c9d37f14dfcd562870e488de3b091c534",
       "checks": [
         {
           "name": "check-site.ts",
           "status": "passed"
         },
         {
-          "name": "chrome-cdp-redirect",
+          "name": "chrome-cdp-1440-390",
           "status": "passed"
         },
         {
           "name": "deno-tests",
+          "status": "passed"
+        },
+        {
+          "name": "json-ld-6-pages",
           "status": "passed"
         },
         {
@@ -143,20 +147,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
+            "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
+            "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8H4C38Q9DPZZA68KV483DY0",
+            "detail": "trajectory:branch_01M8JB152H5MR8P0Y52WR25G2N",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
+            "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -165,38 +169,37 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8H4C38Q9DPZZA68KV483DY0": {
+          "branch_01M8JB152H5MR8P0Y52WR25G2N": {
             "evidence_only": true,
-            "id": "branch_01M8H4C38Q9DPZZA68KV483DY0",
-            "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
+            "id": "branch_01M8JB152H5MR8P0Y52WR25G2N",
+            "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
                   "index.html",
+                  "styles.css",
                   "clack/index.html",
                   "writing/index.html",
                   "tecr.html",
                   "proof.html",
-                  "offerings.html",
                   "trust/index.html",
+                  "offerings.html",
                   "sitemap.xml",
-                  "robots.txt",
                   "llms.txt",
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "tests/support/delivered-website-privacy.ts",
+                  "README.md",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "16/16 manifest SHA-256 verified (20261128-hide-pricing @ 3e08f72077e657c23212ec5f93cea7936d4a7009); check-site.ts ok (124 assets, 25 fragments); deno test tests/ 9/9 passed; Chrome CDP verified 7-link nav without Pricing, /pricing/ redirects to /, overflowX=0, jsErrors=0."
+                  "check-site.ts ok (124 assets, 25 fragments); deno test tests/ 9/9 passed; verify-cloud-web-publication 16/16 verified; 6/6 pages valid JSON-LD + og:locale + twitter:card + llms alternate; 0 regression hits; Chrome CDP 1440x900 (qsAboveFooter=true, overflowX=0) & 390x844 (overflowX=0, jsErrors=0)."
                 ],
                 "proof_refs": [
-                  "verify-cloud-web-publication",
                   "check-site.ts",
                   "deno-tests",
-                  "chrome-cdp-redirect"
+                  "verify-cloud-web-publication",
+                  "json-ld-6-pages",
+                  "chrome-cdp-1440-390"
                 ],
                 "scope": [
                   "root"
@@ -211,25 +214,23 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "16/16 manifest SHA-256 verified (20261128-hide-pricing @ 3e08f72077e657c23212ec5f93cea7936d4a7009); check-site.ts ok (124 assets, 25 fragments); deno test tests/ 9/9 passed; Chrome CDP verified 7-link nav without Pricing, /pricing/ redirects to /, overflowX=0, jsErrors=0."
+        "check-site.ts ok (124 assets, 25 fragments); deno test tests/ 9/9 passed; verify-cloud-web-publication 16/16 verified; 6/6 pages valid JSON-LD + og:locale + twitter:card + llms alternate; 0 regression hits; Chrome CDP 1440x900 (qsAboveFooter=true, overflowX=0) & 390x844 (overflowX=0, jsErrors=0)."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8H4C362KKFFSQ176011HV6V",
+      "intent_id": "intent:change_01M8JB14YAQ8KA9NQ5WH93FE35",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
+        "README.md",
         "clack/index.html",
-        "cloud-app-manifest.json",
         "index.html",
         "llms.txt",
         "offerings.html",
         "proof.html",
-        "robots.txt",
         "sitemap.xml",
+        "styles.css",
         "tecr.html",
-        "tests/publication_provenance_test.ts",
-        "tests/support/delivered-website-privacy.ts",
         "trust/index.html",
         "writing/index.html"
       ],
@@ -239,10 +240,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8H4C38Q9DPZZA68KV483DY0",
+      "run_id": "branch_01M8JB152H5MR8P0Y52WR25G2N",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8h2em8q2p4t5n",
+      "task_id": "code_01m8jb0j8sc4k2gp",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

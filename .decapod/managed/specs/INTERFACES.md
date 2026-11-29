@@ -1,11 +1,11 @@
 # Interfaces
 
-## Public discovery interfaces
+## Public discovery interfaces (`?v=20261128-metacog`)
 
-- `GET /robots.txt` publishes cooperative crawl exclusions for account/authentication/transaction paths and the absolute sitemap URL. It is neither access control nor proof of noindex.
-- `GET /sitemap.xml` returns a standard sitemap of canonical HTTPS public entrypoints, without customer query parameters or authenticated pages.
-- `GET /llms.txt` returns a short Markdown navigation index with links to current public product, documentation, pricing, trust, and evidence sources. Website-owned HTML links it through `rel="describedby"`, and the homepage footer exposes a For agents link.
-- Canonical and social metadata use `https://decapodlabs.ai`; website documentation links point directly to `/decapod/` on that origin. Existing application noindex metadata, bundle digests, page IDs, media, and behavior remain unchanged.
+- `GET /robots.txt` publishes cooperative crawl exclusions for account/authentication/transaction paths plus `/pricing`, `/pricing.html`, and `/offerings.html`, alongside absolute sitemap URLs (`/sitemap.xml` and `/decapod/sitemap.xml`). It is neither access control nor proof of noindex.
+- `GET /sitemap.xml` returns a standard sitemap of 7 canonical HTTPS public entrypoints with `<lastmod>2026-11-28</lastmod>`, excluding `/pricing`, customer query parameters, and authenticated pages.
+- `GET /llms.txt` returns a concise Markdown navigation index framing Decapod as metacognition and repo-native governance for AI coding agents, including `https://decapodlabs.ai/decapod/concepts/convergence.html`. Website-owned public HTML pages link it via both `rel="describedby"` and `rel="alternate" type="text/plain"`, and the homepage footer exposes `For agents`.
+- Structured data (`application/ld+json`): all 6 public pages (`index.html`, `clack/index.html`, `writing/index.html`, `tecr.html`, `proof.html`, `trust/index.html`) expose valid schema.org JSON-LD (`Organization`, `WebSite`, `SoftwareApplication`, `VideoObject`, `CollectionPage`, `TechArticle`, `WebPage`), complete OpenGraph (`og:locale=en_US`) and Twitter Card tags, and `?v=20261128-metacog` static asset versions while preserving all Propodus `cloud-app-manifest.json` (`20261128-hide-pricing`) bytes untouched.
 
 ## Hidden `/pricing` Redirect & Published Cloud Bundle Manifest (`cloud-app-manifest.json`, `20261128-hide-pricing`)
 
@@ -151,7 +151,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `022cdd1da1d0086ef4ab69ddba80b478002b9efc681e49799fb4407010fb1de8`
+- Repository signal fingerprint: `54003302fc287110b68bf35dfd3773408df3bbf5545b6b160ba321f59f98c593`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
