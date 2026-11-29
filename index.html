@@ -25,9 +25,9 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261128-metacog">
+<link rel="stylesheet" href="styles.css?v=20261128-research">
 <script>if (window.location.hash === "#tecr") window.location.replace("/tecr.html");</script>
-<script src="main.js?v=20261128-metacog" defer></script>
+<script src="main.js?v=20261128-research" defer></script>
 <title>Decapod — Metacognition &amp; Governance Kernel for AI Coding Agents | Decapod Labs</title>
 <script type="application/ld+json">
 {
@@ -114,8 +114,9 @@
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <a href="/#showcase">Showcase</a>
-      <a href="/#research">Research</a>
-      <a href="/writing/index.html">Writing</a>
+      <a href="/#thesis">Thesis</a>
+      <a href="/proof.html">Proof</a>
+      <a href="/research/index.html">Research</a>
       <a href="https://decapodlabs.ai/decapod/">Docs</a>
       <a href="/clack/index.html">Clack</a>
     </nav>
@@ -127,7 +128,6 @@
 <section class="hero" aria-labelledby="heroHeading">
   <div class="wrap hero-grid">
     <div class="hero-text">
-      <p class="hero-identity">DECAPOD LABS · AI RESEARCH &amp; ENGINEERING</p>
       <h1 id="heroHeading">Metacognition for <span class="hero-accent">coding agents.</span></h1>
       <p class="hero-body">Models can generate code in seconds. What coding agents lack is <strong>metacognition</strong>—knowing what your system intends, what prior sessions already decided, when an assumption needs reflection before touching disk, and how to prove the commit holds. <strong>Decapod</strong> is the local-first governance kernel your existing agents call to think before acting and ship work that sticks.</p>
 
@@ -204,9 +204,8 @@
         <p class="kicker">OPERATING MODEL · OPERATIONALIZED METACOGNITION</p>
         <h2 id="flowHeading">Your agent writes the code.<br><span>Decapod supplies the judgment.</span></h2>
         <p>Describe the outcome you want. At every decision boundary, your coding agent invokes Decapod (<code>decapod infer orientation</code>, <code>decapod govern plan reflect</code>) to test assumptions against the global <strong>Constitution</strong>, <strong>living specifications</strong>, and <strong>context capsules</strong> before touching disk—then claims ownership inside an isolated Git worktree.</p>
-        <p><strong>Epistemic custody</strong> carries intent, prior engineering decisions, and task handoffs across sessions and harnesses so agents stop repeating solved work. Before publication, <code>decapod validate</code> binds configured checks and repair loops to the exact candidate commit and repository authority—no hand-waving, no silent drift.</p>
+        <p><strong>Epistemic custody</strong> carries intent, prior engineering decisions, and task handoffs across sessions and harnesses so agents stop repeating solved work. Before publication, <code>decapod validate</code> binds configured checks and repair loops to the exact candidate commit—no hand-waving, no silent drift.</p>
         <a class="text-link" href="https://decapodlabs.ai/decapod/mental-model.html">Explore the architecture →</a>
-        <p><a href="https://github.com/DecapodLabs/decapod/blob/a2d7266db2c63fea15f86c2de75a84f2cb55e8f3/docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md" target="_blank" rel="noopener noreferrer">Read the versioned agent-host results ↗</a> and see which runs reached context, validation, or publication.</p>
       </div>
 
       <div class="flow-diagram" aria-label="You describe the objective to your chosen coding agents. They invoke Decapod for governed execution.">
@@ -235,8 +234,7 @@
       </article>
       <article>
         <h3>Handle a problem without losing the goal</h3>
-        <p>If a test finds that focus escapes the picker, the agent investigates, repairs the behavior, and reruns the required checks. It can continue under existing permission. A decision about product behavior or missing access comes back to the person who can resolve it.</p>
-        <p>The result records the requested change, the accepted revision or delivery location, and the checks that apply. Repository and forge policy determine which publication actions the agent can perform.</p>
+        <p>If a test finds that focus escapes the picker, the agent investigates, fixes the behavior in its worktree, and reruns the required checks. Only real product ambiguity or missing access comes back to a human.</p>
       </article>
     </div>
 
@@ -271,7 +269,7 @@
     <div class="capabilities-heading">
       <div>
         <p class="kicker">FEATURES / CLOSED-LOOP METACOGNITION</p>
-        <h2 id="capabilitiesHeading">Built for agents that<br><span>think before they ship.</span></h2>
+        <h2 id="capabilitiesHeading">Make your agents<br><span>think before they ship.</span></h2>
       </div>
       <p>Fourteen repo-native capabilities your coding agents call via CLI or RPC to orient, reflect, coordinate, and verify.</p>
     </div>
@@ -503,31 +501,31 @@
         </div>
       </div>
     </div>
-    <p class="swarm-note">November 18, 2026 — three Ghostty terminals, three separate Antigravity CLI instances, each running its own Carbon/Hydrogen swarm.</p>
+    <p class="swarm-note">Three concurrent terminal swarms shipping across Decapod repositories.</p>
   </div>
 </section>
 </div>
 
-<section class="section-band is-paper" id="research" aria-labelledby="researchHeading">
+<section class="section-band is-paper" id="thesis" aria-labelledby="thesisHeading">
+  <span id="research" class="sr-only" aria-hidden="true"></span>
   <div class="wrap">
     <div class="section-head">
       <div>
-        <p class="kicker">RESEARCH &amp; THESIS · AGENTIC METACOGNITION</p>
-        <h2 id="researchHeading">Studying accountable<br><span>agentic execution.</span></h2>
+        <p class="kicker">THESIS</p>
+        <h2 id="thesisHeading">Stop repeating prompts.<br><span>Externalize judgment.</span></h2>
       </div>
-      <p>Decapod Labs researches externalized metacognition—how software engineering moves from brittle prompt repetition to verifiable, self-checking delegation across heterogeneous coding agents.</p>
+      <p>Chat transcripts evaporate between runs. Putting intent, reflection, task custody, and proof inside the repository lets agents build on prior work instead of redoing it.</p>
     </div>
 
     <div class="research-grid">
       <article class="research-card research-featured">
-        <span class="research-badge">TECHNICAL REPORT &amp; HARNESS</span>
+        <span class="research-badge">RESEARCH PAPER &amp; HARNESS</span>
         <h3>Accountable Agentic Execution</h3>
         <p class="research-subtitle">Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering</p>
         <p>Formalizes operationalized metacognition so an engineer can <strong>type the outcome and walk away</strong> without losing fleet coherence. Defines four kernel primitives—<strong>Intent</strong>, <strong>Custody</strong>, <strong>Trajectory</strong>, and <strong>Proof</strong>—and a candidate <strong>thin-waist interoperability profile</strong> across coding agent runtimes.</p>
-        <p class="research-status">Pre-results technical report — paper, terminology, and reproducible evaluation harness public; empirical benchmark not yet executed.</p>
         <div class="research-links">
-          <a class="btn btn-dark" href="https://github.com/DecapodLabs/accountable-agentic-execution" target="_blank" rel="noopener noreferrer">GitHub repository &amp; paper ↗</a>
-          <a class="text-link" href="https://decapodlabs.github.io/accountable-agentic-execution/" target="_blank" rel="noopener noreferrer">Project dashboard ↗</a>
+          <a class="btn btn-dark" href="/research/index.html#accountable-agentic-execution">Read research →</a>
+          <a class="text-link" href="https://github.com/DecapodLabs/accountable-agentic-execution" target="_blank" rel="noopener noreferrer">GitHub &amp; paper ↗</a>
         </div>
       </article>
 
@@ -538,7 +536,7 @@
         <p>Coding agents rarely fail on syntax—they fail when intent, prior architectural judgment, task ownership, and boundary constraints evaporate between runs. Putting metacognitive reflection and commit-bound proof inside the repository ends the loop of re-explaining and redoing work.</p>
         <div class="research-links">
           <a class="btn btn-outline" href="/tecr.html">Read the essay →</a>
-          <a class="text-link" href="/writing/index.html">All Writing →</a>
+          <a class="text-link" href="/research/index.html">All research →</a>
         </div>
       </article>
     </div>
@@ -591,14 +589,14 @@
   <div class="wrap">
     <div class="launch-heading">
       <div>
-        <p class="kicker kicker-light">OBSERVED EXECUTION · REFERENCE RECORD</p>
+        <p class="kicker kicker-light">IN PRACTICE</p>
         <h2 id="proofHeading">Watch Pi<br><span>use Decapod.</span></h2>
       </div>
-      <p>To inspect how Decapod operates in an end-to-end terminal run, watch the native Pi session call Decapod, inspect a rejected check, repair the source, pass fresh validation, and publish GitHub PR #7.</p>
+      <p>One prompt, zero follow-ups: watch an agent hit a failed check, fix the bug in its worktree, pass validation, and open a pull request.</p>
     </div>
 
     <div class="launch-player proof-player">
-      <video id="proofVideo" controls playsinline preload="none" poster="assets/decapod-proof-poster.png" aria-label="Pi and Decapod terminal execution recording" aria-describedby="proofDescription">
+      <video id="proofVideo" controls playsinline preload="none" poster="assets/decapod-proof-poster.png" aria-label="Pi and Decapod terminal execution recording">
         <source src="assets/decapod-proof.mp4" type="video/mp4">
         <track kind="captions" src="assets/decapod-proof.vtt" srclang="en" label="English">
         <p><a href="assets/decapod-proof.mp4">Download the session recording</a>.</p>
@@ -612,11 +610,9 @@
     </nav>
 
     <div class="launch-foot">
-      <p id="proofDescription">Selected moments from historical session <code>pi-1758-tui-06</code> (Pi 0.73.1 + Decapod 0.148.8) at original tool speed.</p>
-      <nav aria-label="Inspect evaluation material">
-        <a href="proof.html#case-study">Engineering case study →</a>
-        <a href="proof.html#recorded-run">Evaluation method &amp; artifacts →</a>
-        <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/7" target="_blank" rel="noopener noreferrer">View GitHub PR #7 ↗</a>
+      <nav aria-label="Inspect proof record">
+        <a href="proof.html#case-study">Open Proof page →</a>
+        <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/7" target="_blank" rel="noopener noreferrer">GitHub PR #7 ↗</a>
       </nav>
     </div>
   </div>
@@ -643,9 +639,9 @@
     <span class="footer-copy">© <span id="year">2026</span> Decapod Labs</span>
     <div class="footer-links">
       <a href="https://decapodlabs.ai/decapod/">Docs →</a>
-      <a href="/proof.html">Evaluation</a>
+      <a href="/proof.html">Proof</a>
+      <a href="/research/index.html">Research</a>
       <a href="/trust/index.html">Trust &amp; Privacy →</a>
-      <a href="/writing/index.html">Writing</a>
       <a href="/clack/index.html">Clack</a>
       <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a href="/llms.txt">For agents</a>
