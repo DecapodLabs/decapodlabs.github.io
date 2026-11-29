@@ -199,6 +199,8 @@
     var memberCursor = null;
     var billingMemberCursor = null;
     var invitationCursor = null;
+    var contributorCursor = null;
+    var pendingContributorApproval = null;
     var createdInvitation = null;
     var limitsSnapshot = null;
     var usageObservation = createLoadingUsageObservation(null);
@@ -458,6 +460,8 @@
       memberCursor = null;
       billingMemberCursor = null;
       invitationCursor = null;
+      contributorCursor = null;
+      pendingContributorApproval = null;
       createdInvitation = null;
       limitsSnapshot = null;
       usageObservation = createLoadingUsageObservation({
@@ -476,6 +480,7 @@
       var clearTextIds = [
         "admin-active-org-slug", "admin-active-org-provider", "admin-orthogonality-summary",
         "admin-enroll-status", "admin-project-settings-status", "admin-seat-assign-status",
+        "admin-contributor-status", "admin-contributor-capacity",
         "admin-members-status", "admin-invitations-status", "admin-delegation-meta",
         "admin-delegation-status", "admin-template-status", "admin-overage-receipt",
         "admin-overage-save-status", "admin-limit-save-status", "admin-billing-detail",
@@ -486,7 +491,7 @@
         if (el) el.textContent = "";
       }
       var clearValueIds = [
-        "admin-enroll-repo-input", "admin-invite-github-input", "admin-invite-recipient",
+        "admin-enroll-repo-input", "admin-invite-github-input", "admin-invite-recipient", "admin-contributor-login",
         "admin-delegate-member-select", "admin-recovery-contact-select", "admin-assign-member-select",
         "admin-settings-project-name", "admin-limit-cap"
       ];
@@ -497,6 +502,7 @@
 
       var listIds = [
         "admin-repos-list", "admin-overview-alerts", "admin-members-list",
+        "admin-contributor-list", "admin-contributor-project",
         "admin-invitations-list", "admin-delegation-list", "admin-delegation-invites-list",
         "admin-template-audit-list", "admin-resource-cards", "admin-resource-alerts",
         "admin-devices-list", "admin-assign-project-select", "admin-assign-member-select",
@@ -1326,6 +1332,8 @@
       var settingsSelect = byId("admin-settings-project-select");
       var settingsName = byId("admin-settings-project-name");
       var assignSelect = byId("admin-assign-project-select");
+      var contributorSelect = byId("admin-contributor-project");
+      var contributorProject = contributorSelect ? contributorSelect.value : "";
       var bindProjSelect = byId("admin-bind-project-select");
       var bindResSelect = byId("admin-bind-reservation-select");
       var policyProjSelect = byId("admin-policy-project-select");
@@ -1335,6 +1343,7 @@
       tbody.replaceChildren();
       if (settingsSelect) settingsSelect.replaceChildren();
       if (assignSelect) assignSelect.replaceChildren();
+      if (contributorSelect) contributorSelect.replaceChildren();
       if (bindProjSelect) bindProjSelect.replaceChildren();
       if (policyProjSelect) policyProjSelect.replaceChildren();
       if (emptyNote) emptyNote.hidden = orgProjects.length > 0;
@@ -1419,6 +1428,12 @@
           aOpt.textContent = proj.name || proj.project_id;
           assignSelect.appendChild(aOpt);
         }
+        if (contributorSelect) {
+          var contributorOption = doc.createElement("option");
+          contributorOption.value = proj.project_id;
+          contributorOption.textContent = proj.name || proj.project_id;
+          contributorSelect.appendChild(contributorOption);
+        }
         if (bindProjSelect) {
           var bpOpt = doc.createElement("option");
           bpOpt.value = proj.project_id;
@@ -1431,6 +1446,9 @@
           ppOpt.textContent = proj.name || proj.project_id;
           policyProjSelect.appendChild(ppOpt);
         }
+      }
+      if (contributorSelect && orgProjects.some(function (p) { return p.project_id === contributorProject; })) {
+        contributorSelect.value = contributorProject;
       }
       if (settingsName) {
         var selectedProj = orgProjects.find(function (p) {
@@ -1456,6 +1474,11 @@
         var el = byId(alwaysAdminIds[i]);
         if (el) el.disabled = !allowed || isBusy;
       }
+
+      ["admin-contributor-project", "admin-contributor-login", "admin-approve-contributor", "admin-more-contributors"].forEach(function (id) {
+        var control = byId(id);
+        if (control) control.disabled = !allowed || isBusy || !hasRepos;
+      });
 
       var hasDestOrgs = adminOrgs.some(function (o) { return activeOrg && o.cloud_org_id !== activeOrg.cloud_org_id; });
       var exportBtn = byId("admin-export-template-btn");
@@ -1911,6 +1934,66 @@
           return;
         }
         if (statusEl) statusEl.textContent = "Members could not be loaded right now.";
+      }
+    }
+
+    async function loadContributorApprovals(ctx, after) {
+      var select = byId("admin-contributor-project");
+      var list = byId("admin-contributor-list");
+      var capacity = byId("admin-contributor-capacity");
+      var more = byId("admin-more-contributors");
+      if (!select || !list || !select.value || !isActiveContext(ctx)) return;
+      var projectId = select.value;
+      if (!after) {
+        contributorCursor = null;
+        list.replaceChildren();
+        if (capacity) capacity.textContent = "Loading approvals…";
+        if (more) more.hidden = true;
+      }
+      try {
+        var request = { operation: "list", organization_id: ctx.orgId, project_id: projectId };
+        if (after) request.after = after;
+        var body = await edgePost("contributor-approvals", request, orgReqOpts(ctx));
+        if (!isActiveContext(ctx) || select.value !== projectId) return;
+        if (body.project_id !== projectId || !Array.isArray(body.approvals)) throw new Error("invalid_response");
+        var labels = { pending: "Reserved · waiting for GitHub sign-in", assigned: "Assigned", revoked: "Revoked", capacity_blocked: "Capacity unavailable" };
+        body.approvals.forEach(function (entry) {
+          if (!flow.UUID_PATTERN.test(entry.approval_id || "") || typeof entry.github_login !== "string" ||
+              !Object.prototype.hasOwnProperty.call(labels, entry.status)) return;
+          var row = doc.createElement("li");
+          var label = doc.createElement("span");
+          label.textContent = "@" + entry.github_login + " · " + labels[entry.status];
+          row.appendChild(label);
+          if (entry.status !== "revoked") {
+            var revoke = doc.createElement("button");
+            revoke.type = "button";
+            revoke.className = "ds-btn ds-btn-danger";
+            revoke.textContent = "Revoke";
+            revoke.onclick = withOrgLock(async function (activeCtx) {
+              if (select.value !== projectId) return;
+              var confirmed = await requestConfirm("Revoke repository access",
+                "Remove access for @" + entry.github_login + " on " + resolveProjectLabel(projectId) + "?");
+              if (!confirmed || !isActiveContext(activeCtx) || select.value !== projectId) return;
+              await edgePost("contributor-approvals", {
+                operation: "revoke", organization_id: activeCtx.orgId, project_id: projectId, approval_id: entry.approval_id
+              }, orgReqOpts(activeCtx));
+              if (!isActiveContext(activeCtx) || select.value !== projectId) return;
+              var status = byId("admin-contributor-status");
+              if (status) status.textContent = "Repository approval revoked.";
+              await loadContributorApprovals(activeCtx);
+            });
+            row.appendChild(revoke);
+          }
+          list.appendChild(row);
+        });
+        if (capacity) capacity.textContent = body.capacity > 0
+          ? body.assigned + " assigned · " + body.reserved + " reserved · " + Math.max(0, body.capacity - body.assigned - body.reserved) + " available"
+          : "No purchased capacity is available for this repository.";
+        contributorCursor = flow.UUID_PATTERN.test(body.next || "") ? body.next : null;
+        if (more) more.hidden = !contributorCursor;
+      } catch (error) {
+        if (!isActiveContext(ctx) || select.value !== projectId || (error && error.name === "AbortError")) return;
+        if (capacity) capacity.textContent = "Repository approvals could not be loaded.";
       }
     }
 
@@ -2568,6 +2651,7 @@
         loadBillingSection(ctx),
         loadMembers(ctx),
         loadInvitations(ctx),
+        loadContributorApprovals(ctx),
         loadAdminDelegation(ctx),
         loadPolicyTemplates(ctx),
         loadRecoverySection(ctx),
@@ -3070,6 +3154,49 @@
           await refreshActiveOrganization();
         });
       }
+
+      var contributorSelect = byId("admin-contributor-project");
+      var contributorStatus = byId("admin-contributor-status");
+      var approveContributor = byId("admin-approve-contributor");
+      var moreContributors = byId("admin-more-contributors");
+      if (contributorSelect) contributorSelect.onchange = withOrgLock(function (ctx) {
+        if (contributorStatus) contributorStatus.textContent = "";
+        return loadContributorApprovals(ctx);
+      });
+      if (moreContributors) moreContributors.onclick = withOrgLock(function (ctx) {
+        if (contributorCursor) return loadContributorApprovals(ctx, contributorCursor);
+      });
+      if (approveContributor) approveContributor.onclick = withOrgLock(async function (ctx) {
+        var input = byId("admin-contributor-login");
+        var login = input ? input.value.trim().replace(/^@/, "") : "";
+        var projectId = contributorSelect ? contributorSelect.value : "";
+        if (!projectId || !/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(login)) {
+          if (contributorStatus) contributorStatus.textContent = "Select a repository and enter a valid GitHub username.";
+          return;
+        }
+        var confirmed = await requestConfirm("Approve repository access",
+          "Reserve one purchased seat for @" + login + " on " + resolveProjectLabel(projectId) + "?");
+        if (!confirmed || !isActiveContext(ctx) || contributorSelect.value !== projectId) return;
+        if (!pendingContributorApproval || pendingContributorApproval.projectId !== projectId || pendingContributorApproval.login !== login) {
+          pendingContributorApproval = { projectId: projectId, login: login, requestId: makeRequestId() };
+        }
+        var request = {
+          operation: "approve", organization_id: ctx.orgId, project_id: projectId, github_login: login,
+          request_id: pendingContributorApproval.requestId
+        };
+        if (inMemoryProviderToken) request.provider_token = inMemoryProviderToken;
+        var body = await edgePost("contributor-approvals", request, orgReqOpts(ctx));
+        if (!isActiveContext(ctx) || contributorSelect.value !== projectId) return;
+        pendingContributorApproval = null;
+        if (contributorStatus) contributorStatus.textContent = {
+          pending: "Approval reserved. Access activates when the contributor signs in with GitHub.",
+          assigned: "Repository access is assigned.",
+          capacity_blocked: "No purchased seat is available to reserve.",
+          revoked: "This approval was revoked. Submit a new approval to restore access."
+        }[body.status] || "Approval could not be confirmed.";
+        if (input && ["pending", "assigned"].includes(body.status)) input.value = "";
+        await loadContributorApprovals(ctx);
+      });
 
       var assignBtn = byId("admin-assign-seat-btn");
       if (assignBtn) {

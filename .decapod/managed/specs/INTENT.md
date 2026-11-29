@@ -1,5 +1,9 @@
 # Intent
 
+## Shared Cloud Contributor Bundle and `/clack/` Header Wordmark (`20261128-cloud-team`)
+
+Publish the signed Propodus Cloud web bundle built from merged `DecapodLabs/propodus` `main` `94af9997` (PR #291: per-repository GitHub contributor approval in Admin) with `asset_release = "20261128-cloud-team"` and `source_clean: true`. The bundle keeps `/pricing` and `/pricing.html` as `noindex,nofollow` redirect shells to `/` with no `$50`/`$552` figures while Stripe recovery (`DecapodLabs/propodus#293`) is pending, and keeps zero em-dashes. The dark `#081d25` `/clack/` header now uses the same cream-on-transparent `logo-b.png?v=20261127-uplift` wordmark as the `/clack/` footer.
+
 ## Public search and agent discovery
 
 Make the public website and documentation discoverable at the canonical `https://decapodlabs.ai` origin. Website-owned marketing pages supply descriptive titles, canonical links, social metadata, and a concise `/llms.txt` index; `/sitemap.xml` lists canonical public entrypoints. Account and transaction routes remain excluded from cooperative crawling, while existing noindex metadata and server authorization retain their separate roles. These surfaces make existing public information easier to find without changing product claims, UI behavior, hosted authority, or promising search rankings.
@@ -133,7 +137,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2`
+- Repository signal fingerprint: `625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

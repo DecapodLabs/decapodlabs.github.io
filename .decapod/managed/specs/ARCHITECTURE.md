@@ -1,5 +1,9 @@
 # Architecture
 
+## Cloud bundle ingestion (`20261128-cloud-team`)
+
+The 16 files listed in `cloud-app-manifest.json` (`cloud-flow.js`, `shared/commercial-ui.css`, `assets/fonts/*`, `pricing.html`, `pricing/index.html`, `pricing.{css,js}`, `signup/*`, `admin/*`, `404.html`) are copied verbatim from `node portal/build-cloud-web.mjs` output of Propodus `94af9997` and verified with `verify-cloud-web-publication.mjs --dir .`. `tests/publication_provenance_test.ts` pins `asset_release === '20261128-cloud-team'`. `clack/index.html` header `.brand` now references `/assets/logo-b.png?v=20261127-uplift`; the in-page lazy `logo-c.png` illustration and site-wide styles are unchanged.
+
 ## Static search and agent discovery
 
 `robots.txt` (disallowing `/pricing*`, `/offerings.html`, `/writing`, and authenticated routes), `sitemap.xml` (with `<lastmod>2026-11-28</lastmod>` across all 7 canonical public entrypoints including `/research/`, with `/pricing` and `/writing/` excluded), and `llms.txt` (linking `/research/` and `https://decapodlabs.ai/decapod/concepts/convergence.html`) are static GitHub Pages assets. Website-owned HTML (`index.html`, `research/index.html`, `clack/index.html`, `tecr.html`, `proof.html`, `trust/index.html`, `offerings.html`, plus `writing/index.html` redirecting to `/research/index.html`) pins `?v=20261128-research`, shares the 8-item single-row `<nav class="nav-links">` (`Architecture`, `Features`, `Showcase`, `Thesis`, `Proof`, `Research`, `Docs`, `Clack`), uses `https://decapodlabs.ai` canonical/social metadata (`og:locale=en_US`, OpenGraph, Twitter Cards, `rel="describedby"` + `rel="alternate"` `/llms.txt`), and embeds valid `application/ld+json` schemas (`Organization`, `WebSite`, `SoftwareApplication` for Decapod & Clack, `VideoObject`, `CollectionPage` on `/research/`, `TechArticle`, and `WebPage`) without fabricated reviews, performance claims, or a search action. `index.html` opens directly into `Metacognition for coding agents.` with `.hero-loop`, renames `#research` to `#thesis` (preserving `#research` alias), strips forensic boilerplate from `#proofs` while keeping `check-launch.ts` invariants, and `styles.css` styles `.research-*` layouts cleanly across `1440×900` and `390×844` (`0px` overflow).
@@ -132,7 +136,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2`
+- Repository signal fingerprint: `625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

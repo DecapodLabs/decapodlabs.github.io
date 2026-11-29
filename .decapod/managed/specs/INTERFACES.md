@@ -1,5 +1,10 @@
 # Interfaces
 
+## Cloud bundle release contract (`20261128-cloud-team`)
+
+- `GET /cloud-app-manifest.json` reports `asset_release: "20261128-cloud-team"`, `source_revision: "94af9997982574b663944a19a79f1028c50b3ea0"` and `source_clean: true`; every bundled HTML entrypoint carries `decapod-asset-release="20261128-cloud-team"` and matching `?v=` queries.
+- `GET /admin/` exposes the Repositories tab GitHub contributor approval controls from PR #291; `GET /pricing` and `GET /pricing.html` remain `noindex,nofollow` meta-refresh shells to `/`.
+
 ## Public discovery, editorial & bundle interfaces (`?v=20261128-noslop`, `20261128-no-slop`)
 
 - `GET /robots.txt` publishes cooperative crawl exclusions for account/authentication/transaction paths plus `/pricing`, `/pricing.html`, `/offerings.html`, and `/writing`, alongside absolute sitemap URLs (`/sitemap.xml` and `/decapod/sitemap.xml`).
@@ -152,7 +157,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2`
+- Repository signal fingerprint: `625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
