@@ -1126,14 +1126,14 @@
           var until = typeof b.paid_until === "string" && Number.isFinite(Date.parse(b.paid_until))
             ? " · through " + new Date(b.paid_until).toISOString().slice(0, 10)
             : "";
-          subMetaEl.textContent = b.risk_hold ? "Billing hold active — open Billing" : (cadLabel + until);
+          subMetaEl.textContent = b.risk_hold ? "Billing hold active. Open Billing to resolve." : (cadLabel + until);
         }
         if (seatsValEl) seatsValEl.textContent = totalCap > 0 ? (totalAssigned + " / " + totalCap) : "0";
         if (seatsMetaEl) seatsMetaEl.textContent = totalCap > 0 ? (availSeats + " unassigned seats available") : "Purchase seats to enable repo access";
       } else if (!billingSectionLoaded) {
         if (subValEl) subValEl.textContent = "Loading…";
         if (subMetaEl) subMetaEl.textContent = "Checking subscription status…";
-        if (seatsValEl) seatsValEl.textContent = "—";
+        if (seatsValEl) seatsValEl.textContent = "-";
       } else {
         if (subValEl) subValEl.textContent = billingReady ? "No plan" : "Unavailable";
         if (subMetaEl) subMetaEl.textContent = billingReady ? "No active subscription" : "Billing disabled on this environment";
@@ -1172,13 +1172,13 @@
           if (usageMetaEl) usageMetaEl.textContent = "Thresholds triggered in Usage";
         } else {
           if (usageValEl) usageValEl.textContent = obs.breachedCount + " limit reached";
-          if (usageMetaEl) usageMetaEl.textContent = "Threshold exceeded (alert dismissed) — check Usage";
+          if (usageMetaEl) usageMetaEl.textContent = "Threshold exceeded (alert dismissed). Check Usage.";
         }
         applyKpiTone(usageValEl, "is-warning");
       } else if (obs.state === "stale") {
         if (usageValEl) usageValEl.textContent = "Stale";
         applyKpiTone(usageValEl, "is-warning");
-        if (usageMetaEl) usageMetaEl.textContent = "Usage snapshot out of date — refresh in Usage";
+        if (usageMetaEl) usageMetaEl.textContent = "Usage snapshot out of date. Refresh in Usage.";
       } else if (obs.state === "unavailable") {
         if (usageValEl) usageValEl.textContent = "Unavailable";
         applyKpiTone(usageValEl, obs.reason === "empty_metrics" ? "is-muted" : "is-danger");
@@ -1186,8 +1186,8 @@
           usageMetaEl.textContent = obs.reason === "empty_metrics"
             ? "No measured usage metrics reported yet"
             : (obs.reason === "invalid_payload"
-              ? "Usage payload invalid — refresh in Usage"
-              : "Usage telemetry unavailable — check Usage");
+              ? "Usage payload invalid. Refresh in Usage."
+              : "Usage telemetry unavailable. Check Usage.");
         }
       } else {
         if (usageValEl) usageValEl.textContent = "Checking…";
@@ -1201,15 +1201,15 @@
         overviewAlerts.replaceChildren();
         var items = [];
         if (billingStateSnapshot && billingStateSnapshot.risk_hold) {
-          items.push("Billing payment issue — resolve in Billing portal.");
+          items.push("Billing payment issue. Resolve in the Billing portal.");
         }
         if (pendingBillingOrder && pendingBillingOrder.order_id) {
           items.push("Pending subscription update (" + (pendingBillingOrder.status || "in progress") + ").");
         }
         if (obs.state === "unavailable" && obs.reason !== "empty_metrics") {
-          items.push("Usage telemetry unavailable — metrics could not be verified. Open Usage to retry.");
+          items.push("Usage telemetry unavailable: metrics could not be verified. Open Usage to retry.");
         } else if (obs.state === "stale") {
-          items.push("Usage observation is stale — refresh metrics in Usage before relying on capacity status.");
+          items.push("Usage observation is stale. Refresh metrics in Usage before relying on capacity status.");
         } else if (obs.state === "action_needed" && activeAlerts.length === 0 && obs.breachedCount > 0) {
           items.push("Usage threshold exceeded on " + obs.breachedCount + " metric" + (obs.breachedCount === 1 ? "" : "s") + " (alert dismissed).");
         }
@@ -1221,7 +1221,7 @@
           alertsEmpty.hidden = true;
         } else if (showAllClear) {
           alertsEmpty.hidden = false;
-          alertsEmpty.textContent = "All clear — no active alerts";
+          alertsEmpty.textContent = "All clear. No active alerts.";
           if (alertsEmpty.classList) alertsEmpty.classList.add("admin-all-clear");
         } else if (obs.state === "loading") {
           alertsEmpty.hidden = false;
@@ -1393,7 +1393,7 @@
           });
           tdContributors.textContent = names.join(", ");
         } else {
-          tdContributors.textContent = capEntry && capEntry.capacity > 0 ? "Unassigned (" + capEntry.capacity + " free)" : "—";
+          tdContributors.textContent = capEntry && capEntry.capacity > 0 ? "Unassigned (" + capEntry.capacity + " free)" : "None";
         }
         var tdAccess = doc.createElement("td");
         var pill = doc.createElement("span");
@@ -1590,11 +1590,11 @@
         if (obs.state === "unavailable" && obs.reason !== "empty_metrics") {
           alertsEmpty.textContent = "Usage alerts cannot be verified while telemetry is unavailable.";
         } else if (obs.state === "stale") {
-          alertsEmpty.textContent = "Usage metrics are stale — refresh usage to verify alert status.";
+          alertsEmpty.textContent = "Usage metrics are stale. Refresh usage to verify alert status.";
         } else if (obs.state === "action_needed" && obs.activeAlertsCount === 0 && obs.breachedCount > 0) {
           alertsEmpty.textContent = "Alert dismissed, but " + obs.breachedCount + " metric" + (obs.breachedCount === 1 ? " remains" : "s remain") + " above threshold.";
         } else if (obs.state === "measured_healthy") {
-          alertsEmpty.textContent = "All clear — no active resource alerts.";
+          alertsEmpty.textContent = "All clear. No active resource alerts.";
         } else if (obs.state === "loading") {
           alertsEmpty.textContent = "Checking usage alerts…";
         } else {
@@ -1614,7 +1614,7 @@
         var alertsInvalid = byId("admin-resource-alerts");
         if (alertsInvalid) alertsInvalid.replaceChildren();
         var statusInvalid = byId("admin-overage-status");
-        if (statusInvalid) statusInvalid.textContent = "Usage observation invalid — metrics could not be verified.";
+        if (statusInvalid) statusInvalid.textContent = "Usage observation invalid: metrics could not be verified.";
         renderUsageStateIndicators(obs);
         renderOverviewSection();
         return;
@@ -1636,9 +1636,9 @@
         if (!active) {
           statusEl.textContent = "Included capacity protection active · Paid overages disabled ($0 exposure)";
         } else if (capStatus === "overage_cap_exhausted") {
-          statusEl.textContent = "Paid overages active — monthly cap reached (" + formatCents(spentCents) + " / " + formatCents(capCents) + ")";
+          statusEl.textContent = "Paid overages active: monthly cap reached (" + formatCents(spentCents) + " / " + formatCents(capCents) + ")";
         } else if (capStatus === "warning") {
-          statusEl.textContent = "Paid overages active — 80%+ cap warning (" + formatCents(spentCents) + " / " + formatCents(capCents) + ")";
+          statusEl.textContent = "Paid overages active: 80%+ cap warning (" + formatCents(spentCents) + " / " + formatCents(capCents) + ")";
         } else {
           statusEl.textContent = "Paid overages active · Monthly cap " + formatCents(capCents) + " (" + formatCents(spentCents) + " used)";
         }
@@ -2224,7 +2224,7 @@
         var cadenceLabel = state.cadence === "year" ? "Annual" : state.cadence === "month" ? "Monthly" : "None";
         var untilLabel = typeof state.paid_until === "string" && Number.isFinite(Date.parse(state.paid_until))
           ? new Date(state.paid_until).toISOString().slice(0, 10)
-          : "—";
+          : "Not set";
         if (statusEl) {
           statusEl.textContent = state.risk_hold
             ? "Action needed: open billing & invoices to resolve a payment issue."
@@ -2294,7 +2294,7 @@
               rTdValid.className = "ds-tabular";
               rTdValid.textContent = typeof rEntry.valid_until === "string" && Number.isFinite(Date.parse(rEntry.valid_until))
                 ? new Date(rEntry.valid_until).toISOString().slice(0, 10)
-                : "—";
+                : "Not set";
               rTr.appendChild(rTdStatus);
               rTr.appendChild(rTdBound);
               rTr.appendChild(rTdSeats);
@@ -3056,7 +3056,7 @@
           var projId = sel ? sel.value : "";
           var newName = nameInput ? nameInput.value.trim() : "";
           if (!projId || !newName || newName.length > 200) {
-            if (statusEl) statusEl.textContent = "Select a repository and enter a display name (1–200 characters).";
+            if (statusEl) statusEl.textContent = "Select a repository and enter a display name (1 to 200 characters).";
             return;
           }
           var updated = await edgePost("account-register", {

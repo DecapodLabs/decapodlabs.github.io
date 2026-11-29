@@ -7,15 +7,15 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261128-hide-pricing">
+<meta name="decapod-asset-release" content="20261128-no-slop">
 <meta name="description" content="Manage your Decapod Cloud organization: repositories, contributor seats, team members, billing, usage thresholds, and device security.">
 <link rel="canonical" href="https://decapodlabs.ai/admin/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261128-hide-pricing">
-<link rel="stylesheet" href="/admin/admin.css?v=20261128-hide-pricing">
-<script src="/cloud-flow.js?v=20261128-hide-pricing" defer></script>
-<script src="/admin/admin.js?v=20261128-hide-pricing" defer></script>
-<title>Organization Admin — Decapod Cloud</title>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261128-no-slop">
+<link rel="stylesheet" href="/admin/admin.css?v=20261128-no-slop">
+<script src="/cloud-flow.js?v=20261128-no-slop" defer></script>
+<script src="/admin/admin.js?v=20261128-no-slop" defer></script>
+<title>Organization Admin · Decapod Cloud</title>
 </head>
 <body class="ds-body admin-page">
 <a class="ds-skip" href="#main">Skip to content</a>
@@ -80,15 +80,15 @@
       <ul class="admin-auth-highlights">
         <li>
           <span class="admin-highlight-dot" aria-hidden="true"></span>
-          <span><strong>Manage repos &amp; seats</strong> — Enroll repositories and assign contributor seats in seconds.</span>
+          <span><strong>Manage repos &amp; seats:</strong> Enroll repositories and assign contributor seats in seconds.</span>
         </li>
         <li>
           <span class="admin-highlight-dot" aria-hidden="true"></span>
-          <span><strong>Control teammate access</strong> — Invite teammates by GitHub username with manual or auto-claim access.</span>
+          <span><strong>Control teammate access:</strong> Invite teammates by GitHub username with manual or auto-claim access.</span>
         </li>
         <li>
           <span class="admin-highlight-dot" aria-hidden="true"></span>
-          <span><strong>Billing with $0 surprise overages</strong> — Clear usage meters and included-limit protection by default.</span>
+          <span><strong>Billing with $0 surprise overages:</strong> Clear usage meters and included-limit protection by default.</span>
         </li>
       </ul>
 
@@ -174,12 +174,12 @@
         <div class="kpi-grid">
           <article class="ds-card ds-card-compact kpi-card">
             <span class="kpi-label">Plan</span>
-            <strong class="kpi-value" id="overview-sub-status">—</strong>
+            <strong class="kpi-value" id="overview-sub-status">Not loaded</strong>
             <p class="kpi-meta" id="overview-sub-meta">Checking billing…</p>
           </article>
           <article class="ds-card ds-card-compact kpi-card">
             <span class="kpi-label">Active seats</span>
-            <strong class="kpi-value ds-tabular" id="overview-seats-value">—</strong>
+            <strong class="kpi-value ds-tabular" id="overview-seats-value">-</strong>
             <p class="kpi-meta" id="overview-seats-meta">Assigned vs purchased capacity</p>
           </article>
           <article class="ds-card ds-card-compact kpi-card">
@@ -217,7 +217,7 @@
             <h2 class="ds-section-title" id="overview-org-heading">Workspace details</h2>
             <p class="ds-subtitle" style="margin-bottom:12px">Your connected organization summary and current administrator role.</p>
             <dl class="ds-dl">
-              <div><dt>Organization</dt><dd id="admin-active-org-slug">—</dd></div>
+              <div><dt>Organization</dt><dd id="admin-active-org-slug">Not loaded</dd></div>
               <div><dt>Code host</dt><dd id="admin-active-org-provider">GitHub</dd></div>
               <div><dt>Your role</dt><dd id="admin-orthogonality-summary">Organization administrator</dd></div>
             </dl>
@@ -225,7 +225,7 @@
 
           <article class="ds-card" id="overview-alerts-card">
             <h2 class="ds-section-title">Attention &amp; alerts</h2>
-            <p class="ds-hint admin-all-clear" id="overview-alerts-empty" style="margin-top:10px">All clear — no active alerts</p>
+            <p class="ds-hint admin-all-clear" id="overview-alerts-empty" style="margin-top:10px">All clear. No active alerts.</p>
             <ul class="ds-list" id="admin-overview-alerts" style="margin-top:10px"></ul>
           </article>
         </div>
@@ -425,7 +425,7 @@
             <div>
               <div class="admin-title-badge-row">
                 <h2 class="ds-section-title">Subscription &amp; invoices</h2>
-                <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> $0 surprise overages — disabled by default</span>
+                <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> $0 surprise overages (disabled by default)</span>
               </div>
               <p class="ds-subtitle" id="admin-billing-status">Checking subscription status…</p>
             </div>
@@ -436,9 +436,9 @@
           </div>
 
           <dl class="ds-dl ds-tabular" id="admin-billing-meta-list" hidden style="margin-top:16px">
-            <div><dt>Plan cadence</dt><dd id="admin-billing-cadence">—</dd></div>
+            <div><dt>Plan cadence</dt><dd id="admin-billing-cadence">None</dd></div>
             <div><dt>Purchased seat capacity</dt><dd id="admin-billing-seats">0</dd></div>
-            <div><dt>Current period through</dt><dd id="admin-billing-renewal">—</dd></div>
+            <div><dt>Current period through</dt><dd id="admin-billing-renewal">Not set</dd></div>
             <div><dt>Paid resource overages</dt><dd>Disabled ($0 exposure)</dd></div>
           </dl>
 
@@ -483,10 +483,10 @@
                 <h2 class="ds-section-title">Usage &amp; included capacity</h2>
                 <span class="ds-badge" id="admin-usage-state-badge">Checking metrics…</span>
               </div>
-              <p class="ds-subtitle">Monthly utilization across your included capacity pools. Alerts notify early without automatic charges.</p>
+              <p class="ds-subtitle">Monthly usage across your included capacity pools. Alerts notify early with no automatic charges.</p>
             </div>
             <div class="admin-actions" style="margin-top:0">
-              <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> $0 surprise overages — disabled by default</span>
+              <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> $0 surprise overages (disabled by default)</span>
               <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-usage-refresh-btn">Refresh usage</button>
             </div>
           </div>
@@ -507,7 +507,7 @@
         <div class="admin-two-col">
           <article class="ds-card ds-card-compact">
             <h3 class="billing-subhead">Active usage alerts</h3>
-            <p class="ds-hint" id="admin-alerts-empty" style="margin-top:4px">All clear — no active resource alerts.</p>
+            <p class="ds-hint" id="admin-alerts-empty" style="margin-top:4px">All clear. No active resource alerts.</p>
             <ul class="ds-list" id="admin-resource-alerts" style="margin-top:8px"></ul>
           </article>
 

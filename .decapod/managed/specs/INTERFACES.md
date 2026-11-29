@@ -1,12 +1,12 @@
 # Interfaces
 
-## Public discovery & navigation interfaces (`?v=20261128-research`)
+## Public discovery, editorial & bundle interfaces (`?v=20261128-noslop`, `20261128-no-slop`)
 
 - `GET /robots.txt` publishes cooperative crawl exclusions for account/authentication/transaction paths plus `/pricing`, `/pricing.html`, `/offerings.html`, and `/writing`, alongside absolute sitemap URLs (`/sitemap.xml` and `/decapod/sitemap.xml`).
 - `GET /sitemap.xml` returns 7 canonical HTTPS public entrypoints (`/`, `/clack/`, `/trust/`, `/research/`, `/tecr.html`, `/proof.html`, `/decapod/`) with `<lastmod>2026-11-28</lastmod>`, excluding `/pricing` and `/writing/`.
 - `GET /research/` (`research/index.html`) serves the dedicated Research & Writings hub (featured *Accountable Agentic Execution* 4-primitive summary & links, *The End of Continuous Rework* card -> `/tecr.html`, and 2×2 writings/studies grid) with `CollectionPage` JSON-LD and `/trust/index.html` footer verified by `tests/trust_privacy_contract_test.ts`. `GET /writing/` (`writing/index.html`) redirects cleanly (`noindex,follow`, `0; url=/research/index.html`).
 - Shared 8-item `<nav class="nav-links">` across all website pages: `Architecture` (`/#architecture`), `Features` (`/#features`), `Showcase` (`/#showcase`), `Thesis` (`/#thesis`, preserving `#research` alias), `Proof` (`/proof.html`), `Research` (`/research/index.html`), `Docs` (`https://decapodlabs.ai/decapod/`), and `Clack` (`/clack/index.html`), paired with matching footer links (`Docs →`, `Proof`, `Research`, `Trust & Privacy →`, `Clack`, `GitHub ↗`, `For agents`).
-- `GET /llms.txt` frames Decapod as metacognition and repo-native governance for AI coding agents, linking `/research/` and `https://decapodlabs.ai/decapod/concepts/convergence.html`. All 6 public pages expose valid schema.org `application/ld+json`, `og:locale=en_US`, Twitter Cards, and `?v=20261128-research` while preserving all Propodus `cloud-app-manifest.json` (`20261128-hide-pricing`) bytes untouched.
+- `GET /llms.txt` frames Decapod as metacognition and repo-native governance for AI coding agents, linking `/research/` and `https://decapodlabs.ai/decapod/concepts/convergence.html`. All 6 public pages expose valid schema.org `application/ld+json`, `og:locale=en_US`, Twitter Cards (`og:image:alt` and `twitter:image:alt` free of banned `harness` wording), and `?v=20261128-noslop`, alongside the signed `20261128-no-slop` Cloud bundle (`0f60f8c7824be7edcc9c53105b3e16900b8bb691`, `16/16` SHA-256 verified) and the deterministic zero-em-dash test in `tests/publication_provenance_test.ts`.
 
 ## Hidden `/pricing` Redirect & Published Cloud Bundle Manifest (`cloud-app-manifest.json`, `20261128-hide-pricing`)
 
@@ -152,7 +152,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731`
+- Repository signal fingerprint: `b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

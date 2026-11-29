@@ -21,6 +21,12 @@ Restore Decapod Labs' identity as an AI research and engineering organization an
 - **Technical Reference Reframing (`proof.html` & `trust/index.html`):** Present the historical `Pi 0.73.1 + Decapod 0.148.8` run as an Engineering Case Study & Evaluation Record (`Problem -> Mechanism -> Behavior -> Result -> Record` and `Evaluation Method & Findings`), preserving exact SHA-256 receipts, negative controls, and non-authoritative disclosures while retiring skeptic-facing pitch headings.
 - **Exploration Navigation & Design Docs (`docs/design-system/`):** Record the paragraph-level recovery inventory (`content-recovery-inventory.md`), corrected Lab positioning contract (`positioning-and-design-contract.md`), and neutral newcomer comprehension protocol (`first-use-research-script.md`, `0 external sessions run`, explicit Expert Review vs Untested Hypotheses labeling).
 
+## Zero Em-Dashes, `no-ai-slop` Editorial Polish & `20261128-no-slop` Bundle (November 28, 2026)
+
+Remove every em-dash across all public website and compiled Cloud surfaces, polish prose against `petergyang/no-ai-slop` editorial standards, and pin a deterministic regression gate so em-dashes never return:
+- **Zero Em-Dashes & Direct Prose (`index.html`, `research/index.html`, `proof.html`, `trust/index.html`, `clack/index.html`, `tecr.html`, `writing/index.html`, `offerings.html`, `main.js`, `llms.txt`, `README.md`, `?v=20261128-noslop`):** Rewrite all 41 non-Propodus em-dash sentences using periods, commas, parentheses, or colons (with `:` and `|` separators in document titles and JSON-LD names), keep `tecr.html` `<div class="letter-body">` 100% verbatim, remove banned slop terms (`harness`/`harnesses`, `usage beacon` -> `usage telemetry`), cut binary negative contrasts and decorative mid-sentence bolding, update `og:image:alt`/`twitter:image:alt` to `"Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof."`, and bump `?v=20261128-noslop` across all 8 non-Propodus HTML pages.
+- **Signed `20261128-no-slop` Cloud Bundle & Regression Test (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** Ingest the clean compiled Cloud bundle from `DecapodLabs/propodus@main` (`0f60f8c7824be7edcc9c53105b3e16900b8bb691`, `asset_release: 20261128-no-slop`, `source_clean: true`, `16/16` SHA-256 verified with zero em-dashes), update `tests/publication_provenance_test.ts` to assert `20261128-no-slop`, and add a deterministic Deno test scanning every `.html`, `.js`, `.css`, and `llms.txt` asset outside `evidence/` and `.decapod/` for zero em-dashes.
+
 ## Clean Homepage Copy, Dedicated `/research/` Page & `Proof` Header Link (`?v=20261128-research`) — November 28, 2026
 
 Refine homepage copy to remove pretentious badges and forensic boilerplate, elevate `Proof` into the shared top navigation, rename homepage `#research` to `Thesis` (`/#thesis`, keeping `#research` alias), and establish `/research/` (`research/index.html`) as Decapod Labs' dedicated Research & Writings hub:
@@ -127,7 +133,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dc59340e96813e6f2b0035d5e4ebdc126dd3ad230ff1ddfb0111ad3ef7c4c731`
+- Repository signal fingerprint: `b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

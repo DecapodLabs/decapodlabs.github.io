@@ -1,6 +1,6 @@
-# Decapod Labs — Official Website
+# Decapod Labs: Official Website
 
-This is the official Decapod Labs website—introducing agentic metacognition, the local-first Decapod governance kernel, [Research & Writings](https://decapodlabs.ai/research/), and [Clack for macOS](https://decapodlabs.ai/clack/)—published from the **organization-level** GitHub Pages repository:
+This is the official Decapod Labs website, covering agentic metacognition, the local-first Decapod governance kernel, [Research & Writings](https://decapodlabs.ai/research/), and [Clack for macOS](https://decapodlabs.ai/clack/). It is published from the organization-level GitHub Pages repository:
 
 **https://decapodlabs.ai/**
 

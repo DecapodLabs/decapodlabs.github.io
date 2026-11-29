@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches signed cloud-app-manifest.json dig
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(typeof manifest.asset_release === 'string' && manifest.asset_release === '20261128-hide-pricing', 'manifest asset_release');
+  assert(typeof manifest.asset_release === 'string' && manifest.asset_release === '20261128-no-slop', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -73,4 +73,32 @@ Deno.test('Published Cloud web bundle matches signed cloud-app-manifest.json dig
     }
     assert(!exists, `internal operational artifact must stay removed from public repo: ${removedInternalPath}`);
   }
+});
+
+Deno.test('Zero em-dashes across all published website HTML, JS, CSS, and llms.txt assets', async () => {
+  const emDashPattern = /—|&mdash;|&#8212;|&#x2014;|\\u2014/i;
+  const targets: string[] = [];
+  async function walk(dir: string) {
+    for await (const entry of Deno.readDir(dir)) {
+      if (entry.name === '.git' || entry.name === '.decapod' || entry.name === 'node_modules' || entry.name === 'evidence') {
+        continue;
+      }
+      const rel = dir === '.' ? entry.name : `${dir}/${entry.name}`;
+      if (entry.isDirectory) {
+        await walk(rel);
+      } else if (entry.isFile && (/\.(?:html|js|css)$/.test(entry.name) || rel === 'llms.txt')) {
+        targets.push(rel);
+      }
+    }
+  }
+  await walk('.');
+  assert(targets.length >= 15, `expected >= 15 website assets to scan, found ${targets.length}`);
+  const hits: string[] = [];
+  for (const rel of targets.sort()) {
+    const text = await Deno.readTextFile(rel);
+    if (emDashPattern.test(text)) {
+      hits.push(rel);
+    }
+  }
+  assert(hits.length === 0, `em-dash found in website assets: ${hits.join(', ')}`);
 });
