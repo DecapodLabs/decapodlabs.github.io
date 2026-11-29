@@ -1,18 +1,19 @@
 # Decapod Labs
 
-> Decapod Labs builds infrastructure for autonomous engineering. Decapod is a local-first governance kernel existing coding agents call for durable project knowledge, ownership, authority checks, and delivery.
+> Decapod Labs builds metacognition and repo-native governance for AI coding agents. Decapod is a local-first, daemonless governance kernel existing coding agents call for pre-inference orientation, bounded reflection, living specifications, Git worktree custody, and commit-bound proof.
 
-A person delegates an outcome in ordinary language. The agent resolves relevant knowledge and constraints, coordinates changes, recovers from ordinary failures, and delivers under existing authority. Decapod runs on demand and preserves the decisions, work state, and evidence that subsequent sessions need. Decapod Local is free and works without signup. Decapod Cloud provides an optional shared service for teams. Current commands and their contracts are available from the installed binary through `decapod docs ingest`.
+A person delegates an outcome in ordinary language. At every decision boundary, the coding agent invokes Decapod to orient intent, reflect on assumptions against the Constitution and living specs, coordinate changes inside isolated Git worktrees, recover from ordinary failures, and deliver under existing repository authority. Decapod Local is free forever and works offline without signup. Decapod Cloud provides an optional shared team workspace for multi-agent custody. Current commands and contracts are available from the installed binary through `decapod docs ingest`.
 
-This index covers public product information and documentation. Authenticated account, organization, billing, and repository data are outside its scope. The linked pages are the current sources for product details and limitations.
+This index covers public product information, research, and documentation. Authenticated account, organization, billing, and repository data are outside its scope. The linked pages are the current sources for product details and limitations.
 
 ## Start here
 
-- [Decapod Labs](https://decapodlabs.ai/): Product overview, capabilities, and examples of governed agent work.
+- [Decapod Labs](https://decapodlabs.ai/): Metacognition for coding agents—product overview, 14 kernel capabilities, Clack showcase, and research.
 - [Documentation](https://decapodlabs.ai/decapod/): Public Decapod documentation and chapter index.
 - [Documentation agent index](https://decapodlabs.ai/decapod/llms.txt): Full chapter-level Markdown navigation index generated from the Decapod mdBook.
 - [Quickstart](https://decapodlabs.ai/decapod/quickstart.html): Install Decapod and initialize a repository.
-- [Mental model](https://decapodlabs.ai/decapod/mental-model.html): The relationship between agents, repository state, and governance.
+- [Closed-Loop Metacognitive Governance](https://decapodlabs.ai/decapod/concepts/convergence.html): How Decapod operationalizes decision-time reflection, orientation, and proof for coding agents.
+- [Mental model](https://decapodlabs.ai/decapod/mental-model.html): The relationship between agents, repository state, and metacognitive governance.
 - [Agent-first architecture](https://decapodlabs.ai/decapod/concepts/agent-first.html): How coding agents invoke the kernel.
 - [CLI reference](https://decapodlabs.ai/decapod/reference/cli.html): Public command reference; consult the installed binary for version-matched contracts.
 - [Errors and recovery](https://decapodlabs.ai/decapod/reference/errors.html): Interpret failures and supported recovery paths.

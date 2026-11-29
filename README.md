@@ -1,6 +1,6 @@
 # Decapod Labs — Official Website
 
-This is the Decapod homepage and pricing preview, published from the **organization-level** GitHub Pages repository:
+This is the official Decapod Labs website—introducing agentic metacognition, the local-first Decapod governance kernel, [Writing & Announcements](https://decapodlabs.ai/writing/), and [Clack for macOS](https://decapodlabs.ai/clack/)—published from the **organization-level** GitHub Pages repository:
 
 **https://decapodlabs.ai/**
 
@@ -12,11 +12,7 @@ GitHub Pages: Settings → Pages → **Deploy from a branch** → **main** → *
 
 The canonical public domain is `https://decapodlabs.ai`, configured by `CNAME` on the organization-level GitHub Pages repository. The `decapodlabs.github.io` hostname remains the hosting origin and redirects to the custom domain.
 
-The [pricing page](https://decapodlabs.ai/pricing) presents both Decapod Local (`Free forever` offline governance kernel without signup) and Decapod Cloud (`$50`/contributor/repository/month, or `$552`/contributor/repository/year billed upfront with verified multi-seat/multi-repo volume tiers). The former `/offerings.html` path is a noindex redirect to `/pricing.html`.
-
-Commercial interactive application source, tests, and service orchestration are maintained outside this public repository; this repository publishes static site pages and compiled browser presentation bundles (`cloud-app-manifest.json`).
-
-The [Clack download page](https://decapodlabs.ai/clack/) links to the published Apple silicon DMG, its SHA-256 checksum, and release notes.
+Decapod Local is free forever and works offline without signup; commercial interactive application source, tests, and service orchestration are maintained outside this public repository while this repository publishes static marketing pages, [Writing & Announcements](https://decapodlabs.ai/writing/), the [Clack for macOS](https://decapodlabs.ai/clack/) download & gameplay showcase (linking to the published Apple silicon DMG, SHA-256 checksum, and release notes), and verified compiled browser presentation bundles (`cloud-app-manifest.json`).
 
 ## Local development
 
