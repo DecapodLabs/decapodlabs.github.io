@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6d471a0ab084d2956ba93604dfafac13257165ca",
+    "accepted_commit": "7c297267d7572d9b932bb02c50a077839abf7738",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,32 +21,33 @@
     }
   },
   "change": {
-    "id": "change_01M8JM6D1P2F1BFW1432XFQNKW",
-    "base_commit": "6d471a0ab084d2956ba93604dfafac13257165ca",
+    "id": "change_01M8JW9MSJAR7FGK4EQ7TVC85W",
+    "base_commit": "7c297267d7572d9b932bb02c50a077839abf7738",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:zero-em-dashes-no-slop-20261128": {
-      "statement": "All published HTML, JS, CSS, and llms.txt assets across decapodlabs.github.io (including the ingested 20261128-no-slop Propodus Cloud bundle @ 0f60f8c7824be7edcc9c53105b3e16900b8bb691) contain zero em-dashes, pass petergyang/no-ai-slop editorial polish with tecr.html letter-body verbatim, and enforce zero em-dashes via a deterministic Deno regression test",
-      "falsifier": "Any em-dash remains in any published website asset, any no-ai-slop banned word remains in non-Propodus prose, tecr.html letter-body changed, or any check-site/deno/manifest/CDP gate fails",
+    "claim:cloud-team-bundle": {
+      "statement": "The site serves the verified 16-file 20261128-cloud-team Propodus bundle from source 94af9997 with source_clean true, hidden /pricing redirect shells, zero em-dashes, and the logo-b wordmark in the /clack/ header.",
+      "falsifier": "verify-cloud-web-publication fails, publication_provenance_test or check-site fails, pricing pages expose figures or lose noindex redirect, or clack header still references logo-c.png.",
       "status": "supported",
       "proof_refs": [
-        "chrome-cdp:zero-em-dashes",
-        "deno test tests/",
-        "scripts/check-site.ts",
-        "verify-cloud-web-publication.mjs"
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-1-zero-em-dashes-no-slop",
-      "summary": "Rewrite all em-dashes with no-ai-slop editorial polish across decapodlabs.github.io (?v=20261128-noslop), ingest signed 20261128-no-slop Propodus bundle (0f60f8c7), add deterministic zero-em-dash Deno regression test, and update living specs",
-      "input_digest": "sha256:3f654f42a7bab15f309c2c1edf8256f5a2dacccb7c72169c1606f8769039bd4b"
+      "id": "chk-cloud-team-bundle",
+      "summary": "Ingest 20261128-cloud-team Propodus bundle from 94af9997 and use logo-b wordmark in /clack/ header",
+      "input_digest": "sha256:22a3662e2b806bf7e9e715ea62ce6c82bc6db826b3b87901abcf0a6d54fa37a5",
+      "proof_refs": [
+        "tests/publication_provenance_test.ts"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M8JM6D1P2F1BFW1432XFQNKW": {
+    "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -56,14 +57,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
+      "id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Eliminate em-dashes and apply no-ai-slop polish across decapodlabs.github.io (20261128-no-slop)",
-      "refined_intent": "Eliminate em-dashes and apply no-ai-slop polish across decapodlabs.github.io (20261128-no-slop)",
+      "raw_intent": "Sync 20261128-cloud-team signed Propodus bundle and polish /clack/ header wordmark",
+      "refined_intent": "Sync 20261128-cloud-team signed Propodus bundle and polish /clack/ header wordmark",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -76,65 +77,62 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Eliminate em-dashes and apply no-ai-slop polish across decapodlabs.github.io (20261128-no-slop)",
+      "intent": "Ingest the signed Propodus Cloud web bundle from merged main 94af9997 (PR 291) keeping hidden /pricing and zero em-dashes, and use the cream logo-b wordmark in the dark /clack/ header",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "deno test --allow-read --allow-run --allow-env tests/",
+        "deno run --allow-read --allow-run --allow-env scripts/check-site.ts"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 20261128-no-slop Propodus bundle (0f60f8c7824be7edcc9c53105b3e16900b8bb691), zero em-dashes, no-ai-slop polish (?v=20261128-noslop), and deterministic zero-em-dash Deno regression gate",
-          "reviewed_code_fingerprint": "b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2",
-          "spec_material_hash": "0504f1eca20b6fa4d287701d63a52359ba3b5a336324074ab4341fe31db45530"
+          "reason": "Documented 20261128-cloud-team bundle ingestion from Propodus 94af9997 and the clack header wordmark source change",
+          "reviewed_code_fingerprint": "625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a",
+          "spec_material_hash": "a0bf317c4e336f41a6aa05dfd00938685dd943a9931fe5dc35668a313146fa49"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented ?v=20261128-noslop static pages, updated og:image:alt/twitter:image:alt, 20261128-no-slop manifest provenance, and zero-em-dash test contract",
-          "reviewed_code_fingerprint": "b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2",
-          "spec_material_hash": "90525f6054430dbbc136e8217f3c68a7497180ded2cf57c251a8b519198e6509"
+          "reason": "Documented cloud-app-manifest 20261128-cloud-team release contract, admin contributor approval surface, and hidden pricing redirect",
+          "reviewed_code_fingerprint": "625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a",
+          "spec_material_hash": "24f3027eccd7a5ce407da4609c4167015a3f9e9cdf9c00ec5125c82240b6cfac"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary weakened: all 16/16 Propodus 20261128-no-slop SHA-256 digests verified, zero trackers or inline script changes, trust/index.html v1.0.1 disclosures and proof.html witnesses preserved",
-          "reviewed_code_fingerprint": "b5b7af61164eeba62ed24cc7dc3a505be8e8cdc8919c328c8e05e5b53f85e9f2",
+          "reason": "Bundle swap preserves zero inline scripts, no-referrer, noindex on pricing, and manifest-verified zero-secret files; no trust boundary or privacy disclosure changed",
+          "reviewed_code_fingerprint": "625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a",
           "spec_material_hash": "62bb344f61469fd3f75f5c09e37936d8b4912412b38d5593b58f2503a16f9d5a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Eliminate em-dashes and apply no-ai-slop polish across decapodlabs.github.io (20261128-no-slop)",
+      "title": "Sync 20261128-cloud-team Propodus bundle and /clack/ header wordmark",
       "todo_ids": [
-        "code_01m8jm5vtfbwy9kv"
+        "code_01m8jw94nt8kzpt2"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795923110Z"
+      "updated_at": "1795930096Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:844a174f86f0f0ffb591578478358ea1590d3017eb22044a11c2c853a2c80ed9",
+      "artifact_hash": "sha256:76d50f01b88ab44937a485bae860ac05b2a9f257ac26e8aa11d08cb7a6b6bba6",
       "checks": [
         {
-          "name": "check-site.ts",
+          "name": "bundle-verify",
           "status": "passed"
         },
         {
-          "name": "chrome-cdp-zero-em-dashes",
+          "name": "check-site",
           "status": "passed"
         },
         {
-          "name": "deno-tests-10-of-10",
-          "status": "passed"
-        },
-        {
-          "name": "verify-cloud-web-publication",
+          "name": "deno-tests",
           "status": "passed"
         }
       ],
@@ -143,20 +141,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
+            "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
+            "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8JM6D4KBJ03WV0DB4YGK294",
+            "detail": "trajectory:branch_01M8JW9MXWT8KDWEWHNW6N7B09",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
+            "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -165,38 +163,27 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8JM6D4KBJ03WV0DB4YGK294": {
+          "branch_01M8JW9MXWT8KDWEWHNW6N7B09": {
             "evidence_only": true,
-            "id": "branch_01M8JM6D4KBJ03WV0DB4YGK294",
-            "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
+            "id": "branch_01M8JW9MXWT8KDWEWHNW6N7B09",
+            "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "research/index.html",
-                  "proof.html",
-                  "trust/index.html",
-                  "clack/index.html",
-                  "tecr.html",
-                  "writing/index.html",
-                  "offerings.html",
-                  "main.js",
-                  "llms.txt",
-                  "README.md",
                   "cloud-app-manifest.json",
+                  "clack/index.html",
                   "tests/publication_provenance_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "16/16 Propodus 20261128-no-slop bundle verified (0f60f8c7); check-site.ts ok (126 assets, 25 fragments); deno test tests/ 10/10 passed including deterministic zero-em-dash scan; 0 banned words; 6/6 valid JSON-LD; Chrome CDP verified 0 rendered em-dashes, overflowX=0, jsErrors=0."
+                  "deno 10/10; check-site ok; verify-cloud-web-publication 16/16 for 20261128-cloud-team source 94af9997"
                 ],
                 "proof_refs": [
-                  "verify-cloud-web-publication",
-                  "check-site.ts",
-                  "deno-tests-10-of-10",
-                  "chrome-cdp-zero-em-dashes"
+                  "deno-tests",
+                  "check-site",
+                  "bundle-verify"
                 ],
                 "scope": [
                   "root"
@@ -211,27 +198,17 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "16/16 Propodus 20261128-no-slop bundle verified (0f60f8c7); check-site.ts ok (126 assets, 25 fragments); deno test tests/ 10/10 passed including deterministic zero-em-dash scan; 0 banned words; 6/6 valid JSON-LD; Chrome CDP verified 0 rendered em-dashes, overflowX=0, jsErrors=0."
+        "deno 10/10; check-site ok; verify-cloud-web-publication 16/16 for 20261128-cloud-team source 94af9997"
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8JM6D1P2F1BFW1432XFQNKW",
+      "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "README.md",
         "clack/index.html",
         "cloud-app-manifest.json",
-        "index.html",
-        "llms.txt",
-        "main.js",
-        "offerings.html",
-        "proof.html",
-        "research/index.html",
-        "tecr.html",
-        "tests/publication_provenance_test.ts",
-        "trust/index.html",
-        "writing/index.html"
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -239,10 +216,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8JM6D4KBJ03WV0DB4YGK294",
+      "run_id": "branch_01M8JW9MXWT8KDWEWHNW6N7B09",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8jm5vtfbwy9kv",
+      "task_id": "code_01m8jw94nt8kzpt2",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
