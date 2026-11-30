@@ -38,5 +38,6 @@ This index covers public product information, research, and documentation. Authe
 
 ## Optional
 
+- [The Work Must Tell the Truth](https://decapodlabs.ai/research/truth.html): A founder essay on claim-by-claim truth-seeking, testing against accepted intent, and correcting the work across agent sessions.
 - [The End of Continuous Rework](https://decapodlabs.ai/tecr.html): The founder's statement on intent and verifiable engineering outcomes.
 - [Decapod source](https://github.com/DecapodLabs/decapod): Public source code, releases, and issues.
