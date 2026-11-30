@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff9f0">
+<meta name="description" content="The Burden of Proof: a founder essay on coding agents testing their claims, correcting failed work, and carrying responsibility for verification.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="The Burden of Proof. | Decapod Labs">
+<meta property="og:description" content="When an AI coding agent says the job is finished, the burden of proof belongs to the agent. Decapod preserves the work, the failed evidence, and the checks.">
+<meta property="og:url" content="https://decapodlabs.ai/tbop.html">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://decapodlabs.ai/tbop.html">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261128-noslop">
+<link rel="stylesheet" href="/tecr.css?v=20261127-uplift">
+<title>The Burden of Proof. | Decapod Labs</title>
+
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
+<meta name="twitter:title" content="The Burden of Proof. | Decapod Labs">
+<meta name="twitter:description" content="The burden of proof belongs to the agent. Test claims against intent, repair failures, and preserve evidence across models and sessions.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://decapodlabs.ai/tbop.html#article",
+  "headline": "The Burden of Proof.",
+  "description": "Coding agents must carry the burden of verifying work against accepted intent, correcting failed claims, and preserving proof across sessions.",
+  "datePublished": "2026-11-29",
+  "inLanguage": "en-US",
+  "url": "https://decapodlabs.ai/tbop.html",
+  "image": "https://decapodlabs.ai/assets/social-preview.png",
+  "author": {
+    "@type": "Person",
+    "name": "Alex H. Raber"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
+</head>
+<body class="tecr-page site-footer-pinned">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-a.png" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <a href="/#showcase">Showcase</a>
+      <a href="/#thesis">Thesis</a>
+      <a href="/proof.html">Proof</a>
+      <a href="/research/index.html">Research</a>
+      <a href="https://decapodlabs.ai/decapod/">Docs</a>
+      <a href="/clack/index.html">Clack</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="main">
+  <article class="letter" aria-labelledby="letter-title">
+    <div class="letter-inner">
+      <a class="writing-back-link" href="/research/index.html">← Research</a>
+      <header class="letter-header">
+        <p class="letter-kicker">Decapod Labs Thesis · Essay</p>
+        <h1 id="letter-title">The Burden of Proof.</h1>
+        <p class="letter-date"><time datetime="2026-11-29">November 29, 2026</time></p>
+      </header>
+      <div class="letter-body">
+        <p>There's something absurd about an agent writing the code, writing the tests, running them, and then announcing that it did exactly what I asked. I've watched a green test suite used to defend work that plainly missed the request. Somehow, I'm supposed to discover the difference after the agent says it's finished.</p>
+        <p>When I hand an agent an engineering problem, the burden of proof goes with it. Check the original intent. Find a way the claimed result could be wrong. Run the relevant tests against the actual work. If a check fails, correct the code and try again. If the test only proves the agent's mistaken interpretation, challenge the test, too. I don't want to spend ten more prompts doing that work for it.</p>
+        <p>I'm building Decapod around that responsibility. The original request, accepted decisions, unresolved obligations, failed attempts, and verification evidence belong with the repository. Another model can pick up the work without inheriting the previous agent's conclusions as fact. A passing test from yesterday's commit doesn't certify today's changes, and a rewritten plan doesn't get to erase an inconvenient requirement.</p>
+        <p>Of course, an agent can still misunderstand me. It can write a perfectly good test for a perfectly wrong interpretation. Some things require observation, investigation, or a decision that belongs to a human. Decapod has to preserve those uncertainties while the agent works through everything it can reasonably establish. Claiming success without sufficient evidence should leave the work unfinished.</p>
+        <p>I started Decapod because I was tired of repeating myself and watching good engineering decisions unravel between sessions. I still want to be lazy with my prompts. I want to hand an agent a job, work on something else, and come back to something that holds up when I inspect it. The agent is welcome to be wrong along the way. It has to carry the burden of finding out.</p>
+      </div>
+      <footer class="letter-closing">
+        <p class="letter-signoff">Very Best,<br>
+        Alex H. Raber<br>
+        Founder, Decapod Labs</p>
+      </footer>
+      <aside class="letter-next" aria-label="Continue exploring Decapod">
+        <p>Explore the governance kernel, architecture, and evaluation record.</p>
+        <div class="letter-next-actions">
+          <a class="btn btn-dark" href="/#capabilities">Explore Capabilities</a>
+          <a class="btn btn-outline" href="/proof.html">Case Study &amp; Evaluation</a>
+          <a class="btn btn-outline" href="https://decapodlabs.ai/decapod/">Read Documentation →</a>
+        </div>
+      </aside>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261127-uplift" alt="Decapod Labs" width="420" height="140"></a>
+    <span class="footer-copy">© 2026 Decapod Labs</span>
+    <div class="footer-links">
+      <a href="https://decapodlabs.ai/decapod/">Docs →</a>
+      <a href="/proof.html">Proof</a>
+      <a href="/research/index.html">Research</a>
+      <a href="/trust/index.html">Trust &amp; Privacy →</a>
+      <a href="/clack/index.html">Clack</a>
+      <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="/llms.txt">For agents</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
