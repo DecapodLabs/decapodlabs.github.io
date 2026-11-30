@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="decapod-asset-release" content="20261128-cloud-team">
+  <meta name="decapod-flow-contract" content="1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src https://api.decapodlabs.ai; base-uri 'none'; form-action 'none'">
+  <title>Operations · Decapod Labs</title>
+  <link rel="stylesheet" href="./metrics.css">
+  <script type="module" src="./metrics.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Decapod Labs home"><span class="mark" aria-hidden="true"></span>DECAPOD LABS</a>
+    <span class="divider" aria-hidden="true"></span><span class="area">Operations</span>
+    <div class="topright"><span id="owner" class="owner" hidden><span class="dot"></span>@alexhraber</span><button id="signout" class="quiet" hidden>Sign out</button></div>
+  </header>
+  <main>
+    <section id="gate" class="gate">
+      <div class="gate-inner">
+        <div class="gate-mark" aria-hidden="true"></div>
+        <h1>Operations</h1>
+        <p>Sign in with GitHub to open the private metrics console.</p>
+        <button id="signin" class="primary">Continue with GitHub <span aria-hidden="true">↗</span></button>
+        <form id="mfa" hidden>
+          <label for="code">Authenticator code</label>
+          <div class="form-line"><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button class="primary" type="submit">Verify</button></div>
+        </form>
+        <p id="auth-status" role="status"></p>
+      </div>
+    </section>
+    <section id="dashboard" class="shell" hidden>
+      <aside class="sidebar">
+        <nav id="views" aria-label="Metrics views">
+          <button type="button" data-view="overview" aria-current="page"><span aria-hidden="true">◫</span> Overview</button>
+          <button type="button" data-view="edge"><span aria-hidden="true">⌁</span> Cloudflare</button>
+          <button type="button" data-view="database"><span aria-hidden="true">◉</span> Supabase</button>
+          <button type="button" data-view="tenant"><span aria-hidden="true">▤</span> Tenant databases</button>
+        </nav>
+        <div class="sidebar-foot"><span class="dot"></span> On demand</div>
+      </aside>
+      <div class="content">
+        <div class="page-head">
+          <div><h1 id="view-title">Overview</h1><p id="view-description">Traffic, capacity and database health.</p></div>
+          <div class="actions">
+            <div id="ranges" class="segments" aria-label="Time window">
+              <button data-hours="1" aria-pressed="false">1h</button><button data-hours="24" aria-pressed="true">24h</button><button data-hours="168" aria-pressed="false">7d</button>
+            </div>
+            <button id="refresh" class="outline"><span aria-hidden="true">↻</span> Refresh</button>
+          </div>
+        </div>
+        <form id="query" class="query">
+          <span class="query-icon" aria-hidden="true">⌕</span>
+          <label class="sr-only" for="prompt">Ask about metrics</label>
+          <input id="prompt" maxlength="240" placeholder="Ask about metrics, e.g. edge traffic over the last hour">
+          <button id="run" type="submit" class="primary">Run query <span aria-hidden="true">↵</span></button>
+        </form>
+        <div id="tenant-picker" class="tenant-picker" hidden>
+          <label for="tenant">Database</label>
+          <select id="tenant"></select>
+        </div>
+        <div class="status-line"><span id="query-status" role="status">Ready</span><time id="updated"></time></div>
+        <div id="results" aria-labelledby="view-title"></div>
+      </div>
+    </section>
+  </main>
+  <template id="tile-template"><article class="tile"><p class="tile-label"></p><strong></strong><small></small></article></template>
+  <template id="chart-template">
+    <article class="chart">
+      <header><div><h2></h2><p></p></div><span class="chart-source"></span></header>
+      <div class="chart-body"><canvas tabindex="0" role="img"></canvas><output class="tooltip" hidden></output></div>
+      <div class="chart-legend"></div>
+    </article>
+  </template>
+</body>
+</html>
