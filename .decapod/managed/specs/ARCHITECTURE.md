@@ -136,7 +136,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8`
+- Repository signal fingerprint: `22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -199,3 +199,7 @@ The `metrics/` browser assets are built in Propodus. The public website publishe
 ## Homepage coordination film
 
 The existing introductory film section renders `assets/decapod-two-agents.mp4` and its poster below the hero. Browser-native media controls provide playback, audio, seek, fullscreen, and captions at both narrow and wide widths. The previous film-specific JavaScript controller is removed. The published evidence file ties the illustration to observed CLI, RPC, native test, and GitHub outcomes.
+
+## Studio film presentation
+
+The homepage restores the original introduction, including its existing controls. The two-agent film uses a larger full-width section with a Clack poster, an explicit sound-on play control, and the browser's native playback controls. Its distinct media URLs keep prior published assets addressable. Starting the new film pauses the introduction, and audible introduction playback pauses the feature.

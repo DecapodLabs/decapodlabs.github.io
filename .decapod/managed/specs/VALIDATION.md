@@ -150,7 +150,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8`
+- Repository signal fingerprint: `22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -168,3 +168,7 @@ The final generated metrics stylesheet was checked at phone and desktop widths. 
 Inspect the encoded duration and audio track, compare the published asset digests with the evidence file, and check desktop and mobile playback, seeking, and captions. The underlying Signal run rejected conflicting custody, rejected completion without proof, failed the written test, validated the integrated commit, created and merged the exact pull request, and recorded historical completion.
 
 The homepage versions its changed stylesheet and script with the film release so previously cached playback code cannot mute the native player.
+
+## Two film playback proof
+
+Check that the original player and its source remain in place, that the wider Studio film opens with audible playback from its own control, and that the two films do not play audio over one another. Verify the encoded 1080p master, original stereo audio, caption track, evidence digests, and both desktop and phone layouts.
