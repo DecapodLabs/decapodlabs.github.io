@@ -166,3 +166,5 @@ The final generated metrics stylesheet was checked at phone and desktop widths. 
 ## Coordination film verification
 
 Inspect the encoded duration and audio track, compare the published asset digests with the evidence file, and check desktop and mobile playback, seeking, and captions. The underlying Signal run rejected conflicting custody, rejected completion without proof, failed the written test, validated the integrated commit, created and merged the exact pull request, and recorded historical completion.
+
+The homepage versions its changed stylesheet and script with the film release so previously cached playback code cannot mute the native player.
