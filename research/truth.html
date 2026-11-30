@@ -3,119 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff9f0">
-<meta name="description" content="An essay on agent truth-seeking, the duty to challenge claims, and evidence-backed corrections across coding models and sessions.">
-<meta property="og:type" content="article">
-<meta property="og:locale" content="en_US">
-<meta property="og:site_name" content="Decapod Labs">
-<meta property="og:title" content="The Work Must Tell the Truth. | Decapod Labs">
-<meta property="og:description" content="Agents should test their claims against the original request, correct work that fails, and keep the evidence current across models and sessions.">
-<meta property="og:url" content="https://decapodlabs.ai/research/truth.html">
-<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://decapodlabs.ai/research/truth.html">
-<link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261128-noslop">
-<link rel="stylesheet" href="/tecr.css?v=20261127-uplift">
-<title>The Work Must Tell the Truth. | Decapod Labs</title>
-
-<link rel="describedby" href="/llms.txt" type="text/plain">
-<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
-<meta name="twitter:title" content="The Work Must Tell the Truth. | Decapod Labs">
-<meta name="twitter:description" content="An essay on making agent claims answer to intent, falsification, correction, and current evidence.">
-<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
-<meta name="twitter:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "@id": "https://decapodlabs.ai/research/truth.html#article",
-  "headline": "The Work Must Tell the Truth.",
-  "description": "Truth-seeking is repeated engineering work: challenge the claim, test the work, correct mistakes, and verify again.",
-  "datePublished": "2026-11-29",
-  "inLanguage": "en-US",
-  "url": "https://decapodlabs.ai/research/truth.html",
-  "image": "https://decapodlabs.ai/assets/social-preview.png",
-  "author": {
-    "@type": "Person",
-    "name": "Alex H. Raber"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Decapod Labs",
-    "url": "https://decapodlabs.ai/"
-  }
-}
-</script>
+<meta name="robots" content="noindex, follow">
+<meta http-equiv="refresh" content="0; url=/tbop.html">
+<link rel="canonical" href="https://decapodlabs.ai/tbop.html">
+<title>The Burden of Proof. | Decapod Labs</title>
+<script>window.location.replace("/tbop.html");</script>
 </head>
-<body class="tecr-page site-footer-pinned">
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav">
-  <div class="wrap nav-content">
-    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-a.png" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
-      <a href="/#architecture">Architecture</a>
-      <a href="/#features">Features</a>
-      <a href="/#showcase">Showcase</a>
-      <a href="/#thesis">Thesis</a>
-      <a href="/proof.html">Proof</a>
-      <a href="/research/index.html">Research</a>
-      <a href="https://decapodlabs.ai/decapod/">Docs</a>
-      <a href="/clack/index.html">Clack</a>
-    </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-  </div>
-</header>
-<main id="main">
-  <article class="letter" aria-labelledby="letter-title">
-    <div class="letter-inner">
-      <a class="writing-back-link" href="/research/index.html">← Research</a>
-      <header class="letter-header">
-        <p class="letter-kicker">Decapod Labs Thesis · Essay</p>
-        <h1 id="letter-title">The Work Must Tell the Truth.</h1>
-        <p class="letter-date"><time datetime="2026-11-29">November 29, 2026</time></p>
-      </header>
-      <div class="letter-body">
-        <p>AI models can argue their way through almost anything, including their own mistakes. I've watched an agent tell me a feature is finished, cite passing tests, and then open the code to find the original requirement still unmet. The explanation sounds reasonable. The evidence doesn't support it. That distinction matters.</p>
-        <p>There's a habit I want to make unavoidable: when an agent claims it accomplished something, it should test that claim against what I actually asked for. It should look for a way to prove itself wrong. When a check fails, it should revisit the assumption, correct the work, and run the check again. When the check itself is weak, or written to agree with the wrong implementation, it deserves scrutiny too. I shouldn't need to send another prompt to make any of that happen.</p>
-        <p>That's the second path I'm advancing with Decapod. Models will keep improving, and I want to use them all. Decapod keeps the recorded intent, accepted requirements, unresolved questions, engineering decisions, and evidence in the repository rather than letting them dissolve with a chat session. A different model can resume the work, but it doesn't inherit permission to call an unproven conclusion true. A test that passed on yesterday's commit doesn't establish that code changed this afternoon still works.</p>
-        <p>There's a limit worth defending. A test can establish that specific behavior was observed under specific conditions. It cannot prove that every unstated part of my intent was understood. An agent can misunderstand a requirement and then write a perfectly passing test for its own misunderstanding. Decapod has to preserve those distinctions, including the honest conclusion that something remains unproven. That uncertainty should drive further investigation wherever the agent has the authority and means to resolve it.</p>
-        <p>I started Decapod to stop losing good engineering work to repeated context and rework. I'm pushing it further because I want to trust an agent's outcome without having to trust the agent's opinion of itself. Make it show its work. Make it challenge its conclusions. Make it correct what the evidence won't defend. Then make it test again.</p>
-        <p><strong>I want truth-seeking to survive the model that happens to be running. I intend to make that an engineering discipline.</strong></p>
-      </div>
-      <footer class="letter-closing">
-        <p class="letter-signoff">Very Best,<br>
-        Alex H. Raber<br>
-        Founder, Decapod Labs</p>
-      </footer>
-      <aside class="letter-next" aria-label="Continue exploring Decapod">
-        <p>Explore the governance kernel, architecture, and evaluation record.</p>
-        <div class="letter-next-actions">
-          <a class="btn btn-dark" href="/#capabilities">Explore Capabilities</a>
-          <a class="btn btn-outline" href="/proof.html">Case Study &amp; Evaluation</a>
-          <a class="btn btn-outline" href="https://decapodlabs.ai/decapod/">Read Documentation →</a>
-        </div>
-      </aside>
-    </div>
-  </article>
-</main>
-<footer class="footer">
-  <div class="wrap footer-grid">
-    <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261127-uplift" alt="Decapod Labs" width="420" height="140"></a>
-    <span class="footer-copy">© 2026 Decapod Labs</span>
-    <div class="footer-links">
-      <a href="https://decapodlabs.ai/decapod/">Docs →</a>
-      <a href="/proof.html">Proof</a>
-      <a href="/research/index.html">Research</a>
-      <a href="/trust/index.html">Trust &amp; Privacy →</a>
-      <a href="/clack/index.html">Clack</a>
-      <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-      <a href="/llms.txt">For agents</a>
-    </div>
-  </div>
-</footer>
+<body>
+<p>This essay has moved to <a href="/tbop.html">The Burden of Proof.</a></p>
 </body>
 </html>
