@@ -121,14 +121,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796052137Z"
+      "updated_at": "1796053954Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:17b0756d06e3d253bd1d40bf5efca4491efca4d3ddca5a44cb2f0066879ac630",
+      "artifact_hash": "sha256:a650b596eead7abc01033c09d0bc17cfb033ab3fd5f86551b31defd387a81677",
       "checks": [
+        {
+          "name": "check-site-ts",
+          "status": "passed"
+        },
         {
           "name": "desktop and mobile browser playback",
           "status": "passed"
@@ -139,6 +143,10 @@
         },
         {
           "name": "native controls without JavaScript",
+          "status": "passed"
+        },
+        {
+          "name": "verify-directory-publication",
           "status": "passed"
         }
       ],
@@ -170,10 +178,17 @@
             "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8PG9YE8FTCJZRKCRCFAGJWS": {
@@ -217,6 +232,30 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "metrics/index.html",
+                  "metrics/metrics.js",
+                  "metrics/metrics.css",
+                  "cloud-app-manifest.json",
+                  "metrics/index.html",
+                  "metrics/metrics.js",
+                  "metrics/metrics.css",
+                  "signup/signup.js",
+                  "cloud-app-manifest.json"
+                ],
+                "proof_refs": [
+                  "verify-directory-publication",
+                  "check-site-ts"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -230,14 +269,23 @@
       ],
       "inspected_files": [
         ".decapod/managed/specs/SECURITY.md",
+        "cloud-app-manifest.json",
         "index.html",
         "main.js",
+        "metrics/index.html",
+        "metrics/metrics.css",
+        "metrics/metrics.js",
         "styles.css"
       ],
       "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
       "modified_files": [
+        "cloud-app-manifest.json",
         "index.html",
         "main.js",
+        "metrics/index.html",
+        "metrics/metrics.css",
+        "metrics/metrics.js",
+        "signup/signup.js",
         "styles.css"
       ],
       "next_transitions": [

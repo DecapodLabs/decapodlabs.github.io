@@ -209,18 +209,6 @@ a {
 .outline span {
   margin-left: .25rem;
 }
-.form-line {
-  display: flex;
-  gap: .65rem;
-}
-.form-line input {
-  min-width: 0;
-  width: 135px;
-  padding: .65rem;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: #171a28;
-}
 .shell {
   display: grid;
   grid-template-columns: 215px minmax(0,1fr);
