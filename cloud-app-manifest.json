@@ -3,7 +3,7 @@
   "product": "decapod-cloud-web",
   "asset_release": "20261128-cloud-team",
   "contract_version": 1,
-  "source_revision": "77c1eea5ee24b0d9d39433d4fd8ced2bfc7bf543",
+  "source_revision": "bfae6dd8ab81df265e0f85910c9d7ffb0376b5f2",
   "source_clean": true,
   "files": {
     "cloud-flow.js": "046343fe78b59c180f9dd52dc7ac4ee95913dd9d01267da98e95d4d7b58c5e0f",
@@ -21,7 +21,7 @@
     "admin/index.html": "d69d39cf002a3b76bcf354970270e7dfa2e56b053c4b6dcb1f312917033ad6c9",
     "admin/admin.css": "d330a229c768a11fafce407de690e217c33dfc794507be479208dcfaba5bfe62",
     "admin/admin.js": "cf0ff5ffaa48d990f6f284df8109a16fc571ac16ba9b3d01b491f80ecda5e017",
-    "metrics/index.html": "e394b2cf49cab8b9406599b72988a233519f6f0c184bd9bdddf52cfb757b50f8",
+    "metrics/index.html": "c0108faafda0878b1f3bf985bcf953dfe4e246ca1b417b4dabc7ff5a07cfd54e",
     "metrics/metrics.css": "38eb0e65415ce5a349fd27a483d72cf925d06d62d31c86a679f46e8634bc0feb",
     "metrics/metrics.js": "0174e62ba7ad45519bc6d46a97e8c3024055bb8b55ea817bfbfc9abc0a032306",
     "404.html": "83cd8cf25b6d1dab2095c58d1158df34999c02f38853ae52b8ad852ced7a85b8"
