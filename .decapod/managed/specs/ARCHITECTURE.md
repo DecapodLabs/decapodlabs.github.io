@@ -136,7 +136,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4`
+- Repository signal fingerprint: `b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -195,3 +195,7 @@ GitHub Pages serves `clack/index.html`, its scoped stylesheet, a native 30-secon
 ## Static metrics publication
 
 The `metrics/` browser assets are built in Propodus. The public website publishes the generated files and their source revision and digests in `cloud-app-manifest.json`.
+
+## Homepage coordination film
+
+The existing introductory film section renders `assets/decapod-two-agents.mp4` and its poster below the hero. Browser-native media controls provide playback, audio, seek, fullscreen, and captions at both narrow and wide widths. The previous film-specific JavaScript controller is removed. The published evidence file ties the illustration to observed CLI, RPC, native test, and GitHub outcomes.

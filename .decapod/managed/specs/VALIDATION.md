@@ -150,7 +150,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4`
+- Repository signal fingerprint: `b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -162,3 +162,9 @@ Verify every digest in the generated Cloud web manifest against the staged publi
 The existing proof inventory was stale against the accepted site source. The refreshed declaration measures the current nine proof sources. Every source digest was compared with the accepted branch, and the command and execution declarations remain identical.
 
 The final generated metrics stylesheet was checked at phone and desktop widths. The source-bound manifest verifies the same stylesheet included in the browser proof.
+
+## Coordination film verification
+
+Inspect the encoded duration and audio track, compare the published asset digests with the evidence file, and check desktop and mobile playback, seeking, and captions. The underlying Signal run rejected conflicting custody, rejected completion without proof, failed the written test, validated the integrated commit, created and merged the exact pull request, and recorded historical completion.
+
+The homepage versions its changed stylesheet and script with the film release so previously cached playback code cannot mute the native player.

@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:10.000
+Animated agent windows · Workflow verified in a real Decapod run
+
+00:00:10.000 --> 00:00:25.000
+The exclusive handler claim is already held. Codex takes the separate test task.
+
+00:00:25.000 --> 00:00:40.000
+The agents get distinct Git worktrees and share persistent project context.
+
+00:00:40.000 --> 00:00:55.000
+A fresh Codex session retrieves the stored health response decision and applies it in a test.
+
+00:00:55.000 --> 00:01:10.000
+Decapod rejects unsupported completion. After the test passes, proof is bound to the candidate commit.
+
+00:01:10.000 --> 00:01:20.000
+Decapod publishes the verified pull request. GitHub returns a merged state and merge commit.
+
+00:01:20.000 --> 00:01:28.000
+Same repository. Different agents. Shared intelligence. Enforced boundaries. Verifiable completion.
+Decapod: Memory informs. Governance enforces.

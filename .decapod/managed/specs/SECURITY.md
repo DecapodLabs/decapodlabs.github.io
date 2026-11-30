@@ -132,7 +132,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4`
+- Repository signal fingerprint: `b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -140,3 +140,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Metrics browser boundary
 
 The public metrics assets contain a GitHub sign-in presentation and API client. The upstream API authenticates requests, enforces ownership, and accesses providers. Provider credentials and metric values are absent from published assets.
+
+## Coordination film evidence
+
+The proof link contains selected public observations from a disposable repository and exact commit identifiers. It distinguishes illustrated agent windows from recorded execution. Raw session output, user credentials, and machine-local paths stay outside the site.

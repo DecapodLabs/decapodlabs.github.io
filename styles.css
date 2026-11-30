@@ -2177,6 +2177,24 @@ code, pre, kbd {
   max-width: 46ch;
 }
 
+.coordination-film .film-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+.coordination-film .film-copy > p:last-child {
+  max-width: 68ch;
+}
+
+.coordination-film .video-shell video {
+  height: auto;
+}
+
+.coordination-film .film-evidence {
+  display: inline-block;
+  margin-top: 12px;
+}
+
 /* Research & Thesis Band */
 .research-grid {
   display: grid;

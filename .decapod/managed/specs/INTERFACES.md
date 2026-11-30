@@ -157,7 +157,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4`
+- Repository signal fingerprint: `b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -171,3 +171,7 @@ The hero pairs “code with the crabs” with the repository’s crab mascot, th
 ## Operations entry
 
 `/metrics/` is the private operations console entry and OAuth return page. Explicit controls request time-series metrics and read-only database diagnostics from the first-party API.
+
+## Coordination film playback
+
+The homepage film requires a play gesture and exposes an English caption track. Its full-width player retains the 16:9 display ratio. The original stereo score uses cues for key events, and the visual narrative remains understandable with audio muted.
