@@ -2226,23 +2226,32 @@ code, pre, kbd {
   line-height: 1.48;
 }
 
-.film-premiere-frame {
+.homepage-film-player {
   position: relative;
+  overflow: hidden;
+}
+
+.film-intro-frame {
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: #141719;
+}
+
+.film-premiere-frame {
   border: 1px solid #f2acaa8c;
   border-radius: clamp(12px, 2vw, 25px);
-  overflow: hidden;
   background: #38263d;
   box-shadow: 0 18px 64px #150c25ad, 0 0 60px #db7c7c2b;
 }
 
-.film-premiere-frame video {
+.homepage-film-player video {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
 }
 
-.film-premiere-play {
+.homepage-film-play {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -2260,11 +2269,11 @@ code, pre, kbd {
   transition: background 180ms ease, scale 180ms ease;
 }
 
-.film-premiere-play[hidden] {
+.homepage-film-play[hidden] {
   display: none;
 }
 
-.film-premiere-play span {
+.homepage-film-play span {
   width: 0;
   height: 0;
   margin-left: 9%;
@@ -2272,23 +2281,19 @@ code, pre, kbd {
   border-left: clamp(13px, 1.75vw, 26px) solid currentColor;
 }
 
-.film-premiere-play:hover {
+.homepage-film-play:hover {
   scale: 1.08;
   background: #922e35;
 }
 
-.film-premiere-play:focus-visible {
+.homepage-film-play:focus-visible {
   outline: 3px solid #fff7f1;
   outline-offset: 4px;
 }
 
 .film-premiere-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px 18px;
-  justify-content: space-between;
-  margin-top: 17px;
-  color: #e6d5e2;
+  margin: 17px 0 0;
+  text-align: right;
   font-size: clamp(12px, 1.4vw, 15px);
 }
 
@@ -2298,11 +2303,11 @@ code, pre, kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .film-premiere-play {
+  .homepage-film-play {
     transition: none;
   }
 
-  .film-premiere-play:hover {
+  .homepage-film-play:hover {
     scale: 1;
   }
 }
@@ -2381,44 +2386,6 @@ code, pre, kbd {
   gap: 12px 18px;
   margin-top: auto;
   padding-top: 6px;
-}
-
-.video-shell {
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  background: #141719;
-}
-
-.video-shell video {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  display: block;
-}
-
-.video-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.video-controls button {
-  min-height: 40px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.video-controls .sound-control {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: #fff;
 }
 
 /* Closing Section */

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1156034b60b9c81c960ff53f2e064a3793fc6d4d",
+    "accepted_commit": "1590035b71f4a8fcbb3a9f6bba080db2ef951d5f",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,19 +21,40 @@
     }
   },
   "change": {
-    "id": "change_01M8PF21RB98MJK933Q5JNSHZ0",
-    "base_commit": "1156034b60b9c81c960ff53f2e064a3793fc6d4d",
+    "id": "change_01M8PG9YBBM6R0VX5WSP24P21N",
+    "base_commit": "1590035b71f4a8fcbb3a9f6bba080db2ef951d5f",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "shared-homepage-film-player": {
+      "statement": "Both homepage films use one poster play control and native playback controls. Playback pauses the other film. The extra buttons and credit line are removed.",
+      "falsifier": "Either film loads before play, uses separate external controls, cannot play audibly, overlaps playback, or the feature credit line remains.",
+      "status": "supported",
+      "proof_refs": [
+        "Headless Chrome desktop/mobile and no-JavaScript checks in current trajectory"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "studio-film-smooth-score-sync",
-      "summary": "Bind the new continuous score and window-synchronized connector render to the homepage and media evidence.",
-      "input_digest": "sha256:78f93bf6d8f92ba0e5553f4c7993e87e3149330e057fc9f3c16b6fb57afdd85d"
+      "id": "shared-homepage-film-player",
+      "summary": "Share the homepage video player and remove the redundant controls and credit line.",
+      "input_digest": "sha256:4b8a40b8e2de385775174a58d02048d2a2acf33b738d8767e2002ec37b43d79e",
+      "proof_refs": [
+        "Desktop/mobile Chrome playback, focus, mutual pause and captions checks"
+      ]
+    },
+    {
+      "id": "shared-homepage-film-player-security",
+      "summary": "Record the content-bound security review required by preflight.",
+      "input_digest": "sha256:85dbcc8edd9f87e0575131ed6dcb87ca64f36f240d846b55634b800d59e84678",
+      "proof_refs": [
+        "Reviewed homepage media sources, controller and existing Security spec"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M8PF21RB98MJK933Q5JNSHZ0": {
+    "intent:change_01M8PG9YBBM6R0VX5WSP24P21N": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -43,14 +64,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
+      "id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Smooth the studio film score and synchronize each connector to its window",
-      "refined_intent": "Smooth the studio film score and synchronize each connector to its window",
+      "raw_intent": "Unify homepage film playback and remove the featured film credit line\n\nUse the same click-to-play native video player for both homepage films, remove the requested credit line, and republish the homepage.",
+      "refined_intent": "Unify homepage film playback and remove the featured film credit line\n\nUse the same click-to-play native video player for both homepage films, remove the requested credit line, and republish the homepage.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -63,109 +84,138 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Replace standalone sound cues with a continuous understated score. Draw each connector as its corresponding window appears and track its position while the focus moves.",
+      "intent": "Use one click-to-play native player for both homepage films. Remove the introduction’s three extra buttons and the feature credit line. Keep the existing films and publish the page.",
       "phases": [],
       "proof_hooks": [
-        "Check connector transitions against window geometry, audio mix, encoded media, and live playback."
+        "Run the required static-source validation and verify both players in a browser"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the revised rendered audio and connector timing, linked media, and reused proof.",
-          "reviewed_code_fingerprint": "22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7",
-          "spec_material_hash": "486b076c16a3453e8e409bbb65e07f3788d936173b906e20ccbaf0834140390c"
+          "reason": "Documents the shared markup, player controller, and mutual pause behavior.",
+          "reviewed_code_fingerprint": "f8961482d88b432d252e4dc43a340999c10b9095c4cda7921758a2d82483b310",
+          "spec_material_hash": "98b656772ae90cd567d3685ca17be24d481ee995b8d9289d83d47be1150f4b5d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the revised rendered audio and connector timing, linked media, and reused proof.",
-          "reviewed_code_fingerprint": "22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7",
-          "spec_material_hash": "170e5b673300a0c6af432e30d2bcbc3add549f649c9293531e74a94b9ed70fe2"
+          "reason": "Documents the unified browser controls and feature captions.",
+          "reviewed_code_fingerprint": "f8961482d88b432d252e4dc43a340999c10b9095c4cda7921758a2d82483b310",
+          "spec_material_hash": "09596231918068355123fc3184f41eacf7f0a803beb675689616596c0f5f810d"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the revised rendered audio and connector timing, linked media, and reused proof.",
-          "reviewed_code_fingerprint": "22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7",
+          "reason": "The public homepage handler only controls two existing same-origin video elements. The patch introduces no fetched asset outside the site, user data handling, or privilege changes.",
+          "reviewed_code_fingerprint": "f8961482d88b432d252e4dc43a340999c10b9095c4cda7921758a2d82483b310",
           "spec_material_hash": "15f927d1302448a5d7d8522e6eebc6b9a5071baf47d1e1a307ce089fa6ed4a28"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Refine the studio film mix and connector timing",
+      "title": "Unify homepage film playback and remove the featured film credit line",
       "todo_ids": [
-        "code_01m8pf0h2bf8vk3e"
+        "feat_01m8pg9dcp807q2b"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796050524Z"
+      "updated_at": "1796052137Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e2559142c4dc57d52fd2af98748990a18ea00ef83401d024eaee479f7d267dec",
+      "artifact_hash": "sha256:17b0756d06e3d253bd1d40bf5efca4491efca4d3ddca5a44cb2f0066879ac630",
       "checks": [
         {
-          "name": "47_connector_timings_and_bounds",
+          "name": "desktop and mobile browser playback",
           "status": "passed"
         },
         {
-          "name": "desktop_mobile_sound_playback_captions",
+          "name": "diff whitespace",
           "status": "passed"
         },
         {
-          "name": "stereo_mix_and_encoded_film",
+          "name": "native controls without JavaScript",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
+            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
+            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8PF21V6ABMPNP3BYX42C7ZB",
+            "detail": "trajectory:branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
+            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8PF21V6ABMPNP3BYX42C7ZB": {
+          "branch_01M8PG9YE8FTCJZRKCRCFAGJWS": {
             "evidence_only": true,
-            "id": "branch_01M8PF21V6ABMPNP3BYX42C7ZB",
-            "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
+            "id": "branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
+            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
-                "observations": [],
+                "observations": [
+                  "index.html",
+                  "main.js",
+                  "styles.css",
+                  "index.html",
+                  "main.js",
+                  "styles.css",
+                  "Headless Chrome at 1440 and 390 pixels verified audible on-demand play, no eager video fetch, mutual pause, keyboard focus, replay, feature captions and seeking, evidence link and removal of extra buttons and credit line."
+                ],
                 "proof_refs": [
-                  "47_connector_timings_and_bounds",
-                  "stereo_mix_and_encoded_film",
-                  "desktop_mobile_sound_playback_captions"
+                  "desktop and mobile browser playback",
+                  "native controls without JavaScript",
+                  "diff whitespace"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Completed content-bound security review required by the first validation response."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -174,20 +224,32 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
-      "modified_files": [],
+      "evidence": [
+        "Completed content-bound security review required by the first validation response.",
+        "Headless Chrome at 1440 and 390 pixels verified audible on-demand play, no eager video fetch, mutual pause, keyboard focus, replay, feature captions and seeking, evidence link and removal of extra buttons and credit line."
+      ],
+      "inspected_files": [
+        ".decapod/managed/specs/SECURITY.md",
+        "index.html",
+        "main.js",
+        "styles.css"
+      ],
+      "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+      "modified_files": [
+        "index.html",
+        "main.js",
+        "styles.css"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8PF21V6ABMPNP3BYX42C7ZB",
+      "run_id": "branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8pf0h2bf8vk3e",
+      "task_id": "feat_01m8pg9dcp807q2b",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
