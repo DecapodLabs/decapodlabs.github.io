@@ -181,3 +181,5 @@ The homepage film requires a play gesture and exposes an English caption track. 
 `/#film` opens the original introduction. `/#two-agents-film` opens the 88-second branded film with its English captions and linked run evidence. The featured film requires a play gesture before loading its video stream.
 
 The fixed footer clears the featured frame while the viewer is in view and returns as the reader scrolls away.
+
+The 88-second studio film uses a continuous original stereo score. The revised media and its evidence have distinct URLs so the featured player loads the new cut on its first visit.

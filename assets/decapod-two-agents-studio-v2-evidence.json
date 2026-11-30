@@ -1,0 +1,105 @@
+{
+  "schema": "decapod.two-agents-film.evidence.v1",
+  "provenance": "Recorded in a disposable Signal fixture. Selected CLI and RPC fields are shown in the film. Figure artwork and the music are original.",
+  "actor_scope": {
+    "claude_lane": "Illustrated Claude Code window. The underlying Decapod CLI was driven by the recording operator using the claude-film identity.",
+    "codex_lane": "A fresh Codex CLI process retrieved the recorded knowledge entry and independently wrote the test. Its task asked it to look for project knowledge and did not state the header or its value."
+  },
+  "initialize": {
+    "command": "decapod init with --all --no-ci --backend local",
+    "scaffold_completed": true,
+    "required_proof_has_run": false,
+    "actor_rpc_success": [
+      true,
+      true
+    ]
+  },
+  "coordinate": {
+    "exclusive_claim": "Task feat_01m8pafnmre1ww80 claimed by claude-film",
+    "overlap_status": "conflict",
+    "overlap_message": "Task feat_01m8pafnmre1ww80 is already claimed by claude-film",
+    "remaining_task": "Task feat_01m8pakvazpg9v6c claimed by codex-film-demo"
+  },
+  "isolate": [
+    {
+      "branch": "agent/claude-film/feat_01m8pafnmre1ww80-health",
+      "can_work": true
+    },
+    {
+      "branch": "agent/codex-film-demo/feat_01m8pakvazpg9v6c-tests",
+      "can_work": true
+    }
+  ],
+  "remember": {
+    "record_result": "Knowledge entry signal-health-cache: signal-health-cache (action: inserted)",
+    "retrieval_command": "decapod data knowledge search --query health",
+    "knowledge": {
+      "id": "signal-health-cache",
+      "title": "Serve live health responses",
+      "content": "Architecture decision for public health: set Cache-Control: no-store. Stale success can mislead a health check.",
+      "provenance": "file:app/health.cjs",
+      "status": "active",
+      "ttl_policy": "persistent"
+    },
+    "test": {
+      "file": "test/health-contract.test.cjs",
+      "sha256": "2557175728e5234e9b76537a6530059d92de184e4cc99e248729e39633cfa0bb",
+      "assertion": "assert.equal(new Headers(headers).get('cache-control'), 'no-store');"
+    }
+  },
+  "prove": {
+    "proof_required": "Validation error: VALIDATION_HISTORY: no canonical full validation proof was recorded for this commit",
+    "red": {
+      "commit": "4b74e39282f05eab17871f33211137a158d3fefb",
+      "status": "fail",
+      "publication_ready": false,
+      "test_excerpt": [
+        "\u2716 public health responses must not be cached (0.631792ms)",
+        "\u2139 fail 1",
+        "\u2716 public health responses must not be cached (0.631792ms)",
+        "null !== 'no-store'"
+      ]
+    },
+    "green": {
+      "commit": "cf8a1c575227deb1d4fb721e9695c63045bf66fa",
+      "status": "ok",
+      "publication_ready": true,
+      "checks": 196
+    }
+  },
+  "ship": {
+    "url": "https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/8",
+    "open_state": "OPEN",
+    "merged_state": "MERGED",
+    "base": "9bd2d6fb7a31313d782d2afc0dc5f2c44ccca082",
+    "verified_head": "cf8a1c575227deb1d4fb721e9695c63045bf66fa",
+    "merge_commit": "0183b1e8cf1615a8785455470d60f2e045cebe6c",
+    "completion": {
+      "status": "ok",
+      "basis": "historical_validation",
+      "candidate": "cf8a1c575227deb1d4fb721e9695c63045bf66fa"
+    }
+  },
+  "media": {
+    "edition": "studio-v2",
+    "duration_seconds": 88,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "audio": "Original 108 BPM stereo score with warm keys, bass, and restrained drums",
+    "files": {
+      "decapod-two-agents-studio-poster.webp": "c132616a9d0c3f5a1f226b9acb080b97a7689ecc325c697dc83beda75bc481c3",
+      "decapod-two-agents.vtt": "90f34a2bd6483064f93822191bba5fb0f54b12b290588807f99bdbc5f2083e32",
+      "decapod-two-agents-studio-v2.mp4": "c364ee4d20b0937973fecd24d2220d4b5d10e36388951ce52e7c6447a18f8642"
+    },
+    "artwork": {
+      "assets/logo-a.png": "d8709478c718a204e8e35bd989709b856077c52b7256b472677fbe8ea6b74499",
+      "assets/logo-b.png": "59ffd1daee89d8270555c06643f3856a895a184ef1f11f14cc3adce95464e640",
+      "assets/logo-c.png": "959da5132bebc4aa4a35b110d72587d3917e5ae8d59e6cd6a77eb20c60ee5790",
+      "assets/mascot.png": "5c6e3a4661c00ec922cb48fd1b759b9192e7a040de94264ac9a112377fd835cc",
+      "clack/logo.png": "af5161ae707ca9ec637a5cdef310e4b09178adbc2f6b30fe30736c3f6a07ed73"
+    },
+    "connector_timing": "Each connector begins as its window appears and tracks the moving window edge."
+  }
+}
