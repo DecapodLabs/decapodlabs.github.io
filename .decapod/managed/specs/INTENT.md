@@ -137,7 +137,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4`
+- Repository signal fingerprint: `b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -191,3 +191,7 @@ Public presentation bundles (`cloud-flow.js`, `pricing/*`, `signup/*`, `admin/*`
 ## Operations metrics presentation
 
 The website serves the Decapod Labs owner metrics console at `/metrics/`. The console authenticates with GitHub and shows metrics after the upstream service confirms access.
+
+## Two-agent homepage film
+
+The homepage uses a short animated film below the hero to show how two task sessions coordinate on one repository. The creative presentation follows the supplied reference's paper palette and animated windows. The example shows a claim conflict, separately scoped worktrees, retained project memory, and commit-bound proof.
