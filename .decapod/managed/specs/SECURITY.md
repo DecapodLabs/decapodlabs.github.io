@@ -132,14 +132,14 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fd6d37f86130d3ba766d241275acad6d59179c1a8f456775115c7d223284ece1`
+- Repository signal fingerprint: `1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
 ## Metrics browser boundary
 
-The public metrics assets contain a GitHub sign-in presentation and API client. The upstream API authenticates requests, enforces ownership, and accesses providers. Provider credentials and metric values are absent from published assets.
+The public metrics assets contain a GitHub-only PKCE sign-in presentation (matching `/admin/`, with no MFA/authenticator code form) and API client. The upstream `propodus-metrics` API authenticates requests live through managed Auth, enforces `@alexhraber` (`github` subject `29316054`) ownership strictly on the backend (rejecting all other accounts with `401`/`403 owner_required`), and accesses providers. Provider credentials and metric values are absent from published assets.
 
 ## Coordination film evidence
 

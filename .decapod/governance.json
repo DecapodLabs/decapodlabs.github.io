@@ -113,20 +113,28 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796053843Z"
+      "updated_at": "1796053954Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b5a7be41185ac44e3af94269b0728a7fd0dd7a2c80d06ae14d9aeeffba665de0",
+      "artifact_hash": "sha256:a650b596eead7abc01033c09d0bc17cfb033ab3fd5f86551b31defd387a81677",
       "checks": [
         {
-          "name": "public bundle digest and editorial checks",
+          "name": "check-site-ts",
+          "status": "passed"
+        },
+        {
+          "name": "desktop and mobile browser playback",
           "status": "passed"
         },
         {
           "name": "upstream bundle provenance",
+          "status": "passed"
+        },
+        {
+          "name": "verify-directory-publication",
           "status": "passed"
         }
       ],
@@ -151,10 +159,24 @@
             "intent_id": "intent:change_01M8PJAQFH299GG4XKATGC80NM",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8PJAQJPEQFE84EWWB96HKTB": {
@@ -179,6 +201,44 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Completed content-bound security review required by the first validation response."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "metrics/index.html",
+                  "metrics/metrics.js",
+                  "metrics/metrics.css",
+                  "cloud-app-manifest.json",
+                  "metrics/index.html",
+                  "metrics/metrics.js",
+                  "metrics/metrics.css",
+                  "signup/signup.js",
+                  "cloud-app-manifest.json"
+                ],
+                "proof_refs": [
+                  "verify-directory-publication",
+                  "check-site-ts"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -189,11 +249,26 @@
       "evidence": [
         "The upstream generator and verifier produced and checked 19 files. The signup script is the only changed web artifact; both repository publication tests passed."
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8PJAQFH299GG4XKATGC80NM",
+      "inspected_files": [
+        ".decapod/managed/specs/SECURITY.md",
+        "cloud-app-manifest.json",
+        "index.html",
+        "main.js",
+        "metrics/index.html",
+        "metrics/metrics.css",
+        "metrics/metrics.js",
+        "styles.css"
+      ],
+      "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
       "modified_files": [
         "cloud-app-manifest.json",
-        "signup/signup.js"
+        "index.html",
+        "main.js",
+        "metrics/index.html",
+        "metrics/metrics.css",
+        "metrics/metrics.js",
+        "signup/signup.js",
+        "styles.css"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

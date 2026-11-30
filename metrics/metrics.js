@@ -27,18 +27,16 @@ function stored(key) {
   try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
 }
 
-function showGate(message = '', mfa = false) {
+function showGate(message = '') {
   state.epoch++;
   byId('gate').hidden = false;
   byId('dashboard').hidden = true;
   byId('owner').hidden = true;
   byId('signout').hidden = !state.token;
-  byId('signin').hidden = mfa;
-  byId('mfa').hidden = !mfa;
+  byId('signin').hidden = false;
   byId('auth-status').textContent = message;
   clearCharts();
   byId('results').replaceChildren();
-  if (mfa) byId('code').focus();
 }
 
 function retainSession(payload) {
@@ -95,31 +93,6 @@ function signOut(message = '') {
   Object.assign(state, { token: '', databases: [], tenant: '', response: null });
   showGate(message);
 }
-
-byId('mfa').addEventListener('submit', async event => {
-  event.preventDefault();
-  const submit = event.currentTarget.querySelector('button');
-  const field = byId('code');
-  const code = field.value;
-  field.value = '';
-  submit.disabled = true;
-  try {
-    const user = await auth('user', 'GET', null, state.token);
-    const factor = user.factors?.find(value => value.status === 'verified' && value.factor_type === 'totp');
-    if (!factor || !/^[a-f0-9-]{36}$/i.test(factor.id)) {
-      showGate('This account needs a verified authenticator in Decapod Cloud.');
-      return;
-    }
-    const path = 'factors/' + factor.id;
-    const challenge = await auth(path + '/challenge', 'POST', {}, state.token);
-    retainSession(await auth(path + '/verify', 'POST', { challenge_id: challenge.id, code }, state.token));
-    await run();
-  } catch {
-    showGate('Verification did not complete. Try a fresh code.', true);
-  } finally {
-    submit.disabled = false;
-  }
-});
 
 async function initialize() {
   const params = new URLSearchParams(location.search);
@@ -183,8 +156,12 @@ async function run() {
     const result = await response.json();
     if (epoch !== state.epoch) return;
     if (response.status === 401) return signOut('Your session ended. Sign in with GitHub again.');
-    if (result.error === 'owner_required') return signOut('Access is limited to the Decapod Labs owner.');
-    if (result.error === 'mfa_required') return showGate('Enter a fresh code from your Decapod Cloud authenticator.', true);
+    if (result.error === 'owner_required') {
+      const deniedToken = state.token;
+      signOut('Access is limited to @alexhraber on GitHub.');
+      if (deniedToken) auth('logout?scope=local', 'POST', null, deniedToken).catch(() => {});
+      return;
+    }
     if (!response.ok) throw new Error(result.error || 'metrics_unavailable');
 
     if (Array.isArray(result.database?.databases)) setDatabases(result.database.databases);
