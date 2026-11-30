@@ -136,7 +136,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7`
+- Repository signal fingerprint: `f8961482d88b432d252e4dc43a340999c10b9095c4cda7921758a2d82483b310`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -202,6 +202,6 @@ The existing introductory film section renders `assets/decapod-two-agents.mp4` a
 
 ## Studio film presentation
 
-The homepage restores the original introduction, including its existing controls. The two-agent film uses a larger full-width section with a Clack poster, an explicit sound-on play control, and the browser's native playback controls. Its distinct media URLs keep prior published assets addressable. Starting the new film pauses the introduction, and audible introduction playback pauses the feature.
+The introduction and the wider two-agent feature in `index.html` use the same `.homepage-film-player` structure. The shared handler in `main.js` starts either film from its poster, transfers keyboard focus to the native player, and pauses the other film. Each video declares native controls and defers loading its stream until playback. The feature keeps its Clack poster and separate media URL.
 
 The studio film revision ties each connector to the entrance and moving edge of its corresponding window. The worktree detail uses the same entrance ordering for its two boxes.

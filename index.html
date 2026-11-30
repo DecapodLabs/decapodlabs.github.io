@@ -25,9 +25,9 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261130-studio-film">
+<link rel="stylesheet" href="styles.css?v=20261130-shared-film-player">
 <script>if (window.location.hash === "#tecr") window.location.replace("/tecr.html");</script>
-<script src="main.js?v=20261130-studio-film" defer></script>
+<script src="main.js?v=20261130-shared-film-player" defer></script>
 <title>Decapod: Metacognition &amp; Governance Kernel for AI Coding Agents | Decapod Labs</title>
 <script type="application/ld+json">
 {
@@ -195,16 +195,15 @@
       <p>Watch how Decapod gives Codex, Claude Code, Cursor, Antigravity, and Pi shared project memory, bounded reflection, isolated worktrees, and commit-bound proof inside the coding tool you already use.</p>
     </div>
     <div class="film-media">
-      <div class="video-shell">
-        <video id="filmVideo" autoplay muted loop playsinline preload="metadata" poster="assets/decapod-poster.png" aria-label="Decapod film showing the metacognitive governance kernel">
+      <div class="homepage-film-player film-intro-frame">
+        <video id="filmVideo" controls playsinline preload="none" width="1920" height="1080"
+            poster="assets/decapod-poster.png" aria-label="Decapod film showing the metacognitive governance kernel">
           <source src="assets/decapod-showcase.mp4" type="video/mp4">
           <p><a href="assets/decapod-showcase.mp4">Download the introductory film</a>.</p>
         </video>
-      </div>
-      <div class="video-controls" role="group" aria-label="Film playback">
-        <button type="button" class="sound-control" id="soundBtn" aria-label="Replay film with sound"><span aria-hidden="true">↻</span> <span id="soundLabel">Replay with sound</span></button>
-        <button type="button" class="film-toggle" id="pauseBtn" aria-label="Pause film"><span id="pauseIcon" aria-hidden="true">Ⅱ</span> <span id="pauseLabel">Pause</span></button>
-        <button type="button" class="film-toggle" id="muteBtn" aria-label="Unmute film"><span id="muteIcon" aria-hidden="true">♪</span> <span id="muteLabel">Unmute</span></button>
+        <button type="button" class="homepage-film-play" aria-label="Play the introductory film with sound" hidden>
+          <span aria-hidden="true"></span>
+        </button>
       </div>
     </div>
   </div>
@@ -216,7 +215,7 @@
       <h2 id="twoAgentsHeading">Watch two agents <span>work together.</span></h2>
       <p id="twoAgentsDescription">Overlapping tasks, shared decisions, and the proof behind the merge.</p>
     </div>
-    <div class="film-premiere-frame">
+    <div class="homepage-film-player film-premiere-frame">
       <video id="twoAgentsVideo" controls playsinline preload="none" width="1920" height="1080"
           poster="assets/decapod-two-agents-studio-poster.webp" aria-label="Two agents coordinating through Decapod"
           aria-describedby="twoAgentsDescription">
@@ -224,14 +223,13 @@
         <track kind="captions" src="assets/decapod-two-agents.vtt" srclang="en" label="English">
         <p><a href="assets/decapod-two-agents-studio-v2.mp4">Download the film</a>.</p>
       </video>
-      <button type="button" class="film-premiere-play" id="twoAgentsPlay" aria-label="Play the two-agent film with sound" hidden>
+      <button type="button" class="homepage-film-play" id="twoAgentsPlay" aria-label="Play the two-agent film with sound" hidden>
         <span aria-hidden="true"></span>
       </button>
     </div>
-    <div class="film-premiere-meta">
-      <span>1:28 · Original score · English captions</span>
+    <p class="film-premiere-meta">
       <a href="assets/decapod-two-agents-studio-v2-evidence.json">Run evidence ↗</a>
-    </div>
+    </p>
   </div>
 </section>
 
