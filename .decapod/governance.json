@@ -40,6 +40,11 @@
       "id": "metrics-site-proof-inventory",
       "summary": "Reconcile the site declaration to the accepted branch’s unchanged proof source bytes.",
       "input_digest": "sha256:392f2af7bb1f270834092a3d385d0ebb4d5c4c9f855fd2da30e7f78a43aaf70f"
+    },
+    {
+      "id": "owner-metrics-responsive",
+      "summary": "Publish the verified responsive stylesheet from the clean upstream build.",
+      "input_digest": "sha256:83093a5fb674357bd384cccd1d56967167ec69ac40fdf055ac6e1854e17ed918"
     }
   ],
   "intents": {
@@ -83,21 +88,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the exact generated assets and inherited source inventory reconciliation.",
+          "reason": "Review the final source-bound metrics assets.",
           "reviewed_code_fingerprint": "66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4",
           "spec_material_hash": "2d388366c592f04fb2a563a30f9ea8a14dbdc735ef6458ed1c80510e47f208ff"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the exact generated assets and inherited source inventory reconciliation.",
+          "reason": "Review the final source-bound metrics assets.",
           "reviewed_code_fingerprint": "66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4",
           "spec_material_hash": "f52c5842c9d2e55cc0c83857a75cf128427fb832fd84d030c9c41ffe3157cc58"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the exact generated assets and inherited source inventory reconciliation.",
+          "reason": "Review the final source-bound metrics assets.",
           "reviewed_code_fingerprint": "66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4",
           "spec_material_hash": "44a27d8a59fbca43592ce02c01c3aee9302ca0f32a2c22e23c3ce90b3b450282"
         }
@@ -110,16 +115,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796041548Z"
+      "updated_at": "1796042166Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:97ae397f3c872718d4b2a548afe6eb9323d37b67fd27199a3e2b51a4c9194aff",
+      "artifact_hash": "sha256:1e568a182f62da41dd5fdcbc525a9dac37f767ef9a2fb6a5b89e39c1ea881acb",
       "checks": [
         {
           "name": "clean_propodus_build_digest",
+          "status": "passed"
+        },
+        {
+          "name": "final_asset_digest_and_mobile_proof",
           "status": "passed"
         },
         {
@@ -148,10 +157,17 @@
             "intent_id": "intent:change_01M8P59ZTHEV1J24MJ0XZ6JXGD",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8P59ZXFNGD537TGJB9FQRPG",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8P59ZTHEV1J24MJ0XZ6JXGD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8P59ZXFNGD537TGJB9FQRPG": {
@@ -171,6 +187,19 @@
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [],
+                "proof_refs": [
+                  "final_asset_digest_and_mobile_proof"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]

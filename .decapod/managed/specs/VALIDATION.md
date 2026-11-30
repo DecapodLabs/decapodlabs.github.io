@@ -160,3 +160,5 @@ Generated capability obligations: `public-api` is declared for this project. The
 Verify every digest in the generated Cloud web manifest against the staged public directory and compare production readback to the corresponding Propodus-built bytes. The owner's signed-in query is a separate live acceptance check.
 
 The existing proof inventory was stale against the accepted site source. The refreshed declaration measures the current nine proof sources. Every source digest was compared with the accepted branch, and the command and execution declarations remain identical.
+
+The final generated metrics stylesheet was checked at phone and desktop widths. The source-bound manifest verifies the same stylesheet included in the browser proof.
