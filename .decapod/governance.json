@@ -30,6 +30,11 @@
       "id": "owner-metrics-assets",
       "summary": "Publish built operations console assets and verify byte equality against the Propodus source manifest.",
       "input_digest": "sha256:b5e0b19399ab19e65c2d5b00398e50e8dfc0b06fc99112cbf9af03537711d8a6"
+    },
+    {
+      "id": "owner-metrics-contract",
+      "summary": "Verify all website digests with the source build; preserve the accepted website proof contract.",
+      "input_digest": "sha256:d32b0b35244cb6922b2c6fb5cc26469113860ab75806b3c113f6236ce7145db2"
     }
   ],
   "intents": {
@@ -73,22 +78,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Record the generated metrics presentation and upstream authentication boundary.",
-          "reviewed_code_fingerprint": "3235beac5a5a3ed11c8adffbbc03d9e604117d07178d44083c338a1a7b4465d8",
+          "reason": "Review the exact generated files and source-bound publication.",
+          "reviewed_code_fingerprint": "66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4",
           "spec_material_hash": "2d388366c592f04fb2a563a30f9ea8a14dbdc735ef6458ed1c80510e47f208ff"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Record the generated metrics presentation and upstream authentication boundary.",
-          "reviewed_code_fingerprint": "3235beac5a5a3ed11c8adffbbc03d9e604117d07178d44083c338a1a7b4465d8",
+          "reason": "Review the exact generated files and source-bound publication.",
+          "reviewed_code_fingerprint": "66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4",
           "spec_material_hash": "f52c5842c9d2e55cc0c83857a75cf128427fb832fd84d030c9c41ffe3157cc58"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Record the generated metrics presentation and upstream authentication boundary.",
-          "reviewed_code_fingerprint": "3235beac5a5a3ed11c8adffbbc03d9e604117d07178d44083c338a1a7b4465d8",
+          "reason": "Review the exact generated files and source-bound publication.",
+          "reviewed_code_fingerprint": "66887370e0a15a2dcc5667c23ffb5cae349240947316d13949eaa3317607c0e4",
           "spec_material_hash": "44a27d8a59fbca43592ce02c01c3aee9302ca0f32a2c22e23c3ce90b3b450282"
         }
       ],
@@ -100,7 +105,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796041269Z"
+      "updated_at": "1796041424Z"
     },
     "trajectory": {
       "active_boundaries": [

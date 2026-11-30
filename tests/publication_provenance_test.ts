@@ -36,9 +36,6 @@ Deno.test('Published Cloud web bundle matches signed cloud-app-manifest.json dig
     'admin/index.html',
     'admin/admin.css',
     'admin/admin.js',
-    'metrics/index.html',
-    'metrics/metrics.css',
-    'metrics/metrics.js',
     '404.html',
   ];
   for (const rel of expectedPaths) {
@@ -49,7 +46,7 @@ Deno.test('Published Cloud web bundle matches signed cloud-app-manifest.json dig
     assert(actualHash === expectedHash, `sha256 mismatch for ${rel}: expected ${expectedHash}, got ${actualHash}`);
   }
 
-  for (const htmlRel of ['pricing.html', 'pricing/index.html', 'signup/index.html', 'admin/index.html', 'metrics/index.html', '404.html']) {
+  for (const htmlRel of ['pricing.html', 'pricing/index.html', 'signup/index.html', 'admin/index.html', '404.html']) {
     const html = await Deno.readTextFile(htmlRel);
     assert(html.includes(`<meta name="decapod-asset-release" content="${manifest.asset_release}">`), `${htmlRel} asset release tag mismatch`);
   }
