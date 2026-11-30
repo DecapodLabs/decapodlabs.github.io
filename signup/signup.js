@@ -3352,7 +3352,11 @@
               setStatus("Repository activation is still pending. Try again or check access status.", true);
             }
           } catch (err) {
-            setStatus("Unable to activate repository: " + (err && err.message ? err.message : "activation_failed"), true);
+            if (err && err.message === "activation_requires_operator") {
+              setStatus("This repository needs a Cloud operator to approve access. Contact Decapod Cloud support for activation.", true);
+            } else {
+              setStatus("Unable to activate repository: " + (err && err.message ? err.message : "activation_failed"), true);
+            }
           } finally {
             selfServeActivateBtn.disabled = false;
           }
