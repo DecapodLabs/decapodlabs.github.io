@@ -129,7 +129,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 23 across `.github/` (1), `README.md/` (1), `admin/` (1), `cloud-flow.js/` (1), `evidence/` (4), `main.js/` (1), `pricing.js/` (1), `scripts/` (7), `signup/` (1), `tests/` (5)
+- Tracked significant codebase files: 25 across `.github/` (1), `README.md/` (1), `admin/` (1), `cloud-flow.js/` (1), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `signup/` (1), `tests/` (5)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -137,8 +137,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `3235beac5a5a3ed11c8adffbbc03d9e604117d07178d44083c338a1a7b4465d8`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -187,3 +187,7 @@ An unauthenticated visitor fails closed behind the PKCE sign-in gate before rend
 Enforce release coherence (`20261126-geist`) across GitHub Pages static assets and manifest SHA-256 verification (`tests/publication_provenance_test.ts`), keeping internal skew checks, availability runbooks, and backend tests upstream rather than in this static repository.
 
 Public presentation bundles (`cloud-flow.js`, `pricing/*`, `signup/*`, `admin/*`, `20261126-geist`) use Geist styling tokens, fail-closed request guards, and coherent release metadata across Pricing, Signup, and Admin without pre-launch placeholders or withheld-pricing gates.
+
+## Operations metrics presentation
+
+The website serves the Decapod Labs owner metrics console at `/metrics/`. The console authenticates with GitHub and shows metrics after the upstream service confirms access.

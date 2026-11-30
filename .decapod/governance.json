@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7c297267d7572d9b932bb02c50a077839abf7738",
+    "accepted_commit": "f51072ff352af2466dca06861ec13359e6921ca2",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,33 +21,19 @@
     }
   },
   "change": {
-    "id": "change_01M8JW9MSJAR7FGK4EQ7TVC85W",
-    "base_commit": "7c297267d7572d9b932bb02c50a077839abf7738",
+    "id": "change_01M8P59ZTHEV1J24MJ0XZ6JXGD",
+    "base_commit": "f51072ff352af2466dca06861ec13359e6921ca2",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "claim:cloud-team-bundle": {
-      "statement": "The site serves the verified 16-file 20261128-cloud-team Propodus bundle from source 94af9997 with source_clean true, hidden /pricing redirect shells, zero em-dashes, and the logo-b wordmark in the /clack/ header.",
-      "falsifier": "verify-cloud-web-publication fails, publication_provenance_test or check-site fails, pricing pages expose figures or lose noindex redirect, or clack header still references logo-c.png.",
-      "status": "supported",
-      "proof_refs": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "chk-cloud-team-bundle",
-      "summary": "Ingest 20261128-cloud-team Propodus bundle from 94af9997 and use logo-b wordmark in /clack/ header",
-      "input_digest": "sha256:22a3662e2b806bf7e9e715ea62ce6c82bc6db826b3b87901abcf0a6d54fa37a5",
-      "proof_refs": [
-        "tests/publication_provenance_test.ts"
-      ]
+      "id": "owner-metrics-assets",
+      "summary": "Publish built operations console assets and verify byte equality against the Propodus source manifest.",
+      "input_digest": "sha256:b5e0b19399ab19e65c2d5b00398e50e8dfc0b06fc99112cbf9af03537711d8a6"
     }
   ],
   "intents": {
-    "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W": {
+    "intent:change_01M8P59ZTHEV1J24MJ0XZ6JXGD": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -57,14 +43,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
+      "id": "intent:change_01M8P59ZTHEV1J24MJ0XZ6JXGD",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Sync 20261128-cloud-team signed Propodus bundle and polish /clack/ header wordmark",
-      "refined_intent": "Sync 20261128-cloud-team signed Propodus bundle and polish /clack/ header wordmark",
+      "raw_intent": "Publish the Propodus-built owner metrics dashboard",
+      "refined_intent": "Publish the Propodus-built owner metrics dashboard",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -77,62 +63,57 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Ingest the signed Propodus Cloud web bundle from merged main 94af9997 (PR 291) keeping hidden /pricing and zero em-dashes, and use the cream logo-b wordmark in the dark /clack/ header",
+      "intent": "Serve the generated Propodus metrics presentation at /metrics/ with source-bound digest verification.",
       "phases": [],
       "proof_hooks": [
-        "deno test --allow-read --allow-run --allow-env tests/",
-        "deno run --allow-read --allow-run --allow-env scripts/check-site.ts"
+        "Generated asset equality, site static proof and production readback"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 20261128-cloud-team bundle ingestion from Propodus 94af9997 and the clack header wordmark source change",
-          "reviewed_code_fingerprint": "625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a",
-          "spec_material_hash": "a0bf317c4e336f41a6aa05dfd00938685dd943a9931fe5dc35668a313146fa49"
+          "reason": "Record the generated metrics presentation and upstream authentication boundary.",
+          "reviewed_code_fingerprint": "3235beac5a5a3ed11c8adffbbc03d9e604117d07178d44083c338a1a7b4465d8",
+          "spec_material_hash": "2d388366c592f04fb2a563a30f9ea8a14dbdc735ef6458ed1c80510e47f208ff"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented cloud-app-manifest 20261128-cloud-team release contract, admin contributor approval surface, and hidden pricing redirect",
-          "reviewed_code_fingerprint": "625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a",
-          "spec_material_hash": "24f3027eccd7a5ce407da4609c4167015a3f9e9cdf9c00ec5125c82240b6cfac"
+          "reason": "Record the generated metrics presentation and upstream authentication boundary.",
+          "reviewed_code_fingerprint": "3235beac5a5a3ed11c8adffbbc03d9e604117d07178d44083c338a1a7b4465d8",
+          "spec_material_hash": "f52c5842c9d2e55cc0c83857a75cf128427fb832fd84d030c9c41ffe3157cc58"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bundle swap preserves zero inline scripts, no-referrer, noindex on pricing, and manifest-verified zero-secret files; no trust boundary or privacy disclosure changed",
-          "reviewed_code_fingerprint": "625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a",
-          "spec_material_hash": "62bb344f61469fd3f75f5c09e37936d8b4912412b38d5593b58f2503a16f9d5a"
+          "reason": "Record the generated metrics presentation and upstream authentication boundary.",
+          "reviewed_code_fingerprint": "3235beac5a5a3ed11c8adffbbc03d9e604117d07178d44083c338a1a7b4465d8",
+          "spec_material_hash": "44a27d8a59fbca43592ce02c01c3aee9302ca0f32a2c22e23c3ce90b3b450282"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Sync 20261128-cloud-team Propodus bundle and /clack/ header wordmark",
+      "title": "Publish owner metrics console",
       "todo_ids": [
-        "code_01m8jw94nt8kzpt2"
+        "fend_01m8p582p80z00yq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795930096Z"
+      "updated_at": "1796041269Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:76d50f01b88ab44937a485bae860ac05b2a9f257ac26e8aa11d08cb7a6b6bba6",
+      "artifact_hash": "sha256:97ae397f3c872718d4b2a548afe6eb9323d37b67fd27199a3e2b51a4c9194aff",
       "checks": [
         {
-          "name": "bundle-verify",
+          "name": "clean_propodus_build_digest",
           "status": "passed"
         },
         {
-          "name": "check-site",
-          "status": "passed"
-        },
-        {
-          "name": "deno-tests",
+          "name": "site_provenance",
           "status": "passed"
         }
       ],
@@ -141,20 +122,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
+            "intent_id": "intent:change_01M8P59ZTHEV1J24MJ0XZ6JXGD",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
+            "intent_id": "intent:change_01M8P59ZTHEV1J24MJ0XZ6JXGD",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8JW9MXWT8KDWEWHNW6N7B09",
+            "detail": "trajectory:branch_01M8P59ZXFNGD537TGJB9FQRPG",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
+            "intent_id": "intent:change_01M8P59ZTHEV1J24MJ0XZ6JXGD",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -163,27 +144,18 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8JW9MXWT8KDWEWHNW6N7B09": {
+          "branch_01M8P59ZXFNGD537TGJB9FQRPG": {
             "evidence_only": true,
-            "id": "branch_01M8JW9MXWT8KDWEWHNW6N7B09",
-            "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
+            "id": "branch_01M8P59ZXFNGD537TGJB9FQRPG",
+            "intent_id": "intent:change_01M8P59ZTHEV1J24MJ0XZ6JXGD",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  "clack/index.html",
-                  "tests/publication_provenance_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "deno 10/10; check-site ok; verify-cloud-web-publication 16/16 for 20261128-cloud-team source 94af9997"
-                ],
+                "observations": [],
                 "proof_refs": [
-                  "deno-tests",
-                  "check-site",
-                  "bundle-verify"
+                  "clean_propodus_build_digest",
+                  "site_provenance"
                 ],
                 "scope": [
                   "root"
@@ -197,29 +169,20 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "deno 10/10; check-site ok; verify-cloud-web-publication 16/16 for 20261128-cloud-team source 94af9997"
-      ],
+      "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8JW9MSJAR7FGK4EQ7TVC85W",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "clack/index.html",
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
-      ],
+      "intent_id": "intent:change_01M8P59ZTHEV1J24MJ0XZ6JXGD",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8JW9MXWT8KDWEWHNW6N7B09",
+      "run_id": "branch_01M8P59ZXFNGD537TGJB9FQRPG",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8jw94nt8kzpt2",
+      "task_id": "fend_01m8p582p80z00yq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

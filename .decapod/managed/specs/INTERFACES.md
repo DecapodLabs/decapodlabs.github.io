@@ -157,8 +157,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `625f270f4f229383ff6edb91a6ea8a3eaf63b25d8f05adc8ec35773784a9ab7a`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `pricing.js/` (1 files), `scripts/` (7 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `3235beac5a5a3ed11c8adffbbc03d9e604117d07178d44083c338a1a7b4465d8`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -167,3 +167,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 The canonical Clack page is `/clack/`. The shared navigation links to the equivalent static index at `/clack/index.html` so the existing source verifier can check the target file. Download for Mac links to `https://github.com/DecapodLabs/decapodlabs.github.io/releases/latest/download/Clack-macOS-arm64.dmg`. The SHA-256 link appends `.sha256` to that URL. Both are direct public links usable without JavaScript or a GitHub login. Latest release points to that repository’s `/releases/latest` page for the version and installer details. The public repository’s latest release must designate a stable Clack mirror tagged `clack-vX.Y.Z` with both fixed-name assets. The landing page lists the architecture and minimum macOS version.
 
 The hero pairs “code with the crabs” with the repository’s crab mascot, then displays “a new way to work and play” ahead of Download for Mac. The mascot is decorative and has empty alt text so assistive technology reads the tagline without repeating the illustration. The hero’s trailer link jumps to `#clack-trailer`, whose `<video>` element serves `/clack/clack-gameplay-trailer.mp4?v=31`, `/clack/clack-gameplay-poster.webp?v=31`, and opt-in English captions at `/clack/gameplay-trailer.vtt?v=31` matching the hero’s-journey timeline and closing “code with the crabs” card. The Agents Mode example lives at `#agents`. That section provides the example request and its review flow as text and links the screenshot to its full-size image. Clack and Rework mark their own header links with `aria-current="page"`. On the homepage, `#showcase`, `#features`, and `#architecture` select their corresponding header link with `aria-current="location"`. Loading the bare homepage or a different fragment leaves those links unselected. On `/clack/`, the header home link displays the transparent `assets/logo-c.png` and the footer home link displays `assets/logo-b.png`. Rework’s GitHub header link uses the shared pointer-hover shadow. The Install Clack section links to the Labs homepage with an inline “Powered by” label and `assets/logo-c.png`. The footer retains the shared links and uses Clack’s dark ink background, muted copyright text, and seaglass hover and keyboard-focus styles.
+
+## Operations entry
+
+`/metrics/` is the private operations console entry and OAuth return page. Explicit controls request time-series metrics and read-only database diagnostics from the first-party API.
