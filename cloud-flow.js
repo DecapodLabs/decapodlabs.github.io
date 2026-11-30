@@ -1039,6 +1039,7 @@
       publishableKey: data.publishable_key,
       authProviders: providers,
       liveSaleEnabled: data.live_sale_enabled === true && data.billing_enabled === true,
+      selfServeActivationEnabled: data.self_serve_activation_enabled === true && data.billing_enabled !== true,
       pricingVersion: typeof data.pricing_version === "string" && data.pricing_version ? data.pricing_version : null
     };
   }
