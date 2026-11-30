@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0e8db0c035281b774fe1a50dda16cfad724ded8f",
+    "accepted_commit": "a5b02d79ff3c8d909e676e420df55c128cff3cc3",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,29 +21,19 @@
     }
   },
   "change": {
-    "id": "change_01M8PA0CHSHNCTNSKZ05H8469G",
-    "base_commit": "0e8db0c035281b774fe1a50dda16cfad724ded8f",
+    "id": "change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
+    "base_commit": "a5b02d79ff3c8d909e676e420df55c128cff3cc3",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "homepage-two-agent-film",
-      "summary": "Publish the 88-second animated film and original score below the hero with browser-native controls and verified run evidence.",
-      "input_digest": "sha256:da0181e9d8f3df76d2e7d2d7b9630aba7a00db2b0d4c982d765f142dde37dd10"
-    },
-    {
-      "id": "homepage-two-agent-film-final",
-      "summary": "Verify final caption formatting and bind the checked media and evidence to the homepage candidate.",
-      "input_digest": "sha256:5de48ba8c1f54fcef0bb6672c086b05aeb6191606fe02fa853a1747c8e01baa3"
-    },
-    {
-      "id": "homepage-film-versioned-assets",
-      "summary": "Version the updated stylesheet and script so the live film loads the native audio-capable player on first visit.",
-      "input_digest": "sha256:3d0761d49985ad64160bfce37de58e1a525ef7d1eb440397acc339c61f93a97c"
+      "id": "studio-film-premiere",
+      "summary": "Restore the original intro and publish the larger studio film with verified 1080p media, original music and approved brand art.",
+      "input_digest": "sha256:3b020188b0d1f956b05d16db6b770d3363e7581d9683472babb10d5a440e3f9b"
     }
   ],
   "intents": {
-    "intent:change_01M8PA0CHSHNCTNSKZ05H8469G": {
+    "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -53,14 +43,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8PA0CHSHNCTNSKZ05H8469G",
+      "id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish an evidence-backed Claude Code and Codex Decapod film near the top of the homepage",
-      "refined_intent": "Publish an evidence-backed Claude Code and Codex Decapod film near the top of the homepage",
+      "raw_intent": "Upgrade the homepage film with Clack brand artwork and studio production",
+      "refined_intent": "Upgrade the homepage film with Clack brand artwork and studio production",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -73,61 +63,61 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Present a 60–90 second reference-inspired film above the architecture section, using directly captured Decapod and agent workflow results.",
+      "intent": "Restore the original film below the hero and feature the branded 1080p two-agent film in a wider, sound-on player immediately after it.",
       "phases": [],
       "proof_hooks": [
-        "Verify runtime transcripts, MP4, captions and live homepage playback."
+        "Verify brand assets, exact evidence, quality of the encoded master, desktop and mobile playback, and live delivery."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the final media and versioned browser dependencies.",
-          "reviewed_code_fingerprint": "b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8",
-          "spec_material_hash": "816ab5cfe05ccf6a2521b806cd66aca05a2b870ef6088906a1c10ad88b41d46b"
+          "reason": "Review the restored intro, the final studio playback and the evidence boundary.",
+          "reviewed_code_fingerprint": "22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7",
+          "spec_material_hash": "c41393717ab5fb04641320f62a11f660beb3048492978d9077d26ea67013ab2e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the final media and versioned browser dependencies.",
-          "reviewed_code_fingerprint": "b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8",
-          "spec_material_hash": "841bf7855a981d69dcce9af5b052c0b07a9ce531f5f62b10192bd35b91ef9bb7"
+          "reason": "Review the restored intro, the final studio playback and the evidence boundary.",
+          "reviewed_code_fingerprint": "22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7",
+          "spec_material_hash": "c96973553f98f90a171d0c6f6ccd867197c311271635cceed31c5f479cca35cb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the final media and versioned browser dependencies.",
-          "reviewed_code_fingerprint": "b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8",
-          "spec_material_hash": "e2bd1e2ab937dc6d176120280bf98e0c2b98a3745c53a09c0a89a0258c0c6924"
+          "reason": "Review the restored intro, the final studio playback and the evidence boundary.",
+          "reviewed_code_fingerprint": "22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7",
+          "spec_material_hash": "d925a83192eaa28af4d6094e283cee13a3e8be14f0966b149393c414299e4b1e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the two-agent film",
+      "title": "Studio production for the homepage film",
       "todo_ids": [
-        "code_01m8p9z624dssb4z"
+        "code_01m8pcxv2v8jbrsm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796047859Z"
+      "updated_at": "1796048850Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d6a494b1e44f0173eaf12a20f46437f977030e8e9e7d0d7dca2137c449e743b1",
+      "artifact_hash": "sha256:90123bc40ebc93637aec142d98e84ae48a09ebcc410adf85507ab998010b34d9",
       "checks": [
         {
-          "name": "desktop_mobile_native_playback_and_captions",
+          "name": "desktop_mobile_both_players_sound_captions",
           "status": "passed"
         },
         {
-          "name": "encoded_audio_and_final_asset_digests",
+          "name": "restored_intro_exact_source_and_markup",
           "status": "passed"
         },
         {
-          "name": "real_decision_claim_validation_merge",
+          "name": "studio_1080p_audio_asset_digests",
           "status": "passed"
         }
       ],
@@ -136,20 +126,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8PA0CHSHNCTNSKZ05H8469G",
+            "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8PA0CHSHNCTNSKZ05H8469G",
+            "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8PA0CMJQXDH3VCN439DA49Q",
+            "detail": "trajectory:branch_01M8PCZY638MQBE1XXA519GCYT",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8PA0CHSHNCTNSKZ05H8469G",
+            "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -158,19 +148,19 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8PA0CMJQXDH3VCN439DA49Q": {
+          "branch_01M8PCZY638MQBE1XXA519GCYT": {
             "evidence_only": true,
-            "id": "branch_01M8PA0CMJQXDH3VCN439DA49Q",
-            "intent_id": "intent:change_01M8PA0CHSHNCTNSKZ05H8469G",
+            "id": "branch_01M8PCZY638MQBE1XXA519GCYT",
+            "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [],
                 "proof_refs": [
-                  "real_decision_claim_validation_merge",
-                  "desktop_mobile_native_playback_and_captions",
-                  "encoded_audio_and_final_asset_digests"
+                  "studio_1080p_audio_asset_digests",
+                  "restored_intro_exact_source_and_markup",
+                  "desktop_mobile_both_players_sound_captions"
                 ],
                 "scope": [
                   "root"
@@ -186,7 +176,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8PA0CHSHNCTNSKZ05H8469G",
+      "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -194,10 +184,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8PA0CMJQXDH3VCN439DA49Q",
+      "run_id": "branch_01M8PCZY638MQBE1XXA519GCYT",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8p9z624dssb4z",
+      "task_id": "code_01m8pcxv2v8jbrsm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

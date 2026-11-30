@@ -137,7 +137,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b7da1a89243e13e2407853d131ae8387290c007080344e6a1e475760ec855cb8`
+- Repository signal fingerprint: `22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -195,3 +195,7 @@ The website serves the Decapod Labs owner metrics console at `/metrics/`. The co
 ## Two-agent homepage film
 
 The homepage uses a short animated film below the hero to show how two task sessions coordinate on one repository. The creative presentation follows the supplied reference's paper palette and animated windows. The example shows a claim conflict, separately scoped worktrees, retained project memory, and commit-bound proof.
+
+## Homepage films
+
+The original introduction remains the first film below the homepage hero. The larger two-agent film follows as a distinct feature, with a hero jump link. Its branded animation and soundtrack present the same verified workflow to people deciding whether to try Decapod.

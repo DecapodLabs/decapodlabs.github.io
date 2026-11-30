@@ -2177,22 +2177,134 @@ code, pre, kbd {
   max-width: 46ch;
 }
 
-.coordination-film .film-layout {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 22px;
+.hero-install-links .hero-film-link {
+  color: var(--accent-ink);
+  font-weight: 700;
 }
 
-.coordination-film .film-copy > p:last-child {
-  max-width: 68ch;
+.film-premiere {
+  padding: clamp(36px, 5.8vw, 92px) 0 clamp(32px, 4.7vw, 74px);
+  color: #fff5f0;
+  background:
+    radial-gradient(ellipse at 7% 2%, #633038 0%, transparent 45%),
+    radial-gradient(ellipse at 98% 83%, #463363 0%, transparent 50%),
+    #1b1426;
 }
 
-.coordination-film .video-shell video {
+.film-premiere-inner {
+  width: min(1540px, calc(100% - clamp(18px, 5vw, 112px)));
+  margin-inline: auto;
+}
+
+.site-footer-pinned.is-viewing-premiere > .footer {
+  visibility: hidden;
+}
+
+.film-premiere-heading {
+  margin: 0 0 clamp(21px, 3vw, 44px);
+}
+
+.film-premiere-heading h2 {
+  color: #fff5f0;
+  margin: 0 0 12px;
+  font-size: clamp(31px, 5.05vw, 78px);
+  font-weight: 760;
+  line-height: 1.03;
+  letter-spacing: -.055em;
+}
+
+.film-premiere-heading h2 span {
+  color: #ffb69a;
+  white-space: normal;
+}
+
+.film-premiere-heading p {
+  color: #ebdbe9;
+  max-width: 60ch;
+  margin: 0;
+  font-size: clamp(15px, 1.62vw, 22px);
+  line-height: 1.48;
+}
+
+.film-premiere-frame {
+  position: relative;
+  border: 1px solid #f2acaa8c;
+  border-radius: clamp(12px, 2vw, 25px);
+  overflow: hidden;
+  background: #38263d;
+  box-shadow: 0 18px 64px #150c25ad, 0 0 60px #db7c7c2b;
+}
+
+.film-premiere-frame video {
+  display: block;
+  width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
 }
 
-.coordination-film .film-evidence {
-  display: inline-block;
-  margin-top: 12px;
+.film-premiere-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(55px, 7.6vw, 112px);
+  aspect-ratio: 1;
+  border: 1px solid #ffdfd3;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff7f1;
+  background: #40233bf2;
+  box-shadow: 0 6px 28px #321d4890;
+  cursor: pointer;
+  transition: background 180ms ease, scale 180ms ease;
+}
+
+.film-premiere-play[hidden] {
+  display: none;
+}
+
+.film-premiere-play span {
+  width: 0;
+  height: 0;
+  margin-left: 9%;
+  border-block: clamp(8px, 1.12vw, 17px) solid transparent;
+  border-left: clamp(13px, 1.75vw, 26px) solid currentColor;
+}
+
+.film-premiere-play:hover {
+  scale: 1.08;
+  background: #922e35;
+}
+
+.film-premiere-play:focus-visible {
+  outline: 3px solid #fff7f1;
+  outline-offset: 4px;
+}
+
+.film-premiere-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  justify-content: space-between;
+  margin-top: 17px;
+  color: #e6d5e2;
+  font-size: clamp(12px, 1.4vw, 15px);
+}
+
+.film-premiere-meta a {
+  color: #ffc4ad;
+  text-underline-offset: .22em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-premiere-play {
+    transition: none;
+  }
+
+  .film-premiere-play:hover {
+    scale: 1;
+  }
 }
 
 /* Research & Thesis Band */
