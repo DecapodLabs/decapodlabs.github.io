@@ -1874,8 +1874,10 @@
         if (code === "billing_not_configured" || code === "live_sale_disabled") {
           var closedBox = byId("billing-closed-notice");
           var quoteControls = byId("billing-quote-controls");
+          var activateWrap = byId("self-serve-activate-wrap");
           if (closedBox) closedBox.hidden = false;
           if (quoteControls) quoteControls.hidden = true;
+          if (activateWrap) activateWrap.hidden = !(profile && profile.selfServeActivationEnabled === true);
           return null;
         }
         if (code === "order_pending" || code === "order_conflict" || error.status === 409) {
@@ -2139,6 +2141,8 @@
         if (code === "billing_not_configured" || code === "live_sale_disabled") {
           if (closedBox) closedBox.hidden = false;
           if (quoteControls) quoteControls.hidden = true;
+          var activateWrap = byId("self-serve-activate-wrap");
+          if (activateWrap) activateWrap.hidden = !(profile && profile.selfServeActivationEnabled === true);
           card.hidden = false;
           setStatus("", false);
           return;
@@ -3334,6 +3338,26 @@
       }
       var checkoutBtn = byId("checkout-btn");
       if (checkoutBtn) checkoutBtn.onclick = function () { handleCheckoutClick().catch(function () {}); };
+      var selfServeActivateBtn = byId("self-serve-activate-btn");
+      if (selfServeActivateBtn) {
+        selfServeActivateBtn.onclick = async function () {
+          if (!activeProjectId || !profile || profile.selfServeActivationEnabled !== true) return;
+          selfServeActivateBtn.disabled = true;
+          setStatus("Activating repository for Decapod Cloud…", false);
+          try {
+            var act = await edgePost("account-activate", { project_id: activeProjectId }, { sessionEpoch: sessionEpoch });
+            if (act && act.backend_authorized === true) {
+              await inspectProjectAccess(activeOrganizationId, activeProjectId, preselectedRepo || activeProjectId, viewGeneration);
+            } else {
+              setStatus("Repository activation is still pending. Try again or check access status.", true);
+            }
+          } catch (err) {
+            setStatus("Unable to activate repository: " + (err && err.message ? err.message : "activation_failed"), true);
+          } finally {
+            selfServeActivateBtn.disabled = false;
+          }
+        };
+      }
       var portalBtn = byId("ready-billing-portal-btn");
       if (portalBtn) portalBtn.onclick = function () { handleOpenBillingPortal().catch(function () {}); };
       var readyAnotherBtn = byId("ready-another-btn");

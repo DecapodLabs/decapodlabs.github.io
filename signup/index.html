@@ -158,8 +158,11 @@
 
       <div class="ds-banner is-warning" id="billing-closed-notice" hidden style="margin-bottom:16px">
         <div>
-          <strong>Checkout availability check</strong>
-          <span style="margin-left:8px">Repository verification is saved. This account is not currently permitted for live Stripe Checkout on the current billing gate.</span>
+          <strong>Online checkout is paused</strong>
+          <span style="margin-left:8px" id="billing-closed-message">Repository verification is saved. New paid checkout is temporarily paused; organizations with active entitlements or operator access activate automatically on sign-in. Run <code>decapod cloud login</code> or switch repositories above.</span>
+          <div style="margin-top:10px" id="self-serve-activate-wrap" hidden>
+            <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="self-serve-activate-btn">Activate repository for Decapod Cloud</button>
+          </div>
         </div>
       </div>
 
