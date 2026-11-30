@@ -183,3 +183,7 @@ The homepage film requires a play gesture and exposes an English caption track. 
 The fixed footer clears the featured frame while the viewer is in view and returns as the reader scrolls away.
 
 The 88-second studio film uses a continuous original stereo score. The revised media and its evidence have distinct URLs so the featured player loads the new cut on its first visit.
+
+## Signup activation approval
+
+When signup receives `activation_requires_operator`, the page tells the administrator to contact Decapod Cloud support for approval. A successful activation still leads to the return-to-terminal view.
