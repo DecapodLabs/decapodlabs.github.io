@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff9f0">
-<meta name="description" content="The Burden of Proof: how Decapod keeps intent, decisions, custody, and proof with the repository through commits, sessions, and parallel coding agents.">
+<meta name="description" content="The Burden of Proof: an essay on agents taking responsibility for engineering outcomes, with Decapod preserving intent and verification across work.">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Decapod Labs">
 <meta property="og:title" content="The Burden of Proof. | Decapod Labs">
-<meta property="og:description" content="Coding agents use Decapod to recover intent, coordinate work, correct failures, and verify evidence against the code it belongs to.">
+<meta property="og:description" content="When agents finish coding before satisfying the request, Decapod keeps their obligations, decisions, and verification tied to the actual work.">
 <meta property="og:url" content="https://decapodlabs.ai/tbop.html">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,7 +25,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
 <meta name="twitter:title" content="The Burden of Proof. | Decapod Labs">
-<meta name="twitter:description" content="An essay on keeping engineering intent, decisions, task custody, and proof with the code across agent sessions and vendors.">
+<meta name="twitter:description" content="On giving agents engineering outcomes and letting Decapod preserve the commitments and evidence needed to finish the work.">
 <meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
 <script type="application/ld+json">
@@ -34,7 +34,7 @@
   "@type": "TechArticle",
   "@id": "https://decapodlabs.ai/tbop.html#article",
   "headline": "The Burden of Proof.",
-  "description": "Decapod keeps governed intent, custody, execution trajectory, and verification evidence with code across revisions and coding agents.",
+  "description": "The burden of verification stays with the agent as Decapod preserves the governing requirements and evidence for the delivered code.",
   "datePublished": "2026-11-29",
   "inLanguage": "en-US",
   "url": "https://decapodlabs.ai/tbop.html",
@@ -79,12 +79,12 @@
         <p class="letter-date"><time datetime="2026-11-29">November 29, 2026</time></p>
       </header>
       <div class="letter-body">
-        <p>Since February, I've been using Decapod to hand coding agents an outcome and get back to my own work. They still have to inspect the project, make the changes, check the result, and fix their mistakes. I have too many things I want to build to spend my day reminding an agent to do ordinary engineering.</p>
-        <p>I still see engineers on X describing the opposite. An agent writes a feature, writes tests for its interpretation, passes them, and announces it's done. The engineer opens the diff and finds the original request wasn't met. Now they're figuring out what went wrong and explaining the requirement again. Another round of compute, and another chunk of their attention gone.</p>
-        <p>The burden of proof should travel with the work. The agent needs to check accepted behavior, identify what its changes affect, reuse evidence that still applies, and recognize when a code or requirement change makes earlier proof stale. Running every possible test after every turn would burn compute for no good reason. Run the relevant checks, satisfy the project's required gates, investigate real failures, and correct the work. A passing check only establishes what it actually tested.</p>
-        <p>Decapod keeps the project's governing record under source control: the original request, the agent's interpretation, accepted constraints, decisions, task custody, execution trajectory, outstanding obligations, and proof references. Git preserves that record alongside the code through successive commits. I can change models, resume a session, or put agents from different vendors to work in parallel with isolated worktrees. Each agent can recover what matters to its work, and an old result doesn't magically prove a new candidate.</p>
-        <p>The agent calls Decapod to orient itself, establish ownership, and check whether the next governed transition is supported by current state and evidence. Decapod returns the reasons and supported next steps when something isn't ready. The agent still reads the code, makes the engineering decisions, runs the tests, and repairs what fails. Some requirements need my judgment, and no test can prove an intention I never expressed. Keep those uncertainties visible and bring me the decisions that genuinely belong to me.</p>
-        <p>I started Decapod in 2025 because I wanted to be lazy with my prompts and still get my intended outcomes. I want to say something as ordinary as &quot;make the editor easier to navigate,&quot; then spend my afternoon solving the next problem. When I come back, I want the work, the decisions behind it, the checks that apply to that commit, and an honest account of anything still unresolved.</p>
+        <p>An agent can finish writing code without finishing the job. It can pass tests it wrote for its own implementation, declare success, and still miss the original request. I see engineers describing what comes next on X: review the diff, find the missing requirement, explain it again, and supervise another attempt. The work was delegated, but the engineer is still responsible for making sure it gets done.</p>
+        <p>Since February, I've been using Decapod to avoid that workflow. I started building it in 2025 because I want to be lazy with my prompts and still get my intended outcomes. I give my agents an outcome and expect them to discover the context, make engineering decisions, write and test the code, and correct themselves. I don't want to write a new prompt for every missed obligation.</p>
+        <p>Decapod preserves the project's governing state alongside its code. The original recorded request, the agent's interpretation, accepted decisions, specifications, task ownership, execution history, and outstanding obligations are maintained under source control. Git preserves that history across commits. Another model can resume the work, and multiple agents from different vendors can work in parallel with isolated worktrees, without losing the project's recorded commitments.</p>
+        <p>The agent calls Decapod throughout the engineering process. Decapod evaluates the governed state against the applicable requirements and evidence, returning the conditions the agent must satisfy before advancing. The agent uses that feedback to investigate problems, correct its work, and validate the result. When the code changes, the proof must still apply to the candidate being delivered. The agent's confidence in its own implementation is never sufficient evidence of completion.</p>
+        <p>There will always be decisions that require human judgment, and an agent cannot prove requirements nobody expressed. I want those questions brought to me when they genuinely need my involvement. Everything else belongs to the agent.</p>
+        <p>I want to give an agent a problem, turn my attention to something else I'm building, and come back to the completed work with its decisions, validation, and remaining obligations accounted for. I want to spend my time deciding what to build next.</p>
       </div>
       <footer class="letter-closing">
         <p class="letter-signoff">Very Best,<br>
