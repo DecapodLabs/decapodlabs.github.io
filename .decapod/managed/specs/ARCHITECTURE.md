@@ -136,7 +136,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f8961482d88b432d252e4dc43a340999c10b9095c4cda7921758a2d82483b310`
+- Repository signal fingerprint: `fd6d37f86130d3ba766d241275acad6d59179c1a8f456775115c7d223284ece1`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -205,3 +205,7 @@ The existing introductory film section renders `assets/decapod-two-agents.mp4` a
 The introduction and the wider two-agent feature in `index.html` use the same `.homepage-film-player` structure. The shared handler in `main.js` starts either film from its poster, transfers keyboard focus to the native player, and pauses the other film. Each video declares native controls and defers loading its stream until playback. The feature keeps its Clack poster and separate media URL.
 
 The studio film revision ties each connector to the entrance and moving edge of its corresponding window. The worktree detail uses the same entrance ordering for its two boxes.
+
+## Signup activation approval
+
+The static site publishes the reviewed Cloud web bundle. The signup controller in `signup/signup.js` receives the typed activation result and maps an approval requirement to a support message.
