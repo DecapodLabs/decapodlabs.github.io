@@ -2845,6 +2845,11 @@ code, pre, kbd {
   gap: 12px 16px;
 }
 
+.research-essay-list {
+  display: grid;
+  gap: 16px;
+}
+
 .research-tecr-card {
   display: flex;
   flex-direction: column;
