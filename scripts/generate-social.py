@@ -80,3 +80,8 @@ render_essay_card(
     "tecr", ("THE END OF", "CONTINUOUS", "REWORK."), 2,
     "Stop re-explaining what the project knows."
 )
+
+# Render the companion founder-essay bookplates after the existing brand exports.
+# This deliberately replaces the prior oversized mascot cards.
+import runpy
+runpy.run_path(str(ROOT / "scripts" / "render-essay-bookplates.py"), run_name="__main__")
