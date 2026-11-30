@@ -172,3 +172,5 @@ The homepage versions its changed stylesheet and script with the film release so
 ## Two film playback proof
 
 Check that the original player and its source remain in place, that the wider Studio film opens with audible playback from its own control, and that the two films do not play audio over one another. Verify the encoded 1080p master, original stereo audio, caption track, evidence digests, and both desktop and phone layouts.
+
+The studio revision verifies connector onset immediately before and after window entrances and connector endpoints while the windows move. Verify the new mix and encoded stream, then check production sound-on playback, captions and the restored introduction.

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a5b02d79ff3c8d909e676e420df55c128cff3cc3",
+    "accepted_commit": "1156034b60b9c81c960ff53f2e064a3793fc6d4d",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,19 +21,19 @@
     }
   },
   "change": {
-    "id": "change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
-    "base_commit": "a5b02d79ff3c8d909e676e420df55c128cff3cc3",
+    "id": "change_01M8PF21RB98MJK933Q5JNSHZ0",
+    "base_commit": "1156034b60b9c81c960ff53f2e064a3793fc6d4d",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "studio-film-premiere",
-      "summary": "Restore the original intro and publish the larger studio film with verified 1080p media, original music and approved brand art.",
-      "input_digest": "sha256:3b020188b0d1f956b05d16db6b770d3363e7581d9683472babb10d5a440e3f9b"
+      "id": "studio-film-smooth-score-sync",
+      "summary": "Bind the new continuous score and window-synchronized connector render to the homepage and media evidence.",
+      "input_digest": "sha256:78f93bf6d8f92ba0e5553f4c7993e87e3149330e057fc9f3c16b6fb57afdd85d"
     }
   ],
   "intents": {
-    "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF": {
+    "intent:change_01M8PF21RB98MJK933Q5JNSHZ0": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -43,14 +43,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
+      "id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Upgrade the homepage film with Clack brand artwork and studio production",
-      "refined_intent": "Upgrade the homepage film with Clack brand artwork and studio production",
+      "raw_intent": "Smooth the studio film score and synchronize each connector to its window",
+      "refined_intent": "Smooth the studio film score and synchronize each connector to its window",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -63,61 +63,61 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Restore the original film below the hero and feature the branded 1080p two-agent film in a wider, sound-on player immediately after it.",
+      "intent": "Replace standalone sound cues with a continuous understated score. Draw each connector as its corresponding window appears and track its position while the focus moves.",
       "phases": [],
       "proof_hooks": [
-        "Verify brand assets, exact evidence, quality of the encoded master, desktop and mobile playback, and live delivery."
+        "Check connector transitions against window geometry, audio mix, encoded media, and live playback."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the restored intro, the final studio playback and the evidence boundary.",
+          "reason": "Review the revised rendered audio and connector timing, linked media, and reused proof.",
           "reviewed_code_fingerprint": "22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7",
-          "spec_material_hash": "c41393717ab5fb04641320f62a11f660beb3048492978d9077d26ea67013ab2e"
+          "spec_material_hash": "486b076c16a3453e8e409bbb65e07f3788d936173b906e20ccbaf0834140390c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the restored intro, the final studio playback and the evidence boundary.",
+          "reason": "Review the revised rendered audio and connector timing, linked media, and reused proof.",
           "reviewed_code_fingerprint": "22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7",
-          "spec_material_hash": "c96973553f98f90a171d0c6f6ccd867197c311271635cceed31c5f479cca35cb"
+          "spec_material_hash": "170e5b673300a0c6af432e30d2bcbc3add549f649c9293531e74a94b9ed70fe2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the restored intro, the final studio playback and the evidence boundary.",
+          "reason": "Review the revised rendered audio and connector timing, linked media, and reused proof.",
           "reviewed_code_fingerprint": "22e201c3687f223435aa3dc5ed69c9f1b54f62c8d71ee56d5e7fa0cdc4bd8cf7",
-          "spec_material_hash": "d925a83192eaa28af4d6094e283cee13a3e8be14f0966b149393c414299e4b1e"
+          "spec_material_hash": "15f927d1302448a5d7d8522e6eebc6b9a5071baf47d1e1a307ce089fa6ed4a28"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Studio production for the homepage film",
+      "title": "Refine the studio film mix and connector timing",
       "todo_ids": [
-        "code_01m8pcxv2v8jbrsm"
+        "code_01m8pf0h2bf8vk3e"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796048850Z"
+      "updated_at": "1796050524Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:90123bc40ebc93637aec142d98e84ae48a09ebcc410adf85507ab998010b34d9",
+      "artifact_hash": "sha256:e2559142c4dc57d52fd2af98748990a18ea00ef83401d024eaee479f7d267dec",
       "checks": [
         {
-          "name": "desktop_mobile_both_players_sound_captions",
+          "name": "47_connector_timings_and_bounds",
           "status": "passed"
         },
         {
-          "name": "restored_intro_exact_source_and_markup",
+          "name": "desktop_mobile_sound_playback_captions",
           "status": "passed"
         },
         {
-          "name": "studio_1080p_audio_asset_digests",
+          "name": "stereo_mix_and_encoded_film",
           "status": "passed"
         }
       ],
@@ -126,20 +126,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
+            "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
+            "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8PCZY638MQBE1XXA519GCYT",
+            "detail": "trajectory:branch_01M8PF21V6ABMPNP3BYX42C7ZB",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
+            "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -148,19 +148,19 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8PCZY638MQBE1XXA519GCYT": {
+          "branch_01M8PF21V6ABMPNP3BYX42C7ZB": {
             "evidence_only": true,
-            "id": "branch_01M8PCZY638MQBE1XXA519GCYT",
-            "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
+            "id": "branch_01M8PF21V6ABMPNP3BYX42C7ZB",
+            "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [],
                 "proof_refs": [
-                  "studio_1080p_audio_asset_digests",
-                  "restored_intro_exact_source_and_markup",
-                  "desktop_mobile_both_players_sound_captions"
+                  "47_connector_timings_and_bounds",
+                  "stereo_mix_and_encoded_film",
+                  "desktop_mobile_sound_playback_captions"
                 ],
                 "scope": [
                   "root"
@@ -176,7 +176,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8PCZY2Z92AAQFRT5ZRT7FVF",
+      "intent_id": "intent:change_01M8PF21RB98MJK933Q5JNSHZ0",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -184,10 +184,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8PCZY638MQBE1XXA519GCYT",
+      "run_id": "branch_01M8PF21V6ABMPNP3BYX42C7ZB",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8pcxv2v8jbrsm",
+      "task_id": "code_01m8pf0h2bf8vk3e",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

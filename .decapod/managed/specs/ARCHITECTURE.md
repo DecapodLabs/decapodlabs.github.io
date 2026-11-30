@@ -203,3 +203,5 @@ The existing introductory film section renders `assets/decapod-two-agents.mp4` a
 ## Studio film presentation
 
 The homepage restores the original introduction, including its existing controls. The two-agent film uses a larger full-width section with a Clack poster, an explicit sound-on play control, and the browser's native playback controls. Its distinct media URLs keep prior published assets addressable. Starting the new film pauses the introduction, and audible introduction playback pauses the feature.
+
+The studio film revision ties each connector to the entrance and moving edge of its corresponding window. The worktree detail uses the same entrance ordering for its two boxes.
