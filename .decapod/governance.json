@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1590035b71f4a8fcbb3a9f6bba080db2ef951d5f",
+    "accepted_commit": "926f55153f38b6768d4eba5a0e69b6e5aa548162",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,40 +21,32 @@
     }
   },
   "change": {
-    "id": "change_01M8PG9YBBM6R0VX5WSP24P21N",
-    "base_commit": "1590035b71f4a8fcbb3a9f6bba080db2ef951d5f",
+    "id": "change_01M8R046C1QR4HY1ZYV398RFEX",
+    "base_commit": "926f55153f38b6768d4eba5a0e69b6e5aa548162",
     "target_base": "origin/main"
   },
   "claims": {
-    "shared-homepage-film-player": {
-      "statement": "Both homepage films use one poster play control and native playback controls. Playback pauses the other film. The extra buttons and credit line are removed.",
-      "falsifier": "Either film loads before play, uses separate external controls, cannot play audibly, overlaps playback, or the feature credit line remains.",
+    "editorial-research-144-145": {
+      "statement": "The fourth Thesis article and Foundational Essays listing link to the canonical institutional essay and retain the requested heading, founder work and commerce.",
+      "falsifier": "Missing or wrong card order, layout outside the expected column count, a broken path or fragment, changed founder content or commerce, or an unsupported present-tense product claim.",
       "status": "supported",
       "proof_refs": [
-        "Headless Chrome desktop/mobile and no-JavaScript checks in current trajectory"
+        "Local Chrome 320, 390, 820 and 1440; offline static link check and source comparison."
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "shared-homepage-film-player",
-      "summary": "Share the homepage video player and remove the redundant controls and credit line.",
-      "input_digest": "sha256:4b8a40b8e2de385775174a58d02048d2a2acf33b738d8767e2002ec37b43d79e",
+      "id": "editorial-thesis-publication",
+      "summary": "Publish governed delegation and the fourth Thesis card for The Economics of Engineering Attention",
+      "input_digest": "sha256:7b82b09a3ce11eaca7767510cc6d363999a4a21dfa30773af4552cb8c24a93fd",
       "proof_refs": [
-        "Desktop/mobile Chrome playback, focus, mutual pause and captions checks"
-      ]
-    },
-    {
-      "id": "shared-homepage-film-player-security",
-      "summary": "Record the content-bound security review required by preflight.",
-      "input_digest": "sha256:85dbcc8edd9f87e0575131ed6dcb87ca64f36f240d846b55634b800d59e84678",
-      "proof_refs": [
-        "Reviewed homepage media sources, controller and existing Security spec"
+        "Local Chrome walkthrough at 320, 390, 820, and 1440; static route and link verification; published-source evidence mapping"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M8PG9YBBM6R0VX5WSP24P21N": {
+    "intent:change_01M8R046C1QR4HY1ZYV398RFEX": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -64,14 +56,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+      "id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Unify homepage film playback and remove the featured film credit line\n\nUse the same click-to-play native video player for both homepage films, remove the requested credit line, and republish the homepage.",
-      "refined_intent": "Unify homepage film playback and remove the featured film credit line\n\nUse the same click-to-play native video player for both homepage films, remove the requested credit line, and republish the homepage.",
+      "raw_intent": "Publish the Foundational Essay and four-card Thesis section for website issues #144 and #145\n\nPublish The Economics of Engineering Attention as a Foundational Essay, fourth in the homepage Thesis two-by-two grid. Preserve existing Thesis heading, founder material, commerce, and governance. Verify GitHub Pages deployment before closing both issues.",
+      "refined_intent": "Publish the Foundational Essay and four-card Thesis section for website issues #144 and #145\n\nPublish The Economics of Engineering Attention as a Foundational Essay, fourth in the homepage Thesis two-by-two grid. Preserve existing Thesis heading, founder material, commerce, and governance. Verify GitHub Pages deployment before closing both issues.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -84,177 +76,113 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Use one click-to-play native player for both homepage films. Remove the introduction’s three extra buttons and the feature credit line. Keep the existing films and publish the page.",
+      "intent": "Publish The Economics of Engineering Attention under Foundational Essays and as the fourth homepage Thesis article in a two-by-two grid. Keep the accepted Thesis heading, founder work and commercial surfaces, and publish only supported product claims. Verify the actual Pages deployment before closing both issues.",
       "phases": [],
       "proof_hooks": [
-        "Run the required static-source validation and verify both players in a browser"
+        "Run the native static source and offline repository tests",
+        "Exercise content, heading, navigation, and responsive Thesis layout in Chrome",
+        "Independently read deployed homepage, research collection, essay and publication state"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documents the shared markup, player controller, and mutual pause behavior.",
-          "reviewed_code_fingerprint": "f8961482d88b432d252e4dc43a340999c10b9095c4cda7921758a2d82483b310",
-          "spec_material_hash": "98b656772ae90cd567d3685ca17be24d481ee995b8d9289d83d47be1150f4b5d"
+          "reason": "Records editorial placement, evidence ownership, and the shared static publication design.",
+          "reviewed_code_fingerprint": "0abbbc4b3a1a7a99bb6d5d0c8f6469e4f5ab7b0be43d91137e556d31ebff5be5",
+          "spec_material_hash": "4496f7a332872ae862582fb3c1a6a692870954d81e121be8ad484cedb2b7fee7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documents the unified browser controls and feature captions.",
-          "reviewed_code_fingerprint": "f8961482d88b432d252e4dc43a340999c10b9095c4cda7921758a2d82483b310",
-          "spec_material_hash": "09596231918068355123fc3184f41eacf7f0a803beb675689616596c0f5f810d"
+          "reason": "Records the canonical route, metadata, discovery surfaces, and preserved anchors.",
+          "reviewed_code_fingerprint": "0abbbc4b3a1a7a99bb6d5d0c8f6469e4f5ab7b0be43d91137e556d31ebff5be5",
+          "spec_material_hash": "9674162f6304cf1756c00744d65f421311bbeb6b06061d480995544a1a666ea4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The public homepage handler only controls two existing same-origin video elements. The patch introduces no fetched asset outside the site, user data handling, or privilege changes.",
-          "reviewed_code_fingerprint": "f8961482d88b432d252e4dc43a340999c10b9095c4cda7921758a2d82483b310",
-          "spec_material_hash": "15f927d1302448a5d7d8522e6eebc6b9a5071baf47d1e1a307ce089fa6ed4a28"
+          "reason": "Static HTML and CSS introduce no scripts, network calls, credentials or authority, and the Cloud bundle is byte-identical.",
+          "reviewed_code_fingerprint": "0abbbc4b3a1a7a99bb6d5d0c8f6469e4f5ab7b0be43d91137e556d31ebff5be5",
+          "spec_material_hash": "475bfe6dafd7870b800fed58dc400ddcde686cb2b9f59beba6fac2d3595e0cc5"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Unify homepage film playback and remove the featured film credit line",
+      "title": "Publish the Foundational Essay and governed delegation narrative",
       "todo_ids": [
-        "feat_01m8pg9dcp807q2b"
+        "bugs_01m8r03a5m3htzat"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796053954Z"
+      "updated_at": "1796101874Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a650b596eead7abc01033c09d0bc17cfb033ab3fd5f86551b31defd387a81677",
+      "artifact_hash": "sha256:7d3f2b6c4bea50243e5b983bd6061378e58cdcadfd8035fa23f5a7a5702550bd",
       "checks": [
         {
-          "name": "check-site-ts",
+          "name": "local Chrome layout and keyboard",
           "status": "passed"
         },
         {
-          "name": "desktop and mobile browser playback",
-          "status": "passed"
-        },
-        {
-          "name": "diff whitespace",
-          "status": "passed"
-        },
-        {
-          "name": "native controls without JavaScript",
-          "status": "passed"
-        },
-        {
-          "name": "verify-directory-publication",
+          "name": "offline editorial and release scope review",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+            "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+            "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
+            "detail": "trajectory:branch_01M8R046F0SJ1MFTKMTXFZ0VCK",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+            "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8PG9YE8FTCJZRKCRCFAGJWS": {
+          "branch_01M8R046F0SJ1MFTKMTXFZ0VCK": {
             "evidence_only": true,
-            "id": "branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
-            "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+            "id": "branch_01M8R046F0SJ1MFTKMTXFZ0VCK",
+            "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
                   "index.html",
-                  "main.js",
+                  "research/index.html",
+                  "proof.html",
+                  "research/engineering-attention.html",
                   "styles.css",
-                  "index.html",
-                  "main.js",
-                  "styles.css",
-                  "Headless Chrome at 1440 and 390 pixels verified audible on-demand play, no eager video fetch, mutual pause, keyboard focus, replay, feature captions and seeking, evidence link and removal of extra buttons and credit line."
+                  "Chrome verified four ordered Thesis cards, the exact heading, two columns at 820 and 1440 pixels, single column at 320 and 390, no document overflow and keyboard travel from Research to the essay. Release and empirical claims trace to the engineering note."
                 ],
                 "proof_refs": [
-                  "desktop and mobile browser playback",
-                  "native controls without JavaScript",
-                  "diff whitespace"
+                  "local Chrome layout and keyboard",
+                  "offline editorial and release scope review"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Completed content-bound security review required by the first validation response."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "metrics/index.html",
-                  "metrics/metrics.js",
-                  "metrics/metrics.css",
-                  "cloud-app-manifest.json",
-                  "metrics/index.html",
-                  "metrics/metrics.js",
-                  "metrics/metrics.css",
-                  "signup/signup.js",
-                  "cloud-app-manifest.json"
-                ],
-                "proof_refs": [
-                  "verify-directory-publication",
-                  "check-site-ts"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
@@ -262,30 +190,18 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
+      "destination": "GitHub PR and verified public Pages deployment",
       "evidence": [
-        "Completed content-bound security review required by the first validation response.",
-        "Headless Chrome at 1440 and 390 pixels verified audible on-demand play, no eager video fetch, mutual pause, keyboard focus, replay, feature captions and seeking, evidence link and removal of extra buttons and credit line."
+        "Chrome verified four ordered Thesis cards, the exact heading, two columns at 820 and 1440 pixels, single column at 320 and 390, no document overflow and keyboard travel from Research to the essay. Release and empirical claims trace to the engineering note."
       ],
       "inspected_files": [
-        ".decapod/managed/specs/SECURITY.md",
-        "cloud-app-manifest.json",
         "index.html",
-        "main.js",
-        "metrics/index.html",
-        "metrics/metrics.css",
-        "metrics/metrics.js",
-        "styles.css"
+        "proof.html",
+        "research/index.html"
       ],
-      "intent_id": "intent:change_01M8PG9YBBM6R0VX5WSP24P21N",
+      "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
       "modified_files": [
-        "cloud-app-manifest.json",
-        "index.html",
-        "main.js",
-        "metrics/index.html",
-        "metrics/metrics.css",
-        "metrics/metrics.js",
-        "signup/signup.js",
+        "research/engineering-attention.html",
         "styles.css"
       ],
       "next_transitions": [
@@ -294,10 +210,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8PG9YE8FTCJZRKCRCFAGJWS",
+      "run_id": "branch_01M8R046F0SJ1MFTKMTXFZ0VCK",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m8pg9dcp807q2b",
+      "task_id": "bugs_01m8r03a5m3htzat",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

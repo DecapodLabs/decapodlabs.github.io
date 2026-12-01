@@ -1,5 +1,11 @@
 # Intent
 
+## Governed delegation and engineering attention (#144, #145)
+
+The public site explains how an engineer delegates an outcome to their existing coding agents while retaining architectural judgment and reserved authority. The homepage follows the agents through orientation, owned work, repair, and scoped verification. Versioned intent, decisions, and evidence give successor agents and engineers a basis for reconstructing the work. Claims about custody, coordination, and proof follow the released kernel and observed assurance boundaries.
+
+*The Economics of Engineering Attention* is an unsigned institutional essay. It defines useful throughput in supported outcomes, gives reconstructable understanding a place in the economics of delegation, and proposes a comparison that accounts for review time, failed work, missed decisions, and defects. The published case study and host pilot carry their own evidence scope. The homepage and Research surface the essay alongside the existing paper and founder work.
+
 ## Shared Cloud Contributor Bundle and `/clack/` Header Wordmark (`20261128-cloud-team`)
 
 Publish the signed Propodus Cloud web bundle built from merged `DecapodLabs/propodus` `main` `94af9997` (PR #291: per-repository GitHub contributor approval in Admin) with `asset_release = "20261128-cloud-team"` and `source_clean: true`. The bundle keeps `/pricing` and `/pricing.html` as `noindex,nofollow` redirect shells to `/` with no `$50`/`$552` figures while Stripe recovery (`DecapodLabs/propodus#293`) is pending, and keeps zero em-dashes. The dark `#081d25` `/clack/` header now uses the same cream-on-transparent `logo-b.png?v=20261127-uplift` wordmark as the `/clack/` footer.
@@ -137,7 +143,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fd6d37f86130d3ba766d241275acad6d59179c1a8f456775115c7d223284ece1`
+- Repository signal fingerprint: `0abbbc4b3a1a7a99bb6d5d0c8f6469e4f5ab7b0be43d91137e556d31ebff5be5`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

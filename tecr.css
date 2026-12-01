@@ -113,3 +113,37 @@ body.tecr-page {
   .letter-body { font-size: 12pt; line-height: 1.5; }
   .letter-header h1 { font-size: 32pt; }
 }
+
+/* Long-form research essays share the letter typography and page structure. */
+.research-essay .letter-subtitle {
+  margin: 0 0 clamp(24px, 5vw, 38px);
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font: 500 clamp(1.125rem, 2.35vw, 1.5rem)/1.45 var(--font-sans);
+  text-wrap: balance;
+}
+
+.research-essay .letter-body section {
+  margin-top: clamp(32px, 6vw, 48px);
+}
+
+.research-essay h2 {
+  margin: 0 0 0.65em;
+  color: var(--ink);
+  font: 650 clamp(1.4rem, 3vw, 2rem)/1.16 var(--font-sans);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.research-essay .letter-body a,
+.research-essay .letter-next a {
+  color: var(--accent-ink);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.research-essay .letter-next h2 { font-size: 1.125rem; }
+.research-essay .letter-next ul { margin: 0; padding-inline-start: 1.25rem; }
+.research-essay .letter-next li + li { margin-top: 0.5rem; }

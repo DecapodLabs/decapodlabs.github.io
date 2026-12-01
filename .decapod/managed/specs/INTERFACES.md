@@ -1,5 +1,9 @@
 # Interfaces
 
+## Engineering attention essay
+
+`GET /research/engineering-attention.html` serves a public HTML article with a canonical URL, Article metadata identifying Decapod Labs as institutional author, section headings, and links to papers and published observations. `research/index.html` lists the essay alongside both founder essays and includes it in its CollectionPage metadata. `sitemap.xml` and `llms.txt` expose the canonical URL. The existing homepage `#architecture`, `#thesis`, and `#research` anchors and the two founder essay URLs continue to resolve.
+
 ## Cloud bundle release contract (`20261128-cloud-team`)
 
 - `GET /cloud-app-manifest.json` reports `asset_release: "20261128-cloud-team"`, `source_revision: "94af9997982574b663944a19a79f1028c50b3ea0"` and `source_clean: true`; every bundled HTML entrypoint carries `decapod-asset-release="20261128-cloud-team"` and matching `?v=` queries.
@@ -157,7 +161,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6`
+- Repository signal fingerprint: `0abbbc4b3a1a7a99bb6d5d0c8f6469e4f5ab7b0be43d91137e556d31ebff5be5`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

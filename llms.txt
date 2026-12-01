@@ -2,7 +2,7 @@
 
 > Decapod Labs builds metacognition and repo-native governance for AI coding agents. Decapod is a local-first, daemonless governance kernel existing coding agents call for pre-inference orientation, bounded reflection, living specifications, Git worktree custody, and commit-bound proof.
 
-A person delegates an outcome in ordinary language. At every decision boundary, the coding agent invokes Decapod to orient intent, reflect on assumptions against the Constitution and living specs, coordinate changes inside isolated Git worktrees, recover from ordinary failures, and deliver under existing repository authority. Decapod Local is free forever and works offline without signup. Decapod Cloud provides an optional shared team workspace for multi-agent custody. Current commands and contracts are available from the installed binary through `decapod docs ingest`.
+A person delegates an outcome and retains reserved decisions. Coding agents call Decapod to orient against the Constitution and living specs, coordinate through task custody and isolated Git worktrees, repair failures, and deliver through the repository’s authorized path. The project record connects the original request and the work that followed to evidence for the exact candidate. Decapod Local is free forever and works offline without signup. Decapod Cloud provides an optional shared team workspace for multi-agent custody. Current commands and contracts are available from the installed binary through `decapod docs ingest`.
 
 This index covers public product information, research, and documentation. Authenticated account, organization, billing, and repository data are outside its scope. The linked pages are the current sources for product details and limitations.
 
@@ -24,6 +24,8 @@ This index covers public product information, research, and documentation. Authe
 - [Applied work](https://decapodlabs.ai/#showcase) showcases Clack for macOS and concurrent multi-agent engineering swarms governed by Decapod.
 - [Accountable Agentic Execution](https://github.com/DecapodLabs/accountable-agentic-execution) is a public technical report and reproducible evaluation suite in pre-results status.
 - [Research & writings](https://decapodlabs.ai/research/): Papers, foundational essays, and empirical studies from Decapod Labs on agentic metacognition and accountable execution.
+
+- [The Economics of Engineering Attention](https://decapodlabs.ai/research/engineering-attention.html): Foundational essay on governed delegation, reconstructable understanding, and a proposed evaluation of verified outcomes per unit of human attention.
 
 ## Evaluation and boundaries
 
