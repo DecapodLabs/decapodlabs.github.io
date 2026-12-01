@@ -25,7 +25,8 @@ This index covers public product information, research, and documentation. Authe
 - [Accountable Agentic Execution](https://github.com/DecapodLabs/accountable-agentic-execution) is a public technical report and reproducible evaluation suite in pre-results status.
 - [Research & writings](https://decapodlabs.ai/research/): Papers, foundational essays, and empirical studies from Decapod Labs on agentic metacognition and accountable execution.
 
-- [The Economics of Engineering Attention](https://decapodlabs.ai/research/engineering-attention.html): Foundational essay on governed delegation, reconstructable understanding, and a proposed evaluation of verified outcomes per unit of human attention.
+- [The Right to Walk Away (TRWA)](https://decapodlabs.ai/trwa.html): Founder essay on maintaining authorized progress without requiring continuous human presence.
+- [The Economics of Engineering Attention (TEEA)](https://decapodlabs.ai/teea.html): Founder essay on verified engineering outcomes per unit of human attention.
 
 ## Evaluation and boundaries
 

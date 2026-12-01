@@ -2,7 +2,7 @@
 
 ## Delegation narrative and research publishing
 
-`index.html#architecture` introduces the shared intent, custody, trajectory, and proof contract through a working engineer’s delegated task. The case study at `proof.html` supplies an observed failure and correction for readers who want the evidence. The thesis block, research collection, and case study link to `research/engineering-attention.html`, which uses the shared static navigation, self-hosted assets, and long-form typography in `tecr.css`. The canonical mdBook remains the product reference. The marketing site remains a publication surface with no authority to issue work, approve decisions, or produce completion receipts.
+`index.html#architecture` introduces the shared intent, custody, trajectory, and proof contract through a working engineer’s delegated task. The case study at `proof.html` supplies an observed failure and correction for readers who want the evidence. The thesis block and research collection link to the four founder essays. All four share the static navigation, self-hosted assets, and essay typography in `tecr.css`. The research collection uses the same `research-essay-card` markup for each essay, in two columns on desktop and one at widths of 780 pixels or less. The case study links to `teea.html` alongside its existing evidence, and the old engineering-attention path leads readers to the updated essay. The canonical mdBook remains the product reference. The marketing site remains a publication surface with no authority to issue work, approve decisions, or produce completion receipts.
 
 ## Cloud bundle ingestion (`20261128-cloud-team`)
 
