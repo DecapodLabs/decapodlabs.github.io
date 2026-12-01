@@ -43,6 +43,14 @@
       "proof_refs": [
         "Local Chrome walkthrough at 320, 390, 820, and 1440; static route and link verification; published-source evidence mapping"
       ]
+    },
+    {
+      "id": "preserve-accepted-site-verifier",
+      "summary": "Keep the accepted verifier and retain supplementary research link checks",
+      "input_digest": "sha256:37d17dbd900098cc826dab447ae1ada9ae688f7dd4a9b8df388bb8bb6c34a951",
+      "proof_refs": [
+        "Offline research route, fragment, and keyboard checks cover the essay and research collection."
+      ]
     }
   ],
   "intents": {
@@ -89,21 +97,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Records editorial placement, evidence ownership, and the shared static publication design.",
-          "reviewed_code_fingerprint": "0abbbc4b3a1a7a99bb6d5d0c8f6469e4f5ab7b0be43d91137e556d31ebff5be5",
+          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
           "spec_material_hash": "4496f7a332872ae862582fb3c1a6a692870954d81e121be8ad484cedb2b7fee7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Records the canonical route, metadata, discovery surfaces, and preserved anchors.",
-          "reviewed_code_fingerprint": "0abbbc4b3a1a7a99bb6d5d0c8f6469e4f5ab7b0be43d91137e556d31ebff5be5",
+          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
           "spec_material_hash": "9674162f6304cf1756c00744d65f421311bbeb6b06061d480995544a1a666ea4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static HTML and CSS introduce no scripts, network calls, credentials or authority, and the Cloud bundle is byte-identical.",
-          "reviewed_code_fingerprint": "0abbbc4b3a1a7a99bb6d5d0c8f6469e4f5ab7b0be43d91137e556d31ebff5be5",
+          "reason": "Static HTML and CSS introduce no scripts, network calls, credentials or authority, and the accepted verification source and Cloud bundle are byte-identical.",
+          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
           "spec_material_hash": "475bfe6dafd7870b800fed58dc400ddcde686cb2b9f59beba6fac2d3595e0cc5"
         }
       ],
@@ -115,7 +123,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796101874Z"
+      "updated_at": "1796102002Z"
     },
     "trajectory": {
       "active_boundaries": [

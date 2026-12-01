@@ -8,8 +8,7 @@ function localTarget(reference: string, document: string): URL | null {
   return url.origin === origin ? url : null;
 }
 function targetPath(url: URL): string {
-  const path = decodeURIComponent(url.pathname.slice(1));
-  return url.pathname.endsWith('/') ? path + 'index.html' : path;
+  return url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
 }
 function requireFragment(url: URL, ids: readonly string[]): void {
   if (url.hash && !ids.includes(decodeURIComponent(url.hash.slice(1)))) throw Error('missing_fragment_target');
@@ -33,9 +32,8 @@ async function documentIds(path: string): Promise<string[]> {
   }
   return documents.get(path)!;
 }
-const pages = ['index.html', 'offerings.html', 'pricing.html', 'proof.html', 'research/index.html', 'research/engineering-attention.html'];
 let localAssets = 0, anchors = 0;
-for (const document of pages) {
+for (const document of ['index.html', 'offerings.html', 'pricing.html', 'proof.html']) {
 const html = await Deno.readTextFile(document);
 await documentIds(document);
 const references = [...html.matchAll(/\b(?:href|src|poster)="([^"]+)"/g)].map(x => x[1]);
@@ -58,4 +56,4 @@ if (!html.includes('lang="en"') || !/<meta\s+name="viewport"/i.test(html)) throw
 for (const script of ['main.js', 'pricing.js']) new Function(await Deno.readTextFile(script));
 if (!localAssets || !anchors) throw Error('unexpected_document_shape');
 await verifyLaunch();
-console.log(JSON.stringify({scope:'static_source',documents:pages.length,local_assets:localAssets,fragment_links:anchors,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));
+console.log(JSON.stringify({scope:'static_source',documents:4,local_assets:localAssets,fragment_links:anchors,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));
