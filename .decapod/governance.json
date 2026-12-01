@@ -50,6 +50,11 @@
       "id": "publish-metrics-spec",
       "summary": "Document the metrics asset version contract",
       "input_digest": "sha256:02360b47dc9aef926518eccc1e77def671c99491b2e4d7c816401138babd76bd"
+    },
+    {
+      "id": "publish-metrics-projection-1",
+      "summary": "Refresh .manifest.json projection",
+      "input_digest": "sha256:3ab71f72cba398c0a6eba18afd323ff04d98764ddcbf75f3f13828fc93b181cb"
     }
   ],
   "intents": {
