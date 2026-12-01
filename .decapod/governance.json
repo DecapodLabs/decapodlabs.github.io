@@ -40,6 +40,11 @@
       "id": "publish-metrics-html",
       "summary": "Publish digest-bound metrics asset references",
       "input_digest": "sha256:4a37bd475e2ede2a0f5283ec858d7018041e2c838f25a7c2a69d5a3cce78f6cc"
+    },
+    {
+      "id": "publish-metrics-manifest",
+      "summary": "Record the accepted metrics bundle manifest",
+      "input_digest": "sha256:8c2347a52a9bbfd93270746927d3612368161521006c83b7cc2b6ded2efbff4e"
     }
   ],
   "intents": {
