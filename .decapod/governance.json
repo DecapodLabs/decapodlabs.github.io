@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1b1b0e13351f4d98b7820f76017ceab0c6721b5c",
+    "accepted_commit": "5735887bccb09ccb04d847541300941db9a51e98",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -13,6 +13,11 @@
         "statement": "The Clack hero displays the repository mascot beside the tagline and keeps both tagline lines readable at mobile and desktop widths.",
         "status": "open"
       },
+      "claim:founder-essays-149-150": {
+        "falsifier": "A missing alias, diverging body or signature, wrong date, wrong order, or card style and grid mismatch at desktop or mobile width.",
+        "statement": "TRWA and TEEA use the approved text, dated shared essay template, canonical discovery and compatibility routes. All four research cards share the TBOP/TECR treatment and are ordered newest first.",
+        "status": "open"
+      },
       "trajectory:3848f0711f1c471f": "The site has no public GitHub Release yet. A scheduled mirror would need authentication with Contents read on private Clack. Neither repo has a listed repository-level Actions secret. The organization-level secret inventory returned 403 with the current GitHub session.",
       "trajectory:41b73ae67ec24f4a": "Live after-deploy screenshots pending PR merge to origin/main",
       "trajectory:7f7a21200f37746d": "Website origin/main and workspace HEAD were 4ca4f7f73aa7357528ea0502e93fdeda030683f2. The public DMG, checksum file and GitHub v0.9.14 release metadata all gave SHA-256 8df5da4613b7da022644f6fd41704c45d76140d2066217fd4275c6a49a85e480.",
@@ -21,43 +26,45 @@
     }
   },
   "change": {
-    "id": "change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
-    "base_commit": "1b1b0e13351f4d98b7820f76017ceab0c6721b5c",
+    "id": "change_01M8S6EYSVX4PN6EJKEWFNSA4N",
+    "base_commit": "5735887bccb09ccb04d847541300941db9a51e98",
     "target_base": "origin/main"
   },
   "claims": {
-    "founder-essays-149-150": {
-      "statement": "TRWA and TEEA use the approved text, dated shared essay template, canonical discovery and compatibility routes. All four research cards share the TBOP/TECR treatment and are ordered newest first.",
-      "falsifier": "A missing alias, diverging body or signature, wrong date, wrong order, or card style and grid mismatch at desktop or mobile width.",
+    "essay-voice-and-structure": {
+      "statement": "TRWA starts with the incident and TEEA develops its review-cost argument in four longer paragraphs, with both essays retaining plain prose and existing publication details.",
+      "falsifier": "Either lead fails to land its own topic, both use the same paragraph rhythm, a body includes markup other than plain paragraphs, or visible styling, dates, signatures, routes or cards change.",
       "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "founder-essays-source",
-      "summary": "Apply the approved essay patch and amended dates/routes. Local Chromium confirms the source rendering and exact editorial text. Live checks follow the branch-based Pages deployment.",
-      "input_digest": "sha256:3bd49409c97a30e147ba19c4b3cb8b9e77004e6260861b562aedb144df43a992"
+      "id": "essay-voice-source",
+      "summary": "Revise the voices and structures of both plain-prose essays. Source verification proves the public change is confined to the two bodies.",
+      "input_digest": "sha256:09d669c08333e8e536d9df06b4c8b65fbdbfa489c1d690ce6bd22016e64d5b14"
     }
   ],
   "intents": {
-    "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A": {
+    "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        ".decapod/managed/specs/INTENT.md",
+        "teea.html",
+        "trwa.html"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
+      "id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish founder essays TRWA and TEEA (#149, #150)\n\nApply the supplied editorial patch and December 1 amendment, preserve canonical aliases and approved prose, validate the exact candidate, merge, verify GitHub Pages, and close both issues.",
-      "refined_intent": "Publish founder essays TRWA and TEEA (#149, #150)\n\nApply the supplied editorial patch and December 1 amendment, preserve canonical aliases and approved prose, validate the exact candidate, merge, verify GitHub Pages, and close both issues.",
+      "raw_intent": "Lightly revise the two founder essays for voice and distinct structure\n\nEdit the existing TRWA and TEEA bodies in the published site. Keep the plain prose format, arguments, anecdote, dates, signatures, URLs and research cards. Validate, ship through the same GitHub Pages workflow, and verify the live prose.",
+      "refined_intent": "Lightly revise the two founder essays for voice and distinct structure\n\nEdit the existing TRWA and TEEA bodies in the published site. Keep the plain prose format, arguments, anecdote, dates, signatures, URLs and research cards. Validate, ship through the same GitHub Pages workflow, and verify the live prose.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -70,31 +77,31 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the approved TRWA and rewritten TEEA as founder essays per the December 1 amendments to #149 and #150. Preserve prose, signatures, shared essay styling and legacy links. Use the existing four-card research grid and canonical .html convention. The user explicitly authorizes validating, merging, deploying, verifying live and closing both issues.",
+      "intent": "Revise the published founder essays at the user’s request. TRWA leads with the incident and uses shorter paragraphs. TEEA develops the review and attention argument over fewer, longer paragraphs. Preserve the substance, the existing restrictions in the anecdote, dates, signatures, plain prose, routes, discovery, and research card design.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
-        "Compare published prose, route and metadata, then check the research grid and essay rendering in desktop and mobile Chromium."
+        "Compare both source documents with accepted main outside the essay bodies and verify the revised prose and all essay links after Pages deploys."
       ],
       "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish founder essays TRWA and TEEA (#149, #150)",
+      "title": "Lightly revise the two founder essays for voice and distinct structure",
       "todo_ids": [
-        "code_01m8s4yrcmdj61h2"
+        "code_01m8s6dqpjx44nv4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796140573Z"
+      "updated_at": "1796142007Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0e25864d576357060223204b1443a7224159d94aa61a641ec59389c56cc94152",
+      "artifact_hash": "sha256:1535c77a028d5b6211817b164705e6c75d212dab9af92a336ae30ff1151d1a82",
       "checks": [
         {
-          "name": "chromium-editorial-and-responsive",
+          "name": "editorial-scope",
           "status": "passed"
         },
         {
@@ -107,20 +114,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
+            "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
+            "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8S4ZM9K8Z8QM4KFJR3S2XMJ",
+            "detail": "trajectory:branch_01M8S6EYWQ8FCT7RRM9502AZG8",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
+            "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -129,10 +136,10 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8S4ZM9K8Z8QM4KFJR3S2XMJ": {
+          "branch_01M8S6EYWQ8FCT7RRM9502AZG8": {
             "evidence_only": true,
-            "id": "branch_01M8S4ZM9K8Z8QM4KFJR3S2XMJ",
-            "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
+            "id": "branch_01M8S6EYWQ8FCT7RRM9502AZG8",
+            "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
             "steps": [
               {
                 "action": "validation",
@@ -140,25 +147,20 @@
                 "observations": [
                   "tbop.html",
                   "tecr.html",
-                  "tecr.css",
                   "research/index.html",
                   "trwa.html",
                   "teea.html",
-                  "research/index.html",
-                  "research/engineering-attention.html",
-                  "index.html",
-                  "proof.html",
-                  "styles.css",
-                  "llms.txt",
-                  "sitemap.xml",
-                  "Local Chromium at 1440, 1024 and 390 pixels verified computed card styles, order, equal desktop row heights, essay typography and approved paragraph/signature text, date metadata and the former TEEA URL landing on the canonical essay. GitHub Pages short routes must also pass live verification after merge."
+                  ".decapod/managed/specs/INTENT.md",
+                  "The source comparison verified seven plain paragraphs in TRWA and four in TEEA. Both files matched the accepted source outside the prose. Research cards, templates, styles, discovery, dates, and compatibility route matched the accepted source."
                 ],
                 "proof_refs": [
                   "git-diff-check",
-                  "chromium-editorial-and-responsive"
+                  "editorial-scope"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs/INTENT.md",
+                  "teea.html",
+                  "trwa.html"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -170,37 +172,32 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Local Chromium at 1440, 1024 and 390 pixels verified computed card styles, order, equal desktop row heights, essay typography and approved paragraph/signature text, date metadata and the former TEEA URL landing on the canonical essay. GitHub Pages short routes must also pass live verification after merge."
+        "The source comparison verified seven plain paragraphs in TRWA and four in TEEA. Both files matched the accepted source outside the prose. Research cards, templates, styles, discovery, dates, and compatibility route matched the accepted source."
       ],
       "inspected_files": [
         "research/index.html",
         "tbop.html",
-        "tecr.css",
         "tecr.html"
       ],
-      "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
+      "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
       "modified_files": [
-        "index.html",
-        "llms.txt",
-        "proof.html",
-        "research/engineering-attention.html",
-        "research/index.html",
-        "sitemap.xml",
-        "styles.css",
+        ".decapod/managed/specs/INTENT.md",
         "teea.html",
         "trwa.html"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Run Decapod full validation against this committed source and the accepted main tip."
+        "Commit and validate the exact candidate, publish the PR, and verify Pages.",
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/INTENT.md",
+        "teea.html",
+        "trwa.html"
       ],
-      "run_id": "branch_01M8S4ZM9K8Z8QM4KFJR3S2XMJ",
+      "run_id": "branch_01M8S6EYWQ8FCT7RRM9502AZG8",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8s4yrcmdj61h2",
+      "task_id": "code_01m8s6dqpjx44nv4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
