@@ -45,6 +45,11 @@
       "id": "publish-metrics-manifest",
       "summary": "Record the accepted metrics bundle manifest",
       "input_digest": "sha256:8c2347a52a9bbfd93270746927d3612368161521006c83b7cc2b6ded2efbff4e"
+    },
+    {
+      "id": "publish-metrics-spec",
+      "summary": "Document the metrics asset version contract",
+      "input_digest": "sha256:02360b47dc9aef926518eccc1e77def671c99491b2e4d7c816401138babd76bd"
     }
   ],
   "intents": {
@@ -85,6 +90,29 @@
         "Verify the exact Pages deployment, HTML and query-versioned assets"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing Propodus generator and GitHub Pages distribution model handle this update without a changed architecture.",
+          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
+          "spec_material_hash": "4496f7a332872ae862582fb3c1a6a692870954d81e121be8ad484cedb2b7fee7"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documents the exact cache version and manifest contract for the metrics HTML and its two assets.",
+          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
+          "spec_material_hash": "865b7fe570d50f6ea1dd142bd1caaa84c1ca4f5a5c613a41fcf0c72276ec24c7"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The HTML changes two query strings only. The script, styles, origin, owner authentication, and backend access controls have identical bytes.",
+          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
+          "spec_material_hash": "475bfe6dafd7870b800fed58dc400ddcde686cb2b9f59beba6fac2d3595e0cc5"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the Propodus digest-bound metrics release for issue #329",
@@ -93,7 +121,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796106450Z"
+      "updated_at": "1796106465Z"
     },
     "trajectory": {
       "active_boundaries": [

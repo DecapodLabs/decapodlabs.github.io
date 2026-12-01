@@ -6,6 +6,13 @@
 
 ## Cloud bundle release contract (`20261128-cloud-team`)
 
+`GET /metrics/` serves the generated owner sign-in page with asset query
+versions equal to the corresponding CSS and JavaScript SHA-256 values in
+`cloud-app-manifest.json`. GitHub Pages distributes the accepted Propodus
+bundle; the manifest records the clean upstream source revision. This asset
+publication changes caching identity and preserves the existing owner
+authentication and query authorization.
+
 - `GET /cloud-app-manifest.json` reports `asset_release: "20261128-cloud-team"`, `source_revision: "94af9997982574b663944a19a79f1028c50b3ea0"` and `source_clean: true`; every bundled HTML entrypoint carries `decapod-asset-release="20261128-cloud-team"` and matching `?v=` queries.
 - `GET /admin/` exposes the Repositories tab GitHub contributor approval controls from PR #291; `GET /pricing` and `GET /pricing.html` remain `noindex,nofollow` meta-refresh shells to `/`.
 
