@@ -1,5 +1,9 @@
 # Interfaces
 
+## Engineering attention essay
+
+`GET /research/engineering-attention.html` serves a public HTML article with a canonical URL, Article metadata identifying Decapod Labs as institutional author, section headings, and links to papers and published observations. `research/index.html` lists the essay alongside both founder essays and includes it in its CollectionPage metadata. `sitemap.xml` and `llms.txt` expose the canonical URL. The existing homepage `#architecture`, `#thesis`, and `#research` anchors and the two founder essay URLs continue to resolve.
+
 ## Cloud bundle release contract (`20261128-cloud-team`)
 
 - `GET /cloud-app-manifest.json` reports `asset_release: "20261128-cloud-team"`, `source_revision: "94af9997982574b663944a19a79f1028c50b3ea0"` and `source_clean: true`; every bundled HTML entrypoint carries `decapod-asset-release="20261128-cloud-team"` and matching `?v=` queries.

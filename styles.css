@@ -2315,7 +2315,7 @@ code, pre, kbd {
 /* Research & Thesis Band */
 .research-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -2575,8 +2575,7 @@ code, pre, kbd {
   .proof-chapters,
   .feature-grid,
   .boundary-grid,
-  .offerings-grid,
-  .research-grid {
+  .offerings-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .capability-grid {
@@ -2594,7 +2593,8 @@ code, pre, kbd {
 }
 
 @media (max-width: 640px) {
-  .capability-grid {
+  .capability-grid,
+  .research-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -2639,7 +2639,7 @@ code, pre, kbd {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1rem, 3vw, 2rem);
-  margin: clamp(2rem, 5vw, 4rem) 0;
+  margin: clamp(2rem, 5vw, 4rem) 0 0.875rem;
 }
 
 .work-examples article {
@@ -2651,6 +2651,7 @@ code, pre, kbd {
 
 .work-examples h3 { margin-top: 0; }
 .work-example-prompt { font-weight: 650; }
+.work-example-evidence { margin: 0 0 28px; }
 @media (max-width: 640px) {
   .work-examples { grid-template-columns: 1fr; }
 }
@@ -3043,6 +3044,13 @@ code, pre, kbd {
   border-radius: 16px;
   background: var(--surface);
 }
+
+.research-essay-lead {
+  grid-column: 1 / -1;
+  background: linear-gradient(155deg, #fff1e0 0%, #fffdfa 100%);
+  border-color: rgba(240, 91, 55, 0.35);
+}
+.research-essay-lead .research-essay-summary { max-width: 66ch; }
 
 .research-essay-card h3 {
   font-size: clamp(24px, 2.4vw, 31px);
