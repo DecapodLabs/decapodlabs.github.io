@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "926f55153f38b6768d4eba5a0e69b6e5aa548162",
+    "accepted_commit": "aa585a437c1e9a505633eb76929b558a20b355a7",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,40 +21,29 @@
     }
   },
   "change": {
-    "id": "change_01M8R046C1QR4HY1ZYV398RFEX",
-    "base_commit": "926f55153f38b6768d4eba5a0e69b6e5aa548162",
+    "id": "change_01M8R4HMH6H4DRZC3THZ7M9NRE",
+    "base_commit": "aa585a437c1e9a505633eb76929b558a20b355a7",
     "target_base": "origin/main"
   },
   "claims": {
-    "editorial-research-144-145": {
-      "statement": "The fourth Thesis article and Foundational Essays listing link to the canonical institutional essay and retain the requested heading, founder work and commerce.",
-      "falsifier": "Missing or wrong card order, layout outside the expected column count, a broken path or fragment, changed founder content or commerce, or an unsupported present-tense product claim.",
+    "metrics-digest-publication": {
+      "statement": "The Propodus-generated metrics HTML uses the SHA-256 of each versioned asset, and the manifest describes the exact accepted bundle.",
+      "falsifier": "An HTML query version differs from the corresponding public asset digest, the manifest references a different source, or unrelated public asset bytes change.",
       "status": "supported",
       "proof_refs": [
-        "Local Chrome 320, 390, 820 and 1440; offline static link check and source comparison."
+        "Clean upstream build, canonical digest verification of all 19 files, and baseline manifest comparison"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "editorial-thesis-publication",
-      "summary": "Publish governed delegation and the fourth Thesis card for The Economics of Engineering Attention",
-      "input_digest": "sha256:7b82b09a3ce11eaca7767510cc6d363999a4a21dfa30773af4552cb8c24a93fd",
-      "proof_refs": [
-        "Local Chrome walkthrough at 320, 390, 820, and 1440; static route and link verification; published-source evidence mapping"
-      ]
-    },
-    {
-      "id": "preserve-accepted-site-verifier",
-      "summary": "Keep the accepted verifier and retain supplementary research link checks",
-      "input_digest": "sha256:37d17dbd900098cc826dab447ae1ada9ae688f7dd4a9b8df388bb8bb6c34a951",
-      "proof_refs": [
-        "Offline research route, fragment, and keyboard checks cover the essay and research collection."
-      ]
+      "id": "publish-metrics-html",
+      "summary": "Publish digest-bound metrics asset references",
+      "input_digest": "sha256:4a37bd475e2ede2a0f5283ec858d7018041e2c838f25a7c2a69d5a3cce78f6cc"
     }
   ],
   "intents": {
-    "intent:change_01M8R046C1QR4HY1ZYV398RFEX": {
+    "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -64,14 +53,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
+      "id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the Foundational Essay and four-card Thesis section for website issues #144 and #145\n\nPublish The Economics of Engineering Attention as a Foundational Essay, fourth in the homepage Thesis two-by-two grid. Preserve existing Thesis heading, founder material, commerce, and governance. Verify GitHub Pages deployment before closing both issues.",
-      "refined_intent": "Publish the Foundational Essay and four-card Thesis section for website issues #144 and #145\n\nPublish The Economics of Engineering Attention as a Foundational Essay, fourth in the homepage Thesis two-by-two grid. Preserve existing Thesis heading, founder material, commerce, and governance. Verify GitHub Pages deployment before closing both issues.",
+      "raw_intent": "Publish the Propodus digest-bound metrics release for issue #329\n\nBuild accepted clean Propodus browser bundle and publish the metrics HTML and matching manifest through the canonical Pages repository. Preserve every unrelated site and commercial byte. Verify published versioned CSS and script digests.",
+      "refined_intent": "Publish the Propodus digest-bound metrics release for issue #329\n\nBuild accepted clean Propodus browser bundle and publish the metrics HTML and matching manifest through the canonical Pages repository. Preserve every unrelated site and commercial byte. Verify published versioned CSS and script digests.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -84,81 +73,53 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish The Economics of Engineering Attention under Foundational Essays and as the fourth homepage Thesis article in a two-by-two grid. Keep the accepted Thesis heading, founder work and commercial surfaces, and publish only supported product claims. Verify the actual Pages deployment before closing both issues.",
+      "intent": "Publish the digest-bound metrics page from accepted clean Propodus main, refresh the canonical manifest from the same build, and independently verify the exact public files. No changes to auth, commerce or the website editorial pages.",
       "phases": [],
       "proof_hooks": [
-        "Run the native static source and offline repository tests",
-        "Exercise content, heading, navigation, and responsive Thesis layout in Chrome",
-        "Independently read deployed homepage, research collection, essay and publication state"
+        "Validate every file against the generated manifest and run native website proof",
+        "Verify the exact Pages deployment, HTML and query-versioned assets"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Records editorial placement, evidence ownership, and the shared static publication design.",
-          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
-          "spec_material_hash": "4496f7a332872ae862582fb3c1a6a692870954d81e121be8ad484cedb2b7fee7"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Records the canonical route, metadata, discovery surfaces, and preserved anchors.",
-          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
-          "spec_material_hash": "9674162f6304cf1756c00744d65f421311bbeb6b06061d480995544a1a666ea4"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static HTML and CSS introduce no scripts, network calls, credentials or authority, and the accepted verification source and Cloud bundle are byte-identical.",
-          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
-          "spec_material_hash": "475bfe6dafd7870b800fed58dc400ddcde686cb2b9f59beba6fac2d3595e0cc5"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the Foundational Essay and governed delegation narrative",
+      "title": "Publish the Propodus digest-bound metrics release for issue #329",
       "todo_ids": [
-        "bugs_01m8r03a5m3htzat"
+        "bugs_01m8r4g52kra6nw6"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796102002Z"
+      "updated_at": "1796106450Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7d3f2b6c4bea50243e5b983bd6061378e58cdcadfd8035fa23f5a7a5702550bd",
+      "artifact_hash": "sha256:c0b0b0002d0d75e2482170a68fc5cec337f1c53bcc16aaf2952a32be1880bea6",
       "checks": [
         {
-          "name": "local Chrome layout and keyboard",
-          "status": "passed"
-        },
-        {
-          "name": "offline editorial and release scope review",
+          "name": "canonical upstream bundle 19 file verification",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
+            "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
+            "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8R046F0SJ1MFTKMTXFZ0VCK",
+            "detail": "trajectory:branch_01M8R4HMMCKJS8M4X34A8SG5VM",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
+            "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -167,25 +128,19 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8R046F0SJ1MFTKMTXFZ0VCK": {
+          "branch_01M8R4HMMCKJS8M4X34A8SG5VM": {
             "evidence_only": true,
-            "id": "branch_01M8R046F0SJ1MFTKMTXFZ0VCK",
-            "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
+            "id": "branch_01M8R4HMMCKJS8M4X34A8SG5VM",
+            "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
             "steps": [
               {
-                "action": "verification",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "research/index.html",
-                  "proof.html",
-                  "research/engineering-attention.html",
-                  "styles.css",
-                  "Chrome verified four ordered Thesis cards, the exact heading, two columns at 820 and 1440 pixels, single column at 320 and 390, no document overflow and keyboard travel from Research to the essay. Release and empirical claims trace to the engineering note."
+                  "Clean Propodus main 81f55e8 built and verified all 19 browser artifacts. The only changed file digest compared with accepted website main is metrics/index.html. The old live HTML used a shared date label instead of the new per-asset digest references."
                 ],
                 "proof_refs": [
-                  "local Chrome layout and keyboard",
-                  "offline editorial and release scope review"
+                  "canonical upstream bundle 19 file verification"
                 ],
                 "scope": [
                   "root"
@@ -198,30 +153,23 @@
         }
       },
       "declared_commands": [],
-      "destination": "GitHub PR and verified public Pages deployment",
+      "destination": "GitHub Pages deployment and exact live metrics readback",
       "evidence": [
-        "Chrome verified four ordered Thesis cards, the exact heading, two columns at 820 and 1440 pixels, single column at 320 and 390, no document overflow and keyboard travel from Research to the essay. Release and empirical claims trace to the engineering note."
+        "Clean Propodus main 81f55e8 built and verified all 19 browser artifacts. The only changed file digest compared with accepted website main is metrics/index.html. The old live HTML used a shared date label instead of the new per-asset digest references."
       ],
-      "inspected_files": [
-        "index.html",
-        "proof.html",
-        "research/index.html"
-      ],
-      "intent_id": "intent:change_01M8R046C1QR4HY1ZYV398RFEX",
-      "modified_files": [
-        "research/engineering-attention.html",
-        "styles.css"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8R046F0SJ1MFTKMTXFZ0VCK",
+      "run_id": "branch_01M8R4HMMCKJS8M4X34A8SG5VM",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8r03a5m3htzat",
+      "task_id": "bugs_01m8r4g52kra6nw6",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
