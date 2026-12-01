@@ -1,8 +1,8 @@
 # Interfaces
 
-## Engineering attention essay
+## Founder essay URLs and metadata
 
-`GET /research/engineering-attention.html` serves a public HTML article with a canonical URL, Article metadata identifying Decapod Labs as institutional author, section headings, and links to papers and published observations. `research/index.html` lists the essay alongside both founder essays and includes it in its CollectionPage metadata. `sitemap.xml` and `llms.txt` expose the canonical URL. The existing homepage `#architecture`, `#thesis`, and `#research` anchors and the two founder essay URLs continue to resolve.
+GitHub Pages serves the essays at `/trwa` and `/teea`. The canonical documents are `/trwa.html` and `/teea.html`, matching the existing TBOP and TECR routes. The former `/research/engineering-attention.html` points to `/teea.html` through an HTML refresh with a fallback link. Visible dates and TechArticle metadata identify December 1, 2026 for TRWA and November 30, 2026 for TEEA. TEEA separately records December 1, 2026 as its modification date. The research collection lists TRWA, TEEA, TBOP, and TECR in that order, and `sitemap.xml` and `llms.txt` list the canonical URLs for the two new entries. The existing homepage `#architecture`, `#thesis`, and `#research` anchors remain available.
 
 ## Cloud bundle release contract (`20261128-cloud-team`)
 

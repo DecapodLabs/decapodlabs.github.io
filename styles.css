@@ -2329,6 +2329,7 @@ code, pre, kbd {
 }
 
 .research-card.research-featured {
+  grid-column: 1 / -1;
   background: linear-gradient(155deg, #fff1e0 0%, #fffdfa 100%);
   border-color: rgba(240, 91, 55, 0.35);
 }
@@ -3044,13 +3045,6 @@ code, pre, kbd {
   border-radius: 16px;
   background: var(--surface);
 }
-
-.research-essay-lead {
-  grid-column: 1 / -1;
-  background: linear-gradient(155deg, #fff1e0 0%, #fffdfa 100%);
-  border-color: rgba(240, 91, 55, 0.35);
-}
-.research-essay-lead .research-essay-summary { max-width: 66ch; }
 
 .research-essay-card h3 {
   font-size: clamp(24px, 2.4vw, 31px);

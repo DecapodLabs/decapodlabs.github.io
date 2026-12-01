@@ -1,10 +1,10 @@
 # Intent
 
-## Governed delegation and engineering attention (#144, #145)
+## Governed delegation and founder essays (#144, #145, #149, #150)
 
 The public site explains how an engineer delegates an outcome to their existing coding agents while retaining architectural judgment and reserved authority. The homepage follows the agents through orientation, owned work, repair, and scoped verification. Versioned intent, decisions, and evidence give successor agents and engineers a basis for reconstructing the work. Claims about custody, coordination, and proof follow the released kernel and observed assurance boundaries.
 
-*The Economics of Engineering Attention* is an unsigned institutional essay. It defines useful throughput in supported outcomes, gives reconstructable understanding a place in the economics of delegation, and proposes a comparison that accounts for review time, failed work, missed decisions, and defects. The published case study and host pilot carry their own evidence scope. The homepage and Research surface the essay alongside the existing paper and founder work.
+The founder essays present distinct positions on delegation. *The Right to Walk Away.* explains why agents should carry authorized work forward when the operator is away. *The Economics of Engineering Attention.* argues for measuring verified outcomes against the attention required to achieve them. Publish both in the founder’s approved words with the established signature and dates. Research & Writings gives all four founder essays the same treatment and orders them by publication date. The paper, case study, and host pilot retain their own evidence scope.
 
 ## Shared Cloud Contributor Bundle and `/clack/` Header Wordmark (`20261128-cloud-team`)
 

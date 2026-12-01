@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "aa585a437c1e9a505633eb76929b558a20b355a7",
+    "accepted_commit": "1b1b0e13351f4d98b7820f76017ceab0c6721b5c",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -21,44 +21,26 @@
     }
   },
   "change": {
-    "id": "change_01M8R4HMH6H4DRZC3THZ7M9NRE",
-    "base_commit": "aa585a437c1e9a505633eb76929b558a20b355a7",
+    "id": "change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
+    "base_commit": "1b1b0e13351f4d98b7820f76017ceab0c6721b5c",
     "target_base": "origin/main"
   },
   "claims": {
-    "metrics-digest-publication": {
-      "statement": "The Propodus-generated metrics HTML uses the SHA-256 of each versioned asset, and the manifest describes the exact accepted bundle.",
-      "falsifier": "An HTML query version differs from the corresponding public asset digest, the manifest references a different source, or unrelated public asset bytes change.",
-      "status": "supported",
-      "proof_refs": [
-        "Clean upstream build, canonical digest verification of all 19 files, and baseline manifest comparison"
-      ]
+    "founder-essays-149-150": {
+      "statement": "TRWA and TEEA use the approved text, dated shared essay template, canonical discovery and compatibility routes. All four research cards share the TBOP/TECR treatment and are ordered newest first.",
+      "falsifier": "A missing alias, diverging body or signature, wrong date, wrong order, or card style and grid mismatch at desktop or mobile width.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "publish-metrics-html",
-      "summary": "Publish digest-bound metrics asset references",
-      "input_digest": "sha256:4a37bd475e2ede2a0f5283ec858d7018041e2c838f25a7c2a69d5a3cce78f6cc"
-    },
-    {
-      "id": "publish-metrics-manifest",
-      "summary": "Record the accepted metrics bundle manifest",
-      "input_digest": "sha256:8c2347a52a9bbfd93270746927d3612368161521006c83b7cc2b6ded2efbff4e"
-    },
-    {
-      "id": "publish-metrics-spec",
-      "summary": "Document the metrics asset version contract",
-      "input_digest": "sha256:02360b47dc9aef926518eccc1e77def671c99491b2e4d7c816401138babd76bd"
-    },
-    {
-      "id": "publish-metrics-projection-1",
-      "summary": "Refresh .manifest.json projection",
-      "input_digest": "sha256:3ab71f72cba398c0a6eba18afd323ff04d98764ddcbf75f3f13828fc93b181cb"
+      "id": "founder-essays-source",
+      "summary": "Apply the approved essay patch and amended dates/routes. Local Chromium confirms the source rendering and exact editorial text. Live checks follow the branch-based Pages deployment.",
+      "input_digest": "sha256:3bd49409c97a30e147ba19c4b3cb8b9e77004e6260861b562aedb144df43a992"
     }
   ],
   "intents": {
-    "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE": {
+    "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -68,14 +50,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
+      "id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the Propodus digest-bound metrics release for issue #329\n\nBuild accepted clean Propodus browser bundle and publish the metrics HTML and matching manifest through the canonical Pages repository. Preserve every unrelated site and commercial byte. Verify published versioned CSS and script digests.",
-      "refined_intent": "Publish the Propodus digest-bound metrics release for issue #329\n\nBuild accepted clean Propodus browser bundle and publish the metrics HTML and matching manifest through the canonical Pages repository. Preserve every unrelated site and commercial byte. Verify published versioned CSS and script digests.",
+      "raw_intent": "Publish founder essays TRWA and TEEA (#149, #150)\n\nApply the supplied editorial patch and December 1 amendment, preserve canonical aliases and approved prose, validate the exact candidate, merge, verify GitHub Pages, and close both issues.",
+      "refined_intent": "Publish founder essays TRWA and TEEA (#149, #150)\n\nApply the supplied editorial patch and December 1 amendment, preserve canonical aliases and approved prose, validate the exact candidate, merge, verify GitHub Pages, and close both issues.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -88,76 +70,57 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the digest-bound metrics page from accepted clean Propodus main, refresh the canonical manifest from the same build, and independently verify the exact public files. No changes to auth, commerce or the website editorial pages.",
+      "intent": "Publish the approved TRWA and rewritten TEEA as founder essays per the December 1 amendments to #149 and #150. Preserve prose, signatures, shared essay styling and legacy links. Use the existing four-card research grid and canonical .html convention. The user explicitly authorizes validating, merging, deploying, verifying live and closing both issues.",
       "phases": [],
       "proof_hooks": [
-        "Validate every file against the generated manifest and run native website proof",
-        "Verify the exact Pages deployment, HTML and query-versioned assets"
+        "decapod validate",
+        "Compare published prose, route and metadata, then check the research grid and essay rendering in desktop and mobile Chromium."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing Propodus generator and GitHub Pages distribution model handle this update without a changed architecture.",
-          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
-          "spec_material_hash": "4496f7a332872ae862582fb3c1a6a692870954d81e121be8ad484cedb2b7fee7"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documents the exact cache version and manifest contract for the metrics HTML and its two assets.",
-          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
-          "spec_material_hash": "865b7fe570d50f6ea1dd142bd1caaa84c1ca4f5a5c613a41fcf0c72276ec24c7"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The HTML changes two query strings only. The script, styles, origin, owner authentication, and backend access controls have identical bytes.",
-          "reviewed_code_fingerprint": "1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6",
-          "spec_material_hash": "475bfe6dafd7870b800fed58dc400ddcde686cb2b9f59beba6fac2d3595e0cc5"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the Propodus digest-bound metrics release for issue #329",
+      "title": "Publish founder essays TRWA and TEEA (#149, #150)",
       "todo_ids": [
-        "bugs_01m8r4g52kra6nw6"
+        "code_01m8s4yrcmdj61h2"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796106465Z"
+      "updated_at": "1796140573Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c0b0b0002d0d75e2482170a68fc5cec337f1c53bcc16aaf2952a32be1880bea6",
+      "artifact_hash": "sha256:0e25864d576357060223204b1443a7224159d94aa61a641ec59389c56cc94152",
       "checks": [
         {
-          "name": "canonical upstream bundle 19 file verification",
+          "name": "chromium-editorial-and-responsive",
+          "status": "passed"
+        },
+        {
+          "name": "git-diff-check",
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
+            "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
+            "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8R4HMMCKJS8M4X34A8SG5VM",
+            "detail": "trajectory:branch_01M8S4ZM9K8Z8QM4KFJR3S2XMJ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
+            "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -166,19 +129,33 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8R4HMMCKJS8M4X34A8SG5VM": {
+          "branch_01M8S4ZM9K8Z8QM4KFJR3S2XMJ": {
             "evidence_only": true,
-            "id": "branch_01M8R4HMMCKJS8M4X34A8SG5VM",
-            "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
+            "id": "branch_01M8S4ZM9K8Z8QM4KFJR3S2XMJ",
+            "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
             "steps": [
               {
-                "action": "implementation",
+                "action": "validation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Clean Propodus main 81f55e8 built and verified all 19 browser artifacts. The only changed file digest compared with accepted website main is metrics/index.html. The old live HTML used a shared date label instead of the new per-asset digest references."
+                  "tbop.html",
+                  "tecr.html",
+                  "tecr.css",
+                  "research/index.html",
+                  "trwa.html",
+                  "teea.html",
+                  "research/index.html",
+                  "research/engineering-attention.html",
+                  "index.html",
+                  "proof.html",
+                  "styles.css",
+                  "llms.txt",
+                  "sitemap.xml",
+                  "Local Chromium at 1440, 1024 and 390 pixels verified computed card styles, order, equal desktop row heights, essay typography and approved paragraph/signature text, date metadata and the former TEEA URL landing on the canonical essay. GitHub Pages short routes must also pass live verification after merge."
                 ],
                 "proof_refs": [
-                  "canonical upstream bundle 19 file verification"
+                  "git-diff-check",
+                  "chromium-editorial-and-responsive"
                 ],
                 "scope": [
                   "root"
@@ -191,23 +168,39 @@
         }
       },
       "declared_commands": [],
-      "destination": "GitHub Pages deployment and exact live metrics readback",
+      "destination": "pull request",
       "evidence": [
-        "Clean Propodus main 81f55e8 built and verified all 19 browser artifacts. The only changed file digest compared with accepted website main is metrics/index.html. The old live HTML used a shared date label instead of the new per-asset digest references."
+        "Local Chromium at 1440, 1024 and 390 pixels verified computed card styles, order, equal desktop row heights, essay typography and approved paragraph/signature text, date metadata and the former TEEA URL landing on the canonical essay. GitHub Pages short routes must also pass live verification after merge."
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8R4HMH6H4DRZC3THZ7M9NRE",
-      "modified_files": [],
+      "inspected_files": [
+        "research/index.html",
+        "tbop.html",
+        "tecr.css",
+        "tecr.html"
+      ],
+      "intent_id": "intent:change_01M8S4ZM67YXJMHFW6RNHFXZ7A",
+      "modified_files": [
+        "index.html",
+        "llms.txt",
+        "proof.html",
+        "research/engineering-attention.html",
+        "research/index.html",
+        "sitemap.xml",
+        "styles.css",
+        "teea.html",
+        "trwa.html"
+      ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run Decapod full validation against this committed source and the accepted main tip."
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8R4HMMCKJS8M4X34A8SG5VM",
+      "run_id": "branch_01M8S4ZM9K8Z8QM4KFJR3S2XMJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8r4g52kra6nw6",
+      "task_id": "code_01m8s4yrcmdj61h2",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
