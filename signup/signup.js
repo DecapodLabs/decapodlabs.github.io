@@ -248,7 +248,7 @@
     }
 
     function namespace() {
-      var proj = profile ? profile.projectOrigin : (flowOk ? flow.FALLBACK_CLOUD_ORIGIN : "https://goyxpcmxetztjlrrcwew.supabase.co");
+      var proj = profile ? profile.projectOrigin : (flowOk ? flow.CONTROL_PLANE_ORIGIN : "https://goyxpcmxetztjlrrcwew.supabase.co");
       return "decapod-portal:" + proj + ":";
     }
 
