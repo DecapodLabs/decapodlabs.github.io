@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "5735887bccb09ccb04d847541300941db9a51e98",
+    "accepted_commit": "e705681bcd3a9f6104de5670bc026190f5d7b2d8",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -11,6 +11,11 @@
       "claim:clack-hero-mascot": {
         "falsifier": "The emoji remains, the mascot fails to load or appears on a line by itself, or either tagline is clipped.",
         "statement": "The Clack hero displays the repository mascot beside the tagline and keeps both tagline lines readable at mobile and desktop widths.",
+        "status": "open"
+      },
+      "claim:essay-voice-and-structure": {
+        "falsifier": "Either lead fails to land its own topic, both use the same paragraph rhythm, a body includes markup other than plain paragraphs, or visible styling, dates, signatures, routes or cards change.",
+        "statement": "TRWA starts with the incident and TEEA develops its review-cost argument in four longer paragraphs, with both essays retaining plain prose and existing publication details.",
         "status": "open"
       },
       "claim:founder-essays-149-150": {
@@ -26,45 +31,46 @@
     }
   },
   "change": {
-    "id": "change_01M8S6EYSVX4PN6EJKEWFNSA4N",
-    "base_commit": "5735887bccb09ccb04d847541300941db9a51e98",
+    "id": "change_01M8WHZDCEYN9ZYXQS4BV18HEP",
+    "base_commit": "e705681bcd3a9f6104de5670bc026190f5d7b2d8",
     "target_base": "origin/main"
   },
   "claims": {
-    "essay-voice-and-structure": {
-      "statement": "TRWA starts with the incident and TEEA develops its review-cost argument in four longer paragraphs, with both essays retaining plain prose and existing publication details.",
-      "falsifier": "Either lead fails to land its own topic, both use the same paragraph rhythm, a body includes markup other than plain paragraphs, or visible styling, dates, signatures, routes or cards change.",
-      "status": "open"
+    "website-managed-cloud-publication": {
+      "statement": "The website publishes the exact 19 public artifacts generated from the accepted Propodus browser control-plane release.",
+      "falsifier": "A public bundle file or its source revision differs, a new internal path appears, or the published portal contacts the signed API for browser discovery.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/publication_provenance_test.ts"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "essay-voice-source",
-      "summary": "Revise the voices and structures of both plain-prose essays. Source verification proves the public change is confined to the two bodies.",
-      "input_digest": "sha256:09d669c08333e8e536d9df06b4c8b65fbdbfa489c1d690ce6bd22016e64d5b14"
+      "id": "portal-publication-author-0",
+      "summary": "Publish accepted Cloud browser release in cloud-app-manifest.json",
+      "input_digest": "sha256:b5501915c5a1a95c6fb446ef9d740abe29d45a22ed90ee7cb62eef7d66872978"
     }
   ],
   "intents": {
-    "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N": {
+    "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/managed/specs/INTENT.md",
-        "teea.html",
-        "trwa.html"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
+      "id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Lightly revise the two founder essays for voice and distinct structure\n\nEdit the existing TRWA and TEEA bodies in the published site. Keep the plain prose format, arguments, anecdote, dates, signatures, URLs and research cards. Validate, ship through the same GitHub Pages workflow, and verify the live prose.",
-      "refined_intent": "Lightly revise the two founder essays for voice and distinct structure\n\nEdit the existing TRWA and TEEA bodies in the published site. Keep the plain prose format, arguments, anecdote, dates, signatures, URLs and research cards. Validate, ship through the same GitHub Pages workflow, and verify the live prose.",
+      "raw_intent": "Publish the exact managed browser control-plane assets",
+      "refined_intent": "Publish the exact managed browser control-plane assets",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -77,57 +83,60 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Revise the published founder essays at the user’s request. TRWA leads with the incident and uses shorter paragraphs. TEEA develops the review and attention argument over fewer, longer paragraphs. Preserve the substance, the existing restrictions in the anecdote, dates, signatures, plain prose, routes, discovery, and research card design.",
+      "intent": "Consume the exact accepted Propodus public-safe browser bundle in the website via its existing artifact manifest. Preserve all independently authored website work and reuse existing GitHub Pages routing. Verify published bytes, managed control-plane discovery and provider preflight.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "Compare both source documents with accepted main outside the essay bodies and verify the revised prose and all essay links after Pages deploys."
+        "Validate all generated file digests against the exact Propodus build. Verify website static-source checks, accepted GitHub Pages deployment and production asset and route readback. Leave hosted credential completion classified only when observed."
       ],
       "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Lightly revise the two founder essays for voice and distinct structure",
+      "title": "Publish the accepted browser control-plane bundle",
       "todo_ids": [
-        "code_01m8s6dqpjx44nv4"
+        "code_01m8whyy8g5hax9b"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796142007Z"
+      "updated_at": "1796254716Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1535c77a028d5b6211817b164705e6c75d212dab9af92a336ae30ff1151d1a82",
+      "artifact_hash": "sha256:b908eb2d56803b0ad00bd95bed0161479e15564f5d1524c88911956067822287",
       "checks": [
         {
-          "name": "editorial-scope",
+          "name": "exact_propodus_source",
           "status": "passed"
         },
         {
-          "name": "git-diff-check",
+          "name": "same_public_inventory",
+          "status": "passed"
+        },
+        {
+          "name": "site_asset_provenance",
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
+            "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
+            "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8S6EYWQ8FCT7RRM9502AZG8",
+            "detail": "trajectory:branch_01M8WHZDFNGK63016B7W6VTH33",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
+            "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -136,31 +145,26 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8S6EYWQ8FCT7RRM9502AZG8": {
+          "branch_01M8WHZDFNGK63016B7W6VTH33": {
             "evidence_only": true,
-            "id": "branch_01M8S6EYWQ8FCT7RRM9502AZG8",
-            "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
+            "id": "branch_01M8WHZDFNGK63016B7W6VTH33",
+            "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
             "steps": [
               {
-                "action": "validation",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tbop.html",
-                  "tecr.html",
-                  "research/index.html",
-                  "trwa.html",
-                  "teea.html",
-                  ".decapod/managed/specs/INTENT.md",
-                  "The source comparison verified seven plain paragraphs in TRWA and four in TEEA. Both files matched the accepted source outside the prose. Research cards, templates, styles, discovery, dates, and compatibility route matched the accepted source."
+                  "cloud-app-manifest.json",
+                  "cloud-flow.js",
+                  "The clean upstream source at 1ad9daaa7ff91d8ac33cc4447bb445781dba1c06 produced all 19 public files. The existing public inventory is identical, and independent byte-level verification succeeded before website publication."
                 ],
                 "proof_refs": [
-                  "git-diff-check",
-                  "editorial-scope"
+                  "exact_propodus_source",
+                  "same_public_inventory",
+                  "site_asset_provenance"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/INTENT.md",
-                  "teea.html",
-                  "trwa.html"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -172,32 +176,24 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The source comparison verified seven plain paragraphs in TRWA and four in TEEA. Both files matched the accepted source outside the prose. Research cards, templates, styles, discovery, dates, and compatibility route matched the accepted source."
+        "The clean upstream source at 1ad9daaa7ff91d8ac33cc4447bb445781dba1c06 produced all 19 public files. The existing public inventory is identical, and independent byte-level verification succeeded before website publication."
       ],
-      "inspected_files": [
-        "research/index.html",
-        "tbop.html",
-        "tecr.html"
-      ],
-      "intent_id": "intent:change_01M8S6EYSVX4PN6EJKEWFNSA4N",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
       "modified_files": [
-        ".decapod/managed/specs/INTENT.md",
-        "teea.html",
-        "trwa.html"
+        "cloud-app-manifest.json",
+        "cloud-flow.js"
       ],
       "next_transitions": [
-        "Commit and validate the exact candidate, publish the PR, and verify Pages.",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/INTENT.md",
-        "teea.html",
-        "trwa.html"
+        "root"
       ],
-      "run_id": "branch_01M8S6EYWQ8FCT7RRM9502AZG8",
+      "run_id": "branch_01M8WHZDFNGK63016B7W6VTH33",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8s6dqpjx44nv4",
+      "task_id": "code_01m8whyy8g5hax9b",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
