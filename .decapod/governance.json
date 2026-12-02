@@ -105,6 +105,11 @@
       "id": "portal-publication-author-16",
       "summary": "Publish accepted Cloud browser release in shared/commercial-ui.css",
       "input_digest": "sha256:b2e98967e6234f307a9427c60ead82367add7df40afa4e15fc83f9c5f92a0504"
+    },
+    {
+      "id": "portal-publication-author-17",
+      "summary": "Publish accepted Cloud browser release in signup/index.html",
+      "input_digest": "sha256:52375985f0511cfddaa47abe54648747b75e4c641fe40c6f791a7c0d4549f696"
     }
   ],
   "intents": {
