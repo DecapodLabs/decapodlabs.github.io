@@ -145,6 +145,11 @@
       "id": "portal-publication-author-24",
       "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:48324e0a9df649cb2c8265518145f8c40bd59c4a83948896427b6b1085a3e1e7"
+    },
+    {
+      "id": "portal-publication-projection-0",
+      "summary": "Refresh Cloud browser publication in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:e6177a3077f402e87fbf79ddab6553bba0b76b004da833de1c90a152055dc3fb"
     }
   ],
   "intents": {
@@ -184,6 +189,29 @@
         "Validate all generated file digests against the exact Propodus build. Verify website static-source checks, accepted GitHub Pages deployment and production asset and route readback. Leave hosted credential completion classified only when observed."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2",
+          "spec_material_hash": "b74f040e7399f0802689c55917c38ee21db8887e34162de9efc095698efb2739"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2",
+          "spec_material_hash": "05b8e9728bf8bd55d7e2860c3fb273eadd482f9ca450f0cd1f858bf01622446f"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2",
+          "spec_material_hash": "91ae6895d9ca93900f2a251d25fdbc4d80146d3eb303a841d947accd3eec884e"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the accepted browser control-plane bundle",
@@ -192,7 +220,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796254716Z"
+      "updated_at": "1796255327Z"
     },
     "trajectory": {
       "active_boundaries": [
