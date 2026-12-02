@@ -165,6 +165,11 @@
       "id": "portal-publication-projection-3",
       "summary": "Refresh Cloud browser publication in .decapod/managed/specs/INTERFACES.md",
       "input_digest": "sha256:62a7ee72b06c0a0f5b2d1a5f6d5ae15c78947379aa7c4c8ed275e556fe198f64"
+    },
+    {
+      "id": "portal-publication-projection-4",
+      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/OPERATIONS.md",
+      "input_digest": "sha256:9ebda16f124f328a3ca15ce9368e3608c94620400a697746f15fea3e6c06b88d"
     }
   ],
   "intents": {
