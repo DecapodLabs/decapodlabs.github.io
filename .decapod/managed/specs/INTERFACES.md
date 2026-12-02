@@ -4,7 +4,7 @@
 
 GitHub Pages serves the essays at `/trwa` and `/teea`. The canonical documents are `/trwa.html` and `/teea.html`, matching the existing TBOP and TECR routes. The former `/research/engineering-attention.html` points to `/teea.html` through an HTML refresh with a fallback link. Visible dates and TechArticle metadata identify December 1, 2026 for TRWA and November 30, 2026 for TEEA. TEEA separately records December 1, 2026 as its modification date. The research collection lists TRWA, TEEA, TBOP, and TECR in that order, and `sitemap.xml` and `llms.txt` list the canonical URLs for the two new entries. The existing homepage `#architecture`, `#thesis`, and `#research` anchors remain available.
 
-## Cloud bundle release contract (`20261128-cloud-team`)
+## Cloud bundle release contract
 
 `GET /metrics/` serves the generated owner sign-in page with asset query
 versions equal to the corresponding CSS and JavaScript SHA-256 values in
@@ -13,7 +13,8 @@ bundle; the manifest records the clean upstream source revision. This asset
 publication changes caching identity and preserves the existing owner
 authentication and query authorization.
 
-- `GET /cloud-app-manifest.json` reports `asset_release: "20261128-cloud-team"`, `source_revision: "94af9997982574b663944a19a79f1028c50b3ea0"` and `source_clean: true`; every bundled HTML entrypoint carries `decapod-asset-release="20261128-cloud-team"` and matching `?v=` queries.
+- `GET /cloud-app-manifest.json` reports the asset release, exact upstream source revision, clean-build status and a SHA-256 digest for each of the 19 files. The portal HTML entrypoints carry the same release marker and corresponding cache versions.
+- The generated portal uses the designated managed project for browser discovery and PKCE authorization.
 - `GET /admin/` exposes the Repositories tab GitHub contributor approval controls from PR #291; `GET /pricing` and `GET /pricing.html` remain `noindex,nofollow` meta-refresh shells to `/`.
 
 ## Public discovery, editorial & bundle interfaces (`?v=20261128-noslop`, `20261128-no-slop`)

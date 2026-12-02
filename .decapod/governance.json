@@ -135,6 +135,11 @@
       "id": "portal-publication-author-22",
       "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/ARCHITECTURE.md",
       "input_digest": "sha256:5ad741bb5080b084593cf2741c9ff66c47e089c9eff5ac90beb1548f9735cf4b"
+    },
+    {
+      "id": "portal-publication-author-23",
+      "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:d0fc1ef6fb92a514c08750fa036ebb14df214cc38ae7840bb0f44e3fa1fe5cfe"
     }
   ],
   "intents": {
