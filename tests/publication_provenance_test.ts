@@ -1,4 +1,4 @@
-// Read-only publication provenance test verifying signed Propodus Cloud web artifacts.
+// Read-only verification of Propodus Cloud web artifact digests and provenance.
 const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error('publication_provenance_failed: ' + msg);
 };
@@ -8,14 +8,14 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-Deno.test('Published Cloud web bundle matches signed cloud-app-manifest.json digests and provenance', async () => {
+Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests and provenance', async () => {
   const manifestRaw = await Deno.readTextFile('cloud-app-manifest.json');
   const manifest = JSON.parse(manifestRaw);
 
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(typeof manifest.asset_release === 'string' && manifest.asset_release === '20261128-cloud-team', 'manifest asset_release');
+  assert(manifest.asset_release === '20261202-cloud-control', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -36,8 +36,12 @@ Deno.test('Published Cloud web bundle matches signed cloud-app-manifest.json dig
     'admin/index.html',
     'admin/admin.css',
     'admin/admin.js',
+    'metrics/index.html',
+    'metrics/metrics.css',
+    'metrics/metrics.js',
     '404.html',
   ];
+  assert(Object.keys(manifest.files).length === expectedPaths.length, 'exact public bundle inventory');
   for (const rel of expectedPaths) {
     const expectedHash = manifest.files[rel];
     assert(typeof expectedHash === 'string' && /^[a-f0-9]{64}$/.test(expectedHash), `valid sha256 entry for ${rel}`);
@@ -46,7 +50,7 @@ Deno.test('Published Cloud web bundle matches signed cloud-app-manifest.json dig
     assert(actualHash === expectedHash, `sha256 mismatch for ${rel}: expected ${expectedHash}, got ${actualHash}`);
   }
 
-  for (const htmlRel of ['pricing.html', 'pricing/index.html', 'signup/index.html', 'admin/index.html', '404.html']) {
+  for (const htmlRel of expectedPaths.filter(path => path.endsWith('.html'))) {
     const html = await Deno.readTextFile(htmlRel);
     assert(html.includes(`<meta name="decapod-asset-release" content="${manifest.asset_release}">`), `${htmlRel} asset release tag mismatch`);
   }

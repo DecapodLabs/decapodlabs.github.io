@@ -1,16 +1,17 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261128-cloud-team";
+  var ASSET_RELEASE = "20261202-cloud-control";
   var CONTRACT_VERSION = 1;
   var SUPPORTED_API_CONTRACT_MAJORS = Object.freeze([1]);
   var CANONICAL_SITE_ORIGIN = "https://decapodlabs.ai";
-  var CANONICAL_AUTH_ORIGIN = "https://api.decapodlabs.ai";
-  var FALLBACK_CLOUD_ORIGIN = "https://goyxpcmxetztjlrrcwew.supabase.co";
+  var SIGNED_API_ORIGIN = "https://api.decapodlabs.ai";
+  var CONTROL_PLANE_ORIGIN = "https://goyxpcmxetztjlrrcwew.supabase.co";
   var CANONICAL_ONBOARDING_PREFIX = "/functions/v1/decapod-onboarding";
+  var CONTROL_PLANE_AUTH_URL = CONTROL_PLANE_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/auth";
   var TRUSTED_API_ORIGINS = Object.freeze([
-    CANONICAL_AUTH_ORIGIN,
-    FALLBACK_CLOUD_ORIGIN
+    SIGNED_API_ORIGIN,
+    CONTROL_PLANE_ORIGIN
   ]);
   var TRUSTED_CHECKOUT_HOSTS = Object.freeze([
     "checkout.stripe.com",
@@ -373,7 +374,7 @@
 
   function buildAuthAuthorizeUrl(options) {
     var opts = options || {};
-    var authBaseUrl = opts.authBaseUrl || (CANONICAL_AUTH_ORIGIN + "/auth");
+    var authBaseUrl = opts.authBaseUrl || CONTROL_PLANE_AUTH_URL;
     if (!isTrustedAuthUrl(authBaseUrl)) {
       throw new Error("untrusted_auth_origin");
     }
@@ -447,7 +448,7 @@
 
   function buildAdminAuthAuthorizeUrl(options) {
     var opts = options || {};
-    var authBaseUrl = opts.authBaseUrl || (CANONICAL_AUTH_ORIGIN + "/auth");
+    var authBaseUrl = opts.authBaseUrl || CONTROL_PLANE_AUTH_URL;
     if (!isTrustedAuthUrl(authBaseUrl)) {
       throw new Error("untrusted_auth_origin");
     }
@@ -1086,7 +1087,7 @@
         return { status: "incompatible", profile: null, httpStatus: res.status, correlationId: corrId, retryAfterSec: null };
       }
       var normalized = normalizeDiscoveryProfile(data, candidate.apiOrigin, candidate.authBaseUrl);
-      if (!normalized) {
+      if (!normalized || normalized.projectOrigin !== CONTROL_PLANE_ORIGIN) {
         return { status: "invalid", profile: null, httpStatus: res.status, correlationId: corrId, retryAfterSec: null };
       }
       return { status: "ok", profile: normalized, httpStatus: res.status, correlationId: corrId, retryAfterSec: null };
@@ -1100,129 +1101,81 @@
     if (typeof fetcher !== "function") {
       return { status: "unavailable", profile: null, reason: "fetch_unavailable", correlationId: null, retryAfterSec: null };
     }
-    var candidates = [
-      {
-        apiOrigin: CANONICAL_AUTH_ORIGIN,
-        configUrl: CANONICAL_AUTH_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/config?include_auth_providers=true",
-        authBaseUrl: CANONICAL_AUTH_ORIGIN + "/auth"
-      },
-      {
-        apiOrigin: FALLBACK_CLOUD_ORIGIN,
-        configUrl: FALLBACK_CLOUD_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/config?include_auth_providers=true",
-        authBaseUrl: FALLBACK_CLOUD_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/auth"
-      }
-    ];
-    var lastStatus = "unavailable";
-    var lastCorrId = null;
-    var lastRetryAfter = null;
-    for (var i = 0; i < candidates.length; i++) {
-      var probe = await probeDiscoveryCandidate(fetcher, candidates[i]);
-      if (probe.correlationId) lastCorrId = probe.correlationId;
-      if (probe.retryAfterSec !== null) lastRetryAfter = probe.retryAfterSec;
-      if (probe.status === "incompatible") {
-        // Never silently downgrade or switch authority when an origin reports an incompatible contract version.
-        return {
-          status: "incompatible",
-          profile: null,
-          reason: "contract_version_mismatch",
-          correlationId: probe.correlationId,
-          retryAfterSec: null
-        };
-      }
-      if (probe.status === "invalid") {
-        // Fail closed on malformed/untrusted 200 config responses instead of silently falling back.
-        return {
-          status: "invalid",
-          profile: null,
-          reason: "malformed_runtime_config",
-          correlationId: probe.correlationId,
-          retryAfterSec: null
-        };
-      }
-      if (probe.status === "ok" && probe.profile) {
-        var profile = probe.profile;
-        if (profile.apiOrigin === CANONICAL_AUTH_ORIGIN) {
-          try {
-            var rootAuthCheck = await fetcher(CANONICAL_AUTH_ORIGIN + "/auth/providers", {
-              method: "GET",
-              redirect: "error",
-              credentials: "omit",
-              cache: "no-store",
-              signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined
-            });
-            var authHeader = rootAuthCheck.headers && typeof rootAuthCheck.headers.get === "function"
-              ? rootAuthCheck.headers.get("decapod-cloud-contract-version")
-              : null;
-            if (!isSupportedApiContractVersion(authHeader)) {
-              if (rootAuthCheck.body && typeof rootAuthCheck.body.cancel === "function") {
-                await rootAuthCheck.body.cancel().catch(function () {});
-              }
-              return {
-                status: "incompatible",
-                profile: null,
-                reason: "auth_providers_contract_mismatch",
-                correlationId: extractCorrelationRef(rootAuthCheck, null, null),
-                retryAfterSec: null
-              };
-            }
-            if (!rootAuthCheck.ok) {
-              if (rootAuthCheck.body && typeof rootAuthCheck.body.cancel === "function") {
-                await rootAuthCheck.body.cancel().catch(function () {});
-              }
-              profile.authBaseUrl = CANONICAL_AUTH_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/auth";
-              profile.authProvidersDegraded = true;
-            } else {
-              try {
-                var authData = await readBoundedResponseJson(rootAuthCheck, 16384);
-                if (!authData || typeof authData !== "object" || Array.isArray(authData)) {
-                  profile.authBaseUrl = CANONICAL_AUTH_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/auth";
-                  profile.authProvidersDegraded = true;
-                } else {
-                  if (authData.version !== undefined && authData.version !== CONTRACT_VERSION) {
-                    return {
-                      status: "incompatible",
-                      profile: null,
-                      reason: "auth_providers_payload_mismatch",
-                      correlationId: extractCorrelationRef(rootAuthCheck, authData, null),
-                      retryAfterSec: null
-                    };
-                  }
-                  if (authData.auth_providers && typeof authData.auth_providers === "object") {
-                    for (var p = 0; p < PROVIDERS.length; p++) {
-                      var prov = PROVIDERS[p];
-                      if (Object.prototype.hasOwnProperty.call(authData.auth_providers, prov)) {
-                        profile.authProviders[prov] = Boolean(profile.authProviders[prov]) && Boolean(authData.auth_providers[prov]);
-                      }
-                    }
-                  }
-                }
-              } catch (_) {
-                profile.authBaseUrl = CANONICAL_AUTH_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/auth";
-                profile.authProvidersDegraded = true;
+    var probe = await probeDiscoveryCandidate(fetcher, {
+      apiOrigin: CONTROL_PLANE_ORIGIN,
+      configUrl: CONTROL_PLANE_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/config?include_auth_providers=true",
+      authBaseUrl: CONTROL_PLANE_AUTH_URL
+    });
+    var profile = probe.profile;
+    if (probe.status !== "ok") {
+      var discoveryReason = {
+        incompatible: "contract_version_mismatch",
+        invalid: "malformed_runtime_config",
+        rate_limited: "rate_limited",
+        unavailable: "discovery_unavailable"
+      };
+      return {
+        status: probe.status,
+        profile: null,
+        reason: discoveryReason[probe.status],
+        correlationId: probe.correlationId,
+        retryAfterSec: probe.retryAfterSec
+      };
+    }
+    try {
+      var response = await fetcher(CONTROL_PLANE_AUTH_URL + "/providers", {
+        method: "GET",
+        redirect: "error",
+        credentials: "omit",
+        cache: "no-store",
+        signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined
+      });
+      var contract = response.headers && typeof response.headers.get === "function"
+        ? response.headers.get("decapod-cloud-contract-version")
+        : null;
+      var supported = isSupportedApiContractVersion(contract);
+      if (!response.ok || !supported) {
+        if (response.body && typeof response.body.cancel === "function") {
+          await response.body.cancel().catch(function () {});
+        }
+        if (!supported) {
+          return {
+            status: "incompatible",
+            profile: null,
+            reason: "auth_providers_contract_mismatch",
+            correlationId: extractCorrelationRef(response, null, null),
+            retryAfterSec: null
+          };
+        }
+        profile.authProvidersDegraded = true;
+      } else {
+        var data = await readBoundedResponseJson(response, 16384);
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          profile.authProvidersDegraded = true;
+        } else {
+          if (data.version !== undefined && data.version !== CONTRACT_VERSION) {
+            return {
+              status: "incompatible",
+              profile: null,
+              reason: "auth_providers_payload_mismatch",
+              correlationId: extractCorrelationRef(response, data, null),
+              retryAfterSec: null
+            };
+          }
+          if (data.auth_providers && typeof data.auth_providers === "object") {
+            for (var i = 0; i < PROVIDERS.length; i++) {
+              var provider = PROVIDERS[i];
+              if (Object.prototype.hasOwnProperty.call(data.auth_providers, provider)) {
+                profile.authProviders[provider] = profile.authProviders[provider] && Boolean(data.auth_providers[provider]);
               }
             }
-          } catch (_) {
-            profile.authBaseUrl = CANONICAL_AUTH_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/auth";
-            profile.authProvidersDegraded = true;
           }
         }
-        return {
-          status: "ok",
-          profile: profile,
-          reason: null,
-          correlationId: probe.correlationId,
-          retryAfterSec: null
-        };
       }
-      lastStatus = probe.status;
+    } catch (_) {
+      profile.authProvidersDegraded = true;
     }
-    return {
-      status: lastStatus,
-      profile: null,
-      reason: lastStatus === "rate_limited" ? "rate_limited" : "discovery_unavailable",
-      correlationId: lastCorrId,
-      retryAfterSec: lastRetryAfter
-    };
+    return { status: "ok", profile: profile, reason: null, correlationId: probe.correlationId, retryAfterSec: null };
   }
 
   async function discoverRuntimeConfig(fetchFn) {
@@ -1256,8 +1209,7 @@
     SUPPORTED_API_CONTRACT_MAJORS: SUPPORTED_API_CONTRACT_MAJORS,
     SENSITIVE_QUERY_PARAMS: SENSITIVE_QUERY_PARAMS,
     CANONICAL_SITE_ORIGIN: CANONICAL_SITE_ORIGIN,
-    CANONICAL_AUTH_ORIGIN: CANONICAL_AUTH_ORIGIN,
-    FALLBACK_CLOUD_ORIGIN: FALLBACK_CLOUD_ORIGIN,
+    CONTROL_PLANE_ORIGIN: CONTROL_PLANE_ORIGIN,
     CANONICAL_ONBOARDING_PREFIX: CANONICAL_ONBOARDING_PREFIX,
     UUID_PATTERN: UUID_PATTERN,
     CONTINUATION_PATTERN: CONTINUATION_PATTERN,

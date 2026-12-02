@@ -1,8 +1,8 @@
 # Security
 
-## Signed Cloud Bundle Provenance & Secret Boundary (`tests/publication_provenance_test.ts`)
+## Cloud bundle provenance and credential boundary
 
-`DecapodLabs/decapodlabs.github.io` receives only compiled/static Cloud web artifacts (`cloud-flow.js`, `pricing/*`, `signup/*`, `admin/*`, `404.html`, `shared/commercial-ui.css`, `assets/fonts/*`, `cloud-app-manifest.json`, currently `20261127-uplift` from clean `7e4aba65`) verified against source revision provenance, keeping internal billing/auth tests, operational runbooks, signing helpers, and backend code out of the public marketing repository. `tests/publication_provenance_test.ts` and `tests/trust_privacy_contract_test.ts` enforce byte-level SHA-256 integrity, zero pre-launch placeholders, zero third-party trackers/cookies, zero external font/script CDNs, and zero exposed secrets or internal identifiers. Immutable `evidence/` bytes remain untouched, and `proof.html`/`trust/index.html` presentation changes add no authentication, merge authority, or telemetry.
+`DecapodLabs/decapodlabs.github.io` receives the public browser assets and source provenance in `cloud-app-manifest.json`. The website tests verify SHA-256 file integrity and the existing tracker, font, privacy and credential boundaries. The generated portal obtains configuration from the designated managed project before redirecting to interactive PKCE authorization. Authenticated service effects remain under the managed application's authority.
 
 ## Public Privacy Contract & Zero-Tracker Verification (`tests/trust_privacy_contract_test.ts`)
 
@@ -132,7 +132,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1636f5b5233f4065139e974c8927a8cad9664cee4a26efffe0198b4f65a84ca6`
+- Repository signal fingerprint: `a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

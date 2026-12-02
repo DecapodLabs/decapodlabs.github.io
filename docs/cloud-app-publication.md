@@ -6,4 +6,4 @@ This public repository serves strictly static marketing pages, public documentat
 - `pricing.html`, `pricing/index.html`, `pricing.css`, `pricing.js` (public Decapod Cloud purchasing & Decapod Local free option)
 - `cloud-flow.js`, `signup/*`, `admin/*`, `metrics/*`, `404.html` (browser presentation bundles synced cleanly from upstream release builds)
 
-Authenticated application logic, unit/integration suites, service configuration, and live infrastructure verification remain outside this public repository. This repository retains `tests/publication_provenance_test.ts` to verify SHA-256 digest integrity against `cloud-app-manifest.json`.
+The Cloud portal discovers and authenticates through its managed control plane. The first-party device API carries Decapod's signed storage traffic. Authenticated application logic, unit and integration suites, service configuration, and live infrastructure verification stay upstream. The website verifies the public bundle's SHA-256 digests against the clean upstream revision recorded in `cloud-app-manifest.json`.
