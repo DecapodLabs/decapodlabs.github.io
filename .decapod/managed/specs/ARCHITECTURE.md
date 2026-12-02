@@ -4,9 +4,11 @@
 
 `index.html#architecture` introduces the shared intent, custody, trajectory, and proof contract through a working engineer’s delegated task. The case study at `proof.html` supplies an observed failure and correction for readers who want the evidence. The thesis block and research collection link to the four founder essays. All four share the static navigation, self-hosted assets, and essay typography in `tecr.css`. The research collection uses the same `research-essay-card` markup for each essay, in two columns on desktop and one at widths of 780 pixels or less. The case study links to `teea.html` alongside its existing evidence, and the old engineering-attention path leads readers to the updated essay. The canonical mdBook remains the product reference. The marketing site remains a publication surface with no authority to issue work, approve decisions, or produce completion receipts.
 
-## Cloud bundle ingestion (`20261128-cloud-team`)
+## Cloud browser bundle ingestion
 
-The 16 files listed in `cloud-app-manifest.json` (`cloud-flow.js`, `shared/commercial-ui.css`, `assets/fonts/*`, `pricing.html`, `pricing/index.html`, `pricing.{css,js}`, `signup/*`, `admin/*`, `404.html`) are copied verbatim from `node portal/build-cloud-web.mjs` output of Propodus `94af9997` and verified with `verify-cloud-web-publication.mjs --dir .`. `tests/publication_provenance_test.ts` pins `asset_release === '20261128-cloud-team'`. `clack/index.html` header `.brand` now references `/assets/logo-b.png?v=20261127-uplift`; the in-page lazy `logo-c.png` illustration and site-wide styles are unchanged.
+The 19 Cloud browser assets listed in `cloud-app-manifest.json` come from the clean Propodus build identified in the manifest. The website verifies every published file and the shared asset release. Pricing, Signup, and Admin discover their managed browser control plane through the generated `cloud-flow.js`.
+
+The `clack/index.html` header `.brand` references `/assets/logo-b.png?v=20261127-uplift`, and its in-page lazy illustration uses `logo-c.png`.
 
 ## Static search and agent discovery
 
