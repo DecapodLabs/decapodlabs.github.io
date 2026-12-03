@@ -115,6 +115,11 @@
       "id": "portal-publication-projection-6",
       "summary": "Refresh Cloud browser publication in .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:433f74b6521499c38cca0bee49e54bd80e987b58a8e708a0efb8bdbcaf47157a"
+    },
+    {
+      "id": "portal-publication-projection-7",
+      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:23137792ccd87db14a3e935ec6e5991808d673debbe8b6a666c7732e249f19db"
     }
   ],
   "intents": {
