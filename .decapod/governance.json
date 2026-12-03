@@ -100,6 +100,11 @@
       "id": "portal-publication-author-20",
       "summary": "Publish accepted Cloud browser release in tests/publication_provenance_test.ts",
       "input_digest": "sha256:d2b504af93a851307d1b4d23b6a07be004374414072e9dfc3c3e4d6caa5b8f71"
+    },
+    {
+      "id": "portal-publication-author-21",
+      "summary": "Publish accepted Cloud browser release in docs/cloud-app-publication.md",
+      "input_digest": "sha256:01ded8da6006e40cc602cad5b6d9511746477eb563a1e0bad60406974f997f82"
     }
   ],
   "intents": {

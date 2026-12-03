@@ -10,4 +10,4 @@ The Cloud portal discovers and authenticates through its managed control plane. 
 
 The generated owner metrics page uses the managed control plane for configuration, PKCE sign-in and authenticated metrics requests. Its HTML pins the metrics script through the digest recorded in the same manifest.
 
-The signed-in repository continuation includes a proof review. A contributor can read recorded evidence and its current applicability using an exact attestation ID. The browser artifact includes presentation only and uses the existing managed repository authorization.
+The signed-in repository continuation includes a proof review. A contributor can read recorded evidence and its current applicability using an exact attestation ID. The browser artifact includes presentation only and uses the existing managed repository authorization. The proof panel lists unavailable outcome details beside the current proof, including when the proof remains applicable.
