@@ -110,6 +110,8 @@
     var portalInFlight = false;
     var siblingCheckout = null;
     var backendAuthorized = false;
+    var workEvidenceRepo = null;
+    var workEvidenceRequest = null;
     var lastStateKind = null;
     var lastReadyMeta = null;
 
@@ -449,6 +451,8 @@
 
     function hideAllProtectedPanels() {
       backendAuthorized = false;
+      workEvidenceRepo = null;
+      clearWorkEvidence(true);
       var ids = ["account-bar", "step-identity", "step-org-repo", "step-state", "step-checkout", "step-ready", "quote-summary"];
       for (var i = 0; i < ids.length; i++) {
         var el = byId(ids[i]);
@@ -1010,6 +1014,158 @@
       wrap.hidden = false;
     }
 
+
+    function clearWorkEvidence(clearInput) {
+      if (workEvidenceRequest) workEvidenceRequest.abort();
+      workEvidenceRequest = null;
+      var input = byId("work-evidence-id");
+      var status = byId("work-evidence-status");
+      var result = byId("work-evidence-result");
+      if (clearInput && input) input.value = "";
+      if (status) status.textContent = "";
+      if (result) {
+        result.replaceChildren();
+        result.hidden = true;
+      }
+    }
+
+    function appendEvidenceFact(container, label, value, code) {
+      var row = doc.createElement("div");
+      var term = doc.createElement("dt");
+      var description = doc.createElement("dd");
+      term.textContent = label;
+      if (code) description.className = "ds-mono work-evidence-identifier";
+      description.textContent = value;
+      row.appendChild(term);
+      row.appendChild(description);
+      container.appendChild(row);
+    }
+
+    function renderWorkEvidence(result, receipt, attestationId) {
+      var proof = receipt && receipt.historical_evidence;
+      var live = receipt && receipt.current_applicability;
+      var work = receipt && receipt.work;
+      var repo = receipt && receipt.repository;
+      var classes = new Map([
+        ["asserted_review", "Captured assertion"],
+        ["authorized_verifier_assertion", "Authorized verifier assertion"],
+        ["artifact_resolved", "Artifact references resolved"],
+        ["independently_observed_execution", "Independently observed execution"]
+      ]);
+      var required = new Map([
+        ["trusted_verifier_assertion", "Authorized verifier assertion"],
+        ["observed_execution", "Independently observed execution"]
+      ]);
+      var stages = new Map([
+        ["captured", "Captured"],
+        ["independently_verified", "Independently verified"],
+        ["currently_admissible", "Admitted"],
+        ["published", "Published"],
+        ["historically_accepted", "Historically accepted"]
+      ]);
+      var reasons = new Map([
+        ["repository_unverified", "Repository verification unavailable"],
+        ["repository_mismatch", "Repository changed"],
+        ["authority_generation_stale", "Authority changed"],
+        ["unverified_capture", "Capture awaits verification"],
+        ["verifier_revoked", "Verifier access revoked"],
+        ["producer_access_revoked", "Producer access revoked"],
+        ["baseline_unavailable", "Baseline unavailable"],
+        ["target_stale", "Target changed"],
+        ["policy_stale", "Policy changed"],
+        ["requirements_stale", "Requirements changed"],
+        ["prerequisites_stale", "Prerequisites changed"],
+        ["observed_execution_required", "Observed execution required"],
+        ["access_policy_unavailable", "Access policy unavailable"],
+        ["custody_denied", "Custody denied"],
+        ["fence_stale", "Custody generation changed"]
+      ]);
+      function gitCommit(value) {
+        return value && typeof value.commit === "string" && /^[a-f0-9]{40}$/.test(value.commit);
+      }
+      if (!receipt || receipt.version !== 1 || receipt.profile !== "repository-work-evidence-v1" ||
+          !proof || proof.attestation_id !== attestationId || !live || !work || !repo ||
+          !Number.isSafeInteger(repo.github_repository_id) || repo.github_repository_id < 1 ||
+          typeof work.task_id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,255}$/.test(work.task_id) ||
+          !Number.isSafeInteger(work.task_revision) || work.task_revision < 1 ||
+          !classes.has(proof.assurance_class) || live.assurance_class !== proof.assurance_class ||
+          !stages.has(proof.state) || !required.has(live.required_assurance_mode) ||
+          typeof proof.acceptance_supported !== "boolean" ||
+          typeof live.currently_applicable !== "boolean" || typeof live.meets_required_assurance !== "boolean" ||
+          live.meets_required_assurance !== live.currently_applicable ||
+          !Array.isArray(live.stale_reasons) || live.stale_reasons.length > 32 ||
+          live.currently_applicable !== (live.stale_reasons.length === 0) ||
+          live.stale_reasons.some(function (reason) { return !reasons.has(reason); }) ||
+          !gitCommit(proof.candidate) || !gitCommit(proof.accepted_target) ||
+          (proof.integration !== null && !gitCommit(proof.integration)) ||
+          !Array.isArray(proof.evidence_digests) || proof.evidence_digests.length < 1 || proof.evidence_digests.length > 64 ||
+          proof.evidence_digests.some(function (digest) { return typeof digest !== "string" || !/^sha256:[a-f0-9]{64}$/.test(digest); })) {
+        return false;
+      }
+      appendEvidenceFact(result, "Work revision", work.task_id + " · revision " + work.task_revision, true);
+      appendEvidenceFact(result, "Candidate commit", proof.candidate.commit, true);
+      appendEvidenceFact(result, "Accepted target commit", proof.accepted_target.commit, true);
+      if (proof.integration) appendEvidenceFact(result, "Integration commit", proof.integration.commit, true);
+      appendEvidenceFact(result, "Recorded proof", stages.get(proof.state) + " · " + classes.get(proof.assurance_class));
+      appendEvidenceFact(result, "Acceptance on record", proof.acceptance_supported ? "Supported" : "Unaccepted");
+      appendEvidenceFact(result, "Current applicability", live.currently_applicable
+        ? "Applicable when checked"
+        : live.stale_reasons.map(function (reason) { return reasons.get(reason); }).join(" · "));
+      appendEvidenceFact(result, "Required assurance", required.get(live.required_assurance_mode));
+      appendEvidenceFact(result, "Evidence digests", proof.evidence_digests.join("\n"), true);
+      result.hidden = false;
+      return true;
+    }
+
+    async function loadWorkEvidence() {
+      var input = byId("work-evidence-id");
+      var status = byId("work-evidence-status");
+      var result = byId("work-evidence-result");
+      var target = workEvidenceRepo;
+      var scopeEpoch = sessionEpoch;
+      var scopeGeneration = viewGeneration;
+      var attestationId = input.value.trim().toLowerCase();
+      clearWorkEvidence(false);
+      if (!target || !backendAuthorized) return;
+      if (!flow.UUID_PATTERN.test(attestationId)) {
+        status.textContent = "Enter a valid attestation ID.";
+        return;
+      }
+
+      var controller = new AbortController();
+      workEvidenceRequest = controller;
+      var signal = controller.signal;
+      status.textContent = "Checking repository proof…";
+      function canRender() {
+        return !signal.aborted && workEvidenceRequest === controller &&
+          target === workEvidenceRepo && backendAuthorized && isActiveView(scopeEpoch, scopeGeneration);
+      }
+      try {
+        var receipt = await apiRequest(
+          profile.apiOrigin + flow.CANONICAL_ONBOARDING_PREFIX + "/decapod/" +
+            encodeURIComponent(target.owner) + "/" + encodeURIComponent(target.repo) + "/work-evidence",
+          { version: 1, attestation_id: attestationId },
+          requireToken(), "POST", { sessionEpoch: scopeEpoch, signal: signal }
+        );
+        if (canRender()) {
+          status.textContent = renderWorkEvidence(result, receipt, attestationId)
+            ? "Repository proof read."
+            : "Repository proof is unavailable.";
+        }
+      } catch (err) {
+        if (sessionEpoch === scopeEpoch && !signal.aborted && err &&
+            (err.status === 401 || err.message === "sign_in_required")) {
+          invalidateSessionState("Your session expired. Sign in again to continue.", true, true);
+        } else if (canRender()) {
+          status.textContent = err && (err.status === 403 || err.status === 404)
+            ? "This attestation is unavailable for the selected repository."
+            : "Repository proof is unavailable. Try again.";
+        }
+      } finally {
+        if (workEvidenceRequest === controller) workEvidenceRequest = null;
+      }
+    }
+
     function showReadyState(projectId, accessStatus, meta) {
       if (!accessStatus || accessStatus.backend_authorized !== true ||
           (accessStatus.status !== "active" && accessStatus.status !== "ready")) {
@@ -1039,6 +1195,12 @@
       lastReadyMeta = Object.assign({ project_id: resolvedProject, organization_id: activeOrganizationId }, meta || {});
       var roleLabel = accessStatus.admin ? "organization administrator" : "repository contributor";
       summary.textContent = "Access is active for " + resolvedProject + " (" + roleLabel + ").";
+      var evidenceSection = byId("work-evidence-section");
+      if (evidenceSection) {
+        workEvidenceRepo = flow.parseRepoSlug(accessStatus.project_slug || accessStatus.project_id || resolvedProject);
+        evidenceSection.hidden = !workEvidenceRepo;
+        evidenceSection.open = false;
+      }
 
       var detailsDl = byId("ready-details");
       var rRepo = byId("ready-repo");
@@ -3362,6 +3524,17 @@
           }
         };
       }
+      var evidenceForm = byId("work-evidence-form");
+      if (evidenceForm) evidenceForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        return loadWorkEvidence();
+      });
+      var evidenceInput = byId("work-evidence-id");
+      if (evidenceInput) evidenceInput.addEventListener("input", function () { clearWorkEvidence(false); });
+      var evidenceSection = byId("work-evidence-section");
+      if (evidenceSection) evidenceSection.addEventListener("toggle", function () {
+        if (!evidenceSection.open) clearWorkEvidence(true);
+      });
       var portalBtn = byId("ready-billing-portal-btn");
       if (portalBtn) portalBtn.onclick = function () { handleOpenBillingPortal().catch(function () {}); };
       var readyAnotherBtn = byId("ready-another-btn");
@@ -3401,8 +3574,14 @@
       }
 
       coherenceChannel.announceReady();
+      if (typeof doc.addEventListener === "function") {
+        doc.addEventListener("visibilitychange", function () {
+          if (doc.hidden) clearWorkEvidence(true);
+        });
+      }
       if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
         window.addEventListener("pagehide", function () {
+          clearWorkEvidence(true);
           coherenceChannel.close();
         });
         window.addEventListener("pageshow", function (ev) {
@@ -3483,7 +3662,7 @@
       requestQuote: requestAutomaticQuote,
       startCheckout: handleCheckoutClick,
       pollFulfillment: runContinuationPoll,
-      close: function () { abortAllInFlight(); coherenceChannel.close(); },
+      close: function () { clearWorkEvidence(true); abortAllInFlight(); coherenceChannel.close(); },
       getState: function () {
         return {
           authenticated: Boolean(!skewBlocked && flowOk && profile && flow.validateSessionRecord(session, profile.projectOrigin, nowSec())),
