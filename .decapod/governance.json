@@ -55,6 +55,11 @@
       "id": "portal-publication-author-1",
       "summary": "Publish accepted Cloud browser release in 404.html",
       "input_digest": "sha256:80ba1e705177b37da15d937c902c3b94232f5ae270adf72d1c76697237075535"
+    },
+    {
+      "id": "portal-publication-author-4",
+      "summary": "Publish accepted Cloud browser release in admin/index.html",
+      "input_digest": "sha256:619be22b6f938f2550fec675682ab0af914230987ead5ed80d0c9970257f6d62"
     }
   ],
   "intents": {
