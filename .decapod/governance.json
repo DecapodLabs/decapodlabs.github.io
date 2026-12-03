@@ -110,6 +110,11 @@
       "id": "portal-publication-author-23",
       "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/INTERFACES.md",
       "input_digest": "sha256:fc989cf831eca63ea1ccddeeac28673259494165f6bc1a20b6ecffb438c90b51"
+    },
+    {
+      "id": "portal-publication-author-24",
+      "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:7625e6ebfb8369190b509dd669351cbc8a8effcec26dfecae563f97697d7d5da"
     }
   ],
   "intents": {

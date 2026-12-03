@@ -155,4 +155,4 @@ The revised film publishes a new media digest and retains the same reviewed run 
 
 ## Contributor proof presentation
 
-The contributor proof browser bundle uses the managed repository boundary for an authenticated read. It keeps proof out of persistent browser storage and removes it on scope changes and sign-out.
+The contributor proof browser bundle uses the managed repository boundary for an authenticated read. It keeps proof out of persistent browser storage and removes it on scope changes and sign-out. It refuses a proof response with unrecognized outcome markers without displaying them.
