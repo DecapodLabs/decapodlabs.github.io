@@ -7,3 +7,5 @@ This public repository serves strictly static marketing pages, public documentat
 - `cloud-flow.js`, `signup/*`, `admin/*`, `metrics/*`, `404.html` (browser presentation bundles synced cleanly from upstream release builds)
 
 The Cloud portal discovers and authenticates through its managed control plane. The first-party device API carries Decapod's signed storage traffic. Authenticated application logic, unit and integration suites, service configuration, and live infrastructure verification stay upstream. The website verifies the public bundle's SHA-256 digests against the clean upstream revision recorded in `cloud-app-manifest.json`.
+
+The generated owner metrics page uses the managed control plane for configuration, PKCE sign-in and authenticated metrics requests. Its HTML pins the metrics script through the digest recorded in the same manifest.

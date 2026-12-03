@@ -60,6 +60,11 @@
       "id": "portal-publication-author-11",
       "summary": "Publish accepted owner metrics browser release in metrics/metrics.js",
       "input_digest": "sha256:8947b49dcc740fa766b5dbbffc169ccca93fa61cb99690d086c62137c362327e"
+    },
+    {
+      "id": "portal-publication-author-21",
+      "summary": "Publish accepted owner metrics browser release in docs/cloud-app-publication.md",
+      "input_digest": "sha256:e15738c2ab46a41853b9aa954b6f9918dfc3ce3a41bfda305f864428edf00c4f"
     }
   ],
   "intents": {
