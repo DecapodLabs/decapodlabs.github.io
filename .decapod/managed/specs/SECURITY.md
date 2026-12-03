@@ -140,7 +140,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9`
+- Repository signal fingerprint: `afd304d9437f498520b6d9b4947692bb74ad00173a7c580eb29299c17784984c`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -165,4 +165,10 @@ The contributor proof browser bundle uses the managed repository boundary for an
 
 ## Sanitized public security assurance & disclosure boundary (#134)
 
-Public assurance sections on `/trust/`, `/proof.html`, and `/llms.txt` publish only substantiated, release-pinned, sanitized claims for `Decapod v0.173.0` and `Dactyl v0.23.0`. Private hosted infrastructure details (migration numbers, internal SQL/Edge/Worker topology, project refs, and ops-runner paths) remain strictly excluded. Unqualified zero-telemetry claims and premature hosted production claims are prohibited.
+Public assurance sections on `/trust/`, `/decapod.html#security-assurance`, and `/llms.txt` publish only substantiated, release-pinned, sanitized claims for `Decapod v0.173.0` and `Dactyl v0.23.0`. Private hosted infrastructure details (migration numbers, internal SQL/Edge/Worker topology, project refs, and ops-runner paths) remain strictly excluded. Unqualified zero-telemetry claims and premature hosted production claims are prohibited.
+
+## Static asset integrity & zero-egress navigation boundary (arch_01m8z4ht88va7b64)
+
+- The new static pages (`products.html`, `decapod.html`, `docs/index.html`) and updated redirects introduce zero third-party scripts, analytics, pixels, or external egress; `decapod.html` uses only first-party `/main.js` and an inline clipboard helper identical to the former `proof.html`.
+- All 19 signed Cloud web bundle files pinned in `cloud-app-manifest.json` (`propodus@1989baf4`, `20261203-billing-live`) remain byte-unchanged and verified by `tests/publication_provenance_test.ts`.
+- `scripts/check-launch.ts` retains identical cryptographic witness, negative-control, and media verification on `decapod.html` without weakening any check; `.decapod/config.toml` updates only `[proof.required_profile].reviewed_sources_digest` while keeping `reviewed_commands_digest` unchanged.

@@ -1,6 +1,6 @@
 // Inspect served HTML and reporting headers independently of source checks.
 const publicOrigin = 'https://decapodlabs.ai';
-const reviewedRoutes = ['/', '/proof.html', '/trust/', '/pricing', '/signup/', '/admin/', '/tecr.html', '/decapod/', '/decapod/quickstart.html'];
+const reviewedRoutes = ['/', '/products.html', '/decapod.html', '/trust/', '/pricing', '/signup/', '/admin/', '/tecr.html', '/decapod/', '/decapod/quickstart.html'];
 const transportReport = 'https://a.nel.cloudflare.com/report/v4';
 
 function isTransportReport(value: unknown): boolean {

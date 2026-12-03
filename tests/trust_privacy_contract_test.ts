@@ -97,7 +97,8 @@ Deno.test('/trust/index.html specifies versioned contract metadata, product scop
 Deno.test('Site footers link cleanly to /trust/index.html across all pages', async () => {
   for (const page of [
     'index.html',
-    'research/index.html',
+    'products.html',
+    'decapod.html',
     'pricing.html',
     'pricing/index.html',
     'signup/index.html',

@@ -142,10 +142,10 @@ async function verifyRecording(production: any) {
     await hash(await Deno.readFile('assets/' + output.file)) === output.sha256, 'proof_video_bytes');
   assert(await hash(await Deno.readFile('assets/decapod-proof.vtt')) === proof.captions_sha256 &&
     await hash(await Deno.readFile('assets/decapod-proof-poster.png')) === proof.poster_sha256, 'proof_accessible_media');
-  const home = await Deno.readTextFile('index.html');
-  assert(home.includes(`href="${admission.pr_url}"`) && home.includes('src="assets/decapod-proof.mp4"') &&
-    home.includes('id="proofs"') && home.includes('href="proof.html#case-study"'), 'proof_homepage_links');
-  const jumps = [...home.matchAll(/href="#proofVideo" data-proof-seek="(\d+)"/g)]
+  const decapodPage = await Deno.readTextFile('decapod.html');
+  assert(decapodPage.includes(`href="${admission.pr_url}"`) && decapodPage.includes('src="assets/decapod-proof.mp4"') &&
+    decapodPage.includes('id="proof"') && decapodPage.includes('id="case-study"'), 'proof_homepage_links');
+  const jumps = [...decapodPage.matchAll(/href="#proofVideo" data-proof-seek="(\d+)"/g)]
     .map(match => Number(match[1]));
   assert(jumps.length === 3 && jumps.every((time, index) =>
     time > 0 && time * 1000 < output.duration_ms && (index === 0 || time > jumps[index-1])),

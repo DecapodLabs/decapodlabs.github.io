@@ -159,7 +159,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9`
+- Repository signal fingerprint: `afd304d9437f498520b6d9b4947692bb74ad00173a7c580eb29299c17784984c`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -187,3 +187,9 @@ The studio revision verifies connector onset immediately before and after window
 ## Security assurance & Trust Contract v1.0.2 verification (#134)
 
 `scripts/check-site.ts` and the four Deno test suites (`tests/trust_privacy_contract_test.ts`, `tests/publication_provenance_test.ts`, `tests/provenance_projection_72_test.ts`, `tests/website_delivered_privacy_test.ts`) verify `decapod-trust-contract-version="1.0.2"`, zero third-party analytics/pixels, zero em-dashes across all HTML/JS/CSS/`llms.txt` assets, immutable historical `0.148.8` Pi archive hashes, and clean `decapod validate` readiness before PR publication.
+
+## Product IA consolidation & launch-proof relocation verification (arch_01m8z4ht88va7b64)
+
+- `scripts/check-launch.ts` verifies the exact same Pi proof video (`assets/decapod-proof.mp4`), 3 strictly increasing `#proofVideo` chapter seek timestamps, `#proof` and `#case-study` sections, and GitHub PR #7 link on `decapod.html` after moving `#proofs` off `index.html`.
+- `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read=.` (10/10 passing, including zero U+2014 em-dashes, intact `cloud-app-manifest.json` SHA-256 digests, `#72` provenance/redaction checks on `decapod.html`/`products.html`/`proof.html`/`index.html`, and Trust footer verification on `products.html` and `decapod.html`) plus an exhaustive 13-page link/fragment/ID check establish full static verification.
+- Because `scripts/check-launch.ts` is covered by `[proof.required_profile].reviewed_sources_digest`, `.decapod/config.toml` records the refreshed `inventory_digest` (`sha256:1ee449bc15c4c8adb72b1e3f49645223082eedb6dec8cceb6638b57a81c5056d`) with `reviewed_commands_digest` unchanged (`sha256:aba12a3b46bf0a2e263126afc595f0afed5d63bc65b89d2f287e975209e8f8ee`), preserving the exact `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` transition ID for maintainer policy transition approval.
