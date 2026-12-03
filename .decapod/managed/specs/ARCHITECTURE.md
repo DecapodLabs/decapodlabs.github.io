@@ -8,6 +8,8 @@
 
 The 19 Cloud browser assets listed in `cloud-app-manifest.json` come from the clean Propodus build identified in the manifest. The website verifies every published file and the shared asset release. Pricing, Signup, and Admin discover their managed browser control plane through the generated `cloud-flow.js`.
 
+The generated owner metrics page uses the same managed project for configuration, browser sign-in and the authorized metrics query.
+
 The `clack/index.html` header `.brand` references `/assets/logo-b.png?v=20261127-uplift`, and its in-page lazy illustration uses `logo-c.png`.
 
 ## Static search and agent discovery

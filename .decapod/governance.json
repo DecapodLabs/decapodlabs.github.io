@@ -65,6 +65,11 @@
       "id": "portal-publication-author-21",
       "summary": "Publish accepted owner metrics browser release in docs/cloud-app-publication.md",
       "input_digest": "sha256:e15738c2ab46a41853b9aa954b6f9918dfc3ce3a41bfda305f864428edf00c4f"
+    },
+    {
+      "id": "portal-publication-author-22",
+      "summary": "Publish accepted owner metrics browser release in .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:673fd97a463cca416b13027aafb7eceb6afc64f8358cd6e51de691cbf3801932"
     }
   ],
   "intents": {
