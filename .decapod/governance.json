@@ -125,6 +125,11 @@
       "id": "portal-publication-author-24",
       "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:6ce79924dc481b66addb1eb2819574b7c5a6c302402738513a6848102805928b"
+    },
+    {
+      "id": "portal-publication-projection-0",
+      "summary": "Refresh Cloud browser publication in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:e3f147e93dec572b3eeb8a98510331d79c1698cc5ff3c015b7daeb15a1d42cb2"
     }
   ],
   "intents": {
@@ -164,6 +169,29 @@
         "Validate all generated file digests against the exact Propodus build. Verify website static-source checks, accepted GitHub Pages deployment and production asset and route readback. Leave hosted credential completion classified only when observed."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "b1b45768f14433c0fd636b840d43fe293f1bb7db9ab5b7e6a6c2c727cf1e3e8b",
+          "spec_material_hash": "e375022fe0fbf5ffa2bcdedd4fb80d54789c8ed6e7bdd41d769257ad45e1eea4"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "b1b45768f14433c0fd636b840d43fe293f1bb7db9ab5b7e6a6c2c727cf1e3e8b",
+          "spec_material_hash": "ff27589667e0f85ae346d8d36626de8845dd8ffceea3677c1204cdd1c48eeb87"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "b1b45768f14433c0fd636b840d43fe293f1bb7db9ab5b7e6a6c2c727cf1e3e8b",
+          "spec_material_hash": "524f9986877799994f0cdddf491269a21db9445ce71ef55b982c5304804dfed9"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the accepted contributor proof browser bundle",
@@ -172,7 +200,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796273447Z"
+      "updated_at": "1796274249Z"
     },
     "trajectory": {
       "active_boundaries": [
