@@ -199,3 +199,7 @@ The 88-second studio film uses a continuous original stereo score. The revised m
 ## Signup activation approval
 
 When signup receives `activation_requires_operator`, the page tells the administrator to contact Decapod Cloud support for approval. A successful activation still leads to the return-to-terminal view.
+
+## Contributor proof presentation
+
+The repository continuation includes an optional proof disclosure keyed by exact attestation ID for an authorized contributor. It shows recorded assurance and current applicability separately.
