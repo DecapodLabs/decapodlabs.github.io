@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4ba31a20356a7a3176528bc6c633665002917de3",
+    "accepted_commit": "adbb8dc5496b2c9b142206adf54b148ef4c70f27",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,39 +31,64 @@
     }
   },
   "change": {
-    "id": "change_01M8Y0J1DMP9173E9B9G071ZR7",
-    "base_commit": "4ba31a20356a7a3176528bc6c633665002917de3",
+    "id": "change_01M8YF4K85FKQQY83X4TT0ZMSV",
+    "base_commit": "adbb8dc5496b2c9b142206adf54b148ef4c70f27",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:website-security-assurance-134": {
-      "statement": "Public trust (/trust/ v1.0.2), proof (/proof.html#security-assurance), and /llms.txt publish sanitized, release-pinned Decapod v0.173.0 and Dactyl v0.23.0 security assurance claims with scoped default-local language, five-level BoundaryQualification, four-question composite invariant limits, immutable historical 0.148.8 Pi hashes, and zero em-dashes or third-party scripts.",
-      "falsifier": "Any Deno contract/provenance/privacy test fails, an em-dash or third-party script appears, historical 0.148.8 hashes or 'Admission grants no merge authorization.' are altered, or private Propodus details leak into public assets.",
+    "claim:pricing-bundle-provenance": {
+      "statement": "All 19 Cloud web assets match cloud-app-manifest.json SHA-256 digests with asset_release=20261203-billing-live, source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (merged propodus#423 into main@b34c0f32), source_clean=true, live V9 $50/$552 pricing, and zero em-dashes.",
+      "falsifier": "verify-cloud-web-publication.mjs or tests/publication_provenance_test.ts fails on digest, release tag, pricing copy, or em-dash scan.",
       "status": "supported",
       "proof_refs": [
-        "llms.txt",
-        "proof.html",
-        "tests/publication_provenance_test.ts",
-        "tests/trust_privacy_contract_test.ts",
-        "trust/index.html"
+        "deno test --allow-read=. (10 passed, 0 failed)",
+        "node portal/verify-cloud-web-publication.mjs (19/19 verified, source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80)"
+      ]
+    },
+    "claim:pricing-marketing-restoration": {
+      "statement": "All 9 marketing HTML pages restore Pricing links in shared nav and footer, index.html restores the V9 $50/$552 Cloud card, offerings.html redirects to /pricing, robots.txt allows /pricing, sitemap.xml and llms.txt include /pricing, and delivered-website-privacy.ts includes /pricing while preserving Trust Contract v1.0.2, /research/, essays, and Clack.",
+      "falsifier": "Any marketing page misses Pricing nav/footer links, scripts/check-site.ts fails, trust_privacy_contract_test.ts fails, or post-PR-#113 content is regressed.",
+      "status": "supported",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (documents=4, local_assets=144, fragment_links=26, javascript_compiled=true)",
+        "deno test --allow-read=. (10 passed, 0 failed)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-website-assurance-134-01",
-      "summary": "Publish Trust Contract v1.0.2, Decapod v0.173.0 + Dactyl v0.23.0 causal execution assurance matrix on proof.html, and llms.txt index (#134)",
-      "input_digest": "sha256:d1fe93daaa3c109ebf8097019ef2933ee7ebc96672b306d7109857865e33f7ee",
+      "id": "chk:pricing-restore-20261203",
+      "summary": "Ingested signed propodus@5eca47514cbbe6e65a054113c166b6d2397af1b9 20261203-billing-live Cloud bundle (19/19 verified, zero em-dashes), restored public /pricing across all 9 marketing pages, homepage V9 / Cloud card, offerings.html, robots.txt, sitemap.xml, llms.txt, delivered privacy route, provenance tests, and living specs.",
+      "input_digest": "sha256:115f2732b1fafac446509010005979b266275e95fe9791cbffc7b21e7e2e525b",
       "proof_refs": [
-        "llms.txt",
-        "proof.html",
-        "tests/trust_privacy_contract_test.ts",
-        "trust/index.html"
+        "deno test=10/10",
+        "scripts/check-site.ts=pass",
+        "verify-cloud-web-publication.mjs=19/19"
+      ]
+    },
+    {
+      "id": "chk:pricing-resync-89c33923",
+      "summary": "Re-synced signed propodus@89c33923525628262568bd47701b9f977d854503 20261203-billing-live Cloud bundle (19/19 verified, zero em-dashes), updated living specs and provenance claims, verified deno test 10/10 and check-site.ts.",
+      "input_digest": "sha256:30ac2ca0f6cfa8d213c42661c22ebbeb04a553d64dad67aa4154a952abb9c2f4",
+      "proof_refs": [
+        "deno test=10/10",
+        "scripts/check-site.ts=pass",
+        "verify-cloud-web-publication.mjs=19/19@89c33923"
+      ]
+    },
+    {
+      "id": "chk:pricing-resync-1989baf4",
+      "summary": "Final re-sync to merged propodus#423 commit 1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (main@b34c0f32), 20261203-billing-live Cloud bundle (19/19 verified, zero em-dashes), updated living specs and provenance claims, verified deno test 10/10 and check-site.ts.",
+      "input_digest": "sha256:901bd4c721624870c7015a2ee2f4c4ce18054e89b7ceb0c553b9969aaa074c89",
+      "proof_refs": [
+        "deno test=10/10",
+        "scripts/check-site.ts=pass",
+        "verify-cloud-web-publication.mjs=19/19@1989baf4"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M8Y0J1DMP9173E9B9G071ZR7": {
+    "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -73,14 +98,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
+      "id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Update website assurance, trust contract, proof matrix, and llms.txt for v0.173.0 security release (#134)",
-      "refined_intent": "Update website assurance, trust contract, proof matrix, and llms.txt for v0.173.0 security release (#134)",
+      "raw_intent": "Restore public /pricing page, navigation links, sitemap, and signed Propodus billing-live Cloud bundle",
+      "refined_intent": "Restore public /pricing page, navigation links, sitemap, and signed Propodus billing-live Cloud bundle",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -93,164 +118,331 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Update website assurance, trust contract, proof matrix, and llms.txt for v0.173.0 security release (#134)",
+      "intent": "Ingest clean signed propodus 20261203-billing-live Cloud web bundle (zero em-dashes), restore public /pricing navigation, homepage Cloud offering card, offerings.html redirect, robots.txt, sitemap.xml, llms.txt, delivered privacy route, provenance tests, and living specs without regressing post-PR-#113 improvements.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --allow-read=.",
+        "node portal/verify-cloud-web-publication.mjs --dir <worktree>"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated architecture specs for Trust Contract v1.0.2 and v0.173.0 security assurance presentation (#134).",
-          "reviewed_code_fingerprint": "95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82",
-          "spec_material_hash": "ac643215607a98cbccfe216f1a6b08d356bbdb993119ff8f87b8f54ed5535655"
+          "reason": "Synced immutable 19-file Cloud web bundle citation to merged propodus#423 commit 1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80",
+          "reviewed_code_fingerprint": "8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9",
+          "spec_material_hash": "10d91c8cb224fb0dcfbc777d376dea8f01879a9c64688da6f22908c805e831c3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated interface specs for /trust/ v1.0.2, /proof.html#security-assurance, and /llms.txt (#134).",
-          "reviewed_code_fingerprint": "95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82",
-          "spec_material_hash": "35e0cfd70b3deb4a9bb34c3fe0d363e8bd9ad496defd33e9c48c954bba5dc6fa"
+          "reason": "Documented restored /pricing, /offerings.html redirect, 9-page shared nav/footer, robots.txt, sitemap.xml, llms.txt, and delivered privacy routes",
+          "reviewed_code_fingerprint": "8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9",
+          "spec_material_hash": "e8eb2d23fe5490611b4d37836388e250e04ecb77c079e41e9ebf3edee3e3c208"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated security specs for sanitized release-pinned public assurance and disclosure boundaries (#134).",
-          "reviewed_code_fingerprint": "95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82",
-          "spec_material_hash": "f56b42e273022c327fd91f46f11220d178e01af2884e6c22e549d562894e8be5"
+          "reason": "Synced immutable SHA-256 bundle provenance citation to merged propodus#423 commit 1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80",
+          "reviewed_code_fingerprint": "8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9",
+          "spec_material_hash": "7a79023369f9142a28a27811fc378a90e51447bd97e63a74f8a07ae157391436"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Update website assurance, trust contract, proof matrix, and llms.txt for v0.173.0 security release (#134)",
+      "title": "Restore public /pricing V9 surface and ingest propodus 20261203-billing-live Cloud web bundle",
       "todo_ids": [
-        "secu_01m8y0gv8t6qpx2k"
+        "cicd_01m8yf4317pkqbhg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796307765Z"
+      "updated_at": "1796341090Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e277aa20eeb24fc8e99e84a439272abdc697cc820c1412ce68001bff9368b576",
+      "artifact_hash": "sha256:c40ca9baaaf5b6a6813e8e256b18e4ad440d9317b6e2442d69e786ddedfd1c57",
       "checks": [
         {
-          "name": "check-site",
+          "name": "cloud-web-bundle-verify",
           "status": "passed"
         },
         {
-          "name": "provenance_projection_72_test",
+          "name": "publication-provenance",
           "status": "passed"
         },
         {
-          "name": "publication_provenance_test",
+          "name": "static-source",
           "status": "passed"
         },
         {
-          "name": "trust_privacy_contract_test",
+          "name": "trust-privacy-contract",
           "status": "passed"
         },
         {
-          "name": "website_delivered_privacy_test",
+          "name": "zero-em-dashes",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
+            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
+            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8Y0J1G9YFA4PY6HB9BBPYKV",
+            "detail": "trajectory:branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
+            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8Y0J1G9YFA4PY6HB9BBPYKV": {
+          "branch_01M8YF4KBGT1CXBVN9BGFFW30Q": {
             "evidence_only": true,
-            "id": "branch_01M8Y0J1G9YFA4PY6HB9BBPYKV",
-            "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
+            "id": "branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
+            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "execution",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "trust/index.html",
-                  "proof.html",
-                  "llms.txt",
+                  "index.html",
+                  "pricing/index.html",
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  "tests/support/delivered-website-privacy.ts",
                   "tests/trust_privacy_contract_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "All 10/10 Deno tests and scripts/check-site.ts passed in 211ms with zero em-dashes, zero third-party scripts, Trust Contract v1.0.2, and release-pinned Decapod v0.173.0 + Dactyl v0.23.0 assurance."
+                  "scripts/check-site.ts",
+                  "index.html",
+                  "clack/index.html",
+                  "proof.html",
+                  "research/index.html",
+                  "trust/index.html",
+                  "tecr.html",
+                  "trwa.html",
+                  "teea.html",
+                  "tbop.html",
+                  "offerings.html",
+                  "robots.txt",
+                  "sitemap.xml",
+                  "llms.txt",
+                  "tests/publication_provenance_test.ts",
+                  "tests/support/delivered-website-privacy.ts"
                 ],
                 "proof_refs": [
-                  "check-site",
-                  "trust_privacy_contract_test",
-                  "publication_provenance_test",
-                  "provenance_projection_72_test",
-                  "website_delivered_privacy_test"
+                  "static-source",
+                  "trust-privacy-contract",
+                  "zero-em-dashes"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "node portal/build-cloud-web.mjs <worktree>",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "cloud-app-manifest.json",
+                  "pricing.html",
+                  "pricing/index.html",
+                  "pricing.js",
+                  "signup/index.html",
+                  "signup/signup.js",
+                  "admin/index.html",
+                  "metrics/index.html",
+                  "404.html",
+                  "cloud-flow.js",
+                  "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=5eca47514cbbe6e65a054113c166b6d2397af1b9 verified_files=19/19",
+                  "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=144 fragment_links=26 javascript_compiled=true",
+                  "deno test --allow-read=.: 10 passed, 0 failed (including publication_provenance_test, zero-em-dashes, trust_privacy_contract_test, provenance_projection_72_test, website_delivered_privacy_test)"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "trust-privacy-contract",
+                  "publication-provenance",
+                  "zero-em-dashes",
+                  "cloud-web-bundle-verify"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "node portal/build-cloud-web.mjs <worktree>",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=89c33923525628262568bd47701b9f977d854503 verified_files=19/19",
+                  "deno test --allow-read=.: 10 passed, 0 failed"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "trust-privacy-contract",
+                  "publication-provenance",
+                  "zero-em-dashes",
+                  "cloud-web-bundle-verify"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "node portal/build-cloud-web.mjs <worktree>",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (propodus#423 merged into main@b34c0f32) verified_files=19/19",
+                  "deno test --allow-read=.: 10 passed, 0 failed"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "trust-privacy-contract",
+                  "publication-provenance",
+                  "zero-em-dashes",
+                  "cloud-web-bundle-verify"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod rpc --op specs.refresh",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --allow-read=.",
+        "node portal/build-cloud-web.mjs <worktree>",
+        "node portal/verify-cloud-web-publication.mjs --dir <worktree>"
+      ],
       "destination": "pull request",
       "evidence": [
-        "All 10/10 Deno tests and scripts/check-site.ts passed in 211ms with zero em-dashes, zero third-party scripts, Trust Contract v1.0.2, and release-pinned Decapod v0.173.0 + Dactyl v0.23.0 assurance."
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=144 fragment_links=26 javascript_compiled=true",
+        "deno test --allow-read=.: 10 passed, 0 failed",
+        "deno test --allow-read=.: 10 passed, 0 failed (including publication_provenance_test, zero-em-dashes, trust_privacy_contract_test, provenance_projection_72_test, website_delivered_privacy_test)",
+        "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (propodus#423 merged into main@b34c0f32) verified_files=19/19",
+        "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=5eca47514cbbe6e65a054113c166b6d2397af1b9 verified_files=19/19",
+        "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=89c33923525628262568bd47701b9f977d854503 verified_files=19/19"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
+      "inspected_files": [
+        "cloud-app-manifest.json",
+        "index.html",
+        "pricing/index.html",
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts",
+        "tests/support/delivered-website-privacy.ts",
+        "tests/trust_privacy_contract_test.ts"
+      ],
+      "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
+        "404.html",
+        "admin/index.html",
+        "clack/index.html",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "index.html",
         "llms.txt",
+        "metrics/index.html",
+        "offerings.html",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
         "proof.html",
-        "tests/trust_privacy_contract_test.ts",
-        "trust/index.html"
+        "research/index.html",
+        "robots.txt",
+        "signup/index.html",
+        "signup/signup.js",
+        "sitemap.xml",
+        "tbop.html",
+        "tecr.html",
+        "teea.html",
+        "tests/publication_provenance_test.ts",
+        "tests/support/delivered-website-privacy.ts",
+        "trust/index.html",
+        "trwa.html"
       ],
       "next_transitions": [
+        "Checkpoint, commit candidate, run plain decapod validate, push branch, and open PR",
+        "Checkpoint, commit fast-forward, run plain decapod validate on exact frozen HEAD, and fast-forward push PR #159",
+        "Re-ingest clean propodus 20261203-billing-live bundle, verify deno test 10/10, refresh specs, checkpoint, commit, run plain decapod validate, and open PR",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8Y0J1G9YFA4PY6HB9BBPYKV",
+      "run_id": "branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "secu_01m8y0gv8t6qpx2k",
+      "task_id": "cicd_01m8yf4317pkqbhg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

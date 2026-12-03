@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261203-proof-scope";
+  var ASSET_RELEASE = "20261203-billing-live";
   var CONTRACT_VERSION = 1;
   var SUPPORTED_API_CONTRACT_MAJORS = Object.freeze([1]);
   var CANONICAL_SITE_ORIGIN = "https://decapodlabs.ai";
@@ -384,7 +384,7 @@
     }
     var expectedOrigin = opts.expectedOrigin || CANONICAL_SITE_ORIGIN;
     var safeReturn = sanitizeReturnUrl(
-      opts.returnTo || (expectedOrigin + "/signup"),
+      opts.returnTo || (expectedOrigin + "/signup/"),
       expectedOrigin,
       ["/signup", "/signup/", "/signup/index.html"]
     );
@@ -402,6 +402,12 @@
       }
       params.set("code_challenge", opts.codeChallenge);
       params.set("code_challenge_method", "s256");
+    }
+    if (opts.scopes !== undefined && opts.scopes !== null && opts.scopes !== "") {
+      if (provider !== "github" || opts.scopes !== "repo") {
+        throw new Error("invalid_scopes");
+      }
+      params.set("scopes", "repo");
     }
     url.search = params.toString();
     return url.href;
@@ -553,7 +559,7 @@
   function buildSignupHandoffUrl(options) {
     var opts = options || {};
     var origin = opts.origin || CANONICAL_SITE_ORIGIN;
-    var base = sanitizeReturnUrl(origin + "/signup", origin, ["/signup"]);
+    var base = sanitizeReturnUrl(origin + "/signup/", origin, ["/signup/"]);
     if (!base) {
       throw new Error("hostile_return_url");
     }
@@ -1090,7 +1096,8 @@
       if (!normalized || normalized.projectOrigin !== CONTROL_PLANE_ORIGIN) {
         return { status: "invalid", profile: null, httpStatus: res.status, correlationId: corrId, retryAfterSec: null };
       }
-      return { status: "ok", profile: normalized, httpStatus: res.status, correlationId: corrId, retryAfterSec: null };
+      var hasAuthProviders = Boolean(data && typeof data.auth_providers === "object" && !Array.isArray(data.auth_providers));
+      return { status: "ok", profile: normalized, hasAuthProviders: hasAuthProviders, httpStatus: res.status, correlationId: corrId, retryAfterSec: null };
     } catch (_) {
       return { status: "unavailable", profile: null, httpStatus: 0, correlationId: null, retryAfterSec: null };
     }
@@ -1121,6 +1128,9 @@
         correlationId: probe.correlationId,
         retryAfterSec: probe.retryAfterSec
       };
+    }
+    if (probe.hasAuthProviders) {
+      return { status: "ok", profile: profile, reason: null, correlationId: probe.correlationId, retryAfterSec: null };
     }
     try {
       var response = await fetcher(CONTROL_PLANE_AUTH_URL + "/providers", {

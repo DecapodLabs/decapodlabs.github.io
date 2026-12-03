@@ -9,7 +9,7 @@
   const flow = typeof DecapodCloudFlow !== "undefined" ? DecapodCloudFlow : null;
   if (!repositories || !contributors) return;
 
-  const PRICING_ASSET_RELEASE = "20261203-proof-scope";
+  const PRICING_ASSET_RELEASE = "20261203-billing-live";
   const PRICING_META_KEY = "decapod:pricing-meta";
   const ALLOWLISTED_RECOVERY_ERRORS = Object.freeze([
     "stale_quote",
@@ -517,7 +517,7 @@
             expires: Math.floor(Date.now() / 1000) + 900,
             phase: "pending",
             project: activeProfile.projectOrigin,
-            returnURL: origin + "/signup"
+            returnURL: origin + "/signup/"
           }));
         }
       } catch (_) {}
@@ -525,6 +525,7 @@
       const authHref = flow.buildAuthAuthorizeUrl({
         authBaseUrl: activeProfile.authBaseUrl,
         provider: "github",
+        scopes: "repo",
         returnTo: returnUrl.href,
         codeChallenge: challenge,
         expectedOrigin: origin

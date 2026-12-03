@@ -792,7 +792,7 @@
         var nonce = flow.randomSecret();
         var challenge = await flow.sha256Base64Url(verifier);
         var origin = siteOrigin();
-        var returnTarget = new URL(origin + "/signup");
+        var returnTarget = new URL(origin + "/signup/");
         returnTarget.searchParams.set("login_nonce", nonce);
 
         var flowRecord = {
@@ -806,7 +806,7 @@
           expires: nowSec() + 900,
           phase: "pending",
           project: profile.projectOrigin,
-          returnURL: origin + "/signup"
+          returnURL: origin + "/signup/"
         };
 
         if (kind === "link") {
@@ -868,6 +868,7 @@
         var authUrl = flow.buildAuthAuthorizeUrl({
           authBaseUrl: profile.authBaseUrl,
           provider: provider,
+          scopes: provider === "github" ? "repo" : undefined,
           returnTo: returnTarget.href,
           codeChallenge: challenge,
           expectedOrigin: origin
@@ -2567,6 +2568,19 @@
       } catch (error) {
         if ((error && error.name === "AbortError") || !isActiveView(mySessionEpoch, myViewGen)) return;
         var code = error && error.message ? error.message : "verification_failed";
+        if (code === "activation_requires_operator") {
+          showFailClosedState(
+            "activation_requires_operator",
+            "Operator activation required",
+            "Repository requires Cloud operator approval",
+            "This repository needs a Cloud operator to approve access before activation. Contact Decapod Cloud support or choose another repository.",
+            "",
+            false,
+            true,
+            false
+          );
+          return;
+        }
         if (code === "organization_already_enrolled") {
           showFailClosedState(
             "organization_already_enrolled",
@@ -3143,7 +3157,7 @@
       var hostileFragment = flow.hasHostileFragmentTokens(rawHash);
 
       if ((currentUrl.search || currentUrl.hash) && winHistory && typeof winHistory.replaceState === "function") {
-        winHistory.replaceState(null, "", "/signup");
+        winHistory.replaceState(null, "", "/signup/");
       }
 
       if (!profile) {
@@ -3571,7 +3585,7 @@
         if (flowOk) {
           flow.scrubSensitiveLocation(winLocation, winHistory, { stripAllHash: true });
         } else if (winLocation && winHistory && typeof winHistory.replaceState === "function") {
-          try { winHistory.replaceState(null, "", "/signup"); } catch (_) {}
+          try { winHistory.replaceState(null, "", "/signup/"); } catch (_) {}
         }
         hideAllProtectedPanels();
         var ghBtn = byId("auth-github");

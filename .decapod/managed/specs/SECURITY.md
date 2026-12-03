@@ -1,5 +1,11 @@
 # Security
 
+## Live `/pricing` Restoration & Bundle Integrity Boundary (`20261203-billing-live`)
+
+- **Immutable Upstream Bundle Provenance:** All 19 Cloud web assets (`cloud-flow.js`, `pricing.html`, `pricing/index.html`, `pricing.css`, `pricing.js`, `signup/*`, `admin/*`, `metrics/*`, `404.html`, `shared/commercial-ui.css`, `assets/fonts/*`) are generated cleanly from `DecapodLabs/propodus@1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80` (`source_clean: true`, `asset_release: "20261203-billing-live"`) and cryptographically pinned by SHA-256 in `cloud-app-manifest.json`. Local edits to compiled bundle bytes are forbidden so manifest digests and upstream source provenance remain unforgeable.
+- **No Unauthenticated Billing Authority:** Restoring public `/pricing` and marketing links re-exposes the illustrative configurator and GitHub PKCE entry point only. No Stripe checkout session, subscription mutation, or billing charge occurs from `/pricing`; all quotes, repository verifications, and checkout redirects remain fail-closed behind authenticated `/signup/` and server-side checks on `https://api.decapodlabs.ai`.
+- **Zero-Tracker & Privacy Continuity:** Restoring `/pricing` preserves zero third-party analytics, zero external `<script src>`, zero em-dashes, `<meta name="referrer" content="no-referrer">` on Cloud routes, and `reviewedRoutes` delivered-privacy verification across `/pricing` in `tests/support/delivered-website-privacy.ts`.
+
 ## Cloud bundle provenance and credential boundary
 
 `DecapodLabs/decapodlabs.github.io` receives the public browser assets and source provenance in `cloud-app-manifest.json`. The website tests verify SHA-256 file integrity and the existing tracker, font, privacy and credential boundaries. The generated portal obtains configuration from the designated managed project before redirecting to interactive PKCE authorization. Authenticated service effects remain under the managed application's authority.
@@ -134,7 +140,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
+- Repository signal fingerprint: `8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
