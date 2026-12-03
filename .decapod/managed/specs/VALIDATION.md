@@ -1,5 +1,14 @@
 # Validation
 
+## Live `/pricing` Restoration & `20261203-billing-live` Verification (December 3, 2026)
+
+- **Cloud Bundle Publication Verification:** Run `node portal/verify-cloud-web-publication.mjs --dir <worktree>` from the clean `DecapodLabs/propodus@5eca47514cbbe6e65a054113c166b6d2397af1b9` build and verify `cloud-app-manifest.json` reports `asset_release: "20261203-billing-live"`, `source_clean: true`, and 19/19 matching SHA-256 file digests.
+- **Static Source & Provenance Test Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read=.` covering:
+  - `tests/publication_provenance_test.ts`: pins `asset_release === "20261203-billing-live"`, verifies all 19 SHA-256 manifest digests, asserts live V9 `$50`/`$552` pricing, `400 MiB` / `4 GiB` / `default-OFF` entitlements, `Decapod Local` free-forever copy, absence of `noindex,nofollow` redirect shells or `V10` placeholders on `pricing.html` and `pricing/index.html`, and enforces zero em-dashes across every published `.html`, `.js`, `.css`, and `llms.txt` file.
+  - `tests/trust_privacy_contract_test.ts`: confirms zero third-party trackers/analytics, Trust Contract `v1.0.2` invariants, and `/trust/index.html` footer continuity across all pages including `pricing.html` and `pricing/index.html`.
+  - `tests/provenance_projection_72_test.ts` and `tests/website_delivered_privacy_test.ts`: confirm immutable historical proof projections and delivered privacy inspection guards (`reviewedRoutes` includes `/pricing`).
+- **Governed Qualification:** Run plain `decapod validate` on the exact committed candidate against `origin/main` without modifying `.github/workflows/site-bootstrap.yml` or `.decapod/config.toml` proof contracts. Static validation qualifies presentation and bundle integrity only; live Stripe Checkout and hosted billing acceptance remain upstream proof boundaries.
+
 Run required decapod validate against the exact committed candidate and accepted site main before PR publication. Stage authored work, record a cumulative checkpoint before the commit, and maintain living specs. A rebase changes candidate identity and requires renewed qualification. Do not substitute a shadow build or fabricate receipts.
 
 ## Proof Surfaces
@@ -150,7 +159,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
+- Repository signal fingerprint: `8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

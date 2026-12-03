@@ -1,5 +1,11 @@
 # Intent
 
+## Live V9 `/pricing` Restoration & `20261203-billing-live` Cloud Bundle (December 3, 2026)
+
+Restore public Decapod Cloud V9 commercial pricing (`$50/month` or `$552/year` per human-repository assignment with an 8% annual discount, volume discounts up to 20% combined standard cap, individual per-unit 80%-of-free-tier-baseline entitlements of `400 MiB` retained storage / `4 GiB` monthly egress / `400k` monthly write ops, expandable paid capacity, and default-OFF paid overages with `$0` automatic overage bills) across `decapodlabs.github.io` while keeping `Decapod Local` (`$0`, MIT/Apache, offline, zero signup) prominent and preserving every post-PR-#113 site improvement (Trust Contract `v1.0.2`, `/research/`, founder essays TRWA/TEEA/TBOP/TECR, Clack, and homepage films):
+- **Signed `20261203-billing-live` Cloud Web Bundle (`cloud-app-manifest.json`, `pricing.html`, `pricing/index.html`, `pricing.js`, `signup/index.html`, `signup/signup.js`, `admin/index.html`, `metrics/index.html`, `404.html`, `cloud-flow.js`):** Ingest the clean compiled Cloud presentation bundle from `DecapodLabs/propodus@5eca47514cbbe6e65a054113c166b6d2397af1b9` (PR #423, `asset_release: "20261203-billing-live"`, `source_clean: true`, 19/19 SHA-256 verified, zero em-dashes), replacing the temporary `noindex,nofollow` redirect shell on `/pricing` and `/pricing.html` with the live V9 configurator and FAQ disclosures while keeping zero V10 or placeholder copy.
+- **Public Marketing Navigation, Offering Card & Discovery (`index.html`, `clack/index.html`, `proof.html`, `research/index.html`, `trust/index.html`, `tecr.html`, `trwa.html`, `teea.html`, `tbop.html`, `offerings.html`, `robots.txt`, `sitemap.xml`, `llms.txt`):** Restore the `Pricing` (`.nav-pricing` -> `https://decapodlabs.ai/pricing`) navigation link and `Pricing →` footer link across all 9 marketing pages, restore the `index.html` hero `Team Cloud →` link and `#cloud` Decapod Cloud offering card (`$50/mo or $552/yr per human-repo unit`, truthful V9 per-unit entitlement and default-OFF overage copy, primary CTA `Configure Cloud pricing →`), redirect `offerings.html` to `https://decapodlabs.ai/pricing` (`noindex,follow`), remove `/pricing`, `/pricing.html`, and `/offerings.html` disallow rules from `robots.txt` (retaining `/writing` and authenticated route exclusions), re-add `https://decapodlabs.ai/pricing` to `sitemap.xml` and `llms.txt`, and normalize the `/admin/` revocation link in `trust/index.html`.
+
 ## Governed delegation and founder essays (#144, #145, #149, #150)
 
 The public site explains how an engineer delegates an outcome to their existing coding agents while retaining architectural judgment and reserved authority. The homepage follows the agents through orientation, owned work, repair, and scoped verification. Versioned intent, decisions, and evidence give successor agents and engineers a basis for reconstructing the work. Claims about custody, coordination, and proof follow the released kernel and observed assurance boundaries.
@@ -143,7 +149,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
+- Repository signal fingerprint: `8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

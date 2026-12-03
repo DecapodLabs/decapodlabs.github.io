@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261203-proof-scope', 'manifest asset_release');
+  assert(manifest.asset_release === '20261203-billing-live', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -57,10 +57,12 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
 
   for (const pricingPath of ['pricing.html', 'pricing/index.html']) {
     const html = await Deno.readTextFile(pricingPath);
-    assert(html.includes('noindex,nofollow'), `${pricingPath} must declare noindex,nofollow while pricing is hidden`);
-    assert(/content="0;\s*url=\/"/i.test(html), `${pricingPath} must redirect to / while pricing is hidden`);
-    assert(!/\$50|\$552|checkout\.stripe\.com|type="range"|pricing-slider|UNDER WRAPS|coming soon|opening soon|\$550/i.test(html), `${pricingPath} must not expose commercial pricing, checkout, or pricing sliders while hidden`);
-    assert(html.includes('Decapod Local') && /free forever/i.test(html), `${pricingPath} must preserve Decapod Local Free forever guidance`);
+    assert(!html.includes('noindex,nofollow'), `${pricingPath} must not declare noindex,nofollow when pricing is live`);
+    assert(!/content="0;\s*url=\/"/i.test(html), `${pricingPath} must not redirect to / when pricing is live`);
+    assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${pricingPath} must not contain pre-launch placeholders, $550, or V10 references`);
+    assert(html.includes('$50') && html.includes('$552'), `${pricingPath} must show live V9 $50/$552 commercial pricing`);
+    assert(html.includes('400 MiB') && html.includes('4 GiB') && html.includes('default-OFF'), `${pricingPath} must declare per-unit capacity entitlements and default-OFF paid overages`);
+    assert(html.includes('Decapod Local') && /free forever/i.test(html), `${pricingPath} must include Decapod Local Free forever option`);
   }
 
   for (const removedInternalPath of [

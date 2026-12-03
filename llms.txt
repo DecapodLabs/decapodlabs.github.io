@@ -39,6 +39,7 @@ This index covers public product information, research, and documentation. Authe
 
 ## Products
 
+- [Pricing](https://decapodlabs.ai/pricing): Current Decapod Cloud terms ($50/month or $552/year per human-repository unit, default-OFF paid overages) and the free Decapod Local option.
 - [Clack for macOS](https://decapodlabs.ai/clack/): The coding workspace, its current download, and release information.
 
 ## Optional

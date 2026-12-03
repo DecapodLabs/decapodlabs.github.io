@@ -8,9 +8,6 @@ Disallow: /auth
 Disallow: /callback
 Disallow: /checkout
 Disallow: /billing
-Disallow: /pricing
-Disallow: /pricing.html
-Disallow: /offerings.html
 Disallow: /writing
 Disallow: /.decapod/
 

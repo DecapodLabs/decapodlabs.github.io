@@ -1,5 +1,15 @@
 # Interfaces
 
+## Live V9 `/pricing` & Discovery Interfaces (`20261203-billing-live`)
+
+- **`GET /pricing` (`pricing/index.html`) and `GET /pricing.html` (`pricing.html`)**: Serve the live V9 Decapod Cloud pricing configurator (`$50/month` monthly or `$552/year` annual per human-repository unit, 8% annual discount, volume tiers up to 20% combined cap, per-unit included capacity of `400 MiB` retained storage / `4 GiB` monthly egress / `400k` monthly write ops, default-OFF paid overages, and `Decapod Local` Free forever comparison) with `<meta name="decapod-asset-release" content="20261203-billing-live">` and zero `noindex,nofollow` redirect shell or em-dashes.
+- **`GET /offerings.html`**: Redirects (`0; url=https://decapodlabs.ai/pricing`, `noindex,follow`, canonical `https://decapodlabs.ai/pricing`) directly to the public pricing page.
+- **Shared Navigation & Footer Contract**: All 9 marketing pages (`index.html`, `clack/index.html`, `proof.html`, `research/index.html`, `trust/index.html`, `tecr.html`, `trwa.html`, `teea.html`, `tbop.html`) include `<a class="nav-pricing" href="https://decapodlabs.ai/pricing">Pricing</a>` in `<nav class="nav-links">` and `<a href="https://decapodlabs.ai/pricing">Pricing →</a>` in `<div class="footer-links">`. `trust/index.html` links self-service revocation directly to `/admin/`.
+- **Discovery Surfaces (`robots.txt`, `sitemap.xml`, `llms.txt`)**: `robots.txt` permits crawling of `/pricing`, `/pricing.html`, and `/offerings.html` while keeping authenticated/transactional routes (`/admin`, `/signup`, `/auth`, `/callback`, `/checkout`, `/billing`), `/writing`, and `/.decapod/` disallowed. `sitemap.xml` includes `https://decapodlabs.ai/pricing` (`<lastmod>2026-12-03</lastmod>`) alongside all public marketing, research, essay, proof, and docs routes. `llms.txt` lists `[Pricing](https://decapodlabs.ai/pricing)` under `
+
+## Products`.
+- **Delivered Privacy Monitoring (`tests/support/delivered-website-privacy.ts`)**: Re-includes `/pricing` in `reviewedRoutes` alongside `/`, `/proof.html`, `/trust/`, `/signup/`, `/admin/`, `/tecr.html`, `/decapod/`, and `/decapod/quickstart.html`.
+
 ## Founder essay URLs and metadata
 
 GitHub Pages serves the essays at `/trwa` and `/teea`. The canonical documents are `/trwa.html` and `/teea.html`, matching the existing TBOP and TECR routes. The former `/research/engineering-attention.html` points to `/teea.html` through an HTML refresh with a fallback link. Visible dates and TechArticle metadata identify December 1, 2026 for TRWA and November 30, 2026 for TEEA. TEEA separately records December 1, 2026 as its modification date. The research collection lists TRWA, TEEA, TBOP, and TECR in that order, and `sitemap.xml` and `llms.txt` list the canonical URLs for the two new entries. The existing homepage `#architecture`, `#thesis`, and `#research` anchors remain available.
@@ -169,7 +179,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
+- Repository signal fingerprint: `8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

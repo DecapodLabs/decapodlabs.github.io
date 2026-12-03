@@ -7,14 +7,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261203-proof-scope">
+<meta name="decapod-asset-release" content="20261203-billing-live">
 <meta name="description" content="Manage your Decapod Cloud organization: repositories, contributor seats, team members, billing, usage thresholds, and device security.">
 <link rel="canonical" href="https://decapodlabs.ai/admin/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261203-proof-scope">
-<link rel="stylesheet" href="/admin/admin.css?v=20261203-proof-scope">
-<script src="/cloud-flow.js?v=20261203-proof-scope" defer></script>
-<script src="/admin/admin.js?v=20261203-proof-scope" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261203-billing-live">
+<link rel="stylesheet" href="/admin/admin.css?v=20261203-billing-live">
+<script src="/cloud-flow.js?v=20261203-billing-live" defer></script>
+<script src="/admin/admin.js?v=20261203-billing-live" defer></script>
 <title>Organization Admin · Decapod Cloud</title>
 </head>
 <body class="ds-body admin-page">
@@ -32,6 +32,7 @@
       <span class="ds-header-sep" aria-hidden="true">/</span>
       <nav class="ds-header-nav" aria-label="Primary navigation">
         <a class="ds-nav-link" href="https://decapodlabs.ai/decapod/">Docs</a>
+        <a class="ds-nav-link" href="/pricing/index.html">Pricing</a>
         <a class="ds-nav-link" href="/admin/index.html" aria-current="page">Admin</a>
         <a class="ds-nav-link" href="/trust/index.html">Trust</a>
         <a class="ds-nav-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -43,7 +44,7 @@
     </div>
     <div class="ds-header-right">
       <div class="ds-header-actions">
-        <a class="ds-btn ds-btn-secondary ds-btn-sm" id="add-repo-link" href="/signup">Add repositories</a>
+        <a class="ds-btn ds-btn-secondary ds-btn-sm" id="add-repo-link" href="/signup/">Add repositories</a>
         <div class="admin-topbar-account" id="admin-account-bar" hidden>
           <div class="admin-identity-pill">
             <span class="ds-dot" style="color:var(--ds-success)" aria-hidden="true"></span>
@@ -101,7 +102,7 @@
         <button type="button" class="ds-btn ds-btn-ghost" id="admin-cancel-auth-btn" hidden style="width:100%">Cancel sign-in</button>
       </div>
       <p class="ds-hint" id="admin-auth-provider-note" role="status"></p>
-      <p class="admin-auth-footer">New to Decapod Cloud? <a href="/signup">Set up your team →</a></p>
+      <p class="admin-auth-footer">New to Decapod Cloud? <a href="/signup/">Set up your team →</a></p>
     </section>
 
     <!-- Identity Verification / Quarantine -->
@@ -126,7 +127,8 @@
       <p class="ds-hint" id="admin-denied-detail" role="status"></p>
       <div class="admin-actions" id="admin-denied-actions">
         <button type="button" class="ds-btn ds-btn-primary" id="admin-open-authorized-org-btn" hidden>Open your organization</button>
-        <a class="ds-btn ds-btn-secondary" href="/signup">Set up subscription</a>
+        <a class="ds-btn ds-btn-secondary" href="/signup/">Set up subscription</a>
+        <a class="ds-btn ds-btn-ghost" href="/pricing/index.html">View plans</a>
       </div>
     </section>
 
@@ -138,7 +140,7 @@
           <h1 class="ds-title" id="admin-heading">Organization</h1>
         </div>
         <div class="admin-org-header-actions">
-          <a class="ds-btn ds-btn-primary" id="overview-add-repo-link" href="/signup">+ Add seats or repos</a>
+          <a class="ds-btn ds-btn-primary" id="overview-add-repo-link" href="/signup/">+ Add seats or repos</a>
         </div>
       </div>
 
@@ -199,7 +201,7 @@
             <strong id="overview-empty-guidance-title"></strong>
             <span id="overview-empty-guidance-note" style="margin-left:8px"></span>
           </div>
-          <a class="ds-btn ds-btn-secondary ds-btn-sm" id="overview-empty-guidance-link" href="/signup" hidden>Configure capacity</a>
+          <a class="ds-btn ds-btn-secondary ds-btn-sm" id="overview-empty-guidance-link" href="/signup/" hidden>Configure capacity</a>
         </div>
 
         <section class="admin-quick-actions" aria-label="Quick actions">
@@ -208,7 +210,7 @@
             <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="overview-qa-repositories">Enroll a repository</button>
             <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="overview-qa-people">Invite a teammate</button>
             <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="overview-qa-billing">Billing &amp; invoices</button>
-            <a class="ds-btn ds-btn-ghost ds-btn-sm" id="overview-qa-signup" href="/signup">Add capacity →</a>
+            <a class="ds-btn ds-btn-ghost ds-btn-sm" id="overview-qa-signup" href="/signup/">Add capacity →</a>
           </div>
         </section>
 
@@ -341,7 +343,7 @@
                 </div>
                 <div class="admin-actions">
                   <button type="button" class="ds-btn ds-btn-primary" id="admin-bind-reservation-btn">Bind reservation</button>
-                  <a class="ds-btn ds-btn-secondary" id="admin-buy-slot-link" href="/signup">Buy additional slot</a>
+                  <a class="ds-btn ds-btn-secondary" id="admin-buy-slot-link" href="/signup/">Buy additional slot</a>
                 </div>
                 <p class="ds-hint" id="admin-bind-reservation-status" role="status"></p>
               </div>
@@ -451,7 +453,7 @@
             </div>
             <div class="admin-actions" style="margin-top:0">
               <button type="button" class="ds-btn ds-btn-primary" id="admin-billing-portal-btn">Open billing &amp; invoices ↗</button>
-              <a class="ds-btn ds-btn-secondary" id="admin-add-capacity-link" href="/signup">Add seats or repositories</a>
+              <a class="ds-btn ds-btn-secondary" id="admin-add-capacity-link" href="/signup/">Add seats or repositories</a>
             </div>
           </div>
 
@@ -667,7 +669,8 @@
     <div class="ds-footer-links">
       <a href="https://decapodlabs.ai/decapod/">Docs</a>
       <a href="/proof.html">Evaluation</a>
-      <a href="/signup/index.html">Signup</a>
+      <a href="/pricing/index.html">Pricing</a>
+      <a href="/signup/">Signup</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>
       <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>

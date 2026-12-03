@@ -1,5 +1,12 @@
 # Architecture
 
+## Live V9 `/pricing` & `20261203-billing-live` Publication Architecture
+
+The static GitHub Pages distribution keeps marketing presentation (`index.html`, `clack/index.html`, `proof.html`, `research/index.html`, `trust/index.html`, `tecr.html`, `trwa.html`, `teea.html`, `tbop.html`, `offerings.html`, `robots.txt`, `sitemap.xml`, `llms.txt`) strictly separated from the compiled Cloud web bundle (`cloud-app-manifest.json`, 19 hashed assets from `DecapodLabs/propodus@5eca47514cbbe6e65a054113c166b6d2397af1b9`, `asset_release: "20261203-billing-live"`, `source_clean: true`).
+
+- **Marketing to Cloud Handoff:** All 9 shared-chrome marketing pages expose the `.nav-pricing` header chip and footer `Pricing →` link targeting `https://decapodlabs.ai/pricing`, `index.html#cloud` mirrors the live V9 `$50/mo` (`$552/yr`) per human-repository assignment terms and per-unit entitlements (`400 MiB` storage, `4 GiB` egress, `400k` monthly write ops, default-OFF paid overages), and `offerings.html` redirects cleanly to `https://decapodlabs.ai/pricing`.
+- **Cloud Presentation Boundary:** `pricing.html`, `pricing/index.html`, `pricing.js`, `signup/index.html`, `signup/signup.js`, `admin/index.html`, `metrics/index.html`, `404.html`, and `cloud-flow.js` are consumed verbatim from the verified Propodus build without local hand-editing. Client-side controls in `pricing.js` calculate illustrative estimates only; authoritative quoting, GitHub PKCE sign-in, organization/repository verification, and Stripe Checkout sessions remain exclusively under the upstream managed Cloud API (`https://api.decapodlabs.ai`).
+
 ## Delegation narrative and research publishing
 
 `index.html#architecture` introduces the shared intent, custody, trajectory, and proof contract through a working engineer’s delegated task. The case study at `proof.html` supplies an observed failure and correction for readers who want the evidence. The thesis block and research collection link to the four founder essays. All four share the static navigation, self-hosted assets, and essay typography in `tecr.css`. The research collection uses the same `research-essay-card` markup for each essay, in two columns on desktop and one at widths of 780 pixels or less. The case study links to `teea.html` alongside its existing evidence, and the old engineering-attention path leads readers to the updated essay. The canonical mdBook remains the product reference. The marketing site remains a publication surface with no authority to issue work, approve decisions, or produce completion receipts.
@@ -144,7 +151,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
+- Repository signal fingerprint: `8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
