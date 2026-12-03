@@ -8,6 +8,8 @@
 
 The 19 Cloud browser assets listed in `cloud-app-manifest.json` come from the clean Propodus build identified in the manifest. The website verifies every published file and the shared asset release. Pricing, Signup, and Admin discover their managed browser control plane through the generated `cloud-flow.js`.
 
+The generated owner metrics page uses the same managed project for configuration, browser sign-in and the authorized metrics query.
+
 The `clack/index.html` header `.brand` references `/assets/logo-b.png?v=20261127-uplift`, and its in-page lazy illustration uses `logo-c.png`.
 
 ## Static search and agent discovery
@@ -142,7 +144,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2`
+- Repository signal fingerprint: `47f55e093b0cf1c6ed8d3a1b42a3ac3089fae0f9fdb61682b4130e939f8a5a37`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -4,6 +4,8 @@
 
 `DecapodLabs/decapodlabs.github.io` receives the public browser assets and source provenance in `cloud-app-manifest.json`. The website tests verify SHA-256 file integrity and the existing tracker, font, privacy and credential boundaries. The generated portal obtains configuration from the designated managed project before redirecting to interactive PKCE authorization. Authenticated service effects remain under the managed application's authority.
 
+The owner metrics page allows browser connections to the managed project. The managed service verifies owner authorization before it returns metric results.
+
 ## Public Privacy Contract & Zero-Tracker Verification (`tests/trust_privacy_contract_test.ts`)
 
 `tests/trust_privacy_contract_test.ts` enforces that zero third-party analytics, tracking pixels, fingerprinting scripts, or external telemetry beacons exist across all HTML and JS assets in the site, and confirms `trust/index.html` discloses exact product boundaries, Cloudflare Worker relay non-persistence, permanent trust invariants, and revocation channels without leaking private backend configuration.
@@ -132,7 +134,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2`
+- Repository signal fingerprint: `47f55e093b0cf1c6ed8d3a1b42a3ac3089fae0f9fdb61682b4130e939f8a5a37`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

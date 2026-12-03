@@ -9,9 +9,9 @@ GitHub Pages serves the essays at `/trwa` and `/teea`. The canonical documents a
 `GET /metrics/` serves the generated owner sign-in page with asset query
 versions equal to the corresponding CSS and JavaScript SHA-256 values in
 `cloud-app-manifest.json`. GitHub Pages distributes the accepted Propodus
-bundle; the manifest records the clean upstream source revision. This asset
-publication changes caching identity and preserves the existing owner
-authentication and query authorization.
+bundle; the manifest records the clean upstream source revision. The page
+starts PKCE authorization through the managed project and receives the
+sign-in callback at `/metrics/`.
 
 - `GET /cloud-app-manifest.json` reports the asset release, exact upstream source revision, clean-build status and a SHA-256 digest for each of the 19 files. The portal HTML entrypoints carry the same release marker and corresponding cache versions.
 - The generated portal uses the designated managed project for browser discovery and PKCE authorization.
@@ -169,7 +169,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2`
+- Repository signal fingerprint: `47f55e093b0cf1c6ed8d3a1b42a3ac3089fae0f9fdb61682b4130e939f8a5a37`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
