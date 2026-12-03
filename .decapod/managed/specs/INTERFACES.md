@@ -202,4 +202,4 @@ When signup receives `activation_requires_operator`, the page tells the administ
 
 ## Contributor proof presentation
 
-The repository continuation includes an optional proof disclosure keyed by exact attestation ID for an authorized contributor. It shows recorded assurance and current applicability separately.
+The repository continuation includes an optional proof disclosure keyed by exact attestation ID for an authorized contributor. It shows recorded assurance and current applicability separately. Its outcome scope lists the four unavailable registered fields.
