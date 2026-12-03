@@ -4,6 +4,8 @@
 
 `DecapodLabs/decapodlabs.github.io` receives the public browser assets and source provenance in `cloud-app-manifest.json`. The website tests verify SHA-256 file integrity and the existing tracker, font, privacy and credential boundaries. The generated portal obtains configuration from the designated managed project before redirecting to interactive PKCE authorization. Authenticated service effects remain under the managed application's authority.
 
+The owner metrics page allows browser connections to the managed project. The managed service verifies owner authorization before it returns metric results.
+
 ## Public Privacy Contract & Zero-Tracker Verification (`tests/trust_privacy_contract_test.ts`)
 
 `tests/trust_privacy_contract_test.ts` enforces that zero third-party analytics, tracking pixels, fingerprinting scripts, or external telemetry beacons exist across all HTML and JS assets in the site, and confirms `trust/index.html` discloses exact product boundaries, Cloudflare Worker relay non-persistence, permanent trust invariants, and revocation channels without leaking private backend configuration.
