@@ -160,6 +160,11 @@
       "id": "portal-publication-projection-8",
       "summary": "Refresh Cloud browser publication in .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:16420c0e5852e765d078f52715291f9c9859753efbdd0a86442b9f806c63d5aa"
+    },
+    {
+      "id": "proof-scope-architecture-review",
+      "summary": "Record the explicit architecture review for the proof scope browser release",
+      "input_digest": "sha256:b6e1350a46f96c8c57baae5998f6c02330b1549a6a260ab940dcb2b6c6b0597b"
     }
   ],
   "intents": {
@@ -201,6 +206,13 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The package still uses the existing signed-in repository continuation and managed proof reader. The browser makes the existing response limits visible under the same public artifact manifest and Pages authority.",
+          "reviewed_code_fingerprint": "09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08",
+          "spec_material_hash": "e375022fe0fbf5ffa2bcdedd4fb80d54789c8ed6e7bdd41d769257ad45e1eea4"
+        },
+        {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
@@ -223,7 +235,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796287870Z"
+      "updated_at": "1796287989Z"
     },
     "trajectory": {
       "active_boundaries": [
