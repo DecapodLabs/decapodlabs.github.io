@@ -152,3 +152,7 @@ The proof link contains selected public observations from a disposable repositor
 The studio edition reuses the recorded Signal proof and explicitly identifies the illustrated agent windows. Its evidence file adds media digests and identifies the official source artwork. Rendering and playback introduce no dependencies on agent accounts or new external services.
 
 The revised film publishes a new media digest and retains the same reviewed run evidence. Its edit introduces no additional captured output.
+
+## Contributor proof presentation
+
+The contributor proof browser bundle uses the managed repository boundary for an authenticated read. It keeps proof out of persistent browser storage and removes it on scope changes and sign-out.
