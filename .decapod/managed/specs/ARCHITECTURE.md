@@ -217,3 +217,7 @@ The studio film revision ties each connector to the entrance and moving edge of 
 ## Signup activation approval
 
 The static site publishes the reviewed Cloud web bundle. The signup controller in `signup/signup.js` receives the typed activation result and maps an approval requirement to a support message.
+
+## Contributor proof presentation
+
+The published signup bundle includes contributor proof review in the ready repository view. The public Pages artifact holds only the presentation. The managed backend owns repository authorization and the evidence projection.
