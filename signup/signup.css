@@ -372,3 +372,21 @@
     padding: 4px 8px;
   }
 }
+
+.work-evidence {
+  margin-top: 1rem;
+}
+
+.work-evidence summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.work-evidence form {
+  margin-block: .75rem;
+}
+
+.work-evidence-identifier {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
