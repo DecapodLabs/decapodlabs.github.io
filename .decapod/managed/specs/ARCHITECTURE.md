@@ -144,7 +144,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08`
+- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -221,3 +221,7 @@ The static site publishes the reviewed Cloud web bundle. The signup controller i
 ## Contributor proof presentation
 
 The published signup bundle includes contributor proof review in the ready repository view. The public Pages artifact holds only the presentation. The managed backend owns repository authorization and the evidence projection.
+
+## Release-pinned security assurance presentation (#134)
+
+`trust/index.html` (`decapod-trust-contract-version` `1.0.2`), `proof.html` (`#security-assurance`), and `llms.txt` remain pure static assets with zero third-party scripts or em-dashes. Public claims reference official release tags and verified SHA-256 digests for `Decapod v0.173.0` and `Dactyl v0.23.0` without embedding private Propodus schema, routing, or operator details.

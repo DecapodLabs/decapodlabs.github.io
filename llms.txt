@@ -31,9 +31,11 @@ This index covers public product information, research, and documentation. Authe
 ## Evaluation and boundaries
 
 - [Proof concepts](https://decapodlabs.ai/decapod/concepts/proof.html): Evidence and validation boundaries.
+- [Security assurance matrix](https://github.com/DecapodLabs/decapod/blob/v0.173.0/docs/security-assurance-matrix.md): Five-level execution boundary qualification, causal execution witnesses, policy anti-downgrade, durable egress taint, and explicit non-guarantees for Decapod v0.173.0 and Dactyl v0.23.0.
+- [Trust and egress inventory](https://github.com/DecapodLabs/decapod/blob/v0.173.0/docs/trust-and-egress-inventory.md): Complete sink-level inventory of local-first defaults and declared hosted endpoints.
 - [Versioned agent-host results](https://github.com/DecapodLabs/decapod/blob/a2d7266db2c63fea15f86c2de75a84f2cb55e8f3/docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md) records executed host trials and partial outcomes. [Cloud acceptance](https://github.com/DecapodLabs/decapod/issues/1809) tracks hosted qualification.
-- [Recorded engineering case study](https://decapodlabs.ai/proof.html): An observed failure, repair, validation, and publication, with evidence and explicit limits.
-- [Trust and privacy](https://decapodlabs.ai/trust/): Public network, privacy, credential, and service boundaries.
+- [Recorded engineering case study](https://decapodlabs.ai/proof.html): Historical observed failure, repair, validation, and publication record plus Decapod v0.173.0 causal execution boundary qualification and explicit limits.
+- [Trust and privacy](https://decapodlabs.ai/trust/): Public network, privacy, credential, and service boundaries (contract v1.0.2).
 
 ## Products
 

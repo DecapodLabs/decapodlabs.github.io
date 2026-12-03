@@ -143,7 +143,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08`
+- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -209,3 +209,7 @@ The original introduction remains the first film below the homepage hero. The la
 ## Signup activation approval
 
 The signup page explains how a repository administrator can get access when self-serve activation requires approval.
+
+## Causal execution security assurance & Trust Contract v1.0.2 (#134)
+
+The public website publishes bounded, release-pinned security assurance claims aligned to official releases (`Decapod v0.173.0` and `Dactyl v0.23.0`). `/trust/` (`v1.0.2`) replaces unqualified local telemetry claims with scoped default-local language linked to `docs/trust-and-egress-inventory.md` and `docs/security-assurance-matrix.md`. `/proof.html` preserves the historical `0.148.8` Pi case study immutably while documenting the five-level `BoundaryQualification` matrix, the four-question composite invariant (`Intent`, `Custody`, `Trajectory`, `Proof`), explicit `semantic_alignment = not_proven` bounds, and honest Local vs hosted qualification scope.

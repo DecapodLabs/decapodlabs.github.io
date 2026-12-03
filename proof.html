@@ -549,6 +549,57 @@
     </details>
   </section>
 
+  <section id="security-assurance" aria-labelledby="securityAssuranceHeading">
+    <h2 id="securityAssuranceHeading">Causal execution assurance &amp; boundary qualification (Decapod v0.173.0)</h2>
+    <p>Beginning with official release <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.173.0">Decapod v0.173.0</a> (macOS arm64 binary <code>sha256:14761307e9348e684036eaf36800bd541238f721ada6c4ad7fabf083a646f8d9</code>, archive <code>sha256:bc49a9717ad9ee7d8f1f1940ea7fccb182e5d0929215d885c59e8d9888aece29</code>) and compatible <a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.23.0">Dactyl v0.23.0</a> (<code>dactyl-db 0.23.0</code>, crates.io <code>sha256:0ee3db703c328308dea40f9907452187c07b7fe33d8c732e644544deb3cf9628</code>), Decapod binds execution authority, confinement, causal execution witnesses, effect reconciliation, and provenance-aware egress directly into <code>decapod validate</code> and <code>workspace publish</code>.</p>
+    <p>Every readiness evaluation checks the four-question composite invariant (<strong>Intent</strong>, <strong>Custody</strong>, <strong>Trajectory</strong>, and <strong>Proof</strong>) on the same epoch and candidate revision. Four claims from different epochs never combine into a passing readiness verdict, and <code>semantic_alignment</code> remains <code>not_proven</code> unless bounded acceptance criteria match independently. Candidates cannot weaken accepted <code>[security]</code>, <code>[custody]</code>, or <code>[governance]</code> configuration or pass validation with unmediated host edits under <code>host_mediated</code> or <code>oci_confined</code> profiles.</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Boundary Qualification</th>
+            <th scope="col">Required Profile</th>
+            <th scope="col">Observed Guarantee &amp; Explicit Limit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>observed_oci_isolation</code></td>
+            <td><code>oci_confined</code></td>
+            <td>Kernel executes inside a rootless OCI container with <code>--network=none</code>, <code>--cap-drop=ALL</code>, and read-only rootfs, verified via live runtime inspect and post-execution SHA-256 readback. Does not eliminate host kernel or container-runtime escape vulnerabilities.</td>
+          </tr>
+          <tr>
+            <td><code>observed_host_mediated</code></td>
+            <td><code>host_mediated</code></td>
+            <td>Kernel performs atomic workspace writes and persists SHA-256 causal execution witnesses and hash-chained <code>dactyl_action_receipts</code>. Unmediated direct disk edits fail closed in <code>decapod validate</code>, even when downstream tests pass.</td>
+          </tr>
+          <tr>
+            <td><code>cooperative_adapter_only</code></td>
+            <td><code>cooperative</code></td>
+            <td>Default compatibility mode for existing repositories. Records voluntary adapter participation only; does not assert kernel-enforced pre-effect mediation.</td>
+          </tr>
+          <tr>
+            <td><code>simulated_profile</code></td>
+            <td>None (refused)</td>
+            <td>Caller-supplied or unverified isolation metadata. Always fails closed for authoritative reconciliation and readiness.</td>
+          </tr>
+          <tr>
+            <td><code>unmediated_bypass</code></td>
+            <td>None (refused)</td>
+            <td>Direct host mutation or disabled hook outside mediated execution. Always blocks readiness under enforced profiles.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Qualification scope (2026-12-03):</strong> Verified against the official <code>v0.173.0</code> binary across 12 host positive/negative controls (clean install, upgrade from <code>0.171.0</code>, unmediated-edit refusal, policy anti-downgrade, forbidden env flag refusal, out-of-scope write denial, stale custody refusal, cross-agent continuation, explicit <code>oci_confined</code> downgrade refusal, and live rootless Podman execution), an autonomous live Codex CLI (<code>0.172.0</code>) natural-language trial producing 6 causal witnesses and 6 hash-chained Dactyl receipts with zero manual security instructions, and local PostgreSQL 17 + PostgREST <code>-race</code> server qualification. Production rollout of the new hosted Cloud receipt routes and live multi-tenant canary qualification remain separately gated on operator deployment.</p>
+    <p class="proof-pill-links">
+      <a href="https://github.com/DecapodLabs/decapod/blob/v0.173.0/docs/security-assurance-matrix.md">Security Assurance Matrix</a>
+      <a href="https://github.com/DecapodLabs/decapod/blob/v0.173.0/docs/trust-and-egress-inventory.md">Trust &amp; Egress Inventory</a>
+      <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.173.0">Decapod v0.173.0 Release</a>
+      <a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.23.0">Dactyl v0.23.0 Release</a>
+    </p>
+  </section>
+
   <section id="assurance" aria-labelledby="assuranceHeading">
     <h2 id="assuranceHeading">Assurance boundary</h2>
     <p>Digests bind captured bytes; they do not authenticate a producer. Host provenance is a trusted operator assertion with bounded tool-boundary observation. This is no universal OS sandbox or guarantee about uncaptured activity. The model provider exposes an alias, not immutable weights. This small seeded task is one observed run, not comparative evidence of general agent reliability. Native local checks do not attest a hosted CI matrix. PR admission never authorizes merge.</p>

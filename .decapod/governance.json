@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "378054a8b4966ef9ce75b3ecbf471e20b03da06f",
+    "accepted_commit": "4ba31a20356a7a3176528bc6c633665002917de3",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,144 +31,39 @@
     }
   },
   "change": {
-    "id": "change_01M8XGT8FN2K9EQ4H4R1YQG2G8",
-    "base_commit": "378054a8b4966ef9ce75b3ecbf471e20b03da06f",
+    "id": "change_01M8Y0J1DMP9173E9B9G071ZR7",
+    "base_commit": "4ba31a20356a7a3176528bc6c633665002917de3",
     "target_base": "origin/main"
   },
   "claims": {
-    "website-contributor-proof-publication": {
-      "statement": "The website publishes the exact 19 public artifacts generated from the accepted Propodus browser control-plane release.",
-      "falsifier": "A public bundle file or its source revision differs, a new internal path appears, or the published portal contacts the signed API for browser discovery.",
+    "claim:website-security-assurance-134": {
+      "statement": "Public trust (/trust/ v1.0.2), proof (/proof.html#security-assurance), and /llms.txt publish sanitized, release-pinned Decapod v0.173.0 and Dactyl v0.23.0 security assurance claims with scoped default-local language, five-level BoundaryQualification, four-question composite invariant limits, immutable historical 0.148.8 Pi hashes, and zero em-dashes or third-party scripts.",
+      "falsifier": "Any Deno contract/provenance/privacy test fails, an em-dash or third-party script appears, historical 0.148.8 hashes or 'Admission grants no merge authorization.' are altered, or private Propodus details leak into public assets.",
       "status": "supported",
       "proof_refs": [
-        "tests/publication_provenance_test.ts"
+        "llms.txt",
+        "proof.html",
+        "tests/publication_provenance_test.ts",
+        "tests/trust_privacy_contract_test.ts",
+        "trust/index.html"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "portal-publication-author-0",
-      "summary": "Publish accepted Cloud browser release in cloud-app-manifest.json",
-      "input_digest": "sha256:a0d14b7a159ddc1c933a0efc8c0e0c27a39283641f6ee189594354ff39c4fac4"
-    },
-    {
-      "id": "portal-publication-author-1",
-      "summary": "Publish accepted Cloud browser release in 404.html",
-      "input_digest": "sha256:80ba1e705177b37da15d937c902c3b94232f5ae270adf72d1c76697237075535"
-    },
-    {
-      "id": "portal-publication-author-4",
-      "summary": "Publish accepted Cloud browser release in admin/index.html",
-      "input_digest": "sha256:619be22b6f938f2550fec675682ab0af914230987ead5ed80d0c9970257f6d62"
-    },
-    {
-      "id": "portal-publication-author-8",
-      "summary": "Publish accepted Cloud browser release in cloud-flow.js",
-      "input_digest": "sha256:bf767a05b36951f3e614f66e3e91bf2df50af92bcbbb7eab6ed937d05cb6e33e"
-    },
-    {
-      "id": "portal-publication-author-9",
-      "summary": "Publish accepted Cloud browser release in metrics/index.html",
-      "input_digest": "sha256:51ce3c936be3914b65344e853191ff5fdd288c65f76ed17936a75e6ae1d93792"
-    },
-    {
-      "id": "portal-publication-author-13",
-      "summary": "Publish accepted Cloud browser release in pricing.html",
-      "input_digest": "sha256:18b6e9ea62c7eaa4b279ec5144e0ee754ba175dc29eeb298d2b39aff11ca186d"
-    },
-    {
-      "id": "portal-publication-author-14",
-      "summary": "Publish accepted Cloud browser release in pricing.js",
-      "input_digest": "sha256:f7db225bbf622d40554d9f1502cca07dfc0b7ae2107153ec6accec52f8149e17"
-    },
-    {
-      "id": "portal-publication-author-15",
-      "summary": "Publish accepted Cloud browser release in pricing/index.html",
-      "input_digest": "sha256:871f64c7c072245f2f1a85295b8d88e6fb263981917b0a00b244a29d37647da5"
-    },
-    {
-      "id": "portal-publication-author-17",
-      "summary": "Publish accepted Cloud browser release in signup/index.html",
-      "input_digest": "sha256:b5f3f3cbd6ad7806e784b195829e28d501f854f8bf91feea9f437ac07dbc5803"
-    },
-    {
-      "id": "portal-publication-author-19",
-      "summary": "Publish accepted Cloud browser release in signup/signup.js",
-      "input_digest": "sha256:35faca314455594e78c19c56a8ea2aea4f8c6eb4e92b6acc05c34e8e49f6fa05"
-    },
-    {
-      "id": "portal-publication-author-20",
-      "summary": "Publish accepted Cloud browser release in tests/publication_provenance_test.ts",
-      "input_digest": "sha256:d2b504af93a851307d1b4d23b6a07be004374414072e9dfc3c3e4d6caa5b8f71"
-    },
-    {
-      "id": "portal-publication-author-21",
-      "summary": "Publish accepted Cloud browser release in docs/cloud-app-publication.md",
-      "input_digest": "sha256:01ded8da6006e40cc602cad5b6d9511746477eb563a1e0bad60406974f997f82"
-    },
-    {
-      "id": "portal-publication-author-23",
-      "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:fc989cf831eca63ea1ccddeeac28673259494165f6bc1a20b6ecffb438c90b51"
-    },
-    {
-      "id": "portal-publication-author-24",
-      "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:7625e6ebfb8369190b509dd669351cbc8a8effcec26dfecae563f97697d7d5da"
-    },
-    {
-      "id": "portal-publication-projection-0",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/.manifest.json",
-      "input_digest": "sha256:719aad3623abdb957e38cf18fe6b8daab5234025ad142132825c1fded0091c5f"
-    },
-    {
-      "id": "portal-publication-projection-1",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:3f968645fadbd950402976ebe8371c15e9a8e824e40d973becd7888a8a8b1087"
-    },
-    {
-      "id": "portal-publication-projection-2",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:2f0c43bc00fb9781f9f6caddd0a0cd3fed2cf51e792a05e18f9e68bf6426f384"
-    },
-    {
-      "id": "portal-publication-projection-3",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:b3bdf7f3c085435af24f8a687b8d4fa7bdee652e81fc28ba14d3d826570b61d8"
-    },
-    {
-      "id": "portal-publication-projection-4",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:6e30a061ca3f5e0a1a84435cbe9ed4c02ff78c0fdfc6a04867fb446cbcce13ad"
-    },
-    {
-      "id": "portal-publication-projection-5",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/README.md",
-      "input_digest": "sha256:516a1d7d705526b20e6429d25f13b92f78a517fa1a9dea6324707aab278c3582"
-    },
-    {
-      "id": "portal-publication-projection-6",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:e2855cae8d23ed678d0cf8eb31028aeab7af62fdf860ebde3c00b4ac97dd5b9f"
-    },
-    {
-      "id": "portal-publication-projection-7",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:23e93c6dc895b15641d90e4a637e88dfce175e0da677bb76afb32a5d3dcde7b1"
-    },
-    {
-      "id": "portal-publication-projection-8",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:16420c0e5852e765d078f52715291f9c9859753efbdd0a86442b9f806c63d5aa"
-    },
-    {
-      "id": "proof-scope-architecture-review",
-      "summary": "Record the explicit architecture review for the proof scope browser release",
-      "input_digest": "sha256:b6e1350a46f96c8c57baae5998f6c02330b1549a6a260ab940dcb2b6c6b0597b"
+      "id": "cp-website-assurance-134-01",
+      "summary": "Publish Trust Contract v1.0.2, Decapod v0.173.0 + Dactyl v0.23.0 causal execution assurance matrix on proof.html, and llms.txt index (#134)",
+      "input_digest": "sha256:d1fe93daaa3c109ebf8097019ef2933ee7ebc96672b306d7109857865e33f7ee",
+      "proof_refs": [
+        "llms.txt",
+        "proof.html",
+        "tests/trust_privacy_contract_test.ts",
+        "trust/index.html"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M8XGT8FN2K9EQ4H4R1YQG2G8": {
+    "intent:change_01M8Y0J1DMP9173E9B9G071ZR7": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -178,14 +73,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8XGT8FN2K9EQ4H4R1YQG2G8",
+      "id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the exact contributor proof scope browser assets",
-      "refined_intent": "Publish the exact contributor proof scope browser assets",
+      "raw_intent": "Update website assurance, trust contract, proof matrix, and llms.txt for v0.173.0 security release (#134)",
+      "refined_intent": "Update website assurance, trust contract, proof matrix, and llms.txt for v0.173.0 security release (#134)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -198,83 +93,91 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish only the exact accepted public-safe proof scope bundle via the existing website artifact manifest. Preserve other site work and verify the public bytes, their bound source, and the existing contributor proof entrypoint.",
+      "intent": "Update website assurance, trust contract, proof matrix, and llms.txt for v0.173.0 security release (#134)",
       "phases": [],
       "proof_hooks": [
-        "Validate all generated file digests against the exact Propodus build. Verify website static-source checks, accepted GitHub Pages deployment and production asset and route readback. Leave hosted credential completion classified only when observed."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The package still uses the existing signed-in repository continuation and managed proof reader. The browser makes the existing response limits visible under the same public artifact manifest and Pages authority.",
-          "reviewed_code_fingerprint": "09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08",
-          "spec_material_hash": "e375022fe0fbf5ffa2bcdedd4fb80d54789c8ed6e7bdd41d769257ad45e1eea4"
+          "reason": "Updated architecture specs for Trust Contract v1.0.2 and v0.173.0 security assurance presentation (#134).",
+          "reviewed_code_fingerprint": "95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82",
+          "spec_material_hash": "ac643215607a98cbccfe216f1a6b08d356bbdb993119ff8f87b8f54ed5535655"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
-          "reviewed_code_fingerprint": "09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08",
-          "spec_material_hash": "4524fb6acdf05089f6f7b8e10924270cabb35962fb2079ef9898dabaef178662"
+          "reason": "Updated interface specs for /trust/ v1.0.2, /proof.html#security-assurance, and /llms.txt (#134).",
+          "reviewed_code_fingerprint": "95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82",
+          "spec_material_hash": "35e0cfd70b3deb4a9bb34c3fe0d363e8bd9ad496defd33e9c48c954bba5dc6fa"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
-          "reviewed_code_fingerprint": "09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08",
-          "spec_material_hash": "ddf38a7d98baec2127d6780beaea926b582f2d6c410f2661b57a1b5ce2271a63"
+          "reason": "Updated security specs for sanitized release-pinned public assurance and disclosure boundaries (#134).",
+          "reviewed_code_fingerprint": "95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82",
+          "spec_material_hash": "f56b42e273022c327fd91f46f11220d178e01af2884e6c22e549d562894e8be5"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the accepted contributor proof scope browser bundle",
+      "title": "Update website assurance, trust contract, proof matrix, and llms.txt for v0.173.0 security release (#134)",
       "todo_ids": [
-        "code_01m8xgspkrkr010f"
+        "secu_01m8y0gv8t6qpx2k"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796287989Z"
+      "updated_at": "1796307765Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:71f1d79ddc416605a269b4c8586f5f181235b88a8ddff5477231a0adf3b61c1b",
+      "artifact_hash": "sha256:e277aa20eeb24fc8e99e84a439272abdc697cc820c1412ce68001bff9368b576",
       "checks": [
         {
-          "name": "exact_propodus_source",
+          "name": "check-site",
           "status": "passed"
         },
         {
-          "name": "same_public_inventory",
+          "name": "provenance_projection_72_test",
           "status": "passed"
         },
         {
-          "name": "site_asset_provenance",
+          "name": "publication_provenance_test",
+          "status": "passed"
+        },
+        {
+          "name": "trust_privacy_contract_test",
+          "status": "passed"
+        },
+        {
+          "name": "website_delivered_privacy_test",
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8XGT8FN2K9EQ4H4R1YQG2G8",
+            "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8XGT8FN2K9EQ4H4R1YQG2G8",
+            "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8XGT8K1E1A5P02XVZG54RPS",
+            "detail": "trajectory:branch_01M8Y0J1G9YFA4PY6HB9BBPYKV",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8XGT8FN2K9EQ4H4R1YQG2G8",
+            "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -283,23 +186,32 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8XGT8K1E1A5P02XVZG54RPS": {
+          "branch_01M8Y0J1G9YFA4PY6HB9BBPYKV": {
             "evidence_only": true,
-            "id": "branch_01M8XGT8K1E1A5P02XVZG54RPS",
-            "intent_id": "intent:change_01M8XGT8FN2K9EQ4H4R1YQG2G8",
+            "id": "branch_01M8Y0J1G9YFA4PY6HB9BBPYKV",
+            "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "cloud-flow.js",
-                  "The clean upstream source at 15286d2d9963794d5a9a7a364600648af248a8f2 produced all 19 public files. The existing public inventory is identical, and independent byte-level verification succeeded before website publication."
+                  "trust/index.html",
+                  "proof.html",
+                  "llms.txt",
+                  "tests/trust_privacy_contract_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "All 10/10 Deno tests and scripts/check-site.ts passed in 211ms with zero em-dashes, zero third-party scripts, Trust Contract v1.0.2, and release-pinned Decapod v0.173.0 + Dactyl v0.23.0 assurance."
                 ],
                 "proof_refs": [
-                  "exact_propodus_source",
-                  "same_public_inventory",
-                  "site_asset_provenance"
+                  "check-site",
+                  "trust_privacy_contract_test",
+                  "publication_provenance_test",
+                  "provenance_projection_72_test",
+                  "website_delivered_privacy_test"
                 ],
                 "scope": [
                   "root"
@@ -314,13 +226,20 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The clean upstream source at 15286d2d9963794d5a9a7a364600648af248a8f2 produced all 19 public files. The existing public inventory is identical, and independent byte-level verification succeeded before website publication."
+        "All 10/10 Deno tests and scripts/check-site.ts passed in 211ms with zero em-dashes, zero third-party scripts, Trust Contract v1.0.2, and release-pinned Decapod v0.173.0 + Dactyl v0.23.0 assurance."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8XGT8FN2K9EQ4H4R1YQG2G8",
+      "intent_id": "intent:change_01M8Y0J1DMP9173E9B9G071ZR7",
       "modified_files": [
-        "cloud-app-manifest.json",
-        "cloud-flow.js"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "llms.txt",
+        "proof.html",
+        "tests/trust_privacy_contract_test.ts",
+        "trust/index.html"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -328,10 +247,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8XGT8K1E1A5P02XVZG54RPS",
+      "run_id": "branch_01M8Y0J1G9YFA4PY6HB9BBPYKV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8xgspkrkr010f",
+      "task_id": "secu_01m8y0gv8t6qpx2k",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
