@@ -1,5 +1,6 @@
-const API = 'https://api.decapodlabs.ai';
-const ENDPOINT = API + '/functions/v1/propodus-metrics';
+const CONTROL_PLANE = 'https://goyxpcmxetztjlrrcwew.supabase.co';
+const ONBOARDING = CONTROL_PLANE + '/functions/v1/decapod-onboarding';
+const ENDPOINT = CONTROL_PLANE + '/functions/v1/propodus-metrics';
 const CALLBACK = 'https://decapodlabs.ai/metrics/';
 const SESSION = 'decapod.metrics.session';
 const FLOW = 'decapod.metrics.pkce';
@@ -51,7 +52,7 @@ async function auth(path, method, body, token) {
   const headers = { apikey: state.key };
   if (token) headers.Authorization = 'Bearer ' + token;
   if (body) headers['Content-Type'] = 'application/json';
-  const response = await fetch(API + '/auth/v1/' + path, {
+  const response = await fetch(CONTROL_PLANE + '/auth/v1/' + path, {
     method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', redirect: 'error',
   });
   if (!response.ok) throw new Error('authentication_failed');
@@ -71,7 +72,7 @@ byId('signin').addEventListener('click', async () => {
     const params = new URLSearchParams({
       provider: 'github', return_to: CALLBACK, code_challenge: toBase64url(new Uint8Array(hash)), code_challenge_method: 's256',
     });
-    location.assign(API + '/auth?' + params);
+    location.assign(ONBOARDING + '/auth?' + params);
   } catch {
     showGate('Could not start GitHub sign-in. Please try again.');
   } finally {
@@ -110,9 +111,9 @@ async function initialize() {
   }
   if (!code && !state.token) return;
   try {
-    const response = await fetch(API + '/functions/v1/decapod-onboarding/config', { cache: 'no-store', redirect: 'error' });
+    const response = await fetch(ONBOARDING + '/config', { cache: 'no-store', redirect: 'error' });
     const config = await response.json();
-    if (!response.ok || config.project_origin !== API || !/^sb_publishable_[\w-]+$/.test(config.publishable_key)) {
+    if (!response.ok || config.version !== 1 || config.project_origin !== CONTROL_PLANE || !/^sb_publishable_[\w-]+$/.test(config.publishable_key)) {
       throw new Error('auth_unavailable');
     }
     state.key = config.publishable_key;

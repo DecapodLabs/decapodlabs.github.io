@@ -55,6 +55,11 @@
       "id": "portal-publication-author-9",
       "summary": "Publish accepted owner metrics browser release in metrics/index.html",
       "input_digest": "sha256:25e427e099db3f15a3b536a17910d6fce3895bd031862a09cae2133bfc6a2942"
+    },
+    {
+      "id": "portal-publication-author-11",
+      "summary": "Publish accepted owner metrics browser release in metrics/metrics.js",
+      "input_digest": "sha256:8947b49dcc740fa766b5dbbffc169ccca93fa61cb99690d086c62137c362327e"
     }
   ],
   "intents": {
