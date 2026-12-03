@@ -80,6 +80,11 @@
       "id": "portal-publication-author-24",
       "summary": "Publish accepted owner metrics browser release in .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:8b4938f321fcfcf08338a26c98c9c43c479bdf9fa8052ea3baf3ce262c6e52d3"
+    },
+    {
+      "id": "portal-publication-projection-0",
+      "summary": "Refresh Cloud browser publication in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:f6696e8432b713b43741e3e2cb97f09d753e9e56a858f55b1abcc322f949bf60"
     }
   ],
   "intents": {
@@ -119,6 +124,29 @@
         "Validate all generated file digests against the exact Propodus build. Verify website static-source checks, accepted GitHub Pages deployment and production asset and route readback. Leave hosted credential completion classified only when observed."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "47f55e093b0cf1c6ed8d3a1b42a3ac3089fae0f9fdb61682b4130e939f8a5a37",
+          "spec_material_hash": "9175cffa672ccfd225abf6a62c5a4d84cbbbee39b4527a0c29d47bfdebbf07dc"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "47f55e093b0cf1c6ed8d3a1b42a3ac3089fae0f9fdb61682b4130e939f8a5a37",
+          "spec_material_hash": "50c99a534ea225a5d5811a1eb849468328c2c4049ee176d554915896b41b93e3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "47f55e093b0cf1c6ed8d3a1b42a3ac3089fae0f9fdb61682b4130e939f8a5a37",
+          "spec_material_hash": "50903000a72e5a5569e377f220dbf7bc86f5e3500ed191b2381c3c9d44180c13"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the accepted owner metrics browser artifacts",
@@ -127,7 +155,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796257232Z"
+      "updated_at": "1796257969Z"
     },
     "trajectory": {
       "active_boundaries": [
