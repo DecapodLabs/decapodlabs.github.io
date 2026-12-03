@@ -1080,11 +1080,21 @@
         ["custody_denied", "Custody denied"],
         ["fence_stale", "Custody generation changed"]
       ]);
+      var missingOutcomeFields = new Map([
+        ["accepted_goal", "Accepted goal"],
+        ["delivery_outcome", "Delivery outcome"],
+        ["remaining_obligations", "Remaining obligations"],
+        ["human_decision", "Human decision"]
+      ]);
       function gitCommit(value) {
         return value && typeof value.commit === "string" && /^[a-f0-9]{40}$/.test(value.commit);
       }
       if (!receipt || receipt.version !== 1 || receipt.profile !== "repository-work-evidence-v1" ||
           !proof || proof.attestation_id !== attestationId || !live || !work || !repo ||
+          !Array.isArray(receipt.unavailable_components) ||
+          receipt.unavailable_components.length !== missingOutcomeFields.size ||
+          new Set(receipt.unavailable_components).size !== missingOutcomeFields.size ||
+          receipt.unavailable_components.some(function (name) { return !missingOutcomeFields.has(name); }) ||
           !Number.isSafeInteger(repo.github_repository_id) || repo.github_repository_id < 1 ||
           typeof work.task_id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,255}$/.test(work.task_id) ||
           !Number.isSafeInteger(work.task_revision) || work.task_revision < 1 ||
@@ -1113,6 +1123,7 @@
         : live.stale_reasons.map(function (reason) { return reasons.get(reason); }).join(" · "));
       appendEvidenceFact(result, "Required assurance", required.get(live.required_assurance_mode));
       appendEvidenceFact(result, "Evidence digests", proof.evidence_digests.join("\n"), true);
+      appendEvidenceFact(result, "Outcome details unavailable", Array.from(missingOutcomeFields.values()).join(" · "));
       result.hidden = false;
       return true;
     }
