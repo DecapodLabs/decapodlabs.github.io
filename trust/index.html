@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff9f0">
 <meta name="referrer" content="no-referrer">
-<meta name="decapod-trust-contract-version" content="1.0.1">
-<meta name="decapod-trust-effective-date" content="2026-11-27">
+<meta name="decapod-trust-contract-version" content="1.0.2">
+<meta name="decapod-trust-effective-date" content="2026-12-03">
 <meta name="description" content="Decapod Labs Behavioral Privacy &amp; Trust Contract: zero covert analytics, strictly declared network egress across Local CLI, Decapod Cloud, Dactyl, and Clack, Cloudflare relay transparency, and permanent trust invariants.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
@@ -86,8 +86,8 @@
       <aside class="trust-meta-card" aria-label="Contract version metadata">
         <h2>Contract Metadata</h2>
         <ul class="trust-meta-list">
-          <li><strong>Contract Version</strong><span><code>1.0.1</code></span></li>
-          <li><strong>Effective Date</strong><span><time datetime="2026-11-27">2026-11-27</time></span></li>
+          <li><strong>Contract Version</strong><span><code>1.0.2</code></span></li>
+          <li><strong>Effective Date</strong><span><time datetime="2026-12-03">2026-12-03</time></span></li>
           <li><strong>Third-Party Analytics &amp; Pixels</strong><span>Zero across website, CLI, Cloud, Dactyl, and Clack</span></li>
         </ul>
         <p class="trust-change-promise"><strong>Change-Control Guarantee:</strong> Removing or weakening a guarantee requires explicit version increment and changelog entry; updates never silently broaden collection.</p>
@@ -105,12 +105,12 @@
       <div class="trust-grid-2">
         <article class="trust-card" id="scope-local-decapod">
           <span class="trust-card-tag">01 / DECAPOD LOCAL CLI &amp; CORE</span>
-          <h3>Zero telemetry. Zero analytics.</h3>
-          <p>Running <code>decapod</code> in default <code>local</code> mode stores governance state, SQLite databases, trajectories, and proofs strictly inside your local repository.</p>
+          <h3>Default-local, no default telemetry or analytics.</h3>
+          <p>Running <code>decapod</code> in default <code>local</code> mode stores governance state, SQLite databases, trajectories, causal execution witnesses, and proofs strictly inside your local repository.</p>
           <ul>
-            <li>No background daemon, heartbeat, crash reporter, or usage telemetry.</li>
+            <li>No background daemon, heartbeat, crash reporter, or default usage telemetry.</li>
             <li>Local observability projections remain read-only files in your repository with no default upload.</li>
-            <li>Network egress occurs only when you explicitly configure Cloud backend mode or invoke an explicit remote command.</li>
+            <li>Network egress occurs only when you explicitly configure Cloud backend mode, enable an explicit remote check, or invoke a remote command, as documented in the <a href="https://github.com/DecapodLabs/decapod/blob/v0.173.0/docs/trust-and-egress-inventory.md">Trust and Egress Inventory</a> and <a href="https://github.com/DecapodLabs/decapod/blob/v0.173.0/docs/security-assurance-matrix.md">Security Assurance Matrix</a>.</li>
           </ul>
         </article>
         <article class="trust-card" id="scope-decapod-cloud">
@@ -269,7 +269,7 @@
         <article class="trust-invariant"><span>06 / SOVEREIGNTY</span><h3>Identity sovereignty</h3><p>Accounts across GitHub, Google, and GitLab are never silently auto-merged. Linking requires live authenticated session continuity and explicit user confirmation.</p></article>
         <article class="trust-invariant"><span>07 / NO FINGERPRINTING</span><h3>Zero cross-site tracking</h3><p>Zero browser fingerprinting, zero third-party analytics, zero ad pixels, and zero cross-tenant correlation via unhashed identifiers.</p></article>
         <article class="trust-invariant"><span>08 / CREDENTIAL ISOLATION</span><h3>Strict key boundaries</h3><p>Provider tokens stay isolated to their fixed origin; billing keys are pinned to Stripe; administrative DB credentials are forbidden in routine operations.</p></article>
-        <article class="trust-invariant"><span>09 / INTEGRITY &amp; ACCOUNTABILITY</span><h3>Verifiable artifacts</h3><p>Release downloads include SHA-256 checksums, commits are cryptographically signed, backups are AES-256-GCM verified, and telemetry passes zero-leak checks.</p></article>
+        <article class="trust-invariant"><span>09 / INTEGRITY &amp; ACCOUNTABILITY</span><h3>Verifiable artifacts</h3><p>Release downloads include SHA-256 checksums, commits are cryptographically signed, backups are AES-256-GCM verified, and outbound egress gates enforce fail-closed zero-leak checks.</p></article>
       </div>
     </div>
   </section>
@@ -298,6 +298,7 @@
           <p>No guarantee in this contract may be weakened or removed without incrementing the contract version and documenting the change here.</p>
         </div>
         <ul class="trust-changelog">
+          <li><strong>v1.0.2 (2026-12-03):</strong> Replaces the unqualified local telemetry headline with scoped default-local language aligned to Decapod v0.173.0, links the Trust and Egress Inventory and Security Assurance Matrix, and clarifies invariant 09 around fail-closed outbound egress checks.</li>
           <li><strong>v1.0.1 (2026-11-27):</strong> Documents the hosting control for browser analytics and the separate Network Error Logging policy.</li>
           <li><strong>v1.0.0 (2026-11-24):</strong> Initial Behavioral Privacy &amp; Trust Contract covering Decapod Local CLI, Decapod Cloud, Dactyl, Clack, Cloudflare Workers relay transparency, declared endpoints, all 9 permanent trust invariants, and incident accountability channels.</li>
         </ul>

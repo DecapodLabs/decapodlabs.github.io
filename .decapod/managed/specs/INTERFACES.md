@@ -169,7 +169,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08`
+- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -203,3 +203,9 @@ When signup receives `activation_requires_operator`, the page tells the administ
 ## Contributor proof presentation
 
 The repository continuation includes an optional proof disclosure keyed by exact attestation ID for an authorized contributor. It shows recorded assurance and current applicability separately. Its outcome scope lists the four unavailable registered fields.
+
+## Security assurance & Trust Contract v1.0.2 interfaces (#134)
+
+- `/trust/index.html` exposes `decapod-trust-contract-version="1.0.2"` and `decapod-trust-effective-date="2026-12-03"` with scoped local-first disclosure (`Default-local, no default telemetry or analytics.`) and links to `docs/trust-and-egress-inventory.md` and `docs/security-assurance-matrix.md`.
+- `/proof.html#security-assurance` publishes the five-level `BoundaryQualification` table (`observed_oci_isolation`, `observed_host_mediated`, `cooperative_adapter_only`, `simulated_profile`, `unmediated_bypass`), release SHA-256 pins, and explicit qualification scope while keeping `#stale-probes` and `#assurance` historical records intact.
+- `/llms.txt` indexes the `v0.173.0` Security Assurance Matrix, Trust and Egress Inventory, and Trust Contract `v1.0.2`.

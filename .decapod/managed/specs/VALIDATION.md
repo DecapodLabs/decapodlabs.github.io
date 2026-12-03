@@ -150,7 +150,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08`
+- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -174,3 +174,7 @@ The homepage versions its changed stylesheet and script with the film release so
 Check that the original player and its source remain in place, that the wider Studio film opens with audible playback from its own control, and that the two films do not play audio over one another. Verify the encoded 1080p master, original stereo audio, caption track, evidence digests, and both desktop and phone layouts.
 
 The studio revision verifies connector onset immediately before and after window entrances and connector endpoints while the windows move. Verify the new mix and encoded stream, then check production sound-on playback, captions and the restored introduction.
+
+## Security assurance & Trust Contract v1.0.2 verification (#134)
+
+`scripts/check-site.ts` and the four Deno test suites (`tests/trust_privacy_contract_test.ts`, `tests/publication_provenance_test.ts`, `tests/provenance_projection_72_test.ts`, `tests/website_delivered_privacy_test.ts`) verify `decapod-trust-contract-version="1.0.2"`, zero third-party analytics/pixels, zero em-dashes across all HTML/JS/CSS/`llms.txt` assets, immutable historical `0.148.8` Pi archive hashes, and clean `decapod validate` readiness before PR publication.

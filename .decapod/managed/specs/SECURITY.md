@@ -134,7 +134,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08`
+- Repository signal fingerprint: `95c7b684650fc7b1a0cef379f2410ff75c35d768265fa8a0ec56c87773ed6b82`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -156,3 +156,7 @@ The revised film publishes a new media digest and retains the same reviewed run 
 ## Contributor proof presentation
 
 The contributor proof browser bundle uses the managed repository boundary for an authenticated read. It keeps proof out of persistent browser storage and removes it on scope changes and sign-out. It refuses a proof response with unrecognized outcome markers without displaying them.
+
+## Sanitized public security assurance & disclosure boundary (#134)
+
+Public assurance sections on `/trust/`, `/proof.html`, and `/llms.txt` publish only substantiated, release-pinned, sanitized claims for `Decapod v0.173.0` and `Dactyl v0.23.0`. Private hosted infrastructure details (migration numbers, internal SQL/Edge/Worker topology, project refs, and ops-runner paths) remain strictly excluded. Unqualified zero-telemetry claims and premature hosted production claims are prohibited.
