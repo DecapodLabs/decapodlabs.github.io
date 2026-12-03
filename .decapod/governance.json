@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e705681bcd3a9f6104de5670bc026190f5d7b2d8",
+    "accepted_commit": "37d2c118dbbda888a81fc6f4bf6ca94d5939c1e9",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,14 +31,14 @@
     }
   },
   "change": {
-    "id": "change_01M8WHZDCEYN9ZYXQS4BV18HEP",
-    "base_commit": "e705681bcd3a9f6104de5670bc026190f5d7b2d8",
+    "id": "change_01M8WMC6N1V68P0WEQNSVK2A17",
+    "base_commit": "37d2c118dbbda888a81fc6f4bf6ca94d5939c1e9",
     "target_base": "origin/main"
   },
   "claims": {
-    "website-managed-cloud-publication": {
-      "statement": "The website publishes the exact 19 public artifacts generated from the accepted Propodus browser control-plane release.",
-      "falsifier": "A public bundle file or its source revision differs, a new internal path appears, or the published portal contacts the signed API for browser discovery.",
+    "website-managed-metrics-publication": {
+      "statement": "The website publishes the exact managed owner metrics browser from the accepted Cloud release.",
+      "falsifier": "The generated file inventory or digests differ, or the published owner metrics browser still targets the signed first-party origin.",
       "status": "supported",
       "proof_refs": [
         "tests/publication_provenance_test.ts"
@@ -48,152 +48,12 @@
   "checkpoints": [
     {
       "id": "portal-publication-author-0",
-      "summary": "Publish accepted Cloud browser release in cloud-app-manifest.json",
-      "input_digest": "sha256:b5501915c5a1a95c6fb446ef9d740abe29d45a22ed90ee7cb62eef7d66872978"
-    },
-    {
-      "id": "portal-publication-author-1",
-      "summary": "Publish accepted Cloud browser release in 404.html",
-      "input_digest": "sha256:bf49e32f3c944f598bc971a227f0decf4e681853e06944cac180d67a8a56b462"
-    },
-    {
-      "id": "portal-publication-author-2",
-      "summary": "Publish accepted Cloud browser release in admin/admin.css",
-      "input_digest": "sha256:fe16afee90ce7655963324c39af7df4a098b6636696eecf41065c9a148846dc7"
-    },
-    {
-      "id": "portal-publication-author-3",
-      "summary": "Publish accepted Cloud browser release in admin/admin.js",
-      "input_digest": "sha256:694c40b2ff4bf2e3bb4ed986f24ed7615a441de4072a888f1f94e45db94ca98f"
-    },
-    {
-      "id": "portal-publication-author-4",
-      "summary": "Publish accepted Cloud browser release in admin/index.html",
-      "input_digest": "sha256:e08d32ed9856b51912c15839a5a9967d3f70f2b22130300599d51919edfd5bf6"
-    },
-    {
-      "id": "portal-publication-author-8",
-      "summary": "Publish accepted Cloud browser release in cloud-flow.js",
-      "input_digest": "sha256:184ee0a68b363f54a6eee44663c3dc3abbed9764eec706f1993e5d3433ac4d77"
-    },
-    {
-      "id": "portal-publication-author-9",
-      "summary": "Publish accepted Cloud browser release in metrics/index.html",
-      "input_digest": "sha256:b0687f90ce05dfe24196d3b0240a8152ceb5bdf760d32da5a48361c3171da366"
-    },
-    {
-      "id": "portal-publication-author-12",
-      "summary": "Publish accepted Cloud browser release in pricing.css",
-      "input_digest": "sha256:46f6a86f6ae27d80c99c9840208c9180ea5a6eb267ac10d192260c2b81e6c120"
-    },
-    {
-      "id": "portal-publication-author-13",
-      "summary": "Publish accepted Cloud browser release in pricing.html",
-      "input_digest": "sha256:c21f8b3385edf189df9b9521f9c97955520d4ed35981b61ec0b3331d1cfa7cbd"
-    },
-    {
-      "id": "portal-publication-author-14",
-      "summary": "Publish accepted Cloud browser release in pricing.js",
-      "input_digest": "sha256:9c03c528a89f4a9ce3bfdd77c091a74bcb2a5c528762b3b660d56aaf74a01fb4"
-    },
-    {
-      "id": "portal-publication-author-15",
-      "summary": "Publish accepted Cloud browser release in pricing/index.html",
-      "input_digest": "sha256:ab527bc8da3c5ba05bae9bedf85ca3956bdb1711677a749b285ded3a441c0a8d"
-    },
-    {
-      "id": "portal-publication-author-16",
-      "summary": "Publish accepted Cloud browser release in shared/commercial-ui.css",
-      "input_digest": "sha256:b2e98967e6234f307a9427c60ead82367add7df40afa4e15fc83f9c5f92a0504"
-    },
-    {
-      "id": "portal-publication-author-17",
-      "summary": "Publish accepted Cloud browser release in signup/index.html",
-      "input_digest": "sha256:52375985f0511cfddaa47abe54648747b75e4c641fe40c6f791a7c0d4549f696"
-    },
-    {
-      "id": "portal-publication-author-18",
-      "summary": "Publish accepted Cloud browser release in signup/signup.css",
-      "input_digest": "sha256:6bdeb7598ba6b0f4de7c78c9ee1b9d8c5a853ff3a13329d5dd1793c4bb74bcae"
-    },
-    {
-      "id": "portal-publication-author-19",
-      "summary": "Publish accepted Cloud browser release in signup/signup.js",
-      "input_digest": "sha256:d99894d4d3924a8e483e894914bc4bf4aadd5fdadfb3a1401ef3dafea4ea320e"
-    },
-    {
-      "id": "portal-publication-author-20",
-      "summary": "Publish accepted Cloud browser release in tests/publication_provenance_test.ts",
-      "input_digest": "sha256:6db1f734a7251a038b9a3040add1fa88a275d7815485058d0efc21fb9e90501f"
-    },
-    {
-      "id": "portal-publication-author-21",
-      "summary": "Publish accepted Cloud browser release in docs/cloud-app-publication.md",
-      "input_digest": "sha256:d65dd945a6b7b465d7648d9d406001d0e65d9041011c220071049ff34455dd7c"
-    },
-    {
-      "id": "portal-publication-author-22",
-      "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:5ad741bb5080b084593cf2741c9ff66c47e089c9eff5ac90beb1548f9735cf4b"
-    },
-    {
-      "id": "portal-publication-author-23",
-      "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:d0fc1ef6fb92a514c08750fa036ebb14df214cc38ae7840bb0f44e3fa1fe5cfe"
-    },
-    {
-      "id": "portal-publication-author-24",
-      "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:48324e0a9df649cb2c8265518145f8c40bd59c4a83948896427b6b1085a3e1e7"
-    },
-    {
-      "id": "portal-publication-projection-0",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/.manifest.json",
-      "input_digest": "sha256:e6177a3077f402e87fbf79ddab6553bba0b76b004da833de1c90a152055dc3fb"
-    },
-    {
-      "id": "portal-publication-projection-1",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:50a47100033911ab507b5877874901141334771c1b1a78de955c47dd8d4b7147"
-    },
-    {
-      "id": "portal-publication-projection-2",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:03f386624153e5551e8b3ae52ceedc07546dc7e9624d27b233d317200c92f626"
-    },
-    {
-      "id": "portal-publication-projection-3",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:62a7ee72b06c0a0f5b2d1a5f6d5ae15c78947379aa7c4c8ed275e556fe198f64"
-    },
-    {
-      "id": "portal-publication-projection-4",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:9ebda16f124f328a3ca15ce9368e3608c94620400a697746f15fea3e6c06b88d"
-    },
-    {
-      "id": "portal-publication-projection-5",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/README.md",
-      "input_digest": "sha256:573fbea903fc2bbd06b7d8eacfcea42bf0849f9c1344fb8045220ec09afd54c6"
-    },
-    {
-      "id": "portal-publication-projection-6",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:fddd78f9464edf9249c8475c5cb76305172ed3936afcfe6b8090452d7b6f61cf"
-    },
-    {
-      "id": "portal-publication-projection-7",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:b252a034776f9b0f9aa7cc93b95ff3c7977181bad6057ea78bb3e8d2f0b477e3"
-    },
-    {
-      "id": "portal-publication-projection-8",
-      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:633038955f6886a7ff0a2c916345487a6957d056e3a4b2cfa088b2f19664c5e2"
+      "summary": "Publish accepted owner metrics browser release in cloud-app-manifest.json",
+      "input_digest": "sha256:012b33e5b7bca193009543651b85fe114f1b78165cfa4c54f2571b0433439fcb"
     }
   ],
   "intents": {
-    "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP": {
+    "intent:change_01M8WMC6N1V68P0WEQNSVK2A17": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -203,14 +63,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
+      "id": "intent:change_01M8WMC6N1V68P0WEQNSVK2A17",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the exact managed browser control-plane assets",
-      "refined_intent": "Publish the exact managed browser control-plane assets",
+      "raw_intent": "Publish the exact owner metrics browser artifacts",
+      "refined_intent": "Publish the exact owner metrics browser artifacts",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -223,50 +83,27 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Consume the exact accepted Propodus public-safe browser bundle in the website via its existing artifact manifest. Preserve all independently authored website work and reuse existing GitHub Pages routing. Verify published bytes, managed control-plane discovery and provider preflight.",
+      "intent": "Consume the exact accepted Propodus public-safe browser bundle in the website via its existing artifact manifest. Preserve all independently authored website work and reuse existing GitHub Pages routing. Verify published bytes, managed owner metrics routing and refusal.",
       "phases": [],
       "proof_hooks": [
         "Validate all generated file digests against the exact Propodus build. Verify website static-source checks, accepted GitHub Pages deployment and production asset and route readback. Leave hosted credential completion classified only when observed."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
-          "reviewed_code_fingerprint": "a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2",
-          "spec_material_hash": "b74f040e7399f0802689c55917c38ee21db8887e34162de9efc095698efb2739"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
-          "reviewed_code_fingerprint": "a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2",
-          "spec_material_hash": "05b8e9728bf8bd55d7e2860c3fb273eadd482f9ca450f0cd1f858bf01622446f"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
-          "reviewed_code_fingerprint": "a9165e7483734d804ed447bb35e7b50aaf668d1caf30eb5041895df0d6fb89a2",
-          "spec_material_hash": "91ae6895d9ca93900f2a251d25fdbc4d80146d3eb303a841d947accd3eec884e"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the accepted browser control-plane bundle",
+      "title": "Publish the accepted owner metrics browser artifacts",
       "todo_ids": [
-        "code_01m8whyy8g5hax9b"
+        "code_01m8wmbpz3a06t5q"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796255327Z"
+      "updated_at": "1796257232Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b908eb2d56803b0ad00bd95bed0161479e15564f5d1524c88911956067822287",
+      "artifact_hash": "sha256:5b56528cda0ba2f92f03431f50725d6dc34b21fc4621ab405bdd42a41a38486c",
       "checks": [
         {
           "name": "exact_propodus_source",
@@ -286,20 +123,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
+            "intent_id": "intent:change_01M8WMC6N1V68P0WEQNSVK2A17",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
+            "intent_id": "intent:change_01M8WMC6N1V68P0WEQNSVK2A17",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8WHZDFNGK63016B7W6VTH33",
+            "detail": "trajectory:branch_01M8WMC6R643BYY0TGMWVSQEYH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
+            "intent_id": "intent:change_01M8WMC6N1V68P0WEQNSVK2A17",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -308,18 +145,18 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8WHZDFNGK63016B7W6VTH33": {
+          "branch_01M8WMC6R643BYY0TGMWVSQEYH": {
             "evidence_only": true,
-            "id": "branch_01M8WHZDFNGK63016B7W6VTH33",
-            "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
+            "id": "branch_01M8WMC6R643BYY0TGMWVSQEYH",
+            "intent_id": "intent:change_01M8WMC6N1V68P0WEQNSVK2A17",
             "steps": [
               {
                 "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
                   "cloud-app-manifest.json",
-                  "cloud-flow.js",
-                  "The clean upstream source at 1ad9daaa7ff91d8ac33cc4447bb445781dba1c06 produced all 19 public files. The existing public inventory is identical, and independent byte-level verification succeeded before website publication."
+                  "metrics/metrics.js",
+                  "The clean upstream source at 6fd35b83fdd941272fd217520f9d7cf7f238049f produced all 19 public files. The existing public inventory is identical, and independent byte-level verification succeeded before website publication."
                 ],
                 "proof_refs": [
                   "exact_propodus_source",
@@ -339,13 +176,13 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The clean upstream source at 1ad9daaa7ff91d8ac33cc4447bb445781dba1c06 produced all 19 public files. The existing public inventory is identical, and independent byte-level verification succeeded before website publication."
+        "The clean upstream source at 6fd35b83fdd941272fd217520f9d7cf7f238049f produced all 19 public files. The existing public inventory is identical, and independent byte-level verification succeeded before website publication."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8WHZDCEYN9ZYXQS4BV18HEP",
+      "intent_id": "intent:change_01M8WMC6N1V68P0WEQNSVK2A17",
       "modified_files": [
         "cloud-app-manifest.json",
-        "cloud-flow.js"
+        "metrics/metrics.js"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -353,10 +190,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8WHZDFNGK63016B7W6VTH33",
+      "run_id": "branch_01M8WMC6R643BYY0TGMWVSQEYH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8whyy8g5hax9b",
+      "task_id": "code_01m8wmbpz3a06t5q",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
