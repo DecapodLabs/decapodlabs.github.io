@@ -151,7 +151,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9`
+- Repository signal fingerprint: `afd304d9437f498520b6d9b4947692bb74ad00173a7c580eb29299c17784984c`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -231,4 +231,12 @@ The published signup bundle includes contributor proof review in the ready repos
 
 ## Release-pinned security assurance presentation (#134)
 
-`trust/index.html` (`decapod-trust-contract-version` `1.0.2`), `proof.html` (`#security-assurance`), and `llms.txt` remain pure static assets with zero third-party scripts or em-dashes. Public claims reference official release tags and verified SHA-256 digests for `Decapod v0.173.0` and `Dactyl v0.23.0` without embedding private Propodus schema, routing, or operator details.
+`trust/index.html` (`decapod-trust-contract-version` `1.0.2`), `decapod.html` (`#security-assurance`), and `llms.txt` remain pure static assets with zero third-party scripts or em-dashes. Public claims reference official release tags and verified SHA-256 digests for `Decapod v0.173.0` and `Dactyl v0.23.0` without embedding private Propodus schema, routing, or operator details.
+
+## Consolidated product and documentation routing architecture (arch_01m8z4ht88va7b64)
+
+- `styles.css` defines a zero-JS CSS hover/focus-within dropdown (`.nav-dropdown`, `.nav-dropdown-menu`) under `Products` plus dedicated layout classes for `.products-page` and `.decapod-page`, with dark-surface dropdown overrides in `clack/index.html`.
+- `index.html` renders the streamlined landing sequence (`#film`, `#two-agents-film`, `#architecture`, `#features`, `#swarms`, `#cloud`, closing) without `#clack-showcase`, `#thesis`, or `#proofs`.
+- `products.html` presents the two-product hub (`#decapod` -> `/decapod.html`, `#clack` -> `/clack/index.html`).
+- `decapod.html` hosts `#thesis`, `#proof` (native Pi TUI `#proofVideo` with `[data-proof-seek]` chapters via `main.js`, `#case-study`, `#recorded-run`, `#stale-probes`, `#security-assurance`, `#assurance`), and `#research` (`#accountable-agentic-execution`, `#tecr`, `#writings`).
+- `docs/index.html`, `proof.html`, `research/index.html`, and `writing/index.html` serve static HTTP-200 meta-refresh redirects with canonical links and accessible fallback links, while `cloud-app-manifest.json` and all 19 signed Cloud web bundle files remain unmodified.

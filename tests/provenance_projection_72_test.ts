@@ -187,13 +187,14 @@ async function verifyLaunchProjectionConsistency(
       proofHtml.includes('its current applicability is false') &&
       proofHtml.includes(tuiManifest.admission_observed.head) &&
       proofHtml.includes(tuiManifest.admission_observed.base),
-    'proof.html preserves exact heads/bases and non-authoritative disclosures',
+    'decapod.html preserves exact heads/bases and non-authoritative disclosures',
   );
   assert(
-    indexHtml.includes('id="proofs"') &&
-      indexHtml.includes(tuiManifest.admission_observed.pr_url) &&
-      indexHtml.includes(`src="assets/${proofRender.output.file}"`),
-    'index.html references exact proof media and PR',
+    proofHtml.includes('id="proof"') &&
+      proofHtml.includes(tuiManifest.admission_observed.pr_url) &&
+      proofHtml.includes(`src="assets/${proofRender.output.file}"`) &&
+      indexHtml.includes('href="/decapod.html#proof"'),
+    'decapod.html references exact proof media and PR and homepage links cleanly',
   );
 }
 
@@ -260,7 +261,7 @@ Deno.test('#72 Deterministic rebuild and digest verification across all publishe
   const production = await readJson('media/launch-production.json');
   const launchRender = await readJson('assets/decapod-launch-render.json');
   const proofRender = await readJson('assets/decapod-proof-render.json');
-  const proofHtml = await Deno.readTextFile('proof.html');
+  const proofHtml = await Deno.readTextFile('decapod.html');
   const indexHtml = await Deno.readTextFile('index.html');
   await verifyLaunchProjectionConsistency(production, launchRender, proofRender, b6.manifest, proofHtml, indexHtml);
 });
@@ -271,7 +272,7 @@ Deno.test('#72 Negative controls: tampered digests, missing/superseded/stale-gre
   const production = await readJson('media/launch-production.json');
   const launchRender = await readJson('assets/decapod-launch-render.json');
   const proofRender = await readJson('assets/decapod-proof-render.json');
-  const proofHtml = await Deno.readTextFile('proof.html');
+  const proofHtml = await Deno.readTextFile('decapod.html');
   const indexHtml = await Deno.readTextFile('index.html');
 
   // 1. Altered witness digest rejected
@@ -329,6 +330,8 @@ Deno.test('#72 Negative controls: tampered digests, missing/superseded/stale-gre
 Deno.test('#72 Automated redaction scan and negative token/secret/PII fixtures plus non-rewriting projection republish', async () => {
   // 1. Scan all published proof, evidence, and render JSON/markdown/text files
   const filesToScan: string[] = [
+    'decapod.html',
+    'products.html',
     'proof.html',
     'index.html',
     'media/launch-production.json',
@@ -371,7 +374,7 @@ Deno.test('#72 Automated redaction scan and negative token/secret/PII fixtures p
   const production = await readJson('media/launch-production.json');
   const launchRender = await readJson('assets/decapod-launch-render.json');
   const proofRender = await readJson('assets/decapod-proof-render.json');
-  const proofHtml = await Deno.readTextFile('proof.html');
+  const proofHtml = await Deno.readTextFile('decapod.html');
   const indexHtml = await Deno.readTextFile('index.html');
 
   const receiptBefore = await sha256Bytes(await Deno.readFile('evidence/pi-1758-20261117-01/publication-receipt.json'));

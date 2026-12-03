@@ -8,8 +8,10 @@ This index covers public product information, research, and documentation. Authe
 
 ## Start here
 
-- [Decapod Labs](https://decapodlabs.ai/): Metacognition for coding agents, covering the product overview, 14 kernel capabilities, Clack showcase, and research.
-- [Documentation](https://decapodlabs.ai/decapod/): Public Decapod documentation and chapter index.
+- [Decapod Labs](https://decapodlabs.ai/): Metacognition for coding agents, covering the operating model, 14 kernel capabilities, concurrent multi-agent swarms, and Local vs. Cloud offerings.
+- [Products](https://decapodlabs.ai/products.html): Hub for Decapod (governance kernel) and Clack (native macOS multi-agent workspace).
+- [Decapod](https://decapodlabs.ai/decapod.html): Dedicated Decapod product page consolidating Thesis, observed autonomous Proof & v0.173.0 causal execution assurance matrix, and Research & founder essays.
+- [Documentation](https://decapodlabs.ai/docs/): Redirects to the public Decapod documentation and chapter index at `https://decapodlabs.ai/decapod/`.
 - [Documentation agent index](https://decapodlabs.ai/decapod/llms.txt): Full chapter-level Markdown navigation index generated from the Decapod mdBook.
 - [Quickstart](https://decapodlabs.ai/decapod/quickstart.html): Install Decapod and initialize a repository.
 - [Closed-Loop Metacognitive Governance](https://decapodlabs.ai/decapod/concepts/convergence.html): How Decapod operationalizes decision-time reflection, orientation, and proof for coding agents.
@@ -21,9 +23,9 @@ This index covers public product information, research, and documentation. Authe
 ## Research and applications
 
 - [Features & capabilities](https://decapodlabs.ai/#features) explains how intent, the Constitution, living specs, context, durable memory, and work ownership fit together.
-- [Applied work](https://decapodlabs.ai/#showcase) showcases Clack for macOS and concurrent multi-agent engineering swarms governed by Decapod.
+- [Concurrent swarms](https://decapodlabs.ai/#swarms) shows multi-agent engineering swarms governed by Decapod.
 - [Accountable Agentic Execution](https://github.com/DecapodLabs/accountable-agentic-execution) is a public technical report and reproducible evaluation suite in pre-results status.
-- [Research & writings](https://decapodlabs.ai/research/): Papers, foundational essays, and empirical studies from Decapod Labs on agentic metacognition and accountable execution.
+- [Research & writings](https://decapodlabs.ai/decapod.html#research): Papers, foundational essays, and empirical studies from Decapod Labs on agentic metacognition and accountable execution.
 
 - [The Right to Walk Away (TRWA)](https://decapodlabs.ai/trwa.html): Founder essay on maintaining authorized progress without requiring continuous human presence.
 - [The Economics of Engineering Attention (TEEA)](https://decapodlabs.ai/teea.html): Founder essay on verified engineering outcomes per unit of human attention.
@@ -34,13 +36,14 @@ This index covers public product information, research, and documentation. Authe
 - [Security assurance matrix](https://github.com/DecapodLabs/decapod/blob/v0.173.0/docs/security-assurance-matrix.md): Five-level execution boundary qualification, causal execution witnesses, policy anti-downgrade, durable egress taint, and explicit non-guarantees for Decapod v0.173.0 and Dactyl v0.23.0.
 - [Trust and egress inventory](https://github.com/DecapodLabs/decapod/blob/v0.173.0/docs/trust-and-egress-inventory.md): Complete sink-level inventory of local-first defaults and declared hosted endpoints.
 - [Versioned agent-host results](https://github.com/DecapodLabs/decapod/blob/a2d7266db2c63fea15f86c2de75a84f2cb55e8f3/docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md) records executed host trials and partial outcomes. [Cloud acceptance](https://github.com/DecapodLabs/decapod/issues/1809) tracks hosted qualification.
-- [Recorded engineering case study](https://decapodlabs.ai/proof.html): Historical observed failure, repair, validation, and publication record plus Decapod v0.173.0 causal execution boundary qualification and explicit limits.
+- [Recorded engineering case study & proof](https://decapodlabs.ai/decapod.html#proof): Historical observed failure, repair, validation, and publication record plus Decapod v0.173.0 causal execution boundary qualification and explicit limits.
 - [Trust and privacy](https://decapodlabs.ai/trust/): Public network, privacy, credential, and service boundaries (contract v1.0.2).
 
 ## Products
 
+- [Decapod](https://decapodlabs.ai/decapod.html): Local-first governance kernel, thesis, proof, and research.
 - [Pricing](https://decapodlabs.ai/pricing): Current Decapod Cloud terms ($50/month or $552/year per human-repository unit, default-OFF paid overages) and the free Decapod Local option.
-- [Clack for macOS](https://decapodlabs.ai/clack/): The coding workspace, its current download, and release information.
+- [Clack for macOS](https://decapodlabs.ai/clack/): Standalone native macOS coding workspace, its current download, and release information.
 
 ## Optional
 

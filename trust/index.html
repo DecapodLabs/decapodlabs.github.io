@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://decapodlabs.ai/trust/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261128-noslop">
+<link rel="stylesheet" href="/styles.css?v=20261203-products-ia">
 <link rel="stylesheet" href="/trust/trust.css?v=20261127-uplift">
 <title>Trust &amp; Privacy Contract | Decapod Labs</title>
 
@@ -57,12 +57,20 @@
     <nav class="nav-links" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
-      <a href="/#showcase">Showcase</a>
-      <a href="/#thesis">Thesis</a>
-      <a href="/proof.html">Proof</a>
-      <a href="/research/index.html">Research</a>
-      <a href="https://decapodlabs.ai/decapod/">Docs</a>
-      <a href="/clack/index.html">Clack</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
       <a class="nav-pricing" href="https://decapodlabs.ai/pricing">Pricing</a>
     </nav>
     <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
@@ -304,7 +312,7 @@
           <li><strong>v1.0.0 (2026-11-24):</strong> Initial Behavioral Privacy &amp; Trust Contract covering Decapod Local CLI, Decapod Cloud, Dactyl, Clack, Cloudflare Workers relay transparency, declared endpoints, all 9 permanent trust invariants, and incident accountability channels.</li>
         </ul>
         <div class="trust-next-row">
-          <a class="btn btn-dark" href="/proof.html">Inspect Recorded Proof</a>
+          <a class="btn btn-dark" href="/decapod.html#proof">Inspect Recorded Proof</a>
           <a class="btn btn-outline" href="https://decapodlabs.ai/decapod/">Read Documentation →</a>
           <a class="btn btn-outline" href="/#quickstart">Local Setup</a>
         </div>
@@ -318,12 +326,14 @@
     <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261127-uplift" alt="Decapod Labs" width="420" height="140"></a>
     <span class="footer-copy">© 2026 Decapod Labs</span>
     <div class="footer-links">
-      <a href="https://decapodlabs.ai/decapod/">Docs →</a>
-      <a href="/proof.html">Proof</a>
-      <a href="https://decapodlabs.ai/pricing">Pricing →</a>
-      <a href="/research/index.html">Research</a>
-      <a href="/trust/index.html" aria-current="page">Trust &amp; Privacy →</a>
+      <a href="/products.html">Products</a>
+      <a href="/decapod.html">Decapod</a>
       <a href="/clack/index.html">Clack</a>
+      <a href="https://decapodlabs.ai/docs/">Docs →</a>
+      <a href="https://decapodlabs.ai/pricing">Pricing →</a>
+      <a href="/decapod.html#proof">Proof</a>
+      <a href="/decapod.html#research">Research</a>
+      <a href="/trust/index.html" aria-current="page">Trust &amp; Privacy →</a>
       <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a href="/llms.txt">For agents</a>
     </div>

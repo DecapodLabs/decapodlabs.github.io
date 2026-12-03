@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "adbb8dc5496b2c9b142206adf54b148ef4c70f27",
+    "accepted_commit": "3c2da448f08807e6e3dddb4d5e0d0284a9066fc2",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,64 +31,31 @@
     }
   },
   "change": {
-    "id": "change_01M8YF4K85FKQQY83X4TT0ZMSV",
-    "base_commit": "adbb8dc5496b2c9b142206adf54b148ef4c70f27",
+    "id": "change_01M8Z4J5EN8VB57FDGJ7TXERAN",
+    "base_commit": "3c2da448f08807e6e3dddb4d5e0d0284a9066fc2",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:pricing-bundle-provenance": {
-      "statement": "All 19 Cloud web assets match cloud-app-manifest.json SHA-256 digests with asset_release=20261203-billing-live, source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (merged propodus#423 into main@b34c0f32), source_clean=true, live V9 $50/$552 pricing, and zero em-dashes.",
-      "falsifier": "verify-cloud-web-publication.mjs or tests/publication_provenance_test.ts fails on digest, release tag, pricing copy, or em-dash scan.",
+    "site-ia-products-decapod-consolidation": {
+      "statement": "Homepage removes #clack-showcase, #thesis, and #proofs bloat; all marketing pages share the 5-item header (Architecture, Features, Products dropdown, Docs, Pricing); /products.html links Decapod (/decapod.html) and Clack (/clack/index.html); /decapod.html consolidates #thesis, #proof, and #research with intact proof verification; /docs/, /proof.html, /research/, and /writing/ redirect without 404s; cloud-app-manifest.json signed bundle is untouched; zero U+2014 em-dashes exist.",
+      "falsifier": "Any broken local link or fragment in scripts/check-site.ts, any failing test in deno test --allow-read=., any em-dash in website assets, any modified file in cloud-app-manifest.json, or weakened proof verification in scripts/check-launch.ts.",
       "status": "supported",
       "proof_refs": [
-        "deno test --allow-read=. (10 passed, 0 failed)",
-        "node portal/verify-cloud-web-publication.mjs (19/19 verified, source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80)"
-      ]
-    },
-    "claim:pricing-marketing-restoration": {
-      "statement": "All 9 marketing HTML pages restore Pricing links in shared nav and footer, index.html restores the V9 $50/$552 Cloud card, offerings.html redirects to /pricing, robots.txt allows /pricing, sitemap.xml and llms.txt include /pricing, and delivered-website-privacy.ts includes /pricing while preserving Trust Contract v1.0.2, /research/, essays, and Clack.",
-      "falsifier": "Any marketing page misses Pricing nav/footer links, scripts/check-site.ts fails, trust_privacy_contract_test.ts fails, or post-PR-#113 content is regressed.",
-      "status": "supported",
-      "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (documents=4, local_assets=144, fragment_links=26, javascript_compiled=true)",
-        "deno test --allow-read=. (10 passed, 0 failed)"
+        "13-page link/ID/fragment verification (319 local refs, 92 anchors, 0 duplicate IDs)",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (passed: static_source documents=4, local_assets=66, fragment_links=11, offline_launch_source verified)",
+        "deno test --allow-read=. (10/10 passed: #72 provenance/redaction, cloud-app-manifest.json SHA-256, zero em-dashes, trust/privacy contract)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk:pricing-restore-20261203",
-      "summary": "Ingested signed propodus@5eca47514cbbe6e65a054113c166b6d2397af1b9 20261203-billing-live Cloud bundle (19/19 verified, zero em-dashes), restored public /pricing across all 9 marketing pages, homepage V9 / Cloud card, offerings.html, robots.txt, sitemap.xml, llms.txt, delivered privacy route, provenance tests, and living specs.",
-      "input_digest": "sha256:115f2732b1fafac446509010005979b266275e95fe9791cbffc7b21e7e2e525b",
-      "proof_refs": [
-        "deno test=10/10",
-        "scripts/check-site.ts=pass",
-        "verify-cloud-web-publication.mjs=19/19"
-      ]
-    },
-    {
-      "id": "chk:pricing-resync-89c33923",
-      "summary": "Re-synced signed propodus@89c33923525628262568bd47701b9f977d854503 20261203-billing-live Cloud bundle (19/19 verified, zero em-dashes), updated living specs and provenance claims, verified deno test 10/10 and check-site.ts.",
-      "input_digest": "sha256:30ac2ca0f6cfa8d213c42661c22ebbeb04a553d64dad67aa4154a952abb9c2f4",
-      "proof_refs": [
-        "deno test=10/10",
-        "scripts/check-site.ts=pass",
-        "verify-cloud-web-publication.mjs=19/19@89c33923"
-      ]
-    },
-    {
-      "id": "chk:pricing-resync-1989baf4",
-      "summary": "Final re-sync to merged propodus#423 commit 1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (main@b34c0f32), 20261203-billing-live Cloud bundle (19/19 verified, zero em-dashes), updated living specs and provenance claims, verified deno test 10/10 and check-site.ts.",
-      "input_digest": "sha256:901bd4c721624870c7015a2ee2f4c4ce18054e89b7ceb0c553b9969aaa074c89",
-      "proof_refs": [
-        "deno test=10/10",
-        "scripts/check-site.ts=pass",
-        "verify-cloud-web-publication.mjs=19/19@1989baf4"
-      ]
+      "id": "ia-products-decapod-consolidation",
+      "summary": "Streamlined homepage and 5-item header navigation, created /products.html, /decapod.html (#thesis, #proof, #research), /docs/index.html redirect, backward-compatible redirects, updated check-launch.ts & tests & specs with untouched cloud-app-manifest.json bundle and zero em-dashes.",
+      "input_digest": "sha256:580b33c0cebc34e0e5c821694672e92dca26a1f4af3fc1c5af4166db88c84f9e"
     }
   ],
   "intents": {
-    "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV": {
+    "intent:change_01M8Z4J5EN8VB57FDGJ7TXERAN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -98,14 +65,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
+      "id": "intent:change_01M8Z4J5EN8VB57FDGJ7TXERAN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Restore public /pricing page, navigation links, sitemap, and signed Propodus billing-live Cloud bundle",
-      "refined_intent": "Restore public /pricing page, navigation links, sitemap, and signed Propodus billing-live Cloud bundle",
+      "raw_intent": "Consolidate Thesis, Proof, and Research into canonical /research.html and streamline homepage and titlebar",
+      "refined_intent": "Consolidate Thesis, Proof, and Research into canonical /research.html and streamline homepage and titlebar",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -118,68 +85,61 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Ingest clean signed propodus 20261203-billing-live Cloud web bundle (zero em-dashes), restore public /pricing navigation, homepage Cloud offering card, offerings.html redirect, robots.txt, sitemap.xml, llms.txt, delivered privacy route, provenance tests, and living specs without regressing post-PR-#113 improvements.",
+      "intent": "Streamline decapodlabs.ai homepage and navigation into a 5-item header (Architecture, Features, Products with Decapod/Clack dropdown, Docs, Pricing), create /products.html hub and /decapod.html product page consolidating Thesis, Proof, and Research, add /docs/index.html redirect to /decapod/, preserve backward-compatible redirects for /proof.html, /research/, and /writing/, keep cloud-app-manifest.json signed bundle untouched, enforce zero U+2014 em-dashes, and keep launch proof verification intact on decapod.html.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read=.",
-        "node portal/verify-cloud-web-publication.mjs --dir <worktree>"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Synced immutable 19-file Cloud web bundle citation to merged propodus#423 commit 1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80",
-          "reviewed_code_fingerprint": "8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9",
-          "spec_material_hash": "10d91c8cb224fb0dcfbc777d376dea8f01879a9c64688da6f22908c805e831c3"
+          "reason": "Documented consolidated /products.html, /decapod.html, /docs/index.html, zero-JS Products dropdown, streamlined index.html, and preserved cloud-app-manifest.json bundle.",
+          "reviewed_code_fingerprint": "afd304d9437f498520b6d9b4947692bb74ad00173a7c580eb29299c17784984c",
+          "spec_material_hash": "6426019450f46b97980e85a09ad5e78ba2039469cccdd0aec239e2d207eb7633"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented restored /pricing, /offerings.html redirect, 9-page shared nav/footer, robots.txt, sitemap.xml, llms.txt, and delivered privacy routes",
-          "reviewed_code_fingerprint": "8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9",
-          "spec_material_hash": "e8eb2d23fe5490611b4d37836388e250e04ecb77c079e41e9ebf3edee3e3c208"
+          "reason": "Documented unified 5-item navigation bar, canonical /products.html and /decapod.html routes, and static HTTP-200 redirects for /docs/, /proof.html, /research/, and /writing/.",
+          "reviewed_code_fingerprint": "afd304d9437f498520b6d9b4947692bb74ad00173a7c580eb29299c17784984c",
+          "spec_material_hash": "563a3045a6910baea82ff06b2437f95a25379b87166029214007c0462e809254"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Synced immutable SHA-256 bundle provenance citation to merged propodus#423 commit 1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80",
-          "reviewed_code_fingerprint": "8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9",
-          "spec_material_hash": "7a79023369f9142a28a27811fc378a90e51447bd97e63a74f8a07ae157391436"
+          "reason": "Verified zero third-party egress, zero em-dashes, byte-identical signed cloud-app-manifest.json bundle, and preserved check-launch.ts verification strength on decapod.html.",
+          "reviewed_code_fingerprint": "afd304d9437f498520b6d9b4947692bb74ad00173a7c580eb29299c17784984c",
+          "spec_material_hash": "bc10493fea2577691aad6b6efa55550c91ca282ee6de4ca2f963d831e208944a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Restore public /pricing V9 surface and ingest propodus 20261203-billing-live Cloud web bundle",
+      "title": "Consolidate site IA into /products.html, /decapod.html, /docs/ redirect, and 5-item header",
       "todo_ids": [
-        "cicd_01m8yf4317pkqbhg"
+        "arch_01m8z4ht88va7b64"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796341090Z"
+      "updated_at": "1796342173Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c40ca9baaaf5b6a6813e8e256b18e4ad440d9317b6e2442d69e786ddedfd1c57",
+      "artifact_hash": "sha256:1ac131be1c82897957da8dd50b7ed854001183ce2ecb9551a9683d63be2e2f62",
       "checks": [
         {
-          "name": "cloud-web-bundle-verify",
+          "name": "cloud-manifest-integrity",
           "status": "passed"
         },
         {
-          "name": "publication-provenance",
+          "name": "deno-test-suite",
           "status": "passed"
         },
         {
           "name": "static-source",
-          "status": "passed"
-        },
-        {
-          "name": "trust-privacy-contract",
           "status": "passed"
         },
         {
@@ -192,180 +152,78 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
+            "intent_id": "intent:change_01M8Z4J5EN8VB57FDGJ7TXERAN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
+            "intent_id": "intent:change_01M8Z4J5EN8VB57FDGJ7TXERAN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
+            "detail": "trajectory:branch_01M8Z4J5K3EQBYJGK9FBCKS2RK",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
+            "intent_id": "intent:change_01M8Z4J5EN8VB57FDGJ7TXERAN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8YF4KBGT1CXBVN9BGFFW30Q": {
+          "branch_01M8Z4J5K3EQBYJGK9FBCKS2RK": {
             "evidence_only": true,
-            "id": "branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
-            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
+            "id": "branch_01M8Z4J5K3EQBYJGK9FBCKS2RK",
+            "intent_id": "intent:change_01M8Z4J5EN8VB57FDGJ7TXERAN",
             "steps": [
               {
-                "action": "execution",
+                "action": "verification",
                 "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
                   "index.html",
-                  "pricing/index.html",
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "tests/support/delivered-website-privacy.ts",
-                  "tests/trust_privacy_contract_test.ts",
-                  "scripts/check-site.ts",
-                  "index.html",
-                  "clack/index.html",
                   "proof.html",
                   "research/index.html",
+                  "scripts/check-site.ts",
+                  "scripts/check-launch.ts",
+                  "cloud-app-manifest.json",
+                  ".decapod/config.toml",
+                  "index.html",
+                  "products.html",
+                  "decapod.html",
+                  "docs/index.html",
+                  "proof.html",
+                  "research/index.html",
+                  "writing/index.html",
+                  "clack/index.html",
                   "trust/index.html",
                   "tecr.html",
                   "trwa.html",
                   "teea.html",
                   "tbop.html",
-                  "offerings.html",
-                  "robots.txt",
+                  "styles.css",
                   "sitemap.xml",
                   "llms.txt",
-                  "tests/publication_provenance_test.ts",
-                  "tests/support/delivered-website-privacy.ts"
+                  "scripts/check-launch.ts",
+                  "tests/provenance_projection_72_test.ts",
+                  "tests/trust_privacy_contract_test.ts",
+                  "tests/support/delivered-website-privacy.ts",
+                  ".decapod/config.toml",
+                  "scripts/check-site.ts passed (documents=4, local_assets=66, fragment_links=11, offline_launch_source verified on decapod.html); deno test passed 10/10; all 13 marketing/redirect HTML pages verified (319 local refs, 92 anchors, 0 duplicate IDs); inventory_digest=sha256:1ee449bc15c4c8adb72b1e3f49645223082eedb6dec8cceb6638b57a81c5056d, command_contract_digest unchanged."
                 ],
                 "proof_refs": [
                   "static-source",
-                  "trust-privacy-contract",
-                  "zero-em-dashes"
+                  "deno-test-suite",
+                  "zero-em-dashes",
+                  "cloud-manifest-integrity"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "node portal/build-cloud-web.mjs <worktree>",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "cloud-app-manifest.json",
-                  "pricing.html",
-                  "pricing/index.html",
-                  "pricing.js",
-                  "signup/index.html",
-                  "signup/signup.js",
-                  "admin/index.html",
-                  "metrics/index.html",
-                  "404.html",
-                  "cloud-flow.js",
-                  "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=5eca47514cbbe6e65a054113c166b6d2397af1b9 verified_files=19/19",
-                  "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=144 fragment_links=26 javascript_compiled=true",
-                  "deno test --allow-read=.: 10 passed, 0 failed (including publication_provenance_test, zero-em-dashes, trust_privacy_contract_test, provenance_projection_72_test, website_delivered_privacy_test)"
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "trust-privacy-contract",
-                  "publication-provenance",
-                  "zero-em-dashes",
-                  "cloud-web-bundle-verify"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "node portal/build-cloud-web.mjs <worktree>",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=89c33923525628262568bd47701b9f977d854503 verified_files=19/19",
-                  "deno test --allow-read=.: 10 passed, 0 failed"
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "trust-privacy-contract",
-                  "publication-provenance",
-                  "zero-em-dashes",
-                  "cloud-web-bundle-verify"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "node portal/build-cloud-web.mjs <worktree>",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (propodus#423 merged into main@b34c0f32) verified_files=19/19",
-                  "deno test --allow-read=.: 10 passed, 0 failed"
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "trust-privacy-contract",
-                  "publication-provenance",
-                  "zero-em-dashes",
-                  "cloud-web-bundle-verify"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
                 "validation_findings": []
               }
             ]
@@ -373,76 +231,56 @@
         }
       },
       "declared_commands": [
-        "decapod rpc --op specs.refresh",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read=.",
-        "node portal/build-cloud-web.mjs <worktree>",
-        "node portal/verify-cloud-web-publication.mjs --dir <worktree>"
+        "deno test --allow-read=."
       ],
       "destination": "pull request",
       "evidence": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=144 fragment_links=26 javascript_compiled=true",
-        "deno test --allow-read=.: 10 passed, 0 failed",
-        "deno test --allow-read=.: 10 passed, 0 failed (including publication_provenance_test, zero-em-dashes, trust_privacy_contract_test, provenance_projection_72_test, website_delivered_privacy_test)",
-        "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (propodus#423 merged into main@b34c0f32) verified_files=19/19",
-        "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=5eca47514cbbe6e65a054113c166b6d2397af1b9 verified_files=19/19",
-        "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=89c33923525628262568bd47701b9f977d854503 verified_files=19/19"
+        "scripts/check-site.ts passed (documents=4, local_assets=66, fragment_links=11, offline_launch_source verified on decapod.html); deno test passed 10/10; all 13 marketing/redirect HTML pages verified (319 local refs, 92 anchors, 0 duplicate IDs); inventory_digest=sha256:1ee449bc15c4c8adb72b1e3f49645223082eedb6dec8cceb6638b57a81c5056d, command_contract_digest unchanged."
       ],
       "inspected_files": [
+        ".decapod/config.toml",
         "cloud-app-manifest.json",
         "index.html",
-        "pricing/index.html",
-        "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts",
-        "tests/support/delivered-website-privacy.ts",
-        "tests/trust_privacy_contract_test.ts"
-      ],
-      "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "404.html",
-        "admin/index.html",
-        "clack/index.html",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "index.html",
-        "llms.txt",
-        "metrics/index.html",
-        "offerings.html",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
         "proof.html",
         "research/index.html",
-        "robots.txt",
-        "signup/index.html",
-        "signup/signup.js",
+        "scripts/check-launch.ts",
+        "scripts/check-site.ts"
+      ],
+      "intent_id": "intent:change_01M8Z4J5EN8VB57FDGJ7TXERAN",
+      "modified_files": [
+        ".decapod/config.toml",
+        "clack/index.html",
+        "decapod.html",
+        "docs/index.html",
+        "index.html",
+        "llms.txt",
+        "products.html",
+        "proof.html",
+        "research/index.html",
+        "scripts/check-launch.ts",
         "sitemap.xml",
+        "styles.css",
         "tbop.html",
         "tecr.html",
         "teea.html",
-        "tests/publication_provenance_test.ts",
+        "tests/provenance_projection_72_test.ts",
         "tests/support/delivered-website-privacy.ts",
+        "tests/trust_privacy_contract_test.ts",
         "trust/index.html",
-        "trwa.html"
+        "trwa.html",
+        "writing/index.html"
       ],
       "next_transitions": [
-        "Checkpoint, commit candidate, run plain decapod validate, push branch, and open PR",
-        "Checkpoint, commit fast-forward, run plain decapod validate on exact frozen HEAD, and fast-forward push PR #159",
-        "Re-ingest clean propodus 20261203-billing-live bundle, verify deno test 10/10, refresh specs, checkpoint, commit, run plain decapod validate, and open PR",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
+      "run_id": "branch_01M8Z4J5K3EQBYJGK9FBCKS2RK",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8yf4317pkqbhg",
+      "task_id": "arch_01m8z4ht88va7b64",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
