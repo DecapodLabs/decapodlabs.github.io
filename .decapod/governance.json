@@ -50,6 +50,11 @@
       "id": "portal-publication-author-0",
       "summary": "Publish accepted Cloud browser release in cloud-app-manifest.json",
       "input_digest": "sha256:a0d14b7a159ddc1c933a0efc8c0e0c27a39283641f6ee189594354ff39c4fac4"
+    },
+    {
+      "id": "portal-publication-author-1",
+      "summary": "Publish accepted Cloud browser release in 404.html",
+      "input_digest": "sha256:80ba1e705177b37da15d937c902c3b94232f5ae270adf72d1c76697237075535"
     }
   ],
   "intents": {
