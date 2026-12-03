@@ -85,6 +85,11 @@
       "id": "portal-publication-author-15",
       "summary": "Publish accepted Cloud browser release in pricing/index.html",
       "input_digest": "sha256:1aab63020ffeacd0e94df803252782a7f3810260d9a520bdc7db204a7a96a2de"
+    },
+    {
+      "id": "portal-publication-author-17",
+      "summary": "Publish accepted Cloud browser release in signup/index.html",
+      "input_digest": "sha256:3b1aabf407f2880bd908437cbe599031145257981f1feb40e01bf5cd52a161be"
     }
   ],
   "intents": {

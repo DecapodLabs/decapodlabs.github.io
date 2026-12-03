@@ -7,14 +7,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261202-cloud-control">
+<meta name="decapod-asset-release" content="20261203-work-evidence">
 <meta name="description" content="Verify GitHub repository ownership, configure repositories and seats, and complete Decapod Cloud subscription checkout.">
 <link rel="canonical" href="https://decapodlabs.ai/signup">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261202-cloud-control">
-<link rel="stylesheet" href="/signup/signup.css?v=20261202-cloud-control">
-<script src="/cloud-flow.js?v=20261202-cloud-control" defer></script>
-<script src="/signup/signup.js?v=20261202-cloud-control" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261203-work-evidence">
+<link rel="stylesheet" href="/signup/signup.css?v=20261203-work-evidence">
+<script src="/cloud-flow.js?v=20261203-work-evidence" defer></script>
+<script src="/signup/signup.js?v=20261203-work-evidence" defer></script>
 <title>Subscribe · Decapod Cloud</title>
 </head>
 <body class="ds-body signup-page">
@@ -339,6 +339,22 @@
         <button type="button" class="ds-btn ds-btn-ghost" id="ready-another-btn">Configure more repositories</button>
       </div>
       <p class="ds-hint" id="ready-portal-note" role="status" hidden></p>
+
+      <details class="ds-card-subtle work-evidence" id="work-evidence-section" hidden>
+        <summary>Review repository proof</summary>
+        <form id="work-evidence-form" novalidate>
+          <div class="ds-field">
+            <label for="work-evidence-id">Attestation ID</label>
+            <input class="ds-input ds-mono" id="work-evidence-id" type="text" maxlength="36"
+              autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          </div>
+          <button class="ds-btn ds-btn-secondary" type="submit">Read proof</button>
+        </form>
+        <p class="ds-hint" id="work-evidence-status" role="status" aria-live="polite"></p>
+        <p class="ds-hint">This view covers proof. Accepted goals, delivery outcomes, open obligations and decisions are unavailable here.</p>
+        <dl class="ds-dl ds-tabular" id="work-evidence-result" hidden></dl>
+      </details>
+
     </section>
 
   </div>
