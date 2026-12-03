@@ -2,7 +2,7 @@
 
 ## Live `/pricing` Restoration & `20261203-billing-live` Verification (December 3, 2026)
 
-- **Cloud Bundle Publication Verification:** Run `node portal/verify-cloud-web-publication.mjs --dir <worktree>` from the clean `DecapodLabs/propodus@89c33923525628262568bd47701b9f977d854503` build and verify `cloud-app-manifest.json` reports `asset_release: "20261203-billing-live"`, `source_clean: true`, and 19/19 matching SHA-256 file digests.
+- **Cloud Bundle Publication Verification:** Run `node portal/verify-cloud-web-publication.mjs --dir <worktree>` from the clean `DecapodLabs/propodus@1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80` build and verify `cloud-app-manifest.json` reports `asset_release: "20261203-billing-live"`, `source_clean: true`, and 19/19 matching SHA-256 file digests.
 - **Static Source & Provenance Test Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read=.` covering:
   - `tests/publication_provenance_test.ts`: pins `asset_release === "20261203-billing-live"`, verifies all 19 SHA-256 manifest digests, asserts live V9 `$50`/`$552` pricing, `400 MiB` / `4 GiB` / `default-OFF` entitlements, `Decapod Local` free-forever copy, absence of `noindex,nofollow` redirect shells or `V10` placeholders on `pricing.html` and `pricing/index.html`, and enforces zero em-dashes across every published `.html`, `.js`, `.css`, and `llms.txt` file.
   - `tests/trust_privacy_contract_test.ts`: confirms zero third-party trackers/analytics, Trust Contract `v1.0.2` invariants, and `/trust/index.html` footer continuity across all pages including `pricing.html` and `pricing/index.html`.

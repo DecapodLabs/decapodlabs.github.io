@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1796336690Z",
+  "generated_at": "1796341086Z",
   "repo_signal_fingerprint": "8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9",
   "declared_capabilities": [
     "authentication",
@@ -13,7 +13,7 @@
   ],
   "capability_definition_version": "1.0.0",
   "config_input_hash": "2de8826063dfb120faa74aeebc12dc9116c3b096da0a164b2cf9c768ae3798b7",
-  "spec_input_hash": "8e04e0c81cfc1865a24834d25515fcc1d65a33945c1d30fa5d707d01231bceb0",
+  "spec_input_hash": "e14cc3c2690ccf6c0c72cdb62aba2ae407be1c7b0d89dc86065fa32c4b40f97f",
   "decapod_release": "0.171.0",
   "entrypoints": [
     {
@@ -51,13 +51,13 @@
     {
       "path": ".decapod/managed/specs/INTENT.md",
       "template_hash": "8c1b8c7a6d03ebb88ef1c51c171240b17c104a006f64d1ae537847b85c067b29",
-      "content_hash": "4104c6898c3300bcbf6e525333c6159b629311d970feb78ce319753cd03320ea",
+      "content_hash": "9382faa3a7036cbfe1c96a2389e947af0facc23ab861227cee8b3a40ee8e6c00",
       "fingerprint": ""
     },
     {
       "path": ".decapod/managed/specs/ARCHITECTURE.md",
       "template_hash": "637ef4d914a459b5fc092aba5eb51499dc81a54023b07aeddb8e6bac025b0b3d",
-      "content_hash": "72a276da655ef54482b018abcd10ecf1781bc488c1a06c63db486e6dc413470c",
+      "content_hash": "d2d6f66272034c765145293062dba855d957764bb4f753ef3b0096aa940fa7ab",
       "fingerprint": ""
     },
     {
@@ -69,7 +69,7 @@
     {
       "path": ".decapod/managed/specs/VALIDATION.md",
       "template_hash": "c6c16e8a8d675e663cc3d352add39c738e072138f16998f78e25e3b8199dd94b",
-      "content_hash": "01d75594c0c24adb421f408407548eab2737b40ce635ad85303b6c3aef2ea787",
+      "content_hash": "dce61bcce843d29d9b25f60eb05bf01daccbb17b92b33b88d5f7d799ba74017a",
       "fingerprint": ""
     },
     {
@@ -87,7 +87,7 @@
     {
       "path": ".decapod/managed/specs/SECURITY.md",
       "template_hash": "3d69979188340542d26a941ef4d8086006490e26cf3f66f243e615766418376f",
-      "content_hash": "e846633bfaecf0977c800909240f9ed279a488041730b6f91a244efe0d7a97bd",
+      "content_hash": "7ed7ad328a7324b405792fe25699a3bff4948e7fc40d11903f76feaca2a3f9e1",
       "fingerprint": ""
     }
   ]

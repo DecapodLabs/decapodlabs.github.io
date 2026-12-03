@@ -37,12 +37,12 @@
   },
   "claims": {
     "claim:pricing-bundle-provenance": {
-      "statement": "All 19 Cloud web assets match cloud-app-manifest.json SHA-256 digests with asset_release=20261203-billing-live, source_revision=89c33923525628262568bd47701b9f977d854503, source_clean=true, live V9 $50/$552 pricing, and zero em-dashes.",
+      "statement": "All 19 Cloud web assets match cloud-app-manifest.json SHA-256 digests with asset_release=20261203-billing-live, source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (merged propodus#423 into main@b34c0f32), source_clean=true, live V9 $50/$552 pricing, and zero em-dashes.",
       "falsifier": "verify-cloud-web-publication.mjs or tests/publication_provenance_test.ts fails on digest, release tag, pricing copy, or em-dash scan.",
       "status": "supported",
       "proof_refs": [
         "deno test --allow-read=. (10 passed, 0 failed)",
-        "node portal/verify-cloud-web-publication.mjs (19/19 verified, source_revision=89c33923525628262568bd47701b9f977d854503)"
+        "node portal/verify-cloud-web-publication.mjs (19/19 verified, source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80)"
       ]
     },
     "claim:pricing-marketing-restoration": {
@@ -74,6 +74,16 @@
         "deno test=10/10",
         "scripts/check-site.ts=pass",
         "verify-cloud-web-publication.mjs=19/19@89c33923"
+      ]
+    },
+    {
+      "id": "chk:pricing-resync-1989baf4",
+      "summary": "Final re-sync to merged propodus#423 commit 1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (main@b34c0f32), 20261203-billing-live Cloud bundle (19/19 verified, zero em-dashes), updated living specs and provenance claims, verified deno test 10/10 and check-site.ts.",
+      "input_digest": "sha256:901bd4c721624870c7015a2ee2f4c4ce18054e89b7ceb0c553b9969aaa074c89",
+      "proof_refs": [
+        "deno test=10/10",
+        "scripts/check-site.ts=pass",
+        "verify-cloud-web-publication.mjs=19/19@1989baf4"
       ]
     }
   ],
@@ -121,9 +131,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Synced immutable 19-file Cloud web bundle citation to propodus@89c33923525628262568bd47701b9f977d854503",
+          "reason": "Synced immutable 19-file Cloud web bundle citation to merged propodus#423 commit 1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80",
           "reviewed_code_fingerprint": "8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9",
-          "spec_material_hash": "e0bf058b8eb0deb8ae3f8e64179fca1b223df51d48dabfc148603d114f966eff"
+          "spec_material_hash": "10d91c8cb224fb0dcfbc777d376dea8f01879a9c64688da6f22908c805e831c3"
         },
         {
           "disposition": "updated",
@@ -135,9 +145,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Synced immutable SHA-256 bundle provenance citation to propodus@89c33923525628262568bd47701b9f977d854503",
+          "reason": "Synced immutable SHA-256 bundle provenance citation to merged propodus#423 commit 1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80",
           "reviewed_code_fingerprint": "8a94e9b4cb1a157abce32ca27c37ef25164a58b2220a02025fd2013f26a4b3d9",
-          "spec_material_hash": "c7992aeda2a4b58f7ecffd8376cff604092c0cf953f6009288b95ec25e5dbbb7"
+          "spec_material_hash": "7a79023369f9142a28a27811fc378a90e51447bd97e63a74f8a07ae157391436"
         }
       ],
       "state": "APPROVED",
@@ -148,13 +158,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796336694Z"
+      "updated_at": "1796341090Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c418df87151e4d183fd5474a9695a9a7bd1dcae66056266e3f48905d5eccb530",
+      "artifact_hash": "sha256:c40ca9baaaf5b6a6813e8e256b18e4ad440d9317b6e2442d69e786ddedfd1c57",
       "checks": [
         {
           "name": "cloud-web-bundle-verify",
@@ -212,10 +222,17 @@
             "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8YF4KBGT1CXBVN9BGFFW30Q",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8YF4K85FKQQY83X4TT0ZMSV",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8YF4KBGT1CXBVN9BGFFW30Q": {
@@ -324,6 +341,32 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "node portal/build-cloud-web.mjs <worktree>",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (propodus#423 merged into main@b34c0f32) verified_files=19/19",
+                  "deno test --allow-read=.: 10 passed, 0 failed"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "trust-privacy-contract",
+                  "publication-provenance",
+                  "zero-em-dashes",
+                  "cloud-web-bundle-verify"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -341,6 +384,7 @@
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=144 fragment_links=26 javascript_compiled=true",
         "deno test --allow-read=.: 10 passed, 0 failed",
         "deno test --allow-read=.: 10 passed, 0 failed (including publication_provenance_test, zero-em-dashes, trust_privacy_contract_test, provenance_projection_72_test, website_delivered_privacy_test)",
+        "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80 (propodus#423 merged into main@b34c0f32) verified_files=19/19",
         "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=5eca47514cbbe6e65a054113c166b6d2397af1b9 verified_files=19/19",
         "verify-cloud-web-publication.mjs: asset_release=20261203-billing-live source_revision=89c33923525628262568bd47701b9f977d854503 verified_files=19/19"
       ],
