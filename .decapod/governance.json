@@ -70,6 +70,11 @@
       "id": "portal-publication-author-22",
       "summary": "Publish accepted owner metrics browser release in .decapod/managed/specs/ARCHITECTURE.md",
       "input_digest": "sha256:673fd97a463cca416b13027aafb7eceb6afc64f8358cd6e51de691cbf3801932"
+    },
+    {
+      "id": "portal-publication-author-23",
+      "summary": "Publish accepted owner metrics browser release in .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:ffcbc778d075e65f1707d5ae0d1600454501fffcb4d23965270ce480e7f8a7c2"
     }
   ],
   "intents": {

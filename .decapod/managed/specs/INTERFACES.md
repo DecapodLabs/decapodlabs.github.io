@@ -9,9 +9,9 @@ GitHub Pages serves the essays at `/trwa` and `/teea`. The canonical documents a
 `GET /metrics/` serves the generated owner sign-in page with asset query
 versions equal to the corresponding CSS and JavaScript SHA-256 values in
 `cloud-app-manifest.json`. GitHub Pages distributes the accepted Propodus
-bundle; the manifest records the clean upstream source revision. This asset
-publication changes caching identity and preserves the existing owner
-authentication and query authorization.
+bundle; the manifest records the clean upstream source revision. The page
+starts PKCE authorization through the managed project and receives the
+sign-in callback at `/metrics/`.
 
 - `GET /cloud-app-manifest.json` reports the asset release, exact upstream source revision, clean-build status and a SHA-256 digest for each of the 19 files. The portal HTML entrypoints carry the same release marker and corresponding cache versions.
 - The generated portal uses the designated managed project for browser discovery and PKCE authorization.
