@@ -155,6 +155,11 @@
       "id": "portal-publication-projection-7",
       "summary": "Refresh Cloud browser publication in .decapod/managed/specs/SEMANTICS.md",
       "input_digest": "sha256:23e93c6dc895b15641d90e4a637e88dfce175e0da677bb76afb32a5d3dcde7b1"
+    },
+    {
+      "id": "portal-publication-projection-8",
+      "summary": "Refresh Cloud browser publication in .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:16420c0e5852e765d078f52715291f9c9859753efbdd0a86442b9f806c63d5aa"
     }
   ],
   "intents": {
