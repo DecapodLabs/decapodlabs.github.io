@@ -115,6 +115,11 @@
       "id": "portal-publication-author-24",
       "summary": "Publish accepted Cloud browser release in .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:7625e6ebfb8369190b509dd669351cbc8a8effcec26dfecae563f97697d7d5da"
+    },
+    {
+      "id": "portal-publication-projection-0",
+      "summary": "Refresh Cloud browser publication in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:719aad3623abdb957e38cf18fe6b8daab5234025ad142132825c1fded0091c5f"
     }
   ],
   "intents": {
@@ -154,6 +159,22 @@
         "Validate all generated file digests against the exact Propodus build. Verify website static-source checks, accepted GitHub Pages deployment and production asset and route readback. Leave hosted credential completion classified only when observed."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08",
+          "spec_material_hash": "4524fb6acdf05089f6f7b8e10924270cabb35962fb2079ef9898dabaef178662"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Records the exact Propodus browser public artifact and managed control-plane entrypoint.",
+          "reviewed_code_fingerprint": "09c31d39bd12fe05172c1a9cbc80c449e76869a7af83798c5f854b75103acf08",
+          "spec_material_hash": "ddf38a7d98baec2127d6780beaea926b582f2d6c410f2661b57a1b5ce2271a63"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the accepted contributor proof scope browser bundle",
@@ -162,7 +183,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796287054Z"
+      "updated_at": "1796287870Z"
     },
     "trajectory": {
       "active_boundaries": [
