@@ -60,6 +60,11 @@
       "id": "portal-publication-author-4",
       "summary": "Publish accepted Cloud browser release in admin/index.html",
       "input_digest": "sha256:619be22b6f938f2550fec675682ab0af914230987ead5ed80d0c9970257f6d62"
+    },
+    {
+      "id": "portal-publication-author-8",
+      "summary": "Publish accepted Cloud browser release in cloud-flow.js",
+      "input_digest": "sha256:bf767a05b36951f3e614f66e3e91bf2df50af92bcbbb7eab6ed937d05cb6e33e"
     }
   ],
   "intents": {
