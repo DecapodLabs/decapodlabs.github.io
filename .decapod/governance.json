@@ -97,6 +97,11 @@
       "id": "bundle-cloud-index-html",
       "summary": "Publish cloud/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
       "input_digest": "sha256:9dd1f95cc26e1b1e02a9bbccc33639ec372761bfe9841c15f24d086a73d580d4"
+    },
+    {
+      "id": "bundle-metrics-index-html",
+      "summary": "Publish metrics/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:bdfc45d38e6c1103d29f8fe6cd1a678d9e6308d2198f82ab2ffe8ed6e5625b6b"
     }
   ],
   "intents": {
