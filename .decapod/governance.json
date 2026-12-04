@@ -163,6 +163,14 @@
       "proof_refs": [
         "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
       ]
+    },
+    {
+      "id": "chk:bundle-17",
+      "summary": "Sync cloud-app-manifest.json from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
+      "input_digest": "sha256:f3419adbfcdfbc9cc9547da71d4392c7bf3d4619ae82b26ce709a36df4289e41",
+      "proof_refs": [
+        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
+      ]
     }
   ],
   "intents": {
