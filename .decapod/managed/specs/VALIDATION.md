@@ -211,3 +211,7 @@ Verify the entire digest-bound browser bundle, both Admin page families and the 
 ## Verify current contributor admission presentation
 
 Verify the entire digest-bound browser bundle, the contributor entry, both Admin page families and the exact approved browser release.
+
+## Verify the initialization copy feedback release
+
+Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.

@@ -120,6 +120,11 @@
       "id": "cloud-usage-site-interface",
       "summary": "Document the published initialization copy outcomes",
       "input_digest": "sha256:fc598beb6ee0769f6867cd3cddd95b18bdd66a18902e8772e5b20791aebec196"
+    },
+    {
+      "id": "cloud-usage-site-validation",
+      "summary": "Document the published initialization copy verification",
+      "input_digest": "sha256:ecefa433ae0a5af4415c4d389ac7f265f1c355faa515e32df5500ad0c2d681c5"
     }
   ],
   "intents": {
