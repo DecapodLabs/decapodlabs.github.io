@@ -60,6 +60,11 @@
       "id": "thesis-projection-.manifest.json",
       "summary": "Refresh Thesis guidance in .manifest.json",
       "input_digest": "sha256:20c616accfe27a3289b18f6cedf85bb00544f7e2d210254dd2820584297215a7"
+    },
+    {
+      "id": "thesis-projection-ARCHITECTURE.md",
+      "summary": "Refresh Thesis guidance in ARCHITECTURE.md",
+      "input_digest": "sha256:40c8a2af64ac062100f5d5ef0fa2eb9122d134ffc855ca6040300b884e3dbab5"
     }
   ],
   "intents": {
