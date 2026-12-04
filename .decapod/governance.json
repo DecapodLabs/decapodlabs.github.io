@@ -62,6 +62,11 @@
       "id": "bundle-signup-signup-js",
       "summary": "Publish signup/signup.js from propodus@119d2270 (20261204-cloud-entry-scope)",
       "input_digest": "sha256:784730923f8a3cfc9f041c4c7b977fe1128f9dd892cd6b130d9e263b9ece1ba5"
+    },
+    {
+      "id": "bundle-cloud-app-manifest-json",
+      "summary": "Publish cloud-app-manifest.json from propodus@119d2270 (20261204-cloud-entry-scope)",
+      "input_digest": "sha256:7a4fe3acd64a6e16ebbdf923eb7240a07231d08e9eea3726e5ca92cf6113a40a"
     }
   ],
   "intents": {
