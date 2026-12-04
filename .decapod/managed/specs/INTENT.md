@@ -1,5 +1,10 @@
 # Intent
 
+## Signed 21-File Decapod Cloud Console Publication (`propodus@6d9f9bf3`, `20261204-usage-observation`)
+
+Publish the signed 21-file Decapod Cloud Console presentation bundle built cleanly from merged `DecapodLabs/propodus@6d9f9bf3ed3c18942a49761f5ab3f6d1465694ad` (`asset_release: "20261204-usage-observation"`, `source_clean: true`, 21/21 SHA-256 verified, zero em-dashes, commercial confidentiality verified) into `decapodlabs.github.io` while preserving all marketing pages, tests, and site policies:
+- **Decapod Cloud Console & Plans Presentation (`cloud/index.html`, `cloud/admin/index.html`, `admin/index.html`, `admin/admin.css`, `admin/admin.js`, `pricing.js`, `signup/index.html`, `signup/signup.css`, `signup/signup.js`, `cloud-app-manifest.json`):** Upgrade the organization console surfaces (`cloud/admin/index.html` and `admin/index.html`) to **Decapod Cloud Console**, surface session-aware `"Open Decapod Cloud Console"` navigation from `pricing.js`, and present the copyable `"Connect your repository"` prompt (`initialize decapod backend cloud`) plus `/cloud/admin/` console handoff in `signup/index.html` and `signup/signup.js`.
+
 ## Live V9 `/pricing` Restoration & `20261203-billing-live` Cloud Bundle (December 3, 2026)
 
 Restore public Decapod Cloud V9 commercial pricing (`$50/month` or `$552/year` per contributor, per repository with an 8% annual discount, volume discounts up to 20% combined, shared organization capacity of `400 MiB` retained storage / `4 GiB` monthly data transfer / `400,000` monthly write operations / `800 MiB` monthly write volume per subscription, optional additional capacity, and paid overages disabled by default) across `decapodlabs.github.io` while enforcing strict commercial confidentiality (never exposing third-party infrastructure derivations, internal economics, margins, capacity reserves, or implementation terminology) and keeping `Decapod Local` (`$0`, MIT/Apache, offline, zero signup) prominent:
@@ -149,7 +154,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6a502f0aa25918fecd633edeec19cf13246a5ba4884eee493ecdd7aa8708033d`
+- Repository signal fingerprint: `f87d88e78357ecfaad74da9d09c0df027e2e1916baada530442cf42f9817a13a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

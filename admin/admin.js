@@ -198,6 +198,8 @@
     var orgAdminsCache = [];
 
     var activeTab = "overview";
+    var selectedRepoProjectId = null;
+    var contributorOnlyMode = false;
     var sessionEpoch = 0;
     var renderGeneration = 0;
     var devicesGeneration = 0;
@@ -511,7 +513,8 @@
       }
 
       var listIds = [
-        "admin-repos-list", "admin-overview-alerts", "admin-members-list",
+        "admin-repos-list", "admin-repo-sidebar-list", "admin-repo-assigned-list",
+        "admin-overview-alerts", "admin-members-list",
         "admin-contributor-list", "admin-contributor-project",
         "admin-invitations-list", "admin-delegation-list", "admin-delegation-invites-list",
         "admin-template-audit-list", "admin-resource-cards", "admin-resource-alerts",
@@ -520,6 +523,7 @@
         "admin-settings-project-select", "admin-template-source-project",
         "admin-template-target-org", "admin-limit-metric"
       ];
+      selectedRepoProjectId = null;
       for (var j = 0; j < listIds.length; j++) {
         var listEl = byId(listIds[j]);
         if (listEl && typeof listEl.replaceChildren === "function") {
@@ -1335,6 +1339,232 @@
       banner.hidden = true;
     }
 
+    function renderRepositoryDetailPane() {
+      var detailEmpty = byId("admin-repo-detail-empty");
+      var detailBody = byId("admin-repo-detail-body");
+      var countPill = byId("admin-repo-count-pill");
+      var sidebarList = byId("admin-repo-sidebar-list");
+      var enrolledMetaList = billingStateSnapshot && Array.isArray(billingStateSnapshot.enrolled_repositories)
+        ? billingStateSnapshot.enrolled_repositories
+        : [];
+
+      if (countPill) countPill.textContent = String(orgProjects.length);
+      if (!selectedRepoProjectId || !orgProjects.some(function (p) { return p.project_id === selectedRepoProjectId; })) {
+        selectedRepoProjectId = orgProjects.length > 0 ? orgProjects[0].project_id : null;
+      }
+
+      if (sidebarList && typeof sidebarList.replaceChildren === "function") {
+        sidebarList.replaceChildren();
+        for (var idx = 0; idx < orgProjects.length; idx++) {
+          (function (projItem) {
+            var capItem = lastCapacities.find(function (c) { return c.project_id === projItem.project_id; });
+            var stItem = projectStates.get(projItem.project_id) || {};
+            var capNum = Number(capItem && capItem.capacity || 0);
+            var assignedNum = Number(capItem && capItem.assigned || 0);
+            var itemActive = capNum >= 1 || (contributorOnlyMode && stItem.backend_authorized === true);
+            var isSelected = projItem.project_id === selectedRepoProjectId;
+
+            var li = doc.createElement("li");
+            var btn = doc.createElement("button");
+            btn.type = "button";
+            btn.className = "repo-sidebar-btn" + (isSelected ? " is-selected" : "");
+            btn.setAttribute("role", "option");
+            btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+            btn.onclick = function () {
+              selectRepository(projItem.project_id, true);
+            };
+
+            var mainSpan = doc.createElement("span");
+            mainSpan.className = "repo-sidebar-main";
+            var dot = doc.createElement("span");
+            dot.className = "repo-status-dot " + (itemActive ? "is-active" : "is-pending");
+            dot.setAttribute("aria-hidden", "true");
+            var nameSpan = doc.createElement("span");
+            nameSpan.className = "repo-sidebar-name ds-mono";
+            nameSpan.textContent = projItem.name || projItem.project_id;
+            mainSpan.appendChild(dot);
+            mainSpan.appendChild(nameSpan);
+
+            var seatBadge = doc.createElement("span");
+            seatBadge.className = "repo-sidebar-seats ds-tabular";
+            seatBadge.textContent = contributorOnlyMode
+              ? (itemActive ? "Active" : "Pending")
+              : (capNum >= 1 ? (assignedNum + " / " + capNum) : "Needs capacity");
+
+            btn.appendChild(mainSpan);
+            btn.appendChild(seatBadge);
+            li.appendChild(btn);
+            sidebarList.appendChild(li);
+          })(orgProjects[idx]);
+        }
+      }
+
+      if (!detailBody || !detailEmpty) return;
+      var selectedProj = orgProjects.find(function (p) { return p.project_id === selectedRepoProjectId; }) || null;
+      if (!selectedProj) {
+        detailEmpty.hidden = false;
+        detailBody.hidden = true;
+        return;
+      }
+      detailEmpty.hidden = true;
+      detailBody.hidden = false;
+
+      var st = projectStates.get(selectedProj.project_id) || {};
+      var capEntry = lastCapacities.find(function (c) { return c.project_id === selectedProj.project_id; });
+      var enrolledEntry = enrolledMetaList.find(function (e) { return e.project_id === selectedProj.project_id; });
+      var capacity = Number(capEntry && capEntry.capacity || 0);
+      var assigned = Number(capEntry && capEntry.assigned || 0);
+      var granted = st.backend_authorized === true;
+      var isActive = capacity >= 1 || (contributorOnlyMode && granted);
+      var mode = (capEntry && capEntry.assignment_mode) || (enrolledEntry && enrolledEntry.assignment_mode) || st.assignment_mode || "manual_admin_only";
+
+      var titleEl = byId("admin-repo-detail-title");
+      if (titleEl) titleEl.textContent = selectedProj.name || selectedProj.project_id;
+
+      var statusBadge = byId("admin-repo-detail-status");
+      if (statusBadge) {
+        statusBadge.className = "ds-badge " + (isActive ? "ds-badge-success" : "ds-badge-warning");
+        statusBadge.textContent = isActive ? "Active" : "Needs capacity";
+      }
+
+      var seatsEl = byId("admin-repo-detail-seats");
+      if (seatsEl) {
+        seatsEl.textContent = contributorOnlyMode
+          ? (granted ? "Contributor seat active" : "Seat pending")
+          : (billingReady && capEntry ? (assigned + " / " + capacity + " seats") : (billingReady ? "0 / 0 seats" : "No plan"));
+      }
+
+      var accessEl = byId("admin-repo-detail-your-access");
+      if (accessEl) {
+        accessEl.className = "access-pill " + (granted ? "is-granted" : "is-admin-only");
+        accessEl.textContent = granted ? "Contributor access" : "Admin only (no seat)";
+      }
+
+      var capacityStrip = byId("admin-repo-detail-capacity");
+      if (capacityStrip) {
+        if (capacity >= 1) {
+          capacityStrip.textContent = "Included shared capacity (" + capacity + (capacity === 1 ? " seat" : " seats") + "): " +
+            (capacity * 400).toLocaleString("en-US") + " MiB storage · " +
+            (capacity * 4).toLocaleString("en-US") + " GiB transfer · " +
+            (capacity * 400000).toLocaleString("en-US") + " writes · " +
+            (capacity * 800).toLocaleString("en-US") + " MiB write volume";
+        } else {
+          capacityStrip.textContent = "Included per contributor seat: 400 MiB storage · 4 GiB transfer · 400,000 writes · 800 MiB write volume";
+        }
+      }
+
+      var initCard = byId("admin-repo-init-card");
+      if (initCard) initCard.hidden = !isActive;
+
+      var needsCapCard = byId("admin-repo-needs-capacity-card");
+      if (needsCapCard) needsCapCard.hidden = isActive || contributorOnlyMode;
+
+      var signupHref = flowOk
+        ? flow.buildSignupHandoffUrl({
+            origin: siteOrigin(),
+            repo: selectedProj.name || selectedProj.project_id,
+            billing: (billingStateSnapshot && billingStateSnapshot.cadence) || "month",
+            source: "admin"
+          })
+        : "/signup/";
+      var detailSignupLink = byId("admin-repo-detail-signup-link");
+      if (detailSignupLink) {
+        detailSignupLink.href = signupHref;
+        detailSignupLink.hidden = contributorOnlyMode;
+      }
+      var addCapLink = byId("admin-repo-add-capacity-link");
+      if (addCapLink) addCapLink.href = signupHref;
+
+      var contribSection = byId("admin-repo-contributors-section");
+      if (contribSection) contribSection.hidden = contributorOnlyMode;
+      var policySection = byId("admin-repo-policy-section");
+      if (policySection) policySection.hidden = contributorOnlyMode;
+      var enrollDisc = byId("admin-enroll-disclosure");
+      if (enrollDisc) enrollDisc.hidden = contributorOnlyMode;
+      var secondaryGroup = byId("admin-repos-secondary-group");
+      if (secondaryGroup) secondaryGroup.hidden = contributorOnlyMode;
+
+      var assignedList = byId("admin-repo-assigned-list");
+      if (assignedList && typeof assignedList.replaceChildren === "function") {
+        assignedList.replaceChildren();
+        var roster = capEntry && Array.isArray(capEntry.assignments) ? capEntry.assignments : [];
+        for (var rIdx = 0; rIdx < roster.length; rIdx++) {
+          (function (assignment) {
+            var li = doc.createElement("li");
+            var matchedMem = orgMembersCache.find(function (m) { return m.account_id === assignment.account_id; });
+            var label = doc.createElement("span");
+            label.className = "ds-mono";
+            label.textContent = matchedMem ? memberDisplayName(matchedMem) : String(assignment.account_id || "").slice(0, 8);
+            var pill = doc.createElement("span");
+            pill.className = "access-pill is-granted";
+            pill.textContent = "Assigned seat";
+            li.appendChild(label);
+            li.appendChild(pill);
+            if (!contributorOnlyMode && activeOrg) {
+              var revokeBtn = doc.createElement("button");
+              revokeBtn.type = "button";
+              revokeBtn.className = "admin-btn-sm admin-btn-danger";
+              revokeBtn.textContent = "Revoke";
+              revokeBtn.onclick = withOrgLock(async function (ctx) {
+                var ok = await requestConfirm("Revoke repository seat", "Remove contributor access on " + (selectedProj.name || selectedProj.project_id) + "?");
+                if (!ok) return;
+                await edgePost("billing-manage", {
+                  action: "revoke",
+                  organization_id: ctx.orgId,
+                  project_id: selectedProj.project_id,
+                  account_id: assignment.account_id
+                }, orgReqOpts(ctx));
+                if (!isActiveContext(ctx)) return;
+                await loadBillingSection(ctx);
+                await loadOrganizationProjects(ctx);
+              });
+              li.appendChild(revokeBtn);
+            }
+            assignedList.appendChild(li);
+          })(roster[rIdx]);
+        }
+      }
+
+      var contributorSelect = byId("admin-contributor-project");
+      if (contributorSelect && contributorSelect.value !== selectedProj.project_id) {
+        contributorSelect.value = selectedProj.project_id;
+      }
+      var policyProjSelect = byId("admin-policy-project-select");
+      if (policyProjSelect && policyProjSelect.value !== selectedProj.project_id) {
+        policyProjSelect.value = selectedProj.project_id;
+      }
+      var policyModeSelect = byId("admin-policy-mode-select");
+      if (policyModeSelect) {
+        policyModeSelect.value = mode;
+      }
+      var assignSelect = byId("admin-assign-project-select");
+      if (assignSelect && assignSelect.value !== selectedProj.project_id) {
+        assignSelect.value = selectedProj.project_id;
+      }
+      var bindProjSelect = byId("admin-bind-project-select");
+      if (bindProjSelect && bindProjSelect.value !== selectedProj.project_id) {
+        bindProjSelect.value = selectedProj.project_id;
+      }
+    }
+
+    function selectRepository(projectId, triggerReload) {
+      if (!projectId) return;
+      selectedRepoProjectId = projectId;
+      renderRepositoryDetailPane();
+      if (triggerReload && activeOrg && !contributorOnlyMode && currentUser && session) {
+        var ctx = {
+          sessionEpoch: sessionEpoch,
+          generation: renderGeneration,
+          signal: orgAbortController ? orgAbortController.signal : null,
+          cloudOrgId: activeOrg.cloud_org_id,
+          orgId: activeOrg.id,
+          actor: currentUser.id,
+          bearer: session.access_token
+        };
+        loadContributorApprovals(ctx).catch(function () {});
+      }
+    }
+
     function renderRepositoriesSection() {
       var tbody = byId("admin-repos-list");
       var emptyNote = byId("admin-repos-empty");
@@ -1465,6 +1695,7 @@
         }) || orgProjects[0];
         settingsName.value = selectedProj ? (selectedProj.name || "") : "";
       }
+      renderRepositoryDetailPane();
       renderOverviewSection();
     }
 
@@ -2591,12 +2822,65 @@
       renderRepositoriesSection();
     }
 
+    function setConsoleRoleVisibility(isContributorOnly) {
+      var adminOnlyTabIds = [
+        "tab-btn-overview", "tab-btn-people", "tab-btn-billing", "tab-btn-usage", "tab-btn-settings"
+      ];
+      for (var i = 0; i < adminOnlyTabIds.length; i++) {
+        var tabBtn = byId(adminOnlyTabIds[i]);
+        if (tabBtn) tabBtn.hidden = isContributorOnly;
+      }
+      var addRepoLink = byId("add-repo-link");
+      if (addRepoLink) addRepoLink.hidden = isContributorOnly;
+      var ovAddLink = byId("overview-add-repo-link");
+      if (ovAddLink) ovAddLink.hidden = isContributorOnly;
+      var orgSwitcher = byId("admin-org-switcher-wrap");
+      if (orgSwitcher && isContributorOnly) orgSwitcher.hidden = true;
+    }
+
+    function activateContributorView(accountData) {
+      resetOrgAbortController();
+      renderGeneration++;
+      clearWorkspaceUi();
+      activeOrg = null;
+      contributorOnlyMode = true;
+      renderAccountBar();
+      setConsoleRoleVisibility(true);
+
+      var heading = byId("admin-heading");
+      if (heading) heading.textContent = "Your repositories";
+      var rawProjects = Array.isArray(accountData.projects) ? accountData.projects : [];
+      orgProjects = rawProjects.map(function (p) {
+        return {
+          project_id: p.project_id,
+          name: p.name || p.project_name || p.project_id,
+          organization_id: p.organization_id || null
+        };
+      });
+      projectStates.clear();
+      for (var i = 0; i < rawProjects.length; i++) {
+        projectStates.set(rawProjects[i].project_id, {
+          backend_authorized: rawProjects[i].backend_authorized !== false
+        });
+      }
+
+      var deniedPanel = byId("admin-denied-panel");
+      if (deniedPanel) deniedPanel.hidden = true;
+      var workspace = byId("admin-workspace");
+      if (workspace) workspace.hidden = false;
+      selectTab("repositories");
+      renderRepositoriesSection();
+      setStatus("", false);
+    }
+
     async function activateOrganization(orgObj, expectedSessionEpoch) {
       var mySessionEpoch = typeof expectedSessionEpoch === "number" ? expectedSessionEpoch : sessionEpoch;
       if (mySessionEpoch !== sessionEpoch || !currentUser || !session) return;
       resetOrgAbortController();
       var myGen = ++renderGeneration;
       clearWorkspaceUi();
+      contributorOnlyMode = false;
+      setConsoleRoleVisibility(false);
       activeOrg = orgObj;
       renderAccountBar();
 
@@ -2762,6 +3046,16 @@
       }
 
       if (!adminOrgs.length) {
+        var verifiedMemberOrgs = Array.isArray(result.organizations)
+          ? result.organizations.filter(function (o) {
+              return o && typeof o === "object" && o.id && !(flow.isObsoleteBootstrapOrgId && flow.isObsoleteBootstrapOrgId(o.id)) && o.scm_provider;
+            })
+          : [];
+        var accessibleProjects = Array.isArray(result.projects) ? result.projects : [];
+        if (verifiedMemberOrgs.length > 0 && accessibleProjects.length > 0) {
+          activateContributorView(result);
+          return;
+        }
         showDeniedPanel(
           "No organizations yet",
           "No organizations yet",
@@ -3775,6 +4069,26 @@
         usageRefreshBtn.onclick = withOrgLock(async function (ctx) {
           await loadResourceLimits(ctx);
         });
+      }
+
+      var repoInitCopyBtn = byId("admin-repo-init-copy-btn");
+      if (repoInitCopyBtn) {
+        repoInitCopyBtn.onclick = function () {
+          var snippet = "initialize decapod backend cloud";
+          var markCopied = function () {
+            repoInitCopyBtn.textContent = "Copied ✓";
+            if (repoInitCopyBtn.classList) repoInitCopyBtn.classList.add("is-copied");
+            setTimeout(function () {
+              repoInitCopyBtn.textContent = "Copy";
+              if (repoInitCopyBtn.classList) repoInitCopyBtn.classList.remove("is-copied");
+            }, 2000);
+          };
+          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            navigator.clipboard.writeText(snippet).then(markCopied, function () {});
+          } else {
+            markCopied();
+          }
+        };
       }
     }
 

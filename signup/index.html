@@ -328,15 +328,21 @@
         </div>
       </div>
 
-      <div class="cli-resume-box" style="margin-top:18px">
-        <strong>Continue in Decapod CLI</strong>
-        <p id="ready-cli-instruction">Return to your terminal. Any waiting <code class="ds-mono">decapod init --backend cloud</code> session resumes automatically for this repository with no manual Admin setup.</p>
-        <pre class="ds-mono"><code>decapod cloud status</code></pre>
+      <div class="cli-resume-box ready-init-card" id="ready-init-snippet-box" style="margin-top:18px">
+        <div class="ready-init-header">
+          <strong>Connect your repository</strong>
+          <span class="ready-init-hint">Paste this prompt into your coding agent inside this repository</span>
+        </div>
+        <div class="terminal-snippet-row">
+          <pre class="ds-mono"><code id="ready-init-code">initialize decapod backend cloud</code></pre>
+          <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm snippet-copy-btn" id="ready-copy-init-btn" aria-label="Copy initialize decapod backend cloud">Copy</button>
+        </div>
+        <p id="ready-cli-instruction" style="margin-top:10px;margin-bottom:0">Return to your terminal. Any waiting <code class="ds-mono">decapod init --backend cloud</code> session resumes automatically for this repository with no manual Admin setup.</p>
       </div>
 
       <div class="signup-actions" style="margin-top:18px">
         <button type="button" class="ds-btn ds-btn-primary" id="ready-billing-portal-btn" hidden>Manage billing &amp; receipts ↗</button>
-        <a class="ds-btn ds-btn-secondary" id="ready-admin-link" href="/admin/">Open Organization Admin</a>
+        <a class="ds-btn ds-btn-secondary" id="ready-admin-link" href="/cloud/admin/">Open Decapod Cloud Console</a>
         <button type="button" class="ds-btn ds-btn-ghost" id="ready-another-btn">Configure more repositories</button>
       </div>
       <p class="ds-hint" id="ready-portal-note" role="status" hidden></p>

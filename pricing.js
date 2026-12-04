@@ -387,9 +387,13 @@
       activeProfile
     );
 
+    const hasSession = Boolean(activeProfile && readExistingSession(activeProfile.projectOrigin));
     if (cloudBtn) {
       cloudBtn.disabled = !enabled;
-      setButtonLabel(cloudBtn, payInFlight ? "Continuing to Cloud…" : "Sign in with GitHub");
+      setButtonLabel(
+        cloudBtn,
+        payInFlight ? "Continuing to Cloud…" : (hasSession ? "Open Decapod Cloud Console" : "Sign in with GitHub")
+      );
     }
     if (previewBtn) {
       previewBtn.disabled = !enabled;
