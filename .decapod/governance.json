@@ -100,6 +100,11 @@
       "id": "projection-VALIDATION.md",
       "summary": "Refresh renderer provenance records in VALIDATION.md",
       "input_digest": "sha256:870af1c526215422cdc92b2f45bf795f59b4f66c3b12aad376e31b650fad0c8b"
+    },
+    {
+      "id": "final",
+      "summary": "Bind the exact renderer publication review",
+      "input_digest": "sha256:dcb936974b682716c651abd6744ad4752d6b1a13f9f6a75c2eb8370d39e8d6da"
     }
   ],
   "intents": {
@@ -139,6 +144,29 @@
         "Test portable label and asset paths, synthetic prohibited repository locators with escaped and literal slash, the current public inventory and the verifier source itself."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The published interface and authority boundaries are the same. The test checks the complete browser text inventory for portable source locators.",
+          "reviewed_code_fingerprint": "3f6f8e9c2530d5b78a17543b8514a2b98c803506ed6a0bf5f5a7ba10382e86f9",
+          "spec_material_hash": "1238eb6cd8fa617eeacbddc476c7d129c87e4ba424a1075705d1ece049f1de08"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The published interface and authority boundaries are the same. The test checks the complete browser text inventory for portable source locators.",
+          "reviewed_code_fingerprint": "3f6f8e9c2530d5b78a17543b8514a2b98c803506ed6a0bf5f5a7ba10382e86f9",
+          "spec_material_hash": "39608e49bb408757a171a38f9d792d186e69aeeda3df594b971404473b0fbeae"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The published interface and authority boundaries are the same. The test checks the complete browser text inventory for portable source locators.",
+          "reviewed_code_fingerprint": "3f6f8e9c2530d5b78a17543b8514a2b98c803506ed6a0bf5f5a7ba10382e86f9",
+          "spec_material_hash": "d7e06774f4e10e8c530a83e868f1833cbb3f97efb922c94cf643740d3c3b0bb6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Keep renderer publication checks source neutral",
@@ -147,7 +175,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796390256Z"
+      "updated_at": "1796390327Z"
     },
     "trajectory": {
       "active_boundaries": [
