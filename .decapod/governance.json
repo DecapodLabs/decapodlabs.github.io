@@ -55,6 +55,11 @@
       "id": "thesis-site-interface",
       "summary": "Document the restored Thesis route",
       "input_digest": "sha256:38b9bbcbc2a2709e7cd58c41dfaf3e604f0615f1aba7d5c680b82864ef9df59f"
+    },
+    {
+      "id": "thesis-projection-.manifest.json",
+      "summary": "Refresh Thesis guidance in .manifest.json",
+      "input_digest": "sha256:20c616accfe27a3289b18f6cedf85bb00544f7e2d210254dd2820584297215a7"
     }
   ],
   "intents": {
@@ -98,6 +103,29 @@
         "Check the canonical homepage fragment, four essay links and their order, native repository validation, an actual Pages deployment, and the served homepage and product page bytes."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Review the exact static navigation and responsive layout while keeping the current research and publication boundary.",
+          "reviewed_code_fingerprint": "8e550001ca802acf6c84eaccbef6938caa1c5f591fe0e2689161f434116e280e",
+          "spec_material_hash": "9cffefb0c3b04abe158cf9423d33846a0e6a0dd83508d13cc9bd72c76eacd633"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Review the exact static navigation and responsive layout while keeping the current research and publication boundary.",
+          "reviewed_code_fingerprint": "8e550001ca802acf6c84eaccbef6938caa1c5f591fe0e2689161f434116e280e",
+          "spec_material_hash": "8ede7f3bfd84654d92dda4d32691b34aea6efdb8b66fe7d6311d4c9f40500ead"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Review the exact static navigation and responsive layout while keeping the current research and publication boundary.",
+          "reviewed_code_fingerprint": "8e550001ca802acf6c84eaccbef6938caa1c5f591fe0e2689161f434116e280e",
+          "spec_material_hash": "eeaf282a74bc9fb1fb07b0c6d2543b214158df5607c7f1a6f1ac03ef7b5ad0a8"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Restore the Thesis essay grid and homepage fragment",
@@ -106,7 +134,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796380847Z"
+      "updated_at": "1796380919Z"
     },
     "trajectory": {
       "active_boundaries": [
