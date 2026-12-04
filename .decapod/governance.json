@@ -55,6 +55,11 @@
       "id": "docs",
       "summary": "Document portable renderer publication verification",
       "input_digest": "sha256:f12f78408f88a3e7ccd2d0e9a3a881cada7d1d7ebd425c998c20a9f2362326d7"
+    },
+    {
+      "id": "projection-.manifest.json",
+      "summary": "Refresh renderer provenance records in .manifest.json",
+      "input_digest": "sha256:8cc714124b6920f48f430aa6f456c351fb2eb1ea151a489774eb0cec52ddfac6"
     }
   ],
   "intents": {
