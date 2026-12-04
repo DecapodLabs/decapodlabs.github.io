@@ -2247,11 +2247,12 @@
       }
 
       var merged = new Map();
-      var orgProjects = (accountSnapshot && Array.isArray(accountSnapshot.projects))
-        ? accountSnapshot.projects.filter(function (p) {
-            return p && (String(p.organization_id || p.organization || "").toLowerCase() === String(orgId).toLowerCase());
-          })
-        : [];
+      var rawAccountProjects = (accountSnapshot && Array.isArray(accountSnapshot.project_details) && accountSnapshot.project_details.length)
+        ? accountSnapshot.project_details
+        : ((accountSnapshot && Array.isArray(accountSnapshot.projects)) ? accountSnapshot.projects : []);
+      var orgProjects = rawAccountProjects.filter(function (p) {
+        return p && (String(p.organization_id || p.organization || "").toLowerCase() === String(orgId).toLowerCase());
+      });
       var isOrgProj = function (pid) {
         if (!orgProjects.length) return true;
         return orgProjects.some(function (p) { return String(p.project_id || "").toLowerCase() === String(pid).toLowerCase(); });

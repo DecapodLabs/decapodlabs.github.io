@@ -1,5 +1,12 @@
 # Interfaces
 
+## Admin Freshness Honesty & Scheduled Operational Verification Interfaces (`20261204-cloud-entry-scope`, `propodus@119d2270`)
+
+- **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`)**: Consumes server-supplied `reconciled_at`, `measurement_age_seconds`, `freshness`, and `measurement_coverage` (`repositories_funded`, `repositories_reconciled`) via `formatMeasurementAge`, `isUsageSnapshotIncomplete`, `isUsageSnapshotStale`, and `deriveUsageObservation` to surface `unmeasured`, `partial_coverage`, and `stale` usage states transparently.
+- **`GET /metrics/` (`metrics/index.html`, `metrics/metrics.js`)**: Renders the Scheduled Operational Verification panel displaying `schedule_status`, `missed_executions`, `runs_last_24h`, `failed_runs_last_24h`, `usage_reconciliation_freshness`, `billing_reconciliation` lag/gate/drift, recent run table, and recovery commands with SHA-256 cache-busted `metrics.js?v=a7697f0c...`.
+- **`GET /signup/` (`signup/signup.js`)**: Reads `accountSnapshot.project_details` with fallback to `accountSnapshot.projects` for CLI/API response compatibility.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261204-cloud-entry-scope"`, `source_revision: "119d22701d63991f1223dccc76e05d78542971ff"`, `source_clean: true`, and exact SHA-256 digests for all 23 files.
+
 ## Darkmatter v2.1 Console & Operations Hub Interfaces (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
 
 - **`GET /cloud/admin/` (`cloud/admin/index.html`) and `GET /admin/` (`admin/index.html`)**: Byte-identical Darkmatter v2.1 Cloud Console loading `/admin/darkmatter-ui.css?v=20261204-darkmatter-v2-console` and `/admin/darkmatter-ui.js?v=20261204-darkmatter-v2-console` into `#admin-darkmatter-mount` (`#tab-btn-darkmatter`, `#tab-panel-darkmatter`), exposing the topbar Light/Dark appearance toggle (`#admin-theme-toggle-btn`, `#admin-theme-toggle-label`), consolidated Settings shell (`#admin-open-settings-btn`, `#admin-settings-view`, `#admin-back-to-darkmatter-btn`, `#tab-btn-preferences`, `#tab-btn-repositories`, `#tab-btn-billing`, `#tab-btn-settings`), authorized-only repository selector with Organization Horizon scope, `No seats` status (`#admin-repo-detail-status`), inline `Drop repository` (`#admin-drop-repo-btn`), and inline `+ Add user` / `+ Add repository` modals (`#admin-expansion-modal`). Superseded `admin/cockpit-ui.css` and `admin/cockpit-ui.js` are removed.
@@ -220,7 +227,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `434b8d44a9a49a8a89c45ddaebbf9032076a7194df05c7764180efb0dd12c0bb`
+- Repository signal fingerprint: `44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

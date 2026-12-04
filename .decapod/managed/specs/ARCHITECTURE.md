@@ -1,5 +1,9 @@
 # Architecture
 
+## Admin Freshness Honesty & Scheduled Operational Verification Distribution (`20261204-cloud-entry-scope`, `propodus@119d2270`)
+
+`cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@119d22701d63991f1223dccc76e05d78542971ff` (`asset_release: "20261204-cloud-entry-scope"`, `source_clean: true`), refreshing `admin/admin.js` (measurement age and coverage honesty via `formatMeasurementAge`, `isUsageSnapshotIncomplete`, `reconciled_at`, and `measurement_coverage`), `metrics/metrics.js` and `metrics/index.html` (Scheduled Operational Verification panel reporting schedule status, missed runs, usage reconciliation freshness, and billing reconciliation lag under SHA-256 query versioning), and `signup/signup.js` (`accountSnapshot.project_details` compatibility fallback) while keeping all metering, scheduled verification runs, and authorization strictly server-side.
+
 ## Darkmatter v2.1 Cloud Console & Operations Hub Distribution (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
 
 `cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (`asset_release: "20261204-darkmatter-v2-console"`, `source_clean: true`), replacing superseded `admin/cockpit-ui.css` and `admin/cockpit-ui.js` with `admin/darkmatter-ui.css` and `admin/darkmatter-ui.js` mounted inside `#admin-darkmatter-mount` under `/cloud/admin/` and its byte-identical `/admin/` alias. The console splits into the primary fullscreen Darkmatter observatory (`#tab-panel-darkmatter`) with authorized-only repository selector, Organization Horizon scope, and Light/Dark appearance toggle (`#admin-theme-toggle-btn`), plus the consolidated Settings shell (`#admin-settings-view`) separating Personal Preferences (`#tab-btn-preferences`) from admin-only Management (`#tab-btn-repositories`, `#tab-btn-billing`, `#tab-btn-settings`). `/metrics/` ships the `#491` Operations Hub presentation (`metrics/index.html`, `metrics/metrics.css`, `metrics/metrics.js`) while keeping authentication, observatory reads, seat/repository mutations, and operations telemetry authorization strictly server-side.
@@ -179,7 +183,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `434b8d44a9a49a8a89c45ddaebbf9032076a7194df05c7764180efb0dd12c0bb`
+- Repository signal fingerprint: `44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

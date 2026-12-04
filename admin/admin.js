@@ -60,12 +60,38 @@
     return false;
   }
 
+  function formatMeasurementAge(ageSeconds) {
+    var sec = Number(ageSeconds);
+    if (!Number.isFinite(sec) || sec < 0) return "recently";
+    if (sec < 60) return "<1m ago";
+    if (sec < 3600) return Math.floor(sec / 60) + "m ago";
+    if (sec < 86400) return Math.floor(sec / 3600) + "h ago";
+    return Math.floor(sec / 86400) + "d ago";
+  }
+
+  function isUsageSnapshotIncomplete(snap) {
+    if (!snap || typeof snap !== "object") return false;
+    if (typeof snap.freshness === "string" && snap.freshness.toLowerCase() === "unmeasured") return true;
+    var cov = snap.measurement_coverage;
+    if (cov && typeof cov === "object" && !Array.isArray(cov)) {
+      var funded = Number(cov.repositories_funded);
+      var reconciled = Number(cov.repositories_reconciled);
+      if (Number.isFinite(funded) && funded > 0 && Number.isFinite(reconciled) && reconciled < funded) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function isUsageSnapshotStale(snap, currentNowSec) {
     if (!snap || typeof snap !== "object") return false;
     if (snap.stale === true || snap.is_stale === true) return true;
     if (typeof snap.freshness === "string" && snap.freshness.toLowerCase() === "stale") return true;
+    if (Number.isFinite(Number(snap.measurement_age_seconds)) && Number(snap.measurement_age_seconds) > USAGE_STALE_SECONDS) return true;
     if (Number.isFinite(Number(snap.age_seconds)) && Number(snap.age_seconds) > USAGE_STALE_SECONDS) return true;
-    var rawTs = typeof snap.observed_at === "string" ? snap.observed_at : (typeof snap.updated_at === "string" ? snap.updated_at : null);
+    var rawTs = typeof snap.reconciled_at === "string"
+      ? snap.reconciled_at
+      : (typeof snap.observed_at === "string" ? snap.observed_at : (typeof snap.updated_at === "string" ? snap.updated_at : null));
     if (rawTs) {
       var parsedMs = Date.parse(rawTs);
       if (Number.isFinite(parsedMs) && ((currentNowSec * 1000) - parsedMs) > (USAGE_STALE_SECONDS * 1000)) {
@@ -76,6 +102,15 @@
   }
 
   function deriveUsageObservation(ctx, snap, error, currentNowSec) {
+    var nowUnix = typeof currentNowSec === "number" ? currentNowSec : Math.floor(Date.now() / 1000);
+    var reconciledAt = snap && typeof snap.reconciled_at === "string" && snap.reconciled_at ? snap.reconciled_at : null;
+    var ageSeconds = null;
+    if (snap && Number.isFinite(Number(snap.measurement_age_seconds))) {
+      ageSeconds = Number(snap.measurement_age_seconds);
+    } else if (reconciledAt) {
+      var recMs = Date.parse(reconciledAt);
+      if (Number.isFinite(recMs)) ageSeconds = Math.max(0, Math.floor(((nowUnix * 1000) - recMs) / 1000));
+    }
     var base = {
       orgId: ctx && ctx.cloudOrgId ? ctx.cloudOrgId : null,
       sessionEpoch: ctx && typeof ctx.sessionEpoch === "number" ? ctx.sessionEpoch : 0,
@@ -84,6 +119,12 @@
       breachedCount: 0,
       activeAlertsCount: 0,
       observedAt: snap && (snap.observed_at || snap.updated_at) ? (snap.observed_at || snap.updated_at) : null,
+      reconciledAt: reconciledAt,
+      measurementAgeSeconds: ageSeconds,
+      freshness: snap && typeof snap.freshness === "string" ? snap.freshness.toLowerCase() : null,
+      measurementCoverage: snap && snap.measurement_coverage && typeof snap.measurement_coverage === "object" && !Array.isArray(snap.measurement_coverage)
+        ? snap.measurement_coverage
+        : null,
       correlationId: error && typeof error.correlationId === "string" ? error.correlationId : null
     };
     if (error) {
@@ -111,7 +152,13 @@
     base.breachedCount = breachedMetrics.length;
     base.activeAlertsCount = activeAlerts.length;
 
-    if (isUsageSnapshotStale(snap, typeof currentNowSec === "number" ? currentNowSec : Math.floor(Date.now() / 1000))) {
+    if (isUsageSnapshotIncomplete(snap)) {
+      var incReason = (typeof snap.freshness === "string" && snap.freshness.toLowerCase() === "unmeasured")
+        ? "unmeasured"
+        : "partial_coverage";
+      return Object.assign(base, { state: "incomplete", reason: incReason });
+    }
+    if (isUsageSnapshotStale(snap, nowUnix)) {
       return Object.assign(base, { state: "stale", reason: "stale" });
     }
     if (activeAlerts.length > 0 || breachedMetrics.length > 0) {
@@ -1627,7 +1674,15 @@
         if (usageValEl) usageValEl.textContent = "Healthy";
         applyKpiTone(usageValEl, "is-healthy");
         if (usageMetaEl) {
-          usageMetaEl.textContent = "All " + obs.measuredCount + " measured metrics within included limits";
+          usageMetaEl.textContent = obs.reconciledAt
+            ? ("All " + obs.measuredCount + " measured metrics within included limits · Reconciled " + formatMeasurementAge(obs.measurementAgeSeconds))
+            : ("All " + obs.measuredCount + " measured metrics within included limits");
+        }
+      } else if (obs.state === "incomplete") {
+        if (usageValEl) usageValEl.textContent = "Incomplete";
+        applyKpiTone(usageValEl, "is-warning");
+        if (usageMetaEl) {
+          usageMetaEl.textContent = "Usage accounting has not yet reconciled all funded repositories. Refresh in Usage.";
         }
       } else if (obs.state === "action_needed") {
         if (activeAlerts.length > 0) {
@@ -2301,7 +2356,12 @@
         badge.className = "ds-badge";
         if (obs.state === "measured_healthy") {
           badge.classList.add("ds-badge-success");
-          badge.textContent = "Healthy · " + obs.measuredCount + " measured";
+          badge.textContent = obs.reconciledAt
+            ? ("Healthy · Reconciled " + formatMeasurementAge(obs.measurementAgeSeconds))
+            : ("Healthy · " + obs.measuredCount + " measured");
+        } else if (obs.state === "incomplete") {
+          badge.classList.add("ds-badge-warning");
+          badge.textContent = "Incomplete telemetry";
         } else if (obs.state === "action_needed") {
           badge.classList.add("ds-badge-warning");
           badge.textContent = obs.activeAlertsCount > 0
@@ -2320,7 +2380,16 @@
         }
       }
       if (emptyNote) {
-        if (obs.state === "unavailable") {
+        if (obs.state === "incomplete") {
+          emptyNote.hidden = false;
+          if (obs.reason === "partial_coverage" && obs.measurementCoverage) {
+            emptyNote.textContent = "Usage accounting is partial (" +
+              obs.measurementCoverage.repositories_reconciled + " of " +
+              obs.measurementCoverage.repositories_funded + " funded repositories reconciled). Select Refresh usage to check again.";
+          } else {
+            emptyNote.textContent = "Usage accounting has not yet been reconciled for this organization. Select Refresh usage to check again.";
+          }
+        } else if (obs.state === "unavailable") {
           emptyNote.hidden = false;
           if (obs.reason === "empty_metrics") {
             emptyNote.textContent = "No measured usage metrics have been reported for this organization yet.";
@@ -2342,6 +2411,8 @@
       if (alertsEmpty) {
         if (obs.state === "unavailable" && obs.reason !== "empty_metrics") {
           alertsEmpty.textContent = "Usage alerts cannot be verified while telemetry is unavailable.";
+        } else if (obs.state === "incomplete") {
+          alertsEmpty.textContent = "Usage accounting is incomplete. Refresh usage once all funded repositories are reconciled.";
         } else if (obs.state === "stale") {
           alertsEmpty.textContent = "Usage metrics are stale. Refresh usage to verify alert status.";
         } else if (obs.state === "action_needed" && obs.activeAlertsCount === 0 && obs.breachedCount > 0) {
@@ -2449,6 +2520,36 @@
             card.appendChild(row);
           }
           cardsEl.appendChild(card);
+        }
+        var repoMeters = Array.isArray(snap.repositories) ? snap.repositories : [];
+        if (repoMeters.length > 0) {
+          var repoCard = doc.createElement("section");
+          repoCard.className = "admin-resource-card";
+          repoCard.setAttribute("data-testid", "admin-repo-usage-breakdown");
+          var repoHeading = doc.createElement("h3");
+          repoHeading.textContent = "Per-repository usage (" + repoMeters.length + ")";
+          repoCard.appendChild(repoHeading);
+          for (var r = 0; r < repoMeters.length; r++) {
+            var rm = repoMeters[r];
+            if (!rm || typeof rm !== "object") continue;
+            var repoRow = doc.createElement("div");
+            repoRow.className = "usage-metric-row";
+            var repoHead = doc.createElement("div");
+            repoHead.className = "usage-metric-head";
+            var repoName = doc.createElement("span");
+            repoName.textContent = String(rm.project_id || "repository");
+            var repoStats = doc.createElement("span");
+            repoStats.textContent =
+              formatMetricValue(Number(rm.retained_bytes || 0), "bytes") + " retained · " +
+              String(Number(rm.write_ops || 0)) + " writes · " +
+              formatMetricValue(Number(rm.read_egress_bytes || 0), "bytes") + " egress" +
+              (rm.reconciled_at ? "" : " · pending reconciliation");
+            repoHead.appendChild(repoName);
+            repoHead.appendChild(repoStats);
+            repoRow.appendChild(repoHead);
+            repoCard.appendChild(repoRow);
+          }
+          cardsEl.appendChild(repoCard);
         }
       }
 
@@ -3430,7 +3531,9 @@
       var hasDarkmatterSurface = Boolean(byId("admin-darkmatter-mount") && darkmatterApi);
       var heading = byId("admin-heading");
       if (heading) heading.textContent = hasDarkmatterSurface ? "Darkmatter" : "Your repositories";
-      var rawProjects = Array.isArray(accountData.projects) ? accountData.projects : [];
+      var rawProjects = Array.isArray(accountData.project_details) && accountData.project_details.length
+        ? accountData.project_details
+        : (Array.isArray(accountData.projects) ? accountData.projects : []);
       orgProjects = rawProjects.map(function (p) {
         return {
           project_id: p.project_id,
@@ -3442,7 +3545,8 @@
       for (var i = 0; i < rawProjects.length; i++) {
         projectStates.set(rawProjects[i].project_id, {
           backend_authorized: rawProjects[i].backend_authorized !== false,
-          darkmatter_authorized: rawProjects[i].backend_authorized === true
+          darkmatter_authorized: rawProjects[i].backend_authorized === true,
+          seat_assigned: Boolean(rawProjects[i].seat_assigned)
         });
       }
 
