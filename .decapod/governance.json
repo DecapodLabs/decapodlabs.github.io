@@ -110,6 +110,11 @@
       "id": "admin-browser-site-verification",
       "summary": "Bind website provenance to the Cloud browser release",
       "input_digest": "sha256:df0dbf08ded7f8ba773a5a9dd9e9577de27d0409d540d7d972fdecfbed31c9cf"
+    },
+    {
+      "id": "cloud-usage-site-interface",
+      "summary": "Document the published contributor admission disposition",
+      "input_digest": "sha256:bb3477b94b0845b3f308724422ffe4d49aa78e8f476db11e07401d58cefb9900"
     }
   ],
   "intents": {

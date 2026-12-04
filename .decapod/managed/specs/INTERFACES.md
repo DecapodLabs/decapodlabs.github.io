@@ -240,3 +240,7 @@ The generated Admin browser code preserves the canonical or compatibility page f
 ## Verified Cloud usage and readiness
 
 Admin presents usage health only for valid measured counts and verified limits. Temporary organization unavailability remains a distinct, customer-safe state.
+
+## Verified contributor admission visibility
+
+The scoped contributor evidence panel shows current proof applicability and kernel admission as separate facts.
