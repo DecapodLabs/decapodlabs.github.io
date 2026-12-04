@@ -937,6 +937,187 @@
     return Math.min(deltaSec, 3600);
   }
 
+  function extractRetryAfterSeconds(err) {
+    if (!err || typeof err !== "object") return null;
+    if (Number.isSafeInteger(err.retryAfterSec) && err.retryAfterSec > 0) {
+      return Math.min(err.retryAfterSec, 3600);
+    }
+    if (Number.isSafeInteger(err.retryAfterMs) && err.retryAfterMs > 0) {
+      return Math.min(Math.ceil(err.retryAfterMs / 1000), 3600);
+    }
+    var rec = err.recovery && typeof err.recovery === "object" ? err.recovery : null;
+    if (rec && Number.isSafeInteger(rec.retry_after_seconds) && rec.retry_after_seconds > 0) {
+      return Math.min(rec.retry_after_seconds, 3600);
+    }
+    return null;
+  }
+
+  function computeRetryDelayMs(err, baseMs, maxMs) {
+    var floor = Number.isSafeInteger(baseMs) && baseMs >= 0 ? baseMs : 2500;
+    var cap = Number.isSafeInteger(maxMs) && maxMs >= floor ? maxMs : 15000;
+    var sec = extractRetryAfterSeconds(err);
+    if (sec && sec > 0) {
+      return Math.max(floor, Math.min(sec * 1000, cap));
+    }
+    return floor;
+  }
+
+  function classifyCustomerTransition(errorOrPayload, options) {
+    var opts = options || {};
+    var afterSubmit = opts.afterSubmit === true;
+    var rawCode = "";
+    var httpStatus = 0;
+    var recovery = null;
+    var isNetworkDrop = false;
+    if (typeof errorOrPayload === "string") {
+      rawCode = errorOrPayload.trim().toLowerCase();
+    } else if (errorOrPayload && typeof errorOrPayload === "object") {
+      rawCode = String(
+        (errorOrPayload.error && errorOrPayload.error.code) ||
+        errorOrPayload.code ||
+        errorOrPayload.message ||
+        errorOrPayload.status ||
+        ""
+      ).trim().toLowerCase();
+      httpStatus = Number.isSafeInteger(errorOrPayload.status) ? errorOrPayload.status : 0;
+      recovery = errorOrPayload.recovery || (errorOrPayload.error && errorOrPayload.error.recovery) || null;
+      isNetworkDrop = errorOrPayload.isNetworkDrop === true;
+    }
+    var retryAfterSec = extractRetryAfterSeconds(errorOrPayload);
+    var waitNote = retryAfterSec
+      ? (" Wait " + retryAfterSec + (retryAfterSec === 1 ? " second" : " seconds") + " before retrying.")
+      : " Wait a moment before retrying.";
+
+    if (
+      rawCode === "quota_exceeded" ||
+      rawCode === "capacity_exceeded" ||
+      rawCode === "repository_capacity_exhausted" ||
+      rawCode === "seat_limit" ||
+      rawCode === "seat_limit_reached" ||
+      rawCode === "overage_cap_exhausted"
+    ) {
+      return {
+        kind: "capacity_limit",
+        code: rawCode,
+        title: "Capacity limit reached",
+        message: "Your organization reached its current capacity or seat limit. Review usage or add seats to continue.",
+        retryable: false,
+        retryAfterSec: null,
+        allowDuplicateSubmit: false,
+        preserveUsageView: true,
+        preserveCheckoutContinuation: false,
+        requiresRefreshReconcile: false
+      };
+    }
+
+    if (
+      rawCode === "order_pending" ||
+      rawCode === "quote_confirmation_required" ||
+      rawCode === "pending_fulfillment" ||
+      rawCode === "payment_pending" ||
+      rawCode === "billing_amendment_pending"
+    ) {
+      return {
+        kind: "payment_pending",
+        code: rawCode,
+        title: "Payment confirmation pending",
+        message: "A subscription update is already awaiting payment confirmation. Refresh status instead of starting another checkout.",
+        retryable: true,
+        retryAfterSec: retryAfterSec,
+        allowDuplicateSubmit: false,
+        preserveUsageView: true,
+        preserveCheckoutContinuation: true,
+        requiresRefreshReconcile: true
+      };
+    }
+
+    if (
+      rawCode === "placement_not_ready" ||
+      rawCode === "placement_generation_stale" ||
+      rawCode === "placement_quarantined" ||
+      rawCode === "upgrade_state_conflict"
+    ) {
+      return {
+        kind: "service_maintenance",
+        code: rawCode,
+        title: "Service maintenance in progress",
+        message: "Your workspace is completing a routine service transition. Your usage history and any pending checkout are preserved." + (retryAfterSec ? waitNote : " Check back shortly."),
+        retryable: true,
+        retryAfterSec: retryAfterSec,
+        allowDuplicateSubmit: false,
+        preserveUsageView: true,
+        preserveCheckoutContinuation: true,
+        requiresRefreshReconcile: true
+      };
+    }
+
+    var recClass = recovery && typeof recovery.classification === "string" ? recovery.classification : "";
+    var isTransientDrop = isNetworkDrop || httpStatus === 0 || httpStatus === 502 || httpStatus === 503 || httpStatus === 504 || rawCode === "service_unavailable";
+    if (
+      rawCode === "reconciliation_required" ||
+      rawCode === "reconciliation_not_ready" ||
+      rawCode === "remote_creation_recovery_required" ||
+      rawCode === "effect_not_observed" ||
+      rawCode === "timeout" ||
+      rawCode === "uncertain" ||
+      rawCode === "outcome_unknown" ||
+      recClass === "outcome_unknown" ||
+      (afterSubmit && isTransientDrop)
+    ) {
+      return {
+        kind: "unknown_outcome",
+        code: rawCode || "outcome_unknown",
+        title: "Update status unconfirmed",
+        message: "The connection was interrupted after submitting your request, so its outcome could not be confirmed yet. Refresh status to reconcile before trying again; do not submit a duplicate request.",
+        retryable: false,
+        retryAfterSec: retryAfterSec,
+        allowDuplicateSubmit: false,
+        preserveUsageView: true,
+        preserveCheckoutContinuation: true,
+        requiresRefreshReconcile: true
+      };
+    }
+
+    if (
+      rawCode === "rate_limited" ||
+      rawCode === "noisy_neighbor_throttled" ||
+      rawCode === "service_busy" ||
+      rawCode === "service_unavailable" ||
+      rawCode === "storage_unavailable" ||
+      httpStatus === 429 ||
+      httpStatus === 502 ||
+      httpStatus === 503 ||
+      httpStatus === 504
+    ) {
+      var isBusy = rawCode === "rate_limited" || rawCode === "noisy_neighbor_throttled" || rawCode === "service_busy" || httpStatus === 429;
+      return {
+        kind: "temporarily_unavailable",
+        code: rawCode || (isBusy ? "rate_limited" : "service_unavailable"),
+        title: isBusy ? "Temporarily busy" : "Temporarily unavailable",
+        message: (isBusy ? "Requests are temporarily rate limited." : "Decapod Cloud is temporarily unavailable.") + waitNote + " No duplicate action is needed.",
+        retryable: true,
+        retryAfterSec: retryAfterSec,
+        allowDuplicateSubmit: false,
+        preserveUsageView: true,
+        preserveCheckoutContinuation: true,
+        requiresRefreshReconcile: false
+      };
+    }
+
+    return {
+      kind: "action_failed",
+      code: rawCode || "unknown",
+      title: "Action could not be completed",
+      message: "Action could not be completed right now.",
+      retryable: true,
+      retryAfterSec: retryAfterSec,
+      allowDuplicateSubmit: true,
+      preserveUsageView: false,
+      preserveCheckoutContinuation: false,
+      requiresRefreshReconcile: false
+    };
+  }
+
   function defaultSleep(ms) {
     return new Promise(function (resolve) {
       setTimeout(resolve, ms);
@@ -978,12 +1159,12 @@
         lastError = err;
         if (isCancelled()) return { outcome: "cancelled", attempts: attempt };
         if (attempt < maxAttempts) {
+          var transition = classifyCustomerTransition(err);
           var retryWaitMs = intervalMs;
-          if (err && (err.status === 429 || err.message === "rate_limited") &&
-              Number.isSafeInteger(err.retryAfterMs) && err.retryAfterMs > 0) {
-            retryWaitMs = Math.max(intervalMs, Math.min(err.retryAfterMs, 15000));
+          if (transition.kind === "temporarily_unavailable" || transition.kind === "service_maintenance") {
+            retryWaitMs = computeRetryDelayMs(err, intervalMs, 15000);
           }
-          onUpdate({ phase: "waiting", attempt: attempt, maxAttempts: maxAttempts, error: err, retryWaitMs: retryWaitMs });
+          onUpdate({ phase: "waiting", attempt: attempt, maxAttempts: maxAttempts, error: err, transition: transition, retryWaitMs: retryWaitMs });
           await sleepFn(retryWaitMs);
         }
         continue;
@@ -1309,6 +1490,8 @@
     listVerifiedProviders: listVerifiedProviders,
     hasVerifiedProvider: hasVerifiedProvider,
     classifyAccessState: classifyAccessState,
+    classifyCustomerTransition: classifyCustomerTransition,
+    computeRetryDelayMs: computeRetryDelayMs,
     extractCorrelationRef: extractCorrelationRef,
     parseRetryAfterSeconds: parseRetryAfterSeconds,
     createBoundedPoller: createBoundedPoller,
