@@ -77,6 +77,11 @@
       "id": "spec-security",
       "summary": "Update SECURITY.md for propodus@9044f2d2 Darkmatter v3.1 manifold normalization fix",
       "input_digest": "sha256:4b092de50e191b41b64651432b1f3e447a0850eaaa5f60a2813c8e5f9a1f9c73"
+    },
+    {
+      "id": "spec-validation",
+      "summary": "Update VALIDATION.md for propodus@9044f2d2 Darkmatter v3.1 manifold normalization fix",
+      "input_digest": "sha256:66ff4c97676a106c960e13dbbd6e067efb0b847f33208715dc92a76c39b7b94f"
     }
   ],
   "intents": {

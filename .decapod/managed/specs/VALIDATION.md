@@ -1,5 +1,11 @@
 # Validation
 
+## Darkmatter v3.1 Manifold Normalization Verification (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
+
+- **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 9044f2d2f322468eee9271a75f79d8492b5b4fcb` (`23/23` PASS) pre-merge, and verify live `https://decapodlabs.ai` (`23/23` exact SHA-256 match including `admin/admin.js?v=20261204-cloud-entry-scope` and `cloud-app-manifest.json`) post-merge after `pages-build-deployment` succeeds.
+- **Site, Provenance & Confidentiality Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read --allow-net --allow-run --allow-env tests/` verifying all 13 tests: 23-file SHA-256 provenance (`asset_release === "20261204-cloud-entry-scope"`), `normalizeCloudManifoldPayloadPure`, `spec_citations`, and `exported_contracts` in `admin/admin.js`, zero em-dashes, portable Cloud renderer check, and Commercial Confidentiality gate.
+- **Governed Qualification:** Run plain `decapod validate` on the exact frozen committed HEAD against `origin/main` before opening and merging the PR.
+
 ## Darkmatter v3.1 System Manifold Verification (`20261204-cloud-entry-scope`, `propodus@933412bd`)
 
 - **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 933412bdbd23dd095697f94a6e41e1531a4ab983` (`23/23` PASS) pre-merge, and verify live versioned URLs (`admin/admin.js?v=20261204-cloud-entry-scope`, `admin/darkmatter-ui.css?v=20261204-cloud-entry-scope`, `admin/darkmatter-ui.js?v=20261204-cloud-entry-scope`), live `cloud-app-manifest.json`, and all 23 live origin digests post-merge after `pages-build-deployment` succeeds.
