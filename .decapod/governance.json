@@ -47,6 +47,11 @@
       "id": "bundle-admin-admin-js",
       "summary": "Publish admin/admin.js from propodus@933412bd (Darkmatter v3.1 System Manifold)",
       "input_digest": "sha256:4f029e09acab79547961484c816e9f542d6fd6269ea50a43e13eb78575a28d1e"
+    },
+    {
+      "id": "bundle-admin-darkmatter-ui-css",
+      "summary": "Publish admin/darkmatter-ui.css from propodus@933412bd (Darkmatter v3.1 System Manifold)",
+      "input_digest": "sha256:06dcb7ce6292150013c42d0439143d4cb0a011bd207c0cb3d69b0d8be4e635ba"
     }
   ],
   "intents": {
