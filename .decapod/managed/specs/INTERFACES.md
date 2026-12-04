@@ -268,3 +268,7 @@ The scoped contributor evidence panel shows current proof applicability and kern
 ## Verified initialization copy feedback
 
 Admin and Signup acknowledge a clipboard write only after browser confirmation. A denied or unavailable clipboard leaves the displayed prompt selectable.
+
+## Thesis navigation
+
+The homepage Thesis fragment opens the Decapod product Thesis. Its four founder essays form two desktop rows and a single column on narrow screens. The Economics of Engineering Attention is fourth and remains listed under Foundational Essays.

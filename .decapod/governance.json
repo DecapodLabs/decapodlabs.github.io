@@ -50,6 +50,11 @@
       "id": "thesis-publication-regression",
       "summary": "Verify the Thesis order and homepage route",
       "input_digest": "sha256:167542a7b1008c80d29c4b734d98abfd834fec8668d46237212fada7ba9ebd4c"
+    },
+    {
+      "id": "thesis-site-interface",
+      "summary": "Document the restored Thesis route",
+      "input_digest": "sha256:38b9bbcbc2a2709e7cd58c41dfaf3e604f0615f1aba7d5c680b82864ef9df59f"
     }
   ],
   "intents": {
