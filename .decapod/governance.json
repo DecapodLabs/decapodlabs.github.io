@@ -95,6 +95,11 @@
       "id": "projection-SEMANTICS.md",
       "summary": "Refresh renderer provenance records in SEMANTICS.md",
       "input_digest": "sha256:7ca840a4070bab483f34ad0281ae4260e3e18f79f2e9a0e8c966260b1820b4fb"
+    },
+    {
+      "id": "projection-VALIDATION.md",
+      "summary": "Refresh renderer provenance records in VALIDATION.md",
+      "input_digest": "sha256:870af1c526215422cdc92b2f45bf795f59b4f66c3b12aad376e31b650fad0c8b"
     }
   ],
   "intents": {
