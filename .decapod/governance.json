@@ -57,6 +57,11 @@
       "id": "bundle-admin-darkmatter-ui-js",
       "summary": "Publish admin/darkmatter-ui.js from propodus@933412bd (Darkmatter v3.1 System Manifold)",
       "input_digest": "sha256:744c2207038d5b4deb18cdf0c3e7357fd28dbffdf13a0ab0a28f4248087ee557"
+    },
+    {
+      "id": "bundle-cloud-app-manifest-json",
+      "summary": "Publish cloud-app-manifest.json from propodus@933412bd (Darkmatter v3.1 System Manifold)",
+      "input_digest": "sha256:b1b59afd122af114419e2bad6397f76467ce49868954cdb175a47a1a95b1c655"
     }
   ],
   "intents": {
