@@ -134,6 +134,15 @@
         "deno test=11/11",
         "verify-cloud-web-publication.mjs=21/21@6418308f"
       ]
+    },
+    {
+      "id": "chk:step-12",
+      "summary": "Update .decapod/managed/specs/SEMANTICS.md for propodus#469 (6418308f)",
+      "input_digest": "sha256:56597c72f1d572a148bf9afe9d9b3903df24441dccbead4323babc7d7fa7b2af",
+      "proof_refs": [
+        "deno test=11/11",
+        "verify-cloud-web-publication.mjs=21/21@6418308f"
+      ]
     }
   ],
   "intents": {
