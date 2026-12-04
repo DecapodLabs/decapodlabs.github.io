@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261204-cockpit-admin-ux', 'manifest asset_release');
+  assert(manifest.asset_release === '20261204-darkmatter-v2-console', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -38,8 +38,8 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'admin/index.html',
     'admin/admin.css',
     'admin/admin.js',
-    'admin/cockpit-ui.css',
-    'admin/cockpit-ui.js',
+    'admin/darkmatter-ui.css',
+    'admin/darkmatter-ui.js',
     'metrics/index.html',
     'metrics/metrics.css',
     'metrics/metrics.js',
@@ -76,20 +76,34 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   for (const adminPath of ['cloud/admin/index.html', 'admin/index.html']) {
     const html = await Deno.readTextFile(adminPath);
     assert(
-      html.includes('tab-btn-cockpit') &&
+      html.includes('tab-btn-darkmatter') &&
+        html.includes('tab-panel-darkmatter') &&
+        html.includes('admin-darkmatter-mount') &&
+        html.includes('/admin/darkmatter-ui.css?v=20261204-darkmatter-v2-console') &&
+        html.includes('/admin/darkmatter-ui.js?v=20261204-darkmatter-v2-console'),
+      `${adminPath} must embed the fullscreen Darkmatter v2.1 observatory and versioned darkmatter-ui assets`,
+    );
+    assert(
+      html.includes('admin-open-settings-btn') &&
+        html.includes('admin-settings-view') &&
+        html.includes('admin-back-to-darkmatter-btn') &&
+        html.includes('tab-btn-preferences') &&
         html.includes('tab-btn-repositories') &&
         html.includes('tab-btn-billing') &&
         html.includes('tab-btn-settings'),
-      `${adminPath} must expose the 4-tab Cloud Console navigation (Cockpit, Repositories, Billing, Settings)`,
+      `${adminPath} must expose the consolidated Settings shell (Preferences, Repositories, Billing & Usage, Organization)`,
     );
     assert(
-      html.includes('admin-cockpit-mount') &&
-        html.includes('/admin/cockpit-ui.css?v=20261204-cockpit-admin-ux') &&
-        html.includes('/admin/cockpit-ui.js?v=20261204-cockpit-admin-ux'),
-      `${adminPath} must embed the read-only Cockpit panel and versioned cockpit-ui assets`,
+      html.includes('admin-theme-toggle-btn') && html.includes('admin-theme-toggle-label'),
+      `${adminPath} must expose the Light/Dark appearance toggle`,
     );
     assert(html.includes('admin-expansion-modal') && html.includes('+ Add user') && html.includes('+ Add repository'), `${adminPath} must expose inline + Add user and + Add repository modal controls`);
     assert(html.includes('No seats') && html.includes('admin-drop-repo-btn') && html.includes('Drop repository'), `${adminPath} must expose No seats status and Drop repository controls`);
+  }
+
+  const metricsHtml = await Deno.readTextFile('metrics/index.html');
+  for (const view of ['overview', 'capacity', 'health', 'edge', 'database', 'tenant']) {
+    assert(metricsHtml.includes(`data-view="${view}"`), `metrics/index.html must expose Operations Hub view: ${view}`);
   }
 
   const signupJs = await Deno.readTextFile('signup/signup.js');
@@ -141,6 +155,8 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'docs/availability-readiness-slos.md',
     'docs/decisions/0010-admin-route-hosting.md',
     'tests/live_headers_check.ts',
+    'admin/cockpit-ui.css',
+    'admin/cockpit-ui.js',
   ]) {
     let exists = true;
     try {
@@ -185,7 +201,8 @@ Deno.test('Commercial confidentiality gate across all published website assets a
     ['provider_entitlement_ratio', /\b(?:free[- ]tier[- ]equivalent|free[- ]tier\s+baseline|supabase\s+(?:resource|allocation|free[- ]tier|cap|limit|allowance|baseline)|cloudflare\s+(?:resource|allocation|free[- ]tier|cap|limit|allowance)|provider\s+(?:allowance|allocation|free[- ]tier|subsidy)|[0-9]{1,3}%\s+of\s+(?:our|the|a)?\s*(?:defined\s+)?(?:free[- ]tier|supabase|cloudflare|provider|upstream)\b)/i],
     ['economic_model_disclosure', /\b(?:gross\s+margin|contribution\s+margin|profitability\s+model|marginal\s+cost|cost_basis_status|conservative_unverified|2026_12_03_econ|fixed\s+infrastructure\s+(?:cost|expenditure)|break[- ]even\s+(?:unit|threshold|cohort)|unit\s+economics)\b/i],
     ['internal_capacity_policy', /\b(?:scaling\s+headroom|pooled\s+(?:platform\s+)?infrastructure|aggregate\s+(?:capacity|entitlement)\s+ceiling|physical\s+capacity\s+protection|reserved\s+(?:provider\s+)?headroom|20%\s+headroom|80%\s+aggregate)\b/i],
-    ['unpublished_commercial_terms', /\b(?:complimentary\s+operator|internal\s+complimentary|strategic\s+(?:partner|annual\s+cap)|unpublished\s+commercial|darkmatter)\b/i],
+    ['unpublished_commercial_terms', /\b(?:complimentary\s+operator|internal\s+complimentary|strategic\s+(?:partner|annual\s+cap)|unpublished\s+commercial|DecapodLabs\/darkmatter)\b/i],
+    ['internal_operator_identifiers', /\b(?:pooler_host|opaque_database_name|instance_id|operator_exempt|stripe_skip)\b/i],
   ];
   const pricingForbiddenPatterns: [string, RegExp][] = [
     ['pricing_provider_reference', /\b(?:supabase|cloudflare)\b/i],

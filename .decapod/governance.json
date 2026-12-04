@@ -137,6 +137,11 @@
       "id": "bundle-cloud-app-manifest-json",
       "summary": "Publish cloud-app-manifest.json from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
       "input_digest": "sha256:1d3e58568f813c904bda29526e3e0553e4a4757c06c0a60f2ef5aad981036f57"
+    },
+    {
+      "id": "tests-publication-provenance",
+      "summary": "Update tests/publication_provenance_test.ts for 20261204-darkmatter-v2-console, Darkmatter v2.1 observatory + consolidated Settings, /metrics Operations Hub, and tightened confidentiality gate",
+      "input_digest": "sha256:eb2e5c0b942d441198ee9017c4cc24c2e6fd98af54d21d9441b56afd6d9464a7"
     }
   ],
   "intents": {
