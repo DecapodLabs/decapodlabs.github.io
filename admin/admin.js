@@ -32,7 +32,16 @@
       ? metric.key.trim()
       : (typeof metric.metric === "string" ? metric.metric.trim() : "");
     if (!name) return false;
-    return Number.isFinite(Number(metric.used)) && Number.isFinite(Number(metric.effective_limit));
+    return isMeasuredUsageCount(metric.used) && isMeasuredUsageCount(metric.effective_limit);
+  }
+
+  function isMeasuredUsageCount(value) {
+    if (typeof value === "string") {
+      var amount = Number(value);
+      if (String(amount) !== value) return false;
+      value = amount;
+    }
+    return Number.isSafeInteger(value) && value >= 0;
   }
 
   function isMetricBreached(metric) {
@@ -42,6 +51,7 @@
     if (state === "warning" || state === "critical" || state === "blocked" || state === "breached") return true;
     var used = Number(metric.used);
     var limit = Number(metric.effective_limit);
+    if (limit === 0) return used > 0;
     if (Number.isFinite(used) && Number.isFinite(limit) && limit > 0) {
       if (used >= limit) return true;
       var warnPct = Number(metric.warning_pct);
@@ -77,10 +87,10 @@
       correlationId: error && typeof error.correlationId === "string" ? error.correlationId : null
     };
     if (error) {
-      return Object.assign(base, {
-        state: "unavailable",
-        reason: error.message === "invalid_response" ? "invalid_payload" : "fetch_failed"
-      });
+      var reason = "fetch_failed";
+      if (error.message === "invalid_response") reason = "invalid_payload";
+      if (error.status === 409 && error.message === "placement_not_ready") reason = "organization_unavailable";
+      return Object.assign(base, { state: "unavailable", reason: reason });
     }
     if (!snap || typeof snap !== "object" || Array.isArray(snap) || !Array.isArray(snap.metrics)) {
       return Object.assign(base, { state: "unavailable", reason: "invalid_payload" });
@@ -1189,11 +1199,10 @@
         if (usageValEl) usageValEl.textContent = "Unavailable";
         applyKpiTone(usageValEl, obs.reason === "empty_metrics" ? "is-muted" : "is-danger");
         if (usageMetaEl) {
-          usageMetaEl.textContent = obs.reason === "empty_metrics"
-            ? "No measured usage metrics reported yet"
-            : (obs.reason === "invalid_payload"
-              ? "Usage payload invalid. Refresh in Usage."
-              : "Usage telemetry unavailable. Check Usage.");
+          if (obs.reason === "empty_metrics") usageMetaEl.textContent = "No measured usage metrics reported yet";
+          else if (obs.reason === "invalid_payload") usageMetaEl.textContent = "Usage payload invalid. Refresh in Usage.";
+          else if (obs.reason === "organization_unavailable") usageMetaEl.textContent = "Usage is temporarily unavailable for this organization.";
+          else usageMetaEl.textContent = "Usage telemetry unavailable. Check Usage.";
         }
       } else {
         if (usageValEl) usageValEl.textContent = "Checking…";
@@ -1586,7 +1595,9 @@
           badge.textContent = "Stale snapshot";
         } else if (obs.state === "unavailable") {
           badge.classList.add(obs.reason === "empty_metrics" ? "ds-badge" : "ds-badge-danger");
-          badge.textContent = obs.reason === "empty_metrics" ? "No metrics yet" : "Unavailable";
+          if (obs.reason === "empty_metrics") badge.textContent = "No metrics yet";
+          else if (obs.reason === "organization_unavailable") badge.textContent = "Temporarily unavailable";
+          else badge.textContent = "Unavailable";
         } else {
           badge.textContent = "Checking metrics…";
         }
@@ -1598,6 +1609,8 @@
             emptyNote.textContent = "No measured usage metrics have been reported for this organization yet.";
           } else if (obs.reason === "invalid_payload") {
             emptyNote.textContent = "Usage response could not be verified. Select Refresh usage to try again.";
+          } else if (obs.reason === "organization_unavailable") {
+            emptyNote.textContent = "Usage is temporarily unavailable for this organization. Select Refresh usage to retry.";
           } else {
             emptyNote.textContent = "Usage telemetry unavailable right now. Select Refresh usage to retry." +
               (obs.correlationId ? " Ref: " + obs.correlationId : "");
@@ -1843,7 +1856,10 @@
         if (alertsEmptyEl) alertsEmptyEl.hidden = false;
         var statusEl = byId("admin-overage-status");
         if (statusEl) {
-          statusEl.textContent = "Usage telemetry unavailable right now." +
+          var unavailableMessage = usageObservation.reason === "organization_unavailable"
+            ? "Usage is temporarily unavailable for this organization."
+            : "Usage telemetry unavailable right now.";
+          statusEl.textContent = unavailableMessage +
             (usageObservation.correlationId ? " Ref: " + usageObservation.correlationId : "");
         }
         renderUsageStateIndicators(usageObservation);
