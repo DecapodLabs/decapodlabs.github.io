@@ -115,6 +115,11 @@
       "id": "cloud-usage-site-validation",
       "summary": "Document the published Cloud onboarding release verification",
       "input_digest": "sha256:5c34ead46061ac5d4dd974caabdf693f5886e2abe6959304e0ca3f5b9ac3f30c"
+    },
+    {
+      "id": "admin-browser-site-projection-.manifest.json",
+      "summary": "Refresh Cloud browser publication in .manifest.json",
+      "input_digest": "sha256:c6375085d868f3981d89cbe44f90fc8ad61f19c4ab24ff24b1d4519daba75725"
     }
   ],
   "intents": {
@@ -154,6 +159,29 @@
         "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, contributor entry, Admin paths and every artifact."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "946df08e12726ffdd9ea21634ed64b493c20714157812f0f1102de02e4ca33da",
+          "spec_material_hash": "9cffefb0c3b04abe158cf9423d33846a0e6a0dd83508d13cc9bd72c76eacd633"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "946df08e12726ffdd9ea21634ed64b493c20714157812f0f1102de02e4ca33da",
+          "spec_material_hash": "0acca58e83a7064d234a0b353d03036ef758c520f82a87a9509453cf9ceece0e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "946df08e12726ffdd9ea21634ed64b493c20714157812f0f1102de02e4ca33da",
+          "spec_material_hash": "eeaf282a74bc9fb1fb07b0c6d2543b214158df5607c7f1a6f1ac03ef7b5ad0a8"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the Cloud onboarding browser release",
@@ -162,7 +190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796383154Z"
+      "updated_at": "1796383195Z"
     },
     "trajectory": {
       "active_boundaries": [
