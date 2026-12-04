@@ -132,6 +132,11 @@
       "id": "bundle-signup-index-html",
       "summary": "Publish signup/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
       "input_digest": "sha256:6759c46e6a4f4a4c8cbdd248d85d6b5589ca2e9f50f5edad65568e38a68892bc"
+    },
+    {
+      "id": "bundle-cloud-app-manifest-json",
+      "summary": "Publish cloud-app-manifest.json from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:1d3e58568f813c904bda29526e3e0553e4a4757c06c0a60f2ef5aad981036f57"
     }
   ],
   "intents": {
