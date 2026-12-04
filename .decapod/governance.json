@@ -75,6 +75,11 @@
       "id": "thesis-projection-INTERFACES.md",
       "summary": "Refresh Thesis guidance in INTERFACES.md",
       "input_digest": "sha256:4a46f36eb9b5d5a7703f0f6f575d16ffc210572ab6d013bcd270502607c97afb"
+    },
+    {
+      "id": "thesis-projection-OPERATIONS.md",
+      "summary": "Refresh Thesis guidance in OPERATIONS.md",
+      "input_digest": "sha256:99a18c06c2d34b90e24036001e8ba396ed0e8cd6e4da74ebb3e8d28473a53ca9"
     }
   ],
   "intents": {
