@@ -1,5 +1,11 @@
 # Architecture
 
+## Signed 21-File Decapod Cloud Console Distribution (`propodus@6d9f9bf3`, `20261204-usage-observation`)
+
+`cloud-app-manifest.json` pins the 21 compiled Decapod Cloud browser assets generated verbatim from clean `DecapodLabs/propodus@6d9f9bf3ed3c18942a49761f5ab3f6d1465694ad` (`asset_release: "20261204-usage-observation"`, `source_clean: true`):
+- **Dual-Route Console & Plans Presentation:** `cloud/index.html` mirrors `pricing/index.html` and `pricing.html`; `cloud/admin/index.html` mirrors `admin/index.html`, backed by `admin/admin.css`, `admin/admin.js`, `signup/index.html`, `signup/signup.css`, `signup/signup.js`, `pricing.js`, `cloud-flow.js`, `shared/commercial-ui.css`, `metrics/*`, `404.html`, and self-hosted Geist fonts.
+- **Static Presentation Boundary:** GitHub Pages distributes only the compiled static presentation bundle without hand edits. Session detection in `pricing.js` only updates button labeling; all identity verification, workspace access control, usage observation, and billing operations remain exclusively under the upstream managed API.
+
 ## Live V9 `/pricing` & `20261203-billing-live` Publication Architecture
 
 The static GitHub Pages distribution keeps marketing presentation (`index.html`, `clack/index.html`, `proof.html`, `research/index.html`, `trust/index.html`, `tecr.html`, `trwa.html`, `teea.html`, `tbop.html`, `offerings.html`, `robots.txt`, `sitemap.xml`, `llms.txt`) strictly separated from the compiled Cloud web bundle (`cloud-app-manifest.json`, 19 hashed assets from `DecapodLabs/propodus@1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80`, `asset_release: "20261203-billing-live"`, `source_clean: true`).
@@ -151,7 +157,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6a502f0aa25918fecd633edeec19cf13246a5ba4884eee493ecdd7aa8708033d`
+- Repository signal fingerprint: `f87d88e78357ecfaad74da9d09c0df027e2e1916baada530442cf42f9817a13a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

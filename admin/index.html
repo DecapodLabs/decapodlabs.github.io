@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/admin/admin.css?v=20261204-usage-observation">
 <script src="/cloud-flow.js?v=20261204-usage-observation" defer></script>
 <script src="/admin/admin.js?v=20261204-usage-observation" defer></script>
-<title>Organization Admin · Decapod Cloud</title>
+<title>Decapod Cloud Console · Decapod Labs</title>
 </head>
 <body class="ds-body admin-page">
 <a class="ds-skip" href="#main">Skip to content</a>
@@ -28,12 +28,12 @@
         <span>Decapod Cloud</span>
       </a>
       <span class="ds-header-sep" aria-hidden="true">/</span>
-      <span class="admin-nav-label">Admin</span>
+      <span class="admin-nav-label">Console</span>
       <span class="ds-header-sep" aria-hidden="true">/</span>
       <nav class="ds-header-nav" aria-label="Primary navigation">
         <a class="ds-nav-link" href="https://decapodlabs.ai/decapod/">Docs</a>
-        <a class="ds-nav-link" href="/pricing/index.html">Pricing</a>
-        <a class="ds-nav-link" href="/admin/index.html" aria-current="page">Admin</a>
+        <a class="ds-nav-link" href="/cloud/index.html">Plans</a>
+        <a class="ds-nav-link" href="/cloud/admin/index.html" aria-current="page">Console</a>
         <a class="ds-nav-link" href="/trust/index.html">Trust</a>
         <a class="ds-nav-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
@@ -73,10 +73,10 @@
     <section class="ds-card admin-auth-card" id="admin-auth-gate" aria-labelledby="admin-auth-heading">
       <div class="admin-auth-badge-row">
         <img class="admin-clack-mark" src="/assets/mascot.png" alt="Decapod mark" width="40" height="40">
-        <span class="ds-badge ds-badge-accent">Organization Admin</span>
+        <span class="ds-badge ds-badge-accent">Decapod Cloud</span>
       </div>
       <h1 class="admin-auth-title" id="admin-auth-heading">Welcome to Decapod Cloud Admin</h1>
-      <p class="ds-subtitle">A calm home for your team’s repositories, contributor seats, and billing.</p>
+      <p class="ds-subtitle">A calm home for your team's repositories, coding agent setup, contributor seats, and billing.</p>
 
       <ul class="admin-auth-highlights">
         <li>
@@ -235,144 +235,207 @@
 
       <!-- REPOSITORIES -->
       <section role="tabpanel" class="admin-panel" id="tab-panel-repositories" aria-labelledby="tab-btn-repositories" hidden>
-        <article class="ds-card">
-          <div class="section-head-row">
-            <div>
-              <h2 class="ds-section-title">Enrolled repositories</h2>
-              <p class="ds-subtitle">Seat capacity, teammate access policy, and assigned contributors per repository.</p>
-            </div>
-          </div>
-          <div class="ds-table-wrap" style="margin-top:14px">
-            <table class="ds-table">
-              <thead>
-                <tr>
-                  <th scope="col">Repository</th>
-                  <th scope="col">Assigned / purchased</th>
-                  <th scope="col">Teammate policy</th>
-                  <th scope="col">Contributors</th>
-                  <th scope="col">Your access</th>
-                </tr>
-              </thead>
-              <tbody id="admin-repos-list"></tbody>
-            </table>
-          </div>
-          <p class="ds-empty" id="admin-repos-empty" hidden style="margin-top:12px">No repositories enrolled in this organization yet.</p>
-        </article>
-
-        <article class="ds-card">
-          <div class="section-head-row" style="margin-bottom:14px">
-            <div>
-              <h2 class="ds-section-title">Everyday actions</h2>
-              <p class="ds-subtitle">Connect a GitHub repository or update contributor seat assignments.</p>
-            </div>
-          </div>
-          <div class="admin-two-col admin-everyday-grid">
-            <div class="admin-subpanel">
-              <h3 class="billing-subhead">Enroll a repository</h3>
-              <p class="ds-hint" style="margin:0 0 12px">Connect an organization repository where your GitHub account holds admin access.</p>
-              <div class="ds-field">
-                <label for="admin-enroll-repo-input">GitHub repository (owner/repo)</label>
-                <input id="admin-enroll-repo-input" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="owner/repository" maxlength="201">
+        <div class="repo-console-grid">
+          <aside class="ds-card repo-sidebar-card" aria-label="Organization repositories">
+            <div class="repo-sidebar-head">
+              <div>
+                <h2 class="ds-section-title">Repositories</h2>
+                <p class="repo-sidebar-sub">Select a repository to inspect capacity and setup.</p>
               </div>
-              <div class="admin-actions">
-                <button type="button" class="ds-btn ds-btn-primary" id="admin-enroll-repo-btn">Enroll repository</button>
-                <button type="button" class="ds-btn ds-btn-secondary" id="admin-authorize-github-btn" hidden>Authorize GitHub access</button>
-              </div>
-              <p class="ds-hint" id="admin-enroll-status" role="status"></p>
+              <span class="ds-badge ds-tabular" id="admin-repo-count-pill">0</span>
             </div>
 
-            <div class="admin-subpanel">
-              <h3 class="billing-subhead">GitHub contributor access</h3>
-              <p class="ds-hint">Approval reserves one purchased seat for this repository. Contributors can clone the Cloud-configured repository and prompt their agent. They sign in with GitHub if needed.</p>
-              <div class="admin-form-grid">
-                <div class="ds-field">
-                  <label for="admin-contributor-project">Repository</label>
-                  <select id="admin-contributor-project" class="ds-select"></select>
-                </div>
-                <div class="ds-field">
-                  <label for="admin-contributor-login">GitHub username</label>
-                  <input id="admin-contributor-login" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="github-handle" maxlength="40">
-                </div>
-              </div>
-              <div class="admin-actions">
-                <button type="button" class="ds-btn ds-btn-primary" id="admin-approve-contributor">Approve contributor</button>
-              </div>
-              <p class="ds-hint" id="admin-contributor-status" role="status"></p>
-              <p class="ds-hint ds-tabular" id="admin-contributor-capacity"></p>
-              <ul id="admin-contributor-list" class="admin-list" aria-label="GitHub contributor approvals"></ul>
-              <button type="button" class="ds-btn ds-btn-ghost" id="admin-more-contributors" hidden>Load more approvals</button>
-              <details class="ds-disclosure">
-                <summary>Other seat assignments</summary>
-                <div class="admin-form-grid">
-                  <div class="ds-field">
-                    <label for="admin-assign-project-select">Repository</label>
-                    <select id="admin-assign-project-select" class="ds-select"></select>
-                  </div>
-                  <div class="ds-field">
-                    <label for="admin-assign-member-select">Member</label>
-                    <select id="admin-assign-member-select" class="ds-select"></select>
-                  </div>
-                </div>
-                <div class="admin-actions">
-                  <button type="button" class="ds-btn ds-btn-primary" id="admin-assign-seat-btn">Assign seat</button>
-                  <button type="button" class="ds-btn ds-btn-danger" id="admin-revoke-seat-btn">Revoke seat</button>
-                  <button type="button" class="ds-btn ds-btn-ghost" id="admin-more-billing-members-btn" hidden>Load more</button>
-                </div>
-                <p class="ds-hint" id="admin-seat-assign-status" role="status"></p>
-              </details>
-            </div>
-          </div>
-        </article>
+            <ul class="repo-sidebar-list" id="admin-repo-sidebar-list" role="listbox" aria-label="Enrolled repositories"></ul>
+            <p class="ds-empty" id="admin-repos-empty" hidden style="margin-top:8px">No repositories enrolled in this organization yet.</p>
 
-        <div class="admin-section-group">
-          <h3 class="admin-group-heading">More repository options</h3>
-          <div class="admin-two-col">
-            <details class="ds-disclosure" id="admin-bind-reservation-box">
-              <summary><span>Bind reserved repository slot (<span id="admin-avail-res-count" class="ds-tabular">0</span> available)</span></summary>
+            <details class="ds-disclosure repo-enroll-disclosure" id="admin-enroll-disclosure">
+              <summary><span>+ Enroll repository</span></summary>
               <div class="ds-disclosure-body">
-                <p class="ds-hint" style="margin:0 0 12px">Activate a pre-purchased repository reservation on an enrolled repository without creating a second subscription.</p>
-                <div class="admin-form-grid">
-                  <div class="ds-field">
-                    <label for="admin-bind-project-select">Target repository</label>
-                    <select id="admin-bind-project-select" class="ds-select"></select>
-                  </div>
-                  <div class="ds-field">
-                    <label for="admin-bind-reservation-select">Available reservation</label>
-                    <select id="admin-bind-reservation-select" class="ds-select"></select>
-                  </div>
+                <p class="ds-hint" style="margin:0 0 10px">Connect a GitHub repository where your account holds admin access.</p>
+                <div class="ds-field">
+                  <label for="admin-enroll-repo-input">GitHub repository (owner/repo)</label>
+                  <input id="admin-enroll-repo-input" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="owner/repository" maxlength="201">
                 </div>
                 <div class="admin-actions">
-                  <button type="button" class="ds-btn ds-btn-primary" id="admin-bind-reservation-btn">Bind reservation</button>
-                  <a class="ds-btn ds-btn-secondary" id="admin-buy-slot-link" href="/signup/">Buy additional slot</a>
+                  <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-enroll-repo-btn">Enroll repository</button>
+                  <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-authorize-github-btn" hidden>Authorize GitHub access</button>
                 </div>
-                <p class="ds-hint" id="admin-bind-reservation-status" role="status"></p>
+                <p class="ds-hint" id="admin-enroll-status" role="status"></p>
               </div>
             </details>
+          </aside>
 
-            <details class="ds-disclosure">
-              <summary><span>Teammate access policy</span></summary>
-              <div class="ds-disclosure-body">
-                <p class="ds-hint" style="margin:0 0 12px">By default, repository seats require manual admin approval. Enable auto-claim to let approved organization members claim an available seat on init.</p>
-                <div class="admin-form-grid">
-                  <div class="ds-field">
+          <article class="ds-card repo-detail-pane" id="admin-repo-detail-pane" aria-live="polite">
+            <div class="repo-detail-empty" id="admin-repo-detail-empty">
+              <p class="ds-eyebrow">Repository workspace</p>
+              <h3 class="ds-section-title">Select or enroll a repository</h3>
+              <p class="ds-subtitle">Choose a repository from the list to view seat capacity, copy the agent initialization prompt, and manage contributors.</p>
+            </div>
+
+            <div class="repo-detail-body" id="admin-repo-detail-body" hidden>
+              <div class="repo-detail-header">
+                <div class="repo-detail-identity">
+                  <div class="repo-detail-title-row">
+                    <h2 class="repo-detail-title ds-mono" id="admin-repo-detail-title">owner/repo</h2>
+                    <span class="ds-badge" id="admin-repo-detail-status">Needs capacity</span>
+                  </div>
+                  <div class="repo-detail-meta-row">
+                    <span class="repo-detail-metric ds-tabular" id="admin-repo-detail-seats">0 / 0 seats</span>
+                    <span class="repo-detail-sep" aria-hidden="true">·</span>
+                    <span class="access-pill is-admin-only" id="admin-repo-detail-your-access">Admin only (no seat)</span>
+                  </div>
+                </div>
+                <div class="repo-detail-header-actions">
+                  <a class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-repo-detail-signup-link" href="/signup/">Manage seats</a>
+                </div>
+              </div>
+
+              <div class="repo-capacity-strip ds-tabular" id="admin-repo-detail-capacity">
+                <span>Included per seat: 400 MiB storage · 4 GiB transfer · 400K writes · 800 MiB write volume</span>
+              </div>
+
+              <section class="repo-init-card" id="admin-repo-init-card" hidden aria-labelledby="admin-repo-init-heading">
+                <div class="repo-init-head">
+                  <div>
+                    <p class="repo-init-eyebrow">Connect your agent</p>
+                    <h3 class="repo-init-heading" id="admin-repo-init-heading">Initialize your repository</h3>
+                  </div>
+                  <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> Ready</span>
+                </div>
+                <p class="repo-init-copy">Paste this prompt into your coding agent inside a local checkout of this repository:</p>
+                <div class="terminal-snippet-box">
+                  <pre class="ds-mono"><code id="admin-repo-init-code">initialize decapod backend cloud</code></pre>
+                  <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm snippet-copy-btn" id="admin-repo-init-copy-btn" aria-label="Copy initialize decapod backend cloud">Copy</button>
+                </div>
+              </section>
+
+              <section class="repo-needs-capacity-card" id="admin-repo-needs-capacity-card" hidden>
+                <div>
+                  <h3 class="billing-subhead">Capacity needed</h3>
+                  <p class="ds-hint" style="margin:0">Allocate at least one contributor seat to this repository to unlock Cloud agent initialization.</p>
+                </div>
+                <a class="ds-btn ds-btn-primary ds-btn-sm" id="admin-repo-add-capacity-link" href="/signup/">Add capacity →</a>
+              </section>
+
+              <section class="repo-detail-section" id="admin-repo-contributors-section">
+                <div class="repo-detail-section-head">
+                  <div>
+                    <p class="repo-init-eyebrow" style="margin-bottom:2px">Everyday actions</p>
+                    <h3 class="billing-subhead">Contributors</h3>
+                    <p class="ds-hint" style="margin:0">Approve GitHub teammates to reserve a seat on this repository.</p>
+                  </div>
+                  <p class="ds-hint ds-tabular" id="admin-contributor-capacity" style="margin:0"></p>
+                </div>
+
+                <div class="repo-contributor-bar">
+                  <div class="ds-field repo-hidden-select-wrap">
+                    <label for="admin-contributor-project">Repository</label>
+                    <select id="admin-contributor-project" class="ds-select"></select>
+                  </div>
+                  <div class="ds-field repo-handle-field">
+                    <label class="sr-only" for="admin-contributor-login">GitHub username</label>
+                    <input id="admin-contributor-login" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="@github-username" maxlength="40">
+                  </div>
+                  <button type="button" class="ds-btn ds-btn-primary" id="admin-approve-contributor">Approve contributor</button>
+                </div>
+                <p class="ds-hint" id="admin-contributor-status" role="status"></p>
+
+                <ul id="admin-repo-assigned-list" class="admin-list repo-assigned-list" aria-label="Assigned repository contributors"></ul>
+                <ul id="admin-contributor-list" class="admin-list" aria-label="GitHub contributor approvals"></ul>
+                <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-more-contributors" hidden>Load more approvals</button>
+
+                <details class="ds-disclosure" style="margin-top:12px">
+                  <summary><span>Manual seat assignments</span></summary>
+                  <div class="ds-disclosure-body">
+                    <div class="admin-form-grid">
+                      <div class="ds-field">
+                        <label for="admin-assign-project-select">Repository</label>
+                        <select id="admin-assign-project-select" class="ds-select"></select>
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-assign-member-select">Member</label>
+                        <select id="admin-assign-member-select" class="ds-select"></select>
+                      </div>
+                    </div>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-assign-seat-btn">Assign seat</button>
+                      <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-revoke-seat-btn">Revoke seat</button>
+                      <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-more-billing-members-btn" hidden>Load more</button>
+                    </div>
+                    <p class="ds-hint" id="admin-seat-assign-status" role="status"></p>
+                  </div>
+                </details>
+              </section>
+
+              <section class="repo-detail-section" id="admin-repo-policy-section">
+                <div class="repo-detail-section-head">
+                  <div>
+                    <h3 class="billing-subhead">Access policy</h3>
+                    <p class="ds-hint" style="margin:0">Choose whether organization members need manual approval or may auto-claim open seats.</p>
+                  </div>
+                </div>
+                <div class="repo-policy-inline-row">
+                  <div class="ds-field repo-hidden-select-wrap">
                     <label for="admin-policy-project-select">Repository</label>
                     <select id="admin-policy-project-select" class="ds-select"></select>
                   </div>
-                  <div class="ds-field">
-                    <label for="admin-policy-mode-select">Assignment policy</label>
+                  <div class="ds-field repo-policy-select-field">
+                    <label class="sr-only" for="admin-policy-mode-select">Assignment policy</label>
                     <select id="admin-policy-mode-select" class="ds-select">
                       <option value="manual_admin_only">Manual admin approval required (default)</option>
                       <option value="approved_members_auto_claim">Approved org members may auto-claim available seats</option>
                     </select>
                   </div>
-                </div>
-                <div class="admin-actions">
-                  <button type="button" class="ds-btn ds-btn-primary" id="admin-save-policy-btn">Save policy</button>
+                  <button type="button" class="ds-btn ds-btn-secondary" id="admin-save-policy-btn">Save policy</button>
                 </div>
                 <p class="ds-hint" id="admin-policy-status" role="status"></p>
+              </section>
+            </div>
+          </article>
+        </div>
+
+        <div class="admin-section-group" id="admin-repos-secondary-group">
+          <details class="ds-disclosure" id="admin-all-repos-disclosure">
+            <summary><span>All enrolled repositories table</span></summary>
+            <div class="ds-disclosure-body">
+              <div class="ds-table-wrap">
+                <table class="ds-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Repository</th>
+                      <th scope="col">Assigned / purchased</th>
+                      <th scope="col">Teammate policy</th>
+                      <th scope="col">Contributors</th>
+                      <th scope="col">Your access</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-repos-list"></tbody>
+                </table>
               </div>
-            </details>
-          </div>
+            </div>
+          </details>
+
+          <details class="ds-disclosure" id="admin-bind-reservation-box">
+            <summary><span>Bind reserved repository slot (<span id="admin-avail-res-count" class="ds-tabular">0</span> available)</span></summary>
+            <div class="ds-disclosure-body">
+              <p class="ds-hint" style="margin:0 0 12px">Activate a pre-purchased repository reservation on an enrolled repository without creating a second subscription.</p>
+              <div class="admin-form-grid">
+                <div class="ds-field">
+                  <label for="admin-bind-project-select">Target repository</label>
+                  <select id="admin-bind-project-select" class="ds-select"></select>
+                </div>
+                <div class="ds-field">
+                  <label for="admin-bind-reservation-select">Available reservation</label>
+                  <select id="admin-bind-reservation-select" class="ds-select"></select>
+                </div>
+              </div>
+              <div class="admin-actions">
+                <button type="button" class="ds-btn ds-btn-primary" id="admin-bind-reservation-btn">Bind reservation</button>
+                <a class="ds-btn ds-btn-secondary" id="admin-buy-slot-link" href="/signup/">Buy additional slot</a>
+              </div>
+              <p class="ds-hint" id="admin-bind-reservation-status" role="status"></p>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -572,15 +635,21 @@
 
       <!-- SETTINGS -->
       <section role="tabpanel" class="admin-panel" id="tab-panel-settings" aria-labelledby="tab-btn-settings" hidden>
-        <article class="ds-card" id="admin-devices-section">
-          <h2 class="ds-section-title">Connected CLI devices</h2>
-          <p class="ds-subtitle" style="margin-bottom:10px">Hardware-bound CLI keys authorized for your organization. Revoking a key immediately ends its Cloud session.</p>
-          <p class="ds-hint" id="admin-devices-status" role="status"></p>
-          <ul class="ds-list" id="admin-devices-list" style="margin-top:10px"></ul>
-        </article>
-
         <div class="admin-section-group">
+          <h2 class="ds-section-title">Organization &amp; security settings</h2>
+          <p class="ds-subtitle" style="margin-top:-6px">Expand any section below to inspect connected CLI devices, repository labels, recovery contacts, or policy templates.</p>
+
+          <details class="ds-disclosure" id="admin-devices-section">
+            <summary><span>Connected CLI devices</span></summary>
+            <div class="ds-disclosure-body">
+              <p class="ds-hint" style="margin:0 0 10px">CLI keys authorized for your organization. Revoking a key immediately ends its Cloud session.</p>
+              <p class="ds-hint" id="admin-devices-status" role="status"></p>
+              <ul class="ds-list" id="admin-devices-list" style="margin-top:10px"></ul>
+            </div>
+          </details>
+
           <h3 class="admin-group-heading">Advanced &amp; continuity</h3>
+
           <div class="admin-two-col">
             <details class="ds-disclosure">
               <summary><span>Repository display name</span></summary>

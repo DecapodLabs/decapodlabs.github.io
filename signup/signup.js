@@ -1268,7 +1268,7 @@
           (orgObj && typeof flow.formatOrganizationDisplayName === "function" ? flow.formatOrganizationDisplayName(orgObj) : "") ||
           (orgObj && orgObj.cloud_org_id) ||
           null;
-        adminLink.href = orgSlug ? ("/admin/?org=" + encodeURIComponent(orgSlug)) : "/admin/";
+        adminLink.href = orgSlug ? ("/cloud/admin/?org=" + encodeURIComponent(orgSlug)) : "/cloud/admin/";
       }
 
       card.hidden = false;
@@ -3562,6 +3562,23 @@
       });
       var portalBtn = byId("ready-billing-portal-btn");
       if (portalBtn) portalBtn.onclick = function () { handleOpenBillingPortal().catch(function () {}); };
+      var readyCopyInitBtn = byId("ready-copy-init-btn");
+      if (readyCopyInitBtn) readyCopyInitBtn.onclick = function () {
+        var snippet = "initialize decapod backend cloud";
+        var markCopied = function () {
+          readyCopyInitBtn.textContent = "Copied ✓";
+          if (readyCopyInitBtn.classList) readyCopyInitBtn.classList.add("is-copied");
+          setTimeout(function () {
+            readyCopyInitBtn.textContent = "Copy";
+            if (readyCopyInitBtn.classList) readyCopyInitBtn.classList.remove("is-copied");
+          }, 2000);
+        };
+        if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(snippet).then(markCopied, function () {});
+        } else {
+          markCopied();
+        }
+      };
       var readyAnotherBtn = byId("ready-another-btn");
       if (readyAnotherBtn) readyAnotherBtn.onclick = function () {
         clearPendingIntent();

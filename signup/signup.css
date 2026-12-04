@@ -347,12 +347,42 @@
 
 .cli-resume-box pre {
   margin: 0;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-radius: var(--ds-radius-sm);
   background: var(--ds-fg);
   color: var(--ds-on-dark);
-  font-size: 12px;
+  font-size: 13px;
   overflow-x: auto;
+  flex: 1 1 auto;
+}
+
+.ready-init-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.ready-init-hint {
+  font-size: 12px;
+  color: var(--ds-fg-muted);
+}
+
+.terminal-snippet-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.snippet-copy-btn {
+  flex-shrink: 0;
+  min-width: 82px;
+}
+
+.snippet-copy-btn.is-copied {
+  background: var(--ds-success-bg);
+  border-color: var(--ds-success-border);
+  color: var(--ds-success);
 }
 
 @media (max-width: 860px) {

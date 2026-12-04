@@ -1,5 +1,12 @@
 # Interfaces
 
+## Decapod Cloud Console & 21-File Bundle Interfaces (`propodus@6d9f9bf3`, `20261204-usage-observation`)
+
+- **`GET /cloud/` (`cloud/index.html`), `GET /pricing` (`pricing/index.html`), `GET /pricing.html`**: Serve the live Decapod Cloud plans and pricing configurator (`asset_release: "20261204-usage-observation"`). `pricing.js` displays `"Open Decapod Cloud Console"` when a valid per-tab session exists for the configured control-plane origin and `"Sign in with GitHub"` otherwise.
+- **`GET /cloud/admin/` (`cloud/admin/index.html`) and `GET /admin/` (`admin/index.html`)**: Serve the **Decapod Cloud Console** (`<title>Decapod Cloud Console · Decapod Labs</title>`) with primary navigation links to Docs, Plans (`/cloud/index.html`), Console (`/cloud/admin/index.html`), Trust, and GitHub.
+- **`GET /signup/` (`signup/index.html`)**: Ready state exposes the copyable `"Connect your repository"` snippet (`#ready-init-code`: `initialize decapod backend cloud`, `#ready-copy-init-btn`) and routes `#ready-admin-link` to `/cloud/admin/` (`Open Decapod Cloud Console`).
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261204-usage-observation"`, `source_revision: "6d9f9bf3ed3c18942a49761f5ab3f6d1465694ad"`, `source_clean: true`, and exact SHA-256 digests for all 21 public Cloud web files.
+
 ## Live V9 `/pricing` & Discovery Interfaces (`20261203-billing-live`)
 
 - **`GET /pricing` (`pricing/index.html`) and `GET /pricing.html` (`pricing.html`)**: Serve the live V9 Decapod Cloud pricing configurator (`$50/month` monthly or `$552/year` annual per human-repository unit, 8% annual discount, volume tiers up to 20% combined cap, per-unit included capacity of `400 MiB` retained storage / `4 GiB` monthly egress / `400k` monthly write ops, default-OFF paid overages, and `Decapod Local` Free forever comparison) with `<meta name="decapod-asset-release" content="20261203-billing-live">` and zero `noindex,nofollow` redirect shell or em-dashes.
@@ -179,7 +186,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6a502f0aa25918fecd633edeec19cf13246a5ba4884eee493ecdd7aa8708033d`
+- Repository signal fingerprint: `f87d88e78357ecfaad74da9d09c0df027e2e1916baada530442cf42f9817a13a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,5 +1,11 @@
 # Security
 
+## Decapod Cloud Console Bundle Provenance & Confidentiality (`propodus@6d9f9bf3`, `20261204-usage-observation`)
+
+- **Immutable 21-File Provenance:** All 21 Cloud Console and portal assets are copied verbatim from clean `DecapodLabs/propodus@6d9f9bf3ed3c18942a49761f5ab3f6d1465694ad` (`source_clean: true`) and verified by SHA-256 against `cloud-app-manifest.json`.
+- **Commercial Confidentiality & Privacy Enforcement:** `tests/publication_provenance_test.ts` enforces zero em-dashes and blocks disclosure of internal commercial terms, infrastructure cost models, capacity reserves, or unapproved implementation terminology across all published HTML, JS, CSS, `llms.txt`, and living specs. `tests/trust_privacy_contract_test.ts` verifies zero third-party analytics or external `<script src>` embeds across all published routes including `cloud/index.html` and `cloud/admin/index.html`.
+- **Fail-Closed Client Boundary:** `cloud/admin/index.html`, `admin/admin.js`, and `signup/signup.js` remain presentation-only clients; session checks in `pricing.js` affect CTA copy only, and all organization, billing, and repository authorization stays enforced server-side.
+
 ## Live `/pricing` Restoration & Bundle Integrity Boundary (`20261203-billing-live`)
 
 - **Immutable Upstream Bundle Provenance:** All 19 Cloud web assets (`cloud-flow.js`, `pricing.html`, `pricing/index.html`, `pricing.css`, `pricing.js`, `signup/*`, `admin/*`, `metrics/*`, `404.html`, `shared/commercial-ui.css`, `assets/fonts/*`) are generated cleanly from `DecapodLabs/propodus@1989baf4b4d931bd82ae52b222b8c8c3cfc0cb80` (`source_clean: true`, `asset_release: "20261203-billing-live"`) and cryptographically pinned by SHA-256 in `cloud-app-manifest.json`. Local edits to compiled bundle bytes are forbidden so manifest digests and upstream source provenance remain unforgeable.
@@ -140,7 +146,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6a502f0aa25918fecd633edeec19cf13246a5ba4884eee493ecdd7aa8708033d`
+- Repository signal fingerprint: `f87d88e78357ecfaad74da9d09c0df027e2e1916baada530442cf42f9817a13a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
