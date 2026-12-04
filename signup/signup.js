@@ -1047,6 +1047,7 @@
       var live = receipt && receipt.current_applicability;
       var work = receipt && receipt.work;
       var repo = receipt && receipt.repository;
+      var provenance = receipt && receipt.evidence_provenance;
       var classes = new Map([
         ["asserted_review", "Captured assertion"],
         ["authorized_verifier_assertion", "Authorized verifier assertion"],
@@ -1092,6 +1093,7 @@
       }
       if (!receipt || receipt.version !== 1 || receipt.profile !== "repository-work-evidence-v1" ||
           !proof || proof.attestation_id !== attestationId || !live || !work || !repo ||
+          (provenance !== undefined && (!provenance || provenance.kernel_admission !== "unavailable")) ||
           !Array.isArray(receipt.unavailable_components) ||
           receipt.unavailable_components.length !== missingOutcomeFields.size ||
           new Set(receipt.unavailable_components).size !== missingOutcomeFields.size ||
@@ -1123,6 +1125,7 @@
         ? "Applicable when checked"
         : live.stale_reasons.map(function (reason) { return reasons.get(reason); }).join(" · "));
       appendEvidenceFact(result, "Required assurance", required.get(live.required_assurance_mode));
+      appendEvidenceFact(result, "Kernel admission", "Unavailable");
       appendEvidenceFact(result, "Evidence digests", proof.evidence_digests.join("\n"), true);
       appendEvidenceFact(result, "Outcome details unavailable", Array.from(missingOutcomeFields.values()).join(" · "));
       result.hidden = false;

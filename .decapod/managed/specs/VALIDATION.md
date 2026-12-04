@@ -165,7 +165,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f87d88e78357ecfaad74da9d09c0df027e2e1916baada530442cf42f9817a13a`
+- Repository signal fingerprint: `0a61cb40d007db44ae97b6cf3545248566b6803d5dc3caf02bf861c424e93ac2`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -207,3 +207,7 @@ Verify both supported Admin paths against the same accepted release and confirm 
 ## Verify current Cloud usage presentation
 
 Verify the entire digest-bound browser bundle, both Admin page families and the exact approved browser release.
+
+## Verify current contributor admission presentation
+
+Verify the entire digest-bound browser bundle, the contributor entry, both Admin page families and the exact approved browser release.
