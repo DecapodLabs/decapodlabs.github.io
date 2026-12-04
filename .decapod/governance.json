@@ -100,6 +100,14 @@
       "id": "chk:spec-validation",
       "summary": "Update VALIDATION.md for propodus#477 and Website #164",
       "input_digest": "sha256:7de69d13df76ecd7e011db14726b7054e52abb984f039517664388c2eb7ac197"
+    },
+    {
+      "id": "chk:refresh-1",
+      "summary": "Refresh attestation in .manifest.json for propodus@3369faef",
+      "input_digest": "sha256:74aea6cc517cee07abfbe172c2a41c60a0dcf090b5addc6215f9a5d981a299d5",
+      "proof_refs": [
+        "deno test=11/11"
+      ]
     }
   ],
   "intents": {
