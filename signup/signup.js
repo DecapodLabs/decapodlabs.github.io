@@ -1957,9 +1957,21 @@
         : (cadence === "year"
           ? "Annual commitment billed upfront for 12 months. Cancel anytime before renewal."
           : "Monthly recurring subscription. Adjust or cancel anytime before renewal.");
+      var capStorageEl = byId("signup-cap-storage");
+      var capTransferEl = byId("signup-cap-transfer");
+      var capWritesEl = byId("signup-cap-writes");
+      var capWriteVolEl = byId("signup-cap-write-vol");
+      var totalCapSeats = Math.max(1, qty);
+      if (capStorageEl) capStorageEl.textContent = (totalCapSeats * 400).toLocaleString("en-US") + " MiB";
+      if (capTransferEl) capTransferEl.textContent = (totalCapSeats * 4).toLocaleString("en-US") + " GiB";
+      if (capWritesEl) capWritesEl.textContent = (totalCapSeats * 400000).toLocaleString("en-US");
+      if (capWriteVolEl) capWriteVolEl.textContent = (totalCapSeats * 800).toLocaleString("en-US") + " MiB";
       summary.hidden = false;
       if (quoteErr) { quoteErr.hidden = true; quoteErr.textContent = ""; }
       var blockedBySibling = Boolean(siblingCheckout && siblingCheckout.projectId === activeProjectId);
+      checkoutBtn.textContent = (Number.isSafeInteger(quoted.amount) && quoted.amount === 0)
+        ? "Activate workspace"
+        : "Confirm & pay";
       checkoutBtn.disabled = quoteDirty || !quoted.quote_id || quoted.status === "scheduled" || checkoutInFlight || blockedBySibling;
     }
 
@@ -2480,6 +2492,23 @@
       await showOrgRepoPicker("Enter a repository to continue.");
     }
 
+    function parseRepoSlugList(rawValue) {
+      var parts = String(rawValue || "").split(/[\n,\s]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!parts.length) return { ok: false, slugs: [], invalid: null };
+      var seen = new Set();
+      var slugs = [];
+      for (var i = 0; i < parts.length; i++) {
+        var parsed = flow.parseRepoSlug(parts[i]);
+        if (!parsed) return { ok: false, slugs: [], invalid: parts[i] };
+        var key = parsed.slug.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          slugs.push(parsed);
+        }
+      }
+      return { ok: true, slugs: slugs, invalid: null };
+    }
+
     async function handleVerifyAndEnrollRepo() {
       if (enrollInFlight) return;
       var input = byId("repo-input");
@@ -2487,11 +2516,13 @@
       var extraBox = byId("repo-auth-extra");
       var verifyBtn = byId("verify-repo-btn");
       var rawSlug = input ? input.value : "";
-      var parsed = flow.parseRepoSlug(rawSlug);
-      if (!parsed) {
-        if (hint) hint.textContent = "Enter a valid GitHub repository as owner/repository.";
+      var parsedList = parseRepoSlugList(rawSlug);
+      if (!parsedList.ok || !parsedList.slugs.length) {
+        if (hint) hint.textContent = "Enter one or more valid GitHub repositories as owner/repository.";
         return;
       }
+      var parsedSlugs = parsedList.slugs;
+      var primaryParsed = parsedSlugs[0];
       enrollInFlight = true;
       if (verifyBtn) verifyBtn.disabled = true;
       resetViewAbortController();
@@ -2499,75 +2530,123 @@
       var myViewGen = ++viewGeneration;
       var mySignal = viewAbortController ? viewAbortController.signal : (sessionAbortController ? sessionAbortController.signal : null);
       try {
-        preselectedRepo = parsed.slug;
-        if (!originRepoSlug) originRepoSlug = parsed.slug;
+        preselectedRepo = primaryParsed.slug;
+        if (!originRepoSlug) originRepoSlug = primaryParsed.slug;
         savePendingIntent();
         if (extraBox) extraBox.hidden = true;
 
-        var existing = findExistingProject(parsed.slug);
-        if (existing) {
-          await inspectProjectAccess(existing.organization_id || existing.organization, existing.project_id, parsed.slug, myViewGen);
-          return;
-        }
-
-        if (!inMemoryProviderToken) {
+        var needsEnroll = parsedSlugs.some(function (p) { return !findExistingProject(p.slug); });
+        if (needsEnroll && !inMemoryProviderToken) {
           if (hint) {
-            hint.textContent = "GitHub repository access must be confirmed once to verify admin ownership of " + parsed.slug + ".";
+            hint.textContent = "GitHub repository access must be confirmed once to verify admin ownership of " + primaryParsed.slug + ".";
           }
           if (extraBox) extraBox.hidden = false;
           return;
         }
 
-        if (enrollRepoSlug !== parsed.slug || !enrollRequestId) {
-          var savedEnroll = storeGet("enroll_req", 1024);
-          if (savedEnroll && savedEnroll.repo === parsed.slug && typeof savedEnroll.request_id === "string" && savedEnroll.request_id) {
-            enrollRepoSlug = parsed.slug;
-            enrollRequestId = savedEnroll.request_id;
-          } else {
-            enrollRepoSlug = parsed.slug;
-            enrollRequestId = makeRequestId();
-            storeSet("enroll_req", { repo: parsed.slug, request_id: enrollRequestId });
+        if (parsedSlugs.length === 1) {
+          var existingSingle = findExistingProject(primaryParsed.slug);
+          if (existingSingle) {
+            await inspectProjectAccess(existingSingle.organization_id || existingSingle.organization, existingSingle.project_id, primaryParsed.slug, myViewGen);
+            return;
           }
         }
 
-        if (hint) hint.textContent = "Verifying GitHub ownership for " + parsed.slug + "…";
+        var resolvedOrg = null;
+        var resolvedProjects = [];
         var existingProjects = (accountSnapshot && Array.isArray(accountSnapshot.projects))
           ? accountSnapshot.projects
           : [];
-        var ownerPrefix = parsed.owner.toLowerCase() + "/";
-        var sameOwnerProject = existingProjects.find(function (p) {
-          var pName = typeof p.name === "string" ? p.name.toLowerCase() : "";
-          var pId = typeof p.project_id === "string" ? p.project_id.toLowerCase() : "";
-          return (pName.startsWith(ownerPrefix) || pId.startsWith(ownerPrefix)) &&
-            isOrgAdmin(p.organization_id || p.organization);
-        });
-        var enrolled = await edgePost("repository-enroll", Object.assign({
-          request_id: enrollRequestId,
-          provider: "github",
-          repository: parsed.slug,
-          provider_token: inMemoryProviderToken
-        }, sameOwnerProject && (sameOwnerProject.organization_id || sameOwnerProject.organization)
-          ? { organization_id: sameOwnerProject.organization_id || sameOwnerProject.organization }
-          : {}), { sessionEpoch: mySessionEpoch, signal: mySignal });
-        if (!isActiveView(mySessionEpoch, myViewGen)) return;
+
+        for (var idx = 0; idx < parsedSlugs.length; idx++) {
+          var item = parsedSlugs[idx];
+          var found = findExistingProject(item.slug);
+          if (found) {
+            var foundOrg = found.organization_id || found.organization;
+            if (resolvedOrg && String(foundOrg).toLowerCase() !== String(resolvedOrg).toLowerCase()) {
+              if (hint) hint.textContent = item.slug + " belongs to a different organization. Verify repositories from one organization at a time.";
+              return;
+            }
+            resolvedOrg = resolvedOrg || foundOrg;
+            resolvedProjects.push({ project_id: found.project_id, slug: found.name || item.slug });
+            continue;
+          }
+
+          var reqId;
+          if (parsedSlugs.length === 1) {
+            if (enrollRepoSlug !== item.slug || !enrollRequestId) {
+              var savedEnroll = storeGet("enroll_req", 1024);
+              if (savedEnroll && savedEnroll.repo === item.slug && typeof savedEnroll.request_id === "string" && savedEnroll.request_id) {
+                enrollRepoSlug = item.slug;
+                enrollRequestId = savedEnroll.request_id;
+              } else {
+                enrollRepoSlug = item.slug;
+                enrollRequestId = makeRequestId();
+                storeSet("enroll_req", { repo: item.slug, request_id: enrollRequestId });
+              }
+            }
+            reqId = enrollRequestId;
+          } else {
+            reqId = makeRequestId();
+          }
+
+          if (hint) hint.textContent = "Verifying GitHub ownership for " + item.slug + "…";
+          var ownerPrefix = item.owner.toLowerCase() + "/";
+          var sameOwnerProject = existingProjects.find(function (p) {
+            var pName = typeof p.name === "string" ? p.name.toLowerCase() : "";
+            var pId = typeof p.project_id === "string" ? p.project_id.toLowerCase() : "";
+            return (pName.startsWith(ownerPrefix) || pId.startsWith(ownerPrefix)) &&
+              isOrgAdmin(p.organization_id || p.organization);
+          });
+          var targetOrgHint = resolvedOrg || (sameOwnerProject && (sameOwnerProject.organization_id || sameOwnerProject.organization)) || null;
+          var enrolled = await edgePost("repository-enroll", Object.assign({
+            request_id: reqId,
+            provider: "github",
+            repository: item.slug,
+            provider_token: inMemoryProviderToken
+          }, targetOrgHint ? { organization_id: targetOrgHint } : {}), { sessionEpoch: mySessionEpoch, signal: mySignal });
+          if (!isActiveView(mySessionEpoch, myViewGen)) return;
+
+          if (resolvedOrg && enrolled.organization_id && String(enrolled.organization_id).toLowerCase() !== String(resolvedOrg).toLowerCase()) {
+            if (hint) hint.textContent = item.slug + " belongs to a different organization. Verify repositories from one organization at a time.";
+            return;
+          }
+          resolvedOrg = resolvedOrg || enrolled.organization_id;
+          resolvedProjects.push({ project_id: enrolled.project_id || item.slug, slug: item.slug });
+        }
 
         enrollRequestId = null;
         enrollRepoSlug = null;
         storeRemove("enroll_req");
 
-        var refreshed = await edgePost("account-register", { operation: "account" }, {
-          sessionEpoch: mySessionEpoch,
-          signal: mySignal
-        });
-        if (!isActiveView(mySessionEpoch, myViewGen)) return;
-        accountSnapshot = refreshed;
-
-        var resolvedOrg = enrolled.organization_id;
-        var resolvedProj = enrolled.project_id || parsed.slug;
-        if (originRepoSlug && parsed.slug.toLowerCase() === originRepoSlug.toLowerCase()) {
-          originProjectId = resolvedProj;
+        if (needsEnroll) {
+          var refreshed = await edgePost("account-register", { operation: "account" }, {
+            sessionEpoch: mySessionEpoch,
+            signal: mySignal
+          });
+          if (!isActiveView(mySessionEpoch, myViewGen)) return;
+          accountSnapshot = refreshed;
         }
-        await inspectProjectAccess(resolvedOrg, resolvedProj, parsed.slug, myViewGen);
+
+        var primaryResolved = resolvedProjects[0];
+        if (originRepoSlug && primaryResolved.slug.toLowerCase() === originRepoSlug.toLowerCase()) {
+          originProjectId = primaryResolved.project_id;
+        }
+        if (resolvedProjects.length > 1) {
+          orderAllocations = resolvedProjects.map(function (rp, rIdx) {
+            return {
+              project_id: rp.project_id,
+              slug: rp.slug,
+              capacity: clampSeats(sourceMode === "cli" && !seatsExplicitInUrl ? 1 : preferredSeats),
+              currentCapacity: 0,
+              isOrigin: rIdx === 0 && Boolean(originRepoSlug && rp.slug.toLowerCase() === originRepoSlug.toLowerCase())
+            };
+          });
+          savePendingIntent();
+          await showCheckoutPanel(resolvedOrg, primaryResolved.project_id, primaryResolved.slug, myViewGen);
+          return;
+        }
+        await inspectProjectAccess(resolvedOrg, primaryResolved.project_id, primaryResolved.slug, myViewGen);
       } catch (error) {
         if ((error && error.name === "AbortError") || !isActiveView(mySessionEpoch, myViewGen)) return;
         var code = error && error.message ? error.message : "verification_failed";
@@ -2589,7 +2668,7 @@
             "organization_already_enrolled",
             "Already enrolled",
             "Organization already active on Decapod Cloud",
-            "Another administrator already manages " + parsed.owner + " on Decapod Cloud. Request an invitation or seat assignment from them.",
+            "Another administrator already manages " + primaryParsed.owner + " on Decapod Cloud. Request an invitation or seat assignment from them.",
             "",
             false,
             true,
@@ -2612,16 +2691,16 @@
         }
         if (code === "repository_verification_required") {
           if (hint) {
-            hint.textContent = "We could not confirm administrator permission on GitHub for " + parsed.slug + ".";
+            hint.textContent = "We could not confirm administrator permission on GitHub for " + primaryParsed.slug + ".";
           }
           if (extraBox) extraBox.hidden = false;
           return;
         }
         if (code === "repository_identity_mismatch") {
-          if (hint) hint.textContent = "Please sign in with the GitHub account that administers " + parsed.slug + ".";
+          if (hint) hint.textContent = "Please sign in with the GitHub account that administers " + primaryParsed.slug + ".";
           return;
         }
-        if (hint) hint.textContent = "Could not verify " + parsed.slug + ". Check the repository name and try again.";
+        if (hint) hint.textContent = "Could not verify " + primaryParsed.slug + ". Check the repository name and try again.";
       } finally {
         enrollInFlight = false;
         if (verifyBtn) verifyBtn.disabled = false;
@@ -2854,6 +2933,17 @@
             started_at: nowSec()
           });
           await runContinuationPoll(result.continuation || activeContinuation, targetProjId, originRepoSlug || preselectedRepo);
+          return;
+        }
+        if (result.status === "paid" || result.checkout_skipped === true) {
+          var orgObj = findOrgById(targetOrgId);
+          var orgSlug = orgObj && orgObj.scm_owner_slug ? orgObj.scm_owner_slug : null;
+          clearPendingIntent();
+          storeRemove("checkout_pending");
+          storeRemove("checkout_req");
+          storeRemove("quote_req");
+          var consoleDest = siteOrigin() + "/cloud/admin/" + (orgSlug ? ("?org=" + encodeURIComponent(orgSlug)) : "");
+          navigateFn(consoleDest);
           return;
         }
         await inspectProjectAccess(targetOrgId, targetProjId, originRepoSlug || preselectedRepo || targetProjId, myViewGen);

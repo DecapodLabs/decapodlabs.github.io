@@ -1,5 +1,11 @@
 # Security
 
+## Cloud Console UX Overhaul Provenance & Boundary (`propodus#465`, `ce9fea6b`, `20261204-initialization-copy`)
+
+- **Immutable 21-File Bundle Provenance:** All 21 Cloud web assets are exported verbatim from clean `DecapodLabs/propodus@ce9fea6bb93bfbd78803305442559f9e2b341704` (`source_clean: true`, `asset_release: "20261204-initialization-copy"`) and verified by SHA-256 against `cloud-app-manifest.json`.
+- **Auth & Verification Before Billing:** `/cloud/` exposes zero upfront checkout or pricing slider authority; `/signup/` reveals capacity and checkout strictly after authenticated GitHub repository verification; `/cloud/admin/` inline `+ Add user` and `+ Add repository` modals (`#admin-expansion-modal`) dispatch only server-authenticated organization mutations.
+- **Zero Em-Dashes, Zero Trackers & Commercial Confidentiality:** `tests/publication_provenance_test.ts` and `tests/trust_privacy_contract_test.ts` verify zero em-dashes, zero commercial confidentiality violations across all website assets and living specs, and zero third-party analytics or external scripts.
+
 ## Decapod Cloud Console Bundle Provenance & Confidentiality (`propodus@6d9f9bf3`, `20261204-usage-observation`)
 
 - **Immutable 21-File Provenance:** All 21 Cloud Console and portal assets are copied verbatim from clean `DecapodLabs/propodus@6d9f9bf3ed3c18942a49761f5ab3f6d1465694ad` (`source_clean: true`) and verified by SHA-256 against `cloud-app-manifest.json`.
@@ -146,7 +152,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d0018f96b2bc35b3161b063e7cf318466e301b906a70777fb4072cbd132d1fb`
+- Repository signal fingerprint: `df221c7b4983ae41828fa1c26c386663f55732eb504980e0499ff0525def9eb7`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

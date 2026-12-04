@@ -197,9 +197,28 @@
     var orgMembersCache = [];
     var orgAdminsCache = [];
 
-    var activeTab = "overview";
+    var activeTab = "repositories";
     var selectedRepoProjectId = null;
     var contributorOnlyMode = false;
+    var quoteDebounceMs = typeof d.quoteDebounceMs === "number" ? d.quoteDebounceMs : 220;
+    var repoApprovalsMeta = new Map();
+    var expQuoteTimer = null;
+    var expState = {
+      open: false,
+      mode: null,
+      projectId: null,
+      repoLabel: "",
+      handles: [],
+      neededSeats: 0,
+      verifiedRepos: [],
+      quote: null,
+      quoteRequestId: null,
+      quoteKey: null,
+      quoteGen: 0,
+      quoteBusy: false,
+      verifyBusy: false,
+      submitBusy: false
+    };
     var sessionEpoch = 0;
     var renderGeneration = 0;
     var devicesGeneration = 0;
@@ -487,6 +506,8 @@
       exportedTemplate = null;
       recoveryRevision = 0;
       recoveryContact = null;
+      repoApprovalsMeta = new Map();
+      closeExpansionModal();
       resolveConfirmModal(false);
 
       var clearTextIds = [
@@ -557,6 +578,7 @@
         var el = byId(ids[i]);
         if (el) el.hidden = true;
       }
+      closeExpansionModal();
       resolveConfirmModal(false);
     }
 
@@ -781,7 +803,10 @@
         var nonce = flow.randomSecret();
         var challenge = await flow.sha256Base64Url(verifier);
         var origin = siteOrigin();
-        var returnTarget = new URL(origin + "/admin/");
+        var adminBasePath = (winLocation && typeof winLocation.pathname === "string" && winLocation.pathname.indexOf("/cloud/admin") === 0)
+          ? "/cloud/admin/"
+          : "/admin/";
+        var returnTarget = new URL(origin + adminBasePath);
         returnTarget.searchParams.set("login_nonce", nonce);
 
         var flowRecord = {
@@ -794,7 +819,7 @@
           expires: nowSec() + 900,
           phase: "pending",
           project: profile.projectOrigin,
-          returnURL: origin + "/admin/",
+          returnURL: origin + adminBasePath,
           requested_org: requestedOrgLocator,
           route_mode: routeMode
         };
@@ -1459,21 +1484,10 @@
       var needsCapCard = byId("admin-repo-needs-capacity-card");
       if (needsCapCard) needsCapCard.hidden = isActive || contributorOnlyMode;
 
-      var signupHref = flowOk
-        ? flow.buildSignupHandoffUrl({
-            origin: siteOrigin(),
-            repo: selectedProj.name || selectedProj.project_id,
-            billing: (billingStateSnapshot && billingStateSnapshot.cadence) || "month",
-            source: "admin"
-          })
-        : "/signup/";
-      var detailSignupLink = byId("admin-repo-detail-signup-link");
-      if (detailSignupLink) {
-        detailSignupLink.href = signupHref;
-        detailSignupLink.hidden = contributorOnlyMode;
-      }
-      var addCapLink = byId("admin-repo-add-capacity-link");
-      if (addCapLink) addCapLink.href = signupHref;
+      var addUserBtn = byId("admin-open-add-user-btn");
+      if (addUserBtn) addUserBtn.hidden = contributorOnlyMode;
+      var sidebarFooter = byId("admin-repo-sidebar-footer");
+      if (sidebarFooter) sidebarFooter.hidden = contributorOnlyMode;
 
       var contribSection = byId("admin-repo-contributors-section");
       if (contribSection) contribSection.hidden = contributorOnlyMode;
@@ -1737,11 +1751,12 @@
       var billingIds = [
         "admin-assign-seat-btn", "admin-revoke-seat-btn", "admin-more-billing-members-btn",
         "admin-billing-portal-btn", "admin-cancel-order-btn", "admin-bind-reservation-btn",
-        "admin-save-policy-btn"
+        "admin-save-policy-btn", "admin-open-add-user-btn", "admin-open-add-repo-btn",
+        "admin-empty-add-repo-btn", "admin-billing-add-repo-btn", "admin-repo-add-capacity-btn"
       ];
       for (var k = 0; k < billingIds.length; k++) {
         var bEl = byId(billingIds[k]);
-        if (bEl) bEl.disabled = !allowed || !billingReady || isBusy;
+        if (bEl) bEl.disabled = !allowed || isBusy || (billingIds[k] === "admin-billing-portal-btn" && !billingReady);
       }
       var bindBtn = byId("admin-bind-reservation-btn");
       var availResList = billingStateSnapshot && Array.isArray(billingStateSnapshot.reservations)
@@ -2236,6 +2251,11 @@
         if (capacity) capacity.textContent = body.capacity > 0
           ? body.assigned + " assigned · " + body.reserved + " reserved · " + Math.max(0, body.capacity - body.assigned - body.reserved) + " available"
           : "No purchased capacity is available for this repository.";
+        repoApprovalsMeta.set(projectId, {
+          capacity: Number(body.capacity || 0),
+          assigned: Number(body.assigned || 0),
+          reserved: Number(body.reserved || 0)
+        });
         contributorCursor = flow.UUID_PATTERN.test(body.next || "") ? body.next : null;
         if (more) more.hidden = !contributorCursor;
       } catch (error) {
@@ -2873,6 +2893,684 @@
       setStatus("", false);
     }
 
+    function closeExpansionModal() {
+      if (expQuoteTimer !== null) {
+        clearTimeout(expQuoteTimer);
+        expQuoteTimer = null;
+      }
+      expState.open = false;
+      expState.mode = null;
+      expState.projectId = null;
+      expState.repoLabel = "";
+      expState.handles = [];
+      expState.neededSeats = 0;
+      expState.verifiedRepos = [];
+      expState.quote = null;
+      expState.quoteRequestId = null;
+      expState.quoteKey = null;
+      expState.quoteGen++;
+      expState.quoteBusy = false;
+      expState.verifyBusy = false;
+      expState.submitBusy = false;
+      var modal = byId("admin-expansion-modal");
+      if (modal) modal.hidden = true;
+      var usersInput = byId("admin-exp-users-input");
+      if (usersInput) usersInput.value = "";
+      var reposInput = byId("admin-exp-repos-input");
+      if (reposInput) reposInput.value = "";
+      var verifiedList = byId("admin-exp-verified-list");
+      if (verifiedList) {
+        verifiedList.replaceChildren();
+        verifiedList.hidden = true;
+      }
+      var quoteBox = byId("admin-exp-quote-box");
+      if (quoteBox) quoteBox.hidden = true;
+      var ghAuthBtn = byId("admin-exp-gh-auth-btn");
+      if (ghAuthBtn) ghAuthBtn.hidden = true;
+      var statusEl = byId("admin-exp-status");
+      if (statusEl) {
+        statusEl.textContent = "";
+        if (statusEl.classList) statusEl.classList.remove("is-error");
+      }
+    }
+
+    function parseGitHubUsernames(raw) {
+      var parts = String(raw || "").split(/[\n,\s]+/).map(function (s) {
+        return s.trim().replace(/^@/, "");
+      }).filter(Boolean);
+      var seen = new Set();
+      var handles = [];
+      var invalid = null;
+      for (var i = 0; i < parts.length; i++) {
+        if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(parts[i])) {
+          invalid = parts[i];
+          break;
+        }
+        var lower = parts[i].toLowerCase();
+        if (!seen.has(lower)) {
+          seen.add(lower);
+          handles.push(parts[i]);
+        }
+      }
+      return { handles: handles, invalid: invalid };
+    }
+
+    function parseModalRepoSlugs(raw) {
+      var parts = String(raw || "").split(/[\n,\s]+/).map(function (s) {
+        return s.trim();
+      }).filter(Boolean);
+      var seen = new Set();
+      var slugs = [];
+      var invalid = null;
+      for (var i = 0; i < parts.length; i++) {
+        var parsed = flow.parseRepoSlug(parts[i]);
+        if (!parsed) {
+          invalid = parts[i];
+          break;
+        }
+        var key = parsed.slug.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          slugs.push(parsed);
+        }
+      }
+      return { slugs: slugs, invalid: invalid };
+    }
+
+    function formatModalMoney(cents) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: Number(cents) % 100 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      }).format(Number(cents || 0) / 100);
+    }
+
+    function buildOrgAllocationsWithOverrides(overridesMap) {
+      var merged = new Map();
+      for (var i = 0; i < lastCapacities.length; i++) {
+        var cap = lastCapacities[i];
+        if (!cap || !cap.project_id || !Number.isSafeInteger(cap.capacity) || cap.capacity <= 0) continue;
+        merged.set(cap.project_id.toLowerCase(), {
+          project_id: cap.project_id,
+          capacity: cap.capacity
+        });
+      }
+      overridesMap.forEach(function (targetCap, pid) {
+        var key = String(pid).toLowerCase();
+        var prev = merged.get(key);
+        var nextCap = Math.max(prev ? prev.capacity : 1, Math.floor(Number(targetCap)) || 1);
+        merged.set(key, {
+          project_id: prev ? prev.project_id : pid,
+          capacity: Math.min(1000, nextCap)
+        });
+      });
+      var reservations = billingStateSnapshot && Array.isArray(billingStateSnapshot.reservations)
+        ? billingStateSnapshot.reservations
+            .filter(function (r) { return r && r.status === "available" && r.reservation_id && Number.isSafeInteger(r.capacity) && r.capacity > 0; })
+            .map(function (r) { return { reservation_id: r.reservation_id, capacity: r.capacity }; })
+        : [];
+      return {
+        allocations: Array.from(merged.values()),
+        reservations: reservations
+      };
+    }
+
+    function setExpStatus(msg, isError) {
+      var el = byId("admin-exp-status");
+      if (!el) return;
+      el.textContent = msg || "";
+      if (el.classList) el.classList.toggle("is-error", Boolean(isError && msg));
+    }
+
+    async function requestExpansionQuote(overridesMap, deltaSeats, deltaSummary) {
+      if (!activeOrg || !expState.open) return null;
+      var built = buildOrgAllocationsWithOverrides(overridesMap);
+      if (!built.allocations.length) return null;
+      var cadenceEl = byId("admin-exp-cadence");
+      var existingCadence = billingStateSnapshot && (billingStateSnapshot.cadence === "year" || billingStateSnapshot.cadence === "month")
+        ? billingStateSnapshot.cadence
+        : null;
+      var cadenceWrap = byId("admin-exp-cadence-wrap");
+      if (cadenceWrap) cadenceWrap.hidden = Boolean(existingCadence && billingStateSnapshot && Number(billingStateSnapshot.quantity || 0) > 0);
+      if (existingCadence && cadenceEl) {
+        cadenceEl.value = existingCadence;
+      }
+      var cadence = existingCadence && billingStateSnapshot && Number(billingStateSnapshot.quantity || 0) > 0
+        ? existingCadence
+        : (cadenceEl && cadenceEl.value === "year" ? "year" : "month");
+
+      var payload = Object.assign({
+        organization_id: activeOrg.id,
+        cadence: cadence,
+        allocations: built.allocations
+      }, built.reservations.length ? { reservations: built.reservations } : {});
+      var key = JSON.stringify(payload);
+      if (expState.quoteKey !== key || !expState.quoteRequestId) {
+        expState.quoteKey = key;
+        expState.quoteRequestId = makeRequestId();
+      }
+
+      var myQuoteGen = ++expState.quoteGen;
+      var mySessionEpoch = sessionEpoch;
+      var myRenderGen = renderGeneration;
+      expState.quoteBusy = true;
+      expState.quote = null;
+
+      var quoteBox = byId("admin-exp-quote-box");
+      var deltaEl = byId("admin-exp-quote-delta");
+      var totalEl = byId("admin-exp-quote-total");
+      var capEl = byId("admin-exp-quote-capacity");
+      var submitBtn = byId("admin-exp-submit-btn");
+      if (quoteBox) quoteBox.hidden = false;
+      if (deltaEl) deltaEl.textContent = deltaSummary;
+      if (totalEl) totalEl.textContent = "Calculating…";
+      if (capEl && deltaSeats > 0) {
+        capEl.textContent = "Includes +" + (deltaSeats * 400).toLocaleString("en-US") + " MiB storage · +" +
+          (deltaSeats * 4).toLocaleString("en-US") + " GiB transfer · +" +
+          (deltaSeats * 400000).toLocaleString("en-US") + " writes";
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      setExpStatus("", false);
+
+      try {
+        var reqOpts = {
+          sessionEpoch: mySessionEpoch,
+          signal: orgAbortController ? orgAbortController.signal : null
+        };
+        var quoted;
+        try {
+          quoted = await edgePost("billing-quote", Object.assign({ request_id: expState.quoteRequestId }, payload), reqOpts);
+        } catch (err) {
+          if (err && (err.status === 409 || err.message === "order_pending" || err.message === "order_conflict") &&
+              pendingBillingOrder && pendingBillingOrder.order_id &&
+              (pendingBillingOrder.status === "quoted" || pendingBillingOrder.status === "prepared")) {
+            await edgePost("billing-manage", {
+              action: "order_cancel",
+              organization_id: activeOrg.id,
+              order_id: pendingBillingOrder.order_id
+            }, reqOpts);
+            expState.quoteRequestId = makeRequestId();
+            quoted = await edgePost("billing-quote", Object.assign({ request_id: expState.quoteRequestId }, payload), reqOpts);
+          } else {
+            throw err;
+          }
+        }
+        if (!expState.open || myQuoteGen !== expState.quoteGen || mySessionEpoch !== sessionEpoch || myRenderGen !== renderGeneration) {
+          return null;
+        }
+        expState.quote = quoted;
+        var quotedCadence = quoted.cadence === "year" ? "year" : "month";
+        if (totalEl) {
+          totalEl.textContent = Number.isSafeInteger(quoted.amount)
+            ? (quoted.amount === 0 ? "$0" : (formatModalMoney(quoted.amount) + (quotedCadence === "year" ? " / year" : " / month")))
+            : "Quoted";
+        }
+        if (submitBtn) {
+          var isZero = Number.isSafeInteger(quoted.amount) && quoted.amount === 0;
+          submitBtn.textContent = expState.mode === "add_user"
+            ? (isZero ? "Confirm & add users" : "Confirm & pay")
+            : (isZero ? "Activate repositories" : "Confirm & pay");
+          submitBtn.disabled = !quoted.quote_id || expState.submitBusy;
+        }
+        return quoted;
+      } catch (error) {
+        if ((error && error.name === "AbortError") || !expState.open || myQuoteGen !== expState.quoteGen) return null;
+        if (totalEl) totalEl.textContent = "Unavailable";
+        setExpStatus("Could not calculate quote right now. Check your selection and try again.", true);
+        return null;
+      } finally {
+        if (myQuoteGen === expState.quoteGen) expState.quoteBusy = false;
+      }
+    }
+
+    function recomputeAddUserPlan(immediate) {
+      if (!expState.open || expState.mode !== "add_user" || !expState.projectId) return Promise.resolve();
+      var input = byId("admin-exp-users-input");
+      var mathEl = byId("admin-exp-seat-math");
+      var quoteBox = byId("admin-exp-quote-box");
+      var submitBtn = byId("admin-exp-submit-btn");
+      var parsed = parseGitHubUsernames(input ? input.value : "");
+      expState.handles = parsed.handles;
+      expState.quote = null;
+      if (expQuoteTimer !== null) {
+        clearTimeout(expQuoteTimer);
+        expQuoteTimer = null;
+      }
+      if (parsed.invalid) {
+        if (mathEl) {
+          mathEl.textContent = "Invalid GitHub username: " + parsed.invalid;
+          if (mathEl.classList) mathEl.classList.remove("is-covered");
+        }
+        if (quoteBox) quoteBox.hidden = true;
+        if (submitBtn) submitBtn.disabled = true;
+        return Promise.resolve();
+      }
+      if (!parsed.handles.length) {
+        if (mathEl) {
+          mathEl.textContent = "Enter one or more GitHub usernames to calculate seats.";
+          if (mathEl.classList) mathEl.classList.remove("is-covered");
+        }
+        if (quoteBox) quoteBox.hidden = true;
+        if (submitBtn) {
+          submitBtn.textContent = "Add users";
+          submitBtn.disabled = true;
+        }
+        return Promise.resolve();
+      }
+
+      var capEntry = lastCapacities.find(function (c) { return c.project_id === expState.projectId; });
+      var meta = repoApprovalsMeta.get(expState.projectId) || { capacity: 0, assigned: 0, reserved: 0 };
+      var currentCap = Math.max(Number(capEntry && capEntry.capacity || 0), Number(meta.capacity || 0));
+      var assigned = Math.max(Number(capEntry && capEntry.assigned || 0), Number(meta.assigned || 0));
+      var reserved = Number(meta.reserved || 0);
+      var freeSeats = Math.max(0, currentCap - (assigned + reserved));
+      var needed = Math.max(0, parsed.handles.length - freeSeats);
+      expState.neededSeats = needed;
+
+      if (needed === 0) {
+        if (mathEl) {
+          mathEl.textContent = "Covered by your existing seats (" + freeSeats + " open on " + expState.repoLabel + ").";
+          if (mathEl.classList) mathEl.classList.add("is-covered");
+        }
+        if (quoteBox) quoteBox.hidden = true;
+        if (submitBtn) {
+          submitBtn.textContent = parsed.handles.length === 1 ? "Add user" : ("Add " + parsed.handles.length + " users");
+          submitBtn.disabled = expState.submitBusy;
+        }
+        return Promise.resolve();
+      }
+
+      var targetCap = currentCap + needed;
+      if (mathEl) {
+        mathEl.textContent = "+" + needed + (needed === 1 ? " additional seat needed" : " additional seats needed") +
+          " (" + currentCap + " -> " + targetCap + " seats on " + expState.repoLabel + ").";
+        if (mathEl.classList) mathEl.classList.remove("is-covered");
+      }
+      var overrides = new Map();
+      overrides.set(expState.projectId, targetCap);
+      var deltaSummary = "+" + needed + (needed === 1 ? " seat" : " seats") + " on " + expState.repoLabel;
+      if (immediate || quoteDebounceMs <= 0) {
+        return requestExpansionQuote(overrides, needed, deltaSummary);
+      }
+      if (quoteBox) quoteBox.hidden = false;
+      var totalEl = byId("admin-exp-quote-total");
+      if (totalEl) totalEl.textContent = "Calculating…";
+      if (submitBtn) submitBtn.disabled = true;
+      return new Promise(function (resolve) {
+        expQuoteTimer = setTimeout(function () {
+          expQuoteTimer = null;
+          requestExpansionQuote(overrides, needed, deltaSummary).then(resolve, function () { resolve(null); });
+        }, quoteDebounceMs);
+      });
+    }
+
+    function renderModalVerifiedRepos() {
+      var listEl = byId("admin-exp-verified-list");
+      if (!listEl) return;
+      listEl.replaceChildren();
+      if (!expState.verifiedRepos.length) {
+        listEl.hidden = true;
+        return;
+      }
+      listEl.hidden = false;
+      for (var i = 0; i < expState.verifiedRepos.length; i++) {
+        (function (row) {
+          var li = doc.createElement("li");
+          li.className = "exp-verified-row";
+          var nameSpan = doc.createElement("span");
+          nameSpan.className = "ds-mono";
+          nameSpan.textContent = row.slug;
+
+          var stepper = doc.createElement("div");
+          stepper.className = "exp-stepper";
+          var minus = doc.createElement("button");
+          minus.type = "button";
+          minus.textContent = "−";
+          minus.disabled = row.capacity <= Math.max(1, row.currentCapacity);
+          minus.onclick = function () {
+            row.capacity = Math.max(Math.max(1, row.currentCapacity), row.capacity - 1);
+            renderModalVerifiedRepos();
+            quoteModalVerifiedRepos().catch(function () {});
+          };
+          var count = doc.createElement("span");
+          count.className = "ds-tabular";
+          count.textContent = String(row.capacity);
+          var plus = doc.createElement("button");
+          plus.type = "button";
+          plus.textContent = "+";
+          plus.onclick = function () {
+            row.capacity = Math.min(1000, row.capacity + 1);
+            renderModalVerifiedRepos();
+            quoteModalVerifiedRepos().catch(function () {});
+          };
+          stepper.appendChild(minus);
+          stepper.appendChild(count);
+          stepper.appendChild(plus);
+          li.appendChild(nameSpan);
+          li.appendChild(stepper);
+          listEl.appendChild(li);
+        })(expState.verifiedRepos[i]);
+      }
+    }
+
+    function quoteModalVerifiedRepos() {
+      if (!expState.open || expState.mode !== "add_repo" || !expState.verifiedRepos.length) return Promise.resolve(null);
+      var overrides = new Map();
+      var deltaSeats = 0;
+      for (var i = 0; i < expState.verifiedRepos.length; i++) {
+        var r = expState.verifiedRepos[i];
+        overrides.set(r.project_id, r.capacity);
+        deltaSeats += Math.max(0, r.capacity - r.currentCapacity);
+      }
+      var label = expState.verifiedRepos.length === 1
+        ? ("+" + deltaSeats + (deltaSeats === 1 ? " seat" : " seats") + " for " + expState.verifiedRepos[0].slug)
+        : ("+" + deltaSeats + (deltaSeats === 1 ? " seat" : " seats") + " across " + expState.verifiedRepos.length + " repositories");
+      return requestExpansionQuote(overrides, deltaSeats, label);
+    }
+
+    async function verifyModalRepos() {
+      if (!activeOrg || !expState.open || expState.mode !== "add_repo" || expState.verifyBusy) return;
+      var input = byId("admin-exp-repos-input");
+      var verifyBtn = byId("admin-exp-verify-btn");
+      var ghAuthBtn = byId("admin-exp-gh-auth-btn");
+      var parsed = parseModalRepoSlugs(input ? input.value : "");
+      if (parsed.invalid || !parsed.slugs.length) {
+        setExpStatus("Enter one or more valid GitHub repositories as owner/repo.", true);
+        return;
+      }
+      var needsToken = parsed.slugs.some(function (s) {
+        return !orgProjects.some(function (p) {
+          return String(p.name || p.project_id || "").toLowerCase() === s.slug.toLowerCase();
+        });
+      });
+      if (needsToken && !inMemoryProviderToken) {
+        storeSet("pending_add_repos", {
+          cloudOrgId: activeOrg.cloud_org_id,
+          rawSlugs: input ? input.value : "",
+          savedAt: nowSec()
+        });
+        if (ghAuthBtn) ghAuthBtn.hidden = false;
+        setExpStatus("Authorize GitHub repository access once to verify ownership.", false);
+        return;
+      }
+
+      expState.verifyBusy = true;
+      if (verifyBtn) verifyBtn.disabled = true;
+      if (ghAuthBtn) ghAuthBtn.hidden = true;
+      setExpStatus("Verifying repositories…", false);
+      var reqOpts = {
+        sessionEpoch: sessionEpoch,
+        signal: orgAbortController ? orgAbortController.signal : null
+      };
+      try {
+        var verified = [];
+        for (var i = 0; i < parsed.slugs.length; i++) {
+          var item = parsed.slugs[i];
+          var existingProj = orgProjects.find(function (p) {
+            return String(p.name || p.project_id || "").toLowerCase() === item.slug.toLowerCase();
+          });
+          var projId;
+          if (existingProj) {
+            projId = existingProj.project_id;
+          } else {
+            var enrolled = await edgePost("repository-enroll", {
+              request_id: makeRequestId(),
+              provider: "github",
+              repository: item.slug,
+              organization_id: activeOrg.id,
+              provider_token: inMemoryProviderToken
+            }, reqOpts);
+            if (!expState.open) return;
+            projId = (enrolled && enrolled.project_id) || item.slug;
+          }
+          var existingCapEntry = lastCapacities.find(function (c) { return c.project_id === projId; });
+          var currCap = Number(existingCapEntry && existingCapEntry.capacity || 0);
+          verified.push({
+            project_id: projId,
+            slug: item.slug,
+            capacity: currCap > 0 ? currCap + 1 : 1,
+            currentCapacity: currCap
+          });
+        }
+        expState.verifiedRepos = verified;
+        setExpStatus("Verified " + verified.length + (verified.length === 1 ? " repository." : " repositories."), false);
+        renderModalVerifiedRepos();
+        await quoteModalVerifiedRepos();
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        setExpStatus("Could not verify repository access. Confirm you administer this repository in " + orgDisplayName(activeOrg) + ".", true);
+      } finally {
+        expState.verifyBusy = false;
+        if (verifyBtn) verifyBtn.disabled = false;
+      }
+    }
+
+    function openAddUserModal(projectId) {
+      if (!activeOrg || contributorOnlyMode) return;
+      var targetId = projectId || selectedRepoProjectId || (orgProjects[0] && orgProjects[0].project_id);
+      if (!targetId) {
+        openAddRepoModal();
+        return;
+      }
+      closeExpansionModal();
+      expState.open = true;
+      expState.mode = "add_user";
+      expState.projectId = targetId;
+      expState.repoLabel = resolveProjectLabel(targetId);
+
+      var modal = byId("admin-expansion-modal");
+      var eyebrow = byId("admin-exp-eyebrow");
+      var title = byId("admin-exp-title");
+      var usersPane = byId("admin-exp-users-pane");
+      var reposPane = byId("admin-exp-repos-pane");
+      var usersSub = byId("admin-exp-users-sub");
+      if (eyebrow) eyebrow.textContent = "Add contributors";
+      if (title) title.textContent = "Add users to " + expState.repoLabel;
+      if (usersSub) usersSub.textContent = "Enter one or more GitHub usernames. Any additional seats needed are calculated right here.";
+      if (usersPane) usersPane.hidden = false;
+      if (reposPane) reposPane.hidden = true;
+      if (modal) modal.hidden = false;
+      recomputeAddUserPlan(true);
+    }
+
+    function openAddRepoModal(prefillSlugs) {
+      if (!activeOrg || contributorOnlyMode) return;
+      closeExpansionModal();
+      expState.open = true;
+      expState.mode = "add_repo";
+
+      var modal = byId("admin-expansion-modal");
+      var eyebrow = byId("admin-exp-eyebrow");
+      var title = byId("admin-exp-title");
+      var usersPane = byId("admin-exp-users-pane");
+      var reposPane = byId("admin-exp-repos-pane");
+      var reposInput = byId("admin-exp-repos-input");
+      var submitBtn = byId("admin-exp-submit-btn");
+      if (eyebrow) eyebrow.textContent = orgDisplayName(activeOrg);
+      if (title) title.textContent = "Add repositories";
+      if (usersPane) usersPane.hidden = true;
+      if (reposPane) reposPane.hidden = false;
+      if (reposInput && typeof prefillSlugs === "string") reposInput.value = prefillSlugs;
+      if (submitBtn) {
+        submitBtn.textContent = "Confirm & pay";
+        submitBtn.disabled = true;
+      }
+      if (modal) modal.hidden = false;
+    }
+
+    async function approveHandlesBatch(ctx, projectId, handles) {
+      var results = [];
+      for (var i = 0; i < handles.length; i++) {
+        var req = {
+          operation: "approve",
+          organization_id: ctx.orgId,
+          project_id: projectId,
+          github_login: handles[i],
+          request_id: makeRequestId()
+        };
+        if (inMemoryProviderToken) req.provider_token = inMemoryProviderToken;
+        var res = await edgePost("contributor-approvals", req, orgReqOpts(ctx));
+        results.push({ login: handles[i], status: res && res.status ? res.status : "pending" });
+      }
+      return results;
+    }
+
+    async function submitExpansionModal() {
+      if (!expState.open || !activeOrg || expState.submitBusy || expState.quoteBusy) return;
+      var ctx = {
+        sessionEpoch: sessionEpoch,
+        generation: renderGeneration,
+        signal: orgAbortController ? orgAbortController.signal : null,
+        cloudOrgId: activeOrg.cloud_org_id,
+        orgId: activeOrg.id,
+        actor: currentUser ? currentUser.id : "",
+        bearer: session ? session.access_token : ""
+      };
+      var submitBtn = byId("admin-exp-submit-btn");
+      expState.submitBusy = true;
+      if (submitBtn) submitBtn.disabled = true;
+      setExpStatus("", false);
+
+      try {
+        if (expState.mode === "add_user" && expState.neededSeats === 0) {
+          if (!expState.handles.length) return;
+          setExpStatus("Adding " + expState.handles.length + (expState.handles.length === 1 ? " user…" : " users…"), false);
+          var handlesCopy = expState.handles.slice();
+          var targetProj = expState.projectId;
+          var targetLabel = expState.repoLabel;
+          await approveHandlesBatch(ctx, targetProj, handlesCopy);
+          if (!isActiveContext(ctx)) return;
+          closeExpansionModal();
+          await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
+          setStatus("Added " + handlesCopy.map(function (h) { return "@" + h; }).join(", ") + " to " + targetLabel + ".", false);
+          return;
+        }
+
+        if (!expState.quote || !expState.quote.quote_id || !expState.quote.order_id) {
+          setExpStatus("Waiting for price confirmation.", true);
+          return;
+        }
+
+        setExpStatus("Confirming…", false);
+        var checkoutRes = await edgePost("billing-checkout", {
+          request_id: makeRequestId(),
+          organization_id: ctx.orgId,
+          order_id: expState.quote.order_id,
+          quote_id: expState.quote.quote_id
+        }, orgReqOpts(ctx));
+        if (!isActiveContext(ctx)) return;
+
+        if (checkoutRes && checkoutRes.checkout_url) {
+          if (!flow.isAllowedCheckoutUrl(checkoutRes.checkout_url)) {
+            throw new Error("invalid_response");
+          }
+          if (expState.mode === "add_user" && expState.handles.length) {
+            storeSet("pending_user_approvals", {
+              orgId: ctx.orgId,
+              cloudOrgId: ctx.cloudOrgId,
+              projectId: expState.projectId,
+              handles: expState.handles.slice(),
+              savedAt: nowSec()
+            });
+          } else if (expState.mode === "add_repo" && expState.verifiedRepos.length) {
+            storeSet("pending_select_repo", {
+              cloudOrgId: ctx.cloudOrgId,
+              projectId: expState.verifiedRepos[0].project_id,
+              savedAt: nowSec()
+            });
+          }
+          navigateFn(checkoutRes.checkout_url);
+          return;
+        }
+
+        // Immediate settlement (no Stripe redirect required)
+        if (expState.mode === "add_user") {
+          var usersToAdd = expState.handles.slice();
+          var userProjId = expState.projectId;
+          var userRepoLabel = expState.repoLabel;
+          await approveHandlesBatch(ctx, userProjId, usersToAdd);
+          if (!isActiveContext(ctx)) return;
+          closeExpansionModal();
+          await Promise.all([
+            loadBillingSection(ctx),
+            loadOrganizationProjects(ctx),
+            loadContributorApprovals(ctx)
+          ]);
+          setStatus("Seats updated and added " + usersToAdd.map(function (h) { return "@" + h; }).join(", ") + " to " + userRepoLabel + ".", false);
+          return;
+        }
+
+        if (expState.mode === "add_repo") {
+          var firstNew = expState.verifiedRepos[0];
+          var addedCount = expState.verifiedRepos.length;
+          var firstSlug = firstNew ? firstNew.slug : "";
+          closeExpansionModal();
+          var refreshedAcct = await edgePost("account-register", { operation: "account" }, orgReqOpts(ctx));
+          if (!isActiveContext(ctx)) return;
+          accountSnapshot = refreshedAcct;
+          if (firstNew && firstNew.project_id) {
+            selectedRepoProjectId = firstNew.project_id;
+          }
+          await loadOrganizationProjects(ctx);
+          if (!isActiveContext(ctx)) return;
+          if (firstNew && firstNew.project_id) {
+            selectedRepoProjectId = firstNew.project_id;
+          }
+          await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
+          if (!isActiveContext(ctx)) return;
+          selectTab("repositories");
+          renderRepositoryDetailPane();
+          setStatus(addedCount === 1
+            ? ("Added " + firstSlug + ". Your agent initialization prompt is ready.")
+            : ("Added " + addedCount + " repositories. Your workspace is ready."), false);
+        }
+      } catch (err) {
+        if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+        if (isAdminRevocationError(err)) {
+          handleOrgAccessRevoked(ctx, err.message);
+          return;
+        }
+        setExpStatus("Could not complete this update right now. Please try again.", true);
+      } finally {
+        expState.submitBusy = false;
+        if (submitBtn && expState.open) submitBtn.disabled = false;
+      }
+    }
+
+    async function processPendingPostCheckoutActions(ctx) {
+      if (!isActiveContext(ctx)) return;
+      var pendingUsers = storeGet("pending_user_approvals", 4096);
+      if (pendingUsers && pendingUsers.cloudOrgId === ctx.cloudOrgId &&
+          Number.isSafeInteger(pendingUsers.savedAt) && (nowSec() - pendingUsers.savedAt) < 1800 &&
+          Array.isArray(pendingUsers.handles) && pendingUsers.handles.length && pendingUsers.projectId) {
+        storeRemove("pending_user_approvals");
+        try {
+          selectedRepoProjectId = pendingUsers.projectId;
+          await approveHandlesBatch(ctx, pendingUsers.projectId, pendingUsers.handles);
+          if (!isActiveContext(ctx)) return;
+          await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
+          setStatus("Added " + pendingUsers.handles.map(function (h) { return "@" + h; }).join(", ") + " to " + resolveProjectLabel(pendingUsers.projectId) + ".", false);
+        } catch (_) {}
+      }
+      var pendingSelect = storeGet("pending_select_repo", 1024);
+      if (pendingSelect && pendingSelect.cloudOrgId === ctx.cloudOrgId &&
+          Number.isSafeInteger(pendingSelect.savedAt) && (nowSec() - pendingSelect.savedAt) < 1800 &&
+          pendingSelect.projectId) {
+        storeRemove("pending_select_repo");
+        selectedRepoProjectId = pendingSelect.projectId;
+        selectTab("repositories");
+        renderRepositoryDetailPane();
+      }
+      var pendingAddRepos = storeGet("pending_add_repos", 2048);
+      if (pendingAddRepos && pendingAddRepos.cloudOrgId === ctx.cloudOrgId &&
+          Number.isSafeInteger(pendingAddRepos.savedAt) && (nowSec() - pendingAddRepos.savedAt) < 1800 &&
+          inMemoryProviderToken) {
+        storeRemove("pending_add_repos");
+        openAddRepoModal(pendingAddRepos.rawSlugs || "");
+      }
+    }
+
     async function activateOrganization(orgObj, expectedSessionEpoch) {
       var mySessionEpoch = typeof expectedSessionEpoch === "number" ? expectedSessionEpoch : sessionEpoch;
       if (mySessionEpoch !== sessionEpoch || !currentUser || !session) return;
@@ -2960,6 +3658,7 @@
       ]);
       if (isActiveContext(ctx)) {
         renderOverviewSection();
+        await processPendingPostCheckoutActions(ctx);
       }
     }
 
@@ -4071,9 +4770,44 @@
         });
       }
 
-      flow.bindPromptCopy(
-        byId("admin-repo-init-copy-btn"), byId("admin-repo-init-code"), byId("admin-repo-init-copy-status")
-      );
+      if (flowOk && typeof flow.bindPromptCopy === "function") {
+        flow.bindPromptCopy(
+          byId("admin-repo-init-copy-btn"), byId("admin-repo-init-code"), byId("admin-repo-init-copy-status")
+        );
+      }
+
+      var openAddUserBtn = byId("admin-open-add-user-btn");
+      if (openAddUserBtn) openAddUserBtn.onclick = function () { openAddUserModal(selectedRepoProjectId); };
+      var repoAddCapBtn = byId("admin-repo-add-capacity-btn");
+      if (repoAddCapBtn) repoAddCapBtn.onclick = function () { openAddUserModal(selectedRepoProjectId); };
+      var openAddRepoBtn = byId("admin-open-add-repo-btn");
+      if (openAddRepoBtn) openAddRepoBtn.onclick = function () { openAddRepoModal(); };
+      var emptyAddRepoBtn = byId("admin-empty-add-repo-btn");
+      if (emptyAddRepoBtn) emptyAddRepoBtn.onclick = function () { openAddRepoModal(); };
+      var billingAddRepoBtn = byId("admin-billing-add-repo-btn");
+      if (billingAddRepoBtn) billingAddRepoBtn.onclick = function () { openAddRepoModal(); };
+      var expCloseBtn = byId("admin-exp-close-btn");
+      if (expCloseBtn) expCloseBtn.onclick = function () { closeExpansionModal(); };
+      var expCancelBtn = byId("admin-exp-cancel-btn");
+      if (expCancelBtn) expCancelBtn.onclick = function () { closeExpansionModal(); };
+      var expUsersInput = byId("admin-exp-users-input");
+      if (expUsersInput) {
+        expUsersInput.oninput = function () { recomputeAddUserPlan(false).catch(function () {}); };
+        expUsersInput.onchange = function () { recomputeAddUserPlan(true).catch(function () {}); };
+      }
+      var expCadenceSel = byId("admin-exp-cadence");
+      if (expCadenceSel) {
+        expCadenceSel.onchange = function () {
+          if (expState.mode === "add_user") recomputeAddUserPlan(true).catch(function () {});
+          else if (expState.mode === "add_repo") quoteModalVerifiedRepos().catch(function () {});
+        };
+      }
+      var expVerifyBtn = byId("admin-exp-verify-btn");
+      if (expVerifyBtn) expVerifyBtn.onclick = function () { verifyModalRepos().catch(function () {}); };
+      var expGhAuthBtn = byId("admin-exp-gh-auth-btn");
+      if (expGhAuthBtn) expGhAuthBtn.onclick = function () { beginAuth("github", "sign_in", true).catch(function () { setExpStatus("Could not open GitHub authorization.", true); }); };
+      var expSubmitBtn = byId("admin-exp-submit-btn");
+      if (expSubmitBtn) expSubmitBtn.onclick = function () { submitExpansionModal().catch(function () {}); };
     }
 
     async function init() {
@@ -4134,6 +4868,12 @@
       init: init,
       beginAuth: beginAuth,
       selectTab: selectTab,
+      openAddUserModal: openAddUserModal,
+      openAddRepoModal: openAddRepoModal,
+      recomputeAddUserPlan: recomputeAddUserPlan,
+      verifyModalRepos: verifyModalRepos,
+      submitExpansionModal: submitExpansionModal,
+      closeExpansionModal: closeExpansionModal,
       switchOrganization: async function (cloudOrgId) {
         var target = adminOrgs.find(function (o) { return o.cloud_org_id === cloudOrgId; });
         if (!target) throw new Error("organization_access_denied");

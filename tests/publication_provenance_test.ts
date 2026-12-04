@@ -59,12 +59,22 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
 
   for (const pricingPath of ['cloud/index.html', 'pricing.html', 'pricing/index.html']) {
     const html = await Deno.readTextFile(pricingPath);
-    assert(!html.includes('noindex,nofollow'), `${pricingPath} must not declare noindex,nofollow when pricing is live`);
-    assert(!/content="0;\s*url=\/"/i.test(html), `${pricingPath} must not redirect to / when pricing is live`);
+    assert(!html.includes('noindex,nofollow'), `${pricingPath} must not declare noindex,nofollow when Decapod Cloud is live`);
+    assert(!/content="0;\s*url=\/"/i.test(html), `${pricingPath} must not redirect to / when Decapod Cloud is live`);
     assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${pricingPath} must not contain pre-launch placeholders, $550, or V10 references`);
-    assert(html.includes('$50') && html.includes('$552'), `${pricingPath} must show live V9 $50/$552 commercial pricing`);
-    assert(html.includes('400 MiB') && html.includes('4 GiB') && html.includes('800 MiB') && /disabled by default/i.test(html), `${pricingPath} must declare shared capacity inclusions and default-disabled paid overages`);
-    assert(html.includes('Decapod Local') && /free forever/i.test(html), `${pricingPath} must include Decapod Local Free forever option`);
+    assert(!/type="range"|pricing-slider/i.test(html), `${pricingPath} must present calm Cloud sign-in without an upfront pricing slider wall`);
+    assert(html.includes('Sign in with GitHub') && html.includes('Connect repositories') && html.includes('/cloud/admin/index.html'), `${pricingPath} must expose Sign in with GitHub, Connect repositories, and Console links`);
+    assert(html.includes('Decapod Local') && html.includes('decapod init'), `${pricingPath} must include the Decapod Local open-source CLI option`);
+  }
+
+  const signupHtml = await Deno.readTextFile('signup/index.html');
+  assert(signupHtml.includes('repo-multi-input') && signupHtml.includes('Verify repositories'), 'signup/index.html must expose single-screen multi-repository verification');
+  assert(signupHtml.includes('Organization capacity and checkout appear once verified.'), 'signup/index.html must gate capacity and checkout behind repository verification');
+
+  for (const adminPath of ['cloud/admin/index.html', 'admin/index.html']) {
+    const html = await Deno.readTextFile(adminPath);
+    assert(html.includes('tab-btn-repositories') && html.includes('tab-btn-billing') && html.includes('tab-btn-settings'), `${adminPath} must expose the 3-tab Cloud Console navigation`);
+    assert(html.includes('admin-expansion-modal') && html.includes('+ Add user') && html.includes('+ Add repository'), `${adminPath} must expose inline + Add user and + Add repository modal controls`);
   }
 
   for (const removedInternalPath of [

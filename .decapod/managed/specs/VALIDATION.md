@@ -1,5 +1,11 @@
 # Validation
 
+## Cloud Console UX Overhaul Verification (`propodus#465`, `ce9fea6b`, `20261204-initialization-copy`)
+
+- **Upstream & Live Publication Verification:** Run `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision ce9fea6bb93bfbd78803305442559f9e2b341704` before PR creation and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision ce9fea6bb93bfbd78803305442559f9e2b341704` after merge to confirm all `21/21` files match live on `https://decapodlabs.ai`.
+- **Site, Provenance & UX Regression Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read --allow-net --allow-run --allow-env tests/` verifying all 11 tests: 21-file SHA-256 provenance, calm `/cloud/` sign-in without upfront pricing slider wall, post-verify multi-repo `/signup/`, 3-tab `/cloud/admin/` with inline `+ Add user` and `+ Add repository` modals, zero em-dashes, Commercial Confidentiality gate, Trust Contract `v1.0.2`, and delivered privacy controls.
+- **Governed Qualification:** Run plain `decapod validate` on the exact frozen committed HEAD against `origin/main`, verify GitHub CI/Pages checks pass, merge PR, and read back live `https://decapodlabs.ai`.
+
 ## Signed 21-File Decapod Cloud Console Verification (`propodus@6d9f9bf3`, `20261204-usage-observation`)
 
 - **Upstream Bundle Verification:** `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 6d9f9bf3ed3c18942a49761f5ab3f6d1465694ad` verifies `asset_release: "20261204-usage-observation"`, `source_clean: true`, and `21/21` SHA-256 digests (`text_content_checked: 19`, `binary_structure_checked: 2`).
@@ -165,7 +171,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d0018f96b2bc35b3161b063e7cf318466e301b906a70777fb4072cbd132d1fb`
+- Repository signal fingerprint: `df221c7b4983ae41828fa1c26c386663f55732eb504980e0499ff0525def9eb7`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

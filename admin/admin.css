@@ -975,6 +975,152 @@
   display: none;
 }
 
+/* Sleek Linear-style Console Top Bar & 3-Tab Header */
+.console-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  flex-wrap: wrap;
+}
+
+.console-org-title {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ds-fg);
+}
+
+.repo-sidebar-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.repo-sidebar-footer {
+  padding-top: var(--ds-space-2);
+  border-top: 1px solid var(--ds-border);
+}
+
+.repo-advanced-disclosure {
+  margin-top: var(--ds-space-2);
+}
+
+/* In-Console Expansion Modal (+ Add user & + Add repository) */
+.exp-modal-card {
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.exp-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.exp-textarea {
+  min-height: 76px;
+  resize: vertical;
+  padding: 9px 12px;
+  line-height: 1.5;
+}
+
+.exp-seat-math {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-fg-secondary);
+}
+
+.exp-seat-math.is-covered {
+  color: var(--ds-success);
+}
+
+.exp-verified-list {
+  display: grid;
+  gap: 8px;
+}
+
+.exp-verified-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.exp-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-sm);
+  overflow: hidden;
+  background: var(--ds-surface);
+}
+
+.exp-stepper button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: var(--ds-bg-subtle);
+  color: var(--ds-fg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exp-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.exp-stepper span {
+  min-width: 34px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.exp-quote-box {
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-md);
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-bg-subtle);
+}
+
+.exp-quote-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  flex-wrap: wrap;
+}
+
+.exp-quote-delta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-fg);
+}
+
+.exp-quote-total {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ds-fg);
+}
+
+.exp-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-space-2);
+  padding-top: var(--ds-space-3);
+  border-top: 1px solid var(--ds-border);
+}
+
 @media (max-width: 960px) {
   .repo-console-grid {
     grid-template-columns: minmax(0, 1fr);
