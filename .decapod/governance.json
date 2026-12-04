@@ -199,6 +199,11 @@
       "id": "chk:spec-security",
       "summary": "Update SECURITY.md for 23-file 20261204-cockpit-admin-ux bundle",
       "input_digest": "sha256:276f2d70272541c4da4e792940ad39d2b9bd1a501784440fe9cd889a0280d7ec"
+    },
+    {
+      "id": "chk:spec-validation",
+      "summary": "Update VALIDATION.md for 23-file 20261204-cockpit-admin-ux bundle",
+      "input_digest": "sha256:5eb73cc36e85a3e0fabd30018809643f4b86742851b16f27cfb41cec6eacbfc7"
     }
   ],
   "intents": {

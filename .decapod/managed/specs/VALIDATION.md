@@ -1,5 +1,11 @@
 # Validation
 
+## 23-File Cockpit & Admin UX Publication Verification (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
+
+- **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`23/23` PASS) pre-merge and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`23/23` PASS) post-merge after `pages-build-deployment` succeeds.
+- **Site, Provenance & Confidentiality Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read --allow-net --allow-run --allow-env tests/` verifying all 12 tests: 23-file SHA-256 provenance (`asset_release === "20261204-cockpit-admin-ux"`, including `admin/cockpit-ui.css` and `admin/cockpit-ui.js`), 4-tab `/cloud/admin/` + `/admin/` Cockpit mount, `No seats` status and `Drop repository` controls, byte-identical legacy route aliases, zero em-dashes, and Commercial Confidentiality gate.
+- **Governed Qualification:** Run plain `decapod validate` on the exact frozen committed HEAD against `origin/main` before opening and merging the PR (`Refs #164`).
+
 ## Customer Transition Continuity & Website #164 Verification (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
 
 - **Bundle & Live URL Verification:** Run `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 3369faeff5b83658b8a8e2728ec687c78a7ad07e` pre-merge and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 3369faeff5b83658b8a8e2728ec687c78a7ad07e` post-merge (`21/21` verified, inspecting response headers and Cloudflare edge transforms).
