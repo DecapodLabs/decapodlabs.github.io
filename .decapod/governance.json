@@ -85,6 +85,11 @@
       "id": "thesis-projection-README.md",
       "summary": "Refresh Thesis guidance in README.md",
       "input_digest": "sha256:2dea89aeb50b0349d8aca8fd3612d47cab6ae019683411ebb889fa887fe6ec6d"
+    },
+    {
+      "id": "thesis-projection-SECURITY.md",
+      "summary": "Refresh Thesis guidance in SECURITY.md",
+      "input_digest": "sha256:58d62450f342c711312255ca65537a09af1ee2fb257e7ebe7f454717351cd899"
     }
   ],
   "intents": {
