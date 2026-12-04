@@ -3,34 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff9f0">
+<meta name="theme-color" content="#0b0d12">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261204-cockpit-admin-ux">
-<meta name="description" content="Decapod Cloud Console: observe live repository activity in Cockpit and manage repositories, contributors, billing, and organization settings.">
+<meta name="decapod-asset-release" content="20261204-darkmatter-v2-console">
+<meta name="description" content="Darkmatter on Decapod Cloud: fullscreen read-only repository evolution observatory with integrated organization settings.">
 <link rel="canonical" href="https://decapodlabs.ai/cloud/admin/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261204-cockpit-admin-ux">
-<link rel="stylesheet" href="/admin/admin.css?v=20261204-cockpit-admin-ux">
-<link rel="stylesheet" href="/admin/cockpit-ui.css?v=20261204-cockpit-admin-ux">
-<script src="/cloud-flow.js?v=20261204-cockpit-admin-ux" defer></script>
-<script src="/admin/cockpit-ui.js?v=20261204-cockpit-admin-ux" defer></script>
-<script src="/admin/admin.js?v=20261204-cockpit-admin-ux" defer></script>
-<title>Decapod Cloud Console · Decapod Labs</title>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261204-darkmatter-v2-console">
+<link rel="stylesheet" href="/admin/admin.css?v=20261204-darkmatter-v2-console">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261204-darkmatter-v2-console">
+<script src="/cloud-flow.js?v=20261204-darkmatter-v2-console" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261204-darkmatter-v2-console" defer></script>
+<script src="/admin/admin.js?v=20261204-darkmatter-v2-console" defer></script>
+<title>Darkmatter · Decapod Cloud</title>
 </head>
-<body class="ds-body admin-page">
+<body class="ds-body admin-page" data-theme="dark">
 <a class="ds-skip" href="#main">Skip to content</a>
 
-<header class="ds-app-header">
-  <div class="ds-app-header-inner">
+<header class="ds-app-header dm-app-topbar" id="admin-topbar">
+  <div class="ds-app-header-inner dm-app-topbar-inner">
     <div class="ds-header-left">
-      <a href="/cloud/index.html" class="ds-brand" aria-label="Decapod Cloud">
-        <img class="ds-brand-mark" src="/assets/mascot.png" alt="" width="24" height="24">
+      <a href="/cloud/index.html" class="ds-brand" id="admin-brand-link" aria-label="Decapod Cloud">
+        <img class="ds-brand-mark" src="/assets/mascot.png" alt="" width="20" height="20">
         <span>Decapod Cloud</span>
       </a>
+      <button type="button" role="tab" class="dm-topbar-brand-tab" id="tab-btn-darkmatter" aria-selected="false" aria-controls="tab-panel-darkmatter" data-tab="darkmatter" hidden>
+        <span class="dm-topbar-sep" aria-hidden="true">/</span>
+        <span>Darkmatter</span>
+      </button>
       <div class="admin-org-switcher" id="admin-org-switcher-wrap" hidden>
-        <span class="ds-header-sep" aria-hidden="true">/</span>
+        <span class="dm-topbar-sep" aria-hidden="true">/</span>
         <label class="sr-only" for="admin-org-select">Switch organization</label>
         <select id="admin-org-select" class="ds-select admin-org-select" aria-label="Select organization"></select>
       </div>
@@ -38,11 +42,18 @@
     <div class="ds-header-right">
       <div class="ds-header-actions">
         <div class="admin-topbar-account" id="admin-account-bar" hidden>
+          <button type="button" class="dm-topbar-util-btn" id="admin-open-settings-btn" aria-label="Settings">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+            <span>Settings</span>
+          </button>
+          <button type="button" class="dm-topbar-util-btn dm-theme-toggle-btn" id="admin-theme-toggle-btn" aria-label="Switch to light appearance" title="Toggle light or dark appearance">
+            <span id="admin-theme-toggle-label">Light</span>
+          </button>
           <div class="admin-identity-pill">
             <span class="ds-dot" style="color:var(--ds-success)" aria-hidden="true"></span>
             <span id="admin-account-summary">GitHub</span>
           </div>
-          <button type="button" class="ds-link-btn" id="admin-sign-out-btn">Sign out</button>
+          <button type="button" class="ds-link-btn dm-topbar-signout" id="admin-sign-out-btn">Sign out</button>
         </div>
       </div>
     </div>
@@ -109,30 +120,66 @@
       </div>
     </section>
 
-    <!-- Authenticated Organization Workspace (Cockpit + Admin tabs) -->
+    <!-- Authenticated Darkmatter App & Consolidated Settings Shell -->
     <div class="admin-workspace" id="admin-workspace" hidden>
-      <div class="console-topbar">
-        <h1 class="console-org-title" id="admin-heading">Organization</h1>
-        <nav class="admin-tabs" id="admin-tabs" role="tablist" aria-label="Console sections">
-          <button type="button" role="tab" class="admin-tab" id="tab-btn-cockpit" aria-selected="false" aria-controls="tab-panel-cockpit" data-tab="cockpit">
-            <span>Cockpit</span>
-          </button>
-          <button type="button" role="tab" class="admin-tab is-active" id="tab-btn-repositories" aria-selected="true" aria-controls="tab-panel-repositories" data-tab="repositories">
-            <span>Repositories</span>
-          </button>
-          <button type="button" role="tab" class="admin-tab" id="tab-btn-billing" aria-selected="false" aria-controls="tab-panel-billing" data-tab="billing">
-            <span>Billing</span>
-          </button>
-          <button type="button" role="tab" class="admin-tab" id="tab-btn-settings" aria-selected="false" aria-controls="tab-panel-settings" data-tab="settings">
-            <span>Settings</span>
-          </button>
-        </nav>
-      </div>
 
-      <!-- TAB 0: COCKPIT (Live Read-Only Repository Observatory) -->
-      <section role="tabpanel" class="admin-panel admin-cockpit-panel" id="tab-panel-cockpit" aria-labelledby="tab-btn-cockpit" hidden>
-        <div class="admin-cockpit-stage" id="admin-cockpit-mount" aria-label="Repository cockpit"></div>
+      <!-- PRIMARY VIEW: FULLSCREEN DARKMATTER OBSERVATORY -->
+      <section role="tabpanel" class="admin-panel admin-darkmatter-panel" id="tab-panel-darkmatter" aria-labelledby="tab-btn-darkmatter" hidden>
+        <div class="dm-seat-helper-bar" id="admin-darkmatter-seat-bar" hidden>
+          <span>You are viewing as an organization administrator without an active repository seat.</span>
+          <button type="button" class="dm-seat-helper-btn" id="admin-darkmatter-manage-btn">Open Settings → Repositories</button>
+        </div>
+        <div class="admin-darkmatter-stage" id="admin-darkmatter-mount" aria-label="Darkmatter observatory"></div>
       </section>
+
+      <!-- CONSOLIDATED SETTINGS SHELL (Preferences for all users; Management for org admins only) -->
+      <div class="settings-shell" id="admin-settings-view" hidden>
+        <aside class="settings-sidebar" aria-label="Settings navigation">
+          <button type="button" class="settings-back-btn" id="admin-back-to-darkmatter-btn">← Back to Darkmatter</button>
+          <h1 class="settings-org-title" id="admin-heading">Organization</h1>
+
+          <nav class="settings-nav" id="admin-tabs" role="tablist" aria-label="Settings sections">
+            <div class="settings-nav-group">
+              <div class="settings-nav-label">Personal</div>
+              <button type="button" role="tab" class="settings-nav-item" id="tab-btn-preferences" aria-selected="false" aria-controls="tab-panel-preferences" data-tab="preferences">
+                <span>Preferences</span>
+              </button>
+            </div>
+            <div class="settings-nav-group" id="admin-settings-org-nav">
+              <div class="settings-nav-label">Management</div>
+              <button type="button" role="tab" class="settings-nav-item is-active" id="tab-btn-repositories" aria-selected="true" aria-controls="tab-panel-repositories" data-tab="repositories">
+                <span>Repositories</span>
+              </button>
+              <button type="button" role="tab" class="settings-nav-item" id="tab-btn-billing" aria-selected="false" aria-controls="tab-panel-billing" data-tab="billing">
+                <span>Billing &amp; Usage</span>
+              </button>
+              <button type="button" role="tab" class="settings-nav-item" id="tab-btn-settings" aria-selected="false" aria-controls="tab-panel-settings" data-tab="settings">
+                <span>Organization</span>
+              </button>
+            </div>
+          </nav>
+        </aside>
+
+        <div class="settings-content">
+          <!-- SETTINGS TAB: PERSONAL PREFERENCES (All users: Contributors, Overseers, Admins) -->
+          <section role="tabpanel" class="admin-panel" id="tab-panel-preferences" aria-labelledby="tab-btn-preferences" hidden>
+            <article class="ds-card">
+              <h2 class="ds-section-title">Appearance</h2>
+              <p class="ds-subtitle">Choose a restrained monochromatic appearance for Darkmatter and Settings.</p>
+              <div class="theme-segment" role="group" aria-label="Appearance theme" style="margin-top:14px">
+                <button type="button" class="theme-segment-btn is-active" id="admin-theme-dark-btn" aria-pressed="true">Dark</button>
+                <button type="button" class="theme-segment-btn" id="admin-theme-light-btn" aria-pressed="false">Light</button>
+              </div>
+            </article>
+
+            <article class="ds-card">
+              <h2 class="ds-section-title">Account</h2>
+              <dl class="ds-dl" style="margin-top:10px">
+                <div><dt>Signed in as</dt><dd id="admin-pref-account-summary">GitHub</dd></div>
+                <div><dt>Access role</dt><dd id="admin-pref-role-summary">Repository viewer</dd></div>
+              </dl>
+            </article>
+          </section>
 
       <!-- TAB 1: REPOSITORIES (Default View) -->
       <section role="tabpanel" class="admin-panel" id="tab-panel-repositories" aria-labelledby="tab-btn-repositories">
@@ -604,6 +651,8 @@
           </details>
         </div>
       </section>
+        </div>
+      </div>
     </div>
 
     <!-- In-Console Expansion Modal (+ Add user & + Add repository) -->
