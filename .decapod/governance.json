@@ -59,6 +59,14 @@
       "proof_refs": [
         "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
       ]
+    },
+    {
+      "id": "chk:bundle-4",
+      "summary": "Sync pricing/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
+      "input_digest": "sha256:2910a6dba99846c9f76ee47cebe6b9cde29b919362a6a3ffbbca15f6097588b2",
+      "proof_refs": [
+        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
+      ]
     }
   ],
   "intents": {
