@@ -120,6 +120,14 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   for (const symbol of ['formatMeasurementAge', 'isUsageSnapshotIncomplete', 'measurement_coverage', 'reconciled_at']) {
     assert(adminJs.includes(symbol), `admin/admin.js must expose usage measurement freshness helper/field: ${symbol}`);
   }
+  for (const symbol of ['normalizeCloudManifoldPayload', 'fetchManifold', 'fetchManifoldLineage', 'repo-structural-projection']) {
+    assert(adminJs.includes(symbol), `admin/admin.js must wire Darkmatter v3.1 System Manifold projection helper/endpoint: ${symbol}`);
+  }
+
+  const darkmatterJs = await Deno.readTextFile('admin/darkmatter-ui.js');
+  for (const symbol of ['System Manifold', 'renderManifoldLens', 'renderManifoldAssemblyView', 'fetchManifold', 'fetchManifoldLineage']) {
+    assert(darkmatterJs.includes(symbol), `admin/darkmatter-ui.js must expose Darkmatter v3.1 System Manifold symbol: ${symbol}`);
+  }
 
   // Website #164: legacy route alias parity, referrer/no-store hygiene, and customer transition continuity (#442/#477)
   assert(
