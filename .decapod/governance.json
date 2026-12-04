@@ -212,6 +212,14 @@
       "proof_refs": [
         "deno test=12/12"
       ]
+    },
+    {
+      "id": "chk:refresh-2",
+      "summary": "Refresh attestation in ARCHITECTURE.md for 20261204-cockpit-admin-ux",
+      "input_digest": "sha256:2fc6a856967a448510c6304d872072c79c89902f7783ecf5e72eb440bb7442f4",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
