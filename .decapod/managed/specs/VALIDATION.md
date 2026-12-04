@@ -275,3 +275,7 @@ Publication accepts the product label and portable local renderer assets. The pu
 ## Verify the Cloud Console entry release
 
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
+
+## Verify the Cloud Console release identity
+
+Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
