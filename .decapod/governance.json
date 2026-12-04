@@ -39,7 +39,12 @@
     "propodus-119d2270-publication": {
       "statement": "All 23 Cloud Web and /metrics assets match cloud-app-manifest.json (asset_release=20261204-cloud-entry-scope, source_revision=119d22701d63991f1223dccc76e05d78542971ff, source_clean=true), zero U+2014 em-dashes and zero confidential leaks exist, and check-site.ts, Deno tests, and decapod validate pass.",
       "falsifier": "Any SHA-256 digest mismatch, U+2014 em-dash, confidential leak, or failing check-site.ts / Deno test / decapod validate gate.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "deno-test:13/13",
+        "scripts/check-site.ts:pass",
+        "verify-cloud-web-publication.mjs:23/23"
+      ]
     }
   },
   "checkpoints": [
@@ -142,6 +147,11 @@
       "id": "refresh--decapod-managed-specs-VALIDATION-md",
       "summary": "Refresh generated projection for .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:cf1e0872cfbf3c2e7b5609f546bc5d2465a73bbdce69bda1a179868eed49323e"
+    },
+    {
+      "id": "governance-reviews-and-proof",
+      "summary": "Record canonical spec reviews and verified bundle/test evidence in governance.json",
+      "input_digest": "sha256:47f2dcc8114342c961930be0571bf208434b064be2b601dc183a1e4d5e8331bc"
     }
   ],
   "intents": {
@@ -184,6 +194,29 @@
         "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 119d22701d63991f1223dccc76e05d78542971ff"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md for propodus@119d2270 admin freshness honesty, /metrics Scheduled Operational Verification, and signup project_details compatibility.",
+          "reviewed_code_fingerprint": "44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb",
+          "spec_material_hash": "0c0b4f2cbe5cae9c1ba6e582c0156929b45dfd98e2b0debd1ccd2ecdb17b0053"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md for admin/admin.js measurement freshness helpers, metrics/metrics.js Scheduled Operational Verification fields, signup/signup.js project_details fallback, and cloud-app-manifest.json.",
+          "reviewed_code_fingerprint": "44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb",
+          "spec_material_hash": "3090a6552cdf2e56e1905565ab6ead6ae1f627675a947d0e6cfa74e59ca878d3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md for fail-closed usage measurement honesty, owner-gated /metrics scheduled verification, and 23-file immutable provenance from propodus@119d2270.",
+          "reviewed_code_fingerprint": "44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb",
+          "spec_material_hash": "954aa075b8e5ee51f2a1789f8f348a2b47fe314be4c4b9fd7a79298df6123c0c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish propodus@119d2270 Cloud Web and /metrics Operational Verification bundle",
@@ -192,14 +225,27 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796399856Z"
+      "updated_at": "1796400084Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:936048a491d428ef0b471e9ff2841d06893406c94745a5ebd0d94e8ff55f8475",
-      "checks": [],
+      "artifact_hash": "sha256:a5ae290c4116891b7d27b6febd14316c7a187f6311a970071ae9881ad4cca8c3",
+      "checks": [
+        {
+          "name": "check-site",
+          "status": "passed"
+        },
+        {
+          "name": "deno-test",
+          "status": "passed"
+        },
+        {
+          "name": "verify-cloud-web-publication",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -221,10 +267,17 @@
             "intent_id": "intent:change_01M90WANMBBFKAWC9W8XMV78G7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M90WANSA9CEMA47S02JJ56VY",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M90WANMBBFKAWC9W8XMV78G7",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M90WANSA9CEMA47S02JJ56VY": {
@@ -245,6 +298,21 @@
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [],
+                "proof_refs": [
+                  "verify-cloud-web-publication",
+                  "check-site",
+                  "deno-test"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
