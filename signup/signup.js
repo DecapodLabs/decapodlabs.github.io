@@ -1624,6 +1624,18 @@
       return sum;
     }
 
+    function updateSignupCapacityDisplay(totalSeats) {
+      var capStorageEl = byId("signup-cap-storage");
+      var capTransferEl = byId("signup-cap-transfer");
+      var capWritesEl = byId("signup-cap-writes");
+      var capWriteVolEl = byId("signup-cap-write-vol");
+      var totalCapSeats = Math.max(1, Number(totalSeats) || 1);
+      if (capStorageEl) capStorageEl.textContent = (totalCapSeats * 400).toLocaleString("en-US") + " MiB";
+      if (capTransferEl) capTransferEl.textContent = (totalCapSeats * 4).toLocaleString("en-US") + " GiB";
+      if (capWritesEl) capWritesEl.textContent = (totalCapSeats * 400000).toLocaleString("en-US");
+      if (capWriteVolEl) capWriteVolEl.textContent = (totalCapSeats * 800).toLocaleString("en-US") + " MiB";
+    }
+
     function updateSummarySelections(cadence, totalSeats) {
       var repoEl = byId("summary-repo");
       var planEl = byId("summary-plan");
@@ -1663,6 +1675,7 @@
           existingRow.hidden = true;
         }
       }
+      updateSignupCapacityDisplay(totalSeats);
     }
 
     function renderReservationsTable() {
@@ -1957,15 +1970,7 @@
         : (cadence === "year"
           ? "Annual commitment billed upfront for 12 months. Cancel anytime before renewal."
           : "Monthly recurring subscription. Adjust or cancel anytime before renewal.");
-      var capStorageEl = byId("signup-cap-storage");
-      var capTransferEl = byId("signup-cap-transfer");
-      var capWritesEl = byId("signup-cap-writes");
-      var capWriteVolEl = byId("signup-cap-write-vol");
-      var totalCapSeats = Math.max(1, qty);
-      if (capStorageEl) capStorageEl.textContent = (totalCapSeats * 400).toLocaleString("en-US") + " MiB";
-      if (capTransferEl) capTransferEl.textContent = (totalCapSeats * 4).toLocaleString("en-US") + " GiB";
-      if (capWritesEl) capWritesEl.textContent = (totalCapSeats * 400000).toLocaleString("en-US");
-      if (capWriteVolEl) capWriteVolEl.textContent = (totalCapSeats * 800).toLocaleString("en-US") + " MiB";
+      updateSignupCapacityDisplay(qty);
       summary.hidden = false;
       if (quoteErr) { quoteErr.hidden = true; quoteErr.textContent = ""; }
       var blockedBySibling = Boolean(siblingCheckout && siblingCheckout.projectId === activeProjectId);

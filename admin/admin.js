@@ -1748,6 +1748,10 @@
         if (rEl) rEl.disabled = !allowed || isBusy || !hasRepos;
       }
 
+      var portalUnavailable = Boolean(billingStateSnapshot && billingStateSnapshot.billing_portal_available === false);
+      var portalBtnEl = byId("admin-billing-portal-btn");
+      if (portalBtnEl) portalBtnEl.hidden = portalUnavailable;
+
       var billingIds = [
         "admin-assign-seat-btn", "admin-revoke-seat-btn", "admin-more-billing-members-btn",
         "admin-billing-portal-btn", "admin-cancel-order-btn", "admin-bind-reservation-btn",
@@ -1756,7 +1760,7 @@
       ];
       for (var k = 0; k < billingIds.length; k++) {
         var bEl = byId(billingIds[k]);
-        if (bEl) bEl.disabled = !allowed || isBusy || (billingIds[k] === "admin-billing-portal-btn" && !billingReady);
+        if (bEl) bEl.disabled = !allowed || isBusy || (billingIds[k] === "admin-billing-portal-btn" && (!billingReady || portalUnavailable));
       }
       var bindBtn = byId("admin-bind-reservation-btn");
       var availResList = billingStateSnapshot && Array.isArray(billingStateSnapshot.reservations)
@@ -3068,7 +3072,10 @@
       if (capEl && deltaSeats > 0) {
         capEl.textContent = "Includes +" + (deltaSeats * 400).toLocaleString("en-US") + " MiB storage · +" +
           (deltaSeats * 4).toLocaleString("en-US") + " GiB transfer · +" +
-          (deltaSeats * 400000).toLocaleString("en-US") + " writes";
+          (deltaSeats * 400000).toLocaleString("en-US") + " writes · +" +
+          (deltaSeats * 800).toLocaleString("en-US") + " MiB write volume";
+      } else if (capEl) {
+        capEl.textContent = "";
       }
       if (submitBtn) submitBtn.disabled = true;
       setExpStatus("", false);
@@ -4737,7 +4744,19 @@
       if (portalBtn) {
         portalBtn.onclick = withOrgLock(async function (ctx) {
           var detailEl = byId("admin-billing-detail");
-          var res = await edgePost("billing-portal", { organization_id: ctx.orgId }, orgReqOpts(ctx));
+          var res;
+          try {
+            res = await edgePost("billing-portal", { organization_id: ctx.orgId }, orgReqOpts(ctx));
+          } catch (error) {
+            var errCode = error && typeof error.message === "string" ? error.message : "";
+            if (errCode === "billing_not_configured" || errCode === "billing_portal_conflict") {
+              var unavailableMsg = "External payment portal is not available for this organization.";
+              if (detailEl) detailEl.textContent = unavailableMsg;
+              setStatus(unavailableMsg, false);
+              return;
+            }
+            throw error;
+          }
           if (!isActiveContext(ctx)) return;
           if (!res || !flow.isAllowedCheckoutUrl(res.portal_url)) {
             if (detailEl) detailEl.textContent = "Rejected untrusted billing portal redirect.";

@@ -1,5 +1,9 @@
 # Architecture
 
+## Cloud Console Polish Bundle (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
+
+`cloud-app-manifest.json` updates the signed 21-file bundle provenance to clean `DecapodLabs/propodus@6418308ff02d9178b0aeeafd6474cacbf4839958` (`asset_release: "20261204-initialization-copy"`, `source_clean: true`), refreshing `signup/signup.js` (`updateSignupCapacityDisplay` keeping all 4 capacity figures synchronized across selection and quote updates) and `admin/admin.js` (displaying `+800 MiB write volume` per added seat in inline expansion modals and honoring server-returned `billing_portal_available` without adding client-side policy exceptions).
+
 ## Cloud Console UX Overhaul Bundle Distribution (`propodus#465`, `ce9fea6b`, `20261204-initialization-copy`)
 
 `cloud-app-manifest.json` pins the 21 compiled Cloud web assets exported verbatim from clean `DecapodLabs/propodus@ce9fea6bb93bfbd78803305442559f9e2b341704` (`asset_release: "20261204-initialization-copy"`, `source_clean: true`):
@@ -163,7 +167,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df221c7b4983ae41828fa1c26c386663f55732eb504980e0499ff0525def9eb7`
+- Repository signal fingerprint: `3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
