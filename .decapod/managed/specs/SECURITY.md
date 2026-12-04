@@ -1,5 +1,10 @@
 # Security
 
+## Darkmatter v3.1 System Manifold Security Boundary (`20261204-cloud-entry-scope`, `propodus@933412bd`)
+
+- **Authenticated Read-Only Structural Projections (`admin/admin.js`, `admin/darkmatter-ui.js`):** `fetchManifold` and `fetchManifoldLineage` call `POST /repo-structural-projection` solely inside authenticated PKCE sessions with `cache: "no-store"`, rendering structural components, edges, and revision deltas read-only with zero `innerHTML` injection and zero client-side authority.
+- **Immutable 23-File Provenance & Confidentiality Gate:** All 23 published assets are copied verbatim from clean `DecapodLabs/propodus@933412bdbd23dd095697f94a6e41e1531a4ab983` (`source_clean: true`), passing SHA-256 verification, zero em-dashes, portable Cloud renderer checks, and the Commercial Confidentiality gate across all website routes and living specs.
+
 ## Freshness Honesty & Scheduled Operational Verification Boundary (`20261204-cloud-entry-scope`, `propodus@119d2270`)
 
 - **Fail-Closed Usage Measurement Honesty (`admin/admin.js`):** Unmeasured, partially reconciled, or stale usage snapshots are classified explicitly via `isUsageSnapshotIncomplete` and `isUsageSnapshotStale` rather than silently rendered as current healthy capacity.
