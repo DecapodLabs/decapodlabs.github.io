@@ -62,6 +62,11 @@
       "id": "spec-intent",
       "summary": "Update INTENT.md for propodus@9044f2d2 Darkmatter v3.1 manifold normalization fix",
       "input_digest": "sha256:d07f9a8e00f60d5432b77f92e409ec88c7f36bb061d58655864a0205279ea167"
+    },
+    {
+      "id": "spec-architecture",
+      "summary": "Update ARCHITECTURE.md for propodus@9044f2d2 Darkmatter v3.1 manifold normalization fix",
+      "input_digest": "sha256:a3b22b5fb4895c8b2f2c52df111a2661356190b913a2dd0a714f3f221c69f26b"
     }
   ],
   "intents": {
