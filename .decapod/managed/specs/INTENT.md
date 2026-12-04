@@ -1,5 +1,11 @@
 # Intent
 
+## Cloud Console Write-Volume & Billing Portal Polish (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
+
+Publish the updated signed 21-file Cloud Console bundle built cleanly from merged `DecapodLabs/propodus@6418308ff02d9178b0aeeafd6474cacbf4839958` (PR `#469`, `asset_release: "20261204-initialization-copy"`, `source_clean: true`, `21/21` SHA-256 verified, zero em-dashes, commercial confidentiality verified):
+- **Consistent 4-Metric Capacity Display (`signup/signup.js`, `admin/admin.js`):** Display the `800 MiB`/seat monthly write-volume allowance alongside retained storage (`400 MiB`), network transfer (`4 GiB`), and write operations (`400,000`) in both `/signup/` (`updateSignupCapacityDisplay`) and the inline `+ Add user` / `+ Add repository` expansion modals in `/cloud/admin/`.
+- **Graceful Billing Portal Availability (`admin/admin.js`):** Hide `#admin-billing-portal-btn` (`Manage billing`) whenever the server reports `billing_portal_available: false`, and present a calm neutral notice (`External payment portal is not available for this organization.`) if triggered while unavailable.
+
 ## Cloud Console UX Overhaul Publication (`propodus#465`, `ce9fea6b`, `20261204-initialization-copy`)
 
 Publish the signed 21-file Cloud Console UX overhaul bundle built cleanly from merged `DecapodLabs/propodus@ce9fea6bb93bfbd78803305442559f9e2b341704` (PR `#465`, `asset_release: "20261204-initialization-copy"`, `source_clean: true`, `21/21` SHA-256 verified, zero em-dashes, commercial confidentiality verified) into `decapodlabs.github.io`:
@@ -161,7 +167,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df221c7b4983ae41828fa1c26c386663f55732eb504980e0499ff0525def9eb7`
+- Repository signal fingerprint: `3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
