@@ -1,5 +1,9 @@
 # Architecture
 
+## Darkmatter v3.1 System Manifold Distribution (`20261204-cloud-entry-scope`, `propodus@933412bd`)
+
+`cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@933412bdbd23dd095697f94a6e41e1531a4ab983` (`asset_release: "20261204-cloud-entry-scope"`, `source_clean: true`), upgrading `admin/darkmatter-ui.js` and `admin/darkmatter-ui.css` to the Darkmatter v3.1 `System Manifold` observatory (`renderManifoldLens`, `renderManifoldAssemblyView`, component and collision inspector panels) and updating `admin/admin.js` (`normalizeCloudManifoldPayload`, `fetchManifold`, `fetchManifoldLineage`) to request structural projections via authenticated `POST /repo-structural-projection` calls while preserving the static presentation boundary on GitHub Pages.
+
 ## Admin Freshness Honesty & Scheduled Operational Verification Distribution (`20261204-cloud-entry-scope`, `propodus@119d2270`)
 
 `cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@119d22701d63991f1223dccc76e05d78542971ff` (`asset_release: "20261204-cloud-entry-scope"`, `source_clean: true`), refreshing `admin/admin.js` (measurement age and coverage honesty via `formatMeasurementAge`, `isUsageSnapshotIncomplete`, `reconciled_at`, and `measurement_coverage`), `metrics/metrics.js` and `metrics/index.html` (Scheduled Operational Verification panel reporting schedule status, missed runs, usage reconciliation freshness, and billing reconciliation lag under SHA-256 query versioning), and `signup/signup.js` (`accountSnapshot.project_details` compatibility fallback) while keeping all metering, scheduled verification runs, and authorization strictly server-side.

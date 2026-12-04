@@ -72,6 +72,11 @@
       "id": "spec-intent",
       "summary": "Update INTENT.md for propodus@933412bd Darkmatter v3.1 System Manifold",
       "input_digest": "sha256:dde55835e31740784fb30f81cd840def3b3c777f79804a0fe68d8bff158d792e"
+    },
+    {
+      "id": "spec-architecture",
+      "summary": "Update ARCHITECTURE.md for propodus@933412bd Darkmatter v3.1 System Manifold",
+      "input_digest": "sha256:f22aad273242d9808d149c4c8e99ca48a3eb33431ac773ecf54e180c48db8308"
     }
   ],
   "intents": {
