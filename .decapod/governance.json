@@ -67,6 +67,11 @@
       "id": "tests-publication-provenance",
       "summary": "Assert Darkmatter v3.1 System Manifold UI and repo-structural-projection wiring in tests/publication_provenance_test.ts",
       "input_digest": "sha256:b913bb10130cba6c98a4c16d2612bf3b3e50a8297494d11bc720e3a72ba65be7"
+    },
+    {
+      "id": "spec-intent",
+      "summary": "Update INTENT.md for propodus@933412bd Darkmatter v3.1 System Manifold",
+      "input_digest": "sha256:dde55835e31740784fb30f81cd840def3b3c777f79804a0fe68d8bff158d792e"
     }
   ],
   "intents": {
