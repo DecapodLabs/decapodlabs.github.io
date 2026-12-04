@@ -311,3 +311,7 @@ Signup and both Admin routes use one verified browser release and its digest man
 ## Signed-in Cloud Console entry
 
 The bare Cloud entry opens the Console when it recognizes an existing verified browser session. Explicit onboarding links retain their destination. The Cloud routes share a digest-bound browser release.
+
+## Cloud Console release cache identity
+
+The accepted Console, Signup, and Metrics artifacts share a distinct browser cache key. The 23-file bundle matches the independently verified source manifest.
