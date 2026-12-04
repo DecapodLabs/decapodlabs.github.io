@@ -204,6 +204,14 @@
       "id": "chk:spec-validation",
       "summary": "Update VALIDATION.md for 23-file 20261204-cockpit-admin-ux bundle",
       "input_digest": "sha256:5eb73cc36e85a3e0fabd30018809643f4b86742851b16f27cfb41cec6eacbfc7"
+    },
+    {
+      "id": "chk:refresh-1",
+      "summary": "Refresh attestation in .manifest.json for 20261204-cockpit-admin-ux",
+      "input_digest": "sha256:011203954706c4aa66e8350cc6e3d7c9b781db05676fa55814c2098ea3812890",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
