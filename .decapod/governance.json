@@ -122,6 +122,11 @@
       "id": "bundle-pricing-js",
       "summary": "Publish pricing.js from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
       "input_digest": "sha256:d68858366a6dd44df1821d36143a5a86007f2c027e0b74497f885ced1843f5d0"
+    },
+    {
+      "id": "bundle-pricing-index-html",
+      "summary": "Publish pricing/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:e8cfa2021fb27f023c4143142eafdea90339a791c4574590feff7297cd76ebf6"
     }
   ],
   "intents": {
