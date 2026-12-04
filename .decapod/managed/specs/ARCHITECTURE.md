@@ -1,5 +1,9 @@
 # Architecture
 
+## Customer Transition Continuity & Alias Parity (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
+
+`cloud-app-manifest.json` pins clean `DecapodLabs/propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e` (`asset_release: "20261204-initialization-copy"`, `source_clean: true`), updating `cloud-flow.js` (`classifyCustomerTransition`, `extractRetryAfterSeconds`, `computeRetryDelayMs`), `signup/signup.js` (degraded/maintenance/capacity-limit/payment-pending/unknown-outcome state rendering via `showDegradedApiState`), and `admin/admin.js` (transition classification, `placement_generation_stale` handling, `reconcileRequired` post-drop guard, and removal of hardcoded project-origin fallbacks). Canonical routes `/cloud/` and `/cloud/admin/` share exact SHA-256 bytes with legacy aliases `/pricing/`, `/pricing.html`, and `/admin/` without redirect loops.
+
 ## Cloud Console Polish Bundle (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
 
 `cloud-app-manifest.json` updates the signed 21-file bundle provenance to clean `DecapodLabs/propodus@6418308ff02d9178b0aeeafd6474cacbf4839958` (`asset_release: "20261204-initialization-copy"`, `source_clean: true`), refreshing `signup/signup.js` (`updateSignupCapacityDisplay` keeping all 4 capacity figures synchronized across selection and quote updates) and `admin/admin.js` (displaying `+800 MiB write volume` per added seat in inline expansion modals and honoring server-returned `billing_portal_available` without adding client-side policy exceptions).

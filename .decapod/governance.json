@@ -80,6 +80,11 @@
       "id": "chk:spec-intent",
       "summary": "Update INTENT.md for propodus#477 customer transition continuity and Website #164",
       "input_digest": "sha256:49a4a8367a2795d205c43781ffcf9ca00e081bfd19c37e3fbfbff0714804328d"
+    },
+    {
+      "id": "chk:spec-architecture",
+      "summary": "Update ARCHITECTURE.md for propodus#477 transition continuity and alias parity",
+      "input_digest": "sha256:8e69ea9f43cf1c3126b2b9897ff6ff0f490e8fe08bc991590a84ccf88b42c845"
     }
   ],
   "intents": {
