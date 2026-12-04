@@ -89,7 +89,9 @@
     if (error) {
       var reason = "fetch_failed";
       if (error.message === "invalid_response") reason = "invalid_payload";
-      if (error.status === 409 && error.message === "placement_not_ready") reason = "organization_unavailable";
+      if (error.status === 409 && (error.message === "placement_not_ready" || error.message === "placement_generation_stale")) {
+        reason = "organization_unavailable";
+      }
       return Object.assign(base, { state: "unavailable", reason: reason });
     }
     if (!snap || typeof snap !== "object" || Array.isArray(snap) || !Array.isArray(snap.metrics)) {
@@ -217,8 +219,12 @@
       quoteGen: 0,
       quoteBusy: false,
       verifyBusy: false,
-      submitBusy: false
+      submitBusy: false,
+      reconcileRequired: false
     };
+    var lastTransitionState = null;
+    var limitsCooldownUntilSec = 0;
+    var lastUsageVersion = null;
     var sessionEpoch = 0;
     var renderGeneration = 0;
     var devicesGeneration = 0;
@@ -270,8 +276,26 @@
     }
 
     function namespace() {
-      var proj = profile ? profile.projectOrigin : (flowOk ? flow.CONTROL_PLANE_ORIGIN : "https://goyxpcmxetztjlrrcwew.supabase.co");
+      var proj = profile ? profile.projectOrigin : (flowOk ? flow.CONTROL_PLANE_ORIGIN : "");
       return "decapod-portal:" + proj + ":";
+    }
+
+    function classifyErr(err, opts) {
+      if (flowOk && typeof flow.classifyCustomerTransition === "function") {
+        return flow.classifyCustomerTransition(err, opts);
+      }
+      return {
+        kind: "action_failed",
+        code: (err && err.message) || "unknown",
+        title: "Action could not be completed",
+        message: "Action could not be completed right now.",
+        retryable: true,
+        retryAfterSec: (err && Number.isSafeInteger(err.retryAfterSec)) ? err.retryAfterSec : null,
+        allowDuplicateSubmit: true,
+        preserveUsageView: false,
+        preserveCheckoutContinuation: false,
+        requiresRefreshReconcile: false
+      };
     }
 
     function storeGet(key, limit) {
@@ -495,6 +519,9 @@
       pendingContributorApproval = null;
       createdInvitation = null;
       limitsSnapshot = null;
+      lastTransitionState = null;
+      limitsCooldownUntilSec = 0;
+      lastUsageVersion = null;
       usageObservation = createLoadingUsageObservation({
         cloudOrgId: activeOrg ? activeOrg.cloud_org_id : null,
         sessionEpoch: sessionEpoch,
@@ -679,6 +706,7 @@
         if (fetchErr && fetchErr.name === "AbortError") throw createAbortError();
         var netErr = new Error("service_unavailable");
         netErr.status = 503;
+        netErr.isNetworkDrop = true;
         throw netErr;
       }
       linked.cleanup();
@@ -690,9 +718,15 @@
         var code = (errBody.error && errBody.error.code) || errBody.error_code || errBody.msg || ("http_" + res.status);
         var e = new Error(code);
         e.status = res.status;
+        e.recovery = (errBody.error && errBody.error.recovery && typeof errBody.error.recovery === "object")
+          ? errBody.error.recovery
+          : null;
         e.correlationId = flow.extractCorrelationRef(res, errBody, body && body.request_id ? body.request_id : null);
-        if (res.status === 429) {
+        if (res.status === 429 || res.status === 503 || res.status === 409) {
           var retrySec = flow.parseRetryAfterSeconds(res.headers && res.headers.get ? res.headers.get("retry-after") : null);
+          if (!retrySec && e.recovery && Number.isSafeInteger(e.recovery.retry_after_seconds) && e.recovery.retry_after_seconds > 0) {
+            retrySec = Math.min(e.recovery.retry_after_seconds, 3600);
+          }
           if (retrySec) {
             e.retryAfterSec = retrySec;
             e.retryAfterMs = retrySec * 1000;
@@ -1813,10 +1847,16 @@
             return;
           }
           var actionRef = formatSupportRef(error, ctx.cloudOrgId);
-          var actionWait = error && Number.isSafeInteger(error.retryAfterSec) && error.retryAfterSec > 0
-            ? " Wait " + error.retryAfterSec + " seconds before retrying."
-            : "";
-          setStatus("Action could not be completed." + actionWait + (actionRef ? " " + actionRef : ""), true);
+          var transition = classifyErr(error, { afterSubmit: true });
+          lastTransitionState = transition;
+          if (transition.kind !== "action_failed") {
+            setStatus(transition.message + (actionRef ? " " + actionRef : ""), transition.kind !== "service_maintenance");
+          } else {
+            var actionWait = error && Number.isSafeInteger(error.retryAfterSec) && error.retryAfterSec > 0
+              ? " Wait " + error.retryAfterSec + " seconds before retrying."
+              : "";
+            setStatus("Action could not be completed." + actionWait + (actionRef ? " " + actionRef : ""), true);
+          }
         } finally {
           if (pendingActions.get(ctx.cloudOrgId) === ctx) {
             pendingActions.delete(ctx.cloudOrgId);
@@ -2077,11 +2117,47 @@
       if (nLim) nLim.checked = Boolean(flags & 4);
     }
 
+    function extractUsageSnapshotVersion(snap) {
+      if (!snap || typeof snap !== "object" || Array.isArray(snap)) return null;
+      var rev = Number.isSafeInteger(snap.snapshot_version)
+        ? snap.snapshot_version
+        : (Number.isSafeInteger(snap.revision) ? snap.revision : null);
+      var tsRaw = snap.observed_at || snap.updated_at || null;
+      var tsMs = typeof tsRaw === "string" && Number.isFinite(Date.parse(tsRaw)) ? Date.parse(tsRaw) : null;
+      if (rev === null && tsMs === null) return null;
+      return { rev: rev, tsMs: tsMs };
+    }
+
+    function isOlderUsageSnapshot(incoming, current) {
+      if (!incoming || !current) return false;
+      if (incoming.rev !== null && current.rev !== null) {
+        return incoming.rev < current.rev;
+      }
+      if (incoming.tsMs !== null && current.tsMs !== null) {
+        return incoming.tsMs < current.tsMs;
+      }
+      return false;
+    }
+
     async function loadResourceLimits(ctx) {
       if (!isActiveContext(ctx)) return;
-      usageObservation = createLoadingUsageObservation(ctx);
-      renderUsageStateIndicators(usageObservation);
-      renderOverviewSection();
+      var now = nowSec();
+      if (limitsCooldownUntilSec > now && limitsSnapshot && usageObservation && usageObservation.orgId === ctx.cloudOrgId) {
+        var remaining = limitsCooldownUntilSec - now;
+        var waitStatusEl = byId("admin-overage-status");
+        if (waitStatusEl) {
+          waitStatusEl.textContent = "Temporarily busy. Wait " + remaining + (remaining === 1 ? " second" : " seconds") + " before refreshing usage.";
+        }
+        return;
+      }
+      var priorSnapshot = (limitsSnapshot && usageObservation && usageObservation.orgId === ctx.cloudOrgId && usageObservation.measuredCount > 0)
+        ? { snap: limitsSnapshot, obs: usageObservation }
+        : null;
+      if (!priorSnapshot) {
+        usageObservation = createLoadingUsageObservation(ctx);
+        renderUsageStateIndicators(usageObservation);
+        renderOverviewSection();
+      }
       try {
         var snap = await edgePost("resource-limits", {
           action: "status",
@@ -2089,6 +2165,13 @@
         }, orgReqOpts(ctx));
         if (!isActiveContext(ctx)) return;
         var obs = deriveUsageObservation(ctx, snap, null, nowSec());
+        var incomingVer = obs.state !== "unavailable" ? extractUsageSnapshotVersion(snap) : null;
+        if (priorSnapshot && incomingVer && lastUsageVersion && isOlderUsageSnapshot(incomingVer, lastUsageVersion)) {
+          return;
+        }
+        if (incomingVer) lastUsageVersion = incomingVer;
+        limitsCooldownUntilSec = 0;
+        lastTransitionState = null;
         renderResourceLimits(ctx, snap, obs);
       } catch (error) {
         if ((error && error.name === "AbortError") || !isActiveContext(ctx)) return;
@@ -2096,7 +2179,34 @@
           handleOrgAccessRevoked(ctx, error.message);
           return;
         }
+        var transition = classifyErr(error, { afterSubmit: false });
+        lastTransitionState = transition;
+        if (error && Number.isSafeInteger(error.retryAfterSec) && error.retryAfterSec > 0) {
+          limitsCooldownUntilSec = nowSec() + Math.min(error.retryAfterSec, 3600);
+        }
+        var preserveForMaintenance = Boolean(
+          priorSnapshot &&
+          error &&
+          error.status === 409 &&
+          (error.message === "placement_not_ready" || error.message === "placement_generation_stale")
+        );
+        if (preserveForMaintenance) {
+          limitsSnapshot = priorSnapshot.snap;
+          usageObservation = Object.assign(deriveUsageObservation(ctx, null, error, nowSec()), {
+            preservedSnapshot: true,
+            measuredCount: priorSnapshot.obs.measuredCount
+          });
+          var maintStatusEl = byId("admin-overage-status");
+          if (maintStatusEl) {
+            maintStatusEl.textContent = "Service maintenance in progress. Showing last verified usage while your workspace transition completes." +
+              (usageObservation.correlationId ? " Ref: " + usageObservation.correlationId : "");
+          }
+          renderUsageStateIndicators(usageObservation);
+          renderOverviewSection();
+          return;
+        }
         limitsSnapshot = null;
+        lastUsageVersion = null;
         usageObservation = deriveUsageObservation(ctx, null, error, nowSec());
         var cardsEl = byId("admin-resource-cards");
         if (cardsEl) cardsEl.replaceChildren();
@@ -2108,7 +2218,7 @@
         if (statusEl) {
           var unavailableMessage = usageObservation.reason === "organization_unavailable"
             ? "Usage is temporarily unavailable for this organization."
-            : "Usage telemetry unavailable right now.";
+            : (transition.kind === "temporarily_unavailable" ? transition.message : "Usage telemetry unavailable right now.");
           statusEl.textContent = unavailableMessage +
             (usageObservation.correlationId ? " Ref: " + usageObservation.correlationId : "");
         }
@@ -2916,6 +3026,7 @@
       expState.quoteBusy = false;
       expState.verifyBusy = false;
       expState.submitBusy = false;
+      expState.reconcileRequired = false;
       var modal = byId("admin-expansion-modal");
       if (modal) modal.hidden = true;
       var usersInput = byId("admin-exp-users-input");
@@ -3123,8 +3234,15 @@
         return quoted;
       } catch (error) {
         if ((error && error.name === "AbortError") || !expState.open || myQuoteGen !== expState.quoteGen) return null;
+        var quoteTransition = classifyErr(error, { afterSubmit: false });
+        lastTransitionState = quoteTransition;
         if (totalEl) totalEl.textContent = "Unavailable";
-        setExpStatus("Could not calculate quote right now. Check your selection and try again.", true);
+        setExpStatus(
+          quoteTransition.kind !== "action_failed"
+            ? quoteTransition.message
+            : "Could not calculate quote right now. Check your selection and try again.",
+          true
+        );
         return null;
       } finally {
         if (myQuoteGen === expState.quoteGen) expState.quoteBusy = false;
@@ -3424,7 +3542,7 @@
     }
 
     async function submitExpansionModal() {
-      if (!expState.open || !activeOrg || expState.submitBusy || expState.quoteBusy) return;
+      if (!expState.open || !activeOrg || expState.submitBusy || expState.quoteBusy || expState.reconcileRequired) return;
       var ctx = {
         sessionEpoch: sessionEpoch,
         generation: renderGeneration,
@@ -3538,10 +3656,22 @@
           handleOrgAccessRevoked(ctx, err.message);
           return;
         }
-        setExpStatus("Could not complete this update right now. Please try again.", true);
+        var expTransition = classifyErr(err, { afterSubmit: true });
+        lastTransitionState = expTransition;
+        if (expTransition.requiresRefreshReconcile && !expTransition.allowDuplicateSubmit) {
+          expState.reconcileRequired = true;
+        }
+        var expRef = formatSupportRef(err, ctx.cloudOrgId);
+        setExpStatus(
+          (expTransition.kind !== "action_failed"
+            ? expTransition.message
+            : "Could not complete this update right now. Please try again.") +
+          (expRef ? " " + expRef : ""),
+          true
+        );
       } finally {
         expState.submitBusy = false;
-        if (submitBtn && expState.open) submitBtn.disabled = false;
+        if (submitBtn && expState.open) submitBtn.disabled = Boolean(expState.reconcileRequired);
       }
     }
 
@@ -4893,6 +5023,7 @@
       verifyModalRepos: verifyModalRepos,
       submitExpansionModal: submitExpansionModal,
       closeExpansionModal: closeExpansionModal,
+      classifyTransition: classifyErr,
       switchOrganization: async function (cloudOrgId) {
         var target = adminOrgs.find(function (o) { return o.cloud_org_id === cloudOrgId; });
         if (!target) throw new Error("organization_access_denied");
@@ -4925,7 +5056,10 @@
           usageMeasuredCount: usageObservation ? usageObservation.measuredCount : 0,
           usageBreachedCount: usageObservation ? usageObservation.breachedCount : 0,
           usageActiveAlertsCount: usageObservation ? usageObservation.activeAlertsCount : 0,
-          usageOrgId: usageObservation ? usageObservation.orgId : null
+          usageOrgId: usageObservation ? usageObservation.orgId : null,
+          usagePreserved: Boolean(usageObservation && usageObservation.preservedSnapshot),
+          transitionState: lastTransitionState ? lastTransitionState.kind : null,
+          limitsCooldownUntilSec: limitsCooldownUntilSec
         };
       }
     };

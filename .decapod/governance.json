@@ -51,6 +51,14 @@
       "proof_refs": [
         "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ]
+    },
+    {
+      "id": "chk:bundle-3",
+      "summary": "Sync admin/admin.js from propodus@3369faef (#477/#478)",
+      "input_digest": "sha256:18a411dda2f1de67931163498504370308ff3a1c679a383ac52925a2a45f6291",
+      "proof_refs": [
+        "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
+      ]
     }
   ],
   "intents": {
