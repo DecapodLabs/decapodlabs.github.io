@@ -50,6 +50,11 @@
       "id": "admin-browser-published-1",
       "summary": "Publish the Cloud browser release in cloud-app-manifest.json",
       "input_digest": "sha256:585f54ba22c603f97943e9a884a1ba5049620af7630d82c95f5624737161d200"
+    },
+    {
+      "id": "admin-browser-published-2",
+      "summary": "Publish the Cloud browser release in 404.html",
+      "input_digest": "sha256:696f4d5665d577429e26acf692354d86ab1a0f8043e8ee733a782f0859876fa2"
     }
   ],
   "intents": {
