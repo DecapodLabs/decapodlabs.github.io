@@ -95,6 +95,11 @@
       "id": "chk:spec-security",
       "summary": "Update SECURITY.md for propodus#477 fail-closed transitions and Website #164 hygiene",
       "input_digest": "sha256:0fd49ecdc621478aec50d8d1f573fbe607313188cb1732bc09339cdb36deb4ca"
+    },
+    {
+      "id": "chk:spec-validation",
+      "summary": "Update VALIDATION.md for propodus#477 and Website #164",
+      "input_digest": "sha256:7de69d13df76ecd7e011db14726b7054e52abb984f039517664388c2eb7ac197"
     }
   ],
   "intents": {

@@ -1,5 +1,11 @@
 # Validation
 
+## Customer Transition Continuity & Website #164 Verification (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
+
+- **Bundle & Live URL Verification:** Run `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 3369faeff5b83658b8a8e2728ec687c78a7ad07e` pre-merge and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 3369faeff5b83658b8a8e2728ec687c78a7ad07e` post-merge (`21/21` verified, inspecting response headers and Cloudflare edge transforms).
+- **Site, Provenance & Website #164 Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read --allow-net --allow-run --allow-env tests/` verifying all 11 tests: 21-file SHA-256 provenance, byte-identical legacy route aliases (`/pricing/`, `/pricing.html`, `/admin/`), `<meta name="referrer" content="no-referrer">` and `cache: "no-store"` hygiene, `classifyCustomerTransition` degraded/maintenance/capacity-limit/payment-pending/unknown-outcome recovery states in `cloud-flow.js`/`signup/signup.js`/`admin/admin.js`, zero em-dashes, and Commercial Confidentiality gate across all routes and living specs.
+- **Governed Qualification:** Run plain `decapod validate` on the exact frozen committed HEAD against `origin/main` before opening and merging the PR.
+
 ## Cloud Console Polish Verification (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
 
 - **Bundle & Live Publication Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 6418308ff02d9178b0aeeafd6474cacbf4839958` pre-merge and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 6418308ff02d9178b0aeeafd6474cacbf4839958` post-merge (`21/21` verified).
