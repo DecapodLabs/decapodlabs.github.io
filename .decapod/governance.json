@@ -125,6 +125,11 @@
       "id": "cloud-usage-site-validation",
       "summary": "Document the published initialization copy verification",
       "input_digest": "sha256:ecefa433ae0a5af4415c4d389ac7f265f1c355faa515e32df5500ad0c2d681c5"
+    },
+    {
+      "id": "admin-browser-site-projection-.manifest.json",
+      "summary": "Refresh Cloud browser publication in .manifest.json",
+      "input_digest": "sha256:5eba9db935dfd230a9a7a081680586acf92dff8b4be38f50f80a8d96e54048cd"
     }
   ],
   "intents": {
@@ -164,6 +169,29 @@
         "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, contributor entry, Admin paths and every artifact."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "9d0018f96b2bc35b3161b063e7cf318466e301b906a70777fb4072cbd132d1fb",
+          "spec_material_hash": "50e95f1c9c048ad6b9334ab498e21e0786ef27b8090c9f9bf64517749205d2f9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "9d0018f96b2bc35b3161b063e7cf318466e301b906a70777fb4072cbd132d1fb",
+          "spec_material_hash": "76f4a9ec847c1723ef4a33c8c7128c49e2275e06c469ff9b69b04108f48fce93"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "9d0018f96b2bc35b3161b063e7cf318466e301b906a70777fb4072cbd132d1fb",
+          "spec_material_hash": "f79a965c250b1e964a854c556f3ac6e2f2f98b523489bfd4de268ccba0575320"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish initialization prompt copy feedback",
@@ -172,7 +200,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796368222Z"
+      "updated_at": "1796368264Z"
     },
     "trajectory": {
       "active_boundaries": [
