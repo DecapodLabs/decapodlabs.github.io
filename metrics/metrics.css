@@ -347,17 +347,22 @@ a {
 .tenant-picker {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: .7rem;
   margin: .9rem 0 0;
   color: var(--muted);
 }
+.tenant-picker input,
 .tenant-picker select {
   max-width: 100%;
-  padding: .5rem;
+  padding: .5rem .65rem;
   border: 1px solid var(--line);
   background: var(--panel);
   border-radius: 7px;
   color: var(--text);
+}
+.tenant-picker input {
+  min-width: 190px;
 }
 .metrics-grid,
 .chart-grid {

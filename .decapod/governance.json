@@ -139,6 +139,14 @@
       "proof_refs": [
         "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
       ]
+    },
+    {
+      "id": "chk:bundle-14",
+      "summary": "Sync metrics/metrics.css from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
+      "input_digest": "sha256:d3722a9a28bb0bb05ace974e3a5dcbb70e540d2e2df14913a1ebf4bcb3cbb07e",
+      "proof_refs": [
+        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
+      ]
     }
   ],
   "intents": {
