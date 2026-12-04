@@ -1,5 +1,11 @@
 # Validation
 
+## Darkmatter v2.1 Console & Operations Hub Verification (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
+
+- **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (`23/23` PASS) pre-merge, and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (`23/23` PASS) plus live HTTP 200 checks on `/metrics/` assets and headless browser inspection of `https://decapodlabs.ai/cloud/admin/` and `https://decapodlabs.ai/metrics/` post-merge after `pages-build-deployment` succeeds.
+- **Site, Provenance & Confidentiality Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read --allow-net --allow-run --allow-env tests/` verifying all 12 tests: 23-file SHA-256 provenance (`asset_release === "20261204-darkmatter-v2-console"`, including `admin/darkmatter-ui.css` and `admin/darkmatter-ui.js` and absence of superseded `admin/cockpit-ui.*`), fullscreen Darkmatter v2.1 observatory + consolidated Settings shell + Light/Dark toggle, `/metrics/` Operations Hub views, byte-identical legacy route aliases, zero em-dashes, and Commercial Confidentiality gate.
+- **Governed Qualification:** Run plain `decapod validate` on the exact frozen committed HEAD against `origin/main` before opening and merging the PR.
+
 ## 23-File Cockpit & Admin UX Publication Verification (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
 
 - **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`23/23` PASS) pre-merge and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`23/23` PASS) post-merge after `pages-build-deployment` succeeds.

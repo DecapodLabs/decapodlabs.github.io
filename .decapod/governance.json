@@ -162,6 +162,11 @@
       "id": "spec-security",
       "summary": "Update SECURITY.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
       "input_digest": "sha256:d57844e927c83ff8ea0b0311a2ffe3cd901cbdf1585e94dca43005b2a4e39d27"
+    },
+    {
+      "id": "spec-validation",
+      "summary": "Update VALIDATION.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
+      "input_digest": "sha256:029a2ec2a616a89a35445241d0b7486c6f817b0927ea4fc1306af6dd3fb7e945"
     }
   ],
   "intents": {
