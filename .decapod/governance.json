@@ -122,6 +122,11 @@
       "id": "refresh--decapod-managed-specs-SEMANTICS-md",
       "summary": "Refresh generated projection for .decapod/managed/specs/SEMANTICS.md",
       "input_digest": "sha256:d5415f71d79ae9b0e0441a6e5d2d5fbbabe011518fce5ae26bc54b31e2389a51"
+    },
+    {
+      "id": "refresh--decapod-managed-specs-VALIDATION-md",
+      "summary": "Refresh generated projection for .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:383422ff77ffe35a98bfe3155facd8690719ece022adac013259bd4c6233b44c"
     }
   ],
   "intents": {
