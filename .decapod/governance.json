@@ -97,6 +97,11 @@
       "id": "spec-validation",
       "summary": "Update VALIDATION.md for propodus@119d2270 (20261204-cloud-entry-scope)",
       "input_digest": "sha256:efcc1a64b3b2da5ee5eeb7b84e5a83f23dea1b64c8aa9d2a7bdf5696e4602ee7"
+    },
+    {
+      "id": "refresh--decapod-managed--manifest-json",
+      "summary": "Refresh generated projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:327806e79323b4f7157287fd9ecc0fa3290b2687fab77b900a9fb5cfb5464f07"
     }
   ],
   "intents": {
