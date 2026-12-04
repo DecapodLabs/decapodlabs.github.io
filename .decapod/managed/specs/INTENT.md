@@ -173,7 +173,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `88b407e24886bb6ccca1004a3be6c2b296871c57a92512a5c200a7ec0436b8c3`
+- Repository signal fingerprint: `8e550001ca802acf6c84eaccbef6938caa1c5f591fe0e2689161f434116e280e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

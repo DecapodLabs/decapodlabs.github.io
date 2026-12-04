@@ -206,7 +206,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `88b407e24886bb6ccca1004a3be6c2b296871c57a92512a5c200a7ec0436b8c3`
+- Repository signal fingerprint: `8e550001ca802acf6c84eaccbef6938caa1c5f591fe0e2689161f434116e280e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -268,3 +268,7 @@ The scoped contributor evidence panel shows current proof applicability and kern
 ## Verified initialization copy feedback
 
 Admin and Signup acknowledge a clipboard write only after browser confirmation. A denied or unavailable clipboard leaves the displayed prompt selectable.
+
+## Thesis navigation
+
+The homepage Thesis fragment opens the Decapod product Thesis. Its four founder essays form two desktop rows and a single column on narrow screens. The Economics of Engineering Attention is fourth and remains listed under Foundational Essays.
