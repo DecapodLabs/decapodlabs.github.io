@@ -110,6 +110,11 @@
       "id": "admin-browser-site-verification",
       "summary": "Bind website provenance to the Cloud browser release",
       "input_digest": "sha256:df4da3c7b9c116349626796eb126486be02be0afdb6c998d53c6bc60af94a571"
+    },
+    {
+      "id": "cloud-usage-site-interface",
+      "summary": "Document the published Cloud usage and readiness state",
+      "input_digest": "sha256:debc182ac132f4fcff6d22167bf07f74f344ceaf7f971a156832e215bc425b02"
     }
   ],
   "intents": {

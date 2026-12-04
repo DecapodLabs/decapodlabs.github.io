@@ -229,3 +229,7 @@ The repository continuation includes an optional proof disclosure keyed by exact
 ## Cloud Admin address cleanup
 
 The generated Admin browser code preserves the canonical or compatibility page family when it removes unauthorized query or fragment data.
+
+## Verified Cloud usage and readiness
+
+Admin presents usage health only for valid measured counts and verified limits. Temporary organization unavailability remains a distinct, customer-safe state.
