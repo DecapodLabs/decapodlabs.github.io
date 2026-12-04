@@ -40,6 +40,11 @@
       "id": "thesis-four-founder-essays",
       "summary": "Restore the four founder essays to the Thesis grid",
       "input_digest": "sha256:b47fcba8a72a493aee4eeb9bcdb4d9fee06682338ec967877788535c3fac2e9c"
+    },
+    {
+      "id": "thesis-homepage-fragment",
+      "summary": "Preserve the homepage Thesis link",
+      "input_digest": "sha256:3361b9d87712956cd9e44717d17975a4e6944b204feaee4015ab615385484331"
     }
   ],
   "intents": {
