@@ -107,6 +107,11 @@
       "id": "bundle-metrics-metrics-css",
       "summary": "Publish metrics/metrics.css from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
       "input_digest": "sha256:c5d916546fbf277cbb569eb1f4003e398b60126c45c82006c00f5b94653b2903"
+    },
+    {
+      "id": "bundle-metrics-metrics-js",
+      "summary": "Publish metrics/metrics.js from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:adc768647e6f5cb02d133be3237346488794ac864dd4ad92119554b85b4f6aec"
     }
   ],
   "intents": {
