@@ -57,6 +57,11 @@
       "id": "tests-publication-provenance",
       "summary": "Assert normalizeCloudManifoldPayloadPure, spec_citations, and exported_contracts in tests/publication_provenance_test.ts",
       "input_digest": "sha256:c3da6b93345eea38b3d3697b10c3f2d6e26e5b3d2d5be5df2ce5b69c5a7d2270"
+    },
+    {
+      "id": "spec-intent",
+      "summary": "Update INTENT.md for propodus@9044f2d2 Darkmatter v3.1 manifold normalization fix",
+      "input_digest": "sha256:d07f9a8e00f60d5432b77f92e409ec88c7f36bb061d58655864a0205279ea167"
     }
   ],
   "intents": {

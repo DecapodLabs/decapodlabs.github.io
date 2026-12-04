@@ -1,5 +1,10 @@
 # Intent
 
+## Darkmatter v3.1 Cloud Manifold Normalization Fix (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
+
+Publish the updated 23-file `20261204-cloud-entry-scope` Cloud Web bundle built cleanly from merged `DecapodLabs/propodus@9044f2d2f322468eee9271a75f79d8492b5b4fcb` (`propodus#507`, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
+- **Manifold Normalization Fix (`admin/admin.js`):** Extract and wire `normalizeCloudManifoldPayloadPure` so live `manifold.overview.v1` and `manifold.revision_delta.v1` payloads render all active repository components, full 40-character revision SHAs, revision delta status and metadata, short-SHA scrubbing, and `spec_citations` / `exported_contracts` lineage forwarding inside Darkmatter v3.1.
+
 ## Darkmatter v3.1 System Manifold Cloud Observatory (`20261204-cloud-entry-scope`, `propodus@933412bd`)
 
 Publish the updated 23-file `20261204-cloud-entry-scope` Cloud Web bundle built cleanly from merged `DecapodLabs/propodus@933412bdbd23dd095697f94a6e41e1531a4ab983` (`propodus#506` / Migration `094`, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
