@@ -43,6 +43,14 @@
       "proof_refs": [
         "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ]
+    },
+    {
+      "id": "chk:bundle-2",
+      "summary": "Sync signup/signup.js from propodus@3369faef (#477/#478)",
+      "input_digest": "sha256:a1b9735d7faa3572959f5c5fb0f8d0efcc5ee1d932b37453147517a8fbe712ef",
+      "proof_refs": [
+        "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
+      ]
     }
   ],
   "intents": {
