@@ -165,6 +165,11 @@
       "id": "admin-browser-site-address-proof",
       "summary": "Document verification of both published Admin paths",
       "input_digest": "sha256:9db246335fef2a3a6ec54a10ce27c13e3fd5606b7241e37f504ede69ef4d878b"
+    },
+    {
+      "id": "admin-browser-site-address-.manifest.json",
+      "summary": "Refresh the published Admin address in .manifest.json",
+      "input_digest": "sha256:c1217a7aa78735aa0fea6a902af1e9ad93cba2a19024b7b8b26d6f2f8a06f78d"
     }
   ],
   "intents": {
@@ -213,11 +218,11 @@
           "spec_material_hash": "6426019450f46b97980e85a09ad5e78ba2039469cccdd0aec239e2d207eb7633"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reason": "The browser package documents route-preserving query and fragment cleanup.",
           "reviewed_code_fingerprint": "608d02826b5522f4a9ee206247562d21c6f52304c5758eb38200a4757fbe4d29",
-          "spec_material_hash": "563a3045a6910baea82ff06b2437f95a25379b87166029214007c0462e809254"
+          "spec_material_hash": "a8319280c314ccade38cb0f8c64b40138bdf0d8a72757a3578ef43e940d3f931"
         },
         {
           "disposition": "unchanged_with_reason",
@@ -235,7 +240,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796353990Z"
+      "updated_at": "1796354103Z"
     },
     "trajectory": {
       "active_boundaries": [
