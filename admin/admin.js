@@ -8,7 +8,7 @@
     request_pressure: "Request traffic"
   };
 
-  var TAB_NAMES = ["cockpit", "overview", "repositories", "people", "billing", "usage", "settings"];
+  var TAB_NAMES = ["darkmatter", "preferences", "overview", "repositories", "people", "billing", "usage", "settings"];
   var USAGE_STALE_SECONDS = 900;
 
   function createLoadingUsageObservation(ctx) {
@@ -165,9 +165,9 @@
   function createAdminController(deps) {
     var d = deps || {};
     var flow = Object.prototype.hasOwnProperty.call(d, "flow") ? d.flow : root.DecapodCloudFlow;
-    var cockpitApi = Object.prototype.hasOwnProperty.call(d, "cockpit") ? d.cockpit : root.DecapodCockpit;
-    var cockpitPollIntervalMs = typeof d.cockpitPollIntervalMs === "number"
-      ? d.cockpitPollIntervalMs
+    var darkmatterApi = Object.prototype.hasOwnProperty.call(d, "darkmatter") ? d.darkmatter : root.Darkmatter;
+    var darkmatterPollIntervalMs = typeof d.darkmatterPollIntervalMs === "number"
+      ? d.darkmatterPollIntervalMs
       : (d.document ? 0 : 15000);
     var doc = d.document || root.document;
     var winLocation = d.location || root.location;
@@ -207,8 +207,9 @@
     var userSelectedTab = false;
     var selectedRepoProjectId = null;
     var contributorOnlyMode = false;
-    var cockpitHandle = null;
-    var cockpitContextKey = null;
+    var darkmatterHandle = null;
+    var darkmatterContextKey = null;
+    var currentTheme = (d.initialTheme === "light" || d.initialTheme === "dark") ? d.initialTheme : "dark";
     var quoteDebounceMs = typeof d.quoteDebounceMs === "number" ? d.quoteDebounceMs : 220;
     var repoApprovalsMeta = new Map();
     var expQuoteTimer = null;
@@ -491,25 +492,64 @@
       });
     }
 
-    function unmountCockpit() {
-      if (cockpitHandle && typeof cockpitHandle.unmount === "function") {
-        try { cockpitHandle.unmount(); } catch (_) {}
+    function applyTheme(nextTheme, persist) {
+      var normalized = nextTheme === "light" ? "light" : "dark";
+      currentTheme = normalized;
+      if (doc && doc.body && typeof doc.body.setAttribute === "function") {
+        doc.body.setAttribute("data-theme", normalized);
       }
-      cockpitHandle = null;
-      cockpitContextKey = null;
+      if (doc && doc.documentElement && typeof doc.documentElement.setAttribute === "function") {
+        doc.documentElement.setAttribute("data-theme", normalized);
+      }
+      var toggleLabel = byId("admin-theme-toggle-label");
+      if (toggleLabel) toggleLabel.textContent = normalized === "dark" ? "Light" : "Dark";
+      var toggleBtn = byId("admin-theme-toggle-btn");
+      if (toggleBtn && typeof toggleBtn.setAttribute === "function") {
+        toggleBtn.setAttribute("aria-label", normalized === "dark" ? "Switch to light appearance" : "Switch to dark appearance");
+      }
+      var darkBtn = byId("admin-theme-dark-btn");
+      var lightBtn = byId("admin-theme-light-btn");
+      if (darkBtn) {
+        if (darkBtn.classList) darkBtn.classList.toggle("is-active", normalized === "dark");
+        if (typeof darkBtn.setAttribute === "function") darkBtn.setAttribute("aria-pressed", normalized === "dark" ? "true" : "false");
+      }
+      if (lightBtn) {
+        if (lightBtn.classList) lightBtn.classList.toggle("is-active", normalized === "light");
+        if (typeof lightBtn.setAttribute === "function") lightBtn.setAttribute("aria-pressed", normalized === "light" ? "true" : "false");
+      }
+      if (darkmatterHandle && typeof darkmatterHandle.setTheme === "function") {
+        darkmatterHandle.setTheme(normalized);
+      }
+      if (persist !== false) {
+        try { storeSet("ui_theme", normalized); } catch (_) {}
+      }
     }
 
-    function buildCockpitRepositories() {
-      return orgProjects.map(function (p) {
-        return {
+    function unmountDarkmatter() {
+      if (darkmatterHandle && typeof darkmatterHandle.unmount === "function") {
+        try { darkmatterHandle.unmount(); } catch (_) {}
+      }
+      darkmatterHandle = null;
+      darkmatterContextKey = null;
+    }
+
+    function buildAuthorizedDarkmatterRepositories() {
+      var list = [];
+      for (var i = 0; i < orgProjects.length; i++) {
+        var p = orgProjects[i];
+        if (!p || !p.project_id) continue;
+        var st = projectStates.get(p.project_id);
+        if (!st || st.backend_authorized !== true) continue;
+        list.push({
           id: p.project_id,
           label: p.name || p.project_id,
           name: p.name || p.project_id
-        };
-      });
+        });
+      }
+      return list;
     }
 
-    function resolveCockpitOrganizationId(repoId) {
+    function resolveDarkmatterOrganizationId(repoId) {
       if (activeOrg && (activeOrg.cloud_org_id || activeOrg.id)) {
         return activeOrg.cloud_org_id || activeOrg.id;
       }
@@ -525,13 +565,59 @@
     }
 
     function hasActiveAdminSeat() {
-      for (var i = 0; i < orgProjects.length; i++) {
-        var p = orgProjects[i];
-        if (!p || !p.project_id) continue;
-        var st = projectStates.get(p.project_id);
-        if (st && st.backend_authorized === true) return true;
-      }
-      return false;
+      return buildAuthorizedDarkmatterRepositories().length > 0;
+    }
+
+    function deriveHorizonEntryFromSnapshot(repo, rawSnap) {
+      var snap = (darkmatterApi && typeof darkmatterApi.normalizeSnapshot === "function")
+        ? darkmatterApi.normalizeSnapshot(rawSnap)
+        : (rawSnap || {});
+      var sum = snap.summary || {};
+      var src = snap.source || {};
+      var wells = Array.isArray(snap.gravity_wells) ? snap.gravity_wells : [];
+      var attention = Array.isArray(snap.attention) ? snap.attention : [];
+      var entry = {
+        id: repo.id,
+        label: repo.label || repo.name || repo.id,
+        name: repo.name || repo.label || repo.id,
+        mode: src.mode || "cloud",
+        freshness: src.freshness || "live",
+        active_agents: Number(sum.active_agents || 0),
+        tasks_open: Number(sum.tasks_open || 0),
+        tasks_in_progress: Number(sum.tasks_in_progress || 0),
+        tasks_blocked: Number(sum.tasks_blocked || 0),
+        tasks_done: Number(sum.tasks_done || 0),
+        tasks_verified_done: Number(sum.tasks_verified_done || 0),
+        tasks_claimed_done: Number(sum.tasks_claimed_done || 0),
+        tasks_active_leased: Number(sum.tasks_active_leased || 0),
+        tasks_stale_leased: Number(sum.tasks_stale_leased || 0),
+        gravity_mass: wells.length,
+        attention_count: attention.length,
+        human_attention_count: attention.filter(function (a) {
+          return a && a.requires_human_action && a.category !== "claimed_unverified_gap";
+        }).length,
+        event_count: Number(sum.event_count || 0),
+        watermark: src.watermark || "0"
+      };
+      entry.posture = (darkmatterApi && typeof darkmatterApi.classifyRepoPosture === "function")
+        ? darkmatterApi.classifyRepoPosture(entry)
+        : "quiet_verified";
+      return entry;
+    }
+
+    function computeHorizonTotals(entries) {
+      return {
+        repositories_total: entries.length,
+        quiet_verified_count: entries.filter(function (r) { return r.posture === "quiet_verified"; }).length,
+        active_verified_count: entries.filter(function (r) { return r.posture === "active_verified"; }).length,
+        busy_unproven_count: entries.filter(function (r) { return r.posture === "busy_unproven"; }).length,
+        attention_required_count: entries.filter(function (r) { return r.posture === "attention_required"; }).length,
+        total_verified_done: entries.reduce(function (acc, r) { return acc + (r.tasks_verified_done || 0); }, 0),
+        total_claimed_unverified: entries.reduce(function (acc, r) { return acc + (r.tasks_claimed_done || 0); }, 0),
+        total_active_leases: entries.reduce(function (acc, r) { return acc + (r.tasks_active_leased || 0); }, 0),
+        total_stale_leases: entries.reduce(function (acc, r) { return acc + (r.tasks_stale_leased || 0); }, 0),
+        total_human_attention: entries.reduce(function (acc, r) { return acc + (r.human_attention_count || 0); }, 0)
+      };
     }
 
     function createCombinedAbortSignal(sigA, sigB) {
@@ -560,32 +646,47 @@
       };
     }
 
-    function syncCockpitMount() {
-      var mountEl = byId("admin-cockpit-mount");
+    function updateDarkmatterSeatHelperBar() {
+      var helperBar = byId("admin-darkmatter-seat-bar");
+      if (!helperBar) return;
+      var showHelper = activeTab === "darkmatter" &&
+        !contributorOnlyMode &&
+        orgProjects.length > 0 &&
+        buildAuthorizedDarkmatterRepositories().length === 0;
+      helperBar.hidden = !showHelper;
+    }
+
+    function syncDarkmatterMount() {
+      var mountEl = byId("admin-darkmatter-mount");
       var workspace = byId("admin-workspace");
       if (
-        activeTab !== "cockpit" ||
+        activeTab !== "darkmatter" ||
         !mountEl ||
         (workspace && workspace.hidden) ||
-        !cockpitApi ||
-        typeof cockpitApi.mount !== "function" ||
+        !darkmatterApi ||
+        typeof darkmatterApi.mount !== "function" ||
         skewBlocked ||
         !session
       ) {
-        unmountCockpit();
+        unmountDarkmatter();
         return;
       }
 
+      updateDarkmatterSeatHelperBar();
+
       var ctxKey = sessionEpoch + ":" + renderGeneration + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "contributor");
-      var repos = buildCockpitRepositories();
-      if (cockpitHandle && cockpitContextKey === ctxKey) {
-        if (typeof cockpitHandle.setRepositories === "function") {
-          cockpitHandle.setRepositories(repos);
+      var repos = buildAuthorizedDarkmatterRepositories();
+      if (darkmatterHandle && darkmatterContextKey === ctxKey) {
+        if (typeof darkmatterHandle.setRepositories === "function") {
+          darkmatterHandle.setRepositories(repos);
+        }
+        if (typeof darkmatterHandle.setTheme === "function") {
+          darkmatterHandle.setTheme(currentTheme);
         }
         return;
       }
 
-      unmountCockpit();
+      unmountDarkmatter();
       var mountSessionEpoch = sessionEpoch;
       var mountRenderGen = renderGeneration;
       var mountOrgSignal = orgAbortController ? orgAbortController.signal : null;
@@ -595,16 +696,89 @@
         ? selectedRepoProjectId
         : (repos[0] ? repos[0].id : "");
 
-      cockpitContextKey = ctxKey;
-      cockpitHandle = cockpitApi.mount(mountEl, {
+      darkmatterContextKey = ctxKey;
+      darkmatterHandle = darkmatterApi.mount(mountEl, {
         mode: "cloud",
-        title: "Cockpit",
+        title: "Darkmatter",
+        theme: currentTheme,
+        onThemeChange: function (nextTheme) {
+          if ((nextTheme === "light" || nextTheme === "dark") && nextTheme !== currentTheme) {
+            applyTheme(nextTheme, true);
+          }
+        },
+        hideRepoRail: true,
+        rosterOpen: false,
         repositories: repos,
         selectedRepoId: chosenRepoId,
-        pollIntervalMs: cockpitPollIntervalMs,
+        pollIntervalMs: darkmatterPollIntervalMs,
         onSelectRepo: function (repoId) {
           if (mountSessionEpoch === sessionEpoch && mountRenderGen === renderGeneration) {
             selectedRepoProjectId = repoId || null;
+          }
+        },
+        fetchHorizon: async function (fetchOpts) {
+          if (
+            skewBlocked ||
+            mountSessionEpoch !== sessionEpoch ||
+            mountRenderGen !== renderGeneration ||
+            (mountOrgSignal && mountOrgSignal.aborted)
+          ) {
+            throw createAbortError();
+          }
+          var authRepos = buildAuthorizedDarkmatterRepositories();
+          if (authRepos.length === 0) {
+            return { repositories: [], totals: computeHorizonTotals([]) };
+          }
+          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+          try {
+            var results = new Array(authRepos.length);
+            var nextIdx = 0;
+            var concurrency = Math.min(4, authRepos.length);
+            async function worker() {
+              while (nextIdx < authRepos.length) {
+                var idx = nextIdx++;
+                var repo = authRepos[idx];
+                var targetOrgId = mountActiveOrgId || resolveDarkmatterOrganizationId(repo.id);
+                if (!targetOrgId) {
+                  results[idx] = deriveHorizonEntryFromSnapshot(repo, {
+                    source: { mode: "cloud", repository: repo.label, freshness: "disconnected", read_only: true }
+                  });
+                  continue;
+                }
+                try {
+                  var snap = await edgePost("repo-snapshot", {
+                    version: 1,
+                    organization_id: targetOrgId,
+                    project_id: repo.id
+                  }, {
+                    sessionEpoch: mountSessionEpoch,
+                    signal: combined.signal
+                  });
+                  if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration) {
+                    throw createAbortError();
+                  }
+                  results[idx] = deriveHorizonEntryFromSnapshot(repo, snap);
+                } catch (err) {
+                  if (err && err.name === "AbortError") throw err;
+                  results[idx] = deriveHorizonEntryFromSnapshot(repo, {
+                    source: { mode: "cloud", repository: repo.label, freshness: "disconnected", read_only: true }
+                  });
+                }
+              }
+            }
+            var workers = [];
+            for (var w = 0; w < concurrency; w++) workers.push(worker());
+            await Promise.all(workers);
+            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration) {
+              throw createAbortError();
+            }
+            var entries = results.filter(Boolean);
+            return {
+              repositories: entries,
+              totals: computeHorizonTotals(entries)
+            };
+          } finally {
+            combined.cleanup();
           }
         },
         fetchSnapshot: async function (repoId, fetchOpts) {
@@ -616,28 +790,33 @@
           ) {
             throw createAbortError();
           }
-          if (!repoId) {
-            return {
-              schema_version: "snapshot.v1",
-              generated_at: new Date().toISOString(),
-              source: {
-                mode: "cloud",
-                repository: mountOrgLabel,
-                freshness: "live",
-                read_only: true,
-                notice: "Connect a repository to observe live agent activity."
-              },
-              summary: {},
-              tasks: [],
-              events: [],
-              agents: [],
-              workspaces: [],
-              proofs: [],
-              knowledge: [],
-              relations: []
-            };
+          var effectiveRepoId = repoId;
+          if (!effectiveRepoId) {
+            if (orgProjects.length > 0 && buildAuthorizedDarkmatterRepositories().length === 0) {
+              effectiveRepoId = orgProjects[0].project_id;
+            } else {
+              return {
+                schema_version: "darkmatter.snapshot.v1",
+                generated_at: new Date().toISOString(),
+                source: {
+                  mode: "cloud",
+                  repository: mountOrgLabel,
+                  freshness: "live",
+                  read_only: true,
+                  notice: "Connect a repository in Settings to observe live agent activity."
+                },
+                summary: {},
+                tasks: [],
+                events: [],
+                agents: [],
+                workspaces: [],
+                proofs: [],
+                knowledge: [],
+                relations: []
+              };
+            }
           }
-          var targetOrgId = mountActiveOrgId || resolveCockpitOrganizationId(repoId);
+          var targetOrgId = mountActiveOrgId || resolveDarkmatterOrganizationId(effectiveRepoId);
           if (!targetOrgId) {
             throw new Error("repository_not_found");
           }
@@ -646,7 +825,7 @@
             var snap = await edgePost("repo-snapshot", {
               version: 1,
               organization_id: targetOrgId,
-              project_id: repoId
+              project_id: effectiveRepoId
             }, {
               sessionEpoch: mountSessionEpoch,
               signal: combined.signal
@@ -664,13 +843,14 @@
 
     function selectTab(name, isUserClick) {
       if (!TAB_NAMES.includes(name)) return;
-      if (contributorOnlyMode && name !== "cockpit" && byId("admin-cockpit-mount") && cockpitApi) {
-        name = "cockpit";
+      if (contributorOnlyMode && name !== "darkmatter" && name !== "preferences" && byId("admin-darkmatter-mount") && darkmatterApi) {
+        name = "darkmatter";
       }
       if (isUserClick === true) {
         userSelectedTab = true;
       }
       activeTab = name;
+      var isDarkmatter = name === "darkmatter";
       for (var i = 0; i < TAB_NAMES.length; i++) {
         var tab = TAB_NAMES[i];
         var isCurrent = tab === name;
@@ -684,19 +864,29 @@
         }
         if (panel) panel.hidden = !isCurrent;
       }
+      var settingsView = byId("admin-settings-view");
+      if (settingsView) settingsView.hidden = isDarkmatter;
+      var openSettingsBtn = byId("admin-open-settings-btn");
+      if (openSettingsBtn && openSettingsBtn.classList) {
+        openSettingsBtn.classList.toggle("is-active", !isDarkmatter);
+      }
       var appShell = byId("admin-app");
       if (appShell && appShell.classList) {
-        appShell.classList.toggle("is-cockpit-active", name === "cockpit");
+        appShell.classList.toggle("is-darkmatter-active", isDarkmatter);
       }
-      if (name === "cockpit") {
-        syncCockpitMount();
+      if (doc && doc.body && doc.body.classList) {
+        doc.body.classList.toggle("is-darkmatter-active", isDarkmatter);
+      }
+      updateDarkmatterSeatHelperBar();
+      if (isDarkmatter) {
+        syncDarkmatterMount();
       } else {
-        unmountCockpit();
+        unmountDarkmatter();
       }
     }
 
     function clearWorkspaceUi() {
-      unmountCockpit();
+      unmountDarkmatter();
       orgProjects = [];
       projectStates = new Map();
       lastCapacities = [];
@@ -794,9 +984,16 @@
     }
 
     function hideAllProtectedPanels() {
-      unmountCockpit();
+      unmountDarkmatter();
       var appShell = byId("admin-app");
-      if (appShell && appShell.classList) appShell.classList.remove("is-cockpit-active");
+      if (appShell && appShell.classList) appShell.classList.remove("is-darkmatter-active");
+      if (doc && doc.body && doc.body.classList) doc.body.classList.remove("is-darkmatter-active");
+      var dmBrandBtn = byId("tab-btn-darkmatter");
+      if (dmBrandBtn) dmBrandBtn.hidden = true;
+      var seatBar = byId("admin-darkmatter-seat-bar");
+      if (seatBar) seatBar.hidden = true;
+      var settingsView = byId("admin-settings-view");
+      if (settingsView) settingsView.hidden = true;
       var ids = ["admin-account-bar", "admin-identity-panel", "admin-denied-panel", "admin-workspace"];
       for (var i = 0; i < ids.length; i++) {
         var el = byId(ids[i]);
@@ -1214,6 +1411,10 @@
       var orgSelect = byId("admin-org-select");
       if (!bar || !summary || !currentUser) return;
       summary.textContent = extractGitHubHandle(currentUser);
+      var prefSummary = byId("admin-pref-account-summary");
+      if (prefSummary) prefSummary.textContent = summary.textContent;
+      var prefRole = byId("admin-pref-role-summary");
+      if (prefRole) prefRole.textContent = contributorOnlyMode ? "Repository viewer" : "Organization administrator";
       if (heading) {
         heading.textContent = activeOrg
           ? orgDisplayName(activeOrg)
@@ -2605,13 +2806,16 @@
           }
           list.appendChild(row);
         });
-        if (capacity) capacity.textContent = body.capacity > 0
-          ? body.assigned + " assigned · " + body.reserved + " reserved · " + Math.max(0, body.capacity - body.assigned - body.reserved) + " available"
+        var capNum = Number(body.capacity || 0);
+        var assignedNum = Number(body.assigned || 0);
+        var reservedNum = Number(body.reserved || 0);
+        if (capacity) capacity.textContent = capNum > 0
+          ? assignedNum + " assigned · " + reservedNum + " reserved · " + Math.max(0, capNum - assignedNum - reservedNum) + " available"
           : "No purchased capacity is available for this repository.";
         repoApprovalsMeta.set(projectId, {
-          capacity: Number(body.capacity || 0),
-          assigned: Number(body.assigned || 0),
-          reserved: Number(body.reserved || 0)
+          capacity: capNum,
+          assigned: assignedNum,
+          reserved: reservedNum
         });
         contributorCursor = flow.UUID_PATTERN.test(body.next || "") ? body.next : null;
         if (more) more.hidden = !contributorCursor;
@@ -3197,27 +3401,28 @@
       if (!isActiveContext(ctx)) return;
       orgProjects = filtered;
       renderRepositoriesSection();
-      if (activeTab === "cockpit") {
-        syncCockpitMount();
+      updateDarkmatterSeatHelperBar();
+      if (activeTab === "darkmatter") {
+        syncDarkmatterMount();
       }
     }
 
     function setConsoleRoleVisibility(isContributorOnly) {
-      var hasCockpitSurface = Boolean(byId("admin-cockpit-mount") && cockpitApi);
+      var hasDarkmatterSurface = Boolean(byId("admin-darkmatter-mount") && darkmatterApi);
       var adminOnlyTabIds = [
         "tab-btn-overview", "tab-btn-people", "tab-btn-billing", "tab-btn-usage", "tab-btn-settings"
       ];
-      if (hasCockpitSurface) {
+      if (hasDarkmatterSurface) {
         adminOnlyTabIds.push("tab-btn-repositories");
       }
       for (var i = 0; i < adminOnlyTabIds.length; i++) {
         var tabBtn = byId(adminOnlyTabIds[i]);
         if (tabBtn) tabBtn.hidden = isContributorOnly;
       }
-      var tabsNav = byId("admin-tabs");
-      if (tabsNav) tabsNav.hidden = isContributorOnly && hasCockpitSurface;
-      var cockpitTabBtn = byId("tab-btn-cockpit");
-      if (cockpitTabBtn) cockpitTabBtn.hidden = isContributorOnly;
+      var orgNav = byId("admin-settings-org-nav");
+      if (orgNav) orgNav.hidden = isContributorOnly;
+      var dmBrandBtn = byId("tab-btn-darkmatter");
+      if (dmBrandBtn) dmBrandBtn.hidden = !hasDarkmatterSurface;
       var addRepoLink = byId("add-repo-link");
       if (addRepoLink) addRepoLink.hidden = isContributorOnly;
       var ovAddLink = byId("overview-add-repo-link");
@@ -3236,9 +3441,9 @@
       renderAccountBar();
       setConsoleRoleVisibility(true);
 
-      var hasCockpitSurface = Boolean(byId("admin-cockpit-mount") && cockpitApi);
+      var hasDarkmatterSurface = Boolean(byId("admin-darkmatter-mount") && darkmatterApi);
       var heading = byId("admin-heading");
-      if (heading) heading.textContent = hasCockpitSurface ? "Cockpit" : "Your repositories";
+      if (heading) heading.textContent = hasDarkmatterSurface ? "Darkmatter" : "Your repositories";
       var rawProjects = Array.isArray(accountData.projects) ? accountData.projects : [];
       orgProjects = rawProjects.map(function (p) {
         return {
@@ -3259,7 +3464,7 @@
       var workspace = byId("admin-workspace");
       if (workspace) workspace.hidden = false;
       renderRepositoriesSection();
-      selectTab(hasCockpitSurface ? "cockpit" : "repositories");
+      selectTab(hasDarkmatterSurface ? "darkmatter" : "repositories");
       setStatus("", false);
     }
 
@@ -4022,7 +4227,7 @@
       if (deniedPanel) deniedPanel.hidden = true;
       var workspace = byId("admin-workspace");
       if (workspace) workspace.hidden = false;
-      selectTab(activeTab === "cockpit" ? "repositories" : activeTab);
+      selectTab(activeTab === "darkmatter" ? "repositories" : activeTab);
 
       renderOverviewSection();
       syncActionStates();
@@ -4030,10 +4235,10 @@
 
       await loadOrganizationProjects(ctx);
       if (!isActiveContext(ctx)) return;
-      if (!userSelectedTab && byId("admin-cockpit-mount") && cockpitApi) {
-        selectTab(hasActiveAdminSeat() ? "cockpit" : "repositories");
-      } else if (activeTab === "cockpit") {
-        syncCockpitMount();
+      if (!userSelectedTab && byId("admin-darkmatter-mount") && darkmatterApi) {
+        selectTab(hasActiveAdminSeat() ? "darkmatter" : "repositories");
+      } else if (activeTab === "darkmatter") {
+        syncDarkmatterMount();
       }
       var firstRepo = orgProjects[0] ? orgProjects[0].name || orgProjects[0].project_id : null;
       var addUrl = flow.buildSignupHandoffUrl({ origin: siteOrigin(), repo: firstRepo });
@@ -4404,6 +4609,39 @@
           var btn = byId("tab-btn-" + tabName);
           if (btn) btn.onclick = function () { selectTab(tabName, true); };
         })(TAB_NAMES[t]);
+      }
+
+      var openSettingsBtn = byId("admin-open-settings-btn");
+      if (openSettingsBtn) {
+        openSettingsBtn.onclick = function () {
+          if (activeTab === "darkmatter") {
+            selectTab(contributorOnlyMode ? "preferences" : "repositories", true);
+          } else {
+            selectTab("darkmatter", true);
+          }
+        };
+      }
+      var backToDmBtn = byId("admin-back-to-darkmatter-btn");
+      if (backToDmBtn) {
+        backToDmBtn.onclick = function () { selectTab("darkmatter", true); };
+      }
+      var dmManageBtn = byId("admin-darkmatter-manage-btn");
+      if (dmManageBtn) {
+        dmManageBtn.onclick = function () { selectTab("repositories", true); };
+      }
+      var themeToggleBtn = byId("admin-theme-toggle-btn");
+      if (themeToggleBtn) {
+        themeToggleBtn.onclick = function () {
+          applyTheme(currentTheme === "dark" ? "light" : "dark", true);
+        };
+      }
+      var themeDarkBtn = byId("admin-theme-dark-btn");
+      if (themeDarkBtn) {
+        themeDarkBtn.onclick = function () { applyTheme("dark", true); };
+      }
+      var themeLightBtn = byId("admin-theme-light-btn");
+      if (themeLightBtn) {
+        themeLightBtn.onclick = function () { applyTheme("light", true); };
       }
 
       var qaReposBtn = byId("overview-qa-repositories");
@@ -5305,7 +5543,7 @@
       coherenceChannel.announceReady();
       if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
         window.addEventListener("pagehide", function () {
-          unmountCockpit();
+          unmountDarkmatter();
           coherenceChannel.close();
         });
         window.addEventListener("pageshow", function (ev) {
@@ -5316,6 +5554,11 @@
         });
       }
 
+      var savedTheme = storeGet("ui_theme", 32);
+      if (savedTheme === "light" || savedTheme === "dark") {
+        currentTheme = savedTheme;
+      }
+      applyTheme(currentTheme, false);
       bindEvents();
       syncAuthGateUi();
       var mySessionEpoch = ++sessionEpoch;
@@ -5352,7 +5595,8 @@
         var btn = byId("admin-sign-out-btn");
         if (btn && typeof btn.onclick === "function") btn.onclick();
       },
-      close: function () { unmountCockpit(); abortAllInFlight(); coherenceChannel.close(); },
+      close: function () { unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
+      setTheme: function (nextTheme) { applyTheme(nextTheme, true); },
       getState: function () {
         return {
           authenticated: Boolean(!skewBlocked && flowOk && profile && flow.validateSessionRecord(session, profile.projectOrigin, nowSec())),
@@ -5360,7 +5604,9 @@
           skewReason: skewReason,
           activeTab: activeTab,
           contributorOnlyMode: contributorOnlyMode,
-          cockpitMounted: Boolean(cockpitHandle),
+          darkmatterMounted: Boolean(darkmatterHandle),
+          authorizedRepoCount: buildAuthorizedDarkmatterRepositories().length,
+          theme: currentTheme,
           requestedOrgLocator: requestedOrgLocator,
           activeOrg: activeOrg ? Object.assign({}, activeOrg) : null,
           adminOrgIds: adminOrgs.map(function (o) { return o.cloud_org_id; }),

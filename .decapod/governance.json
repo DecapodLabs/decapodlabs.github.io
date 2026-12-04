@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6fa872e0768167a585824ba4fa524cac4c4a0c5c",
+    "accepted_commit": "0072fa6f82c805b63a80e5fe72a9565eb6667512",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,267 +31,206 @@
     }
   },
   "change": {
-    "id": "change_01M90ECJEW9QZX8S71JNXSHRQ8",
-    "base_commit": "6fa872e0768167a585824ba4fa524cac4c4a0c5c",
+    "id": "change_01M90HZ9M06VTTB2MX5QNNXESH",
+    "base_commit": "0072fa6f82c805b63a80e5fe72a9565eb6667512",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:cockpit-admin-ux-7f1e1c07": {
-      "statement": "All 23 Cloud Web + /metrics assets match cloud-app-manifest.json SHA-256 digests from merged propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32 (asset_release=20261204-cockpit-admin-ux, source_clean=true), expose the 4-tab /cloud/admin/ + /admin/ Cockpit mount with admin/cockpit-ui.{css,js}, No seats status, Drop repository controls, byte-identical legacy aliases, zero em-dashes, and zero commercial confidentiality violations.",
-      "falsifier": "verify-cloud-web-publication.mjs, scripts/check-site.ts, or deno test tests/ fails on 23-file digests, release tag, Cockpit/Drop controls, alias parity, em-dashes, confidentiality, or trust checks.",
+    "darkmatter-v2-console-publication": {
+      "statement": "All 23 Cloud Web and /metrics assets match cloud-app-manifest.json (asset_release=20261204-darkmatter-v2-console, source_revision=afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7, source_clean=true), stale cockpit-ui assets are removed, zero U+2014 em-dashes and zero confidential leaks exist, and check-site.ts, Deno test suite, and decapod validate pass.",
+      "falsifier": "Any SHA-256 digest mismatch, leftover admin/cockpit-ui.* dead file, U+2014 em-dash, confidential leak, or failing check-site.ts / Deno test / decapod validate gate.",
       "status": "supported",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (pass)",
-        "deno test --allow-read --allow-net --allow-run --allow-env tests/ (12 passed, 0 failed)",
-        "verify-cloud-web-publication.mjs (23/23 verified, expected-source-revision=7f1e1c0762d9f80345e3be1a2abe75672a612f32)"
+        "deno-test:12/12",
+        "scripts/check-site.ts:pass",
+        "verify-cloud-web-publication.mjs:23/23"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk:bundle-1",
-      "summary": "Sync cloud-flow.js from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:b50202b0c2c309df7dcf5e5e1adcf9203988f91d2263ca5bb41fb24138118da6",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "rm-admin-cockpit-ui-css",
+      "summary": "Remove superseded admin/cockpit-ui.css replaced by Darkmatter v2.1 assets",
+      "input_digest": "sha256:83381d67734eb6c289d4928851fe21976df603879f1eed4da2ddf38cb164afa3"
     },
     {
-      "id": "chk:bundle-2",
-      "summary": "Sync cloud/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:6b75c80455e8406deee000850d961274ff47cdad18aef75ac2912fb839cc8384",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "rm-admin-cockpit-ui-js",
+      "summary": "Remove superseded admin/cockpit-ui.js replaced by Darkmatter v2.1 assets",
+      "input_digest": "sha256:62ce71113229e5b3a813e3403ffb95d8b7f13e8aa905f14d51ee1f57731b8e2b"
     },
     {
-      "id": "chk:bundle-3",
-      "summary": "Sync pricing.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:c5b4bb7feb2844e318104947fc6aaf1e5f40ca2903bda24e26ac2d58b3851888",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-404-html",
+      "summary": "Publish 404.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:2d97aa0e3695502631d0cd32277aae711f0ddd2e697c0cc8bb997f304a0d1cd6"
     },
     {
-      "id": "chk:bundle-4",
-      "summary": "Sync pricing/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:2910a6dba99846c9f76ee47cebe6b9cde29b919362a6a3ffbbca15f6097588b2",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-admin-admin-css",
+      "summary": "Publish admin/admin.css from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:b07afaacf756e055375b425eaf4fd453ceca58d93ef37a715db21d973cd7088d"
     },
     {
-      "id": "chk:bundle-5",
-      "summary": "Sync pricing.js from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:ab48cfda83632551aa8dfd37d915b68d2a94258d18e65a0169f037e48fbd36b2",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-admin-admin-js",
+      "summary": "Publish admin/admin.js from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:864f7558e53cd2102845c92227748bb36c69325976c9a595c944b4020a408c82"
     },
     {
-      "id": "chk:bundle-6",
-      "summary": "Sync signup/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:eb99835de9685291c7c611e383c1cdc6cb1b315fdafaa16c935c75677d072952",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-admin-darkmatter-ui-css",
+      "summary": "Publish admin/darkmatter-ui.css from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:3beee1204ac7dc68c633ed57092a4079ef26f1aa48a9cea7497125b0b4069507"
     },
     {
-      "id": "chk:bundle-7",
-      "summary": "Sync cloud/admin/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:f3188eecad8f0bb104b2afbd337f72593ef25282e3d7687f61999ce6b1c4f0aa",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-admin-darkmatter-ui-js",
+      "summary": "Publish admin/darkmatter-ui.js from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:3b96d259ba073982b5acc8ad18b209bebb2a9873d44d7457fe2dd69e745f5c5e"
     },
     {
-      "id": "chk:bundle-8",
-      "summary": "Sync admin/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:aae8667d93ccda958905a1fafdfcfd750ae13e60d6b65fa65a8907c11422d32f",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-admin-index-html",
+      "summary": "Publish admin/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:e1362a32dfdceb3e715f06f056d0874eef5a22e17acb4409db9cb488be423a31"
     },
     {
-      "id": "chk:bundle-9",
-      "summary": "Sync admin/admin.css from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:728813a136be9e41c2f5a45256a1dfc5e896de297815248adfb6e7c7652c3965",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-cloud-flow-js",
+      "summary": "Publish cloud-flow.js from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:94f7be8e5d4ca4c9f80f13752be03893e20d18e10afce13d7f5932f1692a1a8f"
     },
     {
-      "id": "chk:bundle-10",
-      "summary": "Sync admin/admin.js from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:17a6fa76fedd66e41342647dc39a802f2230bb511506ccf1edc74dc3f6ec773e",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-cloud-admin-index-html",
+      "summary": "Publish cloud/admin/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:bb09901c6b068082f36d60f8e680dc0081fad2fc1a2f0d9afed6b4d597673958"
     },
     {
-      "id": "chk:bundle-11",
-      "summary": "Sync admin/cockpit-ui.css from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:161eac91db4bc05b9213e5eb81d0544cdce1bf811ed8a88dbe5e1d27e14d6f39",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-cloud-index-html",
+      "summary": "Publish cloud/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:9dd1f95cc26e1b1e02a9bbccc33639ec372761bfe9841c15f24d086a73d580d4"
     },
     {
-      "id": "chk:bundle-12",
-      "summary": "Sync admin/cockpit-ui.js from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:30bee7b030b69ae752980614de0ba2e119951b1c647048c5182ce346a94af72a",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-metrics-index-html",
+      "summary": "Publish metrics/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:bdfc45d38e6c1103d29f8fe6cd1a678d9e6308d2198f82ab2ffe8ed6e5625b6b"
     },
     {
-      "id": "chk:bundle-13",
-      "summary": "Sync metrics/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:606e915fa96c33cb62ddad30359e896baaa2e527a85672c797197f0e0075571a",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-metrics-metrics-css",
+      "summary": "Publish metrics/metrics.css from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:c5d916546fbf277cbb569eb1f4003e398b60126c45c82006c00f5b94653b2903"
     },
     {
-      "id": "chk:bundle-14",
-      "summary": "Sync metrics/metrics.css from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:d3722a9a28bb0bb05ace974e3a5dcbb70e540d2e2df14913a1ebf4bcb3cbb07e",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-metrics-metrics-js",
+      "summary": "Publish metrics/metrics.js from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:adc768647e6f5cb02d133be3237346488794ac864dd4ad92119554b85b4f6aec"
     },
     {
-      "id": "chk:bundle-15",
-      "summary": "Sync metrics/metrics.js from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:b2c0f3b6ae84c9405a158dc7e5f06a2dd28ebf88929ac0c38cee711dd0c042db",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-pricing-html",
+      "summary": "Publish pricing.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:2224fddbed9e8c93a7f4b81e307f4d279cecf8d9dc0ed8233326d27fa9af1e13"
     },
     {
-      "id": "chk:bundle-16",
-      "summary": "Sync 404.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:d945b66fac8cfcfecdf84ac129a37b3716fa38db066d96b107f28ee738ad3537",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-pricing-js",
+      "summary": "Publish pricing.js from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:d68858366a6dd44df1821d36143a5a86007f2c027e0b74497f885ced1843f5d0"
     },
     {
-      "id": "chk:bundle-17",
-      "summary": "Sync cloud-app-manifest.json from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
-      "input_digest": "sha256:f3419adbfcdfbc9cc9547da71d4392c7bf3d4619ae82b26ce709a36df4289e41",
-      "proof_refs": [
-        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ]
+      "id": "bundle-pricing-index-html",
+      "summary": "Publish pricing/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:e8cfa2021fb27f023c4143142eafdea90339a791c4574590feff7297cd76ebf6"
     },
     {
-      "id": "chk:test-cockpit",
-      "summary": "Update publication_provenance_test.ts for 23-file 20261204-cockpit-admin-ux bundle (Cockpit tab, cockpit-ui assets, No seats, Drop repository)",
-      "input_digest": "sha256:9ae399ce8910b25a6ff0c41b0e352a92066182a7a7cf85e4b61c8c1fcb5a830d",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "bundle-signup-index-html",
+      "summary": "Publish signup/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:6759c46e6a4f4a4c8cbdd248d85d6b5589ca2e9f50f5edad65568e38a68892bc"
     },
     {
-      "id": "chk:spec-intent",
-      "summary": "Update INTENT.md for 20261204-cockpit-admin-ux 23-file bundle",
-      "input_digest": "sha256:a717ebbb05b9be40fff19700095d3bf6629272a71a1b32fa02e386680b38ccb5"
+      "id": "bundle-cloud-app-manifest-json",
+      "summary": "Publish cloud-app-manifest.json from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:1d3e58568f813c904bda29526e3e0553e4a4757c06c0a60f2ef5aad981036f57"
     },
     {
-      "id": "chk:spec-architecture",
-      "summary": "Update ARCHITECTURE.md for 23-file 20261204-cockpit-admin-ux bundle",
-      "input_digest": "sha256:c8855041c57bd441e565f696b403b2cc6d617e656b5abd86f301c4aaa7707bfa"
+      "id": "tests-publication-provenance",
+      "summary": "Update tests/publication_provenance_test.ts for 20261204-darkmatter-v2-console, Darkmatter v2.1 observatory + consolidated Settings, /metrics Operations Hub, and tightened confidentiality gate",
+      "input_digest": "sha256:eb2e5c0b942d441198ee9017c4cc24c2e6fd98af54d21d9441b56afd6d9464a7"
     },
     {
-      "id": "chk:spec-interfaces",
-      "summary": "Update INTERFACES.md for 23-file 20261204-cockpit-admin-ux bundle",
-      "input_digest": "sha256:3a1875b0f273835e2f6a085b1e4d76cdb62bc53f0fa17459997a70429caa27ff"
+      "id": "spec-intent",
+      "summary": "Update INTENT.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
+      "input_digest": "sha256:788e9ef06c05d6394d63ef6887a50ad2df90b8f8e51c4f932ae41b8616b2c0ef"
     },
     {
-      "id": "chk:spec-security",
-      "summary": "Update SECURITY.md for 23-file 20261204-cockpit-admin-ux bundle",
-      "input_digest": "sha256:276f2d70272541c4da4e792940ad39d2b9bd1a501784440fe9cd889a0280d7ec"
+      "id": "spec-architecture",
+      "summary": "Update ARCHITECTURE.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
+      "input_digest": "sha256:770fcc1e034750f7a11c68baf5abca95da2efaa309a1bc075a0b86f80fcd6fe0"
     },
     {
-      "id": "chk:spec-validation",
-      "summary": "Update VALIDATION.md for 23-file 20261204-cockpit-admin-ux bundle",
-      "input_digest": "sha256:5eb73cc36e85a3e0fabd30018809643f4b86742851b16f27cfb41cec6eacbfc7"
+      "id": "spec-interfaces",
+      "summary": "Update INTERFACES.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
+      "input_digest": "sha256:079cc54d53a7cd0da71b79d9d541b1b1f881b3eb26cf84948e60604a40ea45d6"
     },
     {
-      "id": "chk:refresh-1",
-      "summary": "Refresh attestation in .manifest.json for 20261204-cockpit-admin-ux",
-      "input_digest": "sha256:011203954706c4aa66e8350cc6e3d7c9b781db05676fa55814c2098ea3812890",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "spec-security",
+      "summary": "Update SECURITY.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
+      "input_digest": "sha256:d57844e927c83ff8ea0b0311a2ffe3cd901cbdf1585e94dca43005b2a4e39d27"
     },
     {
-      "id": "chk:refresh-2",
-      "summary": "Refresh attestation in ARCHITECTURE.md for 20261204-cockpit-admin-ux",
-      "input_digest": "sha256:2fc6a856967a448510c6304d872072c79c89902f7783ecf5e72eb440bb7442f4",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "spec-validation",
+      "summary": "Update VALIDATION.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
+      "input_digest": "sha256:029a2ec2a616a89a35445241d0b7486c6f817b0927ea4fc1306af6dd3fb7e945"
     },
     {
-      "id": "chk:refresh-3",
-      "summary": "Refresh attestation in INTENT.md for 20261204-cockpit-admin-ux",
-      "input_digest": "sha256:c3c503473a787175c1ababe329a126fb449bf405dfc1a14402a8875296d98922",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "refresh--decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:34ec7a1971daeedd7894ed12965ed016c4a5c717d8cb01b8ab2108b7bfecdeb8"
     },
     {
-      "id": "chk:refresh-4",
-      "summary": "Refresh attestation in INTERFACES.md for 20261204-cockpit-admin-ux",
-      "input_digest": "sha256:838a171c3a1b476e9b3481aa2a6a395fa9587cfe588175b02febdcac1b0ec8a6",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "refresh--decapod-managed-specs-INTENT-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/INTENT.md",
+      "input_digest": "sha256:7be4b739d95656afe368d7194ca6ac526fa3bf35254fce6fbd67c6150ae35900"
     },
     {
-      "id": "chk:refresh-5",
-      "summary": "Refresh attestation in OPERATIONS.md for 20261204-cockpit-admin-ux",
-      "input_digest": "sha256:4ae0ab4824bb8b6b4639e8da34fc239011e1aa451728475cece0c9faf5228a0f",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "refresh--decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:7a8036e4a3316007dd34e45e337f5b1450788efc8646cd27db432968f11f8849"
     },
     {
-      "id": "chk:refresh-6",
-      "summary": "Refresh attestation in README.md for 20261204-cockpit-admin-ux",
-      "input_digest": "sha256:96bcd3df1bb5c979fa2210e8add8424ee2ea531779089b697f2b44cabe46b368",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "refresh--decapod-managed-specs-OPERATIONS-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/OPERATIONS.md",
+      "input_digest": "sha256:bdcace4eb8911ef465eb0f54b5fcc74ca030a49b9d8a7e364644210a93f155fa"
     },
     {
-      "id": "chk:refresh-7",
-      "summary": "Refresh attestation in SECURITY.md for 20261204-cockpit-admin-ux",
-      "input_digest": "sha256:7f5a535ee7c15747850d6029932750b50b4f5869286d7d7941a5f246075a7895",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "refresh--decapod-managed-specs-README-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/README.md",
+      "input_digest": "sha256:d64b22fc02c2ecb934140cc506beeb9ee7865c262ea9bc0bb9f585c95ba41901"
     },
     {
-      "id": "chk:refresh-8",
-      "summary": "Refresh attestation in SEMANTICS.md for 20261204-cockpit-admin-ux",
-      "input_digest": "sha256:6ce4af760f78483e5e508639d53322f1a19377ae256a176a4bcb17817bc9170b",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "refresh--decapod-managed-specs-SECURITY-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:03b16079c820b2e7c2dc9d04e0758d4e5ca184f0d0267c8ad1d562caa1d98036"
     },
     {
-      "id": "chk:refresh-9",
-      "summary": "Refresh attestation in VALIDATION.md for 20261204-cockpit-admin-ux",
-      "input_digest": "sha256:432624bcac8d1d87120229e899a73cb8478b1719118c98b035b4f03f0beb7f49",
-      "proof_refs": [
-        "deno test=12/12"
-      ]
+      "id": "refresh--decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:14182c8ec0fc3f5876725654252962a746b2a974def5f2553370980e520e3821"
+    },
+    {
+      "id": "refresh--decapod-managed-specs-VALIDATION-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:5404b9bc2613396b115c53e6cce2d3895ad5203e2e4bf5cfa58fecbe89bc4da1"
+    },
+    {
+      "id": "governance-proof-sync",
+      "summary": "Record verified bundle provenance, check-site, and Deno test suite evidence in governance.json",
+      "input_digest": "sha256:33c96e931a308d94971e99b7654584399769f503f3d6cbcc95ca86ab2046c51a"
+    },
+    {
+      "id": "refresh-manifest",
+      "summary": "Commit refreshed .decapod/managed/.manifest.json",
+      "input_digest": "sha256:7ca872ce7f89f54d9150064e6e5f5e8469355a712f6c8d6e141cf85af6ec485d"
+    },
+    {
+      "id": "spec-reviews-complete",
+      "summary": "Record current-content-bound spec reviews for ARCHITECTURE.md, INTERFACES.md, and SECURITY.md",
+      "input_digest": "sha256:ff8af5216141c668b847e859bf6df02fdb1bddf384577fb4c3ecdc53970440e7"
     }
   ],
   "intents": {
-    "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8": {
+    "intent:change_01M90HZ9M06VTTB2MX5QNNXESH": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -301,14 +240,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
+      "id": "intent:change_01M90HZ9M06VTTB2MX5QNNXESH",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish signed 23-file 20261204-cockpit-admin-ux Cloud Web + /metrics bundle from propodus@7f1e1c07",
-      "refined_intent": "Publish signed 23-file 20261204-cockpit-admin-ux Cloud Web + /metrics bundle from propodus@7f1e1c07",
+      "raw_intent": "Publish 20261204-darkmatter-v2-console Cloud Web and /metrics Operations Hub bundle from propodus@afeeb7aa",
+      "refined_intent": "Publish 20261204-darkmatter-v2-console Cloud Web and /metrics Operations Hub bundle from propodus@afeeb7aa",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -321,220 +260,160 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Ingest signed 23-file 20261204-cockpit-admin-ux Cloud Web + /metrics bundle from merged DecapodLabs/propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32 (adding admin/cockpit-ui.{js,css}, #490/#484 No seats + Drop repo/user + /metrics search, and #492/#483 read-only Cockpit inside /cloud/admin/), update tests/publication_provenance_test.ts and living specs with per-file checkpointed commits, validate with plain decapod validate, open & merge PR (Refs #164), verify 23/23 live on https://decapodlabs.ai, and reclaim merged worktree.",
+      "intent": "Publish the signed 23-file 20261204-darkmatter-v2-console Cloud Web (Darkmatter v2.1 fullscreen observatory + consolidated Settings) and /metrics Operations Hub bundle built cleanly from DecapodLabs/propodus@afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7 into decapodlabs.github.io, updating provenance tests and living specs with per-file atomic commits and full decapod validate proof.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
-        "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --allow-read --allow-net --allow-run --allow-env tests/",
-        "node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32"
+        "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 23-file 20261204-cockpit-admin-ux bundle adding admin/cockpit-ui.{js,css} from propodus@7f1e1c07",
-          "reviewed_code_fingerprint": "796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27",
-          "spec_material_hash": "525a13944d6eeb6b83efcee996e7d38675eb7d87106819f52462d761d5763e7c"
+          "reason": "Updated ARCHITECTURE.md for 23-file 20261204-darkmatter-v2-console bundle replacing cockpit-ui with darkmatter-ui and updating /metrics Operations Hub.",
+          "reviewed_code_fingerprint": "3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74",
+          "spec_material_hash": "1238eb6cd8fa617eeacbddc476c7d129c87e4ba424a1075705d1ece049f1de08"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented 4-tab /cloud/admin/ + /admin/ Cockpit mount, No seats + Drop repository controls, /metrics search, and 23-file manifest",
-          "reviewed_code_fingerprint": "796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27",
-          "spec_material_hash": "07070e38247ef686260382bee380754d96c770ae94cf2a424170e5746aa34c86"
+          "reason": "Updated INTERFACES.md for Darkmatter v2.1 Console (/cloud/admin/, /admin/), consolidated Settings shell, Light/Dark toggle, /metrics Operations Hub views, and cloud-app-manifest.json.",
+          "reviewed_code_fingerprint": "3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74",
+          "spec_material_hash": "39608e49bb408757a171a38f9d792d186e69aeeda3df594b971404473b0fbeae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented read-only Cockpit presentation boundary, 23-file SHA-256 provenance, zero em-dashes, and Commercial Confidentiality gate",
-          "reviewed_code_fingerprint": "796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27",
-          "spec_material_hash": "9d5bbcfc99e5596ff4871538c6146d5c9b44cd5ef8198f5290033d435e73edb7"
+          "reason": "Updated SECURITY.md for authorized-only Darkmatter v2.1 observatory, Settings separation, removed cockpit-ui assets, strict /metrics CSP, and tightened confidentiality gate.",
+          "reviewed_code_fingerprint": "3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74",
+          "spec_material_hash": "d7e06774f4e10e8c530a83e868f1833cbb3f97efb922c94cf643740d3c3b0bb6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish signed 23-file 20261204-cockpit-admin-ux Cloud Web + /metrics bundle from propodus@7f1e1c07 (Refs #164)",
+      "title": "Publish 20261204-darkmatter-v2-console Cloud Web and /metrics Operations Hub bundle",
       "todo_ids": [
-        "fend_01m90ebxchqe95nx"
+        "fend_01m90hyw86cqksvw"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796385483Z"
+      "updated_at": "1796389656Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5b7ab4a22bf1f966ac19dea581f91aee96f7408a8e9d966412fdd64dbb6a7d98",
+      "artifact_hash": "sha256:895bf090c5517ab10bd9f18903898e044c86b1865c0ffcb2ff2be9ba1cab2769",
       "checks": [
         {
-          "name": "cloud-web-bundle-verify",
+          "name": "check-site",
           "status": "passed"
         },
         {
-          "name": "commercial-confidentiality",
+          "name": "deno-test",
           "status": "passed"
         },
         {
-          "name": "publication-provenance-23-files",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
-          "status": "passed"
-        },
-        {
-          "name": "trust-privacy-contract",
-          "status": "passed"
-        },
-        {
-          "name": "zero-em-dashes",
+          "name": "verify-cloud-web-publication",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
+            "intent_id": "intent:change_01M90HZ9M06VTTB2MX5QNNXESH",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
+            "intent_id": "intent:change_01M90HZ9M06VTTB2MX5QNNXESH",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M90ECJK70ZF8QGA3AG2859FE",
+            "detail": "trajectory:branch_01M90HZ9R537VRHDKJC5PB9PXC",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
+            "intent_id": "intent:change_01M90HZ9M06VTTB2MX5QNNXESH",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M90HZ9R537VRHDKJC5PB9PXC",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M90HZ9M06VTTB2MX5QNNXESH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M90ECJK70ZF8QGA3AG2859FE": {
+          "branch_01M90HZ9R537VRHDKJC5PB9PXC": {
             "evidence_only": true,
-            "id": "branch_01M90ECJK70ZF8QGA3AG2859FE",
-            "intent_id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
+            "id": "branch_01M90HZ9R537VRHDKJC5PB9PXC",
+            "intent_id": "intent:change_01M90HZ9M06VTTB2MX5QNNXESH",
             "steps": [
               {
-                "action": "verification",
-                "command": "node portal/build-cloud-web.mjs /tmp/propodus-cloud-bundle-7f1e1c07",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "admin/index.html",
+                  ".decapod/config.toml",
                   "tests/publication_provenance_test.ts",
-                  "cloud-flow.js",
-                  "cloud/index.html",
-                  "pricing.html",
-                  "pricing/index.html",
-                  "pricing.js",
-                  "signup/index.html",
-                  "cloud/admin/index.html",
-                  "admin/index.html",
-                  "admin/admin.css",
-                  "admin/admin.js",
-                  "admin/cockpit-ui.css",
-                  "admin/cockpit-ui.js",
-                  "metrics/index.html",
-                  "metrics/metrics.css",
-                  "metrics/metrics.js",
-                  "404.html",
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "verify-cloud-web-publication.mjs: asset_release=20261204-cockpit-admin-ux source_revision=7f1e1c0762d9f80345e3be1a2abe75672a612f32 verified_files=23/23",
-                  "deno test --allow-read --allow-net --allow-run --allow-env tests/: 12 passed, 0 failed",
-                  "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=67 fragment_links=13 javascript_compiled=true"
+                  "cloud-app-manifest.json"
                 ],
-                "proof_refs": [
-                  "cloud-web-bundle-verify",
-                  "static-source",
-                  "publication-provenance-23-files",
-                  "zero-em-dashes",
-                  "commercial-confidentiality",
-                  "trust-privacy-contract"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [],
+                "proof_refs": [
+                  "verify-cloud-web-publication",
+                  "check-site",
+                  "deno-test"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "decapod rpc --op specs.refresh",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read --allow-net --allow-run --allow-env tests/",
-        "node portal/build-cloud-web.mjs /tmp/propodus-cloud-bundle-7f1e1c07",
-        "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=67 fragment_links=13 javascript_compiled=true",
-        "deno test --allow-read --allow-net --allow-run --allow-env tests/: 12 passed, 0 failed",
-        "verify-cloud-web-publication.mjs: asset_release=20261204-cockpit-admin-ux source_revision=7f1e1c0762d9f80345e3be1a2abe75672a612f32 verified_files=23/23"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "admin/index.html",
+        ".decapod/config.toml",
         "cloud-app-manifest.json",
         "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "404.html",
-        "admin/admin.css",
-        "admin/admin.js",
-        "admin/cockpit-ui.css",
-        "admin/cockpit-ui.js",
-        "admin/index.html",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "cloud/index.html",
-        "metrics/index.html",
-        "metrics/metrics.css",
-        "metrics/metrics.js",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "signup/index.html",
-        "tests/publication_provenance_test.ts"
-      ],
+      "intent_id": "intent:change_01M90HZ9M06VTTB2MX5QNNXESH",
+      "modified_files": [],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Run plain decapod validate, open & merge PR (Refs #164), wait for pages-build-deployment, verify 23/23 live on https://decapodlabs.ai, and reclaim worktree"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M90ECJK70ZF8QGA3AG2859FE",
+      "run_id": "branch_01M90HZ9R537VRHDKJC5PB9PXC",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m90ebxchqe95nx",
+      "task_id": "fend_01m90hyw86cqksvw",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

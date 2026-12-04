@@ -1,5 +1,11 @@
 # Validation
 
+## Darkmatter v2.1 Console & Operations Hub Verification (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
+
+- **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (`23/23` PASS) pre-merge, and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (`23/23` PASS) plus live HTTP 200 checks on `/metrics/` assets and headless browser inspection of `https://decapodlabs.ai/cloud/admin/` and `https://decapodlabs.ai/metrics/` post-merge after `pages-build-deployment` succeeds.
+- **Site, Provenance & Confidentiality Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read --allow-net --allow-run --allow-env tests/` verifying all 12 tests: 23-file SHA-256 provenance (`asset_release === "20261204-darkmatter-v2-console"`, including `admin/darkmatter-ui.css` and `admin/darkmatter-ui.js` and absence of superseded `admin/cockpit-ui.*`), fullscreen Darkmatter v2.1 observatory + consolidated Settings shell + Light/Dark toggle, `/metrics/` Operations Hub views, byte-identical legacy route aliases, zero em-dashes, and Commercial Confidentiality gate.
+- **Governed Qualification:** Run plain `decapod validate` on the exact frozen committed HEAD against `origin/main` before opening and merging the PR.
+
 ## 23-File Cockpit & Admin UX Publication Verification (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
 
 - **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`23/23` PASS) pre-merge and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`23/23` PASS) post-merge after `pages-build-deployment` succeeds.
@@ -189,7 +195,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27`
+- Repository signal fingerprint: `3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

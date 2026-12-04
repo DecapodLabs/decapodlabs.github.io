@@ -1,5 +1,9 @@
 # Architecture
 
+## Darkmatter v2.1 Cloud Console & Operations Hub Distribution (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
+
+`cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (`asset_release: "20261204-darkmatter-v2-console"`, `source_clean: true`), replacing superseded `admin/cockpit-ui.css` and `admin/cockpit-ui.js` with `admin/darkmatter-ui.css` and `admin/darkmatter-ui.js` mounted inside `#admin-darkmatter-mount` under `/cloud/admin/` and its byte-identical `/admin/` alias. The console splits into the primary fullscreen Darkmatter observatory (`#tab-panel-darkmatter`) with authorized-only repository selector, Organization Horizon scope, and Light/Dark appearance toggle (`#admin-theme-toggle-btn`), plus the consolidated Settings shell (`#admin-settings-view`) separating Personal Preferences (`#tab-btn-preferences`) from admin-only Management (`#tab-btn-repositories`, `#tab-btn-billing`, `#tab-btn-settings`). `/metrics/` ships the `#491` Operations Hub presentation (`metrics/index.html`, `metrics/metrics.css`, `metrics/metrics.js`) while keeping authentication, observatory reads, seat/repository mutations, and operations telemetry authorization strictly server-side.
+
 ## 23-File Cockpit & Admin UX Bundle (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
 
 `cloud-app-manifest.json` expands from 21 to 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`asset_release: "20261204-cockpit-admin-ux"`, `source_clean: true`), adding `admin/cockpit-ui.css` and `admin/cockpit-ui.js` mounted inside `#admin-cockpit-mount` under `/cloud/admin/` and its byte-identical `/admin/` alias. All 16 updated/added Cloud Web and `/metrics/` presentation files share `?v=20261204-cockpit-admin-ux` cache busting while keeping authentication, read-only cockpit queries, repository drop/seat revocation, and operations metrics authorization strictly server-side.
@@ -175,7 +179,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27`
+- Repository signal fingerprint: `3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

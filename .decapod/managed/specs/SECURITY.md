@@ -1,5 +1,10 @@
 # Security
 
+## Darkmatter v2.1 Observatory & Operations Hub Security Boundary (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
+
+- **Authorized-Only Observatory & Consolidated Settings (`admin/darkmatter-ui.js`, `admin/darkmatter-ui.css`, `admin/admin.js`):** The fullscreen Darkmatter v2.1 observatory under `/cloud/admin/` and `/admin/` is read-only static presentation gated behind GitHub PKCE sign-in and server-authorized organization/repository lists; Personal Preferences remain distinct from admin-only Management controls (`#admin-settings-org-nav`), and superseded `admin/cockpit-ui.*` files are removed.
+- **23-File Provenance, Zero Em-Dashes & Confidentiality Gate:** All 23 published assets are copied verbatim from clean `DecapodLabs/propodus@afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (`source_clean: true`) and pinned by SHA-256 in `cloud-app-manifest.json`. `tests/publication_provenance_test.ts` aligns with upstream `portal/build-cloud-web.mjs` confidentiality enforcement across all published routes and living specs while blocking private repository slugs and internal operator fields, and `/metrics/` enforces strict CSP (`default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'`) with server-verified owner authorization.
+
 ## Read-Only Cockpit & 23-File Provenance Boundary (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
 
 - **Read-Only Cockpit Presentation (`admin/cockpit-ui.js`, `admin/cockpit-ui.css`):** The embedded Cockpit tab under `/cloud/admin/` is read-only static presentation gated behind PKCE sign-in and server-authorized organization/repository context; it introduces zero third-party scripts, zero em-dashes, and zero confidential commercial disclosures.
@@ -168,7 +173,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27`
+- Repository signal fingerprint: `3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

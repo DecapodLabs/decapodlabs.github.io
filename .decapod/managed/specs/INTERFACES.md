@@ -1,5 +1,12 @@
 # Interfaces
 
+## Darkmatter v2.1 Console & Operations Hub Interfaces (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
+
+- **`GET /cloud/admin/` (`cloud/admin/index.html`) and `GET /admin/` (`admin/index.html`)**: Byte-identical Darkmatter v2.1 Cloud Console loading `/admin/darkmatter-ui.css?v=20261204-darkmatter-v2-console` and `/admin/darkmatter-ui.js?v=20261204-darkmatter-v2-console` into `#admin-darkmatter-mount` (`#tab-btn-darkmatter`, `#tab-panel-darkmatter`), exposing the topbar Light/Dark appearance toggle (`#admin-theme-toggle-btn`, `#admin-theme-toggle-label`), consolidated Settings shell (`#admin-open-settings-btn`, `#admin-settings-view`, `#admin-back-to-darkmatter-btn`, `#tab-btn-preferences`, `#tab-btn-repositories`, `#tab-btn-billing`, `#tab-btn-settings`), authorized-only repository selector with Organization Horizon scope, `No seats` status (`#admin-repo-detail-status`), inline `Drop repository` (`#admin-drop-repo-btn`), and inline `+ Add user` / `+ Add repository` modals (`#admin-expansion-modal`). Superseded `admin/cockpit-ui.css` and `admin/cockpit-ui.js` are removed.
+- **`GET /cloud/`, `/pricing/`, `/pricing.html`, `/signup/`, `/404.html`**: Preserve byte-identical legacy alias parity (`cloud/index.html === pricing.html === pricing/index.html`) and pin `<meta name="decapod-asset-release" content="20261204-darkmatter-v2-console">` alongside `<meta name="referrer" content="no-referrer">`.
+- **`GET /metrics/` (`metrics/index.html`, `metrics/metrics.css`, `metrics/metrics.js`)**: Serves the owner-authenticated `#491` Operations Hub (`data-view="overview"`, `capacity`, `health`, `edge`, `database`, `tenant`), time-window selectors (`1h`, `24h`, `7d`), organization filter (`#tenant-search`), and `20261204-darkmatter-v2-console` release metadata with SHA-256 cache query versions on `metrics.css` and `metrics.js`.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261204-darkmatter-v2-console"`, `source_revision: "afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7"`, `source_clean: true`, and exact SHA-256 digests for all 23 files.
+
 ## 23-File Cockpit, Admin Drop & Metrics Interfaces (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
 
 - **`GET /cloud/admin/` (`cloud/admin/index.html`) and `GET /admin/` (`admin/index.html`)**: Byte-identical 4-tab Cloud Console (`#tab-btn-cockpit`, `#tab-btn-repositories`, `#tab-btn-billing`, `#tab-btn-settings`) loading `/admin/cockpit-ui.css?v=20261204-cockpit-admin-ux` and `/admin/cockpit-ui.js?v=20261204-cockpit-admin-ux` into `#admin-cockpit-mount`, exposing `No seats` status (`#admin-repo-detail-status`), inline `Drop repository` (`#admin-drop-repo-btn`, `#admin-drop-repo-notice`), and inline `+ Add user` / `+ Add repository` expansion modals.
@@ -213,7 +220,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27`
+- Repository signal fingerprint: `3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

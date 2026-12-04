@@ -1,5 +1,12 @@
 # Intent
 
+## Fullscreen Darkmatter v2.1 Cloud Console & `/metrics` Operations Hub (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
+
+Publish the unified 23-file `20261204-darkmatter-v2-console` Cloud Web and `/metrics` presentation bundle built cleanly from merged `DecapodLabs/propodus@afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (incorporating `propodus#498` Darkmatter v2.1 Console and `propodus#494` / `#491` Operations Hub, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
+- **Fullscreen Darkmatter v2.1 Observatory (`cloud/admin/index.html`, `admin/index.html`, `admin/darkmatter-ui.css`, `admin/darkmatter-ui.js`):** Replace the interim `admin/cockpit-ui.*` panel with the fullscreen Darkmatter v2.1 repository evolution observatory (`#tab-btn-darkmatter`, `#tab-panel-darkmatter`, `#admin-darkmatter-mount`) featuring authorized-only repository selection, Organization Horizon scope, and a topbar Light/Dark appearance toggle (`#admin-theme-toggle-btn`).
+- **Consolidated Settings Shell (`cloud/admin/index.html`, `admin/index.html`, `admin/admin.css`, `admin/admin.js`):** Organize Preferences (`#tab-btn-preferences`) for all users and organization management (`#tab-btn-repositories`, `#tab-btn-billing`, `#tab-btn-settings`) behind `#admin-open-settings-btn` and `#admin-settings-view`, with `#admin-back-to-darkmatter-btn` returning directly to Darkmatter while preserving inline `+ Add user`, `+ Add repository`, `No seats`, and `Drop repository` flows.
+- **Operations Hub (`/metrics/`, `metrics/index.html`, `metrics/metrics.css`, `metrics/metrics.js`):** Ship the `#491` Operations Hub UI exposing `Overview`, `Capacity & Billing`, `Health & Recovery`, `Cloudflare`, `Supabase`, and `Tenant databases` views behind owner GitHub PKCE authentication.
+
 ## Read-Only Cockpit, Admin Drop/No-Seats UX & `/metrics` Search (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
 
 Publish the signed 23-file `20261204-cockpit-admin-ux` Cloud Web and `/metrics` presentation bundle built cleanly from merged `DecapodLabs/propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified, `Refs #164`):
@@ -180,7 +187,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27`
+- Repository signal fingerprint: `3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
