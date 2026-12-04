@@ -1,5 +1,12 @@
 # Intent
 
+## Admin Freshness Honesty & `/metrics` Scheduled Operational Verification (`20261204-cloud-entry-scope`, `propodus@119d2270`)
+
+Publish the updated 23-file `20261204-cloud-entry-scope` Cloud Web and `/metrics` presentation bundle built cleanly from merged `DecapodLabs/propodus@119d22701d63991f1223dccc76e05d78542971ff` (`propodus#505`, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
+- **Admin Usage Freshness Honesty (`admin/admin.js`):** Surface explicit usage measurement age (`formatMeasurementAge`), reconciliation timestamp (`reconciled_at`), and incomplete coverage handling (`isUsageSnapshotIncomplete`, `unmeasured`, `partial_coverage`, `stale`) so administrators never see stale or unreconciled metrics presented as fresh.
+- **Scheduled Operational Verification (`/metrics/`, `metrics/index.html`, `metrics/metrics.js`):** Add the Scheduled Operational Verification panel displaying `schedule_status`, `missed_executions`, `usage_reconciliation_freshness`, `billing_reconciliation` lag/gate status, recent run history, and operator recovery commands behind owner GitHub PKCE sign-in.
+- **Signup Project Compatibility (`signup/signup.js`):** Support `accountSnapshot.project_details` alongside legacy `accountSnapshot.projects` when resolving organization projects.
+
 ## Fullscreen Darkmatter v2.1 Cloud Console & `/metrics` Operations Hub (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
 
 Publish the unified 23-file `20261204-darkmatter-v2-console` Cloud Web and `/metrics` presentation bundle built cleanly from merged `DecapodLabs/propodus@afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (incorporating `propodus#498` Darkmatter v2.1 Console and `propodus#494` / `#491` Operations Hub, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
