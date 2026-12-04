@@ -290,3 +290,7 @@ The homepage Thesis fragment opens the Decapod product Thesis. Its four founder 
 ## Cloud onboarding browser release
 
 Signup and both Admin routes use one verified browser release and its digest manifest.
+
+## Signed-in Cloud Console entry
+
+The bare Cloud entry opens the Console when it recognizes an existing verified browser session. Explicit onboarding links retain their destination. The Cloud routes share a digest-bound browser release.
