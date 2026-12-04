@@ -197,3 +197,7 @@ The studio revision verifies connector onset immediately before and after window
 ## Verify the published Admin entry paths
 
 Verify both supported Admin paths against the same accepted release and confirm all 21 digest-bound public assets before recording delivery.
+
+## Verify current Cloud usage presentation
+
+Verify the entire digest-bound browser bundle, both Admin page families and the exact approved browser release.

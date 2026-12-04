@@ -115,6 +115,11 @@
       "id": "cloud-usage-site-interface",
       "summary": "Document the published Cloud usage and readiness state",
       "input_digest": "sha256:debc182ac132f4fcff6d22167bf07f74f344ceaf7f971a156832e215bc425b02"
+    },
+    {
+      "id": "cloud-usage-site-validation",
+      "summary": "Document the published Cloud usage release verification",
+      "input_digest": "sha256:aaff793b14cbe63fb6a5e9c7349e6a4b87e5a865caba091c0a8a6a273472a650"
     }
   ],
   "intents": {
