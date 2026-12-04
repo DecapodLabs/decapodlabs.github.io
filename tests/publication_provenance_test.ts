@@ -61,7 +61,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(!/content="0;\s*url=\/"/i.test(html), `${pricingPath} must not redirect to / when pricing is live`);
     assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${pricingPath} must not contain pre-launch placeholders, $550, or V10 references`);
     assert(html.includes('$50') && html.includes('$552'), `${pricingPath} must show live V9 $50/$552 commercial pricing`);
-    assert(html.includes('400 MiB') && html.includes('4 GiB') && html.includes('default-OFF'), `${pricingPath} must declare per-unit capacity entitlements and default-OFF paid overages`);
+    assert(html.includes('400 MiB') && html.includes('4 GiB') && html.includes('800 MiB') && /disabled by default/i.test(html), `${pricingPath} must declare shared capacity inclusions and default-disabled paid overages`);
     assert(html.includes('Decapod Local') && /free forever/i.test(html), `${pricingPath} must include Decapod Local Free forever option`);
   }
 
@@ -107,4 +107,52 @@ Deno.test('Zero em-dashes across all published website HTML, JS, CSS, and llms.t
     }
   }
   assert(hits.length === 0, `em-dash found in website assets: ${hits.join(', ')}`);
+});
+
+Deno.test('Commercial confidentiality gate across all published website assets and living specs', async () => {
+  const confidentialPatterns: [string, RegExp][] = [
+    ['provider_entitlement_ratio', /\b(?:free[- ]tier[- ]equivalent|free[- ]tier\s+baseline|supabase\s+(?:resource|allocation|free[- ]tier|cap|limit|allowance|baseline)|cloudflare\s+(?:resource|allocation|free[- ]tier|cap|limit|allowance)|provider\s+(?:allowance|allocation|free[- ]tier|subsidy)|[0-9]{1,3}%\s+of\s+(?:our|the|a)?\s*(?:defined\s+)?(?:free[- ]tier|supabase|cloudflare|provider|upstream)\b)/i],
+    ['economic_model_disclosure', /\b(?:gross\s+margin|contribution\s+margin|profitability\s+model|marginal\s+cost|cost_basis_status|conservative_unverified|2026_12_03_econ|fixed\s+infrastructure\s+(?:cost|expenditure)|break[- ]even\s+(?:unit|threshold|cohort)|unit\s+economics)\b/i],
+    ['internal_capacity_policy', /\b(?:scaling\s+headroom|pooled\s+(?:platform\s+)?infrastructure|aggregate\s+(?:capacity|entitlement)\s+ceiling|physical\s+capacity\s+protection|reserved\s+(?:provider\s+)?headroom|20%\s+headroom|80%\s+aggregate)\b/i],
+    ['unpublished_commercial_terms', /\b(?:complimentary\s+operator|internal\s+complimentary|strategic\s+(?:partner|annual\s+cap)|unpublished\s+commercial|darkmatter)\b/i],
+  ];
+  const pricingForbiddenPatterns: [string, RegExp][] = [
+    ['pricing_provider_reference', /\b(?:supabase|cloudflare)\b/i],
+    ['pricing_implementation_jargon', /\b(?:hardware-bound|ed25519|dpop)\b/i],
+  ];
+
+  const targets: string[] = [];
+  async function walk(dir: string) {
+    for await (const entry of Deno.readDir(dir)) {
+      if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === 'evidence' || entry.name === 'metrics' || entry.name === 'tests') {
+        continue;
+      }
+      const rel = dir === '.' ? entry.name : `${dir}/${entry.name}`;
+      if (entry.isDirectory) {
+        if (rel === '.decapod') {
+          await walk('.decapod/managed/specs');
+        } else {
+          await walk(rel);
+        }
+      } else if (entry.isFile && (/\.(?:html|js|css|md)$/.test(entry.name) || rel === 'llms.txt')) {
+        targets.push(rel);
+      }
+    }
+  }
+  await walk('.');
+  assert(targets.length >= 20, `expected >= 20 website/spec files to audit, found ${targets.length}`);
+
+  const violations: string[] = [];
+  for (const rel of targets.sort()) {
+    const text = await Deno.readTextFile(rel);
+    for (const [label, rx] of confidentialPatterns) {
+      if (rx.test(text)) violations.push(`${rel}:${label}`);
+    }
+    if (rel === 'pricing.html' || rel === 'pricing/index.html') {
+      for (const [label, rx] of pricingForbiddenPatterns) {
+        if (rx.test(text)) violations.push(`${rel}:${label}`);
+      }
+    }
+  }
+  assert(violations.length === 0, `commercial confidentiality violation(s): ${violations.join(', ')}`);
 });
