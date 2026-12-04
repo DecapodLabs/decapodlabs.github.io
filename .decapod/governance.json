@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "abdd8abd6ee0dedfb159c7d3b9b0c54068c615bf",
+    "accepted_commit": "0a48cc89ca769b1f67b7324e67b2683ffcfe9b42",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,143 +31,163 @@
     }
   },
   "change": {
-    "id": "change_01M901G1PXJH72XYM6AECP3Y01",
-    "base_commit": "abdd8abd6ee0dedfb159c7d3b9b0c54068c615bf",
+    "id": "change_01M9058E9PYH7V9NSGXAQRPMQJ",
+    "base_commit": "0a48cc89ca769b1f67b7324e67b2683ffcfe9b42",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:cloud-console-polish-6418308f": {
-      "statement": "All 21 Cloud Console assets match cloud-app-manifest.json SHA-256 digests from merged propodus@6418308ff02d9178b0aeeafd6474cacbf4839958 (asset_release=20261204-initialization-copy, source_clean=true), display 800 MiB/seat write-volume allowance in signup/signup.js and admin/admin.js inline modals, hide and handle unavailable billing portal via billing_portal_available, and pass zero-em-dash and Commercial Confidentiality gates.",
-      "falsifier": "verify-cloud-web-publication.mjs, scripts/check-site.ts, or deno test tests/ fails on digest, write-volume display, billing_portal_available gating, em-dashes, confidentiality, or trust checks.",
+    "claim:cloud-bundle-3369faef-164": {
+      "statement": "All 21 Cloud Console assets match cloud-app-manifest.json SHA-256 digests from merged propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e (asset_release=20261204-initialization-copy, source_clean=true), preserve byte-identical legacy aliases (/pricing/, /pricing.html, /admin/), enforce no-referrer and cache no-store, implement customer transition continuity (capacity_limit, payment_pending, service_maintenance, unknown_outcome, placement_generation_stale, reconcileRequired), and pass zero-em-dash and Commercial Confidentiality gates.",
+      "falsifier": "verify-cloud-web-publication.mjs, scripts/check-site.ts, or deno test tests/ fails on digest, alias parity, header/no-store, transition continuity, em-dash, confidentiality, or trust checks.",
       "status": "supported",
       "proof_refs": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (pass)",
         "deno test --allow-read --allow-net --allow-run --allow-env tests/ (11 passed, 0 failed)",
-        "verify-cloud-web-publication.mjs (21/21 verified, expected-source-revision=6418308ff02d9178b0aeeafd6474cacbf4839958)"
+        "verify-cloud-web-publication.mjs (21/21 verified, expected-source-revision=3369faeff5b83658b8a8e2728ec687c78a7ad07e)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk:step-1",
-      "summary": "Update signup/signup.js for propodus#469 (6418308f)",
-      "input_digest": "sha256:8340808a30b0b1556e1112d0022d66a14fef57b436b6b965aa2fdec1b28cc7dd",
+      "id": "chk:bundle-1",
+      "summary": "Sync cloud-flow.js from propodus@3369faef (#477/#478)",
+      "input_digest": "sha256:786ba979b21f511026f030b9e8470e4a0271e84d895609f40642e2b8e4c8020c",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ]
     },
     {
-      "id": "chk:step-2",
-      "summary": "Update admin/admin.js for propodus#469 (6418308f)",
-      "input_digest": "sha256:b2f5c9fd5fdab2c6260bbbff89c620ed26fbe3f2077ac9fcf612eac1427e0907",
+      "id": "chk:bundle-2",
+      "summary": "Sync signup/signup.js from propodus@3369faef (#477/#478)",
+      "input_digest": "sha256:a1b9735d7faa3572959f5c5fb0f8d0efcc5ee1d932b37453147517a8fbe712ef",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ]
     },
     {
-      "id": "chk:step-3",
-      "summary": "Update cloud-app-manifest.json for propodus#469 (6418308f)",
-      "input_digest": "sha256:648a152b50b10cae07ba05ecd6908e4292c2a374e5d93e0dc16cbc3f9987fa57",
+      "id": "chk:bundle-3",
+      "summary": "Sync admin/admin.js from propodus@3369faef (#477/#478)",
+      "input_digest": "sha256:18a411dda2f1de67931163498504370308ff3a1c679a383ac52925a2a45f6291",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ]
     },
     {
-      "id": "chk:step-4",
-      "summary": "Update tests/publication_provenance_test.ts for propodus#469 (6418308f)",
-      "input_digest": "sha256:1a7660c5c225e49645c4ec0986ae8cee481a8be77369f33cf76e80c6371ae15b",
+      "id": "chk:bundle-4",
+      "summary": "Sync cloud-app-manifest.json from propodus@3369faef (#477/#478)",
+      "input_digest": "sha256:3c5855112b4a2b28667e07ffce2d8cd4e4098ce283cdd76a60048638910f973b",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ]
     },
     {
-      "id": "chk:step-5",
-      "summary": "Update .decapod/managed/.manifest.json for propodus#469 (6418308f)",
-      "input_digest": "sha256:aee5ad93588a99dcc5d2b0090363a561f784e395ca54880ff96d2c99de6e0786",
+      "id": "chk:test-164",
+      "summary": "Add Website #164 alias parity, referrer/no-store, and #442/#477 customer transition continuity assertions",
+      "input_digest": "sha256:e282d4dcd2eff606d4a7cb267dfe2928bc322f1b0cbe686f55692c8540ef81f6",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "deno test=11/11"
       ]
     },
     {
-      "id": "chk:step-6",
-      "summary": "Update .decapod/managed/specs/ARCHITECTURE.md for propodus#469 (6418308f)",
-      "input_digest": "sha256:7d19aaf83cfa808a34d0bb395134249736a215d281ebebbcea8f6ea695c166a2",
+      "id": "chk:spec-intent",
+      "summary": "Update INTENT.md for propodus#477 customer transition continuity and Website #164",
+      "input_digest": "sha256:49a4a8367a2795d205c43781ffcf9ca00e081bfd19c37e3fbfbff0714804328d"
+    },
+    {
+      "id": "chk:spec-architecture",
+      "summary": "Update ARCHITECTURE.md for propodus#477 transition continuity and alias parity",
+      "input_digest": "sha256:8e69ea9f43cf1c3126b2b9897ff6ff0f490e8fe08bc991590a84ccf88b42c845"
+    },
+    {
+      "id": "chk:spec-interfaces",
+      "summary": "Update INTERFACES.md for propodus#477 transition continuity and Website #164 aliases",
+      "input_digest": "sha256:dcc6ac55a63389e1fdad748408032dea2c48b7e16ec8177c9c0ce0b86462c520"
+    },
+    {
+      "id": "chk:spec-security",
+      "summary": "Update SECURITY.md for propodus#477 fail-closed transitions and Website #164 hygiene",
+      "input_digest": "sha256:0fd49ecdc621478aec50d8d1f573fbe607313188cb1732bc09339cdb36deb4ca"
+    },
+    {
+      "id": "chk:spec-validation",
+      "summary": "Update VALIDATION.md for propodus#477 and Website #164",
+      "input_digest": "sha256:7de69d13df76ecd7e011db14726b7054e52abb984f039517664388c2eb7ac197"
+    },
+    {
+      "id": "chk:refresh-1",
+      "summary": "Refresh attestation in .manifest.json for propodus@3369faef",
+      "input_digest": "sha256:74aea6cc517cee07abfbe172c2a41c60a0dcf090b5addc6215f9a5d981a299d5",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "deno test=11/11"
       ]
     },
     {
-      "id": "chk:step-7",
-      "summary": "Update .decapod/managed/specs/INTENT.md for propodus#469 (6418308f)",
-      "input_digest": "sha256:c1efaf2afe9d5038cbbbd275c34c96ee61ca3ceeef34e885e42ed1ca3be39e92",
+      "id": "chk:refresh-2",
+      "summary": "Refresh attestation in ARCHITECTURE.md for propodus@3369faef",
+      "input_digest": "sha256:72c9eed7b981c5c283ff675e18ab69fa7c1eeef54fd23ce263de5df7d55df085",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "deno test=11/11"
       ]
     },
     {
-      "id": "chk:step-8",
-      "summary": "Update .decapod/managed/specs/INTERFACES.md for propodus#469 (6418308f)",
-      "input_digest": "sha256:55b12f43ad8236cb57cabcd093c54838f93f26890c50735eacfafc0c0902c092",
+      "id": "chk:refresh-3",
+      "summary": "Refresh attestation in INTENT.md for propodus@3369faef",
+      "input_digest": "sha256:9e5e052ea3347ef6a3443eac5248c4f67d347a9d775f08bc12f1cb4285f3a462",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "deno test=11/11"
       ]
     },
     {
-      "id": "chk:step-9",
-      "summary": "Update .decapod/managed/specs/OPERATIONS.md for propodus#469 (6418308f)",
-      "input_digest": "sha256:b79a183bd298535cb2deb69af4448cdce592aa58d287a713c5b8e612a04c4d37",
+      "id": "chk:refresh-4",
+      "summary": "Refresh attestation in INTERFACES.md for propodus@3369faef",
+      "input_digest": "sha256:7f3600305618ace7fbbde51f08b9d26f8220efc1c4b7461b530db9d3f84bc5db",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "deno test=11/11"
       ]
     },
     {
-      "id": "chk:step-10",
-      "summary": "Update .decapod/managed/specs/README.md for propodus#469 (6418308f)",
-      "input_digest": "sha256:ed0a9243452c00390b6a345cef3330a3ddb1966018f8649789418a064dc0293a",
+      "id": "chk:refresh-5",
+      "summary": "Refresh attestation in OPERATIONS.md for propodus@3369faef",
+      "input_digest": "sha256:c11976227a5f0219aa0fd3829bc0ac6b6905f93d5cf54df6ce9fccd655237414",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "deno test=11/11"
       ]
     },
     {
-      "id": "chk:step-11",
-      "summary": "Update .decapod/managed/specs/SECURITY.md for propodus#469 (6418308f)",
-      "input_digest": "sha256:daa4736e273e743e4464e85cd316ee414287c05c809815db345fe73eee166cde",
+      "id": "chk:refresh-6",
+      "summary": "Refresh attestation in README.md for propodus@3369faef",
+      "input_digest": "sha256:0353b5f01d47cd004d47744af4565023d0450239b5c5df98dadcc426a0ffbc47",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "deno test=11/11"
       ]
     },
     {
-      "id": "chk:step-12",
-      "summary": "Update .decapod/managed/specs/SEMANTICS.md for propodus#469 (6418308f)",
-      "input_digest": "sha256:56597c72f1d572a148bf9afe9d9b3903df24441dccbead4323babc7d7fa7b2af",
+      "id": "chk:refresh-7",
+      "summary": "Refresh attestation in SECURITY.md for propodus@3369faef",
+      "input_digest": "sha256:0a58a404dd7e5225f845030fe16fcad7dc636edb0e913b91d23da3e511315cf1",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "deno test=11/11"
       ]
     },
     {
-      "id": "chk:step-13",
-      "summary": "Update .decapod/managed/specs/VALIDATION.md for propodus#469 (6418308f)",
-      "input_digest": "sha256:c459c879572a02063a8fc67a6e354892f7d9a698ac14515cc81a41ac955c0006",
+      "id": "chk:refresh-8",
+      "summary": "Refresh attestation in SEMANTICS.md for propodus@3369faef",
+      "input_digest": "sha256:04e6fef36384a51c2a612ffff71d8b699fbdbe54112284e2896c4d3b293acab0",
       "proof_refs": [
-        "deno test=11/11",
-        "verify-cloud-web-publication.mjs=21/21@6418308f"
+        "deno test=11/11"
+      ]
+    },
+    {
+      "id": "chk:refresh-9",
+      "summary": "Refresh attestation in VALIDATION.md for propodus@3369faef",
+      "input_digest": "sha256:b50580c09a6d62b91b815c981d57901f4e6457c1b46bf809d5e046bc6ed878a0",
+      "proof_refs": [
+        "deno test=11/11"
       ]
     }
   ],
   "intents": {
-    "intent:run_code_01m901f9bv0shh94": {
+    "intent:change_01M9058E9PYH7V9NSGXAQRPMQJ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -177,14 +197,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_code_01m901f9bv0shh94",
+      "id": "intent:change_01M9058E9PYH7V9NSGXAQRPMQJ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish signed 21-file Cloud Console polish bundle from propodus#469 (6418308f) and verify live on decapodlabs.ai",
-      "refined_intent": "Ingest signed 21-file Cloud Console bundle from propodus@6418308ff02d9178b0aeeafd6474cacbf4839958 with per-file checkpointed commits, update provenance tests and living specs, validate with plain decapod validate, open and merge PR, verify 21/21 live on https://decapodlabs.ai, and reclaim merged worktree",
+      "raw_intent": "Publish signed 21-file Cloud Console bundle from propodus#477 and verify Website #164",
+      "refined_intent": "Publish signed 21-file Cloud Console bundle from propodus#477 and verify Website #164",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -197,54 +217,54 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Ingest signed 21-file Cloud Console bundle from merged DecapodLabs/propodus@6418308ff02d9178b0aeeafd6474cacbf4839958 (PR #469: 800 MiB/seat write-volume allowance display and billing_portal_available hiding), verify check-site.ts, Deno tests (11/11), and plain decapod validate, open and merge PR, verify 21/21 live on https://decapodlabs.ai, and reclaim merged worktree.",
+      "intent": "Ingest signed 21-file Cloud Console bundle from merged DecapodLabs/propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e (includes #477 customer transition continuity + #434 confidentiality gate), strengthen Website #164 alias/header/degraded-state provenance tests, update living specs using per-file checkpointed commits, validate with plain decapod validate, open and merge PR, verify 21/21 live on https://decapodlabs.ai, and reclaim merged worktree.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
-        "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 6418308ff02d9178b0aeeafd6474cacbf4839958",
+        "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 3369faeff5b83658b8a8e2728ec687c78a7ad07e",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --allow-read --allow-net --allow-run --allow-env tests/",
-        "node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 6418308ff02d9178b0aeeafd6474cacbf4839958"
+        "node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented propodus#469 (6418308f) Cloud Console bundle refresh for signup/signup.js, admin/admin.js, and cloud-app-manifest.json",
-          "reviewed_code_fingerprint": "3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063",
-          "spec_material_hash": "8eae88233ac67c797c90711ae678a001ae00635668f810603f212a86a5b231dd"
+          "reason": "Documented propodus#477 (3369faef) customer transition continuity and Website #164 alias parity",
+          "reviewed_code_fingerprint": "88b407e24886bb6ccca1004a3be6c2b296871c57a92512a5c200a7ec0436b8c3",
+          "spec_material_hash": "9cffefb0c3b04abe158cf9423d33846a0e6a0dd83508d13cc9bd72c76eacd633"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented 800 MiB/seat write-volume allowance in /signup/ and inline modals and billing_portal_available gating on #admin-billing-portal-btn",
-          "reviewed_code_fingerprint": "3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063",
-          "spec_material_hash": "ed2effcebf4e0f68cb2996f590292f54de1c7863ee0e212b4f567688570434e0"
+          "reason": "Documented classifyCustomerTransition helpers, degraded/maintenance/unknown-outcome panels, and byte-identical legacy route aliases",
+          "reviewed_code_fingerprint": "88b407e24886bb6ccca1004a3be6c2b296871c57a92512a5c200a7ec0436b8c3",
+          "spec_material_hash": "030edfd224c39a0d713813a838f4b2a57233915e3d8ea64873fd7c803666110d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented server-driven billing_portal_available hiding without confidential disclosure and 21-file SHA-256 provenance for propodus@6418308f",
-          "reviewed_code_fingerprint": "3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063",
-          "spec_material_hash": "8b8cb1aaf8769e55455e43980786a5da48c1a5127f2b77d93f16c8d92f534df0"
+          "reason": "Documented fail-closed post-drop reconciliation, no-referrer/no-store hygiene, and permanent commercial confidentiality gate",
+          "reviewed_code_fingerprint": "88b407e24886bb6ccca1004a3be6c2b296871c57a92512a5c200a7ec0436b8c3",
+          "spec_material_hash": "eeaf282a74bc9fb1fb07b0c6d2543b214158df5607c7f1a6f1ac03ef7b5ad0a8"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish signed 21-file Cloud Console polish bundle from propodus#469 (6418308f)",
+      "title": "Publish signed 21-file Cloud Console bundle from propodus#477 (3369faef) and qualify Website #164",
       "todo_ids": [
-        "code_01m901f9bv0shh94"
+        "fend_01m9057pvyhwjmgd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796372195Z"
+      "updated_at": "1796375932Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:670ec0a17968d2ec3bd249a9db5ce57cd97fd5a4ee41b09b7f392f5afe27b553",
+      "artifact_hash": "sha256:fedf0118a92c44e31c16165ce7be9580d321a567484dc361fcddb10777b19928",
       "checks": [
         {
           "name": "cloud-web-bundle-verify",
@@ -267,6 +287,10 @@
           "status": "passed"
         },
         {
+          "name": "website-164-aliases-and-continuity",
+          "status": "passed"
+        },
+        {
           "name": "zero-em-dashes",
           "status": "passed"
         }
@@ -276,20 +300,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_code_01m901f9bv0shh94",
+            "intent_id": "intent:change_01M9058E9PYH7V9NSGXAQRPMQJ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_code_01m901f9bv0shh94",
+            "intent_id": "intent:change_01M9058E9PYH7V9NSGXAQRPMQJ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_code_01m901f9bv0shh94",
+            "detail": "trajectory:branch_01M9058EDSJXT30SNC5NA7MSVY",
             "event_id": "event:4",
-            "intent_id": "intent:run_code_01m901f9bv0shh94",
+            "intent_id": "intent:change_01M9058E9PYH7V9NSGXAQRPMQJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -298,20 +322,22 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_code_01m901f9bv0shh94": {
+          "branch_01M9058EDSJXT30SNC5NA7MSVY": {
             "evidence_only": true,
-            "id": "run_code_01m901f9bv0shh94",
-            "intent_id": "intent:run_code_01m901f9bv0shh94",
+            "id": "branch_01M9058EDSJXT30SNC5NA7MSVY",
+            "intent_id": "intent:change_01M9058E9PYH7V9NSGXAQRPMQJ",
             "steps": [
               {
                 "action": "verification",
-                "command": "node portal/build-cloud-web.mjs /tmp/propodus-cloud-bundle-pr469",
+                "command": "node portal/build-cloud-web.mjs /tmp/propodus-cloud-bundle-pr477",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "cloud-flow.js",
                   "signup/signup.js",
                   "admin/admin.js",
                   "cloud-app-manifest.json",
                   "tests/publication_provenance_test.ts",
+                  "cloud-flow.js",
                   "signup/signup.js",
                   "admin/admin.js",
                   "cloud-app-manifest.json",
@@ -321,7 +347,7 @@
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "verify-cloud-web-publication.mjs: asset_release=20261204-initialization-copy source_revision=6418308ff02d9178b0aeeafd6474cacbf4839958 verified_files=21/21",
+                  "verify-cloud-web-publication.mjs: asset_release=20261204-initialization-copy source_revision=3369faeff5b83658b8a8e2728ec687c78a7ad07e verified_files=21/21",
                   "deno test --allow-read --allow-net --allow-run --allow-env tests/: 11 passed, 0 failed",
                   "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=67 fragment_links=13 javascript_compiled=true"
                 ],
@@ -329,6 +355,7 @@
                   "cloud-web-bundle-verify",
                   "static-source",
                   "publication-provenance",
+                  "website-164-aliases-and-continuity",
                   "zero-em-dashes",
                   "commercial-confidentiality",
                   "trust-privacy-contract"
@@ -347,22 +374,23 @@
         "decapod rpc --op specs.refresh",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --allow-read --allow-net --allow-run --allow-env tests/",
-        "node portal/build-cloud-web.mjs /tmp/propodus-cloud-bundle-pr469",
-        "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 6418308ff02d9178b0aeeafd6474cacbf4839958"
+        "node portal/build-cloud-web.mjs /tmp/propodus-cloud-bundle-pr477",
+        "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ],
       "destination": "pull request",
       "evidence": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=67 fragment_links=13 javascript_compiled=true",
         "deno test --allow-read --allow-net --allow-run --allow-env tests/: 11 passed, 0 failed",
-        "verify-cloud-web-publication.mjs: asset_release=20261204-initialization-copy source_revision=6418308ff02d9178b0aeeafd6474cacbf4839958 verified_files=21/21"
+        "verify-cloud-web-publication.mjs: asset_release=20261204-initialization-copy source_revision=3369faeff5b83658b8a8e2728ec687c78a7ad07e verified_files=21/21"
       ],
       "inspected_files": [
         "admin/admin.js",
         "cloud-app-manifest.json",
+        "cloud-flow.js",
         "signup/signup.js",
         "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:run_code_01m901f9bv0shh94",
+      "intent_id": "intent:change_01M9058E9PYH7V9NSGXAQRPMQJ",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
@@ -371,19 +399,21 @@
         ".decapod/managed/specs/VALIDATION.md",
         "admin/admin.js",
         "cloud-app-manifest.json",
+        "cloud-flow.js",
         "signup/signup.js",
         "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
-        "Run plain decapod validate, open & merge PR, verify 21/21 live on https://decapodlabs.ai, and reclaim worktree"
+        "Refine plan and declare falsifiable checks",
+        "Run plain decapod validate, open & merge PR (Refs #164), verify 21/21 live on https://decapodlabs.ai, and reclaim worktree"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "run_code_01m901f9bv0shh94",
+      "run_id": "branch_01M9058EDSJXT30SNC5NA7MSVY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m901f9bv0shh94",
+      "task_id": "fend_01m9057pvyhwjmgd",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

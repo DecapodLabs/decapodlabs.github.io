@@ -250,7 +250,7 @@
     }
 
     function namespace() {
-      var proj = profile ? profile.projectOrigin : (flowOk ? flow.CONTROL_PLANE_ORIGIN : "https://goyxpcmxetztjlrrcwew.supabase.co");
+      var proj = profile ? profile.projectOrigin : (flowOk ? flow.CONTROL_PLANE_ORIGIN : "");
       return "decapod-portal:" + proj + ":";
     }
 
@@ -614,7 +614,7 @@
       bar.hidden = false;
     }
 
-    function showDegradedApiState(err, targetRef, allowRetry) {
+    function showDegradedApiState(err, targetRef, allowRetry, opts) {
       backendAuthorized = false;
       var code = (err && err.message) ? err.message : "service_unavailable";
       var ref = formatSupportRef(err, targetRef);
@@ -632,7 +632,66 @@
         setStatus("Administrator permission is required for this repository." + (ref ? " " + ref : ""), true);
         return;
       }
-      if (err && (err.status === 429 || code === "rate_limited")) {
+      var transition = (flowOk && typeof flow.classifyCustomerTransition === "function")
+        ? flow.classifyCustomerTransition(err, opts || {})
+        : null;
+      if (transition && transition.kind === "capacity_limit") {
+        showFailClosedState(
+          "capacity_limit",
+          "Capacity limit",
+          transition.title,
+          transition.message,
+          ref,
+          false,
+          true,
+          false
+        );
+        setStatus(transition.message + (ref ? " " + ref : ""), true);
+        return;
+      }
+      if (transition && transition.kind === "payment_pending") {
+        showFailClosedState(
+          "payment_pending",
+          "Payment pending",
+          transition.title,
+          transition.message,
+          ref,
+          true,
+          false,
+          false
+        );
+        setStatus(transition.message + (ref ? " " + ref : ""), false);
+        return;
+      }
+      if (transition && transition.kind === "service_maintenance") {
+        showFailClosedState(
+          "service_maintenance",
+          "Service maintenance",
+          transition.title,
+          transition.message,
+          ref,
+          allowRetry !== false,
+          false,
+          false
+        );
+        setStatus(transition.message + (ref ? " " + ref : ""), false);
+        return;
+      }
+      if (transition && transition.kind === "unknown_outcome") {
+        showFailClosedState(
+          "unknown_outcome",
+          "Outcome unconfirmed",
+          transition.title,
+          transition.message,
+          ref,
+          true,
+          false,
+          false
+        );
+        setStatus(transition.message + (ref ? " " + ref : ""), true);
+        return;
+      }
+      if (err && (err.status === 429 || code === "rate_limited" || code === "noisy_neighbor_throttled" || code === "service_busy")) {
         var waitSec = Number.isSafeInteger(err.retryAfterSec) && err.retryAfterSec > 0
           ? "Please wait " + err.retryAfterSec + " seconds before trying again."
           : "Please wait a moment before trying again.";
@@ -685,6 +744,7 @@
         if (fetchErr && fetchErr.name === "AbortError") throw createAbortError();
         var netErr = new Error("service_unavailable");
         netErr.status = 503;
+        netErr.isNetworkDrop = true;
         throw netErr;
       }
       linked.cleanup();
@@ -696,9 +756,15 @@
         var code = (errBody.error && errBody.error.code) || errBody.error_code || errBody.msg || ("http_" + res.status);
         var e = new Error(code);
         e.status = res.status;
+        e.recovery = (errBody.error && errBody.error.recovery && typeof errBody.error.recovery === "object")
+          ? errBody.error.recovery
+          : null;
         e.correlationId = flow.extractCorrelationRef(res, errBody, body && body.request_id ? body.request_id : null);
-        if (res.status === 429) {
+        if (res.status === 429 || res.status === 503 || res.status === 409) {
           var retrySec = flow.parseRetryAfterSeconds(res.headers && res.headers.get ? res.headers.get("retry-after") : null);
+          if (!retrySec && e.recovery && Number.isSafeInteger(e.recovery.retry_after_seconds) && e.recovery.retry_after_seconds > 0) {
+            retrySec = Math.min(e.recovery.retry_after_seconds, 3600);
+          }
           if (retrySec) {
             e.retryAfterSec = retrySec;
             e.retryAfterMs = retrySec * 1000;
@@ -1479,6 +1545,19 @@
             if (myGen !== pollGeneration || mySessionEpoch !== sessionEpoch || myViewGen !== viewGeneration) return;
             var detail = byId("state-detail");
             if (!detail) return;
+            if (info.phase === "waiting" && info.transition && info.transition.kind === "service_maintenance") {
+              detail.textContent = "Service maintenance in progress. Your checkout confirmation is preserved; checking again shortly…";
+              return;
+            }
+            if (info.phase === "waiting" && info.transition && info.transition.kind === "temporarily_unavailable") {
+              var waitSecs = Number.isSafeInteger(info.retryWaitMs) && info.retryWaitMs >= 1000
+                ? Math.ceil(info.retryWaitMs / 1000)
+                : null;
+              detail.textContent = waitSecs
+                ? ("Temporarily busy. Checking confirmation again in " + waitSecs + "s…")
+                : "Temporarily busy. Checking confirmation again shortly…";
+              return;
+            }
             detail.textContent = info.phase === "checking"
               ? "Verifying Stripe payment settlement and repository authorization…"
               : "Waiting for Stripe confirmation. Refreshing automatically…";
@@ -2955,6 +3034,17 @@
       } catch (error) {
         if ((error && error.name === "AbortError") || !isActiveView(mySessionEpoch, myViewGen)) return;
         var errCode = error && error.message ? error.message : "error";
+        var checkoutTransition = (flowOk && typeof flow.classifyCustomerTransition === "function")
+          ? flow.classifyCustomerTransition(error, { afterSubmit: true })
+          : null;
+        if (checkoutTransition && (
+          checkoutTransition.kind === "service_maintenance" ||
+          checkoutTransition.kind === "payment_pending" ||
+          checkoutTransition.kind === "capacity_limit"
+        )) {
+          showDegradedApiState(error, checkoutRequestId, checkoutTransition.retryable, { afterSubmit: true });
+          return;
+        }
         if (errCode === "quote_expired" || errCode === "quote_mismatch" || (error && error.status === 409)) {
           activeQuoteOrder = null;
           quoteRequestId = null;
@@ -2972,11 +3062,15 @@
           return;
         }
         var checkoutRef = formatSupportRef(error, checkoutRequestId);
-        if (error && (error.status === 429 || errCode === "rate_limited")) {
+        if (error && (error.status === 429 || errCode === "rate_limited" || errCode === "noisy_neighbor_throttled" || errCode === "service_busy")) {
           var waitSec = Number.isSafeInteger(error.retryAfterSec) && error.retryAfterSec > 0
             ? "Wait " + error.retryAfterSec + "s before retrying."
             : "Wait a moment before retrying.";
           setStatus("Too many checkout requests. " + waitSec + (checkoutRef ? " " + checkoutRef : ""), true);
+        } else if (checkoutTransition && checkoutTransition.kind === "unknown_outcome") {
+          setStatus("Could not confirm checkout status right now. Do not submit a duplicate payment; refresh status to reconcile before trying again." + (checkoutRef ? " " + checkoutRef : ""), true);
+          if (checkoutBtn) checkoutBtn.disabled = true;
+          return;
         } else if (error && (error.status >= 500 || errCode === "service_unavailable" || errCode === "request_timeout")) {
           setStatus("Could not confirm checkout status right now. Do not submit a duplicate payment; check your status in a moment." + (checkoutRef ? " " + checkoutRef : ""), true);
         } else {

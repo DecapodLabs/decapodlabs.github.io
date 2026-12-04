@@ -1,5 +1,11 @@
 # Validation
 
+## Customer Transition Continuity & Website #164 Verification (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
+
+- **Bundle & Live URL Verification:** Run `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 3369faeff5b83658b8a8e2728ec687c78a7ad07e` pre-merge and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 3369faeff5b83658b8a8e2728ec687c78a7ad07e` post-merge (`21/21` verified, inspecting response headers and Cloudflare edge transforms).
+- **Site, Provenance & Website #164 Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read --allow-net --allow-run --allow-env tests/` verifying all 11 tests: 21-file SHA-256 provenance, byte-identical legacy route aliases (`/pricing/`, `/pricing.html`, `/admin/`), `<meta name="referrer" content="no-referrer">` and `cache: "no-store"` hygiene, `classifyCustomerTransition` degraded/maintenance/capacity-limit/payment-pending/unknown-outcome recovery states in `cloud-flow.js`/`signup/signup.js`/`admin/admin.js`, zero em-dashes, and Commercial Confidentiality gate across all routes and living specs.
+- **Governed Qualification:** Run plain `decapod validate` on the exact frozen committed HEAD against `origin/main` before opening and merging the PR.
+
 ## Cloud Console Polish Verification (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
 
 - **Bundle & Live Publication Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 6418308ff02d9178b0aeeafd6474cacbf4839958` pre-merge and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 6418308ff02d9178b0aeeafd6474cacbf4839958` post-merge (`21/21` verified).
@@ -177,7 +183,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063`
+- Repository signal fingerprint: `88b407e24886bb6ccca1004a3be6c2b296871c57a92512a5c200a7ec0436b8c3`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

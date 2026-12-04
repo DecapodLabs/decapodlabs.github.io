@@ -1,5 +1,11 @@
 # Security
 
+## Customer Transition Safety, Headers & Confidentiality (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
+
+- **Fail-Closed Post-Drop & Degraded States:** `classifyCustomerTransition` in `cloud-flow.js`, paired with `signup/signup.js` and `admin/admin.js`, never treats an unconfirmed network drop (`unknown_outcome`) or maintenance/rate-limit failure as authorized success and blocks duplicate submissions (`reconcileRequired`) until server state is reconciled.
+- **No-Referrer & No-Store Hygiene:** All 6 Cloud HTML routes (`cloud/index.html`, `pricing.html`, `pricing/index.html`, `signup/index.html`, `cloud/admin/index.html`, `admin/index.html`) declare `<meta name="referrer" content="no-referrer">`, control-plane requests enforce `cache: "no-store"`, and `signup/signup.js` and `admin/admin.js` remove hardcoded fallback project origins from `namespace()`.
+- **Permanent Commercial Confidentiality & Provenance Gate:** `tests/publication_provenance_test.ts` pins all 21 SHA-256 digests from clean `DecapodLabs/propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e`, zero em-dashes, and zero confidential commercial disclosures across all published routes and living specs.
+
 ## Cloud Console Polish Confidentiality & Provenance (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
 
 - **Server-Driven Portal Availability Without Confidential Disclosure:** `admin/admin.js` relies strictly on the server boolean `billing_portal_available` to hide/disable `#admin-billing-portal-btn` and renders only a neutral organization-scoped notice on `billing_not_configured` / `billing_portal_conflict`, keeping zero confidential or organization-specific terms in published browser JS.
@@ -157,7 +163,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063`
+- Repository signal fingerprint: `88b407e24886bb6ccca1004a3be6c2b296871c57a92512a5c200a7ec0436b8c3`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
