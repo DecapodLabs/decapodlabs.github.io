@@ -92,6 +92,11 @@
       "id": "spec-security",
       "summary": "Update SECURITY.md for propodus@119d2270 (20261204-cloud-entry-scope)",
       "input_digest": "sha256:7f1af54a4dcfe24b78e8d0b0ffd70a9285b2b47255676ebfaac0ede24cc1bd09"
+    },
+    {
+      "id": "spec-validation",
+      "summary": "Update VALIDATION.md for propodus@119d2270 (20261204-cloud-entry-scope)",
+      "input_digest": "sha256:efcc1a64b3b2da5ee5eeb7b84e5a83f23dea1b64c8aa9d2a7bdf5696e4602ee7"
     }
   ],
   "intents": {

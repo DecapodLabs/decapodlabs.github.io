@@ -1,5 +1,11 @@
 # Validation
 
+## Admin Freshness Honesty & Scheduled Operational Verification (`20261204-cloud-entry-scope`, `propodus@119d2270`)
+
+- **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 119d22701d63991f1223dccc76e05d78542971ff` (`23/23` PASS) pre-merge, and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 119d22701d63991f1223dccc76e05d78542971ff` (`23/23` PASS) post-merge after `pages-build-deployment` succeeds.
+- **Site, Provenance & Confidentiality Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read --allow-net --allow-run --allow-env tests/` verifying all 13 tests: 23-file SHA-256 provenance (`asset_release === "20261204-cloud-entry-scope"`), admin usage freshness helpers (`formatMeasurementAge`, `isUsageSnapshotIncomplete`, `measurement_coverage`, `reconciled_at`), `/metrics/` Scheduled Operational Verification metrics (`schedule_status`, `missed_executions`, `usage_reconciliation_freshness`, `billing_reconciliation`), `signup/signup.js` `project_details` compatibility, zero em-dashes, portable Cloud renderer check, and Commercial Confidentiality gate.
+- **Governed Qualification:** Run plain `decapod validate` on the exact frozen committed HEAD against `origin/main` before opening and merging the PR.
+
 ## Darkmatter v2.1 Console & Operations Hub Verification (`20261204-darkmatter-v2-console`, `propodus@afeeb7aa`)
 
 - **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (`23/23` PASS) pre-merge, and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7` (`23/23` PASS) plus live HTTP 200 checks on `/metrics/` assets and headless browser inspection of `https://decapodlabs.ai/cloud/admin/` and `https://decapodlabs.ai/metrics/` post-merge after `pages-build-deployment` succeeds.
