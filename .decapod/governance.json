@@ -90,6 +90,11 @@
       "id": "thesis-projection-SECURITY.md",
       "summary": "Refresh Thesis guidance in SECURITY.md",
       "input_digest": "sha256:58d62450f342c711312255ca65537a09af1ee2fb257e7ebe7f454717351cd899"
+    },
+    {
+      "id": "thesis-projection-SEMANTICS.md",
+      "summary": "Refresh Thesis guidance in SEMANTICS.md",
+      "input_digest": "sha256:c86829c38159bfbf3ecf975df65d0f908877127eefb4b7b57c8b86c7474dd613"
     }
   ],
   "intents": {
