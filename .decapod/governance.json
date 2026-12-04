@@ -120,6 +120,11 @@
       "id": "cloud-usage-site-validation",
       "summary": "Document the published contributor proof release verification",
       "input_digest": "sha256:4d8039a49420b93bada63442d8e9b947e4995a8993652a2267ce8438d5777c93"
+    },
+    {
+      "id": "admin-browser-site-projection-.manifest.json",
+      "summary": "Refresh Cloud browser publication in .manifest.json",
+      "input_digest": "sha256:2504221246331939a30d7618e8e75e813c78362649081520743f4dfe61afe7f5"
     }
   ],
   "intents": {
@@ -159,6 +164,29 @@
         "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, contributor entry, Admin paths and every artifact."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "0a61cb40d007db44ae97b6cf3545248566b6803d5dc3caf02bf861c424e93ac2",
+          "spec_material_hash": "50e95f1c9c048ad6b9334ab498e21e0786ef27b8090c9f9bf64517749205d2f9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "0a61cb40d007db44ae97b6cf3545248566b6803d5dc3caf02bf861c424e93ac2",
+          "spec_material_hash": "eb19a9ae63a7e188ad6f4a9840b02d93ac16025e134ca2356bd8ded297bf85fe"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "0a61cb40d007db44ae97b6cf3545248566b6803d5dc3caf02bf861c424e93ac2",
+          "spec_material_hash": "f79a965c250b1e964a854c556f3ac6e2f2f98b523489bfd4de268ccba0575320"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the verified contributor admission browser bundle",
@@ -167,7 +195,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796365252Z"
+      "updated_at": "1796365289Z"
     },
     "trajectory": {
       "active_boundaries": [
