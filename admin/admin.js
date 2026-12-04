@@ -2818,9 +2818,8 @@
 
       if ((currentUrl.search || currentUrl.hash || routeCheck.status === "invalid") &&
           winHistory && typeof winHistory.replaceState === "function") {
-        var cleanPath = routeCheck.status === "valid"
-          ? flow.buildAdminBrowserPath(currentUrl.pathname, routeCheck.org)
-          : "/admin/";
+        var cleanOrg = routeCheck.status === "valid" ? routeCheck.org : null;
+        var cleanPath = flow.buildAdminBrowserPath(currentUrl.pathname, cleanOrg);
         winHistory.replaceState(null, "", cleanPath);
       }
 

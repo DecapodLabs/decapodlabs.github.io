@@ -159,7 +159,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `afd304d9437f498520b6d9b4947692bb74ad00173a7c580eb29299c17784984c`
+- Repository signal fingerprint: `608d02826b5522f4a9ee206247562d21c6f52304c5758eb38200a4757fbe4d29`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -193,3 +193,7 @@ The studio revision verifies connector onset immediately before and after window
 - `scripts/check-launch.ts` verifies the exact same Pi proof video (`assets/decapod-proof.mp4`), 3 strictly increasing `#proofVideo` chapter seek timestamps, `#proof` and `#case-study` sections, and GitHub PR #7 link on `decapod.html` after moving `#proofs` off `index.html`.
 - `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read=.` (10/10 passing, including zero U+2014 em-dashes, intact `cloud-app-manifest.json` SHA-256 digests, `#72` provenance/redaction checks on `decapod.html`/`products.html`/`proof.html`/`index.html`, and Trust footer verification on `products.html` and `decapod.html`) plus an exhaustive 13-page link/fragment/ID check establish full static verification.
 - Because `scripts/check-launch.ts` is covered by `[proof.required_profile].reviewed_sources_digest`, `.decapod/config.toml` records the refreshed `inventory_digest` (`sha256:1ee449bc15c4c8adb72b1e3f49645223082eedb6dec8cceb6638b57a81c5056d`) with `reviewed_commands_digest` unchanged (`sha256:aba12a3b46bf0a2e263126afc595f0afed5d63bc65b89d2f287e975209e8f8ee`), preserving the exact `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` transition ID for maintainer policy transition approval.
+
+## Verify the published Admin entry paths
+
+Verify both supported Admin paths against the same accepted release and confirm all 21 digest-bound public assets before recording delivery.
