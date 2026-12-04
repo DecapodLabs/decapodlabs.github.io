@@ -142,6 +142,11 @@
       "id": "tests-publication-provenance",
       "summary": "Update tests/publication_provenance_test.ts for 20261204-darkmatter-v2-console, Darkmatter v2.1 observatory + consolidated Settings, /metrics Operations Hub, and tightened confidentiality gate",
       "input_digest": "sha256:eb2e5c0b942d441198ee9017c4cc24c2e6fd98af54d21d9441b56afd6d9464a7"
+    },
+    {
+      "id": "spec-intent",
+      "summary": "Update INTENT.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
+      "input_digest": "sha256:788e9ef06c05d6394d63ef6887a50ad2df90b8f8e51c4f932ae41b8616b2c0ef"
     }
   ],
   "intents": {
