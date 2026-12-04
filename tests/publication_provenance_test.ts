@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261204-console-onboarding', 'manifest asset_release');
+  assert(manifest.asset_release === '20261204-cockpit-admin-ux', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -38,6 +38,8 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'admin/index.html',
     'admin/admin.css',
     'admin/admin.js',
+    'admin/cockpit-ui.css',
+    'admin/cockpit-ui.js',
     'metrics/index.html',
     'metrics/metrics.css',
     'metrics/metrics.js',
@@ -73,8 +75,21 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
 
   for (const adminPath of ['cloud/admin/index.html', 'admin/index.html']) {
     const html = await Deno.readTextFile(adminPath);
-    assert(html.includes('tab-btn-repositories') && html.includes('tab-btn-billing') && html.includes('tab-btn-settings'), `${adminPath} must expose the 3-tab Cloud Console navigation`);
+    assert(
+      html.includes('tab-btn-cockpit') &&
+        html.includes('tab-btn-repositories') &&
+        html.includes('tab-btn-billing') &&
+        html.includes('tab-btn-settings'),
+      `${adminPath} must expose the 4-tab Cloud Console navigation (Cockpit, Repositories, Billing, Settings)`,
+    );
+    assert(
+      html.includes('admin-cockpit-mount') &&
+        html.includes('/admin/cockpit-ui.css?v=20261204-cockpit-admin-ux') &&
+        html.includes('/admin/cockpit-ui.js?v=20261204-cockpit-admin-ux'),
+      `${adminPath} must embed the read-only Cockpit panel and versioned cockpit-ui assets`,
+    );
     assert(html.includes('admin-expansion-modal') && html.includes('+ Add user') && html.includes('+ Add repository'), `${adminPath} must expose inline + Add user and + Add repository modal controls`);
+    assert(html.includes('No seats') && html.includes('admin-drop-repo-btn') && html.includes('Drop repository'), `${adminPath} must expose No seats status and Drop repository controls`);
   }
 
   const signupJs = await Deno.readTextFile('signup/signup.js');

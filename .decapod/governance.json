@@ -171,6 +171,14 @@
       "proof_refs": [
         "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
       ]
+    },
+    {
+      "id": "chk:test-cockpit",
+      "summary": "Update publication_provenance_test.ts for 23-file 20261204-cockpit-admin-ux bundle (Cockpit tab, cockpit-ui assets, No seats, Drop repository)",
+      "input_digest": "sha256:9ae399ce8910b25a6ff0c41b0e352a92066182a7a7cf85e4b61c8c1fcb5a830d",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
