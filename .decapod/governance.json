@@ -83,6 +83,14 @@
       "proof_refs": [
         "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
       ]
+    },
+    {
+      "id": "chk:bundle-7",
+      "summary": "Sync cloud/admin/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
+      "input_digest": "sha256:f3188eecad8f0bb104b2afbd337f72593ef25282e3d7687f61999ce6b1c4f0aa",
+      "proof_refs": [
+        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
+      ]
     }
   ],
   "intents": {
