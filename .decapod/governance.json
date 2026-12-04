@@ -67,6 +67,11 @@
       "id": "bundle-admin-admin-js",
       "summary": "Publish admin/admin.js from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
       "input_digest": "sha256:864f7558e53cd2102845c92227748bb36c69325976c9a595c944b4020a408c82"
+    },
+    {
+      "id": "bundle-admin-darkmatter-ui-css",
+      "summary": "Publish admin/darkmatter-ui.css from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:3beee1204ac7dc68c633ed57092a4079ef26f1aa48a9cea7497125b0b4069507"
     }
   ],
   "intents": {
