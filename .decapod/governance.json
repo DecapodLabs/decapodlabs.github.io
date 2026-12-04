@@ -60,6 +60,11 @@
       "id": "projection-.manifest.json",
       "summary": "Refresh renderer provenance records in .manifest.json",
       "input_digest": "sha256:8cc714124b6920f48f430aa6f456c351fb2eb1ea151a489774eb0cec52ddfac6"
+    },
+    {
+      "id": "projection-ARCHITECTURE.md",
+      "summary": "Refresh renderer provenance records in ARCHITECTURE.md",
+      "input_digest": "sha256:68046d1522c2217469f25a53663ecc7c86b9369d3120aae70053a4376bada27d"
     }
   ],
   "intents": {
