@@ -45,6 +45,11 @@
       "id": "thesis-homepage-fragment",
       "summary": "Preserve the homepage Thesis link",
       "input_digest": "sha256:3361b9d87712956cd9e44717d17975a4e6944b204feaee4015ab615385484331"
+    },
+    {
+      "id": "thesis-publication-regression",
+      "summary": "Verify the Thesis order and homepage route",
+      "input_digest": "sha256:167542a7b1008c80d29c4b734d98abfd834fec8668d46237212fada7ba9ebd4c"
     }
   ],
   "intents": {

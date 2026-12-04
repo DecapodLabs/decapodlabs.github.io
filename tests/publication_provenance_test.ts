@@ -212,3 +212,19 @@ Deno.test('Commercial confidentiality gate across all published website assets a
   }
   assert(violations.length === 0, `commercial confidentiality violation(s): ${violations.join(', ')}`);
 });
+
+Deno.test('The homepage Thesis link opens four responsive founder essays in order', async () => {
+  const [home, product, css] = await Promise.all(
+    ['index.html', 'decapod.html', 'styles.css'].map((path) => Deno.readTextFile(path)),
+  );
+  const thesis = product.match(/<section\b[^>]*\bid="thesis"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert(thesis, 'product has a Thesis section');
+  const cards = [...(thesis ?? '').matchAll(/<article\b[^>]*class="research-card"[^>]*>[\s\S]*?<\/article>/g)];
+  const links = cards.map(([card]) => card.match(/href="(\/(?:trwa|tbop|tecr|teea)\.html)"/)?.[1]);
+  assert(cards.length === 4 && (thesis ?? '').match(/<article\b/g)?.length === 4, 'Thesis has exactly four unspanned cards');
+  assert(links.join(',') === '/trwa.html,/tbop.html,/tecr.html,/teea.html', 'Engineering Attention is the fourth essay');
+  assert(/\.research-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(css), 'two desktop columns');
+  assert(/@media\s*\(max-width:\s*640px\)\s*\{[^}]*\.research-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(css), 'single column on narrow screens');
+  assert(/window\.location\.hash === "#thesis"\) window\.location\.replace\("\/decapod\.html#thesis"\)/.test(home), 'legacy homepage fragment reaches the product section');
+  assert(product.includes('id="accountable-agentic-execution"'), 'the peer research paper remains available');
+});
