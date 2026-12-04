@@ -135,6 +135,11 @@
       "id": "admin-browser-site-projection-OPERATIONS.md",
       "summary": "Refresh Cloud browser publication in OPERATIONS.md",
       "input_digest": "sha256:76b8b7f8979228cf96276620aedd5d7914b5ae7fece3d832df1a6bf1c82440a6"
+    },
+    {
+      "id": "admin-browser-site-projection-README.md",
+      "summary": "Refresh Cloud browser publication in README.md",
+      "input_digest": "sha256:89c28e698a4bd78941380e984b61c618f7379f53dd85f1cdc9a8ce139f0840a3"
     }
   ],
   "intents": {
