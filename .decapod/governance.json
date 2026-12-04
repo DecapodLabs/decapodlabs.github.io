@@ -80,6 +80,11 @@
       "id": "projection-OPERATIONS.md",
       "summary": "Refresh renderer provenance records in OPERATIONS.md",
       "input_digest": "sha256:f03c43a2a86625bcb6eb25a543ef5ae0eb4b4b73c9845c50a0301aea321e69d2"
+    },
+    {
+      "id": "projection-README.md",
+      "summary": "Refresh renderer provenance records in README.md",
+      "input_digest": "sha256:44c7a058551a4e53485cedc87b5acead2b3b56a4d35455b8723f1ab81605c85d"
     }
   ],
   "intents": {
