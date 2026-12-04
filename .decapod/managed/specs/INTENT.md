@@ -1,5 +1,11 @@
 # Intent
 
+## Customer Transition Continuity & Website #164 Qualification (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
+
+Publish the signed 21-file Cloud Console bundle built cleanly from merged `DecapodLabs/propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e` (including `#477` customer console transition continuity and `#434` permanent commercial confidentiality gate, `asset_release: "20261204-initialization-copy"`, `source_clean: true`, `21/21` SHA-256 verified) and advance Website `#164` route/alias, header, recovery, and confidentiality verification:
+- **Customer Transition Continuity (`cloud-flow.js`, `signup/signup.js`, `admin/admin.js`):** Classify degraded, maintenance, capacity-limit, payment-pending, and post-drop unknown-outcome transitions (`classifyCustomerTransition`, `extractRetryAfterSeconds`, `computeRetryDelayMs`), prevent duplicate submissions after network drops (`reconcileRequired`, `isNetworkDrop`), and handle stale placement generations cleanly.
+- **Website #164 Qualification (`tests/publication_provenance_test.ts`):** Verify byte-identical legacy route aliases (`/pricing.html`, `/pricing/`, `/admin/`), `<meta name="referrer" content="no-referrer">` and `cache: "no-store"` hygiene, zero em-dashes, and zero commercial confidentiality violations across all routes and living specs.
+
 ## Cloud Console Write-Volume & Billing Portal Polish (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
 
 Publish the updated signed 21-file Cloud Console bundle built cleanly from merged `DecapodLabs/propodus@6418308ff02d9178b0aeeafd6474cacbf4839958` (PR `#469`, `asset_release: "20261204-initialization-copy"`, `source_clean: true`, `21/21` SHA-256 verified, zero em-dashes, commercial confidentiality verified):
