@@ -53,6 +53,15 @@
         "deno test=11/11",
         "verify-cloud-web-publication.mjs=21/21@6418308f"
       ]
+    },
+    {
+      "id": "chk:step-3",
+      "summary": "Update cloud-app-manifest.json for propodus#469 (6418308f)",
+      "input_digest": "sha256:648a152b50b10cae07ba05ecd6908e4292c2a374e5d93e0dc16cbc3f9987fa57",
+      "proof_refs": [
+        "deno test=11/11",
+        "verify-cloud-web-publication.mjs=21/21@6418308f"
+      ]
     }
   ],
   "intents": {
