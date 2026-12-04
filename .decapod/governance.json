@@ -236,6 +236,14 @@
       "proof_refs": [
         "deno test=12/12"
       ]
+    },
+    {
+      "id": "chk:refresh-5",
+      "summary": "Refresh attestation in OPERATIONS.md for 20261204-cockpit-admin-ux",
+      "input_digest": "sha256:4ae0ab4824bb8b6b4639e8da34fc239011e1aa451728475cece0c9faf5228a0f",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
