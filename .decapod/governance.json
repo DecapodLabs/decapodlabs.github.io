@@ -92,6 +92,11 @@
       "id": "spec-validation",
       "summary": "Update VALIDATION.md for propodus@933412bd Darkmatter v3.1 System Manifold",
       "input_digest": "sha256:c748b80a3c85794400e1e1eeac24a50f7b56d46a29f9111950f5278fb41720ca"
+    },
+    {
+      "id": "refresh--decapod-managed--manifest-json",
+      "summary": "Refresh generated projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:152624ac2ebf24a9c0f38e62ddac252096d530bf6ac596b44cf23480fae2158e"
     }
   ],
   "intents": {
