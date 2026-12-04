@@ -52,6 +52,11 @@
       "id": "bundle-metrics-metrics-js",
       "summary": "Publish metrics/metrics.js from propodus@119d2270 (20261204-cloud-entry-scope)",
       "input_digest": "sha256:c91b5a904c1897e190729697347c736c9a89b8a6990c3829f209d9c8519e355e"
+    },
+    {
+      "id": "bundle-metrics-index-html",
+      "summary": "Publish metrics/index.html from propodus@119d2270 (20261204-cloud-entry-scope)",
+      "input_digest": "sha256:ff8f9b0efcd26fce057361214fa13657b655e53fb0f7f59ee6b2049a5a4fa0a1"
     }
   ],
   "intents": {
