@@ -3565,23 +3565,9 @@
       });
       var portalBtn = byId("ready-billing-portal-btn");
       if (portalBtn) portalBtn.onclick = function () { handleOpenBillingPortal().catch(function () {}); };
-      var readyCopyInitBtn = byId("ready-copy-init-btn");
-      if (readyCopyInitBtn) readyCopyInitBtn.onclick = function () {
-        var snippet = "initialize decapod backend cloud";
-        var markCopied = function () {
-          readyCopyInitBtn.textContent = "Copied ✓";
-          if (readyCopyInitBtn.classList) readyCopyInitBtn.classList.add("is-copied");
-          setTimeout(function () {
-            readyCopyInitBtn.textContent = "Copy";
-            if (readyCopyInitBtn.classList) readyCopyInitBtn.classList.remove("is-copied");
-          }, 2000);
-        };
-        if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          navigator.clipboard.writeText(snippet).then(markCopied, function () {});
-        } else {
-          markCopied();
-        }
-      };
+      flow.bindPromptCopy(
+        byId("ready-copy-init-btn"), byId("ready-init-code"), byId("ready-init-copy-status")
+      );
       var readyAnotherBtn = byId("ready-another-btn");
       if (readyAnotherBtn) readyAnotherBtn.onclick = function () {
         clearPendingIntent();

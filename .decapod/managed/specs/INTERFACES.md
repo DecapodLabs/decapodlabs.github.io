@@ -186,7 +186,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0a61cb40d007db44ae97b6cf3545248566b6803d5dc3caf02bf861c424e93ac2`
+- Repository signal fingerprint: `9d0018f96b2bc35b3161b063e7cf318466e301b906a70777fb4072cbd132d1fb`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -244,3 +244,7 @@ Admin presents usage health only for valid measured counts and verified limits. 
 ## Verified contributor admission visibility
 
 The scoped contributor evidence panel shows current proof applicability and kernel admission as separate facts.
+
+## Verified initialization copy feedback
+
+Admin and Signup acknowledge a clipboard write only after browser confirmation. A denied or unavailable clipboard leaves the displayed prompt selectable.

@@ -4071,25 +4071,9 @@
         });
       }
 
-      var repoInitCopyBtn = byId("admin-repo-init-copy-btn");
-      if (repoInitCopyBtn) {
-        repoInitCopyBtn.onclick = function () {
-          var snippet = "initialize decapod backend cloud";
-          var markCopied = function () {
-            repoInitCopyBtn.textContent = "Copied ✓";
-            if (repoInitCopyBtn.classList) repoInitCopyBtn.classList.add("is-copied");
-            setTimeout(function () {
-              repoInitCopyBtn.textContent = "Copy";
-              if (repoInitCopyBtn.classList) repoInitCopyBtn.classList.remove("is-copied");
-            }, 2000);
-          };
-          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-            navigator.clipboard.writeText(snippet).then(markCopied, function () {});
-          } else {
-            markCopied();
-          }
-        };
-      }
+      flow.bindPromptCopy(
+        byId("admin-repo-init-copy-btn"), byId("admin-repo-init-code"), byId("admin-repo-init-copy-status")
+      );
     }
 
     async function init() {

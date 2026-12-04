@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261204-contributor-admission";
+  var ASSET_RELEASE = "20261204-initialization-copy";
   var CONTRACT_VERSION = 1;
   var SUPPORTED_API_CONTRACT_MAJORS = Object.freeze([1]);
   var CANONICAL_SITE_ORIGIN = "https://decapodlabs.ai";
@@ -1225,6 +1225,42 @@
     return encodeBase64Url(new Uint8Array(digest));
   }
 
+  function bindPromptCopy(button, prompt, status) {
+    if (!button || !prompt || !status) return;
+    var reset;
+
+    button.onclick = async function () {
+      root.clearTimeout(reset);
+      button.disabled = true;
+      button.classList.remove("is-copied");
+      status.textContent = "";
+
+      var clipboard = root.navigator && root.navigator.clipboard;
+      var copied = false;
+      try {
+        if (clipboard && typeof clipboard.writeText === "function") {
+          await clipboard.writeText(prompt.textContent.trim());
+          copied = true;
+        }
+      } catch (_) {
+        // The prompt stays visible when clipboard access is denied.
+      }
+
+      button.disabled = false;
+      if (!copied) {
+        status.textContent = "Select the prompt and copy it manually.";
+        return;
+      }
+
+      button.classList.add("is-copied");
+      status.textContent = "Prompt copied.";
+      reset = root.setTimeout(function () {
+        button.classList.remove("is-copied");
+        status.textContent = "";
+      }, 2000);
+    };
+  }
+
   root.DecapodCloudFlow = Object.freeze({
     ASSET_RELEASE: ASSET_RELEASE,
     CONTRACT_VERSION: CONTRACT_VERSION,
@@ -1279,6 +1315,7 @@
     normalizeDiscoveryProfile: normalizeDiscoveryProfile,
     discoverRuntimeStatus: discoverRuntimeStatus,
     discoverRuntimeConfig: discoverRuntimeConfig,
+    bindPromptCopy: bindPromptCopy,
     randomSecret: randomSecret,
     sha256Base64Url: sha256Base64Url
   });
