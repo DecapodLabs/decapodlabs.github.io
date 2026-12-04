@@ -80,6 +80,11 @@
       "id": "thesis-projection-OPERATIONS.md",
       "summary": "Refresh Thesis guidance in OPERATIONS.md",
       "input_digest": "sha256:99a18c06c2d34b90e24036001e8ba396ed0e8cd6e4da74ebb3e8d28473a53ca9"
+    },
+    {
+      "id": "thesis-projection-README.md",
+      "summary": "Refresh Thesis guidance in README.md",
+      "input_digest": "sha256:2dea89aeb50b0349d8aca8fd3612d47cab6ae019683411ebb889fa887fe6ec6d"
     }
   ],
   "intents": {
