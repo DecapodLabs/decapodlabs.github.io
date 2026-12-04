@@ -116,6 +116,14 @@
       "proof_refs": [
         "deno test=11/11"
       ]
+    },
+    {
+      "id": "chk:refresh-3",
+      "summary": "Refresh attestation in INTENT.md for propodus@3369faef",
+      "input_digest": "sha256:9e5e052ea3347ef6a3443eac5248c4f67d347a9d775f08bc12f1cb4285f3a462",
+      "proof_refs": [
+        "deno test=11/11"
+      ]
     }
   ],
   "intents": {
