@@ -82,6 +82,11 @@
       "id": "spec-architecture",
       "summary": "Update ARCHITECTURE.md for propodus@119d2270 (20261204-cloud-entry-scope)",
       "input_digest": "sha256:53e706e393659fc6040b98916957113d9ff57b2dd23486b9adbc446c53ba38e7"
+    },
+    {
+      "id": "spec-interfaces",
+      "summary": "Update INTERFACES.md for propodus@119d2270 (20261204-cloud-entry-scope)",
+      "input_digest": "sha256:c8dc2d1db70558e1eecec110138d90aba2a5e6ac8358125841c2f23fbb3b59e1"
     }
   ],
   "intents": {
