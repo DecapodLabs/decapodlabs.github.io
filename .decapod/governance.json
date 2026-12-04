@@ -67,6 +67,11 @@
       "id": "bundle-cloud-app-manifest-json",
       "summary": "Publish cloud-app-manifest.json from propodus@119d2270 (20261204-cloud-entry-scope)",
       "input_digest": "sha256:7a4fe3acd64a6e16ebbdf923eb7240a07231d08e9eea3726e5ca92cf6113a40a"
+    },
+    {
+      "id": "tests-publication-provenance",
+      "summary": "Assert propodus@119d2270 admin freshness honesty, /metrics Scheduled Operational Verification, and signup project_details compatibility",
+      "input_digest": "sha256:a417e0ccd533b9546c674783e78452a6c33c38c18e62e93ca17e0e5fecb79300"
     }
   ],
   "intents": {

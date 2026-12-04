@@ -105,13 +105,21 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   for (const view of ['overview', 'capacity', 'health', 'edge', 'database', 'tenant']) {
     assert(metricsHtml.includes(`data-view="${view}"`), `metrics/index.html must expose Operations Hub view: ${view}`);
   }
+  const metricsJs = await Deno.readTextFile('metrics/metrics.js');
+  for (const symbol of ['schedule_status', 'missed_executions', 'usage_reconciliation_freshness', 'billing_reconciliation']) {
+    assert(metricsJs.includes(symbol), `metrics/metrics.js must expose Scheduled Operational Verification metric: ${symbol}`);
+  }
 
   const signupJs = await Deno.readTextFile('signup/signup.js');
   assert(signupJs.includes('updateSignupCapacityDisplay') && signupJs.includes('signup-cap-write-vol') && signupJs.includes('totalCapSeats * 800'), 'signup/signup.js must display the 800 MiB/seat write-volume allowance consistently');
+  assert(signupJs.includes('accountSnapshot.project_details'), 'signup/signup.js must support project_details[] CLI compatibility');
 
   const adminJs = await Deno.readTextFile('admin/admin.js');
   assert(adminJs.includes('deltaSeats * 800') && adminJs.includes('MiB write volume'), 'admin/admin.js must display the 800 MiB/seat write-volume allowance in inline expansion modals');
   assert(adminJs.includes('billing_portal_available === false') && adminJs.includes('External payment portal is not available for this organization.'), 'admin/admin.js must hide and gracefully handle unavailable external billing portal');
+  for (const symbol of ['formatMeasurementAge', 'isUsageSnapshotIncomplete', 'measurement_coverage', 'reconciled_at']) {
+    assert(adminJs.includes(symbol), `admin/admin.js must expose usage measurement freshness helper/field: ${symbol}`);
+  }
 
   // Website #164: legacy route alias parity, referrer/no-store hygiene, and customer transition continuity (#442/#477)
   assert(
