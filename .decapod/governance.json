@@ -57,6 +57,11 @@
       "id": "bundle-404-html",
       "summary": "Publish 404.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
       "input_digest": "sha256:2d97aa0e3695502631d0cd32277aae711f0ddd2e697c0cc8bb997f304a0d1cd6"
+    },
+    {
+      "id": "bundle-admin-admin-css",
+      "summary": "Publish admin/admin.css from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:b07afaacf756e055375b425eaf4fd453ceca58d93ef37a715db21d973cd7088d"
     }
   ],
   "intents": {
