@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
 <meta name="decapod-asset-release" content="20261203-billing-live">
-<meta name="description" content="Decapod Cloud pricing: $50/month or $552/year per human-repository assignment. Unlimited coding agents, worktrees, and devices at $0 extra cost, with predictable per-unit included capacity (400 MiB storage, 4 GiB egress, 400k write ops), expandable paid capacity, and default-OFF overages. Decapod Local stays free forever.">
+<meta name="description" content="Decapod Cloud pricing: $50/month or $552/year per human-repository assignment. Unlimited coding agents, worktrees, and devices at $0 extra cost. Each subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume to your organization's shared capacity. Paid overages are disabled by default. Decapod Local stays free forever.">
 <link rel="canonical" href="https://decapodlabs.ai/pricing/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/shared/commercial-ui.css?v=20261203-billing-live">
@@ -57,11 +57,11 @@
       <div class="pricing-hero-copy">
         <p class="ds-eyebrow">Decapod Cloud</p>
         <h1 class="pricing-hero-title" id="pricing-hero-heading">Shared repository governance for your team and every agent.</h1>
-        <p class="pricing-hero-lead">Pay once per human contributor on a repository. Coding agents, subagents, concurrent sessions, git worktrees, and enrolled CLI devices are always included at $0 extra cost, with predictable per-unit included capacity, expandable paid capacity, and $0 automatic overage exposure.</p>
+        <p class="pricing-hero-lead">Pay once per human contributor on a repository. Coding agents, subagents, concurrent sessions, git worktrees, and enrolled devices are always included at $0 extra cost, with shared organization capacity and predictable billing.</p>
         <ul class="pricing-value-points">
           <li><strong>Unlimited AI agents, $0 extra agent seats:</strong> Connect Claude, Codex, Gemini, parallel worktrees/subagents, or enrolled devices with zero per-agent seat tax.</li>
           <li><strong>Durable multi-agent custody, not continuous rework:</strong> Shared repository custody, living specs, and commit-bound receipts prevent collisions and state drift across sessions.</li>
-          <li><strong>Predictable per-unit entitlements &amp; zero surprise overages:</strong> Each paid $50/month unit includes 400 MiB retained storage, 4 GiB monthly egress, and 400k monthly write ops (80% of our free-tier-equivalent baseline per unit), expandable via verified paid capacity with hardware-bound device signing and default-OFF paid overages ($0 automatic overage bills).</li>
+          <li><strong>Shared capacity and predictable billing:</strong> Each $50/month contributor-repository subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume to your organization's shared capacity. Additional capacity is available as your needs grow. Paid overages are disabled by default.</li>
           <li><strong>Decapod Local stays $0 forever:</strong> Full solo CLI workflow remains completely free with no signup; Cloud charges only when teams share durable custody ($50/mo or $552/yr).</li>
         </ul>
         <div class="pricing-hero-actions">
@@ -182,8 +182,8 @@
                 <dd id="estimate-list-rate">$50 / seat / month</dd>
               </div>
               <div>
-                <dt>Included resource cap</dt>
-                <dd>400 MiB storage, 4 GiB egress, 400k writes/mo per paid unit</dd>
+                <dt>Included resources</dt>
+                <dd>400 MiB storage, 4 GiB transfer, 400,000 writes, 800 MiB write volume / mo per subscription</dd>
               </div>
               <div>
                 <dt>Paid resource overages</dt>
@@ -237,7 +237,7 @@
       <div class="faq-stack">
         <details class="ds-disclosure">
           <summary>How is a seat defined in Decapod Cloud?</summary>
-          <div class="ds-disclosure-body">A billable seat is one human contributor assignment to one subscribed repository. Coding agents, subagents, concurrent CLI sessions, git worktrees, and enrolled hardware keys do not consume extra seats.</div>
+          <div class="ds-disclosure-body">A billable seat is one human contributor assignment to one subscribed repository. Coding agents, subagents, concurrent CLI sessions, git worktrees, and enrolled devices do not consume extra seats.</div>
         </details>
         <details class="ds-disclosure">
           <summary>How do monthly and annual billing differ?</summary>
@@ -248,8 +248,8 @@
           <div class="ds-disclosure-body">Yes. After signing in with GitHub, you verify each repository under your organization and set exact per-repository seat counts (whether equal or uneven) before the server produces the authoritative Stripe quote.</div>
         </details>
         <details class="ds-disclosure">
-          <summary>What are the included Supabase resource caps and overage protections?</summary>
-          <div class="ds-disclosure-body">Each paid $50/month unit grants an individual included resource entitlement (400 MiB retained storage, 4 GiB monthly egress, 400,000 monthly write ops, and ~819 MiB monthly write throughput per paid unit, equal to 80% of our defined free-tier-equivalent baseline) backed by verified paid capacity expansion when your workload grows, while platform infrastructure independently enforces physical capacity protection and scaling headroom. Paid overages are disabled by default ($0 automatic overage exposure): usage above your configured limits is throttled or blocked, and Admin threshold alerts notify your team early without authorizing billing charges.</div>
+          <summary>What resource allowances and overage protections are included?</summary>
+          <div class="ds-disclosure-body">Each $50/month contributor-repository subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume to your organization's shared capacity. Additional capacity is available as your needs grow. Paid overages are disabled by default: usage above your configured limits is throttled or blocked, and Admin threshold alerts notify your team early without authorizing automatic charges.</div>
         </details>
       </div>
     </section>
