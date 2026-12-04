@@ -120,7 +120,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   for (const symbol of ['formatMeasurementAge', 'isUsageSnapshotIncomplete', 'measurement_coverage', 'reconciled_at']) {
     assert(adminJs.includes(symbol), `admin/admin.js must expose usage measurement freshness helper/field: ${symbol}`);
   }
-  for (const symbol of ['normalizeCloudManifoldPayload', 'fetchManifold', 'fetchManifoldLineage', 'repo-structural-projection']) {
+  for (const symbol of ['normalizeCloudManifoldPayload', 'normalizeCloudManifoldPayloadPure', 'spec_citations', 'exported_contracts', 'fetchManifold', 'fetchManifoldLineage', 'repo-structural-projection']) {
     assert(adminJs.includes(symbol), `admin/admin.js must wire Darkmatter v3.1 System Manifold projection helper/endpoint: ${symbol}`);
   }
 

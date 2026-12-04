@@ -52,6 +52,11 @@
       "id": "bundle-cloud-app-manifest-json",
       "summary": "Publish cloud-app-manifest.json from propodus@9044f2d2 (Darkmatter v3.1 manifold normalization fix)",
       "input_digest": "sha256:a4defb8ba693949db98fba9dea02b8fe60896887a4ebf02d198d07f7b998b799"
+    },
+    {
+      "id": "tests-publication-provenance",
+      "summary": "Assert normalizeCloudManifoldPayloadPure, spec_citations, and exported_contracts in tests/publication_provenance_test.ts",
+      "input_digest": "sha256:c3da6b93345eea38b3d3697b10c3f2d6e26e5b3d2d5be5df2ce5b69c5a7d2270"
     }
   ],
   "intents": {
