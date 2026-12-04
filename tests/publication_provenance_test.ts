@@ -196,12 +196,31 @@ Deno.test('Zero em-dashes across all published website HTML, JS, CSS, and llms.t
   assert(hits.length === 0, `em-dash found in website assets: ${hits.join(', ')}`);
 });
 
+function containsRendererSourceLocator(text: string): boolean {
+  return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#])/i.test(text);
+}
+
+Deno.test('The Cloud renderer name is portable and source locators remain private', async () => {
+  const syntheticNamespace = 'sample-private-team';
+  assert(containsRendererSourceLocator([syntheticNamespace, 'darkmatter'].join('/')), 'reject repository locator');
+  assert(containsRendererSourceLocator([syntheticNamespace, 'Darkmatter'].join('\\/')), 'reject escaped repository locator');
+  assert(!containsRendererSourceLocator('Darkmatter'), 'allow the product label');
+  assert(!containsRendererSourceLocator('/admin/darkmatter-ui.js'), 'allow versioned browser assets');
+
+  const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
+  const sources = Object.keys(manifest.files).filter((name) => /\.(?:html|js|css|txt)$/.test(name));
+  sources.push('tests/publication_provenance_test.ts');
+  for (const source of sources) {
+    assert(!containsRendererSourceLocator(await Deno.readTextFile(source)), `${source} contains a source locator`);
+  }
+});
+
 Deno.test('Commercial confidentiality gate across all published website assets and living specs', async () => {
   const confidentialPatterns: [string, RegExp][] = [
     ['provider_entitlement_ratio', /\b(?:free[- ]tier[- ]equivalent|free[- ]tier\s+baseline|supabase\s+(?:resource|allocation|free[- ]tier|cap|limit|allowance|baseline)|cloudflare\s+(?:resource|allocation|free[- ]tier|cap|limit|allowance)|provider\s+(?:allowance|allocation|free[- ]tier|subsidy)|[0-9]{1,3}%\s+of\s+(?:our|the|a)?\s*(?:defined\s+)?(?:free[- ]tier|supabase|cloudflare|provider|upstream)\b)/i],
     ['economic_model_disclosure', /\b(?:gross\s+margin|contribution\s+margin|profitability\s+model|marginal\s+cost|cost_basis_status|conservative_unverified|2026_12_03_econ|fixed\s+infrastructure\s+(?:cost|expenditure)|break[- ]even\s+(?:unit|threshold|cohort)|unit\s+economics)\b/i],
     ['internal_capacity_policy', /\b(?:scaling\s+headroom|pooled\s+(?:platform\s+)?infrastructure|aggregate\s+(?:capacity|entitlement)\s+ceiling|physical\s+capacity\s+protection|reserved\s+(?:provider\s+)?headroom|20%\s+headroom|80%\s+aggregate)\b/i],
-    ['unpublished_commercial_terms', /\b(?:complimentary\s+operator|internal\s+complimentary|strategic\s+(?:partner|annual\s+cap)|unpublished\s+commercial|DecapodLabs\/darkmatter)\b/i],
+    ['unpublished_commercial_terms', /\b(?:complimentary\s+operator|internal\s+complimentary|strategic\s+(?:partner|annual\s+cap)|unpublished\s+commercial)\b/i],
     ['internal_operator_identifiers', /\b(?:pooler_host|opaque_database_name|instance_id|operator_exempt|stripe_skip)\b/i],
   ];
   const pricingForbiddenPatterns: [string, RegExp][] = [
@@ -235,6 +254,9 @@ Deno.test('Commercial confidentiality gate across all published website assets a
     const text = await Deno.readTextFile(rel);
     for (const [label, rx] of confidentialPatterns) {
       if (rx.test(text)) violations.push(`${rel}:${label}`);
+    }
+    if (containsRendererSourceLocator(text)) {
+      violations.push(`${rel}:renderer_source_locator`);
     }
     if (rel === 'cloud/index.html' || rel === 'pricing.html' || rel === 'pricing/index.html') {
       for (const [label, rx] of pricingForbiddenPatterns) {
