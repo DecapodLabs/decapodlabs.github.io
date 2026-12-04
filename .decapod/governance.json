@@ -132,6 +132,14 @@
       "proof_refs": [
         "deno test=11/11"
       ]
+    },
+    {
+      "id": "chk:refresh-5",
+      "summary": "Refresh attestation in OPERATIONS.md for propodus@3369faef",
+      "input_digest": "sha256:c11976227a5f0219aa0fd3829bc0ac6b6905f93d5cf54df6ce9fccd655237414",
+      "proof_refs": [
+        "deno test=11/11"
+      ]
     }
   ],
   "intents": {
