@@ -222,6 +222,11 @@
       "id": "refresh-manifest",
       "summary": "Commit refreshed .decapod/managed/.manifest.json",
       "input_digest": "sha256:7ca872ce7f89f54d9150064e6e5f5e8469355a712f6c8d6e141cf85af6ec485d"
+    },
+    {
+      "id": "spec-reviews-complete",
+      "summary": "Record current-content-bound spec reviews for ARCHITECTURE.md, INTERFACES.md, and SECURITY.md",
+      "input_digest": "sha256:ff8af5216141c668b847e859bf6df02fdb1bddf384577fb4c3ecdc53970440e7"
     }
   ],
   "intents": {
@@ -264,6 +269,29 @@
         "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision afeeb7aa5608c1ffc96e9bc09d75d853e577d3d7"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md for 23-file 20261204-darkmatter-v2-console bundle replacing cockpit-ui with darkmatter-ui and updating /metrics Operations Hub.",
+          "reviewed_code_fingerprint": "3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74",
+          "spec_material_hash": "1238eb6cd8fa617eeacbddc476c7d129c87e4ba424a1075705d1ece049f1de08"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md for Darkmatter v2.1 Console (/cloud/admin/, /admin/), consolidated Settings shell, Light/Dark toggle, /metrics Operations Hub views, and cloud-app-manifest.json.",
+          "reviewed_code_fingerprint": "3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74",
+          "spec_material_hash": "39608e49bb408757a171a38f9d792d186e69aeeda3df594b971404473b0fbeae"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md for authorized-only Darkmatter v2.1 observatory, Settings separation, removed cockpit-ui assets, strict /metrics CSP, and tightened confidentiality gate.",
+          "reviewed_code_fingerprint": "3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74",
+          "spec_material_hash": "d7e06774f4e10e8c530a83e868f1833cbb3f97efb922c94cf643740d3c3b0bb6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish 20261204-darkmatter-v2-console Cloud Web and /metrics Operations Hub bundle",
@@ -272,7 +300,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796389061Z"
+      "updated_at": "1796389656Z"
     },
     "trajectory": {
       "active_boundaries": [
