@@ -147,6 +147,11 @@
       "id": "spec-intent",
       "summary": "Update INTENT.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
       "input_digest": "sha256:788e9ef06c05d6394d63ef6887a50ad2df90b8f8e51c4f932ae41b8616b2c0ef"
+    },
+    {
+      "id": "spec-architecture",
+      "summary": "Update ARCHITECTURE.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
+      "input_digest": "sha256:770fcc1e034750f7a11c68baf5abca95da2efaa309a1bc075a0b86f80fcd6fe0"
     }
   ],
   "intents": {
