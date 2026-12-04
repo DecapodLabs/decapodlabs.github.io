@@ -70,6 +70,11 @@
       "id": "admin-browser-published-5",
       "summary": "Publish the Cloud browser release in cloud-flow.js",
       "input_digest": "sha256:372aeea2b1ae80f4b838435386b12fbc77ab9f38334f3c23785903d55099e35e"
+    },
+    {
+      "id": "admin-browser-published-6",
+      "summary": "Publish the Cloud browser release in cloud/admin/index.html",
+      "input_digest": "sha256:46ae2b3ef01968a517eaae331ce718a7d0859473bd1fc74e32e9280d8e4c6539"
     }
   ],
   "intents": {
