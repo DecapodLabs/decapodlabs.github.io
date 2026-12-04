@@ -7,14 +7,14 @@
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
 <meta name="decapod-asset-release" content="20261203-billing-live">
-<meta name="description" content="Decapod Cloud pricing: $50/month or $552/year per contributor, per repository. Coding agents, worktrees, sessions, and devices incur no additional fees. Each subscription adds 400 MiB storage, 4 GiB monthly transfer, 400,000 monthly writes, and 800 MiB monthly write volume to your organization's shared capacity. Decapod Local is free and open source.">
-<link rel="canonical" href="https://decapodlabs.ai/pricing/">
+<meta name="description" content="Decapod Cloud is the shared engineering plane for teams and coding agents. Sign in with GitHub to manage repositories, contributors, living specifications, and commit-bound proof. Transparent per-contributor pricing ($50/month or $552/year) with shared organization capacity. Decapod Local is free and open source.">
+<link rel="canonical" href="https://decapodlabs.ai/cloud/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/shared/commercial-ui.css?v=20261203-billing-live">
 <link rel="stylesheet" href="/pricing.css?v=20261203-billing-live">
 <script src="/cloud-flow.js?v=20261203-billing-live" defer></script>
 <script src="/pricing.js?v=20261203-billing-live" defer></script>
-<title>Pricing · Decapod Cloud</title>
+<title>Decapod Cloud · Decapod Labs</title>
 </head>
 <body class="ds-body pricing-page">
 <a class="ds-skip" href="#main">Skip to content</a>
@@ -32,12 +32,12 @@
         <a class="ds-nav-link" href="/index.html#features">Features</a>
         <a class="ds-nav-link" href="/products.html">Products</a>
         <a class="ds-nav-link" href="https://decapodlabs.ai/docs/">Docs</a>
-        <a class="ds-nav-link" href="/pricing/index.html" aria-current="page">Pricing</a>
+        <a class="ds-nav-link" href="/cloud/index.html" aria-current="page">Decapod Cloud</a>
       </nav>
     </div>
     <div class="ds-header-right">
       <div class="ds-header-actions">
-        <a class="ds-btn ds-btn-secondary ds-btn-sm" href="/signup/index.html">Sign in</a>
+        <a class="ds-btn ds-btn-secondary ds-btn-sm" href="/cloud/admin/index.html">Sign in</a>
       </div>
     </div>
   </div>
@@ -56,17 +56,13 @@
     <section class="pricing-hero" aria-labelledby="pricing-hero-heading">
       <div class="pricing-hero-copy">
         <p class="ds-eyebrow">Decapod Cloud</p>
-        <h1 class="pricing-hero-title" id="pricing-hero-heading">Simple pricing for teams building with coding agents.</h1>
-        <p class="pricing-hero-lead">Decapod Cloud provides shared repository governance and hosted team coordination for $50/month or $552/year per contributor, per repository. Coding agents, subagents, worktrees, sessions, and devices incur no additional subscription fees.</p>
-        <ul class="pricing-value-points">
-          <li><strong>Shared organization capacity:</strong> Each $50/month contributor-repository subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume pooled across your enrolled repositories.</li>
-          <li><strong>Flexible scaling:</strong> Set different contributor counts per repository during setup, and purchase additional capacity independently as your needs grow.</li>
-          <li><strong>Predictable billing:</strong> Paid overages are disabled by default, so usage never creates unexpected charges.</li>
-        </ul>
+        <h1 class="pricing-hero-title" id="pricing-hero-heading">The shared engineering plane for teams and coding agents.</h1>
+        <p class="pricing-hero-lead">Connect your GitHub organization to coordinate engineers and autonomous coding agents across shared repositories with durable project intent, explicit task leases, living specifications, and commit-bound proof.</p>
         <div class="pricing-hero-actions">
-          <button type="button" class="ds-btn ds-btn-secondary ds-btn-lg" id="cloud-pay-cta">Sign in with GitHub <span aria-hidden="true">→</span></button>
-          <a class="ds-link-btn" href="#configurator">Estimate plan &amp; capacity ↓</a>
+          <button type="button" class="ds-btn ds-btn-accent ds-btn-lg" id="cloud-pay-cta">Sign in with GitHub <span aria-hidden="true">→</span></button>
+          <a class="ds-btn ds-btn-secondary ds-btn-lg" href="#pricing">Plans &amp; capacity</a>
         </div>
+        <p class="hero-signin-note">Existing organizations sign directly into <a class="ds-link-btn" href="/cloud/admin/index.html">Cloud Admin</a>. New teams can enroll repositories immediately after sign-in.</p>
       </div>
 
       <aside class="ds-card local-compact-card" aria-labelledby="local-heading">
@@ -77,19 +73,35 @@
           </div>
           <span class="local-price-label">Free forever</span>
         </div>
-        <p class="local-copy">Decapod Local is free and open source. Run the full governance kernel locally inside any Git repository with no account required.</p>
+        <p class="local-copy">Run the complete local-first governance kernel inside any Git repository with no account required. Move to Cloud only when teams share repositories.</p>
         <div class="local-card-footer">
           <code class="ds-mono local-cmd">decapod init</code>
-          <a class="ds-link-btn" href="https://decapodlabs.ai/docs/">Get started ↗</a>
+          <a class="ds-link-btn" href="https://decapodlabs.ai/docs/">Documentation ↗</a>
         </div>
       </aside>
     </section>
 
-    <section class="ds-card cloud-config-card" id="configurator" aria-labelledby="configurator-heading">
+    <section class="cloud-capabilities-grid" aria-label="Decapod Cloud platform capabilities">
+      <article class="ds-card capability-card">
+        <h3>Workstreams &amp; task custody</h3>
+        <p>Replace fragmented tickets and parallel agent collisions with repository-native task claims, explicit leases, and shared execution history across every terminal.</p>
+      </article>
+      <article class="ds-card capability-card">
+        <h3>Living specifications &amp; proof</h3>
+        <p>Keep intent, architecture, and interface contracts synchronized with source and backed by commit-bound validation receipts before merge.</p>
+      </article>
+      <article class="ds-card capability-card">
+        <h3>Repository control &amp; scale</h3>
+        <p>Authorize GitHub contributors per repository while coding agents, subagents, worktrees, sessions, and devices run at no additional subscription fee.</p>
+      </article>
+    </section>
+
+    <section class="ds-card cloud-config-card" id="pricing" aria-labelledby="configurator-heading">
       <div class="cloud-config-header">
         <div>
-          <h2 class="ds-section-title" id="configurator-heading">Estimate your subscription and shared capacity</h2>
-          <p class="ds-subtitle">See your estimated cost and total pooled organization capacity side by side. You can assign uneven contributor counts across repositories after signing in.</p>
+          <p class="ds-eyebrow">Plans &amp; shared capacity</p>
+          <h2 class="ds-section-title" id="configurator-heading">Straightforward per-contributor pricing</h2>
+          <p class="ds-subtitle">$50/month or $552/year per contributor, per repository. Every subscription adds shared organization capacity pooled across enrolled repositories. Set uneven contributor counts per repository during setup.</p>
         </div>
         <div class="billing-segmented" role="group" aria-label="Billing interval">
           <button type="button" class="billing-seg-btn is-selected" data-billing="month" aria-pressed="true">Monthly · $50</button>
@@ -154,7 +166,7 @@
           </div>
 
           <div class="per-sub-note">
-            <p><strong>Per-subscription capacity:</strong> 400 MiB retained storage, 4 GiB monthly data transfer, 400,000 monthly write operations, and 800 MiB monthly write volume.</p>
+            <p><strong>Shared organization capacity:</strong> Each $50/month contributor-repository subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume to your organization's shared capacity. Additional capacity is available independently as your needs grow. Paid overages are disabled by default.</p>
             <p>Need more than 10 repositories or custom terms? <a class="ds-link-btn" href="https://github.com/DecapodLabs/decapod/issues/new?title=Decapod+Cloud+Custom+Plan" target="_blank" rel="noopener noreferrer">Contact sales ↗</a></p>
           </div>
         </div>
@@ -214,7 +226,7 @@
             </dl>
 
             <div class="estimate-cta-stack">
-              <button type="button" class="ds-btn ds-btn-accent ds-btn-lg" id="preview-checkout" style="width:100%">Continue to Decapod Cloud <span aria-hidden="true">→</span></button>
+              <button type="button" class="ds-btn ds-btn-accent ds-btn-lg" id="preview-checkout" style="width:100%">Continue to setup <span aria-hidden="true">→</span></button>
               <p class="ds-hint" id="pricing-availability-note" role="status">Connecting to Decapod Cloud status…</p>
             </div>
 
@@ -255,9 +267,9 @@
     <div class="ds-footer-links">
       <a href="/products.html">Products</a>
       <a href="https://decapodlabs.ai/docs/">Docs</a>
-      <a href="/pricing/index.html">Pricing</a>
-      <a href="/signup/index.html">Sign in</a>
-      <a href="/admin/index.html">Admin</a>
+      <a href="/cloud/index.html">Decapod Cloud</a>
+      <a href="/cloud/admin/index.html">Admin</a>
+      <a href="/cloud/index.html#pricing">Pricing</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>
       <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>

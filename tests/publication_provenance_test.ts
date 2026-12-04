@@ -25,6 +25,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'assets/fonts/Geist-Variable.woff2',
     'assets/fonts/GeistMono-Variable.woff2',
     'assets/fonts/OFL-LICENSE.txt',
+    'cloud/index.html',
     'pricing.html',
     'pricing/index.html',
     'pricing.css',
@@ -33,6 +34,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'signup/index.html',
     'signup/signup.css',
     'signup/signup.js',
+    'cloud/admin/index.html',
     'admin/index.html',
     'admin/admin.css',
     'admin/admin.js',
@@ -55,7 +57,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(html.includes(`<meta name="decapod-asset-release" content="${manifest.asset_release}">`), `${htmlRel} asset release tag mismatch`);
   }
 
-  for (const pricingPath of ['pricing.html', 'pricing/index.html']) {
+  for (const pricingPath of ['cloud/index.html', 'pricing.html', 'pricing/index.html']) {
     const html = await Deno.readTextFile(pricingPath);
     assert(!html.includes('noindex,nofollow'), `${pricingPath} must not declare noindex,nofollow when pricing is live`);
     assert(!/content="0;\s*url=\/"/i.test(html), `${pricingPath} must not redirect to / when pricing is live`);
@@ -148,7 +150,7 @@ Deno.test('Commercial confidentiality gate across all published website assets a
     for (const [label, rx] of confidentialPatterns) {
       if (rx.test(text)) violations.push(`${rel}:${label}`);
     }
-    if (rel === 'pricing.html' || rel === 'pricing/index.html') {
+    if (rel === 'cloud/index.html' || rel === 'pricing.html' || rel === 'pricing/index.html') {
       for (const [label, rx] of pricingForbiddenPatterns) {
         if (rx.test(text)) violations.push(`${rel}:${label}`);
       }

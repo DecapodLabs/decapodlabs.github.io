@@ -393,7 +393,7 @@
     }
     if (previewBtn) {
       previewBtn.disabled = !enabled;
-      setButtonLabel(previewBtn, payInFlight ? "Continuing to Cloud…" : "Continue to Decapod Cloud");
+      setButtonLabel(previewBtn, payInFlight ? "Continuing to Cloud…" : "Continue to setup");
     }
     if (closingBtn) {
       closingBtn.disabled = !enabled;
@@ -466,6 +466,77 @@
       syncPayButtons();
       renderRepoBanner();
       return null;
+    }
+  }
+
+  async function handleAdminSignInClick() {
+    if (payInFlight || skewBlocked || crossTabMismatch || !hasCompatibleFlow(flow) || !activeProfile) return;
+    payInFlight = true;
+    syncPayButtons();
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      if (!activeProfile.discoveredAt || (now - activeProfile.discoveredAt) > 300) {
+        const refreshed = await refreshRuntimeDiscovery();
+        if (!refreshed || skewBlocked || crossTabMismatch) {
+          if (!skewBlocked) {
+            recoveryNotice = "Could not verify Decapod Cloud status. Reload and try again.";
+            renderRepoBanner();
+          }
+          return;
+        }
+      }
+      if (!flow.isTrustedAuthUrl(activeProfile.authBaseUrl)) return;
+      const origin = siteOrigin();
+      const adminDestination = origin + "/cloud/admin/";
+      const existing = readExistingSession(activeProfile.projectOrigin);
+      if (existing) {
+        location.assign(adminDestination);
+        return;
+      }
+      const verifier = flow.randomSecret();
+      const nonce = flow.randomSecret();
+      const challenge = await flow.sha256Base64Url(verifier);
+      if (skewBlocked || crossTabMismatch) return;
+      const returnUrl = new URL(adminDestination);
+      returnUrl.searchParams.set("login_nonce", nonce);
+      try {
+        if (typeof sessionStorage !== "undefined") {
+          const flowNamespace = "decapod-portal:" + activeProfile.projectOrigin + ":";
+          sessionStorage.setItem(flowNamespace + "flow", JSON.stringify({
+            version: 1,
+            contract_version: flow.CONTRACT_VERSION,
+            asset_release: PRICING_ASSET_RELEASE,
+            kind: "sign_in",
+            provider: "github",
+            verifier: verifier,
+            nonce: nonce,
+            expires: Math.floor(Date.now() / 1000) + 900,
+            phase: "pending",
+            project: activeProfile.projectOrigin,
+            returnURL: adminDestination
+          }));
+        }
+      } catch (_) {}
+      const authHref = typeof flow.buildAdminAuthAuthorizeUrl === "function"
+        ? flow.buildAdminAuthAuthorizeUrl({
+            authBaseUrl: activeProfile.authBaseUrl,
+            provider: "github",
+            returnTo: returnUrl.href,
+            codeChallenge: challenge,
+            expectedOrigin: origin
+          })
+        : flow.buildAuthAuthorizeUrl({
+            authBaseUrl: activeProfile.authBaseUrl,
+            provider: "github",
+            scopes: "repo",
+            returnTo: origin + "/signup/",
+            codeChallenge: challenge,
+            expectedOrigin: origin
+          });
+      location.assign(authHref);
+    } finally {
+      payInFlight = false;
+      syncPayButtons();
     }
   }
 
@@ -673,7 +744,7 @@
   const cloudBtn = byId("cloud-pay-cta");
   const previewBtn = byId("preview-checkout");
   const closingBtn = byId("closing-cloud-cta");
-  if (cloudBtn) cloudBtn.addEventListener("click", () => { handlePayClick().catch(() => {}); });
+  if (cloudBtn) cloudBtn.addEventListener("click", () => { handleAdminSignInClick().catch(() => {}); });
   if (previewBtn) previewBtn.addEventListener("click", () => { handlePayClick().catch(() => {}); });
   if (closingBtn) closingBtn.addEventListener("click", () => { handlePayClick().catch(() => {}); });
 
