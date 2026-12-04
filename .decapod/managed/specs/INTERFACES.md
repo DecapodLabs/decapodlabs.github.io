@@ -272,3 +272,7 @@ Admin and Signup acknowledge a clipboard write only after browser confirmation. 
 ## Thesis navigation
 
 The homepage Thesis fragment opens the Decapod product Thesis. Its four founder essays form two desktop rows and a single column on narrow screens. The Economics of Engineering Attention is fourth and remains listed under Foundational Essays.
+
+## Cloud onboarding browser release
+
+Signup and both Admin routes use one verified browser release and its digest manifest.
