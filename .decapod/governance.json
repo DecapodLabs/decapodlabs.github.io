@@ -60,6 +60,11 @@
       "id": "admin-browser-published-3",
       "summary": "Publish the Cloud browser release in admin/admin.js",
       "input_digest": "sha256:e54bd819279214f3e4cacefb231ade947df98b7d0f73e3759965bcf61f1b03f3"
+    },
+    {
+      "id": "admin-browser-published-4",
+      "summary": "Publish the Cloud browser release in admin/index.html",
+      "input_digest": "sha256:b4111f98fe502b45c7176831785e5ff6547e6886b942313b2be442d87d364b49"
     }
   ],
   "intents": {
