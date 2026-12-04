@@ -167,6 +167,11 @@
       "id": "spec-validation",
       "summary": "Update VALIDATION.md for 20261204-darkmatter-v2-console (propodus@afeeb7aa)",
       "input_digest": "sha256:029a2ec2a616a89a35445241d0b7486c6f817b0927ea4fc1306af6dd3fb7e945"
+    },
+    {
+      "id": "refresh--decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:34ec7a1971daeedd7894ed12965ed016c4a5c717d8cb01b8ab2108b7bfecdeb8"
     }
   ],
   "intents": {
