@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="decapod-asset-release" content="20261204-console-onboarding">
+  <meta name="decapod-asset-release" content="20261204-cockpit-admin-ux">
   <meta name="decapod-flow-contract" content="1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src https://goyxpcmxetztjlrrcwew.supabase.co; base-uri 'none'; form-action 'none'">
   <title>Operations · Decapod Labs</title>
-  <link rel="stylesheet" href="./metrics.css?v=38eb0e65415ce5a349fd27a483d72cf925d06d62d31c86a679f46e8634bc0feb">
-  <script type="module" src="./metrics.js?v=9d142c3356f00a3ff5fab2480efb291f741ee99c7219860ffb89f22889665c55"></script>
+  <link rel="stylesheet" href="./metrics.css?v=3a8a8585abf0712d3e57c651df61ea96db3d0e7cc8316af602f8f13dfcef2a90">
+  <script type="module" src="./metrics.js?v=fb8b0fd1514cf74399ad4ca9d2e133850f2cfb2109b4741ca24fc68aefc5c2ca"></script>
 </head>
 <body>
   <header class="topbar">
@@ -55,7 +55,9 @@
           <button id="run" type="submit" class="primary">Run query <span aria-hidden="true">↵</span></button>
         </form>
         <div id="tenant-picker" class="tenant-picker" hidden>
-          <label for="tenant">Database</label>
+          <label for="tenant-search" class="sr-only">Filter organizations</label>
+          <input id="tenant-search" type="search" placeholder="Filter organizations..." autocomplete="off" spellcheck="false">
+          <label for="tenant">Organization</label>
           <select id="tenant"></select>
         </div>
         <div class="status-line"><span id="query-status" role="status">Ready</span><time id="updated"></time></div>

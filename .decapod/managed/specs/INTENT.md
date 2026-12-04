@@ -1,5 +1,12 @@
 # Intent
 
+## Read-Only Cockpit, Admin Drop/No-Seats UX & `/metrics` Search (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
+
+Publish the signed 23-file `20261204-cockpit-admin-ux` Cloud Web and `/metrics` presentation bundle built cleanly from merged `DecapodLabs/propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified, `Refs #164`):
+- **Embedded Read-Only Cockpit (`cloud/admin/index.html`, `admin/index.html`, `admin/cockpit-ui.js`, `admin/cockpit-ui.css`):** Expose the fourth `Cockpit` tab (`#tab-btn-cockpit`, `#tab-panel-cockpit`, `#admin-cockpit-mount`) inside `/cloud/admin/` and its byte-identical `/admin/` alias for read-only repository inspection alongside `Repositories`, `Billing`, and `Settings`.
+- **Admin Seat & Drop Controls (`admin/index.html`, `admin/admin.js`, `admin/admin.css`):** Display explicit `No seats` repository status (`#admin-repo-detail-status`) and provide inline `Drop repository` (`#admin-drop-repo-btn`) and user removal controls with clear end-of-cycle billing disclosure.
+- **Operations Metrics Console (`metrics/index.html`, `metrics/metrics.css`, `metrics/metrics.js`):** Refresh the owner-gated `/metrics/` presentation assets to `20261204-cockpit-admin-ux` with organization search support.
+
 ## Customer Transition Continuity & Website #164 Qualification (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
 
 Publish the signed 21-file Cloud Console bundle built cleanly from merged `DecapodLabs/propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e` (including `#477` customer console transition continuity and `#434` permanent commercial confidentiality gate, `asset_release: "20261204-initialization-copy"`, `source_clean: true`, `21/21` SHA-256 verified) and advance Website `#164` route/alias, header, recovery, and confidentiality verification:
@@ -165,7 +172,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 25 across `.github/` (1), `README.md/` (1), `admin/` (1), `cloud-flow.js/` (1), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `signup/` (1), `tests/` (5)
+- Tracked significant codebase files: 26 across `.github/` (1), `README.md/` (1), `admin/` (2), `cloud-flow.js/` (1), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `signup/` (1), `tests/` (5)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -173,8 +180,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `946df08e12726ffdd9ea21634ed64b493c20714157812f0f1102de02e4ca33da`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

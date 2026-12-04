@@ -1,5 +1,9 @@
 # Architecture
 
+## 23-File Cockpit & Admin UX Bundle (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
+
+`cloud-app-manifest.json` expands from 21 to 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`asset_release: "20261204-cockpit-admin-ux"`, `source_clean: true`), adding `admin/cockpit-ui.css` and `admin/cockpit-ui.js` mounted inside `#admin-cockpit-mount` under `/cloud/admin/` and its byte-identical `/admin/` alias. All 16 updated/added Cloud Web and `/metrics/` presentation files share `?v=20261204-cockpit-admin-ux` cache busting while keeping authentication, read-only cockpit queries, repository drop/seat revocation, and operations metrics authorization strictly server-side.
+
 ## Customer Transition Continuity & Alias Parity (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
 
 `cloud-app-manifest.json` pins clean `DecapodLabs/propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e` (`asset_release: "20261204-initialization-copy"`, `source_clean: true`), updating `cloud-flow.js` (`classifyCustomerTransition`, `extractRetryAfterSeconds`, `computeRetryDelayMs`), `signup/signup.js` (degraded/maintenance/capacity-limit/payment-pending/unknown-outcome state rendering via `showDegradedApiState`), and `admin/admin.js` (transition classification, `placement_generation_stale` handling, `reconcileRequired` post-drop guard, and removal of hardcoded project-origin fallbacks). Canonical routes `/cloud/` and `/cloud/admin/` share exact SHA-256 bytes with legacy aliases `/pricing/`, `/pricing.html`, and `/admin/` without redirect loops.
@@ -171,8 +175,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `946df08e12726ffdd9ea21634ed64b493c20714157812f0f1102de02e4ca33da`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

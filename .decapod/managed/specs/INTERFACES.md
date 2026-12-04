@@ -1,5 +1,12 @@
 # Interfaces
 
+## 23-File Cockpit, Admin Drop & Metrics Interfaces (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
+
+- **`GET /cloud/admin/` (`cloud/admin/index.html`) and `GET /admin/` (`admin/index.html`)**: Byte-identical 4-tab Cloud Console (`#tab-btn-cockpit`, `#tab-btn-repositories`, `#tab-btn-billing`, `#tab-btn-settings`) loading `/admin/cockpit-ui.css?v=20261204-cockpit-admin-ux` and `/admin/cockpit-ui.js?v=20261204-cockpit-admin-ux` into `#admin-cockpit-mount`, exposing `No seats` status (`#admin-repo-detail-status`), inline `Drop repository` (`#admin-drop-repo-btn`, `#admin-drop-repo-notice`), and inline `+ Add user` / `+ Add repository` expansion modals.
+- **`GET /cloud/`, `/pricing/`, `/pricing.html`, `/signup/`, `/404.html`**: Preserve byte-identical legacy alias parity (`cloud/index.html === pricing.html === pricing/index.html`) and pin `<meta name="decapod-asset-release" content="20261204-cockpit-admin-ux">` alongside `<meta name="referrer" content="no-referrer">`.
+- **`GET /metrics/` (`metrics/index.html`, `metrics/metrics.css`, `metrics/metrics.js`)**: Refreshes the owner-authenticated metrics presentation with organization search controls and `20261204-cockpit-admin-ux` release metadata.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261204-cockpit-admin-ux"`, `source_revision: "7f1e1c0762d9f80345e3be1a2abe75672a612f32"`, `source_clean: true`, and exact SHA-256 digests for all 23 files.
+
 ## Customer Transition Continuity & Route Alias Interfaces (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
 
 - **`cloud-flow.js`**: Exposes `DecapodCloudFlow.classifyCustomerTransition`, `extractRetryAfterSeconds`, and `computeRetryDelayMs`, normalizing customer-facing transitions (`capacity_limit`, `payment_pending`, `service_maintenance`, `unknown_outcome`, and rate-limit retry delays) with `cache: "no-store"` control-plane requests.
@@ -206,8 +213,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `946df08e12726ffdd9ea21634ed64b493c20714157812f0f1102de02e4ca33da`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
