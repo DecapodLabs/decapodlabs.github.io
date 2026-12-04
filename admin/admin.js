@@ -8,7 +8,7 @@
     request_pressure: "Request traffic"
   };
 
-  var TAB_NAMES = ["overview", "repositories", "people", "billing", "usage", "settings"];
+  var TAB_NAMES = ["cockpit", "overview", "repositories", "people", "billing", "usage", "settings"];
   var USAGE_STALE_SECONDS = 900;
 
   function createLoadingUsageObservation(ctx) {
@@ -165,6 +165,10 @@
   function createAdminController(deps) {
     var d = deps || {};
     var flow = Object.prototype.hasOwnProperty.call(d, "flow") ? d.flow : root.DecapodCloudFlow;
+    var cockpitApi = Object.prototype.hasOwnProperty.call(d, "cockpit") ? d.cockpit : root.DecapodCockpit;
+    var cockpitPollIntervalMs = typeof d.cockpitPollIntervalMs === "number"
+      ? d.cockpitPollIntervalMs
+      : (d.document ? 0 : 15000);
     var doc = d.document || root.document;
     var winLocation = d.location || root.location;
     var winHistory = d.history || (typeof history !== "undefined" ? history : null);
@@ -200,8 +204,11 @@
     var orgAdminsCache = [];
 
     var activeTab = "repositories";
+    var userSelectedTab = false;
     var selectedRepoProjectId = null;
     var contributorOnlyMode = false;
+    var cockpitHandle = null;
+    var cockpitContextKey = null;
     var quoteDebounceMs = typeof d.quoteDebounceMs === "number" ? d.quoteDebounceMs : 220;
     var repoApprovalsMeta = new Map();
     var expQuoteTimer = null;
@@ -484,8 +491,185 @@
       });
     }
 
-    function selectTab(name) {
+    function unmountCockpit() {
+      if (cockpitHandle && typeof cockpitHandle.unmount === "function") {
+        try { cockpitHandle.unmount(); } catch (_) {}
+      }
+      cockpitHandle = null;
+      cockpitContextKey = null;
+    }
+
+    function buildCockpitRepositories() {
+      return orgProjects.map(function (p) {
+        return {
+          id: p.project_id,
+          label: p.name || p.project_id,
+          name: p.name || p.project_id
+        };
+      });
+    }
+
+    function resolveCockpitOrganizationId(repoId) {
+      if (activeOrg && (activeOrg.cloud_org_id || activeOrg.id)) {
+        return activeOrg.cloud_org_id || activeOrg.id;
+      }
+      for (var i = 0; i < orgProjects.length; i++) {
+        if (orgProjects[i] && orgProjects[i].project_id === repoId && orgProjects[i].organization_id) {
+          return orgProjects[i].organization_id;
+        }
+      }
+      if (accountSnapshot && Array.isArray(accountSnapshot.organizations) && accountSnapshot.organizations[0]) {
+        return accountSnapshot.organizations[0].cloud_org_id || accountSnapshot.organizations[0].id || "";
+      }
+      return "";
+    }
+
+    function hasActiveAdminSeat() {
+      for (var i = 0; i < orgProjects.length; i++) {
+        var p = orgProjects[i];
+        if (!p || !p.project_id) continue;
+        var st = projectStates.get(p.project_id);
+        if (st && st.backend_authorized === true) return true;
+      }
+      return false;
+    }
+
+    function createCombinedAbortSignal(sigA, sigB) {
+      if (!sigA) return { signal: sigB || null, cleanup: function () {} };
+      if (!sigB) return { signal: sigA, cleanup: function () {} };
+      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.any === "function") {
+        return { signal: AbortSignal.any([sigA, sigB]), cleanup: function () {} };
+      }
+      if (typeof AbortController !== "function") return { signal: sigB, cleanup: function () {} };
+      var ctrl = new AbortController();
+      function onAbort() {
+        try { ctrl.abort(); } catch (_) {}
+      }
+      if (sigA.aborted || sigB.aborted) {
+        onAbort();
+        return { signal: ctrl.signal, cleanup: function () {} };
+      }
+      sigA.addEventListener("abort", onAbort, { once: true });
+      sigB.addEventListener("abort", onAbort, { once: true });
+      return {
+        signal: ctrl.signal,
+        cleanup: function () {
+          try { sigA.removeEventListener("abort", onAbort); } catch (_) {}
+          try { sigB.removeEventListener("abort", onAbort); } catch (_) {}
+        }
+      };
+    }
+
+    function syncCockpitMount() {
+      var mountEl = byId("admin-cockpit-mount");
+      var workspace = byId("admin-workspace");
+      if (
+        activeTab !== "cockpit" ||
+        !mountEl ||
+        (workspace && workspace.hidden) ||
+        !cockpitApi ||
+        typeof cockpitApi.mount !== "function" ||
+        skewBlocked ||
+        !session
+      ) {
+        unmountCockpit();
+        return;
+      }
+
+      var ctxKey = sessionEpoch + ":" + renderGeneration + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "contributor");
+      var repos = buildCockpitRepositories();
+      if (cockpitHandle && cockpitContextKey === ctxKey) {
+        if (typeof cockpitHandle.setRepositories === "function") {
+          cockpitHandle.setRepositories(repos);
+        }
+        return;
+      }
+
+      unmountCockpit();
+      var mountSessionEpoch = sessionEpoch;
+      var mountRenderGen = renderGeneration;
+      var mountOrgSignal = orgAbortController ? orgAbortController.signal : null;
+      var mountActiveOrgId = activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : null;
+      var mountOrgLabel = activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Decapod Cloud";
+      var chosenRepoId = selectedRepoProjectId && repos.some(function (r) { return r.id === selectedRepoProjectId; })
+        ? selectedRepoProjectId
+        : (repos[0] ? repos[0].id : "");
+
+      cockpitContextKey = ctxKey;
+      cockpitHandle = cockpitApi.mount(mountEl, {
+        mode: "cloud",
+        title: "Cockpit",
+        repositories: repos,
+        selectedRepoId: chosenRepoId,
+        pollIntervalMs: cockpitPollIntervalMs,
+        onSelectRepo: function (repoId) {
+          if (mountSessionEpoch === sessionEpoch && mountRenderGen === renderGeneration) {
+            selectedRepoProjectId = repoId || null;
+          }
+        },
+        fetchSnapshot: async function (repoId, fetchOpts) {
+          if (
+            skewBlocked ||
+            mountSessionEpoch !== sessionEpoch ||
+            mountRenderGen !== renderGeneration ||
+            (mountOrgSignal && mountOrgSignal.aborted)
+          ) {
+            throw createAbortError();
+          }
+          if (!repoId) {
+            return {
+              schema_version: "snapshot.v1",
+              generated_at: new Date().toISOString(),
+              source: {
+                mode: "cloud",
+                repository: mountOrgLabel,
+                freshness: "live",
+                read_only: true,
+                notice: "Connect a repository to observe live agent activity."
+              },
+              summary: {},
+              tasks: [],
+              events: [],
+              agents: [],
+              workspaces: [],
+              proofs: [],
+              knowledge: [],
+              relations: []
+            };
+          }
+          var targetOrgId = mountActiveOrgId || resolveCockpitOrganizationId(repoId);
+          if (!targetOrgId) {
+            throw new Error("repository_not_found");
+          }
+          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+          try {
+            var snap = await edgePost("repo-snapshot", {
+              version: 1,
+              organization_id: targetOrgId,
+              project_id: repoId
+            }, {
+              sessionEpoch: mountSessionEpoch,
+              signal: combined.signal
+            });
+            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration) {
+              throw createAbortError();
+            }
+            return snap;
+          } finally {
+            combined.cleanup();
+          }
+        }
+      });
+    }
+
+    function selectTab(name, isUserClick) {
       if (!TAB_NAMES.includes(name)) return;
+      if (contributorOnlyMode && name !== "cockpit" && byId("admin-cockpit-mount") && cockpitApi) {
+        name = "cockpit";
+      }
+      if (isUserClick === true) {
+        userSelectedTab = true;
+      }
       activeTab = name;
       for (var i = 0; i < TAB_NAMES.length; i++) {
         var tab = TAB_NAMES[i];
@@ -500,9 +684,19 @@
         }
         if (panel) panel.hidden = !isCurrent;
       }
+      var appShell = byId("admin-app");
+      if (appShell && appShell.classList) {
+        appShell.classList.toggle("is-cockpit-active", name === "cockpit");
+      }
+      if (name === "cockpit") {
+        syncCockpitMount();
+      } else {
+        unmountCockpit();
+      }
     }
 
     function clearWorkspaceUi() {
+      unmountCockpit();
       orgProjects = [];
       projectStates = new Map();
       lastCapacities = [];
@@ -600,6 +794,9 @@
     }
 
     function hideAllProtectedPanels() {
+      unmountCockpit();
+      var appShell = byId("admin-app");
+      if (appShell && appShell.classList) appShell.classList.remove("is-cockpit-active");
       var ids = ["admin-account-bar", "admin-identity-panel", "admin-denied-panel", "admin-workspace"];
       for (var i = 0; i < ids.length; i++) {
         var el = byId(ids[i]);
@@ -1448,7 +1645,7 @@
             seatBadge.className = "repo-sidebar-seats ds-tabular";
             seatBadge.textContent = contributorOnlyMode
               ? (itemActive ? "Active" : "Pending")
-              : (capNum >= 1 ? (assignedNum + " / " + capNum) : "Needs capacity");
+              : (capNum >= 1 ? (assignedNum + " / " + capNum) : "No seats");
 
             btn.appendChild(mainSpan);
             btn.appendChild(seatBadge);
@@ -1483,7 +1680,7 @@
       var statusBadge = byId("admin-repo-detail-status");
       if (statusBadge) {
         statusBadge.className = "ds-badge " + (isActive ? "ds-badge-success" : "ds-badge-warning");
-        statusBadge.textContent = isActive ? "Active" : "Needs capacity";
+        statusBadge.textContent = isActive ? "Active" : "No seats";
       }
 
       var seatsEl = byId("admin-repo-detail-seats");
@@ -1527,6 +1724,12 @@
       if (contribSection) contribSection.hidden = contributorOnlyMode;
       var policySection = byId("admin-repo-policy-section");
       if (policySection) policySection.hidden = contributorOnlyMode;
+      var dropSection = byId("admin-repo-drop-section");
+      if (dropSection) dropSection.hidden = contributorOnlyMode;
+      if (contributorOnlyMode) {
+        var dropPanelHide = byId("admin-drop-repo-confirm-panel");
+        if (dropPanelHide) dropPanelHide.hidden = true;
+      }
       var enrollDisc = byId("admin-enroll-disclosure");
       if (enrollDisc) enrollDisc.hidden = contributorOnlyMode;
       var secondaryGroup = byId("admin-repos-secondary-group");
@@ -1540,21 +1743,27 @@
           (function (assignment) {
             var li = doc.createElement("li");
             var matchedMem = orgMembersCache.find(function (m) { return m.account_id === assignment.account_id; });
+            var whoLabel = matchedMem ? memberDisplayName(matchedMem) : String(assignment.account_id || "").slice(0, 8);
             var label = doc.createElement("span");
             label.className = "ds-mono";
-            label.textContent = matchedMem ? memberDisplayName(matchedMem) : String(assignment.account_id || "").slice(0, 8);
+            label.textContent = whoLabel;
             var pill = doc.createElement("span");
             pill.className = "access-pill is-granted";
             pill.textContent = "Assigned seat";
             li.appendChild(label);
             li.appendChild(pill);
             if (!contributorOnlyMode && activeOrg) {
+              var actionsWrap = doc.createElement("div");
+              actionsWrap.className = "list-item-actions";
               var revokeBtn = doc.createElement("button");
               revokeBtn.type = "button";
               revokeBtn.className = "admin-btn-sm admin-btn-danger";
-              revokeBtn.textContent = "Revoke";
+              revokeBtn.textContent = "Remove user";
               revokeBtn.onclick = withOrgLock(async function (ctx) {
-                var ok = await requestConfirm("Revoke repository seat", "Remove contributor access on " + (selectedProj.name || selectedProj.project_id) + "?");
+                var ok = await requestConfirm(
+                  "Remove user from repository",
+                  "Remove contributor access for " + whoLabel + " on " + (selectedProj.name || selectedProj.project_id) + "? Active-month billing continues through the end of your current period with no mid-cycle refund."
+                );
                 if (!ok) return;
                 await edgePost("billing-manage", {
                   action: "revoke",
@@ -1566,7 +1775,31 @@
                 await loadBillingSection(ctx);
                 await loadOrganizationProjects(ctx);
               });
-              li.appendChild(revokeBtn);
+              actionsWrap.appendChild(revokeBtn);
+              if (matchedMem && matchedMem.role !== "owner" && matchedMem.slot !== 1) {
+                var dropUserBtn = doc.createElement("button");
+                dropUserBtn.type = "button";
+                dropUserBtn.className = "admin-btn-sm admin-btn-danger";
+                dropUserBtn.textContent = "Drop user";
+                dropUserBtn.onclick = withOrgLock(async function (ctx) {
+                  var ok = await requestConfirm(
+                    "Drop user from organization",
+                    "Dropping " + whoLabel + " immediately revokes Cloud access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
+                  );
+                  if (!ok) return;
+                  await edgePost("billing-manage", {
+                    action: "drop_user",
+                    organization_id: ctx.orgId,
+                    account_id: assignment.account_id
+                  }, orgReqOpts(ctx));
+                  if (!isActiveContext(ctx)) return;
+                  await loadBillingSection(ctx);
+                  await loadOrganizationProjects(ctx);
+                  await loadMembers(ctx);
+                });
+                actionsWrap.appendChild(dropUserBtn);
+              }
+              li.appendChild(actionsWrap);
             }
             assignedList.appendChild(li);
           })(roster[rIdx]);
@@ -1598,6 +1831,10 @@
     function selectRepository(projectId, triggerReload) {
       if (!projectId) return;
       selectedRepoProjectId = projectId;
+      var dropPanel = byId("admin-drop-repo-confirm-panel");
+      if (dropPanel) dropPanel.hidden = true;
+      var dropStatus = byId("admin-drop-repo-status");
+      if (dropStatus) dropStatus.textContent = "";
       renderRepositoryDetailPane();
       if (triggerReload && activeOrg && !contributorOnlyMode && currentUser && session) {
         var ctx = {
@@ -1776,7 +2013,10 @@
       if (previewBtn) previewBtn.disabled = !allowed || isBusy || !exportedTemplate;
       if (importBtn) importBtn.disabled = !allowed || isBusy || !exportedTemplate;
 
-      var repoControlIds = ["admin-settings-project-select", "admin-settings-project-name", "admin-save-project-btn"];
+      var repoControlIds = [
+        "admin-settings-project-select", "admin-settings-project-name", "admin-save-project-btn",
+        "admin-drop-repo-btn", "admin-drop-repo-confirm-btn"
+      ];
       for (var j = 0; j < repoControlIds.length; j++) {
         var rEl = byId(repoControlIds[j]);
         if (rEl) rEl.disabled = !allowed || isBusy || !hasRepos;
@@ -2279,14 +2519,17 @@
 
                 var revokeMemBtn = doc.createElement("button");
                 revokeMemBtn.type = "button";
-                revokeMemBtn.textContent = "Revoke access";
+                revokeMemBtn.textContent = "Drop user";
                 revokeMemBtn.onclick = withOrgLock(async function (activeCtx) {
-                  var ok = await requestConfirm("Revoke organization access", "Remove " + memberDisplayName(entry) + " from this organization?");
+                  var ok = await requestConfirm(
+                    "Drop user from organization",
+                    "Dropping " + memberDisplayName(entry) + " immediately revokes Cloud access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
+                  );
                   if (!ok) return;
-                  await edgePost("account-register", {
-                    operation: "revoke_membership",
+                  await edgePost("billing-manage", {
+                    action: "drop_user",
                     organization_id: activeCtx.orgId,
-                    member_account_id: entry.account_id
+                    account_id: entry.account_id
                   }, orgReqOpts(activeCtx));
                   if (!isActiveContext(activeCtx)) return;
                   await refreshActiveOrganization();
@@ -2954,16 +3197,27 @@
       if (!isActiveContext(ctx)) return;
       orgProjects = filtered;
       renderRepositoriesSection();
+      if (activeTab === "cockpit") {
+        syncCockpitMount();
+      }
     }
 
     function setConsoleRoleVisibility(isContributorOnly) {
+      var hasCockpitSurface = Boolean(byId("admin-cockpit-mount") && cockpitApi);
       var adminOnlyTabIds = [
         "tab-btn-overview", "tab-btn-people", "tab-btn-billing", "tab-btn-usage", "tab-btn-settings"
       ];
+      if (hasCockpitSurface) {
+        adminOnlyTabIds.push("tab-btn-repositories");
+      }
       for (var i = 0; i < adminOnlyTabIds.length; i++) {
         var tabBtn = byId(adminOnlyTabIds[i]);
         if (tabBtn) tabBtn.hidden = isContributorOnly;
       }
+      var tabsNav = byId("admin-tabs");
+      if (tabsNav) tabsNav.hidden = isContributorOnly && hasCockpitSurface;
+      var cockpitTabBtn = byId("tab-btn-cockpit");
+      if (cockpitTabBtn) cockpitTabBtn.hidden = isContributorOnly;
       var addRepoLink = byId("add-repo-link");
       if (addRepoLink) addRepoLink.hidden = isContributorOnly;
       var ovAddLink = byId("overview-add-repo-link");
@@ -2975,14 +3229,16 @@
     function activateContributorView(accountData) {
       resetOrgAbortController();
       renderGeneration++;
+      userSelectedTab = false;
       clearWorkspaceUi();
       activeOrg = null;
       contributorOnlyMode = true;
       renderAccountBar();
       setConsoleRoleVisibility(true);
 
+      var hasCockpitSurface = Boolean(byId("admin-cockpit-mount") && cockpitApi);
       var heading = byId("admin-heading");
-      if (heading) heading.textContent = "Your repositories";
+      if (heading) heading.textContent = hasCockpitSurface ? "Cockpit" : "Your repositories";
       var rawProjects = Array.isArray(accountData.projects) ? accountData.projects : [];
       orgProjects = rawProjects.map(function (p) {
         return {
@@ -3002,8 +3258,8 @@
       if (deniedPanel) deniedPanel.hidden = true;
       var workspace = byId("admin-workspace");
       if (workspace) workspace.hidden = false;
-      selectTab("repositories");
       renderRepositoriesSection();
+      selectTab(hasCockpitSurface ? "cockpit" : "repositories");
       setStatus("", false);
     }
 
@@ -3713,6 +3969,7 @@
       if (mySessionEpoch !== sessionEpoch || !currentUser || !session) return;
       resetOrgAbortController();
       var myGen = ++renderGeneration;
+      userSelectedTab = false;
       clearWorkspaceUi();
       contributorOnlyMode = false;
       setConsoleRoleVisibility(false);
@@ -3765,7 +4022,7 @@
       if (deniedPanel) deniedPanel.hidden = true;
       var workspace = byId("admin-workspace");
       if (workspace) workspace.hidden = false;
-      selectTab(activeTab);
+      selectTab(activeTab === "cockpit" ? "repositories" : activeTab);
 
       renderOverviewSection();
       syncActionStates();
@@ -3773,6 +4030,11 @@
 
       await loadOrganizationProjects(ctx);
       if (!isActiveContext(ctx)) return;
+      if (!userSelectedTab && byId("admin-cockpit-mount") && cockpitApi) {
+        selectTab(hasActiveAdminSeat() ? "cockpit" : "repositories");
+      } else if (activeTab === "cockpit") {
+        syncCockpitMount();
+      }
       var firstRepo = orgProjects[0] ? orgProjects[0].name || orgProjects[0].project_id : null;
       var addUrl = flow.buildSignupHandoffUrl({ origin: siteOrigin(), repo: firstRepo });
       var signupLink = byId("admin-add-capacity-link");
@@ -4140,7 +4402,7 @@
       for (var t = 0; t < TAB_NAMES.length; t++) {
         (function (tabName) {
           var btn = byId("tab-btn-" + tabName);
-          if (btn) btn.onclick = function () { selectTab(tabName); };
+          if (btn) btn.onclick = function () { selectTab(tabName, true); };
         })(TAB_NAMES[t]);
       }
 
@@ -4957,6 +5219,61 @@
       if (expGhAuthBtn) expGhAuthBtn.onclick = function () { beginAuth("github", "sign_in", true).catch(function () { setExpStatus("Could not open GitHub authorization.", true); }); };
       var expSubmitBtn = byId("admin-exp-submit-btn");
       if (expSubmitBtn) expSubmitBtn.onclick = function () { submitExpansionModal().catch(function () {}); };
+
+      var dropRepoBtn = byId("admin-drop-repo-btn");
+      if (dropRepoBtn) {
+        dropRepoBtn.onclick = function () {
+          var panel = byId("admin-drop-repo-confirm-panel");
+          var noticeEl = byId("admin-drop-repo-notice");
+          var statusEl = byId("admin-drop-repo-status");
+          var proj = orgProjects.find(function (p) { return p.project_id === selectedRepoProjectId; });
+          var label = proj ? (proj.name || proj.project_id) : "this repository";
+          if (noticeEl) {
+            noticeEl.textContent = "Dropping " + label + " immediately revokes Cloud access for all assigned users. Active-month billing continues through the end of your current period with no mid-cycle refund, and your seat count will automatically drop at next renewal.";
+          }
+          if (statusEl) statusEl.textContent = "";
+          if (panel) panel.hidden = false;
+        };
+      }
+      var dropRepoCancelBtn = byId("admin-drop-repo-cancel-btn");
+      if (dropRepoCancelBtn) {
+        dropRepoCancelBtn.onclick = function () {
+          var panel = byId("admin-drop-repo-confirm-panel");
+          var statusEl = byId("admin-drop-repo-status");
+          if (panel) panel.hidden = true;
+          if (statusEl) statusEl.textContent = "";
+        };
+      }
+      var dropRepoConfirmBtn = byId("admin-drop-repo-confirm-btn");
+      if (dropRepoConfirmBtn) {
+        dropRepoConfirmBtn.onclick = withOrgLock(async function (ctx) {
+          var targetId = selectedRepoProjectId;
+          if (!targetId) return;
+          var panel = byId("admin-drop-repo-confirm-panel");
+          var statusEl = byId("admin-drop-repo-status");
+          try {
+            await edgePost("billing-manage", {
+              action: "drop_repository",
+              organization_id: ctx.orgId,
+              project_id: targetId
+            }, orgReqOpts(ctx));
+            if (!isActiveContext(ctx)) return;
+            if (panel) panel.hidden = true;
+            selectedRepoProjectId = "";
+            if (accountSnapshot && Array.isArray(accountSnapshot.projects)) {
+              accountSnapshot.projects = accountSnapshot.projects.filter(function (p) { return p && p.project_id !== targetId; });
+            }
+            var msg = "Repository dropped. Active-month billing continues through the end of your current period with no mid-cycle refund; seat count updates at next renewal.";
+            if (statusEl) statusEl.textContent = msg;
+            setStatus(msg, false);
+            await refreshActiveOrganization();
+          } catch (error) {
+            if (!isActiveContext(ctx)) return;
+            var ref = formatSupportRef(error, null);
+            if (statusEl) statusEl.textContent = "Could not drop repository." + (ref ? " " + ref : "");
+          }
+        });
+      }
     }
 
     async function init() {
@@ -4988,6 +5305,7 @@
       coherenceChannel.announceReady();
       if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
         window.addEventListener("pagehide", function () {
+          unmountCockpit();
           coherenceChannel.close();
         });
         window.addEventListener("pageshow", function (ev) {
@@ -5034,13 +5352,15 @@
         var btn = byId("admin-sign-out-btn");
         if (btn && typeof btn.onclick === "function") btn.onclick();
       },
-      close: function () { abortAllInFlight(); coherenceChannel.close(); },
+      close: function () { unmountCockpit(); abortAllInFlight(); coherenceChannel.close(); },
       getState: function () {
         return {
           authenticated: Boolean(!skewBlocked && flowOk && profile && flow.validateSessionRecord(session, profile.projectOrigin, nowSec())),
           skewBlocked: skewBlocked,
           skewReason: skewReason,
           activeTab: activeTab,
+          contributorOnlyMode: contributorOnlyMode,
+          cockpitMounted: Boolean(cockpitHandle),
           requestedOrgLocator: requestedOrgLocator,
           activeOrg: activeOrg ? Object.assign({}, activeOrg) : null,
           adminOrgIds: adminOrgs.map(function (o) { return o.cloud_org_id; }),
