@@ -70,6 +70,11 @@
       "id": "projection-INTENT.md",
       "summary": "Refresh renderer provenance records in INTENT.md",
       "input_digest": "sha256:b5a3f6366da5ca29fece35996b4c136d5757761a43f70b2215a93cd9fe9b724d"
+    },
+    {
+      "id": "projection-INTERFACES.md",
+      "summary": "Refresh renderer provenance records in INTERFACES.md",
+      "input_digest": "sha256:33c04b51284693cf70d17726bdf2011b174ca3ddb5d11f9425dd1b7dca64074f"
     }
   ],
   "intents": {
