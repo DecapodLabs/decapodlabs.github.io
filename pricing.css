@@ -1,18 +1,18 @@
-/* Decapod Cloud Public Pricing Surface (20261202-cloud-control) */
+/* Decapod Cloud Public Pricing Surface */
 
 .pricing-page .ds-container {
-  padding-top: var(--ds-space-6);
+  padding-top: var(--ds-space-8);
 }
 
 .pricing-shell {
   display: grid;
-  gap: var(--ds-space-5);
+  gap: var(--ds-space-8);
 }
 
 .pricing-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 360px);
-  gap: var(--ds-space-5);
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 340px);
+  gap: var(--ds-space-6);
   align-items: start;
 }
 
@@ -21,29 +21,30 @@
 }
 
 .pricing-hero-title {
-  margin: 0 0 var(--ds-space-2);
-  font-size: clamp(28px, 3.6vw, 38px);
+  margin: 0 0 var(--ds-space-3);
+  font-size: clamp(30px, 3.8vw, 42px);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
+  letter-spacing: -0.032em;
+  line-height: 1.1;
   color: var(--ds-fg);
 }
 
 .pricing-hero-lead {
-  margin: 0 0 var(--ds-space-3);
-  max-width: 600px;
+  margin: 0 0 var(--ds-space-4);
+  max-width: 620px;
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.58;
   color: var(--ds-fg-secondary);
 }
 
 .pricing-value-points {
-  margin: 0 0 var(--ds-space-4);
+  margin: 0 0 var(--ds-space-5);
   padding-left: 18px;
   display: grid;
-  gap: 5px;
+  gap: 8px;
+  max-width: 620px;
   font-size: 14px;
-  line-height: 1.48;
+  line-height: 1.52;
   color: var(--ds-fg-secondary);
 }
 
@@ -55,19 +56,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ds-space-3);
+  gap: var(--ds-space-4);
 }
 
 .local-compact-card {
   padding: var(--ds-space-5);
-  background: var(--ds-bg);
+  background: var(--ds-surface);
 }
 
 .local-card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ds-space-2);
+  gap: var(--ds-space-3);
   margin-bottom: var(--ds-space-2);
 }
 
@@ -80,10 +81,18 @@
   letter-spacing: 0.04em;
 }
 
+.local-price-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-success);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
 .local-copy {
   margin: 0 0 var(--ds-space-4);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.52;
   color: var(--ds-fg-muted);
 }
 
@@ -105,7 +114,7 @@
   color: var(--ds-fg);
 }
 
-/* Dominant Cloud Configurator */
+/* Simplified Cloud Configurator */
 .cloud-config-card {
   display: grid;
   gap: var(--ds-space-6);
@@ -135,7 +144,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  padding: 8px 14px;
   border: 0;
   border-radius: var(--ds-radius-sm);
   background: transparent;
@@ -149,23 +158,14 @@
 }
 
 .billing-seg-btn.is-selected {
-  background: var(--ds-bg);
+  background: var(--ds-surface);
   color: var(--ds-fg);
   box-shadow: var(--ds-shadow-xs);
 }
 
-.seg-save-tag {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ds-accent-ink);
-  background: var(--ds-accent-soft);
-  padding: 1px 6px;
-  border-radius: var(--ds-radius-full);
-}
-
 .cloud-config-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
   gap: var(--ds-space-8);
   align-items: start;
 }
@@ -189,14 +189,14 @@
 
 .slider-label-row label {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ds-fg);
 }
 
 .slider-value-group {
   display: inline-flex;
   align-items: center;
-  gap: var(--ds-space-2);
+  gap: var(--ds-space-3);
 }
 
 .slider-number-input {
@@ -208,12 +208,17 @@
   font-weight: 600;
 }
 
-.slider-output {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--ds-fg);
-  min-width: 24px;
+.discount-inline {
+  min-width: 52px;
   text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ds-fg-muted);
+}
+
+.discount-inline.is-active {
+  color: var(--ds-accent-ink);
+  font-weight: 600;
 }
 
 .ds-range {
@@ -264,39 +269,42 @@
 
 .tier-stop.is-reached {
   color: var(--ds-fg);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.tier-summary-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-4);
+.discount-summary-card {
+  display: grid;
+  gap: var(--ds-space-2);
   padding: var(--ds-space-4);
   border-radius: var(--ds-radius-md);
   background: var(--ds-bg-subtle);
   border: 1px solid var(--ds-border);
 }
 
-.tier-summary-label {
-  display: block;
+.discount-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.discount-summary-label {
   font-size: 13px;
-  font-weight: 500;
-  color: var(--ds-fg);
-}
-
-.tier-summary-note {
-  margin: 2px 0 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ds-fg-muted);
-}
-
-.tier-summary-pct {
-  font-size: 18px;
   font-weight: 600;
   color: var(--ds-fg);
-  flex-shrink: 0;
+}
+
+.discount-summary-pct {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ds-fg);
+}
+
+.discount-summary-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ds-fg-muted);
 }
 
 .annual-breakdown {
@@ -305,10 +313,9 @@
   justify-content: space-between;
   gap: var(--ds-space-3);
   flex-wrap: wrap;
-  padding: var(--ds-space-3) var(--ds-space-4);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-accent-soft);
-  border: 1px solid var(--ds-accent-border);
+  margin-top: var(--ds-space-1);
+  padding-top: var(--ds-space-2);
+  border-top: 1px solid var(--ds-border);
   font-size: 12px;
   color: var(--ds-fg-secondary);
 }
@@ -319,39 +326,65 @@
   gap: var(--ds-space-2);
 }
 
-/* Estimate Column */
+.per-sub-note {
+  display: grid;
+  gap: var(--ds-space-2);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ds-fg-muted);
+}
+
+.per-sub-note p {
+  margin: 0;
+}
+
+.per-sub-note strong {
+  color: var(--ds-fg);
+}
+
+/* Estimate & Shared Capacity Column */
 .estimate-card {
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-md);
+  border-radius: var(--ds-radius-lg);
   background: var(--ds-bg-subtle);
-  padding: var(--ds-space-5);
+  padding: var(--ds-space-6);
   display: grid;
-  gap: var(--ds-space-4);
+  gap: var(--ds-space-5);
 }
 
 .estimate-header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--ds-space-2);
+  gap: var(--ds-space-3);
+  flex-wrap: wrap;
 }
 
 .estimate-eyebrow {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--ds-fg-muted);
+}
+
+.estimate-rate {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-accent-ink);
 }
 
 .estimate-amount-row {
   display: flex;
   align-items: baseline;
   gap: var(--ds-space-2);
+  margin-top: -10px;
 }
 
 .estimate-total {
-  font-size: 32px;
+  font-size: 38px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   line-height: 1.05;
   color: var(--ds-fg);
 }
@@ -362,13 +395,77 @@
 }
 
 .estimate-formula {
-  margin: -8px 0 0;
+  margin: -14px 0 0;
   font-size: 13px;
   color: var(--ds-fg-secondary);
 }
 
+/* Dynamic Shared Organization Capacity Panel */
+.capacity-panel {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-space-4);
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.capacity-panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  flex-wrap: wrap;
+}
+
+.capacity-panel-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-fg);
+}
+
+.capacity-panel-sub {
+  font-size: 11px;
+  color: var(--ds-fg-muted);
+}
+
+.capacity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+}
+
+.capacity-metric {
+  display: grid;
+  gap: 2px;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-bg);
+  border: 1px solid var(--ds-border);
+}
+
+.capacity-metric-label {
+  font-size: 11px;
+  color: var(--ds-fg-muted);
+}
+
+.capacity-metric-value {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ds-fg);
+}
+
+.capacity-panel-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--ds-fg-muted);
+}
+
 .estimate-dl > div {
-  padding: 8px 0;
+  padding: 7px 0;
 }
 
 .estimate-cta-stack {
@@ -383,95 +480,15 @@
   color: var(--ds-fg-muted);
 }
 
-/* Workflow diagram */
-.outcome-diagram-card {
-  display: grid;
-  gap: var(--ds-space-5);
-}
-
-.outcome-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--ds-space-4);
-  flex-wrap: wrap;
-}
-
-.workflow-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: var(--ds-space-3);
-  align-items: stretch;
-}
-
-.workflow-node {
-  padding: var(--ds-space-4);
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-bg-subtle);
-}
-
-.workflow-step {
-  display: block;
-  margin-bottom: var(--ds-space-2);
-  font-size: 11px;
-  color: var(--ds-accent-ink);
-  letter-spacing: 0.03em;
-}
-
-.workflow-node h3 {
-  margin: 0 0 var(--ds-space-1);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ds-fg);
-}
-
-.workflow-node p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ds-fg-muted);
-}
-
-.workflow-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ds-fg-subtle);
-  font-size: 16px;
-}
-
 .faq-stack {
   display: grid;
   gap: var(--ds-space-2);
-}
-
-.closing-cloud-cta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-4);
-  flex-wrap: wrap;
-}
-
-.closing-cta-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-3);
-  flex-wrap: wrap;
 }
 
 @media (max-width: 900px) {
   .pricing-hero,
   .cloud-config-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .workflow-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .workflow-arrow {
-    transform: rotate(90deg);
-    padding: 2px 0;
   }
 }
 
@@ -484,6 +501,9 @@
     justify-content: center;
     padding: 8px 6px;
     font-size: 12px;
+  }
+  .capacity-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .ds-header-nav {
     gap: var(--ds-space-2);

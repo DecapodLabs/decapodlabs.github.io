@@ -118,7 +118,7 @@ Deno.test('Commercial confidentiality gate across all published website assets a
   ];
   const pricingForbiddenPatterns: [string, RegExp][] = [
     ['pricing_provider_reference', /\b(?:supabase|cloudflare)\b/i],
-    ['pricing_implementation_jargon', /\b(?:hardware-bound|ed25519|dpop)\b/i],
+    ['pricing_implementation_jargon', /\b(?:hardware-bound|ed25519|dpop|paid units|seat units|authoritative quote|term concession|distinct-human points)\b/i],
   ];
 
   const targets: string[] = [];

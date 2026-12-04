@@ -93,6 +93,18 @@
     minimumFractionDigits: Number(cents) % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2
   }).format(Number(cents || 0) / 100);
+  const formatInt = n => new Intl.NumberFormat("en-US").format(Number(n || 0));
+  const formatWriteOps = ops => {
+    const total = Number(ops || 0);
+    if (total >= 1000000) {
+      const millions = total / 1000000;
+      const formatted = Number.isInteger(millions)
+        ? formatInt(millions)
+        : new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(millions);
+      return formatted + " million";
+    }
+    return formatInt(total);
+  };
 
   function siteOrigin() {
     if (hasCompatibleFlow(flow) && typeof location !== "undefined" && flow.isAllowedSiteOrigin(location.origin)) {
@@ -395,7 +407,7 @@
           ? "Could not reach Decapod Cloud discovery. Reload shortly."
           : "Verifying live Decapod Cloud checkout status…";
       } else if (liveSaleEnabled) {
-        availabilityNote.textContent = "Sign in with GitHub to verify repositories, confirm your final quote, and complete Stripe Checkout.";
+        availabilityNote.textContent = "Sign in with GitHub to select repositories, confirm your final total, and complete Stripe Checkout.";
       } else {
         availabilityNote.textContent = "Sign in with GitHub to verify organization eligibility and activate Decapod Cloud.";
       }
@@ -548,32 +560,51 @@
     if (contributorsNumber && contributorsNumber.value !== String(perRepo)) {
       contributorsNumber.value = String(perRepo);
     }
-    const totalAssignments = repos * perRepo;
+    const totalSubscriptions = repos * perRepo;
     const repoDiscount = tier(repos, steps.repos);
-    // Conservative illustrative floor assuming equal distinct humans per repo.
+    // Conservative estimate assuming equal contributors across repositories.
     const peopleDiscountFloor = tier(perRepo, steps.people);
     const volumeFloor = repoDiscount + peopleDiscountFloor;
     const effectiveDiscount = annual ? Math.min(20, 8 + volumeFloor) : volumeFloor;
     const unitCents = annual
       ? Math.round(60000 * (100 - effectiveDiscount) / 100)
       : Math.round(5000 * (100 - effectiveDiscount) / 100);
-    const totalCents = totalAssignments * unitCents;
+    const totalCents = totalSubscriptions * unitCents;
+
+    // Organization shared resource capacity pooled across all enrolled repositories.
+    const storageMiB = totalSubscriptions * 400;
+    const transferGiB = totalSubscriptions * 4;
+    const writeOps = totalSubscriptions * 400000;
+    const writeVolumeMiB = totalSubscriptions * 800;
 
     change("repo-count-value", String(repos), "value");
     change("seat-count-value", String(perRepo), "value");
-    change("assignment-count", String(totalAssignments));
+    change("assignment-count", String(totalSubscriptions));
     change("assignment-formula", repos + " " + (repos === 1 ? "repository" : "repositories") +
       " × " + perRepo + " " + (perRepo === 1 ? "contributor" : "contributors") +
       (repos === 1 ? "" : " each"));
-    change("repo-discount", "+" + repoDiscount + "%");
-    change("contributor-discount", "+" + peopleDiscountFloor + "%");
-    change("combined-discount", volumeFloor + "%");
+
+    const repoDiscountEl = byId("repo-discount");
+    if (repoDiscountEl) {
+      repoDiscountEl.textContent = repoDiscount > 0 ? repoDiscount + "% off" : "0% off";
+      repoDiscountEl.classList.toggle("is-active", repoDiscount > 0);
+    }
+    const contributorDiscountEl = byId("contributor-discount");
+    if (contributorDiscountEl) {
+      contributorDiscountEl.textContent = peopleDiscountFloor > 0 ? peopleDiscountFloor + "% off" : "0% off";
+      contributorDiscountEl.classList.toggle("is-active", peopleDiscountFloor > 0);
+    }
+    change("combined-discount", effectiveDiscount + "%");
     change("annual-volume", volumeFloor + "%");
     change("annual-discount", Math.min(20, 8 + volumeFloor) + "%");
     change("estimate-total", formatUsd(totalCents));
-    change("estimate-cadence", annual ? "/ year (billed upfront)" : "/ month");
-    change("estimate-unit-rate", formatUsd(unitCents) + (annual ? " / seat / yr" : " / seat / mo"));
-    change("estimate-list-rate", annual ? "$552 / seat / yr (8% off $600)" : "$50 / seat / month");
+    change("estimate-cadence", annual ? "/ year (billed annually)" : "/ month");
+    change("estimate-unit-rate", formatUsd(unitCents) + (annual ? " / contributor / yr" : " / contributor / mo"));
+    change("estimate-list-rate", annual ? "$552 / contributor / yr (8% off)" : "$50 / contributor / month");
+    change("capacity-storage", formatInt(storageMiB) + " MiB");
+    change("capacity-transfer", formatInt(transferGiB) + " GiB");
+    change("capacity-writes", formatWriteOps(writeOps));
+    change("capacity-write-volume", formatInt(writeVolumeMiB) + " MiB");
 
     const disclosure = byId("annual-savings");
     if (disclosure) disclosure.hidden = !annual || !showAnnualDetails;

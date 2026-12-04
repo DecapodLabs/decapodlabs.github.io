@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
 <meta name="decapod-asset-release" content="20261203-billing-live">
-<meta name="description" content="Decapod Cloud pricing: $50/month or $552/year per human-repository assignment. Unlimited coding agents, worktrees, and devices at $0 extra cost. Each subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume to your organization's shared capacity. Paid overages are disabled by default. Decapod Local stays free forever.">
+<meta name="description" content="Decapod Cloud pricing: $50/month or $552/year per contributor, per repository. Coding agents, worktrees, sessions, and devices incur no additional fees. Each subscription adds 400 MiB storage, 4 GiB monthly transfer, 400,000 monthly writes, and 800 MiB monthly write volume to your organization's shared capacity. Decapod Local is free and open source.">
 <link rel="canonical" href="https://decapodlabs.ai/pricing/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/shared/commercial-ui.css?v=20261203-billing-live">
@@ -24,15 +24,15 @@
     <div class="ds-header-left">
       <a href="/" class="ds-brand" aria-label="Decapod Labs home">
         <img class="ds-brand-mark" src="/assets/mascot.png" alt="" width="24" height="24">
-        <span>Decapod</span>
+        <span>Decapod Labs</span>
       </a>
       <span class="ds-header-sep" aria-hidden="true">/</span>
       <nav class="ds-header-nav" aria-label="Primary navigation">
-        <a class="ds-nav-link" href="https://decapodlabs.ai/decapod/">Docs</a>
+        <a class="ds-nav-link" href="/index.html#architecture">Architecture</a>
+        <a class="ds-nav-link" href="/index.html#features">Features</a>
+        <a class="ds-nav-link" href="/products.html">Products</a>
+        <a class="ds-nav-link" href="https://decapodlabs.ai/docs/">Docs</a>
         <a class="ds-nav-link" href="/pricing/index.html" aria-current="page">Pricing</a>
-        <a class="ds-nav-link" href="/admin/index.html">Admin</a>
-        <a class="ds-nav-link" href="/trust/index.html">Trust</a>
-        <a class="ds-nav-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
     </div>
     <div class="ds-header-right">
@@ -56,31 +56,31 @@
     <section class="pricing-hero" aria-labelledby="pricing-hero-heading">
       <div class="pricing-hero-copy">
         <p class="ds-eyebrow">Decapod Cloud</p>
-        <h1 class="pricing-hero-title" id="pricing-hero-heading">Shared repository governance for your team and every agent.</h1>
-        <p class="pricing-hero-lead">Pay once per human contributor on a repository. Coding agents, subagents, concurrent sessions, git worktrees, and enrolled devices are always included at $0 extra cost, with shared organization capacity and predictable billing.</p>
+        <h1 class="pricing-hero-title" id="pricing-hero-heading">Simple pricing for teams building with coding agents.</h1>
+        <p class="pricing-hero-lead">Decapod Cloud provides shared repository governance and hosted team coordination for $50/month or $552/year per contributor, per repository. Coding agents, subagents, worktrees, sessions, and devices incur no additional subscription fees.</p>
         <ul class="pricing-value-points">
-          <li><strong>Unlimited AI agents, $0 extra agent seats:</strong> Connect Claude, Codex, Gemini, parallel worktrees/subagents, or enrolled devices with zero per-agent seat tax.</li>
-          <li><strong>Durable multi-agent custody, not continuous rework:</strong> Shared repository custody, living specs, and commit-bound receipts prevent collisions and state drift across sessions.</li>
-          <li><strong>Shared capacity and predictable billing:</strong> Each $50/month contributor-repository subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume to your organization's shared capacity. Additional capacity is available as your needs grow. Paid overages are disabled by default.</li>
-          <li><strong>Decapod Local stays $0 forever:</strong> Full solo CLI workflow remains completely free with no signup; Cloud charges only when teams share durable custody ($50/mo or $552/yr).</li>
+          <li><strong>Shared organization capacity:</strong> Each $50/month contributor-repository subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume pooled across your enrolled repositories.</li>
+          <li><strong>Flexible scaling:</strong> Set different contributor counts per repository during setup, and purchase additional capacity independently as your needs grow.</li>
+          <li><strong>Predictable billing:</strong> Paid overages are disabled by default, so usage never creates unexpected charges.</li>
         </ul>
         <div class="pricing-hero-actions">
           <button type="button" class="ds-btn ds-btn-secondary ds-btn-lg" id="cloud-pay-cta">Sign in with GitHub <span aria-hidden="true">→</span></button>
+          <a class="ds-link-btn" href="#configurator">Estimate plan &amp; capacity ↓</a>
         </div>
       </div>
 
       <aside class="ds-card local-compact-card" aria-labelledby="local-heading">
         <div class="local-card-top">
           <div>
-            <p class="local-kicker">Solo local-first CLI</p>
+            <p class="local-kicker">Open source CLI</p>
             <h2 class="ds-section-title" id="local-heading">Decapod Local</h2>
           </div>
-          <span class="ds-badge">Free forever</span>
+          <span class="local-price-label">Free forever</span>
         </div>
-        <p class="local-copy">Full SQLite governance kernel with isolated git worktrees and validation gates on your own machine, with no account required and no artificial limits.</p>
+        <p class="local-copy">Decapod Local is free and open source. Run the full governance kernel locally inside any Git repository with no account required.</p>
         <div class="local-card-footer">
           <code class="ds-mono local-cmd">decapod init</code>
-          <a class="ds-link-btn" href="https://decapodlabs.ai/decapod/quickstart.html">Quickstart ↗</a>
+          <a class="ds-link-btn" href="https://decapodlabs.ai/docs/">Get started ↗</a>
         </div>
       </aside>
     </section>
@@ -88,12 +88,12 @@
     <section class="ds-card cloud-config-card" id="configurator" aria-labelledby="configurator-heading">
       <div class="cloud-config-header">
         <div>
-          <h2 class="ds-section-title" id="configurator-heading">Configure repositories &amp; contributors</h2>
-          <p class="ds-subtitle">Each assignment grants one human contributor access to one subscribed repository. Start with 1 repository and 1 contributor at $50/month ($552/year).</p>
+          <h2 class="ds-section-title" id="configurator-heading">Estimate your subscription and shared capacity</h2>
+          <p class="ds-subtitle">See your estimated cost and total pooled organization capacity side by side. You can assign uneven contributor counts across repositories after signing in.</p>
         </div>
-        <div class="billing-segmented" role="group" aria-label="Billing cadence">
+        <div class="billing-segmented" role="group" aria-label="Billing interval">
           <button type="button" class="billing-seg-btn is-selected" data-billing="month" aria-pressed="true">Monthly · $50</button>
-          <button type="button" class="billing-seg-btn" data-billing="year" aria-pressed="false" aria-expanded="false">Annual · $552 <span class="seg-save-tag">-8%</span></button>
+          <button type="button" class="billing-seg-btn" data-billing="year" aria-pressed="false" aria-expanded="false">Annual · $552 (Save 8%)</button>
         </div>
       </div>
 
@@ -106,15 +106,15 @@
                 <label class="sr-only" for="repo-count-number">Exact repository count</label>
                 <input id="repo-count-number" class="ds-input ds-tabular slider-number-input" type="number" min="1" max="10" step="1" value="1" inputmode="numeric">
                 <output class="slider-output ds-tabular sr-only" id="repo-count-value" for="repo-count">1</output>
-                <span class="ds-badge ds-tabular" id="repo-discount">+0%</span>
+                <span class="discount-inline ds-tabular" id="repo-discount">0% off</span>
               </div>
             </div>
             <input id="repo-count" class="ds-range" type="range" min="1" max="10" step="1" value="1" aria-describedby="repo-tiers">
-            <div class="tier-scale ds-tabular" id="repo-tiers" aria-label="Repository volume tiers">
-              <span>1–2 repos (0%)</span>
-              <span class="tier-stop" data-repo-threshold="3">3+ repos (+2%)</span>
-              <span class="tier-stop" data-repo-threshold="6">6+ repos (+4%)</span>
-              <span class="tier-stop" data-repo-threshold="10">10+ repos (+6%)</span>
+            <div class="tier-scale ds-tabular" id="repo-tiers" aria-label="Repository volume discounts">
+              <span>1-2 repos</span>
+              <span class="tier-stop" data-repo-threshold="3">3+ (2% off)</span>
+              <span class="tier-stop" data-repo-threshold="6">6+ (4% off)</span>
+              <span class="tier-stop" data-repo-threshold="10">10+ (6% off)</span>
             </div>
           </div>
 
@@ -125,33 +125,37 @@
                 <label class="sr-only" for="seat-count-number">Exact contributors per repository</label>
                 <input id="seat-count-number" class="ds-input ds-tabular slider-number-input" type="number" min="1" max="25" step="1" value="1" inputmode="numeric">
                 <output class="slider-output ds-tabular sr-only" id="seat-count-value" for="seat-count">1</output>
-                <span class="ds-badge ds-tabular" id="contributor-discount">+0%</span>
+                <span class="discount-inline ds-tabular" id="contributor-discount">0% off</span>
               </div>
             </div>
             <input id="seat-count" class="ds-range" type="range" min="1" max="25" step="1" value="1" aria-describedby="contributor-tiers">
-            <div class="tier-scale ds-tabular" id="contributor-tiers" aria-label="Distinct human volume tiers">
-              <span>1–4 people (0%)</span>
-              <span class="tier-stop" data-contributor-threshold="5">5+ people (+2%)</span>
-              <span class="tier-stop" data-contributor-threshold="10">10+ people (+4%)</span>
-              <span class="tier-stop" data-contributor-threshold="20">20+ people (+6%)</span>
+            <div class="tier-scale ds-tabular" id="contributor-tiers" aria-label="Contributor volume discounts">
+              <span>1-4 contributors</span>
+              <span class="tier-stop" data-contributor-threshold="5">5+ (2% off)</span>
+              <span class="tier-stop" data-contributor-threshold="10">10+ (4% off)</span>
+              <span class="tier-stop" data-contributor-threshold="20">20+ (6% off)</span>
             </div>
           </div>
 
-          <div class="tier-summary-bar">
-            <div>
-              <span class="tier-summary-label">Illustrative volume tier</span>
-              <p class="tier-summary-note">Distinct-human discounts count verified assigned contributors only; unassigned seats, pending invitations, and unbound reservations never qualify before server verification.</p>
+          <div class="discount-summary-card">
+            <div class="discount-summary-row">
+              <span class="discount-summary-label">Discounts applied</span>
+              <strong class="discount-summary-pct ds-tabular" id="combined-discount">0%</strong>
             </div>
-            <strong class="tier-summary-pct ds-tabular" id="combined-discount">0%</strong>
+            <p class="discount-summary-note" id="discount-summary-copy">Volume discounts start at 3 repositories or 5 contributors and combine with 8% annual billing savings up to 20% off.</p>
+            <div class="annual-breakdown" id="annual-savings" hidden role="status" aria-label="Annual savings breakdown">
+              <div class="annual-breakdown-items ds-tabular">
+                <span>Annual: <strong>8%</strong></span>
+                <span>+ Volume: <strong id="annual-volume">0%</strong></span>
+                <span>= Total savings: <strong id="annual-discount">8%</strong></span>
+              </div>
+              <button type="button" class="ds-link-btn" id="annual-dismiss" aria-label="Hide annual breakdown">Hide</button>
+            </div>
           </div>
 
-          <div class="annual-breakdown" id="annual-savings" hidden role="status" aria-label="Annual savings breakdown">
-            <div class="annual-breakdown-items ds-tabular">
-              <span>Annual commitment: <strong>8%</strong></span>
-              <span>+ Volume: <strong id="annual-volume">0%</strong></span>
-              <span>= Effective standard discount (20% cap): <strong id="annual-discount">8%</strong></span>
-            </div>
-            <button type="button" class="ds-link-btn" id="annual-dismiss" aria-label="Dismiss annual breakdown">Hide</button>
+          <div class="per-sub-note">
+            <p><strong>Per-subscription capacity:</strong> 400 MiB retained storage, 4 GiB monthly data transfer, 400,000 monthly write operations, and 800 MiB monthly write volume.</p>
+            <p>Need more than 10 repositories or custom terms? <a class="ds-link-btn" href="https://github.com/DecapodLabs/decapod/issues/new?title=Decapod+Cloud+Custom+Plan" target="_blank" rel="noopener noreferrer">Contact sales ↗</a></p>
           </div>
         </div>
 
@@ -159,7 +163,7 @@
           <div class="estimate-card">
             <div class="estimate-header">
               <span class="estimate-eyebrow">Estimated subscription</span>
-              <span class="ds-badge ds-badge-accent ds-tabular" id="estimate-unit-rate">$50 / seat / mo</span>
+              <span class="estimate-rate ds-tabular" id="estimate-unit-rate">$50 / contributor / mo</span>
             </div>
 
             <div class="estimate-amount-row">
@@ -168,26 +172,44 @@
             </div>
             <p class="estimate-formula ds-tabular" id="assignment-formula">1 repository × 1 contributor</p>
 
+            <div class="capacity-panel" aria-labelledby="capacity-panel-heading">
+              <div class="capacity-panel-header">
+                <h3 class="capacity-panel-title" id="capacity-panel-heading">Included shared organization capacity</h3>
+                <span class="capacity-panel-sub">Pooled across enrolled repos</span>
+              </div>
+              <div class="capacity-grid ds-tabular">
+                <div class="capacity-metric">
+                  <span class="capacity-metric-label">Retained storage</span>
+                  <strong class="capacity-metric-value" id="capacity-storage">400 MiB</strong>
+                </div>
+                <div class="capacity-metric">
+                  <span class="capacity-metric-label">Monthly transfer</span>
+                  <strong class="capacity-metric-value" id="capacity-transfer">4 GiB</strong>
+                </div>
+                <div class="capacity-metric">
+                  <span class="capacity-metric-label">Monthly writes</span>
+                  <strong class="capacity-metric-value" id="capacity-writes">400,000</strong>
+                </div>
+                <div class="capacity-metric">
+                  <span class="capacity-metric-label">Monthly write volume</span>
+                  <strong class="capacity-metric-value" id="capacity-write-volume">800 MiB</strong>
+                </div>
+              </div>
+              <p class="capacity-panel-note">Additional capacity can be purchased independently. Paid overages are disabled by default.</p>
+            </div>
+
             <dl class="ds-dl estimate-dl ds-tabular">
               <div>
-                <dt>Purchased seat units</dt>
-                <dd><span id="assignment-count">1</span> assignment</dd>
+                <dt>Contributor subscriptions</dt>
+                <dd><span id="assignment-count">1</span></dd>
               </div>
               <div>
-                <dt>Coding agents &amp; worktrees</dt>
-                <dd>$0 (unlimited)</dd>
+                <dt>Agents, worktrees &amp; devices</dt>
+                <dd>Included ($0)</dd>
               </div>
               <div>
-                <dt>Base list price</dt>
-                <dd id="estimate-list-rate">$50 / seat / month</dd>
-              </div>
-              <div>
-                <dt>Included resources</dt>
-                <dd>400 MiB storage, 4 GiB transfer, 400,000 writes, 800 MiB write volume / mo per subscription</dd>
-              </div>
-              <div>
-                <dt>Paid resource overages</dt>
-                <dd>Disabled by default ($0)</dd>
+                <dt>Standard rate</dt>
+                <dd id="estimate-list-rate">$50 / contributor / month</dd>
               </div>
             </dl>
 
@@ -196,60 +218,30 @@
               <p class="ds-hint" id="pricing-availability-note" role="status">Connecting to Decapod Cloud status…</p>
             </div>
 
-            <p class="estimate-disclaimer" id="cloud-fineprint">Next: sign in with GitHub and verify your repository slugs. No charge happens during sign-in or quote calculation; you review the final server quote before Stripe Checkout. Applicable taxes are calculated at Checkout.</p>
+            <p class="estimate-disclaimer" id="cloud-fineprint">Sign in with GitHub to select repositories, set contributor counts per repository, and review your final total in Stripe Checkout. No charge occurs during sign-in. Applicable taxes are calculated at Checkout.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="ds-card outcome-diagram-card" aria-labelledby="workflow-heading">
-      <div class="outcome-header">
-        <div>
-          <p class="ds-eyebrow">What happens next</p>
-          <h2 class="ds-section-title" id="workflow-heading">Three steps from sign-in to resumed agent work</h2>
-        </div>
-        <a class="ds-nav-link" href="https://github.com/DecapodLabs/decapod/issues/new?title=Decapod+Cloud+Custom+Plan" target="_blank" rel="noopener noreferrer">Need &gt;10 repos or custom terms? Contact sales ↗</a>
-      </div>
-
-      <div class="workflow-grid" aria-label="Decapod Cloud workflow diagram">
-        <div class="workflow-node">
-          <span class="workflow-step ds-mono">01 · SIGN IN &amp; VERIFY</span>
-          <h3>Bind your GitHub org &amp; repo</h3>
-          <p>Confirm your organization repository once. One organization per subscription; adjust uneven seat counts per repo before paying.</p>
-        </div>
-        <div class="workflow-arrow" aria-hidden="true">→</div>
-        <div class="workflow-node">
-          <span class="workflow-step ds-mono">02 · AUTHORITATIVE QUOTE</span>
-          <h3>Review exact terms in Stripe</h3>
-          <p>See verified repository capacities, recurring or upfront totals, and confirm explicitly in Stripe Checkout.</p>
-        </div>
-        <div class="workflow-arrow" aria-hidden="true">→</div>
-        <div class="workflow-node">
-          <span class="workflow-step ds-mono">03 · RESUME WORK</span>
-          <h3>Shared custody across terminals</h3>
-          <p>Your CLI resumes directly on the verified repository with living specs, exact-revision proof, and $0 overage protection.</p>
-        </div>
-      </div>
-    </section>
-
     <section class="pricing-faq-section" aria-labelledby="faq-heading">
-      <h2 class="ds-section-title" id="faq-heading" style="margin-bottom:12px">Billing &amp; resource disclosures</h2>
+      <h2 class="ds-section-title" id="faq-heading" style="margin-bottom:12px">Frequently asked questions</h2>
       <div class="faq-stack">
         <details class="ds-disclosure">
-          <summary>How is a seat defined in Decapod Cloud?</summary>
-          <div class="ds-disclosure-body">A billable seat is one human contributor assignment to one subscribed repository. Coding agents, subagents, concurrent CLI sessions, git worktrees, and enrolled devices do not consume extra seats.</div>
+          <summary>What counts as a paid contributor?</summary>
+          <div class="ds-disclosure-body">Each subscription covers one human contributor on one enrolled repository. Coding agents, subagents, concurrent sessions, git worktrees, and devices do not require additional subscriptions.</div>
         </details>
         <details class="ds-disclosure">
-          <summary>How do monthly and annual billing differ?</summary>
-          <div class="ds-disclosure-body">Monthly billing lists at $50 per seat per month. Annual billing lists at $552 per seat per year billed upfront (an 8% term concession off $600), stacking with repository and distinct-human volume discounts up to 20% combined standard cap.</div>
+          <summary>How does shared organization capacity work?</summary>
+          <div class="ds-disclosure-body">Every contributor-repository subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume to your organization's shared capacity pool across all enrolled repositories. Additional capacity can be purchased independently at any time. Paid overages are disabled by default, so reaching a limit pauses writes rather than creating automatic charges.</div>
         </details>
         <details class="ds-disclosure">
-          <summary>Can a subscription cover multiple repositories with different seat counts?</summary>
-          <div class="ds-disclosure-body">Yes. After signing in with GitHub, you verify each repository under your organization and set exact per-repository seat counts (whether equal or uneven) before the server produces the authoritative Stripe quote.</div>
+          <summary>Can different repositories have different contributor counts?</summary>
+          <div class="ds-disclosure-body">Yes. After signing in with GitHub, you select the repositories in your organization and set the exact contributor count for each repository before reviewing your final total in Stripe Checkout.</div>
         </details>
         <details class="ds-disclosure">
-          <summary>What resource allowances and overage protections are included?</summary>
-          <div class="ds-disclosure-body">Each $50/month contributor-repository subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume to your organization's shared capacity. Additional capacity is available as your needs grow. Paid overages are disabled by default: usage above your configured limits is throttled or blocked, and Admin threshold alerts notify your team early without authorizing automatic charges.</div>
+          <summary>How do annual and volume discounts work?</summary>
+          <div class="ds-disclosure-body">Annual billing is $552 per contributor per repository per year (an 8% discount compared to $50/month). Volume discounts start automatically at 3 repositories or 5 contributors and combine with annual billing up to 20% off.</div>
         </details>
       </div>
     </section>
@@ -261,10 +253,10 @@
   <div class="ds-footer-inner">
     <span>© 2026 Decapod Labs</span>
     <div class="ds-footer-links">
-      <a href="https://decapodlabs.ai/decapod/">Docs</a>
-      <a href="/proof.html">Evaluation</a>
+      <a href="/products.html">Products</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
       <a href="/pricing/index.html">Pricing</a>
-      <a href="/signup/index.html">Signup</a>
+      <a href="/signup/index.html">Sign in</a>
       <a href="/admin/index.html">Admin</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>
       <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
