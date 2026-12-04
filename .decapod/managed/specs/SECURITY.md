@@ -1,5 +1,10 @@
 # Security
 
+## Read-Only Cockpit & 23-File Provenance Boundary (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
+
+- **Read-Only Cockpit Presentation (`admin/cockpit-ui.js`, `admin/cockpit-ui.css`):** The embedded Cockpit tab under `/cloud/admin/` is read-only static presentation gated behind PKCE sign-in and server-authorized organization/repository context; it introduces zero third-party scripts, zero em-dashes, and zero confidential commercial disclosures.
+- **23-File Manifest Integrity & Owner Metrics Gating:** All 23 published assets are copied verbatim from clean `DecapodLabs/propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`source_clean: true`) and pinned by SHA-256 in `cloud-app-manifest.json`. `/metrics/` remains strictly backend owner-authorized with zero provider credentials embedded in published assets.
+
 ## Customer Transition Safety, Headers & Confidentiality (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
 
 - **Fail-Closed Post-Drop & Degraded States:** `classifyCustomerTransition` in `cloud-flow.js`, paired with `signup/signup.js` and `admin/admin.js`, never treats an unconfirmed network drop (`unknown_outcome`) or maintenance/rate-limit failure as authorized success and blocks duplicate submissions (`reconcileRequired`) until server state is reconciled.

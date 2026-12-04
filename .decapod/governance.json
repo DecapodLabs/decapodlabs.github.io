@@ -194,6 +194,11 @@
       "id": "chk:spec-interfaces",
       "summary": "Update INTERFACES.md for 23-file 20261204-cockpit-admin-ux bundle",
       "input_digest": "sha256:3a1875b0f273835e2f6a085b1e4d76cdb62bc53f0fa17459997a70429caa27ff"
+    },
+    {
+      "id": "chk:spec-security",
+      "summary": "Update SECURITY.md for 23-file 20261204-cockpit-admin-ux bundle",
+      "input_digest": "sha256:276f2d70272541c4da4e792940ad39d2b9bd1a501784440fe9cd889a0280d7ec"
     }
   ],
   "intents": {
