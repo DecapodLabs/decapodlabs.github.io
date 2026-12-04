@@ -107,6 +107,11 @@
       "id": "refresh--decapod-managed-specs-ARCHITECTURE-md",
       "summary": "Refresh generated projection for .decapod/managed/specs/ARCHITECTURE.md",
       "input_digest": "sha256:1f954704ae71de04197d593067edfb8945886c4d424a3eacf2c56a35dcdca666"
+    },
+    {
+      "id": "refresh--decapod-managed-specs-INTENT-md",
+      "summary": "Refresh generated projection for .decapod/managed/specs/INTENT.md",
+      "input_digest": "sha256:dabfc21a84aa80124b95699693f0b3f6f601966d5a94e175e55456dc881ff384"
     }
   ],
   "intents": {
