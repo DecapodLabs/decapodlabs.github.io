@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1e86f0c539b487a5937e521611efc8c136149852",
+    "accepted_commit": "015db6ea9aaa81af3a995ea13725ec450bf3493c",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,100 +31,156 @@
     }
   },
   "change": {
-    "id": "change_01M90A8M9C4TGKKB03SPR0S22H",
-    "base_commit": "1e86f0c539b487a5937e521611efc8c136149852",
+    "id": "change_01M90CEZ5YN6RXGR5G7WEHXVGF",
+    "base_commit": "015db6ea9aaa81af3a995ea13725ec450bf3493c",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "admin-browser-publication-provenance": {
+      "statement": "The public site publishes precisely the verified Cloud browser presentation inventory from the accepted release.",
+      "falsifier": "A public file or release differs from the manifest, changes the inventory, or includes private service material.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/publication_provenance_test.ts"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "thesis-four-founder-essays",
-      "summary": "Restore the four founder essays to the Thesis grid",
-      "input_digest": "sha256:b47fcba8a72a493aee4eeb9bcdb4d9fee06682338ec967877788535c3fac2e9c"
+      "id": "admin-browser-published-1",
+      "summary": "Publish the Cloud browser release in cloud-app-manifest.json",
+      "input_digest": "sha256:980aa79c916c4c492fd8396cfa4b86a95608c74ce1334accc122caa264a49d4d"
     },
     {
-      "id": "thesis-homepage-fragment",
-      "summary": "Preserve the homepage Thesis link",
-      "input_digest": "sha256:3361b9d87712956cd9e44717d17975a4e6944b204feaee4015ab615385484331"
+      "id": "admin-browser-published-2",
+      "summary": "Publish the Cloud browser release in 404.html",
+      "input_digest": "sha256:e6dae663911598301863ca03d7864c97a17659b251f40f3dcd92d52782de06ff"
     },
     {
-      "id": "thesis-publication-regression",
-      "summary": "Verify the Thesis order and homepage route",
-      "input_digest": "sha256:167542a7b1008c80d29c4b734d98abfd834fec8668d46237212fada7ba9ebd4c"
+      "id": "admin-browser-published-3",
+      "summary": "Publish the Cloud browser release in admin/index.html",
+      "input_digest": "sha256:61a5e3f2fd7834e18ee831c83b17a5b13345d6da3e58d39693902c8c5747f5ac"
     },
     {
-      "id": "thesis-site-interface",
-      "summary": "Document the restored Thesis route",
-      "input_digest": "sha256:38b9bbcbc2a2709e7cd58c41dfaf3e604f0615f1aba7d5c680b82864ef9df59f"
+      "id": "admin-browser-published-4",
+      "summary": "Publish the Cloud browser release in cloud-flow.js",
+      "input_digest": "sha256:6cd12aa0243f43cb9704e09cb59111936805ca6ad2a93fa0f54fd39bc4a01ca5"
     },
     {
-      "id": "thesis-projection-.manifest.json",
-      "summary": "Refresh Thesis guidance in .manifest.json",
-      "input_digest": "sha256:20c616accfe27a3289b18f6cedf85bb00544f7e2d210254dd2820584297215a7"
+      "id": "admin-browser-published-5",
+      "summary": "Publish the Cloud browser release in cloud/admin/index.html",
+      "input_digest": "sha256:6a55a76b0ef5f92fe3a861a3af9a4e05a728c984c8bf8e3c3d62b82306c1b3f0"
     },
     {
-      "id": "thesis-projection-ARCHITECTURE.md",
-      "summary": "Refresh Thesis guidance in ARCHITECTURE.md",
-      "input_digest": "sha256:40c8a2af64ac062100f5d5ef0fa2eb9122d134ffc855ca6040300b884e3dbab5"
+      "id": "admin-browser-published-6",
+      "summary": "Publish the Cloud browser release in cloud/index.html",
+      "input_digest": "sha256:cb0b7f1a2795cabaa2d28fdf71bb4219856aae370784a98e536f2019c4243fe9"
     },
     {
-      "id": "thesis-projection-INTENT.md",
-      "summary": "Refresh Thesis guidance in INTENT.md",
-      "input_digest": "sha256:5c50df0fad5a43915dc87504443e18e0ae33104cf201c9d5e6196ac61d70b449"
+      "id": "admin-browser-published-7",
+      "summary": "Publish the Cloud browser release in metrics/index.html",
+      "input_digest": "sha256:553073a21342b1f6b68f28624aa8f32cc5513dd1838f782b3d7a54be9522d283"
     },
     {
-      "id": "thesis-projection-INTERFACES.md",
-      "summary": "Refresh Thesis guidance in INTERFACES.md",
-      "input_digest": "sha256:4a46f36eb9b5d5a7703f0f6f575d16ffc210572ab6d013bcd270502607c97afb"
+      "id": "admin-browser-published-8",
+      "summary": "Publish the Cloud browser release in pricing.html",
+      "input_digest": "sha256:cbf0c9cfb6c8927c9b07207ba805020487b827df07cf905e771b1fff97f2b5a9"
     },
     {
-      "id": "thesis-projection-OPERATIONS.md",
-      "summary": "Refresh Thesis guidance in OPERATIONS.md",
-      "input_digest": "sha256:99a18c06c2d34b90e24036001e8ba396ed0e8cd6e4da74ebb3e8d28473a53ca9"
+      "id": "admin-browser-published-9",
+      "summary": "Publish the Cloud browser release in pricing.js",
+      "input_digest": "sha256:9117286536e8c2831d87f69e08979e2035410e16ce640c0f7b69b3f7582a897a"
     },
     {
-      "id": "thesis-projection-README.md",
-      "summary": "Refresh Thesis guidance in README.md",
-      "input_digest": "sha256:2dea89aeb50b0349d8aca8fd3612d47cab6ae019683411ebb889fa887fe6ec6d"
+      "id": "admin-browser-published-10",
+      "summary": "Publish the Cloud browser release in pricing/index.html",
+      "input_digest": "sha256:3ef296ac478d753d92985f48d579a8249fb14f9dd749acb7f633d1fab234d525"
     },
     {
-      "id": "thesis-projection-SECURITY.md",
-      "summary": "Refresh Thesis guidance in SECURITY.md",
-      "input_digest": "sha256:58d62450f342c711312255ca65537a09af1ee2fb257e7ebe7f454717351cd899"
+      "id": "admin-browser-published-11",
+      "summary": "Publish the Cloud browser release in signup/index.html",
+      "input_digest": "sha256:9274c8dcb0d80707c181b26cc5602091a70a4bc96f5f7c71f04d5b2e8aa6f367"
     },
     {
-      "id": "thesis-projection-SEMANTICS.md",
-      "summary": "Refresh Thesis guidance in SEMANTICS.md",
-      "input_digest": "sha256:c86829c38159bfbf3ecf975df65d0f908877127eefb4b7b57c8b86c7474dd613"
+      "id": "admin-browser-site-verification",
+      "summary": "Bind website provenance to the Cloud browser release",
+      "input_digest": "sha256:480137c737af809b172cc31751567e1a4990fa7902a78807d7e223a799cd5e56"
     },
     {
-      "id": "thesis-projection-VALIDATION.md",
-      "summary": "Refresh Thesis guidance in VALIDATION.md",
-      "input_digest": "sha256:54069df2066433cd1bf6d91af55adfa4f46de897b655b3e030af0f8d2c8d1864"
+      "id": "cloud-usage-site-interface",
+      "summary": "Document the published Cloud onboarding release identity",
+      "input_digest": "sha256:d95efc557f3a988e3d390a06982906ed8f4c4b6e4e2afc62609c195acaa03d7e"
+    },
+    {
+      "id": "cloud-usage-site-validation",
+      "summary": "Document the published Cloud onboarding release verification",
+      "input_digest": "sha256:5c34ead46061ac5d4dd974caabdf693f5886e2abe6959304e0ca3f5b9ac3f30c"
+    },
+    {
+      "id": "admin-browser-site-projection-.manifest.json",
+      "summary": "Refresh Cloud browser publication in .manifest.json",
+      "input_digest": "sha256:c6375085d868f3981d89cbe44f90fc8ad61f19c4ab24ff24b1d4519daba75725"
+    },
+    {
+      "id": "admin-browser-site-projection-ARCHITECTURE.md",
+      "summary": "Refresh Cloud browser publication in ARCHITECTURE.md",
+      "input_digest": "sha256:ed1888e86a3f4a3ef98730ef60a4036be982f7096b450c81154879d2ae280b63"
+    },
+    {
+      "id": "admin-browser-site-projection-INTENT.md",
+      "summary": "Refresh Cloud browser publication in INTENT.md",
+      "input_digest": "sha256:7b34626fd7c3371945ce613de89605a46a836a857e8395f52a644f591bde0705"
+    },
+    {
+      "id": "admin-browser-site-projection-INTERFACES.md",
+      "summary": "Refresh Cloud browser publication in INTERFACES.md",
+      "input_digest": "sha256:22a995690b558ca793b5d787794e538d2077667b4f3f6cee4e9217cf75bd350d"
+    },
+    {
+      "id": "admin-browser-site-projection-OPERATIONS.md",
+      "summary": "Refresh Cloud browser publication in OPERATIONS.md",
+      "input_digest": "sha256:42c91e64cbbb4834e143bd8998e52ca7012918a2672542e7c7f25973c35c0949"
+    },
+    {
+      "id": "admin-browser-site-projection-README.md",
+      "summary": "Refresh Cloud browser publication in README.md",
+      "input_digest": "sha256:7c42f64dc0d439fe85927401a026b68bc21d77fa70b628867e944875e61b6283"
+    },
+    {
+      "id": "admin-browser-site-projection-SECURITY.md",
+      "summary": "Refresh Cloud browser publication in SECURITY.md",
+      "input_digest": "sha256:da48fc9d3e90e184abab8874fc47bc53f9e17be7e921698314be50cb37a2b65f"
+    },
+    {
+      "id": "admin-browser-site-projection-SEMANTICS.md",
+      "summary": "Refresh Cloud browser publication in SEMANTICS.md",
+      "input_digest": "sha256:34aebf9ddf3f9a6751657e7724419619bbdf0bd48182f71e73a23e072a4ac5d2"
+    },
+    {
+      "id": "admin-browser-site-projection-VALIDATION.md",
+      "summary": "Refresh Cloud browser publication in VALIDATION.md",
+      "input_digest": "sha256:48225a3377eb13ecb84d4e5a59601381184a6c844c174a29e1a868b3f7a1019b"
     }
   ],
   "intents": {
-    "intent:change_01M90A8M9C4TGKKB03SPR0S22H": {
+    "intent:change_01M90CEZ5YN6RXGR5G7WEHXVGF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs",
-        "decapod.html",
-        "index.html",
-        "tests/publication_provenance_test.ts"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M90A8M9C4TGKKB03SPR0S22H",
+      "id": "intent:change_01M90CEZ5YN6RXGR5G7WEHXVGF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Restore the four-essay Thesis grid and preserve its original link\n\nDeliver the four founder essays in two desktop rows and preserve the requested homepage fragment after the product page move.",
-      "refined_intent": "Restore the four-essay Thesis grid and preserve its original link\n\nDeliver the four founder essays in two desktop rows and preserve the requested homepage fragment after the product page move.",
+      "raw_intent": "Publish the uniquely versioned Cloud onboarding package\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
+      "refined_intent": "Publish the uniquely versioned Cloud onboarding package\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -137,92 +193,133 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Place the four founder essays in the existing responsive grid with The Economics of Engineering Attention fourth. Keep the paper accessible in Research and honor the original link.",
+      "intent": "Use the existing generated public inventory and the exact accepted release. Keep websites and ports unrelated to this bundle outside the edit.",
       "phases": [],
       "proof_hooks": [
-        "Check the canonical homepage fragment, four essay links and their order, native repository validation, an actual Pages deployment, and the served homepage and product page bytes."
+        "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, contributor entry, Admin paths and every artifact."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the exact static navigation and responsive layout while keeping the current research and publication boundary.",
-          "reviewed_code_fingerprint": "8e550001ca802acf6c84eaccbef6938caa1c5f591fe0e2689161f434116e280e",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "946df08e12726ffdd9ea21634ed64b493c20714157812f0f1102de02e4ca33da",
           "spec_material_hash": "9cffefb0c3b04abe158cf9423d33846a0e6a0dd83508d13cc9bd72c76eacd633"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the exact static navigation and responsive layout while keeping the current research and publication boundary.",
-          "reviewed_code_fingerprint": "8e550001ca802acf6c84eaccbef6938caa1c5f591fe0e2689161f434116e280e",
-          "spec_material_hash": "8ede7f3bfd84654d92dda4d32691b34aea6efdb8b66fe7d6311d4c9f40500ead"
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "946df08e12726ffdd9ea21634ed64b493c20714157812f0f1102de02e4ca33da",
+          "spec_material_hash": "0acca58e83a7064d234a0b353d03036ef758c520f82a87a9509453cf9ceece0e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the exact static navigation and responsive layout while keeping the current research and publication boundary.",
-          "reviewed_code_fingerprint": "8e550001ca802acf6c84eaccbef6938caa1c5f591fe0e2689161f434116e280e",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "946df08e12726ffdd9ea21634ed64b493c20714157812f0f1102de02e4ca33da",
           "spec_material_hash": "eeaf282a74bc9fb1fb07b0c6d2543b214158df5607c7f1a6f1ac03ef7b5ad0a8"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Restore the Thesis essay grid and homepage fragment",
+      "title": "Publish the Cloud onboarding browser release",
       "todo_ids": [
-        "apis_01m90a86b6nv1rzx"
+        "code_01m90cehefxv4ppq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796380919Z"
+      "updated_at": "1796383195Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:03376e6c20977a065b8910bf260139bec34ba98fec0e9eec13956405bba772bc",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:cc85b3f36ef2de16be85cfd2a5b72c688e8d945c311d3e6df2504dbc771514a1",
+      "checks": [
+        {
+          "name": "exact_release_artifact",
+          "status": "passed"
+        },
+        {
+          "name": "same_public_inventory",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M90A8M9C4TGKKB03SPR0S22H",
+            "intent_id": "intent:change_01M90CEZ5YN6RXGR5G7WEHXVGF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M90A8M9C4TGKKB03SPR0S22H",
+            "intent_id": "intent:change_01M90CEZ5YN6RXGR5G7WEHXVGF",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M90CEZ8YJJD79GWKVYJR2XTZ",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M90CEZ5YN6RXGR5G7WEHXVGF",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M90CEZ8YJJD79GWKVYJR2XTZ": {
+            "evidence_only": true,
+            "id": "branch_01M90CEZ8YJJD79GWKVYJR2XTZ",
+            "intent_id": "intent:change_01M90CEZ5YN6RXGR5G7WEHXVGF",
+            "steps": [
+              {
+                "action": "implementation",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "The clean accepted upstream release produced 21 independently verified browser files. Their paths exactly match the current website publication inventory."
+                ],
+                "proof_refs": [
+                  "exact_release_artifact",
+                  "same_public_inventory"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The clean accepted upstream release produced 21 independently verified browser files. Their paths exactly match the current website publication inventory."
+      ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M90A8M9C4TGKKB03SPR0S22H",
-      "modified_files": [],
+      "intent_id": "intent:change_01M90CEZ5YN6RXGR5G7WEHXVGF",
+      "modified_files": [
+        "cloud-app-manifest.json"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs",
-        "decapod.html",
-        "index.html",
-        "tests/publication_provenance_test.ts"
+        "root"
       ],
-      "run_id": "branch_01M90A8MCQP94W4N9K5S5N0KMT",
+      "run_id": "branch_01M90CEZ8YJJD79GWKVYJR2XTZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "apis_01m90a86b6nv1rzx",
+      "task_id": "code_01m90cehefxv4ppq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
