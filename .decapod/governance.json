@@ -62,6 +62,15 @@
         "deno test=11/11",
         "verify-cloud-web-publication.mjs=21/21@6418308f"
       ]
+    },
+    {
+      "id": "chk:step-4",
+      "summary": "Update tests/publication_provenance_test.ts for propodus#469 (6418308f)",
+      "input_digest": "sha256:1a7660c5c225e49645c4ec0986ae8cee481a8be77369f33cf76e80c6371ae15b",
+      "proof_refs": [
+        "deno test=11/11",
+        "verify-cloud-web-publication.mjs=21/21@6418308f"
+      ]
     }
   ],
   "intents": {

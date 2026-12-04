@@ -77,6 +77,13 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(html.includes('admin-expansion-modal') && html.includes('+ Add user') && html.includes('+ Add repository'), `${adminPath} must expose inline + Add user and + Add repository modal controls`);
   }
 
+  const signupJs = await Deno.readTextFile('signup/signup.js');
+  assert(signupJs.includes('updateSignupCapacityDisplay') && signupJs.includes('signup-cap-write-vol') && signupJs.includes('totalCapSeats * 800'), 'signup/signup.js must display the 800 MiB/seat write-volume allowance consistently');
+
+  const adminJs = await Deno.readTextFile('admin/admin.js');
+  assert(adminJs.includes('deltaSeats * 800') && adminJs.includes('MiB write volume'), 'admin/admin.js must display the 800 MiB/seat write-volume allowance in inline expansion modals');
+  assert(adminJs.includes('billing_portal_available === false') && adminJs.includes('External payment portal is not available for this organization.'), 'admin/admin.js must hide and gracefully handle unavailable external billing portal');
+
   for (const removedInternalPath of [
     'docs/asset-compatibility-matrix.md',
     'docs/availability-readiness-slos.md',
