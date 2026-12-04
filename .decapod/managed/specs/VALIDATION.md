@@ -1,5 +1,11 @@
 # Validation
 
+## Cloud Console Polish Verification (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
+
+- **Bundle & Live Publication Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 6418308ff02d9178b0aeeafd6474cacbf4839958` pre-merge and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 6418308ff02d9178b0aeeafd6474cacbf4839958` post-merge (`21/21` verified).
+- **Site & Provenance Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read --allow-net --allow-run --allow-env tests/` verifying all 11 tests including the `800 MiB`/seat write-volume allowance in `signup/signup.js` and `admin/admin.js`, `billing_portal_available === false` gating in `admin/admin.js`, zero em-dashes, and the Commercial Confidentiality gate.
+- **Governed Qualification:** Run plain `decapod validate` on the exact frozen committed HEAD against `origin/main` before opening and merging the PR.
+
 ## Cloud Console UX Overhaul Verification (`propodus#465`, `ce9fea6b`, `20261204-initialization-copy`)
 
 - **Upstream & Live Publication Verification:** Run `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision ce9fea6bb93bfbd78803305442559f9e2b341704` before PR creation and `node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision ce9fea6bb93bfbd78803305442559f9e2b341704` after merge to confirm all `21/21` files match live on `https://decapodlabs.ai`.
@@ -171,7 +177,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df221c7b4983ae41828fa1c26c386663f55732eb504980e0499ff0525def9eb7`
+- Repository signal fingerprint: `3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
