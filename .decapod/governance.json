@@ -220,6 +220,14 @@
       "proof_refs": [
         "deno test=12/12"
       ]
+    },
+    {
+      "id": "chk:refresh-3",
+      "summary": "Refresh attestation in INTENT.md for 20261204-cockpit-admin-ux",
+      "input_digest": "sha256:c3c503473a787175c1ababe329a126fb449bf405dfc1a14402a8875296d98922",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
