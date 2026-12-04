@@ -217,6 +217,11 @@
       "id": "governance-proof-sync",
       "summary": "Record verified bundle provenance, check-site, and Deno test suite evidence in governance.json",
       "input_digest": "sha256:33c96e931a308d94971e99b7654584399769f503f3d6cbcc95ca86ab2046c51a"
+    },
+    {
+      "id": "refresh-manifest",
+      "summary": "Commit refreshed .decapod/managed/.manifest.json",
+      "input_digest": "sha256:7ca872ce7f89f54d9150064e6e5f5e8469355a712f6c8d6e141cf85af6ec485d"
     }
   ],
   "intents": {
