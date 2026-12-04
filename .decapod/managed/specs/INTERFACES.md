@@ -220,7 +220,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f6f8e9c2530d5b78a17543b8514a2b98c803506ed6a0bf5f5a7ba10382e86f9`
+- Repository signal fingerprint: `434b8d44a9a49a8a89c45ddaebbf9032076a7194df05c7764180efb0dd12c0bb`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -290,3 +290,7 @@ The homepage Thesis fragment opens the Decapod product Thesis. Its four founder 
 ## Cloud onboarding browser release
 
 Signup and both Admin routes use one verified browser release and its digest manifest.
+
+## Signed-in Cloud Console entry
+
+The bare Cloud entry opens the Console when it recognizes an existing verified browser session. Explicit onboarding links retain their destination. The Cloud routes share a digest-bound browser release.

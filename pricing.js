@@ -7,7 +7,7 @@
   const flow = typeof DecapodCloudFlow !== "undefined" ? DecapodCloudFlow : null;
   if (!cloudBtn) return;
 
-  const PRICING_ASSET_RELEASE = "20261204-darkmatter-v2-console";
+  const PRICING_ASSET_RELEASE = "20261204-cloud-entry-scope";
   const PRICING_META_KEY = "decapod:pricing-meta";
   const ALLOWLISTED_RECOVERY_ERRORS = Object.freeze([
     "stale_quote",
@@ -53,6 +53,10 @@
   let discoveryRetryAfterSec = null;
   let discoveryEpoch = 0;
   let navInFlight = false;
+
+  const openExistingConsole = typeof location !== "undefined" &&
+    (location.pathname === "/cloud/" || location.pathname === "/cloud/index.html") &&
+    !location.search && !location.hash;
 
   const coherence = hasCompatibleFlow(flow)
     ? flow.checkPageCoherence({
@@ -360,6 +364,10 @@
       discoveryRetryAfterSec = null;
       activeProfile = profile;
       writePricingMeta(profile);
+      if (openExistingConsole && !navInFlight && readExistingSession(profile.projectOrigin)) {
+        location.replace("/cloud/admin/");
+        return profile;
+      }
       syncActionButtons();
       renderRepoBanner();
       return profile;
