@@ -124,6 +124,14 @@
       "proof_refs": [
         "deno test=11/11"
       ]
+    },
+    {
+      "id": "chk:refresh-4",
+      "summary": "Refresh attestation in INTERFACES.md for propodus@3369faef",
+      "input_digest": "sha256:7f3600305618ace7fbbde51f08b9d26f8220efc1c4b7461b530db9d3f84bc5db",
+      "proof_refs": [
+        "deno test=11/11"
+      ]
     }
   ],
   "intents": {
