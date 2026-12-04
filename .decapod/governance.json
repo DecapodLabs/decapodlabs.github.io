@@ -59,6 +59,14 @@
       "proof_refs": [
         "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ]
+    },
+    {
+      "id": "chk:bundle-4",
+      "summary": "Sync cloud-app-manifest.json from propodus@3369faef (#477/#478)",
+      "input_digest": "sha256:3c5855112b4a2b28667e07ffce2d8cd4e4098ce283cdd76a60048638910f973b",
+      "proof_refs": [
+        "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
+      ]
     }
   ],
   "intents": {
