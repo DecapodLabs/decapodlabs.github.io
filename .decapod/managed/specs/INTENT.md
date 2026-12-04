@@ -1,5 +1,10 @@
 # Intent
 
+## Darkmatter v3.1 Cloud Manifold Normalization Fix (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
+
+Publish the updated 23-file `20261204-cloud-entry-scope` Cloud Web bundle built cleanly from merged `DecapodLabs/propodus@9044f2d2f322468eee9271a75f79d8492b5b4fcb` (`propodus#507`, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
+- **Manifold Normalization Fix (`admin/admin.js`):** Extract and wire `normalizeCloudManifoldPayloadPure` so live `manifold.overview.v1` and `manifold.revision_delta.v1` payloads render all active repository components, full 40-character revision SHAs, revision delta status and metadata, short-SHA scrubbing, and `spec_citations` / `exported_contracts` lineage forwarding inside Darkmatter v3.1.
+
 ## Darkmatter v3.1 System Manifold Cloud Observatory (`20261204-cloud-entry-scope`, `propodus@933412bd`)
 
 Publish the updated 23-file `20261204-cloud-entry-scope` Cloud Web bundle built cleanly from merged `DecapodLabs/propodus@933412bdbd23dd095697f94a6e41e1531a4ab983` (`propodus#506` / Migration `094`, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
@@ -200,7 +205,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6`
+- Repository signal fingerprint: `5fdc78d99e249e44ac4ae722c836551d4daa6989c99c50b09327e0840a9d4d81`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

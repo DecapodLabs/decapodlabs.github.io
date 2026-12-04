@@ -1,5 +1,9 @@
 # Architecture
 
+## Darkmatter v3.1 Manifold Normalization Update (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
+
+`cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@9044f2d2f322468eee9271a75f79d8492b5b4fcb` (`asset_release: "20261204-cloud-entry-scope"`, `source_clean: true`), updating `admin/admin.js` with `normalizeCloudManifoldPayloadPure` so live `manifold.overview.v1` and `manifold.revision_delta.v1` structural projections normalize active components, full 40-character SHAs, delta status/metadata, short-SHA scrubbing, and `spec_citations`/`exported_contracts` lineage entries without changing the static GitHub Pages presentation boundary.
+
 ## Darkmatter v3.1 System Manifold Distribution (`20261204-cloud-entry-scope`, `propodus@933412bd`)
 
 `cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@933412bdbd23dd095697f94a6e41e1531a4ab983` (`asset_release: "20261204-cloud-entry-scope"`, `source_clean: true`), upgrading `admin/darkmatter-ui.js` and `admin/darkmatter-ui.css` to the Darkmatter v3.1 `System Manifold` observatory (`renderManifoldLens`, `renderManifoldAssemblyView`, component and collision inspector panels) and updating `admin/admin.js` (`normalizeCloudManifoldPayload`, `fetchManifold`, `fetchManifoldLineage`) to request structural projections via authenticated `POST /repo-structural-projection` calls while preserving the static presentation boundary on GitHub Pages.
@@ -187,7 +191,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6`
+- Repository signal fingerprint: `5fdc78d99e249e44ac4ae722c836551d4daa6989c99c50b09327e0840a9d4d81`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

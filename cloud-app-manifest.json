@@ -3,7 +3,7 @@
   "product": "decapod-cloud-web",
   "asset_release": "20261204-cloud-entry-scope",
   "contract_version": 1,
-  "source_revision": "933412bdbd23dd095697f94a6e41e1531a4ab983",
+  "source_revision": "9044f2d2f322468eee9271a75f79d8492b5b4fcb",
   "source_clean": true,
   "files": {
     "cloud-flow.js": "125ddd8ea252ccf7a4a580715fd93953c92ec8df968cbb99f5364e119d97e024",
@@ -22,7 +22,7 @@
     "cloud/admin/index.html": "3e3cc77c6f06c814a4ea6cf0221984a2900b59cdf17e69e4250ded72fef83099",
     "admin/index.html": "3e3cc77c6f06c814a4ea6cf0221984a2900b59cdf17e69e4250ded72fef83099",
     "admin/admin.css": "a1fb93242c6f3ccdba21debf200bfaf54f2787eb13e8c10ca45147029a022270",
-    "admin/admin.js": "a48c840348165283398afade39b89093014a00d21a41034b25aaa7c1eca5abdf",
+    "admin/admin.js": "ad157f4981d32e839721a3bf6b7e780c1652196ccd8dd4d036df9fec99a6e73b",
     "admin/darkmatter-ui.css": "5295851912da18012c9ff3f96f78900bed890af434daa5145bbd36e3e7f06731",
     "admin/darkmatter-ui.js": "1788d5796d53d689563dacb75bbb70130362816d5014b0d0d6f9fb5fa151cae0",
     "metrics/index.html": "28ff1d5ff369a6041a5bd0ede2ef4fe9db0cc1524945ec06d454730efbba3d07",

@@ -1,5 +1,10 @@
 # Interfaces
 
+## Darkmatter v3.1 Manifold Normalization Interfaces (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
+
+- **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`)**: `normalizeCloudManifoldPayload` delegates to `normalizeCloudManifoldPayloadPure` to adapt `manifold.overview.v1` and `manifold.revision_delta.v1` responses from `POST /repo-structural-projection`, preserving active components, full 40-character revision SHAs, delta status/metadata, short-SHA scrubbing, and `spec_citations`/`exported_contracts` lineage forwarding.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261204-cloud-entry-scope"`, `source_revision: "9044f2d2f322468eee9271a75f79d8492b5b4fcb"`, `source_clean: true`, and exact SHA-256 digests for all 23 files (including updated `admin/admin.js` digest `ad157f4981d3...`).
+
 ## Darkmatter v3.1 System Manifold Interfaces (`20261204-cloud-entry-scope`, `propodus@933412bd`)
 
 - **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-ui.css`)**: Exposes the Darkmatter v3.1 `System Manifold` view (`renderManifoldLens`, `renderManifoldAssemblyView`, `renderManifoldComponentInspectorBody`, `renderManifoldCollisionInspectorBody`) fed by `fetchManifold`, `fetchManifoldLineage`, and `normalizeCloudManifoldPayload` calling `POST /repo-structural-projection` with `cache: "no-store"` under authenticated GitHub PKCE sessions.
@@ -232,7 +237,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6`
+- Repository signal fingerprint: `5fdc78d99e249e44ac4ae722c836551d4daa6989c99c50b09327e0840a9d4d81`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
