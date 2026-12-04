@@ -9,9 +9,9 @@ const queries = {
   overview: ['Overview', 'Traffic, capacity and database health.'],
   edge: ['Cloudflare', 'Requests, errors and data transfer at the edge.'],
   database: ['Supabase', 'Postgres capacity, connections and host diagnostics.'],
-  tenant: ['Tenant databases', 'Read-only size and activity across customer databases.'],
+  tenant: ['Tenant databases', 'Dedicated tenant databases and active shared organizations.'],
 };
-const state = { view: 'overview', hours: 24, token: '', databases: [], tenant: '', response: null, epoch: 0 };
+const state = { view: 'overview', hours: 24, token: '', databases: [], tenant: '', filter: '', response: null, epoch: 0 };
 const number = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
 const raw = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 const stamp = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -91,7 +91,7 @@ byId('signout').addEventListener('click', async () => {
 function signOut(message = '') {
   sessionStorage.removeItem(SESSION);
   sessionStorage.removeItem(FLOW);
-  Object.assign(state, { token: '', databases: [], tenant: '', response: null });
+  Object.assign(state, { token: '', databases: [], tenant: '', filter: '', response: null });
   showGate(message);
 }
 
@@ -193,21 +193,49 @@ async function run() {
   }
 }
 
-function setDatabases(databases) {
-  state.databases = databases;
+function formatOrgLabel(db) {
+  const mode = db.placement_mode === 'shared' ? 'Shared' : 'Dedicated';
+  const parts = [mode];
+  if (isNumber(db.repo_count)) parts.push(db.repo_count + (db.repo_count === 1 ? ' repo' : ' repos'));
+  if (isNumber(db.task_count)) parts.push(db.task_count + (db.task_count === 1 ? ' task' : ' tasks'));
+  return db.name + ' (' + parts.join(', ') + ')';
+}
+
+function renderDatabaseOptions() {
   const picker = byId('tenant');
+  if (!picker) return;
   picker.replaceChildren();
-  for (const [label, member] of [['Your organizations', true], ['Customer database metrics', false]]) {
+  const term = state.filter;
+  const filtered = term
+    ? state.databases.filter(row => {
+      const name = String(row.name || '').toLowerCase();
+      const mode = String(row.placement_mode || 'dedicated').toLowerCase();
+      return name.includes(term) || mode.includes(term);
+    })
+    : state.databases;
+  for (const [label, member] of [['Your organizations', true], ['Customer organizations', false]]) {
     const group = document.createElement('optgroup');
     group.label = label;
-    for (const db of databases.filter(row => row.member === member)) {
-      const option = new Option(db.name, db.id);
+    for (const db of filtered.filter(row => row.member === member)) {
+      const option = new Option(formatOrgLabel(db), db.id);
       group.append(option);
     }
     if (group.children.length) picker.append(group);
   }
-  if (!databases.some(row => row.id === state.tenant)) state.tenant = picker.value;
+  if (!filtered.length) {
+    const empty = new Option(term ? 'No matching organizations' : 'No active organizations', '');
+    empty.disabled = true;
+    picker.append(empty);
+    picker.value = '';
+    return;
+  }
+  if (!filtered.some(row => row.id === state.tenant)) state.tenant = picker.value;
   picker.value = state.tenant;
+}
+
+function setDatabases(databases) {
+  state.databases = databases;
+  renderDatabaseOptions();
 }
 
 byId('views').addEventListener('click', event => {
@@ -223,12 +251,21 @@ byId('ranges').addEventListener('click', event => {
   run();
 });
 byId('tenant').addEventListener('change', event => { state.tenant = event.target.value; run(); });
+const tenantSearch = byId('tenant-search');
+if (tenantSearch) {
+  tenantSearch.addEventListener('input', event => {
+    const prev = state.tenant;
+    state.filter = String(event.target.value || '').trim().toLowerCase();
+    renderDatabaseOptions();
+    if (state.view === 'tenant' && state.tenant && state.tenant !== prev) run();
+  });
+}
 byId('refresh').addEventListener('click', run);
 
 function localInterpret(text) {
   const words = text.toLowerCase();
   const tenant = state.databases.find(item => words.includes(item.name.toLowerCase()));
-  const view = tenant || /tenant|customer database/.test(words) ? 'tenant' :
+  const view = tenant || /tenant|customer database|shared|organization/.test(words) ? 'tenant' :
     /cloudflare|edge|request|traffic|egress|ingress|bandwidth|5xx/.test(words) ? 'edge' :
     /supabase|database|postgres|disk|memory|storage|growth|cpu|connections|i\/o/.test(words) ? 'database' : null;
   const hours = /7\s*d|week/.test(words) ? 168 : /24\s*h|day|today/.test(words) ? 24 : /\bhour\b|\b1\s*h/.test(words) ? 1 : state.hours;
@@ -420,11 +457,20 @@ function render(result, view) {
   if (view === 'tenant') {
     const db = result.database;
     if (!db?.name) {
-      surface.append(notice('No tenant databases', 'There are no active databases available.'));
+      surface.append(notice('No tenant organizations', 'There are no active organizations available.'));
       return;
     }
-    surface.append(notice(db.name, 'Postgres counters since the statistics reset.'),
+    const isShared = db.placement_mode === 'shared';
+    const placementBadge = isShared ? 'Shared (control-plane database)' : 'Dedicated tenant database';
+    const detailCopy = isShared
+      ? placementBadge + ' · Organization activity plus control-plane Postgres counters.'
+      : placementBadge + ' · Postgres counters since the statistics reset.';
+    surface.append(notice(db.name, detailCopy),
       grid([
+        ['Placement', isShared ? 'Shared' : 'Dedicated', isShared ? 'Control-plane Postgres' : 'Dedicated tenant DB'],
+        ['Active repositories', count(db.active_repos), 'Enrolled repositories'],
+        ['Tasks', count(db.task_count), 'Across organization repositories'],
+        ['Events', count(db.event_count), 'Ledger events recorded'],
         ['Database size', bytes(db.database_bytes), db.size_sampled_at ? 'Last observed ' + stamp.format(new Date(db.size_sampled_at)) : 'Size has not been reported'],
         ['Connections', count(db.connections), 'Current'],
         ['Read blocks', count(db.blocks_read), 'Blocks fetched outside shared buffers'],
