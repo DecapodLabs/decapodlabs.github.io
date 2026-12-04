@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6a66271ba65f2f8b5c5cd97c0ba4e5d748942a1c",
+    "accepted_commit": "cf5f87f880f605bba7af12391adc9e45cb4450ef",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,144 +31,26 @@
     }
   },
   "change": {
-    "id": "change_01M90NEXEY4CY0G88QSWWDGCQB",
-    "base_commit": "6a66271ba65f2f8b5c5cd97c0ba4e5d748942a1c",
+    "id": "change_01M90WANMBBFKAWC9W8XMV78G7",
+    "base_commit": "cf5f87f880f605bba7af12391adc9e45cb4450ef",
     "target_base": "origin/main"
   },
   "claims": {
-    "admin-browser-publication-provenance": {
-      "statement": "The public site publishes precisely the verified Cloud browser presentation inventory from the accepted release.",
-      "falsifier": "A public file or release differs from the manifest, changes the inventory, or includes private service material.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/publication_provenance_test.ts"
-      ]
+    "propodus-119d2270-publication": {
+      "statement": "All 23 Cloud Web and /metrics assets match cloud-app-manifest.json (asset_release=20261204-cloud-entry-scope, source_revision=119d22701d63991f1223dccc76e05d78542971ff, source_clean=true), zero U+2014 em-dashes and zero confidential leaks exist, and check-site.ts, Deno tests, and decapod validate pass.",
+      "falsifier": "Any SHA-256 digest mismatch, U+2014 em-dash, confidential leak, or failing check-site.ts / Deno test / decapod validate gate.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "admin-browser-published-1",
-      "summary": "Publish the Cloud browser release in cloud-app-manifest.json",
-      "input_digest": "sha256:585f54ba22c603f97943e9a884a1ba5049620af7630d82c95f5624737161d200"
-    },
-    {
-      "id": "admin-browser-published-2",
-      "summary": "Publish the Cloud browser release in 404.html",
-      "input_digest": "sha256:696f4d5665d577429e26acf692354d86ab1a0f8043e8ee733a782f0859876fa2"
-    },
-    {
-      "id": "admin-browser-published-3",
-      "summary": "Publish the Cloud browser release in admin/admin.js",
-      "input_digest": "sha256:6dbcf628483706955295b91d2fdaa3d07a79e7011a10880ae0988c2b9ffc032a"
-    },
-    {
-      "id": "admin-browser-published-4",
-      "summary": "Publish the Cloud browser release in admin/index.html",
-      "input_digest": "sha256:04dee5ea8a1bdb68037275992d784d7294e65116c2f9bf331f93e66de8c15f45"
-    },
-    {
-      "id": "admin-browser-published-5",
-      "summary": "Publish the Cloud browser release in cloud-flow.js",
-      "input_digest": "sha256:5a3c809cf42b96702c66b2404f23818059a88c54487ae7d1c1364fd4f8c8adf0"
-    },
-    {
-      "id": "admin-browser-published-6",
-      "summary": "Publish the Cloud browser release in cloud/admin/index.html",
-      "input_digest": "sha256:c90fd71a6d2c7311eb15607c5462cc3dde6d8a00c2c1d4c4801cf1f50d3b1ba0"
-    },
-    {
-      "id": "admin-browser-published-7",
-      "summary": "Publish the Cloud browser release in cloud/index.html",
-      "input_digest": "sha256:fb21f32fc5d407d3365f3d6dedf63e65fe0e2299adac2eb4862a1f1df40294cd"
-    },
-    {
-      "id": "admin-browser-published-8",
-      "summary": "Publish the Cloud browser release in metrics/index.html",
-      "input_digest": "sha256:a65ac5065fa39d31778bfd2119773b6d6ec5b7464990c5ca14c126e518d7e2e7"
-    },
-    {
-      "id": "admin-browser-published-9",
-      "summary": "Publish the Cloud browser release in pricing.html",
-      "input_digest": "sha256:84bb96f74b8e1a3dbfbe2aba006f80d4c80c91fc730a82d915df00da8c610c83"
-    },
-    {
-      "id": "admin-browser-published-10",
-      "summary": "Publish the Cloud browser release in pricing.js",
-      "input_digest": "sha256:49ed64c7be633763bc0139029e989241f0acd7966afbd71f6459b06d370e2b25"
-    },
-    {
-      "id": "admin-browser-published-11",
-      "summary": "Publish the Cloud browser release in pricing/index.html",
-      "input_digest": "sha256:1c3e037f2cb37f833c44b12c94bbf517b5ea743482caa5d1239662ee6554205a"
-    },
-    {
-      "id": "admin-browser-published-12",
-      "summary": "Publish the Cloud browser release in signup/index.html",
-      "input_digest": "sha256:dfc6565d08502c03d91ad25bcf8158c78bdba04e6346d6fc750928a93895eb5b"
-    },
-    {
-      "id": "admin-browser-site-verification",
-      "summary": "Bind website provenance to the Cloud browser release",
-      "input_digest": "sha256:a4184110757f35fe37e28bb229fc554b1ede69e45d01372deeb1a6a87fa881b6"
-    },
-    {
-      "id": "cloud-usage-site-interface",
-      "summary": "Document the published Cloud onboarding release identity",
-      "input_digest": "sha256:b04e77b259db52bba6e53ba468321377a0a17ac6de417e3619e159f9f9de34e2"
-    },
-    {
-      "id": "cloud-usage-site-validation",
-      "summary": "Document the published Cloud onboarding release verification",
-      "input_digest": "sha256:85b5989e8783e4f944795e56b0dfea4185c25efa2f11446af2fec36bfa864c05"
-    },
-    {
-      "id": "admin-browser-site-projection-.manifest.json",
-      "summary": "Refresh Cloud browser publication in .manifest.json",
-      "input_digest": "sha256:000fbfd1693126d5aea8e5dc38a28cca4a7d8ae4a4d9beac885883db81fa1b0f"
-    },
-    {
-      "id": "admin-browser-site-projection-ARCHITECTURE.md",
-      "summary": "Refresh Cloud browser publication in ARCHITECTURE.md",
-      "input_digest": "sha256:803801a601fafb0c8d985a8446e1a03ba7880cc17e9aac783256cad70c56a093"
-    },
-    {
-      "id": "admin-browser-site-projection-INTENT.md",
-      "summary": "Refresh Cloud browser publication in INTENT.md",
-      "input_digest": "sha256:98525bb041b3a7e4f52a48894d1502c63b98e49cd93d7cb618e8e4f055b9739f"
-    },
-    {
-      "id": "admin-browser-site-projection-INTERFACES.md",
-      "summary": "Refresh Cloud browser publication in INTERFACES.md",
-      "input_digest": "sha256:610cbf183f15628d2062669016a95eb517802a52e1f44db8f7cbdad7442f4fa0"
-    },
-    {
-      "id": "admin-browser-site-projection-OPERATIONS.md",
-      "summary": "Refresh Cloud browser publication in OPERATIONS.md",
-      "input_digest": "sha256:f02bc31f496ab62519426e5ae876b288c5e27a212bc31fed968c548017aff3eb"
-    },
-    {
-      "id": "admin-browser-site-projection-README.md",
-      "summary": "Refresh Cloud browser publication in README.md",
-      "input_digest": "sha256:2c2d89ea0e05f6407fa928f31da4828ecf2742a89e95db70581b2f23a387618e"
-    },
-    {
-      "id": "admin-browser-site-projection-SECURITY.md",
-      "summary": "Refresh Cloud browser publication in SECURITY.md",
-      "input_digest": "sha256:9f1894a16344065391c6897a89fa0d135092db8786a9bdc05fd8de6f9e342641"
-    },
-    {
-      "id": "admin-browser-site-projection-SEMANTICS.md",
-      "summary": "Refresh Cloud browser publication in SEMANTICS.md",
-      "input_digest": "sha256:cd3d5f90b2573e9f818c03015149820762994c87cab17b40438201afd3751c55"
-    },
-    {
-      "id": "admin-browser-site-projection-VALIDATION.md",
-      "summary": "Refresh Cloud browser publication in VALIDATION.md",
-      "input_digest": "sha256:f4d72d46a70f0dc37afe0e17908c77ff77ffafd09f7d5d7af2f2c48be9aa0ba6"
+      "id": "bundle-admin-admin-js",
+      "summary": "Publish admin/admin.js from propodus@119d2270 (20261204-cloud-entry-scope)",
+      "input_digest": "sha256:6c75c2aea9b177a2cd0eb75217ccefd22d49cf8a908e7324a90123a87263ced5"
     }
   ],
   "intents": {
-    "intent:change_01M90NEXEY4CY0G88QSWWDGCQB": {
+    "intent:change_01M90WANMBBFKAWC9W8XMV78G7": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -178,14 +60,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M90NEXEY4CY0G88QSWWDGCQB",
+      "id": "intent:change_01M90WANMBBFKAWC9W8XMV78G7",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the signed-in Cloud Console browser release\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
-      "refined_intent": "Publish the signed-in Cloud Console browser release\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
+      "raw_intent": "Publish propodus@119d2270 Cloud Web and /metrics Operational Verification bundle",
+      "refined_intent": "Publish propodus@119d2270 Cloud Web and /metrics Operational Verification bundle",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -198,79 +80,50 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Use the existing generated public inventory and the exact accepted release. Keep websites and ports unrelated to this bundle outside the edit.",
+      "intent": "Publish the updated 23-file 20261204-cloud-entry-scope Cloud Web and /metrics presentation bundle built cleanly from merged DecapodLabs/propodus@119d22701d63991f1223dccc76e05d78542971ff (PR #505: Admin usage measurement freshness honesty in admin/admin.js, Scheduled Operational Verification panel in metrics/metrics.js + metrics/index.html, and project_details[] compatibility in signup/signup.js) into decapodlabs.github.io with per-file atomic commits, updated provenance tests and living specs, and full decapod validate proof.",
       "phases": [],
       "proof_hooks": [
-        "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, contributor entry, Admin paths and every artifact."
+        "decapod validate",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --allow-read --allow-net --allow-run --allow-env tests/",
+        "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 119d22701d63991f1223dccc76e05d78542971ff"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
-          "reviewed_code_fingerprint": "434b8d44a9a49a8a89c45ddaebbf9032076a7194df05c7764180efb0dd12c0bb",
-          "spec_material_hash": "1238eb6cd8fa617eeacbddc476c7d129c87e4ba424a1075705d1ece049f1de08"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
-          "reviewed_code_fingerprint": "434b8d44a9a49a8a89c45ddaebbf9032076a7194df05c7764180efb0dd12c0bb",
-          "spec_material_hash": "7a6ed90368931adf1911dd4e0da7f4efa5a71ac06b30c292aa5dc7d0ca26e840"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
-          "reviewed_code_fingerprint": "434b8d44a9a49a8a89c45ddaebbf9032076a7194df05c7764180efb0dd12c0bb",
-          "spec_material_hash": "d7e06774f4e10e8c530a83e868f1833cbb3f97efb922c94cf643740d3c3b0bb6"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the signed-in Cloud Console browser release",
+      "title": "Publish propodus@119d2270 Cloud Web and /metrics Operational Verification bundle",
       "todo_ids": [
-        "code_01m90nee2yg8851d"
+        "fend_01m90wa9c425exds"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796392630Z"
+      "updated_at": "1796399856Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2b1d15db62cad900d81f4c6373cbd04b13a39a0d91f11ce8d5c297e4c2698f49",
-      "checks": [
-        {
-          "name": "exact_release_artifact",
-          "status": "passed"
-        },
-        {
-          "name": "same_public_inventory",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:936048a491d428ef0b471e9ff2841d06893406c94745a5ebd0d94e8ff55f8475",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M90NEXEY4CY0G88QSWWDGCQB",
+            "intent_id": "intent:change_01M90WANMBBFKAWC9W8XMV78G7",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M90NEXEY4CY0G88QSWWDGCQB",
+            "intent_id": "intent:change_01M90WANMBBFKAWC9W8XMV78G7",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M90NEXJ30HWE6S5FDMD27NV5",
+            "detail": "trajectory:branch_01M90WANSA9CEMA47S02JJ56VY",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M90NEXEY4CY0G88QSWWDGCQB",
+            "intent_id": "intent:change_01M90WANMBBFKAWC9W8XMV78G7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -279,22 +132,20 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M90NEXJ30HWE6S5FDMD27NV5": {
+          "branch_01M90WANSA9CEMA47S02JJ56VY": {
             "evidence_only": true,
-            "id": "branch_01M90NEXJ30HWE6S5FDMD27NV5",
-            "intent_id": "intent:change_01M90NEXEY4CY0G88QSWWDGCQB",
+            "id": "branch_01M90WANSA9CEMA47S02JJ56VY",
+            "intent_id": "intent:change_01M90WANMBBFKAWC9W8XMV78G7",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "The clean accepted upstream release produced 23 independently verified browser files. Their paths exactly match the current website publication inventory."
+                  ".decapod/config.toml",
+                  "tests/publication_provenance_test.ts",
+                  "cloud-app-manifest.json"
                 ],
-                "proof_refs": [
-                  "exact_release_artifact",
-                  "same_public_inventory"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
@@ -307,24 +158,24 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "The clean accepted upstream release produced 23 independently verified browser files. Their paths exactly match the current website publication inventory."
+      "evidence": [],
+      "inspected_files": [
+        ".decapod/config.toml",
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M90NEXEY4CY0G88QSWWDGCQB",
-      "modified_files": [
-        "cloud-app-manifest.json"
-      ],
+      "intent_id": "intent:change_01M90WANMBBFKAWC9W8XMV78G7",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M90NEXJ30HWE6S5FDMD27NV5",
+      "run_id": "branch_01M90WANSA9CEMA47S02JJ56VY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m90nee2yg8851d",
+      "task_id": "fend_01m90wa9c425exds",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
