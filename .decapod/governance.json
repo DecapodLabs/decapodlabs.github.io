@@ -97,6 +97,11 @@
       "id": "refresh--decapod-managed--manifest-json",
       "summary": "Refresh generated projection for .decapod/managed/.manifest.json",
       "input_digest": "sha256:152624ac2ebf24a9c0f38e62ddac252096d530bf6ac596b44cf23480fae2158e"
+    },
+    {
+      "id": "refresh--decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh generated projection for .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:b1ffb021fa5c61fe49432cc3a9fa7d596f89a7850fea2db4638e9d10805c59e8"
     }
   ],
   "intents": {
