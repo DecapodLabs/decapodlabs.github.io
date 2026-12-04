@@ -177,6 +177,11 @@
       "id": "refresh--decapod-managed-specs-INTENT-md",
       "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/INTENT.md",
       "input_digest": "sha256:7be4b739d95656afe368d7194ca6ac526fa3bf35254fce6fbd67c6150ae35900"
+    },
+    {
+      "id": "refresh--decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:7a8036e4a3316007dd34e45e337f5b1450788efc8646cd27db432968f11f8849"
     }
   ],
   "intents": {
