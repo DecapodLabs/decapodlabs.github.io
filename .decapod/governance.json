@@ -150,6 +150,11 @@
       "id": "admin-browser-site-projection-SECURITY.md",
       "summary": "Refresh Cloud browser publication in SECURITY.md",
       "input_digest": "sha256:da48fc9d3e90e184abab8874fc47bc53f9e17be7e921698314be50cb37a2b65f"
+    },
+    {
+      "id": "admin-browser-site-projection-SEMANTICS.md",
+      "summary": "Refresh Cloud browser publication in SEMANTICS.md",
+      "input_digest": "sha256:34aebf9ddf3f9a6751657e7724419619bbdf0bd48182f71e73a23e072a4ac5d2"
     }
   ],
   "intents": {
