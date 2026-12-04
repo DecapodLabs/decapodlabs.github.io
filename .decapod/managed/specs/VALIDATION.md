@@ -249,3 +249,7 @@ Verify the entire digest-bound browser bundle, the Signup entry, both Admin page
 ## Verify the Cloud onboarding browser release
 
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
+
+## Cloud renderer provenance
+
+Publication accepts the product label and portable local renderer assets. The publication verifier rejects source repository locators across the browser bundle, public site, and its own test source using synthetic examples.

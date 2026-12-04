@@ -50,6 +50,11 @@
       "id": "source",
       "summary": "Keep Cloud renderer publication checks source neutral",
       "input_digest": "sha256:eeb8591e193f9d6ca1e59a4e4813cbc2bc08e802410014bda7bc8fec52d06b3f"
+    },
+    {
+      "id": "docs",
+      "summary": "Document portable renderer publication verification",
+      "input_digest": "sha256:f12f78408f88a3e7ccd2d0e9a3a881cada7d1d7ebd425c998c20a9f2362326d7"
     }
   ],
   "intents": {
