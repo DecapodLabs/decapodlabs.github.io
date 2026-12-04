@@ -233,3 +233,7 @@ Verify the entire digest-bound browser bundle, the contributor entry, both Admin
 ## Verify the initialization copy feedback release
 
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
+
+## Verify the Cloud onboarding browser release
+
+Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
