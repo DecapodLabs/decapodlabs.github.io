@@ -228,6 +228,14 @@
       "proof_refs": [
         "deno test=12/12"
       ]
+    },
+    {
+      "id": "chk:refresh-4",
+      "summary": "Refresh attestation in INTERFACES.md for 20261204-cockpit-admin-ux",
+      "input_digest": "sha256:838a171c3a1b476e9b3481aa2a6a395fa9587cfe588175b02febdcac1b0ec8a6",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
