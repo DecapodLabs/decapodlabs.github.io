@@ -8,14 +8,14 @@
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
 <meta name="decapod-asset-release" content="20261204-initialization-copy">
-<meta name="description" content="Verify GitHub repository ownership, configure repositories and seats, and complete Decapod Cloud subscription checkout.">
+<meta name="description" content="Verify GitHub repository ownership, review organization capacity, and activate your Decapod Cloud workspace.">
 <link rel="canonical" href="https://decapodlabs.ai/signup/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/shared/commercial-ui.css?v=20261204-initialization-copy">
 <link rel="stylesheet" href="/signup/signup.css?v=20261204-initialization-copy">
 <script src="/cloud-flow.js?v=20261204-initialization-copy" defer></script>
 <script src="/signup/signup.js?v=20261204-initialization-copy" defer></script>
-<title>Subscribe · Decapod Cloud</title>
+<title>Connect Repositories · Decapod Cloud</title>
 </head>
 <body class="ds-body signup-page">
 <a class="ds-skip" href="#main">Skip to content</a>
@@ -28,14 +28,11 @@
         <span>Decapod Cloud</span>
       </a>
       <span class="ds-header-sep" aria-hidden="true">/</span>
-      <span class="signup-nav-title">Subscription</span>
-      <span class="ds-header-sep" aria-hidden="true">/</span>
       <nav class="ds-header-nav" aria-label="Primary navigation">
-        <a class="ds-nav-link" href="https://decapodlabs.ai/decapod/">Docs</a>
-        <a class="ds-nav-link" href="/pricing/index.html">Pricing</a>
-        <a class="ds-nav-link" href="/admin/index.html">Admin</a>
+        <a class="ds-nav-link" href="/cloud/index.html">Decapod Cloud</a>
+        <a class="ds-nav-link" href="/cloud/admin/index.html">Console</a>
+        <a class="ds-nav-link" href="https://decapodlabs.ai/docs/">Docs</a>
         <a class="ds-nav-link" href="/trust/index.html">Trust</a>
-        <a class="ds-nav-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
     </div>
     <div class="ds-header-right">
@@ -53,16 +50,9 @@
 
     <div class="signup-header-row">
       <div>
-        <h1 class="ds-title" id="signup-heading">Set up Decapod Cloud</h1>
-        <p class="ds-subtitle" id="signup-subtitle">Sign in, connect your repositories, and resume work in your terminal.</p>
+        <h1 class="ds-title" id="signup-heading">Connect your repositories</h1>
+        <p class="ds-subtitle" id="signup-subtitle">Verify one or more GitHub repositories to review included capacity and open your Cloud Console.</p>
       </div>
-      <ol class="signup-stepper" id="signup-stepper" aria-label="Setup steps">
-        <li class="step-item is-active" id="step-pill-auth"><span>1</span>Sign in</li>
-        <li class="step-item" id="step-pill-repo"><span>2</span>Connect repositories</li>
-        <li class="step-item" id="step-pill-review"><span>3</span>Review</li>
-        <li class="step-item" id="step-pill-confirm"><span>4</span>Confirm</li>
-        <li class="step-item" id="step-pill-ready"><span>5</span>Resume</li>
-      </ol>
     </div>
 
     <div class="ds-banner" id="signup-repo-banner" role="status" hidden>
@@ -74,18 +64,18 @@
 
     <div class="ds-banner" id="signup-status" role="status" aria-live="polite" hidden></div>
 
-    <!-- Step 1: Unauthenticated Auth Gate -->
+    <!-- Unauthenticated Auth Gate -->
     <section class="ds-card signup-auth-card" id="auth-gate" aria-labelledby="auth-heading">
       <div class="auth-card-head">
         <img class="signup-clack-mark" src="/assets/mascot.png" alt="Decapod mark" width="36" height="36">
         <div>
-          <h2 class="ds-section-title" id="auth-heading">Continue with GitHub</h2>
-          <p class="ds-subtitle">Sign in as an administrator of the repository organization you want to enable.</p>
+          <h2 class="ds-section-title" id="auth-heading">Sign in with GitHub</h2>
+          <p class="ds-subtitle">Sign in as an administrator of the repositories you want to connect.</p>
         </div>
       </div>
 
       <div class="ds-card-subtle signup-intent-preview" id="auth-intent-preview" hidden>
-        <span class="signup-meta-label">Preserved selection</span>
+        <span class="signup-meta-label">Selected repository</span>
         <strong id="auth-intent-summary" class="ds-tabular"></strong>
       </div>
 
@@ -114,16 +104,16 @@
       </div>
     </section>
 
-    <!-- Step 2: Initial Repository Verification -->
+    <!-- Single-Screen Multi-Repository Verification -->
     <section class="ds-card signup-narrow-card" id="step-org-repo" hidden aria-labelledby="org-repo-heading">
-      <h2 class="ds-section-title" id="org-repo-heading">Verify starting repository</h2>
-      <p class="ds-copy" id="org-repo-copy" style="margin-top:6px">Enter an <code class="ds-mono">owner/repository</code> you administer. Additional repositories from the same organization can be added next.</p>
+      <h2 class="ds-section-title" id="org-repo-heading">Verify repositories</h2>
+      <p class="ds-copy" id="org-repo-copy" style="margin-top:6px">Enter one or more GitHub repositories as <code class="ds-mono">owner/repository</code> (comma or newline separated). Organization capacity and checkout appear once verified.</p>
       <form id="repo-form" novalidate>
         <div class="ds-field">
-          <label for="repo-input">GitHub repository</label>
+          <label for="repo-input">GitHub repositories</label>
           <div class="repo-input-row">
-            <input id="repo-input" class="ds-input ds-mono" name="repo" type="text" list="repo-suggestions" autocomplete="off" spellcheck="false" placeholder="owner/repository" maxlength="201" required>
-            <button type="submit" class="ds-btn ds-btn-primary" id="verify-repo-btn">Verify repository</button>
+            <textarea id="repo-input" class="ds-input ds-mono repo-multi-input" name="repo" rows="2" autocomplete="off" spellcheck="false" placeholder="owner/repository&#10;owner/second-repository" maxlength="2048" required></textarea>
+            <button type="submit" class="ds-btn ds-btn-primary" id="verify-repo-btn">Verify</button>
           </div>
           <datalist id="repo-suggestions"></datalist>
         </div>
@@ -137,24 +127,24 @@
     <!-- Fail-Closed / Polling / Canceled / Expired / Denied States -->
     <section class="ds-card signup-narrow-card" id="step-state" hidden aria-live="polite">
       <p class="ds-eyebrow" id="state-kicker">Status</p>
-      <h2 class="ds-section-title" id="state-heading">Confirming your subscription…</h2>
+      <h2 class="ds-section-title" id="state-heading">Confirming your workspace…</h2>
       <p class="ds-copy" id="state-message" style="margin-top:8px"></p>
       <p class="ds-hint" id="state-detail" role="status"></p>
       <div class="signup-actions">
         <button type="button" class="ds-btn ds-btn-primary" id="state-retry-btn" hidden>Check status</button>
-        <button type="button" class="ds-btn ds-btn-primary" id="state-resume-checkout-btn" hidden>Review subscription</button>
+        <button type="button" class="ds-btn ds-btn-primary" id="state-resume-checkout-btn" hidden>Review capacity</button>
         <button type="button" class="ds-btn ds-btn-secondary" id="state-change-repo-btn" hidden>Choose another repository</button>
       </div>
     </section>
 
-    <!-- Step 3: Unified Multi-Repository Allocation & Server Quote -->
+    <!-- Post-Verify Capacity & Checkout (Revealed ONLY after repository verification succeeds) -->
     <section id="step-checkout" hidden aria-labelledby="checkout-heading">
       <div class="checkout-top-bar">
         <div>
-          <h2 class="ds-section-title" id="checkout-heading">Configure repositories &amp; seats</h2>
+          <h2 class="ds-section-title" id="checkout-heading">Verified repositories &amp; capacity</h2>
           <p class="ds-subtitle" id="checkout-target-label"></p>
         </div>
-        <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="checkout-back-btn">Switch starting repo</button>
+        <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="checkout-back-btn">Change repositories</button>
       </div>
 
       <div class="ds-banner is-warning" id="billing-closed-notice" hidden style="margin-bottom:16px">
@@ -169,19 +159,19 @@
 
       <div class="ds-banner" id="signup-intent-callout" hidden style="margin-bottom:16px">
         <div>
-          <strong id="signup-intent-title">Pricing selection preserved</strong>
+          <strong id="signup-intent-title">Selection preserved</strong>
           <span id="signup-intent-detail" style="margin-left:8px"></span>
         </div>
       </div>
 
       <div class="checkout-workspace" id="billing-quote-controls" hidden>
-        <!-- Left column: Multi-Repo Allocation Table -->
+        <!-- Left column: Verified Repositories & Seat Allocations -->
         <div class="checkout-repos-col">
           <div class="ds-card ds-card-compact">
             <div class="alloc-card-head">
               <div>
-                <h3 class="alloc-heading">Verified repositories in this order</h3>
-                <p class="ds-hint" style="margin-top:2px">One organization per subscription. Paid capacities on existing repositories are preserved automatically.</p>
+                <h3 class="alloc-heading">Verified repositories</h3>
+                <p class="ds-hint" style="margin-top:2px">Set contributor seats per repository. Coding agents, worktrees, and devices run at no extra fee.</p>
               </div>
               <span class="ds-badge ds-tabular" id="alloc-org-badge">Organization</span>
             </div>
@@ -224,12 +214,39 @@
             <p class="ds-hint" id="add-alloc-hint" role="status"></p>
           </div>
 
+          <div class="ds-card ds-card-compact signup-capacity-card" id="signup-capacity-panel" style="margin-top:14px">
+            <div class="alloc-card-head">
+              <div>
+                <h3 class="alloc-heading">Included shared organization capacity</h3>
+                <p class="ds-hint" style="margin-top:2px">Pooled across enrolled repositories. Paid overages are disabled by default.</p>
+              </div>
+            </div>
+            <div class="signup-capacity-grid ds-tabular">
+              <div class="signup-cap-cell">
+                <span>Retained storage</span>
+                <strong id="signup-cap-storage">400 MiB</strong>
+              </div>
+              <div class="signup-cap-cell">
+                <span>Monthly transfer</span>
+                <strong id="signup-cap-transfer">4 GiB</strong>
+              </div>
+              <div class="signup-cap-cell">
+                <span>Monthly writes</span>
+                <strong id="signup-cap-writes">400,000</strong>
+              </div>
+              <div class="signup-cap-cell">
+                <span>Monthly write volume</span>
+                <strong id="signup-cap-write-vol">800 MiB</strong>
+              </div>
+            </div>
+          </div>
+
           <details class="ds-disclosure reservations-disclosure" id="reservations-disclosure" style="margin-top:14px">
             <summary>
               <span>Optional: Reserve future repository slots (<span id="reservations-count-badge" class="ds-tabular">0 slots</span>)</span>
             </summary>
             <div class="ds-disclosure-body">
-              <p class="ds-hint" style="margin-top:0">Pre-purchase unassigned repository slots for future rollouts. Each reserved seat bills at the same per-seat rate and stays ready to bind in Admin; unbound slots do not count toward verified-repository volume discounts.</p>
+              <p class="ds-hint" style="margin-top:0">Pre-purchase unassigned repository slots for future rollouts and bind them later in the Console.</p>
 
               <div class="ds-table-wrap" id="reservations-table-wrap" hidden style="margin-top:12px">
                 <table class="ds-table alloc-table">
@@ -263,20 +280,20 @@
             <div class="ds-field" style="margin-bottom:14px">
               <label for="billing-cadence">Billing cycle</label>
               <select id="billing-cadence" class="ds-select">
-                <option value="month">Monthly ($50 / seat / mo)</option>
-                <option value="year">Annual ($552 / seat / yr · Save 8%)</option>
+                <option value="month">Monthly</option>
+                <option value="year">Annual (Save 8%)</option>
               </select>
             </div>
 
             <div class="subscription-summary" id="quote-summary">
               <div class="summary-header">
-                <span>Order summary</span>
+                <span>Summary</span>
                 <span class="ds-badge ds-badge-accent ds-tabular" id="quote-discount-badge" hidden></span>
               </div>
               <dl class="ds-dl ds-tabular">
                 <div><dt>Repositories</dt><dd id="summary-repo">None</dd></div>
                 <div><dt>Plan</dt><dd id="summary-plan">None</dd></div>
-                <div><dt>Total assignments</dt><dd id="summary-seats">0</dd></div>
+                <div><dt>Contributor seats</dt><dd id="summary-seats">0</dd></div>
                 <div id="summary-existing-row" hidden><dt>Existing capacity</dt><dd id="summary-existing">None</dd></div>
                 <div id="summary-discount-row" hidden><dt>Discounts</dt><dd id="summary-discount">None</dd></div>
               </dl>
@@ -289,39 +306,39 @@
                 <strong id="quote-amount" class="summary-total-amount ds-tabular">Calculating…</strong>
               </div>
               <p class="quote-details ds-tabular" id="quote-details"></p>
-              <p class="quote-tax-note" id="quote-tax-note">Taxes calculated at Stripe Checkout. Distinct-human discounts reflect verified assigned people only. Paid overages disabled by default.</p>
+              <p class="quote-tax-note" id="quote-tax-note">Applicable taxes calculated at Checkout. Paid overages are disabled by default.</p>
             </div>
 
             <p class="ds-hint is-error" id="quote-error-note" role="status" hidden></p>
 
-            <button type="button" class="ds-btn ds-btn-primary ds-btn-lg" id="checkout-btn" disabled style="width:100%;margin-top:14px">Continue to Stripe Checkout</button>
-            <p class="ds-hint" style="text-align:center;margin-top:8px">Encrypted checkout hosted by Stripe. No charge until you confirm.</p>
+            <button type="button" class="ds-btn ds-btn-primary ds-btn-lg" id="checkout-btn" disabled style="width:100%;margin-top:14px">Confirm &amp; pay</button>
+            <p class="ds-hint" style="text-align:center;margin-top:8px">No charge until you confirm.</p>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- Step 4: Server-Confirmed Active Subscription -->
+    <!-- Server-Confirmed Active Subscription -->
     <section class="ds-card signup-narrow-card" id="step-ready" hidden aria-labelledby="ready-heading">
       <div class="ready-head">
         <span class="ds-badge ds-badge-success"><span class="ds-dot"></span> Active</span>
-        <h2 class="ds-title" id="ready-heading" style="font-size:22px;margin-top:10px">Your Decapod Cloud subscription is active.</h2>
+        <h2 class="ds-title" id="ready-heading" style="font-size:22px;margin-top:10px">Your Decapod Cloud workspace is active.</h2>
         <p class="ds-subtitle" id="ready-summary"></p>
       </div>
 
       <dl class="ds-dl ds-tabular" id="ready-details" hidden style="margin-top:16px">
-        <div><dt>Primary / CLI repository</dt><dd id="ready-repo">None</dd></div>
+        <div><dt>Repository</dt><dd id="ready-repo">None</dd></div>
         <div><dt>Plan</dt><dd id="ready-plan">None</dd></div>
-        <div><dt>Total purchased seats</dt><dd id="ready-seats">0</dd></div>
+        <div><dt>Contributor seats</dt><dd id="ready-seats">0</dd></div>
         <div id="ready-renewal-row" hidden><dt>Current period through</dt><dd id="ready-renewal">Not set</dd></div>
       </dl>
 
       <div id="ready-allocations-wrap" hidden style="margin-top:16px">
-        <p class="ready-sublabel">Purchased repository capacities</p>
+        <p class="ready-sublabel">Repository capacities</p>
         <div class="ds-table-wrap">
           <table class="ds-table">
             <thead>
-              <tr><th scope="col">Repository</th><th scope="col">Purchased seats</th></tr>
+              <tr><th scope="col">Repository</th><th scope="col">Seats</th></tr>
             </thead>
             <tbody id="ready-allocations-list"></tbody>
           </table>
@@ -330,7 +347,7 @@
 
       <div class="cli-resume-box ready-init-card" id="ready-init-snippet-box" style="margin-top:18px">
         <div class="ready-init-header">
-          <strong>Connect your repository</strong>
+          <strong>Connect your agent</strong>
           <span class="ready-init-hint">Paste this prompt into your coding agent inside this repository</span>
         </div>
         <div class="terminal-snippet-row">
@@ -338,12 +355,12 @@
           <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm snippet-copy-btn" id="ready-copy-init-btn" aria-label="Copy initialize decapod backend cloud">Copy</button>
         </div>
         <p class="ds-hint" id="ready-init-copy-status" role="status"></p>
-        <p id="ready-cli-instruction" style="margin-top:10px;margin-bottom:0">Return to your terminal. Any waiting <code class="ds-mono">decapod init --backend cloud</code> session resumes automatically for this repository with no manual Admin setup.</p>
+        <p id="ready-cli-instruction" style="margin-top:10px;margin-bottom:0">Return to your terminal. Any waiting <code class="ds-mono">decapod init --backend cloud</code> session resumes automatically for this repository.</p>
       </div>
 
       <div class="signup-actions" style="margin-top:18px">
-        <button type="button" class="ds-btn ds-btn-primary" id="ready-billing-portal-btn" hidden>Manage billing &amp; receipts ↗</button>
-        <a class="ds-btn ds-btn-secondary" id="ready-admin-link" href="/cloud/admin/">Open Decapod Cloud Console</a>
+        <a class="ds-btn ds-btn-primary" id="ready-admin-link" href="/cloud/admin/">Open Decapod Cloud Console →</a>
+        <button type="button" class="ds-btn ds-btn-secondary" id="ready-billing-portal-btn" hidden>Manage billing &amp; receipts ↗</button>
         <button type="button" class="ds-btn ds-btn-ghost" id="ready-another-btn">Configure more repositories</button>
       </div>
       <p class="ds-hint" id="ready-portal-note" role="status" hidden></p>
@@ -372,10 +389,9 @@
   <div class="ds-footer-inner">
     <span>© 2026 Decapod Labs</span>
     <div class="ds-footer-links">
-      <a href="https://decapodlabs.ai/decapod/">Docs</a>
-      <a href="/proof.html">Evaluation</a>
-      <a href="/pricing/index.html">Pricing</a>
-      <a href="/admin/index.html">Admin</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a href="/cloud/index.html">Decapod Cloud</a>
+      <a href="/cloud/admin/index.html">Console</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>
       <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>

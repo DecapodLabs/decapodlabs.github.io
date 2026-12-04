@@ -1,5 +1,11 @@
 # Architecture
 
+## Cloud Console UX Overhaul Bundle Distribution (`propodus#465`, `ce9fea6b`, `20261204-initialization-copy`)
+
+`cloud-app-manifest.json` pins the 21 compiled Cloud web assets exported verbatim from clean `DecapodLabs/propodus@ce9fea6bb93bfbd78803305442559f9e2b341704` (`asset_release: "20261204-initialization-copy"`, `source_clean: true`):
+- **Calm Entry, Post-Verify Onboarding & 3-Tab Console:** `cloud/index.html` (mirrored to `pricing/index.html` and `pricing.html`) pairs with `pricing.css` and `pricing.js` to route sign-in and repository setup without an upfront pricing wall; `signup/index.html`, `signup/signup.css`, and `signup/signup.js` implement single-screen multi-repository verification before showing capacity and checkout; `cloud/admin/index.html` (mirrored to `admin/index.html`), `admin/admin.css`, and `admin/admin.js` provide the 3-tab Console (`Repositories`, `Billing`, `Settings`) with inline `+ Add user` and `+ Add repository` modals (`#admin-expansion-modal`).
+- **Static Distribution Boundary:** GitHub Pages distributes only the verified static presentation bundle without hand edits; all authentication, repository verification, billing quotes, capacity expansion, and workspace controls remain enforced server-side.
+
 ## Signed 21-File Decapod Cloud Console Distribution (`propodus@6d9f9bf3`, `20261204-usage-observation`)
 
 `cloud-app-manifest.json` pins the 21 compiled Decapod Cloud browser assets generated verbatim from clean `DecapodLabs/propodus@6d9f9bf3ed3c18942a49761f5ab3f6d1465694ad` (`asset_release: "20261204-usage-observation"`, `source_clean: true`):
@@ -157,7 +163,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d0018f96b2bc35b3161b063e7cf318466e301b906a70777fb4072cbd132d1fb`
+- Repository signal fingerprint: `df221c7b4983ae41828fa1c26c386663f55732eb504980e0499ff0525def9eb7`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

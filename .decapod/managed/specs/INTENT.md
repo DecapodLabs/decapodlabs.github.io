@@ -1,5 +1,12 @@
 # Intent
 
+## Cloud Console UX Overhaul Publication (`propodus#465`, `ce9fea6b`, `20261204-initialization-copy`)
+
+Publish the signed 21-file Cloud Console UX overhaul bundle built cleanly from merged `DecapodLabs/propodus@ce9fea6bb93bfbd78803305442559f9e2b341704` (PR `#465`, `asset_release: "20261204-initialization-copy"`, `source_clean: true`, `21/21` SHA-256 verified, zero em-dashes, commercial confidentiality verified) into `decapodlabs.github.io`:
+- **Calm Cloud Sign-In Entry (`cloud/index.html`, `pricing.html`, `pricing/index.html`, `pricing.css`, `pricing.js`):** Replace the upfront pricing slider wall with a focused Decapod Cloud entry (`Sign in with GitHub`, `Connect repositories`, direct `/cloud/admin/index.html` Console link, three platform capability cards, and compact `Decapod Local` CLI strip).
+- **Post-Verify Multi-Repo Onboarding (`signup/index.html`, `signup/signup.css`, `signup/signup.js`):** Present single-screen multi-repository verification (`#repo-input`) so organization capacity and checkout appear only after GitHub repositories are verified.
+- **Decluttered 3-Tab Console with Inline Modals (`cloud/admin/index.html`, `admin/index.html`, `admin/admin.css`, `admin/admin.js`, `404.html`):** Consolidate Cloud Console navigation into three tabs (`Repositories`, `Billing`, `Settings`) with in-console `+ Add user` and `+ Add repository` expansion modals (`#admin-expansion-modal`) that keep administrators inside the console instead of bouncing back to `/signup/`.
+
 ## Signed 21-File Decapod Cloud Console Publication (`propodus@6d9f9bf3`, `20261204-usage-observation`)
 
 Publish the signed 21-file Decapod Cloud Console presentation bundle built cleanly from merged `DecapodLabs/propodus@6d9f9bf3ed3c18942a49761f5ab3f6d1465694ad` (`asset_release: "20261204-usage-observation"`, `source_clean: true`, 21/21 SHA-256 verified, zero em-dashes, commercial confidentiality verified) into `decapodlabs.github.io` while preserving all marketing pages, tests, and site policies:
@@ -154,7 +161,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d0018f96b2bc35b3161b063e7cf318466e301b906a70777fb4072cbd132d1fb`
+- Repository signal fingerprint: `df221c7b4983ae41828fa1c26c386663f55732eb504980e0499ff0525def9eb7`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
