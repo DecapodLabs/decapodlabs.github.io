@@ -68,7 +68,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `434b8d44a9a49a8a89c45ddaebbf9032076a7194df05c7764180efb0dd12c0bb`
+- Repository signal fingerprint: `44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
