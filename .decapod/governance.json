@@ -108,6 +108,14 @@
       "proof_refs": [
         "deno test=11/11"
       ]
+    },
+    {
+      "id": "chk:refresh-2",
+      "summary": "Refresh attestation in ARCHITECTURE.md for propodus@3369faef",
+      "input_digest": "sha256:72c9eed7b981c5c283ff675e18ab69fa7c1eeef54fd23ce263de5df7d55df085",
+      "proof_refs": [
+        "deno test=11/11"
+      ]
     }
   ],
   "intents": {
