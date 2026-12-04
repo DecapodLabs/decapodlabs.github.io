@@ -47,6 +47,11 @@
       "id": "rm-admin-cockpit-ui-css",
       "summary": "Remove superseded admin/cockpit-ui.css replaced by Darkmatter v2.1 assets",
       "input_digest": "sha256:83381d67734eb6c289d4928851fe21976df603879f1eed4da2ddf38cb164afa3"
+    },
+    {
+      "id": "rm-admin-cockpit-ui-js",
+      "summary": "Remove superseded admin/cockpit-ui.js replaced by Darkmatter v2.1 assets",
+      "input_digest": "sha256:62ce71113229e5b3a813e3403ffb95d8b7f13e8aa905f14d51ee1f57731b8e2b"
     }
   ],
   "intents": {
