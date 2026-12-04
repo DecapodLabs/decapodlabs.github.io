@@ -127,6 +127,11 @@
       "id": "refresh--decapod-managed-specs-SECURITY-md",
       "summary": "Refresh generated projection for .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:5fedcfdcc7928b04a7992790a2270cf3d6c39b32f856aad73fe05564422153ba"
+    },
+    {
+      "id": "refresh--decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh generated projection for .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:4523f05ebfbee416749747247560bf68088f0f7d04bc7770c4f7d08028f5c5fb"
     }
   ],
   "intents": {
