@@ -1,5 +1,10 @@
 # Security
 
+## Darkmatter v3.1 System Manifold Security Boundary (`20261204-cloud-entry-scope`, `propodus@933412bd`)
+
+- **Authenticated Read-Only Structural Projections (`admin/admin.js`, `admin/darkmatter-ui.js`):** `fetchManifold` and `fetchManifoldLineage` call `POST /repo-structural-projection` solely inside authenticated PKCE sessions with `cache: "no-store"`, rendering structural components, edges, and revision deltas read-only with zero `innerHTML` injection and zero client-side authority.
+- **Immutable 23-File Provenance & Confidentiality Gate:** All 23 published assets are copied verbatim from clean `DecapodLabs/propodus@933412bdbd23dd095697f94a6e41e1531a4ab983` (`source_clean: true`), passing SHA-256 verification, zero em-dashes, portable Cloud renderer checks, and the Commercial Confidentiality gate across all website routes and living specs.
+
 ## Freshness Honesty & Scheduled Operational Verification Boundary (`20261204-cloud-entry-scope`, `propodus@119d2270`)
 
 - **Fail-Closed Usage Measurement Honesty (`admin/admin.js`):** Unmeasured, partially reconciled, or stale usage snapshots are classified explicitly via `isUsageSnapshotIncomplete` and `isUsageSnapshotStale` rather than silently rendered as current healthy capacity.
@@ -178,7 +183,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb`
+- Repository signal fingerprint: `2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

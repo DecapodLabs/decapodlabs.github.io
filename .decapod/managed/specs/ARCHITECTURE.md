@@ -1,5 +1,9 @@
 # Architecture
 
+## Darkmatter v3.1 System Manifold Distribution (`20261204-cloud-entry-scope`, `propodus@933412bd`)
+
+`cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@933412bdbd23dd095697f94a6e41e1531a4ab983` (`asset_release: "20261204-cloud-entry-scope"`, `source_clean: true`), upgrading `admin/darkmatter-ui.js` and `admin/darkmatter-ui.css` to the Darkmatter v3.1 `System Manifold` observatory (`renderManifoldLens`, `renderManifoldAssemblyView`, component and collision inspector panels) and updating `admin/admin.js` (`normalizeCloudManifoldPayload`, `fetchManifold`, `fetchManifoldLineage`) to request structural projections via authenticated `POST /repo-structural-projection` calls while preserving the static presentation boundary on GitHub Pages.
+
 ## Admin Freshness Honesty & Scheduled Operational Verification Distribution (`20261204-cloud-entry-scope`, `propodus@119d2270`)
 
 `cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@119d22701d63991f1223dccc76e05d78542971ff` (`asset_release: "20261204-cloud-entry-scope"`, `source_clean: true`), refreshing `admin/admin.js` (measurement age and coverage honesty via `formatMeasurementAge`, `isUsageSnapshotIncomplete`, `reconciled_at`, and `measurement_coverage`), `metrics/metrics.js` and `metrics/index.html` (Scheduled Operational Verification panel reporting schedule status, missed runs, usage reconciliation freshness, and billing reconciliation lag under SHA-256 query versioning), and `signup/signup.js` (`accountSnapshot.project_details` compatibility fallback) while keeping all metering, scheduled verification runs, and authorization strictly server-side.
@@ -183,7 +187,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb`
+- Repository signal fingerprint: `2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

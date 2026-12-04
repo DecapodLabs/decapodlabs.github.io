@@ -1,5 +1,10 @@
 # Interfaces
 
+## Darkmatter v3.1 System Manifold Interfaces (`20261204-cloud-entry-scope`, `propodus@933412bd`)
+
+- **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-ui.css`)**: Exposes the Darkmatter v3.1 `System Manifold` view (`renderManifoldLens`, `renderManifoldAssemblyView`, `renderManifoldComponentInspectorBody`, `renderManifoldCollisionInspectorBody`) fed by `fetchManifold`, `fetchManifoldLineage`, and `normalizeCloudManifoldPayload` calling `POST /repo-structural-projection` with `cache: "no-store"` under authenticated GitHub PKCE sessions.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261204-cloud-entry-scope"`, `source_revision: "933412bdbd23dd095697f94a6e41e1531a4ab983"`, `source_clean: true`, and exact SHA-256 digests for all 23 files (including updated `admin/admin.js`, `admin/darkmatter-ui.css`, and `admin/darkmatter-ui.js`).
+
 ## Admin Freshness Honesty & Scheduled Operational Verification Interfaces (`20261204-cloud-entry-scope`, `propodus@119d2270`)
 
 - **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`)**: Consumes server-supplied `reconciled_at`, `measurement_age_seconds`, `freshness`, and `measurement_coverage` (`repositories_funded`, `repositories_reconciled`) via `formatMeasurementAge`, `isUsageSnapshotIncomplete`, `isUsageSnapshotStale`, and `deriveUsageObservation` to surface `unmeasured`, `partial_coverage`, and `stale` usage states transparently.
@@ -227,7 +232,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb`
+- Repository signal fingerprint: `2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

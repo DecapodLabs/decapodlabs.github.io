@@ -1,13 +1,24 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
+// Decapod Cloud Console - Darkmatter v3.1 System Manifold & Observatory UI.
 (function (root) {
   "use strict";
 
-const VERSION = '2.1.0';
+
+const VERSION = '3.0.0';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const HORIZON_OPTION_VALUE = '__horizon__';
 
+const STRATA_META = [
+  { id: 'surface', num: '01', label: 'SURFACE', desc: 'CLI, Web UI, Entrypoints' },
+  { id: 'interface', num: '02', label: 'INTERFACE', desc: 'APIs, Contracts, Routing' },
+  { id: 'domain', num: '03', label: 'DOMAIN', desc: 'Core Engines & Logic' },
+  { id: 'data', num: '04', label: 'DATA', desc: 'Storage, Schemas, Migrations' },
+  { id: 'governance', num: '05', label: 'GOVERNANCE', desc: 'Specs, Policies, Proof Rules' },
+  { id: 'verification', num: '06', label: 'VERIFICATION', desc: 'Tests, Harnesses, Audits' },
+];
+
 const LENSES = [
+  { id: 'manifold', label: 'Manifold', subtitle: 'Spatially continuous software architecture, temporal transformation, and 4-layer causal ramifications' },
   { id: 'evolution', label: 'Evolution', subtitle: 'Semantic-zoom Evolution Canvas: gravity wells, custody tethers, proof phases, and causal ribbons' },
   { id: 'work', label: 'Work', subtitle: '4-column empirical board (Open, Active Lease, Claimed / Blocked, Verified Done) and dense list' },
   { id: 'pulse', label: 'Pulse', subtitle: '3-tier evolution stream, velocity sparkline, and sequence time-travel scrubber' },
@@ -490,6 +501,11 @@ function mountDarkmatter(container, options = {}) {
   }
   const win = doc.defaultView;
 
+  const hasManifoldProvider = typeof options.fetchManifold === 'function' || Boolean(options.manifold);
+  const resolvedInitialLens = options.initialLens
+    ? String(options.initialLens)
+    : (hasManifoldProvider ? 'manifold' : 'evolution');
+
   const state = {
     unmounted: false,
     title: options.title || 'Darkmatter',
@@ -498,7 +514,7 @@ function mountDarkmatter(container, options = {}) {
     repositories: Array.isArray(options.repositories) ? options.repositories.slice() : [],
     horizon: options.horizon || null,
     selectedRepoId: options.selectedRepoId || (Array.isArray(options.repositories) && options.repositories[0] ? options.repositories[0].id : ''),
-    lens: options.initialLens || 'evolution',
+    lens: resolvedInitialLens,
     zoomLevel: typeof options.initialZoomLevel === 'number' ? options.initialZoomLevel : 1,
     selectedWellId: '',
     horizonView: 'cards',
@@ -511,6 +527,38 @@ function mountDarkmatter(container, options = {}) {
     camZoom: 1,
     camPanX: 0,
     camPanY: 0,
+    // System Manifold v3.0 architectural reasoning state
+    manifoldAvailable: hasManifoldProvider,
+    manifoldData: options.manifold || null,
+    manifoldLoading: hasManifoldProvider && !options.manifold,
+    manifoldError: null,
+    manifoldRev: options.initialRev || '',
+    manifoldCompareMode: Boolean(options.initialCompareRev),
+    manifoldCompareRev: options.initialCompareRev || '',
+    manifoldLimit: 80,
+    manifoldCursor: '',
+    manifoldSelectedComponent: options.initialIsolate || options.initialInspectComponent || '',
+    manifoldIsolated: options.initialIsolate || '',
+    manifoldLayerSlice: options.initialLayer || '',
+    manifoldSearch: '',
+    manifoldDirectoryOpen: false,
+    manifoldShowAllEdges: false,
+    manifoldShowPotential: true,
+    manifoldCamZoom: 1,
+    manifoldCamPanX: 0,
+    manifoldCamPanY: 0,
+    manifoldLineageCache: new Map(),
+    manifoldLineageLoading: false,
+    manifoldEpoch: 0,
+    manifoldAbortCtrl: null,
+    manifoldLineageAbortCtrl: null,
+    // v3.1: Composed Multi-Repository Architectural Assembly state
+    manifoldAssemblyMode: Boolean(options.initialAssemblyMode),
+    assemblyData: options.assembly || null,
+    assemblyLoading: false,
+    assemblyError: null,
+    assemblyRepos: options.initialAssemblyRepos || '',
+    assemblyAbortCtrl: null,
     workView: 'board',
     workVerifyFilter: 'all',
     search: '',
@@ -563,6 +611,236 @@ function mountDarkmatter(container, options = {}) {
       }
       state.abortCtrl = null;
     }
+    if (state.manifoldAbortCtrl) {
+      try {
+        state.manifoldAbortCtrl.abort();
+      } catch (_) {
+        // ignore
+      }
+      state.manifoldAbortCtrl = null;
+    }
+    if (state.manifoldLineageAbortCtrl) {
+      try {
+        state.manifoldLineageAbortCtrl.abort();
+      } catch (_) {
+        // ignore
+      }
+      state.manifoldLineageAbortCtrl = null;
+    }
+  }
+
+  function resetManifoldCamera() {
+    state.manifoldCamZoom = 1;
+    state.manifoldCamPanX = 0;
+    state.manifoldCamPanY = 0;
+  }
+
+  async function refreshManifold(opts = {}) {
+    if (state.unmounted) return state.manifoldData;
+    if (typeof options.fetchManifold !== 'function') {
+      state.manifoldLoading = false;
+      render();
+      return state.manifoldData;
+    }
+    if (state.manifoldAbortCtrl) {
+      try { state.manifoldAbortCtrl.abort(); } catch (_) { /* ignore */ }
+      state.manifoldAbortCtrl = null;
+    }
+    const epoch = ++state.manifoldEpoch;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    state.manifoldAbortCtrl = ctrl;
+    const targetRepo = state.selectedRepoId;
+    if (!opts.silent) {
+      state.manifoldLoading = true;
+      render();
+    }
+    try {
+      const data = await options.fetchManifold(targetRepo, {
+        rev: state.manifoldRev || '',
+        compare: state.manifoldCompareMode ? (state.manifoldCompareRev || '') : '',
+        isolate: state.manifoldIsolated || '',
+        cursor: state.manifoldCursor || '',
+        limit: state.manifoldLimit || 80,
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (state.unmounted || epoch !== state.manifoldEpoch) {
+        return state.manifoldData;
+      }
+      if (!data) {
+        state.manifoldLoading = false;
+        state.manifoldAvailable = false;
+        state.manifoldError = 'System Manifold structural projection is unavailable for this source.';
+        if (!options.initialLens && state.lens === 'manifold') {
+          state.lens = 'evolution';
+        }
+        render();
+        return null;
+      }
+      state.manifoldAvailable = true;
+      state.manifoldData = data;
+      state.manifoldLoading = false;
+      state.manifoldError = null;
+      if (data.selected_rev) {
+        state.manifoldRev = data.selected_rev;
+      }
+      if (state.manifoldCompareMode && data.compare && data.compare.from_rev) {
+        state.manifoldCompareRev = data.compare.from_rev;
+      }
+      if (state.inspector && state.inspector.kind === 'manifold_collision') {
+        state.inspector = {
+          kind: 'manifold_collision',
+          title: formatManifoldRevisionTitle(data),
+          data,
+        };
+      }
+      render();
+      return data;
+    } catch (err) {
+      if (state.unmounted || epoch !== state.manifoldEpoch) return state.manifoldData;
+      if (err && err.name === 'AbortError') return state.manifoldData;
+      state.manifoldLoading = false;
+      if (err && err.status === 404) {
+        state.manifoldAvailable = false;
+        state.manifoldError = 'System Manifold requires a local Git repository or Cloud structural projection.';
+        if (!options.initialLens && state.lens === 'manifold') {
+          state.lens = 'evolution';
+        }
+      } else {
+        state.manifoldError = (err && err.message) ? String(err.message) : 'Unable to load System Manifold';
+      }
+      render();
+      return null;
+    }
+  }
+
+  async function loadComponentLineage(componentId) {
+    if (state.unmounted || !componentId) return null;
+    const key = `${state.selectedRepoId || 'default'}:${componentId}:${state.manifoldCursor || 'head'}:${state.manifoldLimit}`;
+    if (state.manifoldLineageCache.has(key)) {
+      return state.manifoldLineageCache.get(key);
+    }
+    if (typeof options.fetchManifoldLineage !== 'function') return null;
+    if (state.manifoldLineageAbortCtrl) {
+      try { state.manifoldLineageAbortCtrl.abort(); } catch (_) { /* ignore */ }
+      state.manifoldLineageAbortCtrl = null;
+    }
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    state.manifoldLineageAbortCtrl = ctrl;
+    state.manifoldLineageLoading = true;
+    render();
+    try {
+      const lin = await options.fetchManifoldLineage(state.selectedRepoId, {
+        component: componentId,
+        cursor: state.manifoldCursor || '',
+        limit: state.manifoldLimit || 80,
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (state.unmounted) return null;
+      state.manifoldLineageLoading = false;
+      if (lin) {
+        state.manifoldLineageCache.set(key, lin);
+        if (state.inspector && state.inspector.kind === 'manifold_component' && state.inspector.data && state.inspector.data.component && state.inspector.data.component.id === componentId) {
+          state.inspector = {
+            kind: 'manifold_component',
+            title: componentId,
+            data: { component: state.inspector.data.component, lineage: lin, manifold: state.manifoldData },
+          };
+        }
+      }
+      render();
+      return lin;
+    } catch (err) {
+      if (state.unmounted || (err && err.name === 'AbortError')) return null;
+      state.manifoldLineageLoading = false;
+      render();
+      return null;
+    }
+  }
+
+  function formatManifoldRevisionTitle(mf) {
+    if (!mf) return 'Revision Collision';
+    const rev = (mf.revisions || []).find((r) => r.sha === mf.selected_rev) || (mf.revisions || [])[Math.max(0, (mf.revisions || []).length - 1)];
+    if (!rev) return mf.selected_rev ? mf.selected_rev.slice(0, 8) : 'HEAD';
+    return (rev.pr_number ? `PR #${rev.pr_number} · ` : '') + (rev.short_sha || rev.sha.slice(0, 7)) + ' · ' + (rev.subject || 'Revision');
+  }
+
+  function openManifoldComponentInspector(comp) {
+    if (!comp) return;
+    state.manifoldSelectedComponent = comp.id;
+    state.rosterOpen = false;
+    state.cmdkOpen = false;
+    const key = `${state.selectedRepoId || 'default'}:${comp.id}:${state.manifoldCursor || 'head'}:${state.manifoldLimit}`;
+    const cached = state.manifoldLineageCache.get(key) || null;
+    state.inspector = {
+      kind: 'manifold_component',
+      title: comp.id,
+      data: { component: comp, lineage: cached, manifold: state.manifoldData },
+    };
+    render();
+    if (!cached) {
+      loadComponentLineage(comp.id);
+    }
+  }
+
+  function openManifoldCollisionInspector() {
+    if (!state.manifoldData) return;
+    state.rosterOpen = false;
+    state.cmdkOpen = false;
+    state.inspector = {
+      kind: 'manifold_collision',
+      title: formatManifoldRevisionTitle(state.manifoldData),
+      data: state.manifoldData,
+    };
+    render();
+  }
+
+  function setManifoldRev(rev, compareRev) {
+    if (state.unmounted) return Promise.resolve(state.manifoldData);
+    state.manifoldRev = rev || '';
+    if (compareRev !== undefined) {
+      state.manifoldCompareMode = Boolean(compareRev);
+      state.manifoldCompareRev = compareRev || '';
+    }
+    return refreshManifold({ silent: true });
+  }
+
+  function setManifoldIsolate(componentId) {
+    if (state.unmounted) return;
+    const next = componentId && state.manifoldIsolated === componentId ? '' : (componentId || '');
+    state.manifoldIsolated = next;
+    if (next) state.manifoldSelectedComponent = next;
+    render();
+  }
+
+  function toggleManifoldCompare() {
+    if (!state.manifoldData || !Array.isArray(state.manifoldData.revisions) || state.manifoldData.revisions.length < 2) {
+      return;
+    }
+    state.manifoldCompareMode = !state.manifoldCompareMode;
+    if (state.manifoldCompareMode) {
+      const revs = state.manifoldData.revisions;
+      if (!state.manifoldCompareRev || state.manifoldCompareRev === state.manifoldRev) {
+        state.manifoldCompareRev = revs[0].sha;
+      }
+      if (!state.manifoldRev || state.manifoldRev === state.manifoldCompareRev) {
+        state.manifoldRev = revs[revs.length - 1].sha;
+      }
+    } else {
+      state.manifoldCompareRev = '';
+    }
+    refreshManifold({ silent: true });
+  }
+
+  function setLens(lensId) {
+    if (state.unmounted) return;
+    if (LENSES.some((l) => l.id === lensId)) {
+      state.lens = lensId;
+      if (lensId === 'manifold' && !state.manifoldData && typeof options.fetchManifold === 'function') {
+        refreshManifold();
+      } else {
+        render();
+      }
+    }
   }
 
   async function refresh(opts = {}) {
@@ -581,22 +859,27 @@ function mountDarkmatter(container, options = {}) {
     const targetRepo = state.selectedRepoId;
 
     try {
-      if (typeof options.fetchHorizon === 'function' && state.lens === 'evolution' && state.zoomLevel === 0) {
-        const hz = await options.fetchHorizon({ signal: ctrl ? ctrl.signal : undefined });
-        if (state.unmounted || epoch !== state.requestEpoch) {
+      if (typeof options.fetchHorizon === 'function' && (state.zoomLevel === 0 || (state.mode !== 'cloud' && !state.horizon))) {
+        try {
+          const hz = await options.fetchHorizon({ signal: ctrl ? ctrl.signal : undefined });
+          if (!state.unmounted && epoch === state.requestEpoch && hz && Array.isArray(hz.repositories)) {
+            state.horizon = hz;
+            if (hz.repositories.length > 0) {
+              state.repositories = hz.repositories.slice();
+            }
+          }
+        } catch (_) {
+          // best-effort horizon refresh
+        }
+        if (state.mode === 'cloud' && state.zoomLevel === 0) {
+          if (!state.unmounted && epoch === state.requestEpoch) {
+            state.loading = false;
+            state.seatRequired = false;
+            state.error = null;
+            render();
+          }
           return state.snapshot;
         }
-        if (hz && Array.isArray(hz.repositories)) {
-          state.horizon = hz;
-          if (hz.repositories.length > 0) {
-            state.repositories = hz.repositories.slice();
-          }
-        }
-        state.loading = false;
-        state.seatRequired = false;
-        state.error = null;
-        render();
-        return state.snapshot;
       }
       const raw = await options.fetchSnapshot(targetRepo, { signal: ctrl ? ctrl.signal : undefined });
       if (state.unmounted || epoch !== state.requestEpoch) {
@@ -663,7 +946,20 @@ function mountDarkmatter(container, options = {}) {
     state.scrubSeq = null;
     state.selectedWellId = '';
     state.attentionOpen = false;
+    state.manifoldData = null;
+    state.manifoldRev = '';
+    state.manifoldCompareMode = false;
+    state.manifoldCompareRev = '';
+    state.manifoldIsolated = '';
+    state.manifoldSelectedComponent = '';
+    state.manifoldLayerSlice = '';
+    state.manifoldSearch = '';
+    state.manifoldDirectoryOpen = false;
+    state.manifoldCursor = '';
+    state.manifoldLimit = 80;
+    state.manifoldError = null;
     resetCamera();
+    resetManifoldCamera();
     if (state.lens === 'evolution' && state.zoomLevel === 0) {
       state.zoomLevel = 1;
     }
@@ -676,6 +972,9 @@ function mountDarkmatter(container, options = {}) {
       } catch (_) {
         // host callback isolated
       }
+    }
+    if (typeof options.fetchManifold === 'function' && state.lens === 'manifold') {
+      refreshManifold();
     }
     return refresh({ force: true });
   }
@@ -762,6 +1061,19 @@ function mountDarkmatter(container, options = {}) {
       } else if (state.attentionOpen) {
         state.attentionOpen = false;
         render();
+      } else if (state.lens === 'manifold' && state.manifoldDirectoryOpen) {
+        state.manifoldDirectoryOpen = false;
+        render();
+      } else if (state.lens === 'manifold' && state.manifoldIsolated) {
+        state.manifoldIsolated = '';
+        render();
+      } else if (state.lens === 'manifold' && state.manifoldLayerSlice) {
+        state.manifoldLayerSlice = '';
+        render();
+      } else if (state.lens === 'manifold' && state.manifoldCompareMode) {
+        state.manifoldCompareMode = false;
+        state.manifoldCompareRev = '';
+        refreshManifold({ silent: true });
       } else if (state.lens === 'evolution' && state.zoomLevel > 0) {
         state.zoomLevel = state.zoomLevel - 1;
         render();
@@ -769,6 +1081,30 @@ function mountDarkmatter(container, options = {}) {
       return;
     }
     if (!e.metaKey && !e.ctrlKey && !e.altKey && !isEditableTarget(e.target) && !state.cmdkOpen) {
+      const keyLow = String(e.key || '').toLowerCase();
+      if (state.lens === 'manifold') {
+        if (keyLow === 'i' && state.manifoldSelectedComponent) {
+          e.preventDefault();
+          setManifoldIsolate(state.manifoldSelectedComponent);
+          return;
+        }
+        if (keyLow === 'c' && state.manifoldData) {
+          e.preventDefault();
+          toggleManifoldCompare();
+          return;
+        }
+        if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && state.manifoldData && Array.isArray(state.manifoldData.revisions) && state.manifoldData.revisions.length > 1) {
+          e.preventDefault();
+          const revs = state.manifoldData.revisions;
+          let idx = revs.findIndex((r) => r.sha === state.manifoldRev);
+          if (idx === -1) idx = revs.length - 1;
+          const nextIdx = e.key === 'ArrowLeft' ? Math.max(0, idx - 1) : Math.min(revs.length - 1, idx + 1);
+          if (nextIdx !== idx) {
+            setManifoldRev(revs[nextIdx].sha);
+          }
+          return;
+        }
+      }
       if (e.key === '1') {
         setZoomLevel(0);
       } else if (e.key === '2') {
@@ -830,18 +1166,22 @@ function mountDarkmatter(container, options = {}) {
     left.appendChild(createEl(doc, 'span', 'dm-brand-mark', 'DM'));
     left.appendChild(createEl(doc, 'span', 'dm-slash-sep', '/'));
 
-    if (state.repositories.length > 0) {
+    if (state.repositories.length > 0 || state.mode !== 'cloud') {
       const select = createEl(doc, 'select', 'dm-repo-select');
       select.setAttribute('data-darkmatter-repo-select', 'true');
       select.setAttribute('aria-label', 'Select repository or Organization Horizon');
 
-      const hzOpt = createEl(doc, 'option', '', `Organization Horizon (${state.repositories.length})`);
+      const repoList = state.repositories.length > 0
+        ? state.repositories
+        : [{ id: state.selectedRepoId || 'default', label: src.repository || 'Repository', name: src.repository || 'Repository' }];
+
+      const hzOpt = createEl(doc, 'option', '', `Organization Horizon (${repoList.length})`);
       hzOpt.value = HORIZON_OPTION_VALUE;
       const onHorizon = state.lens === 'evolution' && state.zoomLevel === 0;
       if (onHorizon) hzOpt.selected = true;
       select.appendChild(hzOpt);
 
-      for (const r of state.repositories) {
+      for (const r of repoList) {
         const opt = createEl(doc, 'option', '', r.label || r.name || r.id);
         opt.value = r.id;
         if (!onHorizon && r.id === state.selectedRepoId) opt.selected = true;
@@ -849,16 +1189,14 @@ function mountDarkmatter(container, options = {}) {
       }
       select.value = onHorizon ? HORIZON_OPTION_VALUE : state.selectedRepoId;
       select.addEventListener('change', (ev) => {
-        const val = ev && ev.target ? ev.target.value : select.value;
+        const val = ev.target.value;
         if (val === HORIZON_OPTION_VALUE) {
           setZoomLevel(0);
-        } else if (val) {
+        } else {
           setRepository(val);
         }
       });
       left.appendChild(select);
-    } else {
-      left.appendChild(createEl(doc, 'span', 'dm-meta-inline', src.repository || 'No authorized repositories'));
     }
 
     left.appendChild(createEl(doc, 'span', 'dm-status-dot dm-status-dot--' + (src.mode === 'fixture' ? 'amber' : src.freshness)));
@@ -878,6 +1216,7 @@ function mountDarkmatter(container, options = {}) {
     const nav = createEl(doc, 'nav', 'dm-lens-tabs');
     nav.setAttribute('aria-label', 'Darkmatter lenses');
     const counts = {
+      manifold: state.manifoldData && Array.isArray(state.manifoldData.components) ? state.manifoldData.components.filter((c) => c.present_at_rev).length : 0,
       evolution: (snap.gravity_wells || []).length,
       work: snap.summary.tasks_total || snap.tasks.length,
       pulse: snap.summary.milestones_count || snap.events.length,
@@ -891,10 +1230,11 @@ function mountDarkmatter(container, options = {}) {
       btn.setAttribute('data-lens', l.id);
       btn.setAttribute('aria-current', state.lens === l.id ? 'page' : 'false');
       btn.appendChild(createEl(doc, 'span', '', l.label));
-      btn.appendChild(createEl(doc, 'span', 'dm-tab-count', formatCountShort(counts[l.id] ?? 0)));
+      if (l.id !== 'manifold' || counts.manifold > 0) {
+        btn.appendChild(createEl(doc, 'span', 'dm-tab-count', formatCountShort(counts[l.id] ?? 0)));
+      }
       btn.addEventListener('click', () => {
-        state.lens = l.id;
-        render();
+        setLens(l.id);
       });
       nav.appendChild(btn);
     }
@@ -952,7 +1292,12 @@ function mountDarkmatter(container, options = {}) {
     refreshBtn.type = 'button';
     refreshBtn.setAttribute('aria-label', 'Refresh snapshot');
     refreshBtn.title = 'Refresh snapshot';
-    refreshBtn.addEventListener('click', () => { refresh({ force: true }); });
+    refreshBtn.addEventListener('click', () => {
+      refresh({ force: true });
+      if (state.lens === 'manifold' && typeof options.fetchManifold === 'function') {
+        refreshManifold();
+      }
+    });
     right.appendChild(refreshBtn);
 
     bar.appendChild(right);
@@ -1065,7 +1410,7 @@ function mountDarkmatter(container, options = {}) {
     const hdr = createEl(doc, 'div', 'dm-horizon-header');
     const hdrText = createEl(doc, 'div');
     hdrText.appendChild(createEl(doc, 'h1', 'dm-page-title', 'Organization Horizon'));
-    hdrText.appendChild(createEl(doc, 'div', 'dm-page-subtitle', 'Empirical portfolio posture across discovered Decapod repositories - verified proof vs claimed-only delivery (zero fabricated percentages).'));
+    hdrText.appendChild(createEl(doc, 'div', 'dm-page-subtitle', 'Empirical portfolio posture across discovered Decapod repositories · verified proof vs claimed-only delivery (zero fabricated percentages).'));
     hdr.appendChild(hdrText);
     scroll.appendChild(hdr);
 
@@ -1572,7 +1917,7 @@ function mountDarkmatter(container, options = {}) {
               class: 'dm-ribbon-inferred',
               'data-edge-kind': 'inferred',
             });
-            path.appendChild(createSvg(doc, 'title', {}, `Inferred temporal proximity (shared actor ${actor}) - not recorded causality`));
+            path.appendChild(createSvg(doc, 'title', {}, `Inferred temporal proximity (shared actor ${actor}) · not recorded causality`));
             viewport.appendChild(path);
             drewAny = true;
           }
@@ -1586,7 +1931,7 @@ function mountDarkmatter(container, options = {}) {
               class: 'dm-ribbon-inferred',
               'data-edge-kind': 'inferred',
             });
-            path.appendChild(createSvg(doc, 'title', {}, 'Inferred temporal proximity - not recorded causality'));
+            path.appendChild(createSvg(doc, 'title', {}, 'Inferred temporal proximity · not recorded causality'));
             viewport.appendChild(path);
           }
         }
@@ -1607,7 +1952,7 @@ function mountDarkmatter(container, options = {}) {
           'data-well-custody': w.custody_state,
           role: 'button',
           tabindex: '0',
-          'aria-label': `${w.title} - ${phaseMeta(w.verification_phase, w.status).label}, custody ${w.custody_state}`,
+          'aria-label': `${w.title} · ${phaseMeta(w.verification_phase, w.status).label}, custody ${w.custody_state}`,
         });
 
         g.appendChild(createSvg(doc, 'circle', { cx, cy, r: orbitR, class: 'dm-well-orbit' }));
@@ -1624,7 +1969,7 @@ function mountDarkmatter(container, options = {}) {
             class: tetherCls,
             'data-custody-tether': w.custody_state,
           });
-          tPath.appendChild(createSvg(doc, 'title', {}, w.custody_state === 'retired_custody' ? 'Retired custody (lease/worktree released - not integration proof)' : `Custody: ${w.custody_state}`));
+          tPath.appendChild(createSvg(doc, 'title', {}, w.custody_state === 'retired_custody' ? 'Retired custody (lease/worktree released · not integration proof)' : `Custody: ${w.custody_state}`));
           g.appendChild(tPath);
 
           const agentTag = (w.active_agent_ids && w.active_agent_ids[0])
@@ -1813,7 +2158,7 @@ function mountDarkmatter(container, options = {}) {
 
     hero.appendChild(createEl(doc, 'h1', 'dm-page-title', well.title || well.id));
     hero.appendChild(createEl(doc, 'div', 'dm-mono-id', `ID: ${well.id} · Recorded Edges: ${well.recorded_edge_count || 0} · Children: ${well.child_count || 0} · Updated: ${formatRelTime(well.updated_at)}`));
-    hero.appendChild(createEl(doc, 'div', 'dm-epistemic-note', 'Epistemic Boundary: Verification phase reflects recorded proof execution - it is NOT publication/merge status. Retired custody reflects lease/worktree release - it is NOT integration proof.'));
+    hero.appendChild(createEl(doc, 'div', 'dm-epistemic-note', 'Epistemic Boundary: Verification phase reflects recorded proof execution · it is NOT publication/merge status. Retired custody reflects lease/worktree release · it is NOT integration proof.'));
     wrap.appendChild(hero);
 
     const grid = createEl(doc, 'div', 'dm-deepdive-grid');
@@ -1856,7 +2201,7 @@ function mountDarkmatter(container, options = {}) {
       for (const w of linkedWs) {
         const item = createEl(doc, 'div', 'dm-record-item');
         item.appendChild(createEl(doc, 'div', 'dm-agent-name', w.branch || w.id));
-        const stLabel = w.status === 'retired' ? 'retired custody (released - not integration proof)' : w.status;
+        const stLabel = w.status === 'retired' ? 'retired custody (released · not integration proof)' : w.status;
         item.appendChild(createEl(doc, 'div', 'dm-agent-task', `owner: ${w.owner || 'unassigned'} · ${stLabel}`));
         item.addEventListener('click', () => openInspector('workspace', w.branch || w.id, w));
         wsPanel.appendChild(item);
@@ -2512,13 +2857,1730 @@ function mountDarkmatter(container, options = {}) {
   }
 
   // =========================================================================
+  // LENS 0: SYSTEM MANIFOLD v3.0 (Spatially Continuous Architectural Assembly)
+  // =========================================================================
+  function shortenComponentLabel(id, maxChars) {
+    const raw = String(id || '');
+    if (raw.length <= maxChars) return raw;
+    const parts = raw.split('/').filter(Boolean);
+    if (parts.length >= 3) {
+      const tail2 = parts.slice(-2).join('/');
+      if (tail2.length <= maxChars) return tail2;
+    }
+    if (parts.length >= 2) {
+      const tail1 = parts[parts.length - 1];
+      if (tail1.length <= maxChars) return tail1;
+    }
+    return truncateText(raw, maxChars);
+  }
+
+  function componentParentPrefix(id, shortLabel) {
+    const raw = String(id || '');
+    if (raw === shortLabel) return '';
+    const idx = raw.lastIndexOf(shortLabel);
+    if (idx > 0) return raw.slice(0, idx).replace(/\/$/, '');
+    return '';
+  }
+
+  function pickMilestoneRevisions(revs) {
+    if (!Array.isArray(revs) || revs.length <= 2) return [];
+    const scored = revs.map((r, idx) => {
+      const churn = Number(r.insertions || 0) + Number(r.deletions || 0);
+      const comps = Array.isArray(r.touched_components) ? r.touched_components.length : 0;
+      const hasGov = r.governance_summary && (r.governance_summary.derived_intent || r.governance_summary.original_intent) ? 1 : 0;
+      const hasSpecs = Array.isArray(r.specs_touched) && r.specs_touched.length > 0 ? 1 : 0;
+      const score = comps * 140 + Math.min(2400, churn) + hasGov * 320 + hasSpecs * 180;
+      return { r, idx, score };
+    });
+    scored.sort((a, b) => b.score - a.score);
+    const chosen = [];
+    for (const item of scored) {
+      if (item.idx === revs.length - 1) continue; // HEAD already has its own quick jump
+      if (chosen.some((c) => Math.abs(c.idx - item.idx) < 3)) continue;
+      chosen.push(item);
+      if (chosen.length >= 3) break;
+    }
+    chosen.sort((a, b) => a.idx - b.idx);
+    return chosen.map((c) => c.r);
+  }
+
+  async function refreshAssembly() {
+    if (state.unmounted) return state.assemblyData;
+    if (typeof options.fetchAssembly !== 'function') {
+      state.assemblyLoading = false;
+      renderWorkspaceOnly();
+      return state.assemblyData;
+    }
+    if (state.assemblyAbortCtrl) {
+      try { state.assemblyAbortCtrl.abort(); } catch (_) { /* ignore */ }
+    }
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    state.assemblyAbortCtrl = ctrl;
+    state.assemblyLoading = true;
+    state.assemblyError = null;
+    renderWorkspaceOnly();
+    try {
+      const data = await options.fetchAssembly({
+        repos: state.assemblyRepos,
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (state.unmounted) return state.assemblyData;
+      state.assemblyData = data;
+      state.assemblyLoading = false;
+      state.assemblyError = null;
+      renderWorkspaceOnly();
+      return data;
+    } catch (err) {
+      if (state.unmounted || (err && err.name === 'AbortError')) return state.assemblyData;
+      state.assemblyLoading = false;
+      state.assemblyError = (err && err.message) ? String(err.message) : 'Assembly unavailable';
+      renderWorkspaceOnly();
+      return null;
+    }
+  }
+
+  function setAssemblyMode(on) {
+    if (state.unmounted) return;
+    state.lens = 'manifold';
+    state.manifoldAssemblyMode = Boolean(on);
+    state.inspector = null;
+    render();
+    if (state.manifoldAssemblyMode && !state.assemblyData && typeof options.fetchAssembly === 'function') {
+      refreshAssembly();
+    }
+  }
+
+  function renderManifoldAssemblyView(workspaceNode) {
+    const shell = createEl(doc, 'div', 'dm-assembly-shell');
+    shell.setAttribute('data-assembly-view', 'true');
+
+    const bar = createEl(doc, 'div', 'dm-assembly-bar');
+    const left = createEl(doc, 'div', 'dm-subbar-group');
+    const backBtn = createEl(doc, 'button', 'dm-btn', '← Single-Repo Manifold');
+    backBtn.type = 'button';
+    backBtn.setAttribute('data-action', 'assembly-back');
+    backBtn.addEventListener('click', () => setAssemblyMode(false));
+    left.appendChild(backBtn);
+    left.appendChild(createEl(doc, 'span', 'dm-card-title', 'Composed Multi-Repository System Assembly'));
+    left.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--amber', 'Independently Versioned · Not Globally Atomic'));
+    bar.appendChild(left);
+
+    const right = createEl(doc, 'div', 'dm-subbar-group');
+    const asm = state.assemblyData;
+    if (asm) {
+      const members = Array.isArray(asm.observed_revision_set) ? asm.observed_revision_set : [];
+      const authCount = members.filter((m) => m.status === 'authorized').length;
+      const stubCount = members.filter((m) => m.status !== 'authorized').length;
+      const contractCount = Array.isArray(asm.cross_repo_contracts) ? asm.cross_repo_contracts.length : 0;
+      right.appendChild(createEl(doc, 'span', 'dm-mono-id', `${authCount} authorized repos${stubCount > 0 ? ' · ' + stubCount + ' external stubs' : ''} · ${contractCount} verified contracts`));
+    }
+    const refBtn = createEl(doc, 'button', 'dm-btn', '↻ Refresh');
+    refBtn.type = 'button';
+    refBtn.addEventListener('click', () => refreshAssembly());
+    right.appendChild(refBtn);
+    bar.appendChild(right);
+    shell.appendChild(bar);
+
+    const stage = createEl(doc, 'div', 'dm-assembly-stage');
+
+    if (state.assemblyLoading && !asm) {
+      stage.appendChild(renderEmpty('Composing Multi-Repository Architectural Assembly…', 'Inspecting each repository at its own accepted default-branch HEAD and verifying cross-repository lockfile, RPC, Edge, and projection contracts.'));
+      shell.appendChild(stage);
+      workspaceNode.appendChild(shell);
+      return;
+    }
+    if (!asm || !Array.isArray(asm.observed_revision_set) || asm.observed_revision_set.length === 0) {
+      stage.appendChild(renderEmpty('No repositories in assembly', state.assemblyError || 'Launch Darkmatter with --scan or --repos covering multiple Git repositories.'));
+      shell.appendChild(stage);
+      workspaceNode.appendChild(shell);
+      return;
+    }
+
+    const members = asm.observed_revision_set;
+    const contracts = Array.isArray(asm.cross_repo_contracts) ? asm.cross_repo_contracts : [];
+    const memberByID = new Map(members.map((m) => [m.repo_id, m]));
+
+    // Compute clean SVG viewBox around deterministic member coordinates
+    let maxX = 860;
+    let maxY = 440;
+    for (const m of members) {
+      if ((m.x || 0) + (m.w || 300) + 70 > maxX) maxX = (m.x || 0) + (m.w || 300) + 70;
+      if ((m.y || 0) + (m.h || 148) + 60 > maxY) maxY = (m.y || 0) + (m.h || 148) + 60;
+    }
+
+    const svg = createSvg(doc, 'svg', {
+      class: 'dm-assembly-svg',
+      viewBox: `0 0 ${maxX} ${maxY}`,
+      role: 'img',
+      'aria-label': 'Composed multi-repository architectural assembly graph',
+    });
+
+    const defs = createSvg(doc, 'defs');
+    const mk = createSvg(doc, 'marker', { id: 'dm-asm-arrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' });
+    mk.appendChild(createSvg(doc, 'path', { d: 'M 1 2 L 9 5 L 1 8 z', fill: 'currentColor', class: 'dm-mk-fill-focus' }));
+    defs.appendChild(mk);
+    svg.appendChild(defs);
+
+    // Draw verified cross-repo contract edges in 3 clean z-layers: paths -> repo cards -> pills
+    const edgePathsLayer = createSvg(doc, 'g', { class: 'dm-asm-edges-layer' });
+    const nodesLayer = createSvg(doc, 'g', { class: 'dm-asm-nodes-layer' });
+    const edgeLabelsLayer = createSvg(doc, 'g', { class: 'dm-asm-labels-layer' });
+
+    const pairTotals = new Map();
+    for (const ed of contracts) {
+      const pKey = [ed.from_repo, ed.to_repo].sort().join('|');
+      pairTotals.set(pKey, (pairTotals.get(pKey) || 0) + 1);
+    }
+
+    const pairCount = new Map();
+    for (const ed of contracts) {
+      const fromM = memberByID.get(ed.from_repo);
+      const toM = memberByID.get(ed.to_repo);
+      if (!fromM || !toM) continue;
+      const pKey = [ed.from_repo, ed.to_repo].sort().join('|');
+      const ord = pairCount.get(pKey) || 0;
+      pairCount.set(pKey, ord + 1);
+      const totalForPair = pairTotals.get(pKey) || 1;
+
+      const x1 = Number(fromM.centroid_x || (fromM.x + fromM.w / 2));
+      const y1 = Number(fromM.centroid_y || (fromM.y + fromM.h / 2));
+      const x2 = Number(toM.centroid_x || (toM.x + toM.w / 2));
+      const y2 = Number(toM.centroid_y || (toM.y + toM.h / 2));
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const offset = totalForPair === 1
+        ? 0
+        : (ord % 2 === 0 ? 1 : -1) * (44 + Math.floor(ord / 2) * 34);
+      const cx = mx + (-dy / len) * offset;
+      const cy = my + (dx / len) * offset;
+
+      let eCls = 'dm-asm-edge';
+      if (!ed.target_authorized) eCls += ' dm-asm-edge--stub';
+      else if (ed.version_drift) eCls += ' dm-asm-edge--drift';
+      else if (ed.kind === 'rpc_contract' || ed.kind === 'edge_http_contract') eCls += ' dm-asm-edge--rpc';
+
+      const gEdge = createSvg(doc, 'g', { 'data-assembly-edge': ed.id, 'data-contract-kind': ed.kind });
+      const pathEl = createSvg(doc, 'path', {
+        d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+        class: eCls,
+        'marker-end': 'url(#dm-asm-arrow)',
+      });
+      pathEl.appendChild(createSvg(doc, 'title', {}, `${ed.from_repo} → ${ed.to_repo} [${ed.kind}]: ${ed.contract_name}`));
+      gEdge.appendChild(pathEl);
+      gEdge.addEventListener('click', () => openInspector('assembly_contract', `${ed.from_repo} → ${ed.to_repo} (${ed.kind})`, ed));
+      edgePathsLayer.appendChild(gEdge);
+
+      // Compact midpoint badge rendered above nodes so labels never clip behind cards
+      const px = (x1 + 2 * cx + x2) / 4;
+      const py = (y1 + 2 * cy + y2) / 4;
+      const shortLbl = ed.kind === 'cargo_dependency'
+        ? `${ed.contract_name} ${ed.resolved_version || ed.declared_constraint || ''}${ed.version_drift ? ' ≠ ' + ed.target_head_version : ''}`
+        : truncateText(ed.kind.replace('_contract', '').toUpperCase() + ': ' + ed.contract_name, 24);
+      const pillW = Math.min(204, Math.max(104, shortLbl.length * 6.5 + 16));
+      const gLbl = createSvg(doc, 'g', { class: 'dm-asm-edge-label', 'data-assembly-edge-label': ed.id });
+      gLbl.style.cursor = 'pointer';
+      gLbl.appendChild(createSvg(doc, 'rect', {
+        x: (px - pillW / 2).toFixed(1),
+        y: (py - 11).toFixed(1),
+        width: pillW.toFixed(1),
+        height: 22,
+        rx: 5,
+        class: 'dm-asm-edge-pill',
+      }));
+      gLbl.appendChild(createSvg(doc, 'text', {
+        x: px.toFixed(1),
+        y: (py + 4).toFixed(1),
+        'text-anchor': 'middle',
+        class: 'dm-mf-comp-foot',
+      }, shortLbl));
+      gLbl.addEventListener('click', () => openInspector('assembly_contract', `${ed.from_repo} → ${ed.to_repo} (${ed.kind})`, ed));
+      edgeLabelsLayer.appendChild(gLbl);
+    }
+
+    // Draw member repository nodes (authorized vs external_or_unauthorized stubs)
+    for (const m of members) {
+      const isStub = m.status !== 'authorized';
+      const g = createSvg(doc, 'g', {
+        class: 'dm-asm-node' + (isStub ? ' dm-asm-node--stub' : ''),
+        'data-assembly-member': m.repo_id,
+        'data-member-status': m.status,
+      });
+      g.appendChild(createSvg(doc, 'rect', {
+        x: m.x, y: m.y, width: m.w, height: m.h, rx: 8, class: 'dm-asm-node-rect',
+      }));
+      g.appendChild(createSvg(doc, 'text', {
+        x: m.x + 14, y: m.y + 26, class: 'dm-mf-comp-title',
+      }, truncateText(m.repository || m.repo_id, 28)));
+
+      if (isStub) {
+        g.appendChild(createSvg(doc, 'text', {
+          x: m.x + 14, y: m.y + 48, class: 'dm-mf-comp-badge dm-mf-badge-amber',
+        }, 'EXTERNAL / UNAUTHORIZED BOUNDARY'));
+        g.appendChild(createSvg(doc, 'text', {
+          x: m.x + 14, y: m.y + 70, class: 'dm-mf-comp-meta',
+        }, 'Internal topology & counts not exposed'));
+        g.addEventListener('click', () => openInspector('external_boundary', m.repository || m.repo_id, m));
+      } else {
+        g.appendChild(createSvg(doc, 'text', {
+          x: m.x + 14, y: m.y + 48, class: 'dm-mf-comp-badge dm-mf-badge-emerald',
+        }, `${m.default_branch || 'main'} @ ${m.short_sha || ''}`));
+        g.appendChild(createSvg(doc, 'text', {
+          x: m.x + 14, y: m.y + 70, class: 'dm-mf-comp-meta',
+        }, `${m.component_count || 0} comps · ${m.edge_count || 0} edges · ${m.primary_lang || ''}`));
+        if (Array.isArray(m.key_subsystems) && m.key_subsystems.length > 0) {
+          g.appendChild(createSvg(doc, 'text', {
+            x: m.x + 14, y: m.y + 94, class: 'dm-mf-comp-foot',
+          }, truncateText(m.key_subsystems.slice(0, 3).join(' · '), 38)));
+        }
+        g.appendChild(createSvg(doc, 'text', {
+          x: m.x + 14, y: m.y + m.h - 14, class: 'dm-mf-comp-foot',
+        }, 'Click to open repo System Manifold →'));
+        g.addEventListener('click', () => {
+          state.manifoldAssemblyMode = false;
+          setRepository(m.repo_id);
+        });
+      }
+      nodesLayer.appendChild(g);
+    }
+
+    svg.appendChild(edgePathsLayer);
+    svg.appendChild(nodesLayer);
+    svg.appendChild(edgeLabelsLayer);
+
+    stage.appendChild(svg);
+
+    // Explicit Non-Atomic Boundary Note + Cross-Repository Contract Cards
+    const noteBar = createEl(doc, 'div', 'dm-epistemic-note', asm.snapshot_boundary_note || 'Independently versioned repositories: not a globally atomic cross-repository snapshot.');
+    noteBar.style.maxWidth = '1380px';
+    noteBar.style.width = '100%';
+    noteBar.style.margin = '0 auto';
+    stage.appendChild(noteBar);
+
+    if (contracts.length > 0) {
+      const grid = createEl(doc, 'section', 'dm-asm-contracts-grid');
+      grid.setAttribute('aria-label', 'Verified cross-repository contracts');
+      for (const ed of contracts) {
+        const card = createEl(doc, 'article', 'dm-info-card');
+        card.setAttribute('data-contract-id', ed.id || '');
+        const head = createEl(doc, 'div', 'dm-card-head');
+        head.appendChild(createEl(doc, 'span', 'dm-badge ' + (ed.version_drift ? 'dm-badge--amber' : (ed.target_authorized ? 'dm-badge--emerald' : 'dm-badge--neutral')), ed.kind));
+        if (ed.version_drift) {
+          head.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--amber', `Drift: ${ed.resolved_version} vs ${ed.target_head_version}`));
+        } else if (!ed.target_authorized) {
+          head.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--amber', 'External / Unauthorized'));
+        }
+        card.appendChild(head);
+        card.appendChild(createEl(doc, 'div', 'dm-card-title', `${ed.from_repo} → ${ed.to_repo}: ${ed.contract_name}`));
+        if (ed.declared_constraint || ed.resolved_version) {
+          card.appendChild(createEl(doc, 'div', 'dm-mono-id', `Declared: ${ed.declared_constraint || 'none'} · Cargo.lock: ${ed.resolved_version || 'none'}${ed.target_head_version ? ' · Target HEAD: ' + ed.target_head_version : ''}`));
+        }
+        if (Array.isArray(ed.consumer_evidence) && ed.consumer_evidence.length > 0) {
+          card.appendChild(createEl(doc, 'div', 'dm-mono-id', 'Consumer: ' + ed.consumer_evidence.slice(0, 2).join(', ')));
+        }
+        if (Array.isArray(ed.provider_evidence) && ed.provider_evidence.length > 0) {
+          card.appendChild(createEl(doc, 'div', 'dm-mono-id', 'Provider: ' + ed.provider_evidence.slice(0, 2).join(', ')));
+        }
+        card.addEventListener('click', () => openInspector('assembly_contract', `${ed.from_repo} → ${ed.to_repo} (${ed.kind})`, ed));
+        grid.appendChild(card);
+      }
+      stage.appendChild(grid);
+    }
+
+    shell.appendChild(stage);
+    workspaceNode.appendChild(shell);
+  }
+
+  function renderManifoldLens(workspaceNode) {
+    if (state.manifoldAssemblyMode) {
+      renderManifoldAssemblyView(workspaceNode);
+      return;
+    }
+    if (!state.manifoldAvailable && !state.manifoldData) {
+      const scroll = createEl(doc, 'div', 'dm-scroll-view');
+      const box = createEl(doc, 'section', 'dm-seat-required');
+      box.appendChild(createEl(doc, 'span', 'dm-badge', 'READ-ONLY STRUCTURAL PROJECTION'));
+      box.appendChild(createEl(doc, 'div', 'dm-empty-title', 'System Manifold requires a structural Git projection'));
+      box.appendChild(createEl(doc, 'div', 'dm-info-card-body', state.manifoldError || 'Run Darkmatter against a local repository or connect a Cloud structural projection to explore architectural strata, temporal evolution, and 4-layer causal ramifications.'));
+      const btn = createEl(doc, 'button', 'dm-btn dm-btn--active', 'Open Evolution Canvas');
+      btn.type = 'button';
+      btn.addEventListener('click', () => { state.lens = 'evolution'; render(); });
+      box.appendChild(btn);
+      scroll.appendChild(box);
+      workspaceNode.appendChild(scroll);
+      return;
+    }
+
+    if (state.manifoldLoading && !state.manifoldData) {
+      const scroll = createEl(doc, 'div', 'dm-scroll-view');
+      scroll.appendChild(renderEmpty('Building System Manifold…', 'Indexing accepted canonical Git history, static recorded relationships, and spatially continuous strata.'));
+      workspaceNode.appendChild(scroll);
+      return;
+    }
+
+    const mf = state.manifoldData;
+    if (!mf || !Array.isArray(mf.components) || mf.components.length === 0) {
+      const scroll = createEl(doc, 'div', 'dm-scroll-view');
+      scroll.appendChild(renderEmpty('No architectural components observed', state.manifoldError || 'Select a repository with accepted commits on its default branch.'));
+      workspaceNode.appendChild(scroll);
+      return;
+    }
+
+    const revs = Array.isArray(mf.revisions) ? mf.revisions : [];
+    const activeRevIdx = Math.max(0, revs.findIndex((r) => r.sha === mf.selected_rev));
+    const activeRev = revs[activeRevIdx] || revs[revs.length - 1] || null;
+    const prevRev = activeRevIdx > 0 ? revs[activeRevIdx - 1] : null;
+    const isAtHead = revs.length > 0 && activeRevIdx === revs.length - 1;
+    // Governance attribution honesty: only show governance summary when strictly authored on this exact commit!
+    const activeGov = activeRev && activeRev.governance_summary && (!activeRev.governance_summary.source_commit || activeRev.governance_summary.source_commit === activeRev.sha)
+      ? activeRev.governance_summary
+      : null;
+    const collision = mf.collision || {
+      observed_changes: [],
+      relocations: [],
+      edges_added: [],
+      edges_removed: [],
+      recorded_relationships: [],
+      potential_ramifications: [],
+      empirically_established_consequences: [],
+    };
+    const compare = state.manifoldCompareMode && mf.compare ? mf.compare : null;
+
+    const observedByComp = new Map();
+    for (const oc of (collision.observed_changes || [])) {
+      observedByComp.set(oc.component_id, oc);
+    }
+    const potentialByComp = new Map();
+    for (const pr of (collision.potential_ramifications || [])) {
+      potentialByComp.set(pr.component_id, pr);
+    }
+    const empiricalByComp = new Map();
+    for (const ec of (collision.empirically_established_consequences || [])) {
+      if (!empiricalByComp.has(ec.component_id)) empiricalByComp.set(ec.component_id, []);
+      empiricalByComp.get(ec.component_id).push(ec);
+    }
+
+    const compareAdded = new Set(compare ? (compare.added_components || []) : []);
+    const compareReshaped = new Set(compare ? (compare.reshaped_components || []) : []);
+    const compareRemoved = new Set(compare ? (compare.removed_components || []) : []);
+    const compareBedrock = new Set(compare ? (compare.unchanged_bedrock_components || []) : []);
+
+    const compByID = new Map();
+    for (const c of mf.components) compByID.set(c.id, c);
+
+    // Abstraction-layer slice & search-to-focus filter
+    const layerSlice = state.manifoldLayerSlice || '';
+    const searchQuery = String(state.manifoldSearch || '').trim().toLowerCase();
+    const searchMatches = new Set();
+    if (searchQuery) {
+      for (const c of mf.components) {
+        const hay = `${c.id} ${c.label || ''} ${c.layer || ''} ${c.language || ''} ${(c.spec_citations || []).join(' ')} ${(c.top_files || []).join(' ')}`.toLowerCase();
+        if (hay.includes(searchQuery)) searchMatches.add(c.id);
+      }
+    }
+
+    // Compute Solo/X-Ray isolation neighborhood if active
+    const isolatedId = state.manifoldIsolated && compByID.has(state.manifoldIsolated) ? state.manifoldIsolated : '';
+    const relatedSet = new Set();
+    const upstreamSet = new Set();
+    const downstreamSet = new Set();
+    if (isolatedId) {
+      relatedSet.add(isolatedId);
+      for (const e of (mf.edges || [])) {
+        if (e.from === isolatedId) {
+          relatedSet.add(e.to);
+          upstreamSet.add(e.to);
+        }
+        if (e.to === isolatedId) {
+          relatedSet.add(e.from);
+          downstreamSet.add(e.from);
+        }
+      }
+      for (const pr of (collision.potential_ramifications || [])) {
+        if (pr.component_id === isolatedId || (Array.isArray(pr.path) && pr.path.includes(isolatedId))) {
+          relatedSet.add(pr.component_id);
+          for (const p of (pr.path || [])) relatedSet.add(p);
+        }
+      }
+      for (const ec of (collision.empirically_established_consequences || [])) {
+        if (ec.epicenter_id === isolatedId || ec.component_id === isolatedId) {
+          relatedSet.add(ec.epicenter_id);
+          relatedSet.add(ec.component_id);
+        }
+      }
+    }
+
+    // Focused Change Trajectory across accepted revisions for selected/isolated component
+    const trajectoryCompId = isolatedId || state.manifoldSelectedComponent || '';
+    const compTrajectoryRevs = trajectoryCompId
+      ? revs.filter((r) => Array.isArray(r.touched_components) && r.touched_components.includes(trajectoryCompId))
+      : [];
+
+    const hasActiveContext = Boolean(isolatedId || layerSlice || searchQuery || state.manifoldCompareMode || state.manifoldCamZoom !== 1 || state.manifoldCamPanX !== 0 || state.manifoldCamPanY !== 0);
+
+    const shell = createEl(doc, 'div', 'dm-manifold-shell' + (state.inspector && (state.inspector.kind === 'manifold_component' || state.inspector.kind === 'manifold_collision') ? ' dm-manifold-shell--inspected' : ''));
+    shell.setAttribute('data-manifold-view', 'true');
+    if (isolatedId) shell.setAttribute('data-manifold-isolated', isolatedId);
+    if (layerSlice) shell.setAttribute('data-manifold-layer-slice', layerSlice);
+    if (compare) shell.setAttribute('data-manifold-compare', 'true');
+
+    // Abstraction-Layer Slice Bar + Search-to-Focus Directory Subbar (Goodfire Atlas feel)
+    const atlasBar = createEl(doc, 'div', 'dm-manifold-atlas-bar');
+    const sliceGroup = createEl(doc, 'div', 'dm-manifold-slice-group');
+    sliceGroup.setAttribute('role', 'tablist');
+    sliceGroup.setAttribute('aria-label', 'Abstraction layer slice');
+    const presentLayers = new Set(mf.components.map((c) => c.layer));
+    const allSliceBtn = createEl(doc, 'button', 'dm-slice-btn' + (!layerSlice ? ' dm-slice-btn--active' : ''), `All (${mf.components.filter((c) => c.present_at_rev).length})`);
+    allSliceBtn.type = 'button';
+    allSliceBtn.setAttribute('data-layer-slice', 'all');
+    allSliceBtn.addEventListener('click', () => {
+      state.manifoldLayerSlice = '';
+      renderWorkspaceOnly();
+    });
+    sliceGroup.appendChild(allSliceBtn);
+    for (const st of STRATA_META) {
+      if (!presentLayers.has(st.id)) continue;
+      const count = mf.components.filter((c) => c.layer === st.id && c.present_at_rev).length;
+      const sBtn = createEl(doc, 'button', 'dm-slice-btn' + (layerSlice === st.id ? ' dm-slice-btn--active' : ''), `${st.num} ${formatFieldLabel(st.id)} (${count})`);
+      sBtn.type = 'button';
+      sBtn.setAttribute('data-layer-slice', st.id);
+      sBtn.addEventListener('click', () => {
+        state.manifoldLayerSlice = state.manifoldLayerSlice === st.id ? '' : st.id;
+        renderWorkspaceOnly();
+      });
+      sliceGroup.appendChild(sBtn);
+    }
+    atlasBar.appendChild(sliceGroup);
+
+    const atlasRight = createEl(doc, 'div', 'dm-manifold-atlas-right');
+    const searchInput = createEl(doc, 'input', 'dm-input dm-manifold-search');
+    searchInput.type = 'search';
+    searchInput.placeholder = 'Focus component or contract…';
+    searchInput.value = state.manifoldSearch;
+    searchInput.setAttribute('aria-label', 'Search and focus architectural component');
+    searchInput.addEventListener('input', (ev) => {
+      state.manifoldSearch = ev.target.value;
+      renderWorkspaceOnly();
+    });
+    searchInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && searchMatches.size > 0) {
+        const firstId = Array.from(searchMatches)[0];
+        const comp = compByID.get(firstId);
+        if (comp) {
+          state.manifoldSelectedComponent = comp.id;
+          state.manifoldIsolated = comp.id;
+          openManifoldComponentInspector(comp);
+        }
+      }
+    });
+    atlasRight.appendChild(searchInput);
+
+    const dirBtn = createEl(doc, 'button', 'dm-btn' + (state.manifoldDirectoryOpen ? ' dm-btn--active' : ''), `Directory (${mf.components.length})`);
+    dirBtn.type = 'button';
+    dirBtn.setAttribute('data-action', 'manifold-directory-toggle');
+    dirBtn.addEventListener('click', () => {
+      state.manifoldDirectoryOpen = !state.manifoldDirectoryOpen;
+      renderWorkspaceOnly();
+    });
+    atlasRight.appendChild(dirBtn);
+
+    if (hasActiveContext) {
+      const resetBtn = createEl(doc, 'button', 'dm-btn', 'Reset context');
+      resetBtn.type = 'button';
+      resetBtn.setAttribute('data-action', 'manifold-reset-context');
+      resetBtn.addEventListener('click', () => {
+        state.manifoldIsolated = '';
+        state.manifoldLayerSlice = '';
+        state.manifoldSearch = '';
+        state.manifoldDirectoryOpen = false;
+        state.manifoldCompareMode = false;
+        state.manifoldCompareRev = '';
+        resetManifoldCamera();
+        refreshManifold({ silent: true });
+      });
+      atlasRight.appendChild(resetBtn);
+    }
+    atlasBar.appendChild(atlasRight);
+    shell.appendChild(atlasBar);
+
+    // Inline Revision Context & Reasoning Controls Bar (Zero overlap with top architectural stratum!)
+    const contextBar = createEl(doc, 'div', 'dm-manifold-context-bar');
+
+    // Left: Revision Pill + 4-Layer Epistemic Strip + Active Solo/Compare Mode Chips
+    const tl = createEl(doc, 'div', 'dm-manifold-context-left');
+
+    if (activeRev) {
+      const revBtn = createEl(doc, 'button', 'dm-manifold-rev-pill');
+      revBtn.type = 'button';
+      revBtn.setAttribute('data-action', 'manifold-inspect-collision');
+      revBtn.title = 'Inspect 4-layer epistemic collision breakdown for this revision';
+      if (isAtHead) revBtn.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--emerald', 'HEAD'));
+      if (activeRev.pr_number) revBtn.appendChild(createEl(doc, 'span', 'dm-mono-id', '#' + activeRev.pr_number));
+      revBtn.appendChild(createEl(doc, 'span', 'dm-mono-id', activeRev.short_sha || activeRev.sha.slice(0, 7)));
+      if (prevRev) revBtn.appendChild(createEl(doc, 'span', 'dm-mono-id dm-prev-anchor', `← ${prevRev.short_sha}`));
+      revBtn.appendChild(createEl(doc, 'span', 'dm-manifold-rev-subj', truncateText(activeRev.subject || '', 38)));
+      revBtn.appendChild(createEl(doc, 'span', 'dm-mono-id dm-delta-pos', '+' + formatCountShort(activeRev.insertions || 0)));
+      revBtn.appendChild(createEl(doc, 'span', 'dm-mono-id dm-delta-neg', '-' + formatCountShort(activeRev.deletions || 0)));
+      if (activeGov && activeGov.proof_status) {
+        revBtn.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--' + statusTone(activeGov.proof_status), activeGov.proof_status));
+      }
+      revBtn.addEventListener('click', () => openManifoldCollisionInspector());
+      tl.appendChild(revBtn);
+    }
+
+    // 4-Layer Epistemic Summary Pill
+    const epStrip = createEl(doc, 'button', 'dm-manifold-epistemic-strip');
+    epStrip.type = 'button';
+    epStrip.setAttribute('data-action', 'manifold-epistemic-summary');
+    epStrip.title = 'Open strict 4-layer epistemic collision breakdown';
+    const l1Count = (collision.observed_changes || []).length;
+    const l2Count = (collision.recorded_relationships || []).length;
+    const l3Count = (collision.potential_ramifications || []).length;
+    const l4Count = (collision.empirically_established_consequences || []).length;
+    epStrip.appendChild(createEl(doc, 'span', 'dm-ep-chip dm-ep-chip--l1', `L1 Observed ${l1Count}`));
+    epStrip.appendChild(createEl(doc, 'span', 'dm-ep-chip dm-ep-chip--l2', `L2 Recorded ${l2Count}`));
+    epStrip.appendChild(createEl(doc, 'span', 'dm-ep-chip dm-ep-chip--l3', `L3 Potential ${l3Count}`));
+    epStrip.appendChild(createEl(doc, 'span', 'dm-ep-chip ' + (l4Count > 0 ? 'dm-ep-chip--l4-active' : 'dm-ep-chip--l4'), `L4 Witnessed ${l4Count}`));
+    epStrip.addEventListener('click', () => openManifoldCollisionInspector());
+    tl.appendChild(epStrip);
+
+    if (isolatedId) {
+      const isoPill = createEl(doc, 'div', 'dm-manifold-mode-pill dm-manifold-mode-pill--isolate');
+      isoPill.appendChild(createEl(doc, 'span', 'dm-mono-id', `Solo: ${isolatedId}`));
+      isoPill.appendChild(createEl(doc, 'span', 'dm-mono-id', `${upstreamSet.size} up · ${downstreamSet.size} down`));
+      if (compTrajectoryRevs.length > 0) {
+        const curPos = compTrajectoryRevs.findIndex((r) => r.sha === mf.selected_rev);
+        const prevCompBtn = createEl(doc, 'button', 'dm-hud-btn', '← Δ');
+        prevCompBtn.type = 'button';
+        prevCompBtn.title = 'Jump to previous revision touching this component';
+        prevCompBtn.addEventListener('click', () => {
+          const prevList = compTrajectoryRevs.filter((r) => r.index < activeRevIdx);
+          if (prevList.length > 0) setManifoldRev(prevList[prevList.length - 1].sha);
+        });
+        const nextCompBtn = createEl(doc, 'button', 'dm-hud-btn', 'Δ →');
+        nextCompBtn.type = 'button';
+        nextCompBtn.title = 'Jump to next revision touching this component';
+        nextCompBtn.addEventListener('click', () => {
+          const nextList = compTrajectoryRevs.filter((r) => r.index > activeRevIdx);
+          if (nextList.length > 0) setManifoldRev(nextList[0].sha);
+        });
+        isoPill.appendChild(prevCompBtn);
+        isoPill.appendChild(createEl(doc, 'span', 'dm-mono-id', `${curPos >= 0 ? (curPos + 1) : '·'}/${compTrajectoryRevs.length}Δ`));
+        isoPill.appendChild(nextCompBtn);
+      }
+      const exitIso = createEl(doc, 'button', 'dm-hud-btn', 'Exit');
+      exitIso.type = 'button';
+      exitIso.setAttribute('data-action', 'manifold-exit-isolate');
+      exitIso.addEventListener('click', () => setManifoldIsolate(''));
+      isoPill.appendChild(exitIso);
+      tl.appendChild(isoPill);
+    }
+
+    if (compare) {
+      const cmpPill = createEl(doc, 'div', 'dm-manifold-mode-pill dm-manifold-mode-pill--compare');
+      cmpPill.appendChild(createEl(doc, 'span', 'dm-mono-id', `Compare ${(compare.from_rev || '').slice(0, 7)} → ${(compare.to_rev || '').slice(0, 7)}`));
+      cmpPill.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--emerald', `+${(compare.added_components || []).length} born`));
+      cmpPill.appendChild(createEl(doc, 'span', 'dm-badge', `${(compare.reshaped_components || []).length} reshaped`));
+      if ((compare.removed_components || []).length > 0) {
+        cmpPill.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--rose', `-${(compare.removed_components || []).length} removed`));
+      }
+      cmpPill.appendChild(createEl(doc, 'span', 'dm-mono-id', `${(compare.unchanged_bedrock_components || []).length} bedrock`));
+      const exitCmp = createEl(doc, 'button', 'dm-hud-btn', 'Exit');
+      exitCmp.type = 'button';
+      exitCmp.setAttribute('data-action', 'manifold-exit-compare');
+      exitCmp.addEventListener('click', () => toggleManifoldCompare());
+      cmpPill.appendChild(exitCmp);
+      tl.appendChild(cmpPill);
+    }
+    contextBar.appendChild(tl);
+
+    // Right: Reasoning Controls
+    const tr = createEl(doc, 'div', 'dm-manifold-context-right');
+    const ctrlPill = createEl(doc, 'div', 'dm-hud-pill');
+    const edgesBtn = createEl(doc, 'button', 'dm-hud-btn' + (state.manifoldShowAllEdges ? ' dm-hud-btn--active' : ''), state.manifoldShowAllEdges ? 'Edges: All' : 'Edges: Focused');
+    edgesBtn.type = 'button';
+    edgesBtn.setAttribute('data-action', 'manifold-edges-toggle');
+    edgesBtn.title = 'Toggle between focused active relationships and full recorded dependency graph';
+    edgesBtn.addEventListener('click', () => {
+      state.manifoldShowAllEdges = !state.manifoldShowAllEdges;
+      renderWorkspaceOnly();
+    });
+    ctrlPill.appendChild(edgesBtn);
+
+    const isoBtn = createEl(doc, 'button', 'dm-hud-btn' + (isolatedId ? ' dm-hud-btn--active' : ''), isolatedId ? 'Solo On' : 'Isolate');
+    isoBtn.type = 'button';
+    isoBtn.setAttribute('data-action', 'manifold-isolate-toggle');
+    isoBtn.title = 'Solo / X-Ray isolate selected component (I key or double-click)';
+    isoBtn.addEventListener('click', () => {
+      const target = isolatedId || state.manifoldSelectedComponent || (collision.observed_changes && collision.observed_changes[0] && collision.observed_changes[0].component_id) || mf.components[0].id;
+      setManifoldIsolate(target);
+    });
+    ctrlPill.appendChild(isoBtn);
+
+    const cmpBtn = createEl(doc, 'button', 'dm-hud-btn' + (state.manifoldCompareMode ? ' dm-hud-btn--active' : ''), 'Compare');
+    cmpBtn.type = 'button';
+    cmpBtn.setAttribute('data-action', 'manifold-compare-toggle');
+    cmpBtn.title = 'Compare baseline revision R1 vs target revision R2 in place (C key)';
+    cmpBtn.addEventListener('click', () => toggleManifoldCompare());
+    ctrlPill.appendChild(cmpBtn);
+
+    const inspBtn = createEl(doc, 'button', 'dm-hud-btn' + (state.inspector && state.inspector.kind === 'manifold_collision' ? ' dm-hud-btn--active' : ''), 'Collision');
+    inspBtn.type = 'button';
+    inspBtn.setAttribute('data-action', 'manifold-open-collision');
+    inspBtn.title = 'Open 4-layer epistemic collision inspector';
+    inspBtn.addEventListener('click', () => openManifoldCollisionInspector());
+    ctrlPill.appendChild(inspBtn);
+
+    if (typeof options.fetchAssembly === 'function' || state.assemblyData) {
+      const asmBtn = createEl(doc, 'button', 'dm-hud-btn' + (state.manifoldAssemblyMode ? ' dm-hud-btn--active' : ''), 'Assembly');
+      asmBtn.type = 'button';
+      asmBtn.setAttribute('data-action', 'manifold-assembly');
+      asmBtn.title = 'Zoom out to composed multi-repository architectural assembly';
+      asmBtn.addEventListener('click', () => setAssemblyMode(true));
+      ctrlPill.appendChild(asmBtn);
+    }
+    tr.appendChild(ctrlPill);
+    contextBar.appendChild(tr);
+    shell.appendChild(contextBar);
+
+    // Stage container with architectural dot-grid + bottom-right floating camera pill
+    const stage = createEl(doc, 'div', 'dm-manifold-stage');
+
+    // Architectural Directory Overlay (Goodfire /all_labels fast jump while keeping orientation!)
+    if (state.manifoldDirectoryOpen) {
+      const dirPanel = createEl(doc, 'div', 'dm-manifold-directory');
+      dirPanel.setAttribute('data-manifold-directory', 'true');
+      const dirHead = createEl(doc, 'div', 'dm-drawer-head');
+      dirHead.appendChild(createEl(doc, 'span', 'dm-panel-heading', `Architectural Directory (${mf.components.length})`));
+      const closeDir = createEl(doc, 'button', 'dm-btn dm-btn--icon', '✕');
+      closeDir.type = 'button';
+      closeDir.addEventListener('click', () => { state.manifoldDirectoryOpen = false; renderWorkspaceOnly(); });
+      dirHead.appendChild(closeDir);
+      dirPanel.appendChild(dirHead);
+
+      const dirList = createEl(doc, 'div', 'dm-manifold-directory-list');
+      for (const st of STRATA_META) {
+        const items = mf.components.filter((c) => c.layer === st.id && (!searchQuery || searchMatches.has(c.id)));
+        if (items.length === 0) continue;
+        dirList.appendChild(createEl(doc, 'div', 'dm-panel-heading', `${st.num} ${st.label} (${items.length})`));
+        for (const c of items) {
+          const row = createEl(doc, 'button', 'dm-manifold-dir-item' + (state.manifoldSelectedComponent === c.id ? ' dm-manifold-dir-item--active' : ''));
+          row.type = 'button';
+          row.appendChild(createEl(doc, 'span', 'dm-mono-id', c.id));
+          row.appendChild(createEl(doc, 'span', 'dm-mono-id', `${c.file_count}f · ${c.transform_count}Δ`));
+          row.addEventListener('click', () => {
+            state.manifoldDirectoryOpen = false;
+            state.manifoldSelectedComponent = c.id;
+            openManifoldComponentInspector(c);
+          });
+          dirList.appendChild(row);
+        }
+      }
+      dirPanel.appendChild(dirList);
+      stage.appendChild(dirPanel);
+    }
+
+    // Bottom-right floating camera control pill (never obscures top strata!)
+    const camWrap = createEl(doc, 'div', 'dm-manifold-cam-br');
+    const camPill = createEl(doc, 'div', 'dm-hud-pill');
+    const zoomOutBtn = createEl(doc, 'button', 'dm-hud-btn', '−');
+    zoomOutBtn.type = 'button';
+    zoomOutBtn.setAttribute('aria-label', 'Zoom out manifold');
+    const zoomReadout = createEl(doc, 'span', 'dm-zoom-readout', Math.round(state.manifoldCamZoom * 100) + '%');
+    const zoomInBtn = createEl(doc, 'button', 'dm-hud-btn', '+');
+    zoomInBtn.type = 'button';
+    zoomInBtn.setAttribute('aria-label', 'Zoom in manifold');
+    const fitBtn = createEl(doc, 'button', 'dm-hud-btn', 'Fit');
+    fitBtn.type = 'button';
+    fitBtn.setAttribute('aria-label', 'Fit manifold to viewport');
+    camPill.appendChild(zoomOutBtn);
+    camPill.appendChild(zoomReadout);
+    camPill.appendChild(zoomInBtn);
+    camPill.appendChild(fitBtn);
+    camWrap.appendChild(camPill);
+    stage.appendChild(camWrap);
+
+    // Compute deterministic union-layout bounding box strictly from engine coordinates (0% teleportation!)
+    const leftGutterX = -152;
+    let minX = leftGutterX;
+    let maxX = 1580;
+    let minY = 20;
+    let maxY = 640;
+    const strataBounds = new Map();
+    for (const c of mf.components) {
+      const x1 = Number(c.x || 0);
+      const y1 = Number(c.y || 0);
+      const x2 = x1 + Number(c.w || 200);
+      const y2 = y1 + Number(c.h || 88);
+      if (x2 + 28 > maxX) maxX = x2 + 28;
+      if (y2 + 34 > maxY) maxY = y2 + 34;
+      const b = strataBounds.get(c.layer) || { minY: y1, maxY: y2, total: 0, present: 0, mutated: 0 };
+      if (y1 < b.minY) b.minY = y1;
+      if (y2 > b.maxY) b.maxY = y2;
+      b.total += 1;
+      if (c.present_at_rev) b.present += 1;
+      if (observedByComp.has(c.id)) b.mutated += 1;
+      strataBounds.set(c.layer, b);
+    }
+
+    // Clean balanced viewBox margins (top context bar lives above stage -> 0% overlap!)
+    const vbX = minX - 16;
+    const vbY = minY - 14;
+    const vbW = (maxX - minX) + 32;
+    const vbH = (maxY - minY) + 28;
+
+    const svg = createSvg(doc, 'svg', {
+      class: 'dm-manifold-svg',
+      viewBox: `${vbX} ${vbY} ${vbW} ${vbH}`,
+      preserveAspectRatio: 'xMidYMid meet',
+      role: 'img',
+      'aria-label': `System Manifold architectural assembly for ${mf.repository}`,
+    });
+
+    // Arrowhead markers for Layer 2 (recorded), Layer 3 (potential), Layer 4 (empirical)
+    const defs = createSvg(doc, 'defs');
+    const makeMarker = (id, className) => {
+      const m = createSvg(doc, 'marker', {
+        id,
+        viewBox: '0 0 10 10',
+        refX: '8',
+        refY: '5',
+        markerWidth: '6',
+        markerHeight: '6',
+        orient: 'auto-start-reverse',
+      });
+      m.appendChild(createSvg(doc, 'path', { d: 'M 1 2 L 9 5 L 1 8 z', class: className }));
+      defs.appendChild(m);
+    };
+    makeMarker('dm-mk-recorded', 'dm-mk-fill-recorded');
+    makeMarker('dm-mk-focus', 'dm-mk-fill-focus');
+    makeMarker('dm-mk-potential', 'dm-mk-fill-potential');
+    makeMarker('dm-mk-empirical', 'dm-mk-fill-empirical');
+    svg.appendChild(defs);
+
+    const viewport = createSvg(doc, 'g', {
+      class: 'dm-manifold-viewport',
+      transform: `translate(${state.manifoldCamPanX.toFixed(1)}, ${state.manifoldCamPanY.toFixed(1)}) scale(${state.manifoldCamZoom.toFixed(3)})`,
+    });
+    svg.appendChild(viewport);
+
+    const applyManifoldTransform = () => {
+      viewport.setAttribute('transform', `translate(${state.manifoldCamPanX.toFixed(1)}, ${state.manifoldCamPanY.toFixed(1)}) scale(${state.manifoldCamZoom.toFixed(3)})`);
+      zoomReadout.textContent = Math.round(state.manifoldCamZoom * 100) + '%';
+    };
+
+    zoomInBtn.addEventListener('click', () => {
+      state.manifoldCamZoom = Math.min(2.8, Number((state.manifoldCamZoom + 0.2).toFixed(2)));
+      applyManifoldTransform();
+    });
+    zoomOutBtn.addEventListener('click', () => {
+      state.manifoldCamZoom = Math.max(0.55, Number((state.manifoldCamZoom - 0.2).toFixed(2)));
+      applyManifoldTransform();
+    });
+    fitBtn.addEventListener('click', () => {
+      resetManifoldCamera();
+      applyManifoldTransform();
+    });
+
+    // Smooth pointer drag-to-pan + wheel zoom
+    let dragging = false;
+    let dragMoved = false;
+    let startX = 0;
+    let startY = 0;
+    let origPanX = 0;
+    let origPanY = 0;
+    stage.addEventListener('mousedown', (ev) => {
+      if (ev.button !== 0) return;
+      const tgt = ev.target;
+      if (tgt && tgt.tagName && ['BUTTON', 'INPUT', 'SELECT', 'OPTION'].includes(String(tgt.tagName).toUpperCase())) return;
+      dragging = true;
+      dragMoved = false;
+      startX = ev.clientX || 0;
+      startY = ev.clientY || 0;
+      origPanX = state.manifoldCamPanX;
+      origPanY = state.manifoldCamPanY;
+      stage.className = 'dm-manifold-stage dm-manifold-stage--panning';
+    });
+    stage.addEventListener('mousemove', (ev) => {
+      if (!dragging) return;
+      const dx = (ev.clientX || 0) - startX;
+      const dy = (ev.clientY || 0) - startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+      state.manifoldCamPanX = origPanX + dx * (vbW / 1200);
+      state.manifoldCamPanY = origPanY + dy * (vbH / 760);
+      applyManifoldTransform();
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      stage.className = 'dm-manifold-stage';
+    };
+    stage.addEventListener('mouseup', endDrag);
+    stage.addEventListener('mouseleave', endDrag);
+    stage.addEventListener('wheel', (ev) => {
+      if (typeof ev.preventDefault === 'function') ev.preventDefault();
+      const delta = (ev.deltaY || 0) > 0 ? -0.12 : 0.12;
+      state.manifoldCamZoom = Math.max(0.55, Math.min(2.8, Number((state.manifoldCamZoom + delta).toFixed(2))));
+      applyManifoldTransform();
+    }, { passive: false });
+
+    // 1. Render Ordered Architectural Strata Planes
+    const strataLayer = createSvg(doc, 'g', { class: 'dm-mf-strata-layer' });
+    for (const st of STRATA_META) {
+      const b = strataBounds.get(st.id);
+      if (!b) continue;
+      const planeY = b.minY - 7;
+      const planeH = (b.maxY - b.minY) + 14;
+      const isStratumDimmed = Boolean(layerSlice) && layerSlice !== st.id;
+      const g = createSvg(doc, 'g', {
+        class: 'dm-mf-stratum' + (b.mutated > 0 ? ' dm-mf-stratum--active' : '') + (isStratumDimmed ? ' dm-mf-stratum--dimmed' : '') + (layerSlice === st.id ? ' dm-mf-stratum--sliced' : ''),
+        'data-stratum': st.id,
+      });
+      g.appendChild(createSvg(doc, 'rect', {
+        x: leftGutterX,
+        y: planeY,
+        width: (maxX - leftGutterX) - 10,
+        height: planeH,
+        rx: 8,
+        class: 'dm-mf-stratum-plane',
+      }));
+      // Vertical hairline separating stratum gutter from component field
+      g.appendChild(createSvg(doc, 'line', {
+        x1: 32,
+        y1: planeY + 8,
+        x2: 32,
+        y2: planeY + planeH - 8,
+        class: 'dm-mf-stratum-divider',
+      }));
+      // Stratum index & uppercase architectural name in left gutter
+      g.appendChild(createSvg(doc, 'text', { x: leftGutterX + 14, y: planeY + 24, class: 'dm-mf-stratum-num' }, st.num));
+      g.appendChild(createSvg(doc, 'text', { x: leftGutterX + 36, y: planeY + 24, class: 'dm-mf-stratum-label' }, st.label));
+      g.appendChild(createSvg(doc, 'text', { x: leftGutterX + 14, y: planeY + 42, class: 'dm-mf-stratum-meta' }, `${b.present} ${b.present === 1 ? 'unit' : 'units'}${b.mutated > 0 ? ' · ' + b.mutated + ' Δ' : ''}`));
+      if (planeH >= 74) {
+        g.appendChild(createSvg(doc, 'text', { x: leftGutterX + 14, y: planeY + 58, class: 'dm-mf-stratum-desc' }, st.desc));
+      }
+      strataLayer.appendChild(g);
+    }
+    viewport.appendChild(strataLayer);
+
+    // Helper: compute clean schematic bezier path between two components (avoiding label occlusion)
+    function routeEdgePath(fromComp, toComp) {
+      const fx = Number(fromComp.centroid_x || (fromComp.x + fromComp.w / 2));
+      const fy = Number(fromComp.centroid_y || (fromComp.y + fromComp.h / 2));
+      const tx = Number(toComp.centroid_x || (toComp.x + toComp.w / 2));
+      const ty = Number(toComp.centroid_y || (toComp.y + toComp.h / 2));
+      const sameRow = Math.abs(fy - ty) < 42;
+      if (sameRow) {
+        const yEdge = Math.min(fromComp.y, toComp.y);
+        const span = Math.abs(tx - fx);
+        const lift = Math.min(34, 14 + span * 0.045);
+        return `M ${fx.toFixed(1)} ${yEdge.toFixed(1)} Q ${((fx + tx) / 2).toFixed(1)} ${(yEdge - lift).toFixed(1)} ${tx.toFixed(1)} ${yEdge.toFixed(1)}`;
+      }
+      const goingDown = ty > fy;
+      const y1 = goingDown ? (fromComp.y + fromComp.h) : fromComp.y;
+      const y2 = goingDown ? toComp.y : (toComp.y + toComp.h);
+      const midY = (y1 + y2) / 2;
+      return `M ${fx.toFixed(1)} ${y1.toFixed(1)} C ${fx.toFixed(1)} ${midY.toFixed(1)}, ${tx.toFixed(1)} ${midY.toFixed(1)}, ${tx.toFixed(1)} ${y2.toFixed(1)}`;
+    }
+
+    // 2. Layer 2 · Recorded Relationships (Quiet hairline arcs, focused by default to prevent spaghetti!)
+    const edgesLayer = createSvg(doc, 'g', { class: 'dm-mf-edges-layer' });
+    const allEdges = Array.isArray(mf.edges) ? mf.edges.slice() : [];
+    const focusTarget = isolatedId || state.manifoldSelectedComponent || '';
+    const focusedEdges = allEdges.filter((e) => {
+      if (!compByID.has(e.from) || !compByID.has(e.to)) return false;
+      if (isolatedId) return e.from === isolatedId || e.to === isolatedId;
+      if (state.manifoldShowAllEdges) return true;
+      if (focusTarget && (e.from === focusTarget || e.to === focusTarget)) return true;
+      if (observedByComp.has(e.from) || observedByComp.has(e.to)) return true;
+      return false;
+    });
+    // If neither selection nor epicenter has edges, surface top recorded spine (<= 28 edges) quietly
+    const displayEdges = (focusedEdges.length > 0 ? focusedEdges : allEdges)
+      .slice()
+      .sort((a, b) => (b.evidence_count || 0) - (a.evidence_count || 0))
+      .slice(0, state.manifoldShowAllEdges ? 140 : 42);
+
+    for (const e of displayEdges) {
+      const fromC = compByID.get(e.from);
+      const toC = compByID.get(e.to);
+      if (!fromC || !toC) continue;
+      const isDirectFocus = focusTarget && (e.from === focusTarget || e.to === focusTarget);
+      const isDimmed = Boolean(isolatedId) && !isDirectFocus;
+      const cls = [
+        'dm-mf-edge',
+        'dm-mf-edge--recorded',
+        isDirectFocus ? 'dm-mf-edge--focused' : '',
+        isDimmed ? 'dm-mf-edge--dimmed' : '',
+      ].filter(Boolean).join(' ');
+      const p = createSvg(doc, 'path', {
+        d: routeEdgePath(fromC, toC),
+        class: cls,
+        'data-edge-layer': 'recorded',
+        'data-edge-kind': e.kind || 'import',
+        'marker-end': isDirectFocus ? 'url(#dm-mk-focus)' : 'url(#dm-mk-recorded)',
+      });
+      p.appendChild(createSvg(doc, 'title', {}, `Layer 2 Recorded (${e.kind || 'import'}, ${e.evidence_count || 1} refs): ${e.from} → ${e.to}`));
+      edgesLayer.appendChild(p);
+    }
+
+    // 3. Layer 3 · Potential Ramifications (Dashed amber static propagation paths)
+    if (state.manifoldShowPotential && Array.isArray(collision.potential_ramifications)) {
+      const drawnPot = new Set();
+      for (const pr of collision.potential_ramifications) {
+        const pathArr = Array.isArray(pr.path) ? pr.path : [];
+        for (let i = 0; i < pathArr.length - 1; i++) {
+          const a = pathArr[i];
+          const b = pathArr[i + 1];
+          const k = `${a}->${b}`;
+          if (drawnPot.has(k)) continue;
+          drawnPot.add(k);
+          const ca = compByID.get(a);
+          const cb = compByID.get(b);
+          if (!ca || !cb) continue;
+          const isDimmed = Boolean(isolatedId) && !relatedSet.has(a) && !relatedSet.has(b);
+          const p = createSvg(doc, 'path', {
+            d: routeEdgePath(ca, cb),
+            class: 'dm-mf-edge dm-mf-edge--potential' + (isDimmed ? ' dm-mf-edge--dimmed' : ''),
+            'data-edge-layer': 'potential',
+            'data-depth': String(pr.depth || 1),
+            'marker-end': 'url(#dm-mk-potential)',
+          });
+          const hasUnproven = Array.isArray(pr.corroborating_subsequent_touches) && pr.corroborating_subsequent_touches.length > 0;
+          p.appendChild(createSvg(doc, 'title', {}, `Layer 3 Potential (static dependency propagation, depth ${pr.depth || 1}): ${a} → ${b}${hasUnproven ? ' · includes unproven subsequent touch (not causal proof)' : ''}`));
+          edgesLayer.appendChild(p);
+        }
+      }
+    }
+
+    // 4. Layer 4 · Empirically Established Consequences (Luminous witnessed directional arcs!)
+    if (Array.isArray(collision.empirically_established_consequences)) {
+      const drawnEmp = new Set();
+      for (const ec of collision.empirically_established_consequences) {
+        const k = `${ec.epicenter_id}->${ec.component_id}`;
+        if (drawnEmp.has(k)) continue;
+        drawnEmp.add(k);
+        const ca = compByID.get(ec.epicenter_id);
+        const cb = compByID.get(ec.component_id);
+        if (!ca || !cb) continue;
+        const isDimmed = Boolean(isolatedId) && !relatedSet.has(ec.epicenter_id) && !relatedSet.has(ec.component_id);
+        const p = createSvg(doc, 'path', {
+          d: routeEdgePath(ca, cb),
+          class: 'dm-mf-edge dm-mf-edge--empirical' + (isDimmed ? ' dm-mf-edge--dimmed' : ''),
+          'data-edge-layer': 'empirical',
+          'data-witness-kind': ec.witness_kind || '',
+          'marker-end': 'url(#dm-mk-empirical)',
+        });
+        p.appendChild(createSvg(doc, 'title', {}, `Layer 4 Empirically Witnessed (${ec.witness_kind}): ${ec.epicenter_id} → ${ec.component_id} · ${ec.witness_detail}`));
+        p.addEventListener('click', (ev) => {
+          if (typeof ev.stopPropagation === 'function') ev.stopPropagation();
+          openManifoldCollisionInspector();
+        });
+        edgesLayer.appendChild(p);
+      }
+    }
+    viewport.appendChild(edgesLayer);
+
+    // 5. Render Spatially Anchored Component Monolith Territories (Exact Engine x, y, w, h)
+    const compsLayer = createSvg(doc, 'g', { class: 'dm-mf-comps-layer' });
+    for (const c of mf.components) {
+      const oc = observedByComp.get(c.id) || null;
+      const pr = potentialByComp.get(c.id) || null;
+      const empList = empiricalByComp.get(c.id) || [];
+      const isSelected = state.manifoldSelectedComponent === c.id;
+      const isIsoTarget = isolatedId === c.id;
+      const isLayerDimmed = Boolean(layerSlice) && c.layer !== layerSlice;
+      const isSearchDimmed = Boolean(searchQuery) && !searchMatches.has(c.id);
+      const isDimmed = (Boolean(isolatedId) && !relatedSet.has(c.id)) || isLayerDimmed || isSearchDimmed;
+      const isGhost = !c.present_at_rev || c.status_at_rev === 'removed' || c.status_at_rev === 'ghost' || compareRemoved.has(c.id);
+      const isRelocated = Boolean(c.identity_preserved && Array.isArray(c.relocated_from) && c.relocated_from.length > 0);
+      const hasSemanticShift = Number(c.semantic_drift_score || 0) >= 0.35;
+      const hasContractHit = Boolean(oc && Array.isArray(oc.contract_files_hit) && oc.contract_files_hit.length > 0);
+
+      let stateClass = 'dm-mf-comp--unchanged';
+      if (compare) {
+        if (compareAdded.has(c.id)) stateClass = 'dm-mf-comp--born';
+        else if (compareRemoved.has(c.id)) stateClass = 'dm-mf-comp--removed';
+        else if (compareReshaped.has(c.id)) stateClass = 'dm-mf-comp--reshaped';
+        else if (compareBedrock.has(c.id)) stateClass = 'dm-mf-comp--bedrock';
+      } else if (oc || c.status_at_rev === 'epicenter' || c.status_at_rev === 'added') {
+        stateClass = 'dm-mf-comp--epicenter';
+      } else if (empList.length > 0 || c.status_at_rev === 'downstream_empirical') {
+        stateClass = 'dm-mf-comp--empirical';
+      } else if (pr || c.status_at_rev === 'downstream_potential') {
+        stateClass = 'dm-mf-comp--potential';
+      } else if (isGhost) {
+        stateClass = 'dm-mf-comp--ghost';
+      }
+
+      const gCls = [
+        'dm-mf-comp',
+        stateClass,
+        isSelected ? 'dm-mf-comp--selected' : '',
+        isIsoTarget ? 'dm-mf-comp--isolated' : '',
+        isDimmed ? 'dm-mf-comp--dimmed' : '',
+        isRelocated ? 'dm-mf-comp--relocated' : '',
+      ].filter(Boolean).join(' ');
+
+      const g = createSvg(doc, 'g', {
+        class: gCls,
+        'data-component-id': c.id,
+        'data-component-layer': c.layer,
+        'data-component-status': compare ? (compareAdded.has(c.id) ? 'born' : compareRemoved.has(c.id) ? 'removed' : compareReshaped.has(c.id) ? 'reshaped' : 'bedrock') : (c.status_at_rev || 'unchanged'),
+        role: 'button',
+        tabindex: '0',
+        'aria-label': `${c.id} (${c.layer}) · ${c.file_count} files, ${c.approx_lines} lines`,
+      });
+
+      const x = Number(c.x || 0);
+      const y = Number(c.y || 0);
+      const w = Number(c.w || 200);
+      const h = Number(c.h || 88);
+
+      // Monolith body rect
+      g.appendChild(createSvg(doc, 'rect', {
+        x, y, width: w, height: h, rx: 7,
+        class: 'dm-mf-comp-rect',
+      }));
+
+      // Left architectural mass & state accent strip
+      const massNorm = Math.min(1, Math.max(0.22, Number(c.mass || 1) / 35));
+      g.appendChild(createSvg(doc, 'rect', {
+        x: x + 1,
+        y: y + 6,
+        width: 3,
+        height: Math.max(18, (h - 12) * massNorm),
+        rx: 1.5,
+        class: 'dm-mf-comp-accent',
+      }));
+
+      // Row 1: Component crisp title + compact right badge (generous gap so title and right badge never touch!)
+      const maxTitleChars = Math.max(12, Math.floor((w - 82) / 8.6));
+      const shortTitle = shortenComponentLabel(c.label || c.id, maxTitleChars);
+      g.appendChild(createSvg(doc, 'text', {
+        x: x + 12,
+        y: y + 23,
+        class: 'dm-mf-comp-title',
+      }, shortTitle));
+
+      let rightBadge = '';
+      let rightBadgeCls = 'dm-mf-badge-neutral';
+      if (compare) {
+        if (compareAdded.has(c.id)) { rightBadge = 'BORN'; rightBadgeCls = 'dm-mf-badge-emerald'; }
+        else if (compareRemoved.has(c.id)) { rightBadge = 'REMOVED'; rightBadgeCls = 'dm-mf-badge-rose'; }
+        else if (compareReshaped.has(c.id)) { rightBadge = 'RESHAPED'; rightBadgeCls = 'dm-mf-badge-ink'; }
+        else { rightBadge = 'BEDROCK'; rightBadgeCls = 'dm-mf-badge-muted'; }
+      } else if (oc) {
+        rightBadge = `+${formatCountShort(oc.insertions)}/-${formatCountShort(oc.deletions)}`;
+        rightBadgeCls = 'dm-mf-badge-ink';
+      } else if (empList.length > 0) {
+        rightBadge = 'WITNESSED';
+        rightBadgeCls = 'dm-mf-badge-emerald';
+      } else if (pr) {
+        rightBadge = `POT d${pr.depth || 1}`;
+        rightBadgeCls = 'dm-mf-badge-amber';
+      } else if (isGhost) {
+        rightBadge = 'ABSENT';
+        rightBadgeCls = 'dm-mf-badge-muted';
+      } else if (c.language) {
+        rightBadge = String(c.language).slice(0, 4).toUpperCase();
+        rightBadgeCls = 'dm-mf-badge-muted';
+      }
+
+      if (rightBadge) {
+        g.appendChild(createSvg(doc, 'text', {
+          x: x + w - 10,
+          y: y + 22,
+          'text-anchor': 'end',
+          class: 'dm-mf-comp-badge ' + rightBadgeCls,
+        }, rightBadge));
+      }
+
+      // Row 2: Mass telemetry + parent path context
+      const massText = isGhost
+        ? 'Not present at revision'
+        : `${c.file_count || 0}f · ${formatCountShort(c.approx_lines || 0)}L · ${c.transform_count || 0}Δ`;
+      g.appendChild(createSvg(doc, 'text', {
+        x: x + 12,
+        y: y + 43,
+        class: 'dm-mf-comp-meta',
+      }, truncateText(massText, Math.max(18, Math.floor((w - 22) / 6.6)))));
+
+      // Optional parent prefix on taller monoliths
+      const prefix = componentParentPrefix(c.id, shortTitle);
+      if (prefix && h >= 94) {
+        g.appendChild(createSvg(doc, 'text', {
+          x: x + 12,
+          y: y + 59,
+          class: 'dm-mf-comp-prefix',
+        }, truncateText(prefix + '/', Math.max(18, Math.floor((w - 22) / 6.3)))));
+      }
+
+      // Row 3: Empirical & continuity semantic markers (strictly factual, concise so never truncated!)
+      const footTags = [];
+      if (oc) {
+        footTags.push(hasContractHit ? 'EPICENTER · CONTRACT' : 'EPICENTER');
+      } else if (empList.length > 0) {
+        footTags.push('✓ Witnessed');
+      } else if (pr) {
+        const hasCorrob = Array.isArray(pr.corroborating_subsequent_touches) && pr.corroborating_subsequent_touches.length > 0;
+        footTags.push(hasCorrob ? '◌ Potential · unproven' : '◌ Potential');
+      } else if (isIsoTarget) {
+        footTags.push('SOLO FOCUS');
+      } else if (isolatedId && upstreamSet.has(c.id)) {
+        footTags.push('↑ UPSTREAM');
+      } else if (isolatedId && downstreamSet.has(c.id)) {
+        footTags.push('↓ DEPENDENT');
+      }
+
+      if (isRelocated) footTags.push('↦ relocated');
+      if (hasSemanticShift) footTags.push(`Δ ${Math.round(c.semantic_drift_score * 100)}%`);
+      if (footTags.length === 0 && Array.isArray(c.spec_citations) && c.spec_citations.length > 0) {
+        footTags.push(`spec: ${c.spec_citations.length}`);
+      }
+      if (footTags.length === 0 && !isGhost) {
+        const stab = Math.round(Number(c.stability_score || 0) * 100);
+        footTags.push(stab >= 85 ? 'bedrock' : `stability ${stab}%`);
+      }
+
+      const footText = truncateText(footTags.join(' · '), Math.max(24, Math.floor((w - 18) / 5.8)));
+      g.appendChild(createSvg(doc, 'text', {
+        x: x + 12,
+        y: y + h - 12,
+        class: 'dm-mf-comp-foot ' + (empList.length > 0 ? 'dm-mf-badge-emerald' : pr ? 'dm-mf-badge-amber' : isRelocated || hasSemanticShift ? 'dm-mf-badge-sky' : ''),
+      }, footText));
+
+      g.appendChild(createSvg(doc, 'title', {}, `${c.id} [${c.layer}] · ${c.file_count} files, ${c.approx_lines} lines, ${c.transform_count} transforms${isRelocated ? ' (relocated from ' + c.relocated_from.join(', ') + ')' : ''}`));
+
+      g.addEventListener('click', (ev) => {
+        if (dragMoved) return;
+        if (typeof ev.stopPropagation === 'function') ev.stopPropagation();
+        openManifoldComponentInspector(c);
+      });
+      g.addEventListener('dblclick', (ev) => {
+        if (typeof ev.stopPropagation === 'function') ev.stopPropagation();
+        setManifoldIsolate(c.id);
+      });
+      compsLayer.appendChild(g);
+    }
+    viewport.appendChild(compsLayer);
+
+    stage.appendChild(svg);
+    shell.appendChild(stage);
+
+    // 6. Bottom Temporal Evolution HUD (Scrubber + Milestone Jumpers + Compare Selector + Load Older)
+    const hud = createEl(doc, 'div', 'dm-hud-bar dm-manifold-hud-bottom');
+
+    const hudLeft = createEl(doc, 'div', 'dm-hud-group');
+    const prevBtn = createEl(doc, 'button', 'dm-btn dm-btn--icon', '←');
+    prevBtn.type = 'button';
+    prevBtn.setAttribute('aria-label', 'Previous revision');
+    prevBtn.disabled = activeRevIdx <= 0;
+    prevBtn.addEventListener('click', () => {
+      if (activeRevIdx > 0) setManifoldRev(revs[activeRevIdx - 1].sha);
+    });
+    hudLeft.appendChild(prevBtn);
+
+    const slider = createEl(doc, 'input', 'dm-scrubber-range dm-manifold-scrubber');
+    slider.type = 'range';
+    slider.min = '0';
+    slider.max = String(Math.max(0, revs.length - 1));
+    slider.value = String(activeRevIdx);
+    slider.setAttribute('aria-label', 'Scrub accepted HEAD revisions');
+    slider.addEventListener('change', (ev) => {
+      const idx = Math.max(0, Math.min(revs.length - 1, Number(ev.target.value) || 0));
+      if (revs[idx]) setManifoldRev(revs[idx].sha);
+    });
+    hudLeft.appendChild(slider);
+
+    const nextBtn = createEl(doc, 'button', 'dm-btn dm-btn--icon', '→');
+    nextBtn.type = 'button';
+    nextBtn.setAttribute('aria-label', 'Next revision');
+    nextBtn.disabled = activeRevIdx >= revs.length - 1;
+    nextBtn.addEventListener('click', () => {
+      if (activeRevIdx < revs.length - 1) setManifoldRev(revs[activeRevIdx + 1].sha);
+    });
+    hudLeft.appendChild(nextBtn);
+
+    const headBtn = createEl(doc, 'button', 'dm-btn' + (isAtHead ? ' dm-btn--active' : ''), 'HEAD');
+    headBtn.type = 'button';
+    headBtn.addEventListener('click', () => {
+      if (revs.length > 0) setManifoldRev(revs[revs.length - 1].sha);
+    });
+    hudLeft.appendChild(headBtn);
+
+    hudLeft.appendChild(createEl(doc, 'span', 'dm-mono-id', `Rev ${activeRevIdx + 1}/${revs.length}`));
+    hud.appendChild(hudLeft);
+
+    // Center: Milestone Epoch Quick-Jumpers (or Compare Baseline Selector when Compare active)
+    const hudCenter = createEl(doc, 'div', 'dm-hud-group dm-manifold-milestones');
+    if (state.manifoldCompareMode && revs.length >= 2) {
+      hudCenter.appendChild(createEl(doc, 'span', 'dm-mono-id', 'Baseline R1:'));
+      const cmpSelect = createEl(doc, 'select', 'dm-manifold-cmp-select');
+      cmpSelect.setAttribute('aria-label', 'Select compare baseline revision');
+      for (let i = 0; i < revs.length; i++) {
+        const r = revs[i];
+        const opt = createEl(doc, 'option', '', `${r.pr_number ? '#' + r.pr_number + ' ' : ''}${r.short_sha} · ${truncateText(r.subject, 28)}`);
+        opt.value = r.sha;
+        if (r.sha === state.manifoldCompareRev) opt.selected = true;
+        cmpSelect.appendChild(opt);
+      }
+      cmpSelect.addEventListener('change', (ev) => {
+        state.manifoldCompareRev = ev.target.value;
+        refreshManifold({ silent: true });
+      });
+      hudCenter.appendChild(cmpSelect);
+    } else {
+      const milestones = pickMilestoneRevisions(revs);
+      if (milestones.length > 0) {
+        hudCenter.appendChild(createEl(doc, 'span', 'dm-mono-id dm-milestone-lbl', 'Milestones:'));
+        for (const mr of milestones) {
+          const mBtn = createEl(doc, 'button', 'dm-btn' + (activeRev && activeRev.sha === mr.sha ? ' dm-btn--active' : ''), mr.pr_number ? `#${mr.pr_number}` : mr.short_sha);
+          mBtn.type = 'button';
+          mBtn.title = `${mr.short_sha}: ${mr.subject} (+${mr.insertions}/-${mr.deletions})`;
+          mBtn.addEventListener('click', () => setManifoldRev(mr.sha));
+          hudCenter.appendChild(mBtn);
+        }
+      }
+    }
+    hud.appendChild(hudCenter);
+
+    // Right: Explicit Bounded-Window Banner + Load Older Pagination
+    const hudRight = createEl(doc, 'div', 'dm-hud-group');
+    const winInfo = mf.window || { observed_revisions: revs.length, total_revisions: revs.length };
+    const obsFmt = Number(winInfo.observed_revisions || revs.length).toLocaleString();
+    const totFmt = Number(winInfo.total_revisions || revs.length).toLocaleString();
+    const winText = winInfo.bounded
+      ? `Observed ${obsFmt} of ${totFmt} accepted commits (bounded sample)`
+      : `Observed ${obsFmt} of ${totFmt} accepted commits`;
+    hudRight.appendChild(createEl(doc, 'span', 'dm-window-pill', winText));
+    if (winInfo.next_cursor) {
+      const olderBtn = createEl(doc, 'button', 'dm-btn', 'Load older');
+      olderBtn.type = 'button';
+      olderBtn.setAttribute('data-action', 'manifold-load-older');
+      olderBtn.title = 'Step deeper into canonical Git history via next_cursor';
+      olderBtn.addEventListener('click', () => {
+        state.manifoldCursor = winInfo.next_cursor;
+        state.manifoldRev = '';
+        refreshManifold();
+      });
+      hudRight.appendChild(olderBtn);
+    } else if (state.manifoldCursor) {
+      const latestBtn = createEl(doc, 'button', 'dm-btn', 'Back to HEAD');
+      latestBtn.type = 'button';
+      latestBtn.addEventListener('click', () => {
+        state.manifoldCursor = '';
+        state.manifoldRev = '';
+        refreshManifold();
+      });
+      hudRight.appendChild(latestBtn);
+    }
+    hud.appendChild(hudRight);
+
+    shell.appendChild(hud);
+    workspaceNode.appendChild(shell);
+  }
+
+  // =========================================================================
+  // MANIFOLD SPECIALIZED ARCHITECTURAL INSPECTOR BODIES
+  // =========================================================================
+  function renderManifoldComponentInspectorBody(body, payload) {
+    const comp = payload.component;
+    const lin = payload.lineage;
+    const mf = payload.manifold || state.manifoldData;
+    const isIso = state.manifoldIsolated === comp.id;
+
+    // Action strip: Isolate / Exit Solo + Open Collision
+    const actRow = createEl(doc, 'div', 'dm-subbar-group');
+    const isoBtn = createEl(doc, 'button', 'dm-btn' + (isIso ? ' dm-btn--active' : ''), isIso ? 'Exit Solo (Esc)' : 'Isolate in X-Ray (I)');
+    isoBtn.type = 'button';
+    isoBtn.setAttribute('data-action', 'inspector-isolate');
+    isoBtn.addEventListener('click', () => setManifoldIsolate(comp.id));
+    actRow.appendChild(isoBtn);
+
+    if (mf && mf.collision) {
+      const colBtn = createEl(doc, 'button', 'dm-btn', 'Inspect Revision Collision');
+      colBtn.type = 'button';
+      colBtn.addEventListener('click', () => openManifoldCollisionInspector());
+      actRow.appendChild(colBtn);
+    }
+    body.appendChild(actRow);
+
+    // Role & Living Spec Grounding
+    const roleText = (lin && lin.architectural_role) || `${formatFieldLabel(comp.layer)} stratum subsystem (${comp.language || 'multi-lang'}).`;
+    body.appendChild(createEl(doc, 'div', 'dm-info-card-body', roleText));
+    if (lin && lin.spec_summary) {
+      const specCard = createEl(doc, 'div', 'dm-mf-callout');
+      specCard.appendChild(createEl(doc, 'div', 'dm-panel-heading', 'Living Spec Grounding'));
+      specCard.appendChild(createEl(doc, 'div', 'dm-info-card-body', lin.spec_summary));
+      body.appendChild(specCard);
+    }
+    if (Array.isArray(comp.spec_citations) && comp.spec_citations.length > 0) {
+      const citRow = createEl(doc, 'div', 'dm-pill-wrap');
+      for (const s of comp.spec_citations) {
+        citRow.appendChild(createEl(doc, 'span', 'dm-badge', s));
+      }
+      body.appendChild(citRow);
+    }
+
+    // Continuity Profile KPI Strip
+    const kpi = createEl(doc, 'div', 'dm-kpi-row');
+    kpi.style.marginBottom = '0';
+    for (const m of [
+      { lbl: 'Files', val: String(comp.file_count || 0) },
+      { lbl: 'Approx Lines', val: formatCountShort(comp.approx_lines || 0) },
+      { lbl: 'Transforms', val: String((lin && lin.total_transforms) || comp.transform_count || 0) },
+      { lbl: 'Stability', val: Math.round(Number(comp.stability_score || 0) * 100) + '%' },
+    ]) {
+      const cell = createEl(doc, 'div', 'dm-kpi-cell');
+      cell.appendChild(createEl(doc, 'div', 'dm-kpi-val', m.val));
+      cell.appendChild(createEl(doc, 'div', 'dm-kpi-lbl', m.lbl));
+      kpi.appendChild(cell);
+    }
+    body.appendChild(kpi);
+
+    // Continuity Metadata (Birth, Last Changed, Relocations, Semantic Shift)
+    const kv = createEl(doc, 'div', 'dm-kv-grid');
+    kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Stratum'));
+    kv.appendChild(createEl(doc, 'div', 'dm-kv-val', `${comp.layer} · ${comp.language || 'mixed'}`));
+    if (comp.birth_rev) {
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Birth Rev'));
+      const bBtn = createEl(doc, 'button', 'dm-link-inline dm-mono-id', comp.birth_rev.slice(0, 8));
+      bBtn.type = 'button';
+      bBtn.addEventListener('click', () => setManifoldRev(comp.birth_rev));
+      kv.appendChild(bBtn);
+    }
+    if (comp.last_changed_rev) {
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Last Changed'));
+      const lBtn = createEl(doc, 'button', 'dm-link-inline dm-mono-id', comp.last_changed_rev.slice(0, 8));
+      lBtn.type = 'button';
+      lBtn.addEventListener('click', () => setManifoldRev(comp.last_changed_rev));
+      kv.appendChild(lBtn);
+    }
+    if (Array.isArray(comp.relocated_from) && comp.relocated_from.length > 0) {
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Relocated From'));
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-val', comp.relocated_from.join(', ') + (comp.identity_preserved ? ' (identity preserved)' : '')));
+    }
+    kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Semantic Shift'));
+    kv.appendChild(createEl(doc, 'div', 'dm-kv-val', `${Math.round(Number(comp.semantic_drift_score || 0) * 100)}%${Array.isArray(comp.semantic_shift_revisions) && comp.semantic_shift_revisions.length > 0 ? ' (' + comp.semantic_shift_revisions.map((s) => s.slice(0, 7)).join(', ') + ')' : ''}`));
+    body.appendChild(kv);
+
+    if (state.manifoldLineageLoading && !lin) {
+      body.appendChild(createEl(doc, 'div', 'dm-agent-task', 'Loading component lineage & transformation history…'));
+    }
+
+    // Recorded Relationships (Upstream & Downstream)
+    const upEdges = (lin && lin.upstream_dependencies) || (mf ? (mf.edges || []).filter((e) => e.from === comp.id) : []);
+    const downEdges = (lin && lin.downstream_dependents) || (mf ? (mf.edges || []).filter((e) => e.to === comp.id) : []);
+
+    if (upEdges.length > 0) {
+      body.appendChild(createEl(doc, 'div', 'dm-panel-heading', `Upstream Dependencies (${upEdges.length})`));
+      for (const e of upEdges.slice(0, 12)) {
+        const item = createEl(doc, 'div', 'dm-record-item');
+        item.appendChild(createEl(doc, 'div', 'dm-agent-name', `→ ${e.to}`));
+        item.appendChild(createEl(doc, 'div', 'dm-agent-task', `${e.kind || 'import'} · ${e.evidence_count || 1} recorded refs`));
+        item.addEventListener('click', () => {
+          const target = mf && (mf.components || []).find((c) => c.id === e.to);
+          if (target) openManifoldComponentInspector(target);
+        });
+        body.appendChild(item);
+      }
+    }
+
+    if (downEdges.length > 0) {
+      body.appendChild(createEl(doc, 'div', 'dm-panel-heading', `Downstream Dependents (${downEdges.length})`));
+      for (const e of downEdges.slice(0, 12)) {
+        const item = createEl(doc, 'div', 'dm-record-item');
+        item.appendChild(createEl(doc, 'div', 'dm-agent-name', `← ${e.from}`));
+        item.appendChild(createEl(doc, 'div', 'dm-agent-task', `${e.kind || 'import'} · ${e.evidence_count || 1} recorded refs`));
+        item.addEventListener('click', () => {
+          const target = mf && (mf.components || []).find((c) => c.id === e.from);
+          if (target) openManifoldComponentInspector(target);
+        });
+        body.appendChild(item);
+      }
+    }
+
+    // Clickable Transformation Lineage (Merged PRs + Accepted Governance Intents)
+    const keyRevs = (lin && Array.isArray(lin.key_revisions)) ? lin.key_revisions : [];
+    if (keyRevs.length > 0) {
+      body.appendChild(createEl(doc, 'div', 'dm-panel-heading', `Transformation Lineage (${keyRevs.length})`));
+      for (const r of keyRevs.slice(0, 14)) {
+        const item = createEl(doc, 'div', 'dm-record-item');
+        item.setAttribute('data-lineage-rev', r.sha);
+        const top = createEl(doc, 'div', 'dm-event-head');
+        if (r.pr_number) top.appendChild(createEl(doc, 'span', 'dm-badge', '#' + r.pr_number));
+        top.appendChild(createEl(doc, 'span', 'dm-mono-id', r.short_sha || r.sha.slice(0, 7)));
+        top.appendChild(createEl(doc, 'span', 'dm-mono-id dm-delta-pos', '+' + (r.insertions || 0)));
+        top.appendChild(createEl(doc, 'span', 'dm-mono-id dm-delta-neg', '-' + (r.deletions || 0)));
+        if (r.governance_summary && r.governance_summary.proof_status) {
+          top.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--' + statusTone(r.governance_summary.proof_status), r.governance_summary.proof_status));
+        }
+        item.appendChild(top);
+        item.appendChild(createEl(doc, 'div', 'dm-agent-name', truncateText(r.subject || r.short_sha, 76)));
+        if (r.governance_summary && (r.governance_summary.derived_intent || r.governance_summary.original_intent)) {
+          item.appendChild(createEl(doc, 'div', 'dm-agent-task', 'Intent: ' + truncateText(r.governance_summary.derived_intent || r.governance_summary.original_intent, 120)));
+        }
+        item.addEventListener('click', () => {
+          setManifoldRev(r.sha);
+        });
+        body.appendChild(item);
+      }
+    }
+
+    // Originated & Absorbed Empirical Causal Waves
+    const origWaves = (lin && Array.isArray(lin.originated_waves)) ? lin.originated_waves : [];
+    if (origWaves.length > 0) {
+      body.appendChild(createEl(doc, 'div', 'dm-panel-heading', `Empirically Witnessed Outbound Waves (${origWaves.length})`));
+      for (const w of origWaves.slice(0, 8)) {
+        const item = createEl(doc, 'div', 'dm-record-item dm-record-item--empirical');
+        item.appendChild(createEl(doc, 'div', 'dm-agent-name', `→ ${w.component_id} (${formatFieldLabel(w.witness_kind)})`));
+        item.appendChild(createEl(doc, 'div', 'dm-agent-task', w.witness_detail || w.subsequent_subject));
+        item.addEventListener('click', () => setManifoldRev(w.subsequent_sha));
+        body.appendChild(item);
+      }
+    }
+    const absWaves = (lin && Array.isArray(lin.absorbed_waves)) ? lin.absorbed_waves : [];
+    if (absWaves.length > 0) {
+      body.appendChild(createEl(doc, 'div', 'dm-panel-heading', `Empirically Witnessed Inbound Waves (${absWaves.length})`));
+      for (const w of absWaves.slice(0, 8)) {
+        const item = createEl(doc, 'div', 'dm-record-item dm-record-item--empirical');
+        item.appendChild(createEl(doc, 'div', 'dm-agent-name', `← ${w.epicenter_id} (${formatFieldLabel(w.witness_kind)})`));
+        item.appendChild(createEl(doc, 'div', 'dm-agent-task', w.witness_detail || w.subsequent_subject));
+        item.addEventListener('click', () => setManifoldRev(w.subsequent_sha));
+        body.appendChild(item);
+      }
+    }
+
+    // Key files sample
+    if (Array.isArray(comp.top_files) && comp.top_files.length > 0) {
+      body.appendChild(createEl(doc, 'div', 'dm-panel-heading', `Representative Files (${comp.top_files.length})`));
+      const fList = createEl(doc, 'div', 'dm-mono-list');
+      for (const f of comp.top_files.slice(0, 8)) {
+        fList.appendChild(createEl(doc, 'div', 'dm-mono-id', f));
+      }
+      body.appendChild(fList);
+    }
+  }
+
+  function renderManifoldCollisionInspectorBody(body, mf) {
+    const revs = Array.isArray(mf.revisions) ? mf.revisions : [];
+    const activeRev = revs.find((r) => r.sha === mf.selected_rev) || revs[revs.length - 1] || null;
+    const collision = mf.collision || {
+      observed_changes: [],
+      relocations: [],
+      edges_added: [],
+      edges_removed: [],
+      recorded_relationships: [],
+      potential_ramifications: [],
+      empirically_established_consequences: [],
+    };
+    const compare = state.manifoldCompareMode && mf.compare ? mf.compare : null;
+
+    if (activeRev) {
+      const kv = createEl(doc, 'div', 'dm-kv-grid');
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Commit'));
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-val', `${activeRev.short_sha}${activeRev.pr_number ? ' · PR #' + activeRev.pr_number : ''}`));
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Author'));
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-val', `${activeRev.author || '-'} · ${formatRelTime(activeRev.timestamp)}`));
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Diff Volume'));
+      kv.appendChild(createEl(doc, 'div', 'dm-kv-val', `${activeRev.files_changed || 0} files · +${activeRev.insertions || 0} / -${activeRev.deletions || 0}`));
+      if (activeRev.governance_summary && (!activeRev.governance_summary.source_commit || activeRev.governance_summary.source_commit === activeRev.sha)) {
+        const gs = activeRev.governance_summary;
+        if (gs.derived_intent || gs.original_intent) {
+          kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Merged Intent'));
+          kv.appendChild(createEl(doc, 'div', 'dm-kv-val', gs.derived_intent || gs.original_intent));
+        }
+        if (gs.proof_status) {
+          kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Proof Status'));
+          kv.appendChild(createEl(doc, 'div', 'dm-kv-val', `${gs.proof_status}${gs.claims_count ? ' · ' + gs.claims_count + ' claims' : ''}`));
+        }
+      } else {
+        kv.appendChild(createEl(doc, 'div', 'dm-kv-key', 'Governance Record'));
+        kv.appendChild(createEl(doc, 'div', 'dm-kv-val', 'Not modified in this commit (stale/inherited governance omitted)'));
+      }
+      body.appendChild(kv);
+    }
+
+    // In-Place Compare Summary when active
+    if (compare) {
+      const cmpBox = createEl(doc, 'div', 'dm-mf-callout');
+      cmpBox.setAttribute('data-epistemic-section', 'compare');
+      cmpBox.appendChild(createEl(doc, 'div', 'dm-panel-heading', `In-Place Revision Compare (${(compare.from_rev || '').slice(0, 7)} → ${(compare.to_rev || '').slice(0, 7)})`));
+      cmpBox.appendChild(createEl(doc, 'div', 'dm-info-card-body', `${compare.revisions_between || 0} accepted revisions · +${(compare.added_components || []).length} born · ${(compare.reshaped_components || []).length} reshaped · -${(compare.removed_components || []).length} removed · ${(compare.unchanged_bedrock_components || []).length} bedrock · +${(compare.new_edges || []).length} / -${(compare.broken_edges || []).length} edges`));
+      if (Array.isArray(compare.cumulative_intent_log) && compare.cumulative_intent_log.length > 0) {
+        for (const il of compare.cumulative_intent_log.slice(0, 6)) {
+          const row = createEl(doc, 'div', 'dm-record-item');
+          row.appendChild(createEl(doc, 'div', 'dm-agent-name', `${il.pr_number ? '#' + il.pr_number + ' · ' : ''}${il.short_sha} · ${truncateText(il.subject, 54)}`));
+          if (il.derived_intent) row.appendChild(createEl(doc, 'div', 'dm-agent-task', truncateText(il.derived_intent, 110)));
+          row.addEventListener('click', () => setManifoldRev(il.sha));
+          cmpBox.appendChild(row);
+        }
+      }
+      body.appendChild(cmpBox);
+    }
+
+    // Section 1: Layer 1 · Observed Changes (Direct Mutation)
+    const s1 = createEl(doc, 'div', 'dm-epistemic-section');
+    s1.setAttribute('data-epistemic-layer', '1');
+    s1.appendChild(createEl(doc, 'div', 'dm-panel-heading', `1. Observed Changes (${(collision.observed_changes || []).length})`));
+    if ((collision.observed_changes || []).length === 0) {
+      s1.appendChild(createEl(doc, 'div', 'dm-agent-task', 'No tracked architectural components mutated in this revision.'));
+    } else {
+      for (const oc of collision.observed_changes) {
+        const item = createEl(doc, 'div', 'dm-record-item');
+        const head = createEl(doc, 'div', 'dm-event-head');
+        head.appendChild(createEl(doc, 'span', 'dm-agent-name', oc.component_id));
+        head.appendChild(createEl(doc, 'span', 'dm-mono-id dm-delta-pos', '+' + (oc.insertions || 0)));
+        head.appendChild(createEl(doc, 'span', 'dm-mono-id dm-delta-neg', '-' + (oc.deletions || 0)));
+        item.appendChild(head);
+        item.appendChild(createEl(doc, 'div', 'dm-agent-task', `${oc.layer} · ${oc.files_changed} files${oc.files_renamed ? ' · ' + oc.files_renamed + ' renamed' : ''}${Array.isArray(oc.contract_files_hit) && oc.contract_files_hit.length > 0 ? ' · CONTRACT: ' + oc.contract_files_hit.slice(0, 2).join(', ') : ''}`));
+        item.addEventListener('click', () => {
+          const target = (mf.components || []).find((c) => c.id === oc.component_id);
+          if (target) openManifoldComponentInspector(target);
+        });
+        s1.appendChild(item);
+      }
+    }
+    body.appendChild(s1);
+
+    // Section 2: Layer 2 · Recorded Relationships (Verified Static Links)
+    const s2 = createEl(doc, 'div', 'dm-epistemic-section');
+    s2.setAttribute('data-epistemic-layer', '2');
+    s2.appendChild(createEl(doc, 'div', 'dm-panel-heading', `2. Recorded Relationships (${(collision.recorded_relationships || []).length})`));
+    if ((collision.recorded_relationships || []).length === 0) {
+      s2.appendChild(createEl(doc, 'div', 'dm-agent-task', 'No verified static import, schema, contract, or spec links directly touch the epicenter.'));
+    } else {
+      for (const e of (collision.recorded_relationships || []).slice(0, 12)) {
+        const item = createEl(doc, 'div', 'dm-record-item');
+        item.appendChild(createEl(doc, 'div', 'dm-agent-name', `${e.from} → ${e.to}`));
+        item.appendChild(createEl(doc, 'div', 'dm-agent-task', `Recorded ${e.kind || 'import'} · ${e.evidence_count || 1} refs`));
+        s2.appendChild(item);
+      }
+    }
+    body.appendChild(s2);
+
+    // Section 3: Layer 3 · Potential Ramifications (Explicitly Non-Causal!)
+    const s3 = createEl(doc, 'div', 'dm-epistemic-section');
+    s3.setAttribute('data-epistemic-layer', '3');
+    s3.appendChild(createEl(doc, 'div', 'dm-panel-heading', `3. Potential Ramifications (${(collision.potential_ramifications || []).length})`));
+    const s3Note = createEl(doc, 'div', 'dm-epistemic-disclaimer dm-epistemic-disclaimer--amber', 'Potential (static dependency propagation, depth 1-3). Unwitnessed subsequent touches do NOT establish causality.');
+    s3.appendChild(s3Note);
+    if ((collision.potential_ramifications || []).length === 0) {
+      s3.appendChild(createEl(doc, 'div', 'dm-agent-task', 'No downstream static dependents within depth 1-3.'));
+    } else {
+      for (const pr of (collision.potential_ramifications || []).slice(0, 12)) {
+        const item = createEl(doc, 'div', 'dm-record-item dm-record-item--potential');
+        const head = createEl(doc, 'div', 'dm-event-head');
+        head.appendChild(createEl(doc, 'span', 'dm-agent-name', pr.component_id));
+        head.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--amber', `Potential · d${pr.depth || 1}`));
+        item.appendChild(head);
+        if (Array.isArray(pr.path) && pr.path.length > 0) {
+          item.appendChild(createEl(doc, 'div', 'dm-agent-task', pr.path.join(' → ')));
+        }
+        if (Array.isArray(pr.corroborating_subsequent_touches) && pr.corroborating_subsequent_touches.length > 0) {
+          const ct = pr.corroborating_subsequent_touches[0];
+          item.appendChild(createEl(doc, 'div', 'dm-unproven-tag', `Unproven subsequent touch (not causal proof): ${ct.subsequent_short} ${truncateText(ct.subsequent_subject || '', 44)}`));
+        }
+        item.addEventListener('click', () => {
+          const target = (mf.components || []).find((c) => c.id === pr.component_id);
+          if (target) openManifoldComponentInspector(target);
+        });
+        s3.appendChild(item);
+      }
+    }
+    body.appendChild(s3);
+
+    // Section 4: Layer 4 · Empirically Established Consequences (Strictly Witness-Gated!)
+    const s4 = createEl(doc, 'div', 'dm-epistemic-section');
+    s4.setAttribute('data-epistemic-layer', '4');
+    s4.appendChild(createEl(doc, 'div', 'dm-panel-heading', `4. Empirically Established Consequences (${(collision.empirically_established_consequences || []).length})`));
+    if ((collision.empirically_established_consequences || []).length === 0) {
+      s4.appendChild(createEl(doc, 'div', 'dm-agent-task', 'No explicit causal witnesses (symbol/contract adaptation, renamed-path adaptation, PR/SHA/claim or spec reference) observed in this window.'));
+    } else {
+      for (const ec of collision.empirically_established_consequences) {
+        const isClaimWitness = ec.witness_kind === 'governance_or_pr_reference' || ec.witness_kind === 'spec_reference';
+        const item = createEl(doc, 'div', 'dm-record-item dm-record-item--empirical');
+        const head = createEl(doc, 'div', 'dm-event-head');
+        head.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--emerald', formatFieldLabel(ec.witness_kind || 'witnessed')));
+        head.appendChild(createEl(doc, 'span', 'dm-badge', isClaimWitness ? 'Recorded Claim Witness' : 'Structural Witness'));
+        head.appendChild(createEl(doc, 'span', 'dm-mono-id', (ec.subsequent_pr ? '#' + ec.subsequent_pr + ' · ' : '') + ec.subsequent_short));
+        item.appendChild(head);
+        item.appendChild(createEl(doc, 'div', 'dm-agent-name', `${ec.epicenter_id} → ${ec.component_id}`));
+        item.appendChild(createEl(doc, 'div', 'dm-agent-task', ec.witness_detail || ec.subsequent_subject));
+        if (isClaimWitness) {
+          item.appendChild(createEl(doc, 'div', 'dm-mono-id', 'Scope: recorded governance/PR/spec citation (explicit claim, not raw code-symbol proof).'));
+        }
+        if (Array.isArray(ec.evidence_files) && ec.evidence_files.length > 0) {
+          item.appendChild(createEl(doc, 'div', 'dm-mono-id', 'Evidence: ' + ec.evidence_files.slice(0, 3).join(', ')));
+        }
+        item.addEventListener('click', () => setManifoldRev(ec.subsequent_sha));
+        s4.appendChild(item);
+      }
+    }
+    body.appendChild(s4);
+
+    // Section 5: Evidence-Backed Semantic Correspondence (Relocations, Splits, Merges, Shifts, Ambiguity)
+    const corrs = Array.isArray(mf.correspondences) ? mf.correspondences : [];
+    const s5 = createEl(doc, 'div', 'dm-epistemic-section');
+    s5.setAttribute('data-correspondence-section', 'true');
+    s5.appendChild(createEl(doc, 'div', 'dm-panel-heading', `5. Semantic Correspondence (${corrs.length})`));
+    if (corrs.length === 0) {
+      s5.appendChild(createEl(doc, 'div', 'dm-agent-task', 'No witnessed relocations, 1->N splits, N->1 merges, or contract responsibility shifts observed in this window.'));
+    } else {
+      const kindLabel = (k) => {
+        switch (k) {
+          case 'split_1_to_n': return '1 -> N Split';
+          case 'merge_n_to_1': return 'N -> 1 Merge';
+          case 'relocation': return 'Relocation';
+          case 'same_path_responsibility_shift': return 'Same-Path Shift';
+          case 'ambiguous': return 'Ambiguous';
+          default: return formatFieldLabel(k);
+        }
+      };
+      for (const c of corrs.slice(0, 12)) {
+        const isAmbig = c.status === 'ambiguous' || c.kind === 'ambiguous';
+        const item = createEl(doc, 'div', 'dm-record-item ' + (isAmbig ? 'dm-record-item--ambiguous' : 'dm-record-item--correspondence'));
+        item.setAttribute('data-correspondence-kind', c.kind || '');
+        item.setAttribute('data-correspondence-status', c.status || '');
+        const head = createEl(doc, 'div', 'dm-event-head');
+        head.appendChild(createEl(doc, 'span', 'dm-badge ' + (isAmbig ? 'dm-badge--rose' : 'dm-badge--emerald'), kindLabel(c.kind)));
+        if (isAmbig) {
+          head.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--amber', 'Unresolved Identity'));
+        }
+        head.appendChild(createEl(doc, 'span', 'dm-mono-id', c.short_sha || ''));
+        item.appendChild(head);
+        const preds = (c.predecessor_components || []).join(', ');
+        const succs = (c.successor_components || []).join(', ');
+        item.appendChild(createEl(doc, 'div', 'dm-agent-name', `${preds} → ${succs}`));
+        if (c.note) item.appendChild(createEl(doc, 'div', 'dm-agent-task', c.note));
+        if (Array.isArray(c.competing_candidates) && c.competing_candidates.length > 0) {
+          for (const cc of c.competing_candidates) {
+            item.appendChild(createEl(doc, 'div', 'dm-mono-id', `Candidate: ${cc.component_id} (${cc.evidence_reason || ''})`));
+          }
+        } else if (Array.isArray(c.witness_evidence) && c.witness_evidence.length > 0) {
+          item.appendChild(createEl(doc, 'div', 'dm-mono-id', 'Witness: ' + c.witness_evidence.slice(0, 2).join(' · ')));
+        }
+        if (c.revision_sha) {
+          item.addEventListener('click', () => setManifoldRev(c.revision_sha));
+        }
+        s5.appendChild(item);
+      }
+    }
+    body.appendChild(s5);
+  }
+
+  // =========================================================================
   // HUMAN-READABLE STRUCTURED PROVENANCE INSPECTOR (Raw JSON inside <details>)
   // =========================================================================
   function renderInspectorDrawer() {
     if (!state.inspector) return null;
     const { kind, title, data } = state.inspector;
+    const isManifoldInspector = kind === 'manifold_component' || kind === 'manifold_collision';
 
-    const backdrop = createEl(doc, 'div', 'dm-drawer-backdrop');
+    const backdrop = createEl(doc, 'div', 'dm-drawer-backdrop' + (isManifoldInspector ? ' dm-drawer-backdrop--docked' : ''));
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) {
         state.inspector = null;
@@ -2526,17 +4588,26 @@ function mountDarkmatter(container, options = {}) {
       }
     });
 
-    const drawer = createEl(doc, 'aside', 'dm-drawer');
+    const drawer = createEl(doc, 'aside', 'dm-drawer' + (isManifoldInspector ? ' dm-drawer--manifold' : ''));
     drawer.setAttribute('role', 'dialog');
-    drawer.setAttribute('aria-label', 'Provenance inspector');
-    drawer.setAttribute('data-drawer', 'provenance');
+    drawer.setAttribute('aria-label', isManifoldInspector ? 'Architectural inspector' : 'Provenance inspector');
+    drawer.setAttribute('data-drawer', isManifoldInspector ? kind : 'provenance');
 
     const head = createEl(doc, 'div', 'dm-drawer-head');
     const headLeft = createEl(doc, 'div', 'dm-subbar-group');
-    headLeft.appendChild(createEl(doc, 'span', 'dm-badge', kind));
-    if (data && (data.verification_state || data.verification_phase || data.status)) {
-      const st = data.verification_state || data.verification_phase || data.status;
-      headLeft.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--' + statusTone(st), st));
+    if (kind === 'manifold_component') {
+      headLeft.appendChild(createEl(doc, 'span', 'dm-badge', 'COMPONENT'));
+      if (data && data.component && data.component.layer) {
+        headLeft.appendChild(createEl(doc, 'span', 'dm-badge', data.component.layer.toUpperCase()));
+      }
+    } else if (kind === 'manifold_collision') {
+      headLeft.appendChild(createEl(doc, 'span', 'dm-badge', '4-LAYER COLLISION'));
+    } else {
+      headLeft.appendChild(createEl(doc, 'span', 'dm-badge', kind));
+      if (data && (data.verification_state || data.verification_phase || data.status)) {
+        const st = data.verification_state || data.verification_phase || data.status;
+        headLeft.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--' + statusTone(st), st));
+      }
     }
     head.appendChild(headLeft);
 
@@ -2549,46 +4620,52 @@ function mountDarkmatter(container, options = {}) {
     const body = createEl(doc, 'div', 'dm-drawer-body');
     body.appendChild(createEl(doc, 'div', 'dm-page-title', title || (data && data.id) || kind));
 
-    // Human-readable description / summary callout first
-    const prose = data && (data.description || data.content || data.explanation || (data.summary && data.summary !== title ? data.summary : ''));
-    if (prose) {
-      body.appendChild(createEl(doc, 'div', 'dm-info-card-body', String(prose)));
-    }
-
-    // Structured key-value metadata table
-    if (data && typeof data === 'object') {
-      const kv = createEl(doc, 'div', 'dm-kv-grid');
-      const skipKeys = new Set(['description', 'content', 'explanation', 'payload']);
-      for (const [k, v] of Object.entries(data)) {
-        if (skipKeys.has(k) || v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)) continue;
-        if (typeof v === 'object' && !Array.isArray(v)) continue;
-        kv.appendChild(createEl(doc, 'div', 'dm-kv-key', formatFieldLabel(k)));
-        const formatVal = (key, val) => {
-          if (key.endsWith('_at') || key === 'ts') return `${formatRelTime(val)} (${String(val)})`;
-          if (key === 'workspace_ids' && Array.isArray(val)) {
-            return val.map((item) => {
-              const s = String(item);
-              const slash = s.lastIndexOf('/');
-              return slash !== -1 ? s.slice(slash + 1) : truncateText(s, 48);
-            }).join(', ');
-          }
-          return Array.isArray(val) ? val.join(', ') : String(val);
-        };
-        kv.appendChild(createEl(doc, 'div', 'dm-kv-val', formatVal(k, v)));
+    if (kind === 'manifold_component' && data && data.component) {
+      renderManifoldComponentInspectorBody(body, data);
+    } else if (kind === 'manifold_collision' && data) {
+      renderManifoldCollisionInspectorBody(body, data);
+    } else {
+      // Human-readable description / summary callout first
+      const prose = data && (data.description || data.content || data.explanation || (data.summary && data.summary !== title ? data.summary : ''));
+      if (prose) {
+        body.appendChild(createEl(doc, 'div', 'dm-info-card-body', String(prose)));
       }
-      if (kv.children.length > 0) body.appendChild(kv);
 
-      // Related evolution events timeline for tasks/wells
-      if ((kind === 'task' || kind === 'gravity_well') && data.id) {
-        const relEvents = state.snapshot.events.filter((ev) => ev.task_id === data.id).slice(0, 6);
-        if (relEvents.length > 0) {
-          body.appendChild(createEl(doc, 'div', 'dm-panel-heading', `Related Evolution Events (${relEvents.length})`));
-          for (const ev of relEvents) {
-            const item = createEl(doc, 'div', 'dm-record-item');
-            item.appendChild(createEl(doc, 'div', 'dm-agent-name', `${ev.kind || 'event'} · seq #${ev.seq} · ${formatRelTime(ev.ts)}`));
-            item.appendChild(createEl(doc, 'div', 'dm-agent-task', ev.summary));
-            item.addEventListener('click', () => openInspector('event', ev.kind || ev.event_id, ev));
-            body.appendChild(item);
+      // Structured key-value metadata table
+      if (data && typeof data === 'object') {
+        const kv = createEl(doc, 'div', 'dm-kv-grid');
+        const skipKeys = new Set(['description', 'content', 'explanation', 'payload']);
+        for (const [k, v] of Object.entries(data)) {
+          if (skipKeys.has(k) || v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)) continue;
+          if (typeof v === 'object' && !Array.isArray(v)) continue;
+          kv.appendChild(createEl(doc, 'div', 'dm-kv-key', formatFieldLabel(k)));
+          const formatVal = (key, val) => {
+            if (key.endsWith('_at') || key === 'ts') return `${formatRelTime(val)} (${String(val)})`;
+            if (key === 'workspace_ids' && Array.isArray(val)) {
+              return val.map((item) => {
+                const s = String(item);
+                const slash = s.lastIndexOf('/');
+                return slash !== -1 ? s.slice(slash + 1) : truncateText(s, 48);
+              }).join(', ');
+            }
+            return Array.isArray(val) ? val.join(', ') : String(val);
+          };
+          kv.appendChild(createEl(doc, 'div', 'dm-kv-val', formatVal(k, v)));
+        }
+        if (kv.children.length > 0) body.appendChild(kv);
+
+        // Related evolution events timeline for tasks/wells
+        if ((kind === 'task' || kind === 'gravity_well') && data.id) {
+          const relEvents = state.snapshot.events.filter((ev) => ev.task_id === data.id).slice(0, 6);
+          if (relEvents.length > 0) {
+            body.appendChild(createEl(doc, 'div', 'dm-panel-heading', `Related Evolution Events (${relEvents.length})`));
+            for (const ev of relEvents) {
+              const item = createEl(doc, 'div', 'dm-record-item');
+              item.appendChild(createEl(doc, 'div', 'dm-agent-name', `${ev.kind || 'event'} · seq #${ev.seq} · ${formatRelTime(ev.ts)}`));
+              item.appendChild(createEl(doc, 'div', 'dm-agent-task', ev.summary));
+              item.addEventListener('click', () => openInspector('event', ev.kind || ev.event_id, ev));
+              body.appendChild(item);
+            }
           }
         }
       }
@@ -2597,7 +4674,8 @@ function mountDarkmatter(container, options = {}) {
     // Collapsible Raw JSON Disclosure (tucked cleanly out of primary visual hierarchy!)
     const rawDetails = createEl(doc, 'details', 'dm-raw-details');
     rawDetails.appendChild(createEl(doc, 'summary', 'dm-raw-summary', 'Raw JSON record'));
-    rawDetails.appendChild(createEl(doc, 'pre', 'dm-json-pre', JSON.stringify(data, null, 2)));
+    const rawObj = kind === 'manifold_component' && data ? { component: data.component, lineage: data.lineage } : data;
+    rawDetails.appendChild(createEl(doc, 'pre', 'dm-json-pre', JSON.stringify(rawObj, null, 2)));
     body.appendChild(rawDetails);
 
     drawer.appendChild(body);
@@ -2641,7 +4719,20 @@ function mountDarkmatter(container, options = {}) {
         entries.push({ kind: 'repo', label: (r.label || r.name || r.id), action: () => { state.cmdkOpen = false; setRepository(r.id); } });
       }
       for (const l of LENSES) {
-        entries.push({ kind: 'lens', label: l.label + ' - ' + l.subtitle, action: () => { state.lens = l.id; state.cmdkOpen = false; render(); } });
+        entries.push({ kind: 'lens', label: l.label + ' · ' + l.subtitle, action: () => { state.cmdkOpen = false; setLens(l.id); } });
+      }
+      if (state.manifoldData && Array.isArray(state.manifoldData.components)) {
+        for (const c of state.manifoldData.components.slice(0, 60)) {
+          entries.push({
+            kind: 'component',
+            label: `${c.id} [${c.layer}] (${c.file_count}f · ${c.transform_count}Δ)`,
+            action: () => {
+              state.cmdkOpen = false;
+              state.lens = 'manifold';
+              openManifoldComponentInspector(c);
+            },
+          });
+        }
       }
       for (const w of (state.snapshot.gravity_wells || []).slice(0, 24)) {
         entries.push({ kind: 'well', label: `${w.id} · ${w.title} (${w.verification_phase})`, action: () => { state.cmdkOpen = false; setZoomLevel(2, w.id); } });
@@ -2693,6 +4784,9 @@ function mountDarkmatter(container, options = {}) {
       return;
     }
     switch (state.lens) {
+      case 'manifold':
+        renderManifoldLens(workspaceRef);
+        break;
       case 'evolution':
         renderEvolutionLens(workspaceRef);
         break;
@@ -2743,6 +4837,27 @@ function mountDarkmatter(container, options = {}) {
 
   render();
   refresh();
+  if (state.manifoldAssemblyMode && typeof options.fetchAssembly === 'function' && !state.assemblyData) {
+    refreshAssembly();
+  }
+  if (typeof options.fetchManifold === 'function' && (state.lens === 'manifold' || !state.manifoldData)) {
+    refreshManifold().then((mf) => {
+      if (state.unmounted || !mf) return;
+      if (options.initialInspectComponent) {
+        const c = (mf.components || []).find((item) => item.id === options.initialInspectComponent);
+        if (c) openManifoldComponentInspector(c);
+      } else if (options.initialInspectCollision) {
+        openManifoldCollisionInspector();
+      }
+    });
+  } else if (state.manifoldData) {
+    if (options.initialInspectComponent) {
+      const c = (state.manifoldData.components || []).find((item) => item.id === options.initialInspectComponent);
+      if (c) openManifoldComponentInspector(c);
+    } else if (options.initialInspectCollision) {
+      openManifoldCollisionInspector();
+    }
+  }
 
   const pollMs = typeof options.pollIntervalMs === 'number' ? options.pollIntervalMs : 0;
   if (pollMs > 0) {
@@ -2753,12 +4868,34 @@ function mountDarkmatter(container, options = {}) {
 
   return {
     refresh,
+    refreshManifold,
+    refreshAssembly,
+    setAssemblyMode,
     setRepository,
     setRepositories,
     setHorizon,
     setZoomLevel,
+    setLens,
+    setManifoldRev,
+    setManifoldIsolate,
+    toggleManifoldCompare,
+    openManifoldComponentInspector,
+    openManifoldCollisionInspector,
     setTheme,
     openInspector,
+    getState() {
+      return {
+        lens: state.lens,
+        theme: state.theme,
+        selectedRepoId: state.selectedRepoId,
+        manifoldAvailable: state.manifoldAvailable,
+        manifoldRev: state.manifoldRev,
+        manifoldCompareMode: state.manifoldCompareMode,
+        manifoldCompareRev: state.manifoldCompareRev,
+        manifoldIsolated: state.manifoldIsolated,
+        manifoldSelectedComponent: state.manifoldSelectedComponent,
+      };
+    },
     unmount() {
       state.unmounted = true;
       cancelInFlight();

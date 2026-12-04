@@ -1,5 +1,11 @@
 # Intent
 
+## Darkmatter v3.1 System Manifold Cloud Observatory (`20261204-cloud-entry-scope`, `propodus@933412bd`)
+
+Publish the updated 23-file `20261204-cloud-entry-scope` Cloud Web bundle built cleanly from merged `DecapodLabs/propodus@933412bdbd23dd095697f94a6e41e1531a4ab983` (`propodus#506` / Migration `094`, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
+- **System Manifold Observatory UI (`admin/darkmatter-ui.js`, `admin/darkmatter-ui.css`):** Upgrade the fullscreen Darkmatter observatory under `/cloud/admin/` and `/admin/` to Darkmatter v3.1 with the `System Manifold` lens (`renderManifoldLens`, `renderManifoldAssemblyView`, component and collision inspector views) for read-only structural inspection of repository components, edges, and revision deltas.
+- **Structural Projection Wiring (`admin/admin.js`):** Wire `fetchManifold`, `fetchManifoldLineage`, and `normalizeCloudManifoldPayload` directly to the authenticated `POST /repo-structural-projection` endpoint while keeping all structural storage and authorization strictly server-side.
+
 ## Admin Freshness Honesty & `/metrics` Scheduled Operational Verification (`20261204-cloud-entry-scope`, `propodus@119d2270`)
 
 Publish the updated 23-file `20261204-cloud-entry-scope` Cloud Web and `/metrics` presentation bundle built cleanly from merged `DecapodLabs/propodus@119d22701d63991f1223dccc76e05d78542971ff` (`propodus#505`, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
@@ -194,7 +200,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `44378bdeb6f619649f6c663b4ff29505d2d65967c212d4827f0ec63713fbb7eb`
+- Repository signal fingerprint: `2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
