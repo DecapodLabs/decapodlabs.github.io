@@ -82,6 +82,11 @@
       "id": "bundle-admin-index-html",
       "summary": "Publish admin/index.html from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
       "input_digest": "sha256:e1362a32dfdceb3e715f06f056d0874eef5a22e17acb4409db9cb488be423a31"
+    },
+    {
+      "id": "bundle-cloud-flow-js",
+      "summary": "Publish cloud-flow.js from propodus@afeeb7aa (20261204-darkmatter-v2-console)",
+      "input_digest": "sha256:94f7be8e5d4ca4c9f80f13752be03893e20d18e10afce13d7f5932f1692a1a8f"
     }
   ],
   "intents": {
