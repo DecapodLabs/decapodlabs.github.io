@@ -1,5 +1,10 @@
 # Security
 
+## Cloud Console Polish Confidentiality & Provenance (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
+
+- **Server-Driven Portal Availability Without Confidential Disclosure:** `admin/admin.js` relies strictly on the server boolean `billing_portal_available` to hide/disable `#admin-billing-portal-btn` and renders only a neutral organization-scoped notice on `billing_not_configured` / `billing_portal_conflict`, keeping zero confidential or organization-specific terms in published browser JS.
+- **21-File Bundle Integrity:** `cloud-app-manifest.json` pins clean `DecapodLabs/propodus@6418308ff02d9178b0aeeafd6474cacbf4839958` (`source_clean: true`), verified by `tests/publication_provenance_test.ts` (SHA-256 digests, zero em-dashes, and Commercial Confidentiality gate).
+
 ## Cloud Console UX Overhaul Provenance & Boundary (`propodus#465`, `ce9fea6b`, `20261204-initialization-copy`)
 
 - **Immutable 21-File Bundle Provenance:** All 21 Cloud web assets are exported verbatim from clean `DecapodLabs/propodus@ce9fea6bb93bfbd78803305442559f9e2b341704` (`source_clean: true`, `asset_release: "20261204-initialization-copy"`) and verified by SHA-256 against `cloud-app-manifest.json`.
@@ -152,7 +157,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df221c7b4983ae41828fa1c26c386663f55732eb504980e0499ff0525def9eb7`
+- Repository signal fingerprint: `3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
