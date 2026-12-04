@@ -75,6 +75,14 @@
       "proof_refs": [
         "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
       ]
+    },
+    {
+      "id": "chk:bundle-6",
+      "summary": "Sync signup/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
+      "input_digest": "sha256:eb99835de9685291c7c611e383c1cdc6cb1b315fdafaa16c935c75677d072952",
+      "proof_refs": [
+        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
+      ]
     }
   ],
   "intents": {
