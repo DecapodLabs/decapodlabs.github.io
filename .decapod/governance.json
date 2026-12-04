@@ -65,6 +65,11 @@
       "id": "projection-ARCHITECTURE.md",
       "summary": "Refresh renderer provenance records in ARCHITECTURE.md",
       "input_digest": "sha256:68046d1522c2217469f25a53663ecc7c86b9369d3120aae70053a4376bada27d"
+    },
+    {
+      "id": "projection-INTENT.md",
+      "summary": "Refresh renderer provenance records in INTENT.md",
+      "input_digest": "sha256:b5a3f6366da5ca29fece35996b4c136d5757761a43f70b2215a93cd9fe9b724d"
     }
   ],
   "intents": {
