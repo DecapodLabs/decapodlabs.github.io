@@ -90,6 +90,11 @@
       "id": "chk:spec-interfaces",
       "summary": "Update INTERFACES.md for propodus#477 transition continuity and Website #164 aliases",
       "input_digest": "sha256:dcc6ac55a63389e1fdad748408032dea2c48b7e16ec8177c9c0ce0b86462c520"
+    },
+    {
+      "id": "chk:spec-security",
+      "summary": "Update SECURITY.md for propodus#477 fail-closed transitions and Website #164 hygiene",
+      "input_digest": "sha256:0fd49ecdc621478aec50d8d1f573fbe607313188cb1732bc09339cdb36deb4ca"
     }
   ],
   "intents": {

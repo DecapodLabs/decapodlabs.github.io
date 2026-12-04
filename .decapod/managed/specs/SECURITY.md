@@ -1,5 +1,11 @@
 # Security
 
+## Customer Transition Safety, Headers & Confidentiality (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
+
+- **Fail-Closed Post-Drop & Degraded States:** `classifyCustomerTransition` in `cloud-flow.js`, paired with `signup/signup.js` and `admin/admin.js`, never treats an unconfirmed network drop (`unknown_outcome`) or maintenance/rate-limit failure as authorized success and blocks duplicate submissions (`reconcileRequired`) until server state is reconciled.
+- **No-Referrer & No-Store Hygiene:** All 6 Cloud HTML routes (`cloud/index.html`, `pricing.html`, `pricing/index.html`, `signup/index.html`, `cloud/admin/index.html`, `admin/index.html`) declare `<meta name="referrer" content="no-referrer">`, control-plane requests enforce `cache: "no-store"`, and `signup/signup.js` and `admin/admin.js` remove hardcoded fallback project origins from `namespace()`.
+- **Permanent Commercial Confidentiality & Provenance Gate:** `tests/publication_provenance_test.ts` pins all 21 SHA-256 digests from clean `DecapodLabs/propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e`, zero em-dashes, and zero confidential commercial disclosures across all published routes and living specs.
+
 ## Cloud Console Polish Confidentiality & Provenance (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
 
 - **Server-Driven Portal Availability Without Confidential Disclosure:** `admin/admin.js` relies strictly on the server boolean `billing_portal_available` to hide/disable `#admin-billing-portal-btn` and renders only a neutral organization-scoped notice on `billing_not_configured` / `billing_portal_conflict`, keeping zero confidential or organization-specific terms in published browser JS.
