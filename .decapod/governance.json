@@ -184,6 +184,11 @@
       "id": "chk:spec-intent",
       "summary": "Update INTENT.md for 20261204-cockpit-admin-ux 23-file bundle",
       "input_digest": "sha256:a717ebbb05b9be40fff19700095d3bf6629272a71a1b32fa02e386680b38ccb5"
+    },
+    {
+      "id": "chk:spec-architecture",
+      "summary": "Update ARCHITECTURE.md for 23-file 20261204-cockpit-admin-ux bundle",
+      "input_digest": "sha256:c8855041c57bd441e565f696b403b2cc6d617e656b5abd86f301c4aaa7707bfa"
     }
   ],
   "intents": {

@@ -1,5 +1,9 @@
 # Architecture
 
+## 23-File Cockpit & Admin UX Bundle (`20261204-cockpit-admin-ux`, `propodus@7f1e1c07`)
+
+`cloud-app-manifest.json` expands from 21 to 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32` (`asset_release: "20261204-cockpit-admin-ux"`, `source_clean: true`), adding `admin/cockpit-ui.css` and `admin/cockpit-ui.js` mounted inside `#admin-cockpit-mount` under `/cloud/admin/` and its byte-identical `/admin/` alias. All 16 updated/added Cloud Web and `/metrics/` presentation files share `?v=20261204-cockpit-admin-ux` cache busting while keeping authentication, read-only cockpit queries, repository drop/seat revocation, and operations metrics authorization strictly server-side.
+
 ## Customer Transition Continuity & Alias Parity (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
 
 `cloud-app-manifest.json` pins clean `DecapodLabs/propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e` (`asset_release: "20261204-initialization-copy"`, `source_clean: true`), updating `cloud-flow.js` (`classifyCustomerTransition`, `extractRetryAfterSeconds`, `computeRetryDelayMs`), `signup/signup.js` (degraded/maintenance/capacity-limit/payment-pending/unknown-outcome state rendering via `showDegradedApiState`), and `admin/admin.js` (transition classification, `placement_generation_stale` handling, `reconcileRequired` post-drop guard, and removal of hardcoded project-origin fallbacks). Canonical routes `/cloud/` and `/cloud/admin/` share exact SHA-256 bytes with legacy aliases `/pricing/`, `/pricing.html`, and `/admin/` without redirect loops.
