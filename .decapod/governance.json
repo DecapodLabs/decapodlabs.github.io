@@ -85,6 +85,11 @@
       "id": "chk:spec-architecture",
       "summary": "Update ARCHITECTURE.md for propodus#477 transition continuity and alias parity",
       "input_digest": "sha256:8e69ea9f43cf1c3126b2b9897ff6ff0f490e8fe08bc991590a84ccf88b42c845"
+    },
+    {
+      "id": "chk:spec-interfaces",
+      "summary": "Update INTERFACES.md for propodus#477 transition continuity and Website #164 aliases",
+      "input_digest": "sha256:dcc6ac55a63389e1fdad748408032dea2c48b7e16ec8177c9c0ce0b86462c520"
     }
   ],
   "intents": {

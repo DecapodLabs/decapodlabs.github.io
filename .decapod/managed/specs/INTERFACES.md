@@ -1,5 +1,12 @@
 # Interfaces
 
+## Customer Transition Continuity & Route Alias Interfaces (`propodus#477`, `3369faef`, `20261204-initialization-copy`)
+
+- **`cloud-flow.js`**: Exposes `DecapodCloudFlow.classifyCustomerTransition`, `extractRetryAfterSeconds`, and `computeRetryDelayMs`, normalizing customer-facing transitions (`capacity_limit`, `payment_pending`, `service_maintenance`, `unknown_outcome`, and rate-limit retry delays) with `cache: "no-store"` control-plane requests.
+- **`GET /cloud/`, `/pricing/`, `/pricing.html`, `/cloud/admin/`, `/admin/`**: Legacy aliases serve byte-identical HTML to their canonical `/cloud/` and `/cloud/admin/` documents with `<meta name="referrer" content="no-referrer">` and zero redirect loops.
+- **`signup/signup.js` & `admin/admin.js`**: Surface structured degraded, maintenance, capacity-limit, payment-pending, and post-drop unknown-outcome recovery panels (`showDegradedApiState`, `classifyErr`, `reconcileRequired`, `placement_generation_stale`) while preserving authorized workspace context.
+- **`GET /cloud-app-manifest.json`**: Pins `source_revision: "3369faeff5b83658b8a8e2728ec687c78a7ad07e"`, `asset_release: "20261204-initialization-copy"`, `source_clean: true`, and exact SHA-256 digests for all 21 files.
+
 ## Cloud Console Polish Interfaces (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
 
 - **`GET /signup/` (`signup/signup.js`)**: `updateSignupCapacityDisplay(totalSeats)` updates `#signup-cap-storage` (`400 MiB`/seat), `#signup-cap-transfer` (`4 GiB`/seat), `#signup-cap-writes` (`400,000`/seat), and `#signup-cap-write-vol` (`800 MiB`/seat) whenever seat totals or server quotes update.
