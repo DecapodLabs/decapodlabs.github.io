@@ -7,14 +7,16 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261204-console-onboarding">
-<meta name="description" content="Decapod Cloud Console: manage your repositories, coding agent setup, contributors, billing, and organization settings.">
+<meta name="decapod-asset-release" content="20261204-cockpit-admin-ux">
+<meta name="description" content="Decapod Cloud Console: observe live repository activity in Cockpit and manage repositories, contributors, billing, and organization settings.">
 <link rel="canonical" href="https://decapodlabs.ai/cloud/admin/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261204-console-onboarding">
-<link rel="stylesheet" href="/admin/admin.css?v=20261204-console-onboarding">
-<script src="/cloud-flow.js?v=20261204-console-onboarding" defer></script>
-<script src="/admin/admin.js?v=20261204-console-onboarding" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261204-cockpit-admin-ux">
+<link rel="stylesheet" href="/admin/admin.css?v=20261204-cockpit-admin-ux">
+<link rel="stylesheet" href="/admin/cockpit-ui.css?v=20261204-cockpit-admin-ux">
+<script src="/cloud-flow.js?v=20261204-cockpit-admin-ux" defer></script>
+<script src="/admin/cockpit-ui.js?v=20261204-cockpit-admin-ux" defer></script>
+<script src="/admin/admin.js?v=20261204-cockpit-admin-ux" defer></script>
 <title>Decapod Cloud Console · Decapod Labs</title>
 </head>
 <body class="ds-body admin-page">
@@ -107,11 +109,14 @@
       </div>
     </section>
 
-    <!-- Authenticated Organization Workspace (3 calm tabs max) -->
+    <!-- Authenticated Organization Workspace (Cockpit + Admin tabs) -->
     <div class="admin-workspace" id="admin-workspace" hidden>
       <div class="console-topbar">
         <h1 class="console-org-title" id="admin-heading">Organization</h1>
-        <nav class="admin-tabs" role="tablist" aria-label="Console sections">
+        <nav class="admin-tabs" id="admin-tabs" role="tablist" aria-label="Console sections">
+          <button type="button" role="tab" class="admin-tab" id="tab-btn-cockpit" aria-selected="false" aria-controls="tab-panel-cockpit" data-tab="cockpit">
+            <span>Cockpit</span>
+          </button>
           <button type="button" role="tab" class="admin-tab is-active" id="tab-btn-repositories" aria-selected="true" aria-controls="tab-panel-repositories" data-tab="repositories">
             <span>Repositories</span>
           </button>
@@ -123,6 +128,11 @@
           </button>
         </nav>
       </div>
+
+      <!-- TAB 0: COCKPIT (Live Read-Only Repository Observatory) -->
+      <section role="tabpanel" class="admin-panel admin-cockpit-panel" id="tab-panel-cockpit" aria-labelledby="tab-btn-cockpit" hidden>
+        <div class="admin-cockpit-stage" id="admin-cockpit-mount" aria-label="Repository cockpit"></div>
+      </section>
 
       <!-- TAB 1: REPOSITORIES (Default View) -->
       <section role="tabpanel" class="admin-panel" id="tab-panel-repositories" aria-labelledby="tab-btn-repositories">
@@ -158,7 +168,7 @@
                 <div class="repo-detail-identity">
                   <div class="repo-detail-title-row">
                     <h2 class="repo-detail-title ds-mono" id="admin-repo-detail-title">owner/repo</h2>
-                    <span class="ds-badge" id="admin-repo-detail-status">Needs seats</span>
+                    <span class="ds-badge" id="admin-repo-detail-status">No seats</span>
                   </div>
                   <div class="repo-detail-meta-row">
                     <span class="repo-detail-metric ds-tabular" id="admin-repo-detail-seats">0 of 0 seats</span>
@@ -257,6 +267,24 @@
                     <p class="ds-hint" id="admin-seat-assign-status" role="status"></p>
                   </div>
                 </details>
+              </section>
+
+              <section class="repo-detail-section repo-drop-section" id="admin-repo-drop-section">
+                <div class="repo-detail-section-head">
+                  <div>
+                    <h3 class="billing-subhead">Repository lifecycle</h3>
+                    <p class="ds-hint" style="margin:0">Drop this repository from Decapod Cloud and free its seats for your next renewal.</p>
+                  </div>
+                  <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-drop-repo-btn">Drop repository</button>
+                </div>
+                <div class="ds-card-subtle repo-drop-confirm" id="admin-drop-repo-confirm-panel" hidden>
+                  <p class="ds-hint" id="admin-drop-repo-notice" style="margin:0 0 12px">Dropping this repository immediately revokes Cloud access for all assigned users. Active-month billing continues through the end of your current period with no mid-cycle refund, and your seat count will automatically drop at next renewal.</p>
+                  <div class="admin-actions" style="margin-top:0">
+                    <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-drop-repo-confirm-btn">Confirm drop repository</button>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-drop-repo-cancel-btn">Cancel</button>
+                  </div>
+                </div>
+                <p class="ds-hint" id="admin-drop-repo-status" role="status"></p>
               </section>
             </div>
           </article>

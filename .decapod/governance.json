@@ -91,6 +91,14 @@
       "proof_refs": [
         "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
       ]
+    },
+    {
+      "id": "chk:bundle-8",
+      "summary": "Sync admin/index.html from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
+      "input_digest": "sha256:aae8667d93ccda958905a1fafdfcfd750ae13e60d6b65fa65a8907c11422d32f",
+      "proof_refs": [
+        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
+      ]
     }
   ],
   "intents": {
