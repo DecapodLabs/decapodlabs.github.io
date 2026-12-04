@@ -539,7 +539,7 @@
         var p = orgProjects[i];
         if (!p || !p.project_id) continue;
         var st = projectStates.get(p.project_id);
-        if (!st || st.backend_authorized !== true) continue;
+        if (!st || st.backend_authorized !== true || (contributorOnlyMode && st.darkmatter_authorized !== true)) continue;
         list.push({
           id: p.project_id,
           label: p.name || p.project_id,
@@ -549,19 +549,19 @@
       return list;
     }
 
-    function resolveDarkmatterOrganizationId(repoId) {
-      if (activeOrg && (activeOrg.cloud_org_id || activeOrg.id)) {
-        return activeOrg.cloud_org_id || activeOrg.id;
-      }
-      for (var i = 0; i < orgProjects.length; i++) {
-        if (orgProjects[i] && orgProjects[i].project_id === repoId && orgProjects[i].organization_id) {
-          return orgProjects[i].organization_id;
-        }
-      }
-      if (accountSnapshot && Array.isArray(accountSnapshot.organizations) && accountSnapshot.organizations[0]) {
-        return accountSnapshot.organizations[0].cloud_org_id || accountSnapshot.organizations[0].id || "";
-      }
-      return "";
+    async function resolveDarkmatterOrganizationId(repoId, requestOptions) {
+      var project = orgProjects.find(function (entry) {
+        return entry && entry.project_id === repoId;
+      });
+      if (!project) return "";
+      if (project.organization_id) return project.organization_id;
+      var access = await edgePost("account-status", {
+        project_id: repoId,
+        operation: "access_details"
+      }, requestOptions);
+      if (!access || access.backend_authorized !== true) return "";
+      project.organization_id = access.cloud_org_id || access.organization_id || null;
+      return project.organization_id || "";
     }
 
     function hasActiveAdminSeat() {
@@ -696,6 +696,24 @@
         ? selectedRepoProjectId
         : (repos[0] ? repos[0].id : "");
 
+      async function requestRepositorySnapshot(repoId, signal) {
+        var options = { sessionEpoch: mountSessionEpoch, signal: signal };
+        var orgId = mountActiveOrgId || await resolveDarkmatterOrganizationId(repoId, options);
+        if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || (signal && signal.aborted)) {
+          throw createAbortError();
+        }
+        if (!orgId) throw new Error("repository_not_found");
+        var snapshot = await edgePost("repo-snapshot", {
+          version: 1,
+          organization_id: orgId,
+          project_id: repoId
+        }, options);
+        if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || (signal && signal.aborted)) {
+          throw createAbortError();
+        }
+        return snapshot;
+      }
+
       darkmatterContextKey = ctxKey;
       darkmatterHandle = darkmatterApi.mount(mountEl, {
         mode: "cloud",
@@ -738,25 +756,8 @@
               while (nextIdx < authRepos.length) {
                 var idx = nextIdx++;
                 var repo = authRepos[idx];
-                var targetOrgId = mountActiveOrgId || resolveDarkmatterOrganizationId(repo.id);
-                if (!targetOrgId) {
-                  results[idx] = deriveHorizonEntryFromSnapshot(repo, {
-                    source: { mode: "cloud", repository: repo.label, freshness: "disconnected", read_only: true }
-                  });
-                  continue;
-                }
                 try {
-                  var snap = await edgePost("repo-snapshot", {
-                    version: 1,
-                    organization_id: targetOrgId,
-                    project_id: repo.id
-                  }, {
-                    sessionEpoch: mountSessionEpoch,
-                    signal: combined.signal
-                  });
-                  if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration) {
-                    throw createAbortError();
-                  }
+                  var snap = await requestRepositorySnapshot(repo.id, combined.signal);
                   results[idx] = deriveHorizonEntryFromSnapshot(repo, snap);
                 } catch (err) {
                   if (err && err.name === "AbortError") throw err;
@@ -816,24 +817,9 @@
               };
             }
           }
-          var targetOrgId = mountActiveOrgId || resolveDarkmatterOrganizationId(effectiveRepoId);
-          if (!targetOrgId) {
-            throw new Error("repository_not_found");
-          }
           var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
           try {
-            var snap = await edgePost("repo-snapshot", {
-              version: 1,
-              organization_id: targetOrgId,
-              project_id: effectiveRepoId
-            }, {
-              sessionEpoch: mountSessionEpoch,
-              signal: combined.signal
-            });
-            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration) {
-              throw createAbortError();
-            }
-            return snap;
+            return await requestRepositorySnapshot(effectiveRepoId, combined.signal);
           } finally {
             combined.cleanup();
           }
@@ -3455,7 +3441,8 @@
       projectStates.clear();
       for (var i = 0; i < rawProjects.length; i++) {
         projectStates.set(rawProjects[i].project_id, {
-          backend_authorized: rawProjects[i].backend_authorized !== false
+          backend_authorized: rawProjects[i].backend_authorized !== false,
+          darkmatter_authorized: rawProjects[i].backend_authorized === true
         });
       }
 
