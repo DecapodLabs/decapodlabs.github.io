@@ -84,6 +84,43 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(adminJs.includes('deltaSeats * 800') && adminJs.includes('MiB write volume'), 'admin/admin.js must display the 800 MiB/seat write-volume allowance in inline expansion modals');
   assert(adminJs.includes('billing_portal_available === false') && adminJs.includes('External payment portal is not available for this organization.'), 'admin/admin.js must hide and gracefully handle unavailable external billing portal');
 
+  // Website #164: legacy route alias parity, referrer/no-store hygiene, and customer transition continuity (#442/#477)
+  assert(
+    manifest.files['cloud/index.html'] === manifest.files['pricing.html'] &&
+      manifest.files['cloud/index.html'] === manifest.files['pricing/index.html'],
+    'legacy /pricing.html and /pricing/ aliases must match /cloud/ byte-for-byte without redirect loops',
+  );
+  assert(
+    manifest.files['cloud/admin/index.html'] === manifest.files['admin/index.html'],
+    'legacy /admin/ alias must match /cloud/admin/ byte-for-byte without redirect loops',
+  );
+  for (const cloudHtml of ['cloud/index.html', 'pricing.html', 'pricing/index.html', 'signup/index.html', 'cloud/admin/index.html', 'admin/index.html']) {
+    const html = await Deno.readTextFile(cloudHtml);
+    assert(html.includes('<meta name="referrer" content="no-referrer">'), `${cloudHtml} must enforce no-referrer metadata`);
+  }
+  const cloudFlowJs = await Deno.readTextFile('cloud-flow.js');
+  for (const symbol of ['classifyCustomerTransition', 'capacity_limit', 'payment_pending', 'service_maintenance', 'unknown_outcome', 'computeRetryDelayMs', 'extractRetryAfterSeconds']) {
+    assert(cloudFlowJs.includes(symbol), `cloud-flow.js must expose customer transition continuity helper/state: ${symbol}`);
+  }
+  assert(
+    signupJs.includes('classifyCustomerTransition') &&
+      signupJs.includes('service_maintenance') &&
+      signupJs.includes('unknown_outcome') &&
+      signupJs.includes('capacity_limit') &&
+      signupJs.includes('payment_pending'),
+    'signup/signup.js must handle degraded, maintenance, capacity-limit, payment-pending, and unknown-outcome customer transitions',
+  );
+  assert(
+    adminJs.includes('classifyCustomerTransition') &&
+      adminJs.includes('placement_generation_stale') &&
+      adminJs.includes('reconcileRequired') &&
+      adminJs.includes('isNetworkDrop'),
+    'admin/admin.js must handle customer transition continuity, stale placement recovery, and post-drop reconciliation',
+  );
+  for (const [label, src] of [['cloud-flow.js', cloudFlowJs], ['signup/signup.js', signupJs], ['admin/admin.js', adminJs]] as const) {
+    assert(src.includes('no-store'), `${label} must enforce cache: no-store on control-plane requests`);
+  }
+
   for (const removedInternalPath of [
     'docs/asset-compatibility-matrix.md',
     'docs/availability-readiness-slos.md',

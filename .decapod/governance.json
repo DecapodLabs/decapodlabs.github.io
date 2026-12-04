@@ -67,6 +67,14 @@
       "proof_refs": [
         "propodus@3369faeff5b83658b8a8e2728ec687c78a7ad07e"
       ]
+    },
+    {
+      "id": "chk:test-164",
+      "summary": "Add Website #164 alias parity, referrer/no-store, and #442/#477 customer transition continuity assertions",
+      "input_digest": "sha256:e282d4dcd2eff606d4a7cb267dfe2928bc322f1b0cbe686f55692c8540ef81f6",
+      "proof_refs": [
+        "deno test=11/11"
+      ]
     }
   ],
   "intents": {
