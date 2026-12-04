@@ -148,6 +148,14 @@
       "proof_refs": [
         "deno test=11/11"
       ]
+    },
+    {
+      "id": "chk:refresh-7",
+      "summary": "Refresh attestation in SECURITY.md for propodus@3369faef",
+      "input_digest": "sha256:0a58a404dd7e5225f845030fe16fcad7dc636edb0e913b91d23da3e511315cf1",
+      "proof_refs": [
+        "deno test=11/11"
+      ]
     }
   ],
   "intents": {
