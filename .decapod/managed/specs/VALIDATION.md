@@ -193,3 +193,7 @@ The studio revision verifies connector onset immediately before and after window
 - `scripts/check-launch.ts` verifies the exact same Pi proof video (`assets/decapod-proof.mp4`), 3 strictly increasing `#proofVideo` chapter seek timestamps, `#proof` and `#case-study` sections, and GitHub PR #7 link on `decapod.html` after moving `#proofs` off `index.html`.
 - `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --allow-read=.` (10/10 passing, including zero U+2014 em-dashes, intact `cloud-app-manifest.json` SHA-256 digests, `#72` provenance/redaction checks on `decapod.html`/`products.html`/`proof.html`/`index.html`, and Trust footer verification on `products.html` and `decapod.html`) plus an exhaustive 13-page link/fragment/ID check establish full static verification.
 - Because `scripts/check-launch.ts` is covered by `[proof.required_profile].reviewed_sources_digest`, `.decapod/config.toml` records the refreshed `inventory_digest` (`sha256:1ee449bc15c4c8adb72b1e3f49645223082eedb6dec8cceb6638b57a81c5056d`) with `reviewed_commands_digest` unchanged (`sha256:aba12a3b46bf0a2e263126afc595f0afed5d63bc65b89d2f287e975209e8f8ee`), preserving the exact `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` transition ID for maintainer policy transition approval.
+
+## Verify the published Admin entry paths
+
+Verify both supported Admin paths against the same accepted release and confirm all 21 digest-bound public assets before recording delivery.

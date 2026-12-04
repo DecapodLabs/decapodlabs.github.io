@@ -160,6 +160,11 @@
       "id": "admin-browser-site-address-spec",
       "summary": "Document the published Admin address behavior",
       "input_digest": "sha256:a2a6159e251242461d70761f445b08a9fb7b158c4f40c75510d5fc22d19dfcc4"
+    },
+    {
+      "id": "admin-browser-site-address-proof",
+      "summary": "Document verification of both published Admin paths",
+      "input_digest": "sha256:9db246335fef2a3a6ec54a10ce27c13e3fd5606b7241e37f504ede69ef4d878b"
     }
   ],
   "intents": {
