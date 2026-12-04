@@ -98,6 +98,15 @@
         "deno test=11/11",
         "verify-cloud-web-publication.mjs=21/21@6418308f"
       ]
+    },
+    {
+      "id": "chk:step-8",
+      "summary": "Update .decapod/managed/specs/INTERFACES.md for propodus#469 (6418308f)",
+      "input_digest": "sha256:55b12f43ad8236cb57cabcd093c54838f93f26890c50735eacfafc0c0902c092",
+      "proof_refs": [
+        "deno test=11/11",
+        "verify-cloud-web-publication.mjs=21/21@6418308f"
+      ]
     }
   ],
   "intents": {

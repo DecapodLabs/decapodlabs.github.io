@@ -1,5 +1,11 @@
 # Interfaces
 
+## Cloud Console Polish Interfaces (`propodus#469`, `6418308f`, `20261204-initialization-copy`)
+
+- **`GET /signup/` (`signup/signup.js`)**: `updateSignupCapacityDisplay(totalSeats)` updates `#signup-cap-storage` (`400 MiB`/seat), `#signup-cap-transfer` (`4 GiB`/seat), `#signup-cap-writes` (`400,000`/seat), and `#signup-cap-write-vol` (`800 MiB`/seat) whenever seat totals or server quotes update.
+- **`GET /cloud/admin/` (`admin/admin.js`)**: The inline `+ Add user` / `+ Add repository` expansion modal displays all four capacity allowances including `+800 MiB write volume` per added seat. `#admin-billing-portal-btn` hides and disables when the server returns `billing_portal_available: false`, and surfaces `"External payment portal is not available for this organization."` on `billing_not_configured` / `billing_portal_conflict`.
+- **`GET /cloud-app-manifest.json`**: Pins `source_revision: "6418308ff02d9178b0aeeafd6474cacbf4839958"`, `asset_release: "20261204-initialization-copy"`, `source_clean: true`, and all 21 SHA-256 file digests.
+
 ## Cloud Console UX Overhaul Interfaces (`propodus#465`, `ce9fea6b`, `20261204-initialization-copy`)
 
 - **`GET /cloud/` (`cloud/index.html`), `GET /pricing` (`pricing/index.html`), `GET /pricing.html`**: Serve the calm Decapod Cloud entry (`#cloud-pay-cta` `Sign in with GitHub`, `#cloud-setup-cta` `Connect repositories`, `/cloud/admin/index.html` Console link, three capability cards, and `Decapod Local` CLI strip) with `<meta name="decapod-asset-release" content="20261204-initialization-copy">` and no upfront pricing slider wall.
@@ -193,7 +199,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df221c7b4983ae41828fa1c26c386663f55732eb504980e0499ff0525def9eb7`
+- Repository signal fingerprint: `3534a68eaca0f3f03e77fb2655d95e1be1d4f1d7ec9e7d9e53e2c3f699822063`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (1 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
