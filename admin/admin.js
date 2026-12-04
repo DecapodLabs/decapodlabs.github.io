@@ -764,90 +764,7 @@
       var structuralProjectionMeta = new Map();
 
       function normalizeCloudManifoldPayload(repoId, latestResp, overviewPayload, deltaPayload, opts) {
-        var ov = overviewPayload && typeof overviewPayload === "object" ? overviewPayload : null;
-        if (!ov) return null;
-        var rawComps = Array.isArray(ov.components) ? ov.components : [];
-        var components = rawComps.map(function (c) {
-          var x = Number(c && c.x) || 0;
-          var y = Number(c && c.y) || 0;
-          var w = Number(c && c.w) || 180;
-          var h = Number(c && c.h) || 96;
-          return Object.assign({}, c, {
-            id: String((c && c.id) || ""),
-            name: String((c && (c.name || c.slug || c.id)) || ""),
-            slug: String((c && (c.slug || c.name || c.id)) || ""),
-            layer: String((c && c.layer) || "domain"),
-            x: x,
-            y: y,
-            w: w,
-            h: h,
-            centroid_x: typeof (c && c.centroid_x) === "number" ? c.centroid_x : (x + w / 2),
-            centroid_y: typeof (c && c.centroid_y) === "number" ? c.centroid_y : (y + h / 2)
-          });
-        });
-        var rawEdges = Array.isArray(ov.edges) ? ov.edges : [];
-        var edges = rawEdges.map(function (e, idx) {
-          return Object.assign({}, e, {
-            id: String((e && e.id) || ("edge-" + idx)),
-            from: String((e && e.from) || ""),
-            to: String((e && e.to) || ""),
-            kind: String((e && e.kind) || "import"),
-            recorded: !(e && e.recorded === false)
-          });
-        });
-        var rawRevs = Array.isArray(ov.revisions) ? ov.revisions : [];
-        var revisions = rawRevs.map(function (r, idx) {
-          var sha = String((r && r.sha) || "");
-          return Object.assign({}, r, {
-            sha: sha,
-            short_sha: String((r && r.short_sha) || sha.slice(0, 7)),
-            index: typeof (r && r.index) === "number" ? r.index : idx,
-            touched_components: Array.isArray(r && r.touched_components) ? r.touched_components : []
-          });
-        });
-        var selectedRev = String(
-          (opts && opts.rev) ||
-          (deltaPayload && deltaPayload.selected_rev) ||
-          ov.selected_rev ||
-          ov.head_sha ||
-          (latestResp && latestResp.commit_sha) ||
-          ""
-        );
-        var compareRev = String(
-          (opts && opts.compare) ||
-          (deltaPayload && deltaPayload.compare_rev) ||
-          ov.compare_rev ||
-          ""
-        );
-        var repoMeta = repos.find(function (r) { return r && r.id === repoId; });
-        var windowObj = (ov.window && typeof ov.window === "object")
-          ? ov.window
-          : {
-              observed_revisions: revisions.length,
-              total_revisions: revisions.length,
-              oldest_sha: revisions[0] ? revisions[0].sha : selectedRev,
-              newest_sha: revisions.length ? revisions[revisions.length - 1].sha : selectedRev,
-              bounded: false
-            };
-        return {
-          schema_version: "darkmatter.manifold.v1",
-          generated_at: String(ov.generated_at || (latestResp && latestResp.published_at) || new Date().toISOString()),
-          read_only: true,
-          repository: String(ov.repository || (repoMeta && repoMeta.label) || repoId),
-          default_branch: String(ov.default_branch || "main"),
-          selected_rev: selectedRev,
-          compare_rev: compareRev,
-          isolated_component: opts && opts.isolate ? String(opts.isolate) : "",
-          window: windowObj,
-          revisions: revisions,
-          components: components,
-          edges: edges,
-          collision: (deltaPayload && deltaPayload.collision) || ov.collision || null,
-          compare: (deltaPayload && deltaPayload.compare) || ov.compare || null,
-          correspondences: Array.isArray(ov.correspondences) ? ov.correspondences : [],
-          completeness: (latestResp && latestResp.completeness) || null,
-          trust_class: (latestResp && latestResp.trust_class) || "producer_asserted"
-        };
+        return normalizeCloudManifoldPayloadPure(repoId, latestResp, overviewPayload, deltaPayload, opts, repos);
       }
 
       darkmatterContextKey = ctxKey;
@@ -919,8 +836,12 @@
             var requestedRev = fetchOpts && typeof fetchOpts.rev === "string" ? fetchOpts.rev.trim().toLowerCase() : "";
             var deltaPayload = null;
 
-            if (requestedRev && /^[0-9a-f]{40}$/.test(requestedRev) && requestedRev !== activeCommit) {
-              var histRev = availableRevs.find(function (r) { return r && String(r.commit_sha || "").toLowerCase() === requestedRev; });
+            var activeCommitLower = activeCommit.toLowerCase();
+            if (requestedRev && /^[0-9a-f]{7,40}$/.test(requestedRev) && requestedRev !== activeCommitLower && !activeCommitLower.startsWith(requestedRev)) {
+              var histRev = availableRevs.find(function (r) {
+                var cand = r && String(r.commit_sha || "").toLowerCase();
+                return Boolean(cand && (cand === requestedRev || cand.startsWith(requestedRev)));
+              });
               if (histRev && histRev.commit_sha) {
                 try {
                   var histOv = await edgePost("repo-structural-projection", {
@@ -1010,6 +931,14 @@
               return null;
             }
             var p = compResp.payload;
+            var lineagePage = Array.isArray(p.lineage_page) ? p.lineage_page.map(function (r, idx) {
+              var rSha = String((r && (r.sha || r.short_sha)) || "");
+              return Object.assign({}, r, {
+                sha: rSha,
+                short_sha: String((r && r.short_sha) || rSha.slice(0, 7)),
+                index: typeof (r && r.index) === "number" ? r.index : idx
+              });
+            }) : [];
             return {
               component_id: compId,
               component: p.component || null,
@@ -1020,7 +949,7 @@
               upstream_edges: Array.isArray(p.upstream_edges) ? p.upstream_edges : [],
               downstream_edges: Array.isArray(p.downstream_edges) ? p.downstream_edges : [],
               total_transforms: Number(p.total_transforms) || 0,
-              revisions: Array.isArray(p.lineage_page) ? p.lineage_page : [],
+              revisions: lineagePage,
               next_cursor: p.next_cursor || "",
               originated_waves: Array.isArray(p.originated_waves) ? p.originated_waves : [],
               absorbed_waves: Array.isArray(p.absorbed_waves) ? p.absorbed_waves : []
@@ -5973,8 +5902,228 @@
     };
   }
 
+  function normalizeCloudManifoldPayloadPure(repoId, latestResp, overviewPayload, deltaPayload, opts, reposList) {
+    var ov = overviewPayload && typeof overviewPayload === "object" ? overviewPayload : null;
+    if (!ov) return null;
+
+    var fullShaCandidates = [];
+    var fullShaSeen = new Set();
+    function addShaCandidate(raw) {
+      if (typeof raw !== "string") return;
+      var s = raw.trim().toLowerCase();
+      if (/^[0-9a-f]{40}$/.test(s) && !fullShaSeen.has(s)) {
+        fullShaSeen.add(s);
+        fullShaCandidates.push(s);
+      }
+    }
+    addShaCandidate(latestResp && latestResp.commit_sha);
+    addShaCandidate(deltaPayload && deltaPayload.selected_rev);
+    addShaCandidate(deltaPayload && deltaPayload.compare_rev);
+    addShaCandidate(deltaPayload && deltaPayload.revision && deltaPayload.revision.sha);
+    addShaCandidate(ov.selected_rev);
+    addShaCandidate(ov.head_sha);
+    addShaCandidate(ov.compare_rev);
+    addShaCandidate(ov.window && ov.window.oldest_sha);
+    addShaCandidate(ov.window && ov.window.newest_sha);
+    if (latestResp && Array.isArray(latestResp.available_revisions)) {
+      for (var ar = 0; ar < latestResp.available_revisions.length; ar++) {
+        addShaCandidate(latestResp.available_revisions[ar] && latestResp.available_revisions[ar].commit_sha);
+      }
+    }
+    if (latestResp && Array.isArray(latestResp.available_units)) {
+      for (var au = 0; au < latestResp.available_units.length; au++) {
+        addShaCandidate(latestResp.available_units[au] && latestResp.available_units[au].commit_sha);
+      }
+    }
+    var rawRevs = Array.isArray(ov.revisions) ? ov.revisions : [];
+    for (var rr = 0; rr < rawRevs.length; rr++) {
+      addShaCandidate(rawRevs[rr] && rawRevs[rr].sha);
+    }
+
+    function resolveFullSha(raw) {
+      if (typeof raw !== "string") return "";
+      var needle = raw.trim().toLowerCase();
+      if (!needle) return "";
+      if (/^[0-9a-f]{40}$/.test(needle)) return needle;
+      if (/^[0-9a-f]{4,39}$/.test(needle)) {
+        for (var i = 0; i < fullShaCandidates.length; i++) {
+          if (fullShaCandidates[i].startsWith(needle)) return fullShaCandidates[i];
+        }
+      }
+      return needle;
+    }
+
+    var addedSet = new Set();
+    var reshapedSet = new Set();
+    var removedSet = new Set();
+    function collectIds(arr, targetSet) {
+      if (!Array.isArray(arr)) return;
+      for (var i = 0; i < arr.length; i++) {
+        var val = typeof arr[i] === "string" ? arr[i] : (arr[i] && arr[i].component_id ? arr[i].component_id : "");
+        if (val) targetSet.add(String(val));
+      }
+    }
+    var deltaCompare = (deltaPayload && deltaPayload.compare && typeof deltaPayload.compare === "object")
+      ? deltaPayload.compare
+      : (ov.compare && typeof ov.compare === "object" ? ov.compare : null);
+    if (deltaCompare) {
+      collectIds(deltaCompare.added_components || deltaCompare.added, addedSet);
+      collectIds(deltaCompare.reshaped_components || deltaCompare.reshaped || deltaCompare.modified_components, reshapedSet);
+      collectIds(deltaCompare.removed_components || deltaCompare.removed, removedSet);
+    }
+    var deltaRev = (deltaPayload && deltaPayload.revision && typeof deltaPayload.revision === "object")
+      ? deltaPayload.revision
+      : null;
+    if (deltaRev) {
+      collectIds(deltaRev.touched_components, reshapedSet);
+    }
+    var deltaCollision = (deltaPayload && deltaPayload.collision && typeof deltaPayload.collision === "object")
+      ? deltaPayload.collision
+      : (ov.collision && typeof ov.collision === "object" ? ov.collision : null);
+    if (deltaCollision && Array.isArray(deltaCollision.observed_changes)) {
+      collectIds(deltaCollision.observed_changes, reshapedSet);
+    }
+
+    var rawComps = Array.isArray(ov.components) ? ov.components : [];
+    var components = rawComps.map(function (c) {
+      var id = String((c && c.id) || "");
+      var x = Number(c && c.x) || 0;
+      var y = Number(c && c.y) || 0;
+      var w = Number(c && c.w) || 180;
+      var h = Number(c && c.h) || 96;
+      var displayName = String((c && (c.name || c.id || c.slug)) || "");
+      var presentAtRev = typeof (c && c.present_at_rev) === "boolean" ? c.present_at_rev : true;
+      var derivedStatus = addedSet.has(id)
+        ? "added"
+        : (reshapedSet.has(id) ? "modified" : (removedSet.has(id) ? "removed" : "unchanged"));
+      var statusAtRev = String((c && c.status_at_rev) || derivedStatus);
+      return Object.assign({}, c, {
+        id: id,
+        name: displayName,
+        label: String((c && (c.label || c.name || c.id || c.slug)) || ""),
+        slug: String((c && (c.slug || c.name || c.id)) || ""),
+        layer: String((c && c.layer) || "domain"),
+        approx_lines: Number(c && c.approx_lines) || 0,
+        present_at_rev: presentAtRev,
+        status_at_rev: statusAtRev,
+        x: x,
+        y: y,
+        w: w,
+        h: h,
+        centroid_x: typeof (c && c.centroid_x) === "number" ? c.centroid_x : (x + w / 2),
+        centroid_y: typeof (c && c.centroid_y) === "number" ? c.centroid_y : (y + h / 2)
+      });
+    });
+
+    var rawEdges = Array.isArray(ov.edges) ? ov.edges : [];
+    var edges = rawEdges.map(function (e, idx) {
+      return Object.assign({}, e, {
+        id: String((e && e.id) || ("edge-" + idx)),
+        from: String((e && e.from) || ""),
+        to: String((e && e.to) || ""),
+        kind: String((e && e.kind) || "import"),
+        recorded: !(e && e.recorded === false)
+      });
+    });
+
+    var deltaRevSha = resolveFullSha(
+      (deltaRev && (deltaRev.sha || deltaRev.short_sha)) ||
+      (deltaPayload && deltaPayload.selected_rev) ||
+      ""
+    );
+    var deltaRevShort = String((deltaRev && deltaRev.short_sha) || deltaRevSha.slice(0, 7)).toLowerCase();
+
+    var revisions = rawRevs.map(function (r, idx) {
+      var rawRevId = String((r && (r.sha || r.short_sha)) || "");
+      var resolvedSha = resolveFullSha(rawRevId);
+      var shortSha = String((r && r.short_sha) || resolvedSha.slice(0, 7));
+      var base = Object.assign({}, r, {
+        sha: resolvedSha,
+        short_sha: shortSha,
+        index: typeof (r && r.index) === "number" ? r.index : idx,
+        touched_components: Array.isArray(r && r.touched_components) ? r.touched_components : []
+      });
+      var matchesDelta = Boolean(deltaRev && (
+        (resolvedSha && deltaRevSha && (resolvedSha === deltaRevSha || deltaRevSha.startsWith(resolvedSha) || resolvedSha.startsWith(deltaRevSha))) ||
+        (shortSha && deltaRevShort && (shortSha.toLowerCase() === deltaRevShort || deltaRevShort.startsWith(shortSha.toLowerCase()) || shortSha.toLowerCase().startsWith(deltaRevShort)))
+      ));
+      if (matchesDelta) {
+        if (deltaRevSha) base.sha = deltaRevSha;
+        if (deltaRev.short_sha) base.short_sha = String(deltaRev.short_sha);
+        if (deltaRev.subject) base.subject = String(deltaRev.subject);
+        if (typeof deltaRev.pr_number === "number" && deltaRev.pr_number > 0) base.pr_number = deltaRev.pr_number;
+        if (deltaRev.author) base.author = String(deltaRev.author);
+        if (typeof deltaRev.files_changed === "number") base.files_changed = deltaRev.files_changed;
+        if (typeof deltaRev.insertions === "number") base.insertions = deltaRev.insertions;
+        if (typeof deltaRev.deletions === "number") base.deletions = deltaRev.deletions;
+        if (Array.isArray(deltaRev.touched_components) && deltaRev.touched_components.length > 0) {
+          base.touched_components = deltaRev.touched_components.slice();
+        }
+        if (Array.isArray(deltaRev.specs_touched) && deltaRev.specs_touched.length > 0) {
+          base.specs_touched = deltaRev.specs_touched.slice();
+        }
+        if (deltaRev.governance_summary && typeof deltaRev.governance_summary === "object") {
+          base.governance_summary = deltaRev.governance_summary;
+        }
+        if (deltaRev.timestamp && !base.timestamp) {
+          base.timestamp = String(deltaRev.timestamp);
+        }
+      }
+      return base;
+    });
+
+    var selectedRev = resolveFullSha(
+      (opts && opts.rev) ||
+      (deltaPayload && deltaPayload.selected_rev) ||
+      ov.selected_rev ||
+      ov.head_sha ||
+      (latestResp && latestResp.commit_sha) ||
+      ""
+    );
+    var compareRev = resolveFullSha(
+      (opts && opts.compare) ||
+      (deltaPayload && deltaPayload.compare_rev) ||
+      ov.compare_rev ||
+      ""
+    );
+    var safeRepos = Array.isArray(reposList) ? reposList : [];
+    var repoMeta = safeRepos.find(function (r) { return r && r.id === repoId; });
+    var windowObj = (ov.window && typeof ov.window === "object")
+      ? Object.assign({}, ov.window, {
+          oldest_sha: resolveFullSha(ov.window.oldest_sha || (revisions[0] ? revisions[0].sha : selectedRev)),
+          newest_sha: resolveFullSha(ov.window.newest_sha || (revisions.length ? revisions[revisions.length - 1].sha : selectedRev))
+        })
+      : {
+          observed_revisions: revisions.length,
+          total_revisions: revisions.length,
+          oldest_sha: revisions[0] ? revisions[0].sha : selectedRev,
+          newest_sha: revisions.length ? revisions[revisions.length - 1].sha : selectedRev,
+          bounded: false
+        };
+    return {
+      schema_version: "darkmatter.manifold.v1",
+      generated_at: String(ov.generated_at || (latestResp && latestResp.published_at) || new Date().toISOString()),
+      read_only: true,
+      repository: String(ov.repository || (repoMeta && repoMeta.label) || repoId),
+      default_branch: String(ov.default_branch || "main"),
+      selected_rev: selectedRev,
+      compare_rev: compareRev,
+      isolated_component: opts && opts.isolate ? String(opts.isolate) : "",
+      window: windowObj,
+      revisions: revisions,
+      components: components,
+      edges: edges,
+      collision: deltaCollision,
+      compare: deltaCompare,
+      correspondences: Array.isArray(ov.correspondences) ? ov.correspondences : [],
+      completeness: (latestResp && latestResp.completeness) || null,
+      trust_class: (latestResp && latestResp.trust_class) || "producer_asserted"
+    };
+  }
+
   root.DecapodAdminApp = Object.freeze({
-    createAdminController: createAdminController
+    createAdminController: createAdminController,
+    normalizeCloudManifoldPayload: normalizeCloudManifoldPayloadPure
   });
 
   if (typeof document !== "undefined" && typeof document.getElementById === "function" && document.getElementById("admin-app")) {
