@@ -244,3 +244,7 @@ Admin presents usage health only for valid measured counts and verified limits. 
 ## Verified contributor admission visibility
 
 The scoped contributor evidence panel shows current proof applicability and kernel admission as separate facts.
+
+## Verified initialization copy feedback
+
+Admin and Signup acknowledge a clipboard write only after browser confirmation. A denied or unavailable clipboard leaves the displayed prompt selectable.
