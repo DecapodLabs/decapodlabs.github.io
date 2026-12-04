@@ -252,6 +252,14 @@
       "proof_refs": [
         "deno test=12/12"
       ]
+    },
+    {
+      "id": "chk:refresh-7",
+      "summary": "Refresh attestation in SECURITY.md for 20261204-cockpit-admin-ux",
+      "input_digest": "sha256:7f5a535ee7c15747850d6029932750b50b4f5869286d7d7941a5f246075a7895",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
