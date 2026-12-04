@@ -117,6 +117,11 @@
       "id": "refresh--decapod-managed-specs-OPERATIONS-md",
       "summary": "Refresh generated projection for .decapod/managed/specs/OPERATIONS.md",
       "input_digest": "sha256:267cb5e74efea4a076ba406f14ff2d98b521c6b41d0a8af3b00099326b270e69"
+    },
+    {
+      "id": "refresh--decapod-managed-specs-README-md",
+      "summary": "Refresh generated projection for .decapod/managed/specs/README.md",
+      "input_digest": "sha256:faf92832e4ba6809c3343748bcb12fcf37fe5957148d1c61a3f7e1ba049a87de"
     }
   ],
   "intents": {
