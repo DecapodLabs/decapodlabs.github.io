@@ -156,6 +156,14 @@
       "proof_refs": [
         "deno test=11/11"
       ]
+    },
+    {
+      "id": "chk:refresh-8",
+      "summary": "Refresh attestation in SEMANTICS.md for propodus@3369faef",
+      "input_digest": "sha256:04e6fef36384a51c2a612ffff71d8b699fbdbe54112284e2896c4d3b293acab0",
+      "proof_refs": [
+        "deno test=11/11"
+      ]
     }
   ],
   "intents": {
