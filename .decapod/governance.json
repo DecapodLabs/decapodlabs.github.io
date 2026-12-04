@@ -130,6 +130,11 @@
       "id": "admin-browser-site-projection-ARCHITECTURE.md",
       "summary": "Refresh Cloud browser publication in ARCHITECTURE.md",
       "input_digest": "sha256:803801a601fafb0c8d985a8446e1a03ba7880cc17e9aac783256cad70c56a093"
+    },
+    {
+      "id": "admin-browser-site-projection-INTENT.md",
+      "summary": "Refresh Cloud browser publication in INTENT.md",
+      "input_digest": "sha256:98525bb041b3a7e4f52a48894d1502c63b98e49cd93d7cb618e8e4f055b9739f"
     }
   ],
   "intents": {
