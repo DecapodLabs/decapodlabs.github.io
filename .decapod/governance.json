@@ -65,6 +65,11 @@
       "id": "thesis-projection-ARCHITECTURE.md",
       "summary": "Refresh Thesis guidance in ARCHITECTURE.md",
       "input_digest": "sha256:40c8a2af64ac062100f5d5ef0fa2eb9122d134ffc855ca6040300b884e3dbab5"
+    },
+    {
+      "id": "thesis-projection-INTENT.md",
+      "summary": "Refresh Thesis guidance in INTENT.md",
+      "input_digest": "sha256:5c50df0fad5a43915dc87504443e18e0ae33104cf201c9d5e6196ac61d70b449"
     }
   ],
   "intents": {
