@@ -1,5 +1,10 @@
 # Security
 
+## Darkmatter v3.1 Manifold Normalization Security Boundary (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
+
+- **Pure Client-Side Normalization & Short-SHA Scrubbing (`admin/admin.js`):** `normalizeCloudManifoldPayloadPure` performs deterministic read-only transformation of authenticated `POST /repo-structural-projection` responses without introducing `innerHTML` writes, persistent token storage, or unverified authority; lineage forwarding passes only explicit `spec_citations` and `exported_contracts` arrays.
+- **Immutable 23-File Provenance & Confidentiality Gate:** All 23 published assets are exported verbatim from clean `DecapodLabs/propodus@9044f2d2f322468eee9271a75f79d8492b5b4fcb` (`source_clean: true`), passing SHA-256 verification, zero em-dashes, portable Cloud renderer checks, and the Commercial Confidentiality gate across all website routes and living specs.
+
 ## Darkmatter v3.1 System Manifold Security Boundary (`20261204-cloud-entry-scope`, `propodus@933412bd`)
 
 - **Authenticated Read-Only Structural Projections (`admin/admin.js`, `admin/darkmatter-ui.js`):** `fetchManifold` and `fetchManifoldLineage` call `POST /repo-structural-projection` solely inside authenticated PKCE sessions with `cache: "no-store"`, rendering structural components, edges, and revision deltas read-only with zero `innerHTML` injection and zero client-side authority.
