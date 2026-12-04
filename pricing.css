@@ -56,7 +56,38 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.hero-signin-note {
+  margin: var(--ds-space-3) 0 0;
+  font-size: 13px;
+  color: var(--ds-fg-muted);
+}
+
+.cloud-capabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ds-space-4);
+}
+
+.capability-card {
+  padding: var(--ds-space-5);
+  background: var(--ds-surface);
+}
+
+.capability-card h3 {
+  margin: 0 0 var(--ds-space-2);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ds-fg);
+}
+
+.capability-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.54;
+  color: var(--ds-fg-muted);
 }
 
 .local-compact-card {
@@ -487,7 +518,8 @@
 
 @media (max-width: 900px) {
   .pricing-hero,
-  .cloud-config-grid {
+  .cloud-config-grid,
+  .cloud-capabilities-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -85,7 +85,8 @@
       ? search
       : new URLSearchParams(typeof search === "string" ? search : "");
 
-    if (pathname === "/admin" || pathname === "/admin/" || pathname === "/admin/index.html") {
+    if (pathname === "/admin" || pathname === "/admin/" || pathname === "/admin/index.html" ||
+        pathname === "/cloud/admin" || pathname === "/cloud/admin/" || pathname === "/cloud/admin/index.html") {
       var orgValues = params.getAll("org");
       if (orgValues.length === 0) {
         return { status: "absent", reason: null, org: null, isUuid: false, source: "none", valid: false };
@@ -100,11 +101,14 @@
       return { status: "valid", reason: null, org: queryOrg.slug, isUuid: queryOrg.isUuid, source: "query", valid: true };
     }
 
-    if (!pathname.startsWith("/admin/")) {
+    var adminPrefix = pathname.startsWith("/cloud/admin/")
+      ? "/cloud/admin/"
+      : (pathname.startsWith("/admin/") ? "/admin/" : "");
+    if (!adminPrefix) {
       return { status: "invalid", reason: "invalid_route", org: null, isUuid: false, source: "none", valid: false };
     }
 
-    var rest = pathname.slice("/admin/".length);
+    var rest = pathname.slice(adminPrefix.length);
     if (rest.endsWith("/")) rest = rest.slice(0, -1);
     if (!rest || rest.includes("/")) {
       return { status: "invalid", reason: "malformed_route", org: null, isUuid: false, source: "path", valid: false };
@@ -141,16 +145,19 @@
   }
 
   function buildAdminBrowserPath(currentPathname, orgSlug) {
+    var basePrefix = typeof currentPathname === "string" && currentPathname.startsWith("/cloud/admin")
+      ? "/cloud/admin/"
+      : "/admin/";
     var parsed = parseOrgSlug(orgSlug);
-    if (!parsed) return "/admin/";
+    if (!parsed) return basePrefix;
     var isSubpathMode = typeof currentPathname === "string" &&
-      currentPathname.startsWith("/admin/") &&
-      currentPathname !== "/admin/" &&
-      currentPathname !== "/admin/index.html";
+      currentPathname.startsWith(basePrefix) &&
+      currentPathname !== basePrefix &&
+      currentPathname !== basePrefix + "index.html";
     if (isSubpathMode) {
-      return "/admin/" + encodeURIComponent(parsed.slug);
+      return basePrefix + encodeURIComponent(parsed.slug);
     }
-    return "/admin/?org=" + encodeURIComponent(parsed.slug);
+    return basePrefix + "?org=" + encodeURIComponent(parsed.slug);
   }
 
   function isObsoleteBootstrapOrgId(raw) {
@@ -330,7 +337,12 @@
     if (rawValues.length !== 1) {
       return { status: "rejected", url: null, valid: false };
     }
-    var safe = sanitizeReturnUrl(rawValues[0], expectedOrigin, ["/signup", "/signup/", "/signup/index.html", "/pricing", "/pricing/", "/pricing/index.html", "/pricing.html"]);
+    var safe = sanitizeReturnUrl(rawValues[0], expectedOrigin, [
+      "/signup", "/signup/", "/signup/index.html",
+      "/pricing", "/pricing/", "/pricing/index.html", "/pricing.html",
+      "/cloud", "/cloud/", "/cloud/index.html",
+      "/cloud/admin", "/cloud/admin/", "/cloud/admin/index.html"
+    ]);
     if (!safe) {
       return { status: "rejected", url: null, valid: false };
     }
