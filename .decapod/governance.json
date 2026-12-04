@@ -115,6 +115,14 @@
       "proof_refs": [
         "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
       ]
+    },
+    {
+      "id": "chk:bundle-11",
+      "summary": "Sync admin/cockpit-ui.css from propodus@7f1e1c07 (20261204-cockpit-admin-ux)",
+      "input_digest": "sha256:161eac91db4bc05b9213e5eb81d0544cdce1bf811ed8a88dbe5e1d27e14d6f39",
+      "proof_refs": [
+        "propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32"
+      ]
     }
   ],
   "intents": {
