@@ -39,7 +39,12 @@
     "propodus-933412bd-manifold-publication": {
       "statement": "All 23 Cloud Web and /metrics assets match cloud-app-manifest.json (asset_release=20261204-cloud-entry-scope, source_revision=933412bdbd23dd095697f94a6e41e1531a4ab983, source_clean=true), Darkmatter v3.1 System Manifold UI and fetchManifold/fetchManifoldLineage wiring are verified, zero U+2014 em-dashes and zero confidential leaks exist, and check-site.ts, Deno tests, and decapod validate pass.",
       "falsifier": "Any SHA-256 digest mismatch, missing System Manifold / fetchManifold wiring, U+2014 em-dash, confidential leak, or failing check-site.ts / Deno test / decapod validate gate.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "deno-test:13/13",
+        "scripts/check-site.ts:pass",
+        "verify-cloud-web-publication.mjs:23/23"
+      ]
     }
   },
   "checkpoints": [
@@ -137,6 +142,11 @@
       "id": "refresh--decapod-managed-specs-VALIDATION-md",
       "summary": "Refresh generated projection for .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:e1a4e913bf6cb74ee2a12d7328f3e2d7c94f38ebc5f45128ffd3beea857326f3"
+    },
+    {
+      "id": "governance-reviews-and-proof",
+      "summary": "Record canonical spec reviews and verified bundle/test evidence in governance.json",
+      "input_digest": "sha256:539ea6982d097e92a6e6ae1e698f99f8126570b3afe6a06511285934d8fefbb0"
     }
   ],
   "intents": {
@@ -179,6 +189,29 @@
         "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 933412bdbd23dd095697f94a6e41e1531a4ab983"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md for propodus@933412bd Darkmatter v3.1 System Manifold UI and repo-structural-projection wiring.",
+          "reviewed_code_fingerprint": "2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6",
+          "spec_material_hash": "a69119828193ff30199275b57e97691135c93abbd5d1b1b0c007fc49135e0372"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md for Darkmatter v3.1 System Manifold view, fetchManifold/fetchManifoldLineage calling POST /repo-structural-projection, and cloud-app-manifest.json.",
+          "reviewed_code_fingerprint": "2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6",
+          "spec_material_hash": "3b6293d301a608b5b016658fdc5a3481b9f360d0a400af123efa0c75685664c2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md for authenticated read-only structural projections (no-store, zero innerHTML) and 23-file immutable provenance from propodus@933412bd.",
+          "reviewed_code_fingerprint": "2bc926002ae0d4d58f35b0ffa84d9307e48541c189810e516f91a0e5dda990f6",
+          "spec_material_hash": "2ad9c6f8226cfe13051bd513a98214de5a2a0616214bba0a1e8846f1134f3175"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish propodus@933412bd Darkmatter v3.1 System Manifold Cloud Web bundle",
@@ -187,14 +220,27 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796404113Z"
+      "updated_at": "1796404326Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:806e55d01ba72447dad0f8f75e9a441c1dc639943249860dacc4d6f352a7112c",
-      "checks": [],
+      "artifact_hash": "sha256:078a3848d3e8adfd7abb7c955853a7fcd6c9ceee035e1e78d2303b72ebdd3133",
+      "checks": [
+        {
+          "name": "check-site",
+          "status": "passed"
+        },
+        {
+          "name": "deno-test",
+          "status": "passed"
+        },
+        {
+          "name": "verify-cloud-web-publication",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -216,10 +262,17 @@
             "intent_id": "intent:change_01M910D1H81TKW1P8G8GWT201T",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M910D1NQBMQK24GVEPEC7DMC",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M910D1H81TKW1P8G8GWT201T",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M910D1NQBMQK24GVEPEC7DMC": {
@@ -240,6 +293,21 @@
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [],
+                "proof_refs": [
+                  "verify-cloud-web-publication",
+                  "check-site",
+                  "deno-test"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
