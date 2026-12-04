@@ -82,6 +82,11 @@
       "id": "spec-validation",
       "summary": "Update VALIDATION.md for propodus@9044f2d2 Darkmatter v3.1 manifold normalization fix",
       "input_digest": "sha256:66ff4c97676a106c960e13dbbd6e067efb0b847f33208715dc92a76c39b7b94f"
+    },
+    {
+      "id": "refresh--decapod-managed--manifest-json",
+      "summary": "Refresh generated projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:0fd9fd40f48325d7f10677c7b7bc036976f3ae95e058bac25ebe7957265b3237"
     }
   ],
   "intents": {
