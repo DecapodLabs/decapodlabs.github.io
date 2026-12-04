@@ -710,6 +710,12 @@ function attentionStrip(summary) {
     'Unknown effects: ' + count(summary.unknown_effects),
     'Spend gate: ' + (summary.spend_gate_open === false ? 'Closed (drift)' : summary.spend_gate_open === true ? 'Open' : 'Unknown'),
   ];
+  if (typeof summary.scheduled_ops_status === 'string') {
+    items.push('Scheduled ops: ' + summary.scheduled_ops_status + (isNumber(summary.missed_executions) && summary.missed_executions > 0 ? ' (' + summary.missed_executions + ' missed)' : ''));
+  }
+  if (isNumber(summary.stale_usage_orgs) && summary.stale_usage_orgs > 0) {
+    items.push('Stale usage orgs: ' + count(summary.stale_usage_orgs));
+  }
   for (const text of items) {
     const span = document.createElement('span');
     span.textContent = text;
@@ -841,6 +847,7 @@ function renderHealth(surface, result) {
   const deps = Array.isArray(data.dependencies) ? data.dependencies : [];
   const queue = Array.isArray(data.attention_queue) ? data.attention_queue : [];
   const rec = data.recovery || {};
+  const sched = data.scheduled_ops || null;
   const recon = data.reconciliation_summary || {};
   const mig = data.migration_summary || {};
   const alerts = Array.isArray(data.alerts) ? data.alerts : [];
@@ -854,6 +861,9 @@ function renderHealth(surface, result) {
     unknown_dependencies: deps.filter(d => d.effective_status === 'unknown').length,
     unknown_effects: rec.unknown_effect_count ?? 0,
     spend_gate_open: rec.funding_gate_status === 'open' ? true : rec.funding_gate_status === 'closed_invoice_drift' ? false : null,
+    scheduled_ops_status: sched?.schedule_status,
+    missed_executions: sched?.missed_executions,
+    stale_usage_orgs: sched?.usage_reconciliation_freshness?.stale_or_unreconciled_orgs,
   });
   if (strip) surface.append(strip);
 
@@ -889,6 +899,70 @@ function renderHealth(surface, result) {
     ['Measured RPO / RTO', durationText(rec.rpo_seconds) + ' / ' + durationText(rec.rto_seconds), 'Retention ' + (isNumber(rec.retention_window_hours) ? rec.retention_window_hours + 'h' : 'Unknown') + ' · PITR ' + (rec.pitr_enabled === true ? 'On' : rec.pitr_enabled === false ? 'Off' : 'Unknown')],
     ['Reconciliation & Migrations', String(recon.execution_mode || 'report_only'), 'Pending ops ' + count(recon.pending_ops) + ' · Unknown effects ' + count(rec.unknown_effect_count) + ' · Active moves ' + count(mig.active_runs)],
   ]));
+
+  // Scheduled operational verification (pg_cron + propodus-ops-runner off private GitHub Actions)
+  if (sched && typeof sched === 'object') {
+    const usageFresh = sched.usage_reconciliation_freshness || {};
+    const billRecon = sched.billing_reconciliation || {};
+    const recentRuns = Array.isArray(sched.recent_runs) ? sched.recent_runs : [];
+    const recoveryCmds = Array.isArray(sched.recovery_commands) ? sched.recovery_commands : [];
+    const schedBody = document.createElement('div');
+    schedBody.append(grid([
+      [
+        'Schedule status',
+        String(sched.schedule_status || 'unknown').toUpperCase(),
+        (sched.last_run_at ? 'Last run ' + stamp.format(new Date(sched.last_run_at)) : 'No scheduled run recorded') +
+          ' · Trigger ' + String(sched.last_trigger_source || 'none'),
+      ],
+      [
+        'Missed executions',
+        count(sched.missed_executions),
+        '24h runs ' + count(sched.runs_last_24h) + ' · Failed ' + count(sched.failed_runs_last_24h) +
+          ' · Interval ' + durationText(sched.expected_interval_seconds),
+      ],
+      [
+        'Usage accounting freshness',
+        count(usageFresh.reconciled_orgs) + ' / ' + count(usageFresh.total_active_orgs) + ' orgs',
+        'Stale or unreconciled: ' + count(usageFresh.stale_or_unreconciled_orgs) +
+          (usageFresh.oldest_reconciled_at ? ' · Oldest ' + stamp.format(new Date(usageFresh.oldest_reconciled_at)) : ''),
+      ],
+      [
+        'Billing reconciliation lag',
+        isNumber(billRecon.lag_hours) ? raw.format(billRecon.lag_hours) + 'h' : 'Unknown',
+        'Gate ' + (billRecon.spend_gate_open === false ? 'Closed' : billRecon.spend_gate_open === true ? 'Open' : 'Unknown') +
+          (isNumber(billRecon.drift_bps) ? ' · Drift ' + count(billRecon.drift_bps) + ' bps' : ''),
+      ],
+    ]));
+    schedBody.append(dataTable(
+      ['Finished', 'Trigger', 'Status', 'Duration', 'Orgs / Repos', 'Checks (Pass / Fail)'],
+      recentRuns.map(r => [
+        r.finished_at ? stamp.format(new Date(r.finished_at)) : '-',
+        r.trigger_source || '-',
+        badge(String(r.status || 'unknown'), statusTone(r.status)),
+        isNumber(r.duration_ms) ? raw.format(r.duration_ms) + ' ms' : '-',
+        count(r.orgs_reconciled) + ' / ' + count(r.repos_reconciled),
+        count(r.checks_passed) + ' / ' + count(r.checks_failed),
+      ]),
+      'No scheduled verification runs recorded yet.',
+    ));
+    if (recoveryCmds.length) {
+      const cmdList = document.createElement('ul');
+      cmdList.className = 'attention-list';
+      for (const cmd of recoveryCmds) {
+        const li = document.createElement('li');
+        const code = document.createElement('code');
+        code.textContent = String(cmd);
+        li.append(code);
+        cmdList.append(li);
+      }
+      schedBody.append(cmdList);
+    }
+    surface.append(panel(
+      'Scheduled operational verification',
+      'Native pg_cron and propodus-ops-runner verification runs (zero private GitHub Actions dependency).',
+      schedBody,
+    ));
+  }
 
   // Full customer-critical dependency inventory
   surface.append(panel(
