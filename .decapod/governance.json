@@ -260,6 +260,14 @@
       "proof_refs": [
         "deno test=12/12"
       ]
+    },
+    {
+      "id": "chk:refresh-8",
+      "summary": "Refresh attestation in SEMANTICS.md for 20261204-cockpit-admin-ux",
+      "input_digest": "sha256:6ce4af760f78483e5e508639d53322f1a19377ae256a176a4bcb17817bc9170b",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
