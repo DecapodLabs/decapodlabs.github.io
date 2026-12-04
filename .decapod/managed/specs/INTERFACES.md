@@ -1,5 +1,10 @@
 # Interfaces
 
+## Darkmatter v3.1 System Manifold Interfaces (`20261204-cloud-entry-scope`, `propodus@933412bd`)
+
+- **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-ui.css`)**: Exposes the Darkmatter v3.1 `System Manifold` view (`renderManifoldLens`, `renderManifoldAssemblyView`, `renderManifoldComponentInspectorBody`, `renderManifoldCollisionInspectorBody`) fed by `fetchManifold`, `fetchManifoldLineage`, and `normalizeCloudManifoldPayload` calling `POST /repo-structural-projection` with `cache: "no-store"` under authenticated GitHub PKCE sessions.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261204-cloud-entry-scope"`, `source_revision: "933412bdbd23dd095697f94a6e41e1531a4ab983"`, `source_clean: true`, and exact SHA-256 digests for all 23 files (including updated `admin/admin.js`, `admin/darkmatter-ui.css`, and `admin/darkmatter-ui.js`).
+
 ## Admin Freshness Honesty & Scheduled Operational Verification Interfaces (`20261204-cloud-entry-scope`, `propodus@119d2270`)
 
 - **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`)**: Consumes server-supplied `reconciled_at`, `measurement_age_seconds`, `freshness`, and `measurement_coverage` (`repositories_funded`, `repositories_reconciled`) via `formatMeasurementAge`, `isUsageSnapshotIncomplete`, `isUsageSnapshotStale`, and `deriveUsageObservation` to surface `unmeasured`, `partial_coverage`, and `stale` usage states transparently.
