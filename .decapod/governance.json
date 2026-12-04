@@ -110,6 +110,11 @@
       "id": "admin-browser-site-verification",
       "summary": "Bind website provenance to the Cloud browser release",
       "input_digest": "sha256:8b7dc46db862bac206ff22d855e706cf26779143a36c28dc60c8dd177a2445c4"
+    },
+    {
+      "id": "admin-browser-site-projection-.manifest.json",
+      "summary": "Refresh Cloud browser publication in .manifest.json",
+      "input_digest": "sha256:b2bbbac535da9b773dca12913b534c5017085f45658d56ae4daa5b8ceae2c8cd"
     }
   ],
   "intents": {
@@ -149,6 +154,29 @@
         "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, Admin paths and every artifact."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "608d02826b5522f4a9ee206247562d21c6f52304c5758eb38200a4757fbe4d29",
+          "spec_material_hash": "6426019450f46b97980e85a09ad5e78ba2039469cccdd0aec239e2d207eb7633"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "608d02826b5522f4a9ee206247562d21c6f52304c5758eb38200a4757fbe4d29",
+          "spec_material_hash": "563a3045a6910baea82ff06b2437f95a25379b87166029214007c0462e809254"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "608d02826b5522f4a9ee206247562d21c6f52304c5758eb38200a4757fbe4d29",
+          "spec_material_hash": "bc10493fea2577691aad6b6efa55550c91ca282ee6de4ca2f963d831e208944a"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the verified Cloud Admin browser release",
@@ -157,7 +185,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796353953Z"
+      "updated_at": "1796353990Z"
     },
     "trajectory": {
       "active_boundaries": [
