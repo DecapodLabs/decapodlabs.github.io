@@ -244,6 +244,14 @@
       "proof_refs": [
         "deno test=12/12"
       ]
+    },
+    {
+      "id": "chk:refresh-6",
+      "summary": "Refresh attestation in README.md for 20261204-cockpit-admin-ux",
+      "input_digest": "sha256:96bcd3df1bb5c979fa2210e8add8424ee2ea531779089b697f2b44cabe46b368",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
