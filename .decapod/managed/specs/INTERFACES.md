@@ -225,3 +225,7 @@ The repository continuation includes an optional proof disclosure keyed by exact
 - All marketing pages (`index.html`, `products.html`, `decapod.html`, `clack/index.html`, `trust/index.html`, `tecr.html`, `trwa.html`, `teea.html`, `tbop.html`) expose the identical 5-item `<nav class="nav-links">`: `Architecture` (`/#architecture`), `Features` (`/#features`), `Products` (`/products.html` with zero-JS dropdown to `/decapod.html` and `/clack/index.html`), `Docs` (`https://decapodlabs.ai/docs/`), and `Pricing` (`https://decapodlabs.ai/pricing`).
 - Backward-compatible static redirect endpoints resolve without 404s: `/docs/` -> `https://decapodlabs.ai/decapod/`, `/proof.html` -> `/decapod.html#proof`, `/research/index.html` -> `/decapod.html#research`, and `/writing/index.html` -> `/decapod.html#research`.
 - `sitemap.xml` lists canonical `/products.html` and `/decapod.html` URLs in place of redirected `/proof.html` and `/research/`.
+
+## Cloud Admin address cleanup
+
+The generated Admin browser code preserves the canonical or compatibility page family when it removes unauthorized query or fragment data.

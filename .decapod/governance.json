@@ -155,6 +155,11 @@
       "id": "admin-browser-site-projection-VALIDATION.md",
       "summary": "Refresh Cloud browser publication in VALIDATION.md",
       "input_digest": "sha256:2a970b1a81a2599c6b35528114ff9279e16a6d8f85b17a991bde3d1adf0ebeef"
+    },
+    {
+      "id": "admin-browser-site-address-spec",
+      "summary": "Document the published Admin address behavior",
+      "input_digest": "sha256:a2a6159e251242461d70761f445b08a9fb7b158c4f40c75510d5fc22d19dfcc4"
     }
   ],
   "intents": {
