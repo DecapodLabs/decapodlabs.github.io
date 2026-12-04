@@ -140,6 +140,14 @@
       "proof_refs": [
         "deno test=11/11"
       ]
+    },
+    {
+      "id": "chk:refresh-6",
+      "summary": "Refresh attestation in README.md for propodus@3369faef",
+      "input_digest": "sha256:0353b5f01d47cd004d47744af4565023d0450239b5c5df98dadcc426a0ffbc47",
+      "proof_refs": [
+        "deno test=11/11"
+      ]
     }
   ],
   "intents": {
