@@ -35,6 +35,18 @@
     "base_commit": "6fa872e0768167a585824ba4fa524cac4c4a0c5c",
     "target_base": "origin/main"
   },
+  "claims": {
+    "claim:cockpit-admin-ux-7f1e1c07": {
+      "statement": "All 23 Cloud Web + /metrics assets match cloud-app-manifest.json SHA-256 digests from merged propodus@7f1e1c0762d9f80345e3be1a2abe75672a612f32 (asset_release=20261204-cockpit-admin-ux, source_clean=true), expose the 4-tab /cloud/admin/ + /admin/ Cockpit mount with admin/cockpit-ui.{css,js}, No seats status, Drop repository controls, byte-identical legacy aliases, zero em-dashes, and zero commercial confidentiality violations.",
+      "falsifier": "verify-cloud-web-publication.mjs, scripts/check-site.ts, or deno test tests/ fails on 23-file digests, release tag, Cockpit/Drop controls, alias parity, em-dashes, confidentiality, or trust checks.",
+      "status": "supported",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (pass)",
+        "deno test --allow-read --allow-net --allow-run --allow-env tests/ (12 passed, 0 failed)",
+        "verify-cloud-web-publication.mjs (23/23 verified, expected-source-revision=7f1e1c0762d9f80345e3be1a2abe75672a612f32)"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "chk:bundle-1",
@@ -268,6 +280,14 @@
       "proof_refs": [
         "deno test=12/12"
       ]
+    },
+    {
+      "id": "chk:refresh-9",
+      "summary": "Refresh attestation in VALIDATION.md for 20261204-cockpit-admin-ux",
+      "input_digest": "sha256:432624bcac8d1d87120229e899a73cb8478b1719118c98b035b4f03f0beb7f49",
+      "proof_refs": [
+        "deno test=12/12"
+      ]
     }
   ],
   "intents": {
@@ -311,6 +331,29 @@
         "node portal/verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented 23-file 20261204-cockpit-admin-ux bundle adding admin/cockpit-ui.{js,css} from propodus@7f1e1c07",
+          "reviewed_code_fingerprint": "796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27",
+          "spec_material_hash": "525a13944d6eeb6b83efcee996e7d38675eb7d87106819f52462d761d5763e7c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented 4-tab /cloud/admin/ + /admin/ Cockpit mount, No seats + Drop repository controls, /metrics search, and 23-file manifest",
+          "reviewed_code_fingerprint": "796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27",
+          "spec_material_hash": "07070e38247ef686260382bee380754d96c770ae94cf2a424170e5746aa34c86"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented read-only Cockpit presentation boundary, 23-file SHA-256 provenance, zero em-dashes, and Commercial Confidentiality gate",
+          "reviewed_code_fingerprint": "796220c0f63f30c89cfb1a87125e649afa6aaa10564da09d1b25e7835f89ef27",
+          "spec_material_hash": "9d5bbcfc99e5596ff4871538c6146d5c9b44cd5ef8198f5290033d435e73edb7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish signed 23-file 20261204-cockpit-admin-ux Cloud Web + /metrics bundle from propodus@7f1e1c07 (Refs #164)",
@@ -319,15 +362,40 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796385220Z"
+      "updated_at": "1796385483Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:65e8de3aa3b5a85d734a4cea83438e287c2ca2bccb45bbd3e4c0ba90170b80de",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:5b7ab4a22bf1f966ac19dea581f91aee96f7408a8e9d966412fdd64dbb6a7d98",
+      "checks": [
+        {
+          "name": "cloud-web-bundle-verify",
+          "status": "passed"
+        },
+        {
+          "name": "commercial-confidentiality",
+          "status": "passed"
+        },
+        {
+          "name": "publication-provenance-23-files",
+          "status": "passed"
+        },
+        {
+          "name": "static-source",
+          "status": "passed"
+        },
+        {
+          "name": "trust-privacy-contract",
+          "status": "passed"
+        },
+        {
+          "name": "zero-em-dashes",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -341,21 +409,124 @@
             "intent_id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M90ECJK70ZF8QGA3AG2859FE",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M90ECJK70ZF8QGA3AG2859FE": {
+            "evidence_only": true,
+            "id": "branch_01M90ECJK70ZF8QGA3AG2859FE",
+            "intent_id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
+            "steps": [
+              {
+                "action": "verification",
+                "command": "node portal/build-cloud-web.mjs /tmp/propodus-cloud-bundle-7f1e1c07",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "admin/index.html",
+                  "tests/publication_provenance_test.ts",
+                  "cloud-flow.js",
+                  "cloud/index.html",
+                  "pricing.html",
+                  "pricing/index.html",
+                  "pricing.js",
+                  "signup/index.html",
+                  "cloud/admin/index.html",
+                  "admin/index.html",
+                  "admin/admin.css",
+                  "admin/admin.js",
+                  "admin/cockpit-ui.css",
+                  "admin/cockpit-ui.js",
+                  "metrics/index.html",
+                  "metrics/metrics.css",
+                  "metrics/metrics.js",
+                  "404.html",
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "verify-cloud-web-publication.mjs: asset_release=20261204-cockpit-admin-ux source_revision=7f1e1c0762d9f80345e3be1a2abe75672a612f32 verified_files=23/23",
+                  "deno test --allow-read --allow-net --allow-run --allow-env tests/: 12 passed, 0 failed",
+                  "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=67 fragment_links=13 javascript_compiled=true"
+                ],
+                "proof_refs": [
+                  "cloud-web-bundle-verify",
+                  "static-source",
+                  "publication-provenance-23-files",
+                  "zero-em-dashes",
+                  "commercial-confidentiality",
+                  "trust-privacy-contract"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod rpc --op specs.refresh",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --allow-read --allow-net --allow-run --allow-env tests/",
+        "node portal/build-cloud-web.mjs /tmp/propodus-cloud-bundle-7f1e1c07",
+        "node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 7f1e1c0762d9f80345e3be1a2abe75672a612f32"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: documents=4 local_assets=67 fragment_links=13 javascript_compiled=true",
+        "deno test --allow-read --allow-net --allow-run --allow-env tests/: 12 passed, 0 failed",
+        "verify-cloud-web-publication.mjs: asset_release=20261204-cockpit-admin-ux source_revision=7f1e1c0762d9f80345e3be1a2abe75672a612f32 verified_files=23/23"
+      ],
+      "inspected_files": [
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
+      ],
       "intent_id": "intent:change_01M90ECJEW9QZX8S71JNXSHRQ8",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "404.html",
+        "admin/admin.css",
+        "admin/admin.js",
+        "admin/cockpit-ui.css",
+        "admin/cockpit-ui.js",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/admin/index.html",
+        "cloud/index.html",
+        "metrics/index.html",
+        "metrics/metrics.css",
+        "metrics/metrics.js",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
+        "signup/index.html",
+        "tests/publication_provenance_test.ts"
+      ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run plain decapod validate, open & merge PR (Refs #164), wait for pages-build-deployment, verify 23/23 live on https://decapodlabs.ai, and reclaim worktree"
       ],
       "repo_scope": [
         "root"
