@@ -110,6 +110,11 @@
       "id": "admin-browser-published-13",
       "summary": "Publish the Cloud browser release in signup/signup.js",
       "input_digest": "sha256:c2012f3756c534f24b6229333d943a0596c9ca07faedd7fbe583db0125287b5b"
+    },
+    {
+      "id": "admin-browser-site-verification",
+      "summary": "Bind website provenance to the Cloud browser release",
+      "input_digest": "sha256:b534b856c9f34d12b0cc5af5b9c07b6d202e33f514ec7fde4a084e7ee188c8e3"
     }
   ],
   "intents": {
