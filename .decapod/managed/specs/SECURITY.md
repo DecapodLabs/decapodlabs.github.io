@@ -173,7 +173,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3311f44b11b7e27a1a0d238d938054200dffea688ddc4c91692c5bbe2bdb6b74`
+- Repository signal fingerprint: `3f6f8e9c2530d5b78a17543b8514a2b98c803506ed6a0bf5f5a7ba10382e86f9`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
