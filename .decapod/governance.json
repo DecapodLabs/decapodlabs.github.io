@@ -192,6 +192,11 @@
       "id": "refresh--decapod-managed-specs-README-md",
       "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/README.md",
       "input_digest": "sha256:d64b22fc02c2ecb934140cc506beeb9ee7865c262ea9bc0bb9f585c95ba41901"
+    },
+    {
+      "id": "refresh--decapod-managed-specs-SECURITY-md",
+      "summary": "Refresh generated attestation/manifest for .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:03b16079c820b2e7c2dc9d04e0758d4e5ca184f0d0267c8ad1d562caa1d98036"
     }
   ],
   "intents": {
