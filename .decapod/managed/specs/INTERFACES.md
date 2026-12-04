@@ -1,5 +1,10 @@
 # Interfaces
 
+## Darkmatter v3.1 Manifold Normalization Interfaces (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
+
+- **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`)**: `normalizeCloudManifoldPayload` delegates to `normalizeCloudManifoldPayloadPure` to adapt `manifold.overview.v1` and `manifold.revision_delta.v1` responses from `POST /repo-structural-projection`, preserving active components, full 40-character revision SHAs, delta status/metadata, short-SHA scrubbing, and `spec_citations`/`exported_contracts` lineage forwarding.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261204-cloud-entry-scope"`, `source_revision: "9044f2d2f322468eee9271a75f79d8492b5b4fcb"`, `source_clean: true`, and exact SHA-256 digests for all 23 files (including updated `admin/admin.js` digest `ad157f4981d3...`).
+
 ## Darkmatter v3.1 System Manifold Interfaces (`20261204-cloud-entry-scope`, `propodus@933412bd`)
 
 - **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-ui.css`)**: Exposes the Darkmatter v3.1 `System Manifold` view (`renderManifoldLens`, `renderManifoldAssemblyView`, `renderManifoldComponentInspectorBody`, `renderManifoldCollisionInspectorBody`) fed by `fetchManifold`, `fetchManifoldLineage`, and `normalizeCloudManifoldPayload` calling `POST /repo-structural-projection` with `cache: "no-store"` under authenticated GitHub PKCE sessions.
