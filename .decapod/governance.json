@@ -115,6 +115,11 @@
       "id": "cloud-usage-site-interface",
       "summary": "Document the published contributor admission disposition",
       "input_digest": "sha256:bb3477b94b0845b3f308724422ffe4d49aa78e8f476db11e07401d58cefb9900"
+    },
+    {
+      "id": "cloud-usage-site-validation",
+      "summary": "Document the published contributor proof release verification",
+      "input_digest": "sha256:4d8039a49420b93bada63442d8e9b947e4995a8993652a2267ce8438d5777c93"
     }
   ],
   "intents": {

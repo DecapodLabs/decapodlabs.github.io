@@ -207,3 +207,7 @@ Verify both supported Admin paths against the same accepted release and confirm 
 ## Verify current Cloud usage presentation
 
 Verify the entire digest-bound browser bundle, both Admin page families and the exact approved browser release.
+
+## Verify current contributor admission presentation
+
+Verify the entire digest-bound browser bundle, the contributor entry, both Admin page families and the exact approved browser release.
