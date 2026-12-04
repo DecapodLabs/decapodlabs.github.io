@@ -155,6 +155,11 @@
       "id": "admin-browser-site-projection-SEMANTICS.md",
       "summary": "Refresh Cloud browser publication in SEMANTICS.md",
       "input_digest": "sha256:34aebf9ddf3f9a6751657e7724419619bbdf0bd48182f71e73a23e072a4ac5d2"
+    },
+    {
+      "id": "admin-browser-site-projection-VALIDATION.md",
+      "summary": "Refresh Cloud browser publication in VALIDATION.md",
+      "input_digest": "sha256:48225a3377eb13ecb84d4e5a59601381184a6c844c174a29e1a868b3f7a1019b"
     }
   ],
   "intents": {
