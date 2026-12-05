@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "f6176bf8502df7d9d55cdb817a0eee7be50dace9",
+    "accepted_commit": "74b6c4491e9e717be4889d16dab639aada67f533",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,139 +31,49 @@
     }
   },
   "change": {
-    "id": "change_01M91KZFM097W1QNFJ7EFQEKP3",
-    "base_commit": "f6176bf8502df7d9d55cdb817a0eee7be50dace9",
+    "id": "change_01M92V9R6P6M7VF9P1G30K2J9Q",
+    "base_commit": "74b6c4491e9e717be4889d16dab639aada67f533",
     "target_base": "origin/main"
   },
   "claims": {
-    "admin-browser-publication-provenance": {
-      "statement": "The public site publishes precisely the verified Cloud browser presentation inventory from the accepted release.",
-      "falsifier": "A public file or release differs from the manifest, changes the inventory, or includes private service material.",
+    "claim:site-153-boundaries-and-credentials": {
+      "statement": "index.html#architecture and llms.txt clearly state the post-dispatch coordination boundary (agent-facing TODO/custody, not a human task tracker or scheduler; external orchestration optional), confirm local governance requires no model-provider OAuth tokens or signup while separating optional Decapod Cloud and SCM/CI auth, and avoid universal mandatory interception claims from instruction files alone.",
+      "falsifier": "Copy claims Decapod is a human issue tracker/scheduler, fails to address model-provider OAuth tokens and separate Cloud/SCM/CI auth, or claims universal mandatory enforcement from instruction files alone.",
       "status": "supported",
       "proof_refs": [
-        "tests/publication_provenance_test.ts"
+        "index.html#architecture",
+        "llms.txt"
+      ]
+    },
+    "claim:site-153-current-vs-intended-arch": {
+      "statement": "index.html#architecture explicitly distinguishes current shipped standalone operation (decapod init, CLI/RPC, optional MCP/A2A/native bindings) from the proposed intended native in-process Rust kernel embedding architecture and cites Discussions #1556, #2205 and Codex RFC #65305 strictly as public architectural proposals without implying upstream vendor commitments or endorsements.",
+      "falsifier": "index.html#architecture conflates current standalone behavior with proposed native embedding, omits any of the four primitives or public proposal citations, or implies third-party agent vendor shipment or endorsement.",
+      "status": "supported",
+      "proof_refs": [
+        "deno:check-site.ts:pass",
+        "index.html#archModesHeading"
+      ]
+    },
+    "claim:site-153-hygiene-and-accessibility": {
+      "statement": "All modified public files and specs contain zero U+2014 em-dashes and zero confidential or private-repo disclosures, preserve existing quickstart/videos/nav/footer/IDs, pass check-site.ts and Deno test suites, and render with clean contrast and zero horizontal overflow on 1440x900 desktop and 390x844 mobile.",
+      "falsifier": "Any modified file contains an em-dash or confidential/private-repo reference, any existing ID or check-site.ts/Deno test fails, or visual inspection shows clipping, overlap, low contrast, or horizontal overflow.",
+      "status": "supported",
+      "proof_refs": [
+        "chrome-cdp:2x-retina-1440x900-390x844-overflow-0",
+        "deno:check-site.ts:pass",
+        "deno:tests:11/11-pass"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "admin-browser-published-1",
-      "summary": "Publish the Cloud browser release in cloud-app-manifest.json",
-      "input_digest": "sha256:93f9960cac2a3dedfa0fd98b53b9d5f1957b4c1247ff30c1aeef5dfcea20e169"
-    },
-    {
-      "id": "admin-browser-published-2",
-      "summary": "Publish the Cloud browser release in 404.html",
-      "input_digest": "sha256:380a1207434f6eea3c9cba5da5876a0b610f71499fee85673fbef86e76972622"
-    },
-    {
-      "id": "admin-browser-published-3",
-      "summary": "Publish the Cloud browser release in admin/index.html",
-      "input_digest": "sha256:98f5371cd1cf078b5a1e6c084437ede5513cfefaa8bdc3d4b7248f9937a4695e"
-    },
-    {
-      "id": "admin-browser-published-4",
-      "summary": "Publish the Cloud browser release in cloud-flow.js",
-      "input_digest": "sha256:639d164be106f1008e6cf1e71eb165d2b8ea50b739fc421ee725f65847dd3ec7"
-    },
-    {
-      "id": "admin-browser-published-5",
-      "summary": "Publish the Cloud browser release in cloud/admin/index.html",
-      "input_digest": "sha256:88a5c2e040cb32da22f63e45ea76d3e966fe341e2e14d38fcbea893adfeb54ee"
-    },
-    {
-      "id": "admin-browser-published-6",
-      "summary": "Publish the Cloud browser release in cloud/index.html",
-      "input_digest": "sha256:6822864f1f6b12728c9a6ebb8cc1a58c42ffd8f50639991c7fea97b65baf8fa3"
-    },
-    {
-      "id": "admin-browser-published-7",
-      "summary": "Publish the Cloud browser release in metrics/index.html",
-      "input_digest": "sha256:d28967f109133028f55c91cc0ea2b0df7394eaedcc40adf4aef887bea87681e1"
-    },
-    {
-      "id": "admin-browser-published-8",
-      "summary": "Publish the Cloud browser release in pricing.html",
-      "input_digest": "sha256:3e0cf8afca095547d3e0dc7f7922de1eb9e1464d2f0997ef32fe76e882827a5f"
-    },
-    {
-      "id": "admin-browser-published-9",
-      "summary": "Publish the Cloud browser release in pricing.js",
-      "input_digest": "sha256:c9f9a277a31e5737a279fa9adb627659fa85e01dba8b7f2fc01dce46b2eab3ef"
-    },
-    {
-      "id": "admin-browser-published-10",
-      "summary": "Publish the Cloud browser release in pricing/index.html",
-      "input_digest": "sha256:18c1f1452888892d308b498f1acb6f01511cc0f41e51a1ac4c6cabb2b6212806"
-    },
-    {
-      "id": "admin-browser-published-11",
-      "summary": "Publish the Cloud browser release in signup/index.html",
-      "input_digest": "sha256:313aae3c41624cf418d54e6cbae59d774576bd4fd22571d021146f3e095e5b1c"
-    },
-    {
-      "id": "admin-browser-site-verification",
-      "summary": "Bind website provenance to the Cloud browser release",
-      "input_digest": "sha256:c94c1bacf5572b62e77f0e143401dbde0f15b2b19f49e70f78ae43aced9c67b0"
-    },
-    {
-      "id": "cloud-usage-site-interface",
-      "summary": "Document the published Cloud onboarding release identity",
-      "input_digest": "sha256:886f280f632780b2ad486df5c5e2729297e6838b700e0363fe30a552a4f91d3a"
-    },
-    {
-      "id": "cloud-usage-site-validation",
-      "summary": "Document the published Cloud onboarding release verification",
-      "input_digest": "sha256:39eb9ae980f064ac4f817bc8cf373dc73d2539e1a342bf3f9b6db1cadce609ae"
-    },
-    {
-      "id": "admin-browser-site-projection-.manifest.json",
-      "summary": "Refresh Cloud browser publication in .manifest.json",
-      "input_digest": "sha256:18d9e365122a8e358986cb720b603d108de06c32861e59b76a288f0c58d05dfe"
-    },
-    {
-      "id": "admin-browser-site-projection-ARCHITECTURE.md",
-      "summary": "Refresh Cloud browser publication in ARCHITECTURE.md",
-      "input_digest": "sha256:5c85bbcac15055233d14b34779ef903f218b625223692be0f8f8fa2a0d2e3dc4"
-    },
-    {
-      "id": "admin-browser-site-projection-INTENT.md",
-      "summary": "Refresh Cloud browser publication in INTENT.md",
-      "input_digest": "sha256:3e0d19df98089eeabecba51c276bc5d144e3c733f1d63e60aca54340e5374b97"
-    },
-    {
-      "id": "admin-browser-site-projection-INTERFACES.md",
-      "summary": "Refresh Cloud browser publication in INTERFACES.md",
-      "input_digest": "sha256:42c36335ecaad48923669bed69f1509ad7a8343cbd49f4e804786be102a1ec8b"
-    },
-    {
-      "id": "admin-browser-site-projection-OPERATIONS.md",
-      "summary": "Refresh Cloud browser publication in OPERATIONS.md",
-      "input_digest": "sha256:3aba608946f9749beca71e7e544931457e40e13268daaec175b6b48b1bf86eae"
-    },
-    {
-      "id": "admin-browser-site-projection-README.md",
-      "summary": "Refresh Cloud browser publication in README.md",
-      "input_digest": "sha256:1bb950a3671f2516b018959437f9e12903bb28af775a0993b69e411135a7cd49"
-    },
-    {
-      "id": "admin-browser-site-projection-SECURITY.md",
-      "summary": "Refresh Cloud browser publication in SECURITY.md",
-      "input_digest": "sha256:c525f23627c05812c3596db28a32014e5f5be0b245fd2c62c08b4afe8ee82e18"
-    },
-    {
-      "id": "admin-browser-site-projection-SEMANTICS.md",
-      "summary": "Refresh Cloud browser publication in SEMANTICS.md",
-      "input_digest": "sha256:4e023620a7a1c2c1b508e0d067e90b0a7c89b4760ace3dd8664ebe12475cd3b0"
-    },
-    {
-      "id": "admin-browser-site-projection-VALIDATION.md",
-      "summary": "Refresh Cloud browser publication in VALIDATION.md",
-      "input_digest": "sha256:5851c27a822ee27aa822c4f1d459514bd3bf3157111204276e47959eb1de9ef1"
+      "id": "cp-01-styles-css",
+      "summary": "Add responsive architecture comparison and boundary styles (#153)",
+      "input_digest": "sha256:d2db4cf75ad20f537f8f622f47edcad837575e4474377a15ab1c205a92ff9718"
     }
   ],
   "intents": {
-    "intent:change_01M91KZFM097W1QNFJ7EFQEKP3": {
+    "intent:change_01M92V9R6P6M7VF9P1G30K2J9Q": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -173,14 +83,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M91KZFM097W1QNFJ7EFQEKP3",
+      "id": "intent:change_01M92V9R6P6M7VF9P1G30K2J9Q",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the cache-distinct Cloud Console release\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
-      "refined_intent": "Publish the cache-distinct Cloud Console release\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
+      "raw_intent": "Explain project-owned governance across agents, codebases and delivery systems, including current vs intended native embedding architecture (#153)",
+      "refined_intent": "Explain project-owned governance across agents, codebases and delivery systems, including current vs intended native embedding architecture (#153)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -193,133 +103,192 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Use the existing generated public inventory and the exact accepted release. Keep websites and ports unrelated to this bundle outside the edit.",
+      "intent": "Integrate concise, scannable architecture clarity into index.html#architecture, styles.css, and llms.txt covering current standalone vs intended native embedding architecture (with public proposals #1556, #2205, Codex RFC #65305), the post-dispatch execution boundary, separation from model execution and provider OAuth tokens, and honest enforcement boundaries without adding new pages, pricing changes, vendor endorsements, or em-dashes.",
       "phases": [],
       "proof_hooks": [
-        "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, contributor entry, Admin paths and every artifact."
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts tests/provenance_projection_72_test.ts",
+        "Headless Chrome 2x Retina visual verification (1440x900 desktop and 390x844 mobile)",
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
-          "reviewed_code_fingerprint": "f1690fdd758e83956bfb2e6017946cb8893c68e77f6ec4102b9d7945c8c34c5d",
-          "spec_material_hash": "d63ae2ddadc6e80fa13af2fe2910fcd3b3f1c6b2601c0729065490bf444e673e"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
-          "reviewed_code_fingerprint": "f1690fdd758e83956bfb2e6017946cb8893c68e77f6ec4102b9d7945c8c34c5d",
-          "spec_material_hash": "e6b2ed911f004a7f6d395ead4a5bc96c56d7f39aa0663a622a8b0da7fa475fd8"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
-          "reviewed_code_fingerprint": "f1690fdd758e83956bfb2e6017946cb8893c68e77f6ec4102b9d7945c8c34c5d",
-          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the cache-distinct Cloud Console release",
+      "title": "Explain project-owned governance across agents, codebases and delivery systems, including current vs intended native embedding architecture (#153)",
       "todo_ids": [
-        "code_01m91kz03fe70ypv"
+        "arch_01m92v8kbc5qdpyz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796424630Z"
+      "updated_at": "1796465997Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:73d48f1eb042e22635b683fb6ed9e0d9fb2f011cf8c82a91e889f819d2621fe3",
+      "artifact_hash": "sha256:abb13c7df1d15615272236c295c8005e254c484f5975cee335d41f3abd69bdda",
       "checks": [
         {
-          "name": "exact_release_artifact",
+          "name": "publication-provenance-and-confidentiality",
           "status": "passed"
         },
         {
-          "name": "same_public_inventory",
+          "name": "static-source",
+          "status": "passed"
+        },
+        {
+          "name": "visual-2x-retina-desktop-mobile",
+          "status": "passed"
+        },
+        {
+          "name": "zero-em-dashes",
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M91KZFM097W1QNFJ7EFQEKP3",
+            "intent_id": "intent:change_01M92V9R6P6M7VF9P1G30K2J9Q",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M91KZFM097W1QNFJ7EFQEKP3",
+            "intent_id": "intent:change_01M92V9R6P6M7VF9P1G30K2J9Q",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M91KZFQG63W3W1EC65KWXSZ4",
+            "detail": "trajectory:branch_01M92V9RAPM246D77670WKGQFW",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M91KZFM097W1QNFJ7EFQEKP3",
+            "intent_id": "intent:change_01M92V9R6P6M7VF9P1G30K2J9Q",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M92V9RAPM246D77670WKGQFW",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M92V9R6P6M7VF9P1G30K2J9Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M91KZFQG63W3W1EC65KWXSZ4": {
+          "branch_01M92V9RAPM246D77670WKGQFW": {
             "evidence_only": true,
-            "id": "branch_01M91KZFQG63W3W1EC65KWXSZ4",
-            "intent_id": "intent:change_01M91KZFM097W1QNFJ7EFQEKP3",
+            "id": "branch_01M92V9RAPM246D77670WKGQFW",
+            "intent_id": "intent:change_01M92V9R6P6M7VF9P1G30K2J9Q",
             "steps": [
               {
                 "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "The clean accepted upstream release produced 23 independently verified browser files. Their paths exactly match the current website publication inventory."
+                  ".decapod/config.toml",
+                  ".decapod/OVERRIDE.md",
+                  "index.html",
+                  "styles.css",
+                  "main.js",
+                  "llms.txt",
+                  "decapod.html",
+                  "scripts/check-site.ts",
+                  "tests/publication_provenance_test.ts",
+                  "tests/trust_privacy_contract_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
                 ],
-                "proof_refs": [
-                  "exact_release_artifact",
-                  "same_public_inventory"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "styles.css",
+                  "index.html",
+                  "llms.txt",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/.manifest.json",
+                  "check-site.ts: documents=4 local_assets=70 fragment_links=15 javascript_compiled=true",
+                  "deno test: 11 passed 0 failed (publication_provenance_test.ts, trust_privacy_contract_test.ts, provenance_projection_72_test.ts)",
+                  "CDP 2x Retina screenshots visually inspected: 0px horizontal overflow on 1440x900 and 390x844, matched 48px desktop topology strips, clean vertical mobile topology stack, intact heading hierarchy H2->H3->H4"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "publication-provenance-and-confidentiality",
+                  "zero-em-dashes",
+                  "visual-2x-retina-desktop-mobile"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "Headless Chrome 2x Retina CDP visual verification at 1440x900 and 390x844",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts tests/provenance_projection_72_test.ts"
+      ],
       "destination": "pull request",
       "evidence": [
-        "The clean accepted upstream release produced 23 independently verified browser files. Their paths exactly match the current website publication inventory."
+        "CDP 2x Retina screenshots visually inspected: 0px horizontal overflow on 1440x900 and 390x844, matched 48px desktop topology strips, clean vertical mobile topology stack, intact heading hierarchy H2->H3->H4",
+        "check-site.ts: documents=4 local_assets=70 fragment_links=15 javascript_compiled=true",
+        "deno test: 11 passed 0 failed (publication_provenance_test.ts, trust_privacy_contract_test.ts, provenance_projection_72_test.ts)"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M91KZFM097W1QNFJ7EFQEKP3",
+      "inspected_files": [
+        ".decapod/OVERRIDE.md",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        "decapod.html",
+        "index.html",
+        "llms.txt",
+        "main.js",
+        "scripts/check-site.ts",
+        "styles.css",
+        "tests/publication_provenance_test.ts",
+        "tests/trust_privacy_contract_test.ts"
+      ],
+      "intent_id": "intent:change_01M92V9R6P6M7VF9P1G30K2J9Q",
       "modified_files": [
-        "cloud-app-manifest.json"
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "index.html",
+        "llms.txt",
+        "styles.css"
       ],
       "next_transitions": [
+        "Commit each file independently with Decapod-Checkpoint trailers, run plain decapod validate, push work branch, and open PR referencing #153",
+        "Edit styles.css, index.html, llms.txt, and living specs with independent checkpointed commits and verify with Deno checks, headless Chrome visual inspection, and decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M91KZFQG63W3W1EC65KWXSZ4",
+      "run_id": "branch_01M92V9RAPM246D77670WKGQFW",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m91kz03fe70ypv",
+      "task_id": "arch_01m92v8kbc5qdpyz",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -1258,11 +1258,175 @@ code, pre, kbd {
   margin: 0;
 }
 
+/* Current vs. Intended Native Architecture (#153) */
+.arch-modes {
+  margin-top: 36px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.arch-modes-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 32px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.arch-modes-head h3 {
+  font-size: clamp(22px, 2.3vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.arch-modes-head > p {
+  font-size: 15px;
+  line-height: 1.56;
+  color: var(--ink-secondary);
+  margin: 0;
+  max-width: 58ch;
+}
+
+.arch-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.arch-mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 24px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.arch-mode-intended {
+  background: linear-gradient(155deg, #fff1e0 0%, #fffdfa 100%);
+  border-color: rgba(240, 91, 55, 0.34);
+}
+
+.arch-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.arch-badge-current {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid #99f6e4;
+}
+
+.arch-badge-intended {
+  background: rgba(240, 91, 55, 0.12);
+  color: #9c3114;
+  border: 1px solid rgba(240, 91, 55, 0.32);
+}
+
+.arch-mode-card h4 {
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.arch-mode-card p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.arch-mode-card code {
+  font-size: 12.5px;
+  background: rgba(23, 19, 26, 0.06);
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+
+.arch-topology {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.arch-node {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--milk);
+  border: 1px solid rgba(53, 39, 43, 0.16);
+  font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.arch-node-kernel {
+  background: #231a27;
+  border-color: #231a27;
+  color: #fffaf3;
+}
+
+.arch-node-repo {
+  background: var(--success-bg);
+  border-color: #99f6e4;
+  color: #0c5f58;
+}
+
+.arch-arrow {
+  color: var(--accent-ink);
+  font-weight: 700;
+  user-select: none;
+}
+
+.arch-proposals {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+
+.arch-proposals a {
+  font-weight: 700;
+  color: var(--accent-ink);
+  text-underline-offset: 3px;
+}
+
+.arch-proposals a:hover {
+  color: var(--ink);
+}
+
 /* Boundaries & Completion Contract */
 .boundary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+  margin-top: 22px;
 }
 
 .boundary-card {
@@ -1272,8 +1436,20 @@ code, pre, kbd {
   padding: 22px 24px;
 }
 
+.boundary-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin: 0 0 6px;
+}
+
 .boundary-card h3 {
   font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   margin: 0 0 10px;
 }
 
@@ -1283,13 +1459,27 @@ code, pre, kbd {
 }
 
 .boundary-card li {
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.55;
   color: var(--ink-secondary);
 }
 
 .boundary-card li + li {
   margin-top: 8px;
+}
+
+.boundary-card strong {
+  color: var(--ink);
+}
+
+.boundary-card a {
+  font-weight: 700;
+  color: var(--accent-ink);
+  text-underline-offset: 3px;
+}
+
+.boundary-card a:hover {
+  color: var(--ink);
 }
 
 /* Local vs Cloud Cards */
@@ -2660,6 +2850,7 @@ code, pre, kbd {
   .section-head,
   .capabilities-heading,
   .flow-grid,
+  .arch-modes-head,
   .swarm-heading,
   .showcase-case {
     grid-template-columns: minmax(0, 1fr);
@@ -2670,6 +2861,7 @@ code, pre, kbd {
   .proof-summary-strip,
   .proof-chapters,
   .feature-grid,
+  .arch-compare-grid,
   .boundary-grid,
   .offerings-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -2702,6 +2894,21 @@ code, pre, kbd {
   .nav-cta { padding: 6px 12px; font-size: 12px; }
   .hero-identity { font-size: 10px; padding: 5px 9px; }
   .hero-quickstart { padding: 12px; }
+  .arch-mode-card,
+  .boundary-card { padding: 18px 16px; }
+  .arch-topology {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+  .arch-arrow {
+    display: inline-block;
+    transform: rotate(90deg);
+    margin-left: 8px;
+    line-height: 1;
+  }
   .install-method { padding: 5px 8px; font-size: 11.5px; }
   .install-shell { flex-wrap: wrap; }
   .install-shell code { flex-basis: 100%; font-size: 12px; }
