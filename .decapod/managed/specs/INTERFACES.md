@@ -1,5 +1,11 @@
 # Interfaces
 
+## Darkmatter v3.2.0 & `/darkmatter/` Interfaces (`20261205-darkmatter-v32`, `propodus@3712fab7`)
+
+- **`GET /darkmatter/` (`darkmatter/index.html`), `GET /admin/` (`admin/index.html`), `GET /cloud/admin/` (`cloud/admin/index.html`)**: Byte-identical Darkmatter `3.2.0` Cloud entry loading `/admin/darkmatter-ui.css?v=20261205-darkmatter-v32` and `/admin/darkmatter-ui.js?v=20261205-darkmatter-v32`, presenting both `Continue with GitHub` sign-in (`#admin-auth-github`) and `Sign up & connect repositories ->` (`#admin-auth-signup-btn` -> `/signup/`) on the unauthenticated gate, with PKCE callback handoff through `/admin/` straight back into `/darkmatter/`.
+- **`GET /signup/`, `GET /cloud/`, `GET /pricing/`, `GET /pricing.html`, `GET /404.html`**: Pin `<meta name="decapod-asset-release" content="20261205-darkmatter-v32">`, link to `/darkmatter/index.html`, and route completed signup/payment and signed-in Cloud sessions directly to `/darkmatter/`.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261205-darkmatter-v32"`, `source_revision: "3712fab74e83602e8fe491449b0f5bfcac2fca2c"`, `source_clean: true`, and exact SHA-256 digests for all 24 files.
+
 ## Homepage Architecture & Agent Index Surfaces (`#153`)
 
 - **`GET /` (`index.html`, `styles.css?v=20261205-architecture-153`)**: Preserves all existing document IDs (`#quickstart`, `#install`, `#film`, `#two-agents-film`, `#architecture`, `#kernel`, `#flowHeading`, `#features`, `#capabilities`, `#swarms`, `#cloud`) and adds `#archModesHeading` inside `#architecture` with semantic heading progression (`h2` -> `h3` -> `h4`), accessible `aria-label` topology descriptions, zero third-party scripts, and responsive breakpoints (`<= 960px` single-column grids, `<= 540px` vertical topology stack).
@@ -242,7 +248,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f1690fdd758e83956bfb2e6017946cb8893c68e77f6ec4102b9d7945c8c34c5d`
+- Repository signal fingerprint: `1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

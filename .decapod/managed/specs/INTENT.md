@@ -1,5 +1,11 @@
 # Intent
 
+## Darkmatter v3.2.0 Publication at `/darkmatter/` (`20261205-darkmatter-v32`, `propodus@3712fab7`)
+
+Publish the updated 24-file `20261205-darkmatter-v32` Cloud Web bundle built cleanly from merged `DecapodLabs/propodus@3712fab74e83602e8fe491449b0f5bfcac2fca2c` (`propodus#520`, `source_clean: true`, `24/24` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
+- **Canonical `/darkmatter/` entry (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Serves the latest Darkmatter v3.2.0 observatory (`admin/darkmatter-ui.js`, `admin/darkmatter-ui.css`) directly at `https://decapodlabs.ai/darkmatter/` with unified Sign-in (`Continue with GitHub`) and Sign-up + Pay (`Sign up & connect repositories ->` `/signup/`) entry, while preserving byte-identical `/admin/` and `/cloud/admin/` compatibility routes.
+- **Direct Sign-in and Post-Signup/Payment Landing (`cloud-flow.js`, `admin/admin.js`, `signup/signup.js`, `pricing.js`):** Routes `/darkmatter/` GitHub PKCE callbacks cleanly through allowlisted `/admin/` and immediately lands back on `/darkmatter/`, and directs post-signup/payment activation and signed-in `/cloud/` entry straight into `/darkmatter/`.
+
 ## Project-Owned Governance & Current vs. Intended Native Architecture (`#153`)
 
 Make Decapod's infrastructure role legible to engineers arriving from an existing coding-agent workflow by integrating concise, scannable architecture clarity directly into the existing homepage (`index.html#architecture`, `styles.css`, `llms.txt`) without creating a new landing page, altering pricing, or adding vendor/logo strips:
@@ -212,7 +218,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f1690fdd758e83956bfb2e6017946cb8893c68e77f6ec4102b9d7945c8c34c5d`
+- Repository signal fingerprint: `1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

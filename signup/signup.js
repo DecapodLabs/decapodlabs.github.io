@@ -1337,7 +1337,7 @@
           (orgObj && typeof flow.formatOrganizationDisplayName === "function" ? flow.formatOrganizationDisplayName(orgObj) : "") ||
           (orgObj && orgObj.cloud_org_id) ||
           null;
-        adminLink.href = orgSlug ? ("/cloud/admin/?org=" + encodeURIComponent(orgSlug)) : "/cloud/admin/";
+        adminLink.href = orgSlug ? ("/darkmatter/?org=" + encodeURIComponent(orgSlug)) : "/darkmatter/";
       }
 
       card.hidden = false;
@@ -3027,7 +3027,7 @@
           storeRemove("checkout_pending");
           storeRemove("checkout_req");
           storeRemove("quote_req");
-          var consoleDest = siteOrigin() + "/cloud/admin/" + (orgSlug ? ("?org=" + encodeURIComponent(orgSlug)) : "");
+          var consoleDest = siteOrigin() + "/darkmatter/" + (orgSlug ? ("?org=" + encodeURIComponent(orgSlug)) : "");
           navigateFn(consoleDest);
           return;
         }
