@@ -75,6 +75,11 @@
       "id": "cp-02-index-html",
       "summary": "Clarify project-owned governance and current vs intended native architecture (#153)",
       "input_digest": "sha256:8967097b42b3a27335944ebc081c24856483c5318603bce78df34748d559be4e"
+    },
+    {
+      "id": "cp-03-llms-txt",
+      "summary": "Align llms.txt with current vs intended native architecture and credential boundaries (#153)",
+      "input_digest": "sha256:b5735c4e0df0211becd4e314fc6b93334c8d1b51c2723cf8f9d6f6a1c6893156"
     }
   ],
   "intents": {
