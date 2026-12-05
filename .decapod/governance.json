@@ -85,6 +85,11 @@
       "id": "cp-04-spec-intent",
       "summary": "Update INTENT.md living spec for architecture clarity (#153)",
       "input_digest": "sha256:60cd250f101bcc4704dec5d9f342bcbdbd000e86213c1898422c16929e15dee3"
+    },
+    {
+      "id": "cp-05-spec-architecture",
+      "summary": "Update ARCHITECTURE.md living spec for homepage architecture section (#153)",
+      "input_digest": "sha256:e3e26e77d3da4ce3fdd06f770fefe9e144f3b190e83884abda8bc41086a2e020"
     }
   ],
   "intents": {

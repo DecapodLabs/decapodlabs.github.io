@@ -1,5 +1,12 @@
 # Architecture
 
+## Homepage Governance Role & Packaging Architecture Section (`#153`)
+
+`index.html#architecture` (styled by `styles.css?v=20261205-architecture-153`) extends the existing `.section-band.is-paper` operating-model section with three tightly scoped, static presentation elements while preserving all existing hero quickstart commands (`cargo binstall decapod && decapod init`), videos (`#film`, `#two-agents-film`), navigation, footer links, and document IDs:
+- **Four-Layer Operating Model (`.flow-grid` / `.flow-diagram`):** Separates responsibilities across engineer intent (`Your idea`), coding-agent execution (`Your coding agents`), governance adjudication (`Decapod kernel`: `Intent · Custody · Trajectory · Proof`), and versioned storage/checks (`Repository & CI`: `.decapod/`, Git worktrees, verification checks).
+- **Current vs. Intended Native Integration (`.arch-modes`, `.arch-compare-grid`, `.arch-topology`, `.arch-proposals`):** Places `Standalone executable (current)` (`Shipped today` badge) beside `Native runtime module (intended)` (`Proposed architecture` badge) with matching single-row desktop and stacked vertical mobile topology strips, followed by links to public proposals (`DecapodLabs/decapod` Discussions `#1556` and `#2205`, Codex RFC `#65305`) explicitly qualified as non-binding engineering proposals rather than upstream vendor commitments.
+- **Post-Dispatch & Credential Boundaries (`.boundary-grid`, `.boundary-card`):** Pairs the post-dispatch coordination boundary (agent-facing TODO/custody vs. optional external trackers) with model-execution separation, zero model-provider OAuth token requirements for local governance (linking `#cloud` and `/trust/index.html`), and honest enforcement limits linking `/decapod.html#proof`. `llms.txt` mirrors these exact boundaries for agent consumers.
+
 ## Darkmatter v3.1 Manifold Normalization Update (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
 
 `cloud-app-manifest.json` pins 23 hashed static assets exported verbatim from clean `DecapodLabs/propodus@9044f2d2f322468eee9271a75f79d8492b5b4fcb` (`asset_release: "20261204-cloud-entry-scope"`, `source_clean: true`), updating `admin/admin.js` with `normalizeCloudManifoldPayloadPure` so live `manifold.overview.v1` and `manifold.revision_delta.v1` structural projections normalize active components, full 40-character SHAs, delta status/metadata, short-SHA scrubbing, and `spec_citations`/`exported_contracts` lineage entries without changing the static GitHub Pages presentation boundary.
