@@ -1,5 +1,11 @@
 # Validation
 
+## Architecture Narrative & Visual Verification (`#153`)
+
+- **Static Source & Hygiene Checks:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (verifying 4 documents, 70 local assets, 15 fragment links, JS compilation, and launch evidence controls) and `deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts tests/provenance_projection_72_test.ts` (11/11 passing, including zero U+2014 em-dashes and the commercial confidentiality gate across public assets and living specs).
+- **Real Headless Chrome 2x Retina Visual Inspection:** Serve the isolated worktree locally on an ephemeral `127.0.0.1` port and capture 2x DPR screenshots via Chrome DevTools Protocol at `1440x900` desktop and `390x844` mobile across `#architecture`, `.arch-modes`, and `.boundary-grid`, verifying `0px` horizontal overflow (`scrollWidth === innerWidth`), matched 48px desktop topology strip height, clean vertical mobile topology flow, WCAG AA+ badge and link contrast, and unbroken heading hierarchy (`h2` -> `h3` -> `h4`).
+- **Governed Qualification:** Refresh spec projections via `decapod rpc --op specs.refresh`, commit every modified file independently with `Decapod-Checkpoint` trailers, and pass plain `decapod validate` on the exact committed candidate against `origin/main` prior to PR creation.
+
 ## Darkmatter v3.1 Manifold Normalization Verification (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
 
 - **Bundle & Live URL Verification:** Verify `node portal/verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 9044f2d2f322468eee9271a75f79d8492b5b4fcb` (`23/23` PASS) pre-merge, and verify live `https://decapodlabs.ai` (`23/23` exact SHA-256 match including `admin/admin.js?v=20261204-cloud-entry-scope` and `cloud-app-manifest.json`) post-merge after `pages-build-deployment` succeeds.
