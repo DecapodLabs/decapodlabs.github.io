@@ -100,6 +100,11 @@
       "id": "cp-07-spec-validation",
       "summary": "Update VALIDATION.md living spec with #153 static and visual verification",
       "input_digest": "sha256:10a99eee578a6373e84f461164e4c7766feb24a9488e0c9818356bc609a4fa47"
+    },
+    {
+      "id": "cp-08-spec-manifest",
+      "summary": "Refresh managed spec manifest projections (#153)",
+      "input_digest": "sha256:6dd255e471f88bfdcae3f70ffe5c39289aefa85ff27bae2cf6b2acc52c01feb2"
     }
   ],
   "intents": {
