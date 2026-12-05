@@ -1,9 +1,9 @@
-// Decapod Cloud Console - Darkmatter v3.1 System Manifold & Observatory UI.
+// Decapod Cloud - Darkmatter v3.2.0 System Manifold & Observatory UI.
 (function (root) {
   "use strict";
 
 
-const VERSION = '3.0.0';
+const VERSION = '3.2.0';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const HORIZON_OPTION_VALUE = '__horizon__';
@@ -572,6 +572,10 @@ function mountDarkmatter(container, options = {}) {
     inspector: null,
     cmdkOpen: false,
     cmdkQuery: '',
+    // Optional local Amnion execution panel (ONLY enabled when options.amnion is passed)
+    amnionAvailable: Boolean(options.amnion && typeof options.amnion.mountPanel === 'function'),
+    amnionOpen: Boolean(options.amnion && typeof options.amnion.mountPanel === 'function' && options.initialAmnionOpen),
+    amnionAttention: '',
     loading: true,
     seatRequired: false,
     seatNotice: '',
@@ -589,6 +593,117 @@ function mountDarkmatter(container, options = {}) {
   root.setAttribute('data-darkmatter-version', VERSION);
   root.setAttribute('data-theme', state.theme);
   container.appendChild(root);
+
+  let amnionPanelNode = null;
+  let amnionCtrl = null;
+  let amnionCustodyRefreshTimer = null;
+
+  function toggleAmnion(forceOpen) {
+    if (!state.amnionAvailable || state.unmounted) return;
+    const next = typeof forceOpen === 'boolean' ? forceOpen : !state.amnionOpen;
+    state.amnionOpen = next;
+    if (amnionCtrl && typeof amnionCtrl.setOpen === 'function') {
+      amnionCtrl.setOpen(next);
+    }
+    render();
+  }
+
+  function extractCorrelationFromInspector(kind, data) {
+    if (!data || typeof data !== 'object') return null;
+    const taskId = String(
+      data.task_id
+      || (kind === 'task' || kind === 'gravity_well' ? data.id : '')
+      || (kind === 'proof' ? data.target_ref : '')
+      || data.current_task_id
+      || '',
+    );
+    const agentId = String(data.agent_id || (kind === 'agent' ? data.id : '') || data.owner || data.assigned_to || '');
+    const branch = String(data.branch || data.workspace_branch || '');
+    if (!taskId && !agentId && !branch) return null;
+    return { taskId, agentId, branch };
+  }
+
+  function handleAmnionJump({ lens, taskId, branch, commitSha, agentId } = {}) {
+    if (state.unmounted) return;
+    if (lens && LENSES.some((l) => l.id === lens)) {
+      state.lens = lens;
+    }
+    if (lens === 'manifold' && commitSha && typeof options.fetchManifold === 'function') {
+      setManifoldRev(commitSha);
+      return;
+    }
+    if (lens === 'evolution' && taskId) {
+      const well = (state.snapshot.gravity_wells || []).find((w) => w.id === taskId || (Array.isArray(w.task_ids) && w.task_ids.includes(taskId)));
+      if (well) {
+        setZoomLevel(2, well.id);
+        return;
+      }
+    }
+    if (lens === 'topology' && (branch || taskId)) {
+      const ws = state.snapshot.workspaces.find((w) => (branch && w.branch === branch) || (taskId && w.task_id === taskId));
+      if (ws) {
+        openInspector('workspace', ws.branch || ws.id, ws);
+        return;
+      }
+    }
+    if (lens === 'proofs' && taskId) {
+      const prf = state.snapshot.proofs.find((p) => p.target_ref === taskId);
+      if (prf) {
+        openInspector('proof', prf.id || prf.kind, prf);
+        return;
+      }
+    }
+    if (taskId) {
+      const task = state.snapshot.tasks.find((t) => t.id === taskId);
+      if (task) {
+        openInspector('task', task.title || task.id, task);
+        return;
+      }
+    }
+    if (agentId) {
+      const ag = state.snapshot.agents.find((a) => a.agent_id === agentId);
+      if (ag) {
+        openInspector('agent', ag.agent_id, ag);
+        return;
+      }
+    }
+    if (lens === 'manifold' && !state.manifoldData && typeof options.fetchManifold === 'function') {
+      refreshManifold();
+    } else {
+      render();
+    }
+  }
+
+  if (state.amnionAvailable) {
+    amnionPanelNode = createEl(doc, 'aside', 'dm-amnion-panel');
+    amnionPanelNode.setAttribute('data-panel', 'amnion');
+    amnionPanelNode.setAttribute('aria-label', 'Amnion governed intent panel');
+    amnionCtrl = options.amnion.mountPanel(amnionPanelNode, {
+      adapter: options.amnion,
+      doc,
+      initialRepoId: state.selectedRepoId,
+      initialOpen: state.amnionOpen,
+      onAttentionChange(info) {
+        if (state.unmounted) return;
+        const nextLevel = (info && info.level) ? String(info.level) : '';
+        if (nextLevel !== state.amnionAttention) {
+          state.amnionAttention = nextLevel;
+          render();
+        }
+      },
+      onJumpToDarkmatter: handleAmnionJump,
+      onCustodyActivity() {
+        if (state.unmounted || amnionCustodyRefreshTimer) return;
+        amnionCustodyRefreshTimer = setTimeout(() => {
+          amnionCustodyRefreshTimer = null;
+          if (!state.unmounted) refresh({ force: true });
+        }, 400);
+      },
+      onClose() {
+        toggleAmnion(false);
+      },
+    });
+  }
 
   function notifyTheme() {
     root.setAttribute('data-theme', state.theme);
@@ -973,6 +1088,13 @@ function mountDarkmatter(container, options = {}) {
         // host callback isolated
       }
     }
+    if (amnionCtrl && typeof amnionCtrl.setRepository === 'function') {
+      try {
+        amnionCtrl.setRepository(state.selectedRepoId);
+      } catch (_) {
+        // isolate amnion callback
+      }
+    }
     if (typeof options.fetchManifold === 'function' && state.lens === 'manifold') {
       refreshManifold();
     }
@@ -1030,6 +1152,16 @@ function mountDarkmatter(container, options = {}) {
     state.inspector = { kind, title, data };
     state.rosterOpen = false;
     state.cmdkOpen = false;
+    if (amnionCtrl && typeof amnionCtrl.highlightCorrelation === 'function') {
+      const corr = extractCorrelationFromInspector(kind, data);
+      if (corr) {
+        try {
+          amnionCtrl.highlightCorrelation(corr);
+        } catch (_) {
+          // isolate amnion correlation update
+        }
+      }
+    }
     render();
   }
 
@@ -1046,6 +1178,11 @@ function mountDarkmatter(container, options = {}) {
       state.cmdkOpen = !state.cmdkOpen;
       state.cmdkQuery = '';
       render();
+      return;
+    }
+    if (state.amnionAvailable && (e.metaKey || e.ctrlKey) && String(e.key || '').toLowerCase() === 'j') {
+      e.preventDefault();
+      toggleAmnion();
       return;
     }
     if (e.key === 'Escape') {
@@ -1287,6 +1424,24 @@ function mountDarkmatter(container, options = {}) {
       render();
     });
     right.appendChild(agentsBtn);
+
+    if (state.amnionAvailable) {
+      const amnionBtn = createEl(doc, 'button', 'dm-btn dm-amnion-toggle' + (state.amnionOpen ? ' dm-btn--active' : ''));
+      amnionBtn.type = 'button';
+      amnionBtn.setAttribute('data-action', 'amnion-toggle');
+      amnionBtn.setAttribute('aria-expanded', String(state.amnionOpen));
+      amnionBtn.title = 'Toggle Amnion governed intent panel (Cmd+J / Ctrl+J)';
+      if (state.amnionAttention) {
+        amnionBtn.setAttribute('data-amnion-attention', state.amnionAttention);
+        amnionBtn.appendChild(createEl(doc, 'span', 'dm-status-dot dm-status-dot--' + state.amnionAttention));
+      }
+      amnionBtn.appendChild(createEl(doc, 'span', '', 'Amnion'));
+      amnionBtn.appendChild(createEl(doc, 'span', 'dm-kbd', '⌘J'));
+      amnionBtn.addEventListener('click', () => {
+        toggleAmnion();
+      });
+      right.appendChild(amnionBtn);
+    }
 
     const refreshBtn = createEl(doc, 'button', 'dm-btn dm-btn--icon', '↻');
     refreshBtn.type = 'button';
@@ -4823,7 +4978,16 @@ function mountDarkmatter(container, options = {}) {
     const workspace = createEl(doc, 'main', 'dm-workspace');
     workspaceRef = workspace;
     renderWorkspaceOnly();
-    root.appendChild(workspace);
+    if (state.amnionAvailable) {
+      const shell = createEl(doc, 'div', 'dm-workspace-shell' + (state.amnionOpen ? ' dm-workspace-shell--amnion-open' : ''));
+      shell.appendChild(workspace);
+      if (state.amnionOpen && amnionPanelNode) {
+        shell.appendChild(amnionPanelNode);
+      }
+      root.appendChild(shell);
+    } else {
+      root.appendChild(workspace);
+    }
 
     const agentsDrawer = renderAgentsDrawer();
     if (agentsDrawer) root.appendChild(agentsDrawer);
@@ -4883,11 +5047,15 @@ function mountDarkmatter(container, options = {}) {
     openManifoldCollisionInspector,
     setTheme,
     openInspector,
+    toggleAmnion,
     getState() {
       return {
         lens: state.lens,
         theme: state.theme,
         selectedRepoId: state.selectedRepoId,
+        amnionAvailable: state.amnionAvailable,
+        amnionOpen: state.amnionOpen,
+        amnionAttention: state.amnionAttention,
         manifoldAvailable: state.manifoldAvailable,
         manifoldRev: state.manifoldRev,
         manifoldCompareMode: state.manifoldCompareMode,
@@ -4899,6 +5067,14 @@ function mountDarkmatter(container, options = {}) {
     unmount() {
       state.unmounted = true;
       cancelInFlight();
+      if (amnionCustodyRefreshTimer) {
+        clearTimeout(amnionCustodyRefreshTimer);
+        amnionCustodyRefreshTimer = null;
+      }
+      if (amnionCtrl && typeof amnionCtrl.unmount === 'function') {
+        try { amnionCtrl.unmount(); } catch (_) { /* ignore */ }
+        amnionCtrl = null;
+      }
       if (state.pollTimer) {
         clearInterval(state.pollTimer);
         state.pollTimer = null;

@@ -1,5 +1,9 @@
 # Architecture
 
+## Darkmatter v3.2.0 & `/darkmatter/` Static Publication (`20261205-darkmatter-v32`, `propodus@3712fab7`)
+
+`cloud-app-manifest.json` pins 24 hashed static assets exported verbatim from clean `DecapodLabs/propodus@3712fab74e83602e8fe491449b0f5bfcac2fca2c` (`asset_release: "20261205-darkmatter-v32"`, `source_clean: true`), adding `darkmatter/index.html` (byte-identical to `admin/index.html` and `cloud/admin/index.html`), upgrading `admin/darkmatter-ui.js` and `admin/darkmatter-ui.css` to Darkmatter `3.2.0`, extending `cloud-flow.js` and `admin/admin.js` for `/darkmatter/` org routing and allowlisted `/admin/` OAuth callback return to `/darkmatter/`, and routing post-signup/payment activation (`signup/signup.js`) and signed-in `/cloud/` entry (`pricing.js`) to `/darkmatter/` while keeping all authentication, billing, and repository authorization strictly server-side.
+
 ## Homepage Governance Role & Packaging Architecture Section (`#153`)
 
 `index.html#architecture` (styled by `styles.css?v=20261205-architecture-153`) extends the existing `.section-band.is-paper` operating-model section with three tightly scoped, static presentation elements while preserving all existing hero quickstart commands (`cargo binstall decapod && decapod init`), videos (`#film`, `#two-agents-film`), navigation, footer links, and document IDs:
@@ -198,7 +202,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f1690fdd758e83956bfb2e6017946cb8893c68e77f6ec4102b9d7945c8c34c5d`
+- Repository signal fingerprint: `1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

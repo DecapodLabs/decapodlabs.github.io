@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261204-cloud-manifold-r1";
+  var ASSET_RELEASE = "20261205-darkmatter-v32";
   var CONTRACT_VERSION = 1;
   var SUPPORTED_API_CONTRACT_MAJORS = Object.freeze([1]);
   var CANONICAL_SITE_ORIGIN = "https://decapodlabs.ai";
@@ -86,7 +86,8 @@
       : new URLSearchParams(typeof search === "string" ? search : "");
 
     if (pathname === "/admin" || pathname === "/admin/" || pathname === "/admin/index.html" ||
-        pathname === "/cloud/admin" || pathname === "/cloud/admin/" || pathname === "/cloud/admin/index.html") {
+        pathname === "/cloud/admin" || pathname === "/cloud/admin/" || pathname === "/cloud/admin/index.html" ||
+        pathname === "/darkmatter" || pathname === "/darkmatter/" || pathname === "/darkmatter/index.html") {
       var orgValues = params.getAll("org");
       if (orgValues.length === 0) {
         return { status: "absent", reason: null, org: null, isUuid: false, source: "none", valid: false };
@@ -101,9 +102,11 @@
       return { status: "valid", reason: null, org: queryOrg.slug, isUuid: queryOrg.isUuid, source: "query", valid: true };
     }
 
-    var adminPrefix = pathname.startsWith("/cloud/admin/")
-      ? "/cloud/admin/"
-      : (pathname.startsWith("/admin/") ? "/admin/" : "");
+    var adminPrefix = pathname.startsWith("/darkmatter/")
+      ? "/darkmatter/"
+      : (pathname.startsWith("/cloud/admin/")
+        ? "/cloud/admin/"
+        : (pathname.startsWith("/admin/") ? "/admin/" : ""));
     if (!adminPrefix) {
       return { status: "invalid", reason: "invalid_route", org: null, isUuid: false, source: "none", valid: false };
     }
@@ -145,9 +148,11 @@
   }
 
   function buildAdminBrowserPath(currentPathname, orgSlug) {
-    var basePrefix = typeof currentPathname === "string" && currentPathname.startsWith("/cloud/admin")
-      ? "/cloud/admin/"
-      : "/admin/";
+    var basePrefix = typeof currentPathname === "string" && currentPathname.startsWith("/darkmatter")
+      ? "/darkmatter/"
+      : (typeof currentPathname === "string" && currentPathname.startsWith("/cloud/admin")
+        ? "/cloud/admin/"
+        : "/admin/");
     var parsed = parseOrgSlug(orgSlug);
     if (!parsed) return basePrefix;
     var isSubpathMode = typeof currentPathname === "string" &&
@@ -341,7 +346,8 @@
       "/signup", "/signup/", "/signup/index.html",
       "/pricing", "/pricing/", "/pricing/index.html", "/pricing.html",
       "/cloud", "/cloud/", "/cloud/index.html",
-      "/cloud/admin", "/cloud/admin/", "/cloud/admin/index.html"
+      "/cloud/admin", "/cloud/admin/", "/cloud/admin/index.html",
+      "/darkmatter", "/darkmatter/", "/darkmatter/index.html"
     ]);
     if (!safe) {
       return { status: "rejected", url: null, valid: false };
@@ -1510,7 +1516,8 @@
   if (is404Page && typeof location !== "undefined") {
     var deepParsed = parseAdminRoute(location.pathname || "/", "");
     if (deepParsed && deepParsed.status === "valid" && deepParsed.source === "path" && deepParsed.org) {
-      location.replace("/admin/?org=" + encodeURIComponent(deepParsed.org));
+      var targetBase = (location.pathname || "").startsWith("/darkmatter/") ? "/darkmatter/" : "/admin/";
+      location.replace(targetBase + "?org=" + encodeURIComponent(deepParsed.org));
     }
   }
 })(typeof globalThis !== "undefined" ? globalThis : window);

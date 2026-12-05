@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261204-cloud-manifold-r1', 'manifest asset_release');
+  assert(manifest.asset_release === '20261205-darkmatter-v32', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -36,6 +36,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'signup/signup.js',
     'cloud/admin/index.html',
     'admin/index.html',
+    'darkmatter/index.html',
     'admin/admin.css',
     'admin/admin.js',
     'admin/darkmatter-ui.css',
@@ -65,7 +66,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(!/content="0;\s*url=\/"/i.test(html), `${pricingPath} must not redirect to / when Decapod Cloud is live`);
     assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${pricingPath} must not contain pre-launch placeholders, $550, or V10 references`);
     assert(!/type="range"|pricing-slider/i.test(html), `${pricingPath} must present calm Cloud sign-in without an upfront pricing slider wall`);
-    assert(html.includes('Sign in with GitHub') && html.includes('Connect repositories') && html.includes('/cloud/admin/index.html'), `${pricingPath} must expose Sign in with GitHub, Connect repositories, and Console links`);
+    assert(html.includes('Sign in with GitHub') && html.includes('Connect repositories') && html.includes('/darkmatter/index.html'), `${pricingPath} must expose Sign in with GitHub, Connect repositories, and Darkmatter links`);
     assert(html.includes('Decapod Local') && html.includes('decapod init'), `${pricingPath} must include the Decapod Local open-source CLI option`);
   }
 
@@ -73,15 +74,16 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(signupHtml.includes('repo-multi-input') && signupHtml.includes('Verify repositories'), 'signup/index.html must expose single-screen multi-repository verification');
   assert(signupHtml.includes('Organization capacity and checkout appear once verified.'), 'signup/index.html must gate capacity and checkout behind repository verification');
 
-  for (const adminPath of ['cloud/admin/index.html', 'admin/index.html']) {
+  for (const adminPath of ['darkmatter/index.html', 'cloud/admin/index.html', 'admin/index.html']) {
     const html = await Deno.readTextFile(adminPath);
     assert(
       html.includes('tab-btn-darkmatter') &&
         html.includes('tab-panel-darkmatter') &&
         html.includes('admin-darkmatter-mount') &&
-        html.includes('/admin/darkmatter-ui.css?v=20261204-cloud-manifold-r1') &&
-        html.includes('/admin/darkmatter-ui.js?v=20261204-cloud-manifold-r1'),
-      `${adminPath} must embed the fullscreen Darkmatter v2.1 observatory and versioned darkmatter-ui assets`,
+        html.includes('admin-auth-signup-btn') &&
+        html.includes('/admin/darkmatter-ui.css?v=20261205-darkmatter-v32') &&
+        html.includes('/admin/darkmatter-ui.js?v=20261205-darkmatter-v32'),
+      `${adminPath} must embed the fullscreen Darkmatter v3.2.0 observatory and versioned darkmatter-ui assets`,
     );
     assert(
       html.includes('admin-open-settings-btn') &&
@@ -213,7 +215,8 @@ Deno.test('Zero em-dashes across all published website HTML, JS, CSS, and llms.t
 });
 
 function containsRendererSourceLocator(text: string): boolean {
-  return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#])/i.test(text);
+  const withoutFirstPartyProductUrl = text.replace(/https:\/\/decapodlabs\.ai\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '');
+  return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#])/i.test(withoutFirstPartyProductUrl);
 }
 
 Deno.test('The Cloud renderer name is portable and source locators remain private', async () => {
@@ -221,6 +224,7 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
   assert(containsRendererSourceLocator([syntheticNamespace, 'darkmatter'].join('/')), 'reject repository locator');
   assert(containsRendererSourceLocator([syntheticNamespace, 'Darkmatter'].join('\\/')), 'reject escaped repository locator');
   assert(!containsRendererSourceLocator('Darkmatter'), 'allow the product label');
+  assert(!containsRendererSourceLocator('https://decapodlabs.ai/darkmatter/'), 'allow first-party Darkmatter product route');
   assert(!containsRendererSourceLocator('/admin/darkmatter-ui.js'), 'allow versioned browser assets');
 
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));

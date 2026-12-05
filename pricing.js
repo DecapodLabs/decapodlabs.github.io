@@ -7,7 +7,7 @@
   const flow = typeof DecapodCloudFlow !== "undefined" ? DecapodCloudFlow : null;
   if (!cloudBtn) return;
 
-  const PRICING_ASSET_RELEASE = "20261204-cloud-manifold-r1";
+  const PRICING_ASSET_RELEASE = "20261205-darkmatter-v32";
   const PRICING_META_KEY = "decapod:pricing-meta";
   const ALLOWLISTED_RECOVERY_ERRORS = Object.freeze([
     "stale_quote",
@@ -311,7 +311,7 @@
     if (validatedRepoSlug) {
       setButtonLabel(cloudBtn, navInFlight ? "Continuing…" : (hasSession ? "Verify " + validatedRepoSlug : "Sign in with GitHub"), true);
     } else {
-      setButtonLabel(cloudBtn, navInFlight ? "Continuing…" : (hasSession ? "Open Decapod Cloud Console" : "Sign in with GitHub"), true);
+      setButtonLabel(cloudBtn, navInFlight ? "Continuing…" : (hasSession ? "Open Darkmatter" : "Sign in with GitHub"), true);
     }
 
     if (setupBtn) {
@@ -365,7 +365,7 @@
       activeProfile = profile;
       writePricingMeta(profile);
       if (openExistingConsole && !navInFlight && readExistingSession(profile.projectOrigin)) {
-        location.replace("/cloud/admin/");
+        location.replace("/darkmatter/");
         return profile;
       }
       syncActionButtons();
@@ -410,7 +410,7 @@
             repo: validatedRepoSlug,
             source: "pricing"
           })
-        : (origin + "/cloud/admin/");
+        : (origin + "/darkmatter/");
 
       if (validatedRepoSlug) persistRepoIntent();
 
@@ -424,7 +424,8 @@
       const nonce = flow.randomSecret();
       const challenge = await flow.sha256Base64Url(verifier);
       if (skewBlocked || crossTabMismatch) return;
-      const returnUrl = new URL(destination);
+      const oauthCallbackBase = useSignup ? destination : (origin + "/admin/");
+      const returnUrl = new URL(oauthCallbackBase);
       returnUrl.searchParams.set("login_nonce", nonce);
 
       try {
@@ -441,7 +442,8 @@
             expires: Math.floor(Date.now() / 1000) + 900,
             phase: "pending",
             project: activeProfile.projectOrigin,
-            returnURL: useSignup ? (origin + "/signup/") : (origin + "/cloud/admin/")
+            returnURL: useSignup ? (origin + "/signup/") : (origin + "/admin/"),
+            post_auth_path: useSignup ? "/signup/" : "/darkmatter/"
           }));
         }
       } catch (_) {}

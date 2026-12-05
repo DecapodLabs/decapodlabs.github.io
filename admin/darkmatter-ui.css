@@ -1,4 +1,4 @@
-/* Decapod Cloud Console - Darkmatter v3.1 System Manifold & Observatory Styles. */
+/* Decapod Cloud Console - Darkmatter v3.2.0 System Manifold & Observatory Styles. */
 
 /* ==========================================================================
    Darkmatter v2.1 - Vercel × Palantir Analytical Instrument Design System
@@ -2617,5 +2617,349 @@
   }
   .dm-drawer--manifold {
     width: 100vw;
+  }
+}
+
+/* ==========================================================================
+   Unified Local Workspace Shell + Collapsible Right-Hand Amnion Panel (v3.2)
+   Shares Darkmatter's exact monochrome & empirical tokens in dark & light.
+   ========================================================================== */
+.dm-badge--sky {
+  background: var(--dm-sky-bg);
+  color: var(--dm-sky-fg);
+  border-color: var(--dm-sky-border);
+}
+
+.dm-workspace-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  background: var(--dm-bg);
+}
+
+.dm-workspace-shell > .dm-workspace {
+  flex: 1;
+  min-width: 0;
+}
+
+.dm-amnion-panel {
+  width: 410px;
+  min-width: 380px;
+  max-width: 440px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border-left: 1px solid var(--dm-border);
+  background: var(--dm-surface);
+  color: var(--dm-text);
+  overflow: hidden;
+}
+
+.dm-amnion-head {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--dm-border);
+  background: var(--dm-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dm-amnion-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dm-amnion-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--dm-text);
+}
+
+.dm-amnion-runtime-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dm-amnion-provider-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 7px;
+  border: 1px solid var(--dm-border);
+  background: var(--dm-bg);
+}
+
+.dm-amnion-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dm-amnion-field {
+  width: 100%;
+}
+
+.dm-amnion-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dm-amnion-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dm-amnion-note {
+  font-size: 12px;
+  color: var(--dm-text-secondary);
+  line-height: 1.45;
+}
+
+.dm-amnion-callout {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px solid var(--dm-border);
+  background: var(--dm-surface-elevated);
+  color: var(--dm-text);
+}
+
+.dm-amnion-callout--amber {
+  background: var(--dm-amber-bg);
+  border-color: var(--dm-amber-border);
+  color: var(--dm-amber-fg);
+}
+
+.dm-amnion-callout--rose {
+  background: var(--dm-rose-bg);
+  border-color: var(--dm-rose-border);
+  color: var(--dm-rose-fg);
+}
+
+.dm-amnion-degraded {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--dm-border);
+  background: var(--dm-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dm-amnion-degraded-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dm-text);
+}
+
+.dm-amnion-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dm-amnion-tab {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--dm-border);
+  background: var(--dm-bg);
+  color: var(--dm-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.dm-amnion-tab:hover {
+  background: var(--dm-surface-elevated);
+  border-color: var(--dm-border-strong);
+}
+
+.dm-amnion-tab--active {
+  background: var(--dm-surface-elevated);
+  border-color: var(--dm-border-strong);
+}
+
+.dm-amnion-tab--correlated {
+  border-color: var(--dm-sky-border);
+}
+
+.dm-amnion-tab-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dm-amnion-tab-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dm-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dm-amnion-spine,
+.dm-amnion-decision-card,
+.dm-amnion-new-box,
+.dm-amnion-evidence {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--dm-border);
+  background: var(--dm-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dm-amnion-decision-card {
+  border-color: var(--dm-amber-border);
+  background: var(--dm-surface-elevated);
+}
+
+.dm-amnion-decision-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dm-text);
+}
+
+.dm-amnion-spine-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dm-amnion-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dm-amnion-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dm-amnion-msg {
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--dm-border);
+  background: var(--dm-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dm-amnion-msg--human {
+  background: var(--dm-surface-elevated);
+  border-color: var(--dm-border-strong);
+}
+
+.dm-amnion-msg--streaming {
+  border-color: var(--dm-sky-border);
+}
+
+.dm-amnion-msg-role {
+  font-family: var(--dm-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dm-text-muted);
+}
+
+.dm-amnion-msg-text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--dm-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.dm-amnion-milestones {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dm-amnion-textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--dm-border);
+  background: var(--dm-surface);
+  color: var(--dm-text);
+  font-family: var(--dm-font-sans);
+  font-size: 12.5px;
+  line-height: 1.45;
+  outline: none;
+}
+
+.dm-amnion-textarea:focus {
+  border-color: var(--dm-border-strong);
+}
+
+.dm-amnion-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dm-amnion-composer {
+  padding: 8px 12px;
+  border-top: 1px solid var(--dm-border);
+  background: var(--dm-surface);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dm-amnion-composer-input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+@media (max-width: 980px) {
+  .dm-amnion-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    width: min(100vw, 420px);
+    min-width: 0;
+    box-shadow: var(--dm-shadow);
   }
 }

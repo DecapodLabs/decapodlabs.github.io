@@ -1444,9 +1444,12 @@
         var nonce = flow.randomSecret();
         var challenge = await flow.sha256Base64Url(verifier);
         var origin = siteOrigin();
-        var adminBasePath = (winLocation && typeof winLocation.pathname === "string" && winLocation.pathname.indexOf("/cloud/admin") === 0)
+        var currentPath = (winLocation && typeof winLocation.pathname === "string") ? winLocation.pathname : "/admin/";
+        var isDarkmatterRoute = currentPath.indexOf("/darkmatter") === 0;
+        var adminBasePath = currentPath.indexOf("/cloud/admin") === 0
           ? "/cloud/admin/"
           : "/admin/";
+        var postAuthPath = isDarkmatterRoute ? "/darkmatter/" : adminBasePath;
         var returnTarget = new URL(origin + adminBasePath);
         returnTarget.searchParams.set("login_nonce", nonce);
 
@@ -1461,6 +1464,7 @@
           phase: "pending",
           project: profile.projectOrigin,
           returnURL: origin + adminBasePath,
+          post_auth_path: postAuthPath,
           requested_org: requestedOrgLocator,
           route_mode: routeMode
         };
@@ -1699,8 +1703,12 @@
     function syncUrlForOrg(orgObj) {
       if (!winHistory || typeof winHistory.replaceState !== "function") return;
       var slug = orgObj ? (orgObj.scm_owner_slug || orgObj.cloud_org_id) : null;
+      var curPath = (winLocation && typeof winLocation.pathname === "string") ? winLocation.pathname : "/admin/";
+      var basePrefix = curPath.indexOf("/darkmatter") === 0
+        ? "/darkmatter/"
+        : (curPath.indexOf("/cloud/admin") === 0 ? "/cloud/admin/" : "/admin/");
       var nextPath = flow.buildAdminBrowserPath(
-        routeMode === "path" && slug ? "/admin/" + slug : "/admin/",
+        routeMode === "path" && slug ? basePrefix + slug : basePrefix,
         slug
       );
       winHistory.replaceState(null, "", nextPath);
@@ -4672,7 +4680,10 @@
       var hostileFragment = flow.hasHostileFragmentTokens(rawHash);
 
       var rawRequestedOrg = query.get("org") || "";
-      if (!rawRequestedOrg && currentUrl.pathname.indexOf("/admin/") === 0) {
+      if (!rawRequestedOrg && currentUrl.pathname.indexOf("/darkmatter/") === 0) {
+        rawRequestedOrg = currentUrl.pathname.slice("/darkmatter/".length).split("/")[0] || "";
+        try { rawRequestedOrg = decodeURIComponent(rawRequestedOrg); } catch (_) {}
+      } else if (!rawRequestedOrg && currentUrl.pathname.indexOf("/admin/") === 0) {
         rawRequestedOrg = currentUrl.pathname.slice("/admin/".length).split("/")[0] || "";
         try { rawRequestedOrg = decodeURIComponent(rawRequestedOrg); } catch (_) {}
       }
@@ -4865,6 +4876,12 @@
             stepup_secret: pendingFlow.stepup_secret
           }, reqOpts);
           if (mySessionEpoch !== sessionEpoch) return;
+        }
+        if (pendingFlow.post_auth_path === "/darkmatter/" &&
+            (!winLocation || typeof winLocation.pathname !== "string" || winLocation.pathname.indexOf("/darkmatter") !== 0)) {
+          var dmDest = siteOrigin() + "/darkmatter/" + (requestedOrgLocator ? ("?org=" + encodeURIComponent(requestedOrgLocator)) : "");
+          navigateFn(dmDest);
+          return;
         }
       }
 
