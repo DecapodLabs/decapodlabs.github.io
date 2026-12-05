@@ -25,7 +25,7 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261203-products-ia">
+<link rel="stylesheet" href="styles.css?v=20261205-architecture-153">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
@@ -253,13 +253,13 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <div class="flow-copy">
         <p class="kicker">OPERATING MODEL · OPERATIONALIZED METACOGNITION</p>
         <h2 id="flowHeading">Delegate the work.<br><span>Retain the judgment.</span></h2>
-        <p>You set the outcome and the decisions your team reserves. Your agents discover the relevant code and conventions, claim work in isolated Git worktrees, and make ordinary engineering choices under standing project authority. They call Decapod to examine assumptions against the Constitution, living specs, and relevant project context.</p>
-        <p>Ownership and handoff records let agents work in parallel and reconcile what changes as their work comes together. They investigate failures, repair the work, and verify the current candidate. They bring you a decision when it requires your authority or judgment.</p>
+        <p>Each layer keeps a distinct job. You set the outcome and reserved decisions. Your preferred coding agent reasons and edits in its own runtime. The repository owns specs, decisions, and Git history, CI verifies applicable checks, and Decapod adjudicates supported governed transitions and commit-bound proof.</p>
+        <p>Ownership and handoff records let agents work in parallel inside isolated Git worktrees and reconcile what changes as their work comes together. They investigate failures, repair the work, verify the current candidate, and escalate when a decision requires your authority or judgment.</p>
         <p><strong>Epistemic custody</strong> keeps the original request, recorded decisions and assumptions, and applicable evidence connected across sessions. A returning engineer or a new agent can trace why a constraint matters, see what changed, and find where the evidence ends.</p>
         <a class="text-link" href="https://decapodlabs.ai/decapod/mental-model.html">Explore the architecture →</a>
       </div>
 
-      <div class="flow-diagram" aria-label="You describe the objective to your chosen coding agents. They invoke Decapod for governed execution.">
+      <div class="flow-diagram" aria-label="Operating model: you set the outcome, your coding agents perform work, Decapod governs transitions and proof, and the repository and CI preserve state and checks.">
         <div class="diagram-unit">
           <span class="diagram-symbol" aria-hidden="true">✳</span>
           <div><b>Your idea</b><span class="diagram-sub">Outcome, project constraints, and reserved decisions</span></div>
@@ -267,14 +267,84 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <div class="diagram-arrow" aria-hidden="true">↓</div>
         <div class="diagram-unit">
           <span class="diagram-symbol" aria-hidden="true">⌘</span>
-          <div><b>Your coding agents</b><span class="diagram-sub">Discover, coordinate, repair, verify, and deliver</span></div>
+          <div><b>Your coding agents</b><span class="diagram-sub">Reason, edit, repair, and run in your preferred CLI or IDE</span></div>
         </div>
         <div class="diagram-arrow" aria-hidden="true">↓</div>
         <div class="diagram-unit diagram-hot">
           <img src="assets/mascot.svg" alt="" width="30" height="30">
-          <div><b>Decapod</b><span class="diagram-sub">Intent · Custody · Trajectory · Proof</span></div>
+          <div><b>Decapod kernel</b><span class="diagram-sub">Intent · Custody · Trajectory · Proof</span></div>
+        </div>
+        <div class="diagram-arrow" aria-hidden="true">↓</div>
+        <div class="diagram-unit">
+          <span class="diagram-symbol" aria-hidden="true">⎇</span>
+          <div><b>Repository &amp; CI</b><span class="diagram-sub">Versioned .decapod/ state, Git worktrees, and verification checks</span></div>
         </div>
       </div>
+    </div>
+
+    <div class="arch-modes" aria-labelledby="archModesHeading">
+      <div class="arch-modes-head">
+        <div>
+          <p class="kicker">PACKAGING · ONE KERNEL, TWO INTEGRATION FORMS</p>
+          <h3 id="archModesHeading">Standalone today. Embeddable by design.</h3>
+        </div>
+        <p>Both forms share one Rust kernel and the same four primitives (Intent, Custody, Trajectory, Proof) with zero parallel semantics. Governing state always stays inside your repository.</p>
+      </div>
+
+      <div class="arch-compare-grid">
+        <article class="arch-mode-card">
+          <span class="arch-badge arch-badge-current">Shipped today</span>
+          <h4>Standalone executable (current)</h4>
+          <div class="arch-topology" aria-label="Current flow: coding agent calls standalone decapod binary via CLI, RPC, MCP, or A2A against repository-owned .decapod state and Git">
+            <span class="arch-node">Your agent</span>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <span class="arch-node arch-node-kernel">decapod binary (CLI · RPC · MCP · A2A)</span>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <span class="arch-node arch-node-repo">.decapod/ + Git</span>
+          </div>
+          <p>Today, Decapod runs as an independently installed, daemonless executable (<code>decapod init</code>) invoked over CLI, structured RPC, or optional MCP, A2A, and native bindings. Each invocation returns a governance result and exits cleanly while governing state persists in <code>.decapod/</code>.</p>
+        </article>
+
+        <article class="arch-mode-card arch-mode-intended">
+          <span class="arch-badge arch-badge-intended">Proposed architecture</span>
+          <h4>Native runtime module (intended)</h4>
+          <div class="arch-topology" aria-label="Proposed native flow: agent binary embeds the Decapod Rust kernel in-process against repository-owned .decapod state and Git">
+            <span class="arch-node arch-node-kernel">Agent binary (Decapod kernel in-process)</span>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <span class="arch-node arch-node-repo">.decapod/ + Git</span>
+          </div>
+          <p>In the proposed reference architecture, the same Rust kernel compiles directly into agent binaries as a trusted in-process module, reducing per-turn CLI ceremony while keeping governing state, custody, and proof authority intrinsic to the repository. This native embedding is not yet shipped upstream by third-party agent vendors.</p>
+        </article>
+      </div>
+
+      <p class="arch-proposals">
+        Public architectural proposals:
+        <a href="https://github.com/DecapodLabs/decapod/discussions/1556" target="_blank" rel="noopener noreferrer">Discussion #1556 ↗</a>,
+        <a href="https://github.com/DecapodLabs/decapod/discussions/2205" target="_blank" rel="noopener noreferrer">Discussion #2205 ↗</a>, and
+        <a href="https://github.com/openai/codex/issues/65305" target="_blank" rel="noopener noreferrer">Codex RFC #65305 ↗</a>.
+        These are public engineering proposals, not upstream vendor commitments or endorsements.
+      </p>
+    </div>
+
+    <div class="boundary-grid" aria-label="Operational boundaries and credential separation">
+      <article class="boundary-card">
+        <p class="boundary-kicker">POST-DISPATCH BOUNDARY</p>
+        <h3>Agent coordination, not a human issue tracker</h3>
+        <ul>
+          <li><strong>Live engineering custody:</strong> Decapod TODO and custody records coordinate active agents after work is dispatched, covering ownership, leases, collision avoidance, handoffs, and commit-bound proof custody.</li>
+          <li><strong>External orchestration stays optional:</strong> Decapod is not a human task tracker, issue board, or job scheduler. Keep Jira, Linear, GitHub Issues, or custom dispatchers if you use them; Decapod governs the work once it reaches the repository.</li>
+        </ul>
+      </article>
+
+      <article class="boundary-card">
+        <p class="boundary-kicker">CREDENTIALS &amp; ENFORCEMENT BOUNDARIES</p>
+        <h3>No model credentials. Clear enforcement limits.</h3>
+        <ul>
+          <li><strong>Separated from model execution:</strong> Decapod governs engineering work rather than running models or replacing your coding agent, IDE, or model subscription.</li>
+          <li><strong>No model-provider OAuth tokens:</strong> Local governance runs offline with zero signup and requires no model-provider API keys or OAuth tokens. Optional <a href="#cloud">Decapod Cloud</a> authorization and any explicitly configured SCM or CI credentials stay separate (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</li>
+          <li><strong>Honest enforcement limits:</strong> Repository-native contracts and instruction files guide agent behavior, but do not guarantee universal mandatory interception on their own. Independently mediated boundaries are documented in the <a href="/decapod.html#proof">assurance matrix →</a>.</li>
+        </ul>
+      </article>
     </div>
 
     <div class="work-examples">
@@ -298,7 +368,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       </article>
       <article class="feature-card feature-cream">
         <span class="feature-symbol" aria-hidden="true">⬡</span>
-        <h3>Enforced<br>Boundaries.</h3>
+        <h3>Scoped<br>Boundaries.</h3>
         <p>Isolated branches and Git worktrees give agents room to work independently. Repository policy governs progression through the permitted delivery path.</p>
       </article>
       <article class="feature-card feature-ink">
@@ -309,7 +379,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <article class="feature-card feature-pink">
         <span class="feature-symbol" aria-hidden="true">↗</span>
         <h3>Bring Your<br>Own Agents.</h3>
-        <p>Keep Codex, Claude Code, Cursor, Antigravity, or Pi. Different agents coordinate on one project through one CLI and structured RPC.</p>
+        <p>Keep Codex, Claude Code, Cursor, Antigravity, or Pi. Different agents coordinate on one project through one CLI, structured RPC, and optional MCP or A2A interfaces.</p>
       </article>
     </div>
   </div>
@@ -330,7 +400,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <a class="capability-card capability-featured capability-tasks" href="https://decapodlabs.ai/decapod/quickstart.html">
         <span class="capability-index">01 / TASKS + CUSTODY</span>
         <h3>Tasks with ownership.</h3>
-        <p>Create, claim, prioritize, hand off, and complete work with an explicit owner and recorded outcome.</p>
+        <p>Agent-facing task ownership, leases, collision avoidance, handoff, and recorded outcomes without replacing your external issue tracker.</p>
         <span class="capability-link">Task lifecycle <span aria-hidden="true">→</span></span>
       </a>
       <a class="capability-card capability-featured capability-constitution" href="https://decapodlabs.ai/decapod/concepts/constitution.html">
@@ -402,7 +472,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <a class="capability-card" href="https://decapodlabs.ai/decapod/mental-model.html">
         <span class="capability-index">13 / RUNTIME</span>
         <h3>Local-first. Daemonless.</h3>
-        <p>Decapod runs when an agent calls it, returns structured results, and exits cleanly. Governance state lives beside your repo.</p>
+        <p>Runs locally with no daemon, no signup, and no model-provider OAuth tokens. Each call returns structured results and exits cleanly.</p>
         <span class="capability-link">Mental model <span aria-hidden="true">→</span></span>
       </a>
       <a class="capability-card" href="https://decapodlabs.ai/decapod/concepts/agent-first.html">

@@ -70,6 +70,11 @@
       "id": "cp-01-styles-css",
       "summary": "Add responsive architecture comparison and boundary styles (#153)",
       "input_digest": "sha256:d2db4cf75ad20f537f8f622f47edcad837575e4474377a15ab1c205a92ff9718"
+    },
+    {
+      "id": "cp-02-index-html",
+      "summary": "Clarify project-owned governance and current vs intended native architecture (#153)",
+      "input_digest": "sha256:8967097b42b3a27335944ebc081c24856483c5318603bce78df34748d559be4e"
     }
   ],
   "intents": {
