@@ -80,6 +80,11 @@
       "id": "cp-03-llms-txt",
       "summary": "Align llms.txt with current vs intended native architecture and credential boundaries (#153)",
       "input_digest": "sha256:b5735c4e0df0211becd4e314fc6b93334c8d1b51c2723cf8f9d6f6a1c6893156"
+    },
+    {
+      "id": "cp-04-spec-intent",
+      "summary": "Update INTENT.md living spec for architecture clarity (#153)",
+      "input_digest": "sha256:60cd250f101bcc4704dec5d9f342bcbdbd000e86213c1898422c16929e15dee3"
     }
   ],
   "intents": {

@@ -1,5 +1,12 @@
 # Intent
 
+## Project-Owned Governance & Current vs. Intended Native Architecture (`#153`)
+
+Make Decapod's infrastructure role legible to engineers arriving from an existing coding-agent workflow by integrating concise, scannable architecture clarity directly into the existing homepage (`index.html#architecture`, `styles.css`, `llms.txt`) without creating a new landing page, altering pricing, or adding vendor/logo strips:
+- **Current vs. Intended Native Integration:** Explicitly distinguish today's shipped standalone executable (`decapod init`, daemonless CLI/RPC, optional MCP/A2A/native bindings governing repository-owned `.decapod/` state) from the proposed native reference architecture where the same Rust kernel compiles directly into agent binaries as a trusted in-process module with the same four primitives (`Intent`, `Custody`, `Trajectory`, `Proof`) and zero parallel semantics. Cite `DecapodLabs/decapod` Discussions `#1556` and `#2205` and Codex RFC `#65305` accurately as public engineering proposals, never as shipped upstream vendor integrations or endorsements.
+- **Post-Dispatch Execution Boundary:** Clarify that Decapod TODO and custody records provide agent-facing live engineering coordination (ownership, leases, collision avoidance, handoffs, and commit-bound proof custody) after work is dispatched, not a human task tracker, issue board, or job scheduler. External orchestration (Jira, Linear, GitHub Issues, custom dispatchers) stays optional.
+- **Model Execution, Credentials & Honest Limits:** Clarify that Decapod governs engineering work rather than running models or replacing the developer's agent, IDE, or subscription. Explicitly state that local governance works offline with zero signup and requires no model-provider OAuth tokens, separate optional Decapod Cloud authorization and any explicitly configured SCM/CI authentication, and avoid claiming universal mandatory interception from instruction files alone.
+
 ## Darkmatter v3.1 Cloud Manifold Normalization Fix (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
 
 Publish the updated 23-file `20261204-cloud-entry-scope` Cloud Web bundle built cleanly from merged `DecapodLabs/propodus@9044f2d2f322468eee9271a75f79d8492b5b4fcb` (`propodus#507`, `source_clean: true`, `23/23` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):
