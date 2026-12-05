@@ -90,6 +90,11 @@
       "id": "cp-05-spec-architecture",
       "summary": "Update ARCHITECTURE.md living spec for homepage architecture section (#153)",
       "input_digest": "sha256:e3e26e77d3da4ce3fdd06f770fefe9e144f3b190e83884abda8bc41086a2e020"
+    },
+    {
+      "id": "cp-06-spec-interfaces",
+      "summary": "Update INTERFACES.md living spec for homepage and llms.txt surfaces (#153)",
+      "input_digest": "sha256:9c41dc131976794a62eec29a4f2f523bfb20bbf5982d201d6108d1b4069a87de"
     }
   ],
   "intents": {

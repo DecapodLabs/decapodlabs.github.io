@@ -1,5 +1,10 @@
 # Interfaces
 
+## Homepage Architecture & Agent Index Surfaces (`#153`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261205-architecture-153`)**: Preserves all existing document IDs (`#quickstart`, `#install`, `#film`, `#two-agents-film`, `#architecture`, `#kernel`, `#flowHeading`, `#features`, `#capabilities`, `#swarms`, `#cloud`) and adds `#archModesHeading` inside `#architecture` with semantic heading progression (`h2` -> `h3` -> `h4`), accessible `aria-label` topology descriptions, zero third-party scripts, and responsive breakpoints (`<= 960px` single-column grids, `<= 540px` vertical topology stack).
+- **`GET /llms.txt`**: Summarizes the post-dispatch coordination boundary, current standalone executable vs. proposed native runtime embedding architecture (`#1556`, `#2205`, `#65305`), zero model-provider OAuth token requirement for local governance, and honest enforcement boundaries consistent with `index.html#architecture`.
+
 ## Darkmatter v3.1 Manifold Normalization Interfaces (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
 
 - **`GET /cloud/admin/` & `GET /admin/` (`admin/admin.js`)**: `normalizeCloudManifoldPayload` delegates to `normalizeCloudManifoldPayloadPure` to adapt `manifold.overview.v1` and `manifold.revision_delta.v1` responses from `POST /repo-structural-projection`, preserving active components, full 40-character revision SHAs, delta status/metadata, short-SHA scrubbing, and `spec_citations`/`exported_contracts` lineage forwarding.
