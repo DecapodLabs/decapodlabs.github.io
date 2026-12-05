@@ -95,6 +95,11 @@
       "id": "cp-06-spec-interfaces",
       "summary": "Update INTERFACES.md living spec for homepage and llms.txt surfaces (#153)",
       "input_digest": "sha256:9c41dc131976794a62eec29a4f2f523bfb20bbf5982d201d6108d1b4069a87de"
+    },
+    {
+      "id": "cp-07-spec-validation",
+      "summary": "Update VALIDATION.md living spec with #153 static and visual verification",
+      "input_digest": "sha256:10a99eee578a6373e84f461164e4c7766feb24a9488e0c9818356bc609a4fa47"
     }
   ],
   "intents": {
