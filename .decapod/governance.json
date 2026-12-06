@@ -150,6 +150,11 @@
       "id": "admin-browser-site-projection-README.md",
       "summary": "Refresh Cloud browser publication in README.md",
       "input_digest": "sha256:784934dd29ab449e6d0631be72cc614f0635b840b8030adbd16435d82b230ca3"
+    },
+    {
+      "id": "admin-browser-site-projection-SECURITY.md",
+      "summary": "Refresh Cloud browser publication in SECURITY.md",
+      "input_digest": "sha256:3484920064f221ff05bc6db8f47b1a46ccb2ed107068975920cf0a06db8cc5ec"
     }
   ],
   "intents": {
