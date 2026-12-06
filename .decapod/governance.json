@@ -57,6 +57,14 @@
         "tests/publication_provenance_test.ts",
         "tests/trust_privacy_contract_test.ts"
       ]
+    },
+    {
+      "id": "cp-site-darkmatter-nav-01753",
+      "summary": "Refresh v0.175.3 release-bound entrypoints and spec projections for Darkmatter top-nav button update.",
+      "input_digest": "sha256:8a60d2f6e909693e333be2a25b4615ad7be770c2f820146c5faf2c0a593184e5",
+      "proof_refs": [
+        "scripts/check-site.ts"
+      ]
     }
   ],
   "intents": {
@@ -98,21 +106,21 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Navigation label and link target update across 9 static HTML pages does not alter site architecture or Cloud Web bundle boundaries.",
+          "reason": "Navigation label and link target update plus v0.175.3 entrypoint refresh does not alter site architecture.",
           "reviewed_code_fingerprint": "1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59",
           "spec_material_hash": "a741fbf54885be357e952f30a976353ec26d8f7e4efdbf9a6f8b4f112f810226"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated site-wide .nav-pricing Darkmatter link targeting https://decapodlabs.ai/darkmatter/ across all 9 main site pages.",
+          "reason": "Refreshed v0.175.3 entrypoints and projections for site-wide .nav-pricing Darkmatter link targeting https://decapodlabs.ai/darkmatter/.",
           "reviewed_code_fingerprint": "1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59",
           "spec_material_hash": "1c40d0298afdec035ce0c827871d6163059f954f30e894a2b75d7ca55be91edb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static top-nav link update preserves all security headers, trust disclosures, and zero-third-party-script guarantees.",
+          "reason": "Static top-nav link update and v0.175.3 entrypoint refresh preserve all security and trust guarantees.",
           "reviewed_code_fingerprint": "1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59",
           "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
         }
@@ -125,7 +133,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796532511Z"
+      "updated_at": "1796532608Z"
     },
     "trajectory": {
       "active_boundaries": [
