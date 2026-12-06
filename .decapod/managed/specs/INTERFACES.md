@@ -1,5 +1,9 @@
 # Interfaces
 
+## Top-Navigation `Darkmatter` Pill Link (`code_01m94ts23gwhjgxj`)
+
+- **Site-wide `.nav-pricing` button (`index.html`, `decapod.html`, `products.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`)**: Renders `<a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>` across every marketing, documentation, essay, Clack, and Trust & Privacy page without altering `/cloud/`, `/pricing`, or any `cloud-app-manifest.json` pinned Cloud Web bundle asset.
+
 ## Darkmatter v3.2.0 & `/darkmatter/` Interfaces (`20261205-darkmatter-v32`, `propodus@3712fab7`)
 
 - **`GET /darkmatter/` (`darkmatter/index.html`), `GET /admin/` (`admin/index.html`), `GET /cloud/admin/` (`cloud/admin/index.html`)**: Byte-identical Darkmatter `3.2.0` Cloud entry loading `/admin/darkmatter-ui.css?v=20261205-darkmatter-v32` and `/admin/darkmatter-ui.js?v=20261205-darkmatter-v32`, presenting both `Continue with GitHub` sign-in (`#admin-auth-github`) and `Sign up & connect repositories ->` (`#admin-auth-signup-btn` -> `/signup/`) on the unauthenticated gate, with PKCE callback handoff through `/admin/` straight back into `/darkmatter/`.
@@ -248,7 +252,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59`
+- Repository signal fingerprint: `4e81780356d19cb2ae55acfd0c1622900ed076b828174064c9ee2b90a0e296d0`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,5 +1,11 @@
 # Validation
 
+## Top-Navigation `Darkmatter` Button Verification (`code_01m94ts23gwhjgxj`)
+
+- **Static Source & Provenance Checks:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts` (`8/8` passing, verifying 24-file `cloud-app-manifest.json` SHA-256 provenance, zero U+2014 em-dashes, commercial confidentiality gate, and `/trust/index.html` disclosures).
+- **Exact Site-Wide Link Audit:** Verify `git grep -n 'nav-pricing' -- '*.html'` shows `<a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>` on all 9 pages (`index.html`, `decapod.html`, `products.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`).
+- **Governed Qualification:** Refresh projections via `decapod rpc --op specs.refresh`, checkpoint and commit the exact candidate, pass plain `decapod validate` against `origin/main`, open and merge the PR, and verify live `https://decapodlabs.ai` after GitHub Pages deployment.
+
 ## Architecture Narrative & Visual Verification (`#153`)
 
 - **Static Source & Hygiene Checks:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (verifying 4 documents, 70 local assets, 15 fragment links, JS compilation, and launch evidence controls) and `deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts tests/provenance_projection_72_test.ts` (11/11 passing, including zero U+2014 em-dashes and the commercial confidentiality gate across public assets and living specs).
@@ -219,7 +225,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59`
+- Repository signal fingerprint: `4e81780356d19cb2ae55acfd0c1622900ed076b828174064c9ee2b90a0e296d0`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

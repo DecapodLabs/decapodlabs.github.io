@@ -1,5 +1,7 @@
 # Decapod Labs: Official Website
 
+[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.175.3-dc2626)](https://github.com/DecapodLabs/decapod)
+
 This is the official Decapod Labs website, covering agentic metacognition, the local-first Decapod governance kernel, [Research & Writings](https://decapodlabs.ai/research/), and [Clack for macOS](https://decapodlabs.ai/clack/). It is published from the organization-level GitHub Pages repository:
 
 **https://decapodlabs.ai/**
