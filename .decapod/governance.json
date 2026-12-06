@@ -125,6 +125,11 @@
       "id": "admin-browser-site-projection-.manifest.json",
       "summary": "Refresh Cloud browser publication in .manifest.json",
       "input_digest": "sha256:560ac8b32a0d48498474cc58e7bc411478021f4b0c8b1512a2481f9a921fed75"
+    },
+    {
+      "id": "admin-browser-site-projection-ARCHITECTURE.md",
+      "summary": "Refresh Cloud browser publication in ARCHITECTURE.md",
+      "input_digest": "sha256:b9aa2b837d13a0004cee3577091f5ee78b5110cccdf7b4b27bc7dab862c8e0ee"
     }
   ],
   "intents": {
