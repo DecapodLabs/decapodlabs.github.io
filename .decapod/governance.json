@@ -85,6 +85,11 @@
       "id": "admin-browser-published-8",
       "summary": "Publish the Cloud browser release in metrics/index.html",
       "input_digest": "sha256:2fc8a1a1de23e4071931fd9660ba7d3282222a659b41d9fc3c587be79817ec0f"
+    },
+    {
+      "id": "admin-browser-published-9",
+      "summary": "Publish the Cloud browser release in metrics/metrics.js",
+      "input_digest": "sha256:b9743530b9fe571cb421a8c9c98f3c387a2938bf7f05bb23e64b8cf0e6b889ac"
     }
   ],
   "intents": {
