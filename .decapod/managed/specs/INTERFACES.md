@@ -336,3 +336,7 @@ The bare Cloud entry opens the Console when it recognizes an existing verified b
 ## Cloud Console release cache identity
 
 The accepted Console, Signup, and Metrics artifacts share a distinct browser cache key. The 23-file bundle matches the independently verified source manifest.
+
+## Cloud Console release cache identity
+
+The accepted Console, Signup, and Metrics artifacts share a distinct browser cache key. The 24-file bundle matches the independently verified source manifest.
