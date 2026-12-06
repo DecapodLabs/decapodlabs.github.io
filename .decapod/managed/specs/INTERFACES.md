@@ -258,7 +258,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66`
+- Repository signal fingerprint: `5c548c944c4059142319dfcc2837caf3049025de30981342eae148f939cad33a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -336,3 +336,7 @@ The bare Cloud entry opens the Console when it recognizes an existing verified b
 ## Cloud Console release cache identity
 
 The accepted Console, Signup, and Metrics artifacts share a distinct browser cache key. The 23-file bundle matches the independently verified source manifest.
+
+## Cloud Console release cache identity
+
+The accepted Console, Signup, and Metrics artifacts share a distinct browser cache key. The 24-file bundle matches the independently verified source manifest.

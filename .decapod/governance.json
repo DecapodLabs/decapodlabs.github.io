@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2761fc4a37434bb527f2ed25c040393579fcd43b",
+    "accepted_commit": "77c7319d7bc5b4660dcb019d6010bc0a0d387006",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,34 +31,144 @@
     }
   },
   "change": {
-    "id": "change_01M950EFATCC0TXEWSCQ3Q0AX1",
-    "base_commit": "2761fc4a37434bb527f2ed25c040393579fcd43b",
+    "id": "change_01M95M8DSNBJ73K104RC1JEXSM",
+    "base_commit": "77c7319d7bc5b4660dcb019d6010bc0a0d387006",
     "target_base": "origin/main"
   },
-  "checkpoints": [
-    {
-      "id": "cp-website-cloud-web-526",
-      "summary": "Publish clean Propodus #526 (1a389964) Cloud Web bundle with /darkmatter/ local vs paid Cloud onboarding pane (#186).",
-      "input_digest": "sha256:5ee35f3228286f0eb3571704ccfb1b705496ae731fe1393f1808740c997c3a14",
+  "claims": {
+    "admin-browser-publication-provenance": {
+      "statement": "The public site publishes precisely the verified Cloud browser presentation inventory from the accepted release.",
+      "falsifier": "A public file or release differs from the manifest, changes the inventory, or includes private service material.",
+      "status": "supported",
       "proof_refs": [
-        "cloud-app-manifest.json",
-        "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts"
-      ]
-    },
-    {
-      "id": "cp-website-cloud-web-526-approved",
-      "summary": "Approve plan for Propodus #526 Cloud Web bundle publication (#186).",
-      "input_digest": "sha256:17fc775e1c94e89ba4366150cc56ba95aae944bdc4651da645f91ce8b6319b11",
-      "proof_refs": [
-        "cloud-app-manifest.json",
-        "scripts/check-site.ts",
         "tests/publication_provenance_test.ts"
       ]
     }
+  },
+  "checkpoints": [
+    {
+      "id": "admin-browser-published-1",
+      "summary": "Publish the Cloud browser release in cloud-app-manifest.json",
+      "input_digest": "sha256:94e1acef88514107a5c0877ab44f0bdcf77c46fed930a7a169a70dd4f002ca9d"
+    },
+    {
+      "id": "admin-browser-published-2",
+      "summary": "Publish the Cloud browser release in 404.html",
+      "input_digest": "sha256:8fbaff6045bd3a8e0c7206e2f859f3fad455f73708f81a9d47265aa1187b9e2e"
+    },
+    {
+      "id": "admin-browser-published-3",
+      "summary": "Publish the Cloud browser release in admin/index.html",
+      "input_digest": "sha256:57dee0a700bdfae6693fa5f6a430903938a35625dd162d667baa00d303e0f9dc"
+    },
+    {
+      "id": "admin-browser-published-4",
+      "summary": "Publish the Cloud browser release in cloud-flow.js",
+      "input_digest": "sha256:c71667ff53543cae61827af029776d819862d93d39019396f4f22bae3fc98877"
+    },
+    {
+      "id": "admin-browser-published-5",
+      "summary": "Publish the Cloud browser release in cloud/admin/index.html",
+      "input_digest": "sha256:ba97ac25838474cc517e2dd72b70ba5da0237c8cc1db17e752c9b1948274f15d"
+    },
+    {
+      "id": "admin-browser-published-6",
+      "summary": "Publish the Cloud browser release in cloud/index.html",
+      "input_digest": "sha256:3efdce6356bface5afa340ef1842a8635533613a624e51bf1683086bfe821f15"
+    },
+    {
+      "id": "admin-browser-published-7",
+      "summary": "Publish the Cloud browser release in darkmatter/index.html",
+      "input_digest": "sha256:515804aa6729ad9c6a41a8bcd79154d95f175c7497da1fed8febb18add454172"
+    },
+    {
+      "id": "admin-browser-published-8",
+      "summary": "Publish the Cloud browser release in metrics/index.html",
+      "input_digest": "sha256:feed4d236e4c863b9bf726686491b472c3482d7cfe197c0d1161ae92e5ab6c81"
+    },
+    {
+      "id": "admin-browser-published-9",
+      "summary": "Publish the Cloud browser release in pricing.html",
+      "input_digest": "sha256:75447e74ad9cacd377622f64b046bc66efb9f1c6abacb01a2c15486e9e080348"
+    },
+    {
+      "id": "admin-browser-published-10",
+      "summary": "Publish the Cloud browser release in pricing.js",
+      "input_digest": "sha256:1dfab15e95c254b8c8a0bfcef8a2dec85e0798f4c6508cc6684c7f3325b34c24"
+    },
+    {
+      "id": "admin-browser-published-11",
+      "summary": "Publish the Cloud browser release in pricing/index.html",
+      "input_digest": "sha256:fc43d98b5faae578841aa19b83c8a18419f9705c67cd18c8613f7e1b9589a6fb"
+    },
+    {
+      "id": "admin-browser-published-12",
+      "summary": "Publish the Cloud browser release in signup/index.html",
+      "input_digest": "sha256:53624cdb2cd1417597eebc8684d0508b2dfc7c83dcc4810fbb46ea8f7358470b"
+    },
+    {
+      "id": "admin-browser-site-verification",
+      "summary": "Bind website provenance to the Cloud browser release",
+      "input_digest": "sha256:7755777cd95cef48ec87d52b81667ae424c7d8361af6d056c112f2eb888c2079"
+    },
+    {
+      "id": "cloud-usage-site-interface",
+      "summary": "Document the published Cloud onboarding release identity",
+      "input_digest": "sha256:8a530f1f44fbabce89334bbbb896e44afa03999ff07c726c6ca6fbbce1ad1902"
+    },
+    {
+      "id": "cloud-usage-site-validation",
+      "summary": "Document the published Cloud onboarding release verification",
+      "input_digest": "sha256:3d734f0f5c4a9af7dee9b2966ecb0bac74e631742dd28f2f55394f682826d92f"
+    },
+    {
+      "id": "admin-browser-site-projection-.manifest.json",
+      "summary": "Refresh Cloud browser publication in .manifest.json",
+      "input_digest": "sha256:560ac8b32a0d48498474cc58e7bc411478021f4b0c8b1512a2481f9a921fed75"
+    },
+    {
+      "id": "admin-browser-site-projection-ARCHITECTURE.md",
+      "summary": "Refresh Cloud browser publication in ARCHITECTURE.md",
+      "input_digest": "sha256:b9aa2b837d13a0004cee3577091f5ee78b5110cccdf7b4b27bc7dab862c8e0ee"
+    },
+    {
+      "id": "admin-browser-site-projection-INTENT.md",
+      "summary": "Refresh Cloud browser publication in INTENT.md",
+      "input_digest": "sha256:6cb6327ea28cafaa56a902f1245dc6d15d8c1ad64e9437b5441747050c74582b"
+    },
+    {
+      "id": "admin-browser-site-projection-INTERFACES.md",
+      "summary": "Refresh Cloud browser publication in INTERFACES.md",
+      "input_digest": "sha256:5fe9b11f0ec4b92944dfe50b6453dd8ed25884b6116054bf0bc8dcce00509714"
+    },
+    {
+      "id": "admin-browser-site-projection-OPERATIONS.md",
+      "summary": "Refresh Cloud browser publication in OPERATIONS.md",
+      "input_digest": "sha256:4afe8b1b626153de89633eadf328ce0c93d4d2a2826d952c4e6c527901e0cf40"
+    },
+    {
+      "id": "admin-browser-site-projection-README.md",
+      "summary": "Refresh Cloud browser publication in README.md",
+      "input_digest": "sha256:784934dd29ab449e6d0631be72cc614f0635b840b8030adbd16435d82b230ca3"
+    },
+    {
+      "id": "admin-browser-site-projection-SECURITY.md",
+      "summary": "Refresh Cloud browser publication in SECURITY.md",
+      "input_digest": "sha256:3484920064f221ff05bc6db8f47b1a46ccb2ed107068975920cf0a06db8cc5ec"
+    },
+    {
+      "id": "admin-browser-site-projection-SEMANTICS.md",
+      "summary": "Refresh Cloud browser publication in SEMANTICS.md",
+      "input_digest": "sha256:656aa2d8f0b56127f0afb79f89c9b804be6c56e5fb568065fba44278d39668db"
+    },
+    {
+      "id": "admin-browser-site-projection-VALIDATION.md",
+      "summary": "Refresh Cloud browser publication in VALIDATION.md",
+      "input_digest": "sha256:b2966c780a53ec0a83fd807c77f8729387e1b892facc08f342a0744315d68e84"
+    }
   ],
   "intents": {
-    "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1": {
+    "intent:change_01M95M8DSNBJ73K104RC1JEXSM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -68,14 +178,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
+      "id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs Cloud setup pane (#186)",
-      "refined_intent": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs Cloud setup pane (#186)",
+      "raw_intent": "Publish the cache-distinct Cloud Console release\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
+      "refined_intent": "Publish the cache-distinct Cloud Console release\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -88,88 +198,133 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish clean merged Propodus #526 (1a389964) Cloud Web bundle to decapodlabs.ai/darkmatter/ separating free local Homebrew install + agent prompt from 3-step Paid Cloud setup.",
+      "intent": "Use the existing generated public inventory and the exact accepted release. Keep websites and ports unrelated to this bundle outside the edit.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, contributor entry, Admin paths and every artifact."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Clean Propodus Cloud Web bundle refresh preserves existing static GitHub Pages architecture and manifest provenance.",
-          "reviewed_code_fingerprint": "b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "5c548c944c4059142319dfcc2837caf3049025de30981342eae148f939cad33a",
           "spec_material_hash": "a741fbf54885be357e952f30a976353ec26d8f7e4efdbf9a6f8b4f112f810226"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented Propodus #526 (1a389964) clean Cloud Web bundle publication separating local Homebrew install/agent prompt from 3-step Paid Cloud setup on /darkmatter/ and public Homebrew formula allowlist in publication_provenance_test.ts.",
-          "reviewed_code_fingerprint": "b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66",
-          "spec_material_hash": "8443c5f79f8b2a9bd371f17a188ca24eba3547e9de155ec18adc19cd4d2a1e7e"
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "5c548c944c4059142319dfcc2837caf3049025de30981342eae148f939cad33a",
+          "spec_material_hash": "ed6d7803a403f1b8e451072c4c1bbf8e12ce8550c7e217272d58c863f4361099"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Published Cloud Web bundle preserves zero inline scripts, zero innerHTML, zero third-party telemetry, and private repository locator blocking.",
-          "reviewed_code_fingerprint": "b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "5c548c944c4059142319dfcc2837caf3049025de30981342eae148f939cad33a",
           "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs paid Cloud onboarding pane (#186)",
+      "title": "Publish the cache-distinct Cloud Console release",
       "todo_ids": [
-        "fend_01m950cy86brpcn1"
+        "code_01m95m7w6h62xmga"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796538595Z"
+      "updated_at": "1796559147Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:95b54d6b9bd966cd0edd9a801d787a757f2b1e4d26435eb8dfe7fe9cee96dae5",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:aeb6e1ab28ad86262abb2e7d79b2e17b34d18bf20dfac53f6d10dee19cc7ca05",
+      "checks": [
+        {
+          "name": "exact_release_artifact",
+          "status": "passed"
+        },
+        {
+          "name": "same_public_inventory",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
+            "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
+            "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M95M8E0E4FNWX8QE3HZ6KQXY",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M95M8E0E4FNWX8QE3HZ6KQXY": {
+            "evidence_only": true,
+            "id": "branch_01M95M8E0E4FNWX8QE3HZ6KQXY",
+            "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
+            "steps": [
+              {
+                "action": "implementation",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "The clean accepted upstream release produced 24 independently verified browser files. Their paths exactly match the current website publication inventory."
+                ],
+                "proof_refs": [
+                  "exact_release_artifact",
+                  "same_public_inventory"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The clean accepted upstream release produced 24 independently verified browser files. Their paths exactly match the current website publication inventory."
+      ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
-      "modified_files": [],
+      "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
+      "modified_files": [
+        "cloud-app-manifest.json"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M950EFESTF1WW3N05346YPR2",
+      "run_id": "branch_01M95M8E0E4FNWX8QE3HZ6KQXY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m950cy86brpcn1",
+      "task_id": "code_01m95m7w6h62xmga",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
