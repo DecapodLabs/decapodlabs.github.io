@@ -1,5 +1,11 @@
 # Interfaces
 
+## `/darkmatter/` Local vs Paid Cloud Onboarding Bundle (`20261205-darkmatter-v32`, `propodus@1a389964`, `#186`)
+
+- **`GET /darkmatter/` (`darkmatter/index.html`), `GET /admin/` (`admin/index.html`), `GET /cloud/admin/` (`cloud/admin/index.html`)**: Updated from clean merged Propodus `1a389964dcfd4d621933ed3769cbd092f2313d66` (`#526`) via `portal/build-cloud-web.mjs`. Presents `#admin-auth-setup-pane` cleanly beneath sign-in (`560px` desktop shell) separating **Run it locally (free, account-free)** (`brew install decapodlabs/tap/darkmatter && darkmatter` on Apple Silicon + copyable `initialize decapod in ~/path/to/project` prompt for `⌘J` or any coding agent, noting external CLIs need `decapod` on `PATH`) from **Paid Cloud Setup** (`1) Sign up`, `2) Add repos & users`, `3) Initialize Decapod & connect to Cloud`), while preserving atomic hide-on-auth and zero inline scripts/third-party requests.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261205-darkmatter-v32"`, `source_revision: "1a389964dcfd4d621933ed3769cbd092f2313d66"`, `source_clean: true`, and exact SHA-256 digests for all 24 files.
+- **Commercial Confidentiality & Renderer Locator Gate (`tests/publication_provenance_test.ts`)**: Preserves strict rejection of private repository locators (`<org>/darkmatter`) while explicitly allowing the official public Homebrew tap formula `decapodlabs/tap/darkmatter` alongside `https://decapodlabs.ai/darkmatter`.
+
 ## Top-Navigation `Darkmatter` Pill Link (`code_01m94ts23gwhjgxj`)
 
 - **Site-wide `.nav-pricing` button (`index.html`, `decapod.html`, `products.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`)**: Renders `<a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>` across every marketing, documentation, essay, Clack, and Trust & Privacy page without altering `/cloud/`, `/pricing`, or any `cloud-app-manifest.json` pinned Cloud Web bundle asset.
@@ -252,7 +258,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4e81780356d19cb2ae55acfd0c1622900ed076b828174064c9ee2b90a0e296d0`
+- Repository signal fingerprint: `b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

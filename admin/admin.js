@@ -5711,6 +5711,12 @@
         flow.bindPromptCopy(
           byId("admin-repo-init-copy-btn"), byId("admin-repo-init-code"), byId("admin-repo-init-copy-status")
         );
+        flow.bindPromptCopy(
+          byId("admin-auth-agent-prompt-copy"), byId("admin-auth-agent-prompt"), byId("admin-auth-agent-prompt-status")
+        );
+        flow.bindPromptCopy(
+          byId("admin-auth-install-copy"), byId("admin-auth-install-code"), byId("admin-auth-install-status")
+        );
       }
 
       var openAddUserBtn = byId("admin-open-add-user-btn");

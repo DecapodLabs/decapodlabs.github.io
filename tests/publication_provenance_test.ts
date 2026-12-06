@@ -215,8 +215,10 @@ Deno.test('Zero em-dashes across all published website HTML, JS, CSS, and llms.t
 });
 
 function containsRendererSourceLocator(text: string): boolean {
-  const withoutFirstPartyProductUrl = text.replace(/https:\/\/decapodlabs\.ai\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '');
-  return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#])/i.test(withoutFirstPartyProductUrl);
+  const withoutAllowedPublicRefs = text
+    .replace(/https:\/\/decapodlabs\.ai\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
+    .replace(/\bdecapodlabs\/tap\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '');
+  return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#])/i.test(withoutAllowedPublicRefs);
 }
 
 Deno.test('The Cloud renderer name is portable and source locators remain private', async () => {
@@ -225,6 +227,7 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
   assert(containsRendererSourceLocator([syntheticNamespace, 'Darkmatter'].join('\\/')), 'reject escaped repository locator');
   assert(!containsRendererSourceLocator('Darkmatter'), 'allow the product label');
   assert(!containsRendererSourceLocator('https://decapodlabs.ai/darkmatter/'), 'allow first-party Darkmatter product route');
+  assert(!containsRendererSourceLocator('brew install decapodlabs/tap/darkmatter && darkmatter'), 'allow public Homebrew tap install command');
   assert(!containsRendererSourceLocator('/admin/darkmatter-ui.js'), 'allow versioned browser assets');
 
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
