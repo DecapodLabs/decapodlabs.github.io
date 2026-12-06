@@ -365,7 +365,20 @@ function formatUnit(value, unit) {
   if (u === 'bytes' || u === 'b') return bytes(value);
   if (u === 'milliseconds' || u === 'ms') return raw.format(value) + ' ms';
   if (u === 'cents') return currencyCents(value);
+  if (u === 'mau') return count(value) + ' MAU';
   return count(value) + (unit ? ' ' + unit : '');
+}
+
+function supplierRateText(rate) {
+  const base = currencyCents(rate.monthly_base_cents) + '/mo';
+  if (!isNumber(rate.overage_unit_cents) && rate.metric_class === 'hard_limit') return base + ' (hard cap)';
+  if (!isNumber(rate.overage_unit_cents) || rate.overage_unit_cents < 0 ||
+      !isNumber(rate.overage_unit_size) || rate.overage_unit_size <= 0 || !rate.unit) {
+    return base + ' · Overage rate unavailable';
+  }
+  const nextTier = rate.plan_tier === 'free' && rate.next_tier ? ' on the next tier' : '';
+  return base + ' · ' + currencyCents(rate.overage_unit_cents) + ' per ' +
+    formatUnit(rate.overage_unit_size, rate.unit) + nextTier;
 }
 
 function durationText(seconds) {
@@ -796,7 +809,7 @@ function renderCapacity(surface, result) {
     const remText = isNumber(r.remaining_headroom) ? formatUnit(r.remaining_headroom, r.unit) : 'Unknown';
     const utilText = isNumber(r.utilization_pct) ? raw.format(r.utilization_pct) + '%' : 'Unknown';
     const tierText = (r.plan_tier || 'unknown') + (r.next_tier ? ' -> ' + r.next_tier + ' (' + currencyCents(r.next_tier_base_cents) + '/mo)' : '');
-    const costText = currencyCents(r.monthly_base_cents) + '/mo' + (isNumber(r.overage_unit_cents) ? ' + ' + currencyCents(r.overage_unit_cents) + ' overage' : ' (hard cap)');
+    const costText = supplierRateText(r);
     const freshText = r.observed_at ? stamp.format(new Date(r.observed_at)) + (r.is_stale ? ' (stale)' : '') : 'Unobserved';
     return [
       r.provider + ' · ' + r.scope_kind,

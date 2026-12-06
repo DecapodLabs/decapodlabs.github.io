@@ -225,7 +225,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5c548c944c4059142319dfcc2837caf3049025de30981342eae148f939cad33a`
+- Repository signal fingerprint: `7e845aab50872d1047ca906798baaaf12cff6ba1dc7164f929f92ab981270922`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -293,5 +293,9 @@ Verify the entire digest-bound browser bundle, the Signup entry, both Admin page
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
 
 ## Verify the Cloud Console release identity
+
+Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
+
+## Verify the operator rate browser release
 
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
