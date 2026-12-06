@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ec3455d972ae16cc4fb0e3f149e772595060ad4a",
+    "accepted_commit": "4787840da2174d8c79adfc9477f7205f7faf5e53",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,31 +31,36 @@
     }
   },
   "change": {
-    "id": "change_01M93439GGEG5CHQ26EXP10JTS",
-    "base_commit": "ec3455d972ae16cc4fb0e3f149e772595060ad4a",
+    "id": "change_01M94TT8710M3G9WH99TZD53QA",
+    "base_commit": "4787840da2174d8c79adfc9477f7205f7faf5e53",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-site-darkmatter-v32": {
-      "statement": "decapodlabs.github.io publishes the exact 24-file 20261205-darkmatter-v32 Cloud web bundle built cleanly from propodus@3712fab7 including /darkmatter/index.html with verified SHA-256 provenance and zero confidentiality leaks.",
-      "falsifier": "Any file digest differs from cloud-app-manifest.json, darkmatter/index.html is missing or differs from admin/index.html, scripts/check-site.ts fails, or any confidentiality/em-dash test fails.",
+    "claim-site-darkmatter-nav-button": {
+      "statement": "All 9 main decapodlabs.ai pages render the top-nav .nav-pricing button labeled Darkmatter linking to https://decapodlabs.ai/darkmatter/ without breaking static checks, trust disclosures, or Cloud Web bundle provenance.",
+      "falsifier": "Any main site page still labels the .nav-pricing button Decapod Cloud, points it away from https://decapodlabs.ai/darkmatter/, introduces em-dashes, or fails scripts/check-site.ts or provenance/trust tests.",
       "status": "supported",
       "proof_refs": [
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/publication_provenance_test.ts"
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts",
+        "tests/trust_privacy_contract_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-site-darkmatter-v32",
-      "summary": "Published 24-file Darkmatter v3.2.0 Cloud web bundle at /darkmatter/ from propodus@3712fab7",
-      "input_digest": "sha256:466b6477cea721cd481b9040655436c534319964b9d88b1ab614c6af9ce4cf08"
+      "id": "cp-site-darkmatter-nav",
+      "summary": "Rename decapodlabs.ai top-nav Decapod Cloud button to Darkmatter pointing to https://decapodlabs.ai/darkmatter/ across all 9 main site pages and update living specs.",
+      "input_digest": "sha256:10ce3dd4fe6e05ade02a831be11d73145e2f346c06c84bc6c51bfa5497c96651",
+      "proof_refs": [
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts",
+        "tests/trust_privacy_contract_test.ts"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M93439GGEG5CHQ26EXP10JTS": {
+    "intent:change_01M94TT8710M3G9WH99TZD53QA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -65,14 +70,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M93439GGEG5CHQ26EXP10JTS",
+      "id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Darkmatter v3.2.0 Cloud web bundle at /darkmatter/",
-      "refined_intent": "Publish Darkmatter v3.2.0 Cloud web bundle at /darkmatter/",
+      "raw_intent": "Rename decapodlabs.ai Decapod Cloud top-nav button to Darkmatter pointing to /darkmatter/",
+      "refined_intent": "Rename decapodlabs.ai Decapod Cloud top-nav button to Darkmatter pointing to /darkmatter/",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -85,88 +90,157 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish Darkmatter v3.2.0 Cloud web bundle at /darkmatter/",
+      "intent": "Rename the primary top-nav button across all 9 decapodlabs.ai pages from Decapod Cloud to Darkmatter pointing to https://decapodlabs.ai/darkmatter/.",
       "phases": [],
-      "proof_hooks": [
-        "decapod validate"
-      ],
+      "proof_hooks": [],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 24-file Darkmatter v3.2.0 bundle publication at /darkmatter/ from propodus@3712fab7",
+          "reason": "Navigation label and link target update across 9 static HTML pages does not alter site architecture or Cloud Web bundle boundaries.",
           "reviewed_code_fingerprint": "1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59",
           "spec_material_hash": "a741fbf54885be357e952f30a976353ec26d8f7e4efdbf9a6f8b4f112f810226"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented /darkmatter/, /admin/, /cloud/admin/ byte-identical Darkmatter v3.2.0 routes and cloud-app-manifest.json 20261205-darkmatter-v32",
+          "reason": "Documented updated site-wide .nav-pricing Darkmatter link targeting https://decapodlabs.ai/darkmatter/ across all 9 main site pages.",
           "reviewed_code_fingerprint": "1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59",
-          "spec_material_hash": "fb7c030597a7bb62781d739b1560c66658ef549c71b18fe7df0d510a650385ea"
+          "spec_material_hash": "1c40d0298afdec035ce0c827871d6163059f954f30e894a2b75d7ca55be91edb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static GitHub Pages presentation boundary, zero inline scripts, no-referrer, and confidentiality gates remain unchanged and verified",
+          "reason": "Static top-nav link update preserves all security headers, trust disclosures, and zero-third-party-script guarantees.",
           "reviewed_code_fingerprint": "1784acab74a64a901b99eaa4bdd0bf727c01291568c4b85ccb50cf867bb56e59",
           "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Darkmatter v3.2.0 Cloud web bundle at /darkmatter/",
+      "title": "Rename decapodlabs.ai Decapod Cloud top-nav button to Darkmatter",
       "todo_ids": [
-        "fend_01m9341zrasacwhg"
+        "code_01m94ts23gwhjgxj"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796475136Z"
+      "updated_at": "1796532511Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a87b830f51dff095f6dc413d80ad7a4a24d72bde6c10e786663158f9209484ba",
-      "checks": [],
+      "artifact_hash": "sha256:72bf29df06f1922d761facb053a3e2425eec9088aa13866d32f08366de1ec47d",
+      "checks": [
+        {
+          "name": "publication-provenance-tests",
+          "status": "passed"
+        },
+        {
+          "name": "static-source",
+          "status": "passed"
+        },
+        {
+          "name": "trust-privacy-contract-tests",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M93439GGEG5CHQ26EXP10JTS",
+            "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M93439GGEG5CHQ26EXP10JTS",
+            "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M94TT8BJA4WJ334ZZVFQJA0E",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M94TT8BJA4WJ334ZZVFQJA0E": {
+            "evidence_only": true,
+            "id": "branch_01M94TT8BJA4WJ334ZZVFQJA0E",
+            "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "index.html",
+                  "scripts/check-site.ts",
+                  "index.html",
+                  "decapod.html",
+                  "products.html",
+                  "clack/index.html",
+                  "tbop.html",
+                  "tecr.html",
+                  "teea.html",
+                  "trwa.html",
+                  "trust/index.html",
+                  "All 9 main site pages updated; deno check-site.ts and 8/8 provenance & trust-privacy tests passed."
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "publication-provenance-tests",
+                  "trust-privacy-contract-tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M93439GGEG5CHQ26EXP10JTS",
-      "modified_files": [],
+      "evidence": [
+        "All 9 main site pages updated; deno check-site.ts and 8/8 provenance & trust-privacy tests passed."
+      ],
+      "inspected_files": [
+        "index.html",
+        "scripts/check-site.ts"
+      ],
+      "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
+      "modified_files": [
+        "clack/index.html",
+        "decapod.html",
+        "index.html",
+        "products.html",
+        "tbop.html",
+        "tecr.html",
+        "teea.html",
+        "trust/index.html",
+        "trwa.html"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M93439N25F7XTZ8X3QBDAPZ1",
+      "run_id": "branch_01M94TT8BJA4WJ334ZZVFQJA0E",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m9341zrasacwhg",
+      "task_id": "code_01m94ts23gwhjgxj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

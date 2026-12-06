@@ -1,5 +1,9 @@
 # Interfaces
 
+## Top-Navigation `Darkmatter` Pill Link (`code_01m94ts23gwhjgxj`)
+
+- **Site-wide `.nav-pricing` button (`index.html`, `decapod.html`, `products.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`)**: Renders `<a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>` across every marketing, documentation, essay, Clack, and Trust & Privacy page without altering `/cloud/`, `/pricing`, or any `cloud-app-manifest.json` pinned Cloud Web bundle asset.
+
 ## Darkmatter v3.2.0 & `/darkmatter/` Interfaces (`20261205-darkmatter-v32`, `propodus@3712fab7`)
 
 - **`GET /darkmatter/` (`darkmatter/index.html`), `GET /admin/` (`admin/index.html`), `GET /cloud/admin/` (`cloud/admin/index.html`)**: Byte-identical Darkmatter `3.2.0` Cloud entry loading `/admin/darkmatter-ui.css?v=20261205-darkmatter-v32` and `/admin/darkmatter-ui.js?v=20261205-darkmatter-v32`, presenting both `Continue with GitHub` sign-in (`#admin-auth-github`) and `Sign up & connect repositories ->` (`#admin-auth-signup-btn` -> `/signup/`) on the unauthenticated gate, with PKCE callback handoff through `/admin/` straight back into `/darkmatter/`.

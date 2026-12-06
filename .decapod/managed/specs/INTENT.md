@@ -1,5 +1,9 @@
 # Intent
 
+## Top-Navigation `Darkmatter` Entry (`code_01m94ts23gwhjgxj`)
+
+Rename the primary top-navigation pill button across all 9 main `decapodlabs.ai` pages (`index.html`, `decapod.html`, `products.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`) from `Decapod Cloud` (`https://decapodlabs.ai/cloud/`) to `Darkmatter` pointing directly to `https://decapodlabs.ai/darkmatter/` so visitors enter the unified Darkmatter sign-in and sign-up gate directly from any site page while keeping `/cloud/`, `/pricing`, and the `cloud-app-manifest.json` bundle intact.
+
 ## Darkmatter v3.2.0 Publication at `/darkmatter/` (`20261205-darkmatter-v32`, `propodus@3712fab7`)
 
 Publish the updated 24-file `20261205-darkmatter-v32` Cloud Web bundle built cleanly from merged `DecapodLabs/propodus@3712fab74e83602e8fe491449b0f5bfcac2fca2c` (`propodus#520`, `source_clean: true`, `24/24` SHA-256 verified, zero em-dashes, Commercial Confidentiality gate verified):

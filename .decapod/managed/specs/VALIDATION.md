@@ -1,5 +1,11 @@
 # Validation
 
+## Top-Navigation `Darkmatter` Button Verification (`code_01m94ts23gwhjgxj`)
+
+- **Static Source & Provenance Checks:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts` (`8/8` passing, verifying 24-file `cloud-app-manifest.json` SHA-256 provenance, zero U+2014 em-dashes, commercial confidentiality gate, and `/trust/index.html` disclosures).
+- **Exact Site-Wide Link Audit:** Verify `git grep -n 'nav-pricing' -- '*.html'` shows `<a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>` on all 9 pages (`index.html`, `decapod.html`, `products.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`).
+- **Governed Qualification:** Refresh projections via `decapod rpc --op specs.refresh`, checkpoint and commit the exact candidate, pass plain `decapod validate` against `origin/main`, open and merge the PR, and verify live `https://decapodlabs.ai` after GitHub Pages deployment.
+
 ## Architecture Narrative & Visual Verification (`#153`)
 
 - **Static Source & Hygiene Checks:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (verifying 4 documents, 70 local assets, 15 fragment links, JS compilation, and launch evidence controls) and `deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts tests/provenance_projection_72_test.ts` (11/11 passing, including zero U+2014 em-dashes and the commercial confidentiality gate across public assets and living specs).
