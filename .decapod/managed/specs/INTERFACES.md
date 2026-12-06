@@ -340,3 +340,7 @@ The accepted Console, Signup, and Metrics artifacts share a distinct browser cac
 ## Cloud Console release cache identity
 
 The accepted Console, Signup, and Metrics artifacts share a distinct browser cache key. The 24-file bundle matches the independently verified source manifest.
+
+## Operator rate browser release
+
+The Metrics browser bundle shows the amount with its billing unit where the operator receives an available rate. The exact accepted 24-file release receives a new browser key.

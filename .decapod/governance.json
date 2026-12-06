@@ -115,6 +115,11 @@
       "id": "admin-browser-site-verification",
       "summary": "Bind website provenance to the Cloud browser release",
       "input_digest": "sha256:b9537b64ad8de5e43a71efd5f41625d95c2ef20d617c7c7d2708d2cc291cbd6a"
+    },
+    {
+      "id": "cloud-usage-site-interface",
+      "summary": "Document the published Cloud onboarding release identity",
+      "input_digest": "sha256:1bdd09341ae3d7c90623a679fbfca3861e8615931486d2beed8ab6821a200471"
     }
   ],
   "intents": {
