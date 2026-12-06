@@ -45,6 +45,16 @@
         "scripts/check-site.ts",
         "tests/publication_provenance_test.ts"
       ]
+    },
+    {
+      "id": "cp-website-cloud-web-526-approved",
+      "summary": "Approve plan for Propodus #526 Cloud Web bundle publication (#186).",
+      "input_digest": "sha256:17fc775e1c94e89ba4366150cc56ba95aae944bdc4651da645f91ce8b6319b11",
+      "proof_refs": [
+        "cloud-app-manifest.json",
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -78,7 +88,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs Cloud setup pane (#186)",
+      "intent": "Publish clean merged Propodus #526 (1a389964) Cloud Web bundle to decapodlabs.ai/darkmatter/ separating free local Homebrew install + agent prompt from 3-step Paid Cloud setup.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -107,15 +117,15 @@
           "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs Cloud setup pane (#186)",
+      "title": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs paid Cloud onboarding pane (#186)",
       "todo_ids": [
         "fend_01m950cy86brpcn1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796538449Z"
+      "updated_at": "1796538595Z"
     },
     "trajectory": {
       "active_boundaries": [
