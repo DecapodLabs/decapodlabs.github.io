@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2761fc4a37434bb527f2ed25c040393579fcd43b",
+    "accepted_commit": "77c7319d7bc5b4660dcb019d6010bc0a0d387006",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,34 +31,29 @@
     }
   },
   "change": {
-    "id": "change_01M950EFATCC0TXEWSCQ3Q0AX1",
-    "base_commit": "2761fc4a37434bb527f2ed25c040393579fcd43b",
+    "id": "change_01M95M8DSNBJ73K104RC1JEXSM",
+    "base_commit": "77c7319d7bc5b4660dcb019d6010bc0a0d387006",
     "target_base": "origin/main"
   },
-  "checkpoints": [
-    {
-      "id": "cp-website-cloud-web-526",
-      "summary": "Publish clean Propodus #526 (1a389964) Cloud Web bundle with /darkmatter/ local vs paid Cloud onboarding pane (#186).",
-      "input_digest": "sha256:5ee35f3228286f0eb3571704ccfb1b705496ae731fe1393f1808740c997c3a14",
+  "claims": {
+    "admin-browser-publication-provenance": {
+      "statement": "The public site publishes precisely the verified Cloud browser presentation inventory from the accepted release.",
+      "falsifier": "A public file or release differs from the manifest, changes the inventory, or includes private service material.",
+      "status": "supported",
       "proof_refs": [
-        "cloud-app-manifest.json",
-        "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts"
-      ]
-    },
-    {
-      "id": "cp-website-cloud-web-526-approved",
-      "summary": "Approve plan for Propodus #526 Cloud Web bundle publication (#186).",
-      "input_digest": "sha256:17fc775e1c94e89ba4366150cc56ba95aae944bdc4651da645f91ce8b6319b11",
-      "proof_refs": [
-        "cloud-app-manifest.json",
-        "scripts/check-site.ts",
         "tests/publication_provenance_test.ts"
       ]
     }
+  },
+  "checkpoints": [
+    {
+      "id": "admin-browser-published-1",
+      "summary": "Publish the Cloud browser release in cloud-app-manifest.json",
+      "input_digest": "sha256:94e1acef88514107a5c0877ab44f0bdcf77c46fed930a7a169a70dd4f002ca9d"
+    }
   ],
   "intents": {
-    "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1": {
+    "intent:change_01M95M8DSNBJ73K104RC1JEXSM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -68,14 +63,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
+      "id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs Cloud setup pane (#186)",
-      "refined_intent": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs Cloud setup pane (#186)",
+      "raw_intent": "Publish the cache-distinct Cloud Console release\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
+      "refined_intent": "Publish the cache-distinct Cloud Console release\n\nIngest the exact generated public bundle. Preserve the website and prevent private source, credentials and operations from entering publication.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -88,88 +83,110 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish clean merged Propodus #526 (1a389964) Cloud Web bundle to decapodlabs.ai/darkmatter/ separating free local Homebrew install + agent prompt from 3-step Paid Cloud setup.",
+      "intent": "Use the existing generated public inventory and the exact accepted release. Keep websites and ports unrelated to this bundle outside the edit.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, contributor entry, Admin paths and every artifact."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Clean Propodus Cloud Web bundle refresh preserves existing static GitHub Pages architecture and manifest provenance.",
-          "reviewed_code_fingerprint": "b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66",
-          "spec_material_hash": "a741fbf54885be357e952f30a976353ec26d8f7e4efdbf9a6f8b4f112f810226"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented Propodus #526 (1a389964) clean Cloud Web bundle publication separating local Homebrew install/agent prompt from 3-step Paid Cloud setup on /darkmatter/ and public Homebrew formula allowlist in publication_provenance_test.ts.",
-          "reviewed_code_fingerprint": "b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66",
-          "spec_material_hash": "8443c5f79f8b2a9bd371f17a188ca24eba3547e9de155ec18adc19cd4d2a1e7e"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Published Cloud Web bundle preserves zero inline scripts, zero innerHTML, zero third-party telemetry, and private repository locator blocking.",
-          "reviewed_code_fingerprint": "b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66",
-          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs paid Cloud onboarding pane (#186)",
+      "title": "Publish the cache-distinct Cloud Console release",
       "todo_ids": [
-        "fend_01m950cy86brpcn1"
+        "code_01m95m7w6h62xmga"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796538595Z"
+      "updated_at": "1796559103Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:95b54d6b9bd966cd0edd9a801d787a757f2b1e4d26435eb8dfe7fe9cee96dae5",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:aeb6e1ab28ad86262abb2e7d79b2e17b34d18bf20dfac53f6d10dee19cc7ca05",
+      "checks": [
+        {
+          "name": "exact_release_artifact",
+          "status": "passed"
+        },
+        {
+          "name": "same_public_inventory",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
+            "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
+            "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M95M8E0E4FNWX8QE3HZ6KQXY",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M95M8E0E4FNWX8QE3HZ6KQXY": {
+            "evidence_only": true,
+            "id": "branch_01M95M8E0E4FNWX8QE3HZ6KQXY",
+            "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
+            "steps": [
+              {
+                "action": "implementation",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "The clean accepted upstream release produced 24 independently verified browser files. Their paths exactly match the current website publication inventory."
+                ],
+                "proof_refs": [
+                  "exact_release_artifact",
+                  "same_public_inventory"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The clean accepted upstream release produced 24 independently verified browser files. Their paths exactly match the current website publication inventory."
+      ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
-      "modified_files": [],
+      "intent_id": "intent:change_01M95M8DSNBJ73K104RC1JEXSM",
+      "modified_files": [
+        "cloud-app-manifest.json"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M950EFESTF1WW3N05346YPR2",
+      "run_id": "branch_01M95M8E0E4FNWX8QE3HZ6KQXY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m950cy86brpcn1",
+      "task_id": "code_01m95m7w6h62xmga",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
