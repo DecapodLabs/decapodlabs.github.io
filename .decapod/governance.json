@@ -125,6 +125,11 @@
       "id": "cloud-usage-site-validation",
       "summary": "Document the published Cloud onboarding release verification",
       "input_digest": "sha256:b152ee9b20a389c194fdabfbf67dd6502439b64fd7ca115f2f849776d0bfa65f"
+    },
+    {
+      "id": "admin-browser-site-projection-.manifest.json",
+      "summary": "Refresh Cloud browser publication in .manifest.json",
+      "input_digest": "sha256:37d67558581ccb507e5a80d3d2c21777688ab86214de2dfef07ded92c71edb39"
     }
   ],
   "intents": {
@@ -164,6 +169,29 @@
         "Verify all artifact hashes and publication confidentiality, use the configured website proof, then verify the actual live manifest, contributor entry, Admin paths and every artifact."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "7e845aab50872d1047ca906798baaaf12cff6ba1dc7164f929f92ab981270922",
+          "spec_material_hash": "a741fbf54885be357e952f30a976353ec26d8f7e4efdbf9a6f8b4f112f810226"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "7e845aab50872d1047ca906798baaaf12cff6ba1dc7164f929f92ab981270922",
+          "spec_material_hash": "c744e62109f9b93d354bfa603aa2b6481380ff76f4c5fb2fce07da7048dfc656"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The website still ingests the same public bundle inventory through its existing boundary.",
+          "reviewed_code_fingerprint": "7e845aab50872d1047ca906798baaaf12cff6ba1dc7164f929f92ab981270922",
+          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the versioned operator rate release",
@@ -172,7 +200,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796561537Z"
+      "updated_at": "1796561579Z"
     },
     "trajectory": {
       "active_boundaries": [
