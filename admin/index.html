@@ -73,26 +73,96 @@
     <div class="ds-banner" id="admin-status" role="status" aria-live="polite" hidden></div>
 
     <!-- Unauthenticated Gate -->
-    <section class="ds-card admin-auth-card" id="admin-auth-gate" aria-labelledby="admin-auth-heading">
-      <div class="admin-auth-badge-row">
-        <img class="admin-clack-mark" src="/assets/mascot.png" alt="Decapod mark" width="40" height="40">
-        <span class="ds-badge ds-badge-accent">Darkmatter · Decapod Cloud</span>
-      </div>
-      <h1 class="admin-auth-title" id="admin-auth-heading">Enter Darkmatter</h1>
-      <p class="ds-subtitle">Sign in to open your repositories, or sign up and activate your workspace to get started.</p>
+    <div class="admin-auth-shell" id="admin-auth-gate">
+      <section class="ds-card admin-auth-card" aria-labelledby="admin-auth-heading">
+        <div class="admin-auth-badge-row">
+          <img class="admin-clack-mark" src="/assets/mascot.png" alt="Decapod mark" width="40" height="40">
+          <span class="ds-badge ds-badge-accent">Darkmatter · Decapod Cloud</span>
+        </div>
+        <h1 class="admin-auth-title" id="admin-auth-heading">Enter Darkmatter</h1>
+        <p class="ds-subtitle">Sign in to open your repositories, or sign up and activate your workspace to get started.</p>
 
-      <div class="admin-actions admin-auth-actions">
-        <button type="button" class="ds-btn ds-btn-primary ds-btn-lg" id="admin-auth-github" style="width:100%">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-          Continue with GitHub
-        </button>
-        <a class="ds-btn ds-btn-secondary ds-btn-lg" id="admin-auth-signup-btn" href="/signup/" style="width:100%">Sign up &amp; connect repositories →</a>
-        <button type="button" class="ds-btn ds-btn-secondary" id="admin-auth-google" hidden style="width:100%">Continue with Google</button>
-        <button type="button" class="ds-btn ds-btn-ghost" id="admin-cancel-auth-btn" hidden style="width:100%">Cancel sign-in</button>
-      </div>
-      <p class="ds-hint" id="admin-auth-provider-note" role="status"></p>
-      <p class="admin-auth-footer">New to Darkmatter? <a href="/signup/">Sign up, connect repositories &amp; activate →</a></p>
-    </section>
+        <div class="admin-actions admin-auth-actions">
+          <button type="button" class="ds-btn ds-btn-primary ds-btn-lg" id="admin-auth-github" style="width:100%">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+            Continue with GitHub
+          </button>
+          <a class="ds-btn ds-btn-secondary ds-btn-lg" id="admin-auth-signup-btn" href="/signup/" style="width:100%">Sign up &amp; connect repositories →</a>
+          <button type="button" class="ds-btn ds-btn-secondary" id="admin-auth-google" hidden style="width:100%">Continue with Google</button>
+          <button type="button" class="ds-btn ds-btn-ghost" id="admin-cancel-auth-btn" hidden style="width:100%">Cancel sign-in</button>
+        </div>
+        <p class="ds-hint" id="admin-auth-provider-note" role="status"></p>
+        <p class="admin-auth-footer">New to Darkmatter? <a href="/signup/">Sign up, connect repositories &amp; activate →</a></p>
+      </section>
+
+      <section class="ds-card admin-setup-pane" id="admin-auth-setup-pane" aria-labelledby="admin-setup-heading">
+        <div class="admin-setup-header">
+          <span class="admin-setup-eyebrow" id="admin-setup-heading">Run it locally</span>
+          <span class="admin-setup-kicker">Apple Silicon · Free offline</span>
+        </div>
+
+        <div class="admin-agent-prompt-wrap">
+          <div class="admin-agent-prompt-meta">
+            <span class="admin-agent-prompt-label">1. Terminal: install &amp; launch Darkmatter</span>
+            <span class="admin-prompt-copy-status" id="admin-auth-install-status" role="status" aria-live="polite"></span>
+          </div>
+          <div class="admin-agent-prompt-bar">
+            <span class="admin-agent-prompt-glyph" aria-hidden="true">$</span>
+            <code class="admin-agent-prompt-code" id="admin-auth-install-code">brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>
+            <button type="button" class="admin-prompt-copy-btn" id="admin-auth-install-copy" aria-label="Copy Darkmatter Homebrew install and launch command">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5"></rect><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"></path></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-agent-prompt-wrap">
+          <div class="admin-agent-prompt-meta">
+            <span class="admin-agent-prompt-label">2. Agent prompt: press <kbd class="admin-kbd">⌘</kbd><kbd class="admin-kbd">J</kbd> in Darkmatter (or paste into any coding agent)</span>
+            <span class="admin-prompt-copy-status" id="admin-auth-agent-prompt-status" role="status" aria-live="polite"></span>
+          </div>
+          <div class="admin-agent-prompt-bar">
+            <span class="admin-agent-prompt-glyph" aria-hidden="true">›</span>
+            <code class="admin-agent-prompt-code" id="admin-auth-agent-prompt">initialize decapod in ~/path/to/project</code>
+            <button type="button" class="admin-prompt-copy-btn" id="admin-auth-agent-prompt-copy" aria-label="Copy agent initialization prompt">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5"></rect><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"></path></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <p class="admin-setup-footnote">Replace the path, then continue using your preferred coding agents as normal. External CLI harnesses require <code>decapod</code> on your <code>PATH</code>.</p>
+        </div>
+
+        <div class="admin-cloud-journey">
+          <div class="admin-setup-header">
+            <span class="admin-setup-eyebrow">Paid Cloud Setup</span>
+            <span class="admin-setup-kicker">3 steps</span>
+          </div>
+          <ol class="admin-setup-steps">
+            <li class="admin-setup-step">
+              <span class="admin-setup-num" aria-hidden="true">1</span>
+              <div class="admin-setup-step-body">
+                <strong>Sign up</strong>
+                <span>Create your organization and activate seats at <a href="/signup/">/signup</a>.</span>
+              </div>
+            </li>
+            <li class="admin-setup-step">
+              <span class="admin-setup-num" aria-hidden="true">2</span>
+              <div class="admin-setup-step-body">
+                <strong>Add repos &amp; users</strong>
+                <span>Enroll repositories and assign contributor seats.</span>
+              </div>
+            </li>
+            <li class="admin-setup-step">
+              <span class="admin-setup-num" aria-hidden="true">3</span>
+              <div class="admin-setup-step-body">
+                <strong>Initialize Decapod &amp; connect to Cloud</strong>
+                <span>Run the prompt above and sign in to Cloud to sync shared team custody.</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </div>
 
     <!-- Identity Verification / Quarantine -->
     <section class="ds-card admin-narrow-card" id="admin-identity-panel" hidden>

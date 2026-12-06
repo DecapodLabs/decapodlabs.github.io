@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4787840da2174d8c79adfc9477f7205f7faf5e53",
+    "accepted_commit": "2761fc4a37434bb527f2ed25c040393579fcd43b",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,60 +31,34 @@
     }
   },
   "change": {
-    "id": "change_01M94TT8710M3G9WH99TZD53QA",
-    "base_commit": "4787840da2174d8c79adfc9477f7205f7faf5e53",
+    "id": "change_01M950EFATCC0TXEWSCQ3Q0AX1",
+    "base_commit": "2761fc4a37434bb527f2ed25c040393579fcd43b",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "claim-site-darkmatter-nav-button": {
-      "statement": "All 9 main decapodlabs.ai pages render the top-nav .nav-pricing button labeled Darkmatter linking to https://decapodlabs.ai/darkmatter/ without breaking static checks, trust disclosures, or Cloud Web bundle provenance.",
-      "falsifier": "Any main site page still labels the .nav-pricing button Decapod Cloud, points it away from https://decapodlabs.ai/darkmatter/, introduces em-dashes, or fails scripts/check-site.ts or provenance/trust tests.",
-      "status": "supported",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts",
-        "tests/trust_privacy_contract_test.ts"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "cp-site-darkmatter-nav",
-      "summary": "Rename decapodlabs.ai top-nav Decapod Cloud button to Darkmatter pointing to https://decapodlabs.ai/darkmatter/ across all 9 main site pages and update living specs.",
-      "input_digest": "sha256:10ce3dd4fe6e05ade02a831be11d73145e2f346c06c84bc6c51bfa5497c96651",
+      "id": "cp-website-cloud-web-526",
+      "summary": "Publish clean Propodus #526 (1a389964) Cloud Web bundle with /darkmatter/ local vs paid Cloud onboarding pane (#186).",
+      "input_digest": "sha256:5ee35f3228286f0eb3571704ccfb1b705496ae731fe1393f1808740c997c3a14",
       "proof_refs": [
+        "cloud-app-manifest.json",
         "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts",
-        "tests/trust_privacy_contract_test.ts"
+        "tests/publication_provenance_test.ts"
       ]
     },
     {
-      "id": "cp-site-darkmatter-nav-01753",
-      "summary": "Refresh v0.175.3 release-bound entrypoints and spec projections for Darkmatter top-nav button update.",
-      "input_digest": "sha256:8a60d2f6e909693e333be2a25b4615ad7be770c2f820146c5faf2c0a593184e5",
+      "id": "cp-website-cloud-web-526-approved",
+      "summary": "Approve plan for Propodus #526 Cloud Web bundle publication (#186).",
+      "input_digest": "sha256:17fc775e1c94e89ba4366150cc56ba95aae944bdc4651da645f91ce8b6319b11",
       "proof_refs": [
-        "scripts/check-site.ts"
-      ]
-    },
-    {
-      "id": "cp-site-darkmatter-nav-entrypoints",
-      "summary": "Regenerate v0.175.3 entrypoints (AGENTS.md, CLAUDE.md, GEMINI.md, CODEX.md) and refresh spec projections.",
-      "input_digest": "sha256:3a426fdcbca2b704f01dd772aeef257f1ce0091e46c37b5b6ddce31383ed8a17",
-      "proof_refs": [
-        "scripts/check-site.ts"
-      ]
-    },
-    {
-      "id": "cp-site-darkmatter-nav-clean",
-      "summary": "Remove temporary *.md.bak init backup files and refresh spec projections.",
-      "input_digest": "sha256:aa2d6035ee60fb07e5f784bdb72e6884c9e5d586663563321b154be6b80da35a",
-      "proof_refs": [
-        "scripts/check-site.ts"
+        "cloud-app-manifest.json",
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M94TT8710M3G9WH99TZD53QA": {
+    "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -94,14 +68,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
+      "id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Rename decapodlabs.ai Decapod Cloud top-nav button to Darkmatter pointing to /darkmatter/",
-      "refined_intent": "Rename decapodlabs.ai Decapod Cloud top-nav button to Darkmatter pointing to /darkmatter/",
+      "raw_intent": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs Cloud setup pane (#186)",
+      "refined_intent": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs Cloud setup pane (#186)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -114,157 +88,88 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Rename the primary top-nav button across all 9 decapodlabs.ai pages from Decapod Cloud to Darkmatter pointing to https://decapodlabs.ai/darkmatter/.",
+      "intent": "Publish clean merged Propodus #526 (1a389964) Cloud Web bundle to decapodlabs.ai/darkmatter/ separating free local Homebrew install + agent prompt from 3-step Paid Cloud setup.",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Removing temporary init backup files does not alter site architecture.",
-          "reviewed_code_fingerprint": "4e81780356d19cb2ae55acfd0c1622900ed076b828174064c9ee2b90a0e296d0",
+          "reason": "Clean Propodus Cloud Web bundle refresh preserves existing static GitHub Pages architecture and manifest provenance.",
+          "reviewed_code_fingerprint": "b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66",
           "spec_material_hash": "a741fbf54885be357e952f30a976353ec26d8f7e4efdbf9a6f8b4f112f810226"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Removed temporary init backup files (*.md.bak) and refreshed projections for Darkmatter top-nav button (/darkmatter/).",
-          "reviewed_code_fingerprint": "4e81780356d19cb2ae55acfd0c1622900ed076b828174064c9ee2b90a0e296d0",
-          "spec_material_hash": "1c40d0298afdec035ce0c827871d6163059f954f30e894a2b75d7ca55be91edb"
+          "reason": "Documented Propodus #526 (1a389964) clean Cloud Web bundle publication separating local Homebrew install/agent prompt from 3-step Paid Cloud setup on /darkmatter/ and public Homebrew formula allowlist in publication_provenance_test.ts.",
+          "reviewed_code_fingerprint": "b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66",
+          "spec_material_hash": "8443c5f79f8b2a9bd371f17a188ca24eba3547e9de155ec18adc19cd4d2a1e7e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Removing temporary init backup files preserves all security and trust guarantees.",
-          "reviewed_code_fingerprint": "4e81780356d19cb2ae55acfd0c1622900ed076b828174064c9ee2b90a0e296d0",
+          "reason": "Published Cloud Web bundle preserves zero inline scripts, zero innerHTML, zero third-party telemetry, and private repository locator blocking.",
+          "reviewed_code_fingerprint": "b3cbdbf206babcabe8afe61168e544c4bea4b25973f55998cfeaa59cd9784f66",
           "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Rename decapodlabs.ai Decapod Cloud top-nav button to Darkmatter",
+      "title": "Publish Propodus #526 Cloud Web bundle with /darkmatter/ local vs paid Cloud onboarding pane (#186)",
       "todo_ids": [
-        "code_01m94ts23gwhjgxj"
+        "fend_01m950cy86brpcn1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796533098Z"
+      "updated_at": "1796538595Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:72bf29df06f1922d761facb053a3e2425eec9088aa13866d32f08366de1ec47d",
-      "checks": [
-        {
-          "name": "publication-provenance-tests",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
-          "status": "passed"
-        },
-        {
-          "name": "trust-privacy-contract-tests",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:95b54d6b9bd966cd0edd9a801d787a757f2b1e4d26435eb8dfe7fe9cee96dae5",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
+            "intent_id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
+            "intent_id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M94TT8BJA4WJ334ZZVFQJA0E",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M94TT8BJA4WJ334ZZVFQJA0E": {
-            "evidence_only": true,
-            "id": "branch_01M94TT8BJA4WJ334ZZVFQJA0E",
-            "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "index.html",
-                  "scripts/check-site.ts",
-                  "index.html",
-                  "decapod.html",
-                  "products.html",
-                  "clack/index.html",
-                  "tbop.html",
-                  "tecr.html",
-                  "teea.html",
-                  "trwa.html",
-                  "trust/index.html",
-                  "All 9 main site pages updated; deno check-site.ts and 8/8 provenance & trust-privacy tests passed."
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "publication-provenance-tests",
-                  "trust-privacy-contract-tests"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "All 9 main site pages updated; deno check-site.ts and 8/8 provenance & trust-privacy tests passed."
-      ],
-      "inspected_files": [
-        "index.html",
-        "scripts/check-site.ts"
-      ],
-      "intent_id": "intent:change_01M94TT8710M3G9WH99TZD53QA",
-      "modified_files": [
-        "clack/index.html",
-        "decapod.html",
-        "index.html",
-        "products.html",
-        "tbop.html",
-        "tecr.html",
-        "teea.html",
-        "trust/index.html",
-        "trwa.html"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M950EFATCC0TXEWSCQ3Q0AX1",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M94TT8BJA4WJ334ZZVFQJA0E",
+      "run_id": "branch_01M950EFESTF1WW3N05346YPR2",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m94ts23gwhjgxj",
+      "task_id": "fend_01m950cy86brpcn1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
