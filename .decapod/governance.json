@@ -120,6 +120,11 @@
       "id": "cloud-usage-site-interface",
       "summary": "Document the published Cloud onboarding release identity",
       "input_digest": "sha256:1bdd09341ae3d7c90623a679fbfca3861e8615931486d2beed8ab6821a200471"
+    },
+    {
+      "id": "cloud-usage-site-validation",
+      "summary": "Document the published Cloud onboarding release verification",
+      "input_digest": "sha256:b152ee9b20a389c194fdabfbf67dd6502439b64fd7ca115f2f849776d0bfa65f"
     }
   ],
   "intents": {

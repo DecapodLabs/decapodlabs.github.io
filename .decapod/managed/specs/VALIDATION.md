@@ -295,3 +295,7 @@ Verify the entire digest-bound browser bundle, the Signup entry, both Admin page
 ## Verify the Cloud Console release identity
 
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
+
+## Verify the operator rate browser release
+
+Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
