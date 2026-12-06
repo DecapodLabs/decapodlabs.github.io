@@ -55,6 +55,11 @@
       "id": "admin-browser-published-2",
       "summary": "Publish the Cloud browser release in 404.html",
       "input_digest": "sha256:8fbaff6045bd3a8e0c7206e2f859f3fad455f73708f81a9d47265aa1187b9e2e"
+    },
+    {
+      "id": "admin-browser-published-3",
+      "summary": "Publish the Cloud browser release in admin/index.html",
+      "input_digest": "sha256:57dee0a700bdfae6693fa5f6a430903938a35625dd162d667baa00d303e0f9dc"
     }
   ],
   "intents": {
