@@ -100,6 +100,11 @@
       "id": "admin-browser-published-11",
       "summary": "Publish the Cloud browser release in pricing/index.html",
       "input_digest": "sha256:fc43d98b5faae578841aa19b83c8a18419f9705c67cd18c8613f7e1b9589a6fb"
+    },
+    {
+      "id": "admin-browser-published-12",
+      "summary": "Publish the Cloud browser release in signup/index.html",
+      "input_digest": "sha256:53624cdb2cd1417597eebc8684d0508b2dfc7c83dcc4810fbb46ea8f7358470b"
     }
   ],
   "intents": {
