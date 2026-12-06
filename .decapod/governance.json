@@ -75,6 +75,11 @@
       "id": "admin-browser-published-6",
       "summary": "Publish the Cloud browser release in cloud/index.html",
       "input_digest": "sha256:3efdce6356bface5afa340ef1842a8635533613a624e51bf1683086bfe821f15"
+    },
+    {
+      "id": "admin-browser-published-7",
+      "summary": "Publish the Cloud browser release in darkmatter/index.html",
+      "input_digest": "sha256:515804aa6729ad9c6a41a8bcd79154d95f175c7497da1fed8febb18add454172"
     }
   ],
   "intents": {
