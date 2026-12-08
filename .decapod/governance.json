@@ -51,6 +51,11 @@
       "id": "site-dm-v40-ui-js",
       "summary": "feat(cloud-web): publish Darkmatter v4.0.0 admin/darkmatter-ui.js",
       "input_digest": "sha256:4f2edc52548805bf8a579fe4a2663a050418bbc99b78a0030d42cf8fbc92e760"
+    },
+    {
+      "id": "site-dm-v40-spec-reviews",
+      "summary": "Record explicit living spec reviews for Darkmatter v4.0.0 publication",
+      "input_digest": "sha256:55d431d92c4ec3dca5ef98a844e58f2cf5267af88ce4ecf50ac4d5f04bf6df39"
     }
   ],
   "intents": {
@@ -92,6 +97,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated static publication architecture for Darkmatter v4.0.0 (20261208-darkmatter-v40, 24 SHA-256-verified files).",
+          "reviewed_code_fingerprint": "1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2",
+          "reviewed_diff_fingerprint": "1eb4d31d18450a7ec6de77ba54e6675404a7118e9f729ba9cb0f2a838d7c237b",
+          "spec_material_hash": "f15519c4c4bef8fbc6f08b8a0842153bb981828c502b7baccad467db73a45d21"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated /darkmatter/, /admin/, /cloud/admin/, and /cloud-app-manifest.json contracts for Darkmatter v4.0.0 and cache identity 20261208-darkmatter-v40.",
+          "reviewed_code_fingerprint": "1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2",
+          "reviewed_diff_fingerprint": "1eb4d31d18450a7ec6de77ba54e6675404a7118e9f729ba9cb0f2a838d7c237b",
+          "spec_material_hash": "139a4760837f33413bb47627e5f34ac55264c468e2ecacd099de230e9b9ea310"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reviewed against Darkmatter v4.0.0 publication; static GitHub Pages serving and digest provenance workflow unchanged.",
+          "reviewed_code_fingerprint": "1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2",
+          "reviewed_diff_fingerprint": "1eb4d31d18450a7ec6de77ba54e6675404a7118e9f729ba9cb0f2a838d7c237b",
+          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed against Darkmatter v4.0.0 publication; zero unsafe DOM sinks, zero localStorage/serviceWorker, zero em-dashes, and commercial confidentiality verified by Deno tests.",
+          "reviewed_code_fingerprint": "1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2",
+          "reviewed_diff_fingerprint": "1eb4d31d18450a7ec6de77ba54e6675404a7118e9f729ba9cb0f2a838d7c237b",
+          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish Darkmatter v4.0.0 Cloud web bundle (20261208-darkmatter-v40)",
@@ -100,7 +139,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796719147Z"
+      "updated_at": "1796719228Z"
     },
     "trajectory": {
       "active_boundaries": [
