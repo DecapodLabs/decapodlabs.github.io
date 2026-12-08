@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261205-operator-rate-unit', 'manifest asset_release');
+  assert(manifest.asset_release === '20261208-darkmatter-v40', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -81,9 +81,9 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
         html.includes('tab-panel-darkmatter') &&
         html.includes('admin-darkmatter-mount') &&
         html.includes('admin-auth-signup-btn') &&
-        html.includes('/admin/darkmatter-ui.css?v=20261205-operator-rate-unit') &&
-        html.includes('/admin/darkmatter-ui.js?v=20261205-operator-rate-unit'),
-      `${adminPath} must embed the fullscreen Darkmatter v3.2.0 observatory and versioned darkmatter-ui assets`,
+        html.includes('/admin/darkmatter-ui.css?v=20261208-darkmatter-v40') &&
+        html.includes('/admin/darkmatter-ui.js?v=20261208-darkmatter-v40'),
+      `${adminPath} must embed the fullscreen Darkmatter v4.0.0 observatory and versioned darkmatter-ui assets`,
     );
     assert(
       html.includes('admin-open-settings-btn') &&
@@ -102,6 +102,12 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(html.includes('admin-expansion-modal') && html.includes('+ Add user') && html.includes('+ Add repository'), `${adminPath} must expose inline + Add user and + Add repository modal controls`);
     assert(html.includes('No seats') && html.includes('admin-drop-repo-btn') && html.includes('Drop repository'), `${adminPath} must expose No seats status and Drop repository controls`);
   }
+
+  const dmUiJs = await Deno.readTextFile('admin/darkmatter-ui.js');
+  assert(dmUiJs.includes("const VERSION = '4.0.0';"), 'admin/darkmatter-ui.js must ship Darkmatter v4.0.0');
+  assert(!dmUiJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmUiJs), 'admin/darkmatter-ui.js must contain zero unsafe DOM sinks, storage, or em-dashes');
+  const dmUiCss = await Deno.readTextFile('admin/darkmatter-ui.css');
+  assert(!dmUiCss.includes('\u2014'), 'admin/darkmatter-ui.css must contain zero U+2014 em-dashes');
 
   const metricsHtml = await Deno.readTextFile('metrics/index.html');
   for (const view of ['overview', 'capacity', 'health', 'edge', 'database', 'tenant']) {

@@ -1,5 +1,11 @@
 # Intent
 
+## Darkmatter v4.0.0 Publication at `/darkmatter/` (`20261208-darkmatter-v40`, `propodus@6680f3a6`)
+
+Publish the updated 24-file `20261208-darkmatter-v40` Cloud Web bundle built cleanly from `DecapodLabs/propodus@6680f3a6053dbaa51a8911674d55a7ebea6593bf` (`source_clean: true`, `24/24` SHA-256 verified, zero U+2014 em-dashes, commercial confidentiality gate verified):
+- **Darkmatter v4.0.0 Spatial Engineering Observatory (`admin/darkmatter-ui.js`, `admin/darkmatter-ui.css`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Upgrades the hosted read-only Darkmatter observatory at `https://decapodlabs.ai/darkmatter/` from `3.2.0` to `VERSION = '4.0.0'`, delivering the five spatial Manifold views (`network`, `matrix`, `territory`, `lineage`, `strata`), perspective switching (`accepted`, `emerging`, `proposed`), floating Filter and revision Timeline popovers, the edge relationship inspector, and the calm single-line Organization Horizon bar while preserving Cloud Horizon fan-out, zero-seat selector guards, suppressed local-only Go Pro and Amnion controls, and classic UMD loading.
+- **Distinct Cache Identity & Route Continuity (`cloud-app-manifest.json`, `cloud-flow.js`, `pricing.js`, `404.html`, `cloud/index.html`, `pricing.html`, `pricing/index.html`, `signup/index.html`, `metrics/index.html`):** Stamps `20261208-darkmatter-v40` across every customer-facing entry page and manifest digest so browsers load the exact v4.0.0 bundle coherently while preserving `/admin/` and `/cloud/admin/` compatibility routes and `/darkmatter/` OAuth return handoff.
+
 ## Top-Navigation `Darkmatter` Entry (`code_01m94ts23gwhjgxj`)
 
 Rename the primary top-navigation pill button across all 9 main `decapodlabs.ai` pages (`index.html`, `decapod.html`, `products.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`) from `Decapod Cloud` (`https://decapodlabs.ai/cloud/`) to `Darkmatter` pointing directly to `https://decapodlabs.ai/darkmatter/` so visitors enter the unified Darkmatter sign-in and sign-up gate directly from any site page while keeping `/cloud/`, `/pricing`, and the `cloud-app-manifest.json` bundle intact.
@@ -222,7 +228,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7e845aab50872d1047ca906798baaaf12cff6ba1dc7164f929f92ab981270922`
+- Repository signal fingerprint: `1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
