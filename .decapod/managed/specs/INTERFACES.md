@@ -1,5 +1,11 @@
 # Interfaces
 
+## Darkmatter v4.0.0 Publication Interfaces (`20261208-darkmatter-v40`, `propodus@6680f3a6`)
+
+- **`GET /darkmatter/` (`darkmatter/index.html`), `GET /admin/` (`admin/index.html`), `GET /cloud/admin/` (`cloud/admin/index.html`)**: Byte-identical Darkmatter `4.0.0` Cloud entry loading `/admin/darkmatter-ui.css?v=20261208-darkmatter-v40` and `/admin/darkmatter-ui.js?v=20261208-darkmatter-v40` (`const VERSION = '4.0.0'`, classic frozen UMD `window.Darkmatter` exposing `mount`, `VERSION`, `normalizeSnapshot`, `classifyRepoPosture`). Preserves unified Sign-in and Sign-up + Pay onboarding, local vs paid setup pane, `/darkmatter/` PKCE callback return via `/admin/`, Cloud Horizon fan-out (`__horizon__`), zero-seat selector guards, and suppressed local-only controls.
+- **`GET /cloud-app-manifest.json`**: Reports `version: 1`, `product: "decapod-cloud-web"`, `asset_release: "20261208-darkmatter-v40"`, `source_revision: "6680f3a6053dbaa51a8911674d55a7ebea6593bf"`, `source_clean: true`, and exact SHA-256 digests for all 24 published files verified by `tests/publication_provenance_test.ts`.
+- **`GET /signup/`, `GET /cloud/`, `GET /pricing/`, `GET /pricing.html`, `GET /metrics/`, `GET /404.html`**: Stamp `<meta name="decapod-asset-release" content="20261208-darkmatter-v40">` and matching `?v=20261208-darkmatter-v40` asset query strings (with digest-pinned `/metrics/` assets).
+
 ## `/darkmatter/` Local vs Paid Cloud Onboarding Bundle (`20261205-darkmatter-v32`, `propodus@1a389964`, `#186`)
 
 - **`GET /darkmatter/` (`darkmatter/index.html`), `GET /admin/` (`admin/index.html`), `GET /cloud/admin/` (`cloud/admin/index.html`)**: Updated from clean merged Propodus `1a389964dcfd4d621933ed3769cbd092f2313d66` (`#526`) via `portal/build-cloud-web.mjs`. Presents `#admin-auth-setup-pane` cleanly beneath sign-in (`560px` desktop shell) separating **Run it locally (free, account-free)** (`brew install decapodlabs/tap/darkmatter && darkmatter` on Apple Silicon + copyable `initialize decapod in ~/path/to/project` prompt for `⌘J` or any coding agent, noting external CLIs need `decapod` on `PATH`) from **Paid Cloud Setup** (`1) Sign up`, `2) Add repos & users`, `3) Initialize Decapod & connect to Cloud`), while preserving atomic hide-on-auth and zero inline scripts/third-party requests.
@@ -258,7 +264,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7e845aab50872d1047ca906798baaaf12cff6ba1dc7164f929f92ab981270922`
+- Repository signal fingerprint: `1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
