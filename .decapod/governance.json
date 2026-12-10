@@ -50,6 +50,11 @@
       "id": "published-admin_index_html",
       "summary": "Publish the verified Darkmatter asset admin/index.html",
       "input_digest": "sha256:e6b7d4213589d896e05317ec6a89cd9280e136d12c5506ef7d140b1c49909fa9"
+    },
+    {
+      "id": "published-cloud-flow_js",
+      "summary": "Publish the verified Darkmatter asset cloud-flow.js",
+      "input_digest": "sha256:d9320ba1ba57162543ea4884b8695a29fe36458a53422c315c3e2917fe30557b"
     }
   ],
   "intents": {
