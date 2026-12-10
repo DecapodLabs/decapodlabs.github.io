@@ -1,4 +1,4 @@
-/* Decapod Cloud Console - Darkmatter v4.0.0 System Manifold & Observatory Styles. */
+/* Decapod Cloud Console - Darkmatter v4.3.0 Intrinsic Mineral Manifold & Observatory Styles. */
 
 /* ==========================================================================
    Darkmatter v2.1 - Vercel × Palantir Analytical Instrument Design System
@@ -3977,8 +3977,8 @@
   color: var(--dm-text-secondary);
 }
 
-/* --- Unified GPU-Native 3D Morphogenesis & Contextual Amnion (v4.2.0) --- */
-.dm-root[data-darkmatter-version="4.2.0"] {
+/* --- Intrinsic Mineral Manifold & Contextual Amnion (v4.3.0) --- */
+.dm-root[data-darkmatter-version="4.3.0"] {
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -3986,14 +3986,27 @@
   flex-direction: column;
 }
 
-.dm-root[data-darkmatter-version="4.2.0"] .dm-workspace-shell,
-.dm-root[data-darkmatter-version="4.2.0"] .dm-workspace {
+.dm-root[data-darkmatter-version="4.3.0"] .dm-topbar {
+  height: 40px;
+  padding: 0 12px;
+  background: rgba(10, 12, 18, 0.92);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.dm-root[data-darkmatter-version="4.3.0"][data-theme="light"] .dm-topbar {
+  background: rgba(248, 249, 251, 0.94);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+}
+
+.dm-root[data-darkmatter-version="4.3.0"] .dm-workspace-shell,
+.dm-root[data-darkmatter-version="4.3.0"] .dm-workspace {
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
 }
 
-.dm-root[data-darkmatter-version="4.2.0"] .dm-lens-tab {
+.dm-root[data-darkmatter-version="4.3.0"] .dm-lens-tab {
+  height: 24px;
   padding: 0 8px;
   font-size: 12px;
 }
@@ -4004,13 +4017,295 @@
   height: 100%;
   min-height: 0;
   width: 100%;
-  background: radial-gradient(circle at 38% 36%, rgba(56, 189, 248, 0.06), transparent 54%), var(--dm-bg);
+  background: #06080f;
   color: var(--dm-text);
   overflow: hidden;
+  position: relative;
 }
 
 .dm-root[data-theme="light"] .dm-morph-shell {
-  background: radial-gradient(circle at 38% 36%, rgba(14, 165, 233, 0.07), transparent 54%), #f4f7fb;
+  background: #f4f6f9;
+}
+
+.dm-morph-stage--fullbleed {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.dm-morph-stage--fullbleed .dm-morph-hud-canvas {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Ultra-Quiet Floating Hairline Chrome (>88% pure breathing canvas!) */
+.dm-morph-float-tl {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+.dm-morph-float-tr {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.dm-morph-hairline-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.20);
+  backdrop-filter: blur(14px);
+  gap: 2px;
+}
+
+.dm-root[data-theme="light"] .dm-morph-hairline-seg {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.dm-morph-hairline-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.78);
+  font-family: var(--dm-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.dm-morph-hairline-btn:hover {
+  color: #f8fafc;
+}
+
+.dm-morph-hairline-btn.is-active {
+  background: rgba(226, 232, 240, 0.14);
+  color: #f8fafc;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.24) inset;
+}
+
+.dm-root[data-theme="light"] .dm-morph-hairline-btn {
+  color: #475569;
+}
+
+.dm-root[data-theme="light"] .dm-morph-hairline-btn:hover {
+  color: #0f172a;
+}
+
+.dm-root[data-theme="light"] .dm-morph-hairline-btn.is-active {
+  background: #0f172a;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.dm-morph-hairline-pill {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.20);
+  background: rgba(9, 13, 22, 0.72);
+  backdrop-filter: blur(14px);
+  color: rgba(226, 232, 240, 0.86);
+  font-family: var(--dm-font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.dm-morph-hairline-pill:hover,
+.dm-morph-hairline-pill.is-active {
+  border-color: rgba(125, 211, 252, 0.45);
+  background: rgba(14, 24, 42, 0.88);
+  color: #f0f9ff;
+}
+
+.dm-root[data-theme="light"] .dm-morph-hairline-pill {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #334155;
+}
+
+.dm-root[data-theme="light"] .dm-morph-hairline-pill:hover,
+.dm-root[data-theme="light"] .dm-morph-hairline-pill.is-active {
+  background: #ffffff;
+  border-color: #0284c7;
+  color: #0369a1;
+}
+
+.dm-morph-engine-pill,
+.dm-morph-scale-pill {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(9, 13, 22, 0.64);
+  backdrop-filter: blur(12px);
+  color: rgba(148, 163, 184, 0.92);
+  font-family: var(--dm-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.dm-root[data-theme="light"] .dm-morph-engine-pill,
+.dm-root[data-theme="light"] .dm-morph-scale-pill {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #475569;
+}
+
+.dm-morph-fallback-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.30);
+  background: rgba(245, 158, 11, 0.10);
+  backdrop-filter: blur(12px);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 500;
+  max-width: 440px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dm-root[data-theme="light"] .dm-morph-fallback-chip {
+  background: rgba(254, 243, 199, 0.92);
+  border-color: rgba(217, 119, 6, 0.32);
+  color: #92400e;
+}
+
+.dm-morph-instruments-popover {
+  position: absolute;
+  top: 38px;
+  right: 0;
+  width: 348px;
+  max-width: calc(100vw - 28px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(10, 15, 26, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.54);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 25;
+}
+
+.dm-root[data-theme="light"] .dm-morph-instruments-popover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.15);
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.14);
+}
+
+.dm-morph-float-bottom {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.dm-morph-bottom-grp,
+.dm-morph-float-bottom .dm-morph-tl-group,
+.dm-morph-float-bottom .dm-morph-cov-group {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  backdrop-filter: blur(14px);
+}
+
+.dm-morph-float-bottom .dm-morph-cov-group {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.dm-root[data-theme="light"] .dm-morph-bottom-grp,
+.dm-root[data-theme="light"] .dm-morph-float-bottom .dm-morph-tl-group {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.dm-morph-inspector--floating {
+  position: absolute;
+  top: 54px;
+  right: 14px;
+  bottom: 58px;
+  width: 332px;
+  max-width: calc(100vw - 28px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+  z-index: 16;
+}
+
+.dm-root[data-theme="light"] .dm-morph-inspector--floating {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+}
+
+.dm-morph-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--dm-border);
+  padding-right: 6px;
+}
+
+.dm-morph-inspector-head .dm-morph-tabs {
+  flex: 1 1 auto;
+  border-bottom: 0;
+}
+
+.dm-morph-structure--mineral {
+  padding-top: 58px;
+  padding-bottom: 66px;
+}
+
+.dm-amnion-history-note {
+  padding-top: 6px;
+  border-top: 1px dashed var(--dm-border);
 }
 
 .dm-morph-toolbar {

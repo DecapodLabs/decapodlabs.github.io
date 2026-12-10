@@ -225,7 +225,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03`
+- Repository signal fingerprint: `cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -300,6 +300,6 @@ Verify the entire digest-bound browser bundle, the Signup entry, both Admin page
 
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
 
-## Darkmatter inbox availability
+## Darkmatter v4.3.0 Intrinsic Mineral Manifold publication (20261210-darkmatter-v43-mineral)
 
-The public manifest and provenance test bind all 24 browser artifacts to the accepted source. Live readback verifies the static bytes and the delivered HTML with the existing host-added metadata.
+The public manifest (`cloud-app-manifest.json`) and `tests/publication_provenance_test.ts` bind all 24 browser artifacts to `eb0a295ab869af4dd39d23b993abff31c3844bff` under `asset_release: 20261210-darkmatter-v43-mineral`, confirming exact SHA-256 digests, `VERSION = '4.3.0'`, zero em-dashes, zero unsafe DOM sinks, and commercial confidentiality across website assets and living specs. Live readback verifies the static bytes and delivered HTML after GitHub Pages deployment succeeds.

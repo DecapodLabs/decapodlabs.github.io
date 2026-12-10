@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261210-darkmatter-v42-availability', 'manifest asset_release');
+  assert(manifest.asset_release === '20261210-darkmatter-v43-mineral', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -81,9 +81,9 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
         html.includes('tab-panel-darkmatter') &&
         html.includes('admin-darkmatter-mount') &&
         html.includes('admin-auth-signup-btn') &&
-        html.includes('/admin/darkmatter-ui.css?v=20261210-darkmatter-v42-availability') &&
-        html.includes('/admin/darkmatter-ui.js?v=20261210-darkmatter-v42-availability'),
-      `${adminPath} must embed the fullscreen Darkmatter v4.2.0 observatory and versioned darkmatter-ui assets`,
+        html.includes('/admin/darkmatter-ui.css?v=20261210-darkmatter-v43-mineral') &&
+        html.includes('/admin/darkmatter-ui.js?v=20261210-darkmatter-v43-mineral'),
+      `${adminPath} must embed the fullscreen Darkmatter v4.3.0 observatory and versioned darkmatter-ui assets`,
     );
     assert(
       html.includes('admin-open-settings-btn') &&
@@ -104,7 +104,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   }
 
   const dmUiJs = await Deno.readTextFile('admin/darkmatter-ui.js');
-  assert(dmUiJs.includes("const VERSION = '4.2.0';"), 'admin/darkmatter-ui.js must ship Darkmatter v4.2.0');
+  assert(dmUiJs.includes("const VERSION = '4.3.0';"), 'admin/darkmatter-ui.js must ship Darkmatter v4.3.0');
   assert(dmUiJs.includes("const PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1';"), 'admin/darkmatter-ui.js must export darkmatter.presentation.v1');
   assert(!dmUiJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmUiJs), 'admin/darkmatter-ui.js must contain zero unsafe DOM sinks, storage, or em-dashes');
   const dmUiCss = await Deno.readTextFile('admin/darkmatter-ui.css');
