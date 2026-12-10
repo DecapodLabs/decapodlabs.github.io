@@ -299,3 +299,7 @@ Verify the entire digest-bound browser bundle, the Signup entry, both Admin page
 ## Verify the operator rate browser release
 
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
+
+## Darkmatter inbox availability
+
+The public manifest and provenance test bind all 24 browser artifacts to the accepted source. Live readback verifies the static bytes and the delivered HTML with the existing host-added metadata.

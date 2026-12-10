@@ -115,6 +115,11 @@
       "id": "darkmatter-availability-spec-INTERFACES",
       "summary": "Document the Darkmatter availability release in INTERFACES",
       "input_digest": "sha256:a20c02eb3973a4fd632a4c9d33e739d2589c9f36a148f702075f0d4846c60673"
+    },
+    {
+      "id": "darkmatter-availability-spec-VALIDATION",
+      "summary": "Document the Darkmatter availability release in VALIDATION",
+      "input_digest": "sha256:3f7514b51717838813824908b3861a4d8c698bce88dcf06a704dcf3d2748256f"
     }
   ],
   "intents": {
