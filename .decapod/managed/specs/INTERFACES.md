@@ -264,7 +264,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2`
+- Repository signal fingerprint: `c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -350,3 +350,7 @@ The accepted Console, Signup, and Metrics artifacts share a distinct browser cac
 ## Operator rate browser release
 
 The Metrics browser bundle shows the amount with its billing unit where the operator receives an available rate. The exact accepted 24-file release receives a new browser key.
+
+## Unified hosted Darkmatter v4.2 browser publication interface
+
+The 24-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261210-darkmatter-v42-unified` across `/darkmatter/`, `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing/`, `/signup/`, `/metrics/`, and `/404.html`. `admin/darkmatter-ui.js` exports `VERSION = '4.2.0'`, `PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1'`, `buildRuntimeCapabilities`, `cloudSnapshotToScene`, `createSubjectRef`, and `mount`, preserving zero unsafe DOM sinks, zero em-dashes, and explicit `unavailable_in_hosted_cloud` boundaries.
