@@ -85,6 +85,11 @@
       "id": "published-pricing_js",
       "summary": "Publish the verified Darkmatter asset pricing.js",
       "input_digest": "sha256:c49247e86ce80a547ae16ca6ae4e6983f240838f48d6a5a4477a2c0be9481ba3"
+    },
+    {
+      "id": "published-pricing_index_html",
+      "summary": "Publish the verified Darkmatter asset pricing/index.html",
+      "input_digest": "sha256:20ac3f6ab1c64b292b64b5fb6e311df5df95574fade5a9ea03373f7ab129252b"
     }
   ],
   "intents": {
