@@ -160,6 +160,11 @@
       "id": "darkmatter-availability-projection-SEMANTICS.md",
       "summary": "Refresh publication evidence in SEMANTICS.md",
       "input_digest": "sha256:7a1e084c70a1cae001682f380795e3ffabf8069f97e2ab82901a923502bc9d3b"
+    },
+    {
+      "id": "darkmatter-availability-projection-VALIDATION.md",
+      "summary": "Refresh publication evidence in VALIDATION.md",
+      "input_digest": "sha256:b4ab74a973eff28d0b629633097da9872e78a6a0305d053988cae5726b8d149a"
     }
   ],
   "intents": {
