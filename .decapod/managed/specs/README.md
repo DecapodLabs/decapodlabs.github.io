@@ -8,7 +8,7 @@ INTENT describes the current public contract; ARCHITECTURE and INTERFACES descri
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 26 across `.github/` (1), `README.md/` (1), `admin/` (2), `cloud-flow.js/` (1), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `signup/` (1), `tests/` (5)
+- Tracked significant codebase files: 27 across `.github/` (1), `README.md/` (1), `admin/` (3), `cloud-flow.js/` (1), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `signup/` (1), `tests/` (5)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -16,7 +16,7 @@ INTENT describes the current public contract; ARCHITECTURE and INTERFACES descri
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (3 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
