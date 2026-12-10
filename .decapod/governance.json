@@ -35,6 +35,16 @@
     "base_commit": "ddbaba8245eaee5ef2663fcdd1cbf429069a97ed",
     "target_base": "origin/main"
   },
+  "claims": {
+    "exact-darkmatter-availability-assets": {
+      "statement": "The website carries one exact, cache-versioned Darkmatter artifact set for this accepted release.",
+      "falsifier": "Any expected browser file, route reference or provenance digest differs from the verified source package.",
+      "status": "supported",
+      "proof_refs": [
+        "Deno publication provenance and exact duplicate 24-file asset verification"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "published-404_html",
@@ -165,6 +175,11 @@
       "id": "darkmatter-availability-projection-VALIDATION.md",
       "summary": "Refresh publication evidence in VALIDATION.md",
       "input_digest": "sha256:b4ab74a973eff28d0b629633097da9872e78a6a0305d053988cae5726b8d149a"
+    },
+    {
+      "id": "darkmatter-availability-evidence",
+      "summary": "Record exact Darkmatter website publication evidence",
+      "input_digest": "sha256:e63083c87045b09493dede2adaf21927c4ad355a43f0deb00348d52184207057"
     }
   ],
   "intents": {
@@ -217,6 +232,40 @@
         "Verify the exact source package and website provenance, run the native gate, and independently check all 24 public files after the Pages deployment."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Document the accepted release and the distinction between returned data and inbox availability.",
+          "reviewed_code_fingerprint": "f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03",
+          "reviewed_diff_fingerprint": "940bb2c5e07780ebf0dd13a0e49284eab38fd5ae29a3b0e741397ae7f73e60b4",
+          "spec_material_hash": "aea31af7f3adb83ddb77e2ff149f669b9af3a3aa5aa44a54d507ea571a940260"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Document the accepted release and the distinction between returned data and inbox availability.",
+          "reviewed_code_fingerprint": "f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03",
+          "reviewed_diff_fingerprint": "940bb2c5e07780ebf0dd13a0e49284eab38fd5ae29a3b0e741397ae7f73e60b4",
+          "spec_material_hash": "a7e9aa436de62b595e076277642603c0916f54d8d3f9c396678a537562f5ddd7"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The published assets use the existing authentication, visibility and Pages delivery contract.",
+          "reviewed_code_fingerprint": "f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03",
+          "reviewed_diff_fingerprint": "940bb2c5e07780ebf0dd13a0e49284eab38fd5ae29a3b0e741397ae7f73e60b4",
+          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The published assets use the existing authentication, visibility and Pages delivery contract.",
+          "reviewed_code_fingerprint": "f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03",
+          "reviewed_diff_fingerprint": "940bb2c5e07780ebf0dd13a0e49284eab38fd5ae29a3b0e741397ae7f73e60b4",
+          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the verified Darkmatter availability bundle",
@@ -225,7 +274,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796881169Z"
+      "updated_at": "1796881212Z"
     },
     "trajectory": {
       "active_boundaries": [
