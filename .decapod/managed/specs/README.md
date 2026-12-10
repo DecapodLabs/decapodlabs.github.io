@@ -16,7 +16,7 @@ INTENT describes the current public contract; ARCHITECTURE and INTERFACES descri
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2`
+- Repository signal fingerprint: `c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
