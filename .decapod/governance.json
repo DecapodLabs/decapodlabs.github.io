@@ -140,6 +140,11 @@
       "id": "ckpt-site-v43-19",
       "summary": "Update metrics/index.html for 20261210-darkmatter-v43-mineral",
       "input_digest": "sha256:915be9de6c771470529b487000da23917b774f63cd11c0dcb9489d154ac61669"
+    },
+    {
+      "id": "ckpt-site-v43-20",
+      "summary": "Update pricing.html for 20261210-darkmatter-v43-mineral",
+      "input_digest": "sha256:3ef15946975a61a7c3889c294ca8e08f743405db01bcb52e02b1e87413358d02"
     }
   ],
   "intents": {
