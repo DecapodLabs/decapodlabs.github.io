@@ -206,7 +206,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493`
+- Repository signal fingerprint: `f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -301,3 +301,7 @@ The published signup bundle includes contributor proof review in the ready repos
 - `admin/darkmatter-ui.js` (`VERSION = '4.2.0'`) and `admin/darkmatter-ui.css` deliver the zero-dependency WebGL2 (`GLSL ES 3.00`) 3D Morphogenesis renderer, deterministic 2D Canvas fallback, `cloudSnapshotToScene` adapter, and docked Hosted Contextual Amnion drawer anchored to universal typed `SubjectRef`.
 - `admin/admin.js`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, and `admin/admin.css` wire abort-safe supervisory Re-entry probing and governance consent bridges while rendering the four-stage morphogenesis preview on unauthenticated entry.
 - `cloud-app-manifest.json` binds all 24 published portal assets to SHA-256 digests under `20261210-darkmatter-v42-unified` with `source_clean: true` and `tests/publication_provenance_test.ts` verifies every digest, contract marker, and confidentiality rule.
+
+## Darkmatter inbox availability
+
+The website serves the release-versioned, digest-bound Darkmatter package. Its governance inbox reports availability independently of returned decisions.

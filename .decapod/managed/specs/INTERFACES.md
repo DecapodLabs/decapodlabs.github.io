@@ -264,7 +264,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493`
+- Repository signal fingerprint: `f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -354,3 +354,7 @@ The Metrics browser bundle shows the amount with its billing unit where the oper
 ## Unified hosted Darkmatter v4.2 browser publication interface
 
 The 24-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261210-darkmatter-v42-unified` across `/darkmatter/`, `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing/`, `/signup/`, `/metrics/`, and `/404.html`. `admin/darkmatter-ui.js` exports `VERSION = '4.2.0'`, `PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1'`, `buildRuntimeCapabilities`, `cloudSnapshotToScene`, `createSubjectRef`, and `mount`, preserving zero unsafe DOM sinks, zero em-dashes, and explicit `unavailable_in_hosted_cloud` boundaries.
+
+## Darkmatter inbox availability
+
+Darkmatter retains the existing public URLs, scoped account controls and refresh behavior. Partial decision observations carry a visible availability status.
