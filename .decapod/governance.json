@@ -105,6 +105,11 @@
       "id": "darkmatter-availability-provenance-test",
       "summary": "Verify the Darkmatter availability release identity",
       "input_digest": "sha256:482f29ed2160ebb73b185f62a82d1e0edb733fafaef84bc12ad5a3c4e49a6edd"
+    },
+    {
+      "id": "darkmatter-availability-spec-ARCHITECTURE",
+      "summary": "Document the Darkmatter availability release in ARCHITECTURE",
+      "input_digest": "sha256:efe4881bd6b021a3f4228c99b842fcef05b7c92e3740c776a6fa29f263967659"
     }
   ],
   "intents": {
