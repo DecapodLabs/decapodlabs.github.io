@@ -145,6 +145,11 @@
       "id": "darkmatter-availability-projection-OPERATIONS.md",
       "summary": "Refresh publication evidence in OPERATIONS.md",
       "input_digest": "sha256:df1f865778d8e88ac943e1ff3f45c9f8eca394696595f49ca6d636f71f816533"
+    },
+    {
+      "id": "darkmatter-availability-projection-README.md",
+      "summary": "Refresh publication evidence in README.md",
+      "input_digest": "sha256:defc5aa9e8623173af2b4fb830d3910a3c68228f0b73513143851484dee48efb"
     }
   ],
   "intents": {
