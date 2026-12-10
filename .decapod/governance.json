@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2f5d5187f5975eb24566936fb4329a3058ce570b",
+    "accepted_commit": "87cecb7822b1ae963cb02419562bc67c0ba3ff45",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,41 +31,33 @@
     }
   },
   "change": {
-    "id": "change_01M9G29NEKDPP3CH4DQTHSYFPX",
-    "base_commit": "2f5d5187f5975eb24566936fb4329a3058ce570b",
+    "id": "change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+    "base_commit": "87cecb7822b1ae963cb02419562bc67c0ba3ff45",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-darkmatter-v44-superstructure": {
-      "statement": "All 25 published Cloud web artifacts in cloud-app-manifest.json match their exact SHA-256 digests built from validated Propodus 207d2de9432c8201a608bfde6078b897844b923a under asset_release 20261210-darkmatter-v44-superstructure with VERSION 4.4.0, darkmatter-cloud-parity.js loaded, zero unsafe DOM sinks or em-dashes, and zero commercial confidentiality violations.",
-      "falsifier": "Any manifest SHA-256 mismatch, missing admin/darkmatter-cloud-parity.js entry, wrong asset_release or VERSION, unsafe DOM sink, em-dash, confidentiality violation, or Deno provenance/check-site failure.",
-      "status": "supported",
+    "claim:evolving-context-132": {
+      "statement": "decapod.html#evolving-context and llms.txt explain Decapod's cross-task evolving context graph through a real, released Decapod v0.183.0 CLI/RPC 3-agent example (Agent A records source-bound knowledge, Agent B retrieves and supersedes it, Agent C receives only applicable active guidance while superseded history remains inspectable), explicitly separate shared knowledge from isolated task custody, distinguish advisory links from obligations, accepted decisions, effects, and commit-bound proof, mark local verified vs not demonstrated/planned Cloud boundaries honestly, link released v0.183.0 and v0.182.4 logical inventory provenance, leave Pricing/Signup/Admin/Darkmatter routes untouched, and pass all static, provenance, confidentiality, em-dash, and Decapod validation gates.",
+      "falsifier": "Any invented CLI/RPC command, raw SQLite/SQL usage recipe, claim that hosted Cloud context parity is live/verified, missing status badges, missing Agent A/B/C supersession walkthrough, claim that a graph edge equals proof, em-dash, confidentiality violation, or broken link/test.",
+      "status": "open",
       "proof_refs": [
-        "cloud-app-manifest.json",
+        "scripts/check-site.ts",
         "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-site-v44-00-plan",
-      "summary": "Approve Darkmatter v4.4 Intelligence Superstructure publication plan and claim",
-      "input_digest": "sha256:49f6ccc3f06051ac11beff880902d002cb1b6c92a3bd591ee95e5dedaf5c0dc3",
-      "proof_refs": [
-        "cloud-app-manifest.json"
-      ]
-    },
-    {
-      "id": "ckpt-site-v44-reviews",
-      "summary": "Record spec reviews for Darkmatter v4.4.0 publication (20261210-darkmatter-v44-superstructure)",
-      "input_digest": "sha256:8c953e111b265b304a5b8e8a8672e14661142296888b31d248909c78f0360a13",
+      "id": "ckpt-site-132-00-plan",
+      "summary": "Approve cross-task evolving context plan, claim, and initial trajectory (#132)",
+      "input_digest": "sha256:647b30b2168b4264992c005d026767f6141df6eca928072ad60a1b09fa4f586b",
       "proof_refs": [
         "tests/publication_provenance_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX": {
+    "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -75,14 +67,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
+      "id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
-      "refined_intent": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
+      "raw_intent": "Explain cross-task evolving context with a verified agent example (#132)",
+      "refined_intent": "Explain cross-task evolving context with a verified agent example (#132)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -95,99 +87,114 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
+      "intent": "Explain Decapod's cross-task evolving context graph on decapod.html and llms.txt using a live-verified 3-agent Decapod v0.183.0 CLI/RPC example, explicit verification badges (local verified vs not demonstrated / planned), clear boundaries between shared knowledge, isolated task custody, supersession, and commit-bound proof, plus regression tests and updated living specs.",
       "phases": [],
       "proof_hooks": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "decapod govern artifacts verify-checkpoints --base-branch origin/main",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated architecture section for Darkmatter v4.4 Intelligence Superstructure 25-file Cloud bundle (20261210-darkmatter-v44-superstructure)",
-          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
-          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
-          "spec_material_hash": "e49ce2f8f9550979e48b4d37f948701e001410dd57cb11d9f59fdc0bc1abc52b"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated interfaces section for Darkmatter v4.4 Intelligence Superstructure 25-file Cloud bundle including admin/darkmatter-cloud-parity.js",
-          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
-          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
-          "spec_material_hash": "02b41ce2a653d95c5903761e028fd483ce31b27450e6c550c33b98fe8629ca6a"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages publication and release operations unchanged; attestation refreshed for 25-file bundle",
-          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
-          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
-          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Commercial confidentiality gate and zero-unsafe-DOM-sink posture unchanged and verified across all 25 bundle assets and living specs",
-          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
-          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
-          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
+      "title": "Explain cross-task evolving context with a verified agent example (#132)",
       "todo_ids": [
-        "code_01m9g26s4rgpr3rv"
+        "code_01m9ge58h7akmjb4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796909603Z"
+      "updated_at": "1796922361Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5e315ff3e8befcff6f2de6450289ad09ac7cafdbe909d6387dd5caa2e6fd27c7",
+      "artifact_hash": "sha256:1e1fe6bafcb2462b1bf1ee19656cc3e73a4b6faaf7bce402745f64f84f867884",
       "checks": [],
-      "current_phase": "intent",
+      "current_phase": "plan",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
+            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
+            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9GE6TYYFGRR7X5Z47SQERBV",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9GE6TYYFGRR7X5Z47SQERBV": {
+            "evidence_only": true,
+            "id": "branch_01M9GE6TYYFGRR7X5Z47SQERBV",
+            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+            "steps": [
+              {
+                "action": "plan",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "decapod.html",
+                  "styles.css",
+                  "llms.txt",
+                  "tests/publication_provenance_test.ts",
+                  "scripts/check-site.ts",
+                  ".decapod/config.toml",
+                  "Verified #141 is already normalized in propodus@162c9fdb (withoutSearchDiscovery) with only live Cloudflare zone header rules remaining outside this static repo; pivoted cleanly to #132.",
+                  "Executed live 3-agent (agent-a, agent-b, agent-c) isolated-worktree verification against released Decapod v0.183.0 confirming decapod data knowledge add/search/show with --on-conflict supersede --supersedes, decapod decide separation, decapod data federation policy gates, and decapod observe context-provenance."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
+      "evidence": [
+        "Executed live 3-agent (agent-a, agent-b, agent-c) isolated-worktree verification against released Decapod v0.183.0 confirming decapod data knowledge add/search/show with --on-conflict supersede --supersedes, decapod decide separation, decapod data federation policy gates, and decapod observe context-provenance.",
+        "Verified #141 is already normalized in propodus@162c9fdb (withoutSearchDiscovery) with only live Cloudflare zone header rules remaining outside this static repo; pivoted cleanly to #132."
+      ],
+      "inspected_files": [
+        ".decapod/config.toml",
+        "decapod.html",
+        "llms.txt",
+        "scripts/check-site.ts",
+        "styles.css",
+        "tests/publication_provenance_test.ts"
+      ],
+      "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
       "modified_files": [],
       "next_transitions": [
+        "Implement #132 evolving context section, styles, llms.txt, tests, and living specs with 1-file-per-commit checkpoints",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9G29NX3J9BS4ZCJE5ZQH1N9",
+      "run_id": "branch_01M9GE6TYYFGRR7X5Z47SQERBV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9g26s4rgpr3rv",
+      "task_id": "code_01m9ge58h7akmjb4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
