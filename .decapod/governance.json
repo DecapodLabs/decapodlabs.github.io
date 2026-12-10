@@ -130,6 +130,11 @@
       "id": "darkmatter-availability-projection-ARCHITECTURE.md",
       "summary": "Refresh publication evidence in ARCHITECTURE.md",
       "input_digest": "sha256:619619421e7ab349c75fc0874c69057f9d1dc8f1466ac0fc84d84d5e4803fd5d"
+    },
+    {
+      "id": "darkmatter-availability-projection-INTENT.md",
+      "summary": "Refresh publication evidence in INTENT.md",
+      "input_digest": "sha256:9c879b36202b901c19ab622cde2a7b8ef8d114e3711517591a83352a3a741330"
     }
   ],
   "intents": {
