@@ -206,8 +206,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (3 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -296,11 +296,11 @@ The published signup bundle includes contributor proof review in the ready repos
 - `decapod.html` hosts `#thesis`, `#proof` (native Pi TUI `#proofVideo` with `[data-proof-seek]` chapters via `main.js`, `#case-study`, `#recorded-run`, `#stale-probes`, `#security-assurance`, `#assurance`), and `#research` (`#accountable-agentic-execution`, `#tecr`, `#writings`).
 - `docs/index.html`, `proof.html`, `research/index.html`, and `writing/index.html` serve static HTTP-200 meta-refresh redirects with canonical links and accessible fallback links, while `cloud-app-manifest.json` and all 19 signed Cloud web bundle files remain unmodified.
 
-## Unified hosted Darkmatter v4.3 Intrinsic Mineral Manifold bundle architecture
+## Unified hosted Darkmatter v4.4 Intelligence Superstructure bundle architecture
 
-- `admin/darkmatter-ui.js` (`VERSION = '4.3.0'`) and `admin/darkmatter-ui.css` deliver the deterministic multiscale topology layout (`computeTopologyLayout` with connected components, Tarjan SCC cycle rings, modularity communities, 3D PCA covariance axes, 3D stress majorization, and 3D Holten braided conduits with 0.0 permutation drift), the WebGL2 (`GLSL ES 3.00`) Intrinsic Mineral Manifold renderer (sculpted mineral shells, multi-lamina monoliths, anodized crown collars, tapered silk conduits, surgical `Slice X/Y/Z` cut-rim, `X-Ray`, Obsidian Dark & Museum Alabaster Light themes, and `webglcontextlost` 2D fallback), independent `Codebase | Governance` perspective switching via source-free `darkmatter.structural_projection.v1`, ultra-quiet minimal floating chrome, and always-visible docked Contextual Amnion anchored to universal typed `SubjectRef`.
-- `admin/admin.js`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, and `admin/admin.css` wire abort-safe supervisory Re-entry probing and governance consent bridges while rendering the Intrinsic Mineral Manifold preview on unauthenticated entry.
-- `cloud-app-manifest.json` binds all 24 published portal assets to SHA-256 digests under `20261210-darkmatter-v43-mineral` (`source_revision: eb0a295ab869af4dd39d23b993abff31c3844bff`, `source_clean: true`) and `tests/publication_provenance_test.ts` verifies every digest, contract marker, and confidentiality rule.
+- `admin/darkmatter-cloud-parity.js` (`VERSION = '4.4.0'`), `admin/darkmatter-ui.js` (`VERSION = '4.4.0'`), and `admin/darkmatter-ui.css` deliver full source-free semantic parity for the v4.4 Intelligence Superstructure over the Intrinsic Mineral Manifold WebGL2 renderer: dual-stratum `code_graph` vs `full_graph` quantitative metrics (`null_never_zero`, 6-state 4-Reality Discrepancy Tensor, A/B structural differential), bounded spatial reasoning AST (`depth <= 8`, `nodes <= 16`, `hops <= 3`, SHA-256 `expr_digest`, zero-LLM Amnion interpretation), local-first investigation export/import with mandatory live server-enforced seat re-verification on reopen, independent component and governance trajectory axes, Spatial Amnion Q1-Q8, `webglcontextrestored` handle reset and viewport rebuild, Amnion scroll containment, WCAG AA Light Theme high-contrast overrides, and narrow viewport `<=1080px` layout polish.
+- `admin/admin.js`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, and `admin/admin.css` preserve `commit_sha`, `tree_sha`, and `available_revisions` across historical A/B reads and investigation reopens while enforcing read-only hosted capability boundaries and rendering the Mineral Manifold preview on unauthenticated entry.
+- `cloud-app-manifest.json` binds all 25 published portal assets to SHA-256 digests under `20261210-darkmatter-v44-superstructure` (`source_revision: 207d2de9432c8201a608bfde6078b897844b923a`, `source_clean: true`) and `tests/publication_provenance_test.ts` verifies every digest, contract marker, and confidentiality rule.
 
 ## Darkmatter inbox availability
 
