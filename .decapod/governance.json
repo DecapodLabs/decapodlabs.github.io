@@ -90,6 +90,11 @@
       "id": "ckpt-site-v43-09",
       "summary": "Update .decapod/managed/specs/VALIDATION.md for 20261210-darkmatter-v43-mineral",
       "input_digest": "sha256:c5c2a2c090f012520ca8327bc2cece0b4ee16acf3730219c54a02652020000b7"
+    },
+    {
+      "id": "ckpt-site-v43-10",
+      "summary": "Update 404.html for 20261210-darkmatter-v43-mineral",
+      "input_digest": "sha256:613c0956e5d545bf8ae272da93c5d31773d3bed6594fd97ac71debc55a940155"
     }
   ],
   "intents": {
