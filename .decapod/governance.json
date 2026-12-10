@@ -155,6 +155,11 @@
       "id": "darkmatter-availability-projection-SECURITY.md",
       "summary": "Refresh publication evidence in SECURITY.md",
       "input_digest": "sha256:ef40935053fb81d4a9661f4ec574c19498ff8c1ed40c2bf3aee8b1051dcf13e4"
+    },
+    {
+      "id": "darkmatter-availability-projection-SEMANTICS.md",
+      "summary": "Refresh publication evidence in SEMANTICS.md",
+      "input_digest": "sha256:7a1e084c70a1cae001682f380795e3ffabf8069f97e2ab82901a923502bc9d3b"
     }
   ],
   "intents": {
