@@ -54,6 +54,14 @@
       "proof_refs": [
         "cloud-app-manifest.json"
       ]
+    },
+    {
+      "id": "ckpt-site-v44-reviews",
+      "summary": "Record spec reviews for Darkmatter v4.4.0 publication (20261210-darkmatter-v44-superstructure)",
+      "input_digest": "sha256:8c953e111b265b304a5b8e8a8672e14661142296888b31d248909c78f0360a13",
+      "proof_refs": [
+        "tests/publication_provenance_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -93,6 +101,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated architecture section for Darkmatter v4.4 Intelligence Superstructure 25-file Cloud bundle (20261210-darkmatter-v44-superstructure)",
+          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
+          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
+          "spec_material_hash": "e49ce2f8f9550979e48b4d37f948701e001410dd57cb11d9f59fdc0bc1abc52b"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated interfaces section for Darkmatter v4.4 Intelligence Superstructure 25-file Cloud bundle including admin/darkmatter-cloud-parity.js",
+          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
+          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
+          "spec_material_hash": "02b41ce2a653d95c5903761e028fd483ce31b27450e6c550c33b98fe8629ca6a"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Static GitHub Pages publication and release operations unchanged; attestation refreshed for 25-file bundle",
+          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
+          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
+          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Commercial confidentiality gate and zero-unsafe-DOM-sink posture unchanged and verified across all 25 bundle assets and living specs",
+          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
+          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
+          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
@@ -101,7 +143,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796909425Z"
+      "updated_at": "1796909603Z"
     },
     "trajectory": {
       "active_boundaries": [
