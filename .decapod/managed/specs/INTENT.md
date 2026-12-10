@@ -228,7 +228,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2`
+- Repository signal fingerprint: `c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -302,3 +302,7 @@ The public website publishes bounded, release-pinned security assurance claims a
 ## Streamlined product IA, 5-item header & /docs/ redirect (arch_01m8z4ht88va7b64)
 
 To keep the `decapodlabs.ai` homepage focused on core positioning (Hero, Films, Architecture, Features, Swarms, Local vs. Cloud Offering, Closing), the former `#clack-showcase`, `#thesis`, and `#proofs` sections move off `index.html` into dedicated product pages while navigation consolidates to five top-level items across all marketing pages (`Architecture`, `Features`, `Products`, `Docs`, `Pricing`). `/products.html` serves as the two-product hub linking `Decapod` (`/decapod.html`, distinct from the `/decapod/` mdBook mount) and standalone `Clack` (`/clack/index.html`). `/decapod.html` consolidates `#thesis`, `#proof`, and `#research` with all immutable historical proof evidence and founder essays intact. `/docs/index.html` eliminates 404s on `/docs/` by redirecting to `https://decapodlabs.ai/decapod/`, and `/proof.html`, `/research/index.html`, and `/writing/index.html` preserve backward-compatible redirects. The signed `cloud-app-manifest.json` Cloud web bundle (`propodus@1989baf4`, `20261203-billing-live`) remains byte-identical.
+
+## Unified hosted Darkmatter v4.2 web publication (20261210-darkmatter-v42-unified)
+
+Publishes the 24-file Darkmatter v4.2.0 Cloud web bundle (`asset_release: 20261210-darkmatter-v42-unified`, built cleanly from `e9d2c114308de2e7096c635b70cbbad93b56f71d`) to `https://decapodlabs.ai/darkmatter/`, `/admin/`, and `/cloud/admin/`. Visitors see the unified GPU-native 3D Morphogenesis identity and truthful read-only Hosted Cloud + Contextual Amnion + Desktop parity disclosure, while authenticated users inspect the 4-stage WebGL2 specimen (`Mesh`, `Voxel`, `Decompose`, `Schematic`, `Structure`), Contextual Amnion anchored to `SubjectRef`, and graceful supervisory Re-entry Delta.

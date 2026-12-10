@@ -1,11 +1,93 @@
-// Decapod Cloud - Darkmatter v4.0.0 System Manifold & Observatory UI.
+// Decapod Cloud - Darkmatter v4.2.0 Unified GPU-Native Morphogenesis, Contextual Amnion & Observatory UI.
 (function (root) {
   "use strict";
 
-const VERSION = '4.0.0';
+const VERSION = '4.2.0';
+const PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1';
+const MORPHOGENESIS_MODES = Object.freeze(['mesh', 'voxel', 'decompose', 'schematic', 'structure']);
+const MORPHOGENESIS_SLICE_AXES = Object.freeze(['off', 'x', 'y', 'z']);
+const MORPHOGENESIS_QUALITIES = Object.freeze(['high', 'balanced', 'low', 'fallback_2d']);
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const HORIZON_OPTION_VALUE = '__horizon__';
+
+const MORPH_STAGES = Object.freeze([
+  { id: 'seed', index: 0, code: '01', title: 'SEED', subtitle: 'Intent · Specs · Policy', color: '#a78bfa', rgb: [0.655, 0.545, 0.980], x: -4.2 },
+  { id: 'root', index: 1, code: '02', title: 'ROOT', subtitle: 'Obligations · Decisions · Knowledge', color: '#818cf8', rgb: [0.506, 0.549, 0.973], x: -1.4 },
+  { id: 'growth', index: 2, code: '03', title: 'GROWTH', subtitle: 'Tasks · Custody · Agents', color: '#38bdf8', rgb: [0.220, 0.741, 0.973], x: 1.4 },
+  { id: 'canopy', index: 3, code: '04', title: 'CANOPY', subtitle: 'Proofs · Source Components', color: '#10b981', rgb: [0.063, 0.725, 0.506], x: 4.2 },
+]);
+
+const MORPH_AUTHORITY_GRAMMAR = Object.freeze({
+  authoritative_operational: {
+    shape: 'hexagon', polyhedron: 'hex_prism', stroke: 'solid', glyph: '⬡',
+    label: 'Authoritative Operational', color: '#38bdf8', rgb: [0.220, 0.741, 0.973],
+  },
+  immutable_history: {
+    shape: 'octagon', polyhedron: 'oct_gem', stroke: 'double', glyph: '◈',
+    label: 'Immutable History', color: '#818cf8', rgb: [0.506, 0.549, 0.973],
+  },
+  artifact_ref: {
+    shape: 'square', polyhedron: 'chamfer_cube', stroke: 'solid', glyph: '▣',
+    label: 'Tracked Artifact Ref', color: '#10b981', rgb: [0.063, 0.725, 0.506],
+  },
+  authored_input: {
+    shape: 'rounded_square', polyhedron: 'rhombic_tablet', stroke: 'dashed', glyph: '§',
+    label: 'Authored Input', color: '#a78bfa', rgb: [0.655, 0.545, 0.980],
+  },
+  assertion: {
+    shape: 'diamond', polyhedron: 'octahedron', stroke: 'dashed', glyph: '◇',
+    label: 'Assertion / Claim', color: '#f59e0b', rgb: [0.961, 0.620, 0.043],
+  },
+  advisory_knowledge: {
+    shape: 'circle', polyhedron: 'icosphere', stroke: 'dotted', glyph: '◌',
+    label: 'Advisory Knowledge', color: '#94a3b8', rgb: [0.580, 0.639, 0.722],
+  },
+  derived_cache: {
+    shape: 'triangle', polyhedron: 'tri_prism', stroke: 'dashed', glyph: '≈',
+    label: 'Derived Projection', color: '#fb923c', rgb: [0.984, 0.573, 0.235],
+  },
+  service_metadata: {
+    shape: 'circle', polyhedron: 'icosphere', stroke: 'dotted', glyph: '◦',
+    label: 'Service Metadata', color: '#64748b', rgb: [0.392, 0.455, 0.545],
+  },
+});
+
+const MORPH_EPISTEMIC_GRAMMAR = Object.freeze({
+  verified: { glyph: '✓', label: 'Verified (Head-Bound)', color: '#10b981', rgb: [0.063, 0.725, 0.506], tone: 'emerald' },
+  pending_consent: { glyph: '!', label: 'Pending Consent', color: '#f43f5e', rgb: [0.957, 0.247, 0.369], tone: 'rose' },
+  contradictory: { glyph: '⚡', label: 'Contradictory Evidence', color: '#f43f5e', rgb: [0.957, 0.247, 0.369], tone: 'rose' },
+  stale: { glyph: '△', label: 'Stale / Superseded', color: '#f59e0b', rgb: [0.961, 0.620, 0.043], tone: 'amber' },
+  in_progress: { glyph: '◉', label: 'Active Operational', color: '#38bdf8', rgb: [0.220, 0.741, 0.973], tone: 'cyan' },
+  unresolved: { glyph: '?', label: 'Unverified / Open', color: '#eab308', rgb: [0.918, 0.702, 0.031], tone: 'amber' },
+  advisory: { glyph: '◌', label: 'Advisory Only', color: '#94a3b8', rgb: [0.580, 0.639, 0.722], tone: 'slate' },
+  derived: { glyph: '≈', label: 'Derived Projection', color: '#fb923c', rgb: [0.984, 0.573, 0.235], tone: 'amber' },
+});
+
+const MORPH_EDGE_GRAMMAR = Object.freeze({
+  explicit_fk: { dash: [], width: 2.0, label: 'Explicit FK', color: '#38bdf8', rgb: [0.220, 0.741, 0.973] },
+  validated_ref: { dash: [7, 3], width: 1.9, label: 'Validated Ref', color: '#10b981', rgb: [0.063, 0.725, 0.506] },
+  witnessed_effect: { dash: [], width: 2.2, label: 'Witnessed Effect', color: '#22d3ee', rgb: [0.133, 0.827, 0.933] },
+  recorded_assertion: { dash: [5, 5], width: 1.6, label: 'Recorded Assertion', color: '#f59e0b', rgb: [0.961, 0.620, 0.043] },
+  inferred_ref: { dash: [2, 4], width: 1.3, label: 'Advisory Ref', color: '#94a3b8', rgb: [0.580, 0.639, 0.722] },
+  potential_consequence: { dash: [6, 3, 2, 3], width: 1.5, label: 'Potential Consequence', color: '#a78bfa', rgb: [0.655, 0.545, 0.980] },
+});
+
+const MORPH_REENTRY_GRAMMAR = Object.freeze({
+  actionable_human_dependency: { glyph: '!', label: 'Actionable Human Dependency', color: '#f43f5e', rgb: [0.957, 0.247, 0.369], tone: 'rose' },
+  invalidated_proof: { glyph: '△', label: 'Invalidated / Stale Proof', color: '#fb923c', rgb: [0.984, 0.573, 0.235], tone: 'amber' },
+  material_decision: { glyph: '◈', label: 'Material Decision Delta', color: '#818cf8', rgb: [0.506, 0.549, 0.973], tone: 'violet' },
+  obligation_delta: { glyph: '⬡', label: 'Obligation Delta', color: '#f59e0b', rgb: [0.961, 0.620, 0.043], tone: 'amber' },
+  quiet: { glyph: '+', label: 'Quiet Verified Evolution', color: '#10b981', rgb: [0.063, 0.725, 0.506], tone: 'emerald' },
+});
+
+const MORPH_VOXEL_BUCKETS = Object.freeze([
+  { id: 'authoritative_operational', label: 'Authoritative', color: '#38bdf8', rgb: [0.220, 0.741, 0.973], match: (a) => a === 'authoritative_operational' },
+  { id: 'artifact_ref', label: 'Proof & Source', color: '#10b981', rgb: [0.063, 0.725, 0.506], match: (a) => a === 'artifact_ref' },
+  { id: 'authored_input', label: 'Specs & Claims', color: '#a78bfa', rgb: [0.655, 0.545, 0.980], match: (a) => a === 'authored_input' || a === 'assertion' },
+  { id: 'immutable_history', label: 'History', color: '#818cf8', rgb: [0.506, 0.549, 0.973], match: (a) => a === 'immutable_history' },
+  { id: 'advisory_derived', label: 'Advisory & Derived', color: '#94a3b8', rgb: [0.580, 0.639, 0.722], match: (a) => a === 'advisory_knowledge' || a === 'derived_cache' || a === 'service_metadata' },
+]);
 
 const STRATA_META = [
   { id: 'surface', num: '01', label: 'SURFACE', desc: 'CLI, Web UI, Entrypoints' },
@@ -17,6 +99,7 @@ const STRATA_META = [
 ];
 
 const LENSES = [
+  { id: 'morphogenesis', label: 'Morphogenesis', subtitle: 'GPU-native 3D repository specimen across Seed, Root, Growth, and Canopy with provenance and Re-entry Delta' },
   { id: 'manifold', label: 'Manifold', subtitle: 'Spatially continuous software architecture, temporal transformation, and 4-layer causal ramifications' },
   { id: 'evolution', label: 'Evolution', subtitle: 'Semantic-zoom Evolution Canvas: gravity wells, custody tethers, proof phases, and causal ribbons' },
   { id: 'work', label: 'Work', subtitle: '4-column empirical board (Open, Active Lease, Claimed / Blocked, Verified Done) and dense list' },
@@ -493,28 +576,2117 @@ function formatFieldLabel(key) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+function buildRuntimeCapabilities(opts) {
+  const o = opts || {};
+  const isCloud = o.mode === 'cloud' || o.surface === 'cloud_hosted';
+  const webglActive = Boolean(o.webglActive);
+  const reentryStatus = o.reentryStatus === 'available' ? 'available' : 'unavailable';
+  const govConsentStatus = o.governanceConsentAvailable ? 'available' : 'unavailable';
+
+  if (isCloud) {
+    return {
+      contract_version: PRESENTATION_CONTRACT_VERSION,
+      surface: 'cloud_hosted',
+      capabilities: {
+        gpu_3d_specimen: {
+          status: webglActive ? 'available' : 'fallback_2d',
+          label: webglActive ? 'GPU 3D Specimen (WebGL2)' : '2D Canvas Fallback',
+          detail: webglActive
+            ? 'WebGL2 GLSL ES 3.00 procedural specimen with offscreen GPU ID picking.'
+            : 'WebGL2 unavailable or 2D fallback selected; deterministic 2D Canvas renderer active.',
+        },
+        canonical_evidence_inspection: {
+          status: 'available',
+          label: 'Canonical Evidence Inspection',
+          detail: 'Inspect authorized tasks, workspaces, proofs, knowledge, events, relations, and published structural manifold.',
+        },
+        temporal_exploration: {
+          status: 'available',
+          label: 'Temporal Exploration',
+          detail: 'Stream-local event scrubber and Freeze/Live observation controls.',
+        },
+        supervisory_reentry: {
+          status: reentryStatus,
+          label: 'Supervisory Re-entry Delta',
+          detail: reentryStatus === 'available'
+            ? 'Authenticated supervisory re-entry observation active for this repository.'
+            : 'Supervisory re-entry observation unavailable on this endpoint; incomplete observation explicitly disclosed.',
+        },
+        amnion_contextual_inspection: {
+          status: 'available',
+          label: 'Contextual Amnion Inspection',
+          detail: 'Always anchored to the active SubjectRef for provenance, blast-radius analysis, and read-only guidance.',
+        },
+        amnion_governance_consent: {
+          status: govConsentStatus,
+          label: 'Cloud Governance Consent',
+          detail: govConsentStatus === 'available'
+            ? 'Pending governance consent decisions can be reviewed and decided from this authenticated session.'
+            : 'No pending governance consent decisions currently exposed on this session.',
+        },
+        amnion_local_execution: {
+          status: 'unavailable_in_hosted_cloud',
+          label: 'Local Execution',
+          detail: 'Local workspace edits and Pincher process execution run only in installed Darkmatter Desktop.',
+        },
+        local_filesystem_access: {
+          status: 'unavailable_in_hosted_cloud',
+          label: 'Local Filesystem Access',
+          detail: 'Decapod Cloud is source-free and read-only; source files remain on your machine.',
+        },
+        provider_model_execution: {
+          status: 'unavailable_in_hosted_cloud',
+          label: 'Provider Model Execution',
+          detail: 'Provider API keys and local model execution remain isolated on your machine.',
+        },
+      },
+    };
+  }
+
+  const localAmnion = Boolean(o.amnionExecutionAvailable);
+  return {
+    contract_version: PRESENTATION_CONTRACT_VERSION,
+    surface: 'desktop_local',
+    capabilities: {
+      gpu_3d_specimen: {
+        status: webglActive ? 'available' : 'fallback_2d',
+        label: webglActive ? 'GPU 3D Specimen (WebGL2)' : '2D Canvas Fallback',
+        detail: webglActive ? 'WebGL2 GLSL ES 3.00 specimen active.' : 'Deterministic 2D Canvas renderer active.',
+      },
+      canonical_evidence_inspection: {
+        status: 'available',
+        label: 'Canonical Evidence Inspection',
+        detail: 'Local canonical repository state and proof inspection.',
+      },
+      temporal_exploration: {
+        status: 'available',
+        label: 'Temporal Exploration',
+        detail: 'Stream-local event scrubber and Freeze/Live observation controls.',
+      },
+      supervisory_reentry: {
+        status: reentryStatus,
+        label: 'Supervisory Re-entry Delta',
+        detail: reentryStatus === 'available' ? 'Supervisory re-entry observation active.' : 'Supervisory re-entry observation unavailable.',
+      },
+      amnion_contextual_inspection: {
+        status: 'available',
+        label: 'Contextual Amnion Inspection',
+        detail: 'Anchored to the selected SubjectRef.',
+      },
+      amnion_governance_consent: {
+        status: govConsentStatus,
+        label: 'Governance Consent',
+        detail: govConsentStatus === 'available' ? 'Governance consent decisions available.' : 'No pending governance consent decisions.',
+      },
+      amnion_local_execution: {
+        status: localAmnion ? 'available' : 'unavailable',
+        label: 'Local Execution',
+        detail: localAmnion ? 'Local workspace execution available.' : 'Local execution adapter not mounted.',
+      },
+      local_filesystem_access: {
+        status: 'available',
+        label: 'Local Filesystem Access',
+        detail: 'Local repository filesystem accessible on this machine.',
+      },
+      provider_model_execution: {
+        status: localAmnion ? 'available' : 'unavailable',
+        label: 'Provider Model Execution',
+        detail: localAmnion ? 'Local provider execution available.' : 'Provider execution not configured.',
+      },
+    },
+  };
+}
+
+function createSubjectRef(scene, entity) {
+  if (!entity || !entity.canonical_id) return null;
+  const src = (scene && scene.source) || {};
+  const rev = entity.revision || src.head_sha || src.watermark || 'observed';
+  const coverage = entity.coverage || (scene && scene.coverage && scene.coverage.status) || 'observed';
+  const freshness = entity.freshness || src.freshness || 'live';
+  return {
+    repo_scope: entity.repo_scope || src.repository || 'repository',
+    tenant_scope: src.tenant_scope || (src.mode === 'cloud' ? 'decapod_cloud' : 'local'),
+    entity_kind: entity.kind || 'entity',
+    entity_id: entity.id || entity.canonical_id,
+    canonical_id: entity.canonical_id,
+    revision: String(rev),
+    authority_class: entity.authority_class || 'service_metadata',
+    coverage: String(coverage),
+    freshness: String(freshness),
+    provenance: entity.provenance || { carrier: src.mode === 'cloud' ? 'cloud_snapshot' : 'local_snapshot', source_location: src.repository || '' },
+    selection_only: true,
+  };
+}
+
+function classifyProofApplicability(entity, headSha) {
+  if (!entity) return 'not_applicable';
+  const auth = entity.authority_class || '';
+  if (auth === 'advisory_knowledge' || auth === 'service_metadata' || auth === 'derived_cache') {
+    return 'advisory_non_binding';
+  }
+  const st = String(entity.status || '').toLowerCase();
+  const ver = String(entity.verification_state || '').toLowerCase();
+  const cand = String(entity.candidate_sha || '');
+  if (ver === 'verified' || st === 'verified' || st === 'passed' || st === 'verified_done') {
+    if (cand && headSha && !String(headSha).startsWith(cand.slice(0, 7)) && !cand.startsWith(String(headSha).slice(0, 7))) {
+      return 'stale_or_superseded';
+    }
+    return 'candidate_bound_verified';
+  }
+  if (ver === 'stale' || st === 'stale' || st === 'expired' || st === 'superseded' || st === 'failed' || st === 'contradictory') {
+    return 'stale_or_superseded';
+  }
+  if (entity.kind === 'task' || entity.kind === 'workspace' || entity.kind === 'proof' || entity.kind === 'governance_decision') {
+    return 'unverified_operational';
+  }
+  return 'not_applicable';
+}
+
+function buildMorphVoxelField(entities) {
+  const counts = {};
+  for (const e of entities) {
+    const sIdx = e.stageIndex;
+    let bIdx = 4;
+    for (let i = 0; i < MORPH_VOXEL_BUCKETS.length; i++) {
+      if (MORPH_VOXEL_BUCKETS[i].match(e.authority_class)) {
+        bIdx = i;
+        break;
+      }
+    }
+    const key = sIdx + ':' + bIdx;
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  const cells = [];
+  for (let sIdx = 0; sIdx < MORPH_STAGES.length; sIdx++) {
+    const stage = MORPH_STAGES[sIdx];
+    for (let bIdx = 0; bIdx < MORPH_VOXEL_BUCKETS.length; bIdx++) {
+      const bucket = MORPH_VOXEL_BUCKETS[bIdx];
+      const count = counts[sIdx + ':' + bIdx] || 0;
+      const layers = Math.max(1, Math.min(6, count === 0 ? 1 : count));
+      const baseZ = (bIdx - 2) * 0.92;
+      for (let ly = 0; ly < layers; ly++) {
+        cells.push({
+          stageIndex: sIdx,
+          bucketIndex: bIdx,
+          x: stage.x,
+          y: -1.15 + ly * 0.56,
+          z: baseZ,
+          scaleX: count > 0 ? 0.68 : 0.34,
+          scaleY: count > 0 ? 0.44 : 0.12,
+          scaleZ: count > 0 ? 0.68 : 0.34,
+          alpha: count > 0 ? (0.48 + Math.min(0.42, ly * 0.08)) : 0.14,
+          color: bucket.color,
+          rgb: bucket.rgb,
+          count,
+          measureLabel: 'Stage x Authority Density',
+          stageTitle: stage.code + ' ' + stage.title,
+          bucketLabel: bucket.label,
+        });
+      }
+    }
+  }
+  return cells;
+}
+
+function cloudSnapshotToScene(rawSnapshot, manifold, opts) {
+  const o = opts || {};
+  const snap = normalizeSnapshot(rawSnapshot || {});
+  const src = snap.source || {};
+  const repoScope = o.repoId || src.repository || 'repository';
+  const headSha = src.head_sha || (manifold && manifold.selected_rev) || '';
+  const allEvents = (snap.events || []).slice().sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
+  const maxSeq = allEvents.length > 0 ? (Number(allEvents[allEvents.length - 1].seq) || allEvents.length) : 0;
+  const minSeq = allEvents.length > 0 ? (Number(allEvents[0].seq) || 1) : 0;
+  const activeSeq = typeof o.scrubSeq === 'number' && o.scrubSeq > 0 ? Math.min(maxSeq || o.scrubSeq, o.scrubSeq) : null;
+  const visibleEvents = activeSeq !== null ? allEvents.filter((ev, idx) => (Number(ev.seq) || (idx + 1)) <= activeSeq) : allEvents;
+
+  const reentry = o.reentry || null;
+  const reentryMarkersById = new Map();
+  if (reentry && reentry.status === 'ok' && Array.isArray(reentry.markers)) {
+    for (const m of reentry.markers) {
+      if (m && m.canonical_id) reentryMarkersById.set(String(m.canonical_id), m);
+      if (m && m.entity_id) reentryMarkersById.set(String(m.entity_id), m);
+    }
+  }
+
+  const entities = [];
+  const byId = new Map();
+  const stageBuckets = [[], [], [], []];
+
+  function addEntity(spec) {
+    if (!spec || !spec.canonical_id || byId.has(spec.canonical_id)) return null;
+    const stageIdx = Math.max(0, Math.min(3, Number(spec.stageIndex) || 0));
+    const auth = MORPH_AUTHORITY_GRAMMAR[spec.authority_class] ? spec.authority_class : 'service_metadata';
+    const reentryHit = reentryMarkersById.get(spec.canonical_id) || reentryMarkersById.get(spec.id) || null;
+    const ent = {
+      canonical_id: spec.canonical_id,
+      id: spec.id || spec.canonical_id,
+      kind: spec.kind || 'entity',
+      title: spec.title || spec.id || spec.canonical_id,
+      subtitle: spec.subtitle || '',
+      stageIndex: stageIdx,
+      stageId: MORPH_STAGES[stageIdx].id,
+      authority_class: auth,
+      status: spec.status || 'observed',
+      verification_state: spec.verification_state || '',
+      candidate_sha: spec.candidate_sha || headSha || '',
+      epistemic_badge: spec.epistemic_badge || 'advisory',
+      revision: spec.revision || headSha || src.watermark || 'observed',
+      coverage: spec.coverage || 'observed',
+      freshness: src.freshness || 'live',
+      repo_scope: repoScope,
+      provenance: spec.provenance || { carrier: src.mode === 'cloud' ? 'cloud_repo_snapshot' : 'local_snapshot', source_location: repoScope },
+      reentry_marker: reentryHit ? String(reentryHit.kind || reentryHit.marker || 'material_decision') : '',
+      reentry_detail: reentryHit ? String(reentryHit.summary || reentryHit.reason || '') : '',
+      raw: spec.raw || null,
+      x: 0,
+      y: 0,
+      z: 0,
+      radius: spec.radius || 0.36,
+    };
+    ent.proof_applicability = classifyProofApplicability(ent, headSha);
+    entities.push(ent);
+    byId.set(ent.canonical_id, ent);
+    if (ent.id && !byId.has(ent.id)) byId.set(ent.id, ent);
+    stageBuckets[stageIdx].push(ent);
+    return ent;
+  }
+
+  // Stage 0 (01 SEED): Repository Intent Anchor + Authored Specs / Claims / Intents
+  const rootSeedId = 'seed:' + repoScope;
+  addEntity({
+    canonical_id: rootSeedId,
+    id: rootSeedId,
+    kind: 'repository_intent',
+    title: repoScope,
+    subtitle: 'Governed repository boundary · ' + (src.branch || 'main'),
+    stageIndex: 0,
+    authority_class: 'authored_input',
+    status: src.freshness === 'live' ? 'active' : (src.freshness || 'observed'),
+    epistemic_badge: (snap.summary && snap.summary.proof_count > 0) ? 'verified' : 'advisory',
+    radius: 0.44,
+    raw: { repository: repoScope, branch: src.branch || 'main', head_sha: headSha, mode: src.mode || 'cloud', read_only: true },
+  });
+
+  const knowledgeItems = Array.isArray(snap.knowledge) ? snap.knowledge : [];
+  for (let i = 0; i < knowledgeItems.length; i++) {
+    const k = knowledgeItems[i] || {};
+    const kid = String(k.id || k.knowledge_id || ('know-' + (i + 1)));
+    const kKind = String(k.kind || k.type || 'knowledge').toLowerCase();
+    const isSeed = kKind === 'intent' || kKind === 'spec' || kKind === 'policy' || kKind === 'claim' || kKind === 'commitment';
+    addEntity({
+      canonical_id: 'knowledge:' + kid,
+      id: kid,
+      kind: isSeed ? (kKind === 'claim' ? 'claim' : 'spec') : (kKind === 'decision' ? 'decision' : 'knowledge'),
+      title: String(k.title || k.summary || kid),
+      subtitle: String(k.kind || 'knowledge') + (k.status ? ' · ' + k.status : ''),
+      stageIndex: isSeed ? 0 : 1,
+      authority_class: isSeed ? (kKind === 'claim' ? 'assertion' : 'authored_input') : (kKind === 'decision' ? 'immutable_history' : 'advisory_knowledge'),
+      status: String(k.status || 'accepted'),
+      epistemic_badge: kKind === 'decision' ? 'verified' : (kKind === 'claim' ? 'unresolved' : 'advisory'),
+      provenance: { carrier: 'cloud_knowledge', source_location: repoScope, primary_key: kid },
+      raw: k,
+    });
+  }
+
+  // Stage 1 (02 ROOT): Pending Cloud Governance Decisions + Key Milestone Events
+  const govDecisions = Array.isArray(o.governanceDecisions) ? o.governanceDecisions : [];
+  for (let i = 0; i < govDecisions.length; i++) {
+    const gd = govDecisions[i] || {};
+    const gid = String(gd.request_id || ('gov-' + (i + 1)));
+    addEntity({
+      canonical_id: 'governance:' + gid,
+      id: gid,
+      kind: 'governance_decision',
+      title: String(gd.summary || gd.title || 'Governance Consent Request'),
+      subtitle: String(gd.action_kind || 'consent') + ' · ' + String(gd.status || 'pending'),
+      stageIndex: 1,
+      authority_class: 'immutable_history',
+      status: String(gd.status || 'pending'),
+      candidate_sha: String(gd.candidate_commit_sha || ''),
+      epistemic_badge: String(gd.status || 'pending') === 'pending' ? 'pending_consent' : 'verified',
+      reentry_marker: String(gd.status || 'pending') === 'pending' ? 'actionable_human_dependency' : '',
+      radius: 0.41,
+      provenance: { carrier: 'cloud_governance_consent', source_location: gd.project_id || repoScope, primary_key: gid },
+      raw: gd,
+    });
+  }
+
+  const milestoneEvents = visibleEvents.slice(-6);
+  for (let i = 0; i < milestoneEvents.length; i++) {
+    const ev = milestoneEvents[i] || {};
+    const eid = String(ev.event_id || ev.id || ('ev-' + (ev.seq || (i + 1))));
+    addEntity({
+      canonical_id: 'event:' + eid,
+      id: eid,
+      kind: 'event',
+      title: String(ev.summary || ev.kind || eid),
+      subtitle: 'seq:' + String(ev.seq || (i + 1)) + (ev.actor ? ' · ' + ev.actor : ''),
+      stageIndex: 1,
+      authority_class: 'immutable_history',
+      status: String(ev.tier || 'milestone'),
+      epistemic_badge: String(ev.kind || '').includes('verified') ? 'verified' : 'advisory',
+      radius: 0.30,
+      provenance: { carrier: 'cloud_event_stream', source_location: repoScope, primary_key: eid },
+      raw: ev,
+    });
+  }
+
+  // Stage 2 (03 GROWTH): Tasks, Workspaces, Agents
+  const tasks = Array.isArray(snap.tasks) ? snap.tasks : [];
+  for (let i = 0; i < tasks.length; i++) {
+    const t = tasks[i] || {};
+    const tid = String(t.id || t.task_id || ('task-' + (i + 1)));
+    const st = String(t.status || 'open').toLowerCase();
+    const ver = String(t.verification_state || '').toLowerCase();
+    let badge = 'in_progress';
+    if (ver === 'verified' || st === 'verified_done' || st === 'done') badge = 'verified';
+    else if (st === 'blocked' || st === 'failed') badge = 'contradictory';
+    else if (t.lease_state === 'stale' || ver === 'stale') badge = 'stale';
+    else if (st === 'open') badge = 'unresolved';
+    addEntity({
+      canonical_id: 'task:' + tid,
+      id: tid,
+      kind: 'task',
+      title: String(t.title || tid),
+      subtitle: st + (t.owner || t.assigned_to ? ' · ' + (t.owner || t.assigned_to) : ''),
+      stageIndex: 2,
+      authority_class: 'authoritative_operational',
+      status: st,
+      verification_state: ver,
+      epistemic_badge: badge,
+      radius: 0.40,
+      provenance: { carrier: 'cloud_tasks', source_location: repoScope, primary_key: tid },
+      raw: t,
+    });
+  }
+
+  const workspaces = Array.isArray(snap.workspaces) ? snap.workspaces : [];
+  for (let i = 0; i < workspaces.length; i++) {
+    const w = workspaces[i] || {};
+    const wid = String(w.id || w.workspace_id || ('ws-' + (i + 1)));
+    addEntity({
+      canonical_id: 'workspace:' + wid,
+      id: wid,
+      kind: 'workspace',
+      title: String(w.branch || wid),
+      subtitle: 'workspace · ' + String(w.status || 'active') + (w.owner ? ' · ' + w.owner : ''),
+      stageIndex: 2,
+      authority_class: 'authoritative_operational',
+      status: String(w.status || 'active'),
+      epistemic_badge: String(w.status || '').toLowerCase() === 'stale' ? 'stale' : 'in_progress',
+      radius: 0.34,
+      provenance: { carrier: 'cloud_workspaces', source_location: repoScope, primary_key: wid },
+      raw: w,
+    });
+  }
+
+  const agents = Array.isArray(snap.agents) ? snap.agents : [];
+  for (let i = 0; i < agents.length; i++) {
+    const a = agents[i] || {};
+    const aid = String(a.agent_id || a.id || a.name || ('agent-' + (i + 1)));
+    addEntity({
+      canonical_id: 'agent:' + aid,
+      id: aid,
+      kind: 'agent',
+      title: String(a.name || aid),
+      subtitle: 'agent · ' + String(a.status || 'active'),
+      stageIndex: 2,
+      authority_class: 'service_metadata',
+      status: String(a.status || 'active'),
+      epistemic_badge: 'in_progress',
+      radius: 0.29,
+      provenance: { carrier: 'cloud_agents', source_location: repoScope, primary_key: aid },
+      raw: a,
+    });
+  }
+
+  // Stage 3 (04 CANOPY): Proofs + Published Structural Manifold Components
+  const proofs = Array.isArray(snap.proofs) ? snap.proofs : [];
+  for (let i = 0; i < proofs.length; i++) {
+    const p = proofs[i] || {};
+    const pid = String(p.id || p.proof_id || ('proof-' + (i + 1)));
+    const pst = String(p.status || 'verified').toLowerCase();
+    addEntity({
+      canonical_id: 'proof:' + pid,
+      id: pid,
+      kind: 'proof',
+      title: String(p.kind || p.summary || pid),
+      subtitle: pst + (p.target_ref ? ' · ' + p.target_ref : ''),
+      stageIndex: 3,
+      authority_class: 'artifact_ref',
+      status: pst,
+      verification_state: pst,
+      candidate_sha: String(p.candidate_sha || p.commit_sha || headSha || ''),
+      epistemic_badge: (pst === 'verified' || pst === 'passed') ? 'verified' : (pst === 'stale' ? 'stale' : 'contradictory'),
+      radius: 0.39,
+      provenance: { carrier: 'cloud_proofs', source_location: repoScope, primary_key: pid },
+      raw: p,
+    });
+  }
+
+  const mfComponents = (manifold && Array.isArray(manifold.components)) ? manifold.components : [];
+  for (let i = 0; i < Math.min(mfComponents.length, 16); i++) {
+    const c = mfComponents[i] || {};
+    const cid = String(c.id || c.name || c.slug || ('comp-' + (i + 1)));
+    const humanTitle = (c.name && !String(c.name).startsWith('cmp_'))
+      ? String(c.name)
+      : ((c.id && !String(c.id).startsWith('cmp_')) ? String(c.id) : String(c.slug || cid));
+    addEntity({
+      canonical_id: 'component:' + cid,
+      id: cid,
+      kind: 'structural_component',
+      title: humanTitle,
+      subtitle: String(c.layer || 'domain') + (c.language ? ' · ' + c.language : '') + (c.file_count ? ' · ' + c.file_count + ' files' : ''),
+      stageIndex: 3,
+      authority_class: 'derived_cache',
+      status: 'published',
+      candidate_sha: String((manifold && manifold.selected_rev) || headSha || ''),
+      epistemic_badge: 'derived',
+      radius: 0.35 + Math.min(0.14, (Number(c.mass) || 1) * 0.03),
+      provenance: { carrier: 'cloud_structural_projection', source_location: humanTitle, primary_key: cid },
+      raw: c,
+    });
+  }
+
+  // Deterministic 3D architectural layout across the 4 morphogenesis chambers
+  for (let sIdx = 0; sIdx < 4; sIdx++) {
+    const list = stageBuckets[sIdx];
+    const stageX = MORPH_STAGES[sIdx].x;
+    const count = list.length;
+    for (let i = 0; i < count; i++) {
+      const ent = list[i];
+      if (count === 1) {
+        ent.x = stageX;
+        ent.y = 0.25;
+        ent.z = 0;
+      } else {
+        const angle = (i / count) * Math.PI * 2 + sIdx * 0.55;
+        const ringR = count <= 4 ? 1.15 : (1.25 + Math.floor(i / 6) * 0.72);
+        const yStep = ((i % 3) - 1) * 0.72 + Math.sin(angle * 1.5) * 0.22;
+        ent.x = stageX + Math.cos(angle) * 0.42;
+        ent.y = yStep + 0.15;
+        ent.z = Math.sin(angle) * ringR;
+      }
+    }
+  }
+
+  // Build canonical edges bound 1:1 to relations, custody bindings, proof targets, and manifold edges
+  const edges = [];
+  const edgeKeys = new Set();
+  function addEdge(fromKey, toKey, basis, label) {
+    const fromEnt = byId.get(fromKey);
+    const toEnt = byId.get(toKey);
+    if (!fromEnt || !toEnt || fromEnt.canonical_id === toEnt.canonical_id) return;
+    const key = fromEnt.canonical_id + '->' + toEnt.canonical_id + ':' + basis;
+    if (edgeKeys.has(key)) return;
+    edgeKeys.add(key);
+    edges.push({
+      id: 'edge:' + edges.length,
+      from: fromEnt.canonical_id,
+      to: toEnt.canonical_id,
+      basis: MORPH_EDGE_GRAMMAR[basis] ? basis : 'inferred_ref',
+      label: label || basis,
+    });
+  }
+
+  // Relations from snapshot
+  const rels = Array.isArray(snap.relations) ? snap.relations : [];
+  for (const r of rels) {
+    if (!r) continue;
+    const f = String(r.from || r.source || r.from_id || '');
+    const t = String(r.to || r.target || r.to_id || '');
+    const basis = String(r.basis || r.kind || 'explicit_fk');
+    addEdge(f, t, basis === 'inferred' ? 'inferred_ref' : 'explicit_fk', String(r.kind || 'relation'));
+  }
+
+  // Workspace -> Task custody tethers
+  for (const w of workspaces) {
+    const wid = 'workspace:' + String(w.id || w.workspace_id || '');
+    if (w.task_id) addEdge('task:' + String(w.task_id), wid, 'witnessed_effect', 'custody_binding');
+  }
+  // Agent -> Task / Workspace
+  for (const a of agents) {
+    const aid = 'agent:' + String(a.agent_id || a.id || a.name || '');
+    if (a.current_task) addEdge(aid, 'task:' + String(a.current_task), 'witnessed_effect', 'active_lease');
+  }
+  // Proof -> Target Ref
+  for (const p of proofs) {
+    const pid = 'proof:' + String(p.id || p.proof_id || '');
+    if (p.target_ref) {
+      addEdge('task:' + String(p.target_ref), pid, 'validated_ref', 'proof_verifies');
+      addEdge(String(p.target_ref), pid, 'validated_ref', 'proof_verifies');
+    }
+  }
+  // Structural Manifold Edges
+  const mfEdges = (manifold && Array.isArray(manifold.edges)) ? manifold.edges : [];
+  for (const me of mfEdges) {
+    if (!me) continue;
+    addEdge('component:' + String(me.from || ''), 'component:' + String(me.to || ''), me.recorded ? 'validated_ref' : 'potential_consequence', String(me.kind || 'import'));
+  }
+  // Seed -> Root / Growth anchor connections so repository lineage flows Seed -> Root -> Growth -> Canopy
+  for (const ent of stageBuckets[1]) {
+    addEdge(rootSeedId, ent.canonical_id, 'recorded_assertion', 'governs');
+  }
+  for (const ent of stageBuckets[2]) {
+    if (ent.kind === 'task') {
+      const parentAnchor = stageBuckets[1][0] ? stageBuckets[1][0].canonical_id : rootSeedId;
+      addEdge(parentAnchor, ent.canonical_id, 'explicit_fk', 'scopes');
+    }
+  }
+  for (const ent of stageBuckets[3]) {
+    if (ent.kind === 'structural_component' && stageBuckets[2][0]) {
+      addEdge(stageBuckets[2][0].canonical_id, ent.canonical_id, 'inferred_ref', 'touches_surface');
+    }
+  }
+
+  // 4-bucket Epistemic Summary
+  const epistemicSummary = {
+    verified_head_bound: 0,
+    actionable_attention: 0,
+    in_progress_operational: 0,
+    advisory_and_derived: 0,
+  };
+  for (const e of entities) {
+    if (e.epistemic_badge === 'verified' && e.proof_applicability === 'candidate_bound_verified') {
+      epistemicSummary.verified_head_bound += 1;
+    } else if (
+      e.epistemic_badge === 'contradictory' ||
+      e.epistemic_badge === 'stale' ||
+      e.epistemic_badge === 'pending_consent' ||
+      e.reentry_marker === 'actionable_human_dependency' ||
+      e.reentry_marker === 'invalidated_proof'
+    ) {
+      epistemicSummary.actionable_attention += 1;
+    } else if (e.authority_class === 'authoritative_operational') {
+      epistemicSummary.in_progress_operational += 1;
+    } else {
+      epistemicSummary.advisory_and_derived += 1;
+    }
+  }
+
+  const observedDomains = ['tasks', 'workspaces', 'proofs', 'knowledge', 'events', 'relations'];
+  if (mfComponents.length > 0) observedDomains.push('structural_manifold');
+  if (govDecisions.length > 0) observedDomains.push('governance_decisions');
+  if (reentry && reentry.status === 'ok') observedDomains.push('supervisory_reentry');
+
+  const unavailableDomains = [
+    {
+      id: 'source_files',
+      label: 'Source Files',
+      reason: 'Decapod Cloud is source-free and read-only; source files remain on your machine.',
+    },
+    {
+      id: 'machine_private_custody',
+      label: 'Machine-Private Custody',
+      reason: 'Uncommitted worktree state, local Pincher processes, and provider keys stay isolated on your machine.',
+    },
+  ];
+  if (!reentry || reentry.status !== 'ok') {
+    unavailableDomains.push({
+      id: 'supervisory_reentry',
+      label: 'Supervisory Re-entry Delta',
+      reason: (reentry && reentry.reason) || 'Supervisory re-entry observation is not yet active on this Cloud repository.',
+    });
+  }
+
+  const scene = {
+    schema_version: 'darkmatter.morphogenesis.cloud.v1',
+    presentation_contract: PRESENTATION_CONTRACT_VERSION,
+    observed_at: snap.generated_at || new Date().toISOString(),
+    source: {
+      mode: src.mode || 'cloud',
+      repository: repoScope,
+      tenant_scope: src.mode === 'cloud' ? 'decapod_cloud' : 'local',
+      branch: src.branch || 'main',
+      head_sha: headSha,
+      watermark: src.watermark || '',
+      freshness: src.freshness || 'live',
+      read_only: true,
+    },
+    entities,
+    edges,
+    stages: MORPH_STAGES,
+    epistemic_summary: epistemicSummary,
+    voxel_field: buildMorphVoxelField(entities),
+    coverage: {
+      status: src.mode === 'cloud' ? 'cloud_source_free_partial' : 'local_observed',
+      partial_coverage: src.mode === 'cloud',
+      observed_domains: observedDomains,
+      unavailable_domains: unavailableDomains,
+      head_sha: headSha,
+    },
+    timeline: {
+      events: allEvents,
+      visible_count: visibleEvents.length,
+      min_seq: minSeq,
+      max_seq: maxSeq,
+      active_seq: activeSeq,
+    },
+    reentry: reentry || { status: 'unavailable', observation_status: 'incomplete_observation', unavailable: true },
+  };
+
+  for (const ent of scene.entities) {
+    ent.subject_ref = createSubjectRef(scene, ent);
+  }
+  return scene;
+}
+
+// --- Zero-Dependency 3D Math & Procedural Polyhedra for WebGL2 Morphogenesis ---
+function mat4Identity() {
+  return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+}
+
+function mat4Multiply(a, b) {
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) {
+    const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+    out[c * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+    out[c * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+    out[c * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+    out[c * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+  }
+  return out;
+}
+
+function mat4Perspective(fovRad, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovRad / 2);
+  const nf = 1 / (near - far);
+  const out = new Float32Array(16);
+  out[0] = f / Math.max(0.01, aspect);
+  out[5] = f;
+  out[10] = (far + near) * nf;
+  out[11] = -1;
+  out[14] = (2 * far * near) * nf;
+  return out;
+}
+
+function mat4Ortho(left, right, bottom, top, near, far) {
+  const lr = 1 / (left - right);
+  const bt = 1 / (bottom - top);
+  const nf = 1 / (near - far);
+  const out = new Float32Array(16);
+  out[0] = -2 * lr;
+  out[5] = -2 * bt;
+  out[10] = 2 * nf;
+  out[12] = (left + right) * lr;
+  out[13] = (top + bottom) * bt;
+  out[14] = (far + near) * nf;
+  out[15] = 1;
+  return out;
+}
+
+function mat4LookAt(eye, target, up) {
+  let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+  let zl = Math.hypot(zx, zy, zz) || 1;
+  zx /= zl; zy /= zl; zz /= zl;
+  let xx = up[1] * zz - up[2] * zy;
+  let xy = up[2] * zx - up[0] * zz;
+  let xz = up[0] * zy - up[1] * zx;
+  let xl = Math.hypot(xx, xy, xz) || 1;
+  xx /= xl; xy /= xl; xz /= xl;
+  const yx = zy * xz - zz * xy;
+  const yy = zz * xx - zx * xz;
+  const yz = zx * xy - zy * xx;
+  const out = new Float32Array(16);
+  out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+  out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+  out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+  out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+  out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+  out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+  out[15] = 1;
+  return out;
+}
+
+function mat4TranslateScaleRotY(tx, ty, tz, sx, sy, sz, rotY) {
+  const c = Math.cos(rotY || 0);
+  const s = Math.sin(rotY || 0);
+  return new Float32Array([
+    c * sx, 0, -s * sx, 0,
+    0, sy, 0, 0,
+    s * sz, 0, c * sz, 0,
+    tx, ty, tz, 1,
+  ]);
+}
+
+function projectPoint3D(x, y, z, vp, width, height) {
+  const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12];
+  const cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13];
+  const cz = vp[2] * x + vp[6] * y + vp[10] * z + vp[14];
+  const cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+  if (cw <= 0.001) return null;
+  const ndcX = cx / cw;
+  const ndcY = cy / cw;
+  const ndcZ = cz / cw;
+  return {
+    sx: (ndcX * 0.5 + 0.5) * width,
+    sy: (1 - (ndcY * 0.5 + 0.5)) * height,
+    depth: ndcZ,
+    w: cw,
+  };
+}
+
+function buildFacetedMeshFromTris(tris) {
+  const positions = [];
+  const normals = [];
+  const indices = [];
+  let vIdx = 0;
+  for (let i = 0; i < tris.length; i++) {
+    const a = tris[i][0], b = tris[i][1], c = tris[i][2];
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    indices.push(vIdx, vIdx + 1, vIdx + 2);
+    vIdx += 3;
+  }
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    indices: new Uint16Array(indices),
+  };
+}
+
+function buildPrismMesh(sides, radius, height) {
+  const tris = [];
+  const h = height * 0.5;
+  const topC = [0, h, 0];
+  const botC = [0, -h, 0];
+  const ringTop = [];
+  const ringBot = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (i / sides) * Math.PI * 2;
+    const x = Math.cos(a) * radius;
+    const z = Math.sin(a) * radius;
+    ringTop.push([x, h, z]);
+    ringBot.push([x, -h, z]);
+  }
+  for (let i = 0; i < sides; i++) {
+    const j = (i + 1) % sides;
+    tris.push([topC, ringTop[j], ringTop[i]]);
+    tris.push([botC, ringBot[i], ringBot[j]]);
+    tris.push([ringTop[i], ringTop[j], ringBot[j]]);
+    tris.push([ringTop[i], ringBot[j], ringBot[i]]);
+  }
+  return buildFacetedMeshFromTris(tris);
+}
+
+function buildBipyramidMesh(sides, radius, height) {
+  const tris = [];
+  const top = [0, height * 0.58, 0];
+  const bot = [0, -height * 0.58, 0];
+  const ring = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (i / sides) * Math.PI * 2;
+    ring.push([Math.cos(a) * radius, 0, Math.sin(a) * radius]);
+  }
+  for (let i = 0; i < sides; i++) {
+    const j = (i + 1) % sides;
+    tris.push([top, ring[j], ring[i]]);
+    tris.push([bot, ring[i], ring[j]]);
+  }
+  return buildFacetedMeshFromTris(tris);
+}
+
+function buildBoxMesh(sx, sy, sz) {
+  const x = sx * 0.5, y = sy * 0.5, z = sz * 0.5;
+  const p = [
+    [-x, -y,  z], [ x, -y,  z], [ x,  y,  z], [-x,  y,  z],
+    [-x, -y, -z], [ x, -y, -z], [ x,  y, -z], [-x,  y, -z],
+  ];
+  const quads = [
+    [0, 1, 2, 3], [5, 4, 7, 6], [3, 2, 6, 7],
+    [4, 5, 1, 0], [1, 5, 6, 2], [4, 0, 3, 7],
+  ];
+  const tris = [];
+  for (const q of quads) {
+    tris.push([p[q[0]], p[q[1]], p[q[2]]]);
+    tris.push([p[q[0]], p[q[2]], p[q[3]]]);
+  }
+  return buildFacetedMeshFromTris(tris);
+}
+
+function buildIcosphereMesh(radius) {
+  const t = (1 + Math.sqrt(5)) / 2;
+  const raw = [
+    [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
+    [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
+    [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1],
+  ].map((v) => {
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / l * radius, v[1] / l * radius, v[2] / l * radius];
+  });
+  const faces = [
+    [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+    [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+    [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+    [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
+  ];
+  return buildFacetedMeshFromTris(faces.map((f) => [raw[f[0]], raw[f[1]], raw[f[2]]]));
+}
+
+function buildTorusMesh(majorR, minorR, majorSegs, minorSegs) {
+  const positions = [];
+  const normals = [];
+  const indices = [];
+  for (let i = 0; i <= majorSegs; i++) {
+    const u = (i / majorSegs) * Math.PI * 2;
+    const cu = Math.cos(u), su = Math.sin(u);
+    for (let j = 0; j <= minorSegs; j++) {
+      const v = (j / minorSegs) * Math.PI * 2;
+      const cv = Math.cos(v), sv = Math.sin(v);
+      const r = majorR + minorR * cv;
+      positions.push(r * cu, minorR * sv, r * su);
+      normals.push(cv * cu, sv, cv * su);
+    }
+  }
+  const stride = minorSegs + 1;
+  for (let i = 0; i < majorSegs; i++) {
+    for (let j = 0; j < minorSegs; j++) {
+      const a = i * stride + j;
+      const b = (i + 1) * stride + j;
+      const c = (i + 1) * stride + j + 1;
+      const d = i * stride + j + 1;
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    indices: new Uint16Array(indices),
+  };
+}
+
+function buildSweptBezierEdgesMesh(edges, posById, radialSegs, curveSteps) {
+  const positions = [];
+  const normals = [];
+  const colors = [];
+  const indices = [];
+  let vertOffset = 0;
+
+  for (let eIdx = 0; eIdx < edges.length; eIdx++) {
+    const edge = edges[eIdx];
+    const p0 = posById.get(edge.from);
+    const p3 = posById.get(edge.to);
+    if (!p0 || !p3) continue;
+    const grammar = MORPH_EDGE_GRAMMAR[edge.basis] || MORPH_EDGE_GRAMMAR.inferred_ref;
+    const col = grammar.rgb;
+    const dx = p3[0] - p0[0], dy = p3[1] - p0[1], dz = p3[2] - p0[2];
+    const dist = Math.hypot(dx, dy, dz);
+    if (dist < 0.05) continue;
+
+    // Trim ends slightly so tube emerges cleanly from polyhedron perimeter
+    const trimA = Math.min(0.32, dist * 0.2);
+    const trimB = Math.min(0.46, dist * 0.26);
+    const ux = dx / dist, uy = dy / dist, uz = dz / dist;
+    const s0 = [p0[0] + ux * trimA, p0[1] + uy * trimA, p0[2] + uz * trimA];
+    const s3 = [p3[0] - ux * trimB, p3[1] - uy * trimB, p3[2] - uz * trimB];
+    const arcLift = Math.min(1.15, dist * 0.18 + 0.16);
+    const c1 = [s0[0] + (s3[0] - s0[0]) * 0.33, s0[1] + (s3[1] - s0[1]) * 0.33 + arcLift, s0[2] + (s3[2] - s0[2]) * 0.33];
+    const c2 = [s0[0] + (s3[0] - s0[0]) * 0.67, s0[1] + (s3[1] - s0[1]) * 0.67 + arcLift, s0[2] + (s3[2] - s0[2]) * 0.67];
+
+    const pts = [];
+    for (let s = 0; s <= curveSteps; s++) {
+      const t = s / curveSteps;
+      const mt = 1 - t;
+      const b0 = mt * mt * mt, b1 = 3 * mt * mt * t, b2 = 3 * mt * t * t, b3 = t * t * t;
+      pts.push([
+        b0 * s0[0] + b1 * c1[0] + b2 * c2[0] + b3 * s3[0],
+        b0 * s0[1] + b1 * c1[1] + b2 * c2[1] + b3 * s3[1],
+        b0 * s0[2] + b1 * c1[2] + b2 * c2[2] + b3 * s3[2],
+      ]);
+    }
+
+    const tubeR = edge.basis === 'witnessed_effect' ? 0.030 : (edge.basis === 'explicit_fk' ? 0.025 : 0.020);
+    const baseVert = vertOffset;
+    for (let s = 0; s <= curveSteps; s++) {
+      const p = pts[s];
+      const prev = pts[Math.max(0, s - 1)];
+      const next = pts[Math.min(curveSteps, s + 1)];
+      let tx = next[0] - prev[0], ty = next[1] - prev[1], tz = next[2] - prev[2];
+      const tl = Math.hypot(tx, ty, tz) || 1;
+      tx /= tl; ty /= tl; tz /= tl;
+      let refX = 0, refY = 1, refZ = 0;
+      if (Math.abs(ty) > 0.92) { refX = 1; refY = 0; refZ = 0; }
+      let nx = ty * refZ - tz * refY, ny = tz * refX - tx * refZ, nz = tx * refY - ty * refX;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
+      for (let r = 0; r <= radialSegs; r++) {
+        const a = (r / radialSegs) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const rx = nx * ca + bx * sa;
+        const ry = ny * ca + by * sa;
+        const rz = nz * ca + bz * sa;
+        positions.push(p[0] + rx * tubeR, p[1] + ry * tubeR, p[2] + rz * tubeR);
+        normals.push(rx, ry, rz);
+        colors.push(col[0], col[1], col[2]);
+        vertOffset++;
+      }
+    }
+    const ringStride = radialSegs + 1;
+    for (let s = 0; s < curveSteps; s++) {
+      for (let r = 0; r < radialSegs; r++) {
+        const i0 = baseVert + s * ringStride + r;
+        const i1 = baseVert + (s + 1) * ringStride + r;
+        const i2 = baseVert + (s + 1) * ringStride + r + 1;
+        const i3 = baseVert + s * ringStride + r + 1;
+        indices.push(i0, i1, i3, i1, i2, i3);
+      }
+    }
+
+    // 3D Directional Cone Arrowhead at end of Bezier tube
+    const tailPt = pts[curveSteps - 1];
+    const basePt = pts[curveSteps];
+    let ax = basePt[0] - tailPt[0], ay = basePt[1] - tailPt[1], az = basePt[2] - tailPt[2];
+    const al = Math.hypot(ax, ay, az) || 1;
+    ax /= al; ay /= al; az /= al;
+    const coneLen = 0.22;
+    const coneR = 0.085;
+    const tipPt = [basePt[0] + ax * coneLen, basePt[1] + ay * coneLen, basePt[2] + az * coneLen];
+    let rX = 0, rY = 1, rZ = 0;
+    if (Math.abs(ay) > 0.92) { rX = 1; rY = 0; rZ = 0; }
+    let cnx = ay * rZ - az * rY, cny = az * rX - ax * rZ, cnz = ax * rY - ay * rX;
+    const cnl = Math.hypot(cnx, cny, cnz) || 1;
+    cnx /= cnl; cny /= cnl; cnz /= cnl;
+    const cbx = ay * cnz - az * cny, cby = az * cnx - ax * cnz, cbz = ax * cny - ay * cnx;
+    const tipIdx = vertOffset;
+    positions.push(tipPt[0], tipPt[1], tipPt[2]);
+    normals.push(ax, ay, az);
+    colors.push(col[0], col[1], col[2]);
+    vertOffset++;
+    const coneRingStart = vertOffset;
+    for (let r = 0; r <= radialSegs; r++) {
+      const a = (r / radialSegs) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const rx = cnx * ca + cbx * sa;
+      const ry = cny * ca + cby * sa;
+      const rz = cnz * ca + cbz * sa;
+      positions.push(basePt[0] + rx * coneR, basePt[1] + ry * coneR, basePt[2] + rz * coneR);
+      normals.push(rx, ry, rz);
+      colors.push(col[0], col[1], col[2]);
+      vertOffset++;
+    }
+    for (let r = 0; r < radialSegs; r++) {
+      indices.push(tipIdx, coneRingStart + r, coneRingStart + r + 1);
+    }
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    colors: new Float32Array(colors),
+    indices: new Uint32Array(indices),
+  };
+}
+
+function getEntityExplodedPos(ent, explodeAmount) {
+  const ex = (ent.stageIndex - 1.5) * 1.45 * explodeAmount;
+  const ey = (ent.y || 0) * (1 + explodeAmount * 0.45);
+  const ez = (ent.z || 0) * (1 + explodeAmount * 0.40);
+  return [(ent.x || 0) + ex, ey, ez];
+}
+
+function createMorphogenesisRenderer(canvas, hudCanvas, opts) {
+  const o = opts || {};
+  let destroyed = false;
+  let gl = null;
+  let webglAvailable = false;
+  let contextLost = false;
+  let programs = null;
+  let polyVAOs = null;
+  let torusVAO = null;
+  let unitCubeVAO = null;
+  let instVAO = null;
+  let instPosBuf = null;
+  let instScaleBuf = null;
+  let instColorBuf = null;
+  let edgeVAO = null;
+  let edgeBuffers = null;
+  let edgeCount = 0;
+  let edgeSignature = '';
+  let pickFBO = null;
+  let pickColorTex = null;
+  let pickDepthRB = null;
+  let pickW = 0;
+  let pickH = 0;
+  let rafId = 0;
+  let lastScene = null;
+  let lastViewState = null;
+  let lastTheme = 'dark';
+  let projectedHitCache = [];
+
+  const MAIN_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+uniform mat4 uVP;
+uniform mat4 uModel;
+out vec3 vWorldPos;
+out vec3 vNorm;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorldPos = wp.xyz;
+  vNorm = normalize(mat3(uModel) * aNorm);
+  gl_Position = uVP * wp;
+}`;
+
+  const MAIN_FS = `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vNorm;
+uniform vec3 uColor;
+uniform vec3 uEyePos;
+uniform float uAlpha;
+uniform float uSelected;
+uniform float uHovered;
+uniform float uXRay;
+uniform float uLightTheme;
+uniform vec3 uSliceNormal;
+uniform float uSliceOffset;
+uniform float uSliceActive;
+out vec4 fragColor;
+void main() {
+  float cutRim = 0.0;
+  if (uSliceActive > 0.5) {
+    float sd = dot(vWorldPos, uSliceNormal) - uSliceOffset;
+    if (sd > 0.0) discard;
+    cutRim = 1.0 - smoothstep(0.0, 0.16, abs(sd));
+  }
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uEyePos - vWorldPos);
+  vec3 L1 = normalize(vec3(0.55, 0.85, 0.65));
+  vec3 L2 = normalize(vec3(-0.70, 0.25, -0.55));
+  float diff1 = max(dot(N, L1), 0.0);
+  float diff2 = max(dot(N, L2), 0.0) * 0.38;
+  vec3 H = normalize(L1 + V);
+  float spec = pow(max(dot(N, H), 0.0), 36.0) * 0.42;
+  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.3);
+  float amb = mix(0.28, 0.50, uLightTheme);
+  vec3 lit = uColor * (amb + diff1 * 0.72 + diff2) + vec3(spec) + uColor * fresnel * 0.34;
+  lit += uColor * (uSelected * 0.35 + uHovered * 0.18);
+  vec3 rimColor = mix(vec3(0.35, 0.92, 1.0), vec3(0.05, 0.55, 0.85), uLightTheme);
+  lit = mix(lit, rimColor, cutRim * 0.85);
+  float alpha = uAlpha;
+  if (uXRay > 0.5) {
+    alpha = clamp(0.14 + fresnel * 0.62 + uSelected * 0.28 + cutRim * 0.5, 0.12, 0.92);
+  }
+  fragColor = vec4(lit, alpha);
+}`;
+
+  const EDGE_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec3 aColor;
+uniform mat4 uVP;
+out vec3 vWorldPos;
+out vec3 vNorm;
+out vec3 vColor;
+void main() {
+  vWorldPos = aPos;
+  vNorm = aNorm;
+  vColor = aColor;
+  gl_Position = uVP * vec4(aPos, 1.0);
+}`;
+
+  const EDGE_FS = `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vNorm;
+in vec3 vColor;
+uniform float uAlpha;
+uniform float uLightTheme;
+uniform vec3 uSliceNormal;
+uniform float uSliceOffset;
+uniform float uSliceActive;
+out vec4 fragColor;
+void main() {
+  float cutRim = 0.0;
+  if (uSliceActive > 0.5) {
+    float sd = dot(vWorldPos, uSliceNormal) - uSliceOffset;
+    if (sd > 0.0) discard;
+    cutRim = 1.0 - smoothstep(0.0, 0.14, abs(sd));
+  }
+  vec3 N = normalize(vNorm);
+  float diff = 0.45 + 0.55 * max(dot(N, normalize(vec3(0.4, 0.85, 0.5))), 0.0);
+  vec3 col = vColor * diff;
+  col = mix(col, vec3(0.45, 0.95, 1.0), cutRim * 0.75);
+  if (uLightTheme > 0.5) col *= 0.82;
+  fragColor = vec4(col, uAlpha);
+}`;
+
+  const VOXEL_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec3 aCellPos;
+layout(location=3) in vec3 aCellScale;
+layout(location=4) in vec4 aCellColor;
+uniform mat4 uVP;
+out vec3 vWorldPos;
+out vec3 vNorm;
+out vec4 vColor;
+void main() {
+  vec3 wp = aPos * aCellScale + aCellPos;
+  vWorldPos = wp;
+  vNorm = aNorm;
+  vColor = aCellColor;
+  gl_Position = uVP * vec4(wp, 1.0);
+}`;
+
+  const VOXEL_FS = `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vNorm;
+in vec4 vColor;
+uniform vec3 uEyePos;
+uniform float uXRay;
+uniform float uLightTheme;
+uniform vec3 uSliceNormal;
+uniform float uSliceOffset;
+uniform float uSliceActive;
+out vec4 fragColor;
+void main() {
+  float cutRim = 0.0;
+  if (uSliceActive > 0.5) {
+    float sd = dot(vWorldPos, uSliceNormal) - uSliceOffset;
+    if (sd > 0.0) discard;
+    cutRim = 1.0 - smoothstep(0.0, 0.16, abs(sd));
+  }
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uEyePos - vWorldPos);
+  float diff = max(dot(N, normalize(vec3(0.5, 0.85, 0.6))), 0.0);
+  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.0);
+  vec3 col = vColor.rgb * (mix(0.32, 0.52, uLightTheme) + diff * 0.65) + vColor.rgb * fresnel * 0.45;
+  col = mix(col, vec3(0.38, 0.94, 1.0), cutRim * 0.9);
+  float a = uXRay > 0.5 ? clamp(vColor.a * 0.55 + fresnel * 0.42, 0.10, 0.82) : clamp(vColor.a + fresnel * 0.22, 0.14, 0.88);
+  fragColor = vec4(col, a);
+}`;
+
+  const PICK_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+uniform mat4 uVP;
+uniform mat4 uModel;
+out vec3 vWorldPos;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorldPos = wp.xyz;
+  gl_Position = uVP * wp;
+}`;
+
+  const PICK_FS = `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+uniform vec3 uPickColor;
+uniform vec3 uSliceNormal;
+uniform float uSliceOffset;
+uniform float uSliceActive;
+out vec4 fragColor;
+void main() {
+  if (uSliceActive > 0.5) {
+    if (dot(vWorldPos, uSliceNormal) - uSliceOffset > 0.0) discard;
+  }
+  fragColor = vec4(uPickColor, 1.0);
+}`;
+
+  function compileProgram(glCtx, vsSrc, fsSrc) {
+    const vs = glCtx.createShader(glCtx.VERTEX_SHADER);
+    glCtx.shaderSource(vs, vsSrc);
+    glCtx.compileShader(vs);
+    if (!glCtx.getShaderParameter(vs, glCtx.COMPILE_STATUS)) {
+      glCtx.deleteShader(vs);
+      return null;
+    }
+    const fs = glCtx.createShader(glCtx.FRAGMENT_SHADER);
+    glCtx.shaderSource(fs, fsSrc);
+    glCtx.compileShader(fs);
+    if (!glCtx.getShaderParameter(fs, glCtx.COMPILE_STATUS)) {
+      glCtx.deleteShader(vs);
+      glCtx.deleteShader(fs);
+      return null;
+    }
+    const prog = glCtx.createProgram();
+    glCtx.attachShader(prog, vs);
+    glCtx.attachShader(prog, fs);
+    glCtx.linkProgram(prog);
+    glCtx.deleteShader(vs);
+    glCtx.deleteShader(fs);
+    if (!glCtx.getProgramParameter(prog, glCtx.LINK_STATUS)) {
+      glCtx.deleteProgram(prog);
+      return null;
+    }
+    return prog;
+  }
+
+  function createMeshVAO(glCtx, mesh) {
+    const vao = glCtx.createVertexArray();
+    glCtx.bindVertexArray(vao);
+    const pBuf = glCtx.createBuffer();
+    glCtx.bindBuffer(glCtx.ARRAY_BUFFER, pBuf);
+    glCtx.bufferData(glCtx.ARRAY_BUFFER, mesh.positions, glCtx.STATIC_DRAW);
+    glCtx.enableVertexAttribArray(0);
+    glCtx.vertexAttribPointer(0, 3, glCtx.FLOAT, false, 0, 0);
+
+    const nBuf = glCtx.createBuffer();
+    glCtx.bindBuffer(glCtx.ARRAY_BUFFER, nBuf);
+    glCtx.bufferData(glCtx.ARRAY_BUFFER, mesh.normals, glCtx.STATIC_DRAW);
+    glCtx.enableVertexAttribArray(1);
+    glCtx.vertexAttribPointer(1, 3, glCtx.FLOAT, false, 0, 0);
+
+    const iBuf = glCtx.createBuffer();
+    glCtx.bindBuffer(glCtx.ELEMENT_ARRAY_BUFFER, iBuf);
+    glCtx.bufferData(glCtx.ELEMENT_ARRAY_BUFFER, mesh.indices, glCtx.STATIC_DRAW);
+    glCtx.bindVertexArray(null);
+    return { vao, count: mesh.indices.length, bufs: [pBuf, nBuf, iBuf] };
+  }
+
+  function initWebGL2() {
+    if (!canvas || typeof canvas.getContext !== 'function') return false;
+    try {
+      gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+    } catch (_) {
+      gl = null;
+    }
+    if (!gl) return false;
+
+    const mainProg = compileProgram(gl, MAIN_VS, MAIN_FS);
+    const edgeProg = compileProgram(gl, EDGE_VS, EDGE_FS);
+    const voxelProg = compileProgram(gl, VOXEL_VS, VOXEL_FS);
+    const pickProg = compileProgram(gl, PICK_VS, PICK_FS);
+    if (!mainProg || !edgeProg || !voxelProg || !pickProg) {
+      gl = null;
+      return false;
+    }
+    programs = {
+      main: mainProg,
+      edge: edgeProg,
+      voxel: voxelProg,
+      pick: pickProg,
+      uMain: {
+        uVP: gl.getUniformLocation(mainProg, 'uVP'),
+        uModel: gl.getUniformLocation(mainProg, 'uModel'),
+        uColor: gl.getUniformLocation(mainProg, 'uColor'),
+        uEyePos: gl.getUniformLocation(mainProg, 'uEyePos'),
+        uAlpha: gl.getUniformLocation(mainProg, 'uAlpha'),
+        uSelected: gl.getUniformLocation(mainProg, 'uSelected'),
+        uHovered: gl.getUniformLocation(mainProg, 'uHovered'),
+        uXRay: gl.getUniformLocation(mainProg, 'uXRay'),
+        uLightTheme: gl.getUniformLocation(mainProg, 'uLightTheme'),
+        uSliceNormal: gl.getUniformLocation(mainProg, 'uSliceNormal'),
+        uSliceOffset: gl.getUniformLocation(mainProg, 'uSliceOffset'),
+        uSliceActive: gl.getUniformLocation(mainProg, 'uSliceActive'),
+      },
+      uEdge: {
+        uVP: gl.getUniformLocation(edgeProg, 'uVP'),
+        uAlpha: gl.getUniformLocation(edgeProg, 'uAlpha'),
+        uLightTheme: gl.getUniformLocation(edgeProg, 'uLightTheme'),
+        uSliceNormal: gl.getUniformLocation(edgeProg, 'uSliceNormal'),
+        uSliceOffset: gl.getUniformLocation(edgeProg, 'uSliceOffset'),
+        uSliceActive: gl.getUniformLocation(edgeProg, 'uSliceActive'),
+      },
+      uVoxel: {
+        uVP: gl.getUniformLocation(voxelProg, 'uVP'),
+        uEyePos: gl.getUniformLocation(voxelProg, 'uEyePos'),
+        uXRay: gl.getUniformLocation(voxelProg, 'uXRay'),
+        uLightTheme: gl.getUniformLocation(voxelProg, 'uLightTheme'),
+        uSliceNormal: gl.getUniformLocation(voxelProg, 'uSliceNormal'),
+        uSliceOffset: gl.getUniformLocation(voxelProg, 'uSliceOffset'),
+        uSliceActive: gl.getUniformLocation(voxelProg, 'uSliceActive'),
+      },
+      uPick: {
+        uVP: gl.getUniformLocation(pickProg, 'uVP'),
+        uModel: gl.getUniformLocation(pickProg, 'uModel'),
+        uPickColor: gl.getUniformLocation(pickProg, 'uPickColor'),
+        uSliceNormal: gl.getUniformLocation(pickProg, 'uSliceNormal'),
+        uSliceOffset: gl.getUniformLocation(pickProg, 'uSliceOffset'),
+        uSliceActive: gl.getUniformLocation(pickProg, 'uSliceActive'),
+      },
+    };
+
+    // 7 distinct authority-class 3D procedural polyhedra in VAOs
+    polyVAOs = {
+      hex_prism: createMeshVAO(gl, buildPrismMesh(6, 1.0, 1.35)),
+      oct_gem: createMeshVAO(gl, buildBipyramidMesh(8, 1.02, 1.55)),
+      chamfer_cube: createMeshVAO(gl, buildBoxMesh(1.42, 1.42, 1.42)),
+      rhombic_tablet: createMeshVAO(gl, buildBoxMesh(1.55, 1.12, 0.72)),
+      octahedron: createMeshVAO(gl, buildBipyramidMesh(4, 1.08, 1.65)),
+      icosphere: createMeshVAO(gl, buildIcosphereMesh(0.95)),
+      tri_prism: createMeshVAO(gl, buildPrismMesh(3, 1.15, 1.45)),
+    };
+    torusVAO = createMeshVAO(gl, buildTorusMesh(1.38, 0.085, 36, 12));
+    const unitCubeMesh = buildBoxMesh(1.0, 1.0, 1.0);
+    unitCubeVAO = createMeshVAO(gl, unitCubeMesh);
+
+    // Hardware-instanced VAO for translucent crystalline 3D Voxel field
+    instVAO = gl.createVertexArray();
+    gl.bindVertexArray(instVAO);
+    const vPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, unitCubeMesh.positions, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const vNormBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vNormBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, unitCubeMesh.normals, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const vIdxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, vIdxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, unitCubeMesh.indices, gl.STATIC_DRAW);
+
+    instPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instPosBuf);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(2, 1);
+
+    instScaleBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instScaleBuf);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(3, 1);
+
+    instColorBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instColorBuf);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(4, 1);
+    gl.bindVertexArray(null);
+
+    webglAvailable = true;
+    contextLost = false;
+    return true;
+  }
+
+  function ensurePickFBO(w, h) {
+    if (!gl || w < 2 || h < 2) return;
+    if (pickFBO && pickW === w && pickH === h) return;
+    if (pickFBO) gl.deleteFramebuffer(pickFBO);
+    if (pickColorTex) gl.deleteTexture(pickColorTex);
+    if (pickDepthRB) gl.deleteRenderbuffer(pickDepthRB);
+
+    pickColorTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, pickColorTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+    pickDepthRB = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, pickDepthRB);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+
+    pickFBO = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pickFBO);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pickColorTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, pickDepthRB);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    pickW = w;
+    pickH = h;
+  }
+
+  function getSliceParams(vs) {
+    const axis = vs.sliceAxis || 'off';
+    const offset = typeof vs.sliceOffset === 'number' ? vs.sliceOffset : 0;
+    if (axis === 'x') return { active: 1, normal: [1, 0, 0], offset: offset * 5.8 };
+    if (axis === 'y') return { active: 1, normal: [0, 1, 0], offset: offset * 2.8 };
+    if (axis === 'z') return { active: 1, normal: [0, 0, 1], offset: offset * 3.2 };
+    return { active: 0, normal: [1, 0, 0], offset: 99 };
+  }
+
+  function computeCameraMatrices(vs, width, height) {
+    const aspect = Math.max(0.2, width / Math.max(1, height));
+    const yaw = typeof vs.yaw === 'number' ? vs.yaw : -0.46;
+    const pitch = Math.max(-1.15, Math.min(1.15, typeof vs.pitch === 'number' ? vs.pitch : 0.40));
+    const dist = Math.max(4.5, Math.min(28, typeof vs.distance === 'number' ? vs.distance : 12.6));
+    const panX = typeof vs.panX === 'number' ? vs.panX : 0;
+    const panY = typeof vs.panY === 'number' ? vs.panY : 0;
+    const target = [panX, panY, 0];
+    const eye = [
+      target[0] + dist * Math.cos(pitch) * Math.sin(yaw),
+      target[1] + dist * Math.sin(pitch),
+      target[2] + dist * Math.cos(pitch) * Math.cos(yaw),
+    ];
+    const view = mat4LookAt(eye, target, [0, 1, 0]);
+    const proj = vs.mode === 'schematic'
+      ? mat4Ortho(-dist * 0.56 * aspect, dist * 0.56 * aspect, -dist * 0.56, dist * 0.56, 0.1, 80)
+      : mat4Perspective(0.68, aspect, 0.15, 80);
+    const vp = mat4Multiply(proj, view);
+    return { eye, target, view, proj, vp };
+  }
+
+  function rebuildEdgeMeshIfNeeded(scene, posById, explodeAmount, quality) {
+    if (!gl) return;
+    const sig = scene.edges.length + ':' + scene.entities.length + ':' + explodeAmount.toFixed(2) + ':' + quality + ':' + (scene.source && scene.source.repository);
+    if (sig === edgeSignature && edgeVAO) return;
+    edgeSignature = sig;
+    if (edgeVAO) {
+      gl.deleteVertexArray(edgeVAO);
+      edgeVAO = null;
+    }
+    if (edgeBuffers) {
+      for (const b of edgeBuffers) gl.deleteBuffer(b);
+      edgeBuffers = null;
+    }
+    const radialSegs = quality === 'low' ? 4 : (quality === 'high' ? 8 : 6);
+    const curveSteps = quality === 'low' ? 6 : (quality === 'high' ? 14 : 10);
+    const mesh = buildSweptBezierEdgesMesh(scene.edges, posById, radialSegs, curveSteps);
+    edgeCount = mesh.indices.length;
+    if (edgeCount === 0) return;
+
+    edgeVAO = gl.createVertexArray();
+    gl.bindVertexArray(edgeVAO);
+    const pBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.positions, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const nBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, nBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.normals, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const cBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, cBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.colors, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
+
+    const iBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    edgeBuffers = [pBuf, nBuf, cBuf, iBuf];
+  }
+
+  function drawHudOverlay(scene, vs, vp, cssW, cssH, dpr, theme, posById) {
+    if (!hudCanvas || typeof hudCanvas.getContext !== 'function') return;
+    const ctx = hudCanvas.getContext('2d');
+    if (!ctx) return;
+    const bw = Math.max(1, Math.round(cssW * dpr));
+    const bh = Math.max(1, Math.round(cssH * dpr));
+    if (hudCanvas.width !== bw || hudCanvas.height !== bh) {
+      hudCanvas.width = bw;
+      hudCanvas.height = bh;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    const isLight = theme === 'light';
+    const explodeAmount = vs.explode ? 1.0 : 0.0;
+    const stagePillBg = isLight ? 'rgba(255,255,255,0.84)' : 'rgba(10,15,25,0.78)';
+    const stagePillBorder = isLight ? 'rgba(15,23,42,0.14)' : 'rgba(148,163,184,0.22)';
+    const textPrimary = isLight ? '#0f172a' : '#e8eef7';
+    const textMuted = isLight ? '#475569' : '#94a3b8';
+
+    // Project 4 chamber headers cleanly into screen space
+    for (let sIdx = 0; sIdx < MORPH_STAGES.length; sIdx++) {
+      const st = MORPH_STAGES[sIdx];
+      const sx3 = st.x + (sIdx - 1.5) * 1.45 * explodeAmount;
+      const pt = projectPoint3D(sx3, -2.05, 0, vp, cssW, cssH);
+      if (!pt || pt.sx < 24 || pt.sx > cssW - 24 || pt.sy < 20 || pt.sy > cssH - 20) continue;
+      const label = st.code + ' ' + st.title;
+      ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const tw = ctx.measureText(label).width;
+      const pw = tw + 18;
+      const ph = 20;
+      const rx = pt.sx - pw * 0.5;
+      const ry = pt.sy - ph * 0.5;
+      ctx.fillStyle = stagePillBg;
+      ctx.strokeStyle = stagePillBorder;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, pw, ph, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = st.color;
+      ctx.beginPath();
+      ctx.arc(rx + 8, pt.sy, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = textPrimary;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, rx + 14, pt.sy + 0.5);
+    }
+
+    // Project entity callouts for selected, hovered, and top-priority nodes (avoiding clutter)
+    projectedHitCache = [];
+    const placedBoxes = [];
+    const entities = scene.entities || [];
+    const ordered = entities.slice().sort((a, b) => {
+      const aPri = (a.canonical_id === vs.selectedId ? 100 : 0) + (a.canonical_id === vs.hoveredId ? 50 : 0) + (a.reentry_marker ? 25 : 0) + (a.kind === 'task' || a.kind === 'proof' ? 10 : 0);
+      const bPri = (b.canonical_id === vs.selectedId ? 100 : 0) + (b.canonical_id === vs.hoveredId ? 50 : 0) + (b.reentry_marker ? 25 : 0) + (b.kind === 'task' || b.kind === 'proof' ? 10 : 0);
+      return bPri - aPri;
+    });
+
+    for (let i = 0; i < ordered.length; i++) {
+      const ent = ordered[i];
+      const pos = posById.get(ent.canonical_id);
+      if (!pos) continue;
+      const pt = projectPoint3D(pos[0], pos[1], pos[2], vp, cssW, cssH);
+      if (!pt) continue;
+      projectedHitCache.push({ entity: ent, sx: pt.sx, sy: pt.sy, r: Math.max(16, (ent.radius || 0.36) * 44), depth: pt.depth });
+
+      const isFocus = ent.canonical_id === vs.selectedId || ent.canonical_id === vs.hoveredId;
+      if (!isFocus && vs.mode === 'voxel') continue;
+      if (!isFocus && placedBoxes.length >= 10) continue;
+      if (pt.sx < 40 || pt.sx > cssW - 40 || pt.sy < 28 || pt.sy > cssH - 40) continue;
+
+      const authG = MORPH_AUTHORITY_GRAMMAR[ent.authority_class] || MORPH_AUTHORITY_GRAMMAR.service_metadata;
+      const epiG = MORPH_EPISTEMIC_GRAMMAR[ent.epistemic_badge] || MORPH_EPISTEMIC_GRAMMAR.advisory;
+      const txt = authG.glyph + ' ' + truncateText(ent.title, isFocus ? 32 : 20);
+      ctx.font = (isFocus ? '600 11px ' : '500 10px ') + 'Geist, -apple-system, BlinkMacSystemFont, sans-serif';
+      const tw = ctx.measureText(txt).width;
+      const bwChip = tw + 24;
+      const bhChip = isFocus ? 22 : 19;
+      const bx = pt.sx - bwChip * 0.5;
+      const by = pt.sy - (isFocus ? 30 : 24) - bhChip * 0.5;
+
+      let overlaps = false;
+      if (!isFocus) {
+        for (const box of placedBoxes) {
+          if (bx < box.x + box.w + 4 && bx + bwChip + 4 > box.x && by < box.y + box.h + 4 && by + bhChip + 4 > box.y) {
+            overlaps = true;
+            break;
+          }
+        }
+      }
+      if (overlaps) continue;
+      placedBoxes.push({ x: bx, y: by, w: bwChip, h: bhChip });
+
+      ctx.fillStyle = isFocus
+        ? (isLight ? 'rgba(255,255,255,0.96)' : 'rgba(13,20,34,0.94)')
+        : (isLight ? 'rgba(255,255,255,0.82)' : 'rgba(10,15,26,0.76)');
+      ctx.strokeStyle = isFocus ? authG.color : stagePillBorder;
+      ctx.lineWidth = isFocus ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bwChip, bhChip, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = epiG.color;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(epiG.glyph, bx + 6, by + bhChip * 0.5 + 0.5);
+      ctx.fillStyle = isFocus ? textPrimary : textMuted;
+      ctx.fillText(txt, bx + 17, by + bhChip * 0.5 + 0.5);
+    }
+
+    // Active slice badge in bottom-left of HUD overlay
+    if (vs.sliceAxis && vs.sliceAxis !== 'off') {
+      const sliceLabel = 'SLICE ' + vs.sliceAxis.toUpperCase() + ' · ' + Math.round((vs.sliceOffset || 0) * 100) + '%';
+      ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const sw = ctx.measureText(sliceLabel).width + 18;
+      ctx.fillStyle = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(8,24,38,0.88)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(14, cssH - 36, sw, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isLight ? '#0369a1' : '#7dd3fc';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sliceLabel, 23, cssH - 24.5);
+    }
+  }
+
+  function renderFallback2D(scene, vs, cssW, cssH, dpr, theme) {
+    if (!canvas || typeof canvas.getContext !== 'function') return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const bw = Math.max(1, Math.round(cssW * dpr));
+    const bh = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const isLight = theme === 'light';
+    const bgGrad = ctx.createRadialGradient(cssW * 0.5, cssH * 0.42, 40, cssW * 0.5, cssH * 0.5, Math.max(cssW, cssH) * 0.72);
+    if (isLight) {
+      bgGrad.addColorStop(0, '#f8fafc');
+      bgGrad.addColorStop(1, '#e8eef6');
+    } else {
+      bgGrad.addColorStop(0, '#0d1524');
+      bgGrad.addColorStop(1, '#05080f');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    const cam = computeCameraMatrices(vs, cssW, cssH);
+    const explodeAmount = vs.explode ? 1.0 : 0.0;
+    const slice = getSliceParams(vs);
+    const posById = new Map();
+    for (const ent of scene.entities) {
+      posById.set(ent.canonical_id, getEntityExplodedPos(ent, explodeAmount));
+    }
+
+    // Architectural stage rings
+    for (let sIdx = 0; sIdx < MORPH_STAGES.length; sIdx++) {
+      const st = MORPH_STAGES[sIdx];
+      const cx3 = st.x + (sIdx - 1.5) * 1.45 * explodeAmount;
+      ctx.strokeStyle = st.color;
+      ctx.globalAlpha = vs.mode === 'decompose' ? 0.34 : 0.22;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let k = 0; k <= 36; k++) {
+        const a = (k / 36) * Math.PI * 2;
+        const pt = projectPoint3D(cx3 + Math.cos(a) * 1.15, -1.65, Math.sin(a) * 1.65, cam.vp, cssW, cssH);
+        if (!pt) continue;
+        if (k === 0) ctx.moveTo(pt.sx, pt.sy);
+        else ctx.lineTo(pt.sx, pt.sy);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Voxel mode in 2D Fallback
+    if (vs.mode === 'voxel') {
+      const voxels = (scene.voxel_field || []).slice();
+      const projV = [];
+      for (const cell of voxels) {
+        const vx = cell.x + (cell.stageIndex - 1.5) * 1.45 * explodeAmount;
+        if (slice.active && (vx * slice.normal[0] + cell.y * slice.normal[1] + cell.z * slice.normal[2] - slice.offset) > 0) continue;
+        const pt = projectPoint3D(vx, cell.y, cell.z, cam.vp, cssW, cssH);
+        if (pt) projV.push({ cell, pt });
+      }
+      projV.sort((a, b) => b.pt.depth - a.pt.depth);
+      for (const item of projV) {
+        const sz = Math.max(8, item.cell.scaleX * 32);
+        const h = Math.max(6, item.cell.scaleY * 32);
+        ctx.fillStyle = item.cell.color;
+        ctx.globalAlpha = vs.xray ? item.cell.alpha * 0.55 : item.cell.alpha;
+        ctx.fillRect(item.pt.sx - sz * 0.5, item.pt.sy - h * 0.5, sz, h);
+        ctx.strokeStyle = isLight ? 'rgba(15,23,42,0.22)' : 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(item.pt.sx - sz * 0.5, item.pt.sy - h * 0.5, sz, h);
+      }
+      ctx.globalAlpha = 1;
+      drawHudOverlay(scene, vs, cam.vp, cssW, cssH, dpr, theme, posById);
+      return;
+    }
+
+    // Swept Bezier edges in 2D Fallback
+    for (const edge of scene.edges) {
+      const p0 = posById.get(edge.from);
+      const p3 = posById.get(edge.to);
+      if (!p0 || !p3) continue;
+      const a = projectPoint3D(p0[0], p0[1], p0[2], cam.vp, cssW, cssH);
+      const b = projectPoint3D(p3[0], p3[1], p3[2], cam.vp, cssW, cssH);
+      if (!a || !b) continue;
+      const eg = MORPH_EDGE_GRAMMAR[edge.basis] || MORPH_EDGE_GRAMMAR.inferred_ref;
+      ctx.strokeStyle = eg.color;
+      ctx.globalAlpha = vs.xray ? 0.35 : 0.58;
+      ctx.lineWidth = eg.width * 0.85;
+      ctx.setLineDash(eg.dash);
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      const mx = (a.sx + b.sx) * 0.5;
+      const my = (a.sy + b.sy) * 0.5 - 24;
+      ctx.quadraticCurveTo(mx, my, b.sx, b.sy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+
+    // Depth-sorted entities
+    const items = [];
+    for (const ent of scene.entities) {
+      const pos = posById.get(ent.canonical_id);
+      if (!pos) continue;
+      if (slice.active && (pos[0] * slice.normal[0] + pos[1] * slice.normal[1] + pos[2] * slice.normal[2] - slice.offset) > 0) continue;
+      const pt = projectPoint3D(pos[0], pos[1], pos[2], cam.vp, cssW, cssH);
+      if (pt) items.push({ ent, pt });
+    }
+    items.sort((a, b) => b.pt.depth - a.pt.depth);
+    for (const { ent, pt } of items) {
+      const authG = MORPH_AUTHORITY_GRAMMAR[ent.authority_class] || MORPH_AUTHORITY_GRAMMAR.service_metadata;
+      const r = Math.max(10, (ent.radius || 0.36) * 34);
+      const isSel = ent.canonical_id === vs.selectedId;
+      ctx.save();
+      ctx.translate(pt.sx, pt.sy);
+      ctx.fillStyle = authG.color;
+      ctx.globalAlpha = vs.xray ? 0.32 : 0.88;
+      ctx.beginPath();
+      if (authG.shape === 'hexagon' || authG.shape === 'octagon') {
+        const sides = authG.shape === 'octagon' ? 8 : 6;
+        for (let k = 0; k < sides; k++) {
+          const ang = (k / sides) * Math.PI * 2 - Math.PI / 6;
+          const vx = Math.cos(ang) * r, vy = Math.sin(ang) * r;
+          if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+      } else if (authG.shape === 'diamond') {
+        ctx.moveTo(0, -r * 1.15); ctx.lineTo(r, 0); ctx.lineTo(0, r * 1.15); ctx.lineTo(-r, 0); ctx.closePath();
+      } else if (authG.shape === 'triangle') {
+        ctx.moveTo(0, -r * 1.1); ctx.lineTo(r, r * 0.85); ctx.lineTo(-r, r * 0.85); ctx.closePath();
+      } else if (authG.shape === 'square' || authG.shape === 'rounded_square') {
+        ctx.roundRect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7, authG.shape === 'rounded_square' ? 5 : 2);
+      } else {
+        ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = isSel ? '#ffffff' : (isLight ? '#0f172a' : 'rgba(255,255,255,0.45)');
+      ctx.lineWidth = isSel ? 2.4 : 1.2;
+      ctx.stroke();
+      if (ent.reentry_marker || isSel) {
+        const rg = MORPH_REENTRY_GRAMMAR[ent.reentry_marker] || { color: '#38bdf8' };
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    drawHudOverlay(scene, vs, cam.vp, cssW, cssH, dpr, theme, posById);
+  }
+
+  function renderWebGL2(scene, vs, cssW, cssH, dpr, theme) {
+    const qualityCap = vs.quality === 'low' ? 1 : (vs.quality === 'balanced' ? 1.5 : 2);
+    const effDpr = Math.min(dpr, qualityCap);
+    const bw = Math.max(2, Math.round(cssW * effDpr));
+    const bh = Math.max(2, Math.round(cssH * effDpr));
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    gl.viewport(0, 0, bw, bh);
+    const isLight = theme === 'light';
+    if (isLight) {
+      gl.clearColor(0.955, 0.968, 0.985, 1.0);
+    } else {
+      gl.clearColor(0.028, 0.042, 0.068, 1.0);
+    }
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    const cam = computeCameraMatrices(vs, cssW, cssH);
+    const explodeAmount = vs.explode ? 1.0 : 0.0;
+    const slice = getSliceParams(vs);
+    const posById = new Map();
+    for (const ent of scene.entities) {
+      posById.set(ent.canonical_id, getEntityExplodedPos(ent, explodeAmount));
+    }
+
+    const uMain = programs.uMain;
+    gl.useProgram(programs.main);
+    gl.uniformMatrix4fv(uMain.uVP, false, cam.vp);
+    gl.uniform3fv(uMain.uEyePos, cam.eye);
+    gl.uniform1f(uMain.uLightTheme, isLight ? 1.0 : 0.0);
+    gl.uniform3fv(uMain.uSliceNormal, slice.normal);
+    gl.uniform1f(uMain.uSliceOffset, slice.offset);
+    gl.uniform1f(uMain.uSliceActive, slice.active);
+    gl.uniform1f(uMain.uSelected, 0.0);
+    gl.uniform1f(uMain.uHovered, 0.0);
+
+    // 1. Calibrated 4-chamber architectural stage baseplate rings
+    gl.bindVertexArray(torusVAO.vao);
+    gl.uniform1f(uMain.uXRay, 0.0);
+    for (let sIdx = 0; sIdx < MORPH_STAGES.length; sIdx++) {
+      const st = MORPH_STAGES[sIdx];
+      const cx3 = st.x + (sIdx - 1.5) * 1.45 * explodeAmount;
+      const ringModel = mat4TranslateScaleRotY(cx3, -1.72, 0, 0.96, 0.25, 1.25, 0);
+      gl.uniformMatrix4fv(uMain.uModel, false, ringModel);
+      gl.uniform3fv(uMain.uColor, st.rgb);
+      gl.uniform1f(uMain.uAlpha, isLight ? 0.34 : 0.42);
+      gl.drawElements(gl.TRIANGLES, torusVAO.count, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // 2. Mode-specific rendering
+    if (vs.mode === 'voxel') {
+      const cells = scene.voxel_field || [];
+      if (cells.length > 0) {
+        const posArr = new Float32Array(cells.length * 3);
+        const sclArr = new Float32Array(cells.length * 3);
+        const colArr = new Float32Array(cells.length * 4);
+        for (let i = 0; i < cells.length; i++) {
+          const c = cells[i];
+          posArr[i * 3] = c.x + (c.stageIndex - 1.5) * 1.45 * explodeAmount;
+          posArr[i * 3 + 1] = c.y;
+          posArr[i * 3 + 2] = c.z;
+          sclArr[i * 3] = c.scaleX;
+          sclArr[i * 3 + 1] = c.scaleY;
+          sclArr[i * 3 + 2] = c.scaleZ;
+          colArr[i * 4] = c.rgb[0];
+          colArr[i * 4 + 1] = c.rgb[1];
+          colArr[i * 4 + 2] = c.rgb[2];
+          colArr[i * 4 + 3] = c.alpha;
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, instPosBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, posArr, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, instScaleBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, sclArr, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, instColorBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, colArr, gl.DYNAMIC_DRAW);
+
+        gl.useProgram(programs.voxel);
+        gl.uniformMatrix4fv(programs.uVoxel.uVP, false, cam.vp);
+        gl.uniform3fv(programs.uVoxel.uEyePos, cam.eye);
+        gl.uniform1f(programs.uVoxel.uXRay, vs.xray ? 1.0 : 0.0);
+        gl.uniform1f(programs.uVoxel.uLightTheme, isLight ? 1.0 : 0.0);
+        gl.uniform3fv(programs.uVoxel.uSliceNormal, slice.normal);
+        gl.uniform1f(programs.uVoxel.uSliceOffset, slice.offset);
+        gl.uniform1f(programs.uVoxel.uSliceActive, slice.active);
+        gl.depthMask(false);
+        gl.bindVertexArray(instVAO);
+        gl.drawElementsInstanced(gl.TRIANGLES, unitCubeVAO.count, gl.UNSIGNED_SHORT, 0, cells.length);
+        gl.depthMask(true);
+      }
+      drawHudOverlay(scene, vs, cam.vp, cssW, cssH, effDpr, theme, posById);
+      return;
+    }
+
+    // 3. Swept cubic-Bezier cylindrical tubes + 3D directional cone arrowheads
+    rebuildEdgeMeshIfNeeded(scene, posById, explodeAmount, vs.quality || 'balanced');
+    if (edgeVAO && edgeCount > 0) {
+      gl.useProgram(programs.edge);
+      gl.uniformMatrix4fv(programs.uEdge.uVP, false, cam.vp);
+      gl.uniform1f(programs.uEdge.uAlpha, vs.xray ? 0.34 : 0.72);
+      gl.uniform1f(programs.uEdge.uLightTheme, isLight ? 1.0 : 0.0);
+      gl.uniform3fv(programs.uEdge.uSliceNormal, slice.normal);
+      gl.uniform1f(programs.uEdge.uSliceOffset, slice.offset);
+      gl.uniform1f(programs.uEdge.uSliceActive, slice.active);
+      gl.bindVertexArray(edgeVAO);
+      gl.drawElements(gl.TRIANGLES, edgeCount, gl.UNSIGNED_INT, 0);
+    }
+
+    // 4. Authority-class 3D procedural polyhedra + Epistemic / Re-entry Torus Halos
+    gl.useProgram(programs.main);
+    gl.uniform1f(uMain.uXRay, vs.xray ? 1.0 : 0.0);
+    const spin = typeof vs.spinAngle === 'number' ? vs.spinAngle : 0;
+    for (let i = 0; i < scene.entities.length; i++) {
+      const ent = scene.entities[i];
+      const pos = posById.get(ent.canonical_id);
+      if (!pos) continue;
+      const authG = MORPH_AUTHORITY_GRAMMAR[ent.authority_class] || MORPH_AUTHORITY_GRAMMAR.service_metadata;
+      const poly = polyVAOs[authG.polyhedron] || polyVAOs.icosphere;
+      const isSel = ent.canonical_id === vs.selectedId;
+      const isHov = ent.canonical_id === vs.hoveredId;
+      const s = (ent.radius || 0.36) * (isSel ? 1.18 : (isHov ? 1.08 : 1.0));
+      const model = mat4TranslateScaleRotY(pos[0], pos[1], pos[2], s, s, s, spin * 0.25 + i * 0.35);
+
+      gl.uniformMatrix4fv(uMain.uModel, false, model);
+      gl.uniform3fv(uMain.uColor, authG.rgb);
+      gl.uniform1f(uMain.uAlpha, vs.xray ? 0.44 : 0.96);
+      gl.uniform1f(uMain.uSelected, isSel ? 1.0 : 0.0);
+      gl.uniform1f(uMain.uHovered, isHov ? 1.0 : 0.0);
+      gl.bindVertexArray(poly.vao);
+      gl.drawElements(gl.TRIANGLES, poly.count, gl.UNSIGNED_SHORT, 0);
+
+      // 3D Epistemic or Re-entry Torus Halo
+      if (isSel || ent.reentry_marker || ent.epistemic_badge === 'verified' || ent.epistemic_badge === 'pending_consent' || ent.epistemic_badge === 'contradictory') {
+        const haloColor = ent.reentry_marker
+          ? (MORPH_REENTRY_GRAMMAR[ent.reentry_marker] || MORPH_REENTRY_GRAMMAR.material_decision).rgb
+          : (isSel ? [0.95, 0.98, 1.0] : (MORPH_EPISTEMIC_GRAMMAR[ent.epistemic_badge] || MORPH_EPISTEMIC_GRAMMAR.verified).rgb);
+        const haloScale = s * 1.12;
+        const haloModel = mat4TranslateScaleRotY(pos[0], pos[1], pos[2], haloScale, haloScale, haloScale, spin * 0.5);
+        gl.uniformMatrix4fv(uMain.uModel, false, haloModel);
+        gl.uniform3fv(uMain.uColor, haloColor);
+        gl.uniform1f(uMain.uAlpha, isSel ? 0.92 : 0.68);
+        gl.uniform1f(uMain.uSelected, isSel ? 1.0 : 0.35);
+        gl.bindVertexArray(torusVAO.vao);
+        gl.drawElements(gl.TRIANGLES, torusVAO.count, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+
+    // 5. Decompose mode: 3D extruded translucent chamber monolith slabs enclosing each stage
+    if (vs.mode === 'decompose') {
+      gl.depthMask(false);
+      gl.bindVertexArray(unitCubeVAO.vao);
+      gl.uniform1f(uMain.uXRay, 1.0);
+      gl.uniform1f(uMain.uSelected, 0.0);
+      gl.uniform1f(uMain.uHovered, 0.0);
+      for (let sIdx = 0; sIdx < MORPH_STAGES.length; sIdx++) {
+        const st = MORPH_STAGES[sIdx];
+        const cx3 = st.x + (sIdx - 1.5) * 1.45 * explodeAmount;
+        const slabModel = mat4TranslateScaleRotY(cx3, 0.1, 0, 2.15, 3.6, 3.4, 0);
+        gl.uniformMatrix4fv(uMain.uModel, false, slabModel);
+        gl.uniform3fv(uMain.uColor, st.rgb);
+        gl.uniform1f(uMain.uAlpha, 0.22);
+        gl.drawElements(gl.TRIANGLES, unitCubeVAO.count, gl.UNSIGNED_SHORT, 0);
+      }
+      gl.depthMask(true);
+    }
+
+    gl.bindVertexArray(null);
+    drawHudOverlay(scene, vs, cam.vp, cssW, cssH, effDpr, theme, posById);
+  }
+
+  function pickAt(cssX, cssY) {
+    if (!lastScene || !lastViewState) return null;
+    const rect = canvas && typeof canvas.getBoundingClientRect === 'function'
+      ? canvas.getBoundingClientRect()
+      : { width: 800, height: 520 };
+    const cssW = Math.max(1, rect.width || 800);
+    const cssH = Math.max(1, rect.height || 520);
+
+    // Occlusion-correct offscreen GPU ID-picking framebuffer when WebGL2 is active
+    if (gl && webglAvailable && !contextLost && lastViewState.quality !== 'fallback_2d' && lastViewState.mode !== 'voxel') {
+      const pw = Math.max(64, Math.min(640, Math.round(cssW * 0.5)));
+      const ph = Math.max(64, Math.min(480, Math.round(cssH * 0.5)));
+      ensurePickFBO(pw, ph);
+      if (pickFBO) {
+        const cam = computeCameraMatrices(lastViewState, cssW, cssH);
+        const explodeAmount = lastViewState.explode ? 1.0 : 0.0;
+        const slice = getSliceParams(lastViewState);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, pickFBO);
+        gl.viewport(0, 0, pw, ph);
+        gl.disable(gl.BLEND);
+        gl.enable(gl.DEPTH_TEST);
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(programs.pick);
+        gl.uniformMatrix4fv(programs.uPick.uVP, false, cam.vp);
+        gl.uniform3fv(programs.uPick.uSliceNormal, slice.normal);
+        gl.uniform1f(programs.uPick.uSliceOffset, slice.offset);
+        gl.uniform1f(programs.uPick.uSliceActive, slice.active);
+
+        for (let i = 0; i < lastScene.entities.length; i++) {
+          const ent = lastScene.entities[i];
+          const pos = getEntityExplodedPos(ent, explodeAmount);
+          const authG = MORPH_AUTHORITY_GRAMMAR[ent.authority_class] || MORPH_AUTHORITY_GRAMMAR.service_metadata;
+          const poly = polyVAOs[authG.polyhedron] || polyVAOs.icosphere;
+          const s = (ent.radius || 0.36) * 1.25;
+          const model = mat4TranslateScaleRotY(pos[0], pos[1], pos[2], s, s, s, 0);
+          const pickId = i + 1;
+          const r = (pickId & 255) / 255;
+          const g = ((pickId >> 8) & 255) / 255;
+          const b = ((pickId >> 16) & 255) / 255;
+          gl.uniformMatrix4fv(programs.uPick.uModel, false, model);
+          gl.uniform3f(programs.uPick.uPickColor, r, g, b);
+          gl.bindVertexArray(poly.vao);
+          gl.drawElements(gl.TRIANGLES, poly.count, gl.UNSIGNED_SHORT, 0);
+        }
+
+        const px = Math.max(0, Math.min(pw - 1, Math.round((cssX / cssW) * pw)));
+        const py = Math.max(0, Math.min(ph - 1, Math.round((1 - cssY / cssH) * ph)));
+        const pixel = new Uint8Array(4);
+        gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.enable(gl.BLEND);
+        const decoded = pixel[0] + (pixel[1] << 8) + (pixel[2] << 16);
+        if (decoded > 0 && decoded <= lastScene.entities.length) {
+          return lastScene.entities[decoded - 1];
+        }
+      }
+    }
+
+    // Fallback projected screen-space hit-test
+    let best = null;
+    let bestDist = Infinity;
+    for (const h of projectedHitCache) {
+      const d = Math.hypot(h.sx - cssX, h.sy - cssY);
+      if (d <= h.r && d < bestDist) {
+        best = h.entity;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  function renderFrame(scene, vs, theme) {
+    if (destroyed || !scene) return;
+    lastScene = scene;
+    lastViewState = vs;
+    lastTheme = theme || 'dark';
+    const rect = canvas && typeof canvas.getBoundingClientRect === 'function'
+      ? canvas.getBoundingClientRect()
+      : { width: 880, height: 520 };
+    const cssW = Math.max(300, rect.width || 880);
+    const cssH = Math.max(240, rect.height || 520);
+    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(2, window.devicePixelRatio) : 1;
+
+    if (gl && webglAvailable && !contextLost && vs.quality !== 'fallback_2d') {
+      renderWebGL2(scene, vs, cssW, cssH, dpr, lastTheme);
+    } else {
+      renderFallback2D(scene, vs, cssW, cssH, dpr, lastTheme);
+    }
+  }
+
+  function onContextLost(e) {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    contextLost = true;
+    webglAvailable = false;
+    if (typeof o.onWebGLStatusChange === 'function') {
+      o.onWebGLStatusChange({ webglActive: false, contextLost: true });
+    }
+    if (lastScene && lastViewState) renderFrame(lastScene, lastViewState, lastTheme);
+  }
+
+  function onContextRestored() {
+    const ok = initWebGL2();
+    contextLost = !ok;
+    if (typeof o.onWebGLStatusChange === 'function') {
+      o.onWebGLStatusChange({ webglActive: ok, contextLost: !ok });
+    }
+    if (lastScene && lastViewState) renderFrame(lastScene, lastViewState, lastTheme);
+  }
+
+  if (canvas && typeof canvas.addEventListener === 'function') {
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+    canvas.addEventListener('webglcontextrestored', onContextRestored, false);
+  }
+
+  if (o.initialQuality !== 'fallback_2d') {
+    initWebGL2();
+  }
+  if (typeof o.onWebGLStatusChange === 'function') {
+    o.onWebGLStatusChange({ webglActive: webglAvailable, contextLost: false });
+  }
+
+  return {
+    isWebGL2Active() {
+      return Boolean(gl && webglAvailable && !contextLost);
+    },
+    renderFrame,
+    pickAt,
+    destroy() {
+      destroyed = true;
+      if (rafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (canvas && typeof canvas.removeEventListener === 'function') {
+        canvas.removeEventListener('webglcontextlost', onContextLost, false);
+        canvas.removeEventListener('webglcontextrestored', onContextRestored, false);
+      }
+      if (gl) {
+        try {
+          if (pickFBO) gl.deleteFramebuffer(pickFBO);
+          if (pickColorTex) gl.deleteTexture(pickColorTex);
+          if (pickDepthRB) gl.deleteRenderbuffer(pickDepthRB);
+        } catch (_) {
+          // ignore cleanup failure
+        }
+      }
+      gl = null;
+    },
+  };
+}
+
 /**
- * Mounts the read-only Darkmatter v2.1 analytical instrument inside `container`.
+ * Mounts the read-only Darkmatter v4.2.0 analytical instrument inside `container`.
  *
- * Host Contract (#32, #34, #39):
- *   options = {
- *     fetchSnapshot: async (repoId, { signal }) => snapshotJSON,
- *     fetchHorizon?: async ({ signal }) => horizonJSON,
- *     horizon?: HorizonSnapshot,
- *     repositories?: [{ id, label, name?, posture?, active_agents?, freshness? }],
- *     selectedRepoId?: string,
- *     onSelectRepo?: (repoId) => void,
- *     onThemeChange?: (theme) => void,
- *     theme?: 'dark' | 'light' | 'auto',
- *     initialLens?: 'evolution' | 'work' | 'pulse' | 'topology' | 'proofs' | 'context',
- *     initialZoomLevel?: 0 | 1 | 2,
- *     mode?: 'local' | 'cloud',
- *     pollIntervalMs?: number,
- *     title?: string,
- *     headerSlot?: HTMLElement | null,
- *   }
- *
- * Returns { refresh(), setRepository(repoId), setRepositories(list), setHorizon(h), setZoomLevel(z, wellId?), setTheme(t), unmount() }.
+ * Returns { refresh(), refreshManifold(), refreshReentry(), setRepository(repoId), setRepositories(list), setHorizon(h), setZoomLevel(z, wellId?), setLens(id), setMorphMode(m), setMorphSlice(axis, off), setMorphXRay(on), setMorphExplode(on), setMorphQuality(q), setInspectorTab(tab), selectEntity(id), setTheme(t), toggleAmnion(open?), getRuntimeCapabilities(), getScene(), getState(), unmount() }.
  */
 function mountDarkmatter(container, options = {}) {
   if (!container) {
@@ -529,7 +2701,9 @@ function mountDarkmatter(container, options = {}) {
   const hasManifoldProvider = typeof options.fetchManifold === 'function' || Boolean(options.manifold);
   const resolvedInitialLens = options.initialLens
     ? String(options.initialLens)
-    : (hasManifoldProvider ? 'manifold' : 'evolution');
+    : (options.mode === 'cloud' ? 'morphogenesis' : (hasManifoldProvider ? 'manifold' : 'morphogenesis'));
+  const hasLocalAmnionAdapter = Boolean(options.amnion && typeof options.amnion.mountPanel === 'function' && options.mode !== 'cloud');
+  const resolvedAmnionAvailable = options.mode === 'cloud' ? true : hasLocalAmnionAdapter;
 
   const state = {
     unmounted: false,
@@ -603,10 +2777,37 @@ function mountDarkmatter(container, options = {}) {
     inspector: null,
     cmdkOpen: false,
     cmdkQuery: '',
-    // Optional local Amnion execution panel (ONLY enabled when options.amnion is passed)
-    amnionAvailable: Boolean(options.amnion && typeof options.amnion.mountPanel === 'function'),
-    amnionOpen: Boolean(options.amnion && typeof options.amnion.mountPanel === 'function' && options.initialAmnionOpen),
+    // Contextual Amnion: ALWAYS visible in Hosted Cloud (read-only + consent) and locally when adapter is passed
+    amnionAvailable: resolvedAmnionAvailable,
+    amnionExecutionAvailable: hasLocalAmnionAdapter,
+    amnionOpen: Boolean(resolvedAmnionAvailable && options.initialAmnionOpen),
     amnionAttention: '',
+    // Unified GPU-native 3D Morphogenesis & Supervisory Re-entry state
+    morphMode: MORPHOGENESIS_MODES.includes(options.initialMorphMode) ? options.initialMorphMode : 'mesh',
+    morphSliceAxis: MORPHOGENESIS_SLICE_AXES.includes(options.initialSliceAxis) ? options.initialSliceAxis : 'off',
+    morphSliceOffset: typeof options.initialSliceOffset === 'number' ? options.initialSliceOffset : 0.15,
+    morphXRay: Boolean(options.initialXRay),
+    morphExplode: Boolean(options.initialExplode),
+    morphQuality: MORPHOGENESIS_QUALITIES.includes(options.initialQuality) ? options.initialQuality : 'balanced',
+    morphWebGLActive: false,
+    morphWebGLLost: false,
+    morphYaw: -0.34,
+    morphPitch: 0.36,
+    morphDistance: 15.2,
+    morphPanX: 0,
+    morphPanY: -0.15,
+    morphSelectedId: '',
+    morphHoveredId: '',
+    morphInspectorTab: 'inspect', // 'inspect' | 'reentry' | 'amnion'
+    morphCoverageOpen: false,
+    morphScene: null,
+    reentryData: options.reentry || null,
+    reentryLoading: false,
+    reentryAbortCtrl: null,
+    reentryEpoch: 0,
+    govDecisionStatusMsg: '',
+    govDecisionBusyId: '',
+    previousLensBeforeHorizon: resolvedInitialLens,
     // Optional local Go Pro / Decapod Cloud Team Fleet modal (ONLY in local installed mode, NEVER in Cloud-hosted mode)
     cloudConnectAvailable: Boolean(options.cloudConnect && options.mode !== 'cloud'),
     cloudModalOpen: false,
@@ -634,12 +2835,141 @@ function mountDarkmatter(container, options = {}) {
   clearNode(container);
   const root = createEl(doc, 'div', 'dm-root');
   root.setAttribute('data-darkmatter-version', VERSION);
+  root.setAttribute('data-presentation-contract', PRESENTATION_CONTRACT_VERSION);
   root.setAttribute('data-theme', state.theme);
   container.appendChild(root);
 
   let amnionPanelNode = null;
   let amnionCtrl = null;
   let amnionCustodyRefreshTimer = null;
+  let morphRenderer = null;
+
+  function destroyMorphRenderer() {
+    if (morphRenderer && typeof morphRenderer.destroy === 'function') {
+      try { morphRenderer.destroy(); } catch (_) { /* ignore */ }
+    }
+    morphRenderer = null;
+  }
+
+  function getActiveGovernanceDecisions() {
+    if (typeof options.getGovernanceDecisions === 'function') {
+      try {
+        const list = options.getGovernanceDecisions(state.selectedRepoId);
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+    return Array.isArray(options.governanceDecisions) ? options.governanceDecisions : [];
+  }
+
+  function getRuntimeCapabilities() {
+    const govList = getActiveGovernanceDecisions();
+    const reentryAvail = Boolean(state.reentryData && state.reentryData.status === 'ok');
+    return buildRuntimeCapabilities({
+      mode: state.mode,
+      surface: state.mode === 'cloud' ? 'cloud_hosted' : 'desktop_local',
+      webglActive: state.morphWebGLActive && state.morphQuality !== 'fallback_2d' && !state.morphWebGLLost,
+      reentryStatus: reentryAvail ? 'available' : 'unavailable',
+      governanceConsentAvailable: typeof options.getGovernanceDecisions === 'function' || govList.length > 0,
+      amnionExecutionAvailable: state.amnionExecutionAvailable,
+    });
+  }
+
+  function rebuildMorphScene() {
+    const govList = getActiveGovernanceDecisions();
+    state.morphScene = cloudSnapshotToScene(state.snapshot, state.manifoldData, {
+      repoId: state.selectedRepoId || (state.snapshot && state.snapshot.source && state.snapshot.source.repository) || '',
+      scrubSeq: state.scrubSeq,
+      reentry: state.reentryData,
+      governanceDecisions: govList,
+    });
+    if (state.morphSelectedId && !state.morphScene.entities.some((e) => e.canonical_id === state.morphSelectedId)) {
+      state.morphSelectedId = '';
+    }
+    if (!state.morphSelectedId && state.morphScene.entities.length > 0) {
+      const preferred = state.morphScene.entities.find((e) => e.kind === 'governance_decision' || e.reentry_marker)
+        || state.morphScene.entities.find((e) => e.kind === 'task')
+        || state.morphScene.entities[0];
+      if (preferred) state.morphSelectedId = preferred.canonical_id;
+    }
+    if (state.mode === 'cloud') {
+      const hasPendingGov = govList.some((g) => String((g && g.status) || 'pending') === 'pending');
+      const hasActionable = state.morphScene.epistemic_summary.actionable_attention > 0;
+      state.amnionAttention = hasPendingGov ? 'rose' : (hasActionable ? 'amber' : '');
+    }
+    return state.morphScene;
+  }
+
+  function getSelectedMorphEntity() {
+    const scene = state.morphScene || rebuildMorphScene();
+    if (!scene || !scene.entities.length) return null;
+    return scene.entities.find((e) => e.canonical_id === state.morphSelectedId) || scene.entities[0];
+  }
+
+  function getActiveSubjectRef() {
+    const scene = state.morphScene || rebuildMorphScene();
+    const ent = getSelectedMorphEntity();
+    if (ent && ent.subject_ref) return ent.subject_ref;
+    return ent ? createSubjectRef(scene, ent) : null;
+  }
+
+  async function refreshReentry(opts = {}) {
+    if (state.unmounted) return state.reentryData;
+    if (typeof options.fetchReentry !== 'function') {
+      state.reentryData = {
+        schema_version: 'decapod.observe-supervisory.v1',
+        status: 'unavailable',
+        observation_status: 'incomplete_observation',
+        unavailable: true,
+        reason: 'Supervisory re-entry observation is not configured for this source.',
+      };
+      rebuildMorphScene();
+      if (!opts.silent) render();
+      return state.reentryData;
+    }
+    if (state.reentryAbortCtrl) {
+      try { state.reentryAbortCtrl.abort(); } catch (_) { /* ignore */ }
+      state.reentryAbortCtrl = null;
+    }
+    const epoch = ++state.reentryEpoch;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    state.reentryAbortCtrl = ctrl;
+    state.reentryLoading = true;
+    try {
+      const res = await options.fetchReentry(state.selectedRepoId, { signal: ctrl ? ctrl.signal : undefined });
+      if (state.unmounted || epoch !== state.reentryEpoch) return state.reentryData;
+      state.reentryLoading = false;
+      if (!res || res.unavailable || res.status === 'unavailable' || res.observation_status === 'incomplete_observation') {
+        state.reentryData = {
+          schema_version: (res && res.schema_version) || 'decapod.observe-supervisory.v1',
+          status: 'unavailable',
+          observation_status: (res && res.observation_status) || 'incomplete_observation',
+          unavailable: true,
+          reason: (res && res.reason) || 'Supervisory re-entry endpoint unavailable on this Cloud workspace.',
+        };
+      } else {
+        state.reentryData = res;
+      }
+      rebuildMorphScene();
+      render();
+      return state.reentryData;
+    } catch (err) {
+      if (state.unmounted || epoch !== state.reentryEpoch) return state.reentryData;
+      if (err && err.name === 'AbortError') return state.reentryData;
+      state.reentryLoading = false;
+      state.reentryData = {
+        schema_version: 'decapod.observe-supervisory.v1',
+        status: 'unavailable',
+        observation_status: 'incomplete_observation',
+        unavailable: true,
+        reason: (err && err.message) ? String(err.message) : 'Supervisory re-entry endpoint unavailable.',
+      };
+      rebuildMorphScene();
+      render();
+      return state.reentryData;
+    }
+  }
 
   function toggleAmnion(forceOpen) {
     if (!state.amnionAvailable || state.unmounted) return;
@@ -744,20 +3074,34 @@ function mountDarkmatter(container, options = {}) {
   }
 
   function invokeAmnionWithContext(kind, title, data, mode = 'read_only') {
-    if (!state.amnionAvailable || !amnionCtrl) return;
-    const ctx = buildSelectionContext(kind, title, data);
-    state.inspector = null;
-    if (typeof amnionCtrl.setSelectionContext === 'function') {
-      try {
-        amnionCtrl.setSelectionContext(ctx, { openComposer: true, mode });
-      } catch (_) {
-        // isolate amnion callback
+    if (!state.amnionAvailable) return;
+    if (amnionCtrl) {
+      const ctx = buildSelectionContext(kind, title, data);
+      state.inspector = null;
+      if (typeof amnionCtrl.setSelectionContext === 'function') {
+        try {
+          amnionCtrl.setSelectionContext(ctx, { openComposer: true, mode });
+        } catch (_) {
+          // isolate amnion callback
+        }
       }
+      toggleAmnion(true);
+      return;
     }
+    // Hosted Cloud Contextual Amnion anchored to exact SubjectRef
+    const scene = state.morphScene || rebuildMorphScene();
+    if (data && data.canonical_id) {
+      state.morphSelectedId = data.canonical_id;
+    } else if (data && data.id && scene) {
+      const match = scene.entities.find((e) => e.id === data.id || e.canonical_id.endsWith(':' + data.id));
+      if (match) state.morphSelectedId = match.canonical_id;
+    }
+    state.inspector = null;
+    state.morphInspectorTab = 'amnion';
     toggleAmnion(true);
   }
 
-  if (state.amnionAvailable) {
+  if (state.amnionAvailable && state.amnionExecutionAvailable && options.amnion && typeof options.amnion.mountPanel === 'function') {
     amnionPanelNode = createEl(doc, 'aside', 'dm-amnion-panel');
     amnionPanelNode.setAttribute('data-panel', 'amnion');
     amnionPanelNode.setAttribute('aria-label', 'Amnion governed intent panel');
@@ -845,6 +3189,14 @@ function mountDarkmatter(container, options = {}) {
         // ignore
       }
       state.manifoldLineageAbortCtrl = null;
+    }
+    if (state.reentryAbortCtrl) {
+      try {
+        state.reentryAbortCtrl.abort();
+      } catch (_) {
+        // ignore
+      }
+      state.reentryAbortCtrl = null;
     }
   }
 
@@ -1209,10 +3561,16 @@ function mountDarkmatter(container, options = {}) {
     state.manifoldCursor = '';
     state.manifoldLimit = 80;
     state.manifoldError = null;
+    state.morphSelectedId = '';
+    state.morphHoveredId = '';
+    state.reentryData = null;
     resetCamera();
     resetManifoldCamera();
-    if (state.lens === 'evolution' && state.zoomLevel === 0) {
+    if (state.zoomLevel === 0) {
       state.zoomLevel = 1;
+      if (state.previousLensBeforeHorizon && LENSES.some((l) => l.id === state.previousLensBeforeHorizon)) {
+        state.lens = state.previousLensBeforeHorizon;
+      }
     }
     state.loading = true;
     state.seatRequired = false;
@@ -1231,8 +3589,11 @@ function mountDarkmatter(container, options = {}) {
         // isolate amnion callback
       }
     }
-    if (typeof options.fetchManifold === 'function' && state.lens === 'manifold') {
+    if (typeof options.fetchManifold === 'function' && (state.lens === 'manifold' || state.lens === 'morphogenesis')) {
       refreshManifold();
+    }
+    if (typeof options.fetchReentry === 'function') {
+      refreshReentry({ silent: true });
     }
     return refresh({ force: true });
   }
@@ -1258,6 +3619,9 @@ function mountDarkmatter(container, options = {}) {
   function setZoomLevel(level, wellId) {
     if (state.unmounted) return;
     const clamped = Math.max(0, Math.min(2, Number(level) || 0));
+    if (clamped === 0 && state.lens !== 'evolution') {
+      state.previousLensBeforeHorizon = state.lens;
+    }
     state.lens = 'evolution';
     state.zoomLevel = clamped;
     state.attentionOpen = false;
@@ -6079,22 +8443,24 @@ function mountDarkmatter(container, options = {}) {
     const body = createEl(doc, 'div', 'dm-drawer-body');
     body.appendChild(createEl(doc, 'div', 'dm-page-title', title || (data && data.id) || kind));
 
-    // Explicit contextual Amnion action bar: Read-Only Inquiry vs Governed Change (never silent mutation!)
+    // Explicit contextual Amnion action bar: Read-Only Inspection vs Governed Local Change (never implies hosted execution!)
     if (state.amnionAvailable) {
       const amnRow = createEl(doc, 'div', 'dm-subbar-group dm-inspector-amnion-bar');
-      const askBtn = createEl(doc, 'button', 'dm-btn', 'Ask Amnion');
+      const askBtn = createEl(doc, 'button', 'dm-btn', state.amnionExecutionAvailable ? 'Ask Amnion' : 'Inspect in Amnion');
       askBtn.type = 'button';
       askBtn.setAttribute('data-action', 'inspector-ask-amnion');
-      askBtn.title = 'Open Amnion in read-only inquiry mode grounded on this selection';
+      askBtn.title = 'Open Contextual Amnion anchored to this SubjectRef';
       askBtn.addEventListener('click', () => invokeAmnionWithContext(kind, title, data, 'read_only'));
       amnRow.appendChild(askBtn);
 
-      const chgBtn = createEl(doc, 'button', 'dm-btn dm-btn--subtle', 'Propose Change');
-      chgBtn.type = 'button';
-      chgBtn.setAttribute('data-action', 'inspector-propose-change');
-      chgBtn.title = 'Open Amnion in governed-change mode grounded on this selection';
-      chgBtn.addEventListener('click', () => invokeAmnionWithContext(kind, title, data, 'governed_change'));
-      amnRow.appendChild(chgBtn);
+      if (state.amnionExecutionAvailable) {
+        const chgBtn = createEl(doc, 'button', 'dm-btn dm-btn--subtle', 'Propose Change');
+        chgBtn.type = 'button';
+        chgBtn.setAttribute('data-action', 'inspector-propose-change');
+        chgBtn.title = 'Open Amnion in governed-change mode grounded on this selection';
+        chgBtn.addEventListener('click', () => invokeAmnionWithContext(kind, title, data, 'governed_change'));
+        amnRow.appendChild(chgBtn);
+      }
       body.appendChild(amnRow);
     }
 
@@ -6256,14 +8622,824 @@ function mountDarkmatter(container, options = {}) {
 
   let workspaceRef = null;
 
+  function renderHostedAmnionContent(parent, scene, ent, opts) {
+    const o = opts || {};
+    const subj = ent ? (ent.subject_ref || createSubjectRef(scene, ent)) : null;
+    const caps = getRuntimeCapabilities();
+    const govDecisions = getActiveGovernanceDecisions();
+
+    // 1. Anchored SubjectRef header card
+    const anchorCard = createEl(doc, 'section', 'dm-morph-card dm-amnion-anchor-card');
+    anchorCard.setAttribute('data-amnion-subject', subj ? subj.canonical_id : 'repository');
+    const anchorTop = createEl(doc, 'div', 'dm-morph-card-head');
+    anchorTop.appendChild(createEl(doc, 'span', 'dm-morph-eyebrow', 'ANCHORED SUBJECTREF'));
+    anchorTop.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--cyan', 'Read-Only Context'));
+    anchorCard.appendChild(anchorTop);
+
+    if (subj && ent) {
+      const authG = MORPH_AUTHORITY_GRAMMAR[ent.authority_class] || MORPH_AUTHORITY_GRAMMAR.service_metadata;
+      anchorCard.appendChild(createEl(doc, 'div', 'dm-amnion-subject-title', authG.glyph + ' ' + ent.title));
+      const metaGrid = createEl(doc, 'dl', 'dm-morph-dl');
+      const rows = [
+        ['Canonical ID', subj.canonical_id],
+        ['Kind', subj.entity_kind],
+        ['Authority', authG.label],
+        ['Revision', truncateText(subj.revision, 22)],
+        ['Coverage', subj.coverage + ' · ' + subj.freshness],
+      ];
+      for (const [k, v] of rows) {
+        const dt = createEl(doc, 'dt', '', k);
+        const dd = createEl(doc, 'dd', '', v);
+        metaGrid.appendChild(dt);
+        metaGrid.appendChild(dd);
+      }
+      anchorCard.appendChild(metaGrid);
+    } else {
+      anchorCard.appendChild(createEl(doc, 'div', 'dm-amnion-subject-title', (scene && scene.source && scene.source.repository) || 'Repository'));
+      anchorCard.appendChild(createEl(doc, 'p', 'dm-morph-muted', 'Select any 3D specimen node to anchor Contextual Amnion to its typed SubjectRef.'));
+    }
+    parent.appendChild(anchorCard);
+
+    // 2. Deterministic Contextual Synthesis & Blast Radius (read-only)
+    if (ent && scene) {
+      const upstream = (scene.edges || []).filter((e) => e.to === ent.canonical_id);
+      const downstream = (scene.edges || []).filter((e) => e.from === ent.canonical_id);
+      const synthCard = createEl(doc, 'section', 'dm-morph-card');
+      synthCard.appendChild(createEl(doc, 'div', 'dm-morph-eyebrow', 'CONTEXTUAL SYNTHESIS'));
+      const summaryLine = createEl(doc, 'p', 'dm-morph-copy',
+        'Proof applicability: ' + ent.proof_applicability.replace(/_/g, ' ') + '. '
+        + upstream.length + ' upstream input' + (upstream.length === 1 ? '' : 's') + ', '
+        + downstream.length + ' downstream dependent' + (downstream.length === 1 ? '' : 's') + ' observed in Cloud snapshot.'
+      );
+      synthCard.appendChild(summaryLine);
+      if (ent.reentry_marker) {
+        const rg = MORPH_REENTRY_GRAMMAR[ent.reentry_marker] || MORPH_REENTRY_GRAMMAR.material_decision;
+        const alertBox = createEl(doc, 'div', 'dm-morph-callout dm-morph-callout--' + rg.tone);
+        alertBox.appendChild(createEl(doc, 'strong', '', rg.glyph + ' ' + rg.label));
+        if (ent.reentry_detail) alertBox.appendChild(createEl(doc, 'div', '', ent.reentry_detail));
+        synthCard.appendChild(alertBox);
+      }
+      parent.appendChild(synthCard);
+    }
+
+    // 3. Pending Cloud Governance Decisions (Consent Bridge)
+    const govCard = createEl(doc, 'section', 'dm-morph-card');
+    govCard.setAttribute('data-amnion-governance-consent', 'true');
+    const govHead = createEl(doc, 'div', 'dm-morph-card-head');
+    govHead.appendChild(createEl(doc, 'span', 'dm-morph-eyebrow', 'CLOUD GOVERNANCE CONSENT'));
+    const pendingList = govDecisions.filter((g) => String((g && g.status) || 'pending') === 'pending');
+    govHead.appendChild(createEl(doc, 'span', 'dm-badge ' + (pendingList.length > 0 ? 'dm-badge--rose' : 'dm-badge--slate'),
+      pendingList.length > 0 ? (pendingList.length + ' pending') : 'No pending'
+    ));
+    govCard.appendChild(govHead);
+
+    if (state.govDecisionStatusMsg) {
+      govCard.appendChild(createEl(doc, 'div', 'dm-morph-callout dm-morph-callout--cyan', state.govDecisionStatusMsg));
+    }
+
+    if (pendingList.length === 0) {
+      govCard.appendChild(createEl(doc, 'p', 'dm-morph-muted', 'No pending governance consent decisions for this repository. When an operator action or protected merge requires explicit consent, it appears here anchored to its candidate SHA.'));
+    } else {
+      for (const item of pendingList.slice(0, 4)) {
+        const row = createEl(doc, 'div', 'dm-amnion-consent-item');
+        row.appendChild(createEl(doc, 'div', 'dm-amnion-consent-title', String(item.summary || item.title || item.action_kind || 'Pending governance decision')));
+        const metaParts = [];
+        if (item.project_id) metaParts.push(String(item.project_id));
+        if (item.candidate_commit_sha) metaParts.push('sha:' + String(item.candidate_commit_sha).slice(0, 10));
+        if (metaParts.length > 0) row.appendChild(createEl(doc, 'div', 'dm-morph-mono-sm', metaParts.join(' · ')));
+
+        if (typeof options.submitGovernanceDecision === 'function') {
+          const btnRow = createEl(doc, 'div', 'dm-amnion-consent-actions');
+          const busy = state.govDecisionBusyId === item.request_id;
+          const authBtn = createEl(doc, 'button', 'dm-btn dm-btn--emerald', busy ? 'Submitting...' : 'Authorize');
+          authBtn.type = 'button';
+          authBtn.disabled = busy;
+          authBtn.addEventListener('click', async () => {
+            state.govDecisionBusyId = item.request_id;
+            state.govDecisionStatusMsg = '';
+            render();
+            try {
+              await options.submitGovernanceDecision(item, 'authorize', 'Authorized from Contextual Amnion');
+              state.govDecisionStatusMsg = 'Decision recorded for ' + String(item.request_id).slice(0, 8) + '.';
+            } catch (err) {
+              state.govDecisionStatusMsg = (err && err.message) ? String(err.message) : 'Unable to submit governance decision.';
+            } finally {
+              state.govDecisionBusyId = '';
+              rebuildMorphScene();
+              render();
+            }
+          });
+          const denyBtn = createEl(doc, 'button', 'dm-btn dm-btn--subtle', 'Deny');
+          denyBtn.type = 'button';
+          denyBtn.disabled = busy;
+          denyBtn.addEventListener('click', async () => {
+            state.govDecisionBusyId = item.request_id;
+            state.govDecisionStatusMsg = '';
+            render();
+            try {
+              await options.submitGovernanceDecision(item, 'deny', 'Denied from Contextual Amnion');
+              state.govDecisionStatusMsg = 'Denial recorded for ' + String(item.request_id).slice(0, 8) + '.';
+            } catch (err) {
+              state.govDecisionStatusMsg = (err && err.message) ? String(err.message) : 'Unable to submit governance decision.';
+            } finally {
+              state.govDecisionBusyId = '';
+              rebuildMorphScene();
+              render();
+            }
+          });
+          btnRow.appendChild(authBtn);
+          btnRow.appendChild(denyBtn);
+          row.appendChild(btnRow);
+        }
+        govCard.appendChild(row);
+      }
+    }
+    parent.appendChild(govCard);
+
+    // 4. Shared Presentation Contract Runtime Capabilities Matrix (darkmatter.presentation.v1)
+    const capCard = createEl(doc, 'section', 'dm-morph-card');
+    capCard.setAttribute('data-runtime-capabilities', caps.contract_version);
+    const capHead = createEl(doc, 'div', 'dm-morph-card-head');
+    capHead.appendChild(createEl(doc, 'span', 'dm-morph-eyebrow', 'RUNTIME CAPABILITIES'));
+    capHead.appendChild(createEl(doc, 'span', 'dm-morph-mono-sm', caps.contract_version));
+    capCard.appendChild(capHead);
+
+    const availableList = createEl(doc, 'div', 'dm-cap-list');
+    const unavailableList = createEl(doc, 'div', 'dm-cap-list dm-cap-list--unavailable');
+    let hasUnavailableCloud = false;
+
+    for (const [key, entry] of Object.entries(caps.capabilities || {})) {
+      const isCloudBlocked = entry.status === 'unavailable_in_hosted_cloud';
+      const item = createEl(doc, 'div', 'dm-cap-row' + (isCloudBlocked ? ' dm-cap-row--blocked' : ''));
+      item.setAttribute('data-capability', key);
+      item.setAttribute('data-capability-status', entry.status);
+      const top = createEl(doc, 'div', 'dm-cap-row-top');
+      top.appendChild(createEl(doc, 'span', 'dm-cap-label', entry.label));
+      const pillTone = entry.status === 'available'
+        ? 'emerald'
+        : (entry.status === 'fallback_2d' ? 'cyan' : (isCloudBlocked ? 'slate' : 'amber'));
+      const pillText = isCloudBlocked
+        ? 'Unavailable in Hosted Cloud'
+        : (entry.status === 'available' ? 'Available' : (entry.status === 'fallback_2d' ? '2D Fallback' : 'Unavailable'));
+      top.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--' + pillTone, pillText));
+      item.appendChild(top);
+      item.appendChild(createEl(doc, 'div', 'dm-cap-detail', entry.detail));
+      if (isCloudBlocked) {
+        hasUnavailableCloud = true;
+        unavailableList.appendChild(item);
+      } else {
+        availableList.appendChild(item);
+      }
+    }
+
+    capCard.appendChild(availableList);
+    if (hasUnavailableCloud) {
+      capCard.appendChild(createEl(doc, 'div', 'dm-morph-eyebrow dm-cap-divider', 'UNAVAILABLE IN HOSTED CLOUD'));
+      capCard.appendChild(unavailableList);
+      const desktopBox = createEl(doc, 'div', 'dm-amnion-desktop-handoff');
+      desktopBox.appendChild(createEl(doc, 'div', 'dm-amnion-desktop-title', 'Need local execution, filesystem access, or local models?'));
+      desktopBox.appendChild(createEl(doc, 'code', 'dm-amnion-desktop-cmd', 'brew install decapodlabs/tap/darkmatter && darkmatter'));
+      capCard.appendChild(desktopBox);
+    }
+    parent.appendChild(capCard);
+  }
+
+  function renderHostedAmnionDrawer() {
+    const scene = state.morphScene || rebuildMorphScene();
+    const ent = getSelectedMorphEntity();
+    const panel = createEl(doc, 'aside', 'dm-amnion-panel dm-amnion-panel--hosted');
+    panel.setAttribute('data-panel', 'amnion');
+    panel.setAttribute('data-amnion-surface', 'cloud_hosted');
+    panel.setAttribute('aria-label', 'Contextual Amnion (Hosted Cloud Read-Only)');
+
+    const head = createEl(doc, 'div', 'dm-amnion-head');
+    const headLeft = createEl(doc, 'div', 'dm-amnion-head-left');
+    headLeft.appendChild(createEl(doc, 'span', 'dm-amnion-title', 'Amnion'));
+    headLeft.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--cyan', 'Hosted Cloud'));
+    head.appendChild(headLeft);
+
+    const closeBtn = createEl(doc, 'button', 'dm-btn dm-btn--subtle dm-btn--icon', '✕');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Contextual Amnion');
+    closeBtn.addEventListener('click', () => toggleAmnion(false));
+    head.appendChild(closeBtn);
+    panel.appendChild(head);
+
+    const body = createEl(doc, 'div', 'dm-amnion-body');
+    renderHostedAmnionContent(body, scene, ent, { compact: false });
+    panel.appendChild(body);
+    return panel;
+  }
+
+  function renderMorphogenesisInspector(scene, ent) {
+    const panel = createEl(doc, 'aside', 'dm-morph-inspector');
+    panel.setAttribute('aria-label', 'Provenance, Re-entry Delta, and Amnion inspector');
+    panel.setAttribute('data-morph-inspector', 'true');
+
+    // Inspector Tabs: Inspect | Re-entry Delta | Amnion
+    const tabBar = createEl(doc, 'div', 'dm-morph-tabs');
+    tabBar.setAttribute('role', 'tablist');
+    const tabs = [
+      { id: 'inspect', label: 'Inspect' },
+      { id: 'reentry', label: 'Re-entry Δ' },
+      { id: 'amnion', label: 'Amnion' },
+    ];
+    for (const t of tabs) {
+      const btn = createEl(doc, 'button', 'dm-morph-tab' + (state.morphInspectorTab === t.id ? ' is-active' : ''), t.label);
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('data-inspector-tab', t.id);
+      btn.setAttribute('aria-selected', String(state.morphInspectorTab === t.id));
+      btn.addEventListener('click', () => {
+        state.morphInspectorTab = t.id;
+        renderWorkspaceOnly();
+      });
+      tabBar.appendChild(btn);
+    }
+    panel.appendChild(tabBar);
+
+    const body = createEl(doc, 'div', 'dm-morph-inspector-body');
+
+    if (state.morphInspectorTab === 'amnion') {
+      renderHostedAmnionContent(body, scene, ent, { compact: true });
+      panel.appendChild(body);
+      return panel;
+    }
+
+    if (state.morphInspectorTab === 'reentry') {
+      const re = state.reentryData || { status: 'unavailable', observation_status: 'incomplete_observation', unavailable: true };
+      const reCard = createEl(doc, 'section', 'dm-morph-card');
+      reCard.setAttribute('data-reentry-status', re.status || 'unavailable');
+      const reHead = createEl(doc, 'div', 'dm-morph-card-head');
+      reHead.appendChild(createEl(doc, 'span', 'dm-morph-eyebrow', 'SUPERVISORY RE-ENTRY Δ'));
+      const isOk = re.status === 'ok' && !re.unavailable;
+      reHead.appendChild(createEl(doc, 'span', 'dm-badge ' + (isOk ? 'dm-badge--emerald' : 'dm-badge--amber'),
+        isOk ? 'Kernel Observed' : 'Incomplete Observation'
+      ));
+      reCard.appendChild(reHead);
+
+      if (!isOk) {
+        reCard.appendChild(createEl(doc, 'div', 'dm-morph-callout dm-morph-callout--amber',
+          'Supervisory Re-entry unavailable on this endpoint (incomplete_observation). No empty delta is fabricated.'
+        ));
+        if (re.reason) {
+          reCard.appendChild(createEl(doc, 'p', 'dm-morph-muted', String(re.reason)));
+        }
+        const retryBtn = createEl(doc, 'button', 'dm-btn dm-btn--subtle', state.reentryLoading ? 'Checking...' : 'Retry Re-entry Probe');
+        retryBtn.type = 'button';
+        retryBtn.disabled = state.reentryLoading;
+        retryBtn.addEventListener('click', () => refreshReentry());
+        reCard.appendChild(retryBtn);
+      } else {
+        const summary = re.summary || {};
+        const counts = [
+          ['Actionable Human', summary.actionable_human_dependencies || 0, 'rose'],
+          ['Invalidated Proofs', summary.invalidated_proofs || 0, 'amber'],
+          ['Material Decisions', summary.material_decisions || 0, 'violet'],
+          ['Obligation Deltas', summary.obligation_deltas || 0, 'cyan'],
+        ];
+        const grid = createEl(doc, 'div', 'dm-morph-stat-grid');
+        for (const [label, val, tone] of counts) {
+          const box = createEl(doc, 'div', 'dm-morph-stat');
+          box.appendChild(createEl(doc, 'span', 'dm-morph-stat-val dm-tone--' + tone, String(val)));
+          box.appendChild(createEl(doc, 'span', 'dm-morph-stat-lbl', label));
+          grid.appendChild(box);
+        }
+        reCard.appendChild(grid);
+        const markers = Array.isArray(re.markers) ? re.markers : [];
+        if (markers.length > 0) {
+          for (const m of markers.slice(0, 8)) {
+            const mg = MORPH_REENTRY_GRAMMAR[m.kind || m.marker] || MORPH_REENTRY_GRAMMAR.material_decision;
+            const row = createEl(doc, 'button', 'dm-morph-neighbor-btn');
+            row.type = 'button';
+            row.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--' + mg.tone, mg.glyph));
+            row.appendChild(createEl(doc, 'span', 'dm-morph-neighbor-title', String(m.summary || m.canonical_id || m.entity_id || mg.label)));
+            row.addEventListener('click', () => {
+              const target = (scene.entities || []).find((e) => e.canonical_id === m.canonical_id || e.id === m.entity_id);
+              if (target) {
+                state.morphSelectedId = target.canonical_id;
+                state.morphInspectorTab = 'inspect';
+                renderWorkspaceOnly();
+              }
+            });
+            reCard.appendChild(row);
+          }
+        } else {
+          reCard.appendChild(createEl(doc, 'p', 'dm-morph-muted', 'Kernel supervisory delta reported quiet evolution for the observed baseline.'));
+        }
+      }
+      body.appendChild(reCard);
+      panel.appendChild(body);
+      return panel;
+    }
+
+    // Default tab: Inspect (Universal SubjectRef + Proof Applicability + 4-Bucket Epistemic Summary + Neighbors)
+    if (ent) {
+      const authG = MORPH_AUTHORITY_GRAMMAR[ent.authority_class] || MORPH_AUTHORITY_GRAMMAR.service_metadata;
+      const epiG = MORPH_EPISTEMIC_GRAMMAR[ent.epistemic_badge] || MORPH_EPISTEMIC_GRAMMAR.advisory;
+      const subj = ent.subject_ref || createSubjectRef(scene, ent);
+
+      const headCard = createEl(doc, 'section', 'dm-morph-card');
+      const badges = createEl(doc, 'div', 'dm-morph-badge-row');
+      badges.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--cyan', authG.glyph + ' ' + authG.label));
+      badges.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--' + epiG.tone, epiG.glyph + ' ' + epiG.label));
+      headCard.appendChild(badges);
+      headCard.appendChild(createEl(doc, 'h3', 'dm-morph-entity-title', ent.title));
+      if (ent.subtitle) headCard.appendChild(createEl(doc, 'div', 'dm-morph-entity-sub', ent.subtitle));
+
+      // Candidate-bound proof_applicability
+      const paTone = ent.proof_applicability === 'candidate_bound_verified'
+        ? 'emerald'
+        : (ent.proof_applicability === 'stale_or_superseded' ? 'amber' : 'slate');
+      const paRow = createEl(doc, 'div', 'dm-morph-proof-row');
+      paRow.appendChild(createEl(doc, 'span', 'dm-morph-eyebrow', 'PROOF APPLICABILITY'));
+      paRow.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--' + paTone, ent.proof_applicability.replace(/_/g, ' ')));
+      headCard.appendChild(paRow);
+
+      // Universal typed SubjectRef table
+      const dl = createEl(doc, 'dl', 'dm-morph-dl');
+      const fields = [
+        ['Canonical ID', subj ? subj.canonical_id : ent.canonical_id],
+        ['Stage', MORPH_STAGES[ent.stageIndex].code + ' ' + MORPH_STAGES[ent.stageIndex].title],
+        ['Revision', truncateText(subj ? subj.revision : ent.revision, 22)],
+        ['Coverage', (subj ? subj.coverage : ent.coverage) + ' · ' + (subj ? subj.freshness : ent.freshness)],
+        ['Carrier', (ent.provenance && ent.provenance.carrier) || 'cloud_snapshot'],
+      ];
+      for (const [k, v] of fields) {
+        dl.appendChild(createEl(doc, 'dt', '', k));
+        dl.appendChild(createEl(doc, 'dd', '', v));
+      }
+      headCard.appendChild(dl);
+
+      const amnionCta = createEl(doc, 'button', 'dm-btn dm-btn--subtle dm-morph-full-btn', 'Open in Contextual Amnion');
+      amnionCta.type = 'button';
+      amnionCta.addEventListener('click', () => {
+        state.amnionOpen = true;
+        render();
+      });
+      headCard.appendChild(amnionCta);
+      body.appendChild(headCard);
+
+      // Neighbors
+      const neighborIds = new Set();
+      for (const edge of scene.edges || []) {
+        if (edge.from === ent.canonical_id) neighborIds.add(edge.to);
+        if (edge.to === ent.canonical_id) neighborIds.add(edge.from);
+      }
+      if (neighborIds.size > 0) {
+        const nCard = createEl(doc, 'section', 'dm-morph-card');
+        nCard.appendChild(createEl(doc, 'div', 'dm-morph-eyebrow', 'CONNECTED LINEAGE (' + neighborIds.size + ')'));
+        for (const nid of Array.from(neighborIds).slice(0, 6)) {
+          const target = (scene.entities || []).find((e) => e.canonical_id === nid);
+          if (!target) continue;
+          const tg = MORPH_AUTHORITY_GRAMMAR[target.authority_class] || MORPH_AUTHORITY_GRAMMAR.service_metadata;
+          const nBtn = createEl(doc, 'button', 'dm-morph-neighbor-btn');
+          nBtn.type = 'button';
+          nBtn.appendChild(createEl(doc, 'span', 'dm-morph-glyph', tg.glyph));
+          nBtn.appendChild(createEl(doc, 'span', 'dm-morph-neighbor-title', truncateText(target.title, 28)));
+          nBtn.addEventListener('click', () => {
+            state.morphSelectedId = target.canonical_id;
+            renderWorkspaceOnly();
+          });
+          nCard.appendChild(nBtn);
+        }
+        body.appendChild(nCard);
+      }
+    }
+
+    // 4-Bucket Epistemic Summary card
+    const epi = scene.epistemic_summary || { verified_head_bound: 0, actionable_attention: 0, in_progress_operational: 0, advisory_and_derived: 0 };
+    const epiCard = createEl(doc, 'section', 'dm-morph-card');
+    epiCard.appendChild(createEl(doc, 'div', 'dm-morph-eyebrow', '4-BUCKET EPISTEMIC SUMMARY'));
+    const statGrid = createEl(doc, 'div', 'dm-morph-stat-grid');
+    const buckets = [
+      ['Verified', epi.verified_head_bound, 'emerald'],
+      ['Attention', epi.actionable_attention, 'rose'],
+      ['Operational', epi.in_progress_operational, 'cyan'],
+      ['Advisory', epi.advisory_and_derived, 'slate'],
+    ];
+    for (const [label, val, tone] of buckets) {
+      const box = createEl(doc, 'div', 'dm-morph-stat');
+      box.appendChild(createEl(doc, 'span', 'dm-morph-stat-val dm-tone--' + tone, String(val)));
+      box.appendChild(createEl(doc, 'span', 'dm-morph-stat-lbl', label));
+      statGrid.appendChild(box);
+    }
+    epiCard.appendChild(statGrid);
+    body.appendChild(epiCard);
+
+    panel.appendChild(body);
+    return panel;
+  }
+
+  function renderMorphogenesisLens(workspaceNode) {
+    destroyMorphRenderer();
+    if (state.zoomLevel === 0) {
+      renderHorizonZoom0(workspaceNode);
+      return;
+    }
+
+    const scene = rebuildMorphScene();
+    const selectedEnt = getSelectedMorphEntity();
+
+    const shell = createEl(doc, 'div', 'dm-morph-shell');
+    shell.setAttribute('data-lens-view', 'morphogenesis');
+    shell.setAttribute('data-morph-mode', state.morphMode);
+    shell.setAttribute('data-presentation-contract', PRESENTATION_CONTRACT_VERSION);
+
+    // 1. Top Floating Instrument Control Strip
+    const bar = createEl(doc, 'div', 'dm-morph-toolbar');
+
+    // Mode segmented control: Mesh | Voxel | Decompose | Schematic | Structure
+    const modeSeg = createEl(doc, 'div', 'dm-morph-seg');
+    modeSeg.setAttribute('role', 'group');
+    modeSeg.setAttribute('aria-label', 'Specimen representation mode');
+    const modeLabels = { mesh: 'Mesh', voxel: 'Voxel', decompose: 'Decompose', schematic: 'Schematic', structure: 'Structure' };
+    for (const m of MORPHOGENESIS_MODES) {
+      const btn = createEl(doc, 'button', 'dm-morph-seg-btn' + (state.morphMode === m ? ' is-active' : ''), modeLabels[m]);
+      btn.type = 'button';
+      btn.setAttribute('data-morph-mode-btn', m);
+      btn.setAttribute('aria-pressed', String(state.morphMode === m));
+      btn.addEventListener('click', () => {
+        state.morphMode = m;
+        renderWorkspaceOnly();
+      });
+      modeSeg.appendChild(btn);
+    }
+    bar.appendChild(modeSeg);
+
+    // Slice: Off | X | Y | Z + continuous offset slider
+    const sliceGrp = createEl(doc, 'div', 'dm-morph-ctrl-group');
+    sliceGrp.appendChild(createEl(doc, 'span', 'dm-morph-ctrl-label', 'Slice'));
+    const sliceSeg = createEl(doc, 'div', 'dm-morph-seg dm-morph-seg--compact');
+    for (const ax of MORPHOGENESIS_SLICE_AXES) {
+      const btn = createEl(doc, 'button', 'dm-morph-seg-btn' + (state.morphSliceAxis === ax ? ' is-active' : ''), ax === 'off' ? 'Off' : ax.toUpperCase());
+      btn.type = 'button';
+      btn.setAttribute('data-slice-axis', ax);
+      btn.setAttribute('aria-pressed', String(state.morphSliceAxis === ax));
+      btn.addEventListener('click', () => {
+        state.morphSliceAxis = ax;
+        renderWorkspaceOnly();
+      });
+      sliceSeg.appendChild(btn);
+    }
+    sliceGrp.appendChild(sliceSeg);
+    if (state.morphSliceAxis !== 'off') {
+      const slider = createEl(doc, 'input', 'dm-morph-slider');
+      slider.type = 'range';
+      slider.min = '-100';
+      slider.max = '100';
+      slider.value = String(Math.round((state.morphSliceOffset || 0) * 100));
+      slider.setAttribute('aria-label', 'Slice plane position');
+      slider.addEventListener('input', (e) => {
+        state.morphSliceOffset = Number(e.target.value) / 100;
+        if (morphRenderer) {
+          morphRenderer.renderFrame(scene, buildMorphViewState(), state.theme);
+        }
+      });
+      sliceGrp.appendChild(slider);
+    }
+    bar.appendChild(sliceGrp);
+
+    // X-Ray & Explode toggles
+    const fxGrp = createEl(doc, 'div', 'dm-morph-ctrl-group');
+    const xrayBtn = createEl(doc, 'button', 'dm-morph-pill-btn' + (state.morphXRay ? ' is-active' : ''), 'X-Ray');
+    xrayBtn.type = 'button';
+    xrayBtn.setAttribute('data-action', 'morph-xray');
+    xrayBtn.setAttribute('aria-pressed', String(state.morphXRay));
+    xrayBtn.addEventListener('click', () => {
+      state.morphXRay = !state.morphXRay;
+      renderWorkspaceOnly();
+    });
+    fxGrp.appendChild(xrayBtn);
+
+    const explodeBtn = createEl(doc, 'button', 'dm-morph-pill-btn' + (state.morphExplode ? ' is-active' : ''), 'Explode');
+    explodeBtn.type = 'button';
+    explodeBtn.setAttribute('data-action', 'morph-explode');
+    explodeBtn.setAttribute('aria-pressed', String(state.morphExplode));
+    explodeBtn.addEventListener('click', () => {
+      state.morphExplode = !state.morphExplode;
+      renderWorkspaceOnly();
+    });
+    fxGrp.appendChild(explodeBtn);
+    bar.appendChild(fxGrp);
+
+    // Quality selector + GPU / 2D badge
+    const rightGrp = createEl(doc, 'div', 'dm-morph-ctrl-group dm-morph-ctrl-group--right');
+    const qualSel = createEl(doc, 'select', 'dm-morph-select');
+    qualSel.setAttribute('aria-label', 'Renderer quality');
+    qualSel.setAttribute('data-morph-quality', 'true');
+    const qualOpts = [
+      ['high', 'High'],
+      ['balanced', 'Balanced'],
+      ['low', 'Low'],
+      ['fallback_2d', '2D Fallback'],
+    ];
+    for (const [val, lbl] of qualOpts) {
+      const opt = createEl(doc, 'option', '', lbl);
+      opt.value = val;
+      if (state.morphQuality === val) opt.selected = true;
+      qualSel.appendChild(opt);
+    }
+    qualSel.addEventListener('change', (e) => {
+      state.morphQuality = String(e.target.value || 'balanced');
+      renderWorkspaceOnly();
+    });
+    rightGrp.appendChild(qualSel);
+
+    const engineBadge = createEl(doc, 'span', 'dm-badge dm-morph-engine-badge', 'WebGL2 3D');
+    engineBadge.setAttribute('data-morph-engine-badge', 'true');
+    rightGrp.appendChild(engineBadge);
+    bar.appendChild(rightGrp);
+
+    shell.appendChild(bar);
+
+    // 2. Main Stage + Right Inspector (when docked Amnion drawer is open, yield right column to Amnion so 3D stage stays spacious!)
+    const showInlineInspector = !(state.amnionOpen && !amnionCtrl);
+    const bodyGrid = createEl(doc, 'div', 'dm-morph-body' + (showInlineInspector ? '' : ' dm-morph-body--fullstage'));
+    const stageWrap = createEl(doc, 'div', 'dm-morph-stage');
+
+    function buildMorphViewState() {
+      return {
+        mode: state.morphMode,
+        sliceAxis: state.morphSliceAxis,
+        sliceOffset: state.morphSliceOffset,
+        xray: state.morphXRay,
+        explode: state.morphExplode,
+        quality: state.morphQuality,
+        yaw: state.morphYaw,
+        pitch: state.morphPitch,
+        distance: state.morphDistance,
+        panX: state.morphPanX,
+        panY: state.morphPanY,
+        selectedId: state.morphSelectedId,
+        hoveredId: state.morphHoveredId,
+        spinAngle: 0,
+      };
+    }
+
+    if (state.morphMode === 'structure') {
+      engineBadge.textContent = 'ARIA Structure';
+      engineBadge.className = 'dm-badge dm-badge--cyan dm-morph-engine-badge';
+      const structWrap = createEl(doc, 'div', 'dm-morph-structure');
+      structWrap.setAttribute('role', 'tree');
+      structWrap.setAttribute('aria-label', 'Repository morphogenesis structure across Seed, Root, Growth, and Canopy');
+
+      for (const st of MORPH_STAGES) {
+        const items = scene.entities.filter((e) => e.stageIndex === st.index);
+        const group = createEl(doc, 'section', 'dm-morph-struct-stage');
+        group.setAttribute('role', 'treeitem');
+        group.setAttribute('aria-expanded', 'true');
+        const gHead = createEl(doc, 'div', 'dm-morph-struct-head');
+        gHead.appendChild(createEl(doc, 'span', 'dm-morph-struct-code', st.code + ' ' + st.title));
+        gHead.appendChild(createEl(doc, 'span', 'dm-morph-muted', st.subtitle + ' · ' + items.length));
+        group.appendChild(gHead);
+
+        const list = createEl(doc, 'div', 'dm-morph-struct-list');
+        list.setAttribute('role', 'group');
+        for (const ent of items) {
+          const authG = MORPH_AUTHORITY_GRAMMAR[ent.authority_class] || MORPH_AUTHORITY_GRAMMAR.service_metadata;
+          const epiG = MORPH_EPISTEMIC_GRAMMAR[ent.epistemic_badge] || MORPH_EPISTEMIC_GRAMMAR.advisory;
+          const row = createEl(doc, 'button', 'dm-morph-struct-row' + (ent.canonical_id === state.morphSelectedId ? ' is-selected' : ''));
+          row.type = 'button';
+          row.setAttribute('role', 'treeitem');
+          row.setAttribute('aria-selected', String(ent.canonical_id === state.morphSelectedId));
+          row.appendChild(createEl(doc, 'span', 'dm-morph-glyph', authG.glyph));
+          row.appendChild(createEl(doc, 'span', 'dm-morph-struct-title', ent.title));
+          row.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--' + epiG.tone, epiG.glyph + ' ' + epiG.label));
+          row.appendChild(createEl(doc, 'span', 'dm-morph-mono-sm', ent.proof_applicability.replace(/_/g, ' ')));
+          row.addEventListener('click', () => {
+            state.morphSelectedId = ent.canonical_id;
+            renderWorkspaceOnly();
+          });
+          list.appendChild(row);
+        }
+        group.appendChild(list);
+        structWrap.appendChild(group);
+      }
+      stageWrap.appendChild(structWrap);
+    } else {
+      const glCanvas = createEl(doc, 'canvas', 'dm-morph-canvas');
+      glCanvas.setAttribute('data-morph-canvas', 'true');
+      glCanvas.setAttribute('aria-label', 'Interactive 3D Morphogenesis Specimen');
+      glCanvas.tabIndex = 0;
+
+      const hudCanvas = createEl(doc, 'canvas', 'dm-morph-hud-canvas');
+      hudCanvas.setAttribute('aria-hidden', 'true');
+
+      stageWrap.appendChild(glCanvas);
+      stageWrap.appendChild(hudCanvas);
+
+      // Voxel Measure Legend pill when Voxel mode is active
+      if (state.morphMode === 'voxel') {
+        const vLegend = createEl(doc, 'div', 'dm-morph-voxel-legend');
+        vLegend.appendChild(createEl(doc, 'span', 'dm-morph-eyebrow', 'MEASURE: STAGE x AUTHORITY DENSITY'));
+        for (const b of MORPH_VOXEL_BUCKETS) {
+          const chip = createEl(doc, 'span', 'dm-morph-legend-chip');
+          const dot = createEl(doc, 'span', 'dm-morph-legend-dot');
+          dot.style.background = b.color;
+          chip.appendChild(dot);
+          chip.appendChild(createEl(doc, 'span', '', b.label));
+          vLegend.appendChild(chip);
+        }
+        stageWrap.appendChild(vLegend);
+      }
+
+      // Accessible summary index of rendered specimen entities (for keyboard & screen-reader discovery)
+      const srSummary = createEl(doc, 'div', 'dm-morph-sr-index');
+      srSummary.setAttribute('aria-live', 'polite');
+      const names = scene.entities.slice(0, 12).map((e) => e.title).join(' · ');
+      srSummary.textContent = (scene.source.repository || 'Repository') + ' · ' + names;
+      stageWrap.appendChild(srSummary);
+
+      morphRenderer = createMorphogenesisRenderer(glCanvas, hudCanvas, {
+        initialQuality: state.morphQuality,
+        onWebGLStatusChange(info) {
+          state.morphWebGLActive = Boolean(info && info.webglActive);
+          state.morphWebGLLost = Boolean(info && info.contextLost);
+          const usingGpu = state.morphWebGLActive && state.morphQuality !== 'fallback_2d' && !state.morphWebGLLost;
+          engineBadge.textContent = usingGpu
+            ? 'WebGL2 3D'
+            : (state.morphWebGLLost ? '2D Fallback · Context Lost' : '2D Fallback');
+          engineBadge.className = 'dm-badge dm-morph-engine-badge ' + (usingGpu ? 'dm-badge--emerald' : 'dm-badge--amber');
+        },
+      });
+
+      const usingGpuNow = morphRenderer.isWebGL2Active() && state.morphQuality !== 'fallback_2d';
+      state.morphWebGLActive = morphRenderer.isWebGL2Active();
+      engineBadge.textContent = usingGpuNow ? 'WebGL2 3D' : '2D Fallback';
+      engineBadge.className = 'dm-badge dm-morph-engine-badge ' + (usingGpuNow ? 'dm-badge--emerald' : 'dm-badge--amber');
+
+      const drawNow = () => {
+        if (morphRenderer) morphRenderer.renderFrame(scene, buildMorphViewState(), state.theme);
+      };
+      drawNow();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(drawNow);
+      }
+
+      // Pointer interactions: drag orbit, Shift+drag pan, wheel zoom, click GPU pick
+      let dragging = false;
+      let moved = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      glCanvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = false;
+        lastX = e.clientX || 0;
+        lastY = e.clientY || 0;
+        if (typeof glCanvas.setPointerCapture === 'function' && e.pointerId !== undefined) {
+          try { glCanvas.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+        }
+      });
+
+      glCanvas.addEventListener('pointermove', (e) => {
+        const cx = e.clientX || 0;
+        const cy = e.clientY || 0;
+        if (dragging) {
+          const dx = cx - lastX;
+          const dy = cy - lastY;
+          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+          lastX = cx;
+          lastY = cy;
+          if (e.shiftKey) {
+            state.morphPanX -= dx * 0.014;
+            state.morphPanY += dy * 0.014;
+          } else {
+            state.morphYaw -= dx * 0.008;
+            state.morphPitch = Math.max(-1.1, Math.min(1.1, state.morphPitch + dy * 0.007));
+          }
+          drawNow();
+          return;
+        }
+        if (morphRenderer && typeof glCanvas.getBoundingClientRect === 'function') {
+          const rect = glCanvas.getBoundingClientRect();
+          const hit = morphRenderer.pickAt(cx - rect.left, cy - rect.top);
+          const nextHover = hit ? hit.canonical_id : '';
+          if (nextHover !== state.morphHoveredId) {
+            state.morphHoveredId = nextHover;
+            glCanvas.style.cursor = nextHover ? 'pointer' : 'grab';
+            drawNow();
+          }
+        }
+      });
+
+      glCanvas.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved && morphRenderer && typeof glCanvas.getBoundingClientRect === 'function') {
+          const rect = glCanvas.getBoundingClientRect();
+          const hit = morphRenderer.pickAt((e.clientX || 0) - rect.left, (e.clientY || 0) - rect.top);
+          if (hit) {
+            state.morphSelectedId = hit.canonical_id;
+            renderWorkspaceOnly();
+          }
+        }
+      });
+
+      glCanvas.addEventListener('wheel', (e) => {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        const delta = (e && e.deltaY) ? e.deltaY : 0;
+        state.morphDistance = Math.max(5.2, Math.min(24, state.morphDistance + delta * 0.01));
+        drawNow();
+      }, { passive: false });
+
+      glCanvas.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { state.morphYaw += 0.14; drawNow(); }
+        else if (e.key === 'ArrowRight') { state.morphYaw -= 0.14; drawNow(); }
+        else if (e.key === 'ArrowUp') { state.morphPitch = Math.min(1.1, state.morphPitch + 0.10); drawNow(); }
+        else if (e.key === 'ArrowDown') { state.morphPitch = Math.max(-1.1, state.morphPitch - 0.10); drawNow(); }
+        else if (e.key === '0') { state.morphYaw = -0.46; state.morphPitch = 0.40; state.morphDistance = 12.6; state.morphPanX = 0; state.morphPanY = 0; drawNow(); }
+      });
+    }
+
+    // 3. Bottom Temporal Scrubber & Explicit Coverage Bar
+    const bottomBar = createEl(doc, 'div', 'dm-morph-bottombar');
+    const tl = scene.timeline || { events: [], min_seq: 0, max_seq: 0, active_seq: null };
+    const tlGrp = createEl(doc, 'div', 'dm-morph-tl-group');
+    tlGrp.appendChild(createEl(doc, 'span', 'dm-morph-eyebrow', 'TEMPORAL STREAM'));
+    if (tl.events.length > 0) {
+      const scrubber = createEl(doc, 'input', 'dm-morph-slider dm-morph-slider--wide');
+      scrubber.type = 'range';
+      scrubber.min = String(tl.min_seq || 1);
+      scrubber.max = String(tl.max_seq || tl.events.length);
+      scrubber.value = String(tl.active_seq !== null ? tl.active_seq : (tl.max_seq || tl.events.length));
+      scrubber.setAttribute('aria-label', 'Stream-local event sequence scrubber');
+      scrubber.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.scrubSeq = val >= (tl.max_seq || tl.events.length) ? null : val;
+        renderWorkspaceOnly();
+      });
+      tlGrp.appendChild(scrubber);
+      const seqLbl = tl.active_seq !== null
+        ? ('seq ' + tl.active_seq + ' / ' + tl.max_seq)
+        : ('Live · ' + tl.events.length + ' events');
+      tlGrp.appendChild(createEl(doc, 'span', 'dm-morph-mono-sm', seqLbl));
+      if (tl.active_seq !== null) {
+        const liveReset = createEl(doc, 'button', 'dm-morph-pill-btn', 'Jump Live');
+        liveReset.type = 'button';
+        liveReset.addEventListener('click', () => {
+          state.scrubSeq = null;
+          renderWorkspaceOnly();
+        });
+        tlGrp.appendChild(liveReset);
+      }
+    } else {
+      tlGrp.appendChild(createEl(doc, 'span', 'dm-morph-mono-sm', state.frozen ? 'Frozen · 0 stream events' : 'Live · 0 stream events'));
+    }
+    bottomBar.appendChild(tlGrp);
+
+    // Coverage badge + popover disclosing unavailable source domains
+    const covGrp = createEl(doc, 'div', 'dm-morph-cov-group');
+    const covBtn = createEl(doc, 'button', 'dm-morph-pill-btn' + (state.morphCoverageOpen ? ' is-active' : ''),
+      'Coverage: ' + (scene.coverage.partial_coverage ? 'Cloud Source-Free' : 'Local Observed')
+    );
+    covBtn.type = 'button';
+    covBtn.setAttribute('data-action', 'morph-coverage-toggle');
+    covBtn.setAttribute('aria-expanded', String(state.morphCoverageOpen));
+    covBtn.addEventListener('click', () => {
+      state.morphCoverageOpen = !state.morphCoverageOpen;
+      renderWorkspaceOnly();
+    });
+    covGrp.appendChild(covBtn);
+
+    if (state.morphCoverageOpen) {
+      const pop = createEl(doc, 'div', 'dm-morph-coverage-popover');
+      pop.setAttribute('data-coverage-popover', 'true');
+      pop.appendChild(createEl(doc, 'div', 'dm-morph-eyebrow', 'OBSERVED CLOUD DOMAINS'));
+      pop.appendChild(createEl(doc, 'div', 'dm-morph-mono-sm', scene.coverage.observed_domains.join(' · ')));
+      pop.appendChild(createEl(doc, 'div', 'dm-morph-eyebrow dm-cap-divider', 'UNAVAILABLE DOMAINS (DISCLOSED)'));
+      for (const ud of scene.coverage.unavailable_domains) {
+        const row = createEl(doc, 'div', 'dm-morph-cov-unavail');
+        row.appendChild(createEl(doc, 'strong', '', ud.label + ' (' + ud.id + ')'));
+        row.appendChild(createEl(doc, 'div', 'dm-morph-muted', ud.reason));
+        pop.appendChild(row);
+      }
+      covGrp.appendChild(pop);
+    }
+    bottomBar.appendChild(covGrp);
+    stageWrap.appendChild(bottomBar);
+
+    bodyGrid.appendChild(stageWrap);
+    if (showInlineInspector) {
+      bodyGrid.appendChild(renderMorphogenesisInspector(scene, selectedEnt));
+    }
+    shell.appendChild(bodyGrid);
+    workspaceNode.appendChild(shell);
+  }
+
   function renderWorkspaceOnly() {
     if (!workspaceRef) return;
+    destroyMorphRenderer();
     clearNode(workspaceRef);
     if (state.seatRequired) {
       renderSeatRequiredState(workspaceRef);
       return;
     }
     switch (state.lens) {
+      case 'morphogenesis':
+        renderMorphogenesisLens(workspaceRef);
+        break;
       case 'manifold':
         renderManifoldLens(workspaceRef);
         break;
@@ -6576,8 +9752,12 @@ function mountDarkmatter(container, options = {}) {
     if (state.amnionAvailable) {
       const shell = createEl(doc, 'div', 'dm-workspace-shell' + (state.amnionOpen ? ' dm-workspace-shell--amnion-open' : ''));
       shell.appendChild(workspace);
-      if (state.amnionOpen && amnionPanelNode) {
-        shell.appendChild(amnionPanelNode);
+      if (state.amnionOpen) {
+        if (amnionPanelNode && amnionCtrl) {
+          shell.appendChild(amnionPanelNode);
+        } else {
+          shell.appendChild(renderHostedAmnionDrawer());
+        }
       }
       root.appendChild(shell);
     } else {
@@ -6599,10 +9779,13 @@ function mountDarkmatter(container, options = {}) {
 
   render();
   refresh();
+  if (typeof options.fetchReentry === 'function') {
+    refreshReentry({ silent: true });
+  }
   if (state.manifoldAssemblyMode && typeof options.fetchAssembly === 'function' && !state.assemblyData) {
     refreshAssembly();
   }
-  if (typeof options.fetchManifold === 'function' && (state.lens === 'manifold' || !state.manifoldData)) {
+  if (typeof options.fetchManifold === 'function' && (state.lens === 'manifold' || state.lens === 'morphogenesis' || !state.manifoldData)) {
     refreshManifold().then((mf) => {
       if (state.unmounted || !mf) return;
       if (options.initialInspectComponent) {
@@ -6632,12 +9815,54 @@ function mountDarkmatter(container, options = {}) {
     refresh,
     refreshManifold,
     refreshAssembly,
+    refreshReentry,
     setAssemblyMode,
     setRepository,
     setRepositories,
     setHorizon,
     setZoomLevel,
     setLens,
+    setMorphMode(m) {
+      if (MORPHOGENESIS_MODES.includes(m)) {
+        state.morphMode = m;
+        renderWorkspaceOnly();
+      }
+    },
+    setMorphSlice(axis, offset) {
+      if (MORPHOGENESIS_SLICE_AXES.includes(axis)) {
+        state.morphSliceAxis = axis;
+        if (typeof offset === 'number') state.morphSliceOffset = Math.max(-1, Math.min(1, offset));
+        renderWorkspaceOnly();
+      }
+    },
+    setMorphXRay(on) {
+      state.morphXRay = Boolean(on);
+      renderWorkspaceOnly();
+    },
+    setMorphExplode(on) {
+      state.morphExplode = Boolean(on);
+      renderWorkspaceOnly();
+    },
+    setMorphQuality(q) {
+      if (MORPHOGENESIS_QUALITIES.includes(q)) {
+        state.morphQuality = q;
+        renderWorkspaceOnly();
+      }
+    },
+    setInspectorTab(tab) {
+      if (['inspect', 'reentry', 'amnion'].includes(tab)) {
+        state.morphInspectorTab = tab;
+        renderWorkspaceOnly();
+      }
+    },
+    selectEntity(canonicalId) {
+      state.morphSelectedId = String(canonicalId || '');
+      renderWorkspaceOnly();
+    },
+    getRuntimeCapabilities,
+    getScene() {
+      return state.morphScene || rebuildMorphScene();
+    },
     setManifoldRev,
     setManifoldIsolate,
     setManifoldView(v) {
@@ -6661,10 +9886,24 @@ function mountDarkmatter(container, options = {}) {
     toggleAmnion,
     getState() {
       return {
+        version: VERSION,
+        presentationContractVersion: PRESENTATION_CONTRACT_VERSION,
         lens: state.lens,
         theme: state.theme,
         selectedRepoId: state.selectedRepoId,
+        morphMode: state.morphMode,
+        morphSliceAxis: state.morphSliceAxis,
+        morphSliceOffset: state.morphSliceOffset,
+        morphXRay: state.morphXRay,
+        morphExplode: state.morphExplode,
+        morphQuality: state.morphQuality,
+        webglActive: state.morphWebGLActive && state.morphQuality !== 'fallback_2d' && !state.morphWebGLLost,
+        inspectorTab: state.morphInspectorTab,
+        selectedSubjectRef: getActiveSubjectRef(),
+        reentryStatus: (state.reentryData && state.reentryData.status) || 'unavailable',
+        runtimeCapabilities: getRuntimeCapabilities(),
         amnionAvailable: state.amnionAvailable,
+        amnionExecutionAvailable: state.amnionExecutionAvailable,
         amnionOpen: state.amnionOpen,
         amnionAttention: state.amnionAttention,
         manifoldAvailable: state.manifoldAvailable,
@@ -6680,6 +9919,7 @@ function mountDarkmatter(container, options = {}) {
     unmount() {
       state.unmounted = true;
       cancelInFlight();
+      destroyMorphRenderer();
       if (amnionCustodyRefreshTimer) {
         clearTimeout(amnionCustodyRefreshTimer);
         amnionCustodyRefreshTimer = null;
@@ -6703,6 +9943,11 @@ function mountDarkmatter(container, options = {}) {
   const api = Object.freeze({
     mount: mountDarkmatter,
     VERSION: VERSION,
+    PRESENTATION_CONTRACT_VERSION: PRESENTATION_CONTRACT_VERSION,
+    MORPHOGENESIS_MODES: MORPHOGENESIS_MODES,
+    buildRuntimeCapabilities: buildRuntimeCapabilities,
+    cloudSnapshotToScene: cloudSnapshotToScene,
+    createSubjectRef: createSubjectRef,
     normalizeSnapshot: normalizeSnapshot,
     classifyRepoPosture: classifyRepoPosture,
   });
