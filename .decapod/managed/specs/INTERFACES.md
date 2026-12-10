@@ -1,5 +1,12 @@
 # Interfaces
 
+## Native Runtime, Assurance Matrix & Readback Public Interfaces (`#187`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261210-native-assurance-187`)**: Preserves all existing document IDs, Darkmatter navigation link, install tabs, and `#cloud` offerings while linking `#architecture` directly to `/decapod.html#native-runtime-matrix` and `/decapod.html#security-assurance`.
+- **`GET /decapod.html`**: Adds public anchors `#native-runtime-matrix` (`#nativeRuntimeMatrixHeading`) and `#storage-and-readback` (`#storageReadbackHeading`) inside `#proof` alongside updated `#security-assurance` (`Decapod v0.183.0` and `Dactyl v0.26.0` archive/doc links plus historical `v0.173.0`/`v0.23.0` digests) and Study F (`accountable-agentic-execution#20`/`#22`) status in `#accountable-agentic-execution`, preserving every existing anchor and leaving `#evolving-context` boundary space unobstructed.
+- **`GET /trust/` (`trust/index.html`) & `GET /proof.html`**: Sync `trust-and-egress-inventory.md` and `security-assurance-matrix.md` references to `DecapodLabs/decapod@v0.183.0` while preserving Trust Contract `v1.0.2` (`2026-12-03`) invariants and `/decapod.html#proof` redirect continuity.
+- **`GET /llms.txt`**: Mirrors the `v0.183.0` standalone CLI/RPC vs. released Rust library API vs. Pincher `v0.3.1` reference-host separation, indexes `https://decapodlabs.ai/decapod.html#native-runtime-matrix`, links `v0.183.0` security/egress docs, documents Study F measurement non-equivalences, and records physical storage vs. provisional release-pinned 36-table logical inventory vs. non-authoritative `decapod observe *` readback.
+
 ## Darkmatter v4.0.0 Publication Interfaces (`20261208-darkmatter-v40`, `propodus@6680f3a6`)
 
 - **`GET /darkmatter/` (`darkmatter/index.html`), `GET /admin/` (`admin/index.html`), `GET /cloud/admin/` (`cloud/admin/index.html`)**: Byte-identical Darkmatter `4.0.0` Cloud entry loading `/admin/darkmatter-ui.css?v=20261208-darkmatter-v40` and `/admin/darkmatter-ui.js?v=20261208-darkmatter-v40` (`const VERSION = '4.0.0'`, classic frozen UMD `window.Darkmatter` exposing `mount`, `VERSION`, `normalizeSnapshot`, `classifyRepoPosture`). Preserves unified Sign-in and Sign-up + Pay onboarding, local vs paid setup pane, `/darkmatter/` PKCE callback return via `/admin/`, Cloud Horizon fan-out (`__horizon__`), zero-seat selector guards, and suppressed local-only controls.
