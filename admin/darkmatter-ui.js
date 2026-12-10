@@ -1,8 +1,9 @@
-// Decapod Cloud - Darkmatter v4.3.0 Intrinsic Mineral Manifold, Codebase & Governance Perspectives, and Contextual Amnion.
+// Decapod Cloud - Darkmatter v4.4.0 Intelligence Superstructure, Intrinsic Mineral Manifold, Codebase & Governance Perspectives, and Contextual Amnion.
 (function (root) {
   "use strict";
 
-const VERSION = '4.3.0';
+const VERSION = '4.4.0';
+const HOSTED_CAPABILITY_BOUNDARY = 'Read-only Cloud observation; local agent execution unavailable in hosted browser.';
 const MORPHOGENESIS_PERSPECTIVES = Object.freeze(['codebase', 'governance']);
 const PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1';
 const MORPHOGENESIS_MODES = Object.freeze(['mesh', 'voxel', 'decompose', 'schematic', 'structure']);
@@ -615,11 +616,31 @@ function buildRuntimeCapabilities(opts) {
         },
         amnion_contextual_inspection: {
           status: 'available',
-          label: 'Contextual Amnion Inspection',
-          detail: 'Always anchored to the active SubjectRef for provenance, blast-radius analysis, and read-only guidance.',
+          label: 'Contextual Amnion Inspection (Q1-Q8)',
+          detail: 'Anchored to the active SubjectRef and spatial context envelope for deterministic Q1-Q8 analysis and provenance.',
+        },
+        quantitative_metrics: {
+          status: 'available',
+          label: 'Quantitative Intelligence (16 Metrics & 4-Reality)',
+          detail: 'Dual-stratum code_graph vs full_graph topological metrics, 6-state 4-Reality Discrepancy Tensor, and A/B structural differential.',
+        },
+        spatial_reasoning_algebra: {
+          status: 'available',
+          label: 'Composable Spatial Reasoning Algebra',
+          detail: 'Bounded 7-atom, 6-operator spatial reasoning with deterministic SHA-256 expr_digest and zero-LLM Amnion readout.',
+        },
+        local_first_investigations: {
+          status: 'available',
+          label: 'Local-First Investigations (Export/Import)',
+          detail: 'Session-scoped investigation replay with user-controlled JSON export/import and live Cloud seat re-verification on every reopen.',
+        },
+        architectural_governance_spacetime: {
+          status: 'available',
+          label: 'Architectural & Governance Spacetime',
+          detail: 'Independent source commit and governance event stream axes with explicit unavailable-history disclosure when Cloud lacks shallow/deep history.',
         },
         amnion_governance_consent: {
-          status: govConsentStatus,
+          status: 'available' === govConsentStatus ? 'available' : 'unavailable',
           label: 'Cloud Governance Consent',
           detail: govConsentStatus === 'available'
             ? 'Pending governance consent decisions can be reviewed and decided from this authenticated session.'
@@ -628,19 +649,20 @@ function buildRuntimeCapabilities(opts) {
         amnion_local_execution: {
           status: 'unavailable_in_hosted_cloud',
           label: 'Local Execution',
-          detail: 'Local workspace edits and Pincher process execution run only in installed Darkmatter Desktop.',
+          detail: HOSTED_CAPABILITY_BOUNDARY,
         },
         local_filesystem_access: {
           status: 'unavailable_in_hosted_cloud',
           label: 'Local Filesystem & Symbol Extraction',
-          detail: 'Decapod Cloud is source-free and read-only; commit-by-commit tree history, source files, and symbol-level extraction run locally in Darkmatter Desktop.',
+          detail: 'Decapod Cloud is source-free and read-only; raw git checkouts, source blobs, and symbol-level extraction are unavailable in hosted browser.',
         },
         provider_model_execution: {
           status: 'unavailable_in_hosted_cloud',
           label: 'Provider Model Execution',
-          detail: 'Provider API keys and local model execution remain isolated on your machine.',
+          detail: 'Provider API keys and local model execution remain isolated outside hosted Cloud.',
         },
       },
+      capability_boundary: HOSTED_CAPABILITY_BOUNDARY,
     };
   }
 
@@ -4354,19 +4376,58 @@ class WebGL2SpecimenEngine {
     this._initGL();
   }
 
+  _resetGpuHandles() {
+    this.programs = {};
+    this.geoms = {};
+    this.instancedMeshes = {};
+    this.symbolInstancedMeshes = {};
+    this.laminaInstanced = null;
+    this.crownInstanced = null;
+    this.fileInstanced = null;
+    this.macroTubeMesh = null;
+    this.microTubeMesh = null;
+    this.detailFileTubeMesh = null;
+    this.detailSymbolTubeMesh = null;
+    this.haloInstanced = null;
+    this.voxelInstanced = null;
+    this.crystalVoxelInstanced = null;
+    this.mesoChamberInstanced = null;
+    this.chamberInstanced = null;
+    this.membraneVao = null;
+    this.membraneIndexCount = 0;
+    this.membraneTriCount = 0;
+    this._sculptedHandles = [];
+    this.macroMembranes = [];
+    this.mesoMembranes = [];
+    this.sliceVao = null;
+    this.pickFbo = null;
+    this.pickTex = null;
+    this.pickDepth = null;
+    this.pickW = 0;
+    this.pickH = 0;
+    this.pickDirty = true;
+  }
+
   _bindContextEvents() {
     if (!this.canvas) return;
     this._handleContextLost = (ev) => {
       ev.preventDefault();
       this.contextLost = true;
       this.supported = false;
+      this._resetGpuHandles();
       this.telemetry.backend = '2d_fallback_context_lost';
       if (this.onContextLost) this.onContextLost(ev);
     };
     this._handleContextRestored = () => {
       this.contextLost = false;
+      this._resetGpuHandles();
       this._initGL();
-      if (this.supported && this._scene) this.rebuildGeometry();
+      if (this.supported) {
+        if (typeof this.resize === 'function' && this.viewport) {
+          this.resize(this.viewport.w, this.viewport.h, this.viewport.dpr);
+        }
+        if (this._scene) this.rebuildGeometry();
+      }
       if (this.onContextRestored) this.onContextRestored();
     };
     this.canvas.addEventListener('webglcontextlost', this._handleContextLost, false);
@@ -13361,6 +13422,85 @@ function mountDarkmatter(container, options = {}) {
       parent.appendChild(synthCard);
     }
 
+    // 2b. Darkmatter v4.4 Intelligence Superstructure (Quantitative Metrics + 4-Reality + Spatial Amnion Q1-Q8)
+    const parityApi = options.cloudParity || root.DarkmatterCloudParity || null;
+    if (parityApi && typeof parityApi.computeCloudQuantitativeMetrics === 'function') {
+      const qMetrics = parityApi.computeCloudQuantitativeMetrics({
+        manifold: state.manifoldData,
+        snapshot: state.snapshot,
+        repository: (scene && scene.source && scene.source.repository) || state.selectedRepoId || '',
+      });
+      const superCard = createEl(doc, 'section', 'dm-morph-card dm-v44-superstructure-card');
+      superCard.setAttribute('data-v44-metrics', qMetrics.schema_version);
+      const superHead = createEl(doc, 'div', 'dm-morph-card-head');
+      superHead.appendChild(createEl(doc, 'span', 'dm-morph-eyebrow', 'INTELLIGENCE SUPERSTRUCTURE'));
+      superHead.appendChild(createEl(doc, 'span', 'dm-badge dm-badge--cyan', 'v4.4 Dual-Stratum'));
+      superCard.appendChild(superHead);
+
+      const cg = qMetrics.code_graph || {};
+      const fr = qMetrics.four_reality || {};
+      const statGrid = createEl(doc, 'div', 'dm-morph-stat-grid');
+      const kpis = [
+        ['V / E', String(cg.v || 0) + ' / ' + String(cg.e_undir || 0), 'cyan'],
+        ['Beta-0 / Beta-1', String(cg.beta_0 || 0) + ' / ' + String(cg.beta_1 || 0), 'violet'],
+        ['SCCs / SDP', String((cg.sccs || []).length) + ' / ' + String((cg.sdp_violations || []).length), ((cg.sccs || []).length > 0 || (cg.sdp_violations || []).length > 0) ? 'amber' : 'emerald'],
+        ['Verified / Unproven', String((fr.verified_current && fr.verified_current.count) || 0) + ' / ' + String((fr.observed_unproven && fr.observed_unproven.count) || 0), ((fr.observed_unproven && fr.observed_unproven.count) || 0) > 0 ? 'amber' : 'emerald'],
+      ];
+      for (const [lbl, val, tone] of kpis) {
+        const box = createEl(doc, 'div', 'dm-morph-stat');
+        box.appendChild(createEl(doc, 'span', 'dm-morph-stat-val dm-tone--' + tone, val));
+        box.appendChild(createEl(doc, 'span', 'dm-morph-stat-lbl', lbl));
+        statGrid.appendChild(box);
+      }
+      superCard.appendChild(statGrid);
+
+      if (qMetrics.coverage && qMetrics.coverage.disclosure) {
+        superCard.appendChild(createEl(doc, 'p', 'dm-morph-muted', qMetrics.coverage.disclosure));
+      }
+
+      if (Array.isArray(parityApi.SPATIAL_QUESTIONS) && typeof parityApi.answerCloudSpatialQuestion === 'function') {
+        const qRow = createEl(doc, 'div', 'dm-v44-q-chips');
+        qRow.setAttribute('role', 'group');
+        qRow.setAttribute('aria-label', 'Spatial Amnion Q1-Q8 Questions');
+        const activeQId = state.v44ActiveQuestionId || 'Q1';
+        for (const q of parityApi.SPATIAL_QUESTIONS) {
+          const btn = createEl(doc, 'button', 'dm-btn dm-btn--subtle dm-v44-q-chip' + (activeQId === q.id ? ' is-active' : ''), q.chip);
+          btn.type = 'button';
+          btn.setAttribute('data-spatial-q', q.id);
+          btn.setAttribute('aria-pressed', activeQId === q.id ? 'true' : 'false');
+          btn.title = q.title;
+          btn.addEventListener('click', () => {
+            state.v44ActiveQuestionId = q.id;
+            renderWorkspaceOnly();
+          });
+          qRow.appendChild(btn);
+        }
+        superCard.appendChild(qRow);
+
+        const qAnswer = parityApi.answerCloudSpatialQuestion({
+          questionId: activeQId,
+          canonicalId: subj ? subj.canonical_id : '',
+          spatialState: {
+            repoScope: (scene && scene.source && scene.source.repository) || state.selectedRepoId || 'default',
+            perspective: (scene && scene.perspective) || 'codebase',
+            rev: (state.manifoldData && (state.manifoldData.selected_rev || state.manifoldData.commit_sha)) || '',
+            compareRev: state.manifoldCompareRev || '',
+            stratum: 'code_graph',
+            selectedCanonicalId: subj ? subj.canonical_id : null,
+          },
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+          metrics: qMetrics,
+        });
+        const ansBox = createEl(doc, 'div', 'dm-morph-callout dm-morph-callout--cyan dm-v44-q-answer');
+        ansBox.setAttribute('data-spatial-answer', qAnswer.question_id);
+        ansBox.appendChild(createEl(doc, 'strong', '', qAnswer.question_id + ': ' + qAnswer.question_title));
+        ansBox.appendChild(createEl(doc, 'div', '', qAnswer.answer));
+        superCard.appendChild(ansBox);
+      }
+      parent.appendChild(superCard);
+    }
+
     // 3. Pending Cloud Governance Decisions (Consent Bridge)
     const govCard = createEl(doc, 'section', 'dm-morph-card');
     govCard.setAttribute('data-amnion-governance-consent', 'true');
@@ -13476,8 +13616,9 @@ function mountDarkmatter(container, options = {}) {
       capCard.appendChild(createEl(doc, 'div', 'dm-morph-eyebrow dm-cap-divider', 'UNAVAILABLE IN HOSTED CLOUD'));
       capCard.appendChild(unavailableList);
       const desktopBox = createEl(doc, 'div', 'dm-amnion-desktop-handoff');
-      desktopBox.appendChild(createEl(doc, 'div', 'dm-amnion-desktop-title', 'Need local execution, filesystem access, or local models?'));
-      desktopBox.appendChild(createEl(doc, 'code', 'dm-amnion-desktop-cmd', 'brew install decapodlabs/tap/darkmatter && darkmatter'));
+      desktopBox.setAttribute('data-hosted-capability-boundary', 'true');
+      desktopBox.appendChild(createEl(doc, 'div', 'dm-amnion-desktop-title', HOSTED_CAPABILITY_BOUNDARY));
+      desktopBox.appendChild(createEl(doc, 'p', 'dm-morph-muted', 'Hosted Darkmatter operates strictly over authorized source-free Cloud projections with zero implied hosted agent execution.'));
       capCard.appendChild(desktopBox);
     }
     parent.appendChild(capCard);
@@ -14680,6 +14821,110 @@ function mountDarkmatter(container, options = {}) {
       renderWorkspaceOnly();
     },
     getRuntimeCapabilities,
+    getSpatialContextEnvelope() {
+      const parityApi = options.cloudParity || root.DarkmatterCloudParity || null;
+      const scene = state.morphScene || rebuildMorphScene();
+      const subj = getActiveSubjectRef();
+      if (parityApi && typeof parityApi.buildCloudSpatialContextEnvelope === 'function') {
+        return parityApi.buildCloudSpatialContextEnvelope({
+          repoScope: (scene && scene.source && scene.source.repository) || state.selectedRepoId || 'default',
+          perspective: (scene && scene.perspective) || 'codebase',
+          rev: (state.manifoldData && (state.manifoldData.selected_rev || state.manifoldData.commit_sha)) || '',
+          compareRev: state.manifoldCompareRev || '',
+          stratum: 'code_graph',
+          selectedCanonicalId: subj ? subj.canonical_id : null,
+          sliceAxis: state.morphSliceAxis,
+          slicePos: state.morphSliceOffset,
+        });
+      }
+      return null;
+    },
+    async getQuantitativeMetrics(reqOpts) {
+      if (typeof options.fetchQuantitativeMetrics === 'function') {
+        return await options.fetchQuantitativeMetrics(state.selectedRepoId, Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+        }, reqOpts || {}));
+      }
+      const parityApi = options.cloudParity || root.DarkmatterCloudParity || null;
+      if (parityApi && typeof parityApi.computeCloudQuantitativeMetrics === 'function') {
+        return parityApi.computeCloudQuantitativeMetrics(Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+          repository: state.selectedRepoId,
+        }, reqOpts || {}));
+      }
+      return null;
+    },
+    async evaluateReasoning(req) {
+      if (typeof options.evaluateReasoning === 'function') {
+        return await options.evaluateReasoning(state.selectedRepoId, Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+        }, req || {}));
+      }
+      const parityApi = options.cloudParity || root.DarkmatterCloudParity || null;
+      if (parityApi && typeof parityApi.evaluateCloudReasoning === 'function') {
+        return parityApi.evaluateCloudReasoning(Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+          repository: state.selectedRepoId,
+        }, req || {}));
+      }
+      return null;
+    },
+    async getComponentTrajectory(reqOpts) {
+      if (typeof options.fetchComponentTrajectory === 'function') {
+        return await options.fetchComponentTrajectory(state.selectedRepoId, Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+        }, reqOpts || {}));
+      }
+      const parityApi = options.cloudParity || root.DarkmatterCloudParity || null;
+      if (parityApi && typeof parityApi.buildCloudComponentTrajectory === 'function') {
+        return parityApi.buildCloudComponentTrajectory(Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+          repository: state.selectedRepoId,
+        }, reqOpts || {}));
+      }
+      return null;
+    },
+    async getGovernanceTrajectory(reqOpts) {
+      if (typeof options.fetchGovernanceTrajectory === 'function') {
+        return await options.fetchGovernanceTrajectory(state.selectedRepoId, Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+        }, reqOpts || {}));
+      }
+      const parityApi = options.cloudParity || root.DarkmatterCloudParity || null;
+      if (parityApi && typeof parityApi.buildCloudGovernanceTrajectory === 'function') {
+        return parityApi.buildCloudGovernanceTrajectory(Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+          repository: state.selectedRepoId,
+        }, reqOpts || {}));
+      }
+      return null;
+    },
+    async answerSpatialQuestion(req) {
+      if (typeof options.answerSpatialQuestion === 'function') {
+        return await options.answerSpatialQuestion(state.selectedRepoId, Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+        }, req || {}));
+      }
+      const parityApi = options.cloudParity || root.DarkmatterCloudParity || null;
+      if (parityApi && typeof parityApi.answerCloudSpatialQuestion === 'function') {
+        return parityApi.answerCloudSpatialQuestion(Object.assign({
+          manifold: state.manifoldData,
+          snapshot: state.snapshot,
+          repository: state.selectedRepoId,
+        }, req || {}));
+      }
+      return null;
+    },
+    investigations: options.investigations || null,
     getScene() {
       return state.morphScene || rebuildMorphScene();
     },
@@ -14708,6 +14953,11 @@ function mountDarkmatter(container, options = {}) {
       return {
         version: VERSION,
         presentationContractVersion: PRESENTATION_CONTRACT_VERSION,
+        v44Superstructure: true,
+        hostedCapabilityBoundary: HOSTED_CAPABILITY_BOUNDARY,
+        savedInvestigationsCount: (options.investigations && typeof options.investigations.list === 'function')
+          ? options.investigations.list().length
+          : 0,
         lens: state.lens,
         theme: state.theme,
         selectedRepoId: state.selectedRepoId,
