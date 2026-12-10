@@ -264,7 +264,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03`
+- Repository signal fingerprint: `cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -351,9 +351,9 @@ The accepted Console, Signup, and Metrics artifacts share a distinct browser cac
 
 The Metrics browser bundle shows the amount with its billing unit where the operator receives an available rate. The exact accepted 24-file release receives a new browser key.
 
-## Unified hosted Darkmatter v4.2 browser publication interface
+## Unified hosted Darkmatter v4.3 Intrinsic Mineral Manifold publication interface
 
-The 24-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261210-darkmatter-v42-unified` across `/darkmatter/`, `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing/`, `/signup/`, `/metrics/`, and `/404.html`. `admin/darkmatter-ui.js` exports `VERSION = '4.2.0'`, `PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1'`, `buildRuntimeCapabilities`, `cloudSnapshotToScene`, `createSubjectRef`, and `mount`, preserving zero unsafe DOM sinks, zero em-dashes, and explicit `unavailable_in_hosted_cloud` boundaries.
+The 24-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261210-darkmatter-v43-mineral` (`source_revision: eb0a295ab869af4dd39d23b993abff31c3844bff`) across `/darkmatter/`, `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing/`, `/signup/`, `/metrics/`, and `/404.html`. `admin/darkmatter-ui.js` exports `VERSION = '4.3.0'`, `PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1'`, `computeTopologyLayout`, `buildRuntimeCapabilities`, `cloudSnapshotToScene`, `createSubjectRef`, and `mount`, preserving zero unsafe DOM sinks, zero em-dashes, explicit Cloud historical coverage disclosure, and explicit `unavailable_in_hosted_cloud` boundaries.
 
 ## Darkmatter inbox availability
 
