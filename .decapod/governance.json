@@ -115,6 +115,11 @@
       "id": "ckpt-site-v43-14",
       "summary": "Update cloud-app-manifest.json for 20261210-darkmatter-v43-mineral",
       "input_digest": "sha256:49a6bc8104895aeb20caaf43eaa89ebc28e5aab742225cf09edd789879e491ba"
+    },
+    {
+      "id": "ckpt-site-v43-15",
+      "summary": "Update cloud-flow.js for 20261210-darkmatter-v43-mineral",
+      "input_digest": "sha256:35d33124b4afd02a33af8efd2d3cf27019edf4c39acb06ea9e3ce1594e8c2395"
     }
   ],
   "intents": {
