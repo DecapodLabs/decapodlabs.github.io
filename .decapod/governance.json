@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2f5d5187f5975eb24566936fb4329a3058ce570b",
+    "accepted_commit": "87cecb7822b1ae963cb02419562bc67c0ba3ff45",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,41 +31,33 @@
     }
   },
   "change": {
-    "id": "change_01M9G29NEKDPP3CH4DQTHSYFPX",
-    "base_commit": "2f5d5187f5975eb24566936fb4329a3058ce570b",
+    "id": "change_01M9GFJBYZZGDSS5JYXD9EQXTA",
+    "base_commit": "87cecb7822b1ae963cb02419562bc67c0ba3ff45",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-darkmatter-v44-superstructure": {
-      "statement": "All 25 published Cloud web artifacts in cloud-app-manifest.json match their exact SHA-256 digests built from validated Propodus 207d2de9432c8201a608bfde6078b897844b923a under asset_release 20261210-darkmatter-v44-superstructure with VERSION 4.4.0, darkmatter-cloud-parity.js loaded, zero unsafe DOM sinks or em-dashes, and zero commercial confidentiality violations.",
-      "falsifier": "Any manifest SHA-256 mismatch, missing admin/darkmatter-cloud-parity.js entry, wrong asset_release or VERSION, unsafe DOM sink, em-dash, confidentiality violation, or Deno provenance/check-site failure.",
-      "status": "supported",
+    "claim:native-runtime-assurance-187": {
+      "statement": "index.html, decapod.html, trust/index.html, proof.html, styles.css, llms.txt, and tests/native_runtime_assurance_187_test.ts reconcile Decapod native-runtime, reference-host, and storage/readback claims with released Decapod v0.183.0 and Pincher v0.3.1 evidence: clearly separating standalone CLI/RPC, released embedded Rust API (#2214/#2232/#2236/#2234), reference-host observations (Pincher #12/#13/#14; #2235 combined acceptance open), independently enforced operation profiles (#2145), Study F hypothesis/protocol status (accountable-agentic-execution#20/#22; transport microbenchmarks transport-only; scoped retrieval bytes not token savings), and physical storage vs provisional release-pinned 36-table logical inventory vs authoritative kernel judgments (#2277/#2239) with an exact-source v0.183.0 readback example, while preserving Darkmatter/Local/Cloud separation, zero em-dashes, commercial confidentiality, and clean 1-file-per-commit Decapod validation.",
+      "falsifier": "Any claim of upstream vendor native adoption, universal mandatory interception, hosted PostgreSQL catalog parity as already proven, Study F empirical efficacy, conflation of native linkage with authority or transport benchmarks with agent efficacy, em-dash, commercial confidentiality violation, broken link/fragment, or failing check-site/Deno/Decapod validation gate.",
+      "status": "open",
       "proof_refs": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
+        "scripts/check-site.ts",
+        "tests/native_runtime_assurance_187_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-site-v44-00-plan",
-      "summary": "Approve Darkmatter v4.4 Intelligence Superstructure publication plan and claim",
-      "input_digest": "sha256:49f6ccc3f06051ac11beff880902d002cb1b6c92a3bd591ee95e5dedaf5c0dc3",
+      "id": "ckpt-site-187-00-plan",
+      "summary": "Approve native runtime and assurance reconciliation plan, claim, and initial trajectory (#187)",
+      "input_digest": "sha256:8d7c9353067f2b24a57d1af7dc2c64655965b5c367a854a793ccb89e77db8880",
       "proof_refs": [
-        "cloud-app-manifest.json"
-      ]
-    },
-    {
-      "id": "ckpt-site-v44-reviews",
-      "summary": "Record spec reviews for Darkmatter v4.4.0 publication (20261210-darkmatter-v44-superstructure)",
-      "input_digest": "sha256:8c953e111b265b304a5b8e8a8672e14661142296888b31d248909c78f0360a13",
-      "proof_refs": [
-        "tests/publication_provenance_test.ts"
+        "scripts/check-site.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX": {
+    "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -75,14 +67,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
+      "id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
-      "refined_intent": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
+      "raw_intent": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)\n\nResolve DecapodLabs/decapodlabs.github.io#187: reconcile live site narrative, canonical docs, assurance matrix, and provenance claims with released Decapod v0.183.0 kernel evidence, Pincher #14 reference-host status, and #2277/#2239 physical storage vs logical state vs authoritative kernel judgment boundaries.",
+      "refined_intent": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)\n\nResolve DecapodLabs/decapodlabs.github.io#187: reconcile live site narrative, canonical docs, assurance matrix, and provenance claims with released Decapod v0.183.0 kernel evidence, Pincher #14 reference-host status, and #2277/#2239 physical storage vs logical state vs authoritative kernel judgment boundaries.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -95,88 +87,103 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
+      "intent": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)\n\nResolve DecapodLabs/decapodlabs.github.io#187: reconcile live site narrative, canonical docs, assurance matrix, and provenance claims with released Decapod v0.183.0 kernel evidence, Pincher #14 reference-host status, and #2277/#2239 physical storage vs logical state vs authoritative kernel judgment boundaries.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated architecture section for Darkmatter v4.4 Intelligence Superstructure 25-file Cloud bundle (20261210-darkmatter-v44-superstructure)",
-          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
-          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
-          "spec_material_hash": "e49ce2f8f9550979e48b4d37f948701e001410dd57cb11d9f59fdc0bc1abc52b"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated interfaces section for Darkmatter v4.4 Intelligence Superstructure 25-file Cloud bundle including admin/darkmatter-cloud-parity.js",
-          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
-          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
-          "spec_material_hash": "02b41ce2a653d95c5903761e028fd483ce31b27450e6c550c33b98fe8629ca6a"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages publication and release operations unchanged; attestation refreshed for 25-file bundle",
-          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
-          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
-          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Commercial confidentiality gate and zero-unsafe-DOM-sink posture unchanged and verified across all 25 bundle assets and living specs",
-          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
-          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
-          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
+      "title": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)",
       "todo_ids": [
-        "code_01m9g26s4rgpr3rv"
+        "bugs_01m9gfh1b46bbzrj"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796909603Z"
+      "updated_at": "1796923545Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5e315ff3e8befcff6f2de6450289ad09ac7cafdbe909d6387dd5caa2e6fd27c7",
+      "artifact_hash": "sha256:c4961ae4e747690308e739ba79eb7fc79c2c1a2be24e39b55c66dfbae102592e",
       "checks": [],
-      "current_phase": "intent",
+      "current_phase": "plan",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9GFJC5AGBT14X44ARJ1NRXJ": {
+            "evidence_only": true,
+            "id": "branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
+            "steps": [
+              {
+                "action": "plan",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "index.html",
+                  "decapod.html",
+                  "trust/index.html",
+                  "proof.html",
+                  "styles.css",
+                  "llms.txt",
+                  "scripts/check-site.ts",
+                  "tests/publication_provenance_test.ts",
+                  "tests/trust_privacy_contract_test.ts",
+                  "Verified Decapod v0.183.0 release assets, docs/security-assurance-matrix.md, docs/datastore-v2/logical_contract_v1.json, Pincher v0.3.1 release and #14 closure, open issue states for #2214/#2121/#2145/#875/#880/#2235/#2277/#2239 and accountable-agentic-execution#20, and live v0.183.0 decapod observe validation-plan/timeline/pr-manifest and decapod action matrix outputs."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
+      "evidence": [
+        "Verified Decapod v0.183.0 release assets, docs/security-assurance-matrix.md, docs/datastore-v2/logical_contract_v1.json, Pincher v0.3.1 release and #14 closure, open issue states for #2214/#2121/#2145/#875/#880/#2235/#2277/#2239 and accountable-agentic-execution#20, and live v0.183.0 decapod observe validation-plan/timeline/pr-manifest and decapod action matrix outputs."
+      ],
+      "inspected_files": [
+        "decapod.html",
+        "index.html",
+        "llms.txt",
+        "proof.html",
+        "scripts/check-site.ts",
+        "styles.css",
+        "tests/publication_provenance_test.ts",
+        "tests/trust_privacy_contract_test.ts",
+        "trust/index.html"
+      ],
+      "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -184,10 +191,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9G29NX3J9BS4ZCJE5ZQH1N9",
+      "run_id": "branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9g26s4rgpr3rv",
+      "task_id": "bugs_01m9gfh1b46bbzrj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
