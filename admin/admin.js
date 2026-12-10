@@ -305,6 +305,7 @@
     var pendingModalResolve = null;
     var pendingGovernanceDeepLink = null;
     var pendingGovernanceRequests = [];
+    var governanceListIncomplete = false;
     var governanceDecisionReceipts = new Map();
     var governanceDecisionBusy = new Set();
     var governanceDecisionAttempts = new Map();
@@ -1210,6 +1211,7 @@
         generation: renderGeneration
       });
       pendingGovernanceRequests = [];
+      governanceListIncomplete = false;
       governanceDecisionReceipts.clear();
       governanceDecisionBusy.clear();
       governanceDecisionAttempts.clear();
@@ -3870,7 +3872,8 @@
       var panel = ensureGovernancePanel();
       if (!panel) return;
       var receipts = Array.from(governanceDecisionReceipts.values());
-      if (pendingGovernanceRequests.length === 0 && receipts.length === 0 && !governanceDiscovery && !governanceMfaRequired) {
+      if (pendingGovernanceRequests.length === 0 && receipts.length === 0 && !governanceDiscovery &&
+          !governanceMfaRequired && !governanceListIncomplete) {
         panel.hidden = true;
         if (typeof panel.replaceChildren === "function") panel.replaceChildren();
         return;
@@ -3885,11 +3888,13 @@
       var title = doc.createElement("h2");
       title.className = "admin-gov-title";
       title.textContent = "Pending governance decisions";
-      var countBadge = doc.createElement("span");
-      countBadge.className = "ds-badge ds-badge-accent";
-      countBadge.textContent = String(pendingGovernanceRequests.length);
       titleRow.appendChild(title);
-      titleRow.appendChild(countBadge);
+      if (!governanceListIncomplete) {
+        var countBadge = doc.createElement("span");
+        countBadge.className = "ds-badge ds-badge-accent";
+        countBadge.textContent = String(pendingGovernanceRequests.length);
+        titleRow.appendChild(countBadge);
+      }
       header.appendChild(titleRow);
 
       var refreshBtn = doc.createElement("button");
@@ -3905,6 +3910,15 @@
       };
       header.appendChild(refreshBtn);
       panel.appendChild(header);
+
+      if (governanceListIncomplete) {
+        var availability = doc.createElement("p");
+        availability.setAttribute("role", "status");
+        availability.textContent = pendingGovernanceRequests.length > 0
+          ? "Some governance decisions are temporarily unavailable."
+          : "Governance decisions are temporarily unavailable.";
+        panel.appendChild(availability);
+      }
 
       if (governanceMfaRequired) {
         if (governanceMfaEnrollment) {
@@ -4121,6 +4135,7 @@
       if (targets.length === 0) {
         governanceDiscovery = null;
         pendingGovernanceRequests = [];
+        governanceListIncomplete = false;
         renderGovernanceDecisionsPanel();
         return [];
       }
@@ -4138,18 +4153,25 @@
 
       var discoveryRequired = false;
       var mfaRequired = false;
+      var incomplete = false;
       for (var s = 0; s < settled.length; s++) {
         if (settled[s].status !== "fulfilled") {
-          if (settled[s].reason && settled[s].reason.message === "mfa_step_up_required") mfaRequired = true;
-          if (pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId &&
-              pendingGovernanceDeepLink.projectId === targets[s] &&
-              settled[s].reason && settled[s].reason.message === "governance_authority_denied") {
-            discoveryRequired = true;
+          var failure = settled[s].reason;
+          if (failure && failure.message === "mfa_step_up_required") {
+            mfaRequired = true;
+          } else if (failure && failure.message === "governance_authority_denied") {
+            if (pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId &&
+                pendingGovernanceDeepLink.projectId === targets[s]) discoveryRequired = true;
+          } else if (!failure || failure.name !== "AbortError") {
+            incomplete = true;
           }
           continue;
         }
         var res = settled[s].value;
-        if (!res || !Array.isArray(res.requests)) continue;
+        if (!res || !Array.isArray(res.requests)) {
+          incomplete = true;
+          continue;
+        }
         for (var k = 0; k < res.requests.length; k++) {
           var req = res.requests[k];
           if (!req || typeof req.request_id !== "string" || req.status !== "pending") continue;
@@ -4193,6 +4215,7 @@
         };
       }
       pendingGovernanceRequests = collected;
+      governanceListIncomplete = incomplete;
       renderGovernanceDecisionsPanel();
       return collected;
     }

@@ -40,6 +40,11 @@
       "id": "published-404_html",
       "summary": "Publish the verified Darkmatter asset 404.html",
       "input_digest": "sha256:120d41095428994dfd41f3eb487bbfb9d906df04d59066101a2ce65b3c72b09c"
+    },
+    {
+      "id": "published-admin_admin_js",
+      "summary": "Publish the verified Darkmatter asset admin/admin.js",
+      "input_digest": "sha256:71cfa84d7c1069bf063022f9baf190db3ad596a5caff83be44ed791823c4e0d1"
     }
   ],
   "intents": {
