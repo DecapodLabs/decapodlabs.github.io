@@ -95,6 +95,11 @@
       "id": "ckpt-site-v43-10",
       "summary": "Update 404.html for 20261210-darkmatter-v43-mineral",
       "input_digest": "sha256:613c0956e5d545bf8ae272da93c5d31773d3bed6594fd97ac71debc55a940155"
+    },
+    {
+      "id": "ckpt-site-v43-11",
+      "summary": "Update admin/darkmatter-ui.css for 20261210-darkmatter-v43-mineral",
+      "input_digest": "sha256:99f6df1fe43c6665d3b8f336644e376887936ff2a6499ce3a4d684b2fb7204af"
     }
   ],
   "intents": {
