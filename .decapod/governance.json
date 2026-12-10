@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "fdafe59ec95d51d9ebbaf5e8e6dbdd8280005303",
+    "accepted_commit": "ddbaba8245eaee5ef2663fcdd1cbf429069a97ed",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,47 +31,49 @@
     }
   },
   "change": {
-    "id": "change_01M9EWT4WDAJBB7J3YNPT0XXTR",
-    "base_commit": "fdafe59ec95d51d9ebbaf5e8e6dbdd8280005303",
+    "id": "change_01M9F7D5DEMZEP84THCMTF9D45",
+    "base_commit": "ddbaba8245eaee5ef2663fcdd1cbf429069a97ed",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "claim:publish-darkmatter-v42-unified": {
-      "statement": "All 24 Cloud web assets and cloud-app-manifest.json match DecapodLabs/propodus@e9d2c114308de2e7096c635b70cbbad93b56f71d under 20261210-darkmatter-v42-unified with zero confidentiality leaks, zero unsafe DOM sinks, and zero U+2014 em-dashes.",
-      "falsifier": "Any SHA-256 mismatch, check-site failure, confidentiality violation, or publication_provenance_test failure.",
-      "status": "supported",
-      "proof_refs": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "pages-cp-01",
-      "summary": "Publish Darkmatter v4.2 bundle update in .decapod/managed/.manifest.json",
-      "input_digest": "sha256:f4ad2b9fc9d299918c6b6b41f79388d2bd038de708ebe6490d053e34786c3418"
+      "id": "published-404_html",
+      "summary": "Publish the verified Darkmatter asset 404.html",
+      "input_digest": "sha256:120d41095428994dfd41f3eb487bbfb9d906df04d59066101a2ce65b3c72b09c"
     }
   ],
   "intents": {
-    "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR": {
+    "intent:change_01M9F7D5DEMZEP84THCMTF9D45": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs",
+        "404.html",
+        "admin",
+        "cloud",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "darkmatter",
+        "metrics",
+        "pricing",
+        "pricing.html",
+        "pricing.js",
+        "signup",
+        "tests/publication_provenance_test.ts"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR",
+      "id": "intent:change_01M9F7D5DEMZEP84THCMTF9D45",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish unified Darkmatter v4.2 Cloud web bundle (20261210-darkmatter-v42-unified)",
-      "refined_intent": "Publish unified Darkmatter v4.2 Cloud web bundle (20261210-darkmatter-v42-unified)",
+      "raw_intent": "Publish the verified Darkmatter availability bundle\n\nPublish the accepted browser package with a fresh cache identity and verify the first-party assets.",
+      "refined_intent": "Publish the verified Darkmatter availability bundle\n\nPublish the accepted browser package with a fresh cache identity and verify the first-party assets.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -84,75 +86,40 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the 24-file SHA-256-verified Darkmatter v4.2.0 Cloud web bundle built from DecapodLabs/propodus@e9d2c114308de2e7096c635b70cbbad93b56f71d to decapodlabs.ai.",
+      "intent": "Keep the existing Darkmatter surfaces and serve exactly the cache-versioned availability correction. Verify published bytes, route content and canonical provenance.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "deno test --allow-read --allow-net tests/"
+        "Verify the exact source package and website provenance, run the native gate, and independently check all 24 public files after the Pages deployment."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for Darkmatter v4.2 WebGL2 engine, Hosted Contextual Amnion, and verified manifest digests",
-          "reviewed_code_fingerprint": "c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493",
-          "reviewed_diff_fingerprint": "b5e9edb1b9e8311d202632bb1b4d3dcdff9d52d7920f9bbddeef88eb65b72e06",
-          "spec_material_hash": "104f1c1b97bf808df3e6c1fb693cdb1d30c2f4369727ed2e745cc8d3993c5e1a"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for 20261210-darkmatter-v42-unified 24-file manifest and darkmatter.presentation.v1 exports",
-          "reviewed_code_fingerprint": "c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493",
-          "reviewed_diff_fingerprint": "b5e9edb1b9e8311d202632bb1b4d3dcdff9d52d7920f9bbddeef88eb65b72e06",
-          "spec_material_hash": "51ed582c4c6d7b9bdf417bf75556d1eed4bcb6128cca5a5af5b3ae214b2c1b7c"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md: Pages deployment and manifest publication procedure unchanged",
-          "reviewed_code_fingerprint": "c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493",
-          "reviewed_diff_fingerprint": "b5e9edb1b9e8311d202632bb1b4d3dcdff9d52d7920f9bbddeef88eb65b72e06",
-          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md: static site security, zero-tracker, zero-unsafe-sink, and confidentiality invariants preserved",
-          "reviewed_code_fingerprint": "c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493",
-          "reviewed_diff_fingerprint": "b5e9edb1b9e8311d202632bb1b4d3dcdff9d52d7920f9bbddeef88eb65b72e06",
-          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish unified Darkmatter v4.2 Cloud web bundle (20261210-darkmatter-v42-unified)",
+      "title": "Publish the verified Darkmatter availability bundle",
       "todo_ids": [
-        "fend_01m9ewsj314banyg"
+        "code_01m9f7cnj3e4hxq4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796870152Z"
+      "updated_at": "1796881169Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6f31c2c7e70989ed97cebdc8248aa0eb2287bb650a41a9117db0db093df403f9",
+      "artifact_hash": "sha256:02f26a2eec1ee4342e3fa706072709f5e5764e7d282c1df8bb9deca4df36e2f0",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR",
+            "intent_id": "intent:change_01M9F7D5DEMZEP84THCMTF9D45",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR",
+            "intent_id": "intent:change_01M9F7D5DEMZEP84THCMTF9D45",
             "kind": "refined",
             "sequence": 3
           }
@@ -166,18 +133,31 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR",
+      "intent_id": "intent:change_01M9F7D5DEMZEP84THCMTF9D45",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs",
+        "404.html",
+        "admin",
+        "cloud",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "darkmatter",
+        "metrics",
+        "pricing",
+        "pricing.html",
+        "pricing.js",
+        "signup",
+        "tests/publication_provenance_test.ts"
       ],
-      "run_id": "branch_01M9EWT507HHQ4YB1GQ5S8XTE2",
+      "run_id": "branch_01M9F7D5GQB9V5F1MMNYD92TXJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m9ewsj314banyg",
+      "task_id": "code_01m9f7cnj3e4hxq4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
