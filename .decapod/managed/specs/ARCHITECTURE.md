@@ -206,7 +206,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2`
+- Repository signal fingerprint: `c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -295,3 +295,9 @@ The published signup bundle includes contributor proof review in the ready repos
 - `products.html` presents the two-product hub (`#decapod` -> `/decapod.html`, `#clack` -> `/clack/index.html`).
 - `decapod.html` hosts `#thesis`, `#proof` (native Pi TUI `#proofVideo` with `[data-proof-seek]` chapters via `main.js`, `#case-study`, `#recorded-run`, `#stale-probes`, `#security-assurance`, `#assurance`), and `#research` (`#accountable-agentic-execution`, `#tecr`, `#writings`).
 - `docs/index.html`, `proof.html`, `research/index.html`, and `writing/index.html` serve static HTTP-200 meta-refresh redirects with canonical links and accessible fallback links, while `cloud-app-manifest.json` and all 19 signed Cloud web bundle files remain unmodified.
+
+## Unified hosted Darkmatter v4.2 Cloud web bundle architecture
+
+- `admin/darkmatter-ui.js` (`VERSION = '4.2.0'`) and `admin/darkmatter-ui.css` deliver the zero-dependency WebGL2 (`GLSL ES 3.00`) 3D Morphogenesis renderer, deterministic 2D Canvas fallback, `cloudSnapshotToScene` adapter, and docked Hosted Contextual Amnion drawer anchored to universal typed `SubjectRef`.
+- `admin/admin.js`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, and `admin/admin.css` wire abort-safe supervisory Re-entry probing and governance consent bridges while rendering the four-stage morphogenesis preview on unauthenticated entry.
+- `cloud-app-manifest.json` binds all 24 published portal assets to SHA-256 digests under `20261210-darkmatter-v42-unified` with `source_clean: true` and `tests/publication_provenance_test.ts` verifies every digest, contract marker, and confidentiality rule.
