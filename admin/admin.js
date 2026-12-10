@@ -303,6 +303,15 @@
     var recoveryRevision = 0;
     var recoveryContact = null;
     var pendingModalResolve = null;
+    var pendingGovernanceDeepLink = null;
+    var pendingGovernanceRequests = [];
+    var governanceDecisionReceipts = new Map();
+    var governanceDecisionBusy = new Set();
+    var governanceDecisionAttempts = new Map();
+    var governanceDiscovery = null;
+    var governanceMfaRequired = false;
+    var governanceMfaBusy = false;
+    var governanceMfaEnrollment = null;
 
     var coherenceChannel = flowOk
       ? flow.createCoherenceChannel({
@@ -1050,6 +1059,82 @@
           } finally {
             combined.cleanup();
           }
+        },
+        fetchReentry: async function (repoId, fetchOpts) {
+          if (
+            skewBlocked ||
+            mountSessionEpoch !== sessionEpoch ||
+            mountRenderGen !== renderGeneration ||
+            (mountOrgSignal && mountOrgSignal.aborted)
+          ) {
+            throw createAbortError();
+          }
+          if (!repoId || repoId === "__horizon__") {
+            return {
+              schema_version: "decapod.observe-supervisory.v1",
+              status: "unavailable",
+              observation_status: "incomplete_observation",
+              unavailable: true,
+              reason: "Select a repository to inspect supervisory re-entry deltas."
+            };
+          }
+          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+          try {
+            var reqOpts = { sessionEpoch: mountSessionEpoch, signal: combined.signal };
+            var orgId = mountActiveOrgId || await resolveDarkmatterOrganizationId(repoId, reqOpts);
+            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
+              throw createAbortError();
+            }
+            if (!orgId) {
+              return {
+                schema_version: "decapod.observe-supervisory.v1",
+                status: "unavailable",
+                observation_status: "incomplete_observation",
+                unavailable: true,
+                reason: "Repository organization scope unavailable for supervisory re-entry."
+              };
+            }
+            var resp = await edgePost("repo-reentry", {
+              version: 1,
+              organization_id: orgId,
+              project_id: repoId
+            }, reqOpts);
+            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
+              throw createAbortError();
+            }
+            if (resp && resp.schema_version === "decapod.observe-supervisory.v1" && resp.status === "ok" && !resp.unavailable) {
+              return resp;
+            }
+            return {
+              schema_version: "decapod.observe-supervisory.v1",
+              status: "unavailable",
+              observation_status: (resp && resp.observation_status) || "incomplete_observation",
+              unavailable: true,
+              reason: (resp && (resp.reason || resp.message)) || "Supervisory re-entry observation is not yet enabled on this Cloud endpoint."
+            };
+          } catch (err) {
+            if (err && err.name === "AbortError") throw err;
+            return {
+              schema_version: "decapod.observe-supervisory.v1",
+              status: "unavailable",
+              observation_status: "incomplete_observation",
+              unavailable: true,
+              reason: "Supervisory re-entry endpoint unavailable (incomplete observation disclosed)."
+            };
+          } finally {
+            combined.cleanup();
+          }
+        },
+        getGovernanceDecisions: function (repoId) {
+          if (!Array.isArray(pendingGovernanceRequests)) return [];
+          if (!repoId || repoId === "__horizon__") return pendingGovernanceRequests.slice();
+          var scoped = pendingGovernanceRequests.filter(function (item) {
+            return item && (!item.project_id || item.project_id === repoId);
+          });
+          return scoped.length > 0 ? scoped : pendingGovernanceRequests.slice();
+        },
+        submitGovernanceDecision: function (item, decisionAction, rawReason) {
+          return submitGovernanceDecision(item, decisionAction, rawReason, null);
         }
       });
     }
@@ -1124,6 +1209,15 @@
         sessionEpoch: sessionEpoch,
         generation: renderGeneration
       });
+      pendingGovernanceRequests = [];
+      governanceDecisionReceipts.clear();
+      governanceDecisionBusy.clear();
+      governanceDecisionAttempts.clear();
+      governanceDiscovery = null;
+      governanceMfaRequired = false;
+      governanceMfaBusy = false;
+      governanceMfaEnrollment = null;
+      renderGovernanceDecisionsPanel();
       enrollRequestId = null;
       enrollRepoSlug = null;
       adminRevision = 0;
@@ -1428,7 +1522,7 @@
       }
     }
 
-    async function beginAuth(provider, kind, repoVerification) {
+    async function beginAuth(provider, kind, repoVerification, consentPreparation) {
       if (skewBlocked || !flowOk) throw new Error("client_version_skew");
       if (!profile) throw new Error("service_unavailable");
       if (busy) throw new Error("auth_pending");
@@ -1509,6 +1603,13 @@
           var activeBearer = requireToken();
           var current = await fetchUser(activeBearer);
           flowRecord.verification_account_id = current.id;
+          if (consentPreparation) {
+            flowRecord.governance_preparation = {
+              requestId: consentPreparation.requestId,
+              projectId: consentPreparation.projectId,
+              operationId: consentPreparation.operationId
+            };
+          }
           storeSet("flow", flowRecord);
           syncAuthGateUi();
           var verifyUrl = new URL("/auth/v1/authorize", profile.projectOrigin);
@@ -3706,6 +3807,671 @@
       if (orgSwitcher && isContributorOnly) orgSwitcher.hidden = true;
     }
 
+    function generateDecisionUuid() {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+      var bytes = new Uint8Array(16);
+      if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+        crypto.getRandomValues(bytes);
+      } else {
+        for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      var hex = [];
+      for (var j = 0; j < 16; j++) hex.push(bytes[j].toString(16).padStart(2, "0"));
+      return hex.slice(0, 4).join("") + "-" + hex.slice(4, 6).join("") + "-" + hex.slice(6, 8).join("") + "-" + hex.slice(8, 10).join("") + "-" + hex.slice(10, 16).join("");
+    }
+
+    function ensureGovernancePanel() {
+      var panel = byId("admin-governance-decisions-panel");
+      if (panel) return panel;
+      var workspace = byId("admin-workspace");
+      if (!workspace || typeof doc.createElement !== "function") return null;
+      panel = doc.createElement("section");
+      panel.id = "admin-governance-decisions-panel";
+      panel.className = "admin-gov-panel";
+      panel.setAttribute("aria-label", "Pending governance decisions");
+      panel.setAttribute("aria-live", "polite");
+      panel.hidden = true;
+      if (typeof workspace.insertBefore === "function" && workspace.firstChild) {
+        workspace.insertBefore(panel, workspace.firstChild);
+      } else if (typeof workspace.appendChild === "function") {
+        workspace.appendChild(panel);
+      }
+      return panel;
+    }
+
+    function formatAuthorityBasisLabel(basis) {
+      if (basis === "verified_repo_admin") return "Verified repo admin";
+      if (basis === "delegated_repo_lead") return "Delegated repo lead";
+      return "GitHub admin verification on submit";
+    }
+
+    function createGovMetaEntry(label, value, useCode) {
+      var wrap = doc.createElement("div");
+      var dt = doc.createElement("dt");
+      dt.textContent = label;
+      var dd = doc.createElement("dd");
+      if (useCode) {
+        var codeEl = doc.createElement("code");
+        codeEl.textContent = String(value || "");
+        dd.appendChild(codeEl);
+      } else {
+        dd.textContent = String(value || "");
+      }
+      wrap.appendChild(dt);
+      wrap.appendChild(dd);
+      return wrap;
+    }
+
+    function renderGovernanceDecisionsPanel() {
+      var panel = ensureGovernancePanel();
+      if (!panel) return;
+      var receipts = Array.from(governanceDecisionReceipts.values());
+      if (pendingGovernanceRequests.length === 0 && receipts.length === 0 && !governanceDiscovery && !governanceMfaRequired) {
+        panel.hidden = true;
+        if (typeof panel.replaceChildren === "function") panel.replaceChildren();
+        return;
+      }
+      panel.hidden = false;
+      if (typeof panel.replaceChildren === "function") panel.replaceChildren();
+
+      var header = doc.createElement("div");
+      header.className = "admin-gov-header";
+      var titleRow = doc.createElement("div");
+      titleRow.className = "admin-gov-title-row";
+      var title = doc.createElement("h2");
+      title.className = "admin-gov-title";
+      title.textContent = "Pending governance decisions";
+      var countBadge = doc.createElement("span");
+      countBadge.className = "ds-badge ds-badge-accent";
+      countBadge.textContent = String(pendingGovernanceRequests.length);
+      titleRow.appendChild(title);
+      titleRow.appendChild(countBadge);
+      header.appendChild(titleRow);
+
+      var refreshBtn = doc.createElement("button");
+      refreshBtn.type = "button";
+      refreshBtn.className = "ds-btn ds-btn-ghost";
+      refreshBtn.textContent = "Refresh";
+      refreshBtn.onclick = function () {
+        loadPendingGovernanceDecisions({
+          sessionEpoch: sessionEpoch,
+          generation: renderGeneration,
+          signal: orgAbortController ? orgAbortController.signal : null
+        }).catch(function () {});
+      };
+      header.appendChild(refreshBtn);
+      panel.appendChild(header);
+
+      if (governanceMfaRequired) {
+        if (governanceMfaEnrollment) {
+          var setup = doc.createElement("p");
+          setup.textContent = "Enter this setup key in your authenticator app.";
+          panel.appendChild(setup);
+          var setupKey = doc.createElement("code");
+          setupKey.setAttribute("aria-label", "Authenticator setup key");
+          setupKey.textContent = governanceMfaEnrollment.secret;
+          panel.appendChild(setupKey);
+        } else {
+          var startMfa = doc.createElement("button");
+          startMfa.type = "button";
+          startMfa.className = "ds-btn ds-btn-ghost";
+          startMfa.textContent = "Set up authenticator";
+          startMfa.disabled = governanceMfaBusy;
+          startMfa.onclick = function () { enrollGovernanceMfa().catch(function () {}); };
+          panel.appendChild(startMfa);
+        }
+        var mfaForm = doc.createElement("form");
+        mfaForm.className = "admin-gov-controls";
+        var codeInput = doc.createElement("input");
+        codeInput.type = "text";
+        codeInput.inputMode = "numeric";
+        codeInput.autocomplete = "one-time-code";
+        codeInput.maxLength = 6;
+        codeInput.className = "ds-input admin-gov-reason-input";
+        codeInput.placeholder = "Authenticator code";
+        codeInput.setAttribute("aria-label", "Authenticator code");
+        mfaForm.appendChild(codeInput);
+        var mfaButton = doc.createElement("button");
+        mfaButton.type = "submit";
+        mfaButton.className = "ds-btn ds-btn-primary";
+        mfaButton.textContent = "Verify authenticator code";
+        mfaButton.disabled = governanceMfaBusy;
+        var submitCode = function (event) {
+          if (event && event.preventDefault) event.preventDefault();
+          var code = codeInput.value;
+          codeInput.value = "";
+          verifyGovernanceMfa(code).catch(function () {});
+        };
+        mfaForm.onsubmit = submitCode;
+        mfaButton.onclick = submitCode;
+        mfaForm.appendChild(mfaButton);
+        panel.appendChild(mfaForm);
+      } else if (governanceDiscovery) {
+        var verifyButton = doc.createElement("button");
+        verifyButton.type = "button";
+        verifyButton.className = "ds-btn ds-btn-primary";
+        verifyButton.textContent = "Verify repository authority";
+        verifyButton.disabled = governanceDiscovery.busy;
+        verifyButton.onclick = function () { prepareGovernanceDiscovery().catch(function () {}); };
+        panel.appendChild(verifyButton);
+      }
+
+      var list = doc.createElement("div");
+      list.className = "admin-gov-list";
+
+      for (var rIdx = 0; rIdx < receipts.length; rIdx++) {
+        (function (rec) {
+          var recEl = doc.createElement("div");
+          recEl.className = "admin-gov-receipt";
+          recEl.setAttribute("data-governance-receipt-id", rec.request_id || "");
+          var summary = doc.createElement("span");
+          summary.textContent = (rec.status === "authorized" || rec.status === "already_authorized" ? "Authorized" : "Denied") +
+            " " + rec.project_id + " (" + rec.obligation_id + ") - Decision ID: " + (rec.decision_id || "") +
+            (rec.expires_at ? (" | Expires: " + rec.expires_at) : "");
+          recEl.appendChild(summary);
+          var dismissBtn = doc.createElement("button");
+          dismissBtn.type = "button";
+          dismissBtn.className = "ds-btn ds-btn-ghost";
+          dismissBtn.textContent = "Dismiss";
+          dismissBtn.onclick = function () {
+            governanceDecisionReceipts.delete(rec.request_id);
+            renderGovernanceDecisionsPanel();
+          };
+          recEl.appendChild(dismissBtn);
+          list.appendChild(recEl);
+        })(receipts[rIdx]);
+      }
+
+      for (var i = 0; i < pendingGovernanceRequests.length; i++) {
+        (function (item) {
+          var card = doc.createElement("article");
+          var isHighlighted = Boolean(pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId === item.request_id);
+          card.className = "admin-gov-card" + (isHighlighted ? " is-highlighted" : "");
+          card.setAttribute("data-governance-request-id", item.request_id);
+
+          var head = doc.createElement("div");
+          head.className = "admin-gov-card-head";
+          var repoTitle = doc.createElement("div");
+          repoTitle.className = "admin-gov-repo";
+          repoTitle.textContent = item.project_id;
+          head.appendChild(repoTitle);
+
+          var badges = doc.createElement("div");
+          badges.className = "admin-gov-badges";
+          var obBadge = doc.createElement("span");
+          obBadge.className = "ds-badge";
+          obBadge.textContent = item.obligation_id;
+          badges.appendChild(obBadge);
+          var authBadge = doc.createElement("span");
+          authBadge.className = "ds-badge";
+          authBadge.textContent = formatAuthorityBasisLabel(item.authority_basis);
+          badges.appendChild(authBadge);
+          if (isHighlighted) {
+            var dlBadge = doc.createElement("span");
+            dlBadge.className = "ds-badge ds-badge-accent";
+            dlBadge.textContent = "Requested link";
+            badges.appendChild(dlBadge);
+          }
+          head.appendChild(badges);
+          card.appendChild(head);
+
+          var meta = doc.createElement("dl");
+          meta.className = "admin-gov-meta";
+          meta.appendChild(createGovMetaEntry("Base commit", item.base_commit, true));
+          meta.appendChild(createGovMetaEntry("Candidate commit", item.candidate_commit, true));
+          meta.appendChild(createGovMetaEntry("Affected commit", item.affected_commit, true));
+          meta.appendChild(createGovMetaEntry("Tree OID", item.tree_oid, true));
+          meta.appendChild(createGovMetaEntry("Expires", item.expires_at, false));
+          card.appendChild(meta);
+
+          var ratP = doc.createElement("p");
+          ratP.className = "admin-gov-text-block";
+          var ratLbl = doc.createElement("span");
+          ratLbl.className = "admin-gov-text-label";
+          ratLbl.textContent = "Rationale:";
+          ratP.appendChild(ratLbl);
+          ratP.appendChild(doc.createTextNode(String(item.rationale || "")));
+          card.appendChild(ratP);
+
+          var consP = doc.createElement("p");
+          consP.className = "admin-gov-text-block";
+          var consLbl = doc.createElement("span");
+          consLbl.className = "admin-gov-text-label";
+          consLbl.textContent = "Consequences:";
+          consP.appendChild(consLbl);
+          consP.appendChild(doc.createTextNode(String(item.consequences || "")));
+          card.appendChild(consP);
+
+          var controls = doc.createElement("div");
+          controls.className = "admin-gov-controls";
+          var attempt = governanceDecisionAttempts.get(item.request_id);
+          var sending = governanceDecisionBusy.has(item.request_id);
+          var reasonInput = doc.createElement("input");
+          reasonInput.type = "text";
+          reasonInput.className = "ds-input admin-gov-reason-input";
+          reasonInput.placeholder = "Decision rationale (optional)";
+          reasonInput.setAttribute("aria-label", "Decision rationale for " + item.obligation_id);
+          if (attempt) {
+            reasonInput.value = attempt.reason;
+            reasonInput.readOnly = true;
+          }
+          controls.appendChild(reasonInput);
+
+          var cardStatus = doc.createElement("p");
+          cardStatus.className = "ds-hint admin-gov-card-status";
+          cardStatus.setAttribute("role", "status");
+
+          var authBtn = doc.createElement("button");
+          authBtn.type = "button";
+          authBtn.className = "ds-btn ds-btn-primary";
+          authBtn.setAttribute("data-gov-action", "authorize");
+          authBtn.textContent = "Authorize";
+          authBtn.disabled = sending || Boolean(attempt && attempt.action !== "authorize");
+          authBtn.onclick = function () {
+            submitGovernanceDecision(item, "authorize", reasonInput.value, cardStatus).catch(function () {});
+          };
+          controls.appendChild(authBtn);
+
+          var denyBtn = doc.createElement("button");
+          denyBtn.type = "button";
+          denyBtn.className = "ds-btn ds-btn-danger";
+          denyBtn.setAttribute("data-gov-action", "deny");
+          denyBtn.textContent = "Deny";
+          denyBtn.disabled = sending || Boolean(attempt && attempt.action !== "deny");
+          denyBtn.onclick = function () {
+            submitGovernanceDecision(item, "deny", reasonInput.value, cardStatus).catch(function () {});
+          };
+          controls.appendChild(denyBtn);
+
+          card.appendChild(controls);
+          card.appendChild(cardStatus);
+          list.appendChild(card);
+        })(pendingGovernanceRequests[i]);
+      }
+
+      panel.appendChild(list);
+    }
+
+    async function loadPendingGovernanceDecisions(ctx) {
+      if (!session || skewBlocked) return [];
+      var mySessionEpoch = ctx && typeof ctx.sessionEpoch === "number" ? ctx.sessionEpoch : sessionEpoch;
+      var myGen = ctx && typeof ctx.generation === "number" ? ctx.generation : renderGeneration;
+      var reqOpts = {
+        sessionEpoch: mySessionEpoch,
+        signal: (ctx && ctx.signal) || (orgAbortController ? orgAbortController.signal : null)
+      };
+
+      var targets = [];
+      var seen = new Set();
+      if (pendingGovernanceDeepLink && pendingGovernanceDeepLink.projectId) {
+        targets.push(pendingGovernanceDeepLink.projectId);
+        seen.add(pendingGovernanceDeepLink.projectId);
+      }
+      for (var i = 0; i < orgProjects.length && targets.length < 12; i++) {
+        var pid = orgProjects[i] && orgProjects[i].project_id;
+        if (typeof pid === "string" && pid && !seen.has(pid)) {
+          seen.add(pid);
+          targets.push(pid);
+        }
+      }
+      if (targets.length === 0) {
+        governanceDiscovery = null;
+        pendingGovernanceRequests = [];
+        renderGovernanceDecisionsPanel();
+        return [];
+      }
+
+      var collected = [];
+      var settled = await Promise.allSettled(targets.map(function (projectId) {
+        var isDeepLinked = Boolean(pendingGovernanceDeepLink && pendingGovernanceDeepLink.projectId === projectId);
+        var payload = { version: 1, action: "list", project_id: projectId };
+        if (isDeepLinked && pendingGovernanceDeepLink.requestId) {
+          payload.request_id = pendingGovernanceDeepLink.requestId;
+        }
+        return edgePost("governance-decisions", payload, reqOpts);
+      }));
+      if (mySessionEpoch !== sessionEpoch || myGen !== renderGeneration) return [];
+
+      var discoveryRequired = false;
+      var mfaRequired = false;
+      for (var s = 0; s < settled.length; s++) {
+        if (settled[s].status !== "fulfilled") {
+          if (settled[s].reason && settled[s].reason.message === "mfa_step_up_required") mfaRequired = true;
+          if (pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId &&
+              pendingGovernanceDeepLink.projectId === targets[s] &&
+              settled[s].reason && settled[s].reason.message === "governance_authority_denied") {
+            discoveryRequired = true;
+          }
+          continue;
+        }
+        var res = settled[s].value;
+        if (!res || !Array.isArray(res.requests)) continue;
+        for (var k = 0; k < res.requests.length; k++) {
+          var req = res.requests[k];
+          if (!req || typeof req.request_id !== "string" || req.status !== "pending") continue;
+          collected.push({
+            request_id: req.request_id,
+            project_id: req.project_id || targets[s],
+            obligation_id: req.obligation_id || "",
+            base_commit: req.base_commit || "",
+            candidate_commit: req.candidate_commit || "",
+            affected_commit: req.affected_commit || "",
+            tree_oid: req.tree_oid || "",
+            rationale: req.rationale || "",
+            consequences: req.consequences || "",
+            expires_at: req.expires_at || "",
+            eligible: res.eligible === true,
+            authority_basis: typeof res.authority_basis === "string" ? res.authority_basis : "none"
+          });
+        }
+      }
+
+      if (pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId) {
+        var targetReqId = pendingGovernanceDeepLink.requestId;
+        collected.sort(function (a, b) {
+          if (a.request_id === targetReqId && b.request_id !== targetReqId) return -1;
+          if (b.request_id === targetReqId && a.request_id !== targetReqId) return 1;
+          return 0;
+        });
+      }
+
+      governanceMfaRequired = mfaRequired;
+      if (!mfaRequired && !governanceMfaBusy) governanceMfaEnrollment = null;
+      if (!discoveryRequired) {
+        governanceDiscovery = null;
+      } else if (!governanceDiscovery || governanceDiscovery.requestId !== pendingGovernanceDeepLink.requestId ||
+                 governanceDiscovery.projectId !== pendingGovernanceDeepLink.projectId) {
+        governanceDiscovery = {
+          requestId: pendingGovernanceDeepLink.requestId,
+          projectId: pendingGovernanceDeepLink.projectId,
+          operationId: generateDecisionUuid(),
+          busy: false
+        };
+      }
+      pendingGovernanceRequests = collected;
+      renderGovernanceDecisionsPanel();
+      return collected;
+    }
+
+    function verifiedGovernanceFactor(user) {
+      var factors = Array.isArray(user.factors) ? user.factors : [];
+      return factors.find(function (item) {
+        return item && item.factor_type === "totp" && item.status === "verified" && flow.UUID_PATTERN.test(item.id || "");
+      });
+    }
+
+    async function enrollGovernanceMfa() {
+      if (!governanceMfaRequired || governanceMfaBusy || governanceMfaEnrollment) return;
+      var epoch = sessionEpoch;
+      var generation = renderGeneration;
+      var opts = { sessionEpoch: epoch };
+      governanceMfaBusy = true;
+      renderGovernanceDecisionsPanel();
+      try {
+        var bearer = requireToken();
+        var current = await fetchUser(bearer, opts);
+        if (verifiedGovernanceFactor(current)) {
+          setStatus("Enter the code from your existing authenticator app.", false);
+          return;
+        }
+        var enrolled = await apiRequest(profile.projectOrigin + "/auth/v1/factors", { factor_type: "totp" }, bearer, "POST", opts);
+        if (epoch !== sessionEpoch || generation !== renderGeneration || bearer !== requireToken()) return;
+        if (!enrolled || !flow.UUID_PATTERN.test(enrolled.id || "") || !enrolled.totp ||
+            typeof enrolled.totp.secret !== "string" || !/^[A-Z2-7]{16,128}$/i.test(enrolled.totp.secret)) {
+          throw new Error("invalid_response");
+        }
+        governanceMfaEnrollment = { id: enrolled.id, account: current.id, secret: enrolled.totp.secret };
+      } catch (_) {
+        if (epoch === sessionEpoch && generation === renderGeneration) {
+          setStatus("Authenticator setup could not be started.", true);
+        }
+      } finally {
+        if (epoch === sessionEpoch && generation === renderGeneration) {
+          governanceMfaBusy = false;
+          renderGovernanceDecisionsPanel();
+        }
+      }
+    }
+
+    async function verifyGovernanceMfa(rawCode) {
+      if (!governanceMfaRequired || governanceMfaBusy) return;
+      var code = typeof rawCode === "string" ? rawCode.trim() : "";
+      if (!/^[0-9]{6}$/.test(code)) {
+        setStatus("Enter the six-digit code from your authenticator app.", true);
+        return;
+      }
+      var epoch = sessionEpoch;
+      var generation = renderGeneration;
+      var opts = { sessionEpoch: epoch };
+      governanceMfaBusy = true;
+      renderGovernanceDecisionsPanel();
+      try {
+        var bearer = requireToken();
+        var current = await fetchUser(bearer, opts);
+        var factor = verifiedGovernanceFactor(current);
+        if (!factor && governanceMfaEnrollment && governanceMfaEnrollment.account === current.id) {
+          factor = governanceMfaEnrollment;
+        }
+        if (!factor) {
+          setStatus("Set up an authenticator app to continue.", true);
+          return;
+        }
+        var base = profile.projectOrigin + "/auth/v1/factors/" + factor.id;
+        var challenge = await apiRequest(base + "/challenge", {}, bearer, "POST", opts);
+        if (!challenge || !flow.UUID_PATTERN.test(challenge.id || "")) throw new Error("invalid_response");
+        var verified = await apiRequest(base + "/verify", { challenge_id: challenge.id, code: code }, bearer, "POST", opts);
+        if (!verified || typeof verified.access_token !== "string" || !verified.access_token ||
+            verified.access_token.length > 16384 || /\s/.test(verified.access_token) ||
+            !Number.isSafeInteger(verified.expires_in) || verified.expires_in <= 15) {
+          throw new Error("invalid_response");
+        }
+        var confirmed = await fetchUser(verified.access_token, opts);
+        if (epoch !== sessionEpoch || generation !== renderGeneration || bearer !== requireToken()) return;
+        if (confirmed.id !== current.id) throw new Error("auth_account_changed");
+        session = {
+          access_token: verified.access_token,
+          expires_at: nowSec() + verified.expires_in,
+          origin: profile.projectOrigin,
+          contract_version: flow.CONTRACT_VERSION
+        };
+        storeSet("session", session);
+        sessionEpoch++;
+        governanceMfaRequired = false;
+        governanceMfaBusy = false;
+        governanceMfaEnrollment = null;
+        await loadPendingGovernanceDecisions({ sessionEpoch: sessionEpoch, generation: generation });
+      } catch (_) {
+        if (epoch === sessionEpoch && generation === renderGeneration) {
+          setStatus("The authenticator code could not be verified. Enter a current code to retry.", true);
+        }
+      } finally {
+        if (epoch === sessionEpoch && generation === renderGeneration) {
+          governanceMfaBusy = false;
+          renderGovernanceDecisionsPanel();
+        }
+      }
+    }
+
+    async function reconcileGovernanceDiscovery(preparation, reqOpts) {
+      var payload = {
+        action: "prepare",
+        project_id: preparation.projectId,
+        request_id: preparation.requestId,
+        reconcile_request_id: preparation.operationId
+      };
+      if (inMemoryProviderToken) payload.provider_token = inMemoryProviderToken;
+      var result = await edgePost("governance-decisions", payload, reqOpts);
+      if (!result || result.version !== 1 || result.project_id !== preparation.projectId ||
+          result.request_id !== preparation.requestId ||
+          (result.status !== "reconciled" && result.status !== "already_eligible")) {
+        throw new Error("governance_preparation_unconfirmed");
+      }
+    }
+
+    async function prepareGovernanceDiscovery() {
+      var preparation = governanceDiscovery;
+      if (!preparation || preparation.busy) return;
+      var epoch = sessionEpoch;
+      var generation = renderGeneration;
+      preparation.busy = true;
+      renderGovernanceDecisionsPanel();
+      try {
+        await reconcileGovernanceDiscovery(preparation, { sessionEpoch: epoch });
+        if (epoch === sessionEpoch && generation === renderGeneration) {
+          await loadPendingGovernanceDecisions({ sessionEpoch: epoch, generation: generation });
+        }
+      } catch (err) {
+        if (epoch !== sessionEpoch || generation !== renderGeneration) return;
+        if (err && err.message === "github_reconciliation_required") {
+          await beginAuth("github", "sign_in", true, preparation);
+        } else if (err && err.message === "mfa_step_up_required") {
+          governanceMfaRequired = true;
+        } else {
+          setStatus("Repository authority could not be verified for this request.", true);
+        }
+      } finally {
+        if (governanceDiscovery === preparation) {
+          preparation.busy = false;
+          renderGovernanceDecisionsPanel();
+        }
+      }
+    }
+
+    function matchesGovernanceReceipt(result, attempt, outcome) {
+      return result && result.version === 1 && result.project_id === attempt.project_id &&
+        result.request_id === attempt.request_id && result.decision_id === attempt.decision_id &&
+        (result.status === outcome || result.status === "already_" + outcome);
+    }
+
+    async function submitGovernanceDecision(item, decisionAction, rawReason, cardStatusEl) {
+      if (!item || !item.request_id || governanceDecisionBusy.has(item.request_id)) return null;
+      var trimmed = typeof rawReason === "string" ? rawReason.trim() : "";
+      var authorized = decisionAction === "authorize";
+      var reason = trimmed || (authorized
+        ? "Authorized via Decapod Cloud governance consent"
+        : "Denied via Decapod Cloud governance consent");
+      var mySessionEpoch = sessionEpoch;
+      var attempt = governanceDecisionAttempts.get(item.request_id);
+      if (attempt && (attempt.action !== decisionAction || attempt.reason !== reason || attempt.project_id !== item.project_id)) {
+        setStatus("The previous decision is unconfirmed. Retry the same action and reason to confirm its outcome.", true);
+        return null;
+      }
+      if (!attempt) {
+        attempt = {
+          version: 1,
+          action: decisionAction,
+          project_id: item.project_id,
+          request_id: item.request_id,
+          decision_id: generateDecisionUuid(),
+          reconcile_request_id: generateDecisionUuid(),
+          obligation_id: item.obligation_id,
+          base_commit: item.base_commit,
+          candidate_commit: item.candidate_commit,
+          affected_commit: item.affected_commit,
+          tree_oid: item.tree_oid,
+          reason: reason
+        };
+        governanceDecisionAttempts.set(item.request_id, attempt);
+      }
+      governanceDecisionBusy.add(item.request_id);
+      renderGovernanceDecisionsPanel();
+      try {
+        var payload = Object.assign({}, attempt);
+        if (inMemoryProviderToken) {
+          payload.provider_token = inMemoryProviderToken;
+        }
+        var outcome = authorized ? "authorized" : "denied";
+        var opts = { sessionEpoch: mySessionEpoch };
+        var res;
+        try {
+          res = await edgePost("governance-decisions", payload, opts);
+        } catch (sendError) {
+          if (mySessionEpoch !== sessionEpoch) return null;
+          if (sendError && sendError.status >= 400 && sendError.status < 500 &&
+              sendError.message !== "outcome_unknown") {
+            throw sendError;
+          }
+        }
+        if (mySessionEpoch !== sessionEpoch) return null;
+        if (!matchesGovernanceReceipt(res, attempt, outcome)) {
+          try {
+            res = await edgePost("governance-decisions", {
+              action: "read",
+              project_id: attempt.project_id,
+              request_id: attempt.request_id
+            }, opts);
+          } catch (_) {
+            throw new Error("governance_decision_unconfirmed");
+          }
+          if (mySessionEpoch !== sessionEpoch) return null;
+        }
+        if (!matchesGovernanceReceipt(res, attempt, outcome)) {
+          throw new Error("governance_decision_unconfirmed");
+        }
+        governanceDecisionAttempts.delete(item.request_id);
+        if (pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId === item.request_id) {
+          pendingGovernanceDeepLink = null;
+          storeRemove("pending_governance_request");
+        }
+        governanceDecisionReceipts.set(item.request_id, {
+          request_id: item.request_id,
+          decision_id: res.decision_id,
+          status: outcome,
+          project_id: item.project_id,
+          obligation_id: item.obligation_id,
+          expires_at: res.expires_at || ""
+        });
+        pendingGovernanceRequests = pendingGovernanceRequests.filter(function (x) { return x.request_id !== item.request_id; });
+        setStatus(
+          (decisionAction === "authorize" ? "Governance decision authorized for " : "Governance decision denied for ") +
+          item.project_id + ".",
+          false
+        );
+        return res;
+      } catch (err) {
+        if (mySessionEpoch !== sessionEpoch) return null;
+        var errCode = err && err.message ? err.message : "authorization_denied";
+        if (errCode === "governance_authority_denied" || errCode === "request_expired") {
+          governanceDecisionAttempts.delete(item.request_id);
+        }
+        if (errCode === "mfa_step_up_required") {
+          governanceMfaRequired = true;
+          return null;
+        }
+        if (errCode === "github_reconciliation_required") {
+          pendingGovernanceDeepLink = { requestId: item.request_id, projectId: item.project_id };
+          storeSet("pending_governance_request", {
+            requestId: item.request_id,
+            projectId: item.project_id,
+            savedAt: nowSec()
+          });
+          if (cardStatusEl) {
+            cardStatusEl.textContent = "GitHub repository admin verification is required. Opening GitHub step-up authorization...";
+          }
+          setStatus("GitHub repository admin verification is required before completing this decision.", false);
+          await beginAuth("github", "sign_in", true);
+          return null;
+        }
+        var msg = errCode === "governance_authority_denied"
+          ? "You must be a verified GitHub repository admin or delegated repo lead to decide this request."
+          : errCode === "request_expired"
+            ? "This governance request has expired."
+            : "The governance decision is unconfirmed. Retry the same action and reason to confirm its outcome.";
+        if (cardStatusEl) cardStatusEl.textContent = msg;
+        setStatus(msg, true);
+        return null;
+      } finally {
+        if (mySessionEpoch === sessionEpoch) {
+          governanceDecisionBusy.delete(item.request_id);
+          renderGovernanceDecisionsPanel();
+        }
+      }
+    }
+
     function activateContributorView(accountData) {
       resetOrgAbortController();
       renderGeneration++;
@@ -3745,6 +4511,13 @@
       renderRepositoriesSection();
       selectTab(hasDarkmatterSurface ? "darkmatter" : "repositories");
       setStatus("", false);
+      if (pendingGovernanceDeepLink) {
+        loadPendingGovernanceDecisions({
+          sessionEpoch: sessionEpoch,
+          generation: renderGeneration,
+          signal: orgAbortController ? orgAbortController.signal : null
+        }).catch(function () {});
+      }
     }
 
     function closeExpansionModal() {
@@ -4542,6 +5315,9 @@
       if (isActiveContext(ctx)) {
         renderOverviewSection();
         await processPendingPostCheckoutActions(ctx);
+        if (pendingGovernanceDeepLink || orgProjects.length > 0) {
+          await loadPendingGovernanceDecisions(ctx).catch(function () {});
+        }
       }
     }
 
@@ -4677,6 +5453,23 @@
       var oauthError = query.get("error") || fragment.get("error");
       var invId = query.get("invitation_id");
       var invSecret = fragment.get("invitation_secret");
+      var govReqParam = query.get("governance_request");
+      var govProjParam = query.get("project_id");
+      if (govReqParam && govProjParam && flow.UUID_PATTERN.test(govReqParam) && govProjParam.length <= 1024) {
+        pendingGovernanceDeepLink = { requestId: govReqParam, projectId: govProjParam };
+        storeSet("pending_governance_request", {
+          requestId: govReqParam,
+          projectId: govProjParam,
+          savedAt: nowSec()
+        });
+      } else {
+        var savedGovReq = storeGet("pending_governance_request", 2048);
+        if (savedGovReq && flow.UUID_PATTERN.test(savedGovReq.requestId || "") &&
+            typeof savedGovReq.projectId === "string" && savedGovReq.projectId.length > 0 && savedGovReq.projectId.length <= 1024 &&
+            Number.isSafeInteger(savedGovReq.savedAt) && (nowSec() - savedGovReq.savedAt) < 1800) {
+          pendingGovernanceDeepLink = { requestId: savedGovReq.requestId, projectId: savedGovReq.projectId };
+        }
+      }
       var hostileFragment = flow.hasHostileFragmentTokens(rawHash);
 
       var rawRequestedOrg = query.get("org") || "";
@@ -4869,6 +5662,20 @@
         if (typeof exchanged.provider_token === "string" && exchanged.provider_token) {
           inMemoryProviderToken = exchanged.provider_token;
         }
+        var preparation = pendingFlow.governance_preparation;
+        var needsConsentStepUp = false;
+        if (pendingFlow.verification_account_id && preparation && pendingGovernanceDeepLink &&
+            preparation.projectId === pendingGovernanceDeepLink.projectId &&
+            preparation.requestId === pendingGovernanceDeepLink.requestId &&
+            flow.UUID_PATTERN.test(preparation.operationId || "")) {
+          try {
+            await reconcileGovernanceDiscovery(preparation, reqOpts);
+          } catch (err) {
+            needsConsentStepUp = Boolean(err && err.message === "mfa_step_up_required");
+            if (!needsConsentStepUp) setStatus("Repository authority could not be verified for this request.", true);
+          }
+          if (mySessionEpoch !== sessionEpoch) return;
+        }
         if (pendingFlow.kind === "link" && pendingFlow.link_intent_id && pendingFlow.stepup_secret) {
           await edgePost("account-register", {
             operation: "confirm_provider_link",
@@ -4877,9 +5684,16 @@
           }, reqOpts);
           if (mySessionEpoch !== sessionEpoch) return;
         }
-        if (pendingFlow.post_auth_path === "/darkmatter/" &&
+        if (!needsConsentStepUp && pendingFlow.post_auth_path === "/darkmatter/" &&
             (!winLocation || typeof winLocation.pathname !== "string" || winLocation.pathname.indexOf("/darkmatter") !== 0)) {
-          var dmDest = siteOrigin() + "/darkmatter/" + (requestedOrgLocator ? ("?org=" + encodeURIComponent(requestedOrgLocator)) : "");
+          var dmParams = new URLSearchParams();
+          if (requestedOrgLocator) dmParams.set("org", requestedOrgLocator);
+          if (pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId && pendingGovernanceDeepLink.projectId) {
+            dmParams.set("governance_request", pendingGovernanceDeepLink.requestId);
+            dmParams.set("project_id", pendingGovernanceDeepLink.projectId);
+          }
+          var dmQs = dmParams.toString();
+          var dmDest = siteOrigin() + "/darkmatter/" + (dmQs ? ("?" + dmQs) : "");
           navigateFn(dmDest);
           return;
         }
@@ -5878,6 +6692,7 @@
       verifyModalRepos: verifyModalRepos,
       submitExpansionModal: submitExpansionModal,
       closeExpansionModal: closeExpansionModal,
+      loadPendingGovernanceDecisions: loadPendingGovernanceDecisions,
       classifyTransition: classifyErr,
       switchOrganization: async function (cloudOrgId) {
         var target = adminOrgs.find(function (o) { return o.cloud_org_id === cloudOrgId; });
@@ -5905,6 +6720,8 @@
           activeOrg: activeOrg ? Object.assign({}, activeOrg) : null,
           adminOrgIds: adminOrgs.map(function (o) { return o.cloud_org_id; }),
           orgProjectCount: orgProjects.length,
+          pendingGovernanceCount: pendingGovernanceRequests.length,
+          pendingGovernanceDeepLink: pendingGovernanceDeepLink ? Object.assign({}, pendingGovernanceDeepLink) : null,
           billingReady: billingReady,
           routeMode: routeMode,
           adminRevision: adminRevision,
