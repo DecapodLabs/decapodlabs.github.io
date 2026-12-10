@@ -39,7 +39,7 @@
     "claim:evolving-context-132": {
       "statement": "decapod.html#evolving-context and llms.txt explain Decapod's cross-task evolving context graph through a real, released Decapod v0.183.0 CLI/RPC 3-agent example (Agent A records source-bound knowledge, Agent B retrieves and supersedes it, Agent C receives only applicable active guidance while superseded history remains inspectable), explicitly separate shared knowledge from isolated task custody, distinguish advisory links from obligations, accepted decisions, effects, and commit-bound proof, mark local verified vs not demonstrated/planned Cloud boundaries honestly, link released v0.183.0 and v0.182.4 logical inventory provenance, leave Pricing/Signup/Admin/Darkmatter routes untouched, and pass all static, provenance, confidentiality, em-dash, and Decapod validation gates.",
       "falsifier": "Any invented CLI/RPC command, raw SQLite/SQL usage recipe, claim that hosted Cloud context parity is live/verified, missing status badges, missing Agent A/B/C supersession walkthrough, claim that a graph edge equals proof, em-dash, confidentiality violation, or broken link/test.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "scripts/check-site.ts",
         "tests/publication_provenance_test.ts"
@@ -52,6 +52,15 @@
       "summary": "Approve cross-task evolving context plan, claim, and initial trajectory (#132)",
       "input_digest": "sha256:647b30b2168b4264992c005d026767f6141df6eca928072ad60a1b09fa4f586b",
       "proof_refs": [
+        "tests/publication_provenance_test.ts"
+      ]
+    },
+    {
+      "id": "ckpt-site-132-reviews",
+      "summary": "Record spec reviews, supported claim, and verification trajectory for #132",
+      "input_digest": "sha256:ef4728896d90deca134f0b6d5c6848838ae3723a8c5e4ed3f2704c8abab9ec11",
+      "proof_refs": [
+        "scripts/check-site.ts",
         "tests/publication_provenance_test.ts"
       ]
     }
@@ -96,6 +105,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Added #evolving-context static editorial/flow presentation architecture grounded in Decapod v0.183.0 logical_contract_v1.json and dactyl-db v0.26.0 while preserving static GitHub Pages boundaries.",
+          "reviewed_code_fingerprint": "23317ad25d07165628fce1759be026a5011c788458a3c5e7888bc8922d5032ef",
+          "reviewed_diff_fingerprint": "f149873b6e0fe9913714c3c45da999961e4df3f5fb5c40a3984e3e39095bec8a",
+          "spec_material_hash": "1d3ec0154b6050f06179ecab3fa26b668cbf93108b70f91376deb86bbe353802"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented GET /decapod.html#evolving-context anchors, jump-nav pill, CLI/RPC walkthrough contract, status badges, and GET /llms.txt index entry.",
+          "reviewed_code_fingerprint": "23317ad25d07165628fce1759be026a5011c788458a3c5e7888bc8922d5032ef",
+          "reviewed_diff_fingerprint": "f149873b6e0fe9913714c3c45da999961e4df3f5fb5c40a3984e3e39095bec8a",
+          "spec_material_hash": "3d3bc60680c28605d10ce6cd79d2b00da50af26522b810b00538fb296dc9e4d7"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Purely static product documentation addition on decapod.html and llms.txt; deployment, GitHub Pages publication, and release runbooks are unchanged.",
+          "reviewed_code_fingerprint": "23317ad25d07165628fce1759be026a5011c788458a3c5e7888bc8922d5032ef",
+          "reviewed_diff_fingerprint": "f149873b6e0fe9913714c3c45da999961e4df3f5fb5c40a3984e3e39095bec8a",
+          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No new scripts, endpoints, auth flows, headers, or runtime surfaces added; commercial confidentiality, zero-analytics, and private hosted exclusion invariants verified by Deno tests.",
+          "reviewed_code_fingerprint": "23317ad25d07165628fce1759be026a5011c788458a3c5e7888bc8922d5032ef",
+          "reviewed_diff_fingerprint": "f149873b6e0fe9913714c3c45da999961e4df3f5fb5c40a3984e3e39095bec8a",
+          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Explain cross-task evolving context with a verified agent example (#132)",
@@ -104,15 +147,28 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796922361Z"
+      "updated_at": "1796922889Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1e1fe6bafcb2462b1bf1ee19656cc3e73a4b6faaf7bce402745f64f84f867884",
-      "checks": [],
-      "current_phase": "plan",
+      "artifact_hash": "sha256:4e03df67e97ad0d1ea05c0ecf8add5b43561e78d7473c15d0edbe01f29f0ce5f",
+      "checks": [
+        {
+          "name": "deno-tests-14-of-14",
+          "status": "passed"
+        },
+        {
+          "name": "live-v0.183.0-3-agent-walkthrough",
+          "status": "passed"
+        },
+        {
+          "name": "static-source",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
@@ -133,10 +189,17 @@
             "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9GE6TYYFGRR7X5Z47SQERBV",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9GE6TYYFGRR7X5Z47SQERBV": {
@@ -163,6 +226,32 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verify",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "decapod.html",
+                  "styles.css",
+                  "llms.txt",
+                  "tests/publication_provenance_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts passed (documents=4, local_assets=70, fragment_links=15, javascript_compiled=true).",
+                  "deno test --no-remote --no-npm --allow-read=. tests/ passed 14/14 including #132 evolving context positive/negative controls, zero em-dashes, and commercial confidentiality gate."
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "deno-tests-14-of-14",
+                  "live-v0.183.0-3-agent-walkthrough"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -172,7 +261,9 @@
       "destination": "pull request",
       "evidence": [
         "Executed live 3-agent (agent-a, agent-b, agent-c) isolated-worktree verification against released Decapod v0.183.0 confirming decapod data knowledge add/search/show with --on-conflict supersede --supersedes, decapod decide separation, decapod data federation policy gates, and decapod observe context-provenance.",
-        "Verified #141 is already normalized in propodus@162c9fdb (withoutSearchDiscovery) with only live Cloudflare zone header rules remaining outside this static repo; pivoted cleanly to #132."
+        "Verified #141 is already normalized in propodus@162c9fdb (withoutSearchDiscovery) with only live Cloudflare zone header rules remaining outside this static repo; pivoted cleanly to #132.",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts passed (documents=4, local_assets=70, fragment_links=15, javascript_compiled=true).",
+        "deno test --no-remote --no-npm --allow-read=. tests/ passed 14/14 including #132 evolving context positive/negative controls, zero em-dashes, and commercial confidentiality gate."
       ],
       "inspected_files": [
         ".decapod/config.toml",
@@ -183,10 +274,20 @@
         "tests/publication_provenance_test.ts"
       ],
       "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "decapod.html",
+        "llms.txt",
+        "styles.css",
+        "tests/publication_provenance_test.ts"
+      ],
       "next_transitions": [
         "Implement #132 evolving context section, styles, llms.txt, tests, and living specs with 1-file-per-commit checkpoints",
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Verify checkpoints and run full decapod validate"
       ],
       "repo_scope": [
         "root"
