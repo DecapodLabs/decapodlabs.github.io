@@ -70,6 +70,11 @@
       "id": "ckpt-site-v43-05",
       "summary": "Update .decapod/managed/specs/OPERATIONS.md for 20261210-darkmatter-v43-mineral",
       "input_digest": "sha256:a45b322c060f5714be2fb4f464bee5cb39a3e42ade024431eabaac2e593e1623"
+    },
+    {
+      "id": "ckpt-site-v43-06",
+      "summary": "Update .decapod/managed/specs/README.md for 20261210-darkmatter-v43-mineral",
+      "input_digest": "sha256:ad993a64a81447c5057116b88f9e18fb0ed96b06700649796462210d8dfaa0c7"
     }
   ],
   "intents": {
