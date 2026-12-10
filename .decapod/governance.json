@@ -75,6 +75,11 @@
       "id": "published-metrics_index_html",
       "summary": "Publish the verified Darkmatter asset metrics/index.html",
       "input_digest": "sha256:63f13e17c51b7813270678e735b2569130314bcc80a50142ac42eb68caceb27f"
+    },
+    {
+      "id": "published-pricing_html",
+      "summary": "Publish the verified Darkmatter asset pricing.html",
+      "input_digest": "sha256:fc44ee398cda647429b02dbee599b85fb9c75ece3398dcda6a85d96a87a17b97"
     }
   ],
   "intents": {
