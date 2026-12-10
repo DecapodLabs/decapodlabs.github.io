@@ -100,6 +100,11 @@
       "id": "published-cloud-app-manifest_json",
       "summary": "Publish the verified Darkmatter asset cloud-app-manifest.json",
       "input_digest": "sha256:d1def18eec9e15b46cd13b22afa6090cc02b4a0e4d0b65b1e83b4c7c1cbaf84d"
+    },
+    {
+      "id": "darkmatter-availability-provenance-test",
+      "summary": "Verify the Darkmatter availability release identity",
+      "input_digest": "sha256:482f29ed2160ebb73b185f62a82d1e0edb733fafaef84bc12ad5a3c4e49a6edd"
     }
   ],
   "intents": {
