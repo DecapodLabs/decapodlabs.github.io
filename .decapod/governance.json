@@ -125,6 +125,11 @@
       "id": "ckpt-site-v43-16",
       "summary": "Update cloud/admin/index.html for 20261210-darkmatter-v43-mineral",
       "input_digest": "sha256:bc79fe1898cc51a2fee9284c72d2d9fac5b732e43561b46907bc9355c01f6e74"
+    },
+    {
+      "id": "ckpt-site-v43-17",
+      "summary": "Update cloud/index.html for 20261210-darkmatter-v43-mineral",
+      "input_digest": "sha256:8454127417b85b7a1f88ad361236dd2fd8b40d8760d78bfd11729559e70a8cd5"
     }
   ],
   "intents": {
