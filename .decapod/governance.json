@@ -120,6 +120,11 @@
       "id": "darkmatter-availability-spec-VALIDATION",
       "summary": "Document the Darkmatter availability release in VALIDATION",
       "input_digest": "sha256:3f7514b51717838813824908b3861a4d8c698bce88dcf06a704dcf3d2748256f"
+    },
+    {
+      "id": "darkmatter-availability-projection-.manifest.json",
+      "summary": "Refresh publication evidence in .manifest.json",
+      "input_digest": "sha256:24ff9a990d5cbcc5b6efcdec514164cdf68ea97fb89c60d040bdd4f99d8d7d9b"
     }
   ],
   "intents": {
