@@ -70,6 +70,11 @@
       "id": "published-darkmatter_index_html",
       "summary": "Publish the verified Darkmatter asset darkmatter/index.html",
       "input_digest": "sha256:1bfa61c6cc14bb7fbf093f76df31ff1c95eca6618859fc4f0c995069fa24c7fb"
+    },
+    {
+      "id": "published-metrics_index_html",
+      "summary": "Publish the verified Darkmatter asset metrics/index.html",
+      "input_digest": "sha256:63f13e17c51b7813270678e735b2569130314bcc80a50142ac42eb68caceb27f"
     }
   ],
   "intents": {
