@@ -5086,6 +5086,77 @@
   color: #0369a1;
 }
 
+/* Darkmatter v4.4 Intelligence Superstructure, P0 Amnion scroll, WCAG AA Light Theme, and <=1080px polish */
+.dm-amnion-panel--hosted,
+.dm-morph-inspector-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dm-v44-superstructure-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dm-v44-q-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dm-v44-q-chip {
+  font-size: 11px;
+  padding: 4px 8px;
+  min-height: 26px;
+  border-radius: 6px;
+}
+
+.dm-v44-q-chip.is-active {
+  border-color: rgba(56, 189, 248, 0.72);
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
+}
+
+.dm-v44-q-answer {
+  font-size: 12px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* WCAG AA high-contrast light theme overrides */
+.dm-root[data-theme="light"] {
+  --dm-text: #0f172a;
+  --dm-muted: #334155;
+  --dm-border: rgba(15, 23, 42, 0.16);
+}
+
+.dm-root[data-theme="light"] .dm-v44-q-chip.is-active {
+  border-color: #0369a1;
+  background: rgba(3, 105, 161, 0.12);
+  color: #0c4a6e;
+}
+
+.dm-root[data-theme="light"] .dm-morph-muted {
+  color: #334155;
+}
+
+@media (max-width: 1080px) {
+  .dm-morph-body {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  }
+  .dm-v44-q-chips {
+    gap: 4px;
+  }
+  .dm-v44-q-chip {
+    font-size: 10.5px;
+    padding: 3px 7px;
+  }
+}
+
 @media (max-width: 960px) {
   .dm-morph-body {
     grid-template-columns: minmax(0, 1fr);

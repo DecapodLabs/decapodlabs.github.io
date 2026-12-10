@@ -225,8 +225,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (2 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (3 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -300,6 +300,6 @@ Verify the entire digest-bound browser bundle, the Signup entry, both Admin page
 
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
 
-## Darkmatter v4.3.0 Intrinsic Mineral Manifold publication (20261210-darkmatter-v43-mineral)
+## Darkmatter v4.4.0 Intelligence Superstructure publication (20261210-darkmatter-v44-superstructure)
 
-The public manifest (`cloud-app-manifest.json`) and `tests/publication_provenance_test.ts` bind all 24 browser artifacts to `eb0a295ab869af4dd39d23b993abff31c3844bff` under `asset_release: 20261210-darkmatter-v43-mineral`, confirming exact SHA-256 digests, `VERSION = '4.3.0'`, zero em-dashes, zero unsafe DOM sinks, and commercial confidentiality across website assets and living specs. Live readback verifies the static bytes and delivered HTML after GitHub Pages deployment succeeds.
+The public manifest (`cloud-app-manifest.json`) and `tests/publication_provenance_test.ts` bind all 25 browser artifacts to `207d2de9432c8201a608bfde6078b897844b923a` under `asset_release: 20261210-darkmatter-v44-superstructure`, confirming exact SHA-256 digests, `VERSION = '4.4.0'` across `admin/darkmatter-ui.js` and `admin/darkmatter-cloud-parity.js`, zero em-dashes, zero unsafe DOM sinks, and commercial confidentiality across website assets and living specs. Live readback and headless Chrome verification confirm HTTP 200 delivery, byte-for-byte asset SHA-256 parity, zero console/page errors, and Retina visual fidelity after GitHub Pages deployment succeeds.

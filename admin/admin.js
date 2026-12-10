@@ -772,9 +772,196 @@
       }
 
       var structuralProjectionMeta = new Map();
+      var cloudParityApi = Object.prototype.hasOwnProperty.call(d, "cloudParity") ? d.cloudParity : root.DarkmatterCloudParity;
+      var investigationStore = (cloudParityApi && typeof cloudParityApi.createSessionInvestigationStore === "function")
+        ? cloudParityApi.createSessionInvestigationStore()
+        : null;
 
       function normalizeCloudManifoldPayload(repoId, latestResp, overviewPayload, deltaPayload, opts) {
         return normalizeCloudManifoldPayloadPure(repoId, latestResp, overviewPayload, deltaPayload, opts, repos);
+      }
+
+      async function fetchAuthorizedManifoldForRepo(repoId, fetchOpts) {
+        if (
+          skewBlocked ||
+          mountSessionEpoch !== sessionEpoch ||
+          mountRenderGen !== renderGeneration ||
+          (mountOrgSignal && mountOrgSignal.aborted)
+        ) {
+          throw createAbortError();
+        }
+        if (!repoId || repoId === "__horizon__") {
+          return null;
+        }
+        var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+        try {
+          var reqOpts = { sessionEpoch: mountSessionEpoch, signal: combined.signal };
+          var orgId = (fetchOpts && fetchOpts.organizationId) || mountActiveOrgId || await resolveDarkmatterOrganizationId(repoId, reqOpts);
+          if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
+            throw createAbortError();
+          }
+          if (!orgId) return null;
+          var latestResp;
+          try {
+            latestResp = await edgePost("repo-structural-projection", {
+              version: 1,
+              organization_id: orgId,
+              project_id: repoId,
+              action: "latest"
+            }, reqOpts);
+          } catch (err) {
+            if (err && err.name === "AbortError") throw err;
+            var errCode = err && err.code ? String(err.code) : "";
+            if (errCode === "contributor_seat_required" || errCode === "authorization_denied") throw err;
+            return null;
+          }
+          if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
+            throw createAbortError();
+          }
+          if (!latestResp || latestResp.status !== "ok" || !latestResp.overview) {
+            structuralProjectionMeta.delete(repoId);
+            return null;
+          }
+          var activeCommit = String(latestResp.commit_sha || "");
+          var activeTree = String(latestResp.tree_sha || "");
+          var overviewPayload = latestResp.overview;
+          var availableUnits = Array.isArray(latestResp.available_units) ? latestResp.available_units : [];
+          var availableRevs = Array.isArray(latestResp.available_revisions) ? latestResp.available_revisions : [];
+          var requestedRev = fetchOpts && typeof fetchOpts.rev === "string" ? fetchOpts.rev.trim().toLowerCase() : "";
+          var deltaPayload = null;
+
+          var activeCommitLower = activeCommit.toLowerCase();
+          if (requestedRev && /^[0-9a-f]{7,40}$/.test(requestedRev) && requestedRev !== activeCommitLower && !activeCommitLower.startsWith(requestedRev)) {
+            var histRev = availableRevs.find(function (r) {
+              var cand = r && String(r.commit_sha || "").toLowerCase();
+              return Boolean(cand && (cand === requestedRev || cand.startsWith(requestedRev)));
+            });
+            if (histRev && histRev.commit_sha) {
+              try {
+                var histOv = await edgePost("repo-structural-projection", {
+                  version: 1,
+                  organization_id: orgId,
+                  project_id: repoId,
+                  action: "unit",
+                  unit_kind: "overview",
+                  commit_sha: histRev.commit_sha,
+                  unit_key: "overview",
+                  expected_tree_sha: histRev.tree_sha || undefined
+                }, reqOpts);
+                if (histOv && histOv.status === "ok" && histOv.payload) {
+                  activeCommit = String(histOv.commit_sha || histRev.commit_sha);
+                  activeTree = String(histOv.tree_sha || histRev.tree_sha || "");
+                  overviewPayload = histOv.payload;
+                }
+              } catch (histErr) {
+                if (histErr && histErr.name === "AbortError") throw histErr;
+                var hCode = histErr && histErr.code ? String(histErr.code) : "";
+                if (hCode === "contributor_seat_required" || hCode === "authorization_denied") throw histErr;
+              }
+            }
+          }
+
+          if (activeCommit && activeTree) {
+            structuralProjectionMeta.set(repoId, {
+              orgId: orgId,
+              commit_sha: activeCommit,
+              tree_sha: activeTree,
+              available_units: availableUnits,
+              available_revisions: availableRevs
+            });
+            var deltaMeta = availableUnits.find(function (u) {
+              return u && u.unit_kind === "delta" && String(u.commit_sha || "").toLowerCase() === activeCommit.toLowerCase();
+            });
+            if (deltaMeta && deltaMeta.unit_key) {
+              try {
+                var deltaResp = await edgePost("repo-structural-projection", {
+                  version: 1,
+                  organization_id: orgId,
+                  project_id: repoId,
+                  action: "unit",
+                  unit_kind: "delta",
+                  commit_sha: activeCommit,
+                  unit_key: deltaMeta.unit_key,
+                  expected_tree_sha: activeTree
+                }, reqOpts);
+                if (deltaResp && deltaResp.status === "ok" && deltaResp.payload) {
+                  deltaPayload = deltaResp.payload;
+                }
+              } catch (deltaErr) {
+                if (deltaErr && deltaErr.name === "AbortError") throw deltaErr;
+              }
+            }
+          }
+
+          var effectiveLatest = Object.assign({}, latestResp, {
+            commit_sha: activeCommit,
+            tree_sha: activeTree
+          });
+          return normalizeCloudManifoldPayload(repoId, effectiveLatest, overviewPayload, deltaPayload, fetchOpts);
+        } finally {
+          combined.cleanup();
+        }
+      }
+
+      async function fetchAuthorizedManifoldLineage(repoId, fetchOpts) {
+        if (
+          skewBlocked ||
+          mountSessionEpoch !== sessionEpoch ||
+          mountRenderGen !== renderGeneration ||
+          (mountOrgSignal && mountOrgSignal.aborted)
+        ) {
+          throw createAbortError();
+        }
+        var compId = fetchOpts && typeof fetchOpts.component === "string" ? fetchOpts.component.trim() : "";
+        var meta = structuralProjectionMeta.get(repoId);
+        if (!repoId || !compId || !meta || !meta.commit_sha || !meta.tree_sha) {
+          return null;
+        }
+        var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+        try {
+          var compResp = await edgePost("repo-structural-projection", {
+            version: 1,
+            organization_id: meta.orgId,
+            project_id: repoId,
+            action: "unit",
+            unit_kind: "component",
+            commit_sha: meta.commit_sha,
+            unit_key: compId,
+            expected_tree_sha: meta.tree_sha
+          }, { sessionEpoch: mountSessionEpoch, signal: combined.signal });
+          if (!compResp || compResp.status !== "ok" || !compResp.payload) {
+            return null;
+          }
+          var p = compResp.payload;
+          var lineagePage = Array.isArray(p.lineage_page) ? p.lineage_page.map(function (r, idx) {
+            var rSha = String((r && (r.sha || r.short_sha)) || "");
+            return Object.assign({}, r, {
+              sha: rSha,
+              short_sha: String((r && r.short_sha) || rSha.slice(0, 7)),
+              index: typeof (r && r.index) === "number" ? r.index : idx
+            });
+          }) : [];
+          return {
+            component_id: compId,
+            component: p.component || null,
+            architectural_role: p.architectural_role || "",
+            spec_citations: Array.isArray(p.spec_citations) ? p.spec_citations : [],
+            sub_modules: Array.isArray(p.sub_modules) ? p.sub_modules : [],
+            exported_contracts: Array.isArray(p.exported_contracts) ? p.exported_contracts : [],
+            upstream_edges: Array.isArray(p.upstream_edges) ? p.upstream_edges : [],
+            downstream_edges: Array.isArray(p.downstream_edges) ? p.downstream_edges : [],
+            total_transforms: Number(p.total_transforms) || 0,
+            revisions: lineagePage,
+            next_cursor: p.next_cursor || "",
+            originated_waves: Array.isArray(p.originated_waves) ? p.originated_waves : [],
+            absorbed_waves: Array.isArray(p.absorbed_waves) ? p.absorbed_waves : []
+          };
+        } catch (err) {
+          if (err && err.name === "AbortError") throw err;
+          return null;
+        } finally {
+          combined.cleanup();
+        }
       }
 
       darkmatterContextKey = ctxKey;
@@ -782,6 +969,7 @@
         mode: "cloud",
         title: "Darkmatter",
         theme: currentTheme,
+        cloudParity: cloudParityApi,
         onThemeChange: function (nextTheme) {
           if ((nextTheme === "light" || nextTheme === "dark") && nextTheme !== currentTheme) {
             applyTheme(nextTheme, true);
@@ -797,180 +985,188 @@
             selectedRepoProjectId = repoId || null;
           }
         },
-        fetchManifold: async function (repoId, fetchOpts) {
-          if (
-            skewBlocked ||
-            mountSessionEpoch !== sessionEpoch ||
-            mountRenderGen !== renderGeneration ||
-            (mountOrgSignal && mountOrgSignal.aborted)
-          ) {
-            throw createAbortError();
-          }
-          if (!repoId || repoId === "__horizon__") {
+        fetchManifold: fetchAuthorizedManifoldForRepo,
+        fetchManifoldLineage: fetchAuthorizedManifoldLineage,
+        fetchQuantitativeMetrics: async function (repoId, fetchOpts) {
+          if (!cloudParityApi || typeof cloudParityApi.computeCloudQuantitativeMetrics !== "function") {
             return null;
           }
           var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
           try {
-            var reqOpts = { sessionEpoch: mountSessionEpoch, signal: combined.signal };
-            var orgId = mountActiveOrgId || await resolveDarkmatterOrganizationId(repoId, reqOpts);
-            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
-              throw createAbortError();
-            }
-            if (!orgId) return null;
-            var latestResp;
-            try {
-              latestResp = await edgePost("repo-structural-projection", {
-                version: 1,
-                organization_id: orgId,
-                project_id: repoId,
-                action: "latest"
-              }, reqOpts);
-            } catch (err) {
-              if (err && err.name === "AbortError") throw err;
-              var errCode = err && err.code ? String(err.code) : "";
-              if (errCode === "contributor_seat_required") throw err;
-              return null;
-            }
-            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
-              throw createAbortError();
-            }
-            if (!latestResp || latestResp.status !== "ok" || !latestResp.overview) {
-              structuralProjectionMeta.delete(repoId);
-              return null;
-            }
-            var activeCommit = String(latestResp.commit_sha || "");
-            var activeTree = String(latestResp.tree_sha || "");
-            var overviewPayload = latestResp.overview;
-            var availableUnits = Array.isArray(latestResp.available_units) ? latestResp.available_units : [];
-            var availableRevs = Array.isArray(latestResp.available_revisions) ? latestResp.available_revisions : [];
-            var requestedRev = fetchOpts && typeof fetchOpts.rev === "string" ? fetchOpts.rev.trim().toLowerCase() : "";
-            var deltaPayload = null;
-
-            var activeCommitLower = activeCommit.toLowerCase();
-            if (requestedRev && /^[0-9a-f]{7,40}$/.test(requestedRev) && requestedRev !== activeCommitLower && !activeCommitLower.startsWith(requestedRev)) {
-              var histRev = availableRevs.find(function (r) {
-                var cand = r && String(r.commit_sha || "").toLowerCase();
-                return Boolean(cand && (cand === requestedRev || cand.startsWith(requestedRev)));
+            var snap = (fetchOpts && fetchOpts.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+            var mf = (fetchOpts && fetchOpts.manifold) || await fetchAuthorizedManifoldForRepo(repoId, {
+              rev: fetchOpts && fetchOpts.rev,
+              signal: combined.signal
+            });
+            var cmpMf = null;
+            if (fetchOpts && fetchOpts.compareRev) {
+              cmpMf = await fetchAuthorizedManifoldForRepo(repoId, {
+                rev: fetchOpts.compareRev,
+                signal: combined.signal
               });
-              if (histRev && histRev.commit_sha) {
-                try {
-                  var histOv = await edgePost("repo-structural-projection", {
-                    version: 1,
-                    organization_id: orgId,
-                    project_id: repoId,
-                    action: "unit",
-                    unit_kind: "overview",
-                    commit_sha: histRev.commit_sha,
-                    unit_key: "overview",
-                    expected_tree_sha: histRev.tree_sha || undefined
-                  }, reqOpts);
-                  if (histOv && histOv.status === "ok" && histOv.payload) {
-                    activeCommit = String(histOv.commit_sha || histRev.commit_sha);
-                    activeTree = String(histOv.tree_sha || histRev.tree_sha || "");
-                    overviewPayload = histOv.payload;
-                  }
-                } catch (histErr) {
-                  if (histErr && histErr.name === "AbortError") throw histErr;
-                }
-              }
             }
-
-            if (activeCommit && activeTree) {
-              structuralProjectionMeta.set(repoId, {
-                orgId: orgId,
-                commit_sha: activeCommit,
-                tree_sha: activeTree,
-                available_units: availableUnits
-              });
-              var deltaMeta = availableUnits.find(function (u) {
-                return u && u.unit_kind === "delta" && String(u.commit_sha || "").toLowerCase() === activeCommit.toLowerCase();
-              });
-              if (deltaMeta && deltaMeta.unit_key) {
-                try {
-                  var deltaResp = await edgePost("repo-structural-projection", {
-                    version: 1,
-                    organization_id: orgId,
-                    project_id: repoId,
-                    action: "unit",
-                    unit_kind: "delta",
-                    commit_sha: activeCommit,
-                    unit_key: deltaMeta.unit_key,
-                    expected_tree_sha: activeTree
-                  }, reqOpts);
-                  if (deltaResp && deltaResp.status === "ok" && deltaResp.payload) {
-                    deltaPayload = deltaResp.payload;
-                  }
-                } catch (deltaErr) {
-                  if (deltaErr && deltaErr.name === "AbortError") throw deltaErr;
-                }
-              }
-            }
-
-            return normalizeCloudManifoldPayload(repoId, latestResp, overviewPayload, deltaPayload, fetchOpts);
+            return cloudParityApi.computeCloudQuantitativeMetrics({
+              manifold: mf,
+              compareManifold: cmpMf,
+              snapshot: snap,
+              repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
+            });
           } finally {
             combined.cleanup();
           }
         },
-        fetchManifoldLineage: async function (repoId, fetchOpts) {
-          if (
-            skewBlocked ||
-            mountSessionEpoch !== sessionEpoch ||
-            mountRenderGen !== renderGeneration ||
-            (mountOrgSignal && mountOrgSignal.aborted)
-          ) {
-            throw createAbortError();
+        evaluateReasoning: async function (repoId, req) {
+          if (!cloudParityApi || typeof cloudParityApi.evaluateCloudReasoning !== "function") {
+            return null;
           }
-          var compId = fetchOpts && typeof fetchOpts.component === "string" ? fetchOpts.component.trim() : "";
-          var meta = structuralProjectionMeta.get(repoId);
-          if (!repoId || !compId || !meta || !meta.commit_sha || !meta.tree_sha) {
+          var combined = createCombinedAbortSignal(mountOrgSignal, req && req.signal ? req.signal : null);
+          try {
+            var snap = (req && req.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+            var mf = (req && req.manifold) || await fetchAuthorizedManifoldForRepo(repoId, {
+              rev: req && req.rev,
+              signal: combined.signal
+            });
+            var cmpMf = null;
+            if (req && req.compareRev) {
+              cmpMf = await fetchAuthorizedManifoldForRepo(repoId, {
+                rev: req.compareRev,
+                signal: combined.signal
+              });
+            }
+            return cloudParityApi.evaluateCloudReasoning({
+              expr: req && req.expr,
+              stratum: req && req.stratum,
+              manifold: mf,
+              compareManifold: cmpMf,
+              snapshot: snap,
+              metrics: req && req.metrics,
+              repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
+            });
+          } finally {
+            combined.cleanup();
+          }
+        },
+        fetchComponentTrajectory: async function (repoId, fetchOpts) {
+          if (!cloudParityApi || typeof cloudParityApi.buildCloudComponentTrajectory !== "function") {
             return null;
           }
           var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
           try {
-            var compResp = await edgePost("repo-structural-projection", {
-              version: 1,
-              organization_id: meta.orgId,
-              project_id: repoId,
-              action: "unit",
-              unit_kind: "component",
-              commit_sha: meta.commit_sha,
-              unit_key: compId,
-              expected_tree_sha: meta.tree_sha
-            }, { sessionEpoch: mountSessionEpoch, signal: combined.signal });
-            if (!compResp || compResp.status !== "ok" || !compResp.payload) {
-              return null;
-            }
-            var p = compResp.payload;
-            var lineagePage = Array.isArray(p.lineage_page) ? p.lineage_page.map(function (r, idx) {
-              var rSha = String((r && (r.sha || r.short_sha)) || "");
-              return Object.assign({}, r, {
-                sha: rSha,
-                short_sha: String((r && r.short_sha) || rSha.slice(0, 7)),
-                index: typeof (r && r.index) === "number" ? r.index : idx
-              });
-            }) : [];
-            return {
-              component_id: compId,
-              component: p.component || null,
-              architectural_role: p.architectural_role || "",
-              spec_citations: Array.isArray(p.spec_citations) ? p.spec_citations : [],
-              sub_modules: Array.isArray(p.sub_modules) ? p.sub_modules : [],
-              exported_contracts: Array.isArray(p.exported_contracts) ? p.exported_contracts : [],
-              upstream_edges: Array.isArray(p.upstream_edges) ? p.upstream_edges : [],
-              downstream_edges: Array.isArray(p.downstream_edges) ? p.downstream_edges : [],
-              total_transforms: Number(p.total_transforms) || 0,
-              revisions: lineagePage,
-              next_cursor: p.next_cursor || "",
-              originated_waves: Array.isArray(p.originated_waves) ? p.originated_waves : [],
-              absorbed_waves: Array.isArray(p.absorbed_waves) ? p.absorbed_waves : []
-            };
-          } catch (err) {
-            if (err && err.name === "AbortError") throw err;
-            return null;
+            var snap = (fetchOpts && fetchOpts.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+            var mf = (fetchOpts && fetchOpts.manifold) || await fetchAuthorizedManifoldForRepo(repoId, { signal: combined.signal });
+            var compId = fetchOpts && fetchOpts.component ? String(fetchOpts.component).trim() : "";
+            var lin = compId ? await fetchAuthorizedManifoldLineage(repoId, { component: compId, signal: combined.signal }) : null;
+            return cloudParityApi.buildCloudComponentTrajectory({
+              componentId: compId,
+              manifold: mf,
+              lineage: lin,
+              snapshot: snap,
+              repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
+            });
           } finally {
             combined.cleanup();
           }
         },
+        fetchGovernanceTrajectory: async function (repoId, fetchOpts) {
+          if (!cloudParityApi || typeof cloudParityApi.buildCloudGovernanceTrajectory !== "function") {
+            return null;
+          }
+          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+          try {
+            var snap = (fetchOpts && fetchOpts.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+            var mf = (fetchOpts && fetchOpts.manifold) || await fetchAuthorizedManifoldForRepo(repoId, { signal: combined.signal });
+            return cloudParityApi.buildCloudGovernanceTrajectory({
+              subjectId: fetchOpts && (fetchOpts.subjectCanonicalId || fetchOpts.subjectId),
+              snapshot: snap,
+              manifold: mf,
+              repository: (snap && snap.source && snap.source.repository) || repoId
+            });
+          } finally {
+            combined.cleanup();
+          }
+        },
+        answerSpatialQuestion: async function (repoId, req) {
+          if (!cloudParityApi || typeof cloudParityApi.answerCloudSpatialQuestion !== "function") {
+            return null;
+          }
+          var combined = createCombinedAbortSignal(mountOrgSignal, req && req.signal ? req.signal : null);
+          try {
+            var snap = (req && req.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+            var mf = (req && req.manifold) || await fetchAuthorizedManifoldForRepo(repoId, { signal: combined.signal });
+            var cmpMf = null;
+            if (req && req.compareRev) {
+              cmpMf = await fetchAuthorizedManifoldForRepo(repoId, { rev: req.compareRev, signal: combined.signal });
+            }
+            return cloudParityApi.answerCloudSpatialQuestion({
+              questionId: req && req.questionId,
+              canonicalId: req && req.canonicalId,
+              spatialState: req && req.spatialState,
+              manifold: mf,
+              compareManifold: cmpMf,
+              snapshot: snap,
+              metrics: req && req.metrics,
+              repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
+            });
+          } finally {
+            combined.cleanup();
+          }
+        },
+        investigations: investigationStore ? {
+          list: function () { return investigationStore.list(); },
+          save: function (opts) {
+            return investigationStore.save(Object.assign({}, opts, {
+              organization_id: (opts && opts.organization_id) || mountActiveOrgId || ""
+            }));
+          },
+          remove: function (id) { return investigationStore.remove(id); },
+          exportJSON: function (id) { return investigationStore.exportJSON(id); },
+          importJSON: function (jsonText) { return investigationStore.importJSON(jsonText); },
+          // Always re-verify current Cloud repository membership and active contributor seat on reopen!
+          reopen: async function (idOrInvestigation, reopenOpts) {
+            var rawInv = typeof idOrInvestigation === "string" ? investigationStore.get(idOrInvestigation) : idOrInvestigation;
+            return await cloudParityApi.reopenCloudInvestigation(rawInv, async function (inv) {
+              var combined = createCombinedAbortSignal(mountOrgSignal, reopenOpts && reopenOpts.signal ? reopenOpts.signal : null);
+              try {
+                var targetRepoId = inv.project_id || inv.repository;
+                var targetOrgId = inv.organization_id || mountActiveOrgId || await resolveDarkmatterOrganizationId(targetRepoId, {
+                  sessionEpoch: mountSessionEpoch,
+                  signal: combined.signal
+                });
+                if (!targetOrgId) {
+                  var noOrgErr = new Error("authorization_denied");
+                  noOrgErr.code = "authorization_denied";
+                  throw noOrgErr;
+                }
+                // Live server-side seat & membership check via repo-snapshot (NEVER cached auth!).
+                var liveSnap = await edgePost("repo-snapshot", {
+                  version: 1,
+                  organization_id: targetOrgId,
+                  project_id: targetRepoId
+                }, { sessionEpoch: mountSessionEpoch, signal: combined.signal });
+                var liveMf = await fetchAuthorizedManifoldForRepo(targetRepoId, {
+                  organizationId: targetOrgId,
+                  rev: inv.rev || undefined,
+                  signal: combined.signal
+                });
+                var liveCmp = inv.compare_rev
+                  ? await fetchAuthorizedManifoldForRepo(targetRepoId, {
+                      organizationId: targetOrgId,
+                      rev: inv.compare_rev,
+                      signal: combined.signal
+                    })
+                  : null;
+                return {
+                  authorized: true,
+                  snapshot: liveSnap,
+                  manifold: liveMf,
+                  compareManifold: liveCmp
+                };
+              } finally {
+                combined.cleanup();
+              }
+            });
+          }
+        } : null,
         fetchHorizon: async function (fetchOpts) {
           if (
             skewBlocked ||
@@ -6969,11 +7165,14 @@
       read_only: true,
       repository: String(ov.repository || (repoMeta && repoMeta.label) || repoId),
       default_branch: String(ov.default_branch || "main"),
+      commit_sha: selectedRev,
+      tree_sha: String((latestResp && latestResp.tree_sha) || ov.tree_sha || ""),
       selected_rev: selectedRev,
       compare_rev: compareRev,
       isolated_component: opts && opts.isolate ? String(opts.isolate) : "",
       window: windowObj,
       revisions: revisions,
+      available_revisions: Array.isArray(latestResp && latestResp.available_revisions) ? latestResp.available_revisions : [],
       components: components,
       edges: edges,
       collision: deltaCollision,

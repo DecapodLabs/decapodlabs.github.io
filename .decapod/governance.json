@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0ab73422cb05bb644ddfae362ba68971839d7217",
+    "accepted_commit": "2f5d5187f5975eb24566936fb4329a3058ce570b",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,149 +31,41 @@
     }
   },
   "change": {
-    "id": "change_01M9FCDHCE08S5HAE1G4YGWSXJ",
-    "base_commit": "0ab73422cb05bb644ddfae362ba68971839d7217",
+    "id": "change_01M9G29NEKDPP3CH4DQTHSYFPX",
+    "base_commit": "2f5d5187f5975eb24566936fb4329a3058ce570b",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-site-v43-mineral": {
-      "statement": "Published 24-file portal bundle matches cloud-app-manifest.json digests under 20261210-darkmatter-v43-mineral from eb0a295ab869af4dd39d23b993abff31c3844bff with zero em-dashes, unsafe sinks, or confidentiality violations",
-      "falsifier": "Any digest mismatch, em-dash, unsafe DOM sink, confidentiality violation, or failing test in deno test tests/ or scripts/check-site.ts",
+    "claim-darkmatter-v44-superstructure": {
+      "statement": "All 25 published Cloud web artifacts in cloud-app-manifest.json match their exact SHA-256 digests built from validated Propodus 207d2de9432c8201a608bfde6078b897844b923a under asset_release 20261210-darkmatter-v44-superstructure with VERSION 4.4.0, darkmatter-cloud-parity.js loaded, zero unsafe DOM sinks or em-dashes, and zero commercial confidentiality violations.",
+      "falsifier": "Any manifest SHA-256 mismatch, missing admin/darkmatter-cloud-parity.js entry, wrong asset_release or VERSION, unsafe DOM sink, em-dash, confidentiality violation, or Deno provenance/check-site failure.",
       "status": "supported",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts && deno test --allow-read --allow-net=127.0.0.1 tests/"
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-site-v43-01",
-      "summary": "Update .decapod/managed/.manifest.json for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:3fbf8468194a7e7fe0269d351a3c236d1cdd69938145cdb79880dbff14c245af"
+      "id": "ckpt-site-v44-00-plan",
+      "summary": "Approve Darkmatter v4.4 Intelligence Superstructure publication plan and claim",
+      "input_digest": "sha256:49f6ccc3f06051ac11beff880902d002cb1b6c92a3bd591ee95e5dedaf5c0dc3",
+      "proof_refs": [
+        "cloud-app-manifest.json"
+      ]
     },
     {
-      "id": "ckpt-site-v43-02",
-      "summary": "Update .decapod/managed/specs/ARCHITECTURE.md for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:c0264917caf70fd929a65675a525c734a33f591fb1e1e1318b33034e5832f684"
-    },
-    {
-      "id": "ckpt-site-v43-03",
-      "summary": "Update .decapod/managed/specs/INTENT.md for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:d91769b2d889c5c5ce18a39315448e2c4908bcbf42355368a0e6799c94d20f2c"
-    },
-    {
-      "id": "ckpt-site-v43-04",
-      "summary": "Update .decapod/managed/specs/INTERFACES.md for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:f466450775b7dc9a7d53b8f106c0a91e533d9c7d1b2f9184931a483653949e3c"
-    },
-    {
-      "id": "ckpt-site-v43-05",
-      "summary": "Update .decapod/managed/specs/OPERATIONS.md for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:a45b322c060f5714be2fb4f464bee5cb39a3e42ade024431eabaac2e593e1623"
-    },
-    {
-      "id": "ckpt-site-v43-06",
-      "summary": "Update .decapod/managed/specs/README.md for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:ad993a64a81447c5057116b88f9e18fb0ed96b06700649796462210d8dfaa0c7"
-    },
-    {
-      "id": "ckpt-site-v43-07",
-      "summary": "Update .decapod/managed/specs/SECURITY.md for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:c6fd28a454a7fb06b787fcf8501c7718e0bdf18987905653bd3fea01d0e3ec99"
-    },
-    {
-      "id": "ckpt-site-v43-08",
-      "summary": "Update .decapod/managed/specs/SEMANTICS.md for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:0ce9e4ac522a5311aa2e0ccbdade65b71c039b93cb82466a2b1e06680bce6b6f"
-    },
-    {
-      "id": "ckpt-site-v43-09",
-      "summary": "Update .decapod/managed/specs/VALIDATION.md for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:c5c2a2c090f012520ca8327bc2cece0b4ee16acf3730219c54a02652020000b7"
-    },
-    {
-      "id": "ckpt-site-v43-10",
-      "summary": "Update 404.html for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:613c0956e5d545bf8ae272da93c5d31773d3bed6594fd97ac71debc55a940155"
-    },
-    {
-      "id": "ckpt-site-v43-11",
-      "summary": "Update admin/darkmatter-ui.css for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:99f6df1fe43c6665d3b8f336644e376887936ff2a6499ce3a4d684b2fb7204af"
-    },
-    {
-      "id": "ckpt-site-v43-12",
-      "summary": "Update admin/darkmatter-ui.js for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:0dd8b1bd1977cf042357b4a446de0868b78db774528e0d86e9cafd760bcaaa52"
-    },
-    {
-      "id": "ckpt-site-v43-13",
-      "summary": "Update admin/index.html for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:954f583f859d948cf74d8cfed9b081f6d4bd90063e4bfce05495c2b8d1023bd3"
-    },
-    {
-      "id": "ckpt-site-v43-14",
-      "summary": "Update cloud-app-manifest.json for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:49a6bc8104895aeb20caaf43eaa89ebc28e5aab742225cf09edd789879e491ba"
-    },
-    {
-      "id": "ckpt-site-v43-15",
-      "summary": "Update cloud-flow.js for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:35d33124b4afd02a33af8efd2d3cf27019edf4c39acb06ea9e3ce1594e8c2395"
-    },
-    {
-      "id": "ckpt-site-v43-16",
-      "summary": "Update cloud/admin/index.html for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:bc79fe1898cc51a2fee9284c72d2d9fac5b732e43561b46907bc9355c01f6e74"
-    },
-    {
-      "id": "ckpt-site-v43-17",
-      "summary": "Update cloud/index.html for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:8454127417b85b7a1f88ad361236dd2fd8b40d8760d78bfd11729559e70a8cd5"
-    },
-    {
-      "id": "ckpt-site-v43-18",
-      "summary": "Update darkmatter/index.html for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:5ef84783f72957855deab7ad3664fbeaf9eacebbb93f84d47d2a527ac3c6ca09"
-    },
-    {
-      "id": "ckpt-site-v43-19",
-      "summary": "Update metrics/index.html for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:915be9de6c771470529b487000da23917b774f63cd11c0dcb9489d154ac61669"
-    },
-    {
-      "id": "ckpt-site-v43-20",
-      "summary": "Update pricing.html for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:3ef15946975a61a7c3889c294ca8e08f743405db01bcb52e02b1e87413358d02"
-    },
-    {
-      "id": "ckpt-site-v43-21",
-      "summary": "Update pricing.js for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:9121f32f5306afbc9ce45acacd9971f9a2f02306a012b7bb92565df0eee8df51"
-    },
-    {
-      "id": "ckpt-site-v43-22",
-      "summary": "Update pricing/index.html for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:3c46e579a1996d4068dab1e9b80a9de6ac31dcd002428027900318c593c24f52"
-    },
-    {
-      "id": "ckpt-site-v43-23",
-      "summary": "Update signup/index.html for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:30a92a021e0319b28b4ca0d5b35225f8bfb819e53b172e8ab1407fa03c7aa7db"
-    },
-    {
-      "id": "ckpt-site-v43-24",
-      "summary": "Update tests/publication_provenance_test.ts for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:556df638e160574cb4381aa3290c447116f1a34f9050dc6d7e726fd06477433b"
-    },
-    {
-      "id": "ckpt-site-v43-spec-review",
-      "summary": "Record spec reviews for 20261210-darkmatter-v43-mineral",
-      "input_digest": "sha256:71f19e6ca7a671e1bd44d6ca450b852778f38d89df0c468df270066e51e9e556"
+      "id": "ckpt-site-v44-reviews",
+      "summary": "Record spec reviews for Darkmatter v4.4.0 publication (20261210-darkmatter-v44-superstructure)",
+      "input_digest": "sha256:8c953e111b265b304a5b8e8a8672e14661142296888b31d248909c78f0360a13",
+      "proof_refs": [
+        "tests/publication_provenance_test.ts"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ": {
+    "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -183,14 +75,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
+      "id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold (20261210-darkmatter-v43-mineral)",
-      "refined_intent": "Publish hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold (20261210-darkmatter-v43-mineral)",
+      "raw_intent": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
+      "refined_intent": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -203,155 +95,99 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the verified 24-file Darkmatter v4.3.0 Intrinsic Mineral Manifold Cloud web bundle built cleanly from eb0a295ab869af4dd39d23b993abff31c3844bff to decapodlabs.ai",
+      "intent": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
       "phases": [],
       "proof_hooks": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read --allow-net=127.0.0.1 tests/"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated for hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold bundle (20261210-darkmatter-v43-mineral)",
-          "reviewed_code_fingerprint": "cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a",
-          "reviewed_diff_fingerprint": "24d368038b7cd6eec20be255ad092194d5ddc7a83b242b1603bcb9ee4c502864",
-          "spec_material_hash": "b2f3718790885af5c1d749720e96ddfe0197ce9b63a597c21b56d9460cee2001"
+          "reason": "Updated architecture section for Darkmatter v4.4 Intelligence Superstructure 25-file Cloud bundle (20261210-darkmatter-v44-superstructure)",
+          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
+          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
+          "spec_material_hash": "e49ce2f8f9550979e48b4d37f948701e001410dd57cb11d9f59fdc0bc1abc52b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated for hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold bundle (20261210-darkmatter-v43-mineral)",
-          "reviewed_code_fingerprint": "cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a",
-          "reviewed_diff_fingerprint": "24d368038b7cd6eec20be255ad092194d5ddc7a83b242b1603bcb9ee4c502864",
-          "spec_material_hash": "43295d08655108b2831c1cd939133a21ec2bd50dec9cb4a46c0c551ff2a95308"
+          "reason": "Updated interfaces section for Darkmatter v4.4 Intelligence Superstructure 25-file Cloud bundle including admin/darkmatter-cloud-parity.js",
+          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
+          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
+          "spec_material_hash": "02b41ce2a653d95c5903761e028fd483ce31b27450e6c550c33b98fe8629ca6a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages publication pipeline unchanged; manifest and provenance checks verified",
-          "reviewed_code_fingerprint": "cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a",
-          "reviewed_diff_fingerprint": "24d368038b7cd6eec20be255ad092194d5ddc7a83b242b1603bcb9ee4c502864",
+          "reason": "Static GitHub Pages publication and release operations unchanged; attestation refreshed for 25-file bundle",
+          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
+          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
           "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Zero unsafe DOM sinks, zero em-dashes, and confidentiality gate verified by tests/publication_provenance_test.ts",
-          "reviewed_code_fingerprint": "cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a",
-          "reviewed_diff_fingerprint": "24d368038b7cd6eec20be255ad092194d5ddc7a83b242b1603bcb9ee4c502864",
+          "reason": "Commercial confidentiality gate and zero-unsafe-DOM-sink posture unchanged and verified across all 25 bundle assets and living specs",
+          "reviewed_code_fingerprint": "23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b",
+          "reviewed_diff_fingerprint": "d671955eb3ea2d9f91e2e8fa559c2726a3662612092248f72fb6dabd48928df1",
           "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold (20261210-darkmatter-v43-mineral)",
+      "title": "Publish hosted Darkmatter v4.4 Intelligence Superstructure (20261210-darkmatter-v44-superstructure)",
       "todo_ids": [
-        "fend_01m9fccxba22jawz"
+        "code_01m9g26s4rgpr3rv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796886637Z"
+      "updated_at": "1796909603Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:490b198112c60ad741f14560e1650c6ee5f7971752d03872bdfa5e4ca8b2170f",
-      "checks": [
-        {
-          "name": "deno-site-tests",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:5e315ff3e8befcff6f2de6450289ad09ac7cafdbe909d6387dd5caa2e6fd27c7",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
+            "intent_id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
+            "intent_id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M9FCDHGF6QKGN192DMX1R49G",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M9FCDHGF6QKGN192DMX1R49G": {
-            "evidence_only": true,
-            "id": "branch_01M9FCDHGF6QKGN192DMX1R49G",
-            "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "cloud-app-manifest.json",
-                  "admin/darkmatter-ui.js",
-                  "admin/darkmatter-ui.css",
-                  "darkmatter/index.html",
-                  "tests/publication_provenance_test.ts"
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "deno-site-tests"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
-      ],
-      "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
-      "modified_files": [
-        "admin/darkmatter-ui.css",
-        "admin/darkmatter-ui.js",
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/publication_provenance_test.ts"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9G29NEKDPP3CH4DQTHSYFPX",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9FCDHGF6QKGN192DMX1R49G",
+      "run_id": "branch_01M9G29NX3J9BS4ZCJE5ZQH1N9",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m9fccxba22jawz",
+      "task_id": "code_01m9g26s4rgpr3rv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
