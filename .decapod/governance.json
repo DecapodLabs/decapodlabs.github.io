@@ -110,6 +110,11 @@
       "id": "darkmatter-availability-spec-ARCHITECTURE",
       "summary": "Document the Darkmatter availability release in ARCHITECTURE",
       "input_digest": "sha256:efe4881bd6b021a3f4228c99b842fcef05b7c92e3740c776a6fa29f263967659"
+    },
+    {
+      "id": "darkmatter-availability-spec-INTERFACES",
+      "summary": "Document the Darkmatter availability release in INTERFACES",
+      "input_digest": "sha256:a20c02eb3973a4fd632a4c9d33e739d2589c9f36a148f702075f0d4846c60673"
     }
   ],
   "intents": {

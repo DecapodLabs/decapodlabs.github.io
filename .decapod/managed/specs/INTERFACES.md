@@ -354,3 +354,7 @@ The Metrics browser bundle shows the amount with its billing unit where the oper
 ## Unified hosted Darkmatter v4.2 browser publication interface
 
 The 24-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261210-darkmatter-v42-unified` across `/darkmatter/`, `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing/`, `/signup/`, `/metrics/`, and `/404.html`. `admin/darkmatter-ui.js` exports `VERSION = '4.2.0'`, `PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1'`, `buildRuntimeCapabilities`, `cloudSnapshotToScene`, `createSubjectRef`, and `mount`, preserving zero unsafe DOM sinks, zero em-dashes, and explicit `unavailable_in_hosted_cloud` boundaries.
+
+## Darkmatter inbox availability
+
+Darkmatter retains the existing public URLs, scoped account controls and refresh behavior. Partial decision observations carry a visible availability status.
