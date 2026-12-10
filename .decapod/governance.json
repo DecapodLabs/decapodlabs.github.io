@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ddbaba8245eaee5ef2663fcdd1cbf429069a97ed",
+    "accepted_commit": "0ab73422cb05bb644ddfae362ba68971839d7217",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,189 +31,46 @@
     }
   },
   "change": {
-    "id": "change_01M9F7D5DEMZEP84THCMTF9D45",
-    "base_commit": "ddbaba8245eaee5ef2663fcdd1cbf429069a97ed",
+    "id": "change_01M9FCDHCE08S5HAE1G4YGWSXJ",
+    "base_commit": "0ab73422cb05bb644ddfae362ba68971839d7217",
     "target_base": "origin/main"
   },
   "claims": {
-    "exact-darkmatter-availability-assets": {
-      "statement": "The website carries one exact, cache-versioned Darkmatter artifact set for this accepted release.",
-      "falsifier": "Any expected browser file, route reference or provenance digest differs from the verified source package.",
+    "claim-site-v43-mineral": {
+      "statement": "Published 24-file portal bundle matches cloud-app-manifest.json digests under 20261210-darkmatter-v43-mineral from eb0a295ab869af4dd39d23b993abff31c3844bff with zero em-dashes, unsafe sinks, or confidentiality violations",
+      "falsifier": "Any digest mismatch, em-dash, unsafe DOM sink, confidentiality violation, or failing test in deno test tests/ or scripts/check-site.ts",
       "status": "supported",
       "proof_refs": [
-        "Deno publication provenance and exact duplicate 24-file asset verification"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts && deno test --allow-read --allow-net=127.0.0.1 tests/"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "published-404_html",
-      "summary": "Publish the verified Darkmatter asset 404.html",
-      "input_digest": "sha256:120d41095428994dfd41f3eb487bbfb9d906df04d59066101a2ce65b3c72b09c"
-    },
-    {
-      "id": "published-admin_admin_js",
-      "summary": "Publish the verified Darkmatter asset admin/admin.js",
-      "input_digest": "sha256:71cfa84d7c1069bf063022f9baf190db3ad596a5caff83be44ed791823c4e0d1"
-    },
-    {
-      "id": "published-admin_index_html",
-      "summary": "Publish the verified Darkmatter asset admin/index.html",
-      "input_digest": "sha256:e6b7d4213589d896e05317ec6a89cd9280e136d12c5506ef7d140b1c49909fa9"
-    },
-    {
-      "id": "published-cloud-flow_js",
-      "summary": "Publish the verified Darkmatter asset cloud-flow.js",
-      "input_digest": "sha256:d9320ba1ba57162543ea4884b8695a29fe36458a53422c315c3e2917fe30557b"
-    },
-    {
-      "id": "published-cloud_admin_index_html",
-      "summary": "Publish the verified Darkmatter asset cloud/admin/index.html",
-      "input_digest": "sha256:1445e23aed97cdb5acaaf17280626879075b49fc946ef76f8327b0eb56c70f60"
-    },
-    {
-      "id": "published-cloud_index_html",
-      "summary": "Publish the verified Darkmatter asset cloud/index.html",
-      "input_digest": "sha256:f3f329f06509f6ad15c1bf3d3c7371bd85bc3d8111b29ab55dfbb04a7a7baeef"
-    },
-    {
-      "id": "published-darkmatter_index_html",
-      "summary": "Publish the verified Darkmatter asset darkmatter/index.html",
-      "input_digest": "sha256:1bfa61c6cc14bb7fbf093f76df31ff1c95eca6618859fc4f0c995069fa24c7fb"
-    },
-    {
-      "id": "published-metrics_index_html",
-      "summary": "Publish the verified Darkmatter asset metrics/index.html",
-      "input_digest": "sha256:63f13e17c51b7813270678e735b2569130314bcc80a50142ac42eb68caceb27f"
-    },
-    {
-      "id": "published-pricing_html",
-      "summary": "Publish the verified Darkmatter asset pricing.html",
-      "input_digest": "sha256:fc44ee398cda647429b02dbee599b85fb9c75ece3398dcda6a85d96a87a17b97"
-    },
-    {
-      "id": "published-pricing_js",
-      "summary": "Publish the verified Darkmatter asset pricing.js",
-      "input_digest": "sha256:c49247e86ce80a547ae16ca6ae4e6983f240838f48d6a5a4477a2c0be9481ba3"
-    },
-    {
-      "id": "published-pricing_index_html",
-      "summary": "Publish the verified Darkmatter asset pricing/index.html",
-      "input_digest": "sha256:20ac3f6ab1c64b292b64b5fb6e311df5df95574fade5a9ea03373f7ab129252b"
-    },
-    {
-      "id": "published-signup_index_html",
-      "summary": "Publish the verified Darkmatter asset signup/index.html",
-      "input_digest": "sha256:eebd93dc560d9a875179496b2473ee4b15a6f88a659445ae5425de3d01899e82"
-    },
-    {
-      "id": "published-cloud-app-manifest_json",
-      "summary": "Publish the verified Darkmatter asset cloud-app-manifest.json",
-      "input_digest": "sha256:d1def18eec9e15b46cd13b22afa6090cc02b4a0e4d0b65b1e83b4c7c1cbaf84d"
-    },
-    {
-      "id": "darkmatter-availability-provenance-test",
-      "summary": "Verify the Darkmatter availability release identity",
-      "input_digest": "sha256:482f29ed2160ebb73b185f62a82d1e0edb733fafaef84bc12ad5a3c4e49a6edd"
-    },
-    {
-      "id": "darkmatter-availability-spec-ARCHITECTURE",
-      "summary": "Document the Darkmatter availability release in ARCHITECTURE",
-      "input_digest": "sha256:efe4881bd6b021a3f4228c99b842fcef05b7c92e3740c776a6fa29f263967659"
-    },
-    {
-      "id": "darkmatter-availability-spec-INTERFACES",
-      "summary": "Document the Darkmatter availability release in INTERFACES",
-      "input_digest": "sha256:a20c02eb3973a4fd632a4c9d33e739d2589c9f36a148f702075f0d4846c60673"
-    },
-    {
-      "id": "darkmatter-availability-spec-VALIDATION",
-      "summary": "Document the Darkmatter availability release in VALIDATION",
-      "input_digest": "sha256:3f7514b51717838813824908b3861a4d8c698bce88dcf06a704dcf3d2748256f"
-    },
-    {
-      "id": "darkmatter-availability-projection-.manifest.json",
-      "summary": "Refresh publication evidence in .manifest.json",
-      "input_digest": "sha256:24ff9a990d5cbcc5b6efcdec514164cdf68ea97fb89c60d040bdd4f99d8d7d9b"
-    },
-    {
-      "id": "darkmatter-availability-projection-ARCHITECTURE.md",
-      "summary": "Refresh publication evidence in ARCHITECTURE.md",
-      "input_digest": "sha256:619619421e7ab349c75fc0874c69057f9d1dc8f1466ac0fc84d84d5e4803fd5d"
-    },
-    {
-      "id": "darkmatter-availability-projection-INTENT.md",
-      "summary": "Refresh publication evidence in INTENT.md",
-      "input_digest": "sha256:9c879b36202b901c19ab622cde2a7b8ef8d114e3711517591a83352a3a741330"
-    },
-    {
-      "id": "darkmatter-availability-projection-INTERFACES.md",
-      "summary": "Refresh publication evidence in INTERFACES.md",
-      "input_digest": "sha256:d5f04b12c740216c1e4b73dc86ce6bce43f732e23a883ab82b951653100b31de"
-    },
-    {
-      "id": "darkmatter-availability-projection-OPERATIONS.md",
-      "summary": "Refresh publication evidence in OPERATIONS.md",
-      "input_digest": "sha256:df1f865778d8e88ac943e1ff3f45c9f8eca394696595f49ca6d636f71f816533"
-    },
-    {
-      "id": "darkmatter-availability-projection-README.md",
-      "summary": "Refresh publication evidence in README.md",
-      "input_digest": "sha256:defc5aa9e8623173af2b4fb830d3910a3c68228f0b73513143851484dee48efb"
-    },
-    {
-      "id": "darkmatter-availability-projection-SECURITY.md",
-      "summary": "Refresh publication evidence in SECURITY.md",
-      "input_digest": "sha256:ef40935053fb81d4a9661f4ec574c19498ff8c1ed40c2bf3aee8b1051dcf13e4"
-    },
-    {
-      "id": "darkmatter-availability-projection-SEMANTICS.md",
-      "summary": "Refresh publication evidence in SEMANTICS.md",
-      "input_digest": "sha256:7a1e084c70a1cae001682f380795e3ffabf8069f97e2ab82901a923502bc9d3b"
-    },
-    {
-      "id": "darkmatter-availability-projection-VALIDATION.md",
-      "summary": "Refresh publication evidence in VALIDATION.md",
-      "input_digest": "sha256:b4ab74a973eff28d0b629633097da9872e78a6a0305d053988cae5726b8d149a"
-    },
-    {
-      "id": "darkmatter-availability-evidence",
-      "summary": "Record exact Darkmatter website publication evidence",
-      "input_digest": "sha256:e63083c87045b09493dede2adaf21927c4ad355a43f0deb00348d52184207057"
+      "id": "ckpt-site-v43-01",
+      "summary": "Update .decapod/managed/.manifest.json for 20261210-darkmatter-v43-mineral",
+      "input_digest": "sha256:3fbf8468194a7e7fe0269d351a3c236d1cdd69938145cdb79880dbff14c245af"
     }
   ],
   "intents": {
-    "intent:change_01M9F7D5DEMZEP84THCMTF9D45": {
+    "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs",
-        "404.html",
-        "admin",
-        "cloud",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "darkmatter",
-        "metrics",
-        "pricing",
-        "pricing.html",
-        "pricing.js",
-        "signup",
-        "tests/publication_provenance_test.ts"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9F7D5DEMZEP84THCMTF9D45",
+      "id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the verified Darkmatter availability bundle\n\nPublish the accepted browser package with a fresh cache identity and verify the first-party assets.",
-      "refined_intent": "Publish the verified Darkmatter availability bundle\n\nPublish the accepted browser package with a fresh cache identity and verify the first-party assets.",
+      "raw_intent": "Publish hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold (20261210-darkmatter-v43-mineral)",
+      "refined_intent": "Publish hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold (20261210-darkmatter-v43-mineral)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -226,112 +83,121 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Keep the existing Darkmatter surfaces and serve exactly the cache-versioned availability correction. Verify published bytes, route content and canonical provenance.",
+      "intent": "Publish the verified 24-file Darkmatter v4.3.0 Intrinsic Mineral Manifold Cloud web bundle built cleanly from eb0a295ab869af4dd39d23b993abff31c3844bff to decapodlabs.ai",
       "phases": [],
       "proof_hooks": [
-        "Verify the exact source package and website provenance, run the native gate, and independently check all 24 public files after the Pages deployment."
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --allow-read --allow-net=127.0.0.1 tests/"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document the accepted release and the distinction between returned data and inbox availability.",
-          "reviewed_code_fingerprint": "f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03",
-          "reviewed_diff_fingerprint": "940bb2c5e07780ebf0dd13a0e49284eab38fd5ae29a3b0e741397ae7f73e60b4",
-          "spec_material_hash": "aea31af7f3adb83ddb77e2ff149f669b9af3a3aa5aa44a54d507ea571a940260"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the accepted release and the distinction between returned data and inbox availability.",
-          "reviewed_code_fingerprint": "f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03",
-          "reviewed_diff_fingerprint": "940bb2c5e07780ebf0dd13a0e49284eab38fd5ae29a3b0e741397ae7f73e60b4",
-          "spec_material_hash": "a7e9aa436de62b595e076277642603c0916f54d8d3f9c396678a537562f5ddd7"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The published assets use the existing authentication, visibility and Pages delivery contract.",
-          "reviewed_code_fingerprint": "f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03",
-          "reviewed_diff_fingerprint": "940bb2c5e07780ebf0dd13a0e49284eab38fd5ae29a3b0e741397ae7f73e60b4",
-          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The published assets use the existing authentication, visibility and Pages delivery contract.",
-          "reviewed_code_fingerprint": "f85f3a0dd700379704c7e6526a99b255f81ae2b2597c41855a750ee366a86f03",
-          "reviewed_diff_fingerprint": "940bb2c5e07780ebf0dd13a0e49284eab38fd5ae29a3b0e741397ae7f73e60b4",
-          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the verified Darkmatter availability bundle",
+      "title": "Publish hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold (20261210-darkmatter-v43-mineral)",
       "todo_ids": [
-        "code_01m9f7cnj3e4hxq4"
+        "fend_01m9fccxba22jawz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796881212Z"
+      "updated_at": "1796886553Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:02f26a2eec1ee4342e3fa706072709f5e5764e7d282c1df8bb9deca4df36e2f0",
-      "checks": [],
+      "artifact_hash": "sha256:490b198112c60ad741f14560e1650c6ee5f7971752d03872bdfa5e4ca8b2170f",
+      "checks": [
+        {
+          "name": "deno-site-tests",
+          "status": "passed"
+        },
+        {
+          "name": "static-source",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9F7D5DEMZEP84THCMTF9D45",
+            "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9F7D5DEMZEP84THCMTF9D45",
+            "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9FCDHGF6QKGN192DMX1R49G",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9FCDHGF6QKGN192DMX1R49G": {
+            "evidence_only": true,
+            "id": "branch_01M9FCDHGF6QKGN192DMX1R49G",
+            "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  "cloud-app-manifest.json",
+                  "admin/darkmatter-ui.js",
+                  "admin/darkmatter-ui.css",
+                  "darkmatter/index.html",
+                  "tests/publication_provenance_test.ts"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "deno-site-tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9F7D5DEMZEP84THCMTF9D45",
-      "modified_files": [],
+      "inspected_files": [
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
+      ],
+      "intent_id": "intent:change_01M9FCDHCE08S5HAE1G4YGWSXJ",
+      "modified_files": [
+        "admin/darkmatter-ui.css",
+        "admin/darkmatter-ui.js",
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "tests/publication_provenance_test.ts"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs",
-        "404.html",
-        "admin",
-        "cloud",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "darkmatter",
-        "metrics",
-        "pricing",
-        "pricing.html",
-        "pricing.js",
-        "signup",
-        "tests/publication_provenance_test.ts"
+        "root"
       ],
-      "run_id": "branch_01M9F7D5GQB9V5F1MMNYD92TXJ",
+      "run_id": "branch_01M9FCDHGF6QKGN192DMX1R49G",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9f7cnj3e4hxq4",
+      "task_id": "fend_01m9fccxba22jawz",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
