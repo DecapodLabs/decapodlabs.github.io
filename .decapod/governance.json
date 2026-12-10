@@ -135,6 +135,11 @@
       "id": "darkmatter-availability-projection-INTENT.md",
       "summary": "Refresh publication evidence in INTENT.md",
       "input_digest": "sha256:9c879b36202b901c19ab622cde2a7b8ef8d114e3711517591a83352a3a741330"
+    },
+    {
+      "id": "darkmatter-availability-projection-INTERFACES.md",
+      "summary": "Refresh publication evidence in INTERFACES.md",
+      "input_digest": "sha256:d5f04b12c740216c1e4b73dc86ce6bce43f732e23a883ab82b951653100b31de"
     }
   ],
   "intents": {
