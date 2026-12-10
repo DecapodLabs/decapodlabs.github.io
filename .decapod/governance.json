@@ -165,6 +165,11 @@
       "id": "ckpt-site-v43-24",
       "summary": "Update tests/publication_provenance_test.ts for 20261210-darkmatter-v43-mineral",
       "input_digest": "sha256:556df638e160574cb4381aa3290c447116f1a34f9050dc6d7e726fd06477433b"
+    },
+    {
+      "id": "ckpt-site-v43-spec-review",
+      "summary": "Record spec reviews for 20261210-darkmatter-v43-mineral",
+      "input_digest": "sha256:71f19e6ca7a671e1bd44d6ca450b852778f38d89df0c468df270066e51e9e556"
     }
   ],
   "intents": {
@@ -205,6 +210,40 @@
         "deno test --allow-read --allow-net=127.0.0.1 tests/"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated for hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold bundle (20261210-darkmatter-v43-mineral)",
+          "reviewed_code_fingerprint": "cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a",
+          "reviewed_diff_fingerprint": "24d368038b7cd6eec20be255ad092194d5ddc7a83b242b1603bcb9ee4c502864",
+          "spec_material_hash": "b2f3718790885af5c1d749720e96ddfe0197ce9b63a597c21b56d9460cee2001"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated for hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold bundle (20261210-darkmatter-v43-mineral)",
+          "reviewed_code_fingerprint": "cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a",
+          "reviewed_diff_fingerprint": "24d368038b7cd6eec20be255ad092194d5ddc7a83b242b1603bcb9ee4c502864",
+          "spec_material_hash": "43295d08655108b2831c1cd939133a21ec2bd50dec9cb4a46c0c551ff2a95308"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Static GitHub Pages publication pipeline unchanged; manifest and provenance checks verified",
+          "reviewed_code_fingerprint": "cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a",
+          "reviewed_diff_fingerprint": "24d368038b7cd6eec20be255ad092194d5ddc7a83b242b1603bcb9ee4c502864",
+          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Zero unsafe DOM sinks, zero em-dashes, and confidentiality gate verified by tests/publication_provenance_test.ts",
+          "reviewed_code_fingerprint": "cb45c73971e8abf4190be032659e1da2085f890b50303d14e5dc31a4710de74a",
+          "reviewed_diff_fingerprint": "24d368038b7cd6eec20be255ad092194d5ddc7a83b242b1603bcb9ee4c502864",
+          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish hosted Darkmatter v4.3.0 Intrinsic Mineral Manifold (20261210-darkmatter-v43-mineral)",
@@ -213,7 +252,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796886553Z"
+      "updated_at": "1796886637Z"
     },
     "trajectory": {
       "active_boundaries": [
