@@ -95,6 +95,11 @@
       "id": "published-signup_index_html",
       "summary": "Publish the verified Darkmatter asset signup/index.html",
       "input_digest": "sha256:eebd93dc560d9a875179496b2473ee4b15a6f88a659445ae5425de3d01899e82"
+    },
+    {
+      "id": "published-cloud-app-manifest_json",
+      "summary": "Publish the verified Darkmatter asset cloud-app-manifest.json",
+      "input_digest": "sha256:d1def18eec9e15b46cd13b22afa6090cc02b4a0e4d0b65b1e83b4c7c1cbaf84d"
     }
   ],
   "intents": {
