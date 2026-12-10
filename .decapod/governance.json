@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "563e40fed3a85e399eba076380eb69dae9eaabae",
+    "accepted_commit": "fdafe59ec95d51d9ebbaf5e8e6dbdd8280005303",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,14 +31,14 @@
     }
   },
   "change": {
-    "id": "publish-darkmatter-v40",
-    "base_commit": "563e40fed3a85e399eba076380eb69dae9eaabae",
+    "id": "change_01M9EWT4WDAJBB7J3YNPT0XXTR",
+    "base_commit": "fdafe59ec95d51d9ebbaf5e8e6dbdd8280005303",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-site-dm-v40": {
-      "statement": "All 24 published Cloud web assets in decapodlabs.github.io match the propodus@6680f3a6 cloud-app-manifest.json (20261208-darkmatter-v40) byte-for-byte with Darkmatter VERSION=4.0.0 and zero confidentiality or em-dash violations.",
-      "falsifier": "Any SHA-256 digest mismatch, scripts/check-site.ts or tests/ failure, verify-cloud-web-publication failure, or decapod validate failure.",
+    "claim:publish-darkmatter-v42-unified": {
+      "statement": "All 24 Cloud web assets and cloud-app-manifest.json match DecapodLabs/propodus@e9d2c114308de2e7096c635b70cbbad93b56f71d under 20261210-darkmatter-v42-unified with zero confidentiality leaks, zero unsafe DOM sinks, and zero U+2014 em-dashes.",
+      "falsifier": "Any SHA-256 mismatch, check-site failure, confidentiality violation, or publication_provenance_test failure.",
       "status": "supported",
       "proof_refs": [
         "cloud-app-manifest.json",
@@ -48,35 +48,30 @@
   },
   "checkpoints": [
     {
-      "id": "site-dm-v40-ui-js",
-      "summary": "feat(cloud-web): publish Darkmatter v4.0.0 admin/darkmatter-ui.js",
-      "input_digest": "sha256:4f2edc52548805bf8a579fe4a2663a050418bbc99b78a0030d42cf8fbc92e760"
-    },
-    {
-      "id": "site-dm-v40-spec-reviews",
-      "summary": "Record explicit living spec reviews for Darkmatter v4.0.0 publication",
-      "input_digest": "sha256:55d431d92c4ec3dca5ef98a844e58f2cf5267af88ce4ecf50ac4d5f04bf6df39"
+      "id": "pages-cp-01",
+      "summary": "Publish Darkmatter v4.2 bundle update in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:f4ad2b9fc9d299918c6b6b41f79388d2bd038de708ebe6490d053e34786c3418"
     }
   ],
   "intents": {
-    "intent:dm-v40-site-publish": {
+    "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Zero root checkout mutations; strict byte-for-byte manifest parity; zero #434 violations; no --admin merge"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "admin,darkmatter,cloud,pricing,signup,metrics,404.html,cloud-flow.js,cloud-app-manifest.json,tests,.decapod/managed/specs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:dm-v40-site-publish",
+      "id": "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Darkmatter v4.0.0 Cloud web bundle to DecapodLabs/decapodlabs.github.io",
-      "refined_intent": "Copy 24 verified artifacts and cloud-app-manifest.json from cloud-web-v40-dist, update provenance tests and living specs, commit one-file-per-commit with Decapod checkpoints, validate, and open PR",
+      "raw_intent": "Publish unified Darkmatter v4.2 Cloud web bundle (20261210-darkmatter-v42-unified)",
+      "refined_intent": "Publish unified Darkmatter v4.2 Cloud web bundle (20261210-darkmatter-v42-unified)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -89,156 +84,100 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the 24-file SHA-256-verified Darkmatter v4.0.0 Cloud web bundle built cleanly from propodus@6680f3a6 under distinct cache identity 20261208-darkmatter-v40 while preserving commercial confidentiality, zero em-dashes, and all existing marketing and trust pages.",
+      "intent": "Publish the 24-file SHA-256-verified Darkmatter v4.2.0 Cloud web bundle built from DecapodLabs/propodus@e9d2c114308de2e7096c635b70cbbad93b56f71d to decapodlabs.ai.",
       "phases": [],
       "proof_hooks": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read --allow-net tests/",
-        "decapod validate"
+        "decapod validate",
+        "deno test --allow-read --allow-net tests/"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated static publication architecture for Darkmatter v4.0.0 (20261208-darkmatter-v40, 24 SHA-256-verified files).",
-          "reviewed_code_fingerprint": "1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2",
-          "reviewed_diff_fingerprint": "1eb4d31d18450a7ec6de77ba54e6675404a7118e9f729ba9cb0f2a838d7c237b",
-          "spec_material_hash": "f15519c4c4bef8fbc6f08b8a0842153bb981828c502b7baccad467db73a45d21"
+          "reason": "Updated ARCHITECTURE.md for Darkmatter v4.2 WebGL2 engine, Hosted Contextual Amnion, and verified manifest digests",
+          "reviewed_code_fingerprint": "c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493",
+          "reviewed_diff_fingerprint": "b5e9edb1b9e8311d202632bb1b4d3dcdff9d52d7920f9bbddeef88eb65b72e06",
+          "spec_material_hash": "104f1c1b97bf808df3e6c1fb693cdb1d30c2f4369727ed2e745cc8d3993c5e1a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated /darkmatter/, /admin/, /cloud/admin/, and /cloud-app-manifest.json contracts for Darkmatter v4.0.0 and cache identity 20261208-darkmatter-v40.",
-          "reviewed_code_fingerprint": "1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2",
-          "reviewed_diff_fingerprint": "1eb4d31d18450a7ec6de77ba54e6675404a7118e9f729ba9cb0f2a838d7c237b",
-          "spec_material_hash": "139a4760837f33413bb47627e5f34ac55264c468e2ecacd099de230e9b9ea310"
+          "reason": "Updated INTERFACES.md for 20261210-darkmatter-v42-unified 24-file manifest and darkmatter.presentation.v1 exports",
+          "reviewed_code_fingerprint": "c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493",
+          "reviewed_diff_fingerprint": "b5e9edb1b9e8311d202632bb1b4d3dcdff9d52d7920f9bbddeef88eb65b72e06",
+          "spec_material_hash": "51ed582c4c6d7b9bdf417bf75556d1eed4bcb6128cca5a5af5b3ae214b2c1b7c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed against Darkmatter v4.0.0 publication; static GitHub Pages serving and digest provenance workflow unchanged.",
-          "reviewed_code_fingerprint": "1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2",
-          "reviewed_diff_fingerprint": "1eb4d31d18450a7ec6de77ba54e6675404a7118e9f729ba9cb0f2a838d7c237b",
+          "reason": "Reviewed OPERATIONS.md: Pages deployment and manifest publication procedure unchanged",
+          "reviewed_code_fingerprint": "c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493",
+          "reviewed_diff_fingerprint": "b5e9edb1b9e8311d202632bb1b4d3dcdff9d52d7920f9bbddeef88eb65b72e06",
           "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed against Darkmatter v4.0.0 publication; zero unsafe DOM sinks, zero localStorage/serviceWorker, zero em-dashes, and commercial confidentiality verified by Deno tests.",
-          "reviewed_code_fingerprint": "1c762f367f219f0edee20dabe9b5745f798f67f6f5deef57f04c01f7a2d96dc2",
-          "reviewed_diff_fingerprint": "1eb4d31d18450a7ec6de77ba54e6675404a7118e9f729ba9cb0f2a838d7c237b",
+          "reason": "Reviewed SECURITY.md: static site security, zero-tracker, zero-unsafe-sink, and confidentiality invariants preserved",
+          "reviewed_code_fingerprint": "c2288f8692cc551e2481156c94f89a11190c029f5abdec59ab31eb74cf673493",
+          "reviewed_diff_fingerprint": "b5e9edb1b9e8311d202632bb1b4d3dcdff9d52d7920f9bbddeef88eb65b72e06",
           "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Darkmatter v4.0.0 Cloud web bundle (20261208-darkmatter-v40)",
+      "title": "Publish unified Darkmatter v4.2 Cloud web bundle (20261210-darkmatter-v42-unified)",
       "todo_ids": [
-        "fend_01m9abd69eh5kpcv"
+        "fend_01m9ewsj314banyg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796719228Z"
+      "updated_at": "1796870152Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Zero root checkout mutations; strict byte-for-byte manifest parity; zero #434 violations; no --admin merge"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3a090ec61a5a3c0ed6ee47de2dea37cd774f9c7dbd162414fc4c4545739afb2c",
-      "checks": [
-        {
-          "name": "deno-check-site",
-          "status": "passed"
-        },
-        {
-          "name": "deno-tests",
-          "status": "passed"
-        },
-        {
-          "name": "verify-cloud-web-publication",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:6f31c2c7e70989ed97cebdc8248aa0eb2287bb650a41a9117db0db093df403f9",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:dm-v40-site-publish",
+            "intent_id": "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:dm-v40-site-publish",
+            "intent_id": "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:dm-v40-site-publish",
-            "event_id": "event:4",
-            "intent_id": "intent:dm-v40-site-publish",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "dm-v40-site-publish": {
-            "evidence_only": true,
-            "id": "dm-v40-site-publish",
-            "intent_id": "intent:dm-v40-site-publish",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "admin/darkmatter-ui.js",
-                  "admin/darkmatter-ui.css",
-                  "darkmatter/index.html",
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts"
-                ],
-                "proof_refs": [
-                  "deno-check-site",
-                  "deno-tests",
-                  "verify-cloud-web-publication"
-                ],
-                "scope": [
-                  "admin,darkmatter,cloud,pricing,signup,metrics,404.html,cloud-flow.js,cloud-app-manifest.json,tests,.decapod/managed/specs"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
+      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
-      ],
-      "intent_id": "intent:dm-v40-site-publish",
-      "modified_files": [
-        "admin/darkmatter-ui.css",
-        "admin/darkmatter-ui.js",
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/publication_provenance_test.ts"
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9EWT4WDAJBB7J3YNPT0XXTR",
+      "modified_files": [],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "admin,darkmatter,cloud,pricing,signup,metrics,404.html,cloud-flow.js,cloud-app-manifest.json,tests,.decapod/managed/specs"
+        "root"
       ],
-      "run_id": "dm-v40-site-publish",
+      "run_id": "branch_01M9EWT507HHQ4YB1GQ5S8XTE2",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m9abd69eh5kpcv",
+      "task_id": "fend_01m9ewsj314banyg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
