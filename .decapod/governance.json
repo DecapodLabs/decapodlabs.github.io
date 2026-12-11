@@ -72,6 +72,16 @@
         "tests/native_runtime_assurance_187_test.ts",
         "tests/publication_provenance_test.ts"
       ]
+    },
+    {
+      "id": "ckpt-site-187-reconcile-reviews",
+      "summary": "Record post-merge spec reviews and verification trajectory against origin/main (817046c) for #187",
+      "input_digest": "sha256:336d6dfdb15f14a8fb883b802f8b1ecc22a13c99a8457e34e31f1ff8d1c33e4d",
+      "proof_refs": [
+        "scripts/check-site.ts",
+        "tests/native_runtime_assurance_187_test.ts",
+        "tests/publication_provenance_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -115,34 +125,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Materially updated ARCHITECTURE.md to document #187 homepage packaging/host execution reconciliation, decapod.html #native-runtime-matrix and #storage-and-readback surfaces, v0.183.0/Dactyl v0.26.0/Pincher v0.3.1 qualification boundaries, and mobile-safe code-wrapping styles.",
-          "reviewed_code_fingerprint": "3b91eacc16b3f13c4df508c00f8a7b583ec646763a6004f954646e22f664b691",
-          "reviewed_diff_fingerprint": "bb66b7d1311f51c2cf463300957f5465dd0849029708d5ddb069cc58e26cac45",
-          "spec_material_hash": "5ca6babea7210d65463c83308fab4b41ead0fc561c76ece4fd307a0cd339eb4d"
+          "reason": "Preserved #187 native-runtime, reference-host, and storage/readback assurance architecture alongside merged origin/main (817046c: PR #200 Darkmatter v4.5.0 + PR #197 #132) and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
+          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
+          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Materially updated INTERFACES.md to document #187 public anchors (#native-runtime-matrix, #storage-and-readback), v0.183.0 doc links across decapod.html/trust/index.html/proof.html, and reconciled llms.txt disclosures.",
-          "reviewed_code_fingerprint": "3b91eacc16b3f13c4df508c00f8a7b583ec646763a6004f954646e22f664b691",
-          "reviewed_diff_fingerprint": "bb66b7d1311f51c2cf463300957f5465dd0849029708d5ddb069cc58e26cac45",
-          "spec_material_hash": "45b39f337156973cc14963e8dad2d79c62405145e6a26c4aa7e89e788af3602e"
+          "reason": "Preserved #187 homepage, decapod.html, trust/index.html, proof.html, and llms.txt assurance interfaces alongside merged origin/main (817046c) and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
+          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
+          "spec_material_hash": "3a4428989f160a5afa248f53eeabee76cd42e198e8c6c4e2675d649343cbf6d7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment workflow, GitHub Pages hosting topology, media renderer pipeline, or operational procedure changed; only machine-generated codebase attestation refreshed by specs.refresh.",
-          "reviewed_code_fingerprint": "3b91eacc16b3f13c4df508c00f8a7b583ec646763a6004f954646e22f664b691",
-          "reviewed_diff_fingerprint": "bb66b7d1311f51c2cf463300957f5465dd0849029708d5ddb069cc58e26cac45",
-          "spec_material_hash": "718980b9aa01cb5ca718869275756faa3ac460210f888496b8d6d0ebe372dabc"
+          "reason": "Only codebase attestation fingerprint refreshed after merging origin/main (817046c); #187 makes no deployment, workflow, or operational surface changes.",
+          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
+          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
+          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authentication, egress boundary, Trust Contract v1.0.2 guarantee, or security enforcement mechanism was weakened or altered; static presentation only synced doc links to released Decapod v0.183.0 and passed all trust, privacy, and commercial confidentiality tests.",
-          "reviewed_code_fingerprint": "3b91eacc16b3f13c4df508c00f8a7b583ec646763a6004f954646e22f664b691",
-          "reviewed_diff_fingerprint": "bb66b7d1311f51c2cf463300957f5465dd0849029708d5ddb069cc58e26cac45",
-          "spec_material_hash": "a06b7ec4d2a404861baf47c6c3566944185660908ae54245dcc83eb104d49446"
+          "reason": "Only codebase attestation fingerprint refreshed after merging origin/main (817046c); #187 updates static assurance prose and verification links with no runtime, auth, or security-boundary implementation changes.",
+          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
+          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
+          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
         }
       ],
       "state": "APPROVED",
@@ -153,16 +163,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796924189Z"
+      "updated_at": "1796986181Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:27bbcf21d8471ae71ea2248d01d799368840960dddcabcb32d0ea581390c942d",
+      "artifact_hash": "sha256:0faafe86dcfa312a23eaf51058ef581bb6e145b561c571153c7f8586a81b724d",
       "checks": [
         {
           "name": "deno-tests-16-of-16",
+          "status": "passed"
+        },
+        {
+          "name": "deno-tests-17-of-17",
           "status": "passed"
         },
         {
@@ -206,10 +220,17 @@
             "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9GFJC5AGBT14X44ARJ1NRXJ": {
@@ -268,6 +289,22 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Merged origin/main (817046c, PR #200 Darkmatter v4.5.0 Superstructure 39-file bundle + PR #197 #132 evolving context) cleanly into #187 branch preserving 100% of Cloud/Darkmatter and #132 content; scripts/check-site.ts and deno test tests/ passed 17/17."
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "deno-tests-17-of-17"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -280,6 +317,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Merged origin/main (817046c, PR #200 Darkmatter v4.5.0 Superstructure 39-file bundle + PR #197 #132 evolving context) cleanly into #187 branch preserving 100% of Cloud/Darkmatter and #132 content; scripts/check-site.ts and deno test tests/ passed 17/17.",
         "Verified Decapod v0.183.0 release assets, docs/security-assurance-matrix.md, docs/datastore-v2/logical_contract_v1.json, Pincher v0.3.1 release and #14 closure, open issue states for #2214/#2121/#2145/#875/#880/#2235/#2277/#2239 and accountable-agentic-execution#20, and live v0.183.0 decapod observe validation-plan/timeline/pr-manifest and decapod action matrix outputs.",
         "scripts/check-site.ts passed (documents=4, local_assets=71, fragment_links=16, javascript_compiled=true); deno test passed 16/16 including native_runtime_assurance_187_test.ts, zero em-dashes, commercial confidentiality across site+specs, and trust contract v1.0.2; headless Chrome verified 1440x900 desktop and 390x844 mobile with 0 console errors and clean code wrapping."
       ],
