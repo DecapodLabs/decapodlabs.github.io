@@ -1,5 +1,12 @@
 # Intent
 
+## Cross-Task Evolving Context Explanation & Verified CLI/RPC Example (`#132`)
+
+Explain Decapod's cross-task evolving Context Graph directly inside the existing Decapod product page (`decapod.html#evolving-context`, `styles.css?v=20261210-evolving-context`, `llms.txt`) using a live-verified three-agent workflow executed against released `Decapod v0.183.0` while leaving all Pricing, Signup, Admin, Darkmatter, Metrics, and `cloud-app-manifest.json` surfaces untouched:
+- **Sole Agent Entrypoint (`Decapod CLI / RPC`):** Teach visitors that coding agents publish source-bound observations, search active guidance, supersede refuted entries, and inspect provenance exclusively through `decapod` CLI and `decapod rpc`. Never present a separate graph console, vector store, raw SQLite query recipe, direct storage transport call, or alternate onboarding flow as a supported user path.
+- **Verified Three-Agent Local Walkthrough (`local verified`, `Decapod v0.183.0`):** Demonstrate Agent A recording a source-bound entry (`decapod data knowledge add --id K_RETRY_CEILING_V1 ...`), Agent B retrieving it from a separate isolated task worktree and superseding it after refutation (`--on-conflict supersede --supersedes K_RETRY_CEILING_V1`), and Agent C receiving only applicable active guidance (`K_RETRY_CEILING_V2`) via `decapod data knowledge search` while `decapod data knowledge show --id K_RETRY_CEILING_V1` preserves immutable `"status": "superseded"` history.
+- **Explicit Authority & Qualification Boundaries:** Answer clearly what is shared vs. isolated, what happens on contradiction, and why an advisory graph relationship never equals commit-bound proof (`decapod validate`). Distinguish provisional/advisory knowledge (`data knowledge`, policy-gated `data federation`), accepted decisions (`decapod decide`), required obligations (`decapod obligation`), and observed proof, citing the released `v0.183.0` logical engineering-state contract (`docs/datastore-v2/logical_contract_v1.json`, `inventory_digest: sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a`) and `dactyl-db v0.26.0`, and explicitly marking cross-machine hosted Cloud context as `not demonstrated` / `planned`.
+
 ## Darkmatter v4.0.0 Publication at `/darkmatter/` (`20261208-darkmatter-v40`, `propodus@6680f3a6`)
 
 Publish the updated 24-file `20261208-darkmatter-v40` Cloud Web bundle built cleanly from `DecapodLabs/propodus@6680f3a6053dbaa51a8911674d55a7ebea6593bf` (`source_clean: true`, `24/24` SHA-256 verified, zero U+2014 em-dashes, commercial confidentiality gate verified):
@@ -228,7 +235,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1d317ac2a028b320888a16da434b86295e8be2184462a6902204767bf7810a33`
+- Repository signal fingerprint: `d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

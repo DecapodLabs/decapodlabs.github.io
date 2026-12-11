@@ -25,7 +25,7 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261203-products-ia">
+<link rel="stylesheet" href="/styles.css?v=20261210-evolving-context">
 <script src="/main.js?v=20261130-shared-film-player" defer></script>
 <script type="application/ld+json">
 {
@@ -161,7 +161,8 @@
       <nav class="decapod-jump-nav" aria-label="Decapod sections">
         <a class="decapod-jump-pill" href="#thesis">01 · Thesis</a>
         <a class="decapod-jump-pill" href="#proof">02 · Proof &amp; Evaluation</a>
-        <a class="decapod-jump-pill" href="#research">03 · Research &amp; Essays</a>
+        <a class="decapod-jump-pill" href="#evolving-context">03 · Evolving Context</a>
+        <a class="decapod-jump-pill" href="#research">04 · Research &amp; Essays</a>
         <a class="decapod-jump-pill" href="/#quickstart">Install Locally →</a>
         <a class="decapod-jump-pill" href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a>
       </nav>
@@ -544,10 +545,205 @@
       </div>
     </section>
 
+    <section class="decapod-section" id="evolving-context" aria-labelledby="evolvingContextHeading">
+      <div class="section-head">
+        <div>
+          <p class="kicker">03 · CROSS-TASK EVOLVING CONTEXT</p>
+          <h2 id="evolvingContextHeading">Isolated tasks.<br><span>Shared, source-bound memory.</span></h2>
+        </div>
+        <p>Decapod stores repository-scoped engineering context as a relational, graph-shaped index inside the repository's own local store (<code>.decapod/data/decapod.db</code>). It is not a vector database, a hosted graph SaaS, an agent orchestrator, or a replacement for Git and living specifications. Agents interact with it strictly through <code>decapod</code> CLI and <code>decapod rpc</code>.</p>
+      </div>
+
+      <div class="decapod-note-box">
+        <strong>Sole agent entrypoint:</strong> Coding agents publish observations, retrieve scoped context, supersede outdated notes, and inspect provenance exclusively through documented <code>decapod</code> CLI and <code>decapod rpc</code> operations. No separate graph console, raw SQLite query recipe, direct storage transport call, or alternate agent onboarding flow is a supported user path.
+      </div>
+
+      <div class="context-flow-diagram" role="region" aria-label="Cross-task evolving context flow">
+        <div class="context-flow-node">
+          <span class="context-flow-step">Task A · Isolated Worktree</span>
+          <h4>Agent A records a finding</h4>
+          <p>Claims task custody in its own Git worktree and records a source-bound note via <code>decapod data knowledge add</code>.</p>
+        </div>
+        <span class="context-flow-arrow" aria-hidden="true">→</span>
+        <div class="context-flow-node">
+          <span class="context-flow-step">Task B · Separate Worktree</span>
+          <h4>Agent B retrieves &amp; refutes</h4>
+          <p>Finds the active note via <code>decapod data knowledge search</code>; later evidence refutes it and supersedes it with <code>--on-conflict supersede</code>.</p>
+        </div>
+        <span class="context-flow-arrow" aria-hidden="true">→</span>
+        <div class="context-flow-node is-active-guidance">
+          <span class="context-flow-step">Task C · Next Worktree</span>
+          <h4>Agent C gets corrected guidance</h4>
+          <p>Ordinary search returns only the active superseding note while the superseded record stays inspectable by ID.</p>
+        </div>
+        <span class="context-flow-arrow" aria-hidden="true">→</span>
+        <div class="context-flow-node is-proof-gate">
+          <span class="context-flow-step">Validation Boundary</span>
+          <h4>Proof stays commit-bound</h4>
+          <p>Knowledge and graph edges remain advisory; only <code>decapod validate</code> against the exact candidate commit proves readiness.</p>
+        </div>
+      </div>
+
+      <div class="decapod-subblock" id="evolving-context-example">
+        <h3 id="evolvingExampleHeading">Verified three-agent CLI walkthrough (Decapod v0.183.0)</h3>
+        <p>Every command and output below was executed directly against released <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a> across three isolated task worktrees in one local repository (<code>repo.backend = "local"</code>). <span class="context-status-badge is-local-verified">local verified</span></p>
+        <ol class="decapod-proof-arc">
+          <li class="decapod-proof-arc-step">
+            <span class="decapod-step-badge">Agent A · Record</span>
+            <div>
+              <h4>Discover an invariant in an isolated worktree <span class="context-status-badge is-local-verified">local verified</span></h4>
+              <p>While auditing retry behavior on its own claimed task and isolated branch, Agent A records a provisional, source-bound observation tied to <code>file:src/rate_limit.rs#L1</code>:</p>
+              <pre class="context-cli-pre"><code>decapod data knowledge add \
+  --id K_RETRY_CEILING_V1 --kind knowledge \
+  --title "Retry ceiling bounded at 3 attempts" \
+  --text "Observed MAX_RETRIES = 3 in src/rate_limit.rs during initial task audit." \
+  --provenance "file:src/rate_limit.rs#L1" --merge-key "retry:policy"
+# =&gt; Knowledge entry K_RETRY_CEILING_V1: K_RETRY_CEILING_V1 (action: inserted)</code></pre>
+            </div>
+          </li>
+          <li class="decapod-proof-arc-step">
+            <span class="decapod-step-badge">Agent B · Orient &amp; Supersede</span>
+            <div>
+              <h4>Retrieve the note on another task, then refute and supersede it <span class="context-status-badge is-local-verified">local verified</span></h4>
+              <p>Working on a separate webhook task in a second isolated worktree inside the same repository, Agent B runs <code>decapod infer orientation</code> and <code>decapod data knowledge search --query "retry"</code>, receiving <code>K_RETRY_CEILING_V1</code> (<code>"status": "active"</code>) with its source provenance. After an idempotency review refutes blind retries for writes, Agent B supersedes the entry without deleting history:</p>
+              <pre class="context-cli-pre"><code>decapod data knowledge add \
+  --id K_RETRY_CEILING_V2 --kind knowledge \
+  --title "Non-idempotent writes must not auto-retry on 503" \
+  --text "Idempotency audit refuted blind 3x retries for writes; gate retries by explicit idempotency key." \
+  --provenance "file:src/rate_limit.rs#L1" --merge-key "retry:policy" \
+  --on-conflict supersede --supersedes K_RETRY_CEILING_V1
+# =&gt; Knowledge entry K_RETRY_CEILING_V2: K_RETRY_CEILING_V2 (action: superseded)</code></pre>
+            </div>
+          </li>
+          <li class="decapod-proof-arc-step is-outcome">
+            <span class="decapod-step-badge">Agent C · Corrected Context</span>
+            <div>
+              <h4>Receive only applicable active guidance while preserving history <span class="context-status-badge is-local-verified">local verified</span></h4>
+              <p>Starting a third isolated task for batch writes, Agent C queries repository context via <code>decapod data knowledge search --query "retry"</code> and receives only <code>K_RETRY_CEILING_V2</code> (<code>"status": "active"</code>, <code>"supersedes_id": "K_RETRY_CEILING_V1"</code>). Auditing provenance via <code>decapod data knowledge show --id K_RETRY_CEILING_V1</code> still returns the original immutable record explicitly marked <code>"status": "superseded"</code>, and <code>decapod observe context-provenance --format json</code> exposes read-only consultation provenance without elevating advisory entries into proof.</p>
+              <pre class="context-cli-pre"><code>decapod data knowledge search --query "retry"
+# =&gt; [{"id":"K_RETRY_CEILING_V2","status":"active","supersedes_id":"K_RETRY_CEILING_V1",...}]
+
+decapod data knowledge show --id K_RETRY_CEILING_V1
+# =&gt; {"id":"K_RETRY_CEILING_V1","status":"superseded","provenance":"file:src/rate_limit.rs#L1",...}</code></pre>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="decapod-subblock" id="evolving-context-boundaries">
+        <h3 id="evolvingBoundariesHeading">Four boundaries every visitor should verify</h3>
+        <div class="context-qa-grid">
+          <article class="decapod-qa-card">
+            <h4>What is shared across tasks</h4>
+            <p>Repository-scoped, source-bound knowledge entries, typed supersession chains, accepted architecture decisions, and obligation relationships inside the authorized repository's governed state.</p>
+          </article>
+          <article class="decapod-qa-card">
+            <h4>What stays strictly isolated</h4>
+            <p>Active task claims, exclusive authoring leases, Git worktrees, uncommitted workspace edits, and session credentials. Reading a shared note never grants write permission or task custody in another worktree.</p>
+          </article>
+          <article class="decapod-qa-card">
+            <h4>What happens on contradiction</h4>
+            <p>Superseded or disputed notes transition status explicitly (<code>active</code> to <code>superseded</code>) and link via <code>supersedes_id</code>. Ordinary queries return only active applicable guidance while historical rows remain inspectable by ID.</p>
+          </article>
+          <article class="decapod-qa-card">
+            <h4>Why a graph relationship is not proof</h4>
+            <p>An advisory link records what an agent observed or cited; it never proves code compiles, tests pass, or a merge is safe. Only commit-bound <code>decapod validate</code> receipts and verified proof gates establish completion.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="decapod-subblock" id="evolving-context-authority">
+        <h3 id="evolvingAuthorityHeading">Advisory observations vs. decisions, obligations, and proof</h3>
+        <p>Decapod's release-bound <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json">logical engineering-state contract</a> (<code>docs/datastore-v2/logical_contract_v1.json</code>, <code>inventory_digest: sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a</code>, 23 typed directed multigraph relationships across 5 canonical paths) keeps advisory context distinct from authoritative commitments and proof:</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">State Class</th>
+                <th scope="col">Released CLI / RPC Surface</th>
+                <th scope="col">Relationship Basis</th>
+                <th scope="col">Authority Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Provisional &amp; advisory knowledge</strong></td>
+                <td><code>decapod data knowledge add|search|show|promote</code>, policy-gated <code>decapod data federation</code></td>
+                <td><code>advisory_link</code></td>
+                <td>Reusable guidance only. Federation mutations require verified trust and configured approval for supersession. Never confers task custody or proof.</td>
+              </tr>
+              <tr>
+                <td><strong>Accepted architectural decision</strong></td>
+                <td><code>decapod decide</code> (<code>data knowledge add --kind decision</code> is refused in favor of <code>decide record</code>)</td>
+                <td><code>explicit_fk</code> / <code>recorded_assertion</code></td>
+                <td>Captures deliberate project choices linked to decision sessions. Revoked or superseded decisions never confer current authorization.</td>
+              </tr>
+              <tr>
+                <td><strong>Required obligation &amp; dependency</strong></td>
+                <td><code>decapod obligation add|list|get|verify|complete|validate-graph</code></td>
+                <td><code>validated_ref</code></td>
+                <td>Expresses required deliverables and acyclic dependency checks tied to repository intent and commit roots.</td>
+              </tr>
+              <tr>
+                <td><strong>Observed effect &amp; commit-bound proof</strong></td>
+                <td><code>decapod validate</code>, read-only <code>decapod observe context-provenance|timeline|supervisory</code></td>
+                <td><code>witnessed_effect</code> / <code>explicit_fk</code></td>
+                <td>Authoritative readiness requires exact candidate SHA, policy revision, and passed proof gates. Stale caches and advisory edges fail closed.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="decapod-subblock" id="evolving-context-scope">
+        <h3 id="evolvingScopeHeading">Backend scope &amp; current qualification status</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Capability Surface</th>
+                <th scope="col">Status</th>
+                <th scope="col">Observed Scope &amp; Explicit Boundary</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Local cross-task knowledge &amp; supersession</strong> (<code>repo.backend = "local"</code>)</td>
+                <td><span class="context-status-badge is-local-verified">local verified</span></td>
+                <td>Verified on released <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a> with local SQLite (<code>.decapod/data/decapod.db</code>). Permits same-repository local agents across isolated worktrees and works offline with no account.</td>
+              </tr>
+              <tr>
+                <td><strong>Typed logical inventory &amp; read-only context provenance</strong> (<code>observe.*</code>)</td>
+                <td><span class="context-status-badge is-local-verified">local verified</span></td>
+                <td>Local runtime catalog verified in <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json">v0.183.0 <code>logical_contract_v1.json</code></a> (<code>local_support: implemented_operational</code>; <code>cloud_support: specified_pending_hosted_parity</code>). No separate graph database or vector store is introduced.</td>
+              </tr>
+              <tr>
+                <td><strong>Portable snapshot &amp; relation transport</strong> (<code>dactyl-db</code>)</td>
+                <td><span class="context-status-badge is-local-verified">local verified</span> <span class="context-status-badge is-not-demonstrated">not demonstrated</span></td>
+                <td><a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.26.0"><code>dactyl-db v0.26.0</code></a> is released with read-only atomic snapshot coherence and portable error classification. End-to-end Decapod consumer release integration (<a href="https://github.com/DecapodLabs/decapod/pull/2338">PR #2338</a>) and live hosted Cloud round-trips are not yet demonstrated.</td>
+              </tr>
+              <tr>
+                <td><strong>Shared cross-machine Cloud context</strong> (<code>repo.backend = "cloud"</code>)</td>
+                <td><span class="context-status-badge is-not-demonstrated">not demonstrated</span> <span class="context-status-badge is-planned">planned</span></td>
+                <td>Requires an authorized repository, supported hosted operations, and independent live hosted acceptance. Never implies automatic local-to-cloud synchronization, cross-customer discovery, or public sharing of private repository artifacts.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="decapod-pill-links">
+          <a href="https://decapodlabs.ai/decapod/">Decapod Documentation</a>
+          <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0 Release</a>
+          <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json">Logical Engineering-State Contract (v0.183.0)</a>
+          <a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.26.0">Dactyl v0.26.0 Release</a>
+          <a href="/trust/">Trust &amp; Privacy Boundaries</a>
+        </p>
+      </div>
+    </section>
+
     <section class="decapod-section" id="research" aria-labelledby="researchHeading">
       <div class="section-head">
         <div>
-          <p class="kicker">03 · RESEARCH &amp; WRITINGS</p>
+          <p class="kicker">04 · RESEARCH &amp; WRITINGS</p>
           <h2 id="researchHeading">Papers, essays, and <span>empirical notes.</span></h2>
         </div>
         <p>Foundational writing and empirical studies from Decapod Labs on agentic metacognition, Accountable Agentic Execution, and verifiable autonomous software engineering.</p>

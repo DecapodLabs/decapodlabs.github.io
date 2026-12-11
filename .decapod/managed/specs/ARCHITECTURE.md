@@ -1,5 +1,11 @@
 # Architecture
 
+## Cross-Task Evolving Context Presentation (`decapod.html#evolving-context`, `#132`)
+
+`decapod.html#evolving-context` (styled by `styles.css?v=20261210-evolving-context`) extends the existing static Decapod product page with a purely static editorial and technical walkthrough between `#proof` and `#research` without introducing any operational graph explorer, frontend application, runtime backend, or changes to `cloud-app-manifest.json` routes:
+- **Static Editorial & Flow Architecture (`.context-flow-diagram`, `.context-qa-grid`, `.context-cli-pre`, `.context-status-badge`):** Renders a responsive 4-step context-evolution diagram (desktop grid collapsing to single-column vertical flow at `max-width: 820px`), a verified 3-agent `Decapod v0.183.0` CLI/RPC walkthrough using `.decapod-proof-arc`, four comprehension boundary cards (shared vs. isolated, contradiction/supersession, non-proof graph edges), an engineering-state authority table, and a backend qualification table carrying explicit `local verified`, `not demonstrated`, and `planned` status badges.
+- **Repository-Owned Relational Index & Strict Entrypoint Framing:** Describes `.decapod/data/decapod.db` as a relational, graph-shaped index over governed history linked to the released `v0.183.0` `docs/datastore-v2/logical_contract_v1.json` contract (`23` typed directed multigraph relationships across `5` canonical paths, `specified_pending_hosted_parity` for read-side Cloud observation) and `dactyl-db v0.26.0`, while keeping all agent access strictly on `decapod` CLI / `decapod rpc` and preserving Decapod's mdBook source boundary in `DecapodLabs/decapod`.
+
 ## Darkmatter v4.0.0 & `/darkmatter/` Static Publication (`20261208-darkmatter-v40`, `propodus@6680f3a6`)
 
 `cloud-app-manifest.json` pins 24 SHA-256-verified static assets exported verbatim from clean `DecapodLabs/propodus@6680f3a6053dbaa51a8911674d55a7ebea6593bf` (`asset_release: "20261208-darkmatter-v40"`, `source_clean: true`), upgrading `admin/darkmatter-ui.js` (`VERSION = '4.0.0'`) and `admin/darkmatter-ui.css` to the Darkmatter v4.0.0 spatial Manifold and calm Horizon design system while stamping the `20261208-darkmatter-v40` cache identity across `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `cloud-flow.js`, `pricing.js`, `cloud/index.html`, `pricing.html`, `pricing/index.html`, `signup/index.html`, `metrics/index.html`, and `404.html`. All authentication, billing, and repository authorization remain strictly server-side, with local-only Go Pro and Amnion controls suppressed in hosted read-only Cloud mode.
@@ -206,7 +212,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1d317ac2a028b320888a16da434b86295e8be2184462a6902204767bf7810a33`
+- Repository signal fingerprint: `d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

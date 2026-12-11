@@ -409,3 +409,57 @@ Deno.test('The homepage Thesis link opens four responsive founder essays in orde
   assert(/window\.location\.hash === "#thesis"\) window\.location\.replace\("\/decapod\.html#thesis"\)/.test(home), 'legacy homepage fragment reaches the product section');
   assert(product.includes('id="accountable-agentic-execution"'), 'the peer research paper remains available');
 });
+
+Deno.test('Decapod page explains cross-task evolving context with verified CLI/RPC boundaries (#132)', async () => {
+  const [product, css, llms] = await Promise.all(
+    ['decapod.html', 'styles.css', 'llms.txt'].map((path) => Deno.readTextFile(path)),
+  );
+  const section = product.match(/<section\b[^>]*\bid="evolving-context"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert(section, 'decapod.html has an #evolving-context section');
+  assert(product.includes('href="#evolving-context"'), 'decapod.html jump nav links to #evolving-context');
+
+  // Verified Decapod v0.183.0 CLI/RPC commands and 3-agent supersession walkthrough
+  for (const snippet of [
+    'decapod data knowledge add',
+    '--on-conflict supersede --supersedes K_RETRY_CEILING_V1',
+    'decapod data knowledge search --query "retry"',
+    'decapod data knowledge show --id K_RETRY_CEILING_V1',
+    'decapod infer orientation',
+    'decapod observe context-provenance --format json',
+    'decapod decide',
+    'decapod obligation',
+    'decapod validate',
+    'Agent A',
+    'Agent B',
+    'Agent C',
+    'docs/datastore-v2/logical_contract_v1.json',
+    'sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a',
+    'dactyl-db v0.26.0',
+  ]) {
+    assert(section!.includes(snippet), `#evolving-context must include verified snippet: ${snippet}`);
+  }
+
+  // Honest qualification badges and four visitor comprehension boundaries
+  for (const marker of [
+    'is-local-verified">local verified',
+    'is-not-demonstrated">not demonstrated',
+    'is-planned">planned',
+    'What is shared across tasks',
+    'What stays strictly isolated',
+    'What happens on contradiction',
+    'Why a graph relationship is not proof',
+    'Sole agent entrypoint:',
+  ]) {
+    assert(section!.includes(marker), `#evolving-context must include boundary marker: ${marker}`);
+  }
+
+  // Negative controls: no false hosted-verified claim, no raw SQL usage recipe, no private endpoint leakage
+  assert(!/hosted verified/i.test(section!), '#evolving-context must not falsely assert hosted verified Cloud context parity');
+  assert(!/\bsqlite3\s+|SELECT\s+\*\s+FROM\b/i.test(section!), '#evolving-context must not publish raw SQLite/SQL usage recipes');
+  assert(!/\bpropodus\b/i.test(section!), '#evolving-context must keep private hosted implementation names out of public copy');
+
+  // Responsive layout rules and llms.txt index
+  assert(/\.context-flow-diagram\s*\{/.test(css) && /\.context-qa-grid\s*\{/.test(css), 'styles.css defines evolving context layout rules');
+  assert(/@media\s*\(max-width:\s*820px\)[\s\S]*\.context-flow-diagram\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(css), 'evolving context flow stacks cleanly on mobile');
+  assert(llms.includes('https://decapodlabs.ai/decapod.html#evolving-context'), 'llms.txt indexes #evolving-context');
+});

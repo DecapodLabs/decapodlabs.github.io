@@ -1,5 +1,10 @@
 # Interfaces
 
+## Cross-Task Evolving Context Public Surfaces (`#132`)
+
+- **`GET /decapod.html#evolving-context` (`decapod.html`, `styles.css?v=20261210-evolving-context`)**: Preserves all existing product anchors (`#thesis`, `#proof`, `#proofs`, `#causal-story`, `#evaluation-method`, `#case-study`, `#recorded-run`, `#stale-probes`, `#security-assurance`, `#assurance`, `#research`, `#accountable-agentic-execution`, `#tecr`, `#writings`), adds jump-nav pill `<a class="decapod-jump-pill" href="#evolving-context">03 · Evolving Context</a>` (renumbering `#research` to `04 · Research & Essays`), and publishes `#evolving-context`, `#evolving-context-example`, `#evolving-context-boundaries`, `#evolving-context-authority`, and `#evolving-context-scope` with documented `Decapod v0.183.0` CLI/RPC commands (`decapod data knowledge add|search|show`, `decapod data federation`, `decapod decide`, `decapod obligation`, `decapod infer orientation`, `decapod observe context-provenance`, `decapod validate`), explicit status badges (`local verified`, `not demonstrated`, `planned`), and canonical release/documentation links.
+- **`GET /llms.txt`**: Indexes `[Cross-task evolving context](https://decapodlabs.ai/decapod.html#evolving-context)` and `[Logical engineering-state contract (v0.183.0)](https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json)` with accurate `local verified` vs. `not demonstrated` / `planned` hosted Cloud qualification boundaries.
+
 ## Darkmatter v4.0.0 Publication Interfaces (`20261208-darkmatter-v40`, `propodus@6680f3a6`)
 
 - **`GET /darkmatter/` (`darkmatter/index.html`), `GET /admin/` (`admin/index.html`), `GET /cloud/admin/` (`cloud/admin/index.html`)**: Byte-identical Darkmatter `4.0.0` Cloud entry loading `/admin/darkmatter-ui.css?v=20261208-darkmatter-v40` and `/admin/darkmatter-ui.js?v=20261208-darkmatter-v40` (`const VERSION = '4.0.0'`, classic frozen UMD `window.Darkmatter` exposing `mount`, `VERSION`, `normalizeSnapshot`, `classifyRepoPosture`). Preserves unified Sign-in and Sign-up + Pay onboarding, local vs paid setup pane, `/darkmatter/` PKCE callback return via `/admin/`, Cloud Horizon fan-out (`__horizon__`), zero-seat selector guards, and suppressed local-only controls.
@@ -264,7 +269,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1d317ac2a028b320888a16da434b86295e8be2184462a6902204767bf7810a33`
+- Repository signal fingerprint: `d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

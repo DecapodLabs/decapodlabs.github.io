@@ -1,5 +1,11 @@
 # Validation
 
+## Cross-Task Evolving Context Verification (`#132`)
+
+- **Live CLI Ground-Truth Verification (`Decapod v0.183.0`):** Executed the three-agent (`agent-a`, `agent-b`, `agent-c`) isolated-worktree walkthrough directly against released `Decapod v0.183.0` in a disposable local repository, verifying `decapod data knowledge add` (`action: inserted`), `decapod data knowledge search`, `--on-conflict supersede --supersedes` (`action: superseded`), `decapod data knowledge show` preserving `"status": "superseded"`, `decapod decide` separation (`data knowledge add --kind decision` refused), `decapod data federation` trust/approval policy gates, and read-only `decapod observe context-provenance --format json`.
+- **Static Source, Provenance, Confidentiality & Negative-Control Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/` (`14/14` passing), including `'Decapod page explains cross-task evolving context with verified CLI/RPC boundaries (#132)'` asserting all verified CLI snippets, explicit `local verified` / `not demonstrated` / `planned` badges, four visitor comprehension boundaries, responsive `@media (max-width: 820px)` rules, `llms.txt` indexing, zero false `hosted verified` claims, zero raw SQLite/SQL usage recipes, zero em-dashes, and zero commercial confidentiality violations.
+- **Governed Qualification:** Refresh projections via `decapod rpc --op specs.refresh`, commit every changed file independently with matching `Decapod-Checkpoint` trailers, record all 4 canonical `decapod govern plan review-spec` entries, verify `decapod govern artifacts verify-checkpoints --base-branch origin/main`, and pass plain `decapod validate` on the exact committed candidate against `origin/main` before opening the PR.
+
 ## Top-Navigation `Darkmatter` Button Verification (`code_01m94ts23gwhjgxj`)
 
 - **Static Source & Provenance Checks:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts` (`8/8` passing, verifying 24-file `cloud-app-manifest.json` SHA-256 provenance, zero U+2014 em-dashes, commercial confidentiality gate, and `/trust/index.html` disclosures).
@@ -225,7 +231,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1d317ac2a028b320888a16da434b86295e8be2184462a6902204767bf7810a33`
+- Repository signal fingerprint: `d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
