@@ -104,6 +104,9 @@ Deno.test('Site footers link cleanly to /trust/index.html across all pages', asy
     'signup/index.html',
     'clack/index.html',
     'tecr.html',
+    'darkmatter/index.html',
+    'cloud/index.html',
+    'cloud/admin/index.html',
     'admin/index.html',
     'trust/index.html',
   ]) {

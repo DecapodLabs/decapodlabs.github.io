@@ -3,114 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff9f0">
+<meta name="theme-color" content="#0b0d11">
+<meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261210-darkmatter-v44-superstructure">
-<meta name="description" content="Decapod Cloud is the shared engineering plane for teams and coding agents. Sign in with GitHub to connect your repositories, manage contributors, and synchronize living specifications with commit-bound proof.">
-<link rel="canonical" href="https://decapodlabs.ai/cloud/">
+<meta name="decapod-asset-release" content="20261211-darkmatter-v450-superstructure">
+<meta name="description" content="Darkmatter is the canonical Decapod Cloud application for source-free repository architecture and team governance provenance.">
+<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261210-darkmatter-v44-superstructure">
-<link rel="stylesheet" href="/pricing.css?v=20261210-darkmatter-v44-superstructure">
-<script src="/cloud-flow.js?v=20261210-darkmatter-v44-superstructure" defer></script>
-<script src="/pricing.js?v=20261210-darkmatter-v44-superstructure" defer></script>
-<title>Decapod Cloud · Decapod Labs</title>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261211-darkmatter-v450-superstructure">
+<link rel="stylesheet" href="/pricing.css?v=20261211-darkmatter-v450-superstructure">
+<script src="/cloud-flow.js?v=20261211-darkmatter-v450-superstructure" defer></script>
+<script src="/shared/legacy-handoff.js?v=20261211-darkmatter-v450-superstructure" defer></script>
+<script src="/pricing.js?v=20261211-darkmatter-v450-superstructure" defer></script>
+<title>Darkmatter · Decapod Labs</title>
 </head>
-<body class="ds-body pricing-page">
-<a class="ds-skip" href="#main">Skip to content</a>
-
-<header class="ds-app-header">
-  <div class="ds-app-header-inner">
-    <div class="ds-header-left">
-      <a href="/" class="ds-brand" aria-label="Decapod Labs home">
-        <img class="ds-brand-mark" src="/assets/mascot.png" alt="" width="24" height="24">
-        <span>Decapod Labs</span>
-      </a>
-      <span class="ds-header-sep" aria-hidden="true">/</span>
-      <nav class="ds-header-nav" aria-label="Primary navigation">
-        <a class="ds-nav-link" href="/index.html#architecture">Architecture</a>
-        <a class="ds-nav-link" href="/index.html#features">Features</a>
-        <a class="ds-nav-link" href="/products.html">Products</a>
-        <a class="ds-nav-link" href="https://decapodlabs.ai/docs/">Docs</a>
-        <a class="ds-nav-link" href="/cloud/index.html" aria-current="page">Decapod Cloud</a>
-      </nav>
+<body class="ds-body legacy-handoff-page" data-theme="dark" data-decapod-legacy-handoff="true" style="background:#0b0d11;color:#e6eaf2">
+<main id="main" class="ds-main" style="min-height:100vh;display:grid;place-items:center;padding:32px 20px">
+  <section class="ds-card" style="max-width:420px;width:100%;text-align:center;background:#12161f;border-color:rgba(255,255,255,0.1);color:#e6eaf2">
+    <h1 class="ds-title" style="font-size:22px;margin-bottom:8px;color:#f8fafc">Darkmatter</h1>
+    <p class="ds-copy" style="margin-bottom:20px;color:#9aa4b2">Opening Darkmatter on Decapod Cloud.</p>
+    <a class="ds-btn ds-btn-primary" id="legacy-handoff-link" href="/darkmatter/index.html">Continue to Darkmatter</a>
+    <div style="margin-top:20px;display:flex;justify-content:center;gap:16px;font-size:12px">
+      <a href="https://decapodlabs.ai/docs/" style="color:#9aa4b2">Docs</a>
+      <a href="/trust/index.html" style="color:#9aa4b2">Trust &amp; Privacy</a>
     </div>
-    <div class="ds-header-right">
-      <div class="ds-header-actions">
-        <a class="ds-btn ds-btn-secondary ds-btn-sm" href="/darkmatter/index.html">Darkmatter</a>
-      </div>
-    </div>
-  </div>
-</header>
-
-<main id="main" class="ds-main">
-  <div class="ds-container cloud-entry-shell">
-
-    <div class="ds-banner" id="pricing-repo-banner" role="status" hidden>
-      <div>
-        <strong id="pricing-repo-slug"></strong>
-        <span id="pricing-repo-note" style="margin-left:8px"></span>
-      </div>
-    </div>
-
-    <section class="cloud-hero-card ds-card" aria-labelledby="cloud-hero-heading">
-      <div class="cloud-hero-inner">
-        <p class="ds-eyebrow">Decapod Cloud</p>
-        <h1 class="cloud-hero-title" id="cloud-hero-heading">The shared engineering plane for teams and coding agents.</h1>
-        <p class="cloud-hero-lead">Connect your GitHub repositories to coordinate engineers and autonomous coding agents with durable intent, explicit task leases, living specifications, and commit-bound proof.</p>
-
-        <div class="cloud-hero-actions">
-          <button type="button" class="ds-btn ds-btn-accent ds-btn-lg" id="cloud-pay-cta" disabled>Sign in with GitHub <span aria-hidden="true">→</span></button>
-          <button type="button" class="ds-btn ds-btn-secondary ds-btn-lg" id="cloud-setup-cta" disabled>Connect repositories</button>
-        </div>
-
-        <p class="ds-hint cloud-hero-status" id="pricing-availability-note" role="status">Connecting to Decapod Cloud…</p>
-        <p class="cloud-hero-footnote">Verify your repositories after sign-in to review organization capacity and activate your workspace. Existing teams open <a class="ds-link-btn" href="/darkmatter/index.html">Darkmatter</a> directly.</p>
-      </div>
-    </section>
-
-    <section class="cloud-capabilities-grid" aria-label="Decapod Cloud platform capabilities">
-      <article class="ds-card capability-card">
-        <h3>Workstreams &amp; task custody</h3>
-        <p>Coordinate parallel coding agents and engineers with repository-native task claims, explicit leases, and shared execution history across every checkout.</p>
-      </article>
-      <article class="ds-card capability-card">
-        <h3>Living specifications &amp; proof</h3>
-        <p>Keep product intent, architecture, and interface contracts synchronized with source and backed by commit-bound validation receipts before merge.</p>
-      </article>
-      <article class="ds-card capability-card">
-        <h3>Repository control</h3>
-        <p>Manage GitHub repository enrollment, contributor access, and agent onboarding from one calm console while coding agents and worktrees run freely.</p>
-      </article>
-    </section>
-
-    <aside class="ds-card local-strip-card" aria-labelledby="local-heading">
-      <div class="local-strip-copy">
-        <span class="local-kicker">Open source CLI</span>
-        <h2 class="ds-section-title" id="local-heading">Decapod Local</h2>
-        <p class="local-copy">Run the local-first governance kernel inside any Git repository with no account required.</p>
-      </div>
-      <div class="local-strip-actions">
-        <code class="ds-mono local-cmd">decapod init</code>
-        <a class="ds-link-btn" href="https://decapodlabs.ai/docs/">Documentation ↗</a>
-      </div>
-    </aside>
-
-  </div>
+  </section>
 </main>
-
-<footer class="ds-footer">
-  <div class="ds-footer-inner">
-    <span>© 2026 Decapod Labs</span>
-    <div class="ds-footer-links">
-      <a href="/products.html">Products</a>
-      <a href="https://decapodlabs.ai/docs/">Docs</a>
-      <a href="/cloud/index.html">Decapod Cloud</a>
-      <a href="/darkmatter/index.html">Darkmatter</a>
-      <a href="/trust/index.html">Trust &amp; Privacy</a>
-      <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </div>
-  </div>
-</footer>
 </body>
 </html>

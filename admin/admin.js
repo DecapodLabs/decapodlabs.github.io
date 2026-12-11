@@ -11,6 +11,222 @@
   var TAB_NAMES = ["darkmatter", "preferences", "overview", "repositories", "people", "billing", "usage", "settings"];
   var USAGE_STALE_SECONDS = 900;
 
+  var LIFECYCLE_STATES = Object.freeze([
+    "unresolved_identity",
+    "unauthenticated",
+    "resolving_context",
+    "enrollment_needed",
+    "ready",
+    "denied_or_revoked",
+    "recoverable_unavailable"
+  ]);
+
+  function mapBootStateToLifecycleState(bootState) {
+    if (bootState === "unauthenticated_preview" || bootState === "unauthenticated") return "unauthenticated";
+    if (bootState === "resolving_repo_context" || bootState === "resolving_context") return "resolving_context";
+    if (bootState === "enrollment_needed") return "enrollment_needed";
+    if (bootState === "ready") return "ready";
+    if (bootState === "denied_revoked" || bootState === "denied_or_revoked" || bootState === "identity_stepup") return "denied_or_revoked";
+    if (bootState === "recoverable_unavailable") return "recoverable_unavailable";
+    return "unresolved_identity";
+  }
+
+  function createObservationPipeline() {
+    var scopeEpoch = 0;
+    var requestSeq = 0;
+    var frozen = false;
+    var inFlight = new Map();
+    var cacheStore = new Map();
+    var latestDigestByKey = new Map();
+    var latestSeqByKey = new Map();
+    var stats = {
+      coalescedReadCount: 0,
+      deduplicatedObservationCount: 0,
+      staleFencedCount: 0,
+      duplicateReadCount: 0
+    };
+    var connection = {
+      status: "live",
+      consecutiveFailures: 0,
+      retryAfterMs: 0,
+      lastVerifiedAt: null,
+      lastErrorCode: null
+    };
+
+    function computeDigest(val) {
+      if (!val || typeof val !== "object") return String(val || "");
+      var src = val.source && typeof val.source === "object" ? val.source : {};
+      var sum = val.summary && typeof val.summary === "object" ? val.summary : {};
+      var tasksLen = Array.isArray(val.tasks) ? val.tasks.length : 0;
+      var eventsLen = Array.isArray(val.events) ? val.events.length : 0;
+      var compsLen = Array.isArray(val.components) ? val.components.length : 0;
+      var edgesLen = Array.isArray(val.edges) ? val.edges.length : 0;
+      var revsLen = Array.isArray(val.revisions) ? val.revisions.length : 0;
+      return [
+        String(src.repository || val.repository || ""),
+        String(src.watermark || ""),
+        String(val.commit_sha || val.selected_rev || ""),
+        String(val.tree_sha || ""),
+        String(tasksLen),
+        String(eventsLen),
+        String(Number(sum.tasks_done || 0)),
+        String(Number(sum.tasks_verified_done || 0)),
+        String(Number(sum.active_agents || 0)),
+        String(compsLen),
+        String(edgesLen),
+        String(revsLen)
+      ].join("|");
+    }
+
+    function makeKey(orgId, repoId, kind, rev) {
+      return [String(orgId || ""), String(repoId || ""), String(kind || "snapshot"), String(rev || "latest")].join(":");
+    }
+
+    function execute(params, fetcher) {
+      var p = params || {};
+      var key = makeKey(p.orgId, p.repoId, p.kind, p.rev);
+      var myEpoch = scopeEpoch;
+      if (frozen && p.forceRefresh !== true && cacheStore.has(key)) {
+        stats.deduplicatedObservationCount += 1;
+        return Promise.resolve({
+          data: cacheStore.get(key),
+          deduplicated: true,
+          frozen: true,
+          stale: false
+        });
+      }
+      if (p.bypassCoalesce !== true && inFlight.has(key)) {
+        stats.coalescedReadCount += 1;
+        return inFlight.get(key);
+      }
+      var mySeq = ++requestSeq;
+      latestSeqByKey.set(key, mySeq);
+      var rawPromise;
+      try {
+        rawPromise = Promise.resolve(fetcher());
+      } catch (syncErr) {
+        rawPromise = Promise.reject(syncErr);
+      }
+      var promise = rawPromise
+        .then(function (data) {
+          if (myEpoch !== scopeEpoch) {
+            stats.staleFencedCount += 1;
+            return { data: null, stale: true, deduplicated: false, fencedReason: "scope_epoch_changed" };
+          }
+          if ((latestSeqByKey.get(key) || 0) > mySeq) {
+            stats.staleFencedCount += 1;
+            return {
+              data: cacheStore.has(key) ? cacheStore.get(key) : null,
+              stale: true,
+              deduplicated: false,
+              fencedReason: "superseded_by_newer_request"
+            };
+          }
+          connection.status = "live";
+          connection.consecutiveFailures = 0;
+          connection.retryAfterMs = 0;
+          connection.lastErrorCode = null;
+          connection.lastVerifiedAt = new Date().toISOString();
+          var digest = computeDigest(data);
+          var prevDigest = latestDigestByKey.get(key);
+          if (prevDigest && prevDigest === digest && cacheStore.has(key)) {
+            stats.deduplicatedObservationCount += 1;
+            return { data: cacheStore.get(key), stale: false, deduplicated: true, digest: digest };
+          }
+          latestDigestByKey.set(key, digest);
+          cacheStore.set(key, data);
+          return { data: data, stale: false, deduplicated: false, digest: digest };
+        })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") throw err;
+          var status = err && typeof err.status === "number" ? err.status : 0;
+          if (status === 401 || status === 403) {
+            purgeAll("auth_revoked");
+          } else if (myEpoch === scopeEpoch) {
+            connection.consecutiveFailures += 1;
+            var retrySec = err && Number.isFinite(err.retryAfterSec) ? Number(err.retryAfterSec) : 0;
+            var backoffMs = Math.min(30000, 1000 * Math.pow(2, Math.min(5, connection.consecutiveFailures - 1)));
+            connection.retryAfterMs = Math.max(backoffMs, retrySec * 1000);
+            connection.status = "reconnecting";
+            connection.lastErrorCode = String((err && (err.code || err.message)) || "transient_unavailable");
+          }
+          throw err;
+        })
+        .finally(function () {
+          if (inFlight.get(key) === promise) {
+            inFlight.delete(key);
+          }
+        });
+      if (p.bypassCoalesce !== true) {
+        inFlight.set(key, promise);
+      }
+      return promise;
+    }
+
+    function purgeRepo(repoId) {
+      var target = ":" + String(repoId || "") + ":";
+      var removed = 0;
+      cacheStore.forEach(function (_v, k) {
+        if (k.indexOf(target) !== -1) {
+          cacheStore.delete(k);
+          removed += 1;
+        }
+      });
+      latestDigestByKey.forEach(function (_v, k) {
+        if (k.indexOf(target) !== -1) latestDigestByKey.delete(k);
+      });
+      latestSeqByKey.forEach(function (_v, k) {
+        if (k.indexOf(target) !== -1) latestSeqByKey.set(k, ++requestSeq);
+      });
+      inFlight.forEach(function (_v, k) {
+        if (k.indexOf(target) !== -1) inFlight.delete(k);
+      });
+      return removed;
+    }
+
+    function purgeAll() {
+      scopeEpoch += 1;
+      requestSeq += 1;
+      frozen = false;
+      inFlight.clear();
+      cacheStore.clear();
+      latestDigestByKey.clear();
+      latestSeqByKey.clear();
+      connection.status = "live";
+      connection.consecutiveFailures = 0;
+      connection.retryAfterMs = 0;
+      connection.lastErrorCode = null;
+      connection.lastVerifiedAt = null;
+      return scopeEpoch;
+    }
+
+    return {
+      execute: execute,
+      getCached: function (params) {
+        var p = params || {};
+        return cacheStore.get(makeKey(p.orgId, p.repoId, p.kind, p.rev)) || null;
+      },
+      setFrozen: function (next) { frozen = Boolean(next); return frozen; },
+      isFrozen: function () { return frozen; },
+      purgeRepo: purgeRepo,
+      purgeAll: purgeAll,
+      getConnectionState: function () { return Object.assign({}, connection); },
+      getStats: function () {
+        return {
+          scopeEpoch: scopeEpoch,
+          requestSeq: requestSeq,
+          frozen: frozen,
+          inFlightSize: inFlight.size,
+          cacheSize: cacheStore.size,
+          coalescedReadCount: stats.coalescedReadCount,
+          deduplicatedObservationCount: stats.deduplicatedObservationCount,
+          staleFencedCount: stats.staleFencedCount,
+          duplicateReadCount: stats.duplicateReadCount
+        };
+      }
+    };
+  }
+
   function createLoadingUsageObservation(ctx) {
     return {
       state: "loading",
@@ -221,8 +437,9 @@
     var winHistory = d.history || (typeof history !== "undefined" ? history : null);
     var storage = d.sessionStorage || (typeof sessionStorage !== "undefined" ? sessionStorage : null);
     var fetchFn = d.fetch || (typeof fetch !== "undefined" ? fetch.bind(root) : null);
-    var navigateFn = d.navigateFn || function (url) { winLocation.assign(url); };
+    var rawNavigateFn = d.navigateFn || function (url) { winLocation.assign(url); };
     var nowSec = d.nowSec || function () { return Math.floor(Date.now() / 1000); };
+    var sleepFn = typeof d.sleepFn === "function" ? d.sleepFn : null;
     var confirmActionFn = typeof d.confirmAction === "function" ? d.confirmAction : null;
 
     var flowOk = hasCompatibleFlow(flow);
@@ -233,6 +450,7 @@
     var session = null;
     var currentUser = null;
     var accountSnapshot = null;
+    var accountSnapshotBootEpoch = 0;
     var inMemoryProviderToken = null;
     var pendingStepupProvider = null;
 
@@ -250,12 +468,198 @@
     var orgMembersCache = [];
     var orgAdminsCache = [];
 
-    var activeTab = "repositories";
+    var initialHasDarkmatterDom = Boolean(
+      doc && typeof doc.getElementById === "function" &&
+      (doc.getElementById("dm-stage-host") || doc.getElementById("admin-darkmatter-mount"))
+    );
+    var activeTab = initialHasDarkmatterDom ? "darkmatter" : "repositories";
+    var settingsDrawerOpen = false;
+    var onboardingDrawerOpen = false;
     var userSelectedTab = false;
     var selectedRepoProjectId = null;
     var contributorOnlyMode = false;
     var darkmatterHandle = null;
     var darkmatterContextKey = null;
+    var darkmatterMountedMode = null;
+    var cloudAdapter = null;
+    var previewAdapter = null;
+    var superstructureReadyListenerBound = false;
+    var loadedAdminPanels = new Set();
+    var activeOrgContext = null;
+    var bootPillTimer = null;
+    var bootPillDelayMs = typeof d.bootPillDelayMs === "number" ? d.bootPillDelayMs : 180;
+    var incomingOnboardingIntent = null;
+    var incomingCheckoutReturn = null;
+    var onboardingState = {
+      step: "verify",
+      organizationId: null,
+      verifiedRepos: [],
+      quote: null,
+      quoteRequestId: null,
+      quoteKey: null,
+      quoteGen: 0,
+      busy: false,
+      pollCancelled: false,
+      continuation: null,
+      source: null
+    };
+    var lifecycle = {
+      bootState: "unresolved_session",
+      lifecycleState: "unresolved_identity",
+      bootStateHistory: ["unresolved_session"],
+      lifecycleHistory: ["unresolved_identity"],
+      navigationCount: 0,
+      canvasMountCount: 0,
+      mountCount: 0,
+      canvasUnmountCount: 0,
+      unmountCount: 0,
+      glContextCount: 0,
+      authFlashDetected: false,
+      adminFlashDetected: false,
+      wrongScreenFlashCount: 0,
+      stateLossCount: 0,
+      duplicateReadCount: 0,
+      coalescedRequestCount: 0,
+      deferredAdminRpcCount: 0,
+      activePollCount: 0,
+      protectedStateClears: 0,
+      engineContract: null
+    };
+    var observationPipeline = createObservationPipeline();
+    function publishLifecycleTelemetry() {
+      lifecycle.mountCount = lifecycle.canvasMountCount;
+      lifecycle.unmountCount = lifecycle.canvasUnmountCount;
+      if (!d.document && typeof root !== "undefined") {
+        root.__DECAPOD_PORTAL_LIFECYCLE__ = lifecycle;
+      } else if (d.exposeLifecycleGlobal === true && typeof root !== "undefined") {
+        root.__DECAPOD_PORTAL_LIFECYCLE__ = lifecycle;
+      }
+    }
+    publishLifecycleTelemetry();
+
+    function navigateFn(url) {
+      lifecycle.navigationCount++;
+      publishLifecycleTelemetry();
+      return rawNavigateFn(url);
+    }
+
+    function getSuperstructureRuntime() {
+      if (Object.prototype.hasOwnProperty.call(d, "superstructure")) return d.superstructure;
+      return root.DarkmatterSuperstructure || null;
+    }
+
+    function hasUnifiedDarkmatterStage() {
+      return Boolean(byId("dm-stage-host"));
+    }
+
+    function isSharedSuperstructureActive() {
+      var runtime = getSuperstructureRuntime();
+      return Boolean(
+        (runtime && typeof runtime.mountSuperstructure === "function") ||
+        (darkmatterHandle && typeof darkmatterHandle.setOptions === "function")
+      );
+    }
+
+    function shouldHideLegacyTopbar() {
+      return Boolean(hasUnifiedDarkmatterStage() && isSharedSuperstructureActive());
+    }
+
+    function syncLegacyTopbarVisibility() {
+      var topbar = byId("admin-topbar");
+      if (!topbar) return;
+      if (shouldHideLegacyTopbar()) {
+        topbar.hidden = true;
+      } else if (currentUser && session && !skewBlocked) {
+        topbar.hidden = false;
+      } else if (hasUnifiedDarkmatterStage()) {
+        topbar.hidden = true;
+      }
+    }
+
+    function performSignOut() {
+      requestedOrgLocator = null;
+      storeRemove("flow");
+      storeRemove("session");
+      session = null;
+      clearAllSessionState(true, "user_sign_out");
+      transitionBootState("unauthenticated_preview");
+      syncAuthGateUi();
+      if (flowOk && profile) {
+        coherenceChannel.broadcastAuthInvalidated(profile.projectOrigin);
+      }
+      setStatus("Signed out.", false);
+    }
+
+    function clearBootPillTimer() {
+      if (bootPillTimer !== null) {
+        clearTimeout(bootPillTimer);
+        bootPillTimer = null;
+      }
+      var pill = byId("dm-boot-pill");
+      if (pill) pill.hidden = true;
+    }
+
+    function recordFlashSignals() {
+      var gate = byId("admin-auth-gate");
+      if (gate && gate.hidden === false &&
+          (lifecycle.bootState === "unresolved_session" ||
+           lifecycle.bootState === "resolving_session" ||
+           lifecycle.bootState === "resolving_repo_context" ||
+           lifecycle.bootState === "ready")) {
+        lifecycle.authFlashDetected = true;
+        lifecycle.wrongScreenFlashCount++;
+      }
+      if (hasUnifiedDarkmatterStage() && !settingsDrawerOpen) {
+        var drawer = byId("admin-settings-drawer");
+        var settingsView = byId("admin-settings-view");
+        if ((drawer && drawer.hidden === false) || (settingsView && settingsView.hidden === false)) {
+          lifecycle.adminFlashDetected = true;
+          lifecycle.wrongScreenFlashCount++;
+        }
+      }
+      if (lifecycle.lifecycleState === "unresolved_identity" || lifecycle.lifecycleState === "resolving_context") {
+        var deniedEl = byId("admin-denied-panel");
+        if (deniedEl && deniedEl.hidden === false) {
+          lifecycle.wrongScreenFlashCount++;
+        }
+      }
+    }
+
+    function transitionBootState(nextState) {
+      if (!nextState) return;
+      var canonical = mapBootStateToLifecycleState(nextState);
+      if (lifecycle.bootState !== nextState) {
+        lifecycle.bootState = nextState;
+        lifecycle.bootStateHistory.push(nextState);
+      }
+      if (lifecycle.lifecycleState !== canonical) {
+        lifecycle.lifecycleState = canonical;
+        lifecycle.lifecycleHistory.push(canonical);
+      }
+      var shellEl = byId("admin-app");
+      if (shellEl && typeof shellEl.setAttribute === "function") {
+        shellEl.setAttribute("data-lifecycle-state", canonical);
+      }
+      if (doc && doc.body && typeof doc.body.setAttribute === "function") {
+        doc.body.setAttribute("data-lifecycle-state", canonical);
+      }
+      if (nextState === "resolving_session" || nextState === "resolving_repo_context") {
+        clearBootPillTimer();
+        var pill = byId("dm-boot-pill");
+        if (pill && bootPillDelayMs > 0) {
+          bootPillTimer = setTimeout(function () {
+            bootPillTimer = null;
+            if ((lifecycle.bootState === "resolving_session" || lifecycle.bootState === "resolving_repo_context") && pill) {
+              pill.hidden = false;
+            }
+          }, bootPillDelayMs);
+        }
+      } else {
+        clearBootPillTimer();
+      }
+      recordFlashSignals();
+      publishLifecycleTelemetry();
+    }
     var currentTheme = (d.initialTheme === "light" || d.initialTheme === "dark") ? d.initialTheme : "dark";
     var quoteDebounceMs = typeof d.quoteDebounceMs === "number" ? d.quoteDebounceMs : 220;
     var repoApprovalsMeta = new Map();
@@ -263,6 +667,7 @@
     var expState = {
       open: false,
       mode: null,
+      seatRole: "contributor",
       projectId: null,
       repoLabel: "",
       handles: [],
@@ -281,6 +686,7 @@
     var limitsCooldownUntilSec = 0;
     var lastUsageVersion = null;
     var sessionEpoch = 0;
+    var workspaceScopeEpoch = 0;
     var renderGeneration = 0;
     var devicesGeneration = 0;
     var sessionAbortController = null;
@@ -583,11 +989,129 @@
     }
 
     function unmountDarkmatter() {
+      observationPipeline.purgeAll();
+      if (cloudAdapter && typeof cloudAdapter.resetProtectedState === "function") {
+        try { cloudAdapter.resetProtectedState("unmount"); } catch (_) {}
+      }
       if (darkmatterHandle && typeof darkmatterHandle.unmount === "function") {
         try { darkmatterHandle.unmount(); } catch (_) {}
+        lifecycle.canvasUnmountCount++;
+        publishLifecycleTelemetry();
       }
       darkmatterHandle = null;
       darkmatterContextKey = null;
+      darkmatterMountedMode = null;
+    }
+
+    function buildHostMenuActions() {
+      var isSignedIn = Boolean(!skewBlocked && flowOk && profile && session);
+      var actions = [];
+      if (isSignedIn) {
+        if (adminOrgs.length > 1) {
+          for (var oi = 0; oi < adminOrgs.length; oi++) {
+            (function (orgItem) {
+              var isActive = Boolean(activeOrg && orgItem.cloud_org_id === activeOrg.cloud_org_id);
+              actions.push({
+                id: "switch_org:" + orgItem.cloud_org_id,
+                label: orgDisplayName(orgItem),
+                detail: isActive ? "Active" : "Switch org",
+                disabled: isActive,
+                onSelect: function () {
+                  if (isActive) return;
+                  requestedOrgLocator = orgItem.scm_owner_slug || orgItem.cloud_org_id;
+                  activateOrganization(orgItem, sessionEpoch, { forceOrgVerify: true }).catch(function () {
+                    setStatus("Could not switch organization.", true);
+                  });
+                }
+              });
+            })(adminOrgs[oi]);
+          }
+        }
+        actions.push({
+          id: "connect_repositories",
+          label: "Connect repositories",
+          onSelect: function () { openOnboardingDrawer({ step: "verify" }); }
+        });
+        actions.push({
+          id: "open_settings",
+          label: contributorOnlyMode ? "Settings" : "Organization Admin",
+          detail: contributorOnlyMode ? "Preferences" : (activeOrg ? orgDisplayName(activeOrg) : "Settings"),
+          onSelect: function () { openSettingsDrawer(contributorOnlyMode ? "preferences" : "repositories"); }
+        });
+        if (pendingGovernanceRequests.length > 0) {
+          actions.push({
+            id: "governance_decisions",
+            label: "Governance Decisions",
+            detail: String(pendingGovernanceRequests.length),
+            onSelect: function () {
+              var workspace = byId("admin-workspace");
+              if (workspace) workspace.hidden = false;
+              renderGovernanceDecisionsPanel();
+              var panel = byId("admin-governance-decisions-panel");
+              if (panel) {
+                panel.hidden = false;
+                if (typeof panel.scrollIntoView === "function") {
+                  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              }
+            }
+          });
+        }
+        actions.push({
+          id: "sign_out",
+          label: "Sign out",
+          detail: currentUser ? extractGitHubHandle(currentUser) : "",
+          tone: "danger",
+          onSelect: function () { performSignOut(); }
+        });
+      } else {
+        actions.push({
+          id: "sign_in",
+          label: "Continue with GitHub",
+          onSelect: function () { beginAuth("github", "sign_in", false).catch(function () {}); }
+        });
+      }
+      return actions;
+    }
+
+    function syncHostMenuActions() {
+      if (darkmatterHandle && typeof darkmatterHandle.setOptions === "function") {
+        darkmatterHandle.setOptions({ hostMenuActions: buildHostMenuActions() });
+      }
+    }
+
+    function clearProtectedCanvasState(reason) {
+      var safeReason = reason || "session_cleared";
+      observationPipeline.purgeAll();
+      if (cloudAdapter && typeof cloudAdapter.resetProtectedState === "function") {
+        try { cloudAdapter.resetProtectedState(safeReason); } catch (_) {}
+      }
+      if (darkmatterHandle && typeof darkmatterHandle.clearProtectedState === "function") {
+        try {
+          darkmatterHandle.clearProtectedState({
+            nextAdapter: previewAdapter || null,
+            reason: safeReason
+          });
+          darkmatterMountedMode = previewAdapter ? "preview" : null;
+          lifecycle.protectedStateClears++;
+          publishLifecycleTelemetry();
+        } catch (_) {}
+      } else if (!hasUnifiedDarkmatterStage()) {
+        unmountDarkmatter();
+        lifecycle.protectedStateClears++;
+        publishLifecycleTelemetry();
+      }
+    }
+
+    function persistLastAuthorizedContext() {
+      if (!currentUser || !currentUser.id || !activeOrg || !activeOrg.cloud_org_id) return;
+      storeSet("last_authorized_context", {
+        user_id: currentUser.id,
+        cloud_org_id: activeOrg.cloud_org_id,
+        org_slug: activeOrg.scm_owner_slug || activeOrg.cloud_org_id,
+        project_id: selectedRepoProjectId || null,
+        saved_at: nowSec()
+      });
     }
 
     function buildAuthorizedDarkmatterRepositories() {
@@ -596,11 +1120,15 @@
         var p = orgProjects[i];
         if (!p || !p.project_id) continue;
         var st = projectStates.get(p.project_id);
-        if (!st || st.backend_authorized !== true || (contributorOnlyMode && st.darkmatter_authorized !== true)) continue;
+        var dmAllowed = st && (contributorOnlyMode
+          ? st.darkmatter_authorized === true
+          : (st.darkmatter_authorized === true || st.backend_authorized === true));
+        if (!dmAllowed) continue;
         list.push({
           id: p.project_id,
           label: p.name || p.project_id,
-          name: p.name || p.project_id
+          name: p.name || p.project_id,
+          seat_role: (st && st.seat_role) || (st && st.backend_authorized === true ? "contributor" : "overseer")
         });
       }
       return list;
@@ -616,7 +1144,7 @@
         project_id: repoId,
         operation: "access_details"
       }, requestOptions);
-      if (!access || access.backend_authorized !== true) return "";
+      if (!access || (access.backend_authorized !== true && access.darkmatter_authorized !== true)) return "";
       project.organization_id = access.cloud_org_id || access.organization_id || null;
       return project.organization_id || "";
     }
@@ -713,26 +1241,172 @@
       helperBar.hidden = !showHelper;
     }
 
-    function syncDarkmatterMount() {
-      var mountEl = byId("admin-darkmatter-mount");
+    function syncDarkmatterMount(forceMode) {
+      var mountEl = byId("admin-darkmatter-mount") || byId("dm-stage-host");
+      if (!mountEl || skewBlocked) return;
+
+      var runtime = getSuperstructureRuntime();
+      var wantPreview = forceMode === "preview" || !session || lifecycle.bootState === "unauthenticated_preview";
       var workspace = byId("admin-workspace");
-      if (
-        activeTab !== "darkmatter" ||
-        !mountEl ||
-        (workspace && workspace.hidden) ||
-        !darkmatterApi ||
-        typeof darkmatterApi.mount !== "function" ||
-        skewBlocked ||
-        !session
-      ) {
-        unmountDarkmatter();
-        return;
+
+      // Legacy non-unified test harness fallback (when runtime is not present and darkmatterApi is mocked).
+      if (!runtime || typeof runtime.mountSuperstructure !== "function") {
+        if (typeof window !== "undefined" && typeof window.addEventListener === "function" && !superstructureReadyListenerBound && hasUnifiedDarkmatterStage()) {
+          superstructureReadyListenerBound = true;
+          window.addEventListener("decapod:superstructure-ready", function () {
+            syncDarkmatterMount();
+          }, { once: true });
+        }
+        if (wantPreview) return;
+        if (
+          activeTab !== "darkmatter" ||
+          (workspace && workspace.hidden) ||
+          !darkmatterApi ||
+          typeof darkmatterApi.mount !== "function" ||
+          !session
+        ) {
+          if (!hasUnifiedDarkmatterStage()) unmountDarkmatter();
+          return;
+        }
       }
 
       updateDarkmatterSeatHelperBar();
 
-      var ctxKey = sessionEpoch + ":" + renderGeneration + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "contributor");
-      var repos = buildAuthorizedDarkmatterRepositories();
+      var repos = wantPreview ? [] : buildAuthorizedDarkmatterRepositories();
+      var chosenRepoId = selectedRepoProjectId && repos.some(function (r) { return r.id === selectedRepoProjectId; })
+        ? selectedRepoProjectId
+        : (repos[0] ? repos[0].id : "");
+      var cloudParityApi = Object.prototype.hasOwnProperty.call(d, "cloudParity") ? d.cloudParity : root.DarkmatterCloudParity;
+
+      if (runtime && typeof runtime.mountSuperstructure === "function") {
+        if (typeof runtime.validateSuperstructureEngineContract === "function") {
+          runtime.validateSuperstructureEngineContract(runtime.SUPERSTRUCTURE_ENGINE_CONTRACT);
+        }
+        if (!previewAdapter && typeof runtime.createPreviewAdapter === "function") {
+          previewAdapter = runtime.createPreviewAdapter({ hostMenuActions: buildHostMenuActions() });
+        }
+        if (!cloudAdapter && typeof runtime.createCloudSourceFreeAdapter === "function") {
+          cloudAdapter = runtime.createCloudSourceFreeAdapter({
+            getAuthContext: function () {
+              return {
+                authenticated: Boolean(!skewBlocked && session && currentUser),
+                sessionEpoch: sessionEpoch,
+                organizationId: activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "",
+                organizationLabel: activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Decapod Cloud",
+                repositories: buildAuthorizedDarkmatterRepositories(),
+                getGovernanceDecisions: function (repoId) {
+                  if (!Array.isArray(pendingGovernanceRequests)) return [];
+                  if (!repoId || repoId === "__horizon__") return pendingGovernanceRequests.slice();
+                  var scoped = pendingGovernanceRequests.filter(function (item) {
+                    return item && (!item.project_id || item.project_id === repoId);
+                  });
+                  return scoped.length > 0 ? scoped : pendingGovernanceRequests.slice();
+                },
+                submitGovernanceDecision: function (item, decisionAction, rawReason) {
+                  return submitGovernanceDecision(item, decisionAction, rawReason, null);
+                }
+              };
+            },
+            edgePost: edgePost,
+            onAuthRevoked: function (ev) {
+              if (ev && ev.status === 401) {
+                handleExpiredOrRevokedSession("Your session expired. Sign in again to continue.", true);
+              } else {
+                clearProtectedCanvasState((ev && ev.code) || "authorization_denied");
+                transitionBootState("denied_revoked");
+                showDeniedPanel(
+                  "Access restricted",
+                  "Repository seat authorization required",
+                  "Your active contributor seat for this repository could not be verified.",
+                  "Switch organizations or connect a repository with an active seat.",
+                  adminOrgs.length > 0
+                );
+              }
+            },
+            getHostMenuActions: buildHostMenuActions,
+            parityApi: cloudParityApi,
+            normalizeManifold: normalizeCloudManifoldPayloadPure,
+            resolveOrganizationId: resolveDarkmatterOrganizationId
+          });
+        }
+
+        var nextAdapter = wantPreview ? previewAdapter : cloudAdapter;
+        var nextMode = wantPreview ? "preview" : "cloud";
+
+        // SINGLE PERSISTENT MOUNT: NEVER unmount/recreate WebGL2 canvas on org switch, settings drawer, theme, or poll!
+        if (darkmatterHandle) {
+          var nextContextKey = sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : nextMode);
+          var modeOrContextChanged = darkmatterMountedMode !== nextMode || darkmatterContextKey !== nextContextKey;
+          var hostMenuActions = buildHostMenuActions();
+          if (typeof darkmatterHandle.updateAdapterData === "function") {
+            darkmatterHandle.updateAdapterData({
+              adapter: nextAdapter,
+              hostMenuActions: hostMenuActions,
+              mode: nextMode,
+              repositories: repos,
+              selectedRepoId: chosenRepoId,
+              organizationId: activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : ""
+            });
+          }
+          if (typeof darkmatterHandle.setOptions === "function") {
+            darkmatterHandle.setOptions({
+              adapter: nextAdapter,
+              mode: nextMode,
+              theme: currentTheme,
+              repositories: repos,
+              selectedRepoId: chosenRepoId,
+              hostMenuActions: hostMenuActions
+            });
+          }
+          if (typeof darkmatterHandle.setTheme === "function") {
+            darkmatterHandle.setTheme(currentTheme);
+          }
+          if (!wantPreview && chosenRepoId && modeOrContextChanged && typeof darkmatterHandle.setRepository === "function") {
+            darkmatterHandle.setRepository(chosenRepoId);
+          }
+          darkmatterMountedMode = nextMode;
+          darkmatterContextKey = nextContextKey;
+          syncLegacyTopbarVisibility();
+          publishLifecycleTelemetry();
+          return;
+        }
+
+        darkmatterHandle = runtime.mountSuperstructure({
+          rootEl: mountEl,
+          adapter: nextAdapter,
+          initialOptions: {
+            mode: nextMode,
+            title: "Darkmatter",
+            theme: currentTheme,
+            repositories: repos,
+            selectedRepoId: chosenRepoId,
+            pollIntervalMs: darkmatterPollIntervalMs,
+            hostMenuActions: buildHostMenuActions(),
+            onThemeChange: function (nextTheme) {
+              if ((nextTheme === "light" || nextTheme === "dark") && nextTheme !== currentTheme) {
+                applyTheme(nextTheme, true);
+              }
+            },
+            onSelectRepo: function (repoId) {
+              selectedRepoProjectId = repoId || null;
+            }
+          }
+        });
+        darkmatterMountedMode = nextMode;
+        darkmatterContextKey = sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : nextMode);
+        lifecycle.canvasMountCount++;
+        lifecycle.glContextCount = (darkmatterHandle && darkmatterHandle.diagnostics && typeof darkmatterHandle.diagnostics.glContextCount === "number")
+          ? darkmatterHandle.diagnostics.glContextCount
+          : Math.max(1, lifecycle.glContextCount);
+        lifecycle.engineContract = runtime.SUPERSTRUCTURE_ENGINE_CONTRACT || null;
+        syncLegacyTopbarVisibility();
+        publishLifecycleTelemetry();
+        return;
+      }
+
+      // Compatibility path for unit tests injecting a mock darkmatter.mount directly without superstructure runtime.
+      if (!darkmatterApi || typeof darkmatterApi.mount !== "function") return;
+      var ctxKey = sessionEpoch + ":" + workspaceScopeEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "contributor");
       if (darkmatterHandle && darkmatterContextKey === ctxKey) {
         if (typeof darkmatterHandle.setRepositories === "function") {
           darkmatterHandle.setRepositories(repos);
@@ -740,39 +1414,47 @@
         if (typeof darkmatterHandle.setTheme === "function") {
           darkmatterHandle.setTheme(currentTheme);
         }
+        publishLifecycleTelemetry();
         return;
       }
+      if (darkmatterHandle && darkmatterContextKey !== ctxKey) {
+        unmountDarkmatter();
+      }
 
-      unmountDarkmatter();
       var mountSessionEpoch = sessionEpoch;
-      var mountRenderGen = renderGeneration;
+      var mountScopeEpoch = workspaceScopeEpoch;
       var mountOrgSignal = orgAbortController ? orgAbortController.signal : null;
       var mountActiveOrgId = activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : null;
       var mountOrgLabel = activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Decapod Cloud";
-      var chosenRepoId = selectedRepoProjectId && repos.some(function (r) { return r.id === selectedRepoProjectId; })
-        ? selectedRepoProjectId
-        : (repos[0] ? repos[0].id : "");
 
       async function requestRepositorySnapshot(repoId, signal) {
         var options = { sessionEpoch: mountSessionEpoch, signal: signal };
         var orgId = mountActiveOrgId || await resolveDarkmatterOrganizationId(repoId, options);
-        if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || (signal && signal.aborted)) {
+        if (mountSessionEpoch !== sessionEpoch || mountScopeEpoch !== workspaceScopeEpoch || (signal && signal.aborted)) {
           throw createAbortError();
         }
         if (!orgId) throw new Error("repository_not_found");
-        var snapshot = await edgePost("repo-snapshot", {
-          version: 1,
-          organization_id: orgId,
-          project_id: repoId
-        }, options);
-        if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || (signal && signal.aborted)) {
+        var obsRes = await observationPipeline.execute({
+          orgId: orgId,
+          repoId: repoId,
+          kind: "snapshot"
+        }, function () {
+          return edgePost("repo-snapshot", {
+            version: 1,
+            organization_id: orgId,
+            project_id: repoId
+          }, options);
+        });
+        if (mountSessionEpoch !== sessionEpoch || mountScopeEpoch !== workspaceScopeEpoch || (signal && signal.aborted)) {
           throw createAbortError();
         }
-        return snapshot;
+        if (obsRes && obsRes.stale && !obsRes.data) {
+          throw createAbortError();
+        }
+        return obsRes ? obsRes.data : null;
       }
 
       var structuralProjectionMeta = new Map();
-      var cloudParityApi = Object.prototype.hasOwnProperty.call(d, "cloudParity") ? d.cloudParity : root.DarkmatterCloudParity;
       var investigationStore = (cloudParityApi && typeof cloudParityApi.createSessionInvestigationStore === "function")
         ? cloudParityApi.createSessionInvestigationStore()
         : null;
@@ -785,7 +1467,7 @@
         if (
           skewBlocked ||
           mountSessionEpoch !== sessionEpoch ||
-          mountRenderGen !== renderGeneration ||
+          mountScopeEpoch !== workspaceScopeEpoch ||
           (mountOrgSignal && mountOrgSignal.aborted)
         ) {
           throw createAbortError();
@@ -797,7 +1479,7 @@
         try {
           var reqOpts = { sessionEpoch: mountSessionEpoch, signal: combined.signal };
           var orgId = (fetchOpts && fetchOpts.organizationId) || mountActiveOrgId || await resolveDarkmatterOrganizationId(repoId, reqOpts);
-          if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
+          if (mountSessionEpoch !== sessionEpoch || mountScopeEpoch !== workspaceScopeEpoch || combined.signal.aborted) {
             throw createAbortError();
           }
           if (!orgId) return null;
@@ -815,7 +1497,7 @@
             if (errCode === "contributor_seat_required" || errCode === "authorization_denied") throw err;
             return null;
           }
-          if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
+          if (mountSessionEpoch !== sessionEpoch || mountScopeEpoch !== workspaceScopeEpoch || combined.signal.aborted) {
             throw createAbortError();
           }
           if (!latestResp || latestResp.status !== "ok" || !latestResp.overview) {
@@ -907,7 +1589,7 @@
         if (
           skewBlocked ||
           mountSessionEpoch !== sessionEpoch ||
-          mountRenderGen !== renderGeneration ||
+          mountScopeEpoch !== workspaceScopeEpoch ||
           (mountOrgSignal && mountOrgSignal.aborted)
         ) {
           throw createAbortError();
@@ -965,380 +1647,385 @@
       }
 
       darkmatterContextKey = ctxKey;
-      darkmatterHandle = darkmatterApi.mount(mountEl, {
-        mode: "cloud",
-        title: "Darkmatter",
-        theme: currentTheme,
-        cloudParity: cloudParityApi,
-        onThemeChange: function (nextTheme) {
-          if ((nextTheme === "light" || nextTheme === "dark") && nextTheme !== currentTheme) {
-            applyTheme(nextTheme, true);
-          }
-        },
-        hideRepoRail: true,
-        rosterOpen: false,
-        repositories: repos,
-        selectedRepoId: chosenRepoId,
-        pollIntervalMs: darkmatterPollIntervalMs,
-        onSelectRepo: function (repoId) {
-          if (mountSessionEpoch === sessionEpoch && mountRenderGen === renderGeneration) {
-            selectedRepoProjectId = repoId || null;
-          }
-        },
-        fetchManifold: fetchAuthorizedManifoldForRepo,
-        fetchManifoldLineage: fetchAuthorizedManifoldLineage,
-        fetchQuantitativeMetrics: async function (repoId, fetchOpts) {
-          if (!cloudParityApi || typeof cloudParityApi.computeCloudQuantitativeMetrics !== "function") {
-            return null;
-          }
-          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
-          try {
-            var snap = (fetchOpts && fetchOpts.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
-            var mf = (fetchOpts && fetchOpts.manifold) || await fetchAuthorizedManifoldForRepo(repoId, {
-              rev: fetchOpts && fetchOpts.rev,
-              signal: combined.signal
-            });
-            var cmpMf = null;
-            if (fetchOpts && fetchOpts.compareRev) {
-              cmpMf = await fetchAuthorizedManifoldForRepo(repoId, {
-                rev: fetchOpts.compareRev,
-                signal: combined.signal
-              });
+      try {
+        darkmatterHandle = darkmatterApi.mount(mountEl, {
+          mode: "cloud",
+          title: "Darkmatter",
+          theme: currentTheme,
+          cloudParity: cloudParityApi,
+          onThemeChange: function (nextTheme) {
+            if ((nextTheme === "light" || nextTheme === "dark") && nextTheme !== currentTheme) {
+              applyTheme(nextTheme, true);
             }
-            return cloudParityApi.computeCloudQuantitativeMetrics({
-              manifold: mf,
-              compareManifold: cmpMf,
-              snapshot: snap,
-              repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
-            });
-          } finally {
-            combined.cleanup();
-          }
-        },
-        evaluateReasoning: async function (repoId, req) {
-          if (!cloudParityApi || typeof cloudParityApi.evaluateCloudReasoning !== "function") {
-            return null;
-          }
-          var combined = createCombinedAbortSignal(mountOrgSignal, req && req.signal ? req.signal : null);
-          try {
-            var snap = (req && req.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
-            var mf = (req && req.manifold) || await fetchAuthorizedManifoldForRepo(repoId, {
-              rev: req && req.rev,
-              signal: combined.signal
-            });
-            var cmpMf = null;
-            if (req && req.compareRev) {
-              cmpMf = await fetchAuthorizedManifoldForRepo(repoId, {
-                rev: req.compareRev,
-                signal: combined.signal
-              });
-            }
-            return cloudParityApi.evaluateCloudReasoning({
-              expr: req && req.expr,
-              stratum: req && req.stratum,
-              manifold: mf,
-              compareManifold: cmpMf,
-              snapshot: snap,
-              metrics: req && req.metrics,
-              repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
-            });
-          } finally {
-            combined.cleanup();
-          }
-        },
-        fetchComponentTrajectory: async function (repoId, fetchOpts) {
-          if (!cloudParityApi || typeof cloudParityApi.buildCloudComponentTrajectory !== "function") {
-            return null;
-          }
-          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
-          try {
-            var snap = (fetchOpts && fetchOpts.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
-            var mf = (fetchOpts && fetchOpts.manifold) || await fetchAuthorizedManifoldForRepo(repoId, { signal: combined.signal });
-            var compId = fetchOpts && fetchOpts.component ? String(fetchOpts.component).trim() : "";
-            var lin = compId ? await fetchAuthorizedManifoldLineage(repoId, { component: compId, signal: combined.signal }) : null;
-            return cloudParityApi.buildCloudComponentTrajectory({
-              componentId: compId,
-              manifold: mf,
-              lineage: lin,
-              snapshot: snap,
-              repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
-            });
-          } finally {
-            combined.cleanup();
-          }
-        },
-        fetchGovernanceTrajectory: async function (repoId, fetchOpts) {
-          if (!cloudParityApi || typeof cloudParityApi.buildCloudGovernanceTrajectory !== "function") {
-            return null;
-          }
-          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
-          try {
-            var snap = (fetchOpts && fetchOpts.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
-            var mf = (fetchOpts && fetchOpts.manifold) || await fetchAuthorizedManifoldForRepo(repoId, { signal: combined.signal });
-            return cloudParityApi.buildCloudGovernanceTrajectory({
-              subjectId: fetchOpts && (fetchOpts.subjectCanonicalId || fetchOpts.subjectId),
-              snapshot: snap,
-              manifold: mf,
-              repository: (snap && snap.source && snap.source.repository) || repoId
-            });
-          } finally {
-            combined.cleanup();
-          }
-        },
-        answerSpatialQuestion: async function (repoId, req) {
-          if (!cloudParityApi || typeof cloudParityApi.answerCloudSpatialQuestion !== "function") {
-            return null;
-          }
-          var combined = createCombinedAbortSignal(mountOrgSignal, req && req.signal ? req.signal : null);
-          try {
-            var snap = (req && req.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
-            var mf = (req && req.manifold) || await fetchAuthorizedManifoldForRepo(repoId, { signal: combined.signal });
-            var cmpMf = null;
-            if (req && req.compareRev) {
-              cmpMf = await fetchAuthorizedManifoldForRepo(repoId, { rev: req.compareRev, signal: combined.signal });
-            }
-            return cloudParityApi.answerCloudSpatialQuestion({
-              questionId: req && req.questionId,
-              canonicalId: req && req.canonicalId,
-              spatialState: req && req.spatialState,
-              manifold: mf,
-              compareManifold: cmpMf,
-              snapshot: snap,
-              metrics: req && req.metrics,
-              repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
-            });
-          } finally {
-            combined.cleanup();
-          }
-        },
-        investigations: investigationStore ? {
-          list: function () { return investigationStore.list(); },
-          save: function (opts) {
-            return investigationStore.save(Object.assign({}, opts, {
-              organization_id: (opts && opts.organization_id) || mountActiveOrgId || ""
-            }));
           },
-          remove: function (id) { return investigationStore.remove(id); },
-          exportJSON: function (id) { return investigationStore.exportJSON(id); },
-          importJSON: function (jsonText) { return investigationStore.importJSON(jsonText); },
-          // Always re-verify current Cloud repository membership and active contributor seat on reopen!
-          reopen: async function (idOrInvestigation, reopenOpts) {
-            var rawInv = typeof idOrInvestigation === "string" ? investigationStore.get(idOrInvestigation) : idOrInvestigation;
-            return await cloudParityApi.reopenCloudInvestigation(rawInv, async function (inv) {
-              var combined = createCombinedAbortSignal(mountOrgSignal, reopenOpts && reopenOpts.signal ? reopenOpts.signal : null);
-              try {
-                var targetRepoId = inv.project_id || inv.repository;
-                var targetOrgId = inv.organization_id || mountActiveOrgId || await resolveDarkmatterOrganizationId(targetRepoId, {
-                  sessionEpoch: mountSessionEpoch,
+          hideRepoRail: true,
+          rosterOpen: false,
+          repositories: repos,
+          selectedRepoId: chosenRepoId,
+          pollIntervalMs: darkmatterPollIntervalMs,
+          onSelectRepo: function (repoId) {
+            if (mountSessionEpoch === sessionEpoch && mountScopeEpoch === workspaceScopeEpoch) {
+              selectedRepoProjectId = repoId || null;
+            }
+          },
+          fetchManifold: fetchAuthorizedManifoldForRepo,
+          fetchManifoldLineage: fetchAuthorizedManifoldLineage,
+          fetchQuantitativeMetrics: async function (repoId, fetchOpts) {
+            if (!cloudParityApi || typeof cloudParityApi.computeCloudQuantitativeMetrics !== "function") {
+              return null;
+            }
+            var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+            try {
+              var snap = (fetchOpts && fetchOpts.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+              var mf = (fetchOpts && fetchOpts.manifold) || await fetchAuthorizedManifoldForRepo(repoId, {
+                rev: fetchOpts && fetchOpts.rev,
+                signal: combined.signal
+              });
+              var cmpMf = null;
+              if (fetchOpts && fetchOpts.compareRev) {
+                cmpMf = await fetchAuthorizedManifoldForRepo(repoId, {
+                  rev: fetchOpts.compareRev,
                   signal: combined.signal
                 });
-                if (!targetOrgId) {
-                  var noOrgErr = new Error("authorization_denied");
-                  noOrgErr.code = "authorization_denied";
-                  throw noOrgErr;
-                }
-                // Live server-side seat & membership check via repo-snapshot (NEVER cached auth!).
-                var liveSnap = await edgePost("repo-snapshot", {
-                  version: 1,
-                  organization_id: targetOrgId,
-                  project_id: targetRepoId
-                }, { sessionEpoch: mountSessionEpoch, signal: combined.signal });
-                var liveMf = await fetchAuthorizedManifoldForRepo(targetRepoId, {
-                  organizationId: targetOrgId,
-                  rev: inv.rev || undefined,
-                  signal: combined.signal
-                });
-                var liveCmp = inv.compare_rev
-                  ? await fetchAuthorizedManifoldForRepo(targetRepoId, {
-                      organizationId: targetOrgId,
-                      rev: inv.compare_rev,
-                      signal: combined.signal
-                    })
-                  : null;
-                return {
-                  authorized: true,
-                  snapshot: liveSnap,
-                  manifold: liveMf,
-                  compareManifold: liveCmp
-                };
-              } finally {
-                combined.cleanup();
               }
-            });
-          }
-        } : null,
-        fetchHorizon: async function (fetchOpts) {
-          if (
-            skewBlocked ||
-            mountSessionEpoch !== sessionEpoch ||
-            mountRenderGen !== renderGeneration ||
-            (mountOrgSignal && mountOrgSignal.aborted)
-          ) {
-            throw createAbortError();
-          }
-          var authRepos = buildAuthorizedDarkmatterRepositories();
-          if (authRepos.length === 0) {
-            return { repositories: [], totals: computeHorizonTotals([]) };
-          }
-          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
-          try {
-            var results = new Array(authRepos.length);
-            var nextIdx = 0;
-            var concurrency = Math.min(4, authRepos.length);
-            async function worker() {
-              while (nextIdx < authRepos.length) {
-                var idx = nextIdx++;
-                var repo = authRepos[idx];
+              return cloudParityApi.computeCloudQuantitativeMetrics({
+                manifold: mf,
+                compareManifold: cmpMf,
+                snapshot: snap,
+                repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
+              });
+            } finally {
+              combined.cleanup();
+            }
+          },
+          evaluateReasoning: async function (repoId, req) {
+            if (!cloudParityApi || typeof cloudParityApi.evaluateCloudReasoning !== "function") {
+              return null;
+            }
+            var combined = createCombinedAbortSignal(mountOrgSignal, req && req.signal ? req.signal : null);
+            try {
+              var snap = (req && req.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+              var mf = (req && req.manifold) || await fetchAuthorizedManifoldForRepo(repoId, {
+                rev: req && req.rev,
+                signal: combined.signal
+              });
+              var cmpMf = null;
+              if (req && req.compareRev) {
+                cmpMf = await fetchAuthorizedManifoldForRepo(repoId, {
+                  rev: req.compareRev,
+                  signal: combined.signal
+                });
+              }
+              return cloudParityApi.evaluateCloudReasoning({
+                expr: req && req.expr,
+                stratum: req && req.stratum,
+                manifold: mf,
+                compareManifold: cmpMf,
+                snapshot: snap,
+                metrics: req && req.metrics,
+                repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
+              });
+            } finally {
+              combined.cleanup();
+            }
+          },
+          fetchComponentTrajectory: async function (repoId, fetchOpts) {
+            if (!cloudParityApi || typeof cloudParityApi.buildCloudComponentTrajectory !== "function") {
+              return null;
+            }
+            var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+            try {
+              var snap = (fetchOpts && fetchOpts.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+              var mf = (fetchOpts && fetchOpts.manifold) || await fetchAuthorizedManifoldForRepo(repoId, { signal: combined.signal });
+              var compId = fetchOpts && fetchOpts.component ? String(fetchOpts.component).trim() : "";
+              var lin = compId ? await fetchAuthorizedManifoldLineage(repoId, { component: compId, signal: combined.signal }) : null;
+              return cloudParityApi.buildCloudComponentTrajectory({
+                componentId: compId,
+                manifold: mf,
+                lineage: lin,
+                snapshot: snap,
+                repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
+              });
+            } finally {
+              combined.cleanup();
+            }
+          },
+          fetchGovernanceTrajectory: async function (repoId, fetchOpts) {
+            if (!cloudParityApi || typeof cloudParityApi.buildCloudGovernanceTrajectory !== "function") {
+              return null;
+            }
+            var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+            try {
+              var snap = (fetchOpts && fetchOpts.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+              var mf = (fetchOpts && fetchOpts.manifold) || await fetchAuthorizedManifoldForRepo(repoId, { signal: combined.signal });
+              return cloudParityApi.buildCloudGovernanceTrajectory({
+                subjectId: fetchOpts && (fetchOpts.subjectCanonicalId || fetchOpts.subjectId),
+                snapshot: snap,
+                manifold: mf,
+                repository: (snap && snap.source && snap.source.repository) || repoId
+              });
+            } finally {
+              combined.cleanup();
+            }
+          },
+          answerSpatialQuestion: async function (repoId, req) {
+            if (!cloudParityApi || typeof cloudParityApi.answerCloudSpatialQuestion !== "function") {
+              return null;
+            }
+            var combined = createCombinedAbortSignal(mountOrgSignal, req && req.signal ? req.signal : null);
+            try {
+              var snap = (req && req.snapshot) || await requestRepositorySnapshot(repoId, combined.signal);
+              var mf = (req && req.manifold) || await fetchAuthorizedManifoldForRepo(repoId, { signal: combined.signal });
+              var cmpMf = null;
+              if (req && req.compareRev) {
+                cmpMf = await fetchAuthorizedManifoldForRepo(repoId, { rev: req.compareRev, signal: combined.signal });
+              }
+              return cloudParityApi.answerCloudSpatialQuestion({
+                questionId: req && req.questionId,
+                canonicalId: req && req.canonicalId,
+                spatialState: req && req.spatialState,
+                manifold: mf,
+                compareManifold: cmpMf,
+                snapshot: snap,
+                metrics: req && req.metrics,
+                repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId
+              });
+            } finally {
+              combined.cleanup();
+            }
+          },
+          investigations: investigationStore ? {
+            list: function () { return investigationStore.list(); },
+            save: function (opts) {
+              return investigationStore.save(Object.assign({}, opts, {
+                organization_id: (opts && opts.organization_id) || mountActiveOrgId || ""
+              }));
+            },
+            remove: function (id) { return investigationStore.remove(id); },
+            exportJSON: function (id) { return investigationStore.exportJSON(id); },
+            importJSON: function (jsonText) { return investigationStore.importJSON(jsonText); },
+            reopen: async function (idOrInvestigation, reopenOpts) {
+              var rawInv = typeof idOrInvestigation === "string" ? investigationStore.get(idOrInvestigation) : idOrInvestigation;
+              return await cloudParityApi.reopenCloudInvestigation(rawInv, async function (inv) {
+                var combined = createCombinedAbortSignal(mountOrgSignal, reopenOpts && reopenOpts.signal ? reopenOpts.signal : null);
                 try {
-                  var snap = await requestRepositorySnapshot(repo.id, combined.signal);
-                  results[idx] = deriveHorizonEntryFromSnapshot(repo, snap);
-                } catch (err) {
-                  if (err && err.name === "AbortError") throw err;
-                  results[idx] = deriveHorizonEntryFromSnapshot(repo, {
-                    source: { mode: "cloud", repository: repo.label, freshness: "disconnected", read_only: true }
+                  var targetRepoId = inv.project_id || inv.repository;
+                  var targetOrgId = inv.organization_id || mountActiveOrgId || await resolveDarkmatterOrganizationId(targetRepoId, {
+                    sessionEpoch: mountSessionEpoch,
+                    signal: combined.signal
                   });
+                  if (!targetOrgId) {
+                    var noOrgErr = new Error("authorization_denied");
+                    noOrgErr.code = "authorization_denied";
+                    throw noOrgErr;
+                  }
+                  var liveSnap = await edgePost("repo-snapshot", {
+                    version: 1,
+                    organization_id: targetOrgId,
+                    project_id: targetRepoId
+                  }, { sessionEpoch: mountSessionEpoch, signal: combined.signal });
+                  var liveMf = await fetchAuthorizedManifoldForRepo(targetRepoId, {
+                    organizationId: targetOrgId,
+                    rev: inv.rev || undefined,
+                    signal: combined.signal
+                  });
+                  var liveCmp = inv.compare_rev
+                    ? await fetchAuthorizedManifoldForRepo(targetRepoId, {
+                        organizationId: targetOrgId,
+                        rev: inv.compare_rev,
+                        signal: combined.signal
+                      })
+                    : null;
+                  return {
+                    authorized: true,
+                    snapshot: liveSnap,
+                    manifold: liveMf,
+                    compareManifold: liveCmp
+                  };
+                } finally {
+                  combined.cleanup();
+                }
+              });
+            }
+          } : null,
+          fetchHorizon: async function (fetchOpts) {
+            if (
+              skewBlocked ||
+              mountSessionEpoch !== sessionEpoch ||
+              mountScopeEpoch !== workspaceScopeEpoch ||
+              (mountOrgSignal && mountOrgSignal.aborted)
+            ) {
+              throw createAbortError();
+            }
+            var authRepos = buildAuthorizedDarkmatterRepositories();
+            if (authRepos.length === 0) {
+              return { repositories: [], totals: computeHorizonTotals([]) };
+            }
+            var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+            try {
+              var results = new Array(authRepos.length);
+              var nextIdx = 0;
+              var concurrency = Math.min(4, authRepos.length);
+              async function worker() {
+                while (nextIdx < authRepos.length) {
+                  var idx = nextIdx++;
+                  var repo = authRepos[idx];
+                  try {
+                    var snap = await requestRepositorySnapshot(repo.id, combined.signal);
+                    results[idx] = deriveHorizonEntryFromSnapshot(repo, snap);
+                  } catch (err) {
+                    if (err && err.name === "AbortError") throw err;
+                    results[idx] = deriveHorizonEntryFromSnapshot(repo, {
+                      source: { mode: "cloud", repository: repo.label, freshness: "disconnected", read_only: true }
+                    });
+                  }
                 }
               }
+              var workers = [];
+              for (var w = 0; w < concurrency; w++) workers.push(worker());
+              await Promise.all(workers);
+              if (mountSessionEpoch !== sessionEpoch || mountScopeEpoch !== workspaceScopeEpoch) {
+                throw createAbortError();
+              }
+              var entries = results.filter(Boolean);
+              return {
+                repositories: entries,
+                totals: computeHorizonTotals(entries)
+              };
+            } finally {
+              combined.cleanup();
             }
-            var workers = [];
-            for (var w = 0; w < concurrency; w++) workers.push(worker());
-            await Promise.all(workers);
-            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration) {
+          },
+          fetchSnapshot: async function (repoId, fetchOpts) {
+            if (
+              skewBlocked ||
+              mountSessionEpoch !== sessionEpoch ||
+              mountScopeEpoch !== workspaceScopeEpoch ||
+              (mountOrgSignal && mountOrgSignal.aborted)
+            ) {
               throw createAbortError();
             }
-            var entries = results.filter(Boolean);
-            return {
-              repositories: entries,
-              totals: computeHorizonTotals(entries)
-            };
-          } finally {
-            combined.cleanup();
-          }
-        },
-        fetchSnapshot: async function (repoId, fetchOpts) {
-          if (
-            skewBlocked ||
-            mountSessionEpoch !== sessionEpoch ||
-            mountRenderGen !== renderGeneration ||
-            (mountOrgSignal && mountOrgSignal.aborted)
-          ) {
-            throw createAbortError();
-          }
-          var effectiveRepoId = repoId;
-          if (!effectiveRepoId) {
-            if (orgProjects.length > 0 && buildAuthorizedDarkmatterRepositories().length === 0) {
-              effectiveRepoId = orgProjects[0].project_id;
-            } else {
-              return {
-                schema_version: "darkmatter.snapshot.v1",
-                generated_at: new Date().toISOString(),
-                source: {
-                  mode: "cloud",
-                  repository: mountOrgLabel,
-                  freshness: "live",
-                  read_only: true,
-                  notice: "Connect a repository in Settings to observe live agent activity."
-                },
-                summary: {},
-                tasks: [],
-                events: [],
-                agents: [],
-                workspaces: [],
-                proofs: [],
-                knowledge: [],
-                relations: []
-              };
+            var effectiveRepoId = repoId;
+            if (!effectiveRepoId) {
+              if (orgProjects.length > 0 && buildAuthorizedDarkmatterRepositories().length === 0) {
+                effectiveRepoId = orgProjects[0].project_id;
+              } else {
+                return {
+                  schema_version: "darkmatter.snapshot.v1",
+                  generated_at: new Date().toISOString(),
+                  source: {
+                    mode: "cloud",
+                    repository: mountOrgLabel,
+                    freshness: "live",
+                    read_only: true,
+                    notice: "Connect a repository to observe live agent activity."
+                  },
+                  summary: {},
+                  tasks: [],
+                  events: [],
+                  agents: [],
+                  workspaces: [],
+                  proofs: [],
+                  knowledge: [],
+                  relations: []
+                };
+              }
             }
-          }
-          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
-          try {
-            return await requestRepositorySnapshot(effectiveRepoId, combined.signal);
-          } finally {
-            combined.cleanup();
-          }
-        },
-        fetchReentry: async function (repoId, fetchOpts) {
-          if (
-            skewBlocked ||
-            mountSessionEpoch !== sessionEpoch ||
-            mountRenderGen !== renderGeneration ||
-            (mountOrgSignal && mountOrgSignal.aborted)
-          ) {
-            throw createAbortError();
-          }
-          if (!repoId || repoId === "__horizon__") {
+            var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
+            try {
+              return await requestRepositorySnapshot(effectiveRepoId, combined.signal);
+            } finally {
+              combined.cleanup();
+            }
+          },
+          // Zero unrouted repo-reentry network calls (#614).
+          fetchReentry: async function () {
             return {
               schema_version: "decapod.observe-supervisory.v1",
               status: "unavailable",
               observation_status: "incomplete_observation",
               unavailable: true,
-              reason: "Select a repository to inspect supervisory re-entry deltas."
+              reason: "Supervisory re-entry observation is unavailable in hosted Cloud."
             };
+          },
+          getGovernanceDecisions: function (repoId) {
+            if (!Array.isArray(pendingGovernanceRequests)) return [];
+            if (!repoId || repoId === "__horizon__") return pendingGovernanceRequests.slice();
+            var scoped = pendingGovernanceRequests.filter(function (item) {
+              return item && (!item.project_id || item.project_id === repoId);
+            });
+            return scoped.length > 0 ? scoped : pendingGovernanceRequests.slice();
+          },
+          submitGovernanceDecision: function (item, decisionAction, rawReason) {
+            return submitGovernanceDecision(item, decisionAction, rawReason, null);
           }
-          var combined = createCombinedAbortSignal(mountOrgSignal, fetchOpts && fetchOpts.signal ? fetchOpts.signal : null);
-          try {
-            var reqOpts = { sessionEpoch: mountSessionEpoch, signal: combined.signal };
-            var orgId = mountActiveOrgId || await resolveDarkmatterOrganizationId(repoId, reqOpts);
-            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
-              throw createAbortError();
-            }
-            if (!orgId) {
-              return {
-                schema_version: "decapod.observe-supervisory.v1",
-                status: "unavailable",
-                observation_status: "incomplete_observation",
-                unavailable: true,
-                reason: "Repository organization scope unavailable for supervisory re-entry."
-              };
-            }
-            var resp = await edgePost("repo-reentry", {
-              version: 1,
-              organization_id: orgId,
-              project_id: repoId
-            }, reqOpts);
-            if (mountSessionEpoch !== sessionEpoch || mountRenderGen !== renderGeneration || combined.signal.aborted) {
-              throw createAbortError();
-            }
-            if (resp && resp.schema_version === "decapod.observe-supervisory.v1" && resp.status === "ok" && !resp.unavailable) {
-              return resp;
-            }
-            return {
-              schema_version: "decapod.observe-supervisory.v1",
-              status: "unavailable",
-              observation_status: (resp && resp.observation_status) || "incomplete_observation",
-              unavailable: true,
-              reason: (resp && (resp.reason || resp.message)) || "Supervisory re-entry observation is not yet enabled on this Cloud endpoint."
-            };
-          } catch (err) {
-            if (err && err.name === "AbortError") throw err;
-            return {
-              schema_version: "decapod.observe-supervisory.v1",
-              status: "unavailable",
-              observation_status: "incomplete_observation",
-              unavailable: true,
-              reason: "Supervisory re-entry endpoint unavailable (incomplete observation disclosed)."
-            };
-          } finally {
-            combined.cleanup();
-          }
-        },
-        getGovernanceDecisions: function (repoId) {
-          if (!Array.isArray(pendingGovernanceRequests)) return [];
-          if (!repoId || repoId === "__horizon__") return pendingGovernanceRequests.slice();
-          var scoped = pendingGovernanceRequests.filter(function (item) {
-            return item && (!item.project_id || item.project_id === repoId);
-          });
-          return scoped.length > 0 ? scoped : pendingGovernanceRequests.slice();
-        },
-        submitGovernanceDecision: function (item, decisionAction, rawReason) {
-          return submitGovernanceDecision(item, decisionAction, rawReason, null);
-        }
-      });
+        });
+        darkmatterContextKey = ctxKey;
+        darkmatterMountedMode = "cloud";
+        lifecycle.canvasMountCount++;
+        publishLifecycleTelemetry();
+      } catch (_) {
+        darkmatterHandle = null;
+      }
+    }
+
+    async function ensureAdminPanelsLoaded(tabName) {
+      var ctx = activeOrgContext;
+      if (!ctx || !isActiveContext(ctx) || contributorOnlyMode) return;
+      var target = tabName || activeTab || "repositories";
+      var tasks = [];
+      function scheduleOnce(key, fn) {
+        if (loadedAdminPanels.has(key)) return;
+        loadedAdminPanels.add(key);
+        tasks.push(fn(ctx));
+      }
+      if (target === "repositories" || target === "overview") {
+        scheduleOnce("billing", loadBillingSection);
+        scheduleOnce("members", loadMembers);
+        scheduleOnce("contributors", loadContributorApprovals);
+      }
+      if (target === "billing" || target === "usage" || target === "overview") {
+        scheduleOnce("billing", loadBillingSection);
+        scheduleOnce("limits", loadResourceLimits);
+      }
+      if (target === "people") {
+        scheduleOnce("members", loadMembers);
+        scheduleOnce("invitations", loadInvitations);
+        scheduleOnce("delegation", loadAdminDelegation);
+      }
+      if (target === "settings") {
+        scheduleOnce("members", loadMembers);
+        scheduleOnce("invitations", loadInvitations);
+        scheduleOnce("delegation", loadAdminDelegation);
+        scheduleOnce("templates", loadPolicyTemplates);
+        scheduleOnce("recovery", loadRecoverySection);
+        scheduleOnce("limits", loadResourceLimits);
+        scheduleOnce("devices", loadDevices);
+      }
+      if (tasks.length > 0) {
+        await Promise.all(tasks);
+        if (isActiveContext(ctx)) renderOverviewSection();
+      }
+    }
+
+    function openSettingsDrawer(tabName) {
+      var target = tabName || (contributorOnlyMode ? "preferences" : "repositories");
+      settingsDrawerOpen = true;
+      var drawer = byId("admin-settings-drawer");
+      if (drawer) drawer.hidden = false;
+      selectTab(target, true);
+    }
+
+    function closeSettingsDrawer() {
+      settingsDrawerOpen = false;
+      var drawer = byId("admin-settings-drawer");
+      if (drawer) drawer.hidden = true;
+      selectTab("darkmatter", true);
     }
 
     function selectTab(name, isUserClick) {
       if (!TAB_NAMES.includes(name)) return;
-      if (contributorOnlyMode && name !== "darkmatter" && name !== "preferences" && byId("admin-darkmatter-mount") && darkmatterApi) {
+      if (contributorOnlyMode && name !== "darkmatter" && name !== "preferences" && (byId("dm-stage-host") || byId("admin-darkmatter-mount"))) {
         name = "darkmatter";
       }
       if (isUserClick === true) {
@@ -1346,6 +2033,7 @@
       }
       activeTab = name;
       var isDarkmatter = name === "darkmatter";
+      settingsDrawerOpen = !isDarkmatter;
       for (var i = 0; i < TAB_NAMES.length; i++) {
         var tab = TAB_NAMES[i];
         var isCurrent = tab === name;
@@ -1359,11 +2047,16 @@
         }
         if (panel) panel.hidden = !isCurrent;
       }
+      var settingsDrawer = byId("admin-settings-drawer");
+      if (settingsDrawer) settingsDrawer.hidden = isDarkmatter;
       var settingsView = byId("admin-settings-view");
       if (settingsView) settingsView.hidden = isDarkmatter;
       var openSettingsBtn = byId("admin-open-settings-btn");
-      if (openSettingsBtn && openSettingsBtn.classList) {
-        openSettingsBtn.classList.toggle("is-active", !isDarkmatter);
+      if (openSettingsBtn) {
+        if (openSettingsBtn.classList) openSettingsBtn.classList.toggle("is-active", !isDarkmatter);
+        if (typeof openSettingsBtn.setAttribute === "function") {
+          openSettingsBtn.setAttribute("aria-expanded", isDarkmatter ? "false" : "true");
+        }
       }
       var appShell = byId("admin-app");
       if (appShell && appShell.classList) {
@@ -1373,15 +2066,19 @@
         doc.body.classList.toggle("is-darkmatter-active", isDarkmatter);
       }
       updateDarkmatterSeatHelperBar();
+      // NEVER unmount the persistent WebGL2 Superstructure canvas when toggling Settings drawer (#614)!
       if (isDarkmatter) {
         syncDarkmatterMount();
-      } else {
-        unmountDarkmatter();
+      } else if (!contributorOnlyMode && activeOrgContext) {
+        ensureAdminPanelsLoaded(name).catch(function () {});
       }
+      recordFlashSignals();
+      publishLifecycleTelemetry();
     }
 
     function clearWorkspaceUi() {
-      unmountDarkmatter();
+      loadedAdminPanels.clear();
+      activeOrgContext = null;
       orgProjects = [];
       projectStates = new Map();
       lastCapacities = [];
@@ -1428,6 +2125,7 @@
 
       var clearTextIds = [
         "admin-active-org-slug", "admin-active-org-provider", "admin-orthogonality-summary",
+        "admin-pref-account-summary", "admin-repo-detail-title",
         "admin-enroll-status", "admin-project-settings-status", "admin-seat-assign-status",
         "admin-contributor-status", "admin-contributor-capacity",
         "admin-members-status", "admin-invitations-status", "admin-delegation-meta",
@@ -1458,7 +2156,9 @@
         "admin-devices-list", "admin-assign-project-select", "admin-assign-member-select",
         "admin-delegate-member-select", "admin-recovery-contact-select",
         "admin-settings-project-select", "admin-template-source-project",
-        "admin-template-target-org", "admin-limit-metric"
+        "admin-template-target-org", "admin-limit-metric",
+        "admin-policy-project-select", "admin-billing-capacities",
+        "admin-billing-reservations", "admin-bind-project-select", "admin-bind-reservation-select"
       ];
       selectedRepoProjectId = null;
       for (var j = 0; j < listIds.length; j++) {
@@ -1489,7 +2189,7 @@
     }
 
     function hideAllProtectedPanels() {
-      unmountDarkmatter();
+      settingsDrawerOpen = false;
       var appShell = byId("admin-app");
       if (appShell && appShell.classList) appShell.classList.remove("is-darkmatter-active");
       if (doc && doc.body && doc.body.classList) doc.body.classList.remove("is-darkmatter-active");
@@ -1497,8 +2197,17 @@
       if (dmBrandBtn) dmBrandBtn.hidden = true;
       var seatBar = byId("admin-darkmatter-seat-bar");
       if (seatBar) seatBar.hidden = true;
+      var topbar = byId("admin-topbar");
+      if (topbar && hasUnifiedDarkmatterStage()) topbar.hidden = true;
+      var settingsDrawer = byId("admin-settings-drawer");
+      if (settingsDrawer) settingsDrawer.hidden = true;
       var settingsView = byId("admin-settings-view");
       if (settingsView) settingsView.hidden = true;
+      var onboardDrawer = byId("dm-onboarding-drawer");
+      if (onboardDrawer) onboardDrawer.hidden = true;
+      onboardingDrawerOpen = false;
+      var identityModal = byId("admin-identity-modal");
+      if (identityModal) identityModal.hidden = true;
       var ids = ["admin-account-bar", "admin-identity-panel", "admin-denied-panel", "admin-workspace"];
       for (var i = 0; i < ids.length; i++) {
         var el = byId(ids[i]);
@@ -1508,11 +2217,15 @@
       resolveConfirmModal(false);
     }
 
-    function clearAllSessionState(keepBanner) {
+    function clearAllSessionState(keepBanner, clearReason) {
       sessionEpoch++;
+      workspaceScopeEpoch++;
       renderGeneration++;
       devicesGeneration++;
+      accountSnapshotBootEpoch = 0;
+      onboardingState.pollCancelled = true;
       abortAllInFlight();
+      storeRemove("last_authorized_context");
       busy = false;
       pendingActions.clear();
       inMemoryProviderToken = null;
@@ -1521,10 +2234,32 @@
       accountSnapshot = null;
       activeOrg = null;
       adminOrgs = [];
+      clearProtectedCanvasState(clearReason || "session_cleared");
       clearWorkspaceUi();
       hideAllProtectedPanels();
       var summary = byId("admin-account-summary");
       if (summary) summary.textContent = "";
+      var prefSummary = byId("admin-pref-account-summary");
+      if (prefSummary) prefSummary.textContent = "";
+      var prefRole = byId("admin-pref-role-summary");
+      if (prefRole) prefRole.textContent = "";
+      var heading = byId("admin-heading");
+      if (heading) heading.textContent = "";
+      var orgSelect = byId("admin-org-select");
+      if (orgSelect && typeof orgSelect.replaceChildren === "function") orgSelect.replaceChildren();
+      var onboardAllocList = byId("dm-onboard-allocations-list");
+      if (onboardAllocList && typeof onboardAllocList.replaceChildren === "function") onboardAllocList.replaceChildren();
+      var onboardReady = byId("dm-onboard-ready-summary");
+      if (onboardReady) onboardReady.textContent = "";
+      var onboardStatus = byId("dm-onboard-status");
+      if (onboardStatus) onboardStatus.textContent = "";
+      var policyStatus = byId("admin-policy-status");
+      if (policyStatus) policyStatus.textContent = "";
+      var bindResStatus = byId("admin-bind-reservation-status");
+      if (bindResStatus) bindResStatus.textContent = "";
+      var onboardInput = byId("dm-onboard-repo-input");
+      if (onboardInput) onboardInput.value = "";
+      onboardingState.verifiedRepos = [];
       var switcherWrap = byId("admin-org-switcher-wrap");
       if (switcherWrap) switcherWrap.hidden = true;
       if (!keepBanner) setBanner(null);
@@ -1534,7 +2269,8 @@
       storeRemove("flow");
       storeRemove("session");
       session = null;
-      clearAllSessionState(false);
+      clearAllSessionState(false, "session_expired_or_revoked");
+      transitionBootState("unauthenticated_preview");
       syncAuthGateUi();
       if (broadcast && flowOk && profile) {
         coherenceChannel.broadcastAuthInvalidated(profile.projectOrigin);
@@ -1555,6 +2291,9 @@
       if (cancelBtn) cancelBtn.hidden = skewBlocked || !storeGet("flow", 8192);
       if (!signedIn) {
         hideAllProtectedPanels();
+        if (!skewBlocked && hasUnifiedDarkmatterStage()) {
+          syncDarkmatterMount("preview");
+        }
       }
       var providers = profile ? profile.authProviders : { github: true, google: false };
       var ghBtn = byId("admin-auth-github");
@@ -1573,6 +2312,8 @@
           ? "A newer version is available. Reload this page before signing in."
           : "";
       }
+      recordFlashSignals();
+      publishLifecycleTelemetry();
     }
 
     function orgReqOpts(ctx) {
@@ -1663,9 +2404,13 @@
         return o.cloud_org_id !== ctx.cloudOrgId;
       });
       activeOrg = null;
+      workspaceScopeEpoch++;
+      storeRemove("last_authorized_context");
       devicesGeneration++;
+      clearProtectedCanvasState(errorCode || "admin_revoked");
       clearWorkspaceUi();
       renderAccountBar();
+      transitionBootState("denied_revoked");
       showDeniedPanel(
         "Access restricted",
         "Administrator authorization required",
@@ -1736,13 +2481,8 @@
         var nonce = flow.randomSecret();
         var challenge = await flow.sha256Base64Url(verifier);
         var origin = siteOrigin();
-        var currentPath = (winLocation && typeof winLocation.pathname === "string") ? winLocation.pathname : "/admin/";
-        var isDarkmatterRoute = currentPath.indexOf("/darkmatter") === 0;
-        var adminBasePath = currentPath.indexOf("/cloud/admin") === 0
-          ? "/cloud/admin/"
-          : "/admin/";
-        var postAuthPath = isDarkmatterRoute ? "/darkmatter/" : adminBasePath;
-        var returnTarget = new URL(origin + adminBasePath);
+        var canonicalCallbackPath = "/darkmatter/";
+        var returnTarget = new URL(origin + canonicalCallbackPath);
         returnTarget.searchParams.set("login_nonce", nonce);
 
         var flowRecord = {
@@ -1755,10 +2495,11 @@
           expires: nowSec() + 900,
           phase: "pending",
           project: profile.projectOrigin,
-          returnURL: origin + adminBasePath,
-          post_auth_path: postAuthPath,
+          returnURL: origin + canonicalCallbackPath,
+          post_auth_path: canonicalCallbackPath,
           requested_org: requestedOrgLocator,
-          route_mode: routeMode
+          route_mode: routeMode,
+          onboarding_intent: incomingOnboardingIntent ? Object.assign({}, incomingOnboardingIntent) : null
         };
 
         if (kind === "link") {
@@ -1952,12 +2693,17 @@
       if (switcherWrap) {
         switcherWrap.hidden = adminOrgs.length <= 1;
       }
+      var topbar = byId("admin-topbar");
+      if (topbar) topbar.hidden = shouldHideLegacyTopbar();
       bar.hidden = false;
+      syncHostMenuActions();
     }
 
     function showIdentityPanel(mode, pendingProvider) {
       hideAllProtectedPanels();
       renderAccountBar();
+      transitionBootState("identity_stepup");
+      var modal = byId("admin-identity-modal");
       var panel = byId("admin-identity-panel");
       var heading = byId("admin-identity-heading");
       var msg = byId("admin-identity-message");
@@ -1978,14 +2724,21 @@
         if (linkActions) linkActions.hidden = false;
         if (qActions) qActions.hidden = true;
       }
+      if (modal) modal.hidden = false;
       panel.hidden = false;
     }
 
-    function showDeniedPanel(kicker, heading, message, detail, allowSwitchToAdminOrg) {
+    function showDeniedPanel(kicker, heading, message, detail, allowSwitchToAdminOrg, options) {
+      var opts = options || {};
       renderGeneration++;
       activeOrg = null;
       hideAllProtectedPanels();
       if (currentUser) renderAccountBar();
+      if (opts.recoverable === true) {
+        transitionBootState("recoverable_unavailable");
+      } else if (lifecycle.bootState !== "denied_revoked") {
+        transitionBootState("denied_revoked");
+      }
       var panel = byId("admin-denied-panel");
       if (!panel) return;
       byId("admin-denied-kicker").textContent = kicker;
@@ -1996,12 +2749,23 @@
       if (switchBtn) {
         switchBtn.hidden = !(allowSwitchToAdminOrg && adminOrgs.length > 0);
       }
+      var retryBtn = byId("admin-denied-retry-btn");
+      if (retryBtn) {
+        retryBtn.hidden = opts.recoverable !== true;
+      }
       panel.hidden = false;
     }
 
     function syncUrlForOrg(orgObj) {
       if (!winHistory || typeof winHistory.replaceState !== "function") return;
       var slug = orgObj ? (orgObj.scm_owner_slug || orgObj.cloud_org_id) : null;
+      if (hasUnifiedDarkmatterStage()) {
+        var canonicalDm = typeof flow.buildCanonicalDarkmatterPath === "function"
+          ? flow.buildCanonicalDarkmatterPath(slug)
+          : (slug ? "/darkmatter/?org=" + encodeURIComponent(slug) : "/darkmatter/");
+        winHistory.replaceState(null, "", canonicalDm);
+        return;
+      }
       var curPath = (winLocation && typeof winLocation.pathname === "string") ? winLocation.pathname : "/admin/";
       var basePrefix = curPath.indexOf("/darkmatter") === 0
         ? "/darkmatter/"
@@ -2399,7 +3163,10 @@
       var enrolledEntry = enrolledMetaList.find(function (e) { return e.project_id === selectedProj.project_id; });
       var capacity = Number(capEntry && capEntry.capacity || 0);
       var assigned = Number(capEntry && capEntry.assigned || 0);
+      var overseerCap = Number(capEntry && capEntry.overseer_capacity || 0);
+      var overseerAssigned = Number(capEntry && capEntry.overseer_assigned || 0);
       var granted = st.backend_authorized === true;
+      var isOverseerViewer = !granted && (st.darkmatter_authorized === true || st.seat_role === "overseer");
       var isActive = capacity >= 1 || (contributorOnlyMode && granted);
       var mode = (capEntry && capEntry.assignment_mode) || (enrolledEntry && enrolledEntry.assignment_mode) || st.assignment_mode || "manual_admin_only";
 
@@ -2408,21 +3175,35 @@
 
       var statusBadge = byId("admin-repo-detail-status");
       if (statusBadge) {
-        statusBadge.className = "ds-badge " + (isActive ? "ds-badge-success" : "ds-badge-warning");
-        statusBadge.textContent = isActive ? "Active" : "No seats";
+        statusBadge.className = "ds-badge " + ((isActive || isOverseerViewer || overseerCap >= 1) ? "ds-badge-success" : "ds-badge-warning");
+        statusBadge.textContent = isOverseerViewer ? "Overseer · Read-only" : (isActive ? "Active" : (overseerCap >= 1 ? "Overseer only" : "No seats"));
       }
 
       var seatsEl = byId("admin-repo-detail-seats");
       if (seatsEl) {
-        seatsEl.textContent = contributorOnlyMode
-          ? (granted ? "Contributor seat active" : "Seat pending")
-          : (billingReady && capEntry ? (assigned + " / " + capacity + " seats") : (billingReady ? "0 / 0 seats" : "No plan"));
+        if (contributorOnlyMode) {
+          seatsEl.textContent = granted ? "Contributor seat active" : (isOverseerViewer ? "Overseer seat (read-only Darkmatter)" : "Seat pending");
+        } else if (billingReady && capEntry) {
+          seatsEl.textContent = overseerCap > 0
+            ? (assigned + " / " + capacity + " contributor · " + overseerAssigned + " / " + overseerCap + " overseer")
+            : (assigned + " / " + capacity + " seats");
+        } else {
+          seatsEl.textContent = billingReady ? "0 / 0 seats" : "No plan";
+        }
       }
 
       var accessEl = byId("admin-repo-detail-your-access");
       if (accessEl) {
-        accessEl.className = "access-pill " + (granted ? "is-granted" : "is-admin-only");
-        accessEl.textContent = granted ? "Contributor access" : "Admin only (no seat)";
+        if (granted) {
+          accessEl.className = "access-pill is-granted";
+          accessEl.textContent = "Contributor access";
+        } else if (isOverseerViewer) {
+          accessEl.className = "access-pill is-overseer";
+          accessEl.textContent = "Overseer · Read-only Darkmatter";
+        } else {
+          accessEl.className = "access-pill is-admin-only";
+          accessEl.textContent = "Admin only (no seat)";
+        }
       }
 
       var capacityStrip = byId("admin-repo-detail-capacity");
@@ -2476,14 +3257,26 @@
             var label = doc.createElement("span");
             label.className = "ds-mono";
             label.textContent = whoLabel;
+            var isOverseerSeat = assignment.seat_role === "overseer";
             var pill = doc.createElement("span");
-            pill.className = "access-pill is-granted";
-            pill.textContent = "Assigned seat";
+            pill.className = "access-pill " + (isOverseerSeat ? "is-overseer" : "is-granted");
+            pill.textContent = isOverseerSeat ? "Overseer · Read-only" : "Contributor seat";
             li.appendChild(label);
             li.appendChild(pill);
             if (!contributorOnlyMode && activeOrg) {
               var actionsWrap = doc.createElement("div");
               actionsWrap.className = "list-item-actions";
+              if (isOverseerSeat) {
+                var upgradeBtn = doc.createElement("button");
+                upgradeBtn.type = "button";
+                upgradeBtn.className = "admin-btn-sm ds-btn-primary";
+                upgradeBtn.textContent = "Upgrade to Contributor (+$30/mo)";
+                upgradeBtn.setAttribute("data-upgrade-account-id", assignment.account_id);
+                upgradeBtn.onclick = withOrgLock(async function (ctx) {
+                  await upgradeOverseerSeat(ctx, selectedProj.project_id, assignment.account_id, whoLabel);
+                });
+                actionsWrap.appendChild(upgradeBtn);
+              }
               var revokeBtn = doc.createElement("button");
               revokeBtn.type = "button";
               revokeBtn.className = "admin-btn-sm admin-btn-danger";
@@ -3356,9 +4149,41 @@
               !Object.prototype.hasOwnProperty.call(labels, entry.status)) return;
           var row = doc.createElement("li");
           var label = doc.createElement("span");
-          label.textContent = "@" + entry.github_login + " · " + labels[entry.status];
+          label.textContent = entry.seat_role === "overseer"
+            ? ("@" + entry.github_login + " · Overseer · " + labels[entry.status])
+            : ("@" + entry.github_login + " · " + labels[entry.status]);
           row.appendChild(label);
           if (entry.status !== "revoked") {
+            if (entry.seat_role === "overseer") {
+              var upgApprovalBtn = doc.createElement("button");
+              upgApprovalBtn.type = "button";
+              upgApprovalBtn.className = "ds-btn ds-btn-primary ds-btn-sm";
+              upgApprovalBtn.textContent = "Upgrade to Contributor (+$30/mo)";
+              upgApprovalBtn.setAttribute("data-upgrade-approval-id", entry.approval_id);
+              upgApprovalBtn.onclick = withOrgLock(async function (activeCtx) {
+                if (select.value !== projectId) return;
+                var confirmed = await requestConfirm(
+                  "Upgrade Overseer to Contributor",
+                  "Upgrade @" + entry.github_login + " on " + resolveProjectLabel(projectId) + " from Overseer ($20/mo) to Contributor ($50/mo, +$30/mo)? This unlocks full CLI, agent execution, and pooled usage allowances."
+                );
+                if (!confirmed || !isActiveContext(activeCtx) || select.value !== projectId) return;
+                var upgRes = await edgePost("contributor-approvals", {
+                  operation: "upgrade",
+                  organization_id: activeCtx.orgId,
+                  project_id: projectId,
+                  approval_id: entry.approval_id
+                }, orgReqOpts(activeCtx));
+                if (!isActiveContext(activeCtx) || select.value !== projectId) return;
+                var status = byId("admin-contributor-status");
+                if (upgRes && upgRes.status === "capacity_blocked") {
+                  if (status) status.textContent = "No open Contributor seat available. Add a Contributor seat to complete the upgrade.";
+                } else {
+                  if (status) status.textContent = "Upgraded @" + entry.github_login + " to Contributor.";
+                  await Promise.all([loadBillingSection(activeCtx), loadContributorApprovals(activeCtx)]);
+                }
+              });
+              row.appendChild(upgApprovalBtn);
+            }
             var revoke = doc.createElement("button");
             revoke.type = "button";
             revoke.className = "ds-btn ds-btn-danger";
@@ -3383,13 +4208,27 @@
         var capNum = Number(body.capacity || 0);
         var assignedNum = Number(body.assigned || 0);
         var reservedNum = Number(body.reserved || 0);
-        if (capacity) capacity.textContent = capNum > 0
-          ? assignedNum + " assigned · " + reservedNum + " reserved · " + Math.max(0, capNum - assignedNum - reservedNum) + " available"
-          : "No purchased capacity is available for this repository.";
+        var ovCapNum = Number(body.overseer_capacity || 0);
+        var ovAssignedNum = Number(body.overseer_assigned || 0);
+        var ovReservedNum = Number(body.overseer_reserved || 0);
+        if (capacity) {
+          if (capNum > 0 || ovCapNum > 0) {
+            var capText = assignedNum + " assigned · " + reservedNum + " reserved · " + Math.max(0, capNum - assignedNum - reservedNum) + " available";
+            if (ovCapNum > 0) {
+              capText += " | Overseer: " + ovAssignedNum + " assigned · " + ovReservedNum + " reserved · " + Math.max(0, ovCapNum - ovAssignedNum - ovReservedNum) + " available";
+            }
+            capacity.textContent = capText;
+          } else {
+            capacity.textContent = "No purchased capacity is available for this repository.";
+          }
+        }
         repoApprovalsMeta.set(projectId, {
           capacity: capNum,
           assigned: assignedNum,
-          reserved: reservedNum
+          reserved: reservedNum,
+          overseer_capacity: ovCapNum,
+          overseer_assigned: ovAssignedNum,
+          overseer_reserved: ovReservedNum
         });
         contributorCursor = flow.UUID_PATTERN.test(body.next || "") ? body.next : null;
         if (more) more.hidden = !contributorCursor;
@@ -3948,30 +4787,88 @@
       var allProjects = Array.isArray(accountSnapshot && accountSnapshot.projects)
         ? accountSnapshot.projects
         : [];
+      var detailList = Array.isArray(accountSnapshot && accountSnapshot.project_details)
+        ? accountSnapshot.project_details
+        : [];
+      var detailById = new Map();
+      for (var dIdx = 0; dIdx < detailList.length; dIdx++) {
+        var det = detailList[dIdx];
+        if (det && typeof det.project_id === "string") {
+          detailById.set(det.project_id, det);
+        }
+      }
+
       var filtered = [];
+      var needsLookup = [];
       for (var i = 0; i < allProjects.length; i++) {
         var proj = allProjects[i];
         if (!proj || typeof proj.project_id !== "string") continue;
-        try {
-          var st = await edgePost("account-status", {
-            project_id: proj.project_id,
-            operation: "access_details"
-          }, orgReqOpts(ctx));
-          if (!isActiveContext(ctx)) return;
-          var matchesOrg = st.organization_id === ctx.orgId ||
-            (typeof st.cloud_org_id === "string" && st.cloud_org_id.toLowerCase() === ctx.cloudOrgId);
-          if (matchesOrg && st.admin === true) {
+        var cachedDet = detailById.get(proj.project_id);
+        if (cachedDet && typeof cachedDet.backend_authorized === "boolean" &&
+            (cachedDet.organization_id || cachedDet.cloud_org_id)) {
+          var detMatchesOrg = cachedDet.organization_id === ctx.orgId ||
+            (typeof cachedDet.cloud_org_id === "string" && cachedDet.cloud_org_id.toLowerCase() === ctx.cloudOrgId) ||
+            (typeof cachedDet.organization_id === "string" && cachedDet.organization_id.toLowerCase() === ctx.cloudOrgId);
+          if (detMatchesOrg && cachedDet.admin !== false) {
             filtered.push(proj);
-            projectStates.set(proj.project_id, st);
+            projectStates.set(proj.project_id, Object.assign({
+              organization_id: cachedDet.organization_id || ctx.orgId,
+              cloud_org_id: cachedDet.cloud_org_id || ctx.cloudOrgId,
+              admin: true
+            }, cachedDet));
+            lifecycle.coalescedRequestCount++;
           }
-        } catch (err) {
-          if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
-          if (isAdminRevocationError(err)) {
-            handleOrgAccessRevoked(ctx, err && err.message ? err.message : "admin_required");
-            return;
+          continue;
+        }
+        needsLookup.push(proj);
+      }
+
+      // Bounded-concurrency fallback (concurrency 4, never sequential for...await!).
+      if (needsLookup.length > 0) {
+        var lookupResults = new Array(needsLookup.length);
+        var nextIdx = 0;
+        var revokedErr = null;
+        var concurrency = Math.min(4, needsLookup.length);
+        async function projectWorker() {
+          while (nextIdx < needsLookup.length && !revokedErr && isActiveContext(ctx)) {
+            var idx = nextIdx++;
+            var item = needsLookup[idx];
+            try {
+              var st = await edgePost("account-status", {
+                project_id: item.project_id,
+                operation: "access_details"
+              }, orgReqOpts(ctx));
+              if (!isActiveContext(ctx)) return;
+              var matchesOrg = st.organization_id === ctx.orgId ||
+                (typeof st.cloud_org_id === "string" && st.cloud_org_id.toLowerCase() === ctx.cloudOrgId);
+              if (matchesOrg && st.admin === true) {
+                lookupResults[idx] = { proj: item, st: st };
+              }
+            } catch (err) {
+              if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+              if (isAdminRevocationError(err)) {
+                revokedErr = err;
+                return;
+              }
+            }
+          }
+        }
+        var workers = [];
+        for (var w = 0; w < concurrency; w++) workers.push(projectWorker());
+        await Promise.all(workers);
+        if (!isActiveContext(ctx)) return;
+        if (revokedErr) {
+          handleOrgAccessRevoked(ctx, revokedErr && revokedErr.message ? revokedErr.message : "admin_required");
+          return;
+        }
+        for (var r = 0; r < lookupResults.length; r++) {
+          if (lookupResults[r]) {
+            filtered.push(lookupResults[r].proj);
+            projectStates.set(lookupResults[r].proj.project_id, lookupResults[r].st);
           }
         }
       }
+
       if (!isActiveContext(ctx)) return;
       orgProjects = filtered;
       renderRepositoriesSection();
@@ -3979,10 +4876,11 @@
       if (activeTab === "darkmatter") {
         syncDarkmatterMount();
       }
+      publishLifecycleTelemetry();
     }
 
     function setConsoleRoleVisibility(isContributorOnly) {
-      var hasDarkmatterSurface = Boolean(byId("admin-darkmatter-mount") && darkmatterApi);
+      var hasDarkmatterSurface = Boolean((byId("dm-stage-host") || byId("admin-darkmatter-mount")) && (getSuperstructureRuntime() || darkmatterApi));
       var adminOnlyTabIds = [
         "tab-btn-overview", "tab-btn-people", "tab-btn-billing", "tab-btn-usage", "tab-btn-settings"
       ];
@@ -4065,6 +4963,7 @@
     }
 
     function renderGovernanceDecisionsPanel() {
+      syncHostMenuActions();
       var panel = ensureGovernancePanel();
       if (!panel) return;
       var receipts = Array.from(governanceDecisionReceipts.values());
@@ -4701,7 +5600,7 @@
       renderAccountBar();
       setConsoleRoleVisibility(true);
 
-      var hasDarkmatterSurface = Boolean(byId("admin-darkmatter-mount") && darkmatterApi);
+      var hasDarkmatterSurface = Boolean((byId("dm-stage-host") || byId("admin-darkmatter-mount")) && (getSuperstructureRuntime() || darkmatterApi));
       var heading = byId("admin-heading");
       if (heading) heading.textContent = hasDarkmatterSurface ? "Darkmatter" : "Your repositories";
       var rawProjects = Array.isArray(accountData.project_details) && accountData.project_details.length
@@ -4716,10 +5615,13 @@
       });
       projectStates.clear();
       for (var i = 0; i < rawProjects.length; i++) {
-        projectStates.set(rawProjects[i].project_id, {
-          backend_authorized: rawProjects[i].backend_authorized !== false,
-          darkmatter_authorized: rawProjects[i].backend_authorized === true,
-          seat_assigned: Boolean(rawProjects[i].seat_assigned)
+        var rp = rawProjects[i];
+        var isDmOk = rp.darkmatter_authorized === true || rp.backend_authorized === true;
+        projectStates.set(rp.project_id, {
+          backend_authorized: rp.backend_authorized !== false,
+          darkmatter_authorized: isDmOk,
+          seat_role: rp.seat_role || (rp.backend_authorized === true ? "contributor" : (isDmOk ? "overseer" : null)),
+          seat_assigned: Boolean(rp.seat_assigned)
         });
       }
 
@@ -4727,6 +5629,7 @@
       if (deniedPanel) deniedPanel.hidden = true;
       var workspace = byId("admin-workspace");
       if (workspace) workspace.hidden = false;
+      transitionBootState("ready");
       renderRepositoriesSection();
       selectTab(hasDarkmatterSurface ? "darkmatter" : "repositories");
       setStatus("", false);
@@ -4746,6 +5649,7 @@
       }
       expState.open = false;
       expState.mode = null;
+      expState.seatRole = "contributor";
       expState.projectId = null;
       expState.repoLabel = "";
       expState.handles = [];
@@ -4761,6 +5665,8 @@
       expState.reconcileRequired = false;
       var modal = byId("admin-expansion-modal");
       if (modal) modal.hidden = true;
+      var seatRoleSel = byId("admin-exp-seat-role");
+      if (seatRoleSel) seatRoleSel.value = "contributor";
       var usersInput = byId("admin-exp-users-input");
       if (usersInput) usersInput.value = "";
       var reposInput = byId("admin-exp-repos-input");
@@ -4870,28 +5776,109 @@
       if (el.classList) el.classList.toggle("is-error", Boolean(isError && msg));
     }
 
-    async function requestExpansionQuote(overridesMap, deltaSeats, deltaSummary) {
+    function buildOrgOverseerAllocationsWithOverrides(overridesMap) {
+      var merged = new Map();
+      for (var i = 0; i < lastCapacities.length; i++) {
+        var c = lastCapacities[i];
+        if (c && c.project_id && Number(c.overseer_capacity) >= 1) {
+          merged.set(c.project_id, { project_id: c.project_id, capacity: Number(c.overseer_capacity) });
+        }
+      }
+      overridesMap.forEach(function (cap, projId) {
+        if (projId && Number.isSafeInteger(cap) && cap >= 1) {
+          merged.set(projId, { project_id: projId, capacity: cap });
+        }
+      });
+      return Array.from(merged.values());
+    }
+
+    async function upgradeOverseerSeat(ctx, projectId, accountId, whoLabel) {
+      var repoLabel = resolveProjectLabel(projectId);
+      var ok = await requestConfirm(
+        "Upgrade Overseer to Contributor",
+        "Upgrade " + whoLabel + " on " + repoLabel + " from Overseer ($20/mo) to Contributor ($50/mo, +$30/mo)? This unlocks full CLI, agent execution, and pooled usage allowances."
+      );
+      if (!ok || !isActiveContext(ctx)) return;
+      var capEntry = lastCapacities.find(function (c) { return c.project_id === projectId; });
+      var meta = repoApprovalsMeta.get(projectId) || { capacity: 0, assigned: 0, reserved: 0 };
+      var curCap = Math.max(Number(capEntry && capEntry.capacity || 0), Number(meta.capacity || 0));
+      var curAssigned = Math.max(Number(capEntry && capEntry.assigned || 0), Number(meta.assigned || 0));
+      var curReserved = Number(meta.reserved || 0);
+      if (curCap > curAssigned + curReserved) {
+        await edgePost("billing-manage", {
+          action: "upgrade_seat",
+          organization_id: ctx.orgId,
+          project_id: projectId,
+          account_id: accountId
+        }, orgReqOpts(ctx));
+        if (!isActiveContext(ctx)) return;
+        await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
+        setStatus("Upgraded " + whoLabel + " to Contributor on " + repoLabel + ".", false);
+        return;
+      }
+      var overrides = new Map();
+      overrides.set(projectId, curCap + 1);
+      var built = buildOrgAllocationsWithOverrides(overrides);
+      var cadence = (billingStateSnapshot && billingStateSnapshot.cadence === "year") ? "year" : "month";
+      var qPayload = Object.assign({
+        request_id: makeRequestId(),
+        organization_id: ctx.orgId,
+        cadence: cadence,
+        allocations: built.allocations,
+        upgrade_account_id: accountId,
+        upgrade_project_id: projectId
+      }, built.reservations.length ? { reservations: built.reservations } : {});
+      var quoted = await edgePost("billing-quote", qPayload, orgReqOpts(ctx));
+      if (!isActiveContext(ctx) || !quoted || !quoted.order_id || !quoted.quote_id) return;
+      var checkoutRes = await edgePost("billing-checkout", {
+        request_id: makeRequestId(),
+        organization_id: ctx.orgId,
+        order_id: quoted.order_id,
+        quote_id: quoted.quote_id
+      }, orgReqOpts(ctx));
+      if (!isActiveContext(ctx)) return;
+      if (checkoutRes && checkoutRes.checkout_url) {
+        if (!flow.isAllowedCheckoutUrl(checkoutRes.checkout_url)) throw new Error("invalid_response");
+        navigateFn(checkoutRes.checkout_url);
+        return;
+      }
+      await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
+      setStatus("Upgraded " + whoLabel + " to Contributor on " + repoLabel + ".", false);
+    }
+
+    async function requestExpansionQuote(overridesMap, deltaSeats, deltaSummary, quoteOpts) {
       if (!activeOrg || !expState.open) return null;
-      var built = buildOrgAllocationsWithOverrides(overridesMap);
-      if (!built.allocations.length) return null;
+      var seatRole = (quoteOpts && quoteOpts.seatRole === "overseer") ? "overseer" : "contributor";
+      var built = seatRole === "overseer"
+        ? { allocations: [], reservations: [], overseer_allocations: buildOrgOverseerAllocationsWithOverrides(overridesMap) }
+        : buildOrgAllocationsWithOverrides(overridesMap);
+      if (seatRole === "overseer" ? !built.overseer_allocations.length : !built.allocations.length) return null;
       var cadenceEl = byId("admin-exp-cadence");
       var existingCadence = billingStateSnapshot && (billingStateSnapshot.cadence === "year" || billingStateSnapshot.cadence === "month")
         ? billingStateSnapshot.cadence
         : null;
+      var hasActiveSub = Boolean(existingCadence && billingStateSnapshot && (Number(billingStateSnapshot.quantity || 0) > 0 || Number(billingStateSnapshot.overseer_quantity || 0) > 0));
       var cadenceWrap = byId("admin-exp-cadence-wrap");
-      if (cadenceWrap) cadenceWrap.hidden = Boolean(existingCadence && billingStateSnapshot && Number(billingStateSnapshot.quantity || 0) > 0);
+      if (cadenceWrap) cadenceWrap.hidden = hasActiveSub;
       if (existingCadence && cadenceEl) {
         cadenceEl.value = existingCadence;
       }
-      var cadence = existingCadence && billingStateSnapshot && Number(billingStateSnapshot.quantity || 0) > 0
+      var cadence = hasActiveSub
         ? existingCadence
         : (cadenceEl && cadenceEl.value === "year" ? "year" : "month");
 
-      var payload = Object.assign({
-        organization_id: activeOrg.id,
-        cadence: cadence,
-        allocations: built.allocations
-      }, built.reservations.length ? { reservations: built.reservations } : {});
+      var payload = seatRole === "overseer"
+        ? {
+            organization_id: activeOrg.id,
+            cadence: cadence,
+            seat_role: "overseer",
+            overseer_allocations: built.overseer_allocations
+          }
+        : Object.assign({
+            organization_id: activeOrg.id,
+            cadence: cadence,
+            allocations: built.allocations
+          }, built.reservations.length ? { reservations: built.reservations } : {});
       var key = JSON.stringify(payload);
       if (expState.quoteKey !== key || !expState.quoteRequestId) {
         expState.quoteKey = key;
@@ -4912,7 +5899,9 @@
       if (quoteBox) quoteBox.hidden = false;
       if (deltaEl) deltaEl.textContent = deltaSummary;
       if (totalEl) totalEl.textContent = "Calculating…";
-      if (capEl && deltaSeats > 0) {
+      if (capEl && seatRole === "overseer") {
+        capEl.textContent = "Read-only Darkmatter access · Contributes 0 to pooled organization usage allowances.";
+      } else if (capEl && deltaSeats > 0) {
         capEl.textContent = "Includes +" + (deltaSeats * 400).toLocaleString("en-US") + " MiB storage · +" +
           (deltaSeats * 4).toLocaleString("en-US") + " GiB transfer · +" +
           (deltaSeats * 400000).toLocaleString("en-US") + " writes · +" +
@@ -4966,15 +5955,20 @@
         return quoted;
       } catch (error) {
         if ((error && error.name === "AbortError") || !expState.open || myQuoteGen !== expState.quoteGen) return null;
+        var errCode = (error && (error.code || error.message)) || "";
         var quoteTransition = classifyErr(error, { afterSubmit: false });
         lastTransitionState = quoteTransition;
         if (totalEl) totalEl.textContent = "Unavailable";
-        setExpStatus(
-          quoteTransition.kind !== "action_failed"
-            ? quoteTransition.message
-            : "Could not calculate quote right now. Check your selection and try again.",
-          true
-        );
+        if (errCode === "overseer_price_not_configured") {
+          setExpStatus("Overseer seats are not yet enabled for checkout on this deployment. Select Contributor ($50/mo) or contact support.", true);
+        } else {
+          setExpStatus(
+            quoteTransition.kind !== "action_failed"
+              ? quoteTransition.message
+              : "Could not calculate quote right now. Check your selection and try again.",
+            true
+          );
+        }
         return null;
       } finally {
         if (myQuoteGen === expState.quoteGen) expState.quoteBusy = false;
@@ -4984,9 +5978,18 @@
     function recomputeAddUserPlan(immediate) {
       if (!expState.open || expState.mode !== "add_user" || !expState.projectId) return Promise.resolve();
       var input = byId("admin-exp-users-input");
+      var roleSel = byId("admin-exp-seat-role");
+      var roleHint = byId("admin-exp-role-hint");
       var mathEl = byId("admin-exp-seat-math");
       var quoteBox = byId("admin-exp-quote-box");
       var submitBtn = byId("admin-exp-submit-btn");
+      var seatRole = (roleSel && roleSel.value === "overseer") ? "overseer" : "contributor";
+      expState.seatRole = seatRole;
+      if (roleHint) {
+        roleHint.textContent = seatRole === "overseer"
+          ? "Overseers ($20/mo) get read-only Darkmatter observatory access only. Overseer seats contribute 0 to pooled organization usage allowances."
+          : "Contributors ($50/mo) get full CLI, agent execution, Darkmatter access, and pooled organization usage allowances.";
+      }
       var parsed = parseGitHubUsernames(input ? input.value : "");
       expState.handles = parsed.handles;
       expState.quote = null;
@@ -5017,17 +6020,24 @@
       }
 
       var capEntry = lastCapacities.find(function (c) { return c.project_id === expState.projectId; });
-      var meta = repoApprovalsMeta.get(expState.projectId) || { capacity: 0, assigned: 0, reserved: 0 };
-      var currentCap = Math.max(Number(capEntry && capEntry.capacity || 0), Number(meta.capacity || 0));
-      var assigned = Math.max(Number(capEntry && capEntry.assigned || 0), Number(meta.assigned || 0));
-      var reserved = Number(meta.reserved || 0);
+      var meta = repoApprovalsMeta.get(expState.projectId) || { capacity: 0, assigned: 0, reserved: 0, overseer_capacity: 0, overseer_assigned: 0, overseer_reserved: 0 };
+      var isOverseer = seatRole === "overseer";
+      var currentCap = isOverseer
+        ? Math.max(Number(capEntry && capEntry.overseer_capacity || 0), Number(meta.overseer_capacity || 0))
+        : Math.max(Number(capEntry && capEntry.capacity || 0), Number(meta.capacity || 0));
+      var assigned = isOverseer
+        ? Math.max(Number(capEntry && capEntry.overseer_assigned || 0), Number(meta.overseer_assigned || 0))
+        : Math.max(Number(capEntry && capEntry.assigned || 0), Number(meta.assigned || 0));
+      var reserved = isOverseer ? Number(meta.overseer_reserved || 0) : Number(meta.reserved || 0);
       var freeSeats = Math.max(0, currentCap - (assigned + reserved));
       var needed = Math.max(0, parsed.handles.length - freeSeats);
       expState.neededSeats = needed;
+      var roleWord = isOverseer ? "overseer seat" : "seat";
+      var rolePlural = isOverseer ? "overseer seats" : "seats";
 
       if (needed === 0) {
         if (mathEl) {
-          mathEl.textContent = "Covered by your existing seats (" + freeSeats + " open on " + expState.repoLabel + ").";
+          mathEl.textContent = "Covered by your existing " + rolePlural + " (" + freeSeats + " open on " + expState.repoLabel + ").";
           if (mathEl.classList) mathEl.classList.add("is-covered");
         }
         if (quoteBox) quoteBox.hidden = true;
@@ -5040,15 +6050,16 @@
 
       var targetCap = currentCap + needed;
       if (mathEl) {
-        mathEl.textContent = "+" + needed + (needed === 1 ? " additional seat needed" : " additional seats needed") +
-          " (" + currentCap + " -> " + targetCap + " seats on " + expState.repoLabel + ").";
+        mathEl.textContent = "+" + needed + " additional " + (needed === 1 ? roleWord : rolePlural) + " needed" +
+          " (" + currentCap + " -> " + targetCap + " " + rolePlural + " on " + expState.repoLabel + ").";
         if (mathEl.classList) mathEl.classList.remove("is-covered");
       }
       var overrides = new Map();
       overrides.set(expState.projectId, targetCap);
-      var deltaSummary = "+" + needed + (needed === 1 ? " seat" : " seats") + " on " + expState.repoLabel;
+      var deltaSummary = "+" + needed + " " + (needed === 1 ? roleWord : rolePlural) + " on " + expState.repoLabel;
+      var quoteOpts = { seatRole: seatRole };
       if (immediate || quoteDebounceMs <= 0) {
-        return requestExpansionQuote(overrides, needed, deltaSummary);
+        return requestExpansionQuote(overrides, needed, deltaSummary, quoteOpts);
       }
       if (quoteBox) quoteBox.hidden = false;
       var totalEl = byId("admin-exp-quote-total");
@@ -5057,7 +6068,7 @@
       return new Promise(function (resolve) {
         expQuoteTimer = setTimeout(function () {
           expQuoteTimer = null;
-          requestExpansionQuote(overrides, needed, deltaSummary).then(resolve, function () { resolve(null); });
+          requestExpansionQuote(overrides, needed, deltaSummary, quoteOpts).then(resolve, function () { resolve(null); });
         }, quoteDebounceMs);
       });
     }
@@ -5256,7 +6267,7 @@
       if (modal) modal.hidden = false;
     }
 
-    async function approveHandlesBatch(ctx, projectId, handles) {
+    async function approveHandlesBatch(ctx, projectId, handles, seatRole) {
       var results = [];
       for (var i = 0; i < handles.length; i++) {
         var req = {
@@ -5266,6 +6277,7 @@
           github_login: handles[i],
           request_id: makeRequestId()
         };
+        if (seatRole === "overseer") req.seat_role = "overseer";
         if (inMemoryProviderToken) req.provider_token = inMemoryProviderToken;
         var res = await edgePost("contributor-approvals", req, orgReqOpts(ctx));
         results.push({ login: handles[i], status: res && res.status ? res.status : "pending" });
@@ -5296,7 +6308,8 @@
           var handlesCopy = expState.handles.slice();
           var targetProj = expState.projectId;
           var targetLabel = expState.repoLabel;
-          await approveHandlesBatch(ctx, targetProj, handlesCopy);
+          var targetRole = expState.seatRole === "overseer" ? "overseer" : "contributor";
+          await approveHandlesBatch(ctx, targetProj, handlesCopy, targetRole);
           if (!isActiveContext(ctx)) return;
           closeExpansionModal();
           await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
@@ -5328,6 +6341,7 @@
               cloudOrgId: ctx.cloudOrgId,
               projectId: expState.projectId,
               handles: expState.handles.slice(),
+              seatRole: expState.seatRole === "overseer" ? "overseer" : "contributor",
               savedAt: nowSec()
             });
           } else if (expState.mode === "add_repo" && expState.verifiedRepos.length) {
@@ -5346,7 +6360,8 @@
           var usersToAdd = expState.handles.slice();
           var userProjId = expState.projectId;
           var userRepoLabel = expState.repoLabel;
-          await approveHandlesBatch(ctx, userProjId, usersToAdd);
+          var userSeatRole = expState.seatRole === "overseer" ? "overseer" : "contributor";
+          await approveHandlesBatch(ctx, userProjId, usersToAdd, userSeatRole);
           if (!isActiveContext(ctx)) return;
           closeExpansionModal();
           await Promise.all([
@@ -5416,7 +6431,7 @@
         storeRemove("pending_user_approvals");
         try {
           selectedRepoProjectId = pendingUsers.projectId;
-          await approveHandlesBatch(ctx, pendingUsers.projectId, pendingUsers.handles);
+          await approveHandlesBatch(ctx, pendingUsers.projectId, pendingUsers.handles, pendingUsers.seatRole);
           if (!isActiveContext(ctx)) return;
           await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
           setStatus("Added " + pendingUsers.handles.map(function (h) { return "@" + h; }).join(", ") + " to " + resolveProjectLabel(pendingUsers.projectId) + ".", false);
@@ -5440,13 +6455,419 @@
       }
     }
 
-    async function activateOrganization(orgObj, expectedSessionEpoch) {
+    function setOnboardingStep(stepName) {
+      onboardingState.step = stepName;
+      var steps = ["verify", "quote", "polling", "ready"];
+      for (var i = 0; i < steps.length; i++) {
+        var el = byId("dm-onboard-step-" + steps[i]);
+        if (el) el.hidden = steps[i] !== stepName;
+      }
+    }
+
+    function setOnboardingStatus(msg, isError) {
+      var el = byId("dm-onboard-status");
+      if (!el) return;
+      el.textContent = msg || "";
+      if (el.classList) el.classList.toggle("is-error", Boolean(isError && msg));
+    }
+
+    function closeOnboardingDrawer() {
+      onboardingState.pollCancelled = true;
+      onboardingDrawerOpen = false;
+      var drawer = byId("dm-onboarding-drawer");
+      if (drawer) drawer.hidden = true;
+      setOnboardingStatus("", false);
+      publishLifecycleTelemetry();
+    }
+
+    function renderOnboardingAllocations() {
+      var listEl = byId("dm-onboard-allocations-list");
+      var capSummary = byId("dm-onboard-capacity-summary");
+      if (!listEl) return;
+      listEl.replaceChildren();
+      var totalSeats = 0;
+      for (var i = 0; i < onboardingState.verifiedRepos.length; i++) {
+        (function (row) {
+          totalSeats += row.capacity;
+          var li = doc.createElement("li");
+          li.className = "exp-verified-row";
+          var nameSpan = doc.createElement("span");
+          nameSpan.className = "ds-mono";
+          nameSpan.textContent = row.slug;
+          var stepper = doc.createElement("div");
+          stepper.className = "exp-stepper";
+          var minus = doc.createElement("button");
+          minus.type = "button";
+          minus.textContent = "−";
+          minus.disabled = row.capacity <= 1;
+          minus.onclick = function () {
+            row.capacity = Math.max(1, row.capacity - 1);
+            renderOnboardingAllocations();
+            quoteOnboardingRepos().catch(function () {});
+          };
+          var count = doc.createElement("span");
+          count.className = "ds-tabular";
+          count.textContent = String(row.capacity);
+          var plus = doc.createElement("button");
+          plus.type = "button";
+          plus.textContent = "+";
+          plus.onclick = function () {
+            row.capacity = Math.min(1000, row.capacity + 1);
+            renderOnboardingAllocations();
+            quoteOnboardingRepos().catch(function () {});
+          };
+          stepper.appendChild(minus);
+          stepper.appendChild(count);
+          stepper.appendChild(plus);
+          li.appendChild(nameSpan);
+          li.appendChild(stepper);
+          listEl.appendChild(li);
+        })(onboardingState.verifiedRepos[i]);
+      }
+      if (capSummary) {
+        var seatsCount = Math.max(1, totalSeats);
+        capSummary.textContent = (seatsCount * 400).toLocaleString("en-US") + " MiB storage · " +
+          (seatsCount * 4).toLocaleString("en-US") + " GiB transfer · " +
+          (seatsCount * 400000).toLocaleString("en-US") + " writes · " +
+          (seatsCount * 800).toLocaleString("en-US") + " MiB write volume. Paid overages disabled.";
+      }
+    }
+
+    async function quoteOnboardingRepos() {
+      if (!onboardingDrawerOpen || !onboardingState.organizationId || !onboardingState.verifiedRepos.length) return null;
+      var cadenceEl = byId("dm-onboard-cadence");
+      var cadence = cadenceEl && cadenceEl.value === "year" ? "year" : "month";
+      var totalEl = byId("dm-onboard-quote-total");
+      var detailsEl = byId("dm-onboard-quote-details");
+      var checkoutBtn = byId("dm-onboard-checkout-btn");
+      var selfServeWrap = byId("dm-onboard-selfserve-wrap");
+      var allocations = onboardingState.verifiedRepos.map(function (r) {
+        return { project_id: r.project_id, capacity: r.capacity };
+      });
+      var payload = {
+        organization_id: onboardingState.organizationId,
+        cadence: cadence,
+        allocations: allocations
+      };
+      var key = JSON.stringify(payload);
+      if (onboardingState.quoteKey !== key || !onboardingState.quoteRequestId) {
+        onboardingState.quoteKey = key;
+        onboardingState.quoteRequestId = makeRequestId();
+      }
+      var myGen = ++onboardingState.quoteGen;
+      if (totalEl) totalEl.textContent = "Calculating…";
+      if (checkoutBtn) checkoutBtn.disabled = true;
+      if (selfServeWrap) selfServeWrap.hidden = true;
+
+      if (profile && profile.selfServeActivationEnabled === true && profile.liveSaleEnabled !== true) {
+        if (totalEl) totalEl.textContent = "$0";
+        if (detailsEl) detailsEl.textContent = "Self-serve repository activation ready.";
+        if (selfServeWrap) selfServeWrap.hidden = false;
+        if (checkoutBtn) checkoutBtn.hidden = true;
+        return null;
+      }
+      if (checkoutBtn) checkoutBtn.hidden = false;
+
+      try {
+        var quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), {
+          sessionEpoch: sessionEpoch,
+          signal: sessionAbortController ? sessionAbortController.signal : null
+        });
+        if (!onboardingDrawerOpen || myGen !== onboardingState.quoteGen) return null;
+        onboardingState.quote = quoted;
+        var qCadence = quoted.cadence === "year" ? "year" : "month";
+        var isZero = Number.isSafeInteger(quoted.amount) && quoted.amount === 0;
+        if (totalEl) {
+          totalEl.textContent = Number.isSafeInteger(quoted.amount)
+            ? (isZero ? "$0" : (formatModalMoney(quoted.amount) + (qCadence === "year" ? " / year" : " / month")))
+            : "Quoted";
+        }
+        if (detailsEl) {
+          detailsEl.textContent = (quoted.quantity || allocations.length) + " contributor " +
+            ((quoted.quantity || allocations.length) === 1 ? "seat" : "seats") +
+            " · Applicable taxes calculated at checkout.";
+        }
+        if (checkoutBtn) {
+          checkoutBtn.textContent = isZero ? "Activate workspace" : "Confirm & pay";
+          checkoutBtn.disabled = !quoted.quote_id;
+        }
+        return quoted;
+      } catch (err) {
+        if (err && err.name === "AbortError") return null;
+        if (totalEl) totalEl.textContent = "Unavailable";
+        setOnboardingStatus("Could not calculate quote right now. Please try again.", true);
+        return null;
+      }
+    }
+
+    async function verifyOnboardingRepos() {
+      if (!onboardingDrawerOpen || onboardingState.busy) return;
+      var input = byId("dm-onboard-repo-input");
+      var verifyBtn = byId("dm-onboard-verify-btn");
+      var ghAuthBtn = byId("dm-onboard-gh-auth-btn");
+      var parsed = parseModalRepoSlugs(input ? input.value : "");
+      if (parsed.invalid || !parsed.slugs.length) {
+        setOnboardingStatus("Enter one or more valid GitHub repositories as owner/repo.", true);
+        return;
+      }
+      if (!inMemoryProviderToken) {
+        storeSet("pending_onboarding", {
+          rawSlugs: input ? input.value : "",
+          seats: (incomingOnboardingIntent && incomingOnboardingIntent.seats) || 1,
+          billing: (incomingOnboardingIntent && incomingOnboardingIntent.billing) || "month",
+          source: onboardingState.source || null,
+          savedAt: nowSec()
+        });
+        if (ghAuthBtn) ghAuthBtn.hidden = false;
+        setOnboardingStatus("Grant GitHub repository access once to verify ownership.", false);
+        return;
+      }
+
+      onboardingState.busy = true;
+      if (verifyBtn) verifyBtn.disabled = true;
+      if (ghAuthBtn) ghAuthBtn.hidden = true;
+      setOnboardingStatus("Verifying repositories…", false);
+      try {
+        var verified = [];
+        var resolvedOrgId = activeOrg ? activeOrg.id : onboardingState.organizationId;
+        var initialSeats = (incomingOnboardingIntent && incomingOnboardingIntent.seats) || 1;
+        for (var i = 0; i < parsed.slugs.length; i++) {
+          var slugItem = parsed.slugs[i];
+          var enrolled = await edgePost("repository-enroll", Object.assign({
+            request_id: makeRequestId(),
+            provider: "github",
+            repository: slugItem.slug,
+            provider_token: inMemoryProviderToken
+          }, resolvedOrgId ? { organization_id: resolvedOrgId } : {}), {
+            sessionEpoch: sessionEpoch,
+            signal: sessionAbortController ? sessionAbortController.signal : null
+          });
+          if (!onboardingDrawerOpen) return;
+          if (enrolled && enrolled.organization_id && !resolvedOrgId) {
+            resolvedOrgId = enrolled.organization_id;
+          }
+          verified.push({
+            project_id: (enrolled && enrolled.project_id) || slugItem.slug,
+            slug: slugItem.slug,
+            capacity: initialSeats
+          });
+        }
+        onboardingState.organizationId = resolvedOrgId;
+        onboardingState.verifiedRepos = verified;
+        setOnboardingStatus("Verified " + verified.length + (verified.length === 1 ? " repository." : " repositories."), false);
+        var cadenceEl = byId("dm-onboard-cadence");
+        if (cadenceEl && incomingOnboardingIntent && (incomingOnboardingIntent.billing === "year" || incomingOnboardingIntent.billing === "month")) {
+          cadenceEl.value = incomingOnboardingIntent.billing;
+        }
+        renderOnboardingAllocations();
+        setOnboardingStep("quote");
+        await quoteOnboardingRepos();
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        setOnboardingStatus("Could not verify repository access. Confirm you administer this repository on GitHub.", true);
+      } finally {
+        onboardingState.busy = false;
+        if (verifyBtn) verifyBtn.disabled = false;
+      }
+    }
+
+    function showOnboardingReady(summaryText) {
+      var sumEl = byId("dm-onboard-ready-summary");
+      if (sumEl) {
+        sumEl.textContent = summaryText || "Your repositories are authorized on Decapod Cloud.";
+      }
+      setOnboardingStatus("", false);
+      setOnboardingStep("ready");
+    }
+
+    async function activateSelfServeOnboarding() {
+      if (!onboardingDrawerOpen || onboardingState.busy || !onboardingState.verifiedRepos.length) return;
+      onboardingState.busy = true;
+      setOnboardingStatus("Activating workspace…", false);
+      try {
+        for (var i = 0; i < onboardingState.verifiedRepos.length; i++) {
+          await edgePost("account-activate", {
+            request_id: makeRequestId(),
+            organization_id: onboardingState.organizationId,
+            project_id: onboardingState.verifiedRepos[i].project_id
+          }, {
+            sessionEpoch: sessionEpoch,
+            signal: sessionAbortController ? sessionAbortController.signal : null
+          });
+        }
+        showOnboardingReady("Activated " + onboardingState.verifiedRepos.map(function (r) { return r.slug; }).join(", ") + ".");
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        setOnboardingStatus("Could not activate workspace right now.", true);
+      } finally {
+        onboardingState.busy = false;
+      }
+    }
+
+    async function submitOnboardingCheckout() {
+      if (!onboardingDrawerOpen || onboardingState.busy || !onboardingState.quote || !onboardingState.quote.quote_id) return;
+      onboardingState.busy = true;
+      var btn = byId("dm-onboard-checkout-btn");
+      if (btn) btn.disabled = true;
+      setOnboardingStatus("Confirming…", false);
+      try {
+        var res = await edgePost("billing-checkout", {
+          request_id: makeRequestId(),
+          organization_id: onboardingState.organizationId,
+          order_id: onboardingState.quote.order_id,
+          quote_id: onboardingState.quote.quote_id
+        }, {
+          sessionEpoch: sessionEpoch,
+          signal: sessionAbortController ? sessionAbortController.signal : null
+        });
+        if (!onboardingDrawerOpen) return;
+        if (res && res.checkout_url) {
+          if (!flow.isAllowedCheckoutUrl(res.checkout_url)) {
+            throw new Error("invalid_response");
+          }
+          navigateFn(res.checkout_url);
+          return;
+        }
+        showOnboardingReady("Activated " + onboardingState.verifiedRepos.map(function (r) { return r.slug; }).join(", ") + ".");
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        setOnboardingStatus("Could not complete checkout right now. Please try again.", true);
+      } finally {
+        onboardingState.busy = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function pollOnboardingContinuation(continuationRef) {
+      if (!continuationRef) return;
+      onboardingState.continuation = continuationRef;
+      onboardingState.pollCancelled = false;
+      setOnboardingStep("polling");
+      var headingEl = byId("dm-onboard-poll-heading");
+      var msgEl = byId("dm-onboard-poll-message");
+      var detailEl = byId("dm-onboard-poll-detail");
+      var retryBtn = byId("dm-onboard-poll-retry-btn");
+      var backBtn = byId("dm-onboard-poll-back-btn");
+      if (headingEl) headingEl.textContent = "Confirming your workspace…";
+      if (msgEl) msgEl.textContent = "Waiting for payment settlement and repository authorization.";
+      if (detailEl) detailEl.textContent = "";
+      if (retryBtn) retryBtn.hidden = true;
+      if (backBtn) backBtn.hidden = true;
+
+      lifecycle.activePollCount++;
+      publishLifecycleTelemetry();
+      try {
+        var outcome = await flow.createBoundedPoller({
+          maxAttempts: 12,
+          intervalMs: sleepFn ? 0 : 2500,
+          sleepFn: sleepFn || undefined,
+          isCancelled: function () { return onboardingState.pollCancelled || !onboardingDrawerOpen; },
+          checkFn: function () {
+            return edgePost("billing-manage", {
+              action: "continuation",
+              continuation: continuationRef
+            }, {
+              sessionEpoch: sessionEpoch,
+              signal: sessionAbortController ? sessionAbortController.signal : null
+            });
+          },
+          onUpdate: function (u) {
+            if (detailEl && u && u.phase === "waiting") {
+              detailEl.textContent = "Payment confirmation is still completing. Your workspace will activate automatically.";
+            }
+          }
+        });
+        if (onboardingState.pollCancelled || !onboardingDrawerOpen) return;
+        if (outcome && outcome.outcome === "ready") {
+          var res = outcome.result || {};
+          showOnboardingReady(res.project_id ? ("Repository " + res.project_id + " is active and ready.") : "Your workspace is active and ready.");
+          return;
+        }
+        if (headingEl) headingEl.textContent = "Confirmation still in progress";
+        if (msgEl) msgEl.textContent = "Payment settlement is taking longer than usual. Check status again in a moment.";
+        if (retryBtn) retryBtn.hidden = false;
+        if (backBtn) backBtn.hidden = false;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (headingEl) headingEl.textContent = "Could not confirm workspace";
+        if (msgEl) msgEl.textContent = "Check status again or return to repository setup.";
+        if (retryBtn) retryBtn.hidden = false;
+        if (backBtn) backBtn.hidden = false;
+      } finally {
+        lifecycle.activePollCount = Math.max(0, lifecycle.activePollCount - 1);
+        publishLifecycleTelemetry();
+      }
+    }
+
+    function openOnboardingDrawer(options) {
+      var opts = options || {};
+      var drawer = byId("dm-onboarding-drawer");
+      if (!drawer) return false;
+      onboardingDrawerOpen = true;
+      onboardingState.pollCancelled = false;
+      onboardingState.organizationId = activeOrg ? activeOrg.id : null;
+      onboardingState.source = opts.source || (incomingOnboardingIntent && incomingOnboardingIntent.source) || null;
+      var cliBanner = byId("dm-onboard-cli-banner");
+      var cliNote = byId("dm-onboard-cli-note");
+      if (cliBanner && cliNote) {
+        if (onboardingState.source === "cli" || (opts.repo && opts.source === "cli")) {
+          cliNote.textContent = opts.repo
+            ? ("Verify " + opts.repo + " to resume your local decapod CLI session.")
+            : "Verify your repository to resume your local decapod CLI session.";
+          cliBanner.hidden = false;
+        } else {
+          cliBanner.hidden = true;
+        }
+      }
+      var repoInput = byId("dm-onboard-repo-input");
+      if (repoInput && typeof opts.repo === "string" && opts.repo) {
+        repoInput.value = opts.repo;
+      }
+      var deniedPanel = byId("admin-denied-panel");
+      if (deniedPanel) deniedPanel.hidden = true;
+      drawer.hidden = false;
+      if (opts.checkout === "returned" && opts.continuation) {
+        pollOnboardingContinuation(opts.continuation).catch(function () {});
+      } else if (opts.checkout === "canceled") {
+        setOnboardingStep("verify");
+        setOnboardingStatus("Checkout was canceled. No charges were made; review your repositories to try again.", false);
+      } else {
+        setOnboardingStep(opts.step || "verify");
+        setOnboardingStatus("", false);
+      }
+      publishLifecycleTelemetry();
+      return true;
+    }
+
+    async function activateOrganization(orgObj, expectedSessionEpoch, activateOpts) {
+      var opts = activateOpts || {};
       var mySessionEpoch = typeof expectedSessionEpoch === "number" ? expectedSessionEpoch : sessionEpoch;
       if (mySessionEpoch !== sessionEpoch || !currentUser || !session) return;
+      var previousOrgId = activeOrg ? activeOrg.cloud_org_id : null;
+      var isSameActiveOrg = Boolean(
+        previousOrgId &&
+        orgObj &&
+        previousOrgId === orgObj.cloud_org_id &&
+        !contributorOnlyMode &&
+        activeOrgContext &&
+        activeOrgContext.actor === currentUser.id
+      );
+      var preservedRepoId = isSameActiveOrg ? selectedRepoProjectId : null;
+      var preservedAdminPanels = isSameActiveOrg ? new Set(loadedAdminPanels) : null;
+      var previousAuthorizedIds = isSameActiveOrg
+        ? new Set(buildAuthorizedDarkmatterRepositories().map(function (r) { return r.id; }))
+        : null;
+
       resetOrgAbortController();
       var myGen = ++renderGeneration;
-      userSelectedTab = false;
-      clearWorkspaceUi();
+      if (!isSameActiveOrg) {
+        workspaceScopeEpoch++;
+        userSelectedTab = false;
+        clearWorkspaceUi();
+        if (darkmatterHandle && !hasUnifiedDarkmatterStage()) {
+          unmountDarkmatter();
+        }
+      }
       contributorOnlyMode = false;
       setConsoleRoleVisibility(false);
       activeOrg = orgObj;
@@ -5461,56 +6882,114 @@
         actor: currentUser.id,
         bearer: session.access_token
       };
+      activeOrgContext = ctx;
 
-      try {
-        var orgVerified = await edgePost("account-register", {
-          operation: "account",
-          organization_id: orgObj.cloud_org_id
-        }, orgReqOpts(ctx));
-        if (!isActiveContext(ctx)) return;
-        if (!orgVerified || orgVerified.account_id !== currentUser.id) {
-          throw new Error("auth_account_changed");
+      var reuseBootAccount = Boolean(
+        hasUnifiedDarkmatterStage() &&
+        !opts.forceOrgVerify &&
+        accountSnapshotBootEpoch === mySessionEpoch &&
+        accountSnapshot &&
+        accountSnapshot.account_id === currentUser.id
+      );
+
+      if (reuseBootAccount) {
+        lifecycle.coalescedRequestCount++;
+        publishLifecycleTelemetry();
+      } else {
+        try {
+          var orgVerified = await edgePost("account-register", {
+            operation: "account",
+            organization_id: orgObj.cloud_org_id
+          }, orgReqOpts(ctx));
+          if (!isActiveContext(ctx)) return;
+          if (!orgVerified || orgVerified.account_id !== currentUser.id) {
+            throw new Error("auth_account_changed");
+          }
+        } catch (error) {
+          if ((error && error.name === "AbortError") || mySessionEpoch !== sessionEpoch || myGen !== renderGeneration) return;
+          var code = error && error.message ? error.message : "authorization_denied";
+          var orgErrRef = formatSupportRef(error, orgObj.cloud_org_id);
+          if (isAdminRevocationError(error)) {
+            handleOrgAccessRevoked(ctx, code);
+          } else {
+            var isRecoverable = Boolean(error && (error.status === 429 || error.status >= 500 || code === "rate_limited" || code === "service_unavailable"));
+            showDeniedPanel(
+              error && (error.status === 429 || code === "rate_limited") ? "Rate limited" : (error && error.status >= 500 ? "Connection issue" : "Access restricted"),
+              "Organization unavailable",
+              error && error.status >= 500
+                ? "Could not reach Decapod Cloud to verify your organization access."
+                : "You do not hold an administrator role for this organization.",
+              orgErrRef || "",
+              adminOrgs.length > 0,
+              { recoverable: isRecoverable }
+            );
+            var waitNote = error && error.retryAfterSec ? (" Wait " + error.retryAfterSec + "s before retrying.") : "";
+            setStatus("Could not open organization." + waitNote + (orgErrRef ? " " + orgErrRef : ""), true);
+          }
+          return;
         }
-      } catch (error) {
-        if ((error && error.name === "AbortError") || mySessionEpoch !== sessionEpoch || myGen !== renderGeneration) return;
-        var code = error && error.message ? error.message : "authorization_denied";
-        var orgErrRef = formatSupportRef(error, orgObj.cloud_org_id);
-        if (isAdminRevocationError(error)) {
-          handleOrgAccessRevoked(ctx, code);
-        } else {
-          showDeniedPanel(
-            error && (error.status === 429 || code === "rate_limited") ? "Rate limited" : (error && error.status >= 500 ? "Connection issue" : "Access restricted"),
-            "Organization unavailable",
-            error && error.status >= 500
-              ? "Could not reach Decapod Cloud to verify your organization access."
-              : "You do not hold an administrator role for this organization.",
-            orgErrRef || "",
-            adminOrgs.length > 0
-          );
-          var waitNote = error && error.retryAfterSec ? (" Wait " + error.retryAfterSec + "s before retrying.") : "";
-          setStatus("Could not open organization." + waitNote + (orgErrRef ? " " + orgErrRef : ""), true);
-        }
-        return;
       }
 
       syncUrlForOrg(orgObj);
       var deniedPanel = byId("admin-denied-panel");
       if (deniedPanel) deniedPanel.hidden = true;
       var workspace = byId("admin-workspace");
-      if (workspace) workspace.hidden = false;
-      selectTab(activeTab === "darkmatter" ? "repositories" : activeTab);
+
+      await loadOrganizationProjects(ctx);
+      if (!isActiveContext(ctx)) return;
+
+      if (preservedRepoId && orgProjects.some(function (p) { return p && p.project_id === preservedRepoId; })) {
+        selectedRepoProjectId = preservedRepoId;
+      } else if (opts.preferredProjectId && orgProjects.some(function (p) { return p && p.project_id === opts.preferredProjectId; })) {
+        selectedRepoProjectId = opts.preferredProjectId;
+      }
+
+      if (previousAuthorizedIds) {
+        var nextAuthorizedIds = new Set(buildAuthorizedDarkmatterRepositories().map(function (r) { return r.id; }));
+        previousAuthorizedIds.forEach(function (oldRepoId) {
+          if (!nextAuthorizedIds.has(oldRepoId)) {
+            observationPipeline.purgeRepo(oldRepoId);
+            if (cloudAdapter && typeof cloudAdapter.purgeRepo === "function") {
+              try { cloudAdapter.purgeRepo(oldRepoId, "authorization_revoked"); } catch (_) {}
+            }
+          }
+        });
+      }
+
+      var unifiedStage = hasUnifiedDarkmatterStage();
+      var hasDmMount = Boolean((byId("dm-stage-host") || byId("admin-darkmatter-mount")) && (getSuperstructureRuntime() || darkmatterApi));
+
+      // Transition lifecycle state BEFORE revealing workspace so workspace is never visible during resolving_context!
+      if (unifiedStage) {
+        transitionBootState(
+          (incomingOnboardingIntent || incomingCheckoutReturn || (orgProjects.length === 0 && buildAuthorizedDarkmatterRepositories().length === 0))
+            ? "enrollment_needed"
+            : "ready"
+        );
+        if (workspace) workspace.hidden = false;
+        if (!userSelectedTab) {
+          selectTab("darkmatter");
+        }
+        syncDarkmatterMount("cloud");
+      } else if (!userSelectedTab && hasDmMount) {
+        transitionBootState("ready");
+        if (workspace) workspace.hidden = false;
+        selectTab(hasActiveAdminSeat() ? "darkmatter" : "repositories");
+      } else {
+        transitionBootState("ready");
+        if (workspace) workspace.hidden = false;
+        if (activeTab === "darkmatter") {
+          syncDarkmatterMount("cloud");
+        } else {
+          selectTab(activeTab);
+        }
+      }
 
       renderOverviewSection();
       syncActionStates();
       setStatus("", false);
+      persistLastAuthorizedContext();
 
-      await loadOrganizationProjects(ctx);
-      if (!isActiveContext(ctx)) return;
-      if (!userSelectedTab && byId("admin-darkmatter-mount") && darkmatterApi) {
-        selectTab(hasActiveAdminSeat() ? "darkmatter" : "repositories");
-      } else if (activeTab === "darkmatter") {
-        syncDarkmatterMount();
-      }
       var firstRepo = orgProjects[0] ? orgProjects[0].name || orgProjects[0].project_id : null;
       var addUrl = flow.buildSignupHandoffUrl({ origin: siteOrigin(), repo: firstRepo });
       var signupLink = byId("admin-add-capacity-link");
@@ -5520,6 +6999,47 @@
       var qaSignupLink = byId("overview-qa-signup");
       if (qaSignupLink) qaSignupLink.href = addUrl;
 
+      // DEFER ALL 9 ADMIN PANEL RPCS when unified Darkmatter stage is active and Settings drawer is closed (#614)!
+      if (unifiedStage && !settingsDrawerOpen) {
+        lifecycle.deferredAdminRpcCount += 9;
+        publishLifecycleTelemetry();
+        if (isActiveContext(ctx)) {
+          await processPendingPostCheckoutActions(ctx);
+          if (pendingGovernanceDeepLink) {
+            await loadPendingGovernanceDecisions(ctx).catch(function () {});
+          }
+          if (incomingCheckoutReturn) {
+            var ckRet = incomingCheckoutReturn;
+            incomingCheckoutReturn = null;
+            openOnboardingDrawer(ckRet);
+          } else if (incomingOnboardingIntent) {
+            var obIntent = incomingOnboardingIntent;
+            incomingOnboardingIntent = null;
+            openOnboardingDrawer(obIntent);
+          } else if (orgProjects.length === 0 && buildAuthorizedDarkmatterRepositories().length === 0) {
+            openOnboardingDrawer({ step: "verify" });
+          }
+        }
+        return;
+      }
+
+      if (isSameActiveOrg && preservedAdminPanels && preservedAdminPanels.size === 0 && activeTab === "darkmatter") {
+        if (isActiveContext(ctx)) {
+          await processPendingPostCheckoutActions(ctx);
+        }
+        return;
+      }
+
+      // Non-unified legacy console-only harness or open Settings drawer: load admin panels.
+      loadedAdminPanels.add("billing");
+      loadedAdminPanels.add("members");
+      loadedAdminPanels.add("invitations");
+      loadedAdminPanels.add("contributors");
+      loadedAdminPanels.add("delegation");
+      loadedAdminPanels.add("templates");
+      loadedAdminPanels.add("recovery");
+      loadedAdminPanels.add("limits");
+      loadedAdminPanels.add("devices");
       await Promise.all([
         loadBillingSection(ctx),
         loadMembers(ctx),
@@ -5546,18 +7066,36 @@
         return;
       }
       requestedOrgLocator = activeOrg.cloud_org_id;
-      await loadAuthenticatedAccount(sessionEpoch);
+      await loadAuthenticatedAccount(sessionEpoch, { forceOrgVerify: true });
     }
 
-    async function loadAuthenticatedAccount(expectedSessionEpoch) {
+    async function loadAuthenticatedAccount(expectedSessionEpoch, loadOpts) {
+      var opts = loadOpts || {};
       var mySessionEpoch = typeof expectedSessionEpoch === "number" ? expectedSessionEpoch : sessionEpoch;
       var reqOpts = {
         sessionEpoch: mySessionEpoch,
         signal: sessionAbortController ? sessionAbortController.signal : null
       };
+      transitionBootState("resolving_repo_context");
       var bearer = requireToken();
-      var fetchedUser = await fetchUser(bearer, reqOpts);
+      var fetchedUser;
+      if (opts.prefetchedUser && flow.UUID_PATTERN.test(opts.prefetchedUser.id || "") && Array.isArray(opts.prefetchedUser.identities)) {
+        fetchedUser = opts.prefetchedUser;
+        lifecycle.coalescedRequestCount++;
+        publishLifecycleTelemetry();
+      } else {
+        fetchedUser = await fetchUser(bearer, reqOpts);
+      }
       if (mySessionEpoch !== sessionEpoch || !session) return;
+      var previousUserId = currentUser ? currentUser.id : null;
+      if (previousUserId && fetchedUser && fetchedUser.id && previousUserId !== fetchedUser.id) {
+        workspaceScopeEpoch++;
+        storeRemove("last_authorized_context");
+        clearProtectedCanvasState("account_switched");
+        if (!hasUnifiedDarkmatterStage()) unmountDarkmatter();
+        clearWorkspaceUi();
+        activeOrg = null;
+      }
       currentUser = fetchedUser;
       var result = await edgePost("account-register", { operation: "account" }, reqOpts);
       if (mySessionEpoch !== sessionEpoch || !session) return;
@@ -5565,6 +7103,7 @@
         throw new Error("auth_account_changed");
       }
       accountSnapshot = result;
+      accountSnapshotBootEpoch = mySessionEpoch;
       adminOrgs = flow.listAdminOrganizations(result.organizations);
 
       var currentProviders = flow.listVerifiedProviders(currentUser);
@@ -5584,17 +7123,19 @@
       var invite = storeGet("invitation", 4096);
       if (invite && flow.UUID_PATTERN.test(invite.id || "") && typeof invite.secret === "string") {
         try {
+          var invOp = invite.isAdmin === true ? "accept_admin_invite" : "accept_invite";
           var accepted = await edgePost("account-register", {
-            operation: "accept_invite",
+            operation: invOp,
             invitation_id: invite.id,
             invitation_secret: invite.secret
           }, reqOpts);
           if (mySessionEpoch !== sessionEpoch || !session) return;
-          if (accepted.status === "invitation_accepted") {
+          if (accepted.status === "invitation_accepted" || accepted.status === "admin_invitation_accepted") {
             storeRemove("invitation");
             result = await edgePost("account-register", { operation: "account" }, reqOpts);
             if (mySessionEpoch !== sessionEpoch || !session) return;
             accountSnapshot = result;
+            accountSnapshotBootEpoch = mySessionEpoch;
             adminOrgs = flow.listAdminOrganizations(result.organizations);
           }
         } catch (invErr) {
@@ -5610,15 +7151,15 @@
             isObsolete ? "Obsolete workspace" : "Access restricted",
             isObsolete ? "This bootstrap workspace is no longer active" : "Organization access denied",
             isObsolete
-              ? "Legacy personal bootstrap links have been retired. Open one of your verified organizations or connect a repository on signup."
+              ? "Legacy personal bootstrap links have been retired. Open one of your verified organizations or connect a repository directly in Darkmatter."
               : "You do not hold an administrator grant for the requested organization.",
-            adminOrgs.length ? "Switch to one of your administered organizations below." : "Activate Decapod Cloud for a repository you administer.",
+            adminOrgs.length ? "Switch to one of your administered organizations below." : "Connect a repository you administer to activate Darkmatter.",
             adminOrgs.length > 0
           );
           setStatus(isObsolete ? "Obsolete bootstrap workspace is unavailable." : "Access denied for requested organization.", true);
           return;
         }
-        await activateOrganization(resolved.org, mySessionEpoch);
+        await activateOrganization(resolved.org, mySessionEpoch, opts);
         return;
       }
 
@@ -5633,17 +7174,40 @@
           activateContributorView(result);
           return;
         }
+        if (hasUnifiedDarkmatterStage() && byId("dm-onboarding-drawer")) {
+          renderAccountBar();
+          transitionBootState("enrollment_needed");
+          syncDarkmatterMount("preview");
+          var drawerOpts = incomingCheckoutReturn || incomingOnboardingIntent || { step: "verify" };
+          incomingCheckoutReturn = null;
+          incomingOnboardingIntent = null;
+          openOnboardingDrawer(drawerOpts);
+          return;
+        }
         showDeniedPanel(
           "No organizations yet",
           "No organizations yet",
-          "You are signed in, and no verified organizations are connected yet. Connect a GitHub repository on signup or accept an organization invitation.",
+          "You are signed in, and no verified organizations are connected yet. Connect a GitHub repository or accept an organization invitation.",
           "",
           false
         );
         return;
       }
 
-      await activateOrganization(adminOrgs[0], mySessionEpoch);
+      var savedContext = storeGet("last_authorized_context", 2048);
+      if (savedContext && savedContext.user_id === currentUser.id && typeof savedContext.cloud_org_id === "string") {
+        var resumedOrg = adminOrgs.find(function (o) {
+          return o && o.cloud_org_id === savedContext.cloud_org_id;
+        });
+        if (resumedOrg) {
+          await activateOrganization(resumedOrg, mySessionEpoch, Object.assign({}, opts, {
+            preferredProjectId: typeof savedContext.project_id === "string" ? savedContext.project_id : null
+          }));
+          return;
+        }
+      }
+
+      await activateOrganization(adminOrgs[0], mySessionEpoch, opts);
     }
 
     async function processIncomingUrlAndSession(expectedSessionEpoch) {
@@ -5671,9 +7235,34 @@
       var nonceList = query.getAll("login_nonce");
       var oauthError = query.get("error") || fragment.get("error");
       var invId = query.get("invitation_id");
+      var adminInvId = query.get("admin_invitation_id");
       var invSecret = fragment.get("invitation_secret");
       var govReqParam = query.get("governance_request");
       var govProjParam = query.get("project_id");
+
+      // Parse inline onboarding & checkout return parameters (#613 / #454).
+      var parsedRepoParam = typeof flow.parseRepoSearch === "function" ? flow.parseRepoSearch(query) : { valid: false };
+      var parsedSourceParam = typeof flow.parseSourceParam === "function" ? flow.parseSourceParam(query) : { valid: false };
+      var parsedSeatParam = typeof flow.parseSeatParam === "function" ? flow.parseSeatParam(query) : { valid: false };
+      var parsedBillingParam = typeof flow.parseBillingParam === "function" ? flow.parseBillingParam(query) : { valid: false };
+      var parsedContParam = typeof flow.parseContinuationParam === "function" ? flow.parseContinuationParam(query) : { valid: false };
+      var checkoutParam = query.get("checkout");
+      var intentParam = query.get("intent");
+
+      if (checkoutParam === "returned" && parsedContParam.valid) {
+        incomingCheckoutReturn = { checkout: "returned", continuation: parsedContParam.continuation };
+      } else if (checkoutParam === "canceled") {
+        incomingCheckoutReturn = { checkout: "canceled" };
+      } else if (parsedRepoParam.valid || intentParam === "onboard" || parsedSourceParam.source === "cli") {
+        incomingOnboardingIntent = {
+          step: "verify",
+          repo: parsedRepoParam.valid ? parsedRepoParam.slug : "",
+          source: parsedSourceParam.valid ? parsedSourceParam.source : null,
+          seats: parsedSeatParam.valid ? parsedSeatParam.seats : 1,
+          billing: parsedBillingParam.valid ? parsedBillingParam.billing : "month"
+        };
+      }
+
       if (govReqParam && govProjParam && flow.UUID_PATTERN.test(govReqParam) && govProjParam.length <= 1024) {
         pendingGovernanceDeepLink = { requestId: govReqParam, projectId: govProjParam };
         storeSet("pending_governance_request", {
@@ -5695,6 +7284,9 @@
       if (!rawRequestedOrg && currentUrl.pathname.indexOf("/darkmatter/") === 0) {
         rawRequestedOrg = currentUrl.pathname.slice("/darkmatter/".length).split("/")[0] || "";
         try { rawRequestedOrg = decodeURIComponent(rawRequestedOrg); } catch (_) {}
+      } else if (!rawRequestedOrg && currentUrl.pathname.indexOf("/cloud/admin/") === 0) {
+        rawRequestedOrg = currentUrl.pathname.slice("/cloud/admin/".length).split("/")[0] || "";
+        try { rawRequestedOrg = decodeURIComponent(rawRequestedOrg); } catch (_) {}
       } else if (!rawRequestedOrg && currentUrl.pathname.indexOf("/admin/") === 0) {
         rawRequestedOrg = currentUrl.pathname.slice("/admin/".length).split("/")[0] || "";
         try { rawRequestedOrg = decodeURIComponent(rawRequestedOrg); } catch (_) {}
@@ -5711,7 +7303,7 @@
         setBanner(
           "invalid",
           requestedObsoleteBootstrap ? "Obsolete bootstrap workspace" : "Invalid organization link",
-          adminOrgs.length ? "Select one of your verified organizations below." : "Connect a verified repository on signup."
+          adminOrgs.length ? "Select one of your verified organizations below." : "Connect a verified repository in Darkmatter."
         );
       } else if ((query.has("code") || query.has("error")) && pendingFlowBeforeScrub &&
                  typeof pendingFlowBeforeScrub.requested_org === "string" &&
@@ -5723,18 +7315,36 @@
         setBanner(null);
       }
 
-      if ((currentUrl.search || currentUrl.hash || routeCheck.status === "invalid") &&
-          winHistory && typeof winHistory.replaceState === "function") {
+      if (!incomingOnboardingIntent && pendingFlowBeforeScrub && pendingFlowBeforeScrub.onboarding_intent) {
+        incomingOnboardingIntent = pendingFlowBeforeScrub.onboarding_intent;
+      }
+
+      // Normalize /admin/ or /cloud/admin/ URLs IN-PLACE to /darkmatter/ via history.replaceState (zero full-page reload!).
+      var needsUrlNormalization = Boolean(
+        currentUrl.search ||
+        currentUrl.hash ||
+        routeCheck.status === "invalid" ||
+        (hasUnifiedDarkmatterStage() && (currentUrl.pathname.indexOf("/admin") === 0 || currentUrl.pathname.indexOf("/cloud/admin") === 0))
+      );
+      if (needsUrlNormalization && winHistory && typeof winHistory.replaceState === "function") {
         var cleanOrg = routeCheck.status === "valid" ? routeCheck.org : null;
-        var cleanPath = flow.buildAdminBrowserPath(currentUrl.pathname, cleanOrg);
+        var cleanPath = hasUnifiedDarkmatterStage()
+          ? (typeof flow.buildCanonicalDarkmatterPath === "function"
+              ? flow.buildCanonicalDarkmatterPath(cleanOrg)
+              : (cleanOrg ? "/darkmatter/?org=" + encodeURIComponent(cleanOrg) : "/darkmatter/"))
+          : flow.buildAdminBrowserPath(currentUrl.pathname, cleanOrg);
         winHistory.replaceState(null, "", cleanPath);
       }
 
       if (!profile) {
         var discovery = typeof flow.discoverRuntimeStatus === "function"
-          ? await flow.discoverRuntimeStatus(fetchFn)
+          ? await flow.discoverRuntimeStatus(fetchFn, { storage: storage, useCache: true })
           : { status: "ok", profile: await flow.discoverRuntimeConfig(fetchFn), correlationId: null, retryAfterSec: null };
         if (mySessionEpoch !== sessionEpoch) return;
+        if (discovery && discovery.coalesced === true) {
+          lifecycle.coalescedRequestCount++;
+          publishLifecycleTelemetry();
+        }
         profile = discovery && discovery.profile ? discovery.profile : null;
         if (!profile) {
           var dStatus = discovery && discovery.status ? discovery.status : "unavailable";
@@ -5742,6 +7352,7 @@
             skewBlocked = true;
             skewReason = discovery.reason || "api_contract_mismatch";
           }
+          transitionBootState("recoverable_unavailable");
           syncAuthGateUi();
           var dRef = discovery && discovery.correlationId ? (" Ref: " + discovery.correlationId) : "";
           setStatus(
@@ -5755,7 +7366,9 @@
       }
 
       if (invId && invSecret && flow.UUID_PATTERN.test(invId) && flow.PKCE_HASH_PATTERN.test(invSecret)) {
-        storeSet("invitation", { id: invId, secret: invSecret });
+        storeSet("invitation", { id: invId, secret: invSecret, isAdmin: false });
+      } else if (adminInvId && invSecret && flow.UUID_PATTERN.test(adminInvId) && flow.PKCE_HASH_PATTERN.test(invSecret)) {
+        storeSet("invitation", { id: adminInvId, secret: invSecret, isAdmin: true });
       }
 
       var storedSession = storeGet("session");
@@ -5765,13 +7378,13 @@
       if (hostileFragment) {
         session = null;
         storeRemove("session");
+        transitionBootState("unauthenticated_preview");
         syncAuthGateUi();
         setStatus("Please sign in using the GitHub button below.", true);
         return;
       }
 
       if (routeCheck.status === "invalid" && !query.has("code")) {
-        syncAuthGateUi();
         if (session) {
           var invalidRouteUser = await fetchUser(requireToken(), reqOpts);
           if (mySessionEpoch !== sessionEpoch || !session) return;
@@ -5784,16 +7397,20 @@
             requestedObsoleteBootstrap ? "Obsolete workspace" : "Invalid organization link",
             requestedObsoleteBootstrap ? "This bootstrap workspace is no longer active" : "Organization could not be found",
             requestedObsoleteBootstrap
-              ? "Legacy personal bootstrap links have been retired. Open one of your verified organizations or connect a repository on signup."
+              ? "Legacy personal bootstrap links have been retired. Open one of your verified organizations or connect a repository in Darkmatter."
               : "The requested organization link is malformed.",
-            adminOrgs.length ? "Choose one of your administered organizations below." : "Connect a verified repository on signup.",
+            adminOrgs.length ? "Choose one of your administered organizations below." : "Connect a verified repository in Darkmatter.",
             adminOrgs.length > 0
           );
+        } else {
+          transitionBootState("unauthenticated_preview");
+          syncAuthGateUi();
         }
         setStatus(requestedObsoleteBootstrap ? "Obsolete bootstrap workspace is unavailable." : "Invalid organization link.", true);
         return;
       }
 
+      var prefetchedUser = null;
       if (query.has("code") || query.has("error") || fragment.has("error")) {
         var pendingFlow = storeGet("flow", 8192);
         var validFlow = pendingFlow &&
@@ -5818,6 +7435,7 @@
 
         if (!validFlow) {
           storeRemove("flow");
+          transitionBootState("unauthenticated_preview");
           syncAuthGateUi();
           setStatus("Your sign-in session expired. Please sign in with GitHub again.", true);
           return;
@@ -5825,14 +7443,20 @@
 
         if (oauthError) {
           storeRemove("flow");
-          syncAuthGateUi();
-          setStatus("Sign-in canceled.", false);
-          if (session) await loadAuthenticatedAccount(mySessionEpoch);
+          if (session) {
+            setStatus("Sign-in canceled.", false);
+            await loadAuthenticatedAccount(mySessionEpoch);
+          } else {
+            transitionBootState("unauthenticated_preview");
+            syncAuthGateUi();
+            setStatus("Sign-in canceled.", false);
+          }
           return;
         }
 
         if (codeList.length !== 1 || typeof code !== "string" || !code || code.length > 2048) {
           storeRemove("flow");
+          transitionBootState("unauthenticated_preview");
           syncAuthGateUi();
           setStatus("Invalid sign-in response. Please try again.", true);
           return;
@@ -5878,11 +7502,11 @@
         };
         storeSet("session", session);
         storeRemove("flow");
+        prefetchedUser = confirmed;
         if (typeof exchanged.provider_token === "string" && exchanged.provider_token) {
           inMemoryProviderToken = exchanged.provider_token;
         }
         var preparation = pendingFlow.governance_preparation;
-        var needsConsentStepUp = false;
         if (pendingFlow.verification_account_id && preparation && pendingGovernanceDeepLink &&
             preparation.projectId === pendingGovernanceDeepLink.projectId &&
             preparation.requestId === pendingGovernanceDeepLink.requestId &&
@@ -5890,8 +7514,8 @@
           try {
             await reconcileGovernanceDiscovery(preparation, reqOpts);
           } catch (err) {
-            needsConsentStepUp = Boolean(err && err.message === "mfa_step_up_required");
-            if (!needsConsentStepUp) setStatus("Repository authority could not be verified for this request.", true);
+            var needsStepUp = Boolean(err && err.message === "mfa_step_up_required");
+            if (!needsStepUp) setStatus("Repository authority could not be verified for this request.", true);
           }
           if (mySessionEpoch !== sessionEpoch) return;
         }
@@ -5903,25 +7527,37 @@
           }, reqOpts);
           if (mySessionEpoch !== sessionEpoch) return;
         }
-        if (!needsConsentStepUp && pendingFlow.post_auth_path === "/darkmatter/" &&
-            (!winLocation || typeof winLocation.pathname !== "string" || winLocation.pathname.indexOf("/darkmatter") !== 0)) {
-          var dmParams = new URLSearchParams();
-          if (requestedOrgLocator) dmParams.set("org", requestedOrgLocator);
-          if (pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId && pendingGovernanceDeepLink.projectId) {
-            dmParams.set("governance_request", pendingGovernanceDeepLink.requestId);
-            dmParams.set("project_id", pendingGovernanceDeepLink.projectId);
-          }
-          var dmQs = dmParams.toString();
-          var dmDest = siteOrigin() + "/darkmatter/" + (dmQs ? ("?" + dmQs) : "");
-          navigateFn(dmDest);
-          return;
+        // ZERO full-page reload on PKCE completion (#614): continue directly in-place and ensure canonical /darkmatter/ URL!
+        if (winHistory && typeof winHistory.replaceState === "function") {
+          var postAuthCanonical = typeof flow.buildCanonicalDarkmatterPath === "function"
+            ? flow.buildCanonicalDarkmatterPath(requestedOrgLocator)
+            : (requestedOrgLocator ? "/darkmatter/?org=" + encodeURIComponent(requestedOrgLocator) : "/darkmatter/");
+          winHistory.replaceState(null, "", postAuthCanonical);
         }
       }
 
       if (mySessionEpoch !== sessionEpoch) return;
-      syncAuthGateUi();
-      if (!session) return;
-      await loadAuthenticatedAccount(mySessionEpoch);
+      if (!session) {
+        transitionBootState("unauthenticated_preview");
+        syncAuthGateUi();
+        return;
+      }
+      var gateEl = byId("admin-auth-gate");
+      if (gateEl) gateEl.hidden = true;
+      var savedPendingOnboarding = storeGet("pending_onboarding", 4096);
+      if (savedPendingOnboarding && Number.isSafeInteger(savedPendingOnboarding.savedAt) && (nowSec() - savedPendingOnboarding.savedAt) < 1800) {
+        storeRemove("pending_onboarding");
+        if (!incomingOnboardingIntent) {
+          incomingOnboardingIntent = {
+            step: "verify",
+            repo: savedPendingOnboarding.rawSlugs || "",
+            seats: savedPendingOnboarding.seats || 1,
+            billing: savedPendingOnboarding.billing || "month",
+            source: savedPendingOnboarding.source || null
+          };
+        }
+      }
+      await loadAuthenticatedAccount(mySessionEpoch, { prefetchedUser: prefetchedUser });
     }
 
     function bindEvents() {
@@ -5936,19 +7572,69 @@
       if (openSettingsBtn) {
         openSettingsBtn.onclick = function () {
           if (activeTab === "darkmatter") {
-            selectTab(contributorOnlyMode ? "preferences" : "repositories", true);
+            openSettingsDrawer(contributorOnlyMode ? "preferences" : "repositories");
           } else {
-            selectTab("darkmatter", true);
+            closeSettingsDrawer();
           }
         };
       }
       var backToDmBtn = byId("admin-back-to-darkmatter-btn");
       if (backToDmBtn) {
-        backToDmBtn.onclick = function () { selectTab("darkmatter", true); };
+        backToDmBtn.onclick = function () { closeSettingsDrawer(); };
       }
       var dmManageBtn = byId("admin-darkmatter-manage-btn");
       if (dmManageBtn) {
-        dmManageBtn.onclick = function () { selectTab("repositories", true); };
+        dmManageBtn.onclick = function () { openSettingsDrawer("repositories"); };
+      }
+      var openOnboardingBtn = byId("dm-open-onboarding-btn");
+      if (openOnboardingBtn) {
+        openOnboardingBtn.onclick = function () { openOnboardingDrawer({ step: "verify" }); };
+      }
+      var deniedConnectBtn = byId("admin-denied-connect-btn");
+      if (deniedConnectBtn) {
+        deniedConnectBtn.onclick = function () { openOnboardingDrawer({ step: "verify" }); };
+      }
+      var deniedRetryBtn = byId("admin-denied-retry-btn");
+      if (deniedRetryBtn) {
+        deniedRetryBtn.onclick = function () {
+          init().catch(function () {});
+        };
+      }
+      var localInstallTrigger = byId("dm-local-install-trigger");
+      var localInstallPopover = byId("dm-local-install-popover");
+      if (localInstallTrigger && localInstallPopover) {
+        localInstallTrigger.onclick = function () {
+          var nextHidden = !localInstallPopover.hidden;
+          localInstallPopover.hidden = nextHidden;
+          if (typeof localInstallTrigger.setAttribute === "function") {
+            localInstallTrigger.setAttribute("aria-expanded", nextHidden ? "false" : "true");
+          }
+        };
+      }
+      var onboardCloseBtn = byId("dm-onboard-close-btn");
+      if (onboardCloseBtn) onboardCloseBtn.onclick = function () { closeOnboardingDrawer(); };
+      var onboardVerifyBtn = byId("dm-onboard-verify-btn");
+      if (onboardVerifyBtn) onboardVerifyBtn.onclick = function () { verifyOnboardingRepos().catch(function () {}); };
+      var onboardGhBtn = byId("dm-onboard-gh-auth-btn");
+      if (onboardGhBtn) onboardGhBtn.onclick = function () { beginAuth("github", "sign_in", true).catch(function () { setOnboardingStatus("Could not open GitHub authorization.", true); }); };
+      var onboardBackBtn = byId("dm-onboard-back-btn");
+      if (onboardBackBtn) onboardBackBtn.onclick = function () { setOnboardingStep("verify"); };
+      var onboardCadence = byId("dm-onboard-cadence");
+      if (onboardCadence) onboardCadence.onchange = function () { quoteOnboardingRepos().catch(function () {}); };
+      var onboardCheckoutBtn = byId("dm-onboard-checkout-btn");
+      if (onboardCheckoutBtn) onboardCheckoutBtn.onclick = function () { submitOnboardingCheckout().catch(function () {}); };
+      var onboardSelfServeBtn = byId("dm-onboard-selfserve-btn");
+      if (onboardSelfServeBtn) onboardSelfServeBtn.onclick = function () { activateSelfServeOnboarding().catch(function () {}); };
+      var onboardPollRetry = byId("dm-onboard-poll-retry-btn");
+      if (onboardPollRetry) onboardPollRetry.onclick = function () { if (onboardingState.continuation) pollOnboardingContinuation(onboardingState.continuation).catch(function () {}); };
+      var onboardPollBack = byId("dm-onboard-poll-back-btn");
+      if (onboardPollBack) onboardPollBack.onclick = function () { setOnboardingStep("verify"); };
+      var onboardEnterBtn = byId("dm-onboard-enter-btn");
+      if (onboardEnterBtn) {
+        onboardEnterBtn.onclick = function () {
+          closeOnboardingDrawer();
+          loadAuthenticatedAccount(sessionEpoch, { forceOrgVerify: true }).catch(function () {});
+        };
       }
       var themeToggleBtn = byId("admin-theme-toggle-btn");
       if (themeToggleBtn) {
@@ -5987,16 +7673,7 @@
       var signOutBtn = byId("admin-sign-out-btn");
       if (signOutBtn) {
         signOutBtn.onclick = function () {
-          requestedOrgLocator = null;
-          storeRemove("flow");
-          storeRemove("session");
-          session = null;
-          clearAllSessionState(true);
-          syncAuthGateUi();
-          if (flowOk && profile) {
-            coherenceChannel.broadcastAuthInvalidated(profile.projectOrigin);
-          }
-          setStatus("Signed out.", false);
+          performSignOut();
         };
       }
 
@@ -6006,7 +7683,7 @@
           var chosen = adminOrgs.find(function (o) { return o.cloud_org_id === orgSelect.value; });
           if (!chosen) return;
           requestedOrgLocator = chosen.scm_owner_slug || chosen.cloud_org_id;
-          activateOrganization(chosen, sessionEpoch).catch(function () { setStatus("Could not switch organization.", true); });
+          activateOrganization(chosen, sessionEpoch, { forceOrgVerify: true }).catch(function () { setStatus("Could not switch organization.", true); });
         };
       }
 
@@ -6015,7 +7692,7 @@
         openAuthorizedBtn.onclick = function () {
           if (!adminOrgs.length) return;
           requestedOrgLocator = adminOrgs[0].scm_owner_slug || adminOrgs[0].cloud_org_id;
-          activateOrganization(adminOrgs[0], sessionEpoch).catch(function () { setStatus("Could not open organization.", true); });
+          activateOrganization(adminOrgs[0], sessionEpoch, { forceOrgVerify: true }).catch(function () { setStatus("Could not open organization.", true); });
         };
       }
 
@@ -6169,13 +7846,16 @@
         assignBtn.onclick = withOrgLock(async function (ctx) {
           var projSel = byId("admin-assign-project-select");
           var memSel = byId("admin-assign-member-select");
+          var roleSel = byId("admin-assign-seat-role");
           var statusEl = byId("admin-seat-assign-status");
-          await edgePost("billing-manage", {
+          var assignPayload = {
             action: "assign",
             organization_id: ctx.orgId,
             project_id: projSel ? projSel.value : "",
             account_id: memSel ? memSel.value : ""
-          }, orgReqOpts(ctx));
+          };
+          if (roleSel && roleSel.value === "overseer") assignPayload.seat_role = "overseer";
+          await edgePost("billing-manage", assignPayload, orgReqOpts(ctx));
           if (!isActiveContext(ctx)) return;
           if (statusEl) statusEl.textContent = "Seat assigned.";
           await refreshActiveOrganization();
@@ -6750,6 +8430,9 @@
         flow.bindPromptCopy(
           byId("admin-auth-install-copy"), byId("admin-auth-install-code"), byId("admin-auth-install-status")
         );
+        flow.bindPromptCopy(
+          byId("dm-onboard-init-copy-btn"), byId("dm-onboard-init-code"), byId("dm-onboard-init-copy-status")
+        );
       }
 
       var openAddUserBtn = byId("admin-open-add-user-btn");
@@ -6770,6 +8453,12 @@
       if (expUsersInput) {
         expUsersInput.oninput = function () { recomputeAddUserPlan(false).catch(function () {}); };
         expUsersInput.onchange = function () { recomputeAddUserPlan(true).catch(function () {}); };
+      }
+      var expSeatRoleSel = byId("admin-exp-seat-role");
+      if (expSeatRoleSel) {
+        expSeatRoleSel.onchange = function () {
+          if (expState.mode === "add_user") recomputeAddUserPlan(true).catch(function () {});
+        };
       }
       var expCadenceSel = byId("admin-exp-cadence");
       if (expCadenceSel) {
@@ -6887,7 +8576,14 @@
       }
       applyTheme(currentTheme, false);
       bindEvents();
-      syncAuthGateUi();
+      // ZERO-FLASH BOOT (#614): Keep auth-gate and settings drawers hidden until async session resolution completes!
+      var bootGate = byId("admin-auth-gate");
+      if (bootGate) bootGate.hidden = true;
+      var bootSettingsDrawer = byId("admin-settings-drawer");
+      if (bootSettingsDrawer) bootSettingsDrawer.hidden = true;
+      var bootSettingsView = byId("admin-settings-view");
+      if (bootSettingsView) bootSettingsView.hidden = true;
+      transitionBootState("resolving_session");
       var mySessionEpoch = ++sessionEpoch;
       resetSessionAbortController();
       try {
@@ -6895,9 +8591,12 @@
       } catch (error) {
         if (error && error.name === "AbortError") return;
         if (mySessionEpoch !== sessionEpoch) return;
+        transitionBootState("recoverable_unavailable");
         try { syncAuthGateUi(); } catch (_) {}
         var initRef = formatSupportRef(error, null);
-        setStatus("Could not load Organization Admin." + (initRef ? " " + initRef : ""), true);
+        setStatus("Could not load Darkmatter." + (initRef ? " " + initRef : ""), true);
+      } finally {
+        clearBootPillTimer();
       }
     }
 
@@ -6905,6 +8604,13 @@
       init: init,
       beginAuth: beginAuth,
       selectTab: selectTab,
+      openSettingsDrawer: openSettingsDrawer,
+      closeSettingsDrawer: closeSettingsDrawer,
+      openOnboardingDrawer: openOnboardingDrawer,
+      closeOnboardingDrawer: closeOnboardingDrawer,
+      verifyOnboardingRepos: verifyOnboardingRepos,
+      quoteOnboardingRepos: quoteOnboardingRepos,
+      submitOnboardingCheckout: submitOnboardingCheckout,
       openAddUserModal: openAddUserModal,
       openAddRepoModal: openAddRepoModal,
       recomputeAddUserPlan: recomputeAddUserPlan,
@@ -6912,24 +8618,55 @@
       submitExpansionModal: submitExpansionModal,
       closeExpansionModal: closeExpansionModal,
       loadPendingGovernanceDecisions: loadPendingGovernanceDecisions,
+      refreshActiveOrganization: refreshActiveOrganization,
+      getDarkmatterHandle: function () { return darkmatterHandle; },
       classifyTransition: classifyErr,
+      getLifecycleTelemetry: function () {
+        var adapterDiag = (cloudAdapter && typeof cloudAdapter.getDiagnostics === "function")
+          ? cloudAdapter.getDiagnostics()
+          : null;
+        var pipeStats = observationPipeline.getStats();
+        return Object.assign({}, lifecycle, {
+          mountCount: lifecycle.canvasMountCount,
+          unmountCount: lifecycle.canvasUnmountCount,
+          coalescedReadCount: pipeStats.coalescedReadCount + (adapterDiag ? adapterDiag.coalescedReadCount : 0) + lifecycle.coalescedRequestCount,
+          deduplicatedObservationCount: pipeStats.deduplicatedObservationCount + (adapterDiag ? adapterDiag.deduplicatedObservationCount : 0),
+          staleFencedCount: pipeStats.staleFencedCount + (adapterDiag ? adapterDiag.staleFencedCount : 0),
+          observationCacheSize: pipeStats.cacheSize + (adapterDiag ? (adapterDiag.cachedSnapshots + adapterDiag.cachedManifolds) : 0),
+          bootStateHistory: lifecycle.bootStateHistory.slice(),
+          lifecycleHistory: lifecycle.lifecycleHistory.slice()
+        });
+      },
       switchOrganization: async function (cloudOrgId) {
         var target = adminOrgs.find(function (o) { return o.cloud_org_id === cloudOrgId; });
         if (!target) throw new Error("organization_access_denied");
         requestedOrgLocator = target.scm_owner_slug || target.cloud_org_id;
-        await activateOrganization(target, sessionEpoch);
+        await activateOrganization(target, sessionEpoch, { forceOrgVerify: true });
       },
       signOut: function () {
         var btn = byId("admin-sign-out-btn");
         if (btn && typeof btn.onclick === "function") btn.onclick();
       },
-      close: function () { unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
+      close: function () { clearBootPillTimer(); onboardingState.pollCancelled = true; unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
       setTheme: function (nextTheme) { applyTheme(nextTheme, true); },
       getState: function () {
         return {
           authenticated: Boolean(!skewBlocked && flowOk && profile && flow.validateSessionRecord(session, profile.projectOrigin, nowSec())),
           skewBlocked: skewBlocked,
           skewReason: skewReason,
+          bootState: lifecycle.bootState,
+          lifecycleState: lifecycle.lifecycleState,
+          mountCount: lifecycle.canvasMountCount,
+          navigationCount: lifecycle.navigationCount,
+          workspaceScopeEpoch: workspaceScopeEpoch,
+          lifecycle: Object.assign({}, lifecycle, {
+            mountCount: lifecycle.canvasMountCount,
+            unmountCount: lifecycle.canvasUnmountCount,
+            bootStateHistory: lifecycle.bootStateHistory.slice(),
+            lifecycleHistory: lifecycle.lifecycleHistory.slice()
+          }),
+          settingsDrawerOpen: settingsDrawerOpen,
+          onboardingDrawerOpen: onboardingDrawerOpen,
           activeTab: activeTab,
           contributorOnlyMode: contributorOnlyMode,
           darkmatterMounted: Boolean(darkmatterHandle),
@@ -7184,6 +8921,8 @@
   }
 
   root.DecapodAdminApp = Object.freeze({
+    LIFECYCLE_STATES: LIFECYCLE_STATES,
+    createObservationPipeline: createObservationPipeline,
     createAdminController: createAdminController,
     normalizeCloudManifoldPayload: normalizeCloudManifoldPayloadPure
   });

@@ -63,6 +63,14 @@
         "scripts/check-site.ts",
         "tests/publication_provenance_test.ts"
       ]
+    },
+    {
+      "id": "ckpt-site-132-merge-main",
+      "summary": "Merge origin/main (3729204, PR #200 Darkmatter v4.5.0) into #132 evolving context branch",
+      "input_digest": "sha256:f461d6a8aebdc88a01744c489744321d89c209b71126d297ee6719ed1c8dc3f6",
+      "proof_refs": [
+        "tests/publication_provenance_test.ts"
+      ]
     }
   ],
   "intents": {

@@ -44,7 +44,7 @@ This index covers public product information, research, and documentation. Authe
 ## Products
 
 - [Decapod](https://decapodlabs.ai/decapod.html): Local-first governance kernel, thesis, proof, and research.
-- [Pricing](https://decapodlabs.ai/pricing): Current Decapod Cloud terms ($50/month or $552/year per human-repository unit, default-OFF paid overages) and the free Decapod Local option.
+- [Darkmatter](https://decapodlabs.ai/darkmatter/): Canonical Decapod Cloud web application for source-free repository architecture, team governance provenance, and subscription terms ($50/month or $552/year per human-repository unit, default-OFF paid overages), alongside the $0 Decapod Local option.
 - [Clack for macOS](https://decapodlabs.ai/clack/): Standalone native macOS coding workspace, its current download, and release information.
 
 ## Optional

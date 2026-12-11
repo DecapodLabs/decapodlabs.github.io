@@ -227,7 +227,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 27 across `.github/` (1), `README.md/` (1), `admin/` (3), `cloud-flow.js/` (1), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `signup/` (1), `tests/` (5)
+- Tracked significant codebase files: 39 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (10), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (5)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -235,8 +235,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `23317ad25d07165628fce1759be026a5011c788458a3c5e7888bc8922d5032ef`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (3 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `1d317ac2a028b320888a16da434b86295e8be2184462a6902204767bf7810a33`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -310,6 +310,6 @@ The public website publishes bounded, release-pinned security assurance claims a
 
 To keep the `decapodlabs.ai` homepage focused on core positioning (Hero, Films, Architecture, Features, Swarms, Local vs. Cloud Offering, Closing), the former `#clack-showcase`, `#thesis`, and `#proofs` sections move off `index.html` into dedicated product pages while navigation consolidates to five top-level items across all marketing pages (`Architecture`, `Features`, `Products`, `Docs`, `Pricing`). `/products.html` serves as the two-product hub linking `Decapod` (`/decapod.html`, distinct from the `/decapod/` mdBook mount) and standalone `Clack` (`/clack/index.html`). `/decapod.html` consolidates `#thesis`, `#proof`, and `#research` with all immutable historical proof evidence and founder essays intact. `/docs/index.html` eliminates 404s on `/docs/` by redirecting to `https://decapodlabs.ai/decapod/`, and `/proof.html`, `/research/index.html`, and `/writing/index.html` preserve backward-compatible redirects. The signed `cloud-app-manifest.json` Cloud web bundle (`propodus@1989baf4`, `20261203-billing-live`) remains byte-identical.
 
-## Unified hosted Darkmatter v4.4 Intelligence Superstructure publication (20261210-darkmatter-v44-superstructure)
+## Canonical Darkmatter v4.5.0 unified web application & CTA unification (#164, #131)
 
-Publishes the 25-file Darkmatter v4.4.0 Cloud web bundle (`asset_release: 20261210-darkmatter-v44-superstructure`, built cleanly from `207d2de9432c8201a608bfde6078b897844b923a`) to `https://decapodlabs.ai/darkmatter/`, `/admin/`, `/cloud/admin/`, and `/cloud/`. Adds the pure deterministic Cloud semantic parity engine (`admin/darkmatter-cloud-parity.js`) alongside the v4.4.0 Mineral Manifold observatory (`admin/darkmatter-ui.{js,css}`) and adapter (`admin/admin.js`), delivering source-free `darkmatter.quantitative_metrics.v1`, `darkmatter.reasoning_result.v1`, `darkmatter.investigation.v1` / `darkmatter.investigation_reopen.v1`, `darkmatter.component_trajectory.v1`, `darkmatter.governance_trajectory.v1`, and `darkmatter.spatial_context.v1` + Spatial Amnion Q1-Q8 with mandatory server-enforced seat re-verification on reopen and explicit `"Read-only Cloud observation; local agent execution unavailable in hosted browser."` capability boundaries.
+Publishes the 39-file Darkmatter v4.5.0 unified Cloud web bundle (`asset_release: 20261211-darkmatter-v450-superstructure`, built cleanly from `9c9d9ce945260aad3da8d06b2821e20007a1082a`, `source_clean: true`) with `https://decapodlabs.ai/darkmatter/` as the single canonical indexable Decapod Cloud destination. Embeds all 11 single-source Darkmatter v4.5.0 WebGL2 Cook-Torrance GGX PBR Superstructure modules under `darkmatter/morphogenesis/*` (`darkmatter.superstructure.webgl2.pbr.v1`, `cook_torrance_ggx_pbr_superstructure`), adding `design_space.js`, `reasoning_program.js`, and `split_comparator.js` (`design_space_pareto_prism`, `structural_sensitivity_lens`, `counterfactual_sandbox`, `analytical_program_dag`, and `dual_scissor_split_comparator`) bridged through `admin/darkmatter-superstructure-adapter.js` and `admin/darkmatter-ui.js`. Retires standalone `/cloud/` and `/pricing` first-party marketing links across `index.html`, `products.html`, `decapod.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`, `offerings.html`, `sitemap.xml`, and `llms.txt` in favor of `https://decapodlabs.ai/darkmatter/`, converts legacy `/cloud/`, `/pricing`, `/pricing/`, and `/signup/` routes into parameter-preserving handoffs via `shared/legacy-handoff.js`, and strictly preserves Decapod Local's account-free `$0` `#quickstart` flow and `/trust/index.html` links on every page.
