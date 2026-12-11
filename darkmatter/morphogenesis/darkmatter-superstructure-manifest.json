@@ -1,7 +1,7 @@
 {
   "schema_version": "darkmatter.shared_frontend.manifest.v1",
-  "darkmatter_version": "4.4.1",
-  "source_commit": "a63626265a0faae36330ffdbd2b7f6f16a32345e",
+  "darkmatter_version": "4.5.0",
+  "source_commit": "e2e027aea6a1391a5538ddd5fe5e913b5f782643",
   "engine_contract": {
     "schema_version": "darkmatter.superstructure.engine.v1",
     "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
@@ -15,13 +15,21 @@
       "spatial_reasoning_algebra",
       "architectural_spacetime",
       "durable_investigations",
-      "persistent_single_canvas"
+      "persistent_single_canvas",
+      "design_space_pareto_prism",
+      "structural_sensitivity_lens",
+      "counterfactual_sandbox",
+      "analytical_program_dag",
+      "dual_scissor_split_comparator"
     ]
   },
   "allowlist": [
     "topology_layout.js",
     "spatial_query.js",
     "reasoning_algebra.js",
+    "reasoning_program.js",
+    "design_space.js",
+    "split_comparator.js",
     "morphogenesis.js",
     "webgl2_engine.js",
     "superstructure_controller.js",
@@ -41,25 +49,37 @@
       "sha256": "eb0b4df616056eb200c247bf537a7af8e45665a2dcf3e5c767217393e1234f50",
       "bytes": 59130
     },
+    "reasoning_program.js": {
+      "sha256": "599cea4cb6d51e2f74743394e799a0ceb1cc5e7a7e81663d2023145c59001d73",
+      "bytes": 29150
+    },
+    "design_space.js": {
+      "sha256": "44273b4c8b164016784022b2d1704eb749c95c698cc9a138a13273e34988e925",
+      "bytes": 97097
+    },
+    "split_comparator.js": {
+      "sha256": "069e0123c2a8f4289b131bca9101b3fa40aaf8946f9593144289732a516b0d1b",
+      "bytes": 6202
+    },
     "morphogenesis.js": {
       "sha256": "35d94869ed676fbc85759d8e694c6d881057a1acec0181a79635ea63bea7b0ad",
       "bytes": 54036
     },
     "webgl2_engine.js": {
-      "sha256": "55921279adbc5bdf263393f43279d03421ffa3a49565fcaa1b033f6ad20f79cc",
-      "bytes": 491551
+      "sha256": "a1e4dc7bd108759a47a4c683580eef691cc61ea0875383b2d23d230b5af1e1fc",
+      "bytes": 527202
     },
     "superstructure_controller.js": {
-      "sha256": "7461b0033a267a738d2b2c0b00383428eaf891d8583f07314040d58c34c6afa7",
-      "bytes": 195554
+      "sha256": "6f073be5462db48981fdf714bcd3730f2257932a913eb8fc3bac16171f694fb6",
+      "bytes": 246122
     },
     "preview_adapter.js": {
-      "sha256": "24cdb4e643589d811dec1c7b88017be6156f66239f8e241caf942e605bf135db",
+      "sha256": "b18959d10dd2958fd04ab224c2a721a834eb6b8a8806c8eeae3567e517350f06",
       "bytes": 31587
     },
     "superstructure.css": {
-      "sha256": "ae6cf4e2f951444944b6ec89603b2d06bb654ea3c633882d7b428dc5ec6af20a",
-      "bytes": 45514
+      "sha256": "d6d68317aa8ba89b00ee557313457b5abb9e9b445ae5f2ac31b1c02c4d4b51e5",
+      "bytes": 48908
     }
   }
 }
