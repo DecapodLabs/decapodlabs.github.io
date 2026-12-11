@@ -31,59 +31,61 @@
     }
   },
   "change": {
-    "id": "change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+    "id": "change_01M9GFJBYZZGDSS5JYXD9EQXTA",
     "base_commit": "87cecb7822b1ae963cb02419562bc67c0ba3ff45",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:evolving-context-132": {
-      "statement": "decapod.html#evolving-context and llms.txt explain Decapod's cross-task evolving context graph through a real, released Decapod v0.183.0 CLI/RPC 3-agent example (Agent A records source-bound knowledge, Agent B retrieves and supersedes it, Agent C receives only applicable active guidance while superseded history remains inspectable), explicitly separate shared knowledge from isolated task custody, distinguish advisory links from obligations, accepted decisions, effects, and commit-bound proof, mark local verified vs not demonstrated/planned Cloud boundaries honestly, link released v0.183.0 and v0.182.4 logical inventory provenance, leave Pricing/Signup/Admin/Darkmatter routes untouched, and pass all static, provenance, confidentiality, em-dash, and Decapod validation gates.",
-      "falsifier": "Any invented CLI/RPC command, raw SQLite/SQL usage recipe, claim that hosted Cloud context parity is live/verified, missing status badges, missing Agent A/B/C supersession walkthrough, claim that a graph edge equals proof, em-dash, confidentiality violation, or broken link/test.",
+    "claim:native-runtime-assurance-187": {
+      "statement": "index.html, decapod.html, trust/index.html, proof.html, styles.css, llms.txt, and tests/native_runtime_assurance_187_test.ts reconcile Decapod native-runtime, reference-host, and storage/readback claims with released Decapod v0.183.0 and Pincher v0.3.1 evidence: clearly separating standalone CLI/RPC, released embedded Rust API (#2214/#2232/#2236/#2234), reference-host observations (Pincher #12/#13/#14; #2235 combined acceptance open), independently enforced operation profiles (#2145), Study F hypothesis/protocol status (accountable-agentic-execution#20/#22; transport microbenchmarks transport-only; scoped retrieval bytes not token savings), and physical storage vs provisional release-pinned 36-table logical inventory vs authoritative kernel judgments (#2277/#2239) with an exact-source v0.183.0 readback example, while preserving Darkmatter/Local/Cloud separation, zero em-dashes, commercial confidentiality, and clean 1-file-per-commit Decapod validation.",
+      "falsifier": "Any claim of upstream vendor native adoption, universal mandatory interception, hosted PostgreSQL catalog parity as already proven, Study F empirical efficacy, conflation of native linkage with authority or transport benchmarks with agent efficacy, em-dash, commercial confidentiality violation, broken link/fragment, or failing check-site/Deno/Decapod validation gate.",
       "status": "supported",
       "proof_refs": [
         "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts"
+        "tests/native_runtime_assurance_187_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-site-132-00-plan",
-      "summary": "Approve cross-task evolving context plan, claim, and initial trajectory (#132)",
-      "input_digest": "sha256:647b30b2168b4264992c005d026767f6141df6eca928072ad60a1b09fa4f586b",
+      "id": "ckpt-site-187-00-plan",
+      "summary": "Approve native runtime and assurance reconciliation plan, claim, and initial trajectory (#187)",
+      "input_digest": "sha256:8d7c9353067f2b24a57d1af7dc2c64655965b5c367a854a793ccb89e77db8880",
       "proof_refs": [
-        "tests/publication_provenance_test.ts"
+        "scripts/check-site.ts"
       ]
     },
     {
-      "id": "ckpt-site-132-reviews",
-      "summary": "Record spec reviews, supported claim, and verification trajectory for #132",
-      "input_digest": "sha256:ef4728896d90deca134f0b6d5c6848838ae3723a8c5e4ed3f2704c8abab9ec11",
+      "id": "ckpt-site-187-reviews",
+      "summary": "Record spec reviews, supported claim, and verification trajectory for #187",
+      "input_digest": "sha256:68e66a95855be8f1fa9ce98dcb6d769ad142bb55d1d6391acb0514d97850f360",
       "proof_refs": [
         "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts"
+        "tests/native_runtime_assurance_187_test.ts"
       ]
     },
     {
-      "id": "ckpt-site-132-merge-main",
-      "summary": "Merge origin/main (3729204, PR #200 Darkmatter v4.5.0) into #132 evolving context branch",
-      "input_digest": "sha256:f461d6a8aebdc88a01744c489744321d89c209b71126d297ee6719ed1c8dc3f6",
+      "id": "ckpt-site-187-merge-main",
+      "summary": "Merge origin/main (817046c, PR #200 Darkmatter v4.5.0 + PR #197 #132 evolving context) into #187 native runtime assurance branch",
+      "input_digest": "sha256:f7133a572912d91290d8146f60231b8712ad4130bd2c7aed0f5bc4e78cc27915",
       "proof_refs": [
+        "tests/native_runtime_assurance_187_test.ts",
         "tests/publication_provenance_test.ts"
       ]
     },
     {
-      "id": "ckpt-site-132-reconcile-reviews",
-      "summary": "Record post-merge spec reviews and verification trajectory against origin/main (3729204) for #132",
-      "input_digest": "sha256:84eae58b1bfeb05cf7807d60c718abf047a23df089d0f5d746069fba1073a3da",
+      "id": "ckpt-site-187-reconcile-reviews",
+      "summary": "Record post-merge spec reviews and verification trajectory against origin/main (817046c) for #187",
+      "input_digest": "sha256:336d6dfdb15f14a8fb883b802f8b1ecc22a13c99a8457e34e31f1ff8d1c33e4d",
       "proof_refs": [
         "scripts/check-site.ts",
+        "tests/native_runtime_assurance_187_test.ts",
         "tests/publication_provenance_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8": {
+    "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -93,14 +95,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+      "id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Explain cross-task evolving context with a verified agent example (#132)",
-      "refined_intent": "Explain cross-task evolving context with a verified agent example (#132)",
+      "raw_intent": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)\n\nResolve DecapodLabs/decapodlabs.github.io#187: reconcile live site narrative, canonical docs, assurance matrix, and provenance claims with released Decapod v0.183.0 kernel evidence, Pincher #14 reference-host status, and #2277/#2239 physical storage vs logical state vs authoritative kernel judgment boundaries.",
+      "refined_intent": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)\n\nResolve DecapodLabs/decapodlabs.github.io#187: reconcile live site narrative, canonical docs, assurance matrix, and provenance claims with released Decapod v0.183.0 kernel evidence, Pincher #14 reference-host status, and #2277/#2239 physical storage vs logical state vs authoritative kernel judgment boundaries.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -113,12 +115,9 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Explain Decapod's cross-task evolving context graph on decapod.html and llms.txt using a live-verified 3-agent Decapod v0.183.0 CLI/RPC example, explicit verification badges (local verified vs not demonstrated / planned), clear boundaries between shared knowledge, isolated task custody, supersession, and commit-bound proof, plus regression tests and updated living specs.",
+      "intent": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)\n\nResolve DecapodLabs/decapodlabs.github.io#187: reconcile live site narrative, canonical docs, assurance matrix, and provenance claims with released Decapod v0.183.0 kernel evidence, Pincher #14 reference-host status, and #2277/#2239 physical storage vs logical state vs authoritative kernel judgment boundaries.",
       "phases": [],
       "proof_hooks": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "decapod govern artifacts verify-checkpoints --base-branch origin/main",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -126,58 +125,66 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #132 static editorial/flow architecture alongside merged origin/main (3729204, PR #200 Darkmatter v4.5.0) and refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8",
-          "reviewed_diff_fingerprint": "8bc6b97352c12456d4152f4bb88a580f2508e4aebff286d52b693512b5705725",
-          "spec_material_hash": "df85c0c3abc753760aab8b0c671f97b3e75e1eb243ef8823ac6cd9887e3d444f"
+          "reason": "Preserved #187 native-runtime, reference-host, and storage/readback assurance architecture alongside merged origin/main (817046c: PR #200 Darkmatter v4.5.0 + PR #197 #132) and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
+          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
+          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #132 CLI/RPC context graph interface documentation alongside merged origin/main (3729204, PR #200 Darkmatter v4.5.0) and refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8",
-          "reviewed_diff_fingerprint": "8bc6b97352c12456d4152f4bb88a580f2508e4aebff286d52b693512b5705725",
-          "spec_material_hash": "689cdd241c1c57dfa6471eac84ec63490614dbe592eb5ee620f1da65b548631d"
+          "reason": "Preserved #187 homepage, decapod.html, trust/index.html, proof.html, and llms.txt assurance interfaces alongside merged origin/main (817046c) and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
+          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
+          "spec_material_hash": "3a4428989f160a5afa248f53eeabee76cd42e198e8c6c4e2675d649343cbf6d7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Only codebase attestation fingerprint refreshed after merging origin/main (3729204); #132 makes no deployment, workflow, or operational surface changes.",
-          "reviewed_code_fingerprint": "d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8",
-          "reviewed_diff_fingerprint": "8bc6b97352c12456d4152f4bb88a580f2508e4aebff286d52b693512b5705725",
+          "reason": "Only codebase attestation fingerprint refreshed after merging origin/main (817046c); #187 makes no deployment, workflow, or operational surface changes.",
+          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
+          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
           "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Only codebase attestation fingerprint refreshed after merging origin/main (3729204); #132 adds static editorial HTML/CSS/llms.txt content with no runtime, auth, or security-boundary changes.",
-          "reviewed_code_fingerprint": "d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8",
-          "reviewed_diff_fingerprint": "8bc6b97352c12456d4152f4bb88a580f2508e4aebff286d52b693512b5705725",
+          "reason": "Only codebase attestation fingerprint refreshed after merging origin/main (817046c); #187 updates static assurance prose and verification links with no runtime, auth, or security-boundary implementation changes.",
+          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
+          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
           "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Explain cross-task evolving context with a verified agent example (#132)",
+      "title": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)",
       "todo_ids": [
-        "code_01m9ge58h7akmjb4"
+        "bugs_01m9gfh1b46bbzrj"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796985825Z"
+      "updated_at": "1796986181Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:de59807b6235a75ff8e243a8749cfc04bcc1ef39c20fb3ee5150e1c8285efb60",
+      "artifact_hash": "sha256:0faafe86dcfa312a23eaf51058ef581bb6e145b561c571153c7f8586a81b724d",
       "checks": [
         {
-          "name": "deno-tests-14-of-14",
+          "name": "deno-tests-16-of-16",
           "status": "passed"
         },
         {
-          "name": "live-v0.183.0-3-agent-walkthrough",
+          "name": "deno-tests-17-of-17",
+          "status": "passed"
+        },
+        {
+          "name": "headless-chrome-desktop-mobile-check",
+          "status": "passed"
+        },
+        {
+          "name": "live-v0.183.0-observe-readback",
           "status": "passed"
         },
         {
@@ -190,34 +197,34 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9GE6TYYFGRR7X5Z47SQERBV",
+            "detail": "trajectory:branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M9GE6TYYFGRR7X5Z47SQERBV",
+            "detail": "trajectory:branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           },
           {
-            "detail": "trajectory:branch_01M9GE6TYYFGRR7X5Z47SQERBV",
+            "detail": "trajectory:branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
             "event_id": "event:6",
-            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
             "kind": "trajectory_step_recorded",
             "sequence": 6
           }
@@ -226,23 +233,25 @@
         "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9GE6TYYFGRR7X5Z47SQERBV": {
+          "branch_01M9GFJC5AGBT14X44ARJ1NRXJ": {
             "evidence_only": true,
-            "id": "branch_01M9GE6TYYFGRR7X5Z47SQERBV",
-            "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+            "id": "branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
+            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
             "steps": [
               {
                 "action": "plan",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "index.html",
                   "decapod.html",
+                  "trust/index.html",
+                  "proof.html",
                   "styles.css",
                   "llms.txt",
-                  "tests/publication_provenance_test.ts",
                   "scripts/check-site.ts",
-                  ".decapod/config.toml",
-                  "Verified #141 is already normalized in propodus@162c9fdb (withoutSearchDiscovery) with only live Cloudflare zone header rules remaining outside this static repo; pivoted cleanly to #132.",
-                  "Executed live 3-agent (agent-a, agent-b, agent-c) isolated-worktree verification against released Decapod v0.183.0 confirming decapod data knowledge add/search/show with --on-conflict supersede --supersedes, decapod decide separation, decapod data federation policy gates, and decapod observe context-provenance."
+                  "tests/publication_provenance_test.ts",
+                  "tests/trust_privacy_contract_test.ts",
+                  "Verified Decapod v0.183.0 release assets, docs/security-assurance-matrix.md, docs/datastore-v2/logical_contract_v1.json, Pincher v0.3.1 release and #14 closure, open issue states for #2214/#2121/#2145/#875/#880/#2235/#2277/#2239 and accountable-agentic-execution#20, and live v0.183.0 decapod observe validation-plan/timeline/pr-manifest and decapod action matrix outputs."
                 ],
                 "proof_refs": [],
                 "scope": [
@@ -253,23 +262,27 @@
               },
               {
                 "action": "verify",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "decapod.html",
                   "styles.css",
+                  "index.html",
+                  "decapod.html",
+                  "trust/index.html",
+                  "proof.html",
                   "llms.txt",
-                  "tests/publication_provenance_test.ts",
+                  "tests/native_runtime_assurance_187_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts passed (documents=4, local_assets=70, fragment_links=15, javascript_compiled=true).",
-                  "deno test --no-remote --no-npm --allow-read=. tests/ passed 14/14 including #132 evolving context positive/negative controls, zero em-dashes, and commercial confidentiality gate."
+                  "scripts/check-site.ts passed (documents=4, local_assets=71, fragment_links=16, javascript_compiled=true); deno test passed 16/16 including native_runtime_assurance_187_test.ts, zero em-dashes, commercial confidentiality across site+specs, and trust contract v1.0.2; headless Chrome verified 1440x900 desktop and 390x844 mobile with 0 console errors and clean code wrapping."
                 ],
                 "proof_refs": [
                   "static-source",
-                  "deno-tests-14-of-14",
-                  "live-v0.183.0-3-agent-walkthrough"
+                  "deno-tests-16-of-16",
+                  "headless-chrome-desktop-mobile-check",
+                  "live-v0.183.0-observe-readback"
                 ],
                 "scope": [
                   "root"
@@ -281,11 +294,11 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:6",
                 "observations": [
-                  "Merged origin/main (3729204, PR #200 Darkmatter v4.5.0 Superstructure 39-file bundle) cleanly into #132 branch preserving 100% of Cloud/Darkmatter assets and CTAs; scripts/check-site.ts and deno test tests/ passed 14/14."
+                  "Merged origin/main (817046c, PR #200 Darkmatter v4.5.0 Superstructure 39-file bundle + PR #197 #132 evolving context) cleanly into #187 branch preserving 100% of Cloud/Darkmatter and #132 content; scripts/check-site.ts and deno test tests/ passed 17/17."
                 ],
                 "proof_refs": [
                   "static-source",
-                  "deno-tests-14-of-14"
+                  "deno-tests-17-of-17"
                 ],
                 "scope": [
                   "root"
@@ -297,46 +310,52 @@
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod observe timeline --format json && decapod observe validation-plan --format json && decapod action matrix --format json",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Executed live 3-agent (agent-a, agent-b, agent-c) isolated-worktree verification against released Decapod v0.183.0 confirming decapod data knowledge add/search/show with --on-conflict supersede --supersedes, decapod decide separation, decapod data federation policy gates, and decapod observe context-provenance.",
-        "Merged origin/main (3729204, PR #200 Darkmatter v4.5.0 Superstructure 39-file bundle) cleanly into #132 branch preserving 100% of Cloud/Darkmatter assets and CTAs; scripts/check-site.ts and deno test tests/ passed 14/14.",
-        "Verified #141 is already normalized in propodus@162c9fdb (withoutSearchDiscovery) with only live Cloudflare zone header rules remaining outside this static repo; pivoted cleanly to #132.",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts passed (documents=4, local_assets=70, fragment_links=15, javascript_compiled=true).",
-        "deno test --no-remote --no-npm --allow-read=. tests/ passed 14/14 including #132 evolving context positive/negative controls, zero em-dashes, and commercial confidentiality gate."
+        "Merged origin/main (817046c, PR #200 Darkmatter v4.5.0 Superstructure 39-file bundle + PR #197 #132 evolving context) cleanly into #187 branch preserving 100% of Cloud/Darkmatter and #132 content; scripts/check-site.ts and deno test tests/ passed 17/17.",
+        "Verified Decapod v0.183.0 release assets, docs/security-assurance-matrix.md, docs/datastore-v2/logical_contract_v1.json, Pincher v0.3.1 release and #14 closure, open issue states for #2214/#2121/#2145/#875/#880/#2235/#2277/#2239 and accountable-agentic-execution#20, and live v0.183.0 decapod observe validation-plan/timeline/pr-manifest and decapod action matrix outputs.",
+        "scripts/check-site.ts passed (documents=4, local_assets=71, fragment_links=16, javascript_compiled=true); deno test passed 16/16 including native_runtime_assurance_187_test.ts, zero em-dashes, commercial confidentiality across site+specs, and trust contract v1.0.2; headless Chrome verified 1440x900 desktop and 390x844 mobile with 0 console errors and clean code wrapping."
       ],
       "inspected_files": [
-        ".decapod/config.toml",
         "decapod.html",
+        "index.html",
         "llms.txt",
+        "proof.html",
         "scripts/check-site.ts",
         "styles.css",
-        "tests/publication_provenance_test.ts"
+        "tests/publication_provenance_test.ts",
+        "tests/trust_privacy_contract_test.ts",
+        "trust/index.html"
       ],
-      "intent_id": "intent:change_01M9GE6TR9XQAC5WVJE87QRNQ8",
+      "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/VALIDATION.md",
         "decapod.html",
+        "index.html",
         "llms.txt",
+        "proof.html",
         "styles.css",
-        "tests/publication_provenance_test.ts"
+        "tests/native_runtime_assurance_187_test.ts",
+        "trust/index.html"
       ],
       "next_transitions": [
-        "Implement #132 evolving context section, styles, llms.txt, tests, and living specs with 1-file-per-commit checkpoints",
-        "Refine plan and declare falsifiable checks",
-        "Verify checkpoints and run full decapod validate"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9GE6TYYFGRR7X5Z47SQERBV",
+      "run_id": "branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9ge58h7akmjb4",
+      "task_id": "bugs_01m9gfh1b46bbzrj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

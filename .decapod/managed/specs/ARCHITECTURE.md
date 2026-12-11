@@ -1,5 +1,11 @@
 # Architecture
 
+## Native Runtime, Reference-Host & Readback Assurance Surfaces (`#187`)
+
+Static presentation across `index.html`, `decapod.html`, `trust/index.html`, `proof.html`, `styles.css`, and `llms.txt` reconciles public architecture and assurance boundaries against released `Decapod v0.183.0`, `Dactyl v0.26.0`, and `Pincher v0.3.1` artifacts without adding backend logic, new pages, or commercial changes:
+- **Homepage Packaging & Host Execution Boundary (`index.html#architecture`, `styles.css?v=20261210-native-assurance-187`):** Preserves the four-layer operating model, Darkmatter top-nav entry, `cargo binstall decapod && decapod init` quickstart, and Local vs. Cloud offerings while updating `.arch-modes` to separate supported standalone CLI/RPC (`v0.183.0`) from the released embedded Rust library API (`LibraryRpcRequest`, `execute_library_rpc`, `evaluate_prompt_library`) and reference-host observations (`Pincher v0.3.1`, pinned `decapod = "=0.180.4"`). Explicitly states that the host remains the execution driver and security boundary, native linkage is not proof of authority or mandatory interception, `#2235`/`#2214` remain open, and no upstream third-party vendor ships native embedding.
+- **Product Assurance & Qualification Matrices (`decapod.html#security-assurance`, `#native-runtime-matrix`, `#storage-and-readback`):** Upgrades the causal execution baseline to `Decapod v0.183.0` and `Dactyl v0.26.0` (preserving historical `v0.173.0`/`v0.23.0` control records), introduces the source-backed `verified`/`partial`/`blocked`/`unsupported` qualification matrix styled by `.assurance-status` variants in `styles.css`, states Study F (`accountable-agentic-execution#20`/`#22`) hypothesis/protocol and measurement non-equivalences, and separates physical storage (`.decapod/data/decapod.db` and supported hosted profiles), release-pinned provisional 36-table logical inventory (`docs/datastore-v2/logical_contract_v1.json`, `#2277`), and non-authoritative `decapod observe *` readback (`read_only: true`, `authoritative: false`, `#2239`) with an exact-source `v0.183.0` history-vs-applicability example and `.decapod-readback-pre` mobile-safe wrapping.
+
 ## Cross-Task Evolving Context Presentation (`decapod.html#evolving-context`, `#132`)
 
 `decapod.html#evolving-context` (styled by `styles.css?v=20261210-evolving-context`) extends the existing static Decapod product page with a purely static editorial and technical walkthrough between `#proof` and `#research` without introducing any operational graph explorer, frontend application, runtime backend, or changes to `cloud-app-manifest.json` routes:
@@ -212,8 +218,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

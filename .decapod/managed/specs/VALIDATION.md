@@ -1,5 +1,11 @@
 # Validation
 
+## Native Runtime, Reference-Host & Readback Assurance Verification (`#187`)
+
+- **Static Source & Regression Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (verifying 4 documents, 71 local assets, 16 fragment links, JS compilation, and launch evidence controls) and `deno test --no-remote --no-npm --allow-read=. tests/` (`16/16` passing across `tests/native_runtime_assurance_187_test.ts`, `tests/publication_provenance_test.ts`, `tests/trust_privacy_contract_test.ts`, `tests/provenance_projection_72_test.ts`, and `tests/website_delivered_privacy_test.ts`), covering exact `v0.183.0` / `Pincher v0.3.1` / `logical_contract_v1.json` provenance, all four `verified`/`partial`/`blocked`/`unsupported` matrix statuses, Study F measurement non-equivalences, zero U+2014 em-dashes, commercial confidentiality across public assets and living specs, and unique HTML IDs.
+- **Live `v0.183.0` Readback & Headless Browser Checks:** Verified `decapod observe timeline --format json`, `decapod observe validation-plan --format json`, `decapod observe pr-manifest --format json`, and `decapod action matrix --format json` directly against released `Decapod v0.183.0` (`read_only: true`, `authoritative: false`, `overall_readiness: "not_proven"`, `individual_check_pass_implies_readiness: false`). Verified headless Google Chrome (`1440x900` desktop and `390x844` mobile) with zero console errors, `0px` horizontal overflow on `/#architecture`, and mobile-safe wrapping of long hash/enum code tokens on `/decapod.html#native-runtime-matrix` and `/decapod.html#storage-and-readback`.
+- **Governed Qualification:** Refresh spec projections via `decapod rpc --op specs.refresh --params '{}'`, commit every modified and refreshed file 1-by-1 with `Decapod-Checkpoint` trailers, record all 4 canonical `decapod govern plan review-spec` dispositions (`ARCHITECTURE.md` and `INTERFACES.md` `updated`; `OPERATIONS.md` and `SECURITY.md` `unchanged-with-reason`), verify `decapod govern artifacts verify-checkpoints --base-branch origin/main`, and pass plain `decapod validate` on the exact committed candidate against `origin/main` before PR creation.
+
 ## Cross-Task Evolving Context Verification (`#132`)
 
 - **Live CLI Ground-Truth Verification (`Decapod v0.183.0`):** Executed the three-agent (`agent-a`, `agent-b`, `agent-c`) isolated-worktree walkthrough directly against released `Decapod v0.183.0` in a disposable local repository, verifying `decapod data knowledge add` (`action: inserted`), `decapod data knowledge search`, `--on-conflict supersede --supersedes` (`action: superseded`), `decapod data knowledge show` preserving `"status": "superseded"`, `decapod decide` separation (`data knowledge add --kind decision` refused), `decapod data federation` trust/approval policy gates, and read-only `decapod observe context-provenance --format json`.
@@ -231,8 +237,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

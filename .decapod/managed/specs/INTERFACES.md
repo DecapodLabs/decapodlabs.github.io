@@ -1,5 +1,12 @@
 # Interfaces
 
+## Native Runtime, Assurance Matrix & Readback Public Interfaces (`#187`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261210-native-assurance-187`)**: Preserves all existing document IDs, Darkmatter navigation link, install tabs, and `#cloud` offerings while linking `#architecture` directly to `/decapod.html#native-runtime-matrix` and `/decapod.html#security-assurance`.
+- **`GET /decapod.html`**: Adds public anchors `#native-runtime-matrix` (`#nativeRuntimeMatrixHeading`) and `#storage-and-readback` (`#storageReadbackHeading`) inside `#proof` alongside updated `#security-assurance` (`Decapod v0.183.0` and `Dactyl v0.26.0` archive/doc links plus historical `v0.173.0`/`v0.23.0` digests) and Study F (`accountable-agentic-execution#20`/`#22`) status in `#accountable-agentic-execution`, preserving every existing anchor and leaving `#evolving-context` boundary space unobstructed.
+- **`GET /trust/` (`trust/index.html`) & `GET /proof.html`**: Sync `trust-and-egress-inventory.md` and `security-assurance-matrix.md` references to `DecapodLabs/decapod@v0.183.0` while preserving Trust Contract `v1.0.2` (`2026-12-03`) invariants and `/decapod.html#proof` redirect continuity.
+- **`GET /llms.txt`**: Mirrors the `v0.183.0` standalone CLI/RPC vs. released Rust library API vs. Pincher `v0.3.1` reference-host separation, indexes `https://decapodlabs.ai/decapod.html#native-runtime-matrix`, links `v0.183.0` security/egress docs, documents Study F measurement non-equivalences, and records physical storage vs. provisional release-pinned 36-table logical inventory vs. non-authoritative `decapod observe *` readback.
+
 ## Cross-Task Evolving Context Public Surfaces (`#132`)
 
 - **`GET /decapod.html#evolving-context` (`decapod.html`, `styles.css?v=20261210-evolving-context`)**: Preserves all existing product anchors (`#thesis`, `#proof`, `#proofs`, `#causal-story`, `#evaluation-method`, `#case-study`, `#recorded-run`, `#stale-probes`, `#security-assurance`, `#assurance`, `#research`, `#accountable-agentic-execution`, `#tecr`, `#writings`), adds jump-nav pill `<a class="decapod-jump-pill" href="#evolving-context">03 · Evolving Context</a>` (renumbering `#research` to `04 · Research & Essays`), and publishes `#evolving-context`, `#evolving-context-example`, `#evolving-context-boundaries`, `#evolving-context-authority`, and `#evolving-context-scope` with documented `Decapod v0.183.0` CLI/RPC commands (`decapod data knowledge add|search|show`, `decapod data federation`, `decapod decide`, `decapod obligation`, `decapod infer orientation`, `decapod observe context-provenance`, `decapod validate`), explicit status badges (`local verified`, `not demonstrated`, `planned`), and canonical release/documentation links.
@@ -269,8 +276,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

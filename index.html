@@ -25,7 +25,7 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261205-architecture-153">
+<link rel="stylesheet" href="styles.css?v=20261210-native-assurance-187">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
@@ -286,15 +286,15 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <div class="arch-modes-head">
         <div>
           <p class="kicker">PACKAGING · ONE KERNEL, TWO INTEGRATION FORMS</p>
-          <h3 id="archModesHeading">Standalone today. Embeddable by design.</h3>
+          <h3 id="archModesHeading">Standalone today. Released Rust API, partial native qualification.</h3>
         </div>
-        <p>Both forms share one Rust kernel and the same four primitives (Intent, Custody, Trajectory, Proof) with zero parallel semantics. Governing state always stays inside your repository.</p>
+        <p>Both forms share one Rust kernel and the same four primitives (Intent, Custody, Trajectory, Proof) with zero parallel semantics. Governing state stays inside your repository under your existing <code>decapod init</code> path.</p>
       </div>
 
       <div class="arch-compare-grid">
         <article class="arch-mode-card">
-          <span class="arch-badge arch-badge-current">Shipped today</span>
-          <h4>Standalone executable (current)</h4>
+          <span class="arch-badge arch-badge-current">Supported today · v0.183.0</span>
+          <h4>Standalone CLI &amp; RPC executable</h4>
           <div class="arch-topology" aria-label="Current flow: coding agent calls standalone decapod binary via CLI, RPC, MCP, or A2A against repository-owned .decapod state and Git">
             <span class="arch-node">Your agent</span>
             <span class="arch-arrow" aria-hidden="true">→</span>
@@ -302,27 +302,28 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
             <span class="arch-arrow" aria-hidden="true">→</span>
             <span class="arch-node arch-node-repo">.decapod/ + Git</span>
           </div>
-          <p>Today, Decapod runs as an independently installed, daemonless executable (<code>decapod init</code>) invoked over CLI, structured RPC, or optional MCP, A2A, and native bindings. Each invocation returns a governance result and exits cleanly while governing state persists in <code>.decapod/</code>.</p>
+          <p>Today, Decapod ships as an independently installed, daemonless executable (<code>cargo binstall decapod &amp;&amp; decapod init</code>) invoked over CLI, structured RPC, or optional MCP and A2A adapters. Each call returns a structured result and exits cleanly while governing state persists in <code>.decapod/</code>.</p>
         </article>
 
         <article class="arch-mode-card arch-mode-intended">
-          <span class="arch-badge arch-badge-intended">Proposed architecture</span>
-          <h4>Native runtime module (intended)</h4>
-          <div class="arch-topology" aria-label="Proposed native flow: agent binary embeds the Decapod Rust kernel in-process against repository-owned .decapod state and Git">
-            <span class="arch-node arch-node-kernel">Agent binary (Decapod kernel in-process)</span>
+          <span class="arch-badge arch-badge-intended">Released API · qualification partial</span>
+          <h4>Embedded Rust library &amp; reference host</h4>
+          <div class="arch-topology" aria-label="Embedded native flow: host binary links the Decapod Rust library crate in-process against repository-owned .decapod state and Git">
+            <span class="arch-node arch-node-kernel">Host binary (decapod Rust crate in-process)</span>
             <span class="arch-arrow" aria-hidden="true">→</span>
             <span class="arch-node arch-node-repo">.decapod/ + Git</span>
           </div>
-          <p>In the proposed reference architecture, the same Rust kernel compiles directly into agent binaries as a trusted in-process module, reducing per-turn CLI ceremony while keeping governing state, custody, and proof authority intrinsic to the repository. This native embedding is not yet shipped upstream by third-party agent vendors.</p>
+          <p>The released <code>decapod</code> Rust crate (<code>v0.183.0</code>) exposes an embedded library API (<code>LibraryRpcRequest</code>, <code>execute_library_rpc</code>, <code>evaluate_prompt_library</code>) exercised by our reference host <a href="https://github.com/DecapodLabs/pincher/releases/tag/v0.3.1" target="_blank" rel="noopener noreferrer">Pincher v0.3.1 ↗</a> (pinned to <code>decapod = "=0.180.4"</code>). Native linkage alone is not proof of authority, mandatory interception, or canonical completion: combined native qualification (<a href="https://github.com/DecapodLabs/decapod/issues/2235" target="_blank" rel="noopener noreferrer">Decapod #2235 ↗</a>, <a href="https://github.com/DecapodLabs/decapod/issues/2214" target="_blank" rel="noopener noreferrer">#2214 ↗</a>) remains open, and no upstream third-party agent vendor ships native embedding.</p>
         </article>
       </div>
 
       <p class="arch-proposals">
-        Public architectural proposals:
+        Public engineering proposals:
         <a href="https://github.com/DecapodLabs/decapod/discussions/1556" target="_blank" rel="noopener noreferrer">Discussion #1556 ↗</a>,
         <a href="https://github.com/DecapodLabs/decapod/discussions/2205" target="_blank" rel="noopener noreferrer">Discussion #2205 ↗</a>, and
-        <a href="https://github.com/openai/codex/issues/65305" target="_blank" rel="noopener noreferrer">Codex RFC #65305 ↗</a>.
-        These are public engineering proposals, not upstream vendor commitments or endorsements.
+        <a href="https://github.com/openai/codex/issues/65305" target="_blank" rel="noopener noreferrer">Codex RFC #65305 ↗</a>
+        (not upstream vendor commitments or endorsements).
+        Inspect exact release scopes, reference-host status, and verified/partial/blocked/unsupported profiles in the <a href="/decapod.html#native-runtime-matrix">qualification matrix →</a>.
       </p>
     </div>
 
@@ -337,12 +338,12 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       </article>
 
       <article class="boundary-card">
-        <p class="boundary-kicker">CREDENTIALS &amp; ENFORCEMENT BOUNDARIES</p>
-        <h3>No model credentials. Clear enforcement limits.</h3>
+        <p class="boundary-kicker">HOST EXECUTION, CREDENTIALS &amp; ENFORCEMENT BOUNDARIES</p>
+        <h3>No model credentials. Clear host and enforcement limits.</h3>
         <ul>
-          <li><strong>Separated from model execution:</strong> Decapod governs engineering work rather than running models or replacing your coding agent, IDE, or model subscription.</li>
+          <li><strong>Host owns execution, kernel owns judgment:</strong> Decapod governs engineering work rather than running models or replacing your coding agent, IDE, or subscription. The host remains the execution driver and security boundary; the kernel never grants privileges denied by the host.</li>
           <li><strong>No model-provider OAuth tokens:</strong> Local governance runs offline with zero signup and requires no model-provider API keys or OAuth tokens. Optional <a href="#cloud">Decapod Cloud</a> authorization and any explicitly configured SCM or CI credentials stay separate (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</li>
-          <li><strong>Honest enforcement limits:</strong> Repository-native contracts and instruction files guide agent behavior, but do not guarantee universal mandatory interception on their own. Independently mediated boundaries are documented in the <a href="/decapod.html#proof">assurance matrix →</a>.</li>
+          <li><strong>Honest enforcement limits:</strong> Neither instruction files nor in-process library linkage establish universal mandatory interception. Independently enforced operation profiles (<code>oci_confined</code>, <code>host_mediated</code>) vs. voluntary adapters and unsupported direct tools are documented in the <a href="/decapod.html#security-assurance">assurance matrix →</a>.</li>
         </ul>
       </article>
     </div>

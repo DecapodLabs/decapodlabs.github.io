@@ -1,5 +1,12 @@
 # Intent
 
+## Native Runtime, Reference-Host & Storage/Readback Assurance Reconciliation (`#187`)
+
+Reconcile the live Decapod Labs website (`index.html`, `decapod.html`, `trust/index.html`, `proof.html`, `styles.css`, `llms.txt`) with released `Decapod v0.183.0`, `Dactyl v0.26.0`, and `Pincher v0.3.1` evidence without reopening completed editorial work, creating a new landing page, or altering commercial pricing or the `/darkmatter/` entry:
+- **Four Distinct Runtime & Qualification Surfaces (`index.html#architecture`, `decapod.html#native-runtime-matrix`):** Explicitly separate supported standalone CLI/RPC (`decapod v0.183.0`, `decapod init`), the released embedded Rust library API (`LibraryRpcRequest`, `execute_library_rpc`, `evaluate_prompt_library`, `discover_project_library`, `#2232` credential redaction and `#2236` worker actor isolation closed, `#2234` bootstrap recovery distinct from `#2235`), actual reference-host observations (`Pincher v0.3.1` pinned to crates.io `decapod = "=0.180.4"`, `Pincher #12/#13/#14` closed while `Decapod #2235`, `#2214`, `#2121`, `#875`, and `#880` remain open), and independently enforced operation profiles (`oci_confined`, `host_mediated`, `cooperative`, refused `simulated_profile`/`unmediated_bypass`; `#2145` open). Make clear that native linkage alone is not proof of authority, mandatory interception, or canonical completion, and no upstream third-party vendor ships native embedding.
+- **Measurement Discipline & Study F (`decapod.html#native-runtime-matrix`, `decapod.html#accountable-agentic-execution`, `llms.txt`):** Publish exact versions, scopes, links to reproducible tests, and explicit `verified` / `partial` / `blocked` / `unsupported` statuses. State explicitly that transport microbenchmarks are transport-only, scoped retrieval byte reduction is not model token savings, and Study F (`DecapodLabs/accountable-agentic-execution#20`; protocol CI `#22`) remains hypothesis/protocol until real matched runs exist.
+- **Physical Storage vs. Logical State vs. Authoritative Kernel Judgments (`decapod.html#storage-and-readback`, `#2277`, `#2239`):** Separate local SQLite (`.decapod/data/decapod.db`) and supported hosted Cloud profiles from the release-pinned logical contract (`docs/datastore-v2/logical_contract_v1.json`, release `0.182.2`, where the 36-table inventory is provisional and local-catalog-only pending hosted PostgreSQL proof) and from authoritative kernel judgments (`decapod validate`; read-only `decapod observe *` returns `read_only: true`, `authoritative: false`), anchored by an exact-source `v0.183.0` reproducible readback example showing preserved history vs. current applicability.
+
 ## Cross-Task Evolving Context Explanation & Verified CLI/RPC Example (`#132`)
 
 Explain Decapod's cross-task evolving Context Graph directly inside the existing Decapod product page (`decapod.html#evolving-context`, `styles.css?v=20261210-evolving-context`, `llms.txt`) using a live-verified three-agent workflow executed against released `Decapod v0.183.0` while leaving all Pricing, Signup, Admin, Darkmatter, Metrics, and `cloud-app-manifest.json` surfaces untouched:
@@ -227,7 +234,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 39 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (10), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (5)
+- Tracked significant codebase files: 40 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (10), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (6)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -235,8 +242,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
