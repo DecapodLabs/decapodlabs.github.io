@@ -1,0 +1,65 @@
+{
+  "schema_version": "darkmatter.shared_frontend.manifest.v1",
+  "darkmatter_version": "4.4.1",
+  "source_commit": "a63626265a0faae36330ffdbd2b7f6f16a32345e",
+  "engine_contract": {
+    "schema_version": "darkmatter.superstructure.engine.v1",
+    "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
+    "renderer_family": "cook_torrance_ggx_pbr_superstructure",
+    "min_version": "4.4.0",
+    "capabilities": [
+      "cook_torrance_ggx_pbr",
+      "wendland_c2_topography",
+      "focal_aperture",
+      "colocated_governance",
+      "spatial_reasoning_algebra",
+      "architectural_spacetime",
+      "durable_investigations",
+      "persistent_single_canvas"
+    ]
+  },
+  "allowlist": [
+    "topology_layout.js",
+    "spatial_query.js",
+    "reasoning_algebra.js",
+    "morphogenesis.js",
+    "webgl2_engine.js",
+    "superstructure_controller.js",
+    "preview_adapter.js",
+    "superstructure.css"
+  ],
+  "files": {
+    "topology_layout.js": {
+      "sha256": "a264bdf48f38a9cff515fb909f43b753f76df3a67d39f4696ffdd262aa863d9e",
+      "bytes": 85783
+    },
+    "spatial_query.js": {
+      "sha256": "a07fbaf8059c3118fc88ba7df8eda7356d1d2fa17fb340102425b218dc89c887",
+      "bytes": 20537
+    },
+    "reasoning_algebra.js": {
+      "sha256": "eb0b4df616056eb200c247bf537a7af8e45665a2dcf3e5c767217393e1234f50",
+      "bytes": 59130
+    },
+    "morphogenesis.js": {
+      "sha256": "35d94869ed676fbc85759d8e694c6d881057a1acec0181a79635ea63bea7b0ad",
+      "bytes": 54036
+    },
+    "webgl2_engine.js": {
+      "sha256": "55921279adbc5bdf263393f43279d03421ffa3a49565fcaa1b033f6ad20f79cc",
+      "bytes": 491551
+    },
+    "superstructure_controller.js": {
+      "sha256": "7461b0033a267a738d2b2c0b00383428eaf891d8583f07314040d58c34c6afa7",
+      "bytes": 195554
+    },
+    "preview_adapter.js": {
+      "sha256": "24cdb4e643589d811dec1c7b88017be6156f66239f8e241caf942e605bf135db",
+      "bytes": 31587
+    },
+    "superstructure.css": {
+      "sha256": "ae6cf4e2f951444944b6ec89603b2d06bb654ea3c633882d7b428dc5ec6af20a",
+      "bytes": 45514
+    }
+  }
+}
