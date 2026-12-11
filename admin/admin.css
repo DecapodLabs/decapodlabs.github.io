@@ -788,6 +788,12 @@
   color: var(--ds-success);
 }
 
+.access-pill.is-overseer {
+  background: var(--ds-bg-subtle);
+  border-color: var(--ds-border-strong, var(--ds-border));
+  color: var(--ds-fg);
+}
+
 .access-pill.is-admin-only {
   background: var(--ds-bg-subtle);
   border-color: var(--ds-border);
@@ -1365,6 +1371,12 @@
   resize: vertical;
   padding: 9px 12px;
   line-height: 1.5;
+}
+
+.exp-role-hint {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ds-fg-secondary);
 }
 
 .exp-seat-math {
@@ -2254,7 +2266,7 @@ body.dm-unified-app[data-theme="light"] .dm-app-topbar {
 .ds-main.dm-overlay-layer,
 .dm-overlay-layer {
   position: relative;
-  z-index: 20;
+  z-index: auto;
   pointer-events: none;
   min-height: 100vh;
   background: transparent;
@@ -2262,6 +2274,10 @@ body.dm-unified-app[data-theme="light"] .dm-app-topbar {
 
 .dm-overlay-layer .admin-shell {
   padding-top: 56px;
+}
+
+body.dm-unified-app .dm-overlay-layer .admin-shell {
+  padding-top: 16px;
 }
 
 .dm-overlay-layer .dm-boot-pill,
@@ -2480,7 +2496,9 @@ body.dm-unified-app[data-theme="light"] .dm-drawer-footer-links a:hover {
 .dm-settings-drawer-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  top: 0;
+  height: 100vh;
+  z-index: 60;
   background: rgba(7, 9, 13, 0.54);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -2522,7 +2540,7 @@ body.dm-unified-app[data-theme="light"] .dm-drawer-footer-links a:hover {
   background: rgba(15, 19, 27, 0.94);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  padding: 24px;
+  padding: 28px 24px 24px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -2555,7 +2573,7 @@ body.dm-unified-app[data-theme="light"] .dm-glass-drawer {
   border-left: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  padding: 20px;
+  padding: 28px 24px 24px;
   box-sizing: border-box;
 }
 
