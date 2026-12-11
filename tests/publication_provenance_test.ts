@@ -84,6 +84,9 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   for (const htmlRel of expectedPaths.filter(path => path.endsWith('.html'))) {
     const html = await Deno.readTextFile(htmlRel);
     assert(html.includes(`<meta name="decapod-asset-release" content="${manifest.asset_release}">`), `${htmlRel} asset release tag mismatch`);
+    assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), `${htmlRel} must contain zero inline <script> tags`);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+    assert(new Set(ids).size === ids.length, `${htmlRel} must contain zero duplicate element IDs`);
   }
 
   // Legacy /cloud/, /pricing, /pricing/, and /signup/ routes perform parameter-preserving canonical handoff to /darkmatter/
@@ -94,7 +97,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(!/<meta[^>]+http-equiv=["']refresh["']/i.test(html), `${legacyPath} must not use meta-refresh redirect (must preserve query/hash via legacy-handoff.js)`);
     assert(html.includes(`/shared/legacy-handoff.js?v=${manifest.asset_release}`), `${legacyPath} must load versioned shared/legacy-handoff.js`);
     assert(html.includes('data-decapod-legacy-handoff="true"'), `${legacyPath} must declare data-decapod-legacy-handoff="true"`);
-    assert(html.includes('href="/darkmatter/"'), `${legacyPath} must expose accessible /darkmatter/ fallback link`);
+    assert(html.includes('href="/darkmatter/index.html"'), `${legacyPath} must expose accessible /darkmatter/index.html fallback link`);
     assert(html.includes('/trust/index.html') && html.includes('Trust &amp; Privacy'), `${legacyPath} must preserve /trust/index.html link`);
     assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${legacyPath} must not contain pre-launch placeholders, $550, or V10 references`);
   }
@@ -306,8 +309,7 @@ Deno.test('Zero em-dashes across all published website HTML, JS, CSS, and llms.t
 function containsRendererSourceLocator(text: string): boolean {
   const withoutAllowedPublicRefs = text
     .replace(/https:\/\/decapodlabs\.ai\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
-    .replace(/\bdecapodlabs\/tap\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
-    .replace(/\bportal\/app\/darkmatter\/morphogenesis\//gi, '');
+    .replace(/\bdecapodlabs\/tap\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '');
   return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#])/i.test(withoutAllowedPublicRefs);
 }
 
@@ -315,11 +317,9 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
   const syntheticNamespace = 'sample-private-team';
   assert(containsRendererSourceLocator([syntheticNamespace, 'darkmatter'].join('/')), 'reject repository locator');
   assert(containsRendererSourceLocator([syntheticNamespace, 'Darkmatter'].join('\\/')), 'reject escaped repository locator');
-  assert(containsRendererSourceLocator(['portal', 'app', 'darkmatter'].join('/')), 'reject non-morphogenesis subpath locator');
   assert(!containsRendererSourceLocator('Darkmatter'), 'allow the product label');
   assert(!containsRendererSourceLocator('https://decapodlabs.ai/darkmatter/'), 'allow first-party Darkmatter product route');
   assert(!containsRendererSourceLocator('brew install decapodlabs/tap/darkmatter && darkmatter'), 'allow public Homebrew tap install command');
-  assert(!containsRendererSourceLocator('portal/app/darkmatter/morphogenesis/'), 'allow published portal/app morphogenesis asset path');
   assert(!containsRendererSourceLocator('/admin/darkmatter-ui.js'), 'allow versioned browser assets');
 
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
