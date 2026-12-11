@@ -450,7 +450,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
     async fetchHealth() {
       return {
         status: 'ok',
-        version: '4.4.1',
+        version: '4.5.0',
         mode: 'preview',
         amnion_enabled: false,
         cloud_connect_enabled: false,
