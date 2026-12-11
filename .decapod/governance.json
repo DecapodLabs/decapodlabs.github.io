@@ -39,10 +39,12 @@
     "claim-darkmatter-v441-unified": {
       "statement": "All 36 published Cloud web artifacts in cloud-app-manifest.json match exact SHA-256 digests built from clean Propodus 690b8800afc23fc2cff5d74c7a15ebd70ba33174 under asset_release 20261211-darkmatter-v441-unified with Darkmatter v4.4.1 WebGL2 Cook-Torrance GGX PBR Superstructure, parameter-preserving legacy /cloud, /pricing, and /signup handoffs, canonical /darkmatter/ site CTAs preserving Decapod Local #quickstart and /trust/index.html footers, zero em-dashes, zero unsafe DOM sinks, and zero confidentiality leaks.",
       "falsifier": "Any manifest SHA-256 mismatch, missing darkmatter/morphogenesis/* or legacy-handoff.js artifact, broken /darkmatter/ CTA or Local #quickstart link, missing /trust/index.html footer, em-dash, unsafe DOM sink, confidentiality leak, or failed deno test / check-site / decapod validate check.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts",
+        "tests/trust_privacy_contract_test.ts"
       ]
     }
   },
@@ -53,6 +55,15 @@
       "input_digest": "sha256:d37c95d58ebfa00834ad5905bd9c21b57e7f81e8637bf7f5fcccf74496497541",
       "proof_refs": [
         "cloud-app-manifest.json"
+      ]
+    },
+    {
+      "id": "ckpt-dm-v441-reviews",
+      "summary": "Record spec reviews, supported claim, and trajectory evidence for Darkmatter v4.4.1 unified publication (20261211-darkmatter-v441-unified)",
+      "input_digest": "sha256:ae984fcb5ab215796df6d5f848a888ea5a77489435b06f61ed13d64e40b20bcf",
+      "proof_refs": [
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts"
       ]
     }
   ],
@@ -93,6 +104,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated architecture spec for 36-file canonical /darkmatter/ v4.4.1 Superstructure bundle (20261211-darkmatter-v441-unified) and legacy-handoff.js compatibility routes",
+          "reviewed_code_fingerprint": "ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3",
+          "reviewed_diff_fingerprint": "a7adc5f6863afbef41e9865ded9e72ff37c7dcfd5b0a9343cc1a1e3baab45b2a",
+          "spec_material_hash": "384dab818842fc661e14018c4f454bfbc6868fe359e0b7e4da139d5280bdff0f"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated interfaces spec for canonical /darkmatter/ destination, darkmatter/morphogenesis/* WebGL2 Cook-Torrance GGX PBR contracts, legacy-handoff.js, and first-party CTA links",
+          "reviewed_code_fingerprint": "ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3",
+          "reviewed_diff_fingerprint": "a7adc5f6863afbef41e9865ded9e72ff37c7dcfd5b0a9343cc1a1e3baab45b2a",
+          "spec_material_hash": "d25e7d0aa50b26b9360db3aa7189ed14da47165bcefc31d0c820501784790507"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated operations spec for canonical /darkmatter/ static GitHub Pages routing, compatibility routes, and verbatim 36-file bundle verification",
+          "reviewed_code_fingerprint": "ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3",
+          "reviewed_diff_fingerprint": "a7adc5f6863afbef41e9865ded9e72ff37c7dcfd5b0a9343cc1a1e3baab45b2a",
+          "spec_material_hash": "ceac12c698d103dbad4806cf5658c10c39690f4251a8dd6ea89b89284238c2f4"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated security spec for legacy-handoff.js query allowlist and hostile fragment stripping, zero unsafe DOM sinks, zero em-dashes, and confidentiality gates across all 36 bundle files",
+          "reviewed_code_fingerprint": "ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3",
+          "reviewed_diff_fingerprint": "a7adc5f6863afbef41e9865ded9e72ff37c7dcfd5b0a9343cc1a1e3baab45b2a",
+          "spec_material_hash": "9ffe3052f9125d68d1efbe71aebb32b2e9629af54e50a43b2504e60eb16dcf8c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish canonical /darkmatter/ v4.4.1 Superstructure bundle and retire standalone /cloud and /signup links (#164, #131)",
@@ -101,14 +146,23 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796964068Z"
+      "updated_at": "1796964482Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6a24e1a373fb0dba102c50517a846a45d79ace6d5679525ae7e7a81c41c86b73",
-      "checks": [],
+      "artifact_hash": "sha256:452aa7cf0504ef2861388e8f854e67e34cf37180c7b595097afc249bb9fd5ea1",
+      "checks": [
+        {
+          "name": "deno_test",
+          "status": "passed"
+        },
+        {
+          "name": "static_source_check_site",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -123,17 +177,63 @@
             "intent_id": "intent:change_01M9HP7B51MZ5VJA2RENJ4WAZ9",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9HP7BF66W1WVH82X6N1FRP5",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9HP7B51MZ5VJA2RENJ4WAZ9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9HP7BF66W1WVH82X6N1FRP5": {
+            "evidence_only": true,
+            "id": "branch_01M9HP7BF66W1WVH82X6N1FRP5",
+            "intent_id": "intent:change_01M9HP7B51MZ5VJA2RENJ4WAZ9",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+                  "shared/legacy-handoff.js",
+                  "tests/publication_provenance_test.ts",
+                  "scripts/check-site.ts",
+                  "deno test --allow-read=. passed 13/13 tests (0 failed); deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts passed (documents=5, local_assets=76, fragment_links=13, javascript_compiled=true)."
+                ],
+                "proof_refs": [
+                  "deno_test",
+                  "static_source_check_site"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "deno test --allow-read=. passed 13/13 tests (0 failed); deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts passed (documents=5, local_assets=76, fragment_links=13, javascript_compiled=true)."
+      ],
+      "inspected_files": [
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+        "scripts/check-site.ts",
+        "shared/legacy-handoff.js",
+        "tests/publication_provenance_test.ts"
+      ],
       "intent_id": "intent:change_01M9HP7B51MZ5VJA2RENJ4WAZ9",
       "modified_files": [],
       "next_transitions": [
