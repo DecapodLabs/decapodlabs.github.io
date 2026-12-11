@@ -1,0 +1,1113 @@
+/*
+ * Darkmatter Cloud Source-Free Superstructure Adapter (#483 / #614).
+ *
+ * Binds the real shared WebGL2 Cook-Torrance GGX PBR Superstructure controller
+ * (darkmatter.superstructure.host.v1 / darkmatter.superstructure.webgl2.pbr.v1)
+ * to Propodus source-free Cloud endpoints (/repo-snapshot, /repo-structural-projection)
+ * and DarkmatterCloudParity without ever touching raw source or local execution.
+ */
+
+export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
+export const EXPECTED_SUPERSTRUCTURE_VERSION = '4.4.1';
+export const EXPECTED_ENGINE_CONTRACT = Object.freeze({
+  engine_id: 'darkmatter.superstructure.webgl2.pbr.v1',
+  renderer_family: 'cook_torrance_ggx_pbr_superstructure',
+});
+
+const FORBIDDEN_LEGACY_ENGINE_RX = /mineral[_ -]?manifold|legacy[_ -]?v4\.?3|flat[_ -]?hexagon/i;
+const REVOCATION_ERROR_CODES = new Set([
+  'contributor_seat_required',
+  'authorization_denied',
+  'organization_access_denied',
+  'admin_required',
+  'admin_revoked',
+  'invalid_token',
+  'sign_in_required',
+  'forbidden',
+]);
+
+function makeAbortError() {
+  const err = new Error('aborted');
+  err.name = 'AbortError';
+  return err;
+}
+
+function combineSignals(sigA, sigB) {
+  if (!sigA) return { signal: sigB || null, cleanup() {} };
+  if (!sigB) return { signal: sigA, cleanup() {} };
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.any === 'function') {
+    return { signal: AbortSignal.any([sigA, sigB]), cleanup() {} };
+  }
+  if (typeof AbortController !== 'function') return { signal: sigB, cleanup() {} };
+  const ctrl = new AbortController();
+  const onAbort = () => {
+    try { ctrl.abort(); } catch (_) { /* ignore */ }
+  };
+  if (sigA.aborted || sigB.aborted) {
+    onAbort();
+    return { signal: ctrl.signal, cleanup() {} };
+  }
+  sigA.addEventListener('abort', onAbort, { once: true });
+  sigB.addEventListener('abort', onAbort, { once: true });
+  return {
+    signal: ctrl.signal,
+    cleanup() {
+      try { sigA.removeEventListener('abort', onAbort); } catch (_) { /* ignore */ }
+      try { sigB.removeEventListener('abort', onAbort); } catch (_) { /* ignore */ }
+    },
+  };
+}
+
+function isRevocationError(err) {
+  if (!err || typeof err !== 'object') return false;
+  if (err.status === 401 || err.status === 403) return true;
+  const code = String(err.code || err.message || '').trim().toLowerCase();
+  return REVOCATION_ERROR_CODES.has(code);
+}
+
+/**
+ * Strict engine conformance check (#151 / reopened #483).
+ * Rejects any relabeled legacy v4.3 Mineral Manifold or non-PBR engine.
+ */
+export function validateSuperstructureEngineContract(contract, diagnostics = null) {
+  if (!contract || typeof contract !== 'object' || Array.isArray(contract)) {
+    throw new Error('superstructure_conformance_failed:missing_engine_contract');
+  }
+  const serialized = JSON.stringify(contract) + (diagnostics ? JSON.stringify(diagnostics) : '');
+  if (FORBIDDEN_LEGACY_ENGINE_RX.test(serialized)) {
+    throw new Error('superstructure_conformance_failed:legacy_mineral_manifold_rejected');
+  }
+  if (contract.engine_id !== EXPECTED_ENGINE_CONTRACT.engine_id) {
+    throw new Error(`superstructure_conformance_failed:unexpected_engine_id:${String(contract.engine_id || '')}`);
+  }
+  if (contract.renderer_family !== EXPECTED_ENGINE_CONTRACT.renderer_family) {
+    throw new Error(`superstructure_conformance_failed:unexpected_renderer_family:${String(contract.renderer_family || '')}`);
+  }
+  if (diagnostics && typeof diagnostics === 'object') {
+    if (diagnostics.legacyMineralManifold === true || diagnostics.renderer_family && diagnostics.renderer_family !== EXPECTED_ENGINE_CONTRACT.renderer_family) {
+      throw new Error('superstructure_conformance_failed:diagnostics_mismatch');
+    }
+  }
+  return true;
+}
+
+export function computeDataFingerprint({ repoId, snapshot, manifold } = {}) {
+  const r = String(repoId || '');
+  const watermark = String((snapshot && snapshot.source && snapshot.source.watermark) || '');
+  const commitSha = String((manifold && (manifold.commit_sha || manifold.selected_rev)) || '');
+  const treeSha = String((manifold && manifold.tree_sha) || '');
+  return `${r}|${watermark}|${commitSha}|${treeSha}`;
+}
+
+export function createCloudSourceFreeAdapter(options = {}) {
+  const getAuthContext = typeof options.getAuthContext === 'function'
+    ? options.getAuthContext
+    : () => ({ authenticated: false, organizationId: '', repositories: [] });
+  const edgePost = typeof options.edgePost === 'function'
+    ? options.edgePost
+    : () => Promise.reject(new Error('edge_post_unavailable'));
+  const onAuthRevoked = typeof options.onAuthRevoked === 'function'
+    ? options.onAuthRevoked
+    : () => {};
+  const getHostMenuActions = typeof options.getHostMenuActions === 'function'
+    ? options.getHostMenuActions
+    : () => [];
+  const resolveOrganizationId = typeof options.resolveOrganizationId === 'function'
+    ? options.resolveOrganizationId
+    : null;
+  const parityApi = options.parityApi || (typeof globalThis !== 'undefined' ? globalThis.DarkmatterCloudParity : null);
+  const normalizeManifoldFn = typeof options.normalizeManifold === 'function'
+    ? options.normalizeManifold
+    : (repoId, latestResp, overviewPayload, deltaPayload, opts, reposList) => {
+        const adminApp = typeof globalThis !== 'undefined' ? globalThis.DecapodAdminApp : null;
+        if (adminApp && typeof adminApp.normalizeCloudManifoldPayload === 'function') {
+          return adminApp.normalizeCloudManifoldPayload(repoId, latestResp, overviewPayload, deltaPayload, opts, reposList);
+        }
+        return overviewPayload ? Object.assign({}, overviewPayload, {
+          schema_version: 'darkmatter.manifold.v1',
+          read_only: true,
+          commit_sha: String((latestResp && latestResp.commit_sha) || ''),
+          tree_sha: String((latestResp && latestResp.tree_sha) || ''),
+        }) : null;
+      };
+
+  let requestEpoch = 1;
+  let activeAbortController = typeof AbortController === 'function' ? new AbortController() : null;
+  const inFlightRequests = new Map();
+  const structuralProjectionMeta = new Map();
+  const snapshotCache = new Map();
+  const manifoldCache = new Map();
+  let lastPushedFingerprint = '';
+  let investigationStore = (parityApi && typeof parityApi.createSessionInvestigationStore === 'function')
+    ? parityApi.createSessionInvestigationStore()
+    : null;
+
+  const capabilityBoundary = (parityApi && parityApi.HOSTED_CAPABILITY_BOUNDARY) ||
+    'Hosted Cloud provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in local Darkmatter.';
+
+  const capabilities = Object.freeze({
+    local_execution_available: false,
+    local_filesystem_available: false,
+    provider_model_execution_available: false,
+    source_free: true,
+    read_only: true,
+    capability_boundary: capabilityBoundary,
+  });
+
+  function currentAbortSignal() {
+    return activeAbortController ? activeAbortController.signal : null;
+  }
+
+  function handleRevocation(err, meta) {
+    if (!isRevocationError(err)) return;
+    resetProtectedState(String(err.code || err.message || 'auth_revoked'));
+    try {
+      onAuthRevoked(Object.assign({
+        status: err.status || 403,
+        code: String(err.code || err.message || 'authorization_denied'),
+      }, meta || {}));
+    } catch (_) { /* ignore */ }
+  }
+
+  async function resolveOrgId(repoId, reqOpts) {
+    const ctx = getAuthContext() || {};
+    if (ctx.organizationId) return String(ctx.organizationId);
+    const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
+    const found = repos.find((r) => r && (r.id === repoId || r.project_id === repoId));
+    if (found && found.organization_id) return String(found.organization_id);
+    if (resolveOrganizationId) {
+      const resolved = await resolveOrganizationId(repoId, reqOpts);
+      if (resolved) return String(resolved);
+    }
+    return '';
+  }
+
+  function deduplicateInFlight(key, factory) {
+    if (inFlightRequests.has(key)) {
+      return inFlightRequests.get(key);
+    }
+    const promise = Promise.resolve()
+      .then(factory)
+      .finally(() => {
+        if (inFlightRequests.get(key) === promise) {
+          inFlightRequests.delete(key);
+        }
+      });
+    inFlightRequests.set(key, promise);
+    return promise;
+  }
+
+  async function fetchSnapshot(repoId, fetchOpts = {}) {
+    const myEpoch = requestEpoch;
+    const ctx = getAuthContext() || {};
+    if (!ctx.authenticated) {
+      throw makeAbortError();
+    }
+    const targetRepoId = String(repoId || '');
+    if (!targetRepoId) {
+      return {
+        schema_version: 'darkmatter.snapshot.v1',
+        generated_at: new Date().toISOString(),
+        source: {
+          mode: 'cloud',
+          repository: String(ctx.organizationLabel || 'Decapod Cloud'),
+          freshness: 'live',
+          watermark: '0',
+          read_only: true,
+          notice: 'Connect a repository to observe live agent activity.',
+        },
+        summary: {},
+        tasks: [],
+        events: [],
+        agents: [],
+        workspaces: [],
+        proofs: [],
+        knowledge: [],
+        relations: [],
+      };
+    }
+
+    const combined = combineSignals(currentAbortSignal(), fetchOpts.signal || null);
+    try {
+      const reqOpts = { sessionEpoch: ctx.sessionEpoch, signal: combined.signal };
+      const orgId = String(fetchOpts.organizationId || (await resolveOrgId(targetRepoId, reqOpts)));
+      if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
+        throw makeAbortError();
+      }
+      if (!orgId) throw new Error('repository_not_found');
+
+      const dedupeKey = `snap:${myEpoch}:${orgId}:${targetRepoId}`;
+      const runFetch = async () => {
+        try {
+          const snap = await edgePost('repo-snapshot', {
+            version: 1,
+            organization_id: orgId,
+            project_id: targetRepoId,
+          }, reqOpts);
+          if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
+            throw makeAbortError();
+          }
+          snapshotCache.set(targetRepoId, snap);
+          return snap;
+        } catch (err) {
+          if (err && err.name === 'AbortError') throw err;
+          handleRevocation(err, { repoId: targetRepoId, orgId, source: 'repo-snapshot' });
+          throw err;
+        }
+      };
+
+      return fetchOpts.bypassDedupe === true ? await runFetch() : await deduplicateInFlight(dedupeKey, runFetch);
+    } finally {
+      combined.cleanup();
+    }
+  }
+
+  async function fetchManifold(repoId, fetchOpts = {}) {
+    const myEpoch = requestEpoch;
+    const ctx = getAuthContext() || {};
+    if (!ctx.authenticated) {
+      throw makeAbortError();
+    }
+    const targetRepoId = String(repoId || '');
+    if (!targetRepoId || targetRepoId === '__horizon__') return null;
+
+    const requestedRev = typeof fetchOpts.rev === 'string' ? fetchOpts.rev.trim().toLowerCase() : '';
+    const combined = combineSignals(currentAbortSignal(), fetchOpts.signal || null);
+    try {
+      const reqOpts = { sessionEpoch: ctx.sessionEpoch, signal: combined.signal };
+      const orgId = String(fetchOpts.organizationId || (await resolveOrgId(targetRepoId, reqOpts)));
+      if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
+        throw makeAbortError();
+      }
+      if (!orgId) return null;
+
+      const dedupeKey = `mf:${myEpoch}:${orgId}:${targetRepoId}:${requestedRev || 'latest'}`;
+      return await deduplicateInFlight(dedupeKey, async () => {
+        let latestResp;
+        try {
+          latestResp = await edgePost('repo-structural-projection', {
+            version: 1,
+            organization_id: orgId,
+            project_id: targetRepoId,
+            action: 'latest',
+          }, reqOpts);
+        } catch (err) {
+          if (err && err.name === 'AbortError') throw err;
+          if (isRevocationError(err)) {
+            handleRevocation(err, { repoId: targetRepoId, orgId, source: 'repo-structural-projection' });
+            throw err;
+          }
+          return null;
+        }
+        if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
+          throw makeAbortError();
+        }
+        if (!latestResp || latestResp.status !== 'ok' || !latestResp.overview) {
+          structuralProjectionMeta.delete(targetRepoId);
+          return null;
+        }
+
+        let activeCommit = String(latestResp.commit_sha || '');
+        let activeTree = String(latestResp.tree_sha || '');
+        let overviewPayload = latestResp.overview;
+        const availableUnits = Array.isArray(latestResp.available_units) ? latestResp.available_units : [];
+        const availableRevs = Array.isArray(latestResp.available_revisions) ? latestResp.available_revisions : [];
+        let deltaPayload = null;
+
+        const activeCommitLower = activeCommit.toLowerCase();
+        if (requestedRev && /^[0-9a-f]{7,40}$/.test(requestedRev) &&
+            requestedRev !== activeCommitLower && !activeCommitLower.startsWith(requestedRev)) {
+          const histRev = availableRevs.find((r) => {
+            const cand = r && String(r.commit_sha || '').toLowerCase();
+            return Boolean(cand && (cand === requestedRev || cand.startsWith(requestedRev)));
+          });
+          if (histRev && histRev.commit_sha) {
+            try {
+              const histOv = await edgePost('repo-structural-projection', {
+                version: 1,
+                organization_id: orgId,
+                project_id: targetRepoId,
+                action: 'unit',
+                unit_kind: 'overview',
+                commit_sha: histRev.commit_sha,
+                unit_key: 'overview',
+                expected_tree_sha: histRev.tree_sha || undefined,
+              }, reqOpts);
+              if (histOv && histOv.status === 'ok' && histOv.payload) {
+                activeCommit = String(histOv.commit_sha || histRev.commit_sha);
+                activeTree = String(histOv.tree_sha || histRev.tree_sha || '');
+                overviewPayload = histOv.payload;
+              }
+            } catch (histErr) {
+              if (histErr && histErr.name === 'AbortError') throw histErr;
+              if (isRevocationError(histErr)) {
+                handleRevocation(histErr, { repoId: targetRepoId, orgId, source: 'repo-structural-projection' });
+                throw histErr;
+              }
+            }
+          }
+        }
+
+        if (activeCommit && activeTree) {
+          structuralProjectionMeta.set(targetRepoId, {
+            orgId,
+            commit_sha: activeCommit,
+            tree_sha: activeTree,
+            available_units: availableUnits,
+            available_revisions: availableRevs,
+          });
+          const deltaMeta = availableUnits.find((u) =>
+            u && u.unit_kind === 'delta' && String(u.commit_sha || '').toLowerCase() === activeCommit.toLowerCase()
+          );
+          if (deltaMeta && deltaMeta.unit_key) {
+            try {
+              const deltaResp = await edgePost('repo-structural-projection', {
+                version: 1,
+                organization_id: orgId,
+                project_id: targetRepoId,
+                action: 'unit',
+                unit_kind: 'delta',
+                commit_sha: activeCommit,
+                unit_key: deltaMeta.unit_key,
+                expected_tree_sha: activeTree,
+              }, reqOpts);
+              if (deltaResp && deltaResp.status === 'ok' && deltaResp.payload) {
+                deltaPayload = deltaResp.payload;
+              }
+            } catch (deltaErr) {
+              if (deltaErr && deltaErr.name === 'AbortError') throw deltaErr;
+            }
+          }
+        }
+
+        const effectiveLatest = Object.assign({}, latestResp, {
+          commit_sha: activeCommit,
+          tree_sha: activeTree,
+        });
+        const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
+        const normalized = normalizeManifoldFn(targetRepoId, effectiveLatest, overviewPayload, deltaPayload, fetchOpts, repos);
+        if (normalized) {
+          manifoldCache.set(targetRepoId, normalized);
+        }
+        return normalized;
+      });
+    } finally {
+      combined.cleanup();
+    }
+  }
+
+  async function fetchManifoldLineage(repoId, fetchOpts = {}) {
+    const myEpoch = requestEpoch;
+    const ctx = getAuthContext() || {};
+    const compId = typeof fetchOpts.component === 'string' ? fetchOpts.component.trim() : '';
+    const meta = structuralProjectionMeta.get(repoId);
+    if (!ctx.authenticated || !repoId || !compId || !meta || !meta.commit_sha || !meta.tree_sha) {
+      return null;
+    }
+    const combined = combineSignals(currentAbortSignal(), fetchOpts.signal || null);
+    try {
+      const compResp = await edgePost('repo-structural-projection', {
+        version: 1,
+        organization_id: meta.orgId,
+        project_id: repoId,
+        action: 'unit',
+        unit_kind: 'component',
+        commit_sha: meta.commit_sha,
+        unit_key: compId,
+        expected_tree_sha: meta.tree_sha,
+      }, { sessionEpoch: ctx.sessionEpoch, signal: combined.signal });
+      if (myEpoch !== requestEpoch || !compResp || compResp.status !== 'ok' || !compResp.payload) {
+        return null;
+      }
+      const p = compResp.payload;
+      const lineagePage = Array.isArray(p.lineage_page)
+        ? p.lineage_page.map((r, idx) => {
+            const rSha = String((r && (r.sha || r.short_sha)) || '');
+            return Object.assign({}, r, {
+              sha: rSha,
+              short_sha: String((r && r.short_sha) || rSha.slice(0, 7)),
+              index: typeof (r && r.index) === 'number' ? r.index : idx,
+            });
+          })
+        : [];
+      return {
+        component_id: compId,
+        component: p.component || null,
+        architectural_role: p.architectural_role || '',
+        spec_citations: Array.isArray(p.spec_citations) ? p.spec_citations : [],
+        sub_modules: Array.isArray(p.sub_modules) ? p.sub_modules : [],
+        exported_contracts: Array.isArray(p.exported_contracts) ? p.exported_contracts : [],
+        upstream_edges: Array.isArray(p.upstream_edges) ? p.upstream_edges : [],
+        downstream_edges: Array.isArray(p.downstream_edges) ? p.downstream_edges : [],
+        total_transforms: Number(p.total_transforms) || 0,
+        revisions: lineagePage,
+        next_cursor: p.next_cursor || '',
+        originated_waves: Array.isArray(p.originated_waves) ? p.originated_waves : [],
+        absorbed_waves: Array.isArray(p.absorbed_waves) ? p.absorbed_waves : [],
+      };
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      if (isRevocationError(err)) {
+        handleRevocation(err, { repoId, orgId: meta.orgId, source: 'repo-structural-projection' });
+        throw err;
+      }
+      return null;
+    } finally {
+      combined.cleanup();
+    }
+  }
+
+  async function fetchHorizon(fetchOpts = {}) {
+    const myEpoch = requestEpoch;
+    const ctx = getAuthContext() || {};
+    const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
+    const dm = typeof globalThis !== 'undefined' ? globalThis.Darkmatter : null;
+    const normalizeSnap = (raw) => (dm && typeof dm.normalizeSnapshot === 'function' ? dm.normalizeSnapshot(raw) : (raw || {}));
+    const classifyPosture = (entry) => (dm && typeof dm.classifyRepoPosture === 'function' ? dm.classifyRepoPosture(entry) : 'quiet_verified');
+    if (repos.length === 0) {
+      return {
+        repositories: [],
+        totals: {
+          repositories_total: 0,
+          quiet_verified_count: 0,
+          active_verified_count: 0,
+          busy_unproven_count: 0,
+          attention_required_count: 0,
+          total_verified_done: 0,
+          total_claimed_unverified: 0,
+          total_active_leases: 0,
+          total_stale_leases: 0,
+          total_human_attention: 0,
+        },
+      };
+    }
+    const results = new Array(repos.length);
+    let nextIdx = 0;
+    const concurrency = Math.min(4, repos.length);
+    const worker = async () => {
+      while (nextIdx < repos.length) {
+        const idx = nextIdx++;
+        const repo = repos[idx];
+        try {
+          const rawSnap = await fetchSnapshot(repo.id, { signal: fetchOpts.signal });
+          const snap = normalizeSnap(rawSnap);
+          const sum = snap.summary || {};
+          const src = snap.source || {};
+          const attention = Array.isArray(snap.attention) ? snap.attention : [];
+          const entry = {
+            id: repo.id,
+            label: repo.label || repo.name || repo.id,
+            name: repo.name || repo.label || repo.id,
+            mode: src.mode || 'cloud',
+            freshness: src.freshness || 'live',
+            active_agents: Number(sum.active_agents || 0),
+            tasks_open: Number(sum.tasks_open || 0),
+            tasks_in_progress: Number(sum.tasks_in_progress || 0),
+            tasks_blocked: Number(sum.tasks_blocked || 0),
+            tasks_done: Number(sum.tasks_done || 0),
+            tasks_verified_done: Number(sum.tasks_verified_done || 0),
+            tasks_claimed_done: Number(sum.tasks_claimed_done || 0),
+            tasks_active_leased: Number(sum.tasks_active_leased || 0),
+            tasks_stale_leased: Number(sum.tasks_stale_leased || 0),
+            attention_count: attention.length,
+            human_attention_count: attention.filter((a) => a && a.requires_human_action && a.category !== 'claimed_unverified_gap').length,
+            event_count: Number(sum.event_count || 0),
+            watermark: src.watermark || '0',
+          };
+          entry.posture = classifyPosture(entry);
+          results[idx] = entry;
+        } catch (err) {
+          if (err && err.name === 'AbortError') throw err;
+          results[idx] = {
+            id: repo.id,
+            label: repo.label || repo.name || repo.id,
+            name: repo.name || repo.label || repo.id,
+            mode: 'cloud',
+            freshness: 'disconnected',
+            posture: 'quiet_verified',
+            watermark: '0',
+          };
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
+    if (myEpoch !== requestEpoch) throw makeAbortError();
+    const entries = results.filter(Boolean);
+    return {
+      repositories: entries,
+      totals: {
+        repositories_total: entries.length,
+        quiet_verified_count: entries.filter((r) => r.posture === 'quiet_verified').length,
+        active_verified_count: entries.filter((r) => r.posture === 'active_verified').length,
+        busy_unproven_count: entries.filter((r) => r.posture === 'busy_unproven').length,
+        attention_required_count: entries.filter((r) => r.posture === 'attention_required').length,
+        total_verified_done: entries.reduce((acc, r) => acc + (r.tasks_verified_done || 0), 0),
+        total_claimed_unverified: entries.reduce((acc, r) => acc + (r.tasks_claimed_done || 0), 0),
+        total_active_leases: entries.reduce((acc, r) => acc + (r.tasks_active_leased || 0), 0),
+        total_stale_leases: entries.reduce((acc, r) => acc + (r.tasks_stale_leased || 0), 0),
+        total_human_attention: entries.reduce((acc, r) => acc + (r.human_attention_count || 0), 0),
+      },
+    };
+  }
+
+  async function fetchQuantitativeMetrics(repoId, fetchOpts = {}) {
+    if (!parityApi || typeof parityApi.computeCloudQuantitativeMetrics !== 'function') return null;
+    const snap = fetchOpts.snapshot || await fetchSnapshot(repoId, { signal: fetchOpts.signal });
+    const mf = fetchOpts.manifold || await fetchManifold(repoId, { rev: fetchOpts.rev, signal: fetchOpts.signal });
+    const cmpMf = fetchOpts.compareRev
+      ? await fetchManifold(repoId, { rev: fetchOpts.compareRev, signal: fetchOpts.signal })
+      : null;
+    return parityApi.computeCloudQuantitativeMetrics({
+      manifold: mf,
+      compareManifold: cmpMf,
+      snapshot: snap,
+      repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId,
+    });
+  }
+
+  async function evaluateReasoning(repoId, req = {}) {
+    if (!parityApi || typeof parityApi.evaluateCloudReasoning !== 'function') return null;
+    const snap = req.snapshot || await fetchSnapshot(repoId, { signal: req.signal });
+    const mf = req.manifold || await fetchManifold(repoId, { rev: req.rev, signal: req.signal });
+    const cmpMf = req.compareRev
+      ? await fetchManifold(repoId, { rev: req.compareRev, signal: req.signal })
+      : null;
+    return parityApi.evaluateCloudReasoning({
+      expr: req.expr,
+      stratum: req.stratum,
+      manifold: mf,
+      compareManifold: cmpMf,
+      snapshot: snap,
+      metrics: req.metrics,
+      repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId,
+    });
+  }
+
+  async function fetchComponentTrajectory(repoId, fetchOpts = {}) {
+    if (!parityApi || typeof parityApi.buildCloudComponentTrajectory !== 'function') return null;
+    const snap = fetchOpts.snapshot || await fetchSnapshot(repoId, { signal: fetchOpts.signal });
+    const mf = fetchOpts.manifold || await fetchManifold(repoId, { signal: fetchOpts.signal });
+    const compId = fetchOpts.component ? String(fetchOpts.component).trim() : '';
+    const lin = compId ? await fetchManifoldLineage(repoId, { component: compId, signal: fetchOpts.signal }) : null;
+    return parityApi.buildCloudComponentTrajectory({
+      componentId: compId,
+      manifold: mf,
+      lineage: lin,
+      snapshot: snap,
+      repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId,
+    });
+  }
+
+  async function fetchGovernanceTrajectory(repoId, fetchOpts = {}) {
+    if (!parityApi || typeof parityApi.buildCloudGovernanceTrajectory !== 'function') return null;
+    const snap = fetchOpts.snapshot || await fetchSnapshot(repoId, { signal: fetchOpts.signal });
+    const mf = fetchOpts.manifold || await fetchManifold(repoId, { signal: fetchOpts.signal });
+    return parityApi.buildCloudGovernanceTrajectory({
+      subjectId: fetchOpts.subjectCanonicalId || fetchOpts.subjectId,
+      snapshot: snap,
+      manifold: mf,
+      repository: (snap && snap.source && snap.source.repository) || repoId,
+    });
+  }
+
+  async function answerSpatialQuestion(repoId, req = {}) {
+    if (!parityApi || typeof parityApi.answerCloudSpatialQuestion !== 'function') return null;
+    const snap = req.snapshot || await fetchSnapshot(repoId, { signal: req.signal });
+    const mf = req.manifold || await fetchManifold(repoId, { signal: req.signal });
+    const cmpMf = req.compareRev
+      ? await fetchManifold(repoId, { rev: req.compareRev, signal: req.signal })
+      : null;
+    return parityApi.answerCloudSpatialQuestion({
+      questionId: req.questionId,
+      canonicalId: req.canonicalId,
+      spatialState: req.spatialState,
+      manifold: mf,
+      compareManifold: cmpMf,
+      snapshot: snap,
+      metrics: req.metrics,
+      repository: (mf && mf.repository) || (snap && snap.source && snap.source.repository) || repoId,
+    });
+  }
+
+  // Zero unrouted repo-reentry network requests in hosted Cloud (#614).
+  async function fetchReentry() {
+    return {
+      schema_version: 'decapod.observe-supervisory.v1',
+      status: 'unavailable',
+      observation_status: 'incomplete_observation',
+      unavailable: true,
+      reason: 'Supervisory re-entry observation is unavailable in hosted Cloud.',
+    };
+  }
+
+  const investigations = {
+    list() {
+      return investigationStore ? investigationStore.list() : [];
+    },
+    save(saveOpts = {}) {
+      if (!investigationStore) return null;
+      const ctx = getAuthContext() || {};
+      return investigationStore.save(Object.assign({}, saveOpts, {
+        organization_id: saveOpts.organization_id || ctx.organizationId || '',
+      }));
+    },
+    remove(id) {
+      return investigationStore ? investigationStore.remove(id) : false;
+    },
+    exportJSON(id) {
+      return investigationStore ? investigationStore.exportJSON(id) : '';
+    },
+    importJSON(jsonText) {
+      return investigationStore ? investigationStore.importJSON(jsonText) : null;
+    },
+    // Mandatory live server-side contributor seat re-verification on EVERY reopen!
+    async reopen(idOrInvestigation, reopenOpts = {}) {
+      if (!parityApi || typeof parityApi.reopenCloudInvestigation !== 'function') {
+        return { status: 'authorization_refused', authorized: false, error_code: 'parity_unavailable' };
+      }
+      const rawInv = typeof idOrInvestigation === 'string' && investigationStore
+        ? investigationStore.get(idOrInvestigation)
+        : idOrInvestigation;
+      return await parityApi.reopenCloudInvestigation(rawInv, async (inv) => {
+        const targetRepoId = inv.project_id || inv.repository;
+        const targetOrgId = inv.organization_id || await resolveOrgId(targetRepoId, { signal: reopenOpts.signal });
+        if (!targetOrgId) {
+          const err = new Error('authorization_denied');
+          err.code = 'authorization_denied';
+          throw err;
+        }
+        // Always perform a fresh uncached repo-snapshot call to enforce live seat/membership check.
+        const liveSnap = await fetchSnapshot(targetRepoId, {
+          organizationId: targetOrgId,
+          signal: reopenOpts.signal,
+          bypassDedupe: true,
+        });
+        const liveMf = await fetchManifold(targetRepoId, {
+          organizationId: targetOrgId,
+          rev: inv.rev || undefined,
+          signal: reopenOpts.signal,
+        });
+        const liveCmp = inv.compare_rev
+          ? await fetchManifold(targetRepoId, {
+              organizationId: targetOrgId,
+              rev: inv.compare_rev,
+              signal: reopenOpts.signal,
+            })
+          : null;
+        return {
+          authorized: true,
+          snapshot: liveSnap,
+          manifold: liveMf,
+          compareManifold: liveCmp,
+        };
+      });
+    },
+  };
+
+  function diffAndPushUpdate(handle, payload = {}) {
+    const fp = computeDataFingerprint(payload);
+    if (fp && fp === lastPushedFingerprint) {
+      return { updated: false, skipped: true, fingerprint: fp };
+    }
+    lastPushedFingerprint = fp;
+    if (handle && typeof handle.updateAdapterData === 'function') {
+      handle.updateAdapterData(payload);
+      return { updated: true, skipped: false, fingerprint: fp };
+    }
+    return { updated: false, skipped: false, fingerprint: fp };
+  }
+
+  function resetProtectedState(reason = 'session_cleared') {
+    requestEpoch += 1;
+    if (activeAbortController) {
+      try { activeAbortController.abort(); } catch (_) { /* ignore */ }
+    }
+    activeAbortController = typeof AbortController === 'function' ? new AbortController() : null;
+    inFlightRequests.clear();
+    structuralProjectionMeta.clear();
+    snapshotCache.clear();
+    manifoldCache.clear();
+    lastPushedFingerprint = '';
+    investigationStore = (parityApi && typeof parityApi.createSessionInvestigationStore === 'function')
+      ? parityApi.createSessionInvestigationStore()
+      : null;
+    return { clearedEpoch: requestEpoch, reason };
+  }
+
+  function getCapabilities() {
+    return {
+      surface: 'cloud_hosted',
+      label: 'Decapod Cloud · Source-Free Read-Only',
+      shortLabel: 'Cloud',
+      detail: capabilityBoundary,
+      sourceFree: true,
+      localExecutionAvailable: false,
+      local_execution_available: false,
+      local_filesystem_available: false,
+      provider_model_execution_available: false,
+      read_only: true,
+      capability_boundary: capabilityBoundary,
+      amnionStatus: 'hosted_inspection_only',
+      cloudStatus: 'authenticated_cloud',
+      classicViewHref: null,
+      canInitializeRepo: false,
+    };
+  }
+
+  async function fetchHealth() {
+    return {
+      status: 'ok',
+      version: EXPECTED_SUPERSTRUCTURE_VERSION,
+      mode: 'cloud',
+      source_free: true,
+      local_execution_available: false,
+      amnion_enabled: true,
+      cloud_connect_enabled: false,
+      disclosure: capabilityBoundary,
+    };
+  }
+
+  async function fetchRepositories() {
+    const ctx = getAuthContext() || {};
+    const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
+    return {
+      repositories: repos.map((r) => ({
+        id: String(r.id || r.project_id || ''),
+        name: String(r.name || r.label || r.id || ''),
+        label: String(r.label || r.name || r.id || ''),
+        organization_id: r.organization_id || ctx.organizationId || '',
+      })),
+    };
+  }
+
+  async function fetchCodebaseHistory({ repoId, signal } = {}) {
+    const mf = await fetchManifold(repoId, { signal });
+    const revs = mf && Array.isArray(mf.revisions) ? mf.revisions : [];
+    const headSha = (mf && (mf.commit_sha || mf.selected_rev)) || (revs.length ? revs[revs.length - 1].sha : '');
+    return {
+      repository: (mf && mf.repository) || String(repoId || ''),
+      pinned_head_sha: headSha,
+      total_governed_commits: revs.length,
+      anchor: {
+        anchor_short_sha: revs.length ? String(revs[0].short_sha || revs[0].sha || '').slice(0, 7) : '',
+        basis: 'cloud_published_structural_projection',
+        confidence: 'source_free_projection',
+        history_completeness: revs.length > 0 ? 'bounded_published_revisions' : 'unavailable',
+        governed_commit_count: revs.length,
+        pre_decapod_commit_count: 0,
+        is_shallow: true,
+        disclosure: capabilityBoundary,
+      },
+      overview_samples: revs,
+      commits: revs,
+    };
+  }
+
+  async function fetchCodebaseMesh({ repoId, rev = 'HEAD', compare = '', signal } = {}) {
+    const requestedRev = rev && rev !== 'HEAD' ? rev : '';
+    const mf = await fetchManifold(repoId, { rev: requestedRev, compare, signal });
+    if (!mf) {
+      return {
+        schema_version: 'darkmatter.codebase_mesh.v1',
+        generated_at: new Date().toISOString(),
+        repository: String(repoId || ''),
+        repo_scope: String(repoId || ''),
+        default_branch: 'main',
+        revision: { sha: '', short_sha: '', index: 0, timestamp: '', subject: 'Projection not yet published' },
+        compare_revision: null,
+        coverage: { source_unavailable: true, analyzed_source_files: 0, total_tree_entries: 0, edge_status: 'unavailable' },
+        components: [],
+        edges: [],
+      };
+    }
+    const revs = Array.isArray(mf.revisions) ? mf.revisions : [];
+    const activeRevObj = revs.find((r) => r && r.sha === mf.commit_sha) || revs[revs.length - 1] || {
+      sha: mf.commit_sha || '',
+      short_sha: String(mf.commit_sha || '').slice(0, 7),
+      index: Math.max(0, revs.length - 1),
+      timestamp: mf.generated_at || '',
+      subject: '',
+    };
+    const comps = Array.isArray(mf.components) ? mf.components.map((c) => ({
+      id: String(c.id || ''),
+      canonical_id: `source_component::${String(c.id || '')}`,
+      label: String(c.label || c.name || c.id || ''),
+      name: String(c.name || c.id || ''),
+      slug: String(c.slug || c.name || c.id || ''),
+      layer: String(c.layer || 'domain'),
+      language: String(c.language || 'unknown'),
+      file_count: Number(c.file_count || 1),
+      source_bytes: Number(c.committed_bytes || c.source_bytes || (Number(c.approx_lines || 0) * 40) || 1000),
+      change_kind: String(c.change_kind || c.status_at_rev || 'unchanged'),
+      in_cycle: Boolean(c.in_cycle),
+    })) : [];
+    const edges = Array.isArray(mf.edges) ? mf.edges.map((e, i) => ({
+      id: String(e.id || `edge-${i}`),
+      from: String(e.from || ''),
+      to: String(e.to || ''),
+      kind: String(e.kind || 'import'),
+      weight: Number(e.weight || 1),
+    })) : [];
+    return {
+      schema_version: 'darkmatter.codebase_mesh.v1',
+      generated_at: mf.generated_at || new Date().toISOString(),
+      repository: mf.repository || String(repoId || ''),
+      repo_scope: mf.repository || String(repoId || ''),
+      default_branch: mf.default_branch || 'main',
+      revision: activeRevObj,
+      compare_revision: compare ? (revs.find((r) => r && (r.sha === compare || r.short_sha === compare)) || null) : null,
+      coverage: {
+        analyzed_source_files: comps.reduce((acc, c) => acc + c.file_count, 0),
+        total_tree_entries: comps.reduce((acc, c) => acc + c.file_count, 0),
+        excluded_binary_files: 0,
+        excluded_vendor_files: 0,
+        excluded_generated_files: 0,
+        edge_status: 'source_free_cloud_projection',
+      },
+      components: comps,
+      edges,
+    };
+  }
+
+  async function fetchCodebaseOverlay({ repoId, rev = 'HEAD', signal } = {}) {
+    const [snap, mf] = await Promise.all([
+      fetchSnapshot(repoId, { signal }),
+      fetchManifold(repoId, { rev: rev && rev !== 'HEAD' ? rev : '', signal }),
+    ]);
+    const metrics = parityApi && typeof parityApi.computeCloudQuantitativeMetrics === 'function'
+      ? parityApi.computeCloudQuantitativeMetrics({ manifold: mf, snapshot: snap, repository: repoId })
+      : null;
+    const revSha = (mf && (mf.commit_sha || mf.selected_rev)) || '';
+    const comps = mf && Array.isArray(mf.components) ? mf.components : [];
+    const verifiedSet = new Set((metrics && metrics.four_reality && metrics.four_reality.verified_current && metrics.four_reality.verified_current.entity_ids) || []);
+    const staleSet = new Set((metrics && metrics.four_reality && metrics.four_reality.proven_stale && metrics.four_reality.proven_stale.entity_ids) || []);
+    return {
+      status: mf ? 'observed' : 'unavailable',
+      revision_sha: revSha,
+      bindings: comps.map((c) => {
+        const cid = `source_component::${c.id}`;
+        return {
+          component_id: c.id,
+          revision_sha: revSha,
+          proof_status: verifiedSet.has(cid) ? 'verified' : (staleSet.has(cid) ? 'stale' : 'unverified'),
+          task_count: 0,
+          blocker_count: 0,
+        };
+      }),
+    };
+  }
+
+  async function fetchCodebaseMetrics({ repoId, rev = 'HEAD', compare = '', signal } = {}) {
+    return await fetchQuantitativeMetrics(repoId, {
+      rev: rev && rev !== 'HEAD' ? rev : '',
+      compareRev: compare || '',
+      signal,
+    });
+  }
+
+  async function fetchCodebaseTrajectory({ repoId, compId, component, signal } = {}) {
+    return await fetchComponentTrajectory(repoId, {
+      component: compId || component || '',
+      signal,
+    });
+  }
+
+  async function fetchGovernanceScene({ repoId, signal } = {}) {
+    const snap = await fetchSnapshot(repoId, { signal });
+    const dm = typeof globalThis !== 'undefined' ? globalThis.Darkmatter : null;
+    const norm = dm && typeof dm.normalizeSnapshot === 'function' ? dm.normalizeSnapshot(snap) : (snap || {});
+    const tasks = Array.isArray(norm.tasks) ? norm.tasks : [];
+    const relations = Array.isArray(norm.relations) ? norm.relations : [];
+    return {
+      schema_version: 'darkmatter.governance_scene.v1',
+      source: Object.assign({ repo_scope: String(repoId || ''), mode: 'cloud', read_only: true }, norm.source || {}),
+      entities: tasks.map((t) => ({
+        canonical_id: `task::${String(t.id || '')}`,
+        kind: 'task',
+        id: String(t.id || ''),
+        label: String(t.title || t.id || ''),
+        status: String(t.status || 'open'),
+        verification_state: String(t.verification_state || 'unverified'),
+      })),
+      edges: relations.map((rel, i) => ({
+        id: `rel-${i}`,
+        from_canonical_id: `task::${String(rel.source_id || '')}`,
+        to_canonical_id: `task::${String(rel.target_id || '')}`,
+        edge_kind: String(rel.edge_type || 'depends_on'),
+      })),
+      snapshot: norm,
+    };
+  }
+
+  async function fetchEcosystem(opts = {}) {
+    const hz = await fetchHorizon(opts);
+    return {
+      generated_at: new Date().toISOString(),
+      repositories: (hz.repositories || []).map((r) => ({
+        repo_id: r.id,
+        name: r.name || r.label || r.id,
+        module_count: Number(r.gravity_mass || 0),
+        governed_commit_count: 0,
+        governance_posture: r.posture || 'quiet_verified',
+        region_silhouettes: [],
+      })),
+      cross_repo_edges: [],
+    };
+  }
+
+  async function runSpatialQuery({ question, questionId, repoId, rev = 'HEAD', stratum = 'code_graph', canonicalId, spatialState, signal } = {}) {
+    const qId = questionId || question || 'Q1';
+    const ans = await answerSpatialQuestion(repoId, {
+      questionId: qId,
+      canonicalId: canonicalId || '',
+      spatialState: spatialState || { perspective: 'codebase', rev, stratum },
+      signal,
+    });
+    if (!ans) return null;
+    return Object.assign({}, ans, {
+      question_id: ans.question_id || qId,
+      title: ans.title || qId,
+      stratum,
+      disclosure: capabilityBoundary,
+      summary: ans.answer || ans.summary || '',
+    });
+  }
+
+  return Object.freeze({
+    id: 'cloud_source_free',
+    surface: 'cloud_hosted',
+    contractVersion: SUPERSTRUCTURE_HOST_CONTRACT,
+    mode: 'cloud',
+    sourceFree: true,
+    localExecutionAvailable: false,
+    capabilities,
+    getCapabilities,
+    getHostMenuActions: () => getHostMenuActions(),
+    getRepositories: () => {
+      const ctx = getAuthContext() || {};
+      return Array.isArray(ctx.repositories) ? ctx.repositories.slice() : [];
+    },
+    getGovernanceDecisions: (repoId) => {
+      const ctx = getAuthContext() || {};
+      return typeof ctx.getGovernanceDecisions === 'function' ? ctx.getGovernanceDecisions(repoId) : [];
+    },
+    submitGovernanceDecision: (item, action, reason) => {
+      const ctx = getAuthContext() || {};
+      return typeof ctx.submitGovernanceDecision === 'function'
+        ? ctx.submitGovernanceDecision(item, action, reason)
+        : Promise.reject(new Error('governance_submit_unavailable'));
+    },
+    fetchHealth,
+    fetchRepositories,
+    fetchCodebaseHistory,
+    fetchCodebaseMesh,
+    fetchCodebaseOverlay,
+    fetchCodebaseMetrics,
+    fetchCodebaseTrajectory,
+    fetchGovernanceScene,
+    fetchGovernanceTrajectory: (arg, legacyOpts) => {
+      if (typeof arg === 'string') return fetchGovernanceTrajectory(arg, legacyOpts);
+      const o = arg || {};
+      return fetchGovernanceTrajectory(o.repoId || '', {
+        subjectCanonicalId: o.canonicalId || o.subjectCanonicalId || o.subjectId,
+        signal: o.signal,
+      });
+    },
+    fetchSupervisoryReentry: fetchReentry,
+    fetchEcosystem,
+    runSpatialQuery,
+    fetchSnapshot,
+    fetchManifold,
+    fetchManifoldLineage,
+    fetchHorizon,
+    fetchQuantitativeMetrics,
+    evaluateReasoning: (arg, legacyReq) => {
+      if (typeof arg === 'string') return evaluateReasoning(arg, legacyReq);
+      const o = arg || {};
+      return evaluateReasoning(o.repoId || '', o);
+    },
+    fetchComponentTrajectory,
+    answerSpatialQuestion,
+    fetchReentry,
+    investigations,
+    subscribeEvents: () => () => {},
+    diffAndPushUpdate,
+    resetProtectedState,
+    getDiagnostics: () => ({
+      requestEpoch,
+      inFlightCount: inFlightRequests.size,
+      lastPushedFingerprint,
+      cachedSnapshots: snapshotCache.size,
+      cachedManifolds: manifoldCache.size,
+    }),
+  });
+}
+
+let cachedRuntimePromise = null;
+
+/**
+ * Loads the real shared WebGL2 Cook-Torrance GGX PBR Superstructure bundle
+ * from portal/app/darkmatter/morphogenesis/, verifies strict #151/#483
+ * engine conformance, and attaches globalThis.DarkmatterSuperstructure.
+ */
+export async function loadSharedSuperstructureBundle(options = {}) {
+  if (cachedRuntimePromise && options.forceReload !== true) {
+    return cachedRuntimePromise;
+  }
+  const loader = async () => {
+    const flow = typeof globalThis !== 'undefined' ? globalThis.DecapodCloudFlow : null;
+    const versionSuffix = (typeof window !== 'undefined' && flow && flow.ASSET_RELEASE)
+      ? `?v=${encodeURIComponent(flow.ASSET_RELEASE)}`
+      : '';
+    const controllerMod = options.controllerModule ||
+      await import(`../darkmatter/morphogenesis/superstructure_controller.js${versionSuffix}`);
+    const previewMod = options.previewModule ||
+      await import(`../darkmatter/morphogenesis/preview_adapter.js${versionSuffix}`);
+
+    const contract = controllerMod.SUPERSTRUCTURE_ENGINE_CONTRACT;
+    validateSuperstructureEngineContract(contract);
+    if (typeof controllerMod.mountSuperstructure !== 'function') {
+      throw new Error('superstructure_conformance_failed:missing_mountSuperstructure');
+    }
+    if (typeof previewMod.createPreviewAdapter !== 'function') {
+      throw new Error('superstructure_conformance_failed:missing_createPreviewAdapter');
+    }
+
+    const runtime = Object.freeze({
+      SUPERSTRUCTURE_VERSION: String(controllerMod.SUPERSTRUCTURE_VERSION || EXPECTED_SUPERSTRUCTURE_VERSION),
+      SUPERSTRUCTURE_ENGINE_CONTRACT: contract,
+      mountSuperstructure: controllerMod.mountSuperstructure,
+      validateSuperstructureConformance: typeof controllerMod.validateSuperstructureConformance === 'function'
+        ? controllerMod.validateSuperstructureConformance
+        : undefined,
+      createPreviewAdapter: previewMod.createPreviewAdapter,
+      createCloudSourceFreeAdapter,
+      validateSuperstructureEngineContract,
+      computeDataFingerprint,
+      computeTopologyLayout: typeof controllerMod.computeTopologyLayout === 'function'
+        ? controllerMod.computeTopologyLayout
+        : undefined,
+    });
+
+    if (typeof globalThis !== 'undefined') {
+      globalThis.DarkmatterSuperstructure = runtime;
+      if (typeof window !== 'undefined' && typeof CustomEvent === 'function' && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('decapod:superstructure-ready', { detail: { version: runtime.SUPERSTRUCTURE_VERSION } }));
+      }
+    }
+    return runtime;
+  };
+  cachedRuntimePromise = loader().catch((err) => {
+    cachedRuntimePromise = null;
+    throw err;
+  });
+  return cachedRuntimePromise;
+}
+
+// Auto-load the real shared WebGL2 PBR Superstructure bundle in browser environments.
+if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
+    (document.getElementById('dm-stage-host') || document.getElementById('admin-darkmatter-mount'))) {
+  loadSharedSuperstructureBundle().catch(() => {
+    // Fail closed: admin.js observes absence of globalThis.DarkmatterSuperstructure and never falls back to legacy v4.3.
+  });
+}
