@@ -131,6 +131,10 @@ export function createCloudSourceFreeAdapter(options = {}) {
         }) : null;
       };
 
+  const manifoldCacheTtlMs = (typeof options.manifoldCacheTtlMs === 'number' && Number.isFinite(options.manifoldCacheTtlMs) && options.manifoldCacheTtlMs >= 0)
+    ? options.manifoldCacheTtlMs
+    : 5000;
+  const nowMs = typeof options.nowMs === 'function' ? options.nowMs : () => Date.now();
   let requestEpoch = 1;
   let activeAbortController = typeof AbortController === 'function' ? new AbortController() : null;
   const inFlightRequests = new Map();
@@ -272,17 +276,52 @@ export function createCloudSourceFreeAdapter(options = {}) {
     if (!targetRepoId || targetRepoId === '__horizon__') return null;
 
     const requestedRev = typeof fetchOpts.rev === 'string' ? fetchOpts.rev.trim().toLowerCase() : '';
-    const combined = combineSignals(currentAbortSignal(), fetchOpts.signal || null);
+    const requestedCompare = typeof fetchOpts.compare === 'string' ? fetchOpts.compare.trim().toLowerCase() : '';
+    const forceRefresh = fetchOpts.forceRefresh === true;
+    const callerSignal = fetchOpts.signal || null;
+    if (callerSignal && callerSignal.aborted) {
+      throw makeAbortError();
+    }
+
+    const combined = combineSignals(currentAbortSignal(), callerSignal);
     try {
-      const reqOpts = { sessionEpoch: ctx.sessionEpoch, signal: combined.signal };
-      const orgId = String(fetchOpts.organizationId || (await resolveOrgId(targetRepoId, reqOpts)));
+      const resolveOpts = { sessionEpoch: ctx.sessionEpoch, signal: combined.signal };
+      const orgId = String(fetchOpts.organizationId || (await resolveOrgId(targetRepoId, resolveOpts)));
       if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
         throw makeAbortError();
       }
       if (!orgId) return null;
 
-      const dedupeKey = `mf:${myEpoch}:${orgId}:${targetRepoId}:${requestedRev || 'latest'}`;
-      return await deduplicateInFlight(dedupeKey, async () => {
+      const revSegment = requestedRev || 'latest';
+      const compareSegment = requestedCompare ? `:${requestedCompare}` : '';
+      const cacheKey = `${orgId}:${targetRepoId}:${revSegment}${compareSegment}`;
+      const latestCacheKey = `${orgId}:${targetRepoId}:latest`;
+      const now = nowMs();
+
+      if (!forceRefresh && manifoldCacheTtlMs > 0) {
+        const directCached = manifoldCache.get(cacheKey);
+        if (directCached && directCached.epoch === myEpoch && now < directCached.expiresAt) {
+          return directCached.value;
+        }
+        if (directCached && (directCached.epoch !== myEpoch || now >= directCached.expiresAt)) {
+          manifoldCache.delete(cacheKey);
+        }
+        if (requestedRev && !requestedCompare) {
+          const latestCached = manifoldCache.get(latestCacheKey);
+          if (latestCached && latestCached.epoch === myEpoch && now < latestCached.expiresAt && latestCached.value) {
+            const latestSha = String(latestCached.value.commit_sha || latestCached.value.selected_rev || '').toLowerCase();
+            if (latestSha && (latestSha === requestedRev || latestSha.startsWith(requestedRev))) {
+              return latestCached.value;
+            }
+          }
+        }
+      }
+
+      const sharedSignal = currentAbortSignal();
+      const sharedReqOpts = { sessionEpoch: ctx.sessionEpoch, signal: sharedSignal };
+      const dedupeKey = `mf:${myEpoch}:${cacheKey}`;
+
+      const runManifoldFetch = async () => {
         let latestResp;
         try {
           latestResp = await edgePost('repo-structural-projection', {
@@ -290,7 +329,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
             organization_id: orgId,
             project_id: targetRepoId,
             action: 'latest',
-          }, reqOpts);
+          }, sharedReqOpts);
         } catch (err) {
           if (err && err.name === 'AbortError') throw err;
           if (isRevocationError(err)) {
@@ -299,7 +338,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
           }
           return null;
         }
-        if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
+        if (myEpoch !== requestEpoch || (sharedSignal && sharedSignal.aborted)) {
           throw makeAbortError();
         }
         if (!latestResp || latestResp.status !== 'ok' || !latestResp.overview) {
@@ -332,7 +371,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
                 commit_sha: histRev.commit_sha,
                 unit_key: 'overview',
                 expected_tree_sha: histRev.tree_sha || undefined,
-              }, reqOpts);
+              }, sharedReqOpts);
               if (histOv && histOv.status === 'ok' && histOv.payload) {
                 activeCommit = String(histOv.commit_sha || histRev.commit_sha);
                 activeTree = String(histOv.tree_sha || histRev.tree_sha || '');
@@ -370,7 +409,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
                 commit_sha: activeCommit,
                 unit_key: deltaMeta.unit_key,
                 expected_tree_sha: activeTree,
-              }, reqOpts);
+              }, sharedReqOpts);
               if (deltaResp && deltaResp.status === 'ok' && deltaResp.payload) {
                 deltaPayload = deltaResp.payload;
               }
@@ -386,11 +425,23 @@ export function createCloudSourceFreeAdapter(options = {}) {
         });
         const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
         const normalized = normalizeManifoldFn(targetRepoId, effectiveLatest, overviewPayload, deltaPayload, fetchOpts, repos);
-        if (normalized) {
-          manifoldCache.set(targetRepoId, normalized);
+        if (normalized && myEpoch === requestEpoch && manifoldCacheTtlMs > 0) {
+          manifoldCache.set(cacheKey, {
+            value: normalized,
+            expiresAt: nowMs() + manifoldCacheTtlMs,
+            epoch: myEpoch,
+          });
         }
         return normalized;
-      });
+      };
+
+      const result = forceRefresh
+        ? await runManifoldFetch()
+        : await deduplicateInFlight(dedupeKey, runManifoldFetch);
+      if (myEpoch !== requestEpoch || (callerSignal && callerSignal.aborted)) {
+        throw makeAbortError();
+      }
+      return result;
     } finally {
       combined.cleanup();
     }
@@ -686,12 +737,14 @@ export function createCloudSourceFreeAdapter(options = {}) {
           organizationId: targetOrgId,
           rev: inv.rev || undefined,
           signal: reopenOpts.signal,
+          forceRefresh: true,
         });
         const liveCmp = inv.compare_rev
           ? await fetchManifold(targetRepoId, {
               organizationId: targetOrgId,
               rev: inv.compare_rev,
               signal: reopenOpts.signal,
+              forceRefresh: true,
             })
           : null;
         return {
@@ -828,26 +881,71 @@ export function createCloudSourceFreeAdapter(options = {}) {
       timestamp: mf.generated_at || '',
       subject: '',
     };
-    const comps = Array.isArray(mf.components) ? mf.components.map((c) => ({
-      id: String(c.id || ''),
-      canonical_id: `source_component::${String(c.id || '')}`,
-      label: String(c.label || c.name || c.id || ''),
-      name: String(c.name || c.id || ''),
-      slug: String(c.slug || c.name || c.id || ''),
-      layer: String(c.layer || 'domain'),
-      language: String(c.language || 'unknown'),
-      file_count: Number(c.file_count || 1),
-      source_bytes: Number(c.committed_bytes || c.source_bytes || (Number(c.approx_lines || 0) * 40) || 1000),
-      change_kind: String(c.change_kind || c.status_at_rev || 'unchanged'),
-      in_cycle: Boolean(c.in_cycle),
-    })) : [];
-    const edges = Array.isArray(mf.edges) ? mf.edges.map((e, i) => ({
-      id: String(e.id || `edge-${i}`),
-      from: String(e.from || ''),
-      to: String(e.to || ''),
-      kind: String(e.kind || 'import'),
-      weight: Number(e.weight || 1),
-    })) : [];
+    const normalizeCanonicalCompId = (rawId) => {
+      const s = String(rawId || '').trim();
+      if (!s) return '';
+      return s.startsWith('source_component::') ? s : `source_component::${s}`;
+    };
+    const stripCompPrefix = (rawId) => {
+      const s = String(rawId || '').trim();
+      return s.startsWith('source_component::') ? s.slice('source_component::'.length) : s;
+    };
+    const comps = Array.isArray(mf.components) ? mf.components.map((c) => {
+      const compId = stripCompPrefix(c.id || c.canonical_id || '');
+      const canonicalId = c.canonical_id && String(c.canonical_id).trim()
+        ? normalizeCanonicalCompId(c.canonical_id)
+        : normalizeCanonicalCompId(compId);
+      return {
+        id: compId,
+        canonical_id: canonicalId,
+        label: String(c.label || c.name || compId || ''),
+        name: String(c.name || compId || ''),
+        slug: String(c.slug || c.name || compId || ''),
+        layer: String(c.layer || 'domain'),
+        language: String(c.language || 'unknown'),
+        file_count: Number(c.file_count || 1),
+        source_bytes: Number(c.committed_bytes || c.source_bytes || (Number(c.approx_lines || 0) * 40) || 1000),
+        change_kind: String(c.change_kind || c.status_at_rev || 'unchanged'),
+        in_cycle: Boolean(c.in_cycle),
+      };
+    }) : [];
+    const compCanonicalById = new Map();
+    for (const comp of comps) {
+      if (comp.id) compCanonicalById.set(comp.id, comp.canonical_id);
+      if (comp.canonical_id) compCanonicalById.set(comp.canonical_id, comp.canonical_id);
+    }
+    const resolveEdgeEndpointCanonicalId = (rawRef) => {
+      const ref = String(rawRef || '').trim();
+      if (!ref) return '';
+      return compCanonicalById.get(ref) ||
+        compCanonicalById.get(stripCompPrefix(ref)) ||
+        normalizeCanonicalCompId(ref);
+    };
+    const edges = Array.isArray(mf.edges) ? mf.edges.map((e, i) => {
+      const edgeId = String(e.edge_id || e.id || `edge-${i}`);
+      const rawFrom = String(e.from || e.from_canonical_id || '').trim();
+      const rawTo = String(e.to || e.to_canonical_id || '').trim();
+      const fromId = stripCompPrefix(rawFrom);
+      const toId = stripCompPrefix(rawTo);
+      const fromCanonicalId = resolveEdgeEndpointCanonicalId(e.from_canonical_id || rawFrom);
+      const toCanonicalId = resolveEdgeEndpointCanonicalId(e.to_canonical_id || rawTo);
+      const edgeKind = String(e.edge_kind || e.kind || 'import');
+      return {
+        edge_id: edgeId,
+        from_canonical_id: fromCanonicalId,
+        to_canonical_id: toCanonicalId,
+        edge_kind: edgeKind,
+        basis: String(e.basis || (edgeKind === 'spec_ref' ? 'spec_reference' : 'explicit_fk')),
+        in_cycle: Boolean(e.in_cycle),
+        change_kind: String(e.change_kind || 'unchanged'),
+        evidence_refs: Array.isArray(e.evidence_refs) ? e.evidence_refs : [],
+        id: edgeId,
+        from: fromId,
+        to: toId,
+        kind: edgeKind,
+        weight: Number(e.weight || 1),
+      };
+    }) : [];
     return {
       schema_version: 'darkmatter.codebase_mesh.v1',
       generated_at: mf.generated_at || new Date().toISOString(),
@@ -1047,7 +1145,7 @@ let cachedRuntimePromise = null;
 
 /**
  * Loads the real shared WebGL2 Cook-Torrance GGX PBR Superstructure bundle
- * from portal/app/darkmatter/morphogenesis/, verifies strict #151/#483
+ * from /darkmatter/morphogenesis/, verifies strict #151/#483
  * engine conformance, and attaches globalThis.DarkmatterSuperstructure.
  */
 export async function loadSharedSuperstructureBundle(options = {}) {
