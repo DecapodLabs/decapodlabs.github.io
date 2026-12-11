@@ -63,6 +63,15 @@
         "scripts/check-site.ts",
         "tests/native_runtime_assurance_187_test.ts"
       ]
+    },
+    {
+      "id": "ckpt-site-187-merge-main",
+      "summary": "Merge origin/main (817046c, PR #200 Darkmatter v4.5.0 + PR #197 #132 evolving context) into #187 native runtime assurance branch",
+      "input_digest": "sha256:f7133a572912d91290d8146f60231b8712ad4130bd2c7aed0f5bc4e78cc27915",
+      "proof_refs": [
+        "tests/native_runtime_assurance_187_test.ts",
+        "tests/publication_provenance_test.ts"
+      ]
     }
   ],
   "intents": {

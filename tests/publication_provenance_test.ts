@@ -15,12 +15,14 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261210-darkmatter-v44-superstructure', 'manifest asset_release');
+  assert(manifest.asset_release === '20261211-darkmatter-v450-superstructure', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
 
   const expectedPaths = [
+    'cloud-flow.js',
+    'shared/legacy-handoff.js',
     'shared/commercial-ui.css',
     'assets/fonts/Geist-Variable.woff2',
     'assets/fonts/GeistMono-Variable.woff2',
@@ -30,7 +32,6 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'pricing/index.html',
     'pricing.css',
     'pricing.js',
-    'cloud-flow.js',
     'signup/index.html',
     'signup/signup.css',
     'signup/signup.js',
@@ -42,12 +43,25 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'admin/darkmatter-ui.css',
     'admin/darkmatter-cloud-parity.js',
     'admin/darkmatter-ui.js',
+    'admin/darkmatter-superstructure-adapter.js',
+    'darkmatter/morphogenesis/darkmatter-superstructure-manifest.json',
+    'darkmatter/morphogenesis/topology_layout.js',
+    'darkmatter/morphogenesis/spatial_query.js',
+    'darkmatter/morphogenesis/reasoning_algebra.js',
+    'darkmatter/morphogenesis/reasoning_program.js',
+    'darkmatter/morphogenesis/design_space.js',
+    'darkmatter/morphogenesis/split_comparator.js',
+    'darkmatter/morphogenesis/morphogenesis.js',
+    'darkmatter/morphogenesis/webgl2_engine.js',
+    'darkmatter/morphogenesis/superstructure_controller.js',
+    'darkmatter/morphogenesis/preview_adapter.js',
+    'darkmatter/morphogenesis/superstructure.css',
     'metrics/index.html',
     'metrics/metrics.css',
     'metrics/metrics.js',
     '404.html',
   ];
-  assert(Object.keys(manifest.files).length === expectedPaths.length, 'exact public bundle inventory');
+  assert(Object.keys(manifest.files).length === expectedPaths.length, 'exact public bundle inventory (39 files)');
   for (const rel of expectedPaths) {
     const expectedHash = manifest.files[rel];
     assert(typeof expectedHash === 'string' && /^[a-f0-9]{64}$/.test(expectedHash), `valid sha256 entry for ${rel}`);
@@ -56,65 +70,135 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(actualHash === expectedHash, `sha256 mismatch for ${rel}: expected ${expectedHash}, got ${actualHash}`);
   }
 
+  // Verify shared Darkmatter v4.5.0 Superstructure sub-manifest digests & contract
+  const superManifest = JSON.parse(await Deno.readTextFile('darkmatter/morphogenesis/darkmatter-superstructure-manifest.json'));
+  assert(superManifest.schema_version === 'darkmatter.shared_frontend.manifest.v1', 'superstructure manifest schema_version');
+  assert(superManifest.darkmatter_version === '4.5.0', 'superstructure manifest darkmatter_version === 4.5.0');
+  assert(superManifest.engine_contract?.engine_id === 'darkmatter.superstructure.webgl2.pbr.v1', 'superstructure engine_id');
+  assert(superManifest.engine_contract?.renderer_family === 'cook_torrance_ggx_pbr_superstructure', 'superstructure renderer_family');
+  for (const cap of [
+    'design_space_pareto_prism',
+    'structural_sensitivity_lens',
+    'counterfactual_sandbox',
+    'analytical_program_dag',
+    'dual_scissor_split_comparator',
+  ]) {
+    assert(Array.isArray(superManifest.engine_contract?.capabilities) && superManifest.engine_contract.capabilities.includes(cap), `superstructure capability missing: ${cap}`);
+  }
+  for (const name of superManifest.allowlist) {
+    const rel = `darkmatter/morphogenesis/${name}`;
+    const bytes = await Deno.readFile(rel);
+    const actualHash = await sha256Hex(bytes);
+    assert(actualHash === superManifest.files[name].sha256, `superstructure sub-manifest sha256 mismatch for ${rel}`);
+    assert(bytes.length === superManifest.files[name].bytes, `superstructure sub-manifest byte length mismatch for ${rel}`);
+  }
+
   for (const htmlRel of expectedPaths.filter(path => path.endsWith('.html'))) {
     const html = await Deno.readTextFile(htmlRel);
     assert(html.includes(`<meta name="decapod-asset-release" content="${manifest.asset_release}">`), `${htmlRel} asset release tag mismatch`);
+    assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), `${htmlRel} must contain zero inline <script> tags`);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+    assert(new Set(ids).size === ids.length, `${htmlRel} must contain zero duplicate element IDs`);
   }
 
-  for (const pricingPath of ['cloud/index.html', 'pricing.html', 'pricing/index.html']) {
-    const html = await Deno.readTextFile(pricingPath);
-    assert(!html.includes('noindex,nofollow'), `${pricingPath} must not declare noindex,nofollow when Decapod Cloud is live`);
-    assert(!/content="0;\s*url=\/"/i.test(html), `${pricingPath} must not redirect to / when Decapod Cloud is live`);
-    assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${pricingPath} must not contain pre-launch placeholders, $550, or V10 references`);
-    assert(!/type="range"|pricing-slider/i.test(html), `${pricingPath} must present calm Cloud sign-in without an upfront pricing slider wall`);
-    assert(html.includes('Sign in with GitHub') && html.includes('Connect repositories') && html.includes('/darkmatter/index.html'), `${pricingPath} must expose Sign in with GitHub, Connect repositories, and Darkmatter links`);
-    assert(html.includes('Decapod Local') && html.includes('decapod init'), `${pricingPath} must include the Decapod Local open-source CLI option`);
+  // Legacy /cloud/, /pricing, /pricing/, and /signup/ routes perform parameter-preserving canonical handoff to /darkmatter/
+  for (const legacyPath of ['cloud/index.html', 'pricing.html', 'pricing/index.html', 'signup/index.html']) {
+    const html = await Deno.readTextFile(legacyPath);
+    assert(html.includes('<meta name="robots" content="noindex,nofollow">'), `${legacyPath} must declare noindex,nofollow as legacy handoff route`);
+    assert(html.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), `${legacyPath} must declare canonical link to https://decapodlabs.ai/darkmatter/`);
+    assert(!/<meta[^>]+http-equiv=["']refresh["']/i.test(html), `${legacyPath} must not use meta-refresh redirect (must preserve query/hash via legacy-handoff.js)`);
+    assert(html.includes(`/shared/legacy-handoff.js?v=${manifest.asset_release}`), `${legacyPath} must load versioned shared/legacy-handoff.js`);
+    assert(html.includes('data-decapod-legacy-handoff="true"'), `${legacyPath} must declare data-decapod-legacy-handoff="true"`);
+    assert(html.includes('href="/darkmatter/index.html"'), `${legacyPath} must expose accessible /darkmatter/index.html fallback link`);
+    assert(html.includes('/trust/index.html') && html.includes('Trust &amp; Privacy'), `${legacyPath} must preserve /trust/index.html link`);
+    assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${legacyPath} must not contain pre-launch placeholders, $550, or V10 references`);
   }
 
-  const signupHtml = await Deno.readTextFile('signup/index.html');
-  assert(signupHtml.includes('repo-multi-input') && signupHtml.includes('Verify repositories'), 'signup/index.html must expose single-screen multi-repository verification');
-  assert(signupHtml.includes('Organization capacity and checkout appear once verified.'), 'signup/index.html must gate capacity and checkout behind repository verification');
+  const legacyHandoffJs = await Deno.readTextFile('shared/legacy-handoff.js');
+  for (const symbol of ['DecapodLegacyHandoff', 'buildDarkmatterHandoffTarget', 'executeLegacyHandoff', 'HOSTILE_FRAGMENT_KEYS', 'access_token', 'refresh_token', 'provider_token', 'invitation_secret']) {
+    assert(legacyHandoffJs.includes(symbol), `shared/legacy-handoff.js must expose symbol: ${symbol}`);
+  }
+  assert(!legacyHandoffJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(legacyHandoffJs), 'shared/legacy-handoff.js must contain zero unsafe DOM sinks, storage, or em-dashes');
 
-  for (const adminPath of ['darkmatter/index.html', 'cloud/admin/index.html', 'admin/index.html']) {
-    const html = await Deno.readTextFile(adminPath);
+  // Canonical /darkmatter/ indexable unified web app + noindex legacy admin aliases
+  const dmIndexHtml = await Deno.readTextFile('darkmatter/index.html');
+  assert(!dmIndexHtml.includes('noindex,nofollow'), 'darkmatter/index.html must be indexable (no noindex,nofollow)');
+  assert(dmIndexHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), 'darkmatter/index.html must declare canonical URL https://decapodlabs.ai/darkmatter/');
+
+  for (const legacyAdminPath of ['cloud/admin/index.html', 'admin/index.html']) {
+    const html = await Deno.readTextFile(legacyAdminPath);
+    assert(html.includes('<meta name="robots" content="noindex,nofollow">'), `${legacyAdminPath} must declare noindex,nofollow`);
+    assert(html.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), `${legacyAdminPath} must declare canonical URL https://decapodlabs.ai/darkmatter/`);
+  }
+
+  for (const appPath of ['darkmatter/index.html', 'cloud/admin/index.html', 'admin/index.html']) {
+    const html = await Deno.readTextFile(appPath);
     assert(
-      html.includes('tab-btn-darkmatter') &&
+      html.includes('id="dm-stage-host"') &&
+        html.includes('id="admin-darkmatter-mount"') &&
+        html.includes('id="admin-auth-gate" hidden') &&
+        html.includes('id="dm-onboarding-drawer" hidden') &&
+        html.includes('tab-btn-darkmatter') &&
         html.includes('tab-panel-darkmatter') &&
-        html.includes('admin-darkmatter-mount') &&
-        html.includes('admin-auth-signup-btn') &&
-        html.includes('/admin/darkmatter-ui.css?v=20261210-darkmatter-v44-superstructure') &&
-        html.includes('/admin/darkmatter-cloud-parity.js?v=20261210-darkmatter-v44-superstructure') &&
-        html.includes('/admin/darkmatter-ui.js?v=20261210-darkmatter-v44-superstructure'),
-      `${adminPath} must embed the fullscreen Darkmatter v4.4.0 observatory and versioned darkmatter-ui + parity assets`,
+        html.includes(`/darkmatter/morphogenesis/superstructure.css?v=${manifest.asset_release}`) &&
+        html.includes(`/admin/darkmatter-ui.css?v=${manifest.asset_release}`) &&
+        html.includes(`/admin/darkmatter-cloud-parity.js?v=${manifest.asset_release}`) &&
+        html.includes(`/admin/darkmatter-ui.js?v=${manifest.asset_release}`) &&
+        html.includes(`/admin/darkmatter-superstructure-adapter.js?v=${manifest.asset_release}`),
+      `${appPath} must mount persistent #dm-stage-host, hidden #admin-auth-gate, and versioned Darkmatter v4.5.0 Superstructure assets`,
     );
     assert(
       html.includes('admin-open-settings-btn') &&
+        html.includes('admin-settings-drawer') &&
         html.includes('admin-settings-view') &&
         html.includes('admin-back-to-darkmatter-btn') &&
         html.includes('tab-btn-preferences') &&
         html.includes('tab-btn-repositories') &&
         html.includes('tab-btn-billing') &&
         html.includes('tab-btn-settings'),
-      `${adminPath} must expose the consolidated Settings shell (Preferences, Repositories, Billing & Usage, Organization)`,
+      `${appPath} must expose the consolidated role-aware Settings slide-over drawer`,
     );
     assert(
       html.includes('admin-theme-toggle-btn') && html.includes('admin-theme-toggle-label'),
-      `${adminPath} must expose the Light/Dark appearance toggle`,
+      `${appPath} must expose the Light/Dark appearance toggle`,
     );
-    assert(html.includes('admin-expansion-modal') && html.includes('+ Add user') && html.includes('+ Add repository'), `${adminPath} must expose inline + Add user and + Add repository modal controls`);
-    assert(html.includes('No seats') && html.includes('admin-drop-repo-btn') && html.includes('Drop repository'), `${adminPath} must expose No seats status and Drop repository controls`);
+    assert(html.includes('admin-expansion-modal') && html.includes('+ Add user') && html.includes('+ Add repository'), `${appPath} must expose inline + Add user and + Add repository modal controls`);
+    assert(html.includes('No seats') && html.includes('admin-drop-repo-btn') && html.includes('Drop repository'), `${appPath} must expose No seats status and Drop repository controls`);
+    assert(html.includes('/trust/index.html') && html.includes('Trust &amp; Privacy'), `${appPath} must preserve /trust/index.html link`);
   }
 
+  // Darkmatter v4.5.0 single-source WebGL2 Cook-Torrance GGX PBR Superstructure contract checks
+  const webglEngineJs = await Deno.readTextFile('darkmatter/morphogenesis/webgl2_engine.js');
+  assert(webglEngineJs.includes('darkmatter.superstructure.webgl2.pbr.v1'), 'darkmatter/morphogenesis/webgl2_engine.js must export darkmatter.superstructure.webgl2.pbr.v1');
+  assert(webglEngineJs.includes('cook_torrance_ggx_pbr_superstructure'), 'darkmatter/morphogenesis/webgl2_engine.js must export cook_torrance_ggx_pbr_superstructure');
+
   const dmUiJs = await Deno.readTextFile('admin/darkmatter-ui.js');
-  assert(dmUiJs.includes("const VERSION = '4.4.0';"), 'admin/darkmatter-ui.js must ship Darkmatter v4.4.0');
-  assert(dmUiJs.includes("const PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1';"), 'admin/darkmatter-ui.js must export darkmatter.presentation.v1');
+  assert(dmUiJs.includes('4.5.0'), 'admin/darkmatter-ui.js must ship Darkmatter v4.5.0');
+  assert(dmUiJs.includes('darkmatter.presentation.v1'), 'admin/darkmatter-ui.js must export darkmatter.presentation.v1');
+  assert(dmUiJs.includes('darkmatter.superstructure.webgl2.pbr.v1') && dmUiJs.includes('cook_torrance_ggx_pbr_superstructure'), 'admin/darkmatter-ui.js must enforce the shared WebGL2 Cook-Torrance GGX PBR engine contract');
   assert(!dmUiJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmUiJs), 'admin/darkmatter-ui.js must contain zero unsafe DOM sinks, storage, or em-dashes');
+
+  const dmAdapterJs = await Deno.readTextFile('admin/darkmatter-superstructure-adapter.js');
+  assert(dmAdapterJs.includes("EXPECTED_SUPERSTRUCTURE_VERSION = '4.5.0'"), 'admin/darkmatter-superstructure-adapter.js must enforce Darkmatter v4.5.0');
+  assert(dmAdapterJs.includes('darkmatter.superstructure.host.v1'), 'admin/darkmatter-superstructure-adapter.js must export darkmatter.superstructure.host.v1');
+  assert(dmAdapterJs.includes('darkmatter.superstructure.webgl2.pbr.v1') && dmAdapterJs.includes('cook_torrance_ggx_pbr_superstructure'), 'admin/darkmatter-superstructure-adapter.js must enforce WebGL2 Cook-Torrance GGX PBR contract');
+  assert(!dmAdapterJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmAdapterJs), 'admin/darkmatter-superstructure-adapter.js must contain zero unsafe DOM sinks, storage, or em-dashes');
+
   const dmParityJs = await Deno.readTextFile('admin/darkmatter-cloud-parity.js');
-  assert(dmParityJs.includes("const VERSION = '4.4.0';"), 'admin/darkmatter-cloud-parity.js must ship Darkmatter v4.4.0');
   assert(dmParityJs.includes("const QUANTITATIVE_METRICS_SCHEMA_VERSION = 'darkmatter.quantitative_metrics.v1';"), 'admin/darkmatter-cloud-parity.js must export darkmatter.quantitative_metrics.v1');
   assert(!dmParityJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmParityJs), 'admin/darkmatter-cloud-parity.js must contain zero unsafe DOM sinks, storage, or em-dashes');
+
   const dmUiCss = await Deno.readTextFile('admin/darkmatter-ui.css');
   assert(!dmUiCss.includes('\u2014'), 'admin/darkmatter-ui.css must contain zero U+2014 em-dashes');
+
+  for (const morphFile of superManifest.allowlist) {
+    const rel = `darkmatter/morphogenesis/${morphFile}`;
+    const src = await Deno.readTextFile(rel);
+    assert(!src.includes('\u2014'), `${rel} must contain zero U+2014 em-dashes`);
+    if (morphFile.endsWith('.js')) {
+      assert(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(src), `${rel} must contain zero unsafe DOM sinks or browser storage`);
+    }
+  }
 
   const metricsHtml = await Deno.readTextFile('metrics/index.html');
   for (const view of ['overview', 'capacity', 'health', 'edge', 'database', 'tenant']) {
@@ -136,15 +220,10 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(adminJs.includes(symbol), `admin/admin.js must expose usage measurement freshness helper/field: ${symbol}`);
   }
   for (const symbol of ['normalizeCloudManifoldPayload', 'normalizeCloudManifoldPayloadPure', 'spec_citations', 'exported_contracts', 'fetchManifold', 'fetchManifoldLineage', 'repo-structural-projection']) {
-    assert(adminJs.includes(symbol), `admin/admin.js must wire Darkmatter v3.1 System Manifold projection helper/endpoint: ${symbol}`);
+    assert(adminJs.includes(symbol), `admin/admin.js must wire Darkmatter System Manifold projection helper/endpoint: ${symbol}`);
   }
 
-  const darkmatterJs = await Deno.readTextFile('admin/darkmatter-ui.js');
-  for (const symbol of ['System Manifold', 'renderManifoldLens', 'renderManifoldAssemblyView', 'fetchManifold', 'fetchManifoldLineage']) {
-    assert(darkmatterJs.includes(symbol), `admin/darkmatter-ui.js must expose Darkmatter v3.1 System Manifold symbol: ${symbol}`);
-  }
-
-  // Website #164: legacy route alias parity, referrer/no-store hygiene, and customer transition continuity (#442/#477)
+  // Website #164 & #131: legacy route alias parity, referrer/no-store hygiene, and customer transition continuity (#442/#477)
   assert(
     manifest.files['cloud/index.html'] === manifest.files['pricing.html'] &&
       manifest.files['cloud/index.html'] === manifest.files['pricing/index.html'],
@@ -154,7 +233,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     manifest.files['cloud/admin/index.html'] === manifest.files['admin/index.html'],
     'legacy /admin/ alias must match /cloud/admin/ byte-for-byte without redirect loops',
   );
-  for (const cloudHtml of ['cloud/index.html', 'pricing.html', 'pricing/index.html', 'signup/index.html', 'cloud/admin/index.html', 'admin/index.html']) {
+  for (const cloudHtml of ['darkmatter/index.html', 'cloud/index.html', 'pricing.html', 'pricing/index.html', 'signup/index.html', 'cloud/admin/index.html', 'admin/index.html']) {
     const html = await Deno.readTextFile(cloudHtml);
     assert(html.includes('<meta name="referrer" content="no-referrer">'), `${cloudHtml} must enforce no-referrer metadata`);
   }
@@ -179,6 +258,18 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   );
   for (const [label, src] of [['cloud-flow.js', cloudFlowJs], ['signup/signup.js', signupJs], ['admin/admin.js', adminJs]] as const) {
     assert(src.includes('no-store'), `${label} must enforce cache: no-store on control-plane requests`);
+  }
+
+  // First-party public site CTA unification (#164 & #131) while preserving Decapod Local #quickstart
+  const indexHtml = await Deno.readTextFile('index.html');
+  assert(indexHtml.includes('FREE FOREVER · ZERO SIGNUP') && indexHtml.includes('href="#quickstart"'), 'index.html must preserve Decapod Local account-free #quickstart flow');
+  assert(indexHtml.includes('href="https://decapodlabs.ai/darkmatter/">Open Darkmatter →</a>'), 'index.html Cloud card must link directly to https://decapodlabs.ai/darkmatter/');
+  assert(!indexHtml.includes('https://decapodlabs.ai/pricing') && !indexHtml.includes('https://decapodlabs.ai/cloud/'), 'index.html must retire legacy /pricing and /cloud/ CTAs');
+
+  for (const sitePage of ['products.html', 'decapod.html', 'clack/index.html', 'tbop.html', 'tecr.html', 'teea.html', 'trwa.html', 'trust/index.html', 'offerings.html', 'sitemap.xml', 'llms.txt']) {
+    const content = await Deno.readTextFile(sitePage);
+    assert(!content.includes('https://decapodlabs.ai/pricing') && !content.includes('https://decapodlabs.ai/cloud/'), `${sitePage} must point to canonical https://decapodlabs.ai/darkmatter/ rather than legacy /pricing or /cloud/`);
+    assert(content.includes('https://decapodlabs.ai/darkmatter/'), `${sitePage} must reference canonical https://decapodlabs.ai/darkmatter/`);
   }
 
   for (const removedInternalPath of [
@@ -317,4 +408,58 @@ Deno.test('The homepage Thesis link opens four responsive founder essays in orde
   assert(/@media\s*\(max-width:\s*640px\)\s*\{[^}]*\.research-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(css), 'single column on narrow screens');
   assert(/window\.location\.hash === "#thesis"\) window\.location\.replace\("\/decapod\.html#thesis"\)/.test(home), 'legacy homepage fragment reaches the product section');
   assert(product.includes('id="accountable-agentic-execution"'), 'the peer research paper remains available');
+});
+
+Deno.test('Decapod page explains cross-task evolving context with verified CLI/RPC boundaries (#132)', async () => {
+  const [product, css, llms] = await Promise.all(
+    ['decapod.html', 'styles.css', 'llms.txt'].map((path) => Deno.readTextFile(path)),
+  );
+  const section = product.match(/<section\b[^>]*\bid="evolving-context"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert(section, 'decapod.html has an #evolving-context section');
+  assert(product.includes('href="#evolving-context"'), 'decapod.html jump nav links to #evolving-context');
+
+  // Verified Decapod v0.183.0 CLI/RPC commands and 3-agent supersession walkthrough
+  for (const snippet of [
+    'decapod data knowledge add',
+    '--on-conflict supersede --supersedes K_RETRY_CEILING_V1',
+    'decapod data knowledge search --query "retry"',
+    'decapod data knowledge show --id K_RETRY_CEILING_V1',
+    'decapod infer orientation',
+    'decapod observe context-provenance --format json',
+    'decapod decide',
+    'decapod obligation',
+    'decapod validate',
+    'Agent A',
+    'Agent B',
+    'Agent C',
+    'docs/datastore-v2/logical_contract_v1.json',
+    'sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a',
+    'dactyl-db v0.26.0',
+  ]) {
+    assert(section!.includes(snippet), `#evolving-context must include verified snippet: ${snippet}`);
+  }
+
+  // Honest qualification badges and four visitor comprehension boundaries
+  for (const marker of [
+    'is-local-verified">local verified',
+    'is-not-demonstrated">not demonstrated',
+    'is-planned">planned',
+    'What is shared across tasks',
+    'What stays strictly isolated',
+    'What happens on contradiction',
+    'Why a graph relationship is not proof',
+    'Sole agent entrypoint:',
+  ]) {
+    assert(section!.includes(marker), `#evolving-context must include boundary marker: ${marker}`);
+  }
+
+  // Negative controls: no false hosted-verified claim, no raw SQL usage recipe, no private endpoint leakage
+  assert(!/hosted verified/i.test(section!), '#evolving-context must not falsely assert hosted verified Cloud context parity');
+  assert(!/\bsqlite3\s+|SELECT\s+\*\s+FROM\b/i.test(section!), '#evolving-context must not publish raw SQLite/SQL usage recipes');
+  assert(!/\bpropodus\b/i.test(section!), '#evolving-context must keep private hosted implementation names out of public copy');
+
+  // Responsive layout rules and llms.txt index
+  assert(/\.context-flow-diagram\s*\{/.test(css) && /\.context-qa-grid\s*\{/.test(css), 'styles.css defines evolving context layout rules');
+  assert(/@media\s*\(max-width:\s*820px\)[\s\S]*\.context-flow-diagram\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(css), 'evolving context flow stacks cleanly on mobile');
+  assert(llms.includes('https://decapodlabs.ai/decapod.html#evolving-context'), 'llms.txt indexes #evolving-context');
 });

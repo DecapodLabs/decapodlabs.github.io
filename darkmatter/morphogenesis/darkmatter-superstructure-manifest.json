@@ -1,0 +1,85 @@
+{
+  "schema_version": "darkmatter.shared_frontend.manifest.v1",
+  "darkmatter_version": "4.5.0",
+  "source_commit": "e2e027aea6a1391a5538ddd5fe5e913b5f782643",
+  "engine_contract": {
+    "schema_version": "darkmatter.superstructure.engine.v1",
+    "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
+    "renderer_family": "cook_torrance_ggx_pbr_superstructure",
+    "min_version": "4.4.0",
+    "capabilities": [
+      "cook_torrance_ggx_pbr",
+      "wendland_c2_topography",
+      "focal_aperture",
+      "colocated_governance",
+      "spatial_reasoning_algebra",
+      "architectural_spacetime",
+      "durable_investigations",
+      "persistent_single_canvas",
+      "design_space_pareto_prism",
+      "structural_sensitivity_lens",
+      "counterfactual_sandbox",
+      "analytical_program_dag",
+      "dual_scissor_split_comparator"
+    ]
+  },
+  "allowlist": [
+    "topology_layout.js",
+    "spatial_query.js",
+    "reasoning_algebra.js",
+    "reasoning_program.js",
+    "design_space.js",
+    "split_comparator.js",
+    "morphogenesis.js",
+    "webgl2_engine.js",
+    "superstructure_controller.js",
+    "preview_adapter.js",
+    "superstructure.css"
+  ],
+  "files": {
+    "topology_layout.js": {
+      "sha256": "a264bdf48f38a9cff515fb909f43b753f76df3a67d39f4696ffdd262aa863d9e",
+      "bytes": 85783
+    },
+    "spatial_query.js": {
+      "sha256": "a07fbaf8059c3118fc88ba7df8eda7356d1d2fa17fb340102425b218dc89c887",
+      "bytes": 20537
+    },
+    "reasoning_algebra.js": {
+      "sha256": "eb0b4df616056eb200c247bf537a7af8e45665a2dcf3e5c767217393e1234f50",
+      "bytes": 59130
+    },
+    "reasoning_program.js": {
+      "sha256": "599cea4cb6d51e2f74743394e799a0ceb1cc5e7a7e81663d2023145c59001d73",
+      "bytes": 29150
+    },
+    "design_space.js": {
+      "sha256": "44273b4c8b164016784022b2d1704eb749c95c698cc9a138a13273e34988e925",
+      "bytes": 97097
+    },
+    "split_comparator.js": {
+      "sha256": "069e0123c2a8f4289b131bca9101b3fa40aaf8946f9593144289732a516b0d1b",
+      "bytes": 6202
+    },
+    "morphogenesis.js": {
+      "sha256": "35d94869ed676fbc85759d8e694c6d881057a1acec0181a79635ea63bea7b0ad",
+      "bytes": 54036
+    },
+    "webgl2_engine.js": {
+      "sha256": "a1e4dc7bd108759a47a4c683580eef691cc61ea0875383b2d23d230b5af1e1fc",
+      "bytes": 527202
+    },
+    "superstructure_controller.js": {
+      "sha256": "6f073be5462db48981fdf714bcd3730f2257932a913eb8fc3bac16171f694fb6",
+      "bytes": 246122
+    },
+    "preview_adapter.js": {
+      "sha256": "b18959d10dd2958fd04ab224c2a721a834eb6b8a8806c8eeae3567e517350f06",
+      "bytes": 31587
+    },
+    "superstructure.css": {
+      "sha256": "d6d68317aa8ba89b00ee557313457b5abb9e9b445ae5f2ac31b1c02c4d4b51e5",
+      "bytes": 48908
+    }
+  }
+}

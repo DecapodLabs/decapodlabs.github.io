@@ -7,7 +7,7 @@
   const flow = typeof DecapodCloudFlow !== "undefined" ? DecapodCloudFlow : null;
   if (!cloudBtn) return;
 
-  const PRICING_ASSET_RELEASE = "20261210-darkmatter-v44-superstructure";
+  const PRICING_ASSET_RELEASE = "20261211-darkmatter-v450-superstructure";
   const PRICING_META_KEY = "decapod:pricing-meta";
   const ALLOWLISTED_RECOVERY_ERRORS = Object.freeze([
     "stale_quote",

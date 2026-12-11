@@ -75,7 +75,12 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b91eacc16b3f13c4df508c00f8a7b583ec646763a6004f954646e22f664b691`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (3 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (6 files)
+- Repository signal fingerprint: `d0bb412b0ca7ce0fb856794d526f6a528e9141a04ed8a9eb199972bc0e297ea8`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
+
+## Canonical /darkmatter/ static Pages publication (#164, #131)
+
+- Static GitHub Pages serves `https://decapodlabs.ai/darkmatter/` as the primary Cloud application entrypoint while retaining `/cloud/`, `/pricing`, `/pricing/`, `/signup/`, `/admin/`, and `/cloud/admin/` as `noindex,nofollow` compatibility routes pointing `rel="canonical"` to `https://decapodlabs.ai/darkmatter/`.
+- All 39 portal files and `cloud-app-manifest.json` (`asset_release: 20261211-darkmatter-v450-superstructure`, `source_revision: 9c9d9ce945260aad3da8d06b2821e20007a1082a`, `source_clean: true`) are copied byte-for-byte verbatim from clean upstream builds with per-file SHA-256 verification and confirmed live after GitHub Pages deployment succeeds.
