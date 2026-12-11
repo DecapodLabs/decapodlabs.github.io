@@ -188,8 +188,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (3 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (7 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -220,3 +220,8 @@ Public assurance sections on `/trust/`, `/decapod.html#security-assurance`, and 
 - The new static pages (`products.html`, `decapod.html`, `docs/index.html`) and updated redirects introduce zero third-party scripts, analytics, pixels, or external egress; `decapod.html` uses only first-party `/main.js` and an inline clipboard helper identical to the former `proof.html`.
 - All 19 signed Cloud web bundle files pinned in `cloud-app-manifest.json` (`propodus@1989baf4`, `20261203-billing-live`) remain byte-unchanged and verified by `tests/publication_provenance_test.ts`.
 - `scripts/check-launch.ts` retains identical cryptographic witness, negative-control, and media verification on `decapod.html` without weakening any check; `.decapod/config.toml` updates only `[proof.required_profile].reviewed_sources_digest` while keeping `reviewed_commands_digest` unchanged.
+
+## Canonical /darkmatter/ handoff & Superstructure asset security (#164, #131)
+
+- `shared/legacy-handoff.js` filters incoming query parameters through a strict allowlist (`ALLOWED_QUERY_PARAMS`), preserves only validated `invitation_secret` fragments, and strips hostile OAuth token fragments (`access_token`, `refresh_token`, `provider_token`) before redirecting legacy `/cloud/`, `/pricing`, `/pricing/`, and `/signup/` routes to `/darkmatter/`.
+- All 36 manifested bundle assets (including `admin/darkmatter-superstructure-adapter.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-cloud-parity.js`, `shared/legacy-handoff.js`, and all 8 `darkmatter/morphogenesis/*` modules) contain zero unsafe DOM sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`), zero `localStorage` or `serviceWorker` usage, zero third-party scripts or CDNs, zero U+2014 em-dashes, and pass the commercial confidentiality and private renderer source-locator gates in `tests/publication_provenance_test.ts`.
