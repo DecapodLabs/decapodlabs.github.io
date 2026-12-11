@@ -52,8 +52,38 @@ import {
   undoExpr,
   validateReasoningExpr,
 } from './reasoning_algebra.js';
+import {
+  DEFAULT_OBJECTIVES,
+  OBJECTIVE_REGISTRY,
+  PARETO_GUARDRAIL_TEXT,
+  PARETO_NON_OPTIMALITY_STATEMENT,
+  SENSITIVITY_SIGMA_DEFAULT,
+  buildDesignSpaceAmnionBrief,
+  compareAlternatives,
+  computeSensitivityOverlayFromSpectrum,
+  computeTemporalDesignSpaceDrift,
+  evaluateLocalCounterfactual,
+  evaluateLocalCrossRepoFusion,
+  evaluateLocalDesignSpace,
+  evaluateLocalSensitivitySpectrum,
+  evaluateLocalSurgicalTopology,
+} from './design_space.js';
+import {
+  COUNTERFACTUAL_BANNER_TEXT,
+  buildArticulationFulcrumProgram,
+  buildDesignSpaceEvalProgram,
+  buildMFASCounterfactualProgram,
+  evaluateLocalReasoningProgram,
+  validateReasoningProgram,
+} from './reasoning_program.js';
+import {
+  SPLIT_DEFAULT_RATIO,
+  SPLIT_MODES,
+  SplitLensController,
+  getSplitPaneContracts,
+} from './split_comparator.js';
 
-export { SUPERSTRUCTURE_VERSION, SUPERSTRUCTURE_ENGINE_CONTRACT };
+export { SUPERSTRUCTURE_VERSION, SUPERSTRUCTURE_ENGINE_CONTRACT, PARETO_NON_OPTIMALITY_STATEMENT };
 
 export const SUPERSTRUCTURE_HOST_CONTRACT_VERSION = 'darkmatter.superstructure.host.v1';
 
@@ -145,8 +175,8 @@ export function validateSuperstructureConformance(candidate = {}) {
       errors.push('manifest engine_contract missing or mismatched');
     }
     const filesObj = m.files && typeof m.files === 'object' ? m.files : null;
-    if (!filesObj || Object.keys(filesObj).length !== 8) {
-      errors.push('manifest must declare exactly the 8 allowlisted shared frontend files');
+    if (!filesObj || Object.keys(filesObj).length !== 11) {
+      errors.push('manifest must declare exactly the 11 allowlisted shared frontend files');
     }
     if (candidate.expectedDigests && filesObj) {
       for (const [name, expectedSha] of Object.entries(candidate.expectedDigests)) {
@@ -668,6 +698,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     ['brandes_bottleneck', 'Bottlenecks'],
     ['martin_instability', 'Instability'],
     ['four_reality', '4-Reality'],
+    ['structural_sensitivity', 'Structural Sensitivity'],
   ]) {
     const o = el('option', '', lbl);
     o.value = val;
@@ -752,10 +783,31 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   sec3.appendChild(voxelMeasureRow);
   appMenuPopover.appendChild(sec3);
 
-  // Section 4: Saved Investigations
-  const sec4 = el('div', 'dm-menu-section');
-  sec4.appendChild(el('div', 'dm-inst-section-lbl', 'Saved Investigations'));
-  const invRow = el('div', 'dm-inst-row');
+  // Section 4: Computational Design Space (v4.5 Frontier) & Saved Investigations
+  const sec4 = el('div', 'dm-menu-section dm-menu-section--frontier');
+  sec4.id = 'dm-menu-design-space-section';
+  sec4.appendChild(el('div', 'dm-inst-section-lbl', 'Computational Design Space'));
+
+  const frontierPrimaryRow = el('div', 'dm-inst-row');
+  const menuFrontierDesignSpaceBtn = el('button', 'dm-inst-btn dm-frontier-primary-btn', 'Design-Space Pareto Prism');
+  menuFrontierDesignSpaceBtn.type = 'button';
+  menuFrontierDesignSpaceBtn.id = 'dm-menu-frontier-design-space';
+  frontierPrimaryRow.appendChild(menuFrontierDesignSpaceBtn);
+  sec4.appendChild(frontierPrimaryRow);
+
+  const frontierGrid = el('div', 'dm-frontier-menu-grid');
+  const menuFrontierProgramBtn = el('button', 'dm-inst-btn', 'Analytical Program (DAG)');
+  menuFrontierProgramBtn.type = 'button';
+  menuFrontierProgramBtn.id = 'dm-menu-frontier-program';
+  const menuFrontierCounterfactualBtn = el('button', 'dm-inst-btn', 'Counterfactual Sandbox');
+  menuFrontierCounterfactualBtn.type = 'button';
+  menuFrontierCounterfactualBtn.id = 'dm-menu-frontier-counterfactual';
+  const menuFrontierFusionBtn = el('button', 'dm-inst-btn', 'Cross-Repo Fusion');
+  menuFrontierFusionBtn.type = 'button';
+  menuFrontierFusionBtn.id = 'dm-menu-frontier-fusion';
+  const menuFrontierSplitBtn = el('button', 'dm-inst-btn', 'A/B Split Comparator');
+  menuFrontierSplitBtn.type = 'button';
+  menuFrontierSplitBtn.id = 'dm-menu-frontier-split';
   const menuSavedBtn = el('button', 'dm-inst-btn', 'Saved Investigations');
   menuSavedBtn.type = 'button';
   menuSavedBtn.id = 'dm-menu-saved-btn';
@@ -765,9 +817,17 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   const reentryPostureTag = el('span', 'dm-tag', 'Quiet');
   reentryPostureTag.id = 'dm-reentry-badge';
   menuReentryBtn.appendChild(reentryPostureTag);
-  invRow.appendChild(menuSavedBtn);
-  invRow.appendChild(menuReentryBtn);
-  sec4.appendChild(invRow);
+  for (const b of [
+    menuFrontierProgramBtn,
+    menuFrontierCounterfactualBtn,
+    menuFrontierFusionBtn,
+    menuFrontierSplitBtn,
+    menuSavedBtn,
+    menuReentryBtn,
+  ]) {
+    frontierGrid.appendChild(b);
+  }
+  sec4.appendChild(frontierGrid);
 
   const coverageRow = el('div', 'dm-inst-row');
   const coveragePill = el('button', 'dm-inst-link');
@@ -1239,6 +1299,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   drawerTabs.setAttribute('role', 'tablist');
   const drawerTabBtns = [
     ['inspect', 'Inspect'],
+    ['frontier', 'Design Space'],
     ['reentry', 'Re-entry Δ'],
     ['amnion', 'Amnion'],
   ].map(([id, lbl]) => {
@@ -1253,10 +1314,12 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   drawerHead.appendChild(drawerTabs);
   drawerHead.appendChild(drawerClose);
   const paneInspect = el('div', 'dm-drawer-pane'); paneInspect.id = 'dm-drawer-inspect';
+  const paneFrontier = el('div', 'dm-drawer-pane dm-drawer-frontier'); paneFrontier.id = 'dm-drawer-frontier'; paneFrontier.hidden = true;
   const paneReentry = el('div', 'dm-drawer-pane'); paneReentry.id = 'dm-drawer-reentry'; paneReentry.hidden = true;
   const paneAmnion = el('div', 'dm-drawer-pane dm-drawer-amnion'); paneAmnion.id = 'dm-drawer-amnion'; paneAmnion.hidden = true;
   drawerEl.appendChild(drawerHead);
   drawerEl.appendChild(paneInspect);
+  drawerEl.appendChild(paneFrontier);
   drawerEl.appendChild(paneReentry);
   drawerEl.appendChild(paneAmnion);
   stageEl.appendChild(drawerEl);
@@ -1413,6 +1476,31 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     reasoningHistory: createReasoningHistory(null),
     reasoningResult: null,
     reasoningLoading: false,
+    frontier: {
+      activeView: 'pareto',
+      loading: false,
+      error: '',
+      focusModule: '',
+      selectedObjectives: [...DEFAULT_OBJECTIVES],
+      designSpace: null,
+      focusedCandidateIds: [],
+      sensitivity: null,
+      sensitivityLensOn: false,
+      temporalDrift: null,
+      temporalFromRev: '',
+      temporalToRev: 'HEAD',
+      surgical: null,
+      counterfactual: null,
+      counterfactualDraftEdges: [],
+      counterfactualDraftModules: [],
+      programAst: null,
+      programResult: null,
+      savedPrograms: [],
+      fusion: null,
+      splitController: new SplitLensController(),
+      splitMode: SPLIT_MODES.OFF,
+      splitRatio: SPLIT_DEFAULT_RATIO,
+    },
     reasoningError: '',
     reasoningRibbonVisible: false,
     reasoningPendingOp: '',
@@ -1646,7 +1734,11 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       ? 'Units: C_B^dir [0..1]'
       : (app.analyticalField === 'martin_instability'
         ? 'Units: I = Ce/(Ca+Ce) [0..1]'
-        : (app.analyticalField === 'four_reality' ? 'Units: 6-state epistemic proof' : 'Units: log2(bytes)'));
+        : (app.analyticalField === 'four_reality'
+          ? 'Units: 6-state epistemic proof'
+          : (app.analyticalField === 'structural_sensitivity'
+            ? `Units: Wendland C^2 sensitivity (sigma=${SENSITIVITY_SIGMA_DEFAULT})`
+            : 'Units: log2(bytes)')));
     analyticalUnitsEl.textContent = `${fieldUnit} · ${app.metricsStratum}`;
 
     for (const b of sliceButtons) {
@@ -1720,7 +1812,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   function openDrawer(tab = 'inspect') {
     if (!app.drawerOpen) app.drawerReturnFocusEl = doc.activeElement;
     app.drawerOpen = true;
-    app.drawerTab = ['inspect', 'reentry', 'amnion'].includes(tab) ? tab : 'inspect';
+    app.drawerTab = ['inspect', 'frontier', 'reentry', 'amnion'].includes(tab) ? tab : 'inspect';
     drawerEl.hidden = false;
     syncDrawerTabs();
     syncControlsUI();
@@ -1749,6 +1841,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     }
     paneInspect.hidden = app.drawerTab !== 'inspect';
+    paneFrontier.hidden = app.drawerTab !== 'frontier';
     paneReentry.hidden = app.drawerTab !== 'reentry';
     paneAmnion.hidden = app.drawerTab !== 'amnion';
   }
@@ -1879,40 +1972,67 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     meta.appendChild(el('span', 'dm-tag', entity.fields?.layer || entity.key?.kind || 'record'));
     const pCat = proofCategory(entity);
     const pCls = pCat === 'verified' ? 'dm-tag--ok' : (pCat === 'error' ? 'dm-tag--err' : (pCat === 'stale' ? 'dm-tag--warn' : ''));
-    meta.appendChild(el('span', `dm-tag ${pCls}`.trim(), proofLabel(entity)));
+    const modMetric = (app.quantitativeMetrics?.modules || []).find((m) => (
+      m.canonical_id === entity.canonical_id || m.id === entity.key?.id || m.module_id === entity.key?.id
+    ));
+    const canonicalFourReality = modMetric?.four_reality_state
+      || entity.fields?.four_reality_state
+      || (pCat === 'verified' ? 'verified_current' : (pCat === 'error' ? 'contradicted' : (pCat === 'stale' ? 'drifted' : 'observed_unproven')));
+    const frLabel = formatFourRealityName(canonicalFourReality) || proofLabel(entity);
+    const frBadge = el('span', `dm-tag ${pCls}`.trim(), frLabel);
+    frBadge.setAttribute('data-four-reality', canonicalFourReality);
+    meta.appendChild(frBadge);
     objectPopover.appendChild(meta);
 
     const deg = app.degreeMap.get(entity.canonical_id) || 0;
+    const linkWord = deg === 1 ? 'link' : 'links';
+    const fileCount = Number(entity.fields?.file_count || 0);
+    const fileWord = fileCount === 1 ? 'file' : 'files';
     const metricsLine = entity.fields?.source_bytes
-      ? `${entity.fields.file_count || 0} files · ${formatBytes(entity.fields.source_bytes)} · ${deg} links`
-      : `${entity.subtitle || entity.provenance?.source_location || ''} · ${deg} links`;
+      ? `${fileCount} ${fileWord} · ${formatBytes(entity.fields.source_bytes)} · ${deg} ${linkWord}`
+      : `${entity.subtitle || entity.provenance?.source_location || ''} · ${deg} ${linkWord}`;
     objectPopover.appendChild(el('div', 'dm-obj-metrics dm-mono', metricsLine));
 
+    const modId = String(entity.key?.id || entity.id || entity.label || '');
     const actions = el('div', 'dm-obj-actions');
-    const makeAction = (label, primary, handler) => {
+    const makeAction = (label, primary, handler, dataAct = '') => {
       const b = el('button', primary ? 'dm-tiny-btn dm-rr-interpret-btn' : 'dm-tiny-btn', label);
       b.type = 'button';
+      if (dataAct) b.dataset.popoverAction = dataAct;
       b.addEventListener('click', handler);
       actions.appendChild(b);
     };
+    makeAction('Explore Perturbation →', true, () => {
+      hideObjectPopover();
+      openFrontierView('pareto', { focusModule: modId, autoRun: true });
+    }, 'explore_perturbation');
+    makeAction('Run Counterfactual', false, () => {
+      hideObjectPopover();
+      openFrontierView('counterfactual', { focusModule: modId, autoRun: true });
+    }, 'run_counterfactual');
+    makeAction('Trace Cut-Set', false, () => {
+      hideObjectPopover();
+      runSurgicalCutSet({ focusModule: modId, openDrawerView: true });
+    }, 'trace_cut_set');
+    makeAction('Ask Amnion', true, () => {
+      syncAmnionFrontierContext(entity);
+      openDrawer('amnion');
+    }, 'ask_amnion');
+    makeAction('Inspect', false, () => {
+      openDrawer('inspect');
+    }, 'inspect');
     makeAction('Focus (F)', false, () => {
       if (app.gpuEngine?.supported) app.gpuEngine.focusOnCanonicalId(entity.canonical_id);
       requestDraw();
-    });
+    }, 'focus');
     makeAction(app.viewerState.isolatedCanonicalID === entity.canonical_id ? 'Unisolate' : 'Isolate', false, () => {
       app.viewerState.isolatedCanonicalID = app.viewerState.isolatedCanonicalID === entity.canonical_id ? null : entity.canonical_id;
       syncGpuSceneState();
       showObjectPopover(entity, app.objectPopoverAnchor);
-    });
-    makeAction('Inspect', true, () => {
-      openDrawer('inspect');
-    });
-    makeAction('Ask Amnion', true, () => {
-      openDrawer('amnion');
-    });
+    }, 'isolate');
     makeAction('+ Reason', false, () => {
       composeOperandIntoReasoning(createAtom('entity', { ids: [entity.canonical_id] }), app.reasoningPendingOp || 'union');
-    });
+    }, 'reason');
     if (entity.key?.kind === 'source_component' || app.perspective === 'governance') {
       makeAction('History (H)', false, () => {
         if (app.perspective === 'governance') {
@@ -1920,12 +2040,12 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         } else {
           openSpacetimeForComponent(entity.key.id, { canonicalId: entity.canonical_id, openInspector: true });
         }
-      });
+      }, 'history');
     }
     objectPopover.appendChild(actions);
 
-    const popW = 280;
-    const popH = 162;
+    const popW = 312;
+    const popH = 196;
     const rightMargin = app.drawerOpen ? 404 : 16;
     const left = Math.max(14, Math.min(app.viewport.w - rightMargin - popW, Math.round(pos.x + 18)));
     const top = Math.max(60, Math.min(app.viewport.h - popH - 18, Math.round(pos.y - 36)));
@@ -3011,6 +3131,16 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   }
 
   async function applyAnalyticalField(fieldId) {
+    if (fieldId === 'structural_sensitivity') {
+      await toggleSensitivityLens(true);
+      return;
+    }
+    if (app.frontier.sensitivityLensOn) {
+      app.frontier.sensitivityLensOn = false;
+      if (app.gpuEngine && typeof app.gpuEngine.setSensitivityField === 'function') {
+        app.gpuEngine.setSensitivityField(null);
+      }
+    }
     app.analyticalField = ANALYTICAL_FIELD_MAP[fieldId] ? fieldId : 'committed_bytes';
     if (app.gpuEngine && typeof app.gpuEngine.setQuantitativeMetrics === 'function') {
       app.gpuEngine.setQuantitativeMetrics(app.quantitativeMetrics, app.analyticalField, app.metricsStratum);
@@ -3223,6 +3353,14 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       });
 
       app.amnionCtxBar.appendChild(el('div', 'dm-inst-section-lbl', `Spatial Context · ${obsCtx.subjectLabel || app.scene?.source?.repository_name || 'Specimen'}`));
+      const frontierCtx = buildFrontierAmnionContextPayload(ent);
+      if (frontierCtx.hypothetical_boundary) {
+        const fChip = el('div', 'dm-frontier-amnion-chip');
+        fChip.setAttribute('data-amnion-frontier-context', 'true');
+        fChip.appendChild(el('span', 'dm-hypothetical-badge', 'HYPOTHETICAL'));
+        fChip.appendChild(el('span', 'dm-mono', frontierCtx.summary));
+        app.amnionCtxBar.appendChild(fChip);
+      }
       const qRow = el('div', 'dm-obj-actions dm-amnion-ctx-actions');
       for (const q of SPATIAL_QUESTIONS.slice(0, 4)) {
         const b = el('button', 'dm-tiny-btn dm-amnion-ctx-chip' + (app.spatialQueryActiveId === q.id ? ' is-active' : ''), q.chip || q.id);
@@ -3268,14 +3406,18 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       submitBtn.type = 'button';
       submitBtn.style.marginTop = '6px';
       submitBtn.addEventListener('click', () => {
+        const fCtx = buildFrontierAmnionContextPayload(ent);
+        const scopedObj = app.intentDraftObjective || (fCtx.hypothetical_boundary ? fCtx.suggested_intent : '');
         app.intentLastPacket = buildScopedGovernedIntent({
           repository: app.scene?.source?.repository_name || app.selectedRepoId || 'default',
           repoScope: app.scene?.source?.repo_scope || app.selectedRepoId || 'default',
           revisionSha: app.codebaseMesh?.revision?.sha || 'HEAD',
           subjectRef: ent ? createSubjectRef(app.scene, ent) : null,
-          objective: app.intentDraftObjective,
+          objective: scopedObj,
           runtimeCapabilities: computeRuntimeCapabilities(),
         });
+        app.intentLastPacket.frontier_context = fCtx;
+        syncAmnionFrontierContext(ent);
         app.amnionCtxReplyText = app.intentLastPacket.summary_text || 'Scoped packet prepared (proposal-only).';
         renderAmnionContextBar();
       });
@@ -3335,9 +3477,891 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     }
   }
 
+  // --- v4.5 Computational Design Space & Frontier Engine (Desktop + Cloud Parity) ---
+  function getDesignSpaceCandidateId(cand) {
+    return String(cand?.id || cand?.candidate_id || '');
+  }
+
+  function getDesignSpaceCandidateMetrics(cand) {
+    const m = cand?.metrics || cand?.objective_vector || {};
+    const obj = cand?.objectives || {};
+    const scc = m.after_scc_nodes ?? obj.dependency_cycles?.after_scc_nodes ?? null;
+    const sdp = m.after_sdp_violations ?? obj.interface_stability?.after_sdp_violations ?? null;
+    const hhiRaw = m.after_hhi_in ?? obj.structural_concentration?.after_hhi_in ?? null;
+    const hhiFmt = (hhiRaw !== null && hhiRaw !== undefined && Number.isFinite(Number(hhiRaw)))
+      ? Number(hhiRaw).toFixed(3)
+      : '-';
+    const scope = m.affected_modules_count ?? obj.governed_work_scope?.affected_modules_count ?? null;
+    return {
+      after_scc_nodes: scc,
+      after_sdp_violations: sdp,
+      after_hhi_in: hhiRaw,
+      after_hhi_in_formatted: hhiFmt,
+      affected_modules_count: scope,
+    };
+  }
+
+  function buildFrontierAmnionContextPayload(entity = null) {
+    const f = app.frontier;
+    const focusedIds = f.focusedCandidateIds || [];
+    const ds = f.designSpace;
+    const focusedCand = ds?.candidates?.find((c) => focusedIds.includes(getDesignSpaceCandidateId(c)))
+      || ds?.candidates?.find((c) => c.pareto_rank === 1)
+      || null;
+    const focusedCandId = getDesignSpaceCandidateId(focusedCand);
+    const hasHypothetical = Boolean(
+      ds || f.counterfactual || f.sensitivityLensOn || f.programResult?.hypothetical_derived || f.temporalDrift
+    );
+    const parts = [];
+    if (ds) parts.push(`Pareto Rank-1: ${ds.pareto_rank_1_count ?? (ds.candidates || []).filter((c) => c.pareto_rank === 1).length}`);
+    if (focusedCand) parts.push(`Candidate: ${focusedCand.label || focusedCandId}`);
+    if (f.counterfactual) parts.push(`Counterfactual cuts: ${(f.counterfactual.removed_edges || []).length}`);
+    if (f.programAst) parts.push(`DAG: ${f.programAst.title || 'Analytical Program'}`);
+    if (f.sensitivityLensOn) parts.push('Sensitivity Lens active');
+
+    const brief = ds ? buildDesignSpaceAmnionBrief(ds, focusedCandId ? [focusedCandId] : []) : null;
+    return {
+      schema_version: 'darkmatter.frontier_amnion_context.v1',
+      entity_kind: entity?.key?.kind || (hasHypothetical ? 'hypothetical_investigation' : 'repository'),
+      entity_id: entity?.key?.id || entity?.canonical_id || app.selectedRepoId || 'default',
+      label: entity?.label || focusedCand?.label || f.programAst?.title || app.selectedRepoId || 'Specimen',
+      repo_id: app.selectedRepoId || 'default',
+      accepted_rev: app.codebaseMesh?.revision?.sha || app.codebaseRev || 'HEAD',
+      hypothetical_boundary: hasHypothetical,
+      mutates_repository: false,
+      proves_runtime_behavior: false,
+      non_optimality_disclosure: PARETO_NON_OPTIMALITY_STATEMENT,
+      program_ast: f.programAst || null,
+      counterfactual_assumptions: f.counterfactual ? {
+        removed_edges: f.counterfactual.removed_edges || [],
+        removed_modules: f.counterfactual.removed_modules || [],
+        deltas: f.counterfactual.deltas || null,
+      } : null,
+      pareto_candidate: focusedCand ? {
+        id: focusedCandId,
+        label: focusedCand.label || focusedCandId,
+        pareto_rank: focusedCand.pareto_rank,
+        selected_objectives: ds?.selected_objectives || f.selectedObjectives,
+        metrics: getDesignSpaceCandidateMetrics(focusedCand),
+      } : null,
+      summary: parts.join(' · ') || 'Observed architecture context',
+      suggested_intent: brief?.suggested_intent || (focusedCand
+        ? `Evaluate fresh governed change candidate inspired by hypothetical ${focusedCand.label || focusedCandId}`
+        : 'Investigate observed structural tradeoffs and propose a scoped governed change'),
+    };
+  }
+
+  function syncAmnionFrontierContext(entity = null) {
+    const ent = entity || (app.viewerState.selectedCanonicalID ? app.entityByID.get(app.viewerState.selectedCanonicalID) : null);
+    const payload = buildFrontierAmnionContextPayload(ent);
+    if (app.amnionPanel && typeof app.amnionPanel.setSelectionContext === 'function') {
+      try {
+        app.amnionPanel.setSelectionContext(payload);
+      } catch (_) {}
+    }
+    return payload;
+  }
+
+  function createHypotheticalGuardrailBox() {
+    const box = el('div', 'dm-frontier-guardrail');
+    box.setAttribute('data-frontier-guardrail', 'true');
+    const row = el('div', 'dm-frontier-guardrail-head');
+    row.appendChild(el('span', 'dm-hypothetical-badge', 'HYPOTHETICAL'));
+    row.appendChild(el('span', 'dm-mono dm-muted', COUNTERFACTUAL_BANNER_TEXT));
+    box.appendChild(row);
+    box.appendChild(el('p', 'dm-frontier-guardrail-text', PARETO_NON_OPTIMALITY_STATEMENT));
+    return box;
+  }
+
+  async function runSurgicalCutSet({ focusModule = '', openDrawerView = false } = {}) {
+    app.frontier.loading = true;
+    app.frontier.error = '';
+    if (focusModule) app.frontier.focusModule = focusModule;
+    if (openDrawerView) {
+      app.frontier.activeView = 'pareto';
+      openDrawer('frontier');
+    }
+    try {
+      let res = null;
+      if (typeof activeAdapter.fetchSurgical === 'function') {
+        res = await activeAdapter.fetchSurgical({
+          repoId: app.selectedRepoId,
+          rev: app.codebaseRev || 'HEAD',
+          stratum: app.metricsStratum,
+          signal: dataAbort.signal,
+        });
+      }
+      if (!res || res.error) {
+        res = evaluateLocalSurgicalTopology(app.scene, app.quantitativeMetrics, app.metricsStratum);
+      }
+      if (unmounted) return null;
+      app.frontier.surgical = res;
+      if (app.gpuEngine && typeof app.gpuEngine.setSurgicalOverlay === 'function') {
+        app.gpuEngine.setSurgicalOverlay(res);
+      }
+      syncAmnionFrontierContext();
+      return res;
+    } catch (err) {
+      app.frontier.error = err?.message || 'Surgical cut-set evaluation failed.';
+      return null;
+    } finally {
+      app.frontier.loading = false;
+      if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+      requestDraw();
+    }
+  }
+
+  async function runDesignSpace({ focusModule = '', objectives = null } = {}) {
+    if (focusModule !== undefined && focusModule !== '') app.frontier.focusModule = focusModule;
+    if (Array.isArray(objectives) && objectives.length >= 2) {
+      app.frontier.selectedObjectives = [...objectives];
+    }
+    app.frontier.loading = true;
+    app.frontier.error = '';
+    if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+    try {
+      let res = null;
+      if (typeof activeAdapter.evaluateDesignSpace === 'function') {
+        res = await activeAdapter.evaluateDesignSpace({
+          repoId: app.selectedRepoId,
+          rev: app.codebaseRev || 'HEAD',
+          stratum: app.metricsStratum,
+          selectedObjectives: app.frontier.selectedObjectives,
+          maxCandidates: 20,
+          signal: dataAbort.signal,
+        });
+      }
+      if (!res || res.error || !Array.isArray(res.candidates)) {
+        res = evaluateLocalDesignSpace(app.scene, app.quantitativeMetrics, {
+          selectedObjectives: app.frontier.selectedObjectives,
+          focusModule: app.frontier.focusModule,
+          maxCandidates: 16,
+          stratum: app.metricsStratum,
+        });
+      }
+      if (unmounted) return null;
+      app.frontier.designSpace = res;
+      const rank1 = (res.candidates || []).filter((c) => c.pareto_rank === 1);
+      app.frontier.focusedCandidateIds = rank1.slice(0, 2).map((c) => getDesignSpaceCandidateId(c)).filter(Boolean);
+      if (res.surgical && app.gpuEngine && typeof app.gpuEngine.setSurgicalOverlay === 'function') {
+        app.frontier.surgical = res.surgical;
+        app.gpuEngine.setSurgicalOverlay(res.surgical);
+      }
+      syncAmnionFrontierContext();
+      return res;
+    } catch (err) {
+      app.frontier.error = err?.message || 'Design-space evaluation failed.';
+      return null;
+    } finally {
+      app.frontier.loading = false;
+      if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+      requestDraw();
+    }
+  }
+
+  async function toggleSensitivityLens(forceVal) {
+    const next = forceVal !== undefined ? Boolean(forceVal) : !app.frontier.sensitivityLensOn;
+    app.frontier.sensitivityLensOn = next;
+    if (!next) {
+      if (app.gpuEngine && typeof app.gpuEngine.setSensitivityField === 'function') {
+        app.gpuEngine.setSensitivityField(null);
+      }
+      if (app.analyticalField === 'structural_sensitivity') {
+        app.analyticalField = 'committed_bytes';
+      }
+      syncControlsUI();
+      if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+      requestDraw();
+      return null;
+    }
+    try {
+      let spec = null;
+      if (typeof activeAdapter.fetchSensitivity === 'function') {
+        spec = await activeAdapter.fetchSensitivity({
+          repoId: app.selectedRepoId,
+          rev: app.codebaseRev || 'HEAD',
+          stratum: app.metricsStratum,
+          signal: dataAbort.signal,
+        });
+      }
+      if (!spec || spec.error) {
+        spec = evaluateLocalSensitivitySpectrum(app.scene, app.quantitativeMetrics, app.metricsStratum);
+      }
+      if (unmounted) return null;
+      app.frontier.sensitivity = spec;
+      app.analyticalField = 'structural_sensitivity';
+      const overlay = computeSensitivityOverlayFromSpectrum(spec);
+      if (app.gpuEngine && typeof app.gpuEngine.setSensitivityField === 'function') {
+        app.gpuEngine.setSensitivityField(overlay);
+      }
+      syncControlsUI();
+      syncAmnionFrontierContext();
+      if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+      requestDraw();
+      return spec;
+    } catch (err) {
+      app.frontier.error = err?.message || 'Sensitivity spectrum evaluation failed.';
+      app.frontier.sensitivityLensOn = false;
+      syncControlsUI();
+      return null;
+    }
+  }
+
+  async function runTemporalDrift({ fromRev = '', toRev = 'HEAD' } = {}) {
+    app.frontier.loading = true;
+    app.frontier.error = '';
+    if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+    try {
+      const commits = Array.isArray(app.codebaseHistory?.commits) ? app.codebaseHistory.commits : [];
+      const resolvedTo = toRev || commits[0]?.sha || app.codebaseRev || 'HEAD';
+      const resolvedFrom = fromRev || (commits.length >= 2 ? commits[Math.min(commits.length - 1, 3)]?.sha : '');
+      app.frontier.temporalFromRev = resolvedFrom;
+      app.frontier.temporalToRev = resolvedTo;
+
+      if (typeof activeAdapter.evaluateTemporalDrift === 'function' && resolvedFrom) {
+        const res = await activeAdapter.evaluateTemporalDrift({
+          repoId: app.selectedRepoId,
+          fromRev: resolvedFrom,
+          toRev: resolvedTo,
+          stratum: app.metricsStratum,
+          selectedObjectives: app.frontier.selectedObjectives,
+          maxCandidates: 16,
+          signal: dataAbort.signal,
+        });
+        if (res && !res.error) {
+          app.frontier.temporalDrift = res;
+          syncAmnionFrontierContext();
+          return res;
+        }
+      }
+
+      // Cloud / Preview parity: evaluate over available historical revisions when >= 2 exist
+      if (commits.length >= 2 && typeof activeAdapter.fetchCodebaseMesh === 'function') {
+        const fromSha = resolvedFrom || commits[commits.length - 1]?.sha;
+        const toSha = resolvedTo || commits[0]?.sha;
+        const [fromMesh, toMesh] = await Promise.all([
+          activeAdapter.fetchCodebaseMesh({ repoId: app.selectedRepoId, rev: fromSha, signal: dataAbort.signal }),
+          activeAdapter.fetchCodebaseMesh({ repoId: app.selectedRepoId, rev: toSha, signal: dataAbort.signal }),
+        ]);
+        if (fromMesh && toMesh) {
+          const fromScene = codebaseMeshToScene(fromMesh, null);
+          const toScene = codebaseMeshToScene(toMesh, null);
+          const fromRep = evaluateLocalDesignSpace(fromScene, null, {
+            selectedObjectives: app.frontier.selectedObjectives,
+            maxCandidates: 12,
+            stratum: app.metricsStratum,
+          });
+          const toRep = evaluateLocalDesignSpace(toScene, null, {
+            selectedObjectives: app.frontier.selectedObjectives,
+            maxCandidates: 12,
+            stratum: app.metricsStratum,
+          });
+          const drift = computeTemporalDesignSpaceDrift(
+            { ...fromRep, rev: { sha: fromSha, short_sha: String(fromSha).slice(0, 8) } },
+            { ...toRep, rev: { sha: toSha, short_sha: String(toSha).slice(0, 8) } },
+            { selectedObjectives: app.frontier.selectedObjectives, stratum: app.metricsStratum },
+          );
+          drift.cloud_revision_disclosure = 'Computed client-side across available historical projection revisions. Local Desktop Git history is required for arbitrary commit-level drift outside stored Cloud revisions.';
+          app.frontier.temporalDrift = drift;
+          syncAmnionFrontierContext();
+          return drift;
+        }
+      }
+
+      app.frontier.temporalDrift = {
+        unavailable: true,
+        disclosure: 'Temporal Pareto Drift requires at least 2 historical revisions. Local Desktop Git history is required for arbitrary commit-level drift.',
+      };
+      return app.frontier.temporalDrift;
+    } catch (err) {
+      app.frontier.error = err?.message || 'Temporal Pareto drift evaluation failed.';
+      return null;
+    } finally {
+      app.frontier.loading = false;
+      if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+      requestDraw();
+    }
+  }
+
+  async function runCounterfactual(perturbation = null) {
+    const f = app.frontier;
+    let pert = perturbation;
+    if (!pert) {
+      const edges = f.counterfactualDraftEdges.length > 0 ? f.counterfactualDraftEdges : [];
+      const mods = f.counterfactualDraftModules.length > 0 ? f.counterfactualDraftModules : [];
+      if (edges.length === 0 && mods.length === 0 && f.focusModule) {
+        const sceneEdges = Array.isArray(app.scene?.edges) ? app.scene.edges : [];
+        const matchEdges = [];
+        for (const e of sceneEdges) {
+          const fr = String(e.from || '').replace(/^.*::/, '');
+          const to = String(e.to || '').replace(/^.*::/, '');
+          if (fr === f.focusModule || to === f.focusModule) {
+            matchEdges.push({ from: fr, to });
+            if (matchEdges.length >= 2) break;
+          }
+        }
+        pert = matchEdges.length > 0 ? { remove_edges: matchEdges } : { remove_modules: [f.focusModule] };
+      } else if (edges.length === 0 && mods.length === 0) {
+        const surgical = f.surgical || evaluateLocalSurgicalTopology(app.scene, app.quantitativeMetrics, app.metricsStratum);
+        const mfas = surgical?.mfas?.cut_edges || [];
+        if (mfas.length > 0) {
+          pert = { remove_edges: [{ from: mfas[0].from, to: mfas[0].to }] };
+        } else {
+          const firstEdge = (app.scene?.edges || [])[0];
+          pert = firstEdge
+            ? { remove_edges: [{ from: String(firstEdge.from || '').replace(/^.*::/, ''), to: String(firstEdge.to || '').replace(/^.*::/, '') }] }
+            : { remove_edges: [] };
+        }
+      } else {
+        pert = { remove_edges: edges, remove_modules: mods };
+      }
+    }
+
+    f.loading = true;
+    f.error = '';
+    if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+    try {
+      let res = null;
+      if (typeof activeAdapter.evaluateCounterfactual === 'function') {
+        res = await activeAdapter.evaluateCounterfactual({
+          repoId: app.selectedRepoId,
+          rev: app.codebaseRev || 'HEAD',
+          perturbation: pert,
+          signal: dataAbort.signal,
+        });
+      }
+      if (!res || res.error) {
+        res = evaluateLocalCounterfactual(app.scene, app.quantitativeMetrics, pert, app.metricsStratum);
+      }
+      if (unmounted) return null;
+      f.counterfactual = res;
+      if (app.gpuEngine && typeof app.gpuEngine.setCounterfactualOverlay === 'function') {
+        app.gpuEngine.setCounterfactualOverlay(res);
+      }
+      syncAmnionFrontierContext();
+      return res;
+    } catch (err) {
+      f.error = err?.message || 'Counterfactual evaluation failed.';
+      return null;
+    } finally {
+      f.loading = false;
+      if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+      requestDraw();
+    }
+  }
+
+  function clearCounterfactual() {
+    app.frontier.counterfactual = null;
+    app.frontier.counterfactualDraftEdges = [];
+    app.frontier.counterfactualDraftModules = [];
+    if (app.gpuEngine && typeof app.gpuEngine.setCounterfactualOverlay === 'function') {
+      app.gpuEngine.setCounterfactualOverlay(null);
+    }
+    syncAmnionFrontierContext();
+    if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+    requestDraw();
+  }
+
+  async function runProgram(programAst = null) {
+    const f = app.frontier;
+    const prog = programAst || f.programAst || buildDesignSpaceEvalProgram({
+      scopeMode: 'scc_core',
+      selectedObjectives: f.selectedObjectives,
+      stratum: app.metricsStratum,
+    });
+    const validation = validateReasoningProgram(prog);
+    if (!validation.ok) {
+      f.error = validation.error || 'Invalid analytical DAG program.';
+      if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+      return null;
+    }
+    f.programAst = prog;
+    f.loading = true;
+    f.error = '';
+    if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+    try {
+      let res = null;
+      if (typeof activeAdapter.evaluateProgram === 'function') {
+        res = await activeAdapter.evaluateProgram({
+          repoId: app.selectedRepoId,
+          rev: app.codebaseRev || 'HEAD',
+          compare: app.codebaseCompare || '',
+          program: prog,
+          signal: dataAbort.signal,
+        });
+      }
+      if (!res || res.error) {
+        res = evaluateLocalReasoningProgram(app.scene, app.quantitativeMetrics, prog, {
+          evaluateSurgical: evaluateLocalSurgicalTopology,
+          evaluateCounterfactual: evaluateLocalCounterfactual,
+          evaluateDesignSpace: evaluateLocalDesignSpace,
+        });
+      }
+      if (unmounted) return null;
+      f.programResult = res;
+      if (app.gpuEngine && typeof app.gpuEngine.setProgramFilaments === 'function') {
+        app.gpuEngine.setProgramFilaments(res);
+      }
+      syncAmnionFrontierContext();
+      return res;
+    } catch (err) {
+      f.error = err?.message || 'Analytical program evaluation failed.';
+      return null;
+    } finally {
+      f.loading = false;
+      if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+      requestDraw();
+    }
+  }
+
+  async function runCrossRepoFusion() {
+    const f = app.frontier;
+    f.loading = true;
+    f.error = '';
+    if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+    try {
+      let res = null;
+      if (typeof activeAdapter.fetchFusion === 'function') {
+        res = await activeAdapter.fetchFusion({
+          repos: app.repositories.map((r) => r.id || r.repo_id).filter(Boolean),
+          signal: dataAbort.signal,
+        });
+      }
+      if (!res || res.error) {
+        let eco = app.ecosystem.data;
+        if (!eco && typeof activeAdapter.fetchEcosystem === 'function') {
+          try { eco = await activeAdapter.fetchEcosystem({ signal: dataAbort.signal }); } catch (_) {}
+        }
+        res = evaluateLocalCrossRepoFusion(eco, app.repositories);
+      }
+      if (unmounted) return null;
+      f.fusion = res;
+      return res;
+    } catch (err) {
+      f.error = err?.message || 'Cross-repo fusion evaluation failed.';
+      return null;
+    } finally {
+      f.loading = false;
+      if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+    }
+  }
+
+  function applySplitComparison({ mode = SPLIT_MODES.OFF, ratio = null } = {}) {
+    const f = app.frontier;
+    const nextRatio = ratio !== null ? Number(ratio) : f.splitRatio;
+    const nextMode = (mode === SPLIT_MODES.REVISION_AB || mode === SPLIT_MODES.OBSERVED_VS_COUNTERFACTUAL)
+      ? mode
+      : SPLIT_MODES.OFF;
+    f.splitMode = nextMode;
+    f.splitRatio = Math.max(0.25, Math.min(0.75, Number.isFinite(nextRatio) ? nextRatio : SPLIT_DEFAULT_RATIO));
+    const splitMeta = {
+      revA: app.codebaseRev || 'HEAD',
+      revB: app.codebaseCompare || 'HEAD~1',
+    };
+    if (nextMode === SPLIT_MODES.OFF) f.splitController.deactivate();
+    else f.splitController.activate(nextMode, splitMeta);
+    f.splitController.setRatio(f.splitRatio);
+    if (app.gpuEngine && typeof app.gpuEngine.setSplitComparator === 'function') {
+      app.gpuEngine.setSplitComparator({
+        mode: f.splitMode,
+        ratio: f.splitRatio,
+        meta: splitMeta,
+      });
+    }
+    if (app.drawerOpen && app.drawerTab === 'frontier') renderFrontierPane();
+    requestDraw();
+    return { mode: f.splitMode, ratio: f.splitRatio };
+  }
+
+  function openFrontierView(view = 'pareto', { focusModule = '', autoRun = false } = {}) {
+    closePopovers();
+    const validViews = ['pareto', 'program', 'counterfactual', 'fusion', 'split'];
+    app.frontier.activeView = validViews.includes(view) ? view : 'pareto';
+    if (focusModule) app.frontier.focusModule = focusModule;
+    openDrawer('frontier');
+    if (autoRun) {
+      if (app.frontier.activeView === 'pareto') runDesignSpace({ focusModule });
+      else if (app.frontier.activeView === 'counterfactual') runCounterfactual();
+      else if (app.frontier.activeView === 'program') runProgram();
+      else if (app.frontier.activeView === 'fusion') runCrossRepoFusion();
+    } else {
+      if (app.frontier.activeView === 'pareto' && !app.frontier.designSpace) runDesignSpace({ focusModule });
+      else if (app.frontier.activeView === 'fusion' && !app.frontier.fusion) runCrossRepoFusion();
+    }
+  }
+
+  function openLocalFirstJsonModal() {
+    openModal('Saved Investigations & Programs (Local-First JSON)', (body) => {
+      body.appendChild(el('p', 'dm-muted', 'Export or import reproducible investigations and analytical DAG programs as portable JSON files without requiring Cloud storage.'));
+      const bundle = {
+        schema_version: 'darkmatter.local_bundle.v1',
+        version: SUPERSTRUCTURE_VERSION,
+        exported_at: new Date().toISOString(),
+        investigations: app.savedInvestigations || [],
+        active_program: app.frontier.programAst || null,
+        selected_objectives: app.frontier.selectedObjectives || [...DEFAULT_OBJECTIVES],
+      };
+      const ta = el('textarea', 'dm-c2-intent-input dm-mono');
+      ta.rows = 10;
+      ta.value = JSON.stringify(bundle, null, 2);
+      ta.setAttribute('aria-label', 'Portable investigation JSON bundle');
+      body.appendChild(ta);
+
+      const statusLine = el('div', 'dm-muted dm-mono', '');
+      statusLine.style.marginTop = '6px';
+      const btnRow = el('div', 'dm-obj-actions');
+      btnRow.style.marginTop = '8px';
+
+      const copyBtn = el('button', 'dm-tiny-btn dm-rr-interpret-btn', 'Copy JSON');
+      copyBtn.type = 'button';
+      copyBtn.addEventListener('click', () => {
+        if (win?.navigator?.clipboard?.writeText) {
+          win.navigator.clipboard.writeText(ta.value).catch(() => {});
+        }
+        statusLine.textContent = 'Copied portable JSON bundle to clipboard.';
+      });
+      btnRow.appendChild(copyBtn);
+
+      const importBtn = el('button', 'dm-tiny-btn', 'Import Pasted JSON');
+      importBtn.type = 'button';
+      importBtn.addEventListener('click', async () => {
+        try {
+          const parsed = JSON.parse(ta.value);
+          const invs = Array.isArray(parsed?.investigations) ? parsed.investigations : [];
+          if (invs.length > 0) {
+            app.savedInvestigations = [...invs, ...(app.savedInvestigations || [])].slice(0, 50);
+            renderSavedInvestigationsList();
+          }
+          if (parsed?.active_program) {
+            const v = validateReasoningProgram(parsed.active_program);
+            if (v.ok) {
+              app.frontier.programAst = parsed.active_program;
+              await runProgram(parsed.active_program);
+            }
+          }
+          if (Array.isArray(parsed?.selected_objectives) && parsed.selected_objectives.length >= 2) {
+            app.frontier.selectedObjectives = [...parsed.selected_objectives];
+          }
+          statusLine.textContent = `Imported ${invs.length} investigation(s)${parsed?.active_program ? ' + 1 analytical DAG program' : ''}.`;
+        } catch (err) {
+          statusLine.textContent = `Invalid JSON: ${err?.message || 'parse error'}`;
+        }
+      });
+      btnRow.appendChild(importBtn);
+      body.appendChild(btnRow);
+      body.appendChild(statusLine);
+    });
+  }
+
+  function renderFrontierPane() {
+    withPreservedScrollAndFocus(paneFrontier, () => {
+      clearNode(paneFrontier);
+      const f = app.frontier;
+
+      const subTabs = el('div', 'dm-frontier-subtabs');
+      subTabs.setAttribute('role', 'tablist');
+      subTabs.setAttribute('aria-label', 'Computational Design Space Views');
+      for (const [id, lbl] of [
+        ['pareto', 'Pareto Prism'],
+        ['program', 'Program DAG'],
+        ['counterfactual', 'Counterfactual'],
+        ['fusion', 'Fusion'],
+        ['split', 'A/B Split'],
+      ]) {
+        const b = el('button', 'dm-tiny-btn' + (f.activeView === id ? ' is-active' : ''), lbl);
+        b.type = 'button';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', f.activeView === id ? 'true' : 'false');
+        b.dataset.frontierView = id;
+        b.addEventListener('click', () => {
+          f.activeView = id;
+          renderFrontierPane();
+          if (id === 'pareto' && !f.designSpace) runDesignSpace();
+          if (id === 'fusion' && !f.fusion) runCrossRepoFusion();
+        });
+        subTabs.appendChild(b);
+      }
+      paneFrontier.appendChild(subTabs);
+
+      if (f.error) {
+        const errBox = el('div', 'dm-banner dm-banner--warn', f.error);
+        paneFrontier.appendChild(errBox);
+      }
+      if (f.loading) {
+        paneFrontier.appendChild(el('div', 'dm-muted dm-mono', 'Evaluating isolated structural projection...'));
+      }
+
+      if (f.activeView === 'pareto') {
+        paneFrontier.appendChild(createHypotheticalGuardrailBox());
+
+        const ctrlCard = el('div', 'dm-card');
+        ctrlCard.appendChild(el('h3', 'dm-card-title', 'Design-Space Pareto Prism'));
+        const objRow = el('div', 'dm-frontier-obj-grid');
+        for (const obj of OBJECTIVE_REGISTRY.slice(0, 6)) {
+          const active = f.selectedObjectives.includes(obj.id);
+          const btn = el('button', 'dm-tiny-btn' + (active ? ' is-active' : ''), obj.shortLabel || obj.label);
+          btn.type = 'button';
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.addEventListener('click', () => {
+            const set = new Set(f.selectedObjectives);
+            if (set.has(obj.id) && set.size > 2) set.delete(obj.id);
+            else set.add(obj.id);
+            f.selectedObjectives = Array.from(set);
+            runDesignSpace();
+          });
+          objRow.appendChild(btn);
+        }
+        ctrlCard.appendChild(objRow);
+
+        const actRow = el('div', 'dm-obj-actions');
+        actRow.style.marginTop = '8px';
+        const runBtn = el('button', 'dm-tiny-btn dm-rr-interpret-btn', 'Evaluate Frontier');
+        runBtn.type = 'button';
+        runBtn.addEventListener('click', () => runDesignSpace());
+        actRow.appendChild(runBtn);
+
+        const sensBtn = el('button', 'dm-tiny-btn' + (f.sensitivityLensOn ? ' is-active' : ''), f.sensitivityLensOn ? 'Sensitivity Lens: ON' : 'Sensitivity Lens');
+        sensBtn.type = 'button';
+        sensBtn.setAttribute('aria-pressed', f.sensitivityLensOn ? 'true' : 'false');
+        sensBtn.addEventListener('click', () => toggleSensitivityLens());
+        actRow.appendChild(sensBtn);
+
+        const cutBtn = el('button', 'dm-tiny-btn', 'Trace Cut-Set');
+        cutBtn.type = 'button';
+        cutBtn.addEventListener('click', () => runSurgicalCutSet());
+        actRow.appendChild(cutBtn);
+
+        const driftBtn = el('button', 'dm-tiny-btn', 'Temporal Drift');
+        driftBtn.type = 'button';
+        driftBtn.addEventListener('click', () => runTemporalDrift());
+        actRow.appendChild(driftBtn);
+
+        const amnionBtnLocal = el('button', 'dm-tiny-btn', 'Discuss with Amnion');
+        amnionBtnLocal.type = 'button';
+        amnionBtnLocal.addEventListener('click', () => {
+          syncAmnionFrontierContext();
+          openDrawer('amnion');
+        });
+        actRow.appendChild(amnionBtnLocal);
+        ctrlCard.appendChild(actRow);
+        paneFrontier.appendChild(ctrlCard);
+
+        const ds = f.designSpace;
+        if (ds && Array.isArray(ds.candidates)) {
+          const rank1 = ds.candidates.filter((c) => c.pareto_rank === 1);
+          const listCard = el('div', 'dm-card');
+          listCard.appendChild(el('h3', 'dm-card-title', `Rank-1 Non-Dominated (${rank1.length} of ${ds.candidates.length})`));
+          for (const cand of ds.candidates.slice(0, 12)) {
+            const cid = getDesignSpaceCandidateId(cand);
+            const row = el('div', 'dm-frontier-cand-row' + (cand.pareto_rank === 1 ? ' is-rank1' : ''));
+            const top = el('div', 'dm-frontier-cand-head');
+            top.appendChild(el('span', 'dm-frontier-cand-title', cand.label || cid));
+            top.appendChild(el('span', cand.pareto_rank === 1 ? 'dm-tag dm-tag--ok' : 'dm-tag', `Rank ${cand.pareto_rank ?? '-'}`));
+            row.appendChild(top);
+            const m = getDesignSpaceCandidateMetrics(cand);
+            const metricTxt = `SCC: ${m.after_scc_nodes ?? '-'} · SDP: ${m.after_sdp_violations ?? '-'} · HHI: ${m.after_hhi_in_formatted} · Scope: ${m.affected_modules_count ?? '-'}`;
+            row.appendChild(el('div', 'dm-mono dm-muted dm-frontier-cand-metrics', metricTxt));
+
+            const cActs = el('div', 'dm-obj-actions');
+            const previewBtn = el('button', 'dm-tiny-btn', 'Preview Ghost Overlay');
+            previewBtn.type = 'button';
+            previewBtn.addEventListener('click', () => {
+              f.focusedCandidateIds = [cid, ...(f.focusedCandidateIds || []).filter((x) => x !== cid)].slice(0, 2);
+              if (cand.counterfactual) {
+                f.counterfactual = cand.counterfactual;
+                if (app.gpuEngine?.setCounterfactualOverlay) app.gpuEngine.setCounterfactualOverlay(cand.counterfactual);
+              } else if (cand.perturbation) {
+                runCounterfactual(cand.perturbation);
+              }
+              syncAmnionFrontierContext();
+              renderFrontierPane();
+              requestDraw();
+            });
+            cActs.appendChild(previewBtn);
+            row.appendChild(cActs);
+            listCard.appendChild(row);
+          }
+          paneFrontier.appendChild(listCard);
+
+          if ((f.focusedCandidateIds || []).length >= 2) {
+            const cmp = compareAlternatives(ds.candidates, f.focusedCandidateIds, f.selectedObjectives);
+            if (cmp && Array.isArray(cmp.pairwiseTradeoffs) && cmp.pairwiseTradeoffs.length > 0) {
+              const cmpCard = el('div', 'dm-card');
+              cmpCard.appendChild(el('h3', 'dm-card-title', 'Pairwise Tradeoff Comparison'));
+              for (const t of cmp.pairwiseTradeoffs.slice(0, 3)) {
+                cmpCard.appendChild(el('p', 'dm-muted', t.summary || `${t.leftId} vs ${t.rightId}`));
+              }
+              paneFrontier.appendChild(cmpCard);
+            }
+          }
+        }
+
+        if (f.temporalDrift) {
+          const driftCard = el('div', 'dm-card');
+          driftCard.appendChild(el('h3', 'dm-card-title', 'Temporal Pareto Drift'));
+          if (f.temporalDrift.unavailable) {
+            driftCard.appendChild(el('p', 'dm-muted', f.temporalDrift.disclosure));
+          } else {
+            driftCard.appendChild(el('p', 'dm-muted', f.temporalDrift.brief?.headline || 'Temporal Pareto drift evaluated.'));
+            if (f.temporalDrift.cloud_revision_disclosure) {
+              driftCard.appendChild(el('p', 'dm-muted dm-mono', f.temporalDrift.cloud_revision_disclosure));
+            }
+          }
+          paneFrontier.appendChild(driftCard);
+        }
+      } else if (f.activeView === 'program') {
+        paneFrontier.appendChild(createHypotheticalGuardrailBox());
+        const card = el('div', 'dm-card');
+        card.appendChild(el('h3', 'dm-card-title', 'Analytical Program (DAG)'));
+        const presetRow = el('div', 'dm-obj-actions');
+        const p1 = el('button', 'dm-tiny-btn dm-rr-interpret-btn', 'SCC -> Pareto DAG');
+        p1.type = 'button';
+        p1.addEventListener('click', () => runProgram(buildDesignSpaceEvalProgram({
+          scopeMode: 'scc_core',
+          selectedObjectives: f.selectedObjectives,
+          stratum: app.metricsStratum,
+        })));
+        const p2 = el('button', 'dm-tiny-btn', 'MFAS Counterfactual DAG');
+        p2.type = 'button';
+        p2.addEventListener('click', async () => {
+          const surg = f.surgical || await runSurgicalCutSet();
+          runProgram(buildMFASCounterfactualProgram(surg, app.metricsStratum));
+        });
+        const p3 = el('button', 'dm-tiny-btn', 'Articulation Fulcrum DAG');
+        p3.type = 'button';
+        p3.addEventListener('click', async () => {
+          const surg = f.surgical || await runSurgicalCutSet();
+          runProgram(buildArticulationFulcrumProgram(surg, app.metricsStratum));
+        });
+        const pJson = el('button', 'dm-tiny-btn', 'Export / Import JSON');
+        pJson.type = 'button';
+        pJson.addEventListener('click', () => openLocalFirstJsonModal());
+        for (const b of [p1, p2, p3, pJson]) presetRow.appendChild(b);
+        card.appendChild(presetRow);
+        paneFrontier.appendChild(card);
+
+        if (f.programResult) {
+          const resCard = el('div', 'dm-card');
+          resCard.appendChild(el('h3', 'dm-card-title', f.programResult.title || 'DAG Execution Stages'));
+          for (const st of (f.programResult.stages || [])) {
+            const sRow = el('div', 'dm-frontier-cand-row');
+            const head = el('div', 'dm-frontier-cand-head');
+            head.appendChild(el('span', 'dm-frontier-cand-title', `${st.id}: ${st.label || st.kind}`));
+            head.appendChild(el('span', st.hypothetical_derived ? 'dm-hypothetical-badge' : 'dm-tag dm-tag--ok', st.hypothetical_derived ? 'HYPOTHETICAL' : 'OBSERVED'));
+            sRow.appendChild(head);
+            sRow.appendChild(el('div', 'dm-mono dm-muted', `Matched: ${st.matched_count ?? (st.matched_modules || []).length} modules`));
+            resCard.appendChild(sRow);
+          }
+          paneFrontier.appendChild(resCard);
+        }
+      } else if (f.activeView === 'counterfactual') {
+        paneFrontier.appendChild(createHypotheticalGuardrailBox());
+        const card = el('div', 'dm-card');
+        card.appendChild(el('h3', 'dm-card-title', 'Counterfactual Sandbox'));
+        card.appendChild(el('p', 'dm-muted', f.focusModule
+          ? `Isolated-copy perturbation seeded on module ${f.focusModule}. Zero repository mutation.`
+          : 'Simulate severing structural edges or modules on an isolated copy without mutating real repository or governance state.'));
+        const row = el('div', 'dm-obj-actions');
+        const simBtn = el('button', 'dm-tiny-btn dm-rr-interpret-btn', 'Run Counterfactual Copy');
+        simBtn.type = 'button';
+        simBtn.addEventListener('click', () => runCounterfactual());
+        const splitBtn = el('button', 'dm-tiny-btn', 'Split Compare');
+        splitBtn.type = 'button';
+        splitBtn.addEventListener('click', () => {
+          applySplitComparison({ mode: SPLIT_MODES.OBSERVED_VS_COUNTERFACTUAL });
+          f.activeView = 'split';
+          renderFrontierPane();
+        });
+        const clrBtn = el('button', 'dm-tiny-btn', 'Clear Overlay');
+        clrBtn.type = 'button';
+        clrBtn.addEventListener('click', () => clearCounterfactual());
+        for (const b of [simBtn, splitBtn, clrBtn]) row.appendChild(b);
+        card.appendChild(row);
+        paneFrontier.appendChild(card);
+
+        if (f.counterfactual) {
+          const cf = f.counterfactual;
+          const d = cf.deltas || {};
+          const resCard = el('div', 'dm-card');
+          resCard.appendChild(el('h3', 'dm-card-title', 'Isolated-Copy Structural Deltas'));
+          const lines = [
+            `Severed edges: ${(cf.removed_edges || []).length}`,
+            `SCC nodes delta: ${d.scc_nodes ?? 0}`,
+            `SDP violations delta: ${d.sdp_violations ?? 0}`,
+            `WCC components delta: ${d.wcc_count ?? 0}`,
+            `HHI-in delta: ${d.hhi_in ?? 0}`,
+            `Affected modules: ${(cf.affected_modules || []).length}`,
+          ];
+          for (const ln of lines) resCard.appendChild(el('div', 'dm-mono dm-frontier-metric-line', ln));
+          paneFrontier.appendChild(resCard);
+        }
+      } else if (f.activeView === 'fusion') {
+        const card = el('div', 'dm-card');
+        card.appendChild(el('h3', 'dm-card-title', 'Cross-Repo Structural Fusion'));
+        const runBtn = el('button', 'dm-tiny-btn dm-rr-interpret-btn', 'Refresh Authorized Fusion');
+        runBtn.type = 'button';
+        runBtn.addEventListener('click', () => runCrossRepoFusion());
+        card.appendChild(runBtn);
+        if (f.fusion) {
+          card.appendChild(el('p', 'dm-muted', f.fusion.disclosure || 'Non-atomic per-repository watermarks across authorized repositories.'));
+          const wms = Array.isArray(f.fusion.watermarks) ? f.fusion.watermarks : [];
+          for (const w of wms) {
+            card.appendChild(el('div', 'dm-mono dm-frontier-metric-line', `${w.name || w.repo_id} · ${w.branch || 'main'}@${w.head_short_sha || '-'}`));
+          }
+          const edges = Array.isArray(f.fusion.edges) ? f.fusion.edges : [];
+          card.appendChild(el('div', 'dm-inst-section-lbl', `Cross-Repo Contracts (${edges.length})`));
+          for (const e of edges.slice(0, 12)) {
+            card.appendChild(el('div', 'dm-mono dm-muted dm-frontier-metric-line', `${e.from_repo || e.source_repo} -> ${e.to_repo || e.target_repo} (${e.kind || 'contract'})`));
+          }
+        }
+        paneFrontier.appendChild(card);
+      } else if (f.activeView === 'split') {
+        paneFrontier.appendChild(createHypotheticalGuardrailBox());
+        const card = el('div', 'dm-card');
+        card.appendChild(el('h3', 'dm-card-title', 'A/B Split Comparator (Single WebGL2 Context)'));
+        const modeRow = el('div', 'dm-obj-actions');
+        for (const [mVal, mLbl] of [
+          [SPLIT_MODES.OFF, 'Off'],
+          [SPLIT_MODES.OBSERVED_VS_COUNTERFACTUAL, 'Observed vs Hypothetical'],
+          [SPLIT_MODES.REVISION_AB, 'Revision A / B'],
+        ]) {
+          const b = el('button', 'dm-tiny-btn' + (f.splitMode === mVal ? ' is-active' : ''), mLbl);
+          b.type = 'button';
+          b.addEventListener('click', () => applySplitComparison({ mode: mVal }));
+          modeRow.appendChild(b);
+        }
+        card.appendChild(modeRow);
+
+        const ratioRow = el('div', 'dm-inst-row');
+        ratioRow.style.marginTop = '10px';
+        ratioRow.appendChild(el('span', 'dm-inst-lbl', `Split ${Math.round(f.splitRatio * 100)}%`));
+        const slider = el('input', 'dm-inst-range');
+        slider.type = 'range';
+        slider.min = '0.25';
+        slider.max = '0.75';
+        slider.step = '0.01';
+        slider.value = String(f.splitRatio);
+        slider.setAttribute('aria-label', 'Split comparator divider ratio');
+        slider.addEventListener('input', () => applySplitComparison({ mode: f.splitMode === SPLIT_MODES.OFF ? SPLIT_MODES.OBSERVED_VS_COUNTERFACTUAL : f.splitMode, ratio: Number(slider.value) }));
+        ratioRow.appendChild(slider);
+        card.appendChild(ratioRow);
+
+        const contracts = getSplitPaneContracts(f.splitMode, {
+          revA: app.codebaseRev || 'HEAD',
+          revB: app.codebaseCompare || 'HEAD~1',
+        });
+        if (contracts?.left && contracts?.right) {
+          card.appendChild(el('div', 'dm-mono dm-muted dm-frontier-metric-line', `Left: ${contracts.left.label} · Right: ${contracts.right.label}`));
+        }
+        paneFrontier.appendChild(card);
+      }
+    });
+  }
+
   function renderDrawerContent() {
     if (!app.drawerOpen) return;
     if (app.drawerTab === 'inspect') renderInspectPane();
+    else if (app.drawerTab === 'frontier') renderFrontierPane();
     else if (app.drawerTab === 'reentry') renderReentryPane();
     else if (app.drawerTab === 'amnion') ensureAmnionMounted();
   }
@@ -3372,7 +4396,13 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         { kind: 'command', id: 'compose_query', label: 'Compose Spatial Query (Q)', badge: 'Reasoning', hay: 'compose spatial query reasoning ribbon q', run() { closeModal(); app.reasoningRibbonVisible = true; renderReasoningRibbon(); } },
         { kind: 'command', id: 'spatial_lasso', label: '3D Spatial Lasso (L)', badge: 'Reasoning', hay: '3d spatial lasso polygon l', run() { closeModal(); setLassoMode(true); } },
         { kind: 'command', id: 'open_timeline', label: app.timelineVisible ? 'Hide Timeline Scrubber' : 'Open Timeline Scrubber', badge: 'History', hay: 'open hide timeline scrubber playback commits', run() { closeModal(); app.timelineVisible = !app.timelineVisible; syncControlsUI(); } },
-        { kind: 'command', id: 'saved_investigations', label: `Saved Investigations (${app.savedInvestigations.length})`, badge: 'Investigations', hay: 'saved investigations reopen pinned', run() { closeModal(); app.reasoningRibbonVisible = true; app.savedPopoverOpen = true; loadSavedInvestigations(); renderReasoningRibbon(); } },
+        { kind: 'command', id: 'frontier_pareto', label: 'Design-Space Pareto Prism', badge: 'Frontier', hay: 'design space pareto prism tradeoffs sensitivity frontier', run() { closeModal(); openFrontierView('pareto', { autoRun: true }); } },
+        { kind: 'command', id: 'frontier_program', label: 'Analytical Program (DAG)', badge: 'Frontier', hay: 'analytical program dag stages notebook frontier', run() { closeModal(); openFrontierView('program', { autoRun: true }); } },
+        { kind: 'command', id: 'frontier_counterfactual', label: 'Counterfactual Sandbox', badge: 'Frontier', hay: 'counterfactual sandbox hypothetical cut perturbation frontier', run() { closeModal(); openFrontierView('counterfactual', { autoRun: true }); } },
+        { kind: 'command', id: 'frontier_fusion', label: 'Cross-Repo Fusion', badge: 'Frontier', hay: 'cross repo fusion ecosystem watermarks frontier', run() { closeModal(); openFrontierView('fusion', { autoRun: true }); } },
+        { kind: 'command', id: 'frontier_split', label: 'A/B Split Comparator', badge: 'Frontier', hay: 'ab split comparator lens dual scissor frontier', run() { closeModal(); openFrontierView('split'); } },
+        { kind: 'command', id: 'frontier_sensitivity', label: 'Toggle Structural Sensitivity Lens', badge: 'Frontier', hay: 'structural sensitivity lens cliffs traps leverage wendland', run() { closeModal(); toggleSensitivityLens(); } },
+        { kind: 'command', id: 'saved_investigations', label: `Saved Investigations (${app.savedInvestigations.length})`, badge: 'Investigations', hay: 'saved investigations reopen pinned export import json', run() { closeModal(); app.reasoningRibbonVisible = true; app.savedPopoverOpen = true; loadSavedInvestigations(); renderReasoningRibbon(); } },
         { kind: 'command', id: 'toggle_theme', label: `Toggle Theme (${app.theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'})`, badge: 'Appearance', hay: 'toggle light dark theme t', run() { closeModal(); applyTheme(app.theme === 'dark' ? 'light' : 'dark'); } },
         { kind: 'command', id: 'fit_view', label: 'Fit View / Reset Camera (R)', badge: 'Camera', hay: 'fit view reset camera r', run() { closeModal(); resetCamera(); } },
         ...hostCmds,
@@ -3833,6 +4863,11 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     syncGpuSceneState();
   });
 
+  addListener(menuFrontierDesignSpaceBtn, 'click', () => openFrontierView('pareto', { autoRun: true }));
+  addListener(menuFrontierProgramBtn, 'click', () => openFrontierView('program', { autoRun: true }));
+  addListener(menuFrontierCounterfactualBtn, 'click', () => openFrontierView('counterfactual', { autoRun: true }));
+  addListener(menuFrontierFusionBtn, 'click', () => openFrontierView('fusion', { autoRun: true }));
+  addListener(menuFrontierSplitBtn, 'click', () => openFrontierView('split'));
   addListener(menuSavedBtn, 'click', () => {
     closePopovers();
     app.reasoningRibbonVisible = true;
@@ -3896,16 +4931,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     renderReasoningRibbon();
   });
   addListener(rrSavedCloseBtn, 'click', () => { app.savedPopoverOpen = false; renderReasoningRibbon(); });
-  addListener(rrExportBtn, 'click', () => {
-    const payload = JSON.stringify({ version: SUPERSTRUCTURE_VERSION, investigations: app.savedInvestigations }, null, 2);
-    if (win?.navigator?.clipboard?.writeText) {
-      win.navigator.clipboard.writeText(payload).catch(() => {});
-    }
-    setRibbonStatus(`Exported ${app.savedInvestigations.length} investigations to JSON.`);
-  });
-  addListener(rrImportBtn, 'click', () => {
-    setRibbonStatus('Paste exported investigation JSON via Saved Investigations or host import.');
-  });
+  addListener(rrExportBtn, 'click', () => openLocalFirstJsonModal());
+  addListener(rrImportBtn, 'click', () => openLocalFirstJsonModal());
   addListener(rrCopyRefBtn, 'click', () => {
     syncUrlHash();
     const ref = win?.location?.href || '';
@@ -4350,6 +5377,31 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     app.selectedSymbolId = null;
     app.selectedSymbol = null;
     app.ecosystem = { active: false, loading: false, data: null };
+    app.frontier = {
+      activeView: 'pareto',
+      loading: false,
+      error: '',
+      focusModule: '',
+      selectedObjectives: [...DEFAULT_OBJECTIVES],
+      designSpace: null,
+      focusedCandidateIds: [],
+      sensitivity: null,
+      sensitivityLensOn: false,
+      temporalDrift: null,
+      temporalFromRev: '',
+      temporalToRev: 'HEAD',
+      surgical: null,
+      counterfactual: null,
+      counterfactualDraftEdges: [],
+      counterfactualDraftModules: [],
+      programAst: null,
+      programResult: null,
+      savedPrograms: [],
+      fusion: null,
+      splitController: new SplitLensController(),
+      splitMode: SPLIT_MODES.OFF,
+      splitRatio: SPLIT_DEFAULT_RATIO,
+    };
     app.spacetime = {
       active: false, domain: 'codebase', loading: false, componentId: '', canonicalId: null,
       trajectory: null, scaleMode: 'ordinal', selectedIndex: -1, pinAIndex: -1, pinBIndex: -1, cloudUnavailable: null,
@@ -4366,6 +5418,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     app.amnionCtxBar = null;
     app.amnionCapStrip = null;
     clearNode(paneInspect);
+    clearNode(paneFrontier);
     clearNode(paneReentry);
     clearNode(paneAmnion);
     clearNode(rrSavedListEl);
@@ -4607,6 +5660,37 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         savedInvestigationsCount: app.savedInvestigations.length,
       };
     },
+    getFrontierState() {
+      return {
+        activeView: app.frontier.activeView,
+        focusModule: app.frontier.focusModule,
+        selectedObjectives: [...app.frontier.selectedObjectives],
+        designSpace: app.frontier.designSpace,
+        sensitivityLensOn: app.frontier.sensitivityLensOn,
+        sensitivity: app.frontier.sensitivity,
+        temporalDrift: app.frontier.temporalDrift,
+        surgical: app.frontier.surgical,
+        counterfactual: app.frontier.counterfactual,
+        programAst: app.frontier.programAst,
+        programResult: app.frontier.programResult,
+        fusion: app.frontier.fusion,
+        splitMode: app.frontier.splitMode,
+        splitRatio: app.frontier.splitRatio,
+        nonOptimalityDisclosure: PARETO_NON_OPTIMALITY_STATEMENT,
+        gpuFrontier: app.gpuEngine?.getFrontierDiagnostics?.() || null,
+      };
+    },
+    openFrontier(view, o) { return openFrontierView(view, o || {}); },
+    runDesignSpace(o) { return runDesignSpace(o || {}); },
+    toggleSensitivityLens(v) { return toggleSensitivityLens(v); },
+    runTemporalDrift(o) { return runTemporalDrift(o || {}); },
+    runSurgicalCutSet(o) { return runSurgicalCutSet(o || {}); },
+    runCounterfactual(p) { return runCounterfactual(p); },
+    clearCounterfactual() { return clearCounterfactual(); },
+    runProgram(p) { return runProgram(p); },
+    runFusion() { return runCrossRepoFusion(); },
+    setSplitComparison(cfg) { return applySplitComparison(cfg || {}); },
+    getAmnionFrontierContext() { return buildFrontierAmnionContextPayload(); },
     validateConformance(extra = {}) {
       return validateSuperstructureConformance({
         version: app.version,
