@@ -2,11 +2,13 @@
 
 This public repository serves strictly static marketing pages, public documentation, and compiled browser presentation bundles for Decapod Cloud under `https://decapodlabs.ai`:
 
-- `shared/commercial-ui.css` and `assets/fonts/*` (self-hosted SIL OFL 1.1 Geist Sans and Geist Mono)
-- `pricing.html`, `pricing/index.html`, `pricing.css`, `pricing.js` (public Decapod Cloud purchasing & Decapod Local free option)
-- `cloud-flow.js`, `signup/*`, `admin/*`, `metrics/*`, `404.html` (browser presentation bundles synced cleanly from upstream release builds)
+- `shared/commercial-ui.css`, `shared/legacy-handoff.js`, and `assets/fonts/*` (self-hosted SIL OFL 1.1 Geist Sans and Geist Mono plus parameter-preserving legacy route handoff)
+- `darkmatter/index.html` (the canonical indexable Decapod Cloud Darkmatter v4.4.1 unified web application mounting `#dm-stage-host`, `#admin-auth-gate`, inline onboarding drawer, and role-aware Settings slide-over drawer)
+- `darkmatter/morphogenesis/*` (`darkmatter-superstructure-manifest.json`, `topology_layout.js`, `spatial_query.js`, `reasoning_algebra.js`, `morphogenesis.js`, `webgl2_engine.js`, `superstructure_controller.js`, `preview_adapter.js`, and `superstructure.css` delivering the single-source WebGL2 Cook-Torrance GGX PBR Superstructure runtime)
+- `cloud-flow.js`, `admin/darkmatter-superstructure-adapter.js`, `admin/*`, `metrics/*`, `404.html` (browser presentation bundles synced verbatim from clean upstream release builds)
+- `cloud/index.html`, `pricing.html`, `pricing/index.html`, `signup/index.html`, `cloud/admin/index.html`, `admin/index.html` (compatibility entrypoints carrying `rel="canonical"` to `https://decapodlabs.ai/darkmatter/` and parameter-preserving handoff via `shared/legacy-handoff.js` while preserving `/trust/index.html` links)
 
-The Cloud portal discovers and authenticates through its managed control plane. The first-party device API carries Decapod's signed storage traffic. Authenticated application logic, unit and integration suites, service configuration, and live infrastructure verification stay upstream. The website verifies the public bundle's SHA-256 digests against the clean upstream revision recorded in `cloud-app-manifest.json`.
+The Cloud portal discovers and authenticates through its managed control plane. The first-party device API carries Decapod's signed storage traffic. Authenticated application logic, unit and integration suites, service configuration, and live infrastructure verification stay upstream. The website verifies every published bundle file's SHA-256 digest against the clean upstream revision recorded in `cloud-app-manifest.json` and verifies the shared Superstructure modules against `darkmatter/morphogenesis/darkmatter-superstructure-manifest.json`.
 
 The generated owner metrics page uses the managed control plane for configuration, PKCE sign-in and authenticated metrics requests. Its HTML pins the metrics script through the digest recorded in the same manifest.
 

@@ -3,36 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d12">
-<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0d11">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261210-darkmatter-v44-superstructure">
-<meta name="description" content="Explore repository architecture and governance in Darkmatter v4.4 Intelligence Superstructure and inspect provenance in Contextual Amnion.">
+<meta name="decapod-asset-release" content="20261211-darkmatter-v441-unified">
+<meta name="description" content="Explore source-free repository architecture and team governance provenance in Darkmatter on Decapod Cloud.">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261210-darkmatter-v44-superstructure">
-<link rel="stylesheet" href="/admin/admin.css?v=20261210-darkmatter-v44-superstructure">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261210-darkmatter-v44-superstructure">
-<script src="/cloud-flow.js?v=20261210-darkmatter-v44-superstructure" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261210-darkmatter-v44-superstructure" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261210-darkmatter-v44-superstructure" defer></script>
-<script src="/admin/admin.js?v=20261210-darkmatter-v44-superstructure" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261211-darkmatter-v441-unified">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/superstructure.css?v=20261211-darkmatter-v441-unified">
+<link rel="stylesheet" href="/admin/admin.css?v=20261211-darkmatter-v441-unified">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261211-darkmatter-v441-unified">
+<script src="/cloud-flow.js?v=20261211-darkmatter-v441-unified" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261211-darkmatter-v441-unified" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261211-darkmatter-v441-unified" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261211-darkmatter-v441-unified"></script>
+<script src="/admin/admin.js?v=20261211-darkmatter-v441-unified" defer></script>
 <title>Darkmatter · Decapod Cloud</title>
 </head>
-<body class="ds-body admin-page" data-theme="dark">
+<body class="ds-body admin-page dm-unified-app" data-theme="dark">
 <a class="ds-skip" href="#main">Skip to content</a>
 
-<header class="ds-app-header dm-app-topbar" id="admin-topbar">
+<!-- Persistent Full-Viewport WebGL2 PBR Superstructure Stage (never unmounted on drawer/refresh/poll) -->
+<div id="dm-stage-host" class="dm-stage-host" aria-label="Darkmatter observatory stage">
+  <div id="admin-darkmatter-mount" class="dm-stage-mount" aria-label="Darkmatter observatory"></div>
+</div>
+
+<!-- Minimal Top Application Chrome (hidden until session state resolves) -->
+<header class="ds-app-header dm-app-topbar" id="admin-topbar" hidden>
   <div class="ds-app-header-inner dm-app-topbar-inner">
     <div class="ds-header-left">
-      <a href="/cloud/index.html" class="ds-brand" id="admin-brand-link" aria-label="Decapod Cloud">
+      <a href="/darkmatter/" class="ds-brand" id="admin-brand-link" aria-label="Darkmatter">
         <img class="ds-brand-mark" src="/assets/mascot.png" alt="" width="20" height="20">
-        <span>Decapod Cloud</span>
-      </a>
-      <button type="button" role="tab" class="dm-topbar-brand-tab" id="tab-btn-darkmatter" aria-selected="false" aria-controls="tab-panel-darkmatter" data-tab="darkmatter" hidden>
-        <span class="dm-topbar-sep" aria-hidden="true">/</span>
         <span>Darkmatter</span>
+      </a>
+      <button type="button" role="tab" class="dm-topbar-brand-tab" id="tab-btn-darkmatter" aria-selected="true" aria-controls="tab-panel-darkmatter" data-tab="darkmatter" hidden>
+        <span class="dm-topbar-sep" aria-hidden="true">/</span>
+        <span>Stage</span>
       </button>
       <div class="admin-org-switcher" id="admin-org-switcher-wrap" hidden>
         <span class="dm-topbar-sep" aria-hidden="true">/</span>
@@ -43,7 +50,10 @@
     <div class="ds-header-right">
       <div class="ds-header-actions">
         <div class="admin-topbar-account" id="admin-account-bar" hidden>
-          <button type="button" class="dm-topbar-util-btn" id="admin-open-settings-btn" aria-label="Settings">
+          <button type="button" class="dm-topbar-util-btn" id="dm-open-onboarding-btn" aria-label="Connect repositories">
+            <span>Connect repositories</span>
+          </button>
+          <button type="button" class="dm-topbar-util-btn" id="admin-open-settings-btn" aria-label="Settings" aria-expanded="false" aria-controls="admin-settings-drawer">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
             <span>Settings</span>
           </button>
@@ -61,717 +71,749 @@
   </div>
 </header>
 
-<main id="main" class="ds-main">
+<main id="main" class="ds-main dm-overlay-layer">
   <div class="ds-container admin-shell" id="admin-app">
 
-    <div class="ds-banner" id="admin-route-banner" role="status" hidden>
+    <!-- Neutral Resolving Pill (shown ONLY if resolving_session exceeds 180ms) -->
+    <div class="dm-boot-pill" id="dm-boot-pill" role="status" aria-live="polite" hidden>
+      <span class="dm-boot-spinner" aria-hidden="true"></span>
+      <span id="dm-boot-pill-text">Connecting to Darkmatter…</span>
+    </div>
+
+    <div class="ds-banner dm-floating-banner" id="admin-route-banner" role="status" hidden>
       <div>
         <strong id="admin-route-banner-title"></strong>
         <span id="admin-route-banner-note" style="margin-left:8px"></span>
       </div>
     </div>
 
-    <div class="ds-banner" id="admin-status" role="status" aria-live="polite" hidden></div>
+    <div class="ds-banner dm-floating-banner" id="admin-status" role="status" aria-live="polite" hidden></div>
 
-    <!-- Unauthenticated Gate -->
-    <div class="admin-auth-shell" id="admin-auth-gate">
-      <section class="ds-card admin-auth-card" aria-labelledby="admin-auth-heading">
+    <!-- Floating Glass Unauthenticated Gate over Live WebGL2 PBR PreviewAdapter Canvas (starts hidden!) -->
+    <div class="dm-auth-overlay admin-auth-shell" id="admin-auth-gate" hidden>
+      <section class="ds-card dm-glass-card admin-auth-card" aria-labelledby="admin-auth-heading">
         <div class="admin-auth-badge-row">
-          <img class="admin-clack-mark" src="/assets/mascot.png" alt="Decapod mark" width="40" height="40">
-          <span class="ds-badge ds-badge-accent">Darkmatter · Decapod Cloud</span>
+          <img class="admin-clack-mark" src="/assets/mascot.png" alt="Decapod mark" width="32" height="32">
+          <span class="ds-badge ds-badge-accent">Decapod Cloud</span>
         </div>
-        <h1 class="admin-auth-title" id="admin-auth-heading">Enter Darkmatter</h1>
-        <p class="ds-subtitle">Intrinsic Mineral Manifold 3D topology, Codebase &amp; Governance perspectives, and Contextual Amnion on Decapod Cloud.</p>
-
-        <div class="admin-morph-preview" aria-label="Darkmatter Intrinsic Mineral Manifold preview">
-          <div class="admin-morph-preview-head">
-            <span class="admin-morph-preview-kicker">INTRINSIC MINERAL MANIFOLD · CODEBASE &amp; GOVERNANCE · AMNION</span>
-            <span class="admin-morph-preview-pill">Read-Only Cloud</span>
-          </div>
-          <svg class="admin-morph-preview-svg" viewBox="0 0 420 112" role="img" aria-label="Sculpted mineral topology territories connected by braided silk conduits across Codebase and Governance perspectives">
-            <defs>
-              <radialGradient id="dm-prev-shell-a" cx="42%" cy="38%" r="60%">
-                <stop offset="0%" stop-color="#8fb8de" stop-opacity="0.22"/>
-                <stop offset="72%" stop-color="#64748b" stop-opacity="0.08"/>
-                <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.34"/>
-              </radialGradient>
-              <radialGradient id="dm-prev-shell-b" cx="48%" cy="36%" r="58%">
-                <stop offset="0%" stop-color="#5eead4" stop-opacity="0.18"/>
-                <stop offset="75%" stop-color="#475569" stop-opacity="0.07"/>
-                <stop offset="100%" stop-color="#6ee7b7" stop-opacity="0.32"/>
-              </radialGradient>
-              <linearGradient id="dm-prev-silk" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#94b8d8" stop-opacity="0.78"/>
-                <stop offset="52%" stop-color="#7dd3fc" stop-opacity="0.88"/>
-                <stop offset="100%" stop-color="#34d399" stop-opacity="0.78"/>
-              </linearGradient>
-            </defs>
-            <path d="M58 64 C 46 38, 80 18, 122 28 C 154 36, 162 66, 134 80 C 102 94, 68 84, 58 64 Z" fill="url(#dm-prev-shell-a)" stroke="#93c5fd" stroke-opacity="0.34" stroke-width="1.2"/>
-            <path d="M188 46 C 180 22, 224 14, 256 30 C 282 44, 272 78, 236 82 C 204 86, 192 66, 188 46 Z" fill="url(#dm-prev-shell-a)" stroke="#cbd5e1" stroke-opacity="0.32" stroke-width="1.2"/>
-            <path d="M306 58 C 300 32, 336 20, 368 34 C 392 46, 386 76, 354 84 C 324 90, 310 74, 306 58 Z" fill="url(#dm-prev-shell-b)" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.2"/>
-            <path d="M114 50 C 154 24, 186 24, 224 46 C 262 68, 296 72, 344 54" fill="none" stroke="url(#dm-prev-silk)" stroke-width="2.1"/>
-            <path d="M98 62 C 152 86, 206 72, 240 52 C 276 32, 308 34, 350 52" fill="none" stroke="#94a3b8" stroke-width="1.15" stroke-opacity="0.58"/>
-            <polygon points="104,38 114,44 114,58 104,64 94,58 94,44" fill="#cbd5e1" fill-opacity="0.82" stroke="#e2e8f0" stroke-width="1"/>
-            <rect x="122" y="47" width="12" height="16" rx="2" fill="#94a3b8" fill-opacity="0.82" stroke="#cbd5e1" stroke-width="0.9"/>
-            <polygon points="224,33 234,39 234,57 224,63 214,57 214,39" fill="#7dd3fc" fill-opacity="0.86" stroke="#bae6fd" stroke-width="1.1"/>
-            <rect x="242" y="45" width="11" height="15" rx="2" fill="#cbd5e1" fill-opacity="0.78" stroke="#e2e8f0" stroke-width="0.9"/>
-            <polygon points="348,38 358,44 358,58 348,64 338,58 338,44" fill="#34d399" fill-opacity="0.86" stroke="#a7f3d0" stroke-width="1.1"/>
-            <circle cx="348" cy="51" r="16" fill="none" stroke="#34d399" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.65"/>
-            <text x="106" y="101" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="ui-monospace, monospace" font-weight="600">CODEBASE</text>
-            <text x="230" y="101" text-anchor="middle" fill="#7dd3fc" font-size="9" font-family="ui-monospace, monospace" font-weight="600">MINERAL MANIFOLD</text>
-            <text x="348" y="101" text-anchor="middle" fill="#34d399" font-size="9" font-family="ui-monospace, monospace" font-weight="600">GOVERNANCE</text>
-          </svg>
-          <div class="admin-morph-preview-chips">
-            <span class="admin-morph-chip">Intrinsic Mineral Manifold</span>
-            <span class="admin-morph-chip">Codebase &amp; Governance Perspectives</span>
-            <span class="admin-morph-chip">Contextual Amnion · SubjectRef</span>
-          </div>
-          <p class="admin-morph-preview-note">Inspect source-free repository architecture and team governance provenance in three dimensions with Contextual Amnion. Full commit-by-commit tree history, local execution, filesystem access, and provider models stay on your machine in Darkmatter Desktop.</p>
-        </div>
+        <h1 class="admin-auth-title" id="admin-auth-heading">Darkmatter</h1>
+        <p class="ds-subtitle dm-auth-lead">Explore source-free repository architecture and team governance provenance in real time.</p>
 
         <div class="admin-actions admin-auth-actions">
           <button type="button" class="ds-btn ds-btn-primary ds-btn-lg" id="admin-auth-github" style="width:100%">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
             Continue with GitHub
           </button>
-          <a class="ds-btn ds-btn-secondary ds-btn-lg" id="admin-auth-signup-btn" href="/signup/" style="width:100%">Sign up &amp; connect repositories →</a>
           <button type="button" class="ds-btn ds-btn-secondary" id="admin-auth-google" hidden style="width:100%">Continue with Google</button>
           <button type="button" class="ds-btn ds-btn-ghost" id="admin-cancel-auth-btn" hidden style="width:100%">Cancel sign-in</button>
         </div>
         <p class="ds-hint" id="admin-auth-provider-note" role="status"></p>
-        <p class="admin-auth-footer">New to Darkmatter? <a href="/signup/">Sign up, connect repositories &amp; activate →</a></p>
+
+        <div class="dm-local-install-wrap">
+          <button type="button" class="ds-link-btn dm-local-install-trigger" id="dm-local-install-trigger" aria-expanded="false" aria-controls="dm-local-install-popover">Install locally (Apple Silicon)</button>
+          <div class="dm-local-install-popover" id="dm-local-install-popover" hidden>
+            <div class="admin-agent-prompt-meta">
+              <span class="admin-agent-prompt-label">Homebrew · Apple Silicon</span>
+              <span class="admin-prompt-copy-status" id="admin-auth-install-status" role="status" aria-live="polite"></span>
+            </div>
+            <div class="admin-agent-prompt-bar">
+              <span class="admin-agent-prompt-glyph" aria-hidden="true">$</span>
+              <code class="admin-agent-prompt-code" id="admin-auth-install-code">brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>
+              <button type="button" class="admin-prompt-copy-btn" id="admin-auth-install-copy" aria-label="Copy Darkmatter Homebrew install and launch command">
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="dm-auth-legal-footer">
+          <a href="https://decapodlabs.ai/docs/" target="_blank" rel="noopener noreferrer">Docs</a>
+          <span aria-hidden="true">·</span>
+          <a href="/trust/index.html">Trust &amp; Privacy</a>
+        </footer>
       </section>
+    </div>
 
-      <section class="ds-card admin-setup-pane" id="admin-auth-setup-pane" aria-labelledby="admin-setup-heading">
-        <div class="admin-setup-header">
-          <span class="admin-setup-eyebrow" id="admin-setup-heading">Run it locally</span>
-          <span class="admin-setup-kicker">Apple Silicon · Free offline</span>
+    <!-- Identity Verification / Quarantine Step-Up Modal (starts hidden!) -->
+    <div class="dm-modal-overlay" id="admin-identity-modal" hidden role="dialog" aria-modal="true" aria-labelledby="admin-identity-heading">
+      <section class="ds-card dm-glass-card admin-narrow-card" id="admin-identity-panel" hidden>
+        <p class="ds-eyebrow">Identity check</p>
+        <h2 class="ds-section-title" id="admin-identity-heading">Connect a verified GitHub account</h2>
+        <p class="ds-copy" id="admin-identity-message" style="margin-top:6px"></p>
+        <div class="admin-actions" id="admin-identity-link-actions" hidden>
+          <button type="button" class="ds-btn ds-btn-primary" id="admin-link-github-btn">Link GitHub account</button>
         </div>
-
-        <div class="admin-agent-prompt-wrap">
-          <div class="admin-agent-prompt-meta">
-            <span class="admin-agent-prompt-label">1. Terminal: install &amp; launch Darkmatter</span>
-            <span class="admin-prompt-copy-status" id="admin-auth-install-status" role="status" aria-live="polite"></span>
-          </div>
-          <div class="admin-agent-prompt-bar">
-            <span class="admin-agent-prompt-glyph" aria-hidden="true">$</span>
-            <code class="admin-agent-prompt-code" id="admin-auth-install-code">brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>
-            <button type="button" class="admin-prompt-copy-btn" id="admin-auth-install-copy" aria-label="Copy Darkmatter Homebrew install and launch command">
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5"></rect><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"></path></svg>
-              <span>Copy</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="admin-agent-prompt-wrap">
-          <div class="admin-agent-prompt-meta">
-            <span class="admin-agent-prompt-label">2. Agent prompt: press <kbd class="admin-kbd">⌘</kbd><kbd class="admin-kbd">J</kbd> in Darkmatter (or paste into any coding agent)</span>
-            <span class="admin-prompt-copy-status" id="admin-auth-agent-prompt-status" role="status" aria-live="polite"></span>
-          </div>
-          <div class="admin-agent-prompt-bar">
-            <span class="admin-agent-prompt-glyph" aria-hidden="true">›</span>
-            <code class="admin-agent-prompt-code" id="admin-auth-agent-prompt">initialize decapod in ~/path/to/project</code>
-            <button type="button" class="admin-prompt-copy-btn" id="admin-auth-agent-prompt-copy" aria-label="Copy agent initialization prompt">
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5"></rect><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"></path></svg>
-              <span>Copy</span>
-            </button>
-          </div>
-          <p class="admin-setup-footnote">Replace the path, then continue using your preferred coding agents as normal. External CLI harnesses require <code>decapod</code> on your <code>PATH</code>.</p>
-        </div>
-
-        <div class="admin-cloud-journey">
-          <div class="admin-setup-header">
-            <span class="admin-setup-eyebrow">Paid Cloud Setup</span>
-            <span class="admin-setup-kicker">3 steps</span>
-          </div>
-          <ol class="admin-setup-steps">
-            <li class="admin-setup-step">
-              <span class="admin-setup-num" aria-hidden="true">1</span>
-              <div class="admin-setup-step-body">
-                <strong>Sign up</strong>
-                <span>Create your organization and activate seats at <a href="/signup/">/signup</a>.</span>
-              </div>
-            </li>
-            <li class="admin-setup-step">
-              <span class="admin-setup-num" aria-hidden="true">2</span>
-              <div class="admin-setup-step-body">
-                <strong>Add repos &amp; users</strong>
-                <span>Enroll repositories and assign contributor seats.</span>
-              </div>
-            </li>
-            <li class="admin-setup-step">
-              <span class="admin-setup-num" aria-hidden="true">3</span>
-              <div class="admin-setup-step-body">
-                <strong>Initialize Decapod &amp; connect to Cloud</strong>
-                <span>Run the prompt above and sign in to Cloud to sync shared team custody.</span>
-              </div>
-            </li>
-          </ol>
+        <div class="admin-actions" id="admin-identity-quarantine-actions" hidden>
+          <button type="button" class="ds-btn ds-btn-primary" id="admin-confirm-provider-btn">Confirm sign-in method</button>
+          <button type="button" class="ds-btn ds-btn-danger" id="admin-revoke-provider-btn">Remove unverified method</button>
         </div>
       </section>
     </div>
 
-    <!-- Identity Verification / Quarantine -->
-    <section class="ds-card admin-narrow-card" id="admin-identity-panel" hidden>
-      <p class="ds-eyebrow">Identity check</p>
-      <h2 class="ds-section-title" id="admin-identity-heading">Connect a verified GitHub account</h2>
-      <p class="ds-copy" id="admin-identity-message" style="margin-top:6px"></p>
-      <div class="admin-actions" id="admin-identity-link-actions" hidden>
-        <button type="button" class="ds-btn ds-btn-primary" id="admin-link-github-btn">Link GitHub account</button>
-      </div>
-      <div class="admin-actions" id="admin-identity-quarantine-actions" hidden>
-        <button type="button" class="ds-btn ds-btn-primary" id="admin-confirm-provider-btn">Confirm sign-in method</button>
-        <button type="button" class="ds-btn ds-btn-danger" id="admin-revoke-provider-btn">Remove unverified method</button>
-      </div>
-    </section>
-
-    <!-- Fail-Closed / Denied / Empty Onboarding -->
-    <section class="ds-card admin-narrow-card" id="admin-denied-panel" hidden>
+    <!-- Explicit Denied / Revoked / Zero-Seat / Recoverable Unavailable Panel (starts hidden!) -->
+    <section class="ds-card dm-glass-card admin-narrow-card dm-centered-overlay" id="admin-denied-panel" hidden>
       <p class="ds-eyebrow" id="admin-denied-kicker">Access restricted</p>
-      <h2 class="ds-section-title" id="admin-denied-heading">Organization administration unavailable</h2>
+      <h2 class="ds-section-title" id="admin-denied-heading">Workspace unavailable</h2>
       <p class="ds-copy" id="admin-denied-message" style="margin-top:6px"></p>
       <p class="ds-hint" id="admin-denied-detail" role="status"></p>
       <div class="admin-actions" id="admin-denied-actions">
         <button type="button" class="ds-btn ds-btn-primary" id="admin-open-authorized-org-btn" hidden>Open your organization</button>
-        <a class="ds-btn ds-btn-primary" href="/signup/">Connect repositories</a>
-        <a class="ds-btn ds-btn-ghost" href="/cloud/index.html">Decapod Cloud</a>
+        <button type="button" class="ds-btn ds-btn-primary" id="admin-denied-connect-btn">Connect repositories</button>
+        <button type="button" class="ds-btn ds-btn-secondary" id="admin-denied-retry-btn" hidden>Retry</button>
       </div>
     </section>
 
-    <!-- Authenticated Darkmatter App & Consolidated Settings Shell -->
+    <!-- Inline Onboarding Drawer over Persistent Darkmatter Canvas (starts hidden!) -->
+    <div class="dm-drawer-backdrop" id="dm-onboarding-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dm-onboard-heading">
+      <aside class="ds-card dm-glass-drawer dm-onboarding-panel">
+        <div class="dm-drawer-head">
+          <div>
+            <p class="ds-eyebrow" id="dm-onboard-eyebrow">Workspace setup</p>
+            <h2 class="ds-section-title" id="dm-onboard-heading">Connect repositories</h2>
+          </div>
+          <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-onboard-close-btn" aria-label="Close onboarding">✕</button>
+        </div>
+
+        <div class="ds-banner" id="dm-onboard-cli-banner" role="status" hidden>
+          <div>
+            <strong id="dm-onboard-cli-title">CLI handoff detected</strong>
+            <span id="dm-onboard-cli-note" style="margin-left:8px"></span>
+          </div>
+        </div>
+
+        <p class="ds-hint" id="dm-onboard-status" role="status" aria-live="polite"></p>
+
+        <!-- Step 1: Verify GitHub repositories -->
+        <section id="dm-onboard-step-verify">
+          <p class="ds-copy" style="margin:0 0 12px">Enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) you administer to verify ownership and activate your workspace.</p>
+          <div class="ds-field">
+            <label for="dm-onboard-repo-input">GitHub repositories</label>
+            <textarea id="dm-onboard-repo-input" class="ds-input ds-mono exp-textarea" rows="3" autocomplete="off" spellcheck="false" placeholder="owner/repository&#10;owner/second-repository" maxlength="2048"></textarea>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-verify-btn">Verify repositories</button>
+            <button type="button" class="ds-btn ds-btn-secondary" id="dm-onboard-gh-auth-btn" hidden>Grant GitHub repository access</button>
+          </div>
+        </section>
+
+        <!-- Step 2: Review verified repositories, included capacity, and server quote -->
+        <section id="dm-onboard-step-quote" hidden>
+          <div class="dm-onboard-section-head">
+            <h3 class="billing-subhead">Verified repositories</h3>
+            <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-onboard-back-btn">Change repositories</button>
+          </div>
+          <ul class="admin-list exp-verified-list" id="dm-onboard-allocations-list"></ul>
+
+          <div class="ds-card-subtle dm-onboard-capacity-card">
+            <span class="admin-setup-eyebrow">Included shared capacity</span>
+            <p class="ds-hint ds-tabular" id="dm-onboard-capacity-summary" style="margin:6px 0 0">400 MiB storage · 4 GiB transfer · 400,000 writes · 800 MiB write volume per seat. Paid overages disabled.</p>
+          </div>
+
+          <div class="ds-field" style="margin-top:12px">
+            <label for="dm-onboard-cadence">Billing cycle</label>
+            <select id="dm-onboard-cadence" class="ds-select">
+              <option value="month">Monthly</option>
+              <option value="year">Annual (Save 8%)</option>
+            </select>
+          </div>
+
+          <div class="exp-quote-box" id="dm-onboard-quote-box">
+            <div class="exp-quote-row">
+              <span id="dm-onboard-quote-label">Total due today</span>
+              <strong id="dm-onboard-quote-total" class="exp-quote-total ds-tabular">Calculating…</strong>
+            </div>
+            <p class="ds-hint ds-tabular" id="dm-onboard-quote-details" style="margin:4px 0 0"></p>
+          </div>
+
+          <div class="admin-actions" id="dm-onboard-selfserve-wrap" hidden>
+            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-selfserve-btn">Activate workspace</button>
+          </div>
+
+          <div class="admin-actions">
+            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-checkout-btn" disabled style="width:100%">Confirm &amp; pay</button>
+          </div>
+        </section>
+
+        <!-- Step 3: Post-checkout continuation poller -->
+        <section id="dm-onboard-step-polling" hidden aria-live="polite">
+          <h3 class="ds-section-title" id="dm-onboard-poll-heading">Confirming your workspace…</h3>
+          <p class="ds-copy" id="dm-onboard-poll-message" style="margin-top:6px"></p>
+          <p class="ds-hint" id="dm-onboard-poll-detail" role="status"></p>
+          <div class="admin-actions">
+            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-poll-retry-btn" hidden>Check status</button>
+            <button type="button" class="ds-btn ds-btn-secondary" id="dm-onboard-poll-back-btn" hidden>Back to setup</button>
+          </div>
+        </section>
+
+        <!-- Step 4: Active workspace + CLI resume confirmation -->
+        <section id="dm-onboard-step-ready" hidden>
+          <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> Active</span>
+          <h3 class="ds-section-title" style="margin-top:10px">Your workspace is active</h3>
+          <p class="ds-copy" id="dm-onboard-ready-summary" style="margin-top:6px"></p>
+          <div class="repo-init-card" style="margin-top:14px">
+            <p class="repo-init-copy" style="margin-top:0">Paste this prompt into your coding agent inside a local checkout:</p>
+            <div class="terminal-snippet-box">
+              <pre class="ds-mono"><code id="dm-onboard-init-code">initialize decapod backend cloud</code></pre>
+              <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm snippet-copy-btn" id="dm-onboard-init-copy-btn" aria-label="Copy initialize decapod backend cloud">Copy</button>
+            </div>
+            <p class="ds-hint" id="dm-onboard-init-copy-status" role="status"></p>
+            <p class="ds-hint" id="dm-onboard-cli-resume-note" style="margin-bottom:0">Return to your terminal. Any waiting <code class="ds-mono">decapod init --backend cloud</code> session resumes automatically.</p>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-enter-btn" style="width:100%">Enter Darkmatter</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Authenticated Workspace Overlays & Role-Aware Settings Slide-Over Drawer (starts hidden!) -->
     <div class="admin-workspace" id="admin-workspace" hidden>
 
       <!-- Pending Agent-Mediated Governance Decisions (#559) -->
       <section class="admin-gov-panel" id="admin-governance-decisions-panel" aria-label="Pending governance decisions" aria-live="polite" hidden></section>
 
-      <!-- PRIMARY VIEW: FULLSCREEN DARKMATTER OBSERVATORY -->
+      <!-- Lightweight Stage HUD Helpers (persistent WebGL2 canvas lives in #dm-stage-host!) -->
       <section role="tabpanel" class="admin-panel admin-darkmatter-panel" id="tab-panel-darkmatter" aria-labelledby="tab-btn-darkmatter" hidden>
         <div class="dm-seat-helper-bar" id="admin-darkmatter-seat-bar" hidden>
           <span>You are viewing as an organization administrator without an active repository seat.</span>
           <button type="button" class="dm-seat-helper-btn" id="admin-darkmatter-manage-btn">Open Settings → Repositories</button>
         </div>
-        <div class="admin-darkmatter-stage" id="admin-darkmatter-mount" aria-label="Darkmatter observatory"></div>
       </section>
 
-      <!-- CONSOLIDATED SETTINGS SHELL (Preferences for all users; Management for org admins only) -->
-      <div class="settings-shell" id="admin-settings-view" hidden>
-        <aside class="settings-sidebar" aria-label="Settings navigation">
-          <button type="button" class="settings-back-btn" id="admin-back-to-darkmatter-btn">← Back to Darkmatter</button>
-          <h1 class="settings-org-title" id="admin-heading">Organization</h1>
+      <!-- ROLE-AWARE SETTINGS SLIDE-OVER DRAWER (NEVER replaces or unmounts #dm-stage-host!) -->
+      <div class="dm-settings-drawer-backdrop" id="admin-settings-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="admin-heading">
+        <div class="settings-shell dm-settings-drawer-panel" id="admin-settings-view" hidden>
+          <aside class="settings-sidebar" aria-label="Settings navigation">
+            <button type="button" class="settings-back-btn" id="admin-back-to-darkmatter-btn">← Back to Darkmatter</button>
+            <h1 class="settings-org-title" id="admin-heading">Organization</h1>
 
-          <nav class="settings-nav" id="admin-tabs" role="tablist" aria-label="Settings sections">
-            <div class="settings-nav-group">
-              <div class="settings-nav-label">Personal</div>
-              <button type="button" role="tab" class="settings-nav-item" id="tab-btn-preferences" aria-selected="false" aria-controls="tab-panel-preferences" data-tab="preferences">
-                <span>Preferences</span>
-              </button>
-            </div>
-            <div class="settings-nav-group" id="admin-settings-org-nav">
-              <div class="settings-nav-label">Management</div>
-              <button type="button" role="tab" class="settings-nav-item is-active" id="tab-btn-repositories" aria-selected="true" aria-controls="tab-panel-repositories" data-tab="repositories">
-                <span>Repositories</span>
-              </button>
-              <button type="button" role="tab" class="settings-nav-item" id="tab-btn-billing" aria-selected="false" aria-controls="tab-panel-billing" data-tab="billing">
-                <span>Billing &amp; Usage</span>
-              </button>
-              <button type="button" role="tab" class="settings-nav-item" id="tab-btn-settings" aria-selected="false" aria-controls="tab-panel-settings" data-tab="settings">
-                <span>Organization</span>
-              </button>
-            </div>
-          </nav>
-        </aside>
-
-        <div class="settings-content">
-          <!-- SETTINGS TAB: PERSONAL PREFERENCES (All users: Contributors, Overseers, Admins) -->
-          <section role="tabpanel" class="admin-panel" id="tab-panel-preferences" aria-labelledby="tab-btn-preferences" hidden>
-            <article class="ds-card">
-              <h2 class="ds-section-title">Appearance</h2>
-              <p class="ds-subtitle">Choose a restrained monochromatic appearance for Darkmatter and Settings.</p>
-              <div class="theme-segment" role="group" aria-label="Appearance theme" style="margin-top:14px">
-                <button type="button" class="theme-segment-btn is-active" id="admin-theme-dark-btn" aria-pressed="true">Dark</button>
-                <button type="button" class="theme-segment-btn" id="admin-theme-light-btn" aria-pressed="false">Light</button>
+            <nav class="settings-nav" id="admin-tabs" role="tablist" aria-label="Settings sections">
+              <div class="settings-nav-group">
+                <div class="settings-nav-label">Personal</div>
+                <button type="button" role="tab" class="settings-nav-item" id="tab-btn-preferences" aria-selected="false" aria-controls="tab-panel-preferences" data-tab="preferences">
+                  <span>Preferences</span>
+                </button>
               </div>
-            </article>
-
-            <article class="ds-card">
-              <h2 class="ds-section-title">Account</h2>
-              <dl class="ds-dl" style="margin-top:10px">
-                <div><dt>Signed in as</dt><dd id="admin-pref-account-summary">GitHub</dd></div>
-                <div><dt>Access role</dt><dd id="admin-pref-role-summary">Repository viewer</dd></div>
-              </dl>
-            </article>
-          </section>
-
-      <!-- TAB 1: REPOSITORIES (Default View) -->
-      <section role="tabpanel" class="admin-panel" id="tab-panel-repositories" aria-labelledby="tab-btn-repositories">
-        <div class="repo-console-grid">
-          <aside class="ds-card repo-sidebar-card" aria-label="Organization repositories">
-            <div class="repo-sidebar-head">
-              <div class="repo-sidebar-title-row">
-                <h2 class="ds-section-title">Repositories</h2>
-                <span class="ds-badge ds-tabular" id="admin-repo-count-pill">0</span>
+              <div class="settings-nav-group" id="admin-settings-org-nav">
+                <div class="settings-nav-label">Management</div>
+                <button type="button" role="tab" class="settings-nav-item is-active" id="tab-btn-repositories" aria-selected="true" aria-controls="tab-panel-repositories" data-tab="repositories">
+                  <span>Repositories</span>
+                </button>
+                <button type="button" role="tab" class="settings-nav-item" id="tab-btn-billing" aria-selected="false" aria-controls="tab-panel-billing" data-tab="billing">
+                  <span>Billing &amp; Usage</span>
+                </button>
+                <button type="button" role="tab" class="settings-nav-item" id="tab-btn-settings" aria-selected="false" aria-controls="tab-panel-settings" data-tab="settings">
+                  <span>Organization</span>
+                </button>
               </div>
-            </div>
+            </nav>
 
-            <ul class="repo-sidebar-list" id="admin-repo-sidebar-list" role="listbox" aria-label="Enrolled repositories"></ul>
-            <p class="ds-empty" id="admin-repos-empty" hidden style="margin-top:4px">No repositories connected yet.</p>
-
-            <div class="repo-sidebar-footer" id="admin-repo-sidebar-footer">
-              <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-open-add-repo-btn" style="width:100%">+ Add repository</button>
+            <div class="dm-drawer-footer-links">
+              <a href="https://decapodlabs.ai/docs/" target="_blank" rel="noopener noreferrer">Docs</a>
+              <span aria-hidden="true">·</span>
+              <a href="/trust/index.html">Trust &amp; Privacy</a>
             </div>
           </aside>
 
-          <article class="ds-card repo-detail-pane" id="admin-repo-detail-pane" aria-live="polite">
-            <div class="repo-detail-empty" id="admin-repo-detail-empty">
-              <p class="ds-eyebrow">Repository workspace</p>
-              <h3 class="ds-section-title">Connect your first repository</h3>
-              <p class="ds-subtitle">Add a GitHub repository to copy the agent initialization prompt and manage contributor access.</p>
-              <div class="admin-actions">
-                <button type="button" class="ds-btn ds-btn-primary" id="admin-empty-add-repo-btn">+ Add repository</button>
-              </div>
-            </div>
-
-            <div class="repo-detail-body" id="admin-repo-detail-body" hidden>
-              <div class="repo-detail-header">
-                <div class="repo-detail-identity">
-                  <div class="repo-detail-title-row">
-                    <h2 class="repo-detail-title ds-mono" id="admin-repo-detail-title">owner/repo</h2>
-                    <span class="ds-badge" id="admin-repo-detail-status">No seats</span>
-                  </div>
-                  <div class="repo-detail-meta-row">
-                    <span class="repo-detail-metric ds-tabular" id="admin-repo-detail-seats">0 of 0 seats</span>
-                    <span class="repo-detail-sep" aria-hidden="true">·</span>
-                    <span class="access-pill is-admin-only" id="admin-repo-detail-your-access">Admin only</span>
-                  </div>
+          <div class="settings-content">
+            <!-- SETTINGS TAB: PERSONAL PREFERENCES (All users) -->
+            <section role="tabpanel" class="admin-panel" id="tab-panel-preferences" aria-labelledby="tab-btn-preferences" hidden>
+              <article class="ds-card">
+                <h2 class="ds-section-title">Appearance</h2>
+                <p class="ds-subtitle">Choose a restrained monochromatic appearance for Darkmatter and Settings.</p>
+                <div class="theme-segment" role="group" aria-label="Appearance theme" style="margin-top:14px">
+                  <button type="button" class="theme-segment-btn is-active" id="admin-theme-dark-btn" aria-pressed="true">Dark</button>
+                  <button type="button" class="theme-segment-btn" id="admin-theme-light-btn" aria-pressed="false">Light</button>
                 </div>
-                <div class="repo-detail-header-actions">
-                  <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-open-add-user-btn">+ Add user</button>
-                </div>
-              </div>
+              </article>
 
-              <section class="repo-init-card" id="admin-repo-init-card" hidden aria-labelledby="admin-repo-init-heading">
-                <div class="repo-init-head">
-                  <div>
-                    <p class="repo-init-eyebrow">Connect with your agent</p>
-                    <h3 class="repo-init-heading" id="admin-repo-init-heading">Initialize your repository</h3>
-                  </div>
-                  <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> Ready</span>
-                </div>
-                <p class="repo-init-copy">Paste this prompt into your coding agent inside a local checkout:</p>
-                <div class="terminal-snippet-box">
-                  <pre class="ds-mono"><code id="admin-repo-init-code">initialize decapod backend cloud</code></pre>
-                  <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm snippet-copy-btn" id="admin-repo-init-copy-btn" aria-label="Copy initialize decapod backend cloud">Copy</button>
-                </div>
-                <p class="ds-hint" id="admin-repo-init-copy-status" role="status"></p>
-              </section>
+              <article class="ds-card">
+                <h2 class="ds-section-title">Account</h2>
+                <dl class="ds-dl" style="margin-top:10px">
+                  <div><dt>Signed in as</dt><dd id="admin-pref-account-summary">GitHub</dd></div>
+                  <div><dt>Access role</dt><dd id="admin-pref-role-summary">Repository viewer</dd></div>
+                </dl>
+              </article>
+            </section>
 
-              <section class="repo-needs-capacity-card" id="admin-repo-needs-capacity-card" hidden>
-                <div>
-                  <h3 class="billing-subhead">Seats needed</h3>
-                  <p class="ds-hint" style="margin:0">Add a contributor seat to this repository to enable Cloud agent initialization.</p>
-                </div>
-                <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-repo-add-capacity-btn">+ Add user</button>
-              </section>
-
-              <section class="repo-detail-section" id="admin-repo-contributors-section">
-                <div class="repo-detail-section-head">
-                  <div>
-                    <h3 class="billing-subhead">Access</h3>
-                    <p class="ds-hint ds-tabular" id="admin-contributor-capacity" style="margin:0"></p>
-                  </div>
-                </div>
-
-                <ul id="admin-repo-assigned-list" class="admin-list repo-assigned-list" aria-label="Assigned repository contributors"></ul>
-                <ul id="admin-contributor-list" class="admin-list" aria-label="GitHub contributor approvals"></ul>
-                <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-more-contributors" hidden>Load more approvals</button>
-
-                <div class="repo-contributor-bar">
-                  <div class="ds-field repo-hidden-select-wrap">
-                    <label for="admin-contributor-project">Repository</label>
-                    <select id="admin-contributor-project" class="ds-select"></select>
-                  </div>
-                  <div class="ds-field repo-handle-field">
-                    <label class="sr-only" for="admin-contributor-login">GitHub username</label>
-                    <input id="admin-contributor-login" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="@github-username" maxlength="40">
-                  </div>
-                  <button type="button" class="ds-btn ds-btn-secondary" id="admin-approve-contributor">Approve handle</button>
-                </div>
-                <p class="ds-hint" id="admin-contributor-status" role="status"></p>
-
-                <details class="ds-disclosure repo-advanced-disclosure" id="admin-repo-policy-section">
-                  <summary><span>Access policy &amp; seat assignment</span></summary>
-                  <div class="ds-disclosure-body">
-                    <div class="repo-policy-inline-row">
-                      <div class="ds-field repo-hidden-select-wrap">
-                        <label for="admin-policy-project-select">Repository</label>
-                        <select id="admin-policy-project-select" class="ds-select"></select>
-                      </div>
-                      <div class="ds-field repo-policy-select-field">
-                        <label for="admin-policy-mode-select">Teammate claim policy</label>
-                        <select id="admin-policy-mode-select" class="ds-select">
-                          <option value="manual_admin_only">Manual admin approval required (default)</option>
-                          <option value="approved_members_auto_claim">Approved org members may auto-claim open seats</option>
-                        </select>
-                      </div>
-                      <button type="button" class="ds-btn ds-btn-secondary" id="admin-save-policy-btn">Save policy</button>
+            <!-- TAB 1: REPOSITORIES -->
+            <section role="tabpanel" class="admin-panel" id="tab-panel-repositories" aria-labelledby="tab-btn-repositories" hidden>
+              <div class="repo-console-grid">
+                <aside class="ds-card repo-sidebar-card" aria-label="Organization repositories">
+                  <div class="repo-sidebar-head">
+                    <div class="repo-sidebar-title-row">
+                      <h2 class="ds-section-title">Repositories</h2>
+                      <span class="ds-badge ds-tabular" id="admin-repo-count-pill">0</span>
                     </div>
-                    <p class="ds-hint" id="admin-policy-status" role="status"></p>
+                  </div>
 
-                    <div class="admin-form-grid" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--ds-border)">
+                  <ul class="repo-sidebar-list" id="admin-repo-sidebar-list" role="listbox" aria-label="Enrolled repositories"></ul>
+                  <p class="ds-empty" id="admin-repos-empty" hidden style="margin-top:4px">No repositories connected yet.</p>
+
+                  <div class="repo-sidebar-footer" id="admin-repo-sidebar-footer">
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-open-add-repo-btn" style="width:100%">+ Add repository</button>
+                  </div>
+                </aside>
+
+                <article class="ds-card repo-detail-pane" id="admin-repo-detail-pane" aria-live="polite">
+                  <div class="repo-detail-empty" id="admin-repo-detail-empty">
+                    <p class="ds-eyebrow">Repository workspace</p>
+                    <h3 class="ds-section-title">Connect your first repository</h3>
+                    <p class="ds-subtitle">Add a GitHub repository to copy the agent initialization prompt and manage contributor access.</p>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-primary" id="admin-empty-add-repo-btn">+ Add repository</button>
+                    </div>
+                  </div>
+
+                  <div class="repo-detail-body" id="admin-repo-detail-body" hidden>
+                    <div class="repo-detail-header">
+                      <div class="repo-detail-identity">
+                        <div class="repo-detail-title-row">
+                          <h2 class="repo-detail-title ds-mono" id="admin-repo-detail-title">owner/repo</h2>
+                          <span class="ds-badge" id="admin-repo-detail-status">No seats</span>
+                        </div>
+                        <div class="repo-detail-meta-row">
+                          <span class="repo-detail-metric ds-tabular" id="admin-repo-detail-seats">0 of 0 seats</span>
+                          <span class="repo-detail-sep" aria-hidden="true">·</span>
+                          <span class="access-pill is-admin-only" id="admin-repo-detail-your-access">Admin only</span>
+                        </div>
+                      </div>
+                      <div class="repo-detail-header-actions">
+                        <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-open-add-user-btn">+ Add user</button>
+                      </div>
+                    </div>
+
+                    <section class="repo-init-card" id="admin-repo-init-card" hidden aria-labelledby="admin-repo-init-heading">
+                      <div class="repo-init-head">
+                        <div>
+                          <p class="repo-init-eyebrow">Connect with your agent</p>
+                          <h3 class="repo-init-heading" id="admin-repo-init-heading">Initialize your repository</h3>
+                        </div>
+                        <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> Ready</span>
+                      </div>
+                      <p class="repo-init-copy">Paste this prompt into your coding agent inside a local checkout:</p>
+                      <div class="terminal-snippet-box">
+                        <pre class="ds-mono"><code id="admin-repo-init-code">initialize decapod backend cloud</code></pre>
+                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm snippet-copy-btn" id="admin-repo-init-copy-btn" aria-label="Copy initialize decapod backend cloud">Copy</button>
+                      </div>
+                      <p class="ds-hint" id="admin-repo-init-copy-status" role="status"></p>
+                    </section>
+
+                    <section class="repo-needs-capacity-card" id="admin-repo-needs-capacity-card" hidden>
+                      <div>
+                        <h3 class="billing-subhead">Seats needed</h3>
+                        <p class="ds-hint" style="margin:0">Add a contributor seat to this repository to enable Cloud agent initialization.</p>
+                      </div>
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-repo-add-capacity-btn">+ Add user</button>
+                    </section>
+
+                    <section class="repo-detail-section" id="admin-repo-contributors-section">
+                      <div class="repo-detail-section-head">
+                        <div>
+                          <h3 class="billing-subhead">Access</h3>
+                          <p class="ds-hint ds-tabular" id="admin-contributor-capacity" style="margin:0"></p>
+                        </div>
+                      </div>
+
+                      <ul id="admin-repo-assigned-list" class="admin-list repo-assigned-list" aria-label="Assigned repository contributors"></ul>
+                      <ul id="admin-contributor-list" class="admin-list" aria-label="GitHub contributor approvals"></ul>
+                      <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-more-contributors" hidden>Load more approvals</button>
+
+                      <div class="repo-contributor-bar">
+                        <div class="ds-field repo-hidden-select-wrap">
+                          <label for="admin-contributor-project">Repository</label>
+                          <select id="admin-contributor-project" class="ds-select"></select>
+                        </div>
+                        <div class="ds-field repo-handle-field">
+                          <label class="sr-only" for="admin-contributor-login">GitHub username</label>
+                          <input id="admin-contributor-login" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="@github-username" maxlength="40">
+                        </div>
+                        <button type="button" class="ds-btn ds-btn-secondary" id="admin-approve-contributor">Approve handle</button>
+                      </div>
+                      <p class="ds-hint" id="admin-contributor-status" role="status"></p>
+
+                      <details class="ds-disclosure repo-advanced-disclosure" id="admin-repo-policy-section">
+                        <summary><span>Access policy &amp; seat assignment</span></summary>
+                        <div class="ds-disclosure-body">
+                          <div class="repo-policy-inline-row">
+                            <div class="ds-field repo-hidden-select-wrap">
+                              <label for="admin-policy-project-select">Repository</label>
+                              <select id="admin-policy-project-select" class="ds-select"></select>
+                            </div>
+                            <div class="ds-field repo-policy-select-field">
+                              <label for="admin-policy-mode-select">Teammate claim policy</label>
+                              <select id="admin-policy-mode-select" class="ds-select">
+                                <option value="manual_admin_only">Manual admin approval required (default)</option>
+                                <option value="approved_members_auto_claim">Approved org members may auto-claim open seats</option>
+                              </select>
+                            </div>
+                            <button type="button" class="ds-btn ds-btn-secondary" id="admin-save-policy-btn">Save policy</button>
+                          </div>
+                          <p class="ds-hint" id="admin-policy-status" role="status"></p>
+
+                          <div class="admin-form-grid" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--ds-border)">
+                            <div class="ds-field">
+                              <label for="admin-assign-project-select">Repository</label>
+                              <select id="admin-assign-project-select" class="ds-select"></select>
+                            </div>
+                            <div class="ds-field">
+                              <label for="admin-assign-member-select">Verified member</label>
+                              <select id="admin-assign-member-select" class="ds-select"></select>
+                            </div>
+                          </div>
+                          <div class="admin-actions">
+                            <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-assign-seat-btn">Assign seat</button>
+                            <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-revoke-seat-btn">Revoke seat</button>
+                            <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-more-billing-members-btn" hidden>Load more</button>
+                          </div>
+                          <p class="ds-hint" id="admin-seat-assign-status" role="status"></p>
+                        </div>
+                      </details>
+                    </section>
+
+                    <section class="repo-detail-section repo-drop-section" id="admin-repo-drop-section">
+                      <div class="repo-detail-section-head">
+                        <div>
+                          <h3 class="billing-subhead">Repository lifecycle</h3>
+                          <p class="ds-hint" style="margin:0">Drop this repository from Decapod Cloud and free its seats for your next renewal.</p>
+                        </div>
+                        <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-drop-repo-btn">Drop repository</button>
+                      </div>
+                      <div class="ds-card-subtle repo-drop-confirm" id="admin-drop-repo-confirm-panel" hidden>
+                        <p class="ds-hint" id="admin-drop-repo-notice" style="margin:0 0 12px">Dropping this repository immediately revokes Cloud access for all assigned users. Active-month billing continues through the end of your current period with no mid-cycle refund, and your seat count will automatically drop at next renewal.</p>
+                        <div class="admin-actions" style="margin-top:0">
+                          <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-drop-repo-confirm-btn">Confirm drop repository</button>
+                          <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-drop-repo-cancel-btn">Cancel</button>
+                        </div>
+                      </div>
+                      <p class="ds-hint" id="admin-drop-repo-status" role="status"></p>
+                    </section>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- TAB 2: BILLING & USAGE -->
+            <section role="tabpanel" class="admin-panel" id="tab-panel-billing" aria-labelledby="tab-btn-billing" hidden>
+              <article class="ds-card">
+                <div class="section-head-row">
+                  <div>
+                    <div class="admin-title-badge-row">
+                      <h2 class="ds-section-title">Plan &amp; billing</h2>
+                      <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> $0 surprise overages</span>
+                    </div>
+                    <p class="ds-subtitle" id="admin-billing-status">Checking subscription status…</p>
+                  </div>
+                  <div class="admin-actions" style="margin-top:0">
+                    <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-billing-add-repo-btn">+ Add repository</button>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-billing-portal-btn">Manage billing portal ↗</button>
+                  </div>
+                </div>
+
+                <dl class="ds-dl ds-tabular" id="admin-billing-meta-list" hidden style="margin-top:16px">
+                  <div><dt>Plan cadence</dt><dd id="admin-billing-cadence">None</dd></div>
+                  <div><dt>Active seat capacity</dt><dd id="admin-billing-seats">0</dd></div>
+                  <div><dt>Current period through</dt><dd id="admin-billing-renewal">Not set</dd></div>
+                  <div><dt>Paid resource overages</dt><dd>Disabled ($0 exposure)</dd></div>
+                </dl>
+
+                <div id="admin-billing-capacities-wrap" hidden style="margin-top:16px">
+                  <h3 class="billing-subhead">Repositories &amp; seats</h3>
+                  <div class="ds-table-wrap">
+                    <table class="ds-table">
+                      <thead>
+                        <tr><th scope="col">Repository</th><th scope="col">Assigned</th><th scope="col">Seats</th></tr>
+                      </thead>
+                      <tbody id="admin-billing-capacities"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div id="admin-billing-reservations-wrap" hidden style="margin-top:16px">
+                  <h3 class="billing-subhead">Reserved repository slots</h3>
+                  <div class="ds-table-wrap">
+                    <table class="ds-table">
+                      <thead>
+                        <tr><th scope="col">Status</th><th scope="col">Bound repository</th><th scope="col">Reserved seats</th><th scope="col">Valid through</th></tr>
+                      </thead>
+                      <tbody id="admin-billing-reservations"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="ds-card-subtle" id="admin-pending-order-box" hidden style="margin-top:16px">
+                  <p class="ds-hint" id="admin-pending-order-summary" style="margin:0 0 10px"></p>
+                  <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-cancel-order-btn">Cancel pending billing change</button>
+                </div>
+                <p class="ds-hint" id="admin-billing-detail" role="status"></p>
+              </article>
+
+              <article class="ds-card">
+                <div class="section-head-row">
+                  <div>
+                    <div class="admin-title-badge-row">
+                      <h2 class="ds-section-title">Included capacity &amp; usage</h2>
+                      <span class="ds-badge" id="admin-usage-state-badge">Checking metrics…</span>
+                    </div>
+                    <p class="ds-subtitle" id="admin-overage-status">Included capacity protection active · Paid overages disabled ($0 exposure)</p>
+                    <p class="ds-hint" id="admin-overage-receipt" style="margin:4px 0 0"></p>
+                  </div>
+                  <div class="admin-actions" style="margin-top:0">
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-usage-refresh-btn">Refresh</button>
+                  </div>
+                </div>
+
+                <div class="admin-actions" id="admin-overage-revoke-wrap" hidden style="margin-top:10px">
+                  <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-overages-revoke-btn">Disable paid overages</button>
+                </div>
+                <p class="ds-hint" id="admin-overage-save-status" role="status"></p>
+
+                <p class="ds-empty" id="admin-usage-empty-note" hidden style="margin-top:14px">Checking usage metrics…</p>
+                <div class="admin-resource-grid" id="admin-resource-cards" style="margin-top:16px"></div>
+
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--ds-border)">
+                  <h3 class="billing-subhead">Usage alerts</h3>
+                  <p class="ds-hint" id="admin-alerts-empty" style="margin-top:4px">All clear. No active resource alerts.</p>
+                  <ul class="ds-list" id="admin-resource-alerts" style="margin-top:8px"></ul>
+                </div>
+              </article>
+            </section>
+
+            <!-- TAB 3: ORGANIZATION & RECOVERY -->
+            <section role="tabpanel" class="admin-panel" id="tab-panel-settings" aria-labelledby="tab-btn-settings" hidden>
+              <article class="ds-card">
+                <h2 class="ds-section-title">Organization</h2>
+                <dl class="ds-dl" style="margin-top:10px">
+                  <div><dt>Organization</dt><dd id="admin-active-org-slug">Not loaded</dd></div>
+                  <div><dt>Code host</dt><dd id="admin-active-org-provider">GitHub</dd></div>
+                  <div><dt>Your role</dt><dd id="admin-orthogonality-summary">Organization administrator</dd></div>
+                </dl>
+              </article>
+
+              <div class="admin-section-group">
+                <details class="ds-disclosure" id="admin-team-disclosure">
+                  <summary><span>Members, invitations &amp; administrators</span></summary>
+                  <div class="ds-disclosure-body">
+                    <div class="admin-two-col">
+                      <div>
+                        <h3 class="billing-subhead">Organization members</h3>
+                        <ul class="ds-list" id="admin-members-list"></ul>
+                        <div class="admin-actions">
+                          <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-next-members-btn" hidden>Load more members</button>
+                        </div>
+                        <p class="ds-hint" id="admin-members-status" role="status"></p>
+                      </div>
+
+                      <div>
+                        <h3 class="billing-subhead">Invite by GitHub username</h3>
+                        <div class="invite-input-row">
+                          <label class="sr-only" for="admin-invite-github-input">GitHub username</label>
+                          <input id="admin-invite-github-input" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="github-handle" maxlength="100">
+                          <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-invite-btn">Create invite</button>
+                        </div>
+                        <div class="admin-invite-copy-box" id="admin-invitation-copy-box" hidden style="margin:10px 0">
+                          <label for="admin-invitation-link">Single-use invitation link</label>
+                          <div class="invite-copy-row">
+                            <input id="admin-invitation-link" class="ds-input ds-mono" type="text" readonly>
+                            <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-copy-invitation-btn">Copy</button>
+                          </div>
+                        </div>
+                        <ul class="ds-list" id="admin-invitations-list" style="margin-top:10px"></ul>
+                        <div class="admin-actions">
+                          <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-more-invitations-btn" hidden>Load more invitations</button>
+                        </div>
+                        <p class="ds-hint" id="admin-invitations-status" role="status"></p>
+                      </div>
+                    </div>
+
+                    <div id="admin-delegation-box" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--ds-border)">
+                      <h3 class="billing-subhead">Admins &amp; ownership</h3>
+                      <p class="ds-hint" id="admin-delegation-note" style="margin:0 0 6px">Organization administrators manage billing, seats, and settings.</p>
+                      <p class="ds-hint" id="admin-delegation-meta" style="margin:0 0 10px"></p>
+                      <ul class="ds-list" id="admin-delegation-list"></ul>
+                      <ul class="ds-list" id="admin-delegation-invites-list" style="margin-top:8px"></ul>
+                      <div class="admin-form-grid" style="margin-top:12px">
+                        <div class="ds-field">
+                          <label for="admin-delegate-member-select">Select member</label>
+                          <select id="admin-delegate-member-select" class="ds-select"></select>
+                        </div>
+                      </div>
+                      <div class="admin-actions">
+                        <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-grant-admin-btn">Grant admin</button>
+                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-invite-admin-btn">Invite as admin</button>
+                        <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-revoke-admin-btn">Revoke admin</button>
+                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-transfer-owner-btn">Transfer ownership</button>
+                      </div>
+                      <p class="ds-hint" id="admin-delegation-status" role="status"></p>
+                    </div>
+                  </div>
+                </details>
+
+                <details class="ds-disclosure" id="admin-devices-section">
+                  <summary><span>Connected CLI devices</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" style="margin:0 0 10px">CLI keys authorized for your organization. Revoking a key immediately ends its Cloud session.</p>
+                    <p class="ds-hint" id="admin-devices-status" role="status"></p>
+                    <ul class="ds-list" id="admin-devices-list" style="margin-top:10px"></ul>
+                  </div>
+                </details>
+
+                <details class="ds-disclosure" id="admin-recovery-section">
+                  <summary><span>Backup recovery contact</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" id="admin-recovery-contact-summary" style="margin:0 0 10px">Designate a trusted member as a backup recovery contact for organization continuity.</p>
+                    <div class="ds-field">
+                      <label for="admin-recovery-contact-select">Backup recovery contact</label>
+                      <select id="admin-recovery-contact-select" class="ds-select"></select>
+                    </div>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-set-recovery-contact-btn">Save recovery contact</button>
+                      <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-clear-recovery-contact-btn">Clear</button>
+                    </div>
+                    <p class="ds-hint" id="admin-recovery-status" role="status"></p>
+                  </div>
+                </details>
+
+                <details class="ds-disclosure" id="admin-repo-label-section">
+                  <summary><span>Repository display name &amp; enrollment</span></summary>
+                  <div class="ds-disclosure-body">
+                    <div class="admin-form-grid">
                       <div class="ds-field">
-                        <label for="admin-assign-project-select">Repository</label>
-                        <select id="admin-assign-project-select" class="ds-select"></select>
+                        <label for="admin-settings-project-select">Repository</label>
+                        <select id="admin-settings-project-select" class="ds-select"></select>
                       </div>
                       <div class="ds-field">
-                        <label for="admin-assign-member-select">Verified member</label>
-                        <select id="admin-assign-member-select" class="ds-select"></select>
+                        <label for="admin-settings-project-name">Display label</label>
+                        <input id="admin-settings-project-name" class="ds-input" type="text" maxlength="200" placeholder="Organization / Repository">
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-assign-seat-role">Seat role</label>
+                        <select id="admin-assign-seat-role" class="ds-select">
+                          <option value="contributor">Contributor ($50/mo)</option>
+                          <option value="overseer">Overseer ($20/mo · Read-only)</option>
+                        </select>
                       </div>
                     </div>
                     <div class="admin-actions">
-                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-assign-seat-btn">Assign seat</button>
-                      <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-revoke-seat-btn">Revoke seat</button>
-                      <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-more-billing-members-btn" hidden>Load more</button>
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-save-project-btn">Save display name</button>
                     </div>
-                    <p class="ds-hint" id="admin-seat-assign-status" role="status"></p>
+                    <p class="ds-hint" id="admin-project-settings-status" role="status"></p>
+
+                    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--ds-border)">
+                      <div class="ds-field">
+                        <label for="admin-enroll-repo-input">Direct repository enroll (owner/repo)</label>
+                        <input id="admin-enroll-repo-input" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="owner/repository" maxlength="201">
+                      </div>
+                      <div class="admin-actions">
+                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-enroll-repo-btn">Enroll repository</button>
+                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-authorize-github-btn" hidden>Authorize GitHub access</button>
+                      </div>
+                      <p class="ds-hint" id="admin-enroll-status" role="status"></p>
+                    </div>
+
+                    <div class="ds-table-wrap" style="margin-top:14px">
+                      <table class="ds-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Repository</th>
+                            <th scope="col">Seats</th>
+                            <th scope="col">Policy</th>
+                            <th scope="col">Contributors</th>
+                            <th scope="col">Your access</th>
+                          </tr>
+                        </thead>
+                        <tbody id="admin-repos-list"></tbody>
+                      </table>
+                    </div>
                   </div>
                 </details>
-              </section>
 
-              <section class="repo-detail-section repo-drop-section" id="admin-repo-drop-section">
-                <div class="repo-detail-section-head">
-                  <div>
-                    <h3 class="billing-subhead">Repository lifecycle</h3>
-                    <p class="ds-hint" style="margin:0">Drop this repository from Decapod Cloud and free its seats for your next renewal.</p>
-                  </div>
-                  <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-drop-repo-btn">Drop repository</button>
-                </div>
-                <div class="ds-card-subtle repo-drop-confirm" id="admin-drop-repo-confirm-panel" hidden>
-                  <p class="ds-hint" id="admin-drop-repo-notice" style="margin:0 0 12px">Dropping this repository immediately revokes Cloud access for all assigned users. Active-month billing continues through the end of your current period with no mid-cycle refund, and your seat count will automatically drop at next renewal.</p>
-                  <div class="admin-actions" style="margin-top:0">
-                    <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-drop-repo-confirm-btn">Confirm drop repository</button>
-                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-drop-repo-cancel-btn">Cancel</button>
-                  </div>
-                </div>
-                <p class="ds-hint" id="admin-drop-repo-status" role="status"></p>
-              </section>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- TAB 2: BILLING (Plan Summary + Active Seats + Live Usage Meters) -->
-      <section role="tabpanel" class="admin-panel" id="tab-panel-billing" aria-labelledby="tab-btn-billing" hidden>
-        <article class="ds-card">
-          <div class="section-head-row">
-            <div>
-              <div class="admin-title-badge-row">
-                <h2 class="ds-section-title">Plan &amp; billing</h2>
-                <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> $0 surprise overages</span>
-              </div>
-              <p class="ds-subtitle" id="admin-billing-status">Checking subscription status…</p>
-            </div>
-            <div class="admin-actions" style="margin-top:0">
-              <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-billing-add-repo-btn">+ Add repository</button>
-              <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-billing-portal-btn">Manage billing portal ↗</button>
-            </div>
-          </div>
-
-          <dl class="ds-dl ds-tabular" id="admin-billing-meta-list" hidden style="margin-top:16px">
-            <div><dt>Plan cadence</dt><dd id="admin-billing-cadence">None</dd></div>
-            <div><dt>Active seat capacity</dt><dd id="admin-billing-seats">0</dd></div>
-            <div><dt>Current period through</dt><dd id="admin-billing-renewal">Not set</dd></div>
-            <div><dt>Paid resource overages</dt><dd>Disabled ($0 exposure)</dd></div>
-          </dl>
-
-          <div id="admin-billing-capacities-wrap" hidden style="margin-top:16px">
-            <h3 class="billing-subhead">Repositories &amp; seats</h3>
-            <div class="ds-table-wrap">
-              <table class="ds-table">
-                <thead>
-                  <tr><th scope="col">Repository</th><th scope="col">Assigned</th><th scope="col">Seats</th></tr>
-                </thead>
-                <tbody id="admin-billing-capacities"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div id="admin-billing-reservations-wrap" hidden style="margin-top:16px">
-            <h3 class="billing-subhead">Reserved repository slots</h3>
-            <div class="ds-table-wrap">
-              <table class="ds-table">
-                <thead>
-                  <tr><th scope="col">Status</th><th scope="col">Bound repository</th><th scope="col">Reserved seats</th><th scope="col">Valid through</th></tr>
-                </thead>
-                <tbody id="admin-billing-reservations"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="ds-card-subtle" id="admin-pending-order-box" hidden style="margin-top:16px">
-            <p class="ds-hint" id="admin-pending-order-summary" style="margin:0 0 10px"></p>
-            <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-cancel-order-btn">Cancel pending billing change</button>
-          </div>
-          <p class="ds-hint" id="admin-billing-detail" role="status"></p>
-        </article>
-
-        <article class="ds-card">
-          <div class="section-head-row">
-            <div>
-              <div class="admin-title-badge-row">
-                <h2 class="ds-section-title">Included capacity &amp; usage</h2>
-                <span class="ds-badge" id="admin-usage-state-badge">Checking metrics…</span>
-              </div>
-              <p class="ds-subtitle" id="admin-overage-status">Included capacity protection active · Paid overages disabled ($0 exposure)</p>
-              <p class="ds-hint" id="admin-overage-receipt" style="margin:4px 0 0"></p>
-            </div>
-            <div class="admin-actions" style="margin-top:0">
-              <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-usage-refresh-btn">Refresh</button>
-            </div>
-          </div>
-
-          <div class="admin-actions" id="admin-overage-revoke-wrap" hidden style="margin-top:10px">
-            <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-overages-revoke-btn">Disable paid overages</button>
-          </div>
-          <p class="ds-hint" id="admin-overage-save-status" role="status"></p>
-
-          <p class="ds-empty" id="admin-usage-empty-note" hidden style="margin-top:14px">Checking usage metrics…</p>
-          <div class="admin-resource-grid" id="admin-resource-cards" style="margin-top:16px"></div>
-
-          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--ds-border)">
-            <h3 class="billing-subhead">Usage alerts</h3>
-            <p class="ds-hint" id="admin-alerts-empty" style="margin-top:4px">All clear. No active resource alerts.</p>
-            <ul class="ds-list" id="admin-resource-alerts" style="margin-top:8px"></ul>
-          </div>
-        </article>
-      </section>
-
-      <!-- TAB 3: SETTINGS (Minimal Org Info + Collapsed Diagnostics) -->
-      <section role="tabpanel" class="admin-panel" id="tab-panel-settings" aria-labelledby="tab-btn-settings" hidden>
-        <article class="ds-card">
-          <h2 class="ds-section-title">Organization</h2>
-          <dl class="ds-dl" style="margin-top:10px">
-            <div><dt>Organization</dt><dd id="admin-active-org-slug">Not loaded</dd></div>
-            <div><dt>Code host</dt><dd id="admin-active-org-provider">GitHub</dd></div>
-            <div><dt>Your role</dt><dd id="admin-orthogonality-summary">Organization administrator</dd></div>
-          </dl>
-        </article>
-
-        <div class="admin-section-group">
-          <details class="ds-disclosure" id="admin-team-disclosure">
-            <summary><span>Members, invitations &amp; administrators</span></summary>
-            <div class="ds-disclosure-body">
-              <div class="admin-two-col">
-                <div>
-                  <h3 class="billing-subhead">Organization members</h3>
-                  <ul class="ds-list" id="admin-members-list"></ul>
-                  <div class="admin-actions">
-                    <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-next-members-btn" hidden>Load more members</button>
-                  </div>
-                  <p class="ds-hint" id="admin-members-status" role="status"></p>
-                </div>
-
-                <div>
-                  <h3 class="billing-subhead">Invite by GitHub username</h3>
-                  <div class="invite-input-row">
-                    <label class="sr-only" for="admin-invite-github-input">GitHub username</label>
-                    <input id="admin-invite-github-input" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="github-handle" maxlength="100">
-                    <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-invite-btn">Create invite</button>
-                  </div>
-                  <div class="admin-invite-copy-box" id="admin-invitation-copy-box" hidden style="margin:10px 0">
-                    <label for="admin-invitation-link">Single-use invitation link</label>
-                    <div class="invite-copy-row">
-                      <input id="admin-invitation-link" class="ds-input ds-mono" type="text" readonly>
-                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-copy-invitation-btn">Copy</button>
+                <details class="ds-disclosure" id="admin-limits-disclosure">
+                  <summary><span>Alert thresholds</span></summary>
+                  <div class="ds-disclosure-body">
+                    <div class="admin-form-grid">
+                      <div class="ds-field">
+                        <label for="admin-limit-metric">Resource metric</label>
+                        <select id="admin-limit-metric" class="ds-select"></select>
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-limit-cap">Operating ceiling (optional)</label>
+                        <input id="admin-limit-cap" class="ds-input ds-tabular" type="number" min="1" step="1" placeholder="Included default">
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-limit-warn">Warning threshold (%)</label>
+                        <input id="admin-limit-warn" class="ds-input ds-tabular" type="number" min="1" max="99" step="1" value="80">
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-limit-crit">Critical threshold (%)</label>
+                        <input id="admin-limit-crit" class="ds-input ds-tabular" type="number" min="2" max="100" step="1" value="95">
+                      </div>
                     </div>
+                    <fieldset class="notify-fieldset" style="margin-top:12px">
+                      <legend>Alert notifications</legend>
+                      <label class="checkbox-row"><input type="checkbox" id="admin-notify-warn" checked> Notify at warning threshold</label>
+                      <label class="checkbox-row"><input type="checkbox" id="admin-notify-crit"> Notify at critical threshold</label>
+                      <label class="checkbox-row"><input type="checkbox" id="admin-notify-limit"> Notify when operating limit throttles requests</label>
+                    </fieldset>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-save-limit-btn">Save thresholds</button>
+                      <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-reset-limit-btn">Reset default</button>
+                    </div>
+                    <p class="ds-hint" id="admin-limit-save-status" role="status"></p>
                   </div>
-                  <ul class="ds-list" id="admin-invitations-list" style="margin-top:10px"></ul>
-                  <div class="admin-actions">
-                    <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-more-invitations-btn" hidden>Load more invitations</button>
+                </details>
+
+                <details class="ds-disclosure" id="admin-bind-reservation-box">
+                  <summary><span>Bind reserved repository slot (<span id="admin-avail-res-count" class="ds-tabular">0</span> available)</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" style="margin:0 0 12px">Activate a pre-purchased repository reservation on an enrolled repository.</p>
+                    <div class="admin-form-grid">
+                      <div class="ds-field">
+                        <label for="admin-bind-project-select">Target repository</label>
+                        <select id="admin-bind-project-select" class="ds-select"></select>
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-bind-reservation-select">Available reservation</label>
+                        <select id="admin-bind-reservation-select" class="ds-select"></select>
+                      </div>
+                    </div>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-bind-reservation-btn">Bind reservation</button>
+                    </div>
+                    <p class="ds-hint" id="admin-bind-reservation-status" role="status"></p>
                   </div>
-                  <p class="ds-hint" id="admin-invitations-status" role="status"></p>
-                </div>
-              </div>
+                </details>
 
-              <div id="admin-delegation-box" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--ds-border)">
-                <h3 class="billing-subhead">Admins &amp; ownership</h3>
-                <p class="ds-hint" id="admin-delegation-note" style="margin:0 0 6px">Organization administrators manage billing, seats, and settings.</p>
-                <p class="ds-hint" id="admin-delegation-meta" style="margin:0 0 10px"></p>
-                <ul class="ds-list" id="admin-delegation-list"></ul>
-                <ul class="ds-list" id="admin-delegation-invites-list" style="margin-top:8px"></ul>
-                <div class="admin-form-grid" style="margin-top:12px">
-                  <div class="ds-field">
-                    <label for="admin-delegate-member-select">Select member</label>
-                    <select id="admin-delegate-member-select" class="ds-select"></select>
+                <details class="ds-disclosure" id="admin-templates-section">
+                  <summary><span>Cross-organization policy templates</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" style="margin:0 0 12px">Copy repository access-policy settings into another organization you administer.</p>
+                    <div class="admin-form-grid">
+                      <div class="ds-field">
+                        <label for="admin-template-source-project">Source repository</label>
+                        <select id="admin-template-source-project" class="ds-select"></select>
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-template-target-org">Destination organization</label>
+                        <select id="admin-template-target-org" class="ds-select"></select>
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-template-target-project">Destination repository</label>
+                        <input id="admin-template-target-project" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="TargetOrg/repo" maxlength="201">
+                      </div>
+                    </div>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-export-template-btn">Export</button>
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-preview-template-btn" disabled>Preview</button>
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-import-template-btn" disabled>Apply</button>
+                    </div>
+                    <p class="ds-hint" id="admin-template-status" role="status"></p>
+                    <ul class="ds-list" id="admin-template-audit-list" style="margin-top:8px"></ul>
                   </div>
-                </div>
-                <div class="admin-actions">
-                  <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-grant-admin-btn">Grant admin</button>
-                  <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-invite-admin-btn">Invite as admin</button>
-                  <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-revoke-admin-btn">Revoke admin</button>
-                  <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-transfer-owner-btn">Transfer ownership</button>
-                </div>
-                <p class="ds-hint" id="admin-delegation-status" role="status"></p>
+                </details>
               </div>
-            </div>
-          </details>
-
-          <details class="ds-disclosure" id="admin-devices-section">
-            <summary><span>Connected CLI devices</span></summary>
-            <div class="ds-disclosure-body">
-              <p class="ds-hint" style="margin:0 0 10px">CLI keys authorized for your organization. Revoking a key immediately ends its Cloud session.</p>
-              <p class="ds-hint" id="admin-devices-status" role="status"></p>
-              <ul class="ds-list" id="admin-devices-list" style="margin-top:10px"></ul>
-            </div>
-          </details>
-
-          <details class="ds-disclosure" id="admin-recovery-section">
-            <summary><span>Backup recovery contact</span></summary>
-            <div class="ds-disclosure-body">
-              <p class="ds-hint" id="admin-recovery-contact-summary" style="margin:0 0 10px">Designate a trusted member as a backup recovery contact for organization continuity.</p>
-              <div class="ds-field">
-                <label for="admin-recovery-contact-select">Backup recovery contact</label>
-                <select id="admin-recovery-contact-select" class="ds-select"></select>
-              </div>
-              <div class="admin-actions">
-                <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-set-recovery-contact-btn">Save recovery contact</button>
-                <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-clear-recovery-contact-btn">Clear</button>
-              </div>
-              <p class="ds-hint" id="admin-recovery-status" role="status"></p>
-            </div>
-          </details>
-
-          <details class="ds-disclosure" id="admin-repo-label-section">
-            <summary><span>Repository display name &amp; enrollment</span></summary>
-            <div class="ds-disclosure-body">
-              <div class="admin-form-grid">
-                <div class="ds-field">
-                  <label for="admin-settings-project-select">Repository</label>
-                  <select id="admin-settings-project-select" class="ds-select"></select>
-                </div>
-                <div class="ds-field">
-                  <label for="admin-settings-project-name">Display label</label>
-                  <input id="admin-settings-project-name" class="ds-input" type="text" maxlength="200" placeholder="Organization / Repository">
-                </div>
-              </div>
-              <div class="admin-actions">
-                <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-save-project-btn">Save display name</button>
-              </div>
-              <p class="ds-hint" id="admin-project-settings-status" role="status"></p>
-
-              <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--ds-border)">
-                <div class="ds-field">
-                  <label for="admin-enroll-repo-input">Direct repository enroll (owner/repo)</label>
-                  <input id="admin-enroll-repo-input" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="owner/repository" maxlength="201">
-                </div>
-                <div class="admin-actions">
-                  <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-enroll-repo-btn">Enroll repository</button>
-                  <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-authorize-github-btn" hidden>Authorize GitHub access</button>
-                </div>
-                <p class="ds-hint" id="admin-enroll-status" role="status"></p>
-              </div>
-
-              <div class="ds-table-wrap" style="margin-top:14px">
-                <table class="ds-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Repository</th>
-                      <th scope="col">Seats</th>
-                      <th scope="col">Policy</th>
-                      <th scope="col">Contributors</th>
-                      <th scope="col">Your access</th>
-                    </tr>
-                  </thead>
-                  <tbody id="admin-repos-list"></tbody>
-                </table>
-              </div>
-            </div>
-          </details>
-
-          <details class="ds-disclosure" id="admin-limits-disclosure">
-            <summary><span>Alert thresholds</span></summary>
-            <div class="ds-disclosure-body">
-              <div class="admin-form-grid">
-                <div class="ds-field">
-                  <label for="admin-limit-metric">Resource metric</label>
-                  <select id="admin-limit-metric" class="ds-select"></select>
-                </div>
-                <div class="ds-field">
-                  <label for="admin-limit-cap">Operating ceiling (optional)</label>
-                  <input id="admin-limit-cap" class="ds-input ds-tabular" type="number" min="1" step="1" placeholder="Included default">
-                </div>
-                <div class="ds-field">
-                  <label for="admin-limit-warn">Warning threshold (%)</label>
-                  <input id="admin-limit-warn" class="ds-input ds-tabular" type="number" min="1" max="99" step="1" value="80">
-                </div>
-                <div class="ds-field">
-                  <label for="admin-limit-crit">Critical threshold (%)</label>
-                  <input id="admin-limit-crit" class="ds-input ds-tabular" type="number" min="2" max="100" step="1" value="95">
-                </div>
-              </div>
-              <fieldset class="notify-fieldset" style="margin-top:12px">
-                <legend>Alert notifications</legend>
-                <label class="checkbox-row"><input type="checkbox" id="admin-notify-warn" checked> Notify at warning threshold</label>
-                <label class="checkbox-row"><input type="checkbox" id="admin-notify-crit"> Notify at critical threshold</label>
-                <label class="checkbox-row"><input type="checkbox" id="admin-notify-limit"> Notify when operating limit throttles requests</label>
-              </fieldset>
-              <div class="admin-actions">
-                <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-save-limit-btn">Save thresholds</button>
-                <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-reset-limit-btn">Reset default</button>
-              </div>
-              <p class="ds-hint" id="admin-limit-save-status" role="status"></p>
-            </div>
-          </details>
-
-          <details class="ds-disclosure" id="admin-bind-reservation-box">
-            <summary><span>Bind reserved repository slot (<span id="admin-avail-res-count" class="ds-tabular">0</span> available)</span></summary>
-            <div class="ds-disclosure-body">
-              <p class="ds-hint" style="margin:0 0 12px">Activate a pre-purchased repository reservation on an enrolled repository.</p>
-              <div class="admin-form-grid">
-                <div class="ds-field">
-                  <label for="admin-bind-project-select">Target repository</label>
-                  <select id="admin-bind-project-select" class="ds-select"></select>
-                </div>
-                <div class="ds-field">
-                  <label for="admin-bind-reservation-select">Available reservation</label>
-                  <select id="admin-bind-reservation-select" class="ds-select"></select>
-                </div>
-              </div>
-              <div class="admin-actions">
-                <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-bind-reservation-btn">Bind reservation</button>
-              </div>
-              <p class="ds-hint" id="admin-bind-reservation-status" role="status"></p>
-            </div>
-          </details>
-
-          <details class="ds-disclosure" id="admin-templates-section">
-            <summary><span>Cross-organization policy templates</span></summary>
-            <div class="ds-disclosure-body">
-              <p class="ds-hint" style="margin:0 0 12px">Copy repository access-policy settings into another organization you administer.</p>
-              <div class="admin-form-grid">
-                <div class="ds-field">
-                  <label for="admin-template-source-project">Source repository</label>
-                  <select id="admin-template-source-project" class="ds-select"></select>
-                </div>
-                <div class="ds-field">
-                  <label for="admin-template-target-org">Destination organization</label>
-                  <select id="admin-template-target-org" class="ds-select"></select>
-                </div>
-                <div class="ds-field">
-                  <label for="admin-template-target-project">Destination repository</label>
-                  <input id="admin-template-target-project" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="TargetOrg/repo" maxlength="201">
-                </div>
-              </div>
-              <div class="admin-actions">
-                <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-export-template-btn">Export</button>
-                <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-preview-template-btn" disabled>Preview</button>
-                <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-import-template-btn" disabled>Apply</button>
-              </div>
-              <p class="ds-hint" id="admin-template-status" role="status"></p>
-              <ul class="ds-list" id="admin-template-audit-list" style="margin-top:8px"></ul>
-            </div>
-          </details>
-        </div>
-      </section>
+            </section>
+          </div>
         </div>
       </div>
     </div>
@@ -787,9 +829,16 @@
           <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-exp-close-btn" aria-label="Close">✕</button>
         </div>
 
-        <!-- Mode 1: Add Users -->
         <div id="admin-exp-users-pane" hidden>
           <p class="ds-hint" id="admin-exp-users-sub" style="margin:0 0 10px">Enter one or more GitHub usernames separated by commas or new lines.</p>
+          <div class="ds-field" style="margin-bottom:10px">
+            <label for="admin-exp-seat-role">Seat role</label>
+            <select id="admin-exp-seat-role" class="ds-select">
+              <option value="contributor">Contributor ($50/mo) · Full CLI, agent execution &amp; Darkmatter</option>
+              <option value="overseer">Overseer ($20/mo) · Read-only Darkmatter observatory</option>
+            </select>
+          </div>
+          <p class="ds-hint exp-role-hint" id="admin-exp-role-hint" style="margin:0 0 10px">Contributors include pooled organization storage, transfer, and write allowances.</p>
           <div class="ds-field">
             <label for="admin-exp-users-input">GitHub usernames</label>
             <textarea id="admin-exp-users-input" class="ds-input ds-mono exp-textarea" rows="3" autocomplete="off" spellcheck="false" placeholder="alice&#10;bob" maxlength="1024"></textarea>
@@ -797,9 +846,8 @@
           <p class="ds-hint exp-seat-math" id="admin-exp-seat-math" role="status"></p>
         </div>
 
-        <!-- Mode 2: Add Repository -->
         <div id="admin-exp-repos-pane" hidden>
-          <p class="ds-hint" style="margin:0 0 10px">Enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) in this organization and click Verify.</p>
+          <p class="ds-hint" style="margin:0 0 10px">Enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) in this organization and click Verify. Your purchasing admin account is automatically provisioned into the first Contributor seat on each newly funded repository.</p>
           <div class="ds-field">
             <label for="admin-exp-repos-input">GitHub repositories</label>
             <textarea id="admin-exp-repos-input" class="ds-input ds-mono exp-textarea" rows="2" autocomplete="off" spellcheck="false" placeholder="org/repository" maxlength="1024"></textarea>
@@ -811,7 +859,6 @@
           <ul class="admin-list exp-verified-list" id="admin-exp-verified-list" style="margin-top:12px" hidden></ul>
         </div>
 
-        <!-- Shared Inline Delta Quote Summary -->
         <div class="exp-quote-box" id="admin-exp-quote-box" hidden>
           <div class="exp-quote-row">
             <span id="admin-exp-quote-delta" class="exp-quote-delta">Calculating seats…</span>
@@ -850,17 +897,5 @@
 
   </div>
 </main>
-
-<footer class="ds-footer">
-  <div class="ds-footer-inner">
-    <span>© 2026 Decapod Labs</span>
-    <div class="ds-footer-links">
-      <a href="https://decapodlabs.ai/docs/">Docs</a>
-      <a href="/cloud/index.html">Decapod Cloud</a>
-      <a href="/trust/index.html">Trust &amp; Privacy</a>
-      <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </div>
-  </div>
-</footer>
 </body>
 </html>

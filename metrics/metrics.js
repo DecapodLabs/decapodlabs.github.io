@@ -388,6 +388,34 @@ function durationText(seconds) {
   return raw.format(seconds / 3600) + 'h';
 }
 
+function observedNonNegativeInteger(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function unknownEffectsText(value) {
+  const observed = observedNonNegativeInteger(value);
+  return observed === null ? 'Unavailable' : number.format(observed);
+}
+
+function globalPolicySetting(mode) {
+  if (mode === 'report_only') {
+    return {
+      label: 'Report-only (configuration)',
+      detail: 'Stored global configuration (not attested authority)',
+    };
+  }
+  if (mode === 'bounded_auto' || mode === 'bounded_automation') {
+    return {
+      label: 'Bounded automation (configuration)',
+      detail: 'Stored global configuration (not attested authority)',
+    };
+  }
+  return {
+    label: 'Unavailable',
+    detail: 'Global policy setting unavailable',
+  };
+}
+
 function badge(label, tone = 'unknown') {
   const el = document.createElement('span');
   el.className = 'badge ' + tone;
@@ -720,7 +748,7 @@ function attentionStrip(summary) {
     'Alerts: ' + count(summary.active_alerts),
     'Degraded deps: ' + count(summary.degraded_dependencies),
     'Unknown deps: ' + count(summary.unknown_dependencies),
-    'Unknown effects: ' + count(summary.unknown_effects),
+    'Unknown effects: ' + unknownEffectsText(summary.unknown_effects),
     'Spend gate: ' + (summary.spend_gate_open === false ? 'Closed (drift)' : summary.spend_gate_open === true ? 'Open' : 'Unknown'),
   ];
   if (typeof summary.scheduled_ops_status === 'string') {
@@ -859,10 +887,12 @@ function renderHealth(surface, result) {
   const data = result.database || {};
   const deps = Array.isArray(data.dependencies) ? data.dependencies : [];
   const queue = Array.isArray(data.attention_queue) ? data.attention_queue : [];
-  const rec = data.recovery || {};
+  const rec = data.recovery && typeof data.recovery === 'object' && !Array.isArray(data.recovery) ? data.recovery : {};
   const sched = data.scheduled_ops || null;
-  const recon = data.reconciliation_summary || {};
-  const mig = data.migration_summary || {};
+  const recon = data.reconciliation_summary && typeof data.reconciliation_summary === 'object' && !Array.isArray(data.reconciliation_summary) ? data.reconciliation_summary : {};
+  const mig = data.migration_summary && typeof data.migration_summary === 'object' && !Array.isArray(data.migration_summary) ? data.migration_summary : {};
+  const unknownEffectsCount = observedNonNegativeInteger(rec.unknown_effect_count);
+  const policy = globalPolicySetting(recon.execution_mode);
   const alerts = Array.isArray(data.alerts) ? data.alerts : [];
   const runbooks = Array.isArray(data.runbooks) ? data.runbooks : [];
 
@@ -872,7 +902,7 @@ function renderHealth(surface, result) {
     active_alerts: alerts.filter(a => a.status === 'active').length,
     degraded_dependencies: deps.filter(d => d.effective_status === 'degraded' || d.effective_status === 'outage').length,
     unknown_dependencies: deps.filter(d => d.effective_status === 'unknown').length,
-    unknown_effects: rec.unknown_effect_count ?? 0,
+    unknown_effects: unknownEffectsCount,
     spend_gate_open: rec.funding_gate_status === 'open' ? true : rec.funding_gate_status === 'closed_invoice_drift' ? false : null,
     scheduled_ops_status: sched?.schedule_status,
     missed_executions: sched?.missed_executions,
@@ -910,7 +940,7 @@ function renderHealth(surface, result) {
     ['Last backup', String(rec.last_backup_status || 'unknown').toUpperCase(), rec.last_backup_at ? stamp.format(new Date(rec.last_backup_at)) : 'No backup timestamp recorded'],
     ['Last restore drill', String(rec.last_restore_drill_status || 'unknown').toUpperCase(), rec.last_restore_drill_at ? stamp.format(new Date(rec.last_restore_drill_at)) : 'No restore drill recorded'],
     ['Measured RPO / RTO', durationText(rec.rpo_seconds) + ' / ' + durationText(rec.rto_seconds), 'Retention ' + (isNumber(rec.retention_window_hours) ? rec.retention_window_hours + 'h' : 'Unknown') + ' · PITR ' + (rec.pitr_enabled === true ? 'On' : rec.pitr_enabled === false ? 'Off' : 'Unknown')],
-    ['Reconciliation & Migrations', String(recon.execution_mode || 'report_only'), 'Pending ops ' + count(recon.pending_ops) + ' · Unknown effects ' + count(rec.unknown_effect_count) + ' · Active moves ' + count(mig.active_runs)],
+    ['Global policy setting', policy.label, policy.detail + ' · Pending ops ' + count(recon.pending_ops) + ' · Unknown effects ' + unknownEffectsText(unknownEffectsCount) + ' · Active moves ' + count(mig.active_runs)],
   ]));
 
   // Scheduled operational verification (pg_cron + propodus-ops-runner off private GitHub Actions)

@@ -225,8 +225,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (3 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `19ee24bdda1ac4ecf093ebec09051946c4f0dee455cc5a25cd188e1c028254c2`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (7 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -300,6 +300,6 @@ Verify the entire digest-bound browser bundle, the Signup entry, both Admin page
 
 Verify the entire digest-bound browser bundle, the Signup entry, both Admin page families and the exact approved browser release.
 
-## Darkmatter v4.4.0 Intelligence Superstructure publication (20261210-darkmatter-v44-superstructure)
+## Canonical Darkmatter v4.4.1 unified publication (20261211-darkmatter-v441-unified)
 
-The public manifest (`cloud-app-manifest.json`) and `tests/publication_provenance_test.ts` bind all 25 browser artifacts to `207d2de9432c8201a608bfde6078b897844b923a` under `asset_release: 20261210-darkmatter-v44-superstructure`, confirming exact SHA-256 digests, `VERSION = '4.4.0'` across `admin/darkmatter-ui.js` and `admin/darkmatter-cloud-parity.js`, zero em-dashes, zero unsafe DOM sinks, and commercial confidentiality across website assets and living specs. Live readback and headless Chrome verification confirm HTTP 200 delivery, byte-for-byte asset SHA-256 parity, zero console/page errors, and Retina visual fidelity after GitHub Pages deployment succeeds.
+The public manifest (`cloud-app-manifest.json`), `darkmatter/morphogenesis/darkmatter-superstructure-manifest.json`, and `tests/publication_provenance_test.ts` bind all 36 browser artifacts to `a2490db9cb03b299c2e13804fc245f0791739b31` under `asset_release: 20261211-darkmatter-v441-unified`, verifying exact SHA-256 digests, `darkmatter.superstructure.webgl2.pbr.v1` (`cook_torrance_ggx_pbr_superstructure`), version `4.4.1` across `admin/darkmatter-ui.js` and `admin/darkmatter-superstructure-adapter.js`, indexable `darkmatter/index.html` with hidden `#admin-auth-gate` and persistent `#dm-stage-host`, parameter-preserving `shared/legacy-handoff.js` routes on `/cloud/`, `/pricing`, `/pricing/`, and `/signup/`, canonical first-party CTA links preserving Decapod Local `#quickstart` and `/trust/index.html`, zero em-dashes, zero unsafe DOM sinks, and commercial confidentiality across all website assets and living specs. The accepted `scripts/check-site.ts` contract validates all 4 static documents without altering `.decapod/config.toml`, while `tests/publication_provenance_test.ts`, `tests/trust_privacy_contract_test.ts`, and `tests/support/delivered-website-privacy.ts` verify `darkmatter/index.html`, zero inline scripts, unique IDs, and `/darkmatter/` privacy coverage.
