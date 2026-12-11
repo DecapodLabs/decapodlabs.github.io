@@ -1,8 +1,33 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261210-darkmatter-v44-superstructure";
+  var ASSET_RELEASE = "20261211-darkmatter-v441-unified";
   var CONTRACT_VERSION = 1;
+  var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
+  var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([
+    "code",
+    "login_nonce",
+    "state",
+    "error",
+    "error_description",
+    "checkout",
+    "continuation",
+    "session_id",
+    "repo",
+    "source",
+    "seats",
+    "billing",
+    "org",
+    "invitation_id",
+    "admin_invitation_id",
+    "organization_id",
+    "governance_request",
+    "project_id",
+    "decision_id",
+    "request_id",
+    "intent"
+  ]);
+  var inFlightDiscoveryByFetch = typeof WeakMap === "function" ? new WeakMap() : null;
   var SUPPORTED_API_CONTRACT_MAJORS = Object.freeze([1]);
   var CANONICAL_SITE_ORIGIN = "https://decapodlabs.ai";
   var SIGNED_API_ORIGIN = "https://api.decapodlabs.ai";
@@ -145,6 +170,72 @@
   function isAllowedAdminPathname(pathname) {
     var parsed = parseAdminRoute(pathname, "");
     return parsed.status === "absent" || parsed.status === "valid";
+  }
+
+  function buildCanonicalDarkmatterPath(orgSlug) {
+    var parsed = parseOrgSlug(orgSlug);
+    if (!parsed) return "/darkmatter/";
+    return "/darkmatter/?org=" + encodeURIComponent(parsed.slug);
+  }
+
+  function extractSafeHandoffFragment(rawHash) {
+    var hashStr = typeof rawHash === "string" ? rawHash : "";
+    if (!hashStr) return { fragment: "", hostile: false };
+    if (hasHostileFragmentTokens(hashStr)) {
+      return { fragment: "", hostile: true };
+    }
+    var params = new URLSearchParams(hashStr.startsWith("#") ? hashStr.slice(1) : hashStr);
+    var secret = params.get("invitation_secret");
+    if (typeof secret === "string" && secret && secret.length <= 256 && !hasControlOrSpace(secret)) {
+      return { fragment: "#invitation_secret=" + encodeURIComponent(secret), hostile: false };
+    }
+    return { fragment: "", hostile: false };
+  }
+
+  function buildDarkmatterHandoffTarget(loc, options) {
+    var opts = options || {};
+    var pathname = (loc && typeof loc.pathname === "string" && loc.pathname) ? loc.pathname : "/";
+    var searchStr = (loc && typeof loc.search === "string") ? loc.search : "";
+    var hashStr = (loc && typeof loc.hash === "string") ? loc.hash : "";
+    var incoming = new URLSearchParams(searchStr);
+    var out = new URLSearchParams();
+
+    for (var i = 0; i < LEGACY_HANDOFF_QUERY_PARAMS.length; i++) {
+      var key = LEGACY_HANDOFF_QUERY_PARAMS[i];
+      var values = incoming.getAll(key);
+      if (values.length === 0) continue;
+      if (key === "intent") {
+        if (values[0] === "onboard") out.set("intent", "onboard");
+        continue;
+      }
+      var val = values[0];
+      var badChars = key === "error_description" ? /[\u0000-\u001f\u007f]/.test(val) : hasControlOrSpace(val);
+      if (typeof val === "string" && val.length <= 2048 && !badChars) {
+        out.set(key, val);
+      }
+    }
+
+    if (opts.orgSlug) {
+      var parsedOrg = parseOrgSlug(opts.orgSlug);
+      if (parsedOrg) {
+        out.set("org", parsedOrg.slug);
+      }
+    }
+
+    var isSignupRoute = pathname === "/signup" || pathname === "/signup/" || pathname === "/signup/index.html";
+    if (isSignupRoute && !out.has("checkout") && !out.has("code") && !out.has("intent")) {
+      out.set("intent", "onboard");
+    }
+
+    var fragCheck = extractSafeHandoffFragment(hashStr);
+    var qs = out.toString();
+    var target = "/darkmatter/" + (qs ? ("?" + qs) : "") + fragCheck.fragment;
+    return {
+      target: target,
+      rejectedHostileFragment: fragCheck.hostile,
+      preservedParams: Array.from(out.keys()),
+      preservedInvitationSecret: Boolean(fragCheck.fragment)
+    };
   }
 
   function buildAdminBrowserPath(currentPathname, orgSlug) {
@@ -482,7 +573,7 @@
     }
     var expectedOrigin = opts.expectedOrigin || CANONICAL_SITE_ORIGIN;
     var safeReturn = sanitizeAdminReturnUrl(
-      opts.returnTo || (expectedOrigin + "/admin/"),
+      opts.returnTo || (expectedOrigin + "/darkmatter/"),
       expectedOrigin
     );
     if (!safeReturn) {
@@ -1302,11 +1393,54 @@
     }
   }
 
-  async function discoverRuntimeStatus(fetchFn) {
-    var fetcher = fetchFn || root.fetch;
-    if (typeof fetcher !== "function") {
-      return { status: "unavailable", profile: null, reason: "fetch_unavailable", correlationId: null, retryAfterSec: null };
+  function runtimeConfigCacheKey() {
+    return "decapod-portal:runtime-config:" + ASSET_RELEASE;
+  }
+
+  function readCachedRuntimeStatus(storageRef) {
+    if (!storageRef || typeof storageRef.getItem !== "function") return null;
+    try {
+      var raw = storageRef.getItem(runtimeConfigCacheKey());
+      if (!raw || raw.length > 8192) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+      if (parsed.assetRelease !== ASSET_RELEASE || parsed.contractVersion !== CONTRACT_VERSION) return null;
+      if (!Number.isSafeInteger(parsed.cachedAt) || (nowSeconds() - parsed.cachedAt) >= RUNTIME_CONFIG_CACHE_TTL_SEC) {
+        return null;
+      }
+      var p = parsed.profile;
+      if (!p || typeof p !== "object" || p.projectOrigin !== CONTROL_PLANE_ORIGIN || !isTrustedApiOrigin(p.apiOrigin) || !isTrustedAuthUrl(p.authBaseUrl)) {
+        return null;
+      }
+      return {
+        status: "ok",
+        profile: Object.assign({}, p, { authProviders: Object.assign({}, p.authProviders) }),
+        reason: null,
+        correlationId: parsed.correlationId || null,
+        retryAfterSec: null,
+        coalesced: true,
+        fromCache: true
+      };
+    } catch (_) {
+      return null;
     }
+  }
+
+  function writeCachedRuntimeStatus(storageRef, result) {
+    if (!storageRef || typeof storageRef.setItem !== "function") return;
+    if (!result || result.status !== "ok" || !result.profile) return;
+    try {
+      storageRef.setItem(runtimeConfigCacheKey(), JSON.stringify({
+        assetRelease: ASSET_RELEASE,
+        contractVersion: CONTRACT_VERSION,
+        cachedAt: nowSeconds(),
+        correlationId: result.correlationId || null,
+        profile: result.profile
+      }));
+    } catch (_) {}
+  }
+
+  async function discoverRuntimeStatusUncached(fetcher) {
     var probe = await probeDiscoveryCandidate(fetcher, {
       apiOrigin: CONTROL_PLANE_ORIGIN,
       configUrl: CONTROL_PLANE_ORIGIN + CANONICAL_ONBOARDING_PREFIX + "/config?include_auth_providers=true",
@@ -1387,8 +1521,41 @@
     return { status: "ok", profile: profile, reason: null, correlationId: probe.correlationId, retryAfterSec: null };
   }
 
-  async function discoverRuntimeConfig(fetchFn) {
-    var result = await discoverRuntimeStatus(fetchFn);
+  async function discoverRuntimeStatus(fetchFn, options) {
+    var opts = options || {};
+    var fetcher = fetchFn || root.fetch;
+    if (typeof fetcher !== "function") {
+      return { status: "unavailable", profile: null, reason: "fetch_unavailable", correlationId: null, retryAfterSec: null };
+    }
+    var storageRef = opts.storage || (!fetchFn && typeof sessionStorage !== "undefined" ? sessionStorage : null);
+    if (opts.bypassCache !== true && opts.useCache !== false && storageRef) {
+      var cached = readCachedRuntimeStatus(storageRef);
+      if (cached) return cached;
+    }
+    if (opts.bypassCache !== true && inFlightDiscoveryByFetch && inFlightDiscoveryByFetch.has(fetcher)) {
+      var sharedRes = await inFlightDiscoveryByFetch.get(fetcher);
+      return sharedRes ? Object.assign({}, sharedRes, { coalesced: true }) : sharedRes;
+    }
+    var promise = discoverRuntimeStatusUncached(fetcher).then(function (result) {
+      if (result && result.status === "ok" && storageRef && opts.useCache !== false) {
+        writeCachedRuntimeStatus(storageRef, result);
+      }
+      return result;
+    });
+    if (inFlightDiscoveryByFetch) {
+      inFlightDiscoveryByFetch.set(fetcher, promise);
+    }
+    try {
+      return await promise;
+    } finally {
+      if (inFlightDiscoveryByFetch && inFlightDiscoveryByFetch.get(fetcher) === promise) {
+        inFlightDiscoveryByFetch.delete(fetcher);
+      }
+    }
+  }
+
+  async function discoverRuntimeConfig(fetchFn, options) {
+    var result = await discoverRuntimeStatus(fetchFn, options);
     return result && result.status === "ok" ? result.profile : null;
   }
 
@@ -1473,6 +1640,10 @@
     parseAdminRoute: parseAdminRoute,
     isAllowedAdminPathname: isAllowedAdminPathname,
     buildAdminBrowserPath: buildAdminBrowserPath,
+    buildCanonicalDarkmatterPath: buildCanonicalDarkmatterPath,
+    buildDarkmatterHandoffTarget: buildDarkmatterHandoffTarget,
+    LEGACY_HANDOFF_QUERY_PARAMS: LEGACY_HANDOFF_QUERY_PARAMS,
+    RUNTIME_CONFIG_CACHE_TTL_SEC: RUNTIME_CONFIG_CACHE_TTL_SEC,
     isObsoleteBootstrapOrgId: isObsoleteBootstrapOrgId,
     isVerifiedCustomerOrganization: isVerifiedCustomerOrganization,
     formatOrganizationDisplayName: formatOrganizationDisplayName,
@@ -1516,8 +1687,8 @@
   if (is404Page && typeof location !== "undefined") {
     var deepParsed = parseAdminRoute(location.pathname || "/", "");
     if (deepParsed && deepParsed.status === "valid" && deepParsed.source === "path" && deepParsed.org) {
-      var targetBase = (location.pathname || "").startsWith("/darkmatter/") ? "/darkmatter/" : "/admin/";
-      location.replace(targetBase + "?org=" + encodeURIComponent(deepParsed.org));
+      var handoff404 = buildDarkmatterHandoffTarget(location, { orgSlug: deepParsed.org });
+      location.replace(handoff404.target);
     }
   }
 })(typeof globalThis !== "undefined" ? globalThis : window);
