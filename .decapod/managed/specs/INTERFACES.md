@@ -264,8 +264,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `23eac068de59a5066617ec9dcac8074000b37d6dbb0f0e17e8131e8b8bef613b`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (3 files), `cloud-flow.js/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (7 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -351,9 +351,9 @@ The accepted Console, Signup, and Metrics artifacts share a distinct browser cac
 
 The Metrics browser bundle shows the amount with its billing unit where the operator receives an available rate. The exact accepted 24-file release receives a new browser key.
 
-## Unified hosted Darkmatter v4.4 Intelligence Superstructure publication interface
+## Canonical Darkmatter v4.4.1 unified publication interface (#164, #131)
 
-The 25-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261210-darkmatter-v44-superstructure` (`source_revision: 207d2de9432c8201a608bfde6078b897844b923a`) across `/darkmatter/`, `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing/`, `/signup/`, `/metrics/`, and `/404.html`. `admin/darkmatter-cloud-parity.js` exports `globalThis.DarkmatterCloudParity` (`VERSION = '4.4.0'`) for `darkmatter.quantitative_metrics.v1`, `darkmatter.reasoning_result.v1`, `darkmatter.investigation.v1`, `darkmatter.investigation_reopen.v1`, `darkmatter.component_trajectory.v1`, `darkmatter.governance_trajectory.v1`, and `darkmatter.spatial_context.v1`. `admin/darkmatter-ui.js` exports `VERSION = '4.4.0'`, `PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1'`, `computeTopologyLayout`, `buildRuntimeCapabilities`, `cloudSnapshotToScene`, `createSubjectRef`, and `mount`, preserving zero unsafe DOM sinks, zero em-dashes, explicit Cloud historical coverage disclosure, and explicit `unavailable_in_hosted_cloud` boundaries.
+The 36-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261211-darkmatter-v441-unified` (`source_revision: 690b8800afc23fc2cff5d74c7a15ebd70ba33174`, `source_clean: true`) across `/darkmatter/`, `/darkmatter/morphogenesis/*`, `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing/`, `/signup/`, `/metrics/`, `/shared/legacy-handoff.js`, and `/404.html`. `darkmatter/morphogenesis/webgl2_engine.js` exports `darkmatter.superstructure.webgl2.pbr.v1` (`cook_torrance_ggx_pbr_superstructure`), `admin/darkmatter-superstructure-adapter.js` exports `darkmatter.superstructure.host.v1` (`EXPECTED_SUPERSTRUCTURE_VERSION = '4.4.1'`), `admin/darkmatter-ui.js` exports `VERSION = "4.4.1"` and `darkmatter.presentation.v1`, and `shared/legacy-handoff.js` exports `globalThis.DecapodLegacyHandoff` (`buildDarkmatterHandoffTarget`, `executeLegacyHandoff`) to forward allowed query parameters and `invitation_secret` fragments to `/darkmatter/` while rejecting hostile token fragments. All first-party website Cloud CTAs, footers, `offerings.html`, `sitemap.xml`, and `llms.txt` route directly to `https://decapodlabs.ai/darkmatter/` while preserving Decapod Local `#quickstart` and `/trust/index.html` links.
 
 ## Darkmatter inbox availability
 
