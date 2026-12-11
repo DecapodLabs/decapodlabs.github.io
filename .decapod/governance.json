@@ -65,6 +65,14 @@
         "scripts/check-site.ts",
         "tests/publication_provenance_test.ts"
       ]
+    },
+    {
+      "id": "ckpt-dm-v441-61-reviews",
+      "summary": "Refresh spec reviews after reconciling .decapod/config.toml reviewed_sources_digest (#164, #131)",
+      "input_digest": "sha256:a5fc898c5ece620db616915e179dd650578b3052926ca4ad5f47cac4997b81f3",
+      "proof_refs": [
+        "scripts/check-site.ts"
+      ]
     }
   ],
   "intents": {
@@ -110,7 +118,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated architecture spec for 36-file canonical /darkmatter/ v4.4.1 Superstructure bundle (20261211-darkmatter-v441-unified) and legacy-handoff.js compatibility routes",
           "reviewed_code_fingerprint": "ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3",
-          "reviewed_diff_fingerprint": "a7adc5f6863afbef41e9865ded9e72ff37c7dcfd5b0a9343cc1a1e3baab45b2a",
+          "reviewed_diff_fingerprint": "760e7086bab7b053cdd1a4099bab19eb131637103263d076ca532b61edbbc2b8",
           "spec_material_hash": "384dab818842fc661e14018c4f454bfbc6868fe359e0b7e4da139d5280bdff0f"
         },
         {
@@ -118,7 +126,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated interfaces spec for canonical /darkmatter/ destination, darkmatter/morphogenesis/* WebGL2 Cook-Torrance GGX PBR contracts, legacy-handoff.js, and first-party CTA links",
           "reviewed_code_fingerprint": "ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3",
-          "reviewed_diff_fingerprint": "a7adc5f6863afbef41e9865ded9e72ff37c7dcfd5b0a9343cc1a1e3baab45b2a",
+          "reviewed_diff_fingerprint": "760e7086bab7b053cdd1a4099bab19eb131637103263d076ca532b61edbbc2b8",
           "spec_material_hash": "d25e7d0aa50b26b9360db3aa7189ed14da47165bcefc31d0c820501784790507"
         },
         {
@@ -126,7 +134,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Updated operations spec for canonical /darkmatter/ static GitHub Pages routing, compatibility routes, and verbatim 36-file bundle verification",
           "reviewed_code_fingerprint": "ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3",
-          "reviewed_diff_fingerprint": "a7adc5f6863afbef41e9865ded9e72ff37c7dcfd5b0a9343cc1a1e3baab45b2a",
+          "reviewed_diff_fingerprint": "760e7086bab7b053cdd1a4099bab19eb131637103263d076ca532b61edbbc2b8",
           "spec_material_hash": "ceac12c698d103dbad4806cf5658c10c39690f4251a8dd6ea89b89284238c2f4"
         },
         {
@@ -134,7 +142,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated security spec for legacy-handoff.js query allowlist and hostile fragment stripping, zero unsafe DOM sinks, zero em-dashes, and confidentiality gates across all 36 bundle files",
           "reviewed_code_fingerprint": "ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3",
-          "reviewed_diff_fingerprint": "a7adc5f6863afbef41e9865ded9e72ff37c7dcfd5b0a9343cc1a1e3baab45b2a",
+          "reviewed_diff_fingerprint": "760e7086bab7b053cdd1a4099bab19eb131637103263d076ca532b61edbbc2b8",
           "spec_material_hash": "9ffe3052f9125d68d1efbe71aebb32b2e9629af54e50a43b2504e60eb16dcf8c"
         }
       ],
@@ -146,7 +154,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796964482Z"
+      "updated_at": "1796964634Z"
     },
     "trajectory": {
       "active_boundaries": [
