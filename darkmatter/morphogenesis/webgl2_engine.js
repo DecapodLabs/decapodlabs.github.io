@@ -18,10 +18,26 @@ import {
   computeReasoningVisualState,
   REASONING_PARTITION_PALETTE,
 } from './reasoning_algebra.js';
+import {
+  buildWendlandKernelField,
+  buildCounterfactualVisualOverlay,
+  buildStageLineageFilaments,
+  WENDLAND_DEFAULT_SIGMA,
+} from './reasoning_program.js';
+import {
+  SPLIT_MODES,
+  computeDualScissorRects,
+} from './split_comparator.js';
+import {
+  computeSensitivityOverlayFromSpectrum,
+  SENSITIVITY_SIGMA_DEFAULT,
+  SENSITIVITY_CLASS_CODE,
+} from './design_space.js';
 
 export const WEBGL2_ENGINE_VERSION = 'darkmatter.webgl2.v1';
+export { SENSITIVITY_SIGMA_DEFAULT };
 
-export const SUPERSTRUCTURE_VERSION = '4.4.1';
+export const SUPERSTRUCTURE_VERSION = '4.5.0';
 
 export const SUPERSTRUCTURE_ENGINE_CONTRACT = Object.freeze({
   schema_version: 'darkmatter.superstructure.engine.v1',
@@ -37,7 +53,41 @@ export const SUPERSTRUCTURE_ENGINE_CONTRACT = Object.freeze({
     'architectural_spacetime',
     'durable_investigations',
     'persistent_single_canvas',
+    'design_space_pareto_prism',
+    'structural_sensitivity_lens',
+    'counterfactual_sandbox',
+    'analytical_program_dag',
+    'dual_scissor_split_comparator',
   ]),
+});
+
+// Structural Sensitivity Lens Palette (Dark & Light Cambridge Observatory Themes)
+export const SENSITIVITY_PALETTE = Object.freeze({
+  fragility_cliff: Object.freeze({
+    label: 'Fragility Cliff',
+    dark: Object.freeze([0.84, 0.39, 0.31, 0.96]),   // archival vermilion-brass beacon collar
+    light: Object.freeze([0.71, 0.27, 0.21, 0.96]),  // archival vermilion-bronze on vellum
+  }),
+  rebound_trap: Object.freeze({
+    label: 'Rebound Trap',
+    dark: Object.freeze([0.89, 0.60, 0.22, 0.96]),   // oxidized warning amber collar
+    light: Object.freeze([0.76, 0.45, 0.12, 0.96]),  // deep warning amber on vellum
+  }),
+  super_linear_leverage: Object.freeze({
+    label: 'Super-Linear Leverage',
+    dark: Object.freeze([0.27, 0.72, 0.58, 0.96]),   // Oxford verdigris-jade collar
+    light: Object.freeze([0.16, 0.52, 0.41, 0.96]),  // deep Oxford verdigris-jade on vellum
+  }),
+  improvement: Object.freeze({
+    label: 'Improvement',
+    dark: Object.freeze([0.36, 0.64, 0.54, 0.88]),
+    light: Object.freeze([0.22, 0.48, 0.38, 0.88]),
+  }),
+  neutral_or_local: Object.freeze({
+    label: 'Neutral / Local',
+    dark: Object.freeze([0.42, 0.46, 0.52, 0.72]),
+    light: Object.freeze([0.48, 0.51, 0.56, 0.72]),
+  }),
 });
 
 // Refined Cambridge Observatory & Museum Atlas Palette (Zero Neon / Cyberpunk)
@@ -809,6 +859,7 @@ export function buildTopologicalTerrainMesh(layoutList, {
   isGovernance = false,
   analyticalField = 'committed_bytes',
   metricsProfile = null,
+  sensitivityOverlay = null,
 } = {}) {
   const res = Math.max(16, Math.min(96, Math.round(gridRes || 72)));
   const linked = [];
@@ -848,6 +899,17 @@ export function buildTopologicalTerrainMesh(layoutList, {
       const frSpec = FOUR_REALITY_PALETTE[frState] || FOUR_REALITY_PALETTE.observed_unproven;
       weight = 0.22 + frSpec.relief * 1.35;
       sigma = Math.max(0.44, Math.min(0.90, 0.48 + frSpec.relief * 0.28));
+    } else if (field === 'structural_sensitivity' && !isGovernance) {
+      const modId = rec.entity?.key?.id || rec.entity?.id || rec.entity?.label || '';
+      const cid = rec.entity?.canonical_id || '';
+      const sens = sensitivityOverlay?.moduleById?.[modId] || sensitivityOverlay?.moduleById?.[cid] || null;
+      const scalar = sens ? Math.max(0, Math.min(1, Number(sens.scalar || 0))) : 0;
+      const cls = sens?.classification || 'neutral_or_local';
+      const classBoost = cls === 'fragility_cliff' ? 0.52
+        : (cls === 'rebound_trap' ? 0.36
+          : (cls === 'super_linear_leverage' ? 0.32 : 0.0));
+      weight = 0.14 + Math.pow(scalar, 0.80) * 1.85 + classBoost;
+      sigma = Math.max(0.38, Math.min(0.76, 0.40 + (1.0 - scalar) * 0.28));
     } else {
       const byteWeight = srcBytes > 0 ? (0.45 + Math.log2(1 + srcBytes / 512) * 0.24) : 0.65;
       const centralityWeight = 0.55 + Math.log2(1 + deg) * 0.34;
@@ -2090,7 +2152,11 @@ uniform vec2 uShadowTexel;
 uniform sampler2D uShadowMap;
 uniform vec4 uFocusSpot; // xyz = focus pos, w = active (>0)
 uniform float uGovernanceTint;
-uniform float uAnalyticalMode; // 0=bytes, 1=brandes, 2=instability, 3=four_reality
+uniform float uAnalyticalMode; // 0=bytes, 1=brandes, 2=instability, 3=four_reality, 4=structural_sensitivity
+uniform float uWendlandEnabled;
+uniform float uWendlandSigma;
+uniform int uWendlandCount;
+uniform vec4 uWendlandKernels[16];
 
 out vec4 fragColor;
 
@@ -2172,7 +2238,7 @@ void main() {
     vec3 stableCol = uLightTheme > 0.5 ? vec3(0.56, 0.68, 0.80) : vec3(0.12, 0.22, 0.36);
     vec3 unstableCol = uLightTheme > 0.5 ? vec3(0.78, 0.32, 0.24) : vec3(0.78, 0.28, 0.22);
     albedoSrgb = mix(albedoSrgb, mix(stableCol, unstableCol, smoothstep(0.24, 0.88, hNorm)), 0.44);
-  } else if (uAnalyticalMode >= 2.5) {
+  } else if (uAnalyticalMode >= 2.5 && uAnalyticalMode < 3.5) {
     // 4-Reality Epistemic: amber unproven ridges + subtle diagonal slate hatch on low knowledge boundary basins
     vec3 unprovenWash = uLightTheme > 0.5 ? vec3(0.78, 0.58, 0.26) : vec3(0.52, 0.36, 0.16);
     albedoSrgb = mix(albedoSrgb, unprovenWash, smoothstep(0.42, 0.94, hNorm) * 0.48);
@@ -2181,6 +2247,10 @@ void main() {
     float lowMask = (1.0 - smoothstep(0.04, 0.26, hNorm)) * smoothstep(0.95, 0.72, vRadiusNorm);
     vec3 hatchCol = uLightTheme > 0.5 ? vec3(0.42, 0.46, 0.52) : vec3(0.30, 0.35, 0.42);
     albedoSrgb = mix(albedoSrgb, hatchCol, hatchLine * lowMask * 0.36);
+  } else if (uAnalyticalMode >= 3.5) {
+    // Structural Sensitivity Lens: calm archival mineral base so Wendland C^2 sensitivity strata read cleanly
+    vec3 baseWash = uLightTheme > 0.5 ? vec3(0.87, 0.85, 0.80) : vec3(0.09, 0.11, 0.14);
+    albedoSrgb = mix(albedoSrgb, baseWash, 0.22);
   }
   if (uGovernanceTint > 0.5) {
     vec3 bronzeWash = uLightTheme > 0.5 ? vec3(0.86, 0.81, 0.71) : vec3(0.14, 0.12, 0.09);
@@ -2191,6 +2261,54 @@ void main() {
 
   // Derivative anti-aliased topographic elevation contours (major 0.40, minor 0.10)
   float contourMask = smoothstep(0.015, 0.065, vElevation) * smoothstep(0.99, 0.88, vRadiusNorm);
+
+  // Analytical Wendland C^2 fwidth() iso-contour strata (+0 draw calls, disclosed bandwidth sigma, OFF by default)
+  if (uWendlandEnabled > 0.5 && uWendlandCount > 0) {
+    float sigma = max(0.35, uWendlandSigma);
+    float wSum = 0.0;
+    float cliffW = 0.0;
+    float trapW = 0.0;
+    float levW = 0.0;
+    for (int i = 0; i < 16; i++) {
+      if (i >= uWendlandCount) break;
+      vec4 k = uWendlandKernels[i];
+      float d = length(vWorldPos.xz - k.xy);
+      float q = d / sigma;
+      if (q < 1.0) {
+        float u = 1.0 - q;
+        float u2 = u * u;
+        float contrib = k.z * (u2 * u2 * (4.0 * q + 1.0));
+        wSum += contrib;
+        if (k.w > 3.5) {
+          cliffW += contrib;
+        } else if (k.w > 2.5) {
+          trapW += contrib;
+        } else if (k.w > 1.5) {
+          levW += contrib;
+        }
+      }
+    }
+    float wMask = smoothstep(0.015, 0.08, wSum) * smoothstep(0.985, 0.88, vRadiusNorm);
+    float wCoord = wSum * 6.0;
+    float wFw = max(fwidth(wCoord), 0.018);
+    float wLine = (1.0 - smoothstep(0.0, wFw * 1.35, abs(fract(wCoord - 0.5) - 0.5))) * wMask;
+    float wMajor = (1.0 - smoothstep(0.0, max(fwidth(wSum * 2.0), 0.014) * 1.6, abs(fract(wSum * 2.0 - 0.5) - 0.5))) * wMask;
+    vec3 wMinorCol = uLightTheme > 0.5 ? vec3(0.24, 0.42, 0.56) : vec3(0.46, 0.70, 0.84);
+    vec3 wMajorCol = uLightTheme > 0.5 ? vec3(0.66, 0.44, 0.14) : vec3(0.86, 0.68, 0.36);
+    if (uAnalyticalMode >= 3.5) {
+      float classSum = cliffW + trapW + levW;
+      float hasClass = smoothstep(0.01, 0.06, classSum);
+      vec3 cliffCol = uLightTheme > 0.5 ? vec3(0.71, 0.27, 0.21) : vec3(0.84, 0.39, 0.31);
+      vec3 trapCol = uLightTheme > 0.5 ? vec3(0.76, 0.45, 0.12) : vec3(0.89, 0.60, 0.22);
+      vec3 levCol = uLightTheme > 0.5 ? vec3(0.16, 0.52, 0.41) : vec3(0.27, 0.72, 0.58);
+      vec3 sensTint = (cliffCol * cliffW + trapCol * trapW + levCol * levW) / max(classSum, 1e-4);
+      wMinorCol = mix(wMinorCol, sensTint, hasClass * 0.84);
+      wMajorCol = mix(wMajorCol, sensTint, hasClass * 0.92);
+      albedoSrgb = mix(albedoSrgb, sensTint, clamp(wSum * 0.22 * hasClass, 0.0, 0.34));
+    }
+    albedoSrgb = mix(albedoSrgb, wMinorCol, clamp(wLine * 0.52 + wMask * 0.10, 0.0, 0.62));
+    albedoSrgb = mix(albedoSrgb, wMajorCol, wMajor * 0.72);
+  }
   float minorCoord = vElevation / 0.10;
   float minorFw = max(fwidth(minorCoord), 0.012);
   float minorDist = abs(fract(minorCoord - 0.5) - 0.5);
@@ -2873,6 +2991,44 @@ void main() {
   vClipDist = dot(worldPos, uClipPlane.xyz) + uClipPlane.w;
   vLightClipPos = uLightVP * vec4(worldPos + nrm * 0.010, 1.0);
   gl_Position = uViewProj * vec4(worldPos, 1.0);
+}
+`;
+
+// Track II (#147) Counterfactual Ghost Tube Shader:
+// 45-degree diagonal hatch blueprint-slate wireframe for omitted edges on isolated hypothetical copies.
+const COUNTERFACTUAL_GHOST_FRAG = `#version 300 es
+precision highp float;
+
+in vec3 vWorldPos;
+in vec3 vNormal;
+in vec4 vColor;
+in float vEmissive;
+in float vClipDist;
+
+uniform vec3 uCamPos;
+uniform float uClipEnabled;
+uniform float uLightTheme;
+uniform float uOpacityScale;
+
+out vec4 fragColor;
+
+void main() {
+  if (uClipEnabled > 0.5 && vClipDist < 0.0) discard;
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  float rim = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 1.75);
+
+  // 45-degree diagonal architectural blueprint hatch across world space
+  float diag = (vWorldPos.x + vWorldPos.y + vWorldPos.z) * 14.0;
+  float fw = max(fwidth(diag), 0.04);
+  float band = 1.0 - smoothstep(0.18, 0.18 + fw * 1.4, abs(fract(diag) - 0.5));
+  if (band < 0.12 && rim < 0.32) discard;
+
+  vec3 blueprintSlate = uLightTheme > 0.5 ? vec3(0.24, 0.36, 0.52) : vec3(0.48, 0.66, 0.84);
+  vec3 amberWire = uLightTheme > 0.5 ? vec3(0.76, 0.46, 0.14) : vec3(0.88, 0.62, 0.28);
+  vec3 col = mix(blueprintSlate, amberWire, clamp(rim * 0.65 + vEmissive * 0.25, 0.0, 0.72));
+  float alpha = clamp((band * 0.62 + rim * 0.55) * uOpacityScale * vColor.a, 0.18, 0.92);
+  fragColor = vec4(col, alpha);
 }
 `;
 
@@ -5823,6 +5979,13 @@ export class WebGL2SpecimenEngine {
     this.reasoningCollarInstanced = null;
     this.reasoningBeaconInstanced = null;
     this.reasoningTubeMesh = null;
+    this.cfShearCollarInstanced = null;
+    this.cfGhostPlinthInstanced = null;
+    this.surgicalFulcrumInstanced = null;
+    this.sensitivityCollarInstanced = null;
+    this.cfGhostEdgeMesh = null;
+    this.stageFilamentMesh = null;
+    this.frontierState = this._createDefaultFrontierState();
     this._reasoningResult = null;
     this._reasoningVisual = null;
     this._reasoningPartitionCenters = [];
@@ -5944,6 +6107,10 @@ export class WebGL2SpecimenEngine {
     this.plinthInstanced = null;
     this.reasoningCollarInstanced = null;
     this.reasoningBeaconInstanced = null;
+    this.cfShearCollarInstanced = null;
+    this.cfGhostPlinthInstanced = null;
+    this.surgicalFulcrumInstanced = null;
+    this.sensitivityCollarInstanced = null;
     this.surveyDomeInstanced = null;
     this.commandRingAInstanced = null;
     this.commandRingBInstanced = null;
@@ -5989,6 +6156,8 @@ export class WebGL2SpecimenEngine {
     this.dualGovTubeMesh = null;
     this.dualFilamentTubeMesh = null;
     this.reasoningTubeMesh = null;
+    this.cfGhostEdgeMesh = null;
+    this.stageFilamentMesh = null;
     this.surveyPerimeterTubeMesh = null;
     this.stagingArcTubeMesh = null;
     this.unifiedBlockerTubeMesh = null;
@@ -6080,6 +6249,7 @@ export class WebGL2SpecimenEngine {
         shadowTube: linkProgram(gl, SHADOW_TUBE_VERT, SHADOW_DEPTH_FRAG),
         shadowTerrain: linkProgram(gl, SHADOW_TERRAIN_VERT, SHADOW_DEPTH_FRAG),
         terrainLit: linkProgram(gl, TERRAIN_VERT, TERRAIN_FRAG),
+        ghostTubeLit: linkProgram(gl, TUBE_LIT_VERT, COUNTERFACTUAL_GHOST_FRAG),
       };
 
       const rawPoly = buildAllAuthorityGeometries();
@@ -6111,6 +6281,10 @@ export class WebGL2SpecimenEngine {
       this.plinthInstanced = this._createInstancedMeshHandle(this.geoms.steppedPlinth);
       this.reasoningCollarInstanced = this._createInstancedMeshHandle(this.geoms.torus);
       this.reasoningBeaconInstanced = this._createInstancedMeshHandle(this.geoms.astrolabeSpindle);
+      this.cfShearCollarInstanced = this._createInstancedMeshHandle(this.geoms.torus);
+      this.cfGhostPlinthInstanced = this._createInstancedMeshHandle(this.geoms.steppedPlinth);
+      this.surgicalFulcrumInstanced = this._createInstancedMeshHandle(this.geoms.crownCollar);
+      this.sensitivityCollarInstanced = this._createInstancedMeshHandle(this.geoms.crownCollar);
       this.surveyDomeInstanced = this._createInstancedMeshHandle(this.geoms.surveyDome);
       this.commandRingAInstanced = this._createInstancedMeshHandle(this.geoms.gimbalRingA);
       this.commandRingBInstanced = this._createInstancedMeshHandle(this.geoms.gimbalRingB);
@@ -6653,6 +6827,7 @@ export class WebGL2SpecimenEngine {
     if (themeChanged) {
       if (this.ecosystemState?.active) this._rebuildEcosystemGeometry();
       if (this.spacetimeState?.active) this._rebuildSpacetimeGeometry();
+      if (this.frontierState?.sensitivityActive) this._rebuildSensitivityOverlay();
     }
     this.pickDirty = true;
   }
@@ -6821,6 +6996,494 @@ export class WebGL2SpecimenEngine {
       this.rebuildGeometry();
     }
     return this.getReasoningRenderDiagnostics();
+  }
+
+  _createDefaultFrontierState() {
+    return {
+      wendlandEnabled: false,
+      wendlandSigma: WENDLAND_DEFAULT_SIGMA,
+      wendlandField: buildWendlandKernelField([], WENDLAND_DEFAULT_SIGMA),
+      counterfactualResult: null,
+      counterfactualOverlay: null,
+      surgicalResult: null,
+      programResult: null,
+      stageFilaments: [],
+      splitMode: SPLIT_MODES.OFF,
+      splitRatio: 0.50,
+      splitMeta: {},
+      sensitivityActive: false,
+      sensitivityOverlay: null,
+      sensitivityCollars: [],
+      sensitivityKernelField: null,
+      sensitivityMaxHorizontalDrift: 0,
+      preSensitivityField: null,
+      preSensitivityWendlandEnabled: null,
+      preSensitivityWendlandSigma: null,
+    };
+  }
+
+  setWendlandStrata({ enabled = false, sigma = WENDLAND_DEFAULT_SIGMA, entries = null } = {}) {
+    this.frontierState.wendlandEnabled = Boolean(enabled);
+    this.frontierState.wendlandSigma = Math.max(0.35, Math.min(4.0, Number(sigma) || WENDLAND_DEFAULT_SIGMA));
+    if (Array.isArray(entries)) {
+      this.frontierState.wendlandField = buildWendlandKernelField(entries, this.frontierState.wendlandSigma);
+    } else {
+      this._rebuildWendlandFieldFromLayout();
+    }
+    return this.getFrontierDiagnostics();
+  }
+
+  setCounterfactualOverlay(cfResult) {
+    const beforeXZ = this._snapshotHorizontalXZ();
+    const unwrapped = (cfResult && !Array.isArray(cfResult.removed_edges) && cfResult.counterfactual)
+      ? cfResult.counterfactual
+      : (cfResult || null);
+    this.frontierState.counterfactualResult = unwrapped;
+    this._rebuildFrontierOverlays();
+    this.frontierState.sensitivityMaxHorizontalDrift = Math.max(
+      this.frontierState.sensitivityMaxHorizontalDrift || 0,
+      this._measureHorizontalXZDrift(beforeXZ),
+    );
+    return this.getFrontierDiagnostics();
+  }
+
+  _snapshotHorizontalXZ() {
+    const snap = new Map();
+    if (this._renderPosMap instanceof Map) {
+      for (const [k, pos] of this._renderPosMap.entries()) {
+        if (pos && pos.length >= 3) snap.set(k, [pos[0], pos[2]]);
+      }
+    }
+    return snap;
+  }
+
+  _measureHorizontalXZDrift(beforeSnap) {
+    if (!(beforeSnap instanceof Map) || beforeSnap.size === 0 || !(this._renderPosMap instanceof Map)) {
+      return 0;
+    }
+    let maxDrift = 0;
+    for (const [k, prev] of beforeSnap.entries()) {
+      const cur = this._renderPosMap.get(k);
+      if (!cur || cur.length < 3) continue;
+      const d = Math.hypot(cur[0] - prev[0], cur[2] - prev[2]);
+      if (d > maxDrift) maxDrift = d;
+    }
+    return maxDrift;
+  }
+
+  _resolveModuleRenderPos(modId, canonicalId = null) {
+    const candidates = [];
+    if (canonicalId) candidates.push(String(canonicalId));
+    if (modId) {
+      candidates.push(String(modId));
+      candidates.push(`mod::${modId}`);
+    }
+    if (this._renderPosMap instanceof Map) {
+      for (const key of candidates) {
+        if (this._renderPosMap.has(key)) return this._renderPosMap.get(key);
+      }
+      if (modId) {
+        const suffix = `::${modId}`;
+        for (const [k, v] of this._renderPosMap.entries()) {
+          if (k === modId || k.endsWith(suffix)) return v;
+        }
+      }
+    }
+    const list = this._cachedLayout?.list || [];
+    for (const rec of list) {
+      const cid = rec?.entity?.canonical_id || '';
+      const short = rec?.entity?.key?.id || rec?.entity?.id || rec?.entity?.label || '';
+      if ((canonicalId && cid === canonicalId) || (modId && (short === modId || cid === modId || cid.endsWith(`::${modId}`)))) {
+        return rec.pos || null;
+      }
+    }
+    return null;
+  }
+
+  _rebuildSensitivityOverlay() {
+    const fs = this.frontierState;
+    const ov = fs.sensitivityOverlay;
+    if (!fs.sensitivityActive || !ov || !ov.active) {
+      fs.sensitivityCollars = [];
+      fs.sensitivityKernelField = null;
+      if (this.supported && this.gl && this.sensitivityCollarInstanced) {
+        this._uploadInstances(this.sensitivityCollarInstanced, []);
+      }
+      return;
+    }
+
+    const sigma = Number.isFinite(Number(ov.sigma))
+      ? Math.max(0.35, Math.min(4.0, Number(ov.sigma)))
+      : SENSITIVITY_SIGMA_DEFAULT;
+    fs.wendlandSigma = sigma;
+
+    const seeds = Array.isArray(ov.kernelSeeds) ? ov.kernelSeeds : [];
+    const resolved = [];
+    for (const seed of seeds) {
+      const pos = this._resolveModuleRenderPos(seed.module_id || seed.id, seed.canonical_id);
+      const x = pos ? Number(pos[0]) : (seed.x !== null && seed.x !== undefined ? Number(seed.x) : NaN);
+      const z = pos ? Number(pos[2]) : (seed.z !== null && seed.z !== undefined ? Number(seed.z) : NaN);
+      const w = Number(seed.weight ?? seed.scalar ?? 0);
+      if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(w) || w <= 0) continue;
+      const cls = String(seed.classification || 'neutral_or_local');
+      const classCode = Number.isFinite(Number(seed.classCode))
+        ? Number(seed.classCode)
+        : (SENSITIVITY_CLASS_CODE[cls] ?? 1.0);
+      resolved.push({
+        id: String(seed.module_id || seed.id || ''),
+        x,
+        z,
+        weight: w,
+        classification: cls,
+        classCode,
+      });
+    }
+    const top = resolved.slice(0, 16);
+    const maxW = top.reduce((mx, item) => Math.max(mx, item.weight), 0) || 1.0;
+
+    const packed = new Float32Array(16 * 4);
+    const centers = new Float32Array(16 * 2);
+    const weights = new Float32Array(16);
+    const classCodes = new Float32Array(16);
+    for (let i = 0; i < top.length; i++) {
+      const nw = Math.min(1.0, top[i].weight / Math.max(1e-6, maxW));
+      packed[i * 4 + 0] = top[i].x;
+      packed[i * 4 + 1] = top[i].z;
+      packed[i * 4 + 2] = nw;
+      packed[i * 4 + 3] = top[i].classCode;
+      centers[i * 2 + 0] = top[i].x;
+      centers[i * 2 + 1] = top[i].z;
+      weights[i] = nw;
+      classCodes[i] = top[i].classCode;
+    }
+
+    const field = {
+      sigma: Math.round(sigma * 100) / 100,
+      count: top.length,
+      packed,
+      centers,
+      weights,
+      classCodes,
+      formula: 'phi(r) = (1 - r/sigma)^4 * (4r/sigma + 1), r < sigma',
+    };
+    fs.sensitivityKernelField = field;
+    fs.wendlandField = field;
+    fs.wendlandEnabled = true;
+
+    const isLight = this.state.theme === 'light';
+    const themeKey = isLight ? 'light' : 'dark';
+    const collarRows = [];
+    const collarMeta = [];
+    const mods = Array.isArray(ov.modules) ? ov.modules : [];
+    for (const mod of mods) {
+      const cls = mod?.classification;
+      if (cls !== 'fragility_cliff' && cls !== 'rebound_trap' && cls !== 'super_linear_leverage') {
+        continue;
+      }
+      const pos = this._resolveModuleRenderPos(mod.module_id, mod.canonical_id)
+        || (Number.isFinite(Number(mod.x)) && Number.isFinite(Number(mod.z)) ? [Number(mod.x), 0, Number(mod.z)] : null);
+      const palEntry = SENSITIVITY_PALETTE[cls] || SENSITIVITY_PALETTE.neutral_or_local;
+      const col = [...palEntry[themeKey]];
+      const scaleMult = cls === 'fragility_cliff' ? 1.16 : (cls === 'rebound_trap' ? 1.08 : 1.04);
+      const emis = cls === 'fragility_cliff' ? 0.56 : (cls === 'rebound_trap' ? 0.48 : 0.44);
+      collarMeta.push({
+        module_id: mod.module_id,
+        classification: cls,
+        theme: themeKey,
+        color: col,
+        pos: pos ? [pos[0], pos[1] + 0.05, pos[2]] : null,
+      });
+      if (!pos) continue;
+      collarRows.push({
+        pos: [pos[0], pos[1] + 0.05, pos[2]],
+        scale: [0.36 * scaleMult, 0.34 * scaleMult, 0.36 * scaleMult],
+        rotY: 0,
+        color: col,
+        emissive: emis,
+        stratumIndex: 1.5,
+        selected: cls === 'fragility_cliff',
+        pickId: 0,
+      });
+    }
+    fs.sensitivityCollars = collarMeta;
+    if (this.supported && this.gl && this.sensitivityCollarInstanced) {
+      this._uploadInstances(this.sensitivityCollarInstanced, collarRows);
+    }
+  }
+
+  setSensitivityField(sensitivityOverlay) {
+    const fs = this.frontierState;
+    const beforeXZ = this._snapshotHorizontalXZ();
+
+    if (!sensitivityOverlay) {
+      fs.sensitivityOverlay = null;
+      fs.sensitivityActive = false;
+      fs.sensitivityCollars = [];
+      fs.sensitivityKernelField = null;
+      if (this.state.analyticalField === 'structural_sensitivity') {
+        this.state.analyticalField = fs.preSensitivityField || 'committed_bytes';
+        this.telemetry.analyticalField = this.state.analyticalField;
+      }
+      if (fs.preSensitivityWendlandEnabled !== null) {
+        fs.wendlandEnabled = fs.preSensitivityWendlandEnabled;
+      } else {
+        fs.wendlandEnabled = false;
+      }
+      if (fs.preSensitivityWendlandSigma !== null) {
+        fs.wendlandSigma = fs.preSensitivityWendlandSigma;
+      } else {
+        fs.wendlandSigma = WENDLAND_DEFAULT_SIGMA;
+      }
+      fs.preSensitivityField = null;
+      fs.preSensitivityWendlandEnabled = null;
+      fs.preSensitivityWendlandSigma = null;
+      if (this.supported && this.gl && this.sensitivityCollarInstanced) {
+        this._uploadInstances(this.sensitivityCollarInstanced, []);
+      }
+      if (this._scene && this.supported) {
+        this.rebuildGeometry();
+      } else {
+        this._rebuildWendlandFieldFromLayout();
+      }
+      fs.sensitivityMaxHorizontalDrift = this._measureHorizontalXZDrift(beforeXZ);
+      return this.getDesignSpaceStats();
+    }
+
+    const normalized = (
+      Array.isArray(sensitivityOverlay.kernelSeeds)
+      && sensitivityOverlay.moduleById
+      && typeof sensitivityOverlay.moduleById === 'object'
+    )
+      ? sensitivityOverlay
+      : computeSensitivityOverlayFromSpectrum(sensitivityOverlay);
+
+    if (!normalized || !normalized.active) {
+      return this.setSensitivityField(null);
+    }
+
+    if (!fs.sensitivityActive) {
+      fs.preSensitivityField = this.state.analyticalField || 'committed_bytes';
+      fs.preSensitivityWendlandEnabled = Boolean(fs.wendlandEnabled);
+      fs.preSensitivityWendlandSigma = fs.wendlandSigma || WENDLAND_DEFAULT_SIGMA;
+    }
+
+    fs.sensitivityOverlay = normalized;
+    fs.sensitivityActive = true;
+    this.state.analyticalField = 'structural_sensitivity';
+    this.telemetry.analyticalField = 'structural_sensitivity';
+    this._rebuildSensitivityOverlay();
+
+    if (this._scene && this.supported) {
+      this.rebuildGeometry();
+    }
+    fs.sensitivityMaxHorizontalDrift = this._measureHorizontalXZDrift(beforeXZ);
+    return this.getDesignSpaceStats();
+  }
+
+  getDesignSpaceStats() {
+    const fs = this.frontierState || {};
+    const ov = fs.sensitivityOverlay;
+    const active = Boolean(fs.sensitivityActive && ov && ov.active);
+    const counts = ov?.counts || {};
+    return {
+      sensitivityActive: active,
+      analyticalField: this.state?.analyticalField || 'committed_bytes',
+      sigma: active ? (fs.wendlandSigma || SENSITIVITY_SIGMA_DEFAULT) : null,
+      kernelCount: active ? (fs.sensitivityKernelField?.count || fs.wendlandField?.count || 0) : 0,
+      cliffCount: active ? Number(counts.fragility_cliff || 0) : 0,
+      trapCount: active ? Number(counts.rebound_trap || 0) : 0,
+      leverageCount: active ? Number(counts.super_linear_leverage || 0) : 0,
+      improvementCount: active ? Number(counts.improvement || 0) : 0,
+      collarCount: active ? (fs.sensitivityCollars?.length || 0) : 0,
+      maxHorizontalDrift: fs.sensitivityMaxHorizontalDrift || 0,
+    };
+  }
+
+  setSurgicalOverlay(surgicalResult) {
+    this.frontierState.surgicalResult = surgicalResult || null;
+    this._rebuildFrontierOverlays();
+    return this.getFrontierDiagnostics();
+  }
+
+  setProgramFilaments(programResult) {
+    this.frontierState.programResult = programResult || null;
+    this._rebuildFrontierOverlays();
+    return this.getFrontierDiagnostics();
+  }
+
+  setSplitComparator({ mode = SPLIT_MODES.OFF, ratio = 0.50, meta = {} } = {}) {
+    const m = (mode === SPLIT_MODES.REVISION_AB || mode === SPLIT_MODES.OBSERVED_VS_COUNTERFACTUAL) ? mode : SPLIT_MODES.OFF;
+    this.frontierState.splitMode = m;
+    this.frontierState.splitRatio = Math.max(0.25, Math.min(0.75, Number(ratio) || 0.50));
+    this.frontierState.splitMeta = { ...(meta || {}) };
+    return this.getFrontierDiagnostics();
+  }
+
+  getFrontierDiagnostics() {
+    const fs = this.frontierState;
+    return {
+      wendlandEnabled: fs.wendlandEnabled,
+      wendlandSigma: fs.wendlandSigma,
+      wendlandKernelCount: fs.wendlandField?.count || 0,
+      counterfactualActive: Boolean(fs.counterfactualOverlay?.active),
+      severedEdgeCount: fs.counterfactualOverlay?.severedEdges?.length || 0,
+      shearCollarCount: fs.counterfactualOverlay?.shearCollars?.length || 0,
+      recessedPlinthCount: fs.counterfactualOverlay?.recessedPlinths?.length || 0,
+      articulationFulcrumCount: this.surgicalFulcrumInstanced?.instanceCount || 0,
+      stageFilamentCount: fs.stageFilaments?.length || 0,
+      splitMode: fs.splitMode,
+      splitRatio: fs.splitRatio,
+      singleWebGLContext: true,
+      designSpace: this.getDesignSpaceStats(),
+    };
+  }
+
+  _rebuildWendlandFieldFromLayout() {
+    if (this.frontierState?.sensitivityActive && this.frontierState?.sensitivityOverlay?.active) {
+      this._rebuildSensitivityOverlay();
+      return;
+    }
+    const entries = [];
+    const list = this._cachedLayout?.list || [];
+    const metricsMap = new Map();
+    const mods = this._analyticalProfile?.metricsById;
+    if (mods instanceof Map) {
+      for (const [k, v] of mods.entries()) metricsMap.set(k, v);
+    }
+    const apSet = new Set(
+      (this.frontierState.surgicalResult?.articulation_and_bridges?.articulation_points || []).map((a) => a.module_id),
+    );
+    for (const rec of list) {
+      const cid = rec?.entity?.canonical_id || '';
+      const short = rec?.entity?.id || rec?.entity?.label || cid;
+      const pos = this._renderPosMap?.get(cid) || rec.pos;
+      if (!pos) continue;
+      const m = metricsMap.get(short) || metricsMap.get(cid);
+      let weight = Math.log2(Math.max(2, (rec?.entity?.source_bytes || rec?.entity?.approx_lines || 64)));
+      if (m) {
+        weight = Math.max(0.15, (m.cb_dir || 0) * 12.0 + (m.cb_undir || 0) * 6.0 + (m.in_scc ? 1.4 : 0) + (apSet.has(short) ? 2.2 : 0));
+      } else if (apSet.has(short)) {
+        weight += 3.0;
+      }
+      entries.push({ id: short, x: pos[0], z: pos[2], weight });
+    }
+    this.frontierState.wendlandField = buildWendlandKernelField(entries, this.frontierState.wendlandSigma);
+  }
+
+  _rebuildFrontierOverlays() {
+    if (!this.supported || !this.gl) return;
+    this._rebuildWendlandFieldFromLayout();
+
+    const isLight = this.state.theme === 'light';
+    const amberCol = isLight ? [0.78, 0.48, 0.14, 0.94] : [0.88, 0.62, 0.24, 0.96];
+    const ghostSlateCol = isLight ? [0.28, 0.42, 0.56, 0.72] : [0.46, 0.64, 0.82, 0.76];
+    const fulcrumCol = isLight ? [0.76, 0.40, 0.12, 0.96] : [0.92, 0.68, 0.26, 0.98];
+
+    const cfOverlay = buildCounterfactualVisualOverlay(this.frontierState.counterfactualResult, this._renderPosMap);
+    this.frontierState.counterfactualOverlay = cfOverlay;
+    const shearRows = [];
+    const plinthRows = [];
+    const ghostTubeDefs = [];
+
+    if (cfOverlay && cfOverlay.active) {
+      for (const sc of cfOverlay.shearCollars) {
+        shearRows.push({
+          pos: [sc.pos[0], sc.pos[1] + 0.04, sc.pos[2]],
+          scale: [0.34, 0.34, 0.34],
+          rotY: 0,
+          color: amberCol,
+          emissive: 0.46,
+          stratumIndex: 1.5,
+          selected: true,
+          pickId: 0,
+        });
+      }
+      for (const rp of cfOverlay.recessedPlinths) {
+        plinthRows.push({
+          pos: rp.pos,
+          scale: [0.36, 0.12, 0.36],
+          rotY: 0,
+          color: ghostSlateCol,
+          emissive: 0.26,
+          stratumIndex: 1.5,
+          selected: false,
+          pickId: 0,
+        });
+      }
+      for (const se of cfOverlay.severedEdges) {
+        const midY = Math.max(se.p0[1], se.p1[1]) + 0.42;
+        ghostTubeDefs.push({
+          from: [se.p0[0], se.p0[1] + 0.10, se.p0[2]],
+          to: [se.p1[0], se.p1[1] + 0.10, se.p1[2]],
+          c1: [se.p0[0] * 0.67 + se.p1[0] * 0.33, midY, se.p0[2] * 0.67 + se.p1[2] * 0.33],
+          c2: [se.p0[0] * 0.33 + se.p1[0] * 0.67, midY, se.p0[2] * 0.33 + se.p1[2] * 0.67],
+          radius: 0.024,
+          color: [0.56, 0.74, 0.90, 0.92],
+          emissive: 0.42,
+          pickId: 0,
+          fromStratum: 1.5,
+          toStratum: 1.5,
+          style: 'solid',
+          addArrow: true,
+          taperDirection: false,
+        });
+      }
+    }
+    this._uploadInstances(this.cfShearCollarInstanced, shearRows);
+    this._uploadInstances(this.cfGhostPlinthInstanced, plinthRows);
+    this.cfGhostEdgeMesh = this._replaceTubeMesh(
+      this.cfGhostEdgeMesh,
+      buildSweptBezierTubesMesh(ghostTubeDefs, { tubeSegs: 12, radialSegs: 7 }),
+    );
+
+    const fulcrumRows = [];
+    const aps = this.frontierState.surgicalResult?.articulation_and_bridges?.articulation_points || [];
+    for (const ap of aps) {
+      let pos = this._renderPosMap?.get(ap.module_id) || this._renderPosMap?.get('mod::' + ap.module_id);
+      if (!pos && this._renderPosMap) {
+        for (const [k, v] of this._renderPosMap.entries()) {
+          if (k === ap.module_id || k.endsWith('::' + ap.module_id)) { pos = v; break; }
+        }
+      }
+      if (!pos) continue;
+      const boost = ap.cb_dir === 0 ? 1.24 : 1.0;
+      fulcrumRows.push({
+        pos: [pos[0], pos[1] + 0.02, pos[2]],
+        scale: [0.36 * boost, 0.32 * boost, 0.36 * boost],
+        rotY: 0,
+        color: fulcrumCol,
+        emissive: ap.cb_dir === 0 ? 0.56 : 0.34,
+        stratumIndex: 1.5,
+        selected: ap.cb_dir === 0,
+        pickId: 0,
+      });
+    }
+    this._uploadInstances(this.surgicalFulcrumInstanced, fulcrumRows);
+
+    const filaments = buildStageLineageFilaments(this.frontierState.programResult, this._renderPosMap);
+    this.frontierState.stageFilaments = filaments;
+    const filDefs = filaments.map((f) => {
+      const midY = Math.max(f.p0[1], f.p1[1]) + 0.38;
+      return {
+        from: f.p0,
+        to: f.p1,
+        c1: [f.p0[0] * 0.65 + f.p1[0] * 0.35, midY, f.p0[2] * 0.65 + f.p1[2] * 0.35],
+        c2: [f.p0[0] * 0.35 + f.p1[0] * 0.65, midY, f.p0[2] * 0.35 + f.p1[2] * 0.65],
+        radius: 0.012,
+        color: f.hypotheticalDerived ? [0.54, 0.72, 0.88, 0.85] : [0.84, 0.68, 0.38, 0.82],
+        emissive: 0.34,
+        pickId: 0,
+        fromStratum: 1.5,
+        toStratum: 1.5,
+        style: 'solid',
+        addArrow: true,
+        taperDirection: true,
+      };
+    });
+    this.stageFilamentMesh = this._replaceTubeMesh(
+      this.stageFilamentMesh,
+      buildSweptBezierTubesMesh(filDefs, { tubeSegs: 10, radialSegs: 6 }),
+    );
   }
 
   getReasoningRenderDiagnostics() {
@@ -7394,6 +8057,7 @@ export class WebGL2SpecimenEngine {
           isGovernance: isGovernanceScene,
           analyticalField: isGovernanceScene ? 'committed_bytes' : (this.state.analyticalField || 'committed_bytes'),
           metricsProfile: isGovernanceScene ? null : this._analyticalProfile,
+          sensitivityOverlay: isGovernanceScene ? null : (this.frontierState?.sensitivityActive ? this.frontierState.sensitivityOverlay : null),
         })
       : null;
     this.terrainHandle = this._replaceTerrainHandle(this.terrainHandle, this.terrainMeshData);
@@ -7879,6 +8543,16 @@ export class WebGL2SpecimenEngine {
         const cArr = isLight ? frSpec.light : frSpec.dark;
         col = [cArr[0], cArr[1], cArr[2]];
         emis = modProf.fourRealityState === 'verified_current' ? 0.24 : 0.32;
+      } else if (activeField === 'structural_sensitivity' && this.frontierState?.sensitivityActive && this.frontierState?.sensitivityOverlay) {
+        const modKey = e.key?.id || e.id || e.label || '';
+        const sensMod = this.frontierState.sensitivityOverlay.moduleById?.[modKey]
+          || this.frontierState.sensitivityOverlay.moduleById?.[e.canonical_id]
+          || null;
+        const sCls = sensMod?.classification || 'neutral_or_local';
+        const sPal = SENSITIVITY_PALETTE[sCls] || SENSITIVITY_PALETTE.neutral_or_local;
+        const cArr = isLight ? sPal.light : sPal.dark;
+        col = [cArr[0], cArr[1], cArr[2]];
+        emis = sCls === 'fragility_cliff' ? 0.44 : (sCls === 'rebound_trap' ? 0.36 : (sCls === 'super_linear_leverage' ? 0.34 : 0.10));
       }
 
       if (activeBlast && !isSelected) {
@@ -8299,6 +8973,7 @@ export class WebGL2SpecimenEngine {
       this.reasoningTubeMesh,
       buildSweptBezierTubesMesh(reasoningTubeDefs, { tubeSegs: 8, radialSegs: 6 }),
     );
+    this._rebuildFrontierOverlays();
     this._reasoningDiagnostics = {
       active: Boolean(reasoningVis && reasoningVis.active),
       topOp: reasoningVis ? reasoningVis.topOp : '',
@@ -9400,7 +10075,7 @@ export class WebGL2SpecimenEngine {
       focus[2] + this.cam.distance * cp * cy,
     ];
 
-    const aspect = this.viewport.w / Math.max(1, this.viewport.h);
+    const aspect = this._paneAspectOverride || (this.viewport.w / Math.max(1, this.viewport.h));
     const view = mat4LookAt(this.eyePos, focus, [0, 1, 0]);
     let proj;
     if (this.cam.projection === 'orthographic') {
@@ -9642,8 +10317,21 @@ export class WebGL2SpecimenEngine {
         ? 1.0
         : (meshData.analyticalField === 'martin_instability'
           ? 2.0
-          : (meshData.analyticalField === 'four_reality' ? 3.0 : 0.0)));
+          : (meshData.analyticalField === 'four_reality'
+            ? 3.0
+            : (meshData.analyticalField === 'structural_sensitivity' ? 4.0 : 0.0))));
     gl.uniform1f(gl.getUniformLocation(prog, 'uAnalyticalMode'), amIdx);
+    const wOn = !isGovernance && Boolean(this.frontierState?.wendlandEnabled && this.frontierState?.wendlandField?.count > 0);
+    const wEnLoc = gl.getUniformLocation(prog, 'uWendlandEnabled');
+    if (wEnLoc) gl.uniform1f(wEnLoc, wOn ? 1.0 : 0.0);
+    const wSigLoc = gl.getUniformLocation(prog, 'uWendlandSigma');
+    if (wSigLoc) gl.uniform1f(wSigLoc, this.frontierState?.wendlandSigma || WENDLAND_DEFAULT_SIGMA);
+    const wCntLoc = gl.getUniformLocation(prog, 'uWendlandCount');
+    if (wCntLoc) gl.uniform1i(wCntLoc, wOn ? (this.frontierState.wendlandField.count || 0) : 0);
+    const wKerLoc = gl.getUniformLocation(prog, 'uWendlandKernels[0]');
+    if (wKerLoc && this.frontierState?.wendlandField?.packed) {
+      gl.uniform4fv(wKerLoc, this.frontierState.wendlandField.packed);
+    }
 
     gl.bindVertexArray(handle.vao);
     gl.drawElements(gl.TRIANGLES, handle.indexCount, gl.UNSIGNED_SHORT, 0);
@@ -10605,11 +11293,46 @@ export class WebGL2SpecimenEngine {
       }
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.clearDepth(1.0);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
+    const splitActive = !this.ecosystemState?.active && !this.spacetimeState?.active &&
+      this.frontierState?.splitMode && this.frontierState.splitMode !== SPLIT_MODES.OFF;
+    const splitRects = splitActive
+      ? computeDualScissorRects(this.canvas.width, this.canvas.height, this.frontierState.splitRatio)
+      : null;
+    const renderPanes = splitActive
+      ? [
+        { rect: splitRects.left, showGhost: false, paneTag: 'left' },
+        { rect: splitRects.right, showGhost: true, paneTag: 'right' },
+      ]
+      : [{ rect: { x: 0, y: 0, w: this.canvas.width, h: this.canvas.height, aspect: this.viewport.w / Math.max(1, this.viewport.h) }, showGhost: true, paneTag: 'single' }];
+
+    if (splitActive) {
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clearColor(isLight ? 0.80 : 0.14, isLight ? 0.78 : 0.17, isLight ? 0.74 : 0.22, 1.0);
+      gl.clearDepth(1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.SCISSOR_TEST);
+    } else {
+      gl.disable(gl.SCISSOR_TEST);
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.clearDepth(1.0);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+    }
 
     let drawCalls = 0, triangles = 0, instances = 0;
+
+    for (let paneIdx = 0; paneIdx < renderPanes.length; paneIdx++) {
+      const pane = renderPanes[paneIdx];
+      if (splitActive) {
+        gl.viewport(pane.rect.x, pane.rect.y, pane.rect.w, pane.rect.h);
+        gl.scissor(pane.rect.x, pane.rect.y, pane.rect.w, pane.rect.h);
+        gl.clearDepth(1.0);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        this._paneAspectOverride = pane.rect.aspect;
+        this._updateCameraMatrices(0);
+      } else {
+        this._paneAspectOverride = 0;
+      }
 
     // 1. Refined Cambridge Observatory / Light Museum Atlas Backdrop
     gl.disable(gl.DEPTH_TEST);
@@ -11225,6 +11948,93 @@ export class WebGL2SpecimenEngine {
       drawCalls++; triangles += 2;
     }
 
+    // 6b. Track II (#147) Frontier Overlays: Surgical Fulcrum Collars, Sensitivity Collars,
+    // Bounded Stage Filaments, and Counterfactual Ghost Cut
+    if (!spacetimeActive) {
+      if (this.surgicalFulcrumInstanced && this.surgicalFulcrumInstanced.instanceCount > 0) {
+        gl.useProgram(this.programs.instLit);
+        gl.depthMask(true);
+        gl.disable(gl.CULL_FACE);
+        this._setLitUniforms(this.programs.instLit, 0.0, 1.0, PBR_MATERIALS.machined_brass, 1.0);
+        gl.bindVertexArray(this.surgicalFulcrumInstanced.vao);
+        gl.drawElementsInstanced(gl.TRIANGLES, this.surgicalFulcrumInstanced.indexCount, gl.UNSIGNED_SHORT, 0, this.surgicalFulcrumInstanced.instanceCount);
+        drawCalls++;
+        triangles += this.surgicalFulcrumInstanced.triangleCount * this.surgicalFulcrumInstanced.instanceCount;
+        instances += this.surgicalFulcrumInstanced.instanceCount;
+      }
+      if (this.sensitivityCollarInstanced && this.sensitivityCollarInstanced.instanceCount > 0 && this.frontierState?.sensitivityActive) {
+        gl.useProgram(this.programs.instLit);
+        gl.depthMask(true);
+        gl.disable(gl.CULL_FACE);
+        this._setLitUniforms(this.programs.instLit, 0.0, 1.0, PBR_MATERIALS.machined_brass, 1.0);
+        gl.bindVertexArray(this.sensitivityCollarInstanced.vao);
+        gl.drawElementsInstanced(gl.TRIANGLES, this.sensitivityCollarInstanced.indexCount, gl.UNSIGNED_SHORT, 0, this.sensitivityCollarInstanced.instanceCount);
+        drawCalls++;
+        triangles += this.sensitivityCollarInstanced.triangleCount * this.sensitivityCollarInstanced.instanceCount;
+        instances += this.sensitivityCollarInstanced.instanceCount;
+      }
+      if (this.stageFilamentMesh && this.stageFilamentMesh.indexCount > 0) {
+        gl.useProgram(this.programs.tubeLit);
+        gl.disable(gl.CULL_FACE);
+        gl.depthMask(false);
+        this._setLitUniforms(this.programs.tubeLit, 0.0, 0.88, PBR_MATERIALS.conduit_metal, 1.0);
+        gl.bindVertexArray(this.stageFilamentMesh.vao);
+        gl.drawElements(gl.TRIANGLES, this.stageFilamentMesh.indexCount, gl.UNSIGNED_INT, 0);
+        drawCalls++;
+        triangles += this.stageFilamentMesh.triangleCount;
+      }
+      if (pane.showGhost) {
+        if (this.cfGhostPlinthInstanced && this.cfGhostPlinthInstanced.instanceCount > 0) {
+          gl.useProgram(this.programs.instLit);
+          gl.depthMask(false);
+          gl.disable(gl.CULL_FACE);
+          this._setLitUniforms(this.programs.instLit, 1.0, 0.72, PBR_MATERIALS.conduit_metal, 0.0);
+          gl.bindVertexArray(this.cfGhostPlinthInstanced.vao);
+          gl.drawElementsInstanced(gl.TRIANGLES, this.cfGhostPlinthInstanced.indexCount, gl.UNSIGNED_SHORT, 0, this.cfGhostPlinthInstanced.instanceCount);
+          drawCalls++;
+          triangles += this.cfGhostPlinthInstanced.triangleCount * this.cfGhostPlinthInstanced.instanceCount;
+          instances += this.cfGhostPlinthInstanced.instanceCount;
+        }
+        if (this.cfShearCollarInstanced && this.cfShearCollarInstanced.instanceCount > 0) {
+          gl.useProgram(this.programs.instLit);
+          gl.depthMask(true);
+          gl.disable(gl.CULL_FACE);
+          this._setLitUniforms(this.programs.instLit, 0.0, 1.0, PBR_MATERIALS.machined_brass, 1.0);
+          gl.bindVertexArray(this.cfShearCollarInstanced.vao);
+          gl.drawElementsInstanced(gl.TRIANGLES, this.cfShearCollarInstanced.indexCount, gl.UNSIGNED_SHORT, 0, this.cfShearCollarInstanced.instanceCount);
+          drawCalls++;
+          triangles += this.cfShearCollarInstanced.triangleCount * this.cfShearCollarInstanced.instanceCount;
+          instances += this.cfShearCollarInstanced.instanceCount;
+        }
+        if (this.cfGhostEdgeMesh && this.cfGhostEdgeMesh.indexCount > 0 && this.programs.ghostTubeLit) {
+          gl.useProgram(this.programs.ghostTubeLit);
+          gl.disable(gl.CULL_FACE);
+          gl.depthMask(false);
+          const clip = computeClipPlane(this.state.sliceAxis, this.state.slicePos);
+          gl.uniformMatrix4fv(gl.getUniformLocation(this.programs.ghostTubeLit, 'uViewProj'), false, this.viewProj);
+          gl.uniformMatrix4fv(gl.getUniformLocation(this.programs.ghostTubeLit, 'uLightVP'), false, this.lightVP);
+          gl.uniform1f(gl.getUniformLocation(this.programs.ghostTubeLit, 'uExplode'), this.state.explode);
+          gl.uniform4f(gl.getUniformLocation(this.programs.ghostTubeLit, 'uClipPlane'), clip[0], clip[1], clip[2], clip[3]);
+          gl.uniform1f(gl.getUniformLocation(this.programs.ghostTubeLit, 'uClipEnabled'), this.state.sliceAxis !== 'off' ? 1.0 : 0.0);
+          gl.uniform3f(gl.getUniformLocation(this.programs.ghostTubeLit, 'uCamPos'), this.eyePos[0], this.eyePos[1], this.eyePos[2]);
+          gl.uniform1f(gl.getUniformLocation(this.programs.ghostTubeLit, 'uLightTheme'), isLight ? 1.0 : 0.0);
+          gl.uniform1f(gl.getUniformLocation(this.programs.ghostTubeLit, 'uOpacityScale'), 0.94);
+          gl.bindVertexArray(this.cfGhostEdgeMesh.vao);
+          gl.drawElements(gl.TRIANGLES, this.cfGhostEdgeMesh.indexCount, gl.UNSIGNED_INT, 0);
+          drawCalls++;
+          triangles += this.cfGhostEdgeMesh.triangleCount;
+        }
+      }
+    }
+    } // end renderPanes loop
+
+    if (splitActive) {
+      gl.disable(gl.SCISSOR_TEST);
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      this._paneAspectOverride = 0;
+      this._updateCameraMatrices(0);
+    }
+
     gl.depthMask(true);
     gl.bindVertexArray(null);
     if (frameTimerQuery && this._gpuTimerExt) {
@@ -11267,6 +12077,7 @@ export class WebGL2SpecimenEngine {
       activeGovDetail: this._activeGovDetail,
       renderPosMap: this._renderPosMap,
       pbr: this.getPbrStats(),
+      designSpace: this.getDesignSpaceStats(),
       morphActive: this._morphActive,
       chambers: this.chambers,
       telemetry: this.telemetry,
@@ -11498,6 +12309,10 @@ export class WebGL2SpecimenEngine {
       this.plinthInstanced,
       this.reasoningCollarInstanced,
       this.reasoningBeaconInstanced,
+      this.cfShearCollarInstanced,
+      this.cfGhostPlinthInstanced,
+      this.surgicalFulcrumInstanced,
+      this.sensitivityCollarInstanced,
       this.surveyDomeInstanced,
       this.commandRingAInstanced,
       this.commandRingBInstanced,
@@ -11547,6 +12362,8 @@ export class WebGL2SpecimenEngine {
       'dualGovTubeMesh',
       'dualFilamentTubeMesh',
       'reasoningTubeMesh',
+      'cfGhostEdgeMesh',
+      'stageFilamentMesh',
       'surveyPerimeterTubeMesh',
       'stagingArcTubeMesh',
       'unifiedBlockerTubeMesh',
@@ -11653,6 +12470,7 @@ export class WebGL2SpecimenEngine {
     this._flowStats = { edgeCount: 0, particleCount: 0, reducedMotionFrozen: false };
     this.ecosystemState = null;
     this.spacetimeState = null;
+    this.frontierState = this._createDefaultFrontierState();
     this.state.selectedCanonicalId = null;
     this.state.selectedRegionId = null;
     this.state.hoveredCanonicalId = null;

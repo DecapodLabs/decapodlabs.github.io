@@ -188,8 +188,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19ee24bdda1ac4ecf093ebec09051946c4f0dee455cc5a25cd188e1c028254c2`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (7 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `1d317ac2a028b320888a16da434b86295e8be2184462a6902204767bf7810a33`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -224,4 +224,4 @@ Public assurance sections on `/trust/`, `/decapod.html#security-assurance`, and 
 ## Canonical /darkmatter/ handoff & Superstructure asset security (#164, #131)
 
 - `shared/legacy-handoff.js` filters incoming query parameters through a strict allowlist (`ALLOWED_QUERY_PARAMS`), preserves only validated `invitation_secret` fragments, and strips hostile OAuth token fragments (`access_token`, `refresh_token`, `provider_token`) before redirecting legacy `/cloud/`, `/pricing`, `/pricing/`, and `/signup/` routes to `/darkmatter/`.
-- All 36 manifested bundle assets (including `admin/darkmatter-superstructure-adapter.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-cloud-parity.js`, `shared/legacy-handoff.js`, and all 8 `darkmatter/morphogenesis/*` modules) contain zero unsafe DOM sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`), zero `localStorage` or `serviceWorker` usage, zero third-party scripts or CDNs, zero U+2014 em-dashes, and pass the commercial confidentiality and private renderer source-locator gates in `tests/publication_provenance_test.ts`.
+- All 39 manifested bundle assets (including `admin/darkmatter-superstructure-adapter.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-cloud-parity.js`, `shared/legacy-handoff.js`, and all 11 `darkmatter/morphogenesis/*` modules including `reasoning_program.js`, `design_space.js`, and `split_comparator.js`) contain zero unsafe DOM sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`), zero `localStorage` or `serviceWorker` usage, zero third-party scripts or CDNs, zero U+2014 em-dashes, and pass the commercial confidentiality and private renderer source-locator gates in `tests/publication_provenance_test.ts`.

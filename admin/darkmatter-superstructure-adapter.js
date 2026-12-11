@@ -8,7 +8,7 @@
  */
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
-export const EXPECTED_SUPERSTRUCTURE_VERSION = '4.4.1';
+export const EXPECTED_SUPERSTRUCTURE_VERSION = '4.5.0';
 export const EXPECTED_ENGINE_CONTRACT = Object.freeze({
   engine_id: 'darkmatter.superstructure.webgl2.pbr.v1',
   renderer_family: 'cook_torrance_ggx_pbr_superstructure',
@@ -91,12 +91,22 @@ export function validateSuperstructureEngineContract(contract, diagnostics = nul
   return true;
 }
 
-export function computeDataFingerprint({ repoId, snapshot, manifold } = {}) {
+export function computeDataFingerprint({ repoId, organizationId, snapshot, manifold } = {}) {
+  const org = String(organizationId || '');
   const r = String(repoId || '');
   const watermark = String((snapshot && snapshot.source && snapshot.source.watermark) || '');
+  const taskCount = snapshot && Array.isArray(snapshot.tasks) ? snapshot.tasks.length : 0;
+  const eventCount = snapshot && Array.isArray(snapshot.events) ? snapshot.events.length : 0;
+  const sum = (snapshot && snapshot.summary && typeof snapshot.summary === 'object') ? snapshot.summary : {};
+  const verifiedDone = Number(sum.tasks_verified_done || 0);
+  const doneCount = Number(sum.tasks_done || 0);
+  const activeAgents = Number(sum.active_agents || 0);
   const commitSha = String((manifold && (manifold.commit_sha || manifold.selected_rev)) || '');
   const treeSha = String((manifold && manifold.tree_sha) || '');
-  return `${r}|${watermark}|${commitSha}|${treeSha}`;
+  const revCount = manifold && Array.isArray(manifold.revisions) ? manifold.revisions.length : 0;
+  const compCount = manifold && Array.isArray(manifold.components) ? manifold.components.length : 0;
+  const edgeCount = manifold && Array.isArray(manifold.edges) ? manifold.edges.length : 0;
+  return `${org}|${r}|${watermark}|${taskCount}:${eventCount}:${doneCount}:${verifiedDone}:${activeAgents}|${commitSha}|${treeSha}|${revCount}:${compCount}:${edgeCount}`;
 }
 
 export function createCloudSourceFreeAdapter(options = {}) {
@@ -136,15 +146,53 @@ export function createCloudSourceFreeAdapter(options = {}) {
     : 5000;
   const nowMs = typeof options.nowMs === 'function' ? options.nowMs : () => Date.now();
   let requestEpoch = 1;
+  let requestSeq = 0;
+  let frozen = false;
   let activeAbortController = typeof AbortController === 'function' ? new AbortController() : null;
   const inFlightRequests = new Map();
   const structuralProjectionMeta = new Map();
   const snapshotCache = new Map();
   const manifoldCache = new Map();
+  const lastFingerprintByKey = new Map();
+  const latestSeqByKey = new Map();
   let lastPushedFingerprint = '';
+  const telemetry = {
+    coalescedReadCount: 0,
+    deduplicatedObservationCount: 0,
+    staleFencedCount: 0,
+  };
+  const connectionState = {
+    status: 'live',
+    consecutiveFailures: 0,
+    retryAfterMs: 0,
+    lastVerifiedAt: null,
+    lastErrorCode: null,
+  };
   let investigationStore = (parityApi && typeof parityApi.createSessionInvestigationStore === 'function')
     ? parityApi.createSessionInvestigationStore()
     : null;
+
+  function scopeKey(orgId, repoId, suffix) {
+    const base = `${String(orgId || '')}:${String(repoId || '')}`;
+    return suffix ? `${base}:${String(suffix)}` : base;
+  }
+
+  function recordTransientFailure(err) {
+    connectionState.consecutiveFailures += 1;
+    const retryAfterSec = err && Number.isFinite(err.retryAfterSec) ? Number(err.retryAfterSec) : 0;
+    const expMs = Math.min(30000, 1000 * Math.pow(2, Math.min(5, connectionState.consecutiveFailures - 1)));
+    connectionState.retryAfterMs = Math.max(expMs, retryAfterSec * 1000);
+    connectionState.status = 'reconnecting';
+    connectionState.lastErrorCode = String((err && (err.code || err.message)) || 'transient_unavailable');
+  }
+
+  function recordObservationSuccess() {
+    connectionState.status = 'live';
+    connectionState.consecutiveFailures = 0;
+    connectionState.retryAfterMs = 0;
+    connectionState.lastErrorCode = null;
+    connectionState.lastVerifiedAt = new Date().toISOString();
+  }
 
   const capabilityBoundary = (parityApi && parityApi.HOSTED_CAPABILITY_BOUNDARY) ||
     'Hosted Cloud provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in local Darkmatter.';
@@ -188,6 +236,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
 
   function deduplicateInFlight(key, factory) {
     if (inFlightRequests.has(key)) {
+      telemetry.coalescedReadCount += 1;
       return inFlightRequests.get(key);
     }
     const promise = Promise.resolve()
@@ -236,12 +285,22 @@ export function createCloudSourceFreeAdapter(options = {}) {
       const reqOpts = { sessionEpoch: ctx.sessionEpoch, signal: combined.signal };
       const orgId = String(fetchOpts.organizationId || (await resolveOrgId(targetRepoId, reqOpts)));
       if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
+        telemetry.staleFencedCount += 1;
         throw makeAbortError();
       }
       if (!orgId) throw new Error('repository_not_found');
 
-      const dedupeKey = `snap:${myEpoch}:${orgId}:${targetRepoId}`;
+      const cacheKey = scopeKey(orgId, targetRepoId);
+      if (frozen && fetchOpts.forceRefresh !== true && fetchOpts.bypassDedupe !== true && snapshotCache.has(cacheKey)) {
+        telemetry.deduplicatedObservationCount += 1;
+        return snapshotCache.get(cacheKey);
+      }
+
+      const dedupeKey = `snap:${myEpoch}:${cacheKey}`;
       const runFetch = async () => {
+        const mySeq = ++requestSeq;
+        const seqKey = `snap:${cacheKey}`;
+        latestSeqByKey.set(seqKey, mySeq);
         try {
           const snap = await edgePost('repo-snapshot', {
             version: 1,
@@ -249,13 +308,32 @@ export function createCloudSourceFreeAdapter(options = {}) {
             project_id: targetRepoId,
           }, reqOpts);
           if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
+            telemetry.staleFencedCount += 1;
             throw makeAbortError();
           }
-          snapshotCache.set(targetRepoId, snap);
+          if ((latestSeqByKey.get(seqKey) || 0) > mySeq) {
+            telemetry.staleFencedCount += 1;
+            if (snapshotCache.has(cacheKey)) return snapshotCache.get(cacheKey);
+            throw makeAbortError();
+          }
+          const fp = computeDataFingerprint({ organizationId: orgId, repoId: targetRepoId, snapshot: snap });
+          const prevFp = lastFingerprintByKey.get(seqKey);
+          if (prevFp && prevFp === fp && snapshotCache.has(cacheKey)) {
+            telemetry.deduplicatedObservationCount += 1;
+            recordObservationSuccess();
+            return snapshotCache.get(cacheKey);
+          }
+          lastFingerprintByKey.set(seqKey, fp);
+          snapshotCache.set(cacheKey, snap);
+          recordObservationSuccess();
           return snap;
         } catch (err) {
           if (err && err.name === 'AbortError') throw err;
-          handleRevocation(err, { repoId: targetRepoId, orgId, source: 'repo-snapshot' });
+          if (isRevocationError(err)) {
+            handleRevocation(err, { repoId: targetRepoId, orgId, source: 'repo-snapshot' });
+          } else {
+            recordTransientFailure(err);
+          }
           throw err;
         }
       };
@@ -288,6 +366,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       const resolveOpts = { sessionEpoch: ctx.sessionEpoch, signal: combined.signal };
       const orgId = String(fetchOpts.organizationId || (await resolveOrgId(targetRepoId, resolveOpts)));
       if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
+        telemetry.staleFencedCount += 1;
         throw makeAbortError();
       }
       if (!orgId) return null;
@@ -298,9 +377,18 @@ export function createCloudSourceFreeAdapter(options = {}) {
       const latestCacheKey = `${orgId}:${targetRepoId}:latest`;
       const now = nowMs();
 
+      if (frozen && !forceRefresh && fetchOpts.bypassDedupe !== true) {
+        const frozenEntry = manifoldCache.get(cacheKey);
+        if (frozenEntry && frozenEntry.epoch === myEpoch && frozenEntry.value) {
+          telemetry.deduplicatedObservationCount += 1;
+          return frozenEntry.value;
+        }
+      }
+
       if (!forceRefresh && manifoldCacheTtlMs > 0) {
         const directCached = manifoldCache.get(cacheKey);
         if (directCached && directCached.epoch === myEpoch && now < directCached.expiresAt) {
+          telemetry.deduplicatedObservationCount += 1;
           return directCached.value;
         }
         if (directCached && (directCached.epoch !== myEpoch || now >= directCached.expiresAt)) {
@@ -311,6 +399,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
           if (latestCached && latestCached.epoch === myEpoch && now < latestCached.expiresAt && latestCached.value) {
             const latestSha = String(latestCached.value.commit_sha || latestCached.value.selected_rev || '').toLowerCase();
             if (latestSha && (latestSha === requestedRev || latestSha.startsWith(requestedRev))) {
+              telemetry.deduplicatedObservationCount += 1;
               return latestCached.value;
             }
           }
@@ -322,6 +411,9 @@ export function createCloudSourceFreeAdapter(options = {}) {
       const dedupeKey = `mf:${myEpoch}:${cacheKey}`;
 
       const runManifoldFetch = async () => {
+        const mySeq = ++requestSeq;
+        const seqKey = `mf:${cacheKey}`;
+        latestSeqByKey.set(seqKey, mySeq);
         let latestResp;
         try {
           latestResp = await edgePost('repo-structural-projection', {
@@ -336,13 +428,20 @@ export function createCloudSourceFreeAdapter(options = {}) {
             handleRevocation(err, { repoId: targetRepoId, orgId, source: 'repo-structural-projection' });
             throw err;
           }
+          recordTransientFailure(err);
           return null;
         }
         if (myEpoch !== requestEpoch || (sharedSignal && sharedSignal.aborted)) {
+          telemetry.staleFencedCount += 1;
           throw makeAbortError();
         }
+        if ((latestSeqByKey.get(seqKey) || 0) > mySeq) {
+          telemetry.staleFencedCount += 1;
+          const existing = manifoldCache.get(cacheKey);
+          return existing ? existing.value : null;
+        }
         if (!latestResp || latestResp.status !== 'ok' || !latestResp.overview) {
-          structuralProjectionMeta.delete(targetRepoId);
+          structuralProjectionMeta.delete(scopeKey(orgId, targetRepoId));
           return null;
         }
 
@@ -388,7 +487,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         }
 
         if (activeCommit && activeTree) {
-          structuralProjectionMeta.set(targetRepoId, {
+          structuralProjectionMeta.set(scopeKey(orgId, targetRepoId), {
             orgId,
             commit_sha: activeCommit,
             tree_sha: activeTree,
@@ -419,23 +518,48 @@ export function createCloudSourceFreeAdapter(options = {}) {
           }
         }
 
+        if (myEpoch !== requestEpoch || (sharedSignal && sharedSignal.aborted)) {
+          telemetry.staleFencedCount += 1;
+          throw makeAbortError();
+        }
+        if ((latestSeqByKey.get(seqKey) || 0) > mySeq) {
+          telemetry.staleFencedCount += 1;
+          const existing = manifoldCache.get(cacheKey);
+          return existing ? existing.value : null;
+        }
+
         const effectiveLatest = Object.assign({}, latestResp, {
           commit_sha: activeCommit,
           tree_sha: activeTree,
         });
         const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
         const normalized = normalizeManifoldFn(targetRepoId, effectiveLatest, overviewPayload, deltaPayload, fetchOpts, repos);
-        if (normalized && myEpoch === requestEpoch && manifoldCacheTtlMs > 0) {
-          manifoldCache.set(cacheKey, {
-            value: normalized,
-            expiresAt: nowMs() + manifoldCacheTtlMs,
-            epoch: myEpoch,
-          });
+        if (normalized && myEpoch === requestEpoch) {
+          const fp = computeDataFingerprint({ organizationId: orgId, repoId: targetRepoId, manifold: normalized });
+          const prevFp = lastFingerprintByKey.get(seqKey);
+          const existingEntry = manifoldCache.get(cacheKey);
+          if (prevFp && prevFp === fp && existingEntry && existingEntry.epoch === myEpoch && existingEntry.value) {
+            telemetry.deduplicatedObservationCount += 1;
+            if (manifoldCacheTtlMs > 0) {
+              existingEntry.expiresAt = nowMs() + manifoldCacheTtlMs;
+            }
+            recordObservationSuccess();
+            return existingEntry.value;
+          }
+          lastFingerprintByKey.set(seqKey, fp);
+          if (manifoldCacheTtlMs > 0) {
+            manifoldCache.set(cacheKey, {
+              value: normalized,
+              expiresAt: nowMs() + manifoldCacheTtlMs,
+              epoch: myEpoch,
+            });
+          }
+          recordObservationSuccess();
         }
         return normalized;
       };
 
-      const result = forceRefresh
+      const result = (forceRefresh || fetchOpts.bypassDedupe === true)
         ? await runManifoldFetch()
         : await deduplicateInFlight(dedupeKey, runManifoldFetch);
       if (myEpoch !== requestEpoch || (callerSignal && callerSignal.aborted)) {
@@ -451,7 +575,16 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const myEpoch = requestEpoch;
     const ctx = getAuthContext() || {};
     const compId = typeof fetchOpts.component === 'string' ? fetchOpts.component.trim() : '';
-    const meta = structuralProjectionMeta.get(repoId);
+    const resolvedOrgId = String(fetchOpts.organizationId || ctx.organizationId || '');
+    let meta = resolvedOrgId ? structuralProjectionMeta.get(scopeKey(resolvedOrgId, repoId)) : null;
+    if (!meta && repoId) {
+      for (const [k, v] of structuralProjectionMeta.entries()) {
+        if (k.endsWith(`:${String(repoId)}`)) {
+          meta = v;
+          break;
+        }
+      }
+    }
     if (!ctx.authenticated || !repoId || !compId || !meta || !meta.commit_sha || !meta.tree_sha) {
       return null;
     }
@@ -760,6 +893,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
   function diffAndPushUpdate(handle, payload = {}) {
     const fp = computeDataFingerprint(payload);
     if (fp && fp === lastPushedFingerprint) {
+      telemetry.deduplicatedObservationCount += 1;
       return { updated: false, skipped: true, fingerprint: fp };
     }
     lastPushedFingerprint = fp;
@@ -770,8 +904,80 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return { updated: false, skipped: false, fingerprint: fp };
   }
 
+  function purgeRepo(repoId, reason = 'repo_revoked') {
+    const target = String(repoId || '');
+    if (!target) return 0;
+    let removed = 0;
+    const suffix = `:${target}`;
+    const containsSeg = `:${target}:`;
+    for (const k of Array.from(snapshotCache.keys())) {
+      if (k === target || k.endsWith(suffix) || k.includes(containsSeg)) {
+        snapshotCache.delete(k);
+        removed += 1;
+      }
+    }
+    for (const k of Array.from(manifoldCache.keys())) {
+      if (k === target || k.endsWith(suffix) || k.includes(containsSeg)) {
+        manifoldCache.delete(k);
+        removed += 1;
+      }
+    }
+    for (const k of Array.from(structuralProjectionMeta.keys())) {
+      if (k === target || k.endsWith(suffix) || k.includes(containsSeg)) {
+        structuralProjectionMeta.delete(k);
+      }
+    }
+    for (const k of Array.from(lastFingerprintByKey.keys())) {
+      if (k.endsWith(suffix) || k.includes(containsSeg)) {
+        lastFingerprintByKey.delete(k);
+      }
+    }
+    for (const k of Array.from(latestSeqByKey.keys())) {
+      if (k.endsWith(suffix) || k.includes(containsSeg)) {
+        latestSeqByKey.set(k, ++requestSeq);
+      }
+    }
+    for (const k of Array.from(inFlightRequests.keys())) {
+      if (k.endsWith(suffix) || k.includes(containsSeg)) {
+        inFlightRequests.delete(k);
+      }
+    }
+    lastPushedFingerprint = '';
+    return { removed, reason };
+  }
+
+  function setFrozen(nextFrozen) {
+    frozen = Boolean(nextFrozen);
+    return frozen;
+  }
+
+  function isFrozen() {
+    return frozen;
+  }
+
+  function getCachedSnapshot(repoId, orgId) {
+    const ctx = getAuthContext() || {};
+    const effectiveOrg = String(orgId || ctx.organizationId || '');
+    if (!repoId || !effectiveOrg) return null;
+    return snapshotCache.get(scopeKey(effectiveOrg, repoId)) || null;
+  }
+
+  function getCachedManifold(repoId, orgId, rev) {
+    const ctx = getAuthContext() || {};
+    const effectiveOrg = String(orgId || ctx.organizationId || '');
+    if (!repoId || !effectiveOrg) return null;
+    const entry = manifoldCache.get(scopeKey(effectiveOrg, repoId, rev || 'latest'));
+    return entry && entry.value ? entry.value : null;
+  }
+
+  function getConnectionState() {
+    return Object.assign({}, connectionState);
+  }
+
   function resetProtectedState(reason = 'session_cleared') {
     requestEpoch += 1;
+    requestSeq += 1;
+    frozen = false;
     if (activeAbortController) {
       try { activeAbortController.abort(); } catch (_) { /* ignore */ }
     }
@@ -780,7 +986,14 @@ export function createCloudSourceFreeAdapter(options = {}) {
     structuralProjectionMeta.clear();
     snapshotCache.clear();
     manifoldCache.clear();
+    lastFingerprintByKey.clear();
+    latestSeqByKey.clear();
     lastPushedFingerprint = '';
+    connectionState.status = 'live';
+    connectionState.consecutiveFailures = 0;
+    connectionState.retryAfterMs = 0;
+    connectionState.lastVerifiedAt = null;
+    connectionState.lastErrorCode = null;
     investigationStore = (parityApi && typeof parityApi.createSessionInvestigationStore === 'function')
       ? parityApi.createSessionInvestigationStore()
       : null;
@@ -797,6 +1010,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       localExecutionAvailable: false,
       local_execution_available: false,
       local_filesystem_available: false,
+      local_git_history_available: false,
       provider_model_execution_available: false,
       read_only: true,
       capability_boundary: capabilityBoundary,
@@ -836,11 +1050,14 @@ export function createCloudSourceFreeAdapter(options = {}) {
   async function fetchCodebaseHistory({ repoId, signal } = {}) {
     const mf = await fetchManifold(repoId, { signal });
     const revs = mf && Array.isArray(mf.revisions) ? mf.revisions : [];
+    const availRevs = mf && Array.isArray(mf.available_revisions) ? mf.available_revisions : [];
+    const recordedSnapshotCount = availRevs.filter((r) => r && typeof r.commit_sha === 'string' && r.commit_sha.trim()).length;
     const headSha = (mf && (mf.commit_sha || mf.selected_rev)) || (revs.length ? revs[revs.length - 1].sha : '');
     return {
       repository: (mf && mf.repository) || String(repoId || ''),
       pinned_head_sha: headSha,
       total_governed_commits: revs.length,
+      recorded_snapshot_count: recordedSnapshotCount,
       anchor: {
         anchor_short_sha: revs.length ? String(revs[0].short_sha || revs[0].sha || '').slice(0, 7) : '',
         basis: 'cloud_published_structural_projection',
@@ -1037,20 +1254,216 @@ export function createCloudSourceFreeAdapter(options = {}) {
     };
   }
 
+  async function loadAuthorizedMultiRepoProjections(requestedRepoIds, signal) {
+    const ctx = getAuthContext() || {};
+    const authRepos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
+    let targetRepos = authRepos;
+    if (Array.isArray(requestedRepoIds) && requestedRepoIds.length > 0) {
+      const requestedSet = new Set(requestedRepoIds.map((id) => String(id || '').trim()).filter(Boolean));
+      targetRepos = authRepos.filter((r) => {
+        const rid = String((r && (r.id || r.project_id)) || '').trim();
+        const rname = String((r && (r.name || r.label)) || '').trim();
+        return requestedSet.has(rid) || (rname && requestedSet.has(rname));
+      });
+    }
+    const bounded = targetRepos.slice(0, 8);
+    const out = new Array(bounded.length);
+    let nextIdx = 0;
+    const concurrency = Math.min(4, bounded.length);
+    const worker = async () => {
+      while (nextIdx < bounded.length) {
+        const idx = nextIdx++;
+        const repo = bounded[idx];
+        const rid = String((repo && (repo.id || repo.project_id)) || '').trim();
+        const rname = String((repo && (repo.name || repo.label || rid)) || 'repository');
+        if (!rid) {
+          out[idx] = { repo, repoId: '', name: rname, manifold: null };
+          continue;
+        }
+        try {
+          const mf = await fetchManifold(rid, {
+            organizationId: repo.organization_id || ctx.organizationId || undefined,
+            signal,
+          });
+          out[idx] = { repo, repoId: rid, name: rname, manifold: mf || null };
+        } catch (err) {
+          if (err && err.name === 'AbortError') throw err;
+          out[idx] = { repo, repoId: rid, name: rname, manifold: null };
+        }
+      }
+    };
+    if (concurrency > 0) {
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+    }
+    return out.filter(Boolean);
+  }
+
+  function extractRecordedCrossRepoEdges(repoProjections) {
+    const knownByKey = new Map();
+    for (const item of repoProjections) {
+      if (!item || !item.repoId) continue;
+      knownByKey.set(item.repoId, item.repoId);
+      if (item.name) knownByKey.set(item.name, item.repoId);
+      if (item.manifold && item.manifold.repository) {
+        knownByKey.set(String(item.manifold.repository), item.repoId);
+      }
+    }
+    const seen = new Set();
+    const edges = [];
+    for (const item of repoProjections) {
+      const mf = item && item.manifold;
+      if (!mf) continue;
+      const rawCross = Array.isArray(mf.cross_repo_edges) ? mf.cross_repo_edges : [];
+      for (const e of rawCross) {
+        const fromRepo = knownByKey.get(String((e && (e.from_repo || e.from || item.repoId)) || '')) || item.repoId;
+        const toRepo = knownByKey.get(String((e && (e.to_repo || e.to)) || '')) || '';
+        if (!fromRepo || !toRepo || fromRepo === toRepo) continue;
+        const kind = String((e && (e.edge_kind || e.kind)) || 'authorized_projection_link');
+        const dedupeKey = `${fromRepo}->${toRepo}:${kind}`;
+        if (seen.has(dedupeKey)) continue;
+        seen.add(dedupeKey);
+        edges.push({
+          edge_id: String((e && (e.edge_id || e.id)) || `cross:${fromRepo}->${toRepo}:${edges.length}`),
+          from_repo: fromRepo,
+          to_repo: toRepo,
+          from: fromRepo,
+          to: toRepo,
+          kind,
+          edge_kind: kind,
+          label: String((e && e.label) || kind),
+        });
+      }
+    }
+    return edges;
+  }
+
   async function fetchEcosystem(opts = {}) {
-    const hz = await fetchHorizon(opts);
+    const [hz, projections] = await Promise.all([
+      fetchHorizon(opts),
+      loadAuthorizedMultiRepoProjections(null, opts.signal),
+    ]);
+    const projById = new Map();
+    for (const p of projections) {
+      if (p && p.repoId) projById.set(p.repoId, p.manifold);
+    }
+    const crossEdges = extractRecordedCrossRepoEdges(projections);
     return {
       generated_at: new Date().toISOString(),
-      repositories: (hz.repositories || []).map((r) => ({
-        repo_id: r.id,
-        name: r.name || r.label || r.id,
-        module_count: Number(r.gravity_mass || 0),
-        governed_commit_count: 0,
-        governance_posture: r.posture || 'quiet_verified',
-        region_silhouettes: [],
-      })),
-      cross_repo_edges: [],
+      repositories: (hz.repositories || []).map((r) => {
+        const mf = projById.get(r.id) || null;
+        const headSha = String((mf && (mf.commit_sha || mf.selected_rev)) || '');
+        const comps = mf && Array.isArray(mf.components) ? mf.components : [];
+        const mfEdges = mf && Array.isArray(mf.edges) ? mf.edges : [];
+        const revs = mf && Array.isArray(mf.revisions) ? mf.revisions : [];
+        return {
+          id: r.id,
+          repo_id: r.id,
+          name: r.name || r.label || r.id,
+          branch: String((mf && mf.default_branch) || 'main'),
+          head_sha: headSha,
+          head_short_sha: headSha ? headSha.slice(0, 8) : 'unpub',
+          module_count: comps.length || Number(r.gravity_mass || 0),
+          edge_count: mfEdges.length,
+          governed_commit_count: revs.length,
+          governance_posture: r.posture || 'quiet_verified',
+          projection_status: mf ? 'observed_projection' : 'projection_unpublished',
+          region_silhouettes: [],
+        };
+      }),
+      edges: crossEdges,
+      cross_repo_edges: crossEdges,
     };
+  }
+
+  async function fetchFusion({ repos, signal } = {}) {
+    const projections = await loadAuthorizedMultiRepoProjections(repos, signal);
+    const watermarks = projections.map((p) => {
+      const mf = p.manifold;
+      const headSha = String((mf && (mf.commit_sha || mf.selected_rev)) || '');
+      const comps = mf && Array.isArray(mf.components) ? mf.components : [];
+      const mfEdges = mf && Array.isArray(mf.edges) ? mf.edges : [];
+      return {
+        repo_id: p.repoId,
+        name: p.name,
+        branch: String((mf && mf.default_branch) || 'main'),
+        head_sha: headSha,
+        head_short_sha: headSha ? headSha.slice(0, 8) : 'unpub',
+        module_count: comps.length,
+        edge_count: mfEdges.length,
+        status: mf ? 'observed_projection' : 'projection_unpublished',
+      };
+    });
+    const edges = extractRecordedCrossRepoEdges(projections);
+    return {
+      schema_version: 'darkmatter.cross_repo_fusion.v1',
+      read_only: true,
+      scope: 'cloud_bounded',
+      atomic_global_snapshot: false,
+      watermarks,
+      edges,
+      drift_count: 0,
+      disclosure: watermarks.length >= 2
+        ? 'Authorized multi-repo source-free projection fusion across connected organization repositories; non-atomic per-repository watermarks and zero raw source upload.'
+        : 'Connect two or more authorized repositories in this organization to inspect multi-repo structural fusion. Non-atomic per-repository watermarks and zero raw source upload.',
+    };
+  }
+
+  async function evaluateTemporalDrift({ repoId, fromRev = '', toRev = 'HEAD', signal } = {}) {
+    const mf = await fetchManifold(repoId, { signal });
+    const ctx = getAuthContext() || {};
+    const resolvedOrgId = String(ctx.organizationId || '');
+    let meta = resolvedOrgId ? structuralProjectionMeta.get(scopeKey(resolvedOrgId, repoId)) : null;
+    if (!meta && repoId) {
+      for (const [k, v] of structuralProjectionMeta.entries()) {
+        if (k.endsWith(`:${String(repoId)}`)) {
+          meta = v;
+          break;
+        }
+      }
+    }
+    const rawAvail = (mf && Array.isArray(mf.available_revisions) && mf.available_revisions.length > 0)
+      ? mf.available_revisions
+      : (meta && Array.isArray(meta.available_revisions) ? meta.available_revisions : []);
+    const recordedShas = [];
+    const seenShas = new Set();
+    for (const r of rawAvail) {
+      const sha = String((r && (r.commit_sha || r.sha)) || '').trim().toLowerCase();
+      if (sha && !seenShas.has(sha)) {
+        seenShas.add(sha);
+        recordedShas.push(sha);
+      }
+    }
+    if (recordedShas.length < 2) {
+      return {
+        schema_version: 'darkmatter.temporal_pareto_drift.v1',
+        unavailable: true,
+        read_only: true,
+        scope: 'cloud_bounded',
+        recorded_snapshots: recordedShas.length,
+        local_git_required: true,
+        disclosure: 'Temporal Pareto Drift requires at least 2 recorded Cloud structural projection snapshots for this repository. Arbitrary commit-level Git temporal drift requires local Desktop Darkmatter.',
+      };
+    }
+    const matchesRecorded = (revStr) => {
+      const norm = String(revStr || '').trim().toLowerCase();
+      if (!norm || norm === 'head') return true;
+      return recordedShas.some((s) => s === norm || s.startsWith(norm));
+    };
+    if (!matchesRecorded(fromRev) || !matchesRecorded(toRev)) {
+      return {
+        schema_version: 'darkmatter.temporal_pareto_drift.v1',
+        unavailable: true,
+        read_only: true,
+        scope: 'cloud_bounded',
+        recorded_snapshots: recordedShas.length,
+        local_git_required: true,
+        disclosure: 'Selected commit pair is not recorded as separate Cloud structural projection snapshots. Arbitrary commit-level Git temporal drift requires local Desktop Darkmatter.',
+      };
+    }
+    // Both endpoints are backed by recorded Cloud structural projection snapshots:
+    // return null so superstructure_controller runs deterministic client-side drift
+    // across both fetched source-free meshes and attaches cloud_revision_disclosure.
+    return null;
   }
 
   async function runSpatialQuery({ question, questionId, repoId, rev = 'HEAD', stratum = 'code_graph', canonicalId, spatialState, signal } = {}) {
@@ -1113,6 +1526,8 @@ export function createCloudSourceFreeAdapter(options = {}) {
     },
     fetchSupervisoryReentry: fetchReentry,
     fetchEcosystem,
+    fetchFusion,
+    evaluateTemporalDrift,
     runSpatialQuery,
     fetchSnapshot,
     fetchManifold,
@@ -1130,13 +1545,25 @@ export function createCloudSourceFreeAdapter(options = {}) {
     investigations,
     subscribeEvents: () => () => {},
     diffAndPushUpdate,
+    purgeRepo,
+    setFrozen,
+    isFrozen,
+    getCachedSnapshot,
+    getCachedManifold,
+    getConnectionState,
     resetProtectedState,
     getDiagnostics: () => ({
       requestEpoch,
+      requestSeq,
+      frozen,
       inFlightCount: inFlightRequests.size,
       lastPushedFingerprint,
       cachedSnapshots: snapshotCache.size,
       cachedManifolds: manifoldCache.size,
+      coalescedReadCount: telemetry.coalescedReadCount,
+      deduplicatedObservationCount: telemetry.deduplicatedObservationCount,
+      staleFencedCount: telemetry.staleFencedCount,
+      connectionState: Object.assign({}, connectionState),
     }),
   });
 }

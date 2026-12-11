@@ -264,8 +264,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19ee24bdda1ac4ecf093ebec09051946c4f0dee455cc5a25cd188e1c028254c2`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (7 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
+- Repository signal fingerprint: `1d317ac2a028b320888a16da434b86295e8be2184462a6902204767bf7810a33`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -351,9 +351,9 @@ The accepted Console, Signup, and Metrics artifacts share a distinct browser cac
 
 The Metrics browser bundle shows the amount with its billing unit where the operator receives an available rate. The exact accepted 24-file release receives a new browser key.
 
-## Canonical Darkmatter v4.4.1 unified publication interface (#164, #131)
+## Canonical Darkmatter v4.5.0 unified publication interface (#164, #131)
 
-The 36-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261211-darkmatter-v441-unified` (`source_revision: a2490db9cb03b299c2e13804fc245f0791739b31`, `source_clean: true`) across `/darkmatter/`, `/darkmatter/morphogenesis/*`, `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing/`, `/signup/`, `/metrics/`, `/shared/legacy-handoff.js`, and `/404.html`. `darkmatter/morphogenesis/webgl2_engine.js` exports `darkmatter.superstructure.webgl2.pbr.v1` (`cook_torrance_ggx_pbr_superstructure`), `admin/darkmatter-superstructure-adapter.js` exports `darkmatter.superstructure.host.v1` (`EXPECTED_SUPERSTRUCTURE_VERSION = '4.4.1'`), `admin/darkmatter-ui.js` exports `VERSION = "4.4.1"` and `darkmatter.presentation.v1`, and `shared/legacy-handoff.js` exports `globalThis.DecapodLegacyHandoff` (`buildDarkmatterHandoffTarget`, `executeLegacyHandoff`) to forward allowed query parameters and `invitation_secret` fragments to `/darkmatter/` while rejecting hostile token fragments. All first-party website Cloud CTAs, footers, `offerings.html`, `sitemap.xml`, and `llms.txt` route directly to `https://decapodlabs.ai/darkmatter/` while preserving Decapod Local `#quickstart` and `/trust/index.html` links.
+The 39-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261211-darkmatter-v450-superstructure` (`source_revision: 9c9d9ce945260aad3da8d06b2821e20007a1082a`, `source_clean: true`) across `/darkmatter/`, `/darkmatter/morphogenesis/*` (including `reasoning_program.js`, `design_space.js`, and `split_comparator.js`), `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing/`, `/signup/`, `/metrics/`, `/shared/legacy-handoff.js`, and `/404.html`. `darkmatter/morphogenesis/webgl2_engine.js` exports `darkmatter.superstructure.webgl2.pbr.v1` (`cook_torrance_ggx_pbr_superstructure`), `darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` declares `darkmatter_version: 4.5.0` with `design_space_pareto_prism`, `structural_sensitivity_lens`, `counterfactual_sandbox`, `analytical_program_dag`, and `dual_scissor_split_comparator` capabilities, `admin/darkmatter-superstructure-adapter.js` exports `darkmatter.superstructure.host.v1` (`EXPECTED_SUPERSTRUCTURE_VERSION = '4.5.0'`), `admin/darkmatter-ui.js` exports `VERSION = "4.5.0"` and `darkmatter.presentation.v1`, and `shared/legacy-handoff.js` exports `globalThis.DecapodLegacyHandoff` (`buildDarkmatterHandoffTarget`, `executeLegacyHandoff`) to forward allowed query parameters and `invitation_secret` fragments to `/darkmatter/` while rejecting hostile token fragments. All first-party website Cloud CTAs, footers, `offerings.html`, `sitemap.xml`, and `llms.txt` route directly to `https://decapodlabs.ai/darkmatter/` while preserving Decapod Local `#quickstart` and `/trust/index.html` links.
 
 ## Darkmatter inbox availability
 

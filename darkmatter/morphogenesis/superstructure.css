@@ -365,7 +365,7 @@
 
 .dm-superstructure-root .dm-app-menu-popover {
   right: 0;
-  width: 326px;
+  width: 356px;
   max-height: calc(100vh - 64px);
   overflow-y: auto;
   padding: 9px 11px;
@@ -722,7 +722,7 @@
 .dm-superstructure-root .dm-object-popover {
   position: absolute;
   z-index: 26;
-  width: 280px;
+  width: 312px;
   max-width: calc(100% - 28px);
   padding: 11px 12px;
   border-radius: var(--radius-card);
@@ -1972,6 +1972,150 @@
   }
 
   .dm-superstructure-root .dm-app-menu-popover {
-    width: min(312px, calc(100vw - 24px));
+    width: min(336px, calc(100vw - 24px));
   }
+}
+
+/* v4.5 Computational Design Space & Frontier Contextual Surfaces (Scoped) */
+.dm-superstructure-root .dm-frontier-primary-btn {
+  width: 100%;
+  justify-content: center;
+  font-weight: 600;
+  border-color: var(--accent-soft, rgba(206, 168, 93, 0.45));
+  background: var(--accent-bg, rgba(206, 168, 93, 0.14));
+  color: var(--ink);
+}
+
+.dm-superstructure-root .dm-frontier-primary-btn:hover {
+  background: var(--accent-bg-hover, rgba(206, 168, 93, 0.22));
+}
+
+.dm-superstructure-root .dm-frontier-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.dm-superstructure-root .dm-frontier-menu-grid .dm-inst-btn {
+  width: 100%;
+  font-size: 11px;
+  padding: 5px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dm-superstructure-root .dm-drawer-frontier {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dm-superstructure-root .dm-frontier-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dm-superstructure-root .dm-frontier-guardrail {
+  padding: 9px 10px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid rgba(206, 168, 93, 0.42);
+  background: rgba(206, 168, 93, 0.08);
+}
+
+.dm-superstructure-root[data-theme="light"] .dm-frontier-guardrail {
+  border-color: rgba(168, 108, 28, 0.40);
+  background: rgba(168, 108, 28, 0.08);
+}
+
+.dm-superstructure-root .dm-frontier-guardrail-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 10.5px;
+}
+
+.dm-superstructure-root .dm-frontier-guardrail-text {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: var(--ink-dim);
+}
+
+.dm-superstructure-root .dm-hypothetical-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid rgba(212, 148, 56, 0.55);
+  background: rgba(212, 148, 56, 0.18);
+  color: #e6b86a;
+}
+
+.dm-superstructure-root[data-theme="light"] .dm-hypothetical-badge {
+  border-color: rgba(154, 92, 18, 0.50);
+  background: rgba(154, 92, 18, 0.12);
+  color: #7c470b;
+}
+
+.dm-superstructure-root .dm-frontier-obj-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.dm-superstructure-root .dm-frontier-cand-row {
+  padding: 7px 8px;
+  border-radius: var(--radius-sm, 7px);
+  border: 1px solid var(--border);
+  margin-top: 6px;
+  background: var(--surface-subtle, rgba(255, 255, 255, 0.02));
+}
+
+.dm-superstructure-root .dm-frontier-cand-row.is-rank1 {
+  border-color: rgba(78, 168, 133, 0.42);
+}
+
+.dm-superstructure-root .dm-frontier-cand-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.dm-superstructure-root .dm-frontier-cand-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.dm-superstructure-root .dm-frontier-cand-metrics,
+.dm-superstructure-root .dm-frontier-metric-line {
+  font-size: 11px;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+
+.dm-superstructure-root .dm-frontier-amnion-chip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm, 7px);
+  border: 1px solid rgba(212, 148, 56, 0.38);
+  background: rgba(212, 148, 56, 0.08);
+  font-size: 11px;
 }
