@@ -686,6 +686,13 @@
                         <label for="admin-settings-project-name">Display label</label>
                         <input id="admin-settings-project-name" class="ds-input" type="text" maxlength="200" placeholder="Organization / Repository">
                       </div>
+                      <div class="ds-field">
+                        <label for="admin-assign-seat-role">Seat role</label>
+                        <select id="admin-assign-seat-role" class="ds-select">
+                          <option value="contributor">Contributor ($50/mo)</option>
+                          <option value="overseer">Overseer ($20/mo · Read-only)</option>
+                        </select>
+                      </div>
                     </div>
                     <div class="admin-actions">
                       <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-save-project-btn">Save display name</button>
@@ -824,6 +831,14 @@
 
         <div id="admin-exp-users-pane" hidden>
           <p class="ds-hint" id="admin-exp-users-sub" style="margin:0 0 10px">Enter one or more GitHub usernames separated by commas or new lines.</p>
+          <div class="ds-field" style="margin-bottom:10px">
+            <label for="admin-exp-seat-role">Seat role</label>
+            <select id="admin-exp-seat-role" class="ds-select">
+              <option value="contributor">Contributor ($50/mo) · Full CLI, agent execution &amp; Darkmatter</option>
+              <option value="overseer">Overseer ($20/mo) · Read-only Darkmatter observatory</option>
+            </select>
+          </div>
+          <p class="ds-hint exp-role-hint" id="admin-exp-role-hint" style="margin:0 0 10px">Contributors include pooled organization storage, transfer, and write allowances.</p>
           <div class="ds-field">
             <label for="admin-exp-users-input">GitHub usernames</label>
             <textarea id="admin-exp-users-input" class="ds-input ds-mono exp-textarea" rows="3" autocomplete="off" spellcheck="false" placeholder="alice&#10;bob" maxlength="1024"></textarea>
@@ -832,7 +847,7 @@
         </div>
 
         <div id="admin-exp-repos-pane" hidden>
-          <p class="ds-hint" style="margin:0 0 10px">Enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) in this organization and click Verify.</p>
+          <p class="ds-hint" style="margin:0 0 10px">Enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) in this organization and click Verify. Your purchasing admin account is automatically provisioned into the first Contributor seat on each newly funded repository.</p>
           <div class="ds-field">
             <label for="admin-exp-repos-input">GitHub repositories</label>
             <textarea id="admin-exp-repos-input" class="ds-input ds-mono exp-textarea" rows="2" autocomplete="off" spellcheck="false" placeholder="org/repository" maxlength="1024"></textarea>
