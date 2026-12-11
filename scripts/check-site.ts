@@ -8,7 +8,8 @@ function localTarget(reference: string, document: string): URL | null {
   return url.origin === origin ? url : null;
 }
 function targetPath(url: URL): string {
-  return url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+  const rel = decodeURIComponent(url.pathname.slice(1));
+  return url.pathname.endsWith('/') ? rel + 'index.html' : rel;
 }
 function requireFragment(url: URL, ids: readonly string[]): void {
   if (url.hash && !ids.includes(decodeURIComponent(url.hash.slice(1)))) throw Error('missing_fragment_target');
@@ -33,7 +34,8 @@ async function documentIds(path: string): Promise<string[]> {
   return documents.get(path)!;
 }
 let localAssets = 0, anchors = 0;
-for (const document of ['index.html', 'offerings.html', 'pricing.html', 'proof.html']) {
+const checkedDocuments = ['index.html', 'offerings.html', 'pricing.html', 'proof.html', 'darkmatter/index.html'];
+for (const document of checkedDocuments) {
 const html = await Deno.readTextFile(document);
 await documentIds(document);
 const references = [...html.matchAll(/\b(?:href|src|poster)="([^"]+)"/g)].map(x => x[1]);
@@ -53,7 +55,7 @@ if (!html.includes('lang="en"') || !/<meta\s+name="viewport"/i.test(html)) throw
 }
 // Compile the actual script without executing browser effects or requiring a
 // synthetic DOM. This catches JavaScript syntax failures without a new bundler.
-for (const script of ['main.js', 'pricing.js']) new Function(await Deno.readTextFile(script));
+for (const script of ['main.js', 'pricing.js', 'shared/legacy-handoff.js']) new Function(await Deno.readTextFile(script));
 if (!localAssets || !anchors) throw Error('unexpected_document_shape');
 await verifyLaunch();
-console.log(JSON.stringify({scope:'static_source',documents:4,local_assets:localAssets,fragment_links:anchors,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));
+console.log(JSON.stringify({scope:'static_source',documents:checkedDocuments.length,local_assets:localAssets,fragment_links:anchors,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));
