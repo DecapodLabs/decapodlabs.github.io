@@ -206,7 +206,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddd441c8d33404ef0cdaa0b2cb4912141c1c8874db3fe89e9aa0504fdf1c26d3`
+- Repository signal fingerprint: `19ee24bdda1ac4ecf093ebec09051946c4f0dee455cc5a25cd188e1c028254c2`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (7 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -301,7 +301,7 @@ The published signup bundle includes contributor proof review in the ready repos
 - `darkmatter/index.html` is the canonical indexable Decapod Cloud shell (zero `noindex,nofollow`, `rel="canonical"` to `https://decapodlabs.ai/darkmatter/`), mounting a persistent full-viewport `#dm-stage-host` and `#admin-darkmatter-mount` with `#admin-auth-gate`, `#dm-onboarding-drawer`, and `#admin-settings-drawer` hidden by default until session state resolves. Legacy `/admin/` (`admin/index.html`) and `/cloud/admin/` (`cloud/admin/index.html`) remain byte-identical `noindex,nofollow` compatibility shells pointing `rel="canonical"` to `https://decapodlabs.ai/darkmatter/`.
 - `darkmatter/morphogenesis/*` (`darkmatter-superstructure-manifest.json`, `topology_layout.js`, `spatial_query.js`, `reasoning_algebra.js`, `morphogenesis.js`, `webgl2_engine.js`, `superstructure_controller.js`, `preview_adapter.js`, and `superstructure.css`) ships the single-source Darkmatter v4.4.1 WebGL2 Cook-Torrance GGX PBR Superstructure runtime (`darkmatter.superstructure.webgl2.pbr.v1`, `cook_torrance_ggx_pbr_superstructure`). `admin/darkmatter-superstructure-adapter.js` (`darkmatter.superstructure.host.v1`, `EXPECTED_SUPERSTRUCTURE_VERSION = '4.4.1'`) and `admin/darkmatter-ui.js` (`VERSION = "4.4.1"`) bridge the shared runtime onto source-free Cloud endpoints while `admin/darkmatter-cloud-parity.js` preserves deterministic quantitative metrics and bounded reasoning parity.
 - `cloud/index.html`, `pricing.html`, `pricing/index.html`, and `signup/index.html` serve `noindex,nofollow` compatibility pages with `rel="canonical"` to `https://decapodlabs.ai/darkmatter/`, zero meta-refresh tags, and `shared/legacy-handoff.js` (`DecapodLegacyHandoff`) to preserve allowed OAuth, checkout, invitation, and CLI query/fragment handoff parameters while stripping hostile OAuth token fragments (`access_token`, `refresh_token`, `provider_token`).
-- `cloud-app-manifest.json` binds all 36 published portal assets to SHA-256 digests under `20261211-darkmatter-v441-unified` (`source_revision: 690b8800afc23fc2cff5d74c7a15ebd70ba33174`, `source_clean: true`), while `darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` independently pins the 8 shared Superstructure modules.
+- `cloud-app-manifest.json` binds all 36 published portal assets to SHA-256 digests under `20261211-darkmatter-v441-unified` (`source_revision: a2490db9cb03b299c2e13804fc245f0791739b31`, `source_clean: true`), while `darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` independently pins the 8 shared Superstructure modules.
 
 ## Darkmatter inbox availability
 
