@@ -36,99 +36,76 @@
     }
   },
   "change": {
-    "id": "change_01M9MT1E42TB1SMM68GWQX9TRY",
+    "id": "change_01M9MQXHZ7M9VFRRA7F63SSNY4",
     "base_commit": "3b5bec2d59df8bafaf66100464507d83258b4af7",
     "target_base": "origin/main"
   },
-  "claims": {
-    "forms-public-asset-provenance": {
-      "statement": "The public workspace uses a single audited frontend publication and retains signed-out preview and GitHub sign-in entry.",
-      "falsifier": "An asset hash is unexplained, a route serves a mismatched release, or the signed-out preview or sign-in entry fails.",
-      "status": "open"
-    }
-  },
   "checkpoints": [
     {
-      "id": "approved-public-forms-plan",
-      "summary": "Record the public workspace release plan and claims",
-      "input_digest": "sha256:44a66e5d97f606149d854967e844516b13ff631a71e1a6471185d1dc9ac2d25c"
+      "id": "baseline",
+      "summary": "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000",
+      "input_digest": "sha256:c6c3f8d4738eab82159e293aac130d251f65af3f2e348004e50c7648810ad0e6"
     },
     {
-      "id": "forms-site-exact-review",
-      "summary": "Record exact Living Spec review for the public forms release",
-      "input_digest": "sha256:edff723b43a34759dd38c6b3ba3b65b799f7fa7f5884fe5d2bcfc95b925f3576"
+      "id": "shift",
+      "summary": "Move the shared cue twelve frames to 192. PCM attack at 153600 and unchanged cut list verified",
+      "input_digest": "sha256:b591a0a1bd0cfa1784ec5a8356ea3d17f138e894019228edd4c34b91bd105ad0"
+    },
+    {
+      "id": "twelve-delivery",
+      "summary": "Stage Twelve Frames and its v5 prerelease evidence, first homepage player and accessible media. Keep publication gated on the verified rollout.",
+      "input_digest": "sha256:249baf2b7cc00662f42337fff5734e576909f0c6cddd6158bae117b15c6a563d"
+    },
+    {
+      "id": "film-validation",
+      "summary": "Record generated validation projections for the delivered media source",
+      "input_digest": "sha256:b45102e2e7a1d08b9e6087cdb07c01ee75974453ac7d04db17db3a14700c8f29"
+    },
+    {
+      "id": "twelve-approved",
+      "summary": "Bind the reviewed staging scope and the full launch assets to the exact site tree",
+      "input_digest": "sha256:405f7ef619799f373ff2245299fba43294f9343bd8fcb40f1293646ae0731da2"
+    },
+    {
+      "id": "reviewed-publication",
+      "summary": "Bind reviewed player interface, architecture, security and operations to the staged site",
+      "input_digest": "sha256:7a6dba0f6cc790a881f2810543b1796570cc2bc8e604559577c1ca9cdb940798"
+    },
+    {
+      "id": "player-interface-manifest",
+      "summary": "Include validation's refreshed spec input hash for the shared player interface",
+      "input_digest": "sha256:4fa25fbaf73ef78775da1010084f1064be406e2caba67a76de2139e130d40f2e"
+    },
+    {
+      "id": "latest-homepage",
+      "summary": "Merge accepted v5 forms and preserve the independent homepage film",
+      "input_digest": "sha256:48eec739362e48f5e177674f9456bd7fbdc2eb02648caeea1e9d2f858059121e"
+    },
+    {
+      "id": "accepted-v5-site",
+      "summary": "Bind current publication review to the accepted public forms revision and final film diff",
+      "input_digest": "sha256:b37cff0b37cc98d0b7c0e2cb29f31182eb22b9baa703ada24b244db8d949d602"
     }
   ],
   "intents": {
-    "intent:change_01M9MT1E42TB1SMM68GWQX9TRY": {
+    "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/governance.json",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "404.html",
-        "admin/admin.css",
-        "admin/admin.js",
-        "admin/darkmatter-cloud-parity.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/darkmatter-ui.css",
-        "admin/darkmatter-ui.js",
-        "admin/index.html",
-        "assets/fonts/Geist-Variable.woff2",
-        "assets/fonts/GeistMono-Variable.woff2",
-        "assets/fonts/OFL-LICENSE.txt",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "cloud/index.html",
-        "darkmatter/index.html",
-        "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
-        "darkmatter/morphogenesis/design_space.js",
-        "darkmatter/morphogenesis/morphogenesis.js",
-        "darkmatter/morphogenesis/preview_adapter.js",
-        "darkmatter/morphogenesis/reasoning_algebra.js",
-        "darkmatter/morphogenesis/reasoning_program.js",
-        "darkmatter/morphogenesis/spatial_query.js",
-        "darkmatter/morphogenesis/split_comparator.js",
-        "darkmatter/morphogenesis/superstructure.css",
-        "darkmatter/morphogenesis/superstructure_controller.js",
-        "darkmatter/morphogenesis/topology_layout.js",
-        "darkmatter/morphogenesis/webgl2_engine.js",
-        "darkmatter/morphogenesis/workspace.css",
-        "darkmatter/morphogenesis/workspace_amnion.js",
-        "darkmatter/morphogenesis/workspace_mesh3d.js",
-        "darkmatter/morphogenesis/workspace_planar.js",
-        "darkmatter/morphogenesis/workspace_shell.js",
-        "darkmatter/morphogenesis/workspace_substrate.js",
-        "metrics/index.html",
-        "metrics/metrics.css",
-        "metrics/metrics.js",
-        "pricing.css",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "shared/commercial-ui.css",
-        "shared/legacy-handoff.js",
-        "signup/index.html",
-        "signup/signup.css",
-        "signup/signup.js"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
+      "id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the approved Darkmatter v5 public workspace assets\n\nPublish the approved generated public workspace on /darkmatter/ and canonical hosted routes. Verify the allowlisted release manifest, static asset hashes, routing, signed-out preview, and GitHub sign-in entry. Preserve other site content and existing edge behavior.",
-      "refined_intent": "Publish the approved Darkmatter v5 public workspace assets\n\nPublish the approved generated public workspace on /darkmatter/ and canonical hosted routes. Verify the allowlisted release manifest, static asset hashes, routing, signed-out preview, and GitHub sign-in entry. Preserve other site content and existing edge behavior.",
+      "raw_intent": "Create Twelve Frames engine and stage Darkmatter flagship playback",
+      "refined_intent": "Create Twelve Frames engine and stage Darkmatter flagship playback",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -141,238 +118,337 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the generated public v5 workspace with its new cache identity and independently verify canonical routing, signed-out interaction and the frontend digest.",
+      "intent": "Create Twelve Frames engine and stage Darkmatter flagship playback",
       "phases": [],
       "proof_hooks": [
-        "45-file publication inventory and digest audit, versioned cache identity, browser preview and GitHub sign-in entry"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed exact audited public assets, with the existing GitHub sign-in, Cloud route boundaries and static publication procedures still applicable to this release.",
-          "reviewed_code_fingerprint": "3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6",
-          "reviewed_diff_fingerprint": "1dcfb0748c3f2d841ef8e488246987bd687c7c2f104918e4d66f7b3c4d926cef",
+          "reason": "The accepted public v5 forms stay in the same portal and the new film reuses the static asset and homepage player architecture.",
+          "reviewed_code_fingerprint": "89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d",
+          "reviewed_diff_fingerprint": "1a843ec8f31680e5c3bc513ada6f16c236bbf02700e88464802f0e87508ce2ea",
           "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented the public release geometry, keyboard access and retained source-free signed-out routes. Reviewed the exact generated inventory and canonical public endpoints.",
-          "reviewed_code_fingerprint": "3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6",
-          "reviewed_diff_fingerprint": "1dcfb0748c3f2d841ef8e488246987bd687c7c2f104918e4d66f7b3c4d926cef",
-          "spec_material_hash": "1351f9b956a016d82607ae2ed9eceedce69f688b5d2b86cad908a23ee7cadc2b"
+          "reason": "The merged v5 portal and its 45-file projection stay independent of index.html#darkmatter-film. The shared player retains previous anchors, captions and controls.",
+          "reviewed_code_fingerprint": "89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d",
+          "reviewed_diff_fingerprint": "1a843ec8f31680e5c3bc513ada6f16c236bbf02700e88464802f0e87508ce2ea",
+          "spec_material_hash": "4176de004c666e546522b3d2c88da24790985ef2461148dceae830b166cac2ea"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed exact audited public assets, with the existing GitHub sign-in, Cloud route boundaries and static publication procedures still applicable to this release.",
-          "reviewed_code_fingerprint": "3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6",
-          "reviewed_diff_fingerprint": "1dcfb0748c3f2d841ef8e488246987bd687c7c2f104918e4d66f7b3c4d926cef",
+          "reason": "The existing main and root Pages release process still applies to merged v5 forms and the film. Engine build details are in media/twelve/README.md.",
+          "reviewed_code_fingerprint": "89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d",
+          "reviewed_diff_fingerprint": "1a843ec8f31680e5c3bc513ada6f16c236bbf02700e88464802f0e87508ce2ea",
           "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed exact audited public assets, with the existing GitHub sign-in, Cloud route boundaries and static publication procedures still applicable to this release.",
-          "reviewed_code_fingerprint": "3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6",
-          "reviewed_diff_fingerprint": "1dcfb0748c3f2d841ef8e488246987bd687c7c2f104918e4d66f7b3c4d926cef",
+          "reason": "The merged sample stays source-free. The film diff crop excludes the author email. Only reviewed media and allowlisted evidence fields are staged.",
+          "reviewed_code_fingerprint": "89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d",
+          "reviewed_diff_fingerprint": "1a843ec8f31680e5c3bc513ada6f16c236bbf02700e88464802f0e87508ce2ea",
           "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the approved v5 workspace assets",
+      "title": "Create Twelve Frames engine and stage Darkmatter flagship playback",
       "todo_ids": [
-        "code_01m9mszzmx93vt0z"
+        "code_01m9mqwxqxq3hh75"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797068827Z"
+      "updated_at": "1797069615Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Local until verified v5 release"
       ],
-      "artifact_hash": "sha256:18d548b1e18ffa5cc13f1ba8fe42240186a4eb3cb5d499c8189a6534bec75c59",
-      "checks": [],
-      "current_phase": "preparation",
+      "artifact_hash": "sha256:9d48a8a206c8997a419f8eda9fb4cc262d52b8a4e69d64ff0c0e7286ead8ad91",
+      "checks": [
+        {
+          "name": "av-sync",
+          "status": "passed"
+        },
+        {
+          "name": "baseline",
+          "status": "passed"
+        },
+        {
+          "name": "browser",
+          "status": "passed"
+        },
+        {
+          "name": "controlled-render",
+          "status": "passed"
+        },
+        {
+          "name": "decoded-audio",
+          "status": "passed"
+        },
+        {
+          "name": "desktop-version",
+          "status": "passed"
+        },
+        {
+          "name": "listening",
+          "status": "unavailable"
+        },
+        {
+          "name": "shift",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "staging",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9MT1E9THYY850SAMQSSHSKA",
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9MT1E9THYY850SAMQSSHSKA": {
+          "branch_01M9MQXJ5VMS7355DRGXSGXT9Y": {
             "evidence_only": true,
-            "id": "branch_01M9MT1E9THYY850SAMQSSHSKA",
-            "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
+            "id": "branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "steps": [
               {
-                "action": "preparation",
+                "action": "production",
+                "command": "darkmatter --version",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/publication_provenance_test.ts",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "The current 45-file deployment verified against its public manifest, with only normalized response metadata differences. The new deployment will retain exact digest coverage and version its URLs."
+                  "index.html",
+                  "main.js",
+                  "e378f0a6 reports 5.0.0 darwin arm64"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "desktop-version"
+                ],
                 "scope": [
-                  ".decapod/governance.json",
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "404.html",
-                  "admin/admin.css",
-                  "admin/admin.js",
-                  "admin/darkmatter-cloud-parity.js",
-                  "admin/darkmatter-superstructure-adapter.js",
-                  "admin/darkmatter-ui.css",
-                  "admin/darkmatter-ui.js",
-                  "admin/index.html",
-                  "assets/fonts/Geist-Variable.woff2",
-                  "assets/fonts/GeistMono-Variable.woff2",
-                  "assets/fonts/OFL-LICENSE.txt",
-                  "cloud-app-manifest.json",
-                  "cloud-flow.js",
-                  "cloud/admin/index.html",
-                  "cloud/index.html",
-                  "darkmatter/index.html",
-                  "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
-                  "darkmatter/morphogenesis/design_space.js",
-                  "darkmatter/morphogenesis/morphogenesis.js",
-                  "darkmatter/morphogenesis/preview_adapter.js",
-                  "darkmatter/morphogenesis/reasoning_algebra.js",
-                  "darkmatter/morphogenesis/reasoning_program.js",
-                  "darkmatter/morphogenesis/spatial_query.js",
-                  "darkmatter/morphogenesis/split_comparator.js",
-                  "darkmatter/morphogenesis/superstructure.css",
-                  "darkmatter/morphogenesis/superstructure_controller.js",
-                  "darkmatter/morphogenesis/topology_layout.js",
-                  "darkmatter/morphogenesis/webgl2_engine.js",
-                  "darkmatter/morphogenesis/workspace.css",
-                  "darkmatter/morphogenesis/workspace_amnion.js",
-                  "darkmatter/morphogenesis/workspace_mesh3d.js",
-                  "darkmatter/morphogenesis/workspace_planar.js",
-                  "darkmatter/morphogenesis/workspace_shell.js",
-                  "darkmatter/morphogenesis/workspace_substrate.js",
-                  "metrics/index.html",
-                  "metrics/metrics.css",
-                  "metrics/metrics.js",
-                  "pricing.css",
-                  "pricing.html",
-                  "pricing.js",
-                  "pricing/index.html",
-                  "shared/commercial-ui.css",
-                  "shared/legacy-handoff.js",
-                  "signup/index.html",
-                  "signup/signup.css",
-                  "signup/signup.js"
+                  "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "production",
+                "command": "node studio/build.mjs",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "media/twelve/engine/timing/cue.mjs",
+                  "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000"
+                ],
+                "proof_refs": [
+                  "baseline"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "production",
+                "command": "node studio/build.mjs",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "media/twelve/engine/timing/cue.mjs",
+                  "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000"
+                ],
+                "proof_refs": [
+                  "baseline"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "production",
+                "command": "node studio/build.mjs",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "media/twelve/engine/timing/cue.mjs",
+                  "Move the shared cue twelve frames to 192. PCM attack at 153600 and unchanged cut list verified"
+                ],
+                "proof_refs": [
+                  "shift"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "staging",
+                "command": "python media/twelve/check.py",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "media/twelve/edit.py",
+                  "assets/darkmatter-v5.0.0.mp4",
+                  "index.html",
+                  "main.js",
+                  "styles.css",
+                  "Desktop 5.0.0 prerelease observed the timing imports. Decoded frame onsets 192, 2220, 2352 coincide with PCM attacks. -13.9 LUFS and -2.5 dBTP. Chrome full playback counted 2880 frames. Physical speaker audition unavailable."
+                ],
+                "proof_refs": [
+                  "controlled-render",
+                  "av-sync",
+                  "decoded-audio",
+                  "browser",
+                  "listening"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
+              },
+              {
+                "action": "staging",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "Final H.264/AAC playback at 1440 and 390 CSS pixels passed. Full 2880 frame playthrough, keyboard, touch, English timed cues, seek, no competing audio. Native release publication pending."
+                ],
+                "proof_refs": [
+                  "browser"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 9,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "darkmatter --version",
+        "node studio/build.mjs",
+        "python media/twelve/check.py",
+        "python media/twelve/player_test.py"
+      ],
       "destination": "pull request",
       "evidence": [
-        "The current 45-file deployment verified against its public manifest, with only normalized response metadata differences. The new deployment will retain exact digest coverage and version its URLs."
+        "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000",
+        "Desktop 5.0.0 prerelease observed the timing imports. Decoded frame onsets 192, 2220, 2352 coincide with PCM attacks. -13.9 LUFS and -2.5 dBTP. Chrome full playback counted 2880 frames. Physical speaker audition unavailable.",
+        "Final H.264/AAC playback at 1440 and 390 CSS pixels passed. Full 2880 frame playthrough, keyboard, touch, English timed cues, seek, no competing audio. Native release publication pending.",
+        "Move the shared cue twelve frames to 192. PCM attack at 153600 and unchanged cut list verified",
+        "e378f0a6 reports 5.0.0 darwin arm64"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
+      "inspected_files": [
+        "index.html",
+        "main.js"
+      ],
+      "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
       "modified_files": [
-        ".decapod/managed/specs/INTERFACES.md",
-        "tests/publication_provenance_test.ts"
+        "assets/darkmatter-v5.0.0.mp4",
+        "index.html",
+        "main.js",
+        "media/twelve/edit.py",
+        "media/twelve/engine/timing/cue.mjs",
+        "styles.css"
       ],
       "next_transitions": [
-        "Import the verified generated website bundle and rerun exact publication proofs.",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/governance.json",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "404.html",
-        "admin/admin.css",
-        "admin/admin.js",
-        "admin/darkmatter-cloud-parity.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/darkmatter-ui.css",
-        "admin/darkmatter-ui.js",
-        "admin/index.html",
-        "assets/fonts/Geist-Variable.woff2",
-        "assets/fonts/GeistMono-Variable.woff2",
-        "assets/fonts/OFL-LICENSE.txt",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "cloud/index.html",
-        "darkmatter/index.html",
-        "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
-        "darkmatter/morphogenesis/design_space.js",
-        "darkmatter/morphogenesis/morphogenesis.js",
-        "darkmatter/morphogenesis/preview_adapter.js",
-        "darkmatter/morphogenesis/reasoning_algebra.js",
-        "darkmatter/morphogenesis/reasoning_program.js",
-        "darkmatter/morphogenesis/spatial_query.js",
-        "darkmatter/morphogenesis/split_comparator.js",
-        "darkmatter/morphogenesis/superstructure.css",
-        "darkmatter/morphogenesis/superstructure_controller.js",
-        "darkmatter/morphogenesis/topology_layout.js",
-        "darkmatter/morphogenesis/webgl2_engine.js",
-        "darkmatter/morphogenesis/workspace.css",
-        "darkmatter/morphogenesis/workspace_amnion.js",
-        "darkmatter/morphogenesis/workspace_mesh3d.js",
-        "darkmatter/morphogenesis/workspace_planar.js",
-        "darkmatter/morphogenesis/workspace_shell.js",
-        "darkmatter/morphogenesis/workspace_substrate.js",
-        "metrics/index.html",
-        "metrics/metrics.css",
-        "metrics/metrics.js",
-        "pricing.css",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "shared/commercial-ui.css",
-        "shared/legacy-handoff.js",
-        "signup/index.html",
-        "signup/signup.css",
-        "signup/signup.js",
-        "tests/publication_provenance_test.ts"
+        "assets",
+        "index.html",
+        "main.js",
+        "media/twelve",
+        "root"
       ],
-      "run_id": "branch_01M9MT1E9THYY850SAMQSSHSKA",
+      "run_id": "branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9mszzmx93vt0z",
+      "task_id": "code_01m9mqwxqxq3hh75",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

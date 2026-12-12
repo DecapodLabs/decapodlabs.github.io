@@ -1,5 +1,9 @@
 # Intent
 
+## Twelve Frames
+
+The film engine under media/twelve/engine owns an integer 48 kHz clock. Camera and note compilation import the same cue. Hold the beat grid, scene, optics and frame rate fixed over the controlled comparison. Only the camera move and glass voice follow the changed cue. Product plates are downstream captures from read-only Darkmatter. Keep the engine independent of application and installer releases.
+
 ## Native Runtime, Reference-Host & Storage/Readback Assurance Reconciliation (`#187`)
 
 Reconcile the live Decapod Labs website (`index.html`, `decapod.html`, `trust/index.html`, `proof.html`, `styles.css`, `llms.txt`) with released `Decapod v0.183.0`, `Dactyl v0.26.0`, and `Pincher v0.3.1` evidence without reopening completed editorial work, creating a new landing page, or altering commercial pricing or the `/darkmatter/` entry:
@@ -234,7 +238,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 45 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (15), `evidence/` (4), `main.js/` (1), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (6)
+- Tracked significant codebase files: 51 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (15), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (6)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -242,8 +246,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (15 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
+- Repository signal fingerprint: `89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (15 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

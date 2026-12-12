@@ -1,5 +1,9 @@
 # Validation
 
+## Darkmatter film delivery
+
+Validate the 48-second cut against the two source trees and decoded media. The 60 fps captures must retain the twelve-frame difference at 48 kHz. A clock log alone cannot establish the glint or strike. Check the versioned poster, captions and MP4, verify the first VideoObject, and exercise the shared player at mobile and desktop widths. Keep the existing intro and two-agent links usable. The current film describes the v5 prerelease, and room-scale imagery represents a future direction. Run evidence is scoped to the captured film engine. Publication follows the verified product rollout.
+
 ## Native Runtime, Reference-Host & Readback Assurance Verification (`#187`)
 
 - **Static Source & Regression Suite:** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (verifying 4 documents, 71 local assets, 16 fragment links, JS compilation, and launch evidence controls) and `deno test --no-remote --no-npm --allow-read=. tests/` (`16/16` passing across `tests/native_runtime_assurance_187_test.ts`, `tests/publication_provenance_test.ts`, `tests/trust_privacy_contract_test.ts`, `tests/provenance_projection_72_test.ts`, and `tests/website_delivered_privacy_test.ts`), covering exact `v0.183.0` / `Pincher v0.3.1` / `logical_contract_v1.json` provenance, all four `verified`/`partial`/`blocked`/`unsupported` matrix statuses, Study F measurement non-equivalences, zero U+2014 em-dashes, commercial confidentiality across public assets and living specs, and unique HTML IDs.
@@ -237,8 +241,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (15 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
+- Repository signal fingerprint: `89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (15 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

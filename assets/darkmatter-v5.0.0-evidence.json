@@ -1,0 +1,174 @@
+{
+  "title": "Twelve Frames",
+  "product": "Darkmatter v5.0.0 prerelease",
+  "durationSeconds": 48,
+  "frames": 2880,
+  "fps": 60,
+  "sampleRateHz": 48000,
+  "bpm": 120,
+  "bars": 24,
+  "samplesPerBeat": 24000,
+  "source": {
+    "before": "f5adaa9a2abd527ca399fedaeb2ff49d56305be1",
+    "after": "b9e1bd0beefcb8c6a4eb310b8b9b375e95193136",
+    "tree": "69fd81de1c807c5790e6fe152fdbf6b05c51885a",
+    "change": "timing/cue.mjs, strike from 180 to 192",
+    "basis": "Source-only Git history projected from two Decapod-checkpointed production revisions. The Desktop source clock shows observed code. Its governance clock is unlinked.",
+    "imports": [
+      [
+        "camera",
+        "timing"
+      ],
+      [
+        "note",
+        "timing"
+      ],
+      [
+        "studio",
+        "camera"
+      ],
+      [
+        "studio",
+        "note"
+      ]
+    ],
+    "matrix": "timing one-hop slice, camera and note rows in the timing provider column"
+  },
+  "input": {
+    "viewport": [
+      1280,
+      720
+    ],
+    "deviceScale": 3,
+    "clicks": [
+      {
+        "target": "timing",
+        "xy": [
+          806,
+          489
+        ]
+      },
+      {
+        "target": "Isolate 1-Hop Slice",
+        "xy": [
+          979,
+          277
+        ]
+      },
+      {
+        "target": "Matrix",
+        "xy": [
+          440,
+          683
+        ]
+      },
+      {
+        "target": "Source",
+        "xy": [
+          736,
+          683
+        ]
+      },
+      {
+        "target": "timing",
+        "xy": [
+          148,
+          318
+        ]
+      },
+      {
+        "target": "strike",
+        "xy": [
+          154,
+          277
+        ]
+      },
+      {
+        "target": "Slice Commits (Diff)",
+        "xy": [
+          210,
+          78
+        ]
+      },
+      {
+        "target": "b9e1bd0",
+        "xy": [
+          148,
+          197
+        ]
+      }
+    ]
+  },
+  "room": "Cinematic visualization. The v5 application supplied the mesh, selection, Matrix and source views.",
+  "comparison": [
+    {
+      "frame": 180,
+      "sample": 144000
+    },
+    {
+      "frame": 192,
+      "sample": 153600
+    }
+  ],
+  "method": "Largest positive decoded brightness change and largest absolute PCM second difference in isolated windows. Beat times and editorial cut list stayed fixed.",
+  "master": {
+    "events": [
+      {
+        "frame": 192,
+        "sample": 153600,
+        "offsetSamples": 0
+      },
+      {
+        "frame": 2220,
+        "sample": 1776000,
+        "offsetSamples": 0
+      },
+      {
+        "frame": 2352,
+        "sample": 1881600,
+        "offsetSamples": 0
+      }
+    ],
+    "lufs": -13.9,
+    "dbtp": -2.5,
+    "width": 3840,
+    "height": 2160,
+    "audioFrames": 2304000,
+    "correlation": 0.9713,
+    "monoLossDb": -0.063
+  },
+  "web": {
+    "events": [
+      {
+        "frame": 192,
+        "sample": 153600,
+        "offsetSamples": 0
+      },
+      {
+        "frame": 2220,
+        "sample": 1776000,
+        "offsetSamples": 0
+      },
+      {
+        "frame": 2352,
+        "sample": 1881600,
+        "offsetSamples": 0
+      }
+    ],
+    "lufs": -13.9,
+    "dbtp": -2.5,
+    "width": 1920,
+    "height": 1080,
+    "audioFrames": 2304000,
+    "correlation": 0.9713,
+    "monoLossDb": -0.063
+  },
+  "sha256": {
+    "Twelve-Frames-4K60.mov": "02a90d44f91009787cd2d5c6d5280e817983980bfde760f71cca31f99a3cf98c",
+    "Twelve-Frames.wav": "9767a83e00f4f06cc1af0b9da6f7c89d7a972e855f2fd4aa4906fce6d644b4e0",
+    "darkmatter-v5.0.0.mp4": "97efad997a396a7b4e85a0b719d6795d4bc811a9d8ebd40a0d556cac34d6cb7b",
+    "darkmatter-v5.0.0.webp": "4f72ae51a1328df3d924b1e226c2a070eea3eeeea41f819ec341d7a49e742f48",
+    "darkmatter-v5.0.0-mobile.webp": "322511e362f09620f0d4541a1381c46285e890f98a00b85a1e5d65e63e6bfac6",
+    "darkmatter-v5.0.0.vtt": "0c6ad2dc7f570910bc40f1c43cab569a80111da5b4b9d1021cd4175af625d25f"
+  }
+}

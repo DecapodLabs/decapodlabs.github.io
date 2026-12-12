@@ -2652,6 +2652,60 @@ code, pre, kbd {
   text-underline-offset: .22em;
 }
 
+#darkmatter-film {
+  background: radial-gradient(ellipse at 20% 0%, #13263a, transparent 64%), #070b13;
+  color: #e8eff9;
+}
+
+#darkmatter-film .film-premiere-inner {
+  max-width: min(1540px, max(900px, 128vh));
+}
+
+#darkmatter-film .film-premiere-heading h2 span,
+#darkmatter-film .film-premiere-meta a {
+  color: #67dfd2;
+}
+
+#darkmatter-film .film-premiere-heading p,
+#darkmatter-film .film-premiere-meta {
+  color: #b8c9df;
+  text-align: left;
+  line-height: 1.6;
+}
+
+#darkmatter-film .film-premiere-frame {
+  border-color: #94b3e042;
+  background: #0d1423;
+  box-shadow: 0 18px 64px #0005;
+}
+
+#darkmatter-film .homepage-film-play:not([hidden]) {
+  inset: 6% auto auto 4%;
+  transform: none;
+  display: inline-flex;
+  gap: .7em;
+  align-items: center;
+  width: auto;
+  min-height: 44px;
+  padding: .76em 1.25em;
+  border-radius: 99px;
+  aspect-ratio: auto;
+  font: inherit;
+  font-size: clamp(13px, 1.4vw, 18px);
+  font-weight: 600;
+  background: #0d1423e8;
+  color: #e8eff9;
+  border-color: #67dfd2;
+  box-shadow: 0 6px 22px #0003;
+}
+
+#darkmatter-film .homepage-film-play span {
+  margin: 0;
+  border-block-width: .4em;
+  border-left-width: .62em;
+  color: #67dfd2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .homepage-film-play {
     transition: none;
