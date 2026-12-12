@@ -57,6 +57,11 @@
       "id": "darkmatter-exploration-admission",
       "summary": "Record the admitted Darkmatter exploration publication",
       "input_digest": "sha256:605d5cd95d672f4050efa09ab08b4af956d865e9552e66623469ad3d63ed5de0"
+    },
+    {
+      "id": "preview-final-review",
+      "summary": "Bind reviewed preview specifications to the generated publication",
+      "input_digest": "sha256:ecad89e57473889966a3b5581006775c75a516e6a04af34ecd5b53d0d01275dd"
     }
   ],
   "intents": {
@@ -249,6 +254,40 @@
         "Verify generated hashes, browser keyboard and pointer activation, opt-in iframe lifecycle, live OAuth handoff and exact Decapod readiness"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Bind the reviewed preview controls, v5 navigation, film consent boundary and exact generated publication to this candidate.",
+          "reviewed_code_fingerprint": "5af230ab8ff17c51d58aed9ac6b6267d7cc900aeba6f03147fb334d102fa030e",
+          "reviewed_diff_fingerprint": "56d8e2e56e5d873bdf1245dfcd1dd296615d4cbd2f35ec1acc11cc22c8d4a798",
+          "spec_material_hash": "3a6f56a64148c4586a4b5f10c6acde808d14814b21b451a6ebf1e5bccabf1da9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Bind the reviewed preview controls, v5 navigation, film consent boundary and exact generated publication to this candidate.",
+          "reviewed_code_fingerprint": "5af230ab8ff17c51d58aed9ac6b6267d7cc900aeba6f03147fb334d102fa030e",
+          "reviewed_diff_fingerprint": "56d8e2e56e5d873bdf1245dfcd1dd296615d4cbd2f35ec1acc11cc22c8d4a798",
+          "spec_material_hash": "6ed7272b91492d2c0d0f533405a90be8aa482246f2bddcd03ea586d1e846e950"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Bind the reviewed preview controls, v5 navigation, film consent boundary and exact generated publication to this candidate.",
+          "reviewed_code_fingerprint": "5af230ab8ff17c51d58aed9ac6b6267d7cc900aeba6f03147fb334d102fa030e",
+          "reviewed_diff_fingerprint": "56d8e2e56e5d873bdf1245dfcd1dd296615d4cbd2f35ec1acc11cc22c8d4a798",
+          "spec_material_hash": "b4071f8abe42745c50c44380232a5ee5cd65bfa935a08353f7809ceb9d297b95"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Bind the reviewed preview controls, v5 navigation, film consent boundary and exact generated publication to this candidate.",
+          "reviewed_code_fingerprint": "5af230ab8ff17c51d58aed9ac6b6267d7cc900aeba6f03147fb334d102fa030e",
+          "reviewed_diff_fingerprint": "56d8e2e56e5d873bdf1245dfcd1dd296615d4cbd2f35ec1acc11cc22c8d4a798",
+          "spec_material_hash": "7b10c16a3a5c62399c2b90abc153337b5c995c7c92e190e21ced681bb2fdc79f"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish unobtrusive Darkmatter exploration controls",
@@ -257,7 +296,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797089537Z"
+      "updated_at": "1797091184Z"
     },
     "trajectory": {
       "active_boundaries": [
