@@ -1,5 +1,7 @@
 # Security
 
+In the signed-out exploration, hover or keyboard focus reveals the film control without a provider request. The iframe receives the site origin as referrer and is removed on dismiss or sign-in. Protected contexts do not display the film control.
+
 ## Public film embed
 
 The homepage permits a lazy, privacy-enhanced YouTube iframe for the public Darkmatter film. It sends the origin as referrer. Keep third-party scripts out of the host page and the account surfaces. Disclose the player in trust/index.html.
