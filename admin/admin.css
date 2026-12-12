@@ -1142,6 +1142,13 @@
   flex-wrap: wrap;
 }
 
+.repo-detail-header-actions,
+.repo-assigned-list .list-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+
 .repo-detail-identity {
   display: grid;
   gap: 6px;
@@ -1357,6 +1364,15 @@
   max-width: 520px;
   display: grid;
   gap: var(--ds-space-4);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+#admin-confirm-message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .exp-modal-head {
@@ -3060,3 +3076,10 @@ body.dm-unified-app[data-theme="light"] .dm-settings-drawer-panel {
 }
 
 
+.repo-detail-body, .repo-init-card, .repo-detail-section {
+  grid-template-columns: minmax(0, 1fr);
+}
+.terminal-snippet-box pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
