@@ -1,5 +1,9 @@
 # Interfaces
 
+## Darkmatter v5 workspace entry
+
+`/darkmatter/` publishes the generated v5 Cloud portal and its source-free sample workspace. The public bundle manifest binds all 45 generated files to the upstream source revision. Its shared frontend manifest records the 17 canonical renderer and workspace files that Desktop and Cloud use. The signed-out entry keeps GitHub, Desktop installation, Docs, and Trust on the same page as the interactive sample.
+
 ## Native Runtime, Assurance Matrix & Readback Public Interfaces (`#187`)
 
 - **`GET /` (`index.html`, `styles.css?v=20261210-native-assurance-187`)**: Preserves all existing document IDs, Darkmatter navigation link, install tabs, and `#cloud` offerings while linking `#architecture` directly to `/decapod.html#native-runtime-matrix` and `/decapod.html#security-assurance`.
@@ -276,8 +280,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (10 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
+- Repository signal fingerprint: `06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (15 files), `evidence/` (4 files), `main.js/` (1 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
