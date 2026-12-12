@@ -2,7 +2,11 @@
 
 ## Darkmatter film delivery
 
-Validate the 48-second cut against the two source trees and decoded media. The 60 fps captures must retain the twelve-frame difference at 48 kHz. A clock log alone cannot establish the glint or strike. Check the versioned poster, captions and MP4, verify the first VideoObject, and exercise the shared player at mobile and desktop widths. Keep the existing intro and two-agent links usable. The current film describes the v5 prerelease, and room-scale imagery represents a future direction. Run evidence is scoped to the captured film engine. Publication follows the verified product rollout.
+Check that the homepage and first VideoObject reference the same 28-second film. Exercise desktop and mobile playback, caption cues, seeking, the older film anchors and the on-demand Observatory Core workspace. Confirm both original imports, each hypothetical direction and restoration with media/twelve/player_test.py. Verify the served MP4 digest and the production handoff after Pages deploys.
+
+### Archived Twelve Frames
+
+Validate the 48-second cut against the two source trees and decoded media. The 60 fps captures must retain the twelve-frame difference at 48 kHz. A clock log alone cannot establish the glint or strike. Check the versioned poster, captions and MP4, verify the first VideoObject, and exercise the shared player at mobile and desktop widths. Keep the existing intro and two-agent links usable. The archived film describes the v5 prerelease, and room-scale imagery represents a future direction. Run evidence is scoped to the captured film engine. Publication follows the verified product rollout.
 
 ## Native Runtime, Reference-Host & Readback Assurance Verification (`#187`)
 
@@ -241,8 +245,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
+- Repository signal fingerprint: `849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
