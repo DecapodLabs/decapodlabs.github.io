@@ -1,8 +1,8 @@
 # Architecture
 
-## Chapter Two
+## Darkmatter on YouTube
 
-index.html references the versioned MP4, mobile poster and optional WebVTT directly. main.js selects the desktop poster and coordinates the homepage players. The premiere loads no sample iframe. The separate whole-system/ page and /darkmatter/ workspace remain independent. The private production inputs stay outside the published site.
+index.html embeds the Darkmatter video through youtube-nocookie.com. styles.css reserves responsive space. main.js observes the iframe to keep the fixed footer off the player. The local films use separate HTML video controls.
 
 ## Native Runtime, Reference-Host & Readback Assurance Surfaces (`#187`)
 
@@ -222,7 +222,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54`
+- Repository signal fingerprint: `db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

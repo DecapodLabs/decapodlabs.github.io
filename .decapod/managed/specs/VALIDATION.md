@@ -1,8 +1,8 @@
 # Validation
 
-## Darkmatter film delivery
+## Darkmatter on YouTube
 
-Use media/twelve/player_test.py to check the 95-second film against VideoObject metadata, playback on desktop and mobile, keyboard or touch activation, seeking, optional captions and pausing when another film plays. Require the player to end the premiere with no copy or sample tools underneath. Compare the deployed MP4 digest with the approved export.
+Check the title, embed ID, metadata, responsive frame and absence of any subtext with media/twelve/player_test.py. Exercise playback in the actual YouTube iframe with keyboard and touch and verify both local films.
 
 ### Archived Twelve Frames
 
@@ -245,7 +245,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54`
+- Repository signal fingerprint: `db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

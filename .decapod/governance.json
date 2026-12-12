@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "96121afa610c42270ca7dd554acaacf978b63cc3",
+    "accepted_commit": "49b14834604268916c4ffb52f1f1e20008805e02",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -41,14 +41,14 @@
     }
   },
   "change": {
-    "id": "change_01M9N3JNRJPA6N5N557CZK1MCA",
-    "base_commit": "96121afa610c42270ca7dd554acaacf978b63cc3",
+    "id": "change_01M9N6K6EGHPSPRG1QE09CDZ2F",
+    "base_commit": "49b14834604268916c4ffb52f1f1e20008805e02",
     "target_base": "origin/main"
   },
   "claims": {
-    "chapter-two": {
-      "statement": "The featured homepage player delivers Chapter Two with no additional copy or controls below it.",
-      "falsifier": "The 95-second MP4 does not play, the metadata points to another film, or text or workspace actions follow the player inside the premiere.",
+    "youtube-darkmatter": {
+      "statement": "The Darkmatter film section ends with the official YouTube player for W18x8oClXEk.",
+      "falsifier": "A different film or player is shown, or text follows the player in the premiere section.",
       "status": "supported",
       "proof_refs": [
         "media/twelve/player_test.py"
@@ -57,18 +57,13 @@
   },
   "checkpoints": [
     {
-      "id": "chapter-two",
-      "summary": "Publish the 95-second Chapter Two in the existing player with no copy underneath. Both browser sizes passed.",
-      "input_digest": "sha256:c1f88a574933f7563ee9fce7076947c7cd4dfc3b8ef9602405b75624a2adb461"
-    },
-    {
-      "id": "chapter-two-review",
-      "summary": "Review existing deployment boundaries and the shared player for the Chapter Two film.",
-      "input_digest": "sha256:b051071668aab9c07125f5a0b80b8cb5535e6608bdde5deb14e29b1db3544313"
+      "id": "youtube-darkmatter",
+      "summary": "Embed Darkmatter from YouTube in the homepage premiere",
+      "input_digest": "sha256:715dda6bec8cdab8313acc9438d2cc37e695f663b22f4ac027f48374bed5b3e7"
     }
   ],
   "intents": {
-    "intent:change_01M9N3JNRJPA6N5N557CZK1MCA": {
+    "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -78,14 +73,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
+      "id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Chapter Two as the featured Darkmatter film on decapodlabs.ai and preserve access to previous films",
-      "refined_intent": "Publish Chapter Two as the featured Darkmatter film on decapodlabs.ai and preserve access to previous films",
+      "raw_intent": "Use the native YouTube player for Darkmatter on the homepage and publish the page",
+      "refined_intent": "Use the native YouTube player for Darkmatter on the homepage and publish the page",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -98,7 +93,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Feature the 95-second Chapter Two film in the shared homepage player at #darkmatter-film. Leave no text, actions or sample beneath it. Keep prior media URLs and the independent workspace.",
+      "intent": "Use the official YouTube embed W18x8oClXEk in place of the first homepage MP4. Title it Darkmatter. No subtext under the player. Publish on decapodlabs.ai.",
       "phases": [],
       "proof_hooks": [
         "media/twelve/player_test.py"
@@ -108,59 +103,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The shared homepage player uses static video assets and no longer mounts the sample iframe.",
-          "reviewed_code_fingerprint": "d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54",
-          "reviewed_diff_fingerprint": "7fb0cc23ee26a015a1713f662c3810dd341a3b008b55239f4e98b8d16354a24d",
-          "spec_material_hash": "377cba293edc6a9b5a6a954b5defd6d8c31c747a90a6feb24d2bb725f106f044"
+          "reason": "The featured film now uses a native YouTube iframe, while the other two use the existing shared player.",
+          "reviewed_code_fingerprint": "db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75",
+          "reviewed_diff_fingerprint": "e91d7c190f79f05f44a476d6ecec5aeef436619a21bca0cff14e0ad43b35ea7f",
+          "spec_material_hash": "d8eb9256f5a88c27866c1cd519141dcff090622e17a525f5b42da5c693db7213"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Chapter Two keeps the existing hero anchor, controls, optional captions and audio coordination. The player ends the section.",
-          "reviewed_code_fingerprint": "d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54",
-          "reviewed_diff_fingerprint": "7fb0cc23ee26a015a1713f662c3810dd341a3b008b55239f4e98b8d16354a24d",
-          "spec_material_hash": "ced84085e060ea3963aa28e6ff688666b6656d55de36afece693279d9add1414"
+          "reason": "The heading and media metadata use Darkmatter. The YouTube player ends the section.",
+          "reviewed_code_fingerprint": "db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75",
+          "reviewed_diff_fingerprint": "e91d7c190f79f05f44a476d6ecec5aeef436619a21bca0cff14e0ad43b35ea7f",
+          "spec_material_hash": "2383e0a26d6f816f5cc0bf9b207900aafc1a67b1ffde85390b7187ba8d9fae6e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The Pages deployment still serves committed static assets from the same main branch and root.",
-          "reviewed_code_fingerprint": "d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54",
-          "reviewed_diff_fingerprint": "7fb0cc23ee26a015a1713f662c3810dd341a3b008b55239f4e98b8d16354a24d",
+          "reason": "Pages still publishes the root of main.",
+          "reviewed_code_fingerprint": "db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75",
+          "reviewed_diff_fingerprint": "e91d7c190f79f05f44a476d6ecec5aeef436619a21bca0cff14e0ad43b35ea7f",
           "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The public export, optional captions and posters require no account or additional access. The sample code and production archive remain private.",
-          "reviewed_code_fingerprint": "d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54",
-          "reviewed_diff_fingerprint": "7fb0cc23ee26a015a1713f662c3810dd341a3b008b55239f4e98b8d16354a24d",
-          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
+          "reason": "The trust page discloses the privacy-enhanced YouTube frame. No third-party player script runs in the parent page.",
+          "reviewed_code_fingerprint": "db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75",
+          "reviewed_diff_fingerprint": "e91d7c190f79f05f44a476d6ecec5aeef436619a21bca0cff14e0ad43b35ea7f",
+          "spec_material_hash": "c3a32c253679c4f8b6860ba344ce496a3d19e01b98fee051697e29825a76552a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Chapter Two as the featured Darkmatter film on decapodlabs.ai and preserve access to previous films",
+      "title": "Use the native YouTube player for Darkmatter on the homepage and publish the page",
       "todo_ids": [
-        "feat_01m9n3c7tr35vrdm"
+        "code_01m9n67xbb0b5qbg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797078754Z"
+      "updated_at": "1797082945Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Public film and site assets only"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1e66e31620c5487f471953196b9f1aea5fced0fed0ec6826824a6e9ff092b7c3",
+      "artifact_hash": "sha256:ebb2fb68cdd630e11113309c824697586bedb757626b993bd171ac15241d6eb8",
       "checks": [
         {
-          "name": "browser-playback",
-          "status": "passed"
-        },
-        {
-          "name": "mp4-digest",
+          "name": "homepage-playback",
           "status": "passed"
         }
       ],
@@ -169,20 +159,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
+            "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
+            "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9N3JNW6HR10JJW2SDV5ZT0N",
+            "detail": "trajectory:branch_01M9N6K6HXB2RHZCWNGK0XTN5Z",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
+            "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -191,29 +181,22 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9N3JNW6HR10JJW2SDV5ZT0N": {
+          "branch_01M9N6K6HXB2RHZCWNGK0XTN5Z": {
             "evidence_only": true,
-            "id": "branch_01M9N3JNW6HR10JJW2SDV5ZT0N",
-            "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
+            "id": "branch_01M9N6K6HXB2RHZCWNGK0XTN5Z",
+            "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "python media/twelve/player_test.py",
+                "command": "homepage-playback",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "main.js",
-                  "styles.css",
-                  "index.html",
-                  "main.js",
-                  "styles.css",
                   "media/twelve/player_test.py",
-                  "assets/darkmatter-v5.0.0-chapter-two.mp4",
-                  "media/twelve/player_test.py passed 1440 and 390 in headless Chrome with keyboard, touch, seeking, optional captions and older players"
+                  "media/twelve/player_test.py",
+                  "Real YouTube playback, duration, clean layout and both local videos passed on 1440 and 390 pixel Chrome viewports."
                 ],
                 "proof_refs": [
-                  "browser-playback",
-                  "mp4-digest"
+                  "homepage-playback"
                 ],
                 "scope": [
                   "root"
@@ -226,24 +209,18 @@
         }
       },
       "declared_commands": [
-        "python media/twelve/player_test.py"
+        "homepage-playback"
       ],
       "destination": "pull request",
       "evidence": [
-        "media/twelve/player_test.py passed 1440 and 390 in headless Chrome with keyboard, touch, seeking, optional captions and older players"
+        "Real YouTube playback, duration, clean layout and both local videos passed on 1440 and 390 pixel Chrome viewports."
       ],
       "inspected_files": [
-        "index.html",
-        "main.js",
-        "styles.css"
+        "media/twelve/player_test.py"
       ],
-      "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
+      "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
       "modified_files": [
-        "assets/darkmatter-v5.0.0-chapter-two.mp4",
-        "index.html",
-        "main.js",
-        "media/twelve/player_test.py",
-        "styles.css"
+        "media/twelve/player_test.py"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -251,10 +228,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9N3JNW6HR10JJW2SDV5ZT0N",
+      "run_id": "branch_01M9N6K6HXB2RHZCWNGK0XTN5Z",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m9n3c7tr35vrdm",
+      "task_id": "code_01m9n67xbb0b5qbg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

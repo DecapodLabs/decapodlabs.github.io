@@ -1,8 +1,8 @@
 # Intent
 
-## Chapter Two
+## Darkmatter on YouTube
 
-Feature the 95-second Darkmatter film about an offline audiobook. Its fictional incident uses a working sample. Visitors can watch it without a product walkthrough or follow-up text. Keep earlier film assets and the public workspace directly addressable.
+Feature Darkmatter by Decapod Labs in the homepage premiere. Visitors can play the YouTube upload directly. The title is Darkmatter and the section ends with the player.
 
 ## Twelve Frames
 
@@ -250,7 +250,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54`
+- Repository signal fingerprint: `db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

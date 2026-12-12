@@ -16,18 +16,11 @@
   window.addEventListener("hashchange", syncCurrentSection);
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const darkmatterFilm = document.getElementById("darkmatterVideo");
-  if (darkmatterFilm && window.matchMedia("(min-width: 761px)").matches) {
-    darkmatterFilm.poster = "assets/darkmatter-v5.0.0-chapter-two.webp";
-  }
   const homepageVideos = document.querySelectorAll(".homepage-film-player video");
   for (const video of homepageVideos) {
     const playButton = video.parentElement.querySelector(".homepage-film-play");
     playButton.hidden = false;
     playButton.addEventListener("click", async () => {
-      if (video === darkmatterFilm) {
-        video.scrollIntoView({block: "center", behavior: reducedMotion ? "instant" : "smooth"});
-      }
       video.muted = false;
       try {
         await video.play();
@@ -58,7 +51,7 @@
       }
       document.body.classList.toggle("is-viewing-premiere", visible.size > 0);
     }, { threshold: 0.14 });
-    document.querySelectorAll(".film-premiere video").forEach(video => filmVisibility.observe(video));
+    document.querySelectorAll(".film-premiere video, .film-premiere iframe").forEach(video => filmVisibility.observe(video));
   }
 
   const installMeta = Object.freeze({

@@ -51,33 +51,38 @@ with ThreadingHTTPServer(('127.0.0.1',0),Local) as server,sync_playwright() as p
         assert page.url.endswith('#darkmatter-film')
         page.wait_for_timeout(750)
         vid=page.locator('#darkmatterVideo')
-        assert ('mobile' in vid.get_attribute('poster'))==(width<600)
+        assert page.locator('#darkmatterHeading').inner_text()=='Darkmatter'
+        assert vid.get_attribute('title')=='Darkmatter'
+        embed='https://www.youtube-nocookie.com/embed/W18x8oClXEk'
+        assert vid.get_attribute('src').split('?')[0]==embed
         feature=next(i for i in meta['@graph'] if i['@type']=='VideoObject')
-        assert feature['duration']=='PT1M35S' and feature['contentUrl'].endswith('/'+vid.locator('source').get_attribute('src'))
-        assert page.locator('#darkmatter-film .film-premiere-inner > #systemPlayer:last-child').count()==1
-        assert page.locator('#darkmatter-film iframe, #darkmatter-film .system-actions, #darkmatter-film .film-premiere-meta').count()==0
+        assert feature['name']=='Darkmatter' and feature['embedUrl']==embed
+        assert page.locator('#darkmatter-film .film-premiere-inner > #systemPlayer:last-child > iframe:only-child').count()==1
+        assert page.locator('#darkmatter-film').inner_text().strip()=='Darkmatter'
         assert vid.bounding_box()['width']<=width
-        page.screenshot(path=Path(os.environ['O'])/f'site-{width}.png')
-        button=page.locator('#systemPlayer button')
+        assert vid.bounding_box()['height']>=200
+        frame=vid.element_handle().content_frame()
+        frame.wait_for_selector('#movie_player')
+        page.screenshot(path=Path(os.environ['O'])/f'youtube-{width}.png')
+        play=frame.get_by_role('button',name='Play video',exact=True).first
         if width>600:
-            button.focus()
-            button.press('Enter')
+            play.focus()
+            play.press('Enter')
         else:
-            button.tap()
-        page.wait_for_function('!darkmatterVideo.paused && darkmatterVideo.currentTime > 0.1')
-        assert vid.evaluate('v=>!v.muted && v.duration===95')
-        if width>600 and os.environ.get('PLAY_THROUGH')=='1':
-            page.wait_for_function('darkmatterVideo.ended',timeout=110000)
-            print('real-time playthrough',vid.evaluate('v=>v.getVideoPlaybackQuality().totalVideoFrames'),flush=True)
-            button.click()
-        vid.evaluate('v=>{v.textTracks[0].mode="showing";v.currentTime=84.1}')
-        page.wait_for_function('!darkmatterVideo.seeking && darkmatterVideo.currentTime>=84.1 && darkmatterVideo.textTracks[0].activeCues[0]?.startTime===83.93')
-        assert 'Chapter two.' in vid.evaluate('v=>v.textTracks[0].activeCues[0].text')
+            play.tap()
+        player=frame.locator('video').first
+        player.wait_for(state="attached")
+        for _ in range(100):
+            if player.evaluate('v=>v.currentTime > 0.1 && !v.paused'): break
+            page.wait_for_timeout(150)
+        else: raise AssertionError(frame.locator('body').inner_text()[:260])
+        assert player.evaluate('v=>Math.abs(v.duration - 95) < 1')
+        player.evaluate('v=>v.pause()')
         for section,ident in [('film','filmVideo'),('two-agents-film','twoAgentsVideo')]:
             page.evaluate('s=>location.hash=s',section)
             page.locator('#'+section+' button.homepage-film-play').click()
             page.wait_for_function('id=>!document.getElementById(id).paused',arg=ident)
-            page.wait_for_function('darkmatterVideo.paused')
+        page.wait_for_function('filmVideo.paused')
         print(width,'passed',flush=True)
         page.close()
     browser.close()
