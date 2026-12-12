@@ -1,5 +1,7 @@
 # Operations
 
+For a Darkmatter preview control release, verify the generated asset manifest against all listed files. Exercise logo activation by pointer and keyboard, contrast during GitHub PKCE, dismissal during exploration, and the on-demand film. Confirm the signed-out source preview and renderer remain on the published v5.0.0 revision.
+
 Publish the nontransactional pricing preview and verified launch film through the existing GitHub Pages main/root setup after exact-candidate governed validation. Rebase onto the latest accepted main and preserve other agents' design changes. Inspect actual Pages publication and all public documents; do not infer deployment from Git alone.
 
 Public Cloud sales presentation (`20261127-uplift`, compiled from `DecapodLabs/propodus` `7e4aba65`) is live on `/pricing`, `/signup`, and `/admin` using compiled static bundles published via `cloud-app-manifest.json`, paired with self-hosted Geist public marketing/proof/trust/rework/clack pages (`#103`, `#104`, `#106`) and root `/decapod/sitemap.xml` + `/decapod/llms.txt` discovery links (`#101`). Backend merchant configuration and webhook processing operate independently of static GitHub Pages deployments.
