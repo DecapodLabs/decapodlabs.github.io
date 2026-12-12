@@ -47,6 +47,11 @@
       "id": "website-v5-journal",
       "summary": "Record the v5 website release trajectory",
       "input_digest": "sha256:82bb1ee3c86a5eb2f0b47623b60a8e8438b493c46bc34e347e312a6f6d770439"
+    },
+    {
+      "id": "site-priority-final-reviews",
+      "summary": "Record exact v5 candidate Living Spec reviews",
+      "input_digest": "sha256:0ad46216b099132f33d3a2473b4f7045323c96a7db2ad2be82dd0ba212874448"
     }
   ],
   "intents": {
@@ -88,12 +93,36 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The shared renderer still ships through the existing persistent stage, host adapter and generated static bundle. The updated interface describes the v5 workspace within that boundary.",
+          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
+          "reviewed_diff_fingerprint": "c5691ad94c342d0f87bfe3c2c09d821a0a1fee8718572f353a41c2b571e76330",
+          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
+        },
+        {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Record generated v5 public workspace, source provenance and retained authentication and installation interfaces.",
-          "reviewed_code_fingerprint": "e8b01e5191549f688484908ac57dfe0fbbddfe0b7819b4aaf308de7eb535c085",
-          "reviewed_diff_fingerprint": "deed2d96e107314e301f93986e129c130b01c8eee28d75b7af9d79ef8b54f6db",
+          "reason": "Rechecked the final committed v5 interface and documented the 45-file portal, exact shared renderer, sample workspace, sign-in and installation.",
+          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
+          "reviewed_diff_fingerprint": "c5691ad94c342d0f87bfe3c2c09d821a0a1fee8718572f353a41c2b571e76330",
           "spec_material_hash": "16c7849929d7bba028bde4680a4929e23e5aec50b57f851354c6e4f9829402a1"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The existing generated publication workflow and canonical route remain in use. The v5 bundle is staged for independent production route and digest readback.",
+          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
+          "reviewed_diff_fingerprint": "c5691ad94c342d0f87bfe3c2c09d821a0a1fee8718572f353a41c2b571e76330",
+          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The public artifact remains allowlisted and source-free. The v5 sample uses adapter data and the existing handlers retain the authentication boundary. Real hosted teardown remains subject to production verification.",
+          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
+          "reviewed_diff_fingerprint": "c5691ad94c342d0f87bfe3c2c09d821a0a1fee8718572f353a41c2b571e76330",
+          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
         }
       ],
       "state": "APPROVED",
@@ -104,7 +133,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797063535Z"
+      "updated_at": "1797064202Z"
     },
     "trajectory": {
       "active_boundaries": [
