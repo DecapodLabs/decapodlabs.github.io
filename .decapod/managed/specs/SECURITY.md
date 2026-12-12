@@ -1,5 +1,9 @@
 # Security
 
+## Public film embed
+
+The homepage permits a lazy, privacy-enhanced YouTube iframe for the public Darkmatter film. It sends the origin as referrer. Keep third-party scripts out of the host page and the account surfaces. Disclose the player in trust/index.html.
+
 ## Darkmatter v3.1 Manifold Normalization Security Boundary (`20261204-cloud-entry-scope`, `propodus@9044f2d2`)
 
 - **Pure Client-Side Normalization & Short-SHA Scrubbing (`admin/admin.js`):** `normalizeCloudManifoldPayloadPure` performs deterministic read-only transformation of authenticated `POST /repo-structural-projection` responses without introducing `innerHTML` writes, persistent token storage, or unverified authority; lineage forwarding passes only explicit `spec_citations` and `exported_contracts` arrays.
@@ -188,7 +192,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54`
+- Repository signal fingerprint: `db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,8 +1,8 @@
 # Interfaces
 
-## Chapter Two player
+## Darkmatter on YouTube
 
-The hero links to #darkmatter-film. Its final child inside the premiere container is the shared player, with native playback controls and an explicit Play with sound action. The first VideoObject describes the same 95-second MP4. The English caption track is optional. The #film and #two-agents-film anchors remain available.
+The Watch Darkmatter hero link targets #darkmatter-film. The native YouTube iframe and the first VideoObject identify W18x8oClXEk. Keep all controls inside the player with no extra copy underneath. The other two films retain the local shared player.
 
 ## Darkmatter v5 workspace entry
 
@@ -284,7 +284,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54`
+- Repository signal fingerprint: `db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
