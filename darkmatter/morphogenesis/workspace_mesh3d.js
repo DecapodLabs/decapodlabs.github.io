@@ -37,7 +37,6 @@ const THEMES = Object.freeze({
     bundleBase: [0.48, 0.72, 0.94],
     edgeBase: [0.54, 0.76, 0.96],
     edgeSpec: [0.76, 0.65, 0.44],
-    plinthBase: [0.30, 0.40, 0.54],
     socketRing: [0.52, 0.76, 0.96],
     highlightGlow: [0.94, 0.98, 1.0],
     // HUD styling
@@ -96,7 +95,6 @@ const THEMES = Object.freeze({
     bundleBase: [0.24, 0.45, 0.68],
     edgeBase: [0.24, 0.46, 0.70],
     edgeSpec: [0.58, 0.46, 0.24],
-    plinthBase: [0.80, 0.82, 0.85],
     socketRing: [0.26, 0.48, 0.72],
     highlightGlow: [0.10, 0.22, 0.38],
     hudPillBg: 'rgba(250, 248, 242, 0.86)',
@@ -415,7 +413,7 @@ out vec4 fragColor;
 void main() {
   vec3 N = gl_FrontFacing ? normalize(vNormal) : -normalize(vNormal);
   vec3 V = normalize(uEyePos - vWorldPos);
-  // Dual world lights + camera-aligned optical fill so crystal facets remain luminous at every 360-degree orbit angle
+  // A soft camera fill keeps the physical forms legible through a full orbit.
   vec3 L1 = normalize(vec3(0.52, 0.82, 0.44));
   vec3 L2 = normalize(vec3(-0.68, 0.34, -0.64));
   vec3 Lcam = normalize(V + vec3(0.18, 0.32, 0.12));
@@ -429,7 +427,7 @@ void main() {
   if (uIsLight > 0.5) {
     ambient = mix(vec3(0.56, 0.58, 0.62), vec3(0.84, 0.86, 0.90), hemi);
   }
-  vec3 diffuse = vColor * (ambient * 0.78 + ndl1 * 0.64 + ndl2 * 0.28 + ndlCam * 0.42);
+  vec3 diffuse = vColor * (ambient * 0.66 + ndl1 * 0.58 + ndl2 * 0.22 + ndlCam * 0.25);
 
   vec3 H1 = normalize(L1 + V);
   vec3 Hcam = normalize(Lcam + V);
@@ -437,18 +435,19 @@ void main() {
   float ndhCam = max(dot(N, Hcam), 0.0);
   float spec1 = ndh1 > 0.001 ? pow(ndh1, 32.0) : 0.0;
   float specCam = ndhCam > 0.001 ? pow(ndhCam, 24.0) : 0.0;
-  float spec = (spec1 * 0.56 + specCam * 0.44) * (uIsLight > 0.5 ? 0.50 : 0.88);
+  float spec = (spec1 * 0.56 + specCam * 0.44) * (uIsLight > 0.5 ? 0.19 : 0.28);
   vec3 specCol = mix(vColor, vec3(1.0), 0.82) * spec;
 
   float oneMinusNdv = clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0);
   float fresnel = oneMinusNdv > 0.001 ? pow(oneMinusNdv, 1.95) : 0.0;
   vec3 rimTint = uIsLight > 0.5 ? mix(vColor, vec3(0.12, 0.26, 0.48), 0.35) : mix(vColor, vec3(0.94, 0.99, 1.0), 0.70);
-  vec3 rim = rimTint * fresnel * (0.52 + vMeta.y * 0.62);
+  vec3 rim = rimTint * fresnel * (0.10 + vMeta.y * 0.16);
 
   float pulse = vMeta.w > 0.01 ? (0.86 + 0.14 * sin(uTime * 3.4)) * vMeta.w : 0.0;
-  vec3 emissive = vColor * (max(0.36, vMeta.x) + pulse * 0.54);
+  vec3 emissive = vColor * (vMeta.x + pulse * 0.18);
 
   vec3 col = diffuse + specCol + rim + emissive;
+  col /= 1.0 + 0.27 * col;
   float dist = length(uEyePos - vWorldPos);
   float fog = smoothstep(uFogRange.x, uFogRange.y, dist) * 0.20;
   col = mix(col, uFogColor, fog);
@@ -731,7 +730,7 @@ function linkProgram(gl, vsSrc, fsSrc) {
 }
 
 // ============================================================================
-// 4. Procedural 3D Geometry Buffers (Crystals, Plinths, Geodesic Domes, Ribbons)
+// 4. Procedural 3D Geometry Buffers
 // ============================================================================
 
 class DynamicFloatList {
@@ -840,6 +839,22 @@ function computeTriNormal(a, b, c) {
   return [nx / len, ny / len, nz / len];
 }
 
+const COMPONENT_FORMS = Object.freeze({
+  data: 'storage',
+  docs: 'folio',
+  domain: 'assembly',
+  governance: 'record',
+  interface: 'gateway',
+  surface: 'panel',
+  test: 'test-fixture',
+  tooling: 'tooling',
+  verification: 'test-fixture',
+});
+
+export function workspaceComponentForm(layer) {
+  return Object.hasOwn(COMPONENT_FORMS, layer) ? COMPONENT_FORMS[layer] : 'module';
+}
+
 function createSceneGeometryBuilder() {
   const solid = new DynamicFloatList(16384);       // 13 floats/vert: pos3, norm3, col3, meta4
   const shell = new DynamicFloatList(16384);       // 13 floats/vert: pos3, norm3, col3, params4
@@ -896,116 +911,136 @@ function createSceneGeometryBuilder() {
     }
   }
 
-  // Faceted crystalline bipyramid / optical quartz jewel (Mode A component & Delta Gems)
-  function addCrystal(pos, radius, height, sides, color, meta, pickId) {
-    const [cx, cy, cz] = pos;
+  function addBox(pos, size, color, meta, pickId, wireAlpha = null) {
+    const [x, y, z] = pos;
+    const [w, h, d] = size;
+    const points = [
+      [x - w, y, z - d], [x + w, y, z - d], [x + w, y, z + d], [x - w, y, z + d],
+      [x - w, y + h, z - d], [x + w, y + h, z - d],
+      [x + w, y + h, z + d], [x - w, y + h, z + d],
+    ];
+    const faces = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [3, 2, 6, 7], [0, 3, 7, 4], [1, 5, 6, 2]];
     const pickRgb = pickId ? encodePickRgb(pickId) : null;
-    const top = [cx, cy + height * 0.62, cz];
-    const bot = [cx, cy - height * 0.44, cz];
-    const upperY = cy + height * 0.16;
-    const lowerY = cy - height * 0.08;
-    const rTop = radius * 0.88;
-    const rBot = radius * 1.0;
-
-    const ringU = [];
-    const ringL = [];
-    for (let i = 0; i < sides; i++) {
-      const a = (i / sides) * Math.PI * 2 + Math.PI / sides;
-      ringU.push([cx + Math.cos(a) * rTop, upperY, cz + Math.sin(a) * rTop]);
-      ringL.push([cx + Math.cos(a) * rBot, lowerY, cz + Math.sin(a) * rBot]);
+    if (wireAlpha !== null) {
+      for (let i = 0; i < 4; i++) {
+        const next = (i + 1) % 4;
+        addLine(points[i], points[next], color, wireAlpha);
+        addLine(points[i + 4], points[next + 4], color, wireAlpha);
+        addLine(points[i], points[i + 4], color, wireAlpha);
+      }
+      for (const [a, b, c, d] of faces) {
+        pushPickOnlyTri(points[a], points[b], points[c], pickRgb);
+        pushPickOnlyTri(points[a], points[c], points[d], pickRgb);
+      }
+      return;
     }
-    const crownColor = mixRgb(color, [1, 1, 1], 0.16);
-    const lowerColor = mixRgb(color, [0.05, 0.08, 0.14], 0.22);
-
-    for (let i = 0; i < sides; i++) {
-      const j = (i + 1) % sides;
-      // Upper crown facet
-      pushSolidTri(ringU[i], top, ringU[j], crownColor, meta, pickRgb);
-      // Equatorial girdle bevel
-      pushSolidTri(ringL[i], ringU[i], ringU[j], color, meta, pickRgb);
-      pushSolidTri(ringL[i], ringU[j], ringL[j], color, meta, pickRgb);
-      // Lower spire facet
-      pushSolidTri(ringL[j], bot, ringL[i], lowerColor, meta, pickRgb);
+    for (const [a, b, c, d] of faces) {
+      pushSolidTri(points[a], points[b], points[c], color, meta, pickRgb);
+      pushSolidTri(points[a], points[c], points[d], color, meta, pickRgb);
     }
   }
 
-  // Sculpted 3-tier crystalline architectural plinth (Mode B Slice Morphology component)
-  function addArchitecturalPlinth(pos, radius, height, color, plinthColor, meta, pickId) {
-    const [cx, cy, cz] = pos;
+  function addStorageTier(pos, radius, height, color, meta, pickId, wireAlpha) {
+    const [x, y, z] = pos;
+    const sides = 10;
     const pickRgb = pickId ? encodePickRgb(pickId) : null;
-    const sides = 6;
-
-    // 1. Wide beveled architectural base terrace
-    const baseR1 = radius * 1.38;
-    const baseR2 = radius * 1.18;
-    const y0 = cy - 0.24;
-    const y1 = cy - 0.06;
-    const bRing0 = [];
-    const bRing1 = [];
+    const ring = Array.from({ length: sides }, (_, index) => {
+      const angle = 2 * Math.PI * index / sides;
+      return [x + radius * Math.cos(angle), y, z + radius * Math.sin(angle)];
+    });
+    const topCenter = [x, y + height, z];
+    const bottomCenter = [x, y, z];
     for (let i = 0; i < sides; i++) {
-      const a = (i / sides) * Math.PI * 2 + Math.PI / 6;
-      bRing0.push([cx + Math.cos(a) * baseR1, y0, cz + Math.sin(a) * baseR1]);
-      bRing1.push([cx + Math.cos(a) * baseR2, y1, cz + Math.sin(a) * baseR2]);
-    }
-    const baseCenterTop = [cx, y1, cz];
-    const baseCenterBot = [cx, y0, cz];
-    const baseMeta = [meta[0] * 0.45, meta[1] * 0.6, meta[2], meta[3] * 0.6];
-    for (let i = 0; i < sides; i++) {
-      const j = (i + 1) % sides;
-      pushSolidTri(bRing0[i], bRing1[i], bRing1[j], plinthColor, baseMeta, pickRgb);
-      pushSolidTri(bRing0[i], bRing1[j], bRing0[j], plinthColor, baseMeta, pickRgb);
-      pushSolidTri(bRing1[i], baseCenterTop, bRing1[j], mixRgb(plinthColor, color, 0.28), baseMeta, pickRgb);
-      pushSolidTri(bRing0[j], baseCenterBot, bRing0[i], plinthColor, baseMeta, pickRgb);
-    }
-
-    // 2. Central sculpted hexagonal crystal column
-    const colR0 = radius * 0.86;
-    const colR1 = radius * 0.72;
-    const yColBot = y1;
-    const yColTop = cy + height * 0.64;
-    const yCrown = cy + height * 0.96;
-    const cRing0 = [];
-    const cRing1 = [];
-    for (let i = 0; i < sides; i++) {
-      const a = (i / sides) * Math.PI * 2;
-      cRing0.push([cx + Math.cos(a) * colR0, yColBot, cz + Math.sin(a) * colR0]);
-      cRing1.push([cx + Math.cos(a) * colR1, yColTop, cz + Math.sin(a) * colR1]);
-    }
-    const apex = [cx, yCrown, cz];
-    const crownTint = mixRgb(color, [1, 1, 1], 0.22);
-    for (let i = 0; i < sides; i++) {
-      const j = (i + 1) % sides;
-      pushSolidTri(cRing0[i], cRing1[i], cRing1[j], color, meta, pickRgb);
-      pushSolidTri(cRing0[i], cRing1[j], cRing0[j], color, meta, pickRgb);
-      pushSolidTri(cRing1[i], apex, cRing1[j], crownTint, meta, pickRgb);
-    }
-  }
-
-  // Ethereal translucent wireframe ghost outline for absent_at_epoch components (still pickable!)
-  function addWireframeGhost(pos, radius, height, wireColor, alpha, pickId) {
-    const [cx, cy, cz] = pos;
-    const sides = 6;
-    const top = [cx, cy + height * 0.58, cz];
-    const bot = [cx, cy - height * 0.42, cz];
-    const ring = [];
-    for (let i = 0; i < sides; i++) {
-      const a = (i / sides) * Math.PI * 2;
-      ring.push([cx + Math.cos(a) * radius, cy + height * 0.06, cz + Math.sin(a) * radius]);
-    }
-    for (let i = 0; i < sides; i++) {
-      const j = (i + 1) % sides;
-      addLine(ring[i], ring[j], wireColor, alpha);
-      addLine(ring[i], top, wireColor, alpha * 0.85);
-      addLine(ring[i], bot, wireColor, alpha * 0.65);
-    }
-    if (pickId) {
-      const pickRgb = encodePickRgb(pickId);
-      for (let i = 0; i < sides; i++) {
-        const j = (i + 1) % sides;
-        pushPickOnlyTri(ring[i], top, ring[j], pickRgb);
-        pushPickOnlyTri(ring[j], bot, ring[i], pickRgb);
+      const a = ring[i];
+      const b = ring[(i + 1) % sides];
+      const at = [a[0], y + height, a[2]];
+      const bt = [b[0], y + height, b[2]];
+      if (wireAlpha !== null) {
+        addLine(a, b, color, wireAlpha);
+        addLine(at, bt, color, wireAlpha);
+        addLine(a, at, color, wireAlpha);
+        pushPickOnlyTri(a, at, bt, pickRgb);
+        pushPickOnlyTri(a, bt, b, pickRgb);
+        pushPickOnlyTri(at, topCenter, bt, pickRgb);
+        pushPickOnlyTri(a, b, bottomCenter, pickRgb);
+      } else {
+        pushSolidTri(a, at, bt, color, meta, pickRgb);
+        pushSolidTri(a, bt, b, color, meta, pickRgb);
+        pushSolidTri(at, topCenter, bt, color, meta, pickRgb);
+        pushSolidTri(a, b, bottomCenter, color, meta, pickRgb);
       }
     }
+  }
+
+  function addComponentForm(form, pos, radius, height, color, meta, pickId, wireAlpha = null) {
+    const [x, y, z] = pos;
+    const edge = wireAlpha === null ? mixRgb(color, [0.86, 0.9, 0.96], 0.28) : color;
+    const inset = wireAlpha === null ? mixRgb(color, [0.08, 0.12, 0.17], 0.3) : color;
+    const p = (dx, dy, dz) => [x + radius * dx, y + height * dy, z + radius * dz];
+    const block = (dx, dy, dz, w, h, d, tint = color) => {
+      addBox(p(dx, dy, dz), [radius * w, height * h, radius * d],
+        tint, meta, pickId, wireAlpha);
+    };
+    switch (form) {
+      case 'gateway':
+        block(0, 0, 0, 0.96, 0.12, 0.72, inset);
+        block(-0.72, 0.12, 0, 0.18, 0.62, 0.32);
+        block(0.72, 0.12, 0, 0.18, 0.62, 0.32);
+        block(0, 0.74, 0, 0.91, 0.2, 0.54, edge);
+        break;
+      case 'storage':
+        addStorageTier(p(0, 0.1, 0), radius * 0.38, height * 0.57,
+          inset, meta, pickId, wireAlpha);
+        for (const level of [0, 0.29, 0.58]) {
+          addStorageTier(p(0, level, 0), radius * 0.86, height * 0.21,
+            level === 0.58 ? edge : color, meta, pickId, wireAlpha);
+        }
+        break;
+      case 'panel':
+        block(0, 0, 0, 0.86, 0.12, 0.53, inset);
+        block(0, 0.12, 0, 0.19, 0.19, 0.19);
+        block(0, 0.28, 0, 0.98, 0.63, 0.18, edge);
+        block(0, 0.36, 0.19, 0.78, 0.45, 0.04, inset);
+        break;
+      case 'record':
+        block(0, 0, 0, 0.83, 0.25, 0.60, inset);
+        block(0.13, 0.25, 0.08, 0.70, 0.57, 0.45, edge);
+        block(-0.63, 0.25, 0.08, 0.13, 0.64, 0.47);
+        break;
+      case 'folio':
+        block(-0.16, 0, 0.15, 0.8, 0.19, 0.55, inset);
+        block(0, 0.24, 0, 0.8, 0.19, 0.55);
+        block(0.16, 0.48, -0.15, 0.8, 0.19, 0.55, edge);
+        break;
+      case 'test-fixture':
+        block(0, 0, 0, 0.94, 0.16, 0.65, inset);
+        block(-0.47, 0.16, 0, 0.21, 0.62, 0.26);
+        block(0.38, 0.16, 0, 0.27, 0.28, 0.32);
+        block(-0.07, 0.78, 0, 0.62, 0.12, 0.24, edge);
+        break;
+      case 'tooling':
+        block(0, 0, 0, 0.91, 0.37, 0.62, inset);
+        block(0, 0.37, 0, 0.72, 0.24, 0.51);
+        block(-0.37, 0.61, 0, 0.16, 0.23, 0.22, edge);
+        block(0.37, 0.61, 0, 0.16, 0.23, 0.22, edge);
+        break;
+      case 'assembly':
+        block(-0.31, 0, 0, 0.62, 0.57, 0.70);
+        block(0.54, 0, 0, 0.33, 0.33, 0.48, inset);
+        block(-0.23, 0.57, -0.13, 0.45, 0.27, 0.49, edge);
+        break;
+      default:
+        block(0, 0, 0, 0.80, 0.64, 0.65);
+        block(0, 0.64, 0, 0.86, 0.15, 0.70, edge);
+    }
+  }
+
+  function addRevisionPair(pos, radius, height, color, meta, pickId) {
+    const [x, y, z] = pos;
+    addBox([x - radius * 0.37, y - height * 0.32, z + radius * 0.2],
+      [radius, height * 0.22, radius * 0.65], mixRgb(color, [0.18, 0.23, 0.30], 0.45), meta, pickId);
+    addBox([x + radius * 0.32, y + height * 0.05, z - radius * 0.2],
+      [radius, height * 0.22, radius * 0.65], color, meta, pickId);
   }
 
   // Sculpted double-layered translucent geodesic optical-topography dome shell (Mode A formations)
@@ -1195,9 +1230,8 @@ function createSceneGeometryBuilder() {
     addLine,
     addRingXZ,
     addPolyRingXZ,
-    addCrystal,
-    addArchitecturalPlinth,
-    addWireframeGhost,
+    addComponentForm,
+    addRevisionPair,
     addFormationShell,
     addBezierRibbon,
   };
@@ -1552,7 +1586,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
     const center = bounds?.center || [0, 0, 0];
     const aspect = Math.max(0.5, cssW / Math.max(1, cssH));
     const aspectBoost = aspect < 1.0 ? 1.0 / Math.max(0.65, aspect) : 1.0;
-    const fillFactor = isMacro ? 1.56 : 1.72;
+    const fillFactor = isMacro ? 1.36 : 1.42;
     const idealDist = clamp((rad * fillFactor * aspectBoost) / Math.tan(cam.fov * 0.5), 6.2, 76);
     return {
       yaw: 0.62,
@@ -1854,9 +1888,9 @@ export function mountMesh3DView(containerEl, store, paneId) {
         ],
         revision_clock: {
           source_rev: model.anchor.anchor_sha || model.headSha,
-          governance_rev: model.anchor.anchor_short_sha || null,
+          governance_rev: null,
           source_clock: model.anchor.anchor_date || null,
-          governance_clock: model.anchor.anchor_date || null,
+          governance_clock: null,
         },
         derivation: {
           formula_or_method: `Earliest verifiable Decapod anchor via ${model.anchor.basis || 'decapod_config_toml'}`,
@@ -1869,7 +1903,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
           'Earliest verifiable Decapod commit; pre-Decapod commits remain strictly pre_window_baseline.',
         summary_facts: [
           `Anchor: ${model.anchor.anchor_short_sha || 'unknown'} (${model.anchor.anchor_subject || 'init'})`,
-          `Governed commits: ${model.anchor.governed_commit_count ?? model.historyEpochs.total_governed_commits_exact}`,
+          `Git commits from anchor: ${model.anchor.governed_commit_count ?? model.historyEpochs.total_governed_commits_exact}`,
           `Pre-Decapod commits: ${model.anchor.pre_decapod_commit_count ?? 0}`,
         ],
         representation: 'mesh',
@@ -1878,7 +1912,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
       });
       pickWorldPos.set(gPickId, gPos);
       const gHi = hi.activeGenesis ? 1.0 : 0.0;
-      b.addCrystal(gPos, 0.24, 1.08, 4, palette.genesisGold, [0.22 + gHi * 0.35, 0.75, 0.96, gHi], gPickId);
+      b.addComponentForm('folio', gPos, 0.34, 0.86, palette.genesisGold, [0.12 + gHi * 0.28, 0.75, 0.96, gHi], gPickId);
       b.addRingXZ(gx, floorY + 0.02, gz, 0.52, 24, palette.genesisGold, 0.48 + gHi * 0.42);
       b.addRingXZ(gx, floorY + 0.02, gz, 0.72, 24, palette.bornJade, 0.26 + gHi * 0.3);
     }
@@ -2075,8 +2109,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
         },
         derivation: {
           formula_or_method: isMacroMode
-            ? 'Canonical codebase component crystal embedded via L_sym + Condensation-DAG inside its architectural formation'
-            : 'Isolated slice architectural plinth with local Procrustes-aligned spectral layout and exact DAG potential Y',
+            ? 'Component form from recorded layer, positioned via the Laplacian and condensation DAG'
+            : 'Component form from recorded layer, positioned using the slice layout and DAG potential',
           parameters: {
             ca: comp.ca,
             ce: comp.ce,
@@ -2109,7 +2143,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
       // Compute visual size & color
       const logSize = Math.log10(Math.max(120, comp.sourceBytes || 120));
       const baseRadius = isMacroMode
-        ? 0.22 + Math.min(0.24, (logSize - 2.0) * 0.068)
+        ? 0.26 + Math.min(0.24, (logSize - 2.0) * 0.068)
         : 0.36 + Math.min(0.28, (logSize - 2.0) * 0.082);
       const scaleMult = isTransformed
         ? clamp(epState.scale_ratio_vs_head || 0.8, 0.48, 1.35)
@@ -2127,11 +2161,12 @@ export function mountMesh3DView(containerEl, store, paneId) {
 
       const finalCol = dim < 0.99 ? mixRgb(palette.fogColor, col, dim) : col;
       const hiBoost = isActive ? 1.0 : isNbr ? 0.35 : 0.0;
-      const emissive = (isBorn ? 0.34 : isTransformed ? 0.22 : 0.14) * dim + hiBoost * 0.32;
+      const form = workspaceComponentForm(comp.layer);
+      const emissive = (isBorn ? 0.14 : isTransformed ? 0.10 : 0.04) * dim + hiBoost * 0.19;
 
       if (isAbsent) {
-        // Dissolve into ethereal translucent wireframe ghost outline (still pickable!)
-        b.addWireframeGhost(pos, rNode * 0.92, hNode * 0.92, palette.ghostWire, 0.24 * dim + hiBoost * 0.35, compPickId);
+        // Absent components retain the same silhouette in inspectable wireframe.
+        b.addComponentForm(form, pos, rNode, hNode, palette.ghostWire, [0, 0, 0, 0], compPickId, 0.24 * dim + hiBoost * 0.35);
         if (!isMacroMode) {
           labelAnchors.push({
             kind: 'component',
@@ -2147,8 +2182,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
           });
         }
       } else if (isMacroMode) {
-        // Refined luminous faceted crystal inside its translucent formation dome
-        b.addCrystal(pos, rNode, hNode, 6, finalCol, [emissive, 0.65 + hiBoost * 0.5, 0.96, hiBoost], compPickId);
+        b.addComponentForm(form, pos, rNode, hNode, finalCol, [emissive, 0.65 + hiBoost * 0.5, 0.96, hiBoost], compPickId);
         if (comp.inScc) {
           b.addRingXZ(pos[0], pos[1] - hNode * 0.22, pos[2], rNode * 1.35, 24, palette.sccColor, 0.52 * dim + hiBoost * 0.38);
         }
@@ -2156,17 +2190,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
           b.addRingXZ(pos[0], pos[1] + hNode * 0.08, pos[2], rNode * 1.28, 24, palette.govBrass, 0.54 * dim + hiBoost * 0.35);
         }
       } else {
-        // Mode B: Sculpted architectural plinth + luminous socket ring + datum drop stem
-        const plinthCol = dim < 0.99 ? mixRgb(palette.fogColor, palette.plinthBase, dim) : palette.plinthBase;
-        b.addArchitecturalPlinth(
-          pos,
-          rNode,
-          hNode,
-          finalCol,
-          plinthCol,
-          [emissive, 0.72 + hiBoost * 0.55, 0.98, hiBoost],
-          compPickId,
-        );
+        b.addComponentForm(form, pos, rNode, hNode, finalCol,
+          [emissive, 0.72 + hiBoost * 0.55, 0.98, hiBoost], compPickId);
         const sockCol = comp.inScc ? palette.sccColor : comp.isGoverned ? palette.govBrass : finalCol;
         b.addRingXZ(pos[0], pos[1] - 0.23, pos[2], rNode * 1.62, 32, sockCol, 0.52 * dim + hiBoost * 0.42);
         // Delicate plumb stem down to local datum floor
@@ -2213,10 +2238,10 @@ export function mountMesh3DView(containerEl, store, paneId) {
       }
 
       // ----------------------------------------------------------------------
-      // Historical Epoch Morphing: Genesis Halo + Crystalline architectural_delta Gem
+      // Historical epoch changes: paired revision plates
       // ----------------------------------------------------------------------
       if ((isBorn || isTransformed) && epState) {
-        const gemPos = [pos[0], pos[1] + hNode * (isMacroMode ? 0.92 : 1.18) + 0.34, pos[2]];
+        const deltaPos = [pos[0], pos[1] + hNode * (isMacroMode ? 0.92 : 1.18) + 0.34, pos[2]];
         const deltaEpistemic =
           epState.attribution_class === 'unlinked_observed'
             ? 'unlinked_observed'
@@ -2236,9 +2261,9 @@ export function mountMesh3DView(containerEl, store, paneId) {
           subject_refs: deltaRefs,
           revision_clock: {
             source_rev: epochArch?.revision_sha || model.headSha,
-            governance_rev: epState.checkpoints_touching > 0 ? epochArch?.revision_short || null : null,
+            governance_rev: null,
             source_clock: epochDetail?.date_end || model.extractedAt,
-            governance_clock: epState.checkpoints_touching > 0 ? epochDetail?.date_end || null : null,
+            governance_clock: null,
           },
           derivation: {
             formula_or_method:
@@ -2258,7 +2283,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
           summary_facts: [
             `Status: ${epStatus} | Scale vs HEAD: ${epState.scale_ratio_vs_head}x`,
             `Delta: ${df >= 0 ? '+' : ''}${df} files, ${epState.bytes_delta_from_prev >= 0 ? '+' : ''}${dbKb} KB (${epState.files_at_epoch}f at ${epochArch?.revision_short || epochId})`,
-            `Commits in epoch: first_parent=${epochArch?.first_parent_commits_in_epoch ?? 0}, full_dag=${epochArch?.full_dag_commits_in_epoch ?? 0} | checkpoints touching=${epState.checkpoints_touching}`,
+            `Commits in epoch: first_parent=${epochArch?.first_parent_commits_in_epoch ?? 0}, full_dag=${epochArch?.full_dag_commits_in_epoch ?? 0} | checkpoint trailers touching=${epState.checkpoints_touching}`,
           ],
           representation: 'mesh',
           pane_id: paneId,
@@ -2275,13 +2300,13 @@ export function mountMesh3DView(containerEl, store, paneId) {
             fullDagCommits: epochArch?.full_dag_commits_in_epoch ?? 0,
           },
         });
-        pickWorldPos.set(deltaPickId, gemPos);
+        pickWorldPos.set(deltaPickId, deltaPos);
 
-        const gemCol = isBorn ? palette.bornJade : mixRgb(palette.transformedCyan, palette.govBrass, 0.35);
-        b.addCrystal(gemPos, 0.16, 0.44, 4, gemCol, [0.42, 0.9, 0.98, isActive ? 1.0 : 0.25], deltaPickId);
+        const deltaColor = isBorn ? palette.bornJade : mixRgb(palette.transformedCyan, palette.govBrass, 0.35);
+        b.addRevisionPair(deltaPos, 0.20, 0.46, deltaColor, [0.16, 0.9, 0.98, isActive ? 1.0 : 0.25], deltaPickId);
         // Luminous emerald-jade genesis halo or cyan-brass transformation ring
-        b.addRingXZ(pos[0], pos[1] - 0.14, pos[2], rNode * (isBorn ? 1.85 : 1.62), 28, gemCol, (isBorn ? 0.78 : 0.62) * dim);
-        b.addLine([pos[0], pos[1] + hNode * 0.65, pos[2]], [gemPos[0], gemPos[1] - 0.18, gemPos[2]], gemCol, 0.42 * dim);
+        b.addRingXZ(pos[0], pos[1] - 0.14, pos[2], rNode * (isBorn ? 1.85 : 1.62), 28, deltaColor, (isBorn ? 0.78 : 0.62) * dim);
+        b.addLine([pos[0], pos[1] + hNode * 0.65, pos[2]], [deltaPos[0], deltaPos[1] - 0.18, deltaPos[2]], deltaColor, 0.42 * dim);
       }
 
       // ----------------------------------------------------------------------
@@ -2880,8 +2905,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // Pass 1: Formation shells (background priority, written first, then depth cleared so
-    // every internal crystal, delta gem, conduit, and SCC arc is 100% pixel-pickable on top!)
+    // Pass 1: Pick formation shells first, then clear depth to give enclosed forms priority.
     if (gpuBuffers.pickShell.count > 0) {
       gl.useProgram(programs.pickSolid.prog);
       gl.uniformMatrix4fv(programs.pickSolid.uViewProj, false, cam.viewProj);
@@ -2890,7 +2914,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
     }
 
-    // Pass 2: Solid foreground primitives (component crystals, plinths, delta gems, genesis anchor, ghost proxies)
+    // Pass 2: Component forms, revision pairs, the historical anchor and ghost proxies.
     if (gpuBuffers.pickSolid.count > 0) {
       gl.useProgram(programs.pickSolid.prog);
       gl.uniformMatrix4fv(programs.pickSolid.uViewProj, false, cam.viewProj);
@@ -2977,14 +3001,13 @@ export function mountMesh3DView(containerEl, store, paneId) {
     gl.bindVertexArray(gpuBuffers.bgVao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // #185 ROOT-CAUSE FIX: depthMask MUST be true BEFORE gl.clear(gl.DEPTH_BUFFER_BIT),
-    // otherwise OpenGL/WebGL2 ignores the depth clear and stale depth from previous frames
-    // causes gems/plinths to dissolve and vanish during camera motion (preserveDrawingBuffer: true)!
+    // #185: WebGL clears depth only while depth writes are enabled.
+    // Stale depth from an earlier frame can occlude solid forms during camera motion.
     gl.depthMask(true);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
 
-    // 2. Crisp Ground Optical Datum, Socket Rings, & Absent Ghost Wireframes (depthMask false so translucent lines never occlude solid crystals!)
+    // 2. Draw the ground datum, socket rings and outlines without writing depth.
     if (gpuBuffers.lines.count > 0) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -3160,7 +3183,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
       const boxW = Math.min(256, Math.max(topRowW, subW + dotSpace) + padX * 2);
       const boxH = item.subtitle ? 36 : 24;
 
-      // Candidate offsets (preferred directly above crown/plinth, then gentle radial nudges)
+      // Prefer a position above the object, then try nearby offsets.
       const offsets = [
         [0, -24],
         [0, -40],
