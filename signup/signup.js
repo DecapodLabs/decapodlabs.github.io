@@ -121,7 +121,7 @@
           onSkew: function () {
             skewBlocked = true;
             skewReason = "multi_tab_release_skew";
-            invalidateSessionState("A newer release of Decapod Cloud is active in another tab. Please reload this page.", true, false);
+            invalidateSessionState("A newer release of Darkmatter is active in another tab. Please reload this page.", true, false);
           },
           onAuthInvalidated: function (msg) {
             if (msg && msg.projectOrigin && profile && msg.projectOrigin !== profile.projectOrigin) return;
@@ -711,14 +711,14 @@
       showFailClosedState(
         "backend_unavailable",
         "Connection issue",
-        "Could not reach Decapod Cloud",
+        "Could not reach Darkmatter",
         "Your session is intact and no payment was started. Please check your connection and try again.",
         ref,
         allowRetry !== false,
         true,
         false
       );
-      setStatus("Could not reach Decapod Cloud." + (ref ? " " + ref : ""), true);
+      setStatus("Could not reach Darkmatter." + (ref ? " " + ref : ""), true);
     }
 
     async function apiRequest(url, body, bearer, method, reqOpts) {
@@ -1299,8 +1299,8 @@
       if (rRepo) rRepo.textContent = resolvedProject;
       if (rPlan) {
         rPlan.textContent = lastReadyMeta.cadence === "year"
-          ? "Decapod Cloud · Annual"
-          : (lastReadyMeta.cadence === "month" ? "Decapod Cloud · Monthly" : "Decapod Cloud");
+          ? "Darkmatter · Annual"
+          : (lastReadyMeta.cadence === "month" ? "Darkmatter · Monthly" : "Darkmatter");
       }
       if (rSeats) {
         var seatCount = Number.isSafeInteger(lastReadyMeta.quantity) && lastReadyMeta.quantity > 0
@@ -1317,7 +1317,7 @@
         }
       }
       if (cliInstruction && resolvedProject) {
-        cliInstruction.textContent = "Return to your terminal. Any waiting decapod init --backend cloud session for " +
+        cliInstruction.textContent = "Return to your terminal. Any waiting decapod init session for " +
           resolvedProject + " activates automatically with no manual Admin setup.";
       }
       renderReadyAllocations(lastReadyMeta);
@@ -1525,7 +1525,7 @@
         "pending_fulfillment",
         "Finalizing subscription",
         "Confirming your subscription…",
-        "We are verifying your payment and activating Decapod Cloud for " + (repoLabel || "your repository") + ".",
+        "We are verifying your payment and activating Darkmatter for " + (repoLabel || "your repository") + ".",
         "Checking payment confirmation…",
         true,
         false,
@@ -1650,8 +1650,8 @@
         showFailClosedState(
           "organization_already_enrolled",
           "Already enrolled",
-          "Organization already active on Decapod Cloud",
-          "This GitHub organization already has a Cloud account under another administrator. Ask an administrator to invite you.",
+          "Organization already active on Darkmatter",
+          "This GitHub organization already has a Darkmatter account under another administrator. Ask an administrator to invite you.",
           "",
           false,
           true,
@@ -1739,7 +1739,7 @@
         }
         repoEl.textContent = repoLabel;
       }
-      if (planEl) planEl.textContent = cadence === "year" ? "Decapod Cloud · Annual" : "Decapod Cloud · Monthly";
+      if (planEl) planEl.textContent = cadence === "year" ? "Darkmatter · Annual" : "Darkmatter · Monthly";
       if (seatsEl) seatsEl.textContent = String(totalSeats) + (totalSeats === 1 ? " seat" : " seats");
       var priorTotal = totalExistingSeats();
       if (existingRow && existingVal) {
@@ -2523,7 +2523,7 @@
         showFailClosedState(
           "organization_already_enrolled",
           "Already enrolled",
-          "Organization already active on Decapod Cloud",
+          "Organization already active on Darkmatter",
           "This GitHub organization is already managed by another administrator. Ask them to invite you and assign a seat.",
           "",
           false,
@@ -2739,8 +2739,8 @@
           showFailClosedState(
             "activation_requires_operator",
             "Operator activation required",
-            "Repository requires Cloud operator approval",
-            "This repository needs a Cloud operator to approve access before activation. Contact Decapod Cloud support or choose another repository.",
+            "Repository requires Darkmatter operator approval",
+            "This repository needs a Darkmatter operator to approve access before activation. Contact Darkmatter support or choose another repository.",
             "",
             false,
             true,
@@ -2752,8 +2752,8 @@
           showFailClosedState(
             "organization_already_enrolled",
             "Already enrolled",
-            "Organization already active on Decapod Cloud",
-            "Another administrator already manages " + primaryParsed.owner + " on Decapod Cloud. Request an invitation or seat assignment from them.",
+            "Organization already active on Darkmatter",
+            "Another administrator already manages " + primaryParsed.owner + " on Darkmatter. Request an invitation or seat assignment from them.",
             "",
             false,
             true,
@@ -3373,8 +3373,8 @@
               : (dStatus === "incompatible"
                 ? "Please reload this page to continue with the latest version." + (dRef ? " " + dRef : "")
                 : (dStatus === "invalid"
-                  ? "Decapod Cloud returned malformed configuration. Please reload shortly." + (dRef ? " " + dRef : "")
-                  : "Decapod Cloud is currently unavailable. Please try again shortly." + (dRef ? " " + dRef : ""))),
+                  ? "Darkmatter returned malformed configuration. Please reload shortly." + (dRef ? " " + dRef : "")
+                  : "Darkmatter is currently unavailable. Please try again shortly." + (dRef ? " " + dRef : ""))),
             true
           );
           return;
@@ -3723,7 +3723,7 @@
         selfServeActivateBtn.onclick = async function () {
           if (!activeProjectId || !profile || profile.selfServeActivationEnabled !== true) return;
           selfServeActivateBtn.disabled = true;
-          setStatus("Activating repository for Decapod Cloud…", false);
+          setStatus("Activating repository for Darkmatter…", false);
           try {
             var act = await edgePost("account-activate", { project_id: activeProjectId }, { sessionEpoch: sessionEpoch });
             if (act && act.backend_authorized === true) {
@@ -3733,7 +3733,7 @@
             }
           } catch (err) {
             if (err && err.message === "activation_requires_operator") {
-              setStatus("This repository needs a Cloud operator to approve access. Contact Decapod Cloud support for activation.", true);
+              setStatus("This repository needs a Darkmatter operator to approve access. Contact Darkmatter support for activation.", true);
             } else {
               setStatus("Unable to activate repository: " + (err && err.message ? err.message : "activation_failed"), true);
             }

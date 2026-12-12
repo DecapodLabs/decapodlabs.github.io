@@ -7,12 +7,12 @@
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-trust-contract-version" content="1.0.2">
 <meta name="decapod-trust-effective-date" content="2026-12-03">
-<meta name="description" content="Decapod Labs Behavioral Privacy &amp; Trust Contract: zero covert analytics, strictly declared network egress across Local CLI, Decapod Cloud, Dactyl, and Clack, Cloudflare relay transparency, and permanent trust invariants.">
+<meta name="description" content="Decapod Labs Behavioral Privacy &amp; Trust Contract: zero covert analytics, strictly declared network egress across Local CLI, Darkmatter, Dactyl, and Clack, Cloudflare relay transparency, and permanent trust invariants.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Decapod Labs">
 <meta property="og:title" content="Trust &amp; Privacy Contract | Decapod Labs">
-<meta property="og:description" content="Every network request is a documented consequence of an explicitly selected capability. Versioned behavioral privacy contract for Decapod, Cloud, Dactyl, and Clack.">
+<meta property="og:description" content="Every network request is a documented consequence of an explicitly selected capability. Versioned behavioral privacy contract for Decapod, Darkmatter, Dactyl, and Clack.">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta property="og:url" content="https://decapodlabs.ai/trust/">
 <meta name="twitter:card" content="summary_large_image">
@@ -38,7 +38,7 @@
   "@id": "https://decapodlabs.ai/trust/#webpage",
   "name": "Trust & Privacy Contract | Decapod Labs",
   "url": "https://decapodlabs.ai/trust/",
-  "description": "Decapod Labs Behavioral Privacy & Trust Contract: zero covert analytics, strictly declared network egress across Local CLI, Decapod Cloud, Dactyl, and Clack, Cloudflare relay transparency, and nine permanent trust invariants.",
+  "description": "Decapod Labs Behavioral Privacy & Trust Contract: zero covert analytics, strictly declared network egress across Local CLI, Darkmatter, Dactyl, and Clack, Cloudflare relay transparency, and nine permanent trust invariants.",
   "inLanguage": "en-US",
   "dateModified": "2026-11-27",
   "publisher": {
@@ -86,7 +86,7 @@
         <p class="trust-intro">Every network transmission in Decapod Labs software is a documented consequence of an explicitly selected capability. Local governance stays on your machine; hosted features disclose exact destinations, relay behavior, key boundaries, and revocation controls below.</p>
         <nav class="trust-qa-nav" aria-label="Jump to question">
           <a href="#surface-scope-heading">What stays local?</a>
-          <a href="#egress-table">What does Cloud send?</a>
+          <a href="#egress-table">What does Darkmatter send?</a>
           <a href="#relay-transparency">What do providers &amp; edge see?</a>
           <a href="#invariants">9 permanent guarantees</a>
           <a href="#incident-accountability">Revocation &amp; reporting</a>
@@ -97,7 +97,7 @@
         <ul class="trust-meta-list">
           <li><strong>Contract Version</strong><span><code>1.0.2</code></span></li>
           <li><strong>Effective Date</strong><span><time datetime="2026-12-03">2026-12-03</time></span></li>
-          <li><strong>Third-Party Analytics &amp; Pixels</strong><span>Zero across website, CLI, Cloud, Dactyl, and Clack</span></li>
+          <li><strong>Third-Party Analytics &amp; Pixels</strong><span>Zero across website, CLI, Darkmatter, Dactyl, and Clack</span></li>
         </ul>
         <p class="trust-change-promise"><strong>Change-Control Guarantee:</strong> Removing or weakening a guarantee requires explicit version increment and changelog entry; updates never silently broaden collection.</p>
       </aside>
@@ -119,16 +119,16 @@
           <ul>
             <li>No background daemon, heartbeat, crash reporter, or default usage telemetry.</li>
             <li>Local observability projections remain read-only files in your repository with no default upload.</li>
-            <li>Network egress occurs only when you explicitly configure Cloud backend mode, enable an explicit remote check, or invoke a remote command, as documented in the <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/trust-and-egress-inventory.md">Trust and Egress Inventory</a> and <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">Security Assurance Matrix</a>.</li>
+            <li>Network egress occurs only when you explicitly select the Darkmatter backend, enable an explicit remote check, or invoke a remote command, as documented in the <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/trust-and-egress-inventory.md">Trust and Egress Inventory</a> and <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">Security Assurance Matrix</a>.</li>
           </ul>
         </article>
         <article class="trust-card" id="scope-decapod-cloud">
-          <span class="trust-card-tag">02 / DECAPOD CLOUD (HOSTED)</span>
+          <span class="trust-card-tag">02 / DARKMATTER (HOSTED)</span>
           <h3>Strictly declared service endpoints.</h3>
-          <p>When you opt in to Decapod Cloud, hosted APIs necessarily process authenticated identity, repository-scoped task/proof traffic, and billing state.</p>
+          <p>When you opt in to Darkmatter, hosted APIs necessarily process authenticated identity, repository-scoped task/proof traffic, and billing state.</p>
           <ul>
             <li><strong>Declared endpoints only:</strong> GitHub OAuth &amp; API (and optional GitLab when enabled), Supabase Auth/PostgREST/Edge Functions, Stripe API for billing, and our first-party Cloudflare Worker API gateway.</li>
-            <li>Zero third-party analytics SDKs, ad networks, or tracking pixels on the website, Cloud Signup, or Cloud Admin.</li>
+            <li>Zero third-party analytics SDKs, ad networks, or tracking pixels on the website, Darkmatter Signup, or Darkmatter Admin.</li>
             <li>Minimal operational diagnostics scrub credentials, tokens, emails, and DSNs before logging.</li>
           </ul>
         </article>
@@ -153,7 +153,7 @@
         </article>
       </div>
       <div class="trust-limitations" role="note" aria-label="Material trust boundaries">
-        <strong>Material boundaries:</strong> Your chosen coding model provider (OpenAI, Anthropic, Google, local Ollama, etc.) sees the repository context you permit; hosted Cloud routes require authenticated GitHub/GitLab identity; and Decapod’s public website, documentation, Signup, and Admin use zero analytics scripts or tracking pixels.
+        <strong>Material boundaries:</strong> Your chosen coding model provider (OpenAI, Anthropic, Google, local Ollama, etc.) sees the repository context you permit; hosted Darkmatter routes require authenticated GitHub/GitLab identity; and Decapod’s public website, documentation, Signup, and Admin use zero analytics scripts or tracking pixels.
       </div>
     </div>
   </section>
@@ -163,7 +163,7 @@
       <div class="trust-section-heading">
         <h2 id="website-privacy-heading">Public website and hosting</h2>
         <p>Decapod’s public pages, documentation, Signup, and Admin load without browser analytics or tracking pixels. Our hosting configuration disables automatic analytics injection on these routes.</p>
-        <p>Cloudflare may provide a Network Error Logging policy in response headers. Supported browsers can send network-failure reports to Cloudflare for connectivity diagnostics. Cloudflare operates that reporting separately from page analytics and Decapod Cloud API logs.</p>
+        <p>Cloudflare may provide a Network Error Logging policy in response headers. Supported browsers can send network-failure reports to Cloudflare for connectivity diagnostics. Cloudflare operates that reporting separately from page analytics and Darkmatter API logs.</p>
         <a class="text-link" href="https://github.com/DecapodLabs/decapodlabs.github.io/blob/main/docs/website-egress-inventory.md">Read the website egress inventory</a>
       </div>
     </div>
@@ -172,13 +172,13 @@
   <section class="trust-section trust-section-alt" id="egress-table" aria-labelledby="endpoints-heading">
     <div class="wrap">
       <div class="trust-section-heading">
-        <p class="trust-eyebrow">02 · WHAT SELECTED CLOUD FEATURES TRANSMIT</p>
+        <p class="trust-eyebrow">02 · WHAT DARKMATTER TRANSMITS</p>
         <h2 id="endpoints-heading">Declared outbound destinations and consent rules.</h2>
         <p>The Darkmatter film on the homepage uses YouTube’s privacy-enhanced player. When the player loads, your browser contacts YouTube. YouTube handles playback, captions and fullscreen controls.</p>
         <p>Automated build and test gates fail if undocumented third-party analytics, tracking beacons, or undeclared outbound origins are introduced. Paid overages remain OFF by default (<code>$0</code> automatic overage spend).</p>
       </div>
       <details class="trust-details" open>
-        <summary>Inspect declared outbound endpoint &amp; data-scope table (GitHub, GitLab, Stripe, Decapod Cloud)</summary>
+        <summary>Inspect declared outbound endpoint &amp; data-scope table (GitHub, GitLab, Stripe, Darkmatter)</summary>
         <div class="trust-table-wrap">
           <table class="trust-table">
             <thead>
@@ -210,7 +210,7 @@
               </tr>
               <tr>
                 <td><code>https://api.decapodlabs.ai</code> &amp; Supabase project origin</td>
-                <td>CLI Cloud commands, Cloud Signup, Cloud Admin</td>
+                <td>Hosted CLI commands, Darkmatter Signup, Darkmatter Admin</td>
                 <td>JWT / RFC 9449 DPoP proof, repo-scoped task/event/proof state, billing status</td>
                 <td>Stateless Worker relay; strict tenant RLS &amp; DPoP replay protection in backend</td>
               </tr>
@@ -272,7 +272,7 @@
       </div>
       <div class="trust-invariants">
         <article class="trust-invariant"><span>01 / DATA SCOPE</span><h3>Purpose minimization</h3><p>Only fields strictly needed for the selected action are transmitted. Ambient home-directory secrets and unrelated repositories are never read or uploaded.</p></article>
-        <article class="trust-invariant"><span>02 / AUTHORIZATION</span><h3>Fail-closed boundaries</h3><p>Cloud operations require verified JWT + local AAL2 MFA step-up for sensitive changes, RFC 9449 DPoP proof-of-possession, and tenant-scoped RLS.</p></article>
+        <article class="trust-invariant"><span>02 / AUTHORIZATION</span><h3>Fail-closed boundaries</h3><p>Darkmatter operations require verified JWT + local AAL2 MFA step-up for sensitive changes, RFC 9449 DPoP proof-of-possession, and tenant-scoped RLS.</p></article>
         <article class="trust-invariant"><span>03 / RETENTION</span><h3>Explicit lifecycle separation</h3><p>Sensitive payloads can be redacted and garbage-collected without falsifying immutable structural audit digests. Legal retention stays governed by explicit policy.</p></article>
         <article class="trust-invariant"><span>04 / CONSENT</span><h3>Default-OFF paid overages</h3><p>Paid overages are off by default with zero silent spend. Enabling overages requires an explicit billing-admin action, versioned terms consent, and a finite spend cap.</p></article>
         <article class="trust-invariant"><span>05 / REVOCATION</span><h3>Effective immediately</h3><p>Revoking a device key, session, provider link, or repository grant takes immediate effect at the control plane; refresh token reuse revokes the entire session family.</p></article>
@@ -310,7 +310,7 @@
         <ul class="trust-changelog">
           <li><strong>v1.0.2 (2026-12-03):</strong> Replaces the unqualified local telemetry headline with scoped default-local language aligned to Decapod v0.173.0, links the Trust and Egress Inventory and Security Assurance Matrix, and clarifies invariant 09 around fail-closed outbound egress checks.</li>
           <li><strong>v1.0.1 (2026-11-27):</strong> Documents the hosting control for browser analytics and the separate Network Error Logging policy.</li>
-          <li><strong>v1.0.0 (2026-11-24):</strong> Initial Behavioral Privacy &amp; Trust Contract covering Decapod Local CLI, Decapod Cloud, Dactyl, Clack, Cloudflare Workers relay transparency, declared endpoints, all 9 permanent trust invariants, and incident accountability channels.</li>
+          <li><strong>v1.0.0 (2026-11-24):</strong> Initial Behavioral Privacy &amp; Trust Contract covering Decapod Local CLI, Darkmatter, Dactyl, Clack, Cloudflare Workers relay transparency, declared endpoints, all 9 permanent trust invariants, and incident accountability channels.</li>
         </ul>
         <div class="trust-next-row">
           <a class="btn btn-dark" href="/decapod.html#proof">Inspect Recorded Proof</a>

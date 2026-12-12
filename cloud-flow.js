@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261212-darkmatter-v500-access";
+  var ASSET_RELEASE = "20261212-darkmatter-account";
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([
@@ -1191,7 +1191,7 @@
         kind: "temporarily_unavailable",
         code: rawCode || (isBusy ? "rate_limited" : "service_unavailable"),
         title: isBusy ? "Temporarily busy" : "Temporarily unavailable",
-        message: (isBusy ? "Requests are temporarily rate limited." : "Decapod Cloud is temporarily unavailable.") + waitNote + " No duplicate action is needed.",
+        message: (isBusy ? "Requests are temporarily rate limited." : "Darkmatter is temporarily unavailable.") + waitNote + " No duplicate action is needed.",
         retryable: true,
         retryAfterSec: retryAfterSec,
         allowDuplicateSubmit: false,

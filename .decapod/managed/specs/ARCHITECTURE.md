@@ -1,5 +1,9 @@
 # Architecture
 
+## Darkmatter sign-in and team plans
+
+The deployed v5 renderer and sample remain pinned. Account pages, handoff routes and scripts are regenerated together from the same committed upstream source and verified against cloud-app-manifest.json.
+
 ## Darkmatter on YouTube
 
 index.html embeds the Darkmatter video through youtube-nocookie.com. styles.css reserves responsive space. main.js observes the iframe to keep the fixed footer off the player. The local films use separate HTML video controls.
@@ -222,7 +226,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75`
+- Repository signal fingerprint: `f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

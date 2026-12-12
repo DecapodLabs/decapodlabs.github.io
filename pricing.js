@@ -7,7 +7,7 @@
   const flow = typeof DecapodCloudFlow !== "undefined" ? DecapodCloudFlow : null;
   if (!cloudBtn) return;
 
-  const PRICING_ASSET_RELEASE = "20261212-darkmatter-v500-access";
+  const PRICING_ASSET_RELEASE = "20261212-darkmatter-account";
   const PRICING_META_KEY = "decapod:pricing-meta";
   const ALLOWLISTED_RECOVERY_ERRORS = Object.freeze([
     "stale_quote",
@@ -176,7 +176,7 @@
 
     if (skewBlocked) {
       banner.classList.add("is-invalid");
-      slugEl.textContent = "A newer release of Decapod Cloud is available";
+      slugEl.textContent = "A newer release of Darkmatter is available";
       noteEl.textContent = "Reload this page before continuing.";
       banner.hidden = false;
       return;
@@ -213,10 +213,10 @@
       banner.classList.remove("is-invalid");
       const refSuffix = discoveryCorrelationId ? " Ref: " + discoveryCorrelationId : "";
       if (discoveryStatus === "rate_limited") {
-        slugEl.textContent = "Decapod Cloud status is temporarily rate-limited";
+        slugEl.textContent = "Darkmatter status is temporarily rate-limited";
         noteEl.textContent = (discoveryRetryAfterSec ? "Wait " + discoveryRetryAfterSec + "s and reload." : "Reload shortly.") + refSuffix;
       } else {
-        slugEl.textContent = "Could not connect to Decapod Cloud";
+        slugEl.textContent = "Could not connect to Darkmatter";
         noteEl.textContent = "Check your connection or reload to continue." + refSuffix;
       }
       banner.hidden = false;
@@ -324,8 +324,8 @@
         availabilityNote.textContent = "Reload this page to use the latest release.";
       } else if (!activeProfile) {
         availabilityNote.textContent = discoveryUnavailable
-          ? "Could not reach Decapod Cloud. Reload shortly."
-          : "Connecting to Decapod Cloud…";
+          ? "Could not reach Darkmatter. Reload shortly."
+          : "Connecting to Darkmatter…";
       } else if (hasSession) {
         availabilityNote.textContent = "Signed in with GitHub. Open the console or connect additional repositories.";
       } else {
@@ -394,7 +394,7 @@
         const refreshed = await refreshRuntimeDiscovery();
         if (!refreshed || skewBlocked || crossTabMismatch) {
           if (!skewBlocked) {
-            recoveryNotice = "Could not verify Decapod Cloud status. Reload and try again.";
+            recoveryNotice = "Could not verify Darkmatter status. Reload and try again.";
             renderRepoBanner();
           }
           return;

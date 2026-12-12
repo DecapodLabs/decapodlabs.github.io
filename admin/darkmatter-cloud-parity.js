@@ -1,4 +1,4 @@
-// Decapod Cloud - Darkmatter v4.4 Semantic Parity Superstructure Engine.
+// Darkmatter v4.4 Semantic Parity Superstructure Engine.
 // Pure zero-dependency deterministic engine for source-free Cloud projections:
 //   - darkmatter.quantitative_metrics.v1 (dual-stratum code_graph vs full_graph, 16 metrics, 6-state 4-Reality Tensor, A/B diff)
 //   - darkmatter.reasoning_result.v1 (7 atoms, 6 composable spatial operators, canonical SHA-256 expr_digest, Amnion interpretation)
@@ -2622,7 +2622,7 @@
       pinned_head_sha: headSha,
       total_governed_commits: slices.length,
       coverage: 'bounded_sampled',
-      coverage_disclosure: 'Cloud Architectural Spacetime observes authorized post-merge published structural projections only (shallow/deep local git history, raw diffs, and symbol-level AST extraction are unavailable in hosted Cloud).',
+      coverage_disclosure: 'Cloud Architectural Spacetime observes authorized post-merge published structural projections only (shallow/deep local git history, raw diffs, and symbol-level AST extraction are unavailable in Darkmatter on the web).',
       observed_event_commits: slices.length,
       total_matching_commits: slices.length,
       neighborhood_depth: 0,

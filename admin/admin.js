@@ -726,7 +726,7 @@
           onSkew: function () {
             skewBlocked = true;
             skewReason = "multi_tab_release_skew";
-            handleExpiredOrRevokedSession("A newer release of Decapod Cloud is active in another tab. Reload to continue safely.", false);
+            handleExpiredOrRevokedSession("A newer release of Darkmatter is active in another tab. Reload to continue safely.", false);
           },
           onAuthInvalidated: function (msg) {
             if (msg && msg.projectOrigin && profile && msg.projectOrigin !== profile.projectOrigin) return;
@@ -1292,7 +1292,7 @@
                 authenticated: Boolean(!skewBlocked && session && currentUser),
                 sessionEpoch: sessionEpoch,
                 organizationId: activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "",
-                organizationLabel: activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Decapod Cloud",
+                organizationLabel: activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Darkmatter",
                 repositories: buildAuthorizedDarkmatterRepositories(),
                 getGovernanceDecisions: function (repoId) {
                   if (!Array.isArray(pendingGovernanceRequests)) return [];
@@ -1426,7 +1426,7 @@
       var mountScopeEpoch = workspaceScopeEpoch;
       var mountOrgSignal = orgAbortController ? orgAbortController.signal : null;
       var mountActiveOrgId = activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : null;
-      var mountOrgLabel = activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Decapod Cloud";
+      var mountOrgLabel = activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Darkmatter";
 
       async function requestRepositorySnapshot(repoId, signal) {
         var options = { sessionEpoch: mountSessionEpoch, signal: signal };
@@ -1946,7 +1946,7 @@
               status: "unavailable",
               observation_status: "incomplete_observation",
               unavailable: true,
-              reason: "Supervisory re-entry observation is unavailable in hosted Cloud."
+              reason: "Supervisory re-entry observation is unavailable in Darkmatter on the web."
             };
           },
           getGovernanceDecisions: function (repoId) {
@@ -2721,7 +2721,7 @@
       } else {
         pendingStepupProvider = null;
         heading.textContent = "Link your GitHub account";
-        msg.textContent = "Connect a verified GitHub account to administer your Decapod Cloud organization.";
+        msg.textContent = "Connect a verified GitHub account to administer your Darkmatter organization.";
         if (linkActions) linkActions.hidden = false;
         if (qActions) qActions.hidden = true;
       }
@@ -3307,7 +3307,7 @@
                 dropUserBtn.onclick = withOrgLock(async function (ctx) {
                   var ok = await requestConfirm(
                     "Drop user from organization",
-                    "Dropping " + whoLabel + " immediately revokes Cloud access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
+                    "Dropping " + whoLabel + " immediately revokes Darkmatter access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
                   );
                   if (!ok) return;
                   await edgePost("billing-manage", {
@@ -4092,7 +4092,7 @@
                 revokeMemBtn.onclick = withOrgLock(async function (activeCtx) {
                   var ok = await requestConfirm(
                     "Drop user from organization",
-                    "Dropping " + memberDisplayName(entry) + " immediately revokes Cloud access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
+                    "Dropping " + memberDisplayName(entry) + " immediately revokes Darkmatter access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
                   );
                   if (!ok) return;
                   await edgePost("billing-manage", {
@@ -4554,7 +4554,7 @@
           statusEl.textContent = state.risk_hold
             ? "Action needed: open billing & invoices to resolve a payment issue."
             : (state.quantity
-              ? "Your Decapod Cloud subscription is active."
+              ? "Your Darkmatter subscription is active."
               : "No active repository subscription yet.");
         }
         if (metaList) metaList.hidden = !state.quantity;
@@ -4736,7 +4736,7 @@
               btn.textContent = "Revoke device";
               btn.onclick = async function () {
                 if (!isActiveContext(ctx) || myDevGen !== devicesGeneration) return;
-                var ok = await requestConfirm("Revoke CLI device", "Revoke \"" + label + "\"? It will immediately lose Cloud access.");
+                var ok = await requestConfirm("Revoke CLI device", "Revoke \"" + label + "\"? It will immediately lose Darkmatter access.");
                 if (!ok) return;
                 if (!isActiveContext(ctx) || myDevGen !== devicesGeneration) return;
                 devicesGeneration++;
@@ -4943,18 +4943,18 @@
     function formatAuthorityBasisLabel(basis) {
       if (basis === "verified_repo_admin") return "Verified repo admin";
       if (basis === "delegated_repo_lead") return "Delegated repo lead";
-      if (basis === "cloud_session") return "Scoped Cloud session";
+      if (basis === "cloud_session") return "Scoped Darkmatter session";
       return "GitHub admin verification on submit";
     }
 
     var CANONICAL_GOV_INBOX_STATES = {
       autonomous_remediation: {
         label: "Autonomous remediation",
-        summary: "Completed autonomously under scoped Cloud session with no mandatory human approval."
+        summary: "Completed autonomously under scoped Darkmatter session with no mandatory human approval."
       },
       authoritative_pending_proof: {
         label: "Pending authoritative proof",
-        summary: "Admitted under scoped Cloud session and awaiting independent accepted-reference proof."
+        summary: "Admitted under scoped Darkmatter session and awaiting independent accepted-reference proof."
       },
       denied_or_invalid: {
         label: "Denied or invalid",
@@ -5559,8 +5559,8 @@
       var trimmed = typeof rawReason === "string" ? rawReason.trim() : "";
       var authorized = decisionAction === "authorize";
       var reason = trimmed || (authorized
-        ? "Authorized via Decapod Cloud governance consent"
-        : "Denied via Decapod Cloud governance consent");
+        ? "Authorized via Darkmatter governance consent"
+        : "Denied via Darkmatter governance consent");
       var mySessionEpoch = sessionEpoch;
       var attempt = governanceDecisionAttempts.get(item.request_id);
       if (attempt && (attempt.action !== decisionAction || attempt.reason !== reason || attempt.project_id !== item.project_id)) {
@@ -6763,7 +6763,7 @@
     function showOnboardingReady(summaryText) {
       var sumEl = byId("dm-onboard-ready-summary");
       if (sumEl) {
-        sumEl.textContent = summaryText || "Your repositories are authorized on Decapod Cloud.";
+        sumEl.textContent = summaryText || "Your repositories are authorized on Darkmatter.";
       }
       setOnboardingStatus("", false);
       setOnboardingStep("ready");
@@ -7006,7 +7006,7 @@
               error && (error.status === 429 || code === "rate_limited") ? "Rate limited" : (error && error.status >= 500 ? "Connection issue" : "Access restricted"),
               "Organization unavailable",
               error && error.status >= 500
-                ? "Could not reach Decapod Cloud to verify your organization access."
+                ? "Could not reach Darkmatter to verify your organization access."
                 : "You do not hold an administrator role for this organization.",
               orgErrRef || "",
               adminOrgs.length > 0,
@@ -7447,7 +7447,7 @@
           setStatus(
             dStatus === "incompatible"
               ? "Please reload this page to continue with the latest release." + (dRef ? " " + dRef : "")
-              : "Decapod Cloud is currently unavailable. Please reload shortly." + (dRef ? " " + dRef : ""),
+              : "Darkmatter is currently unavailable. Please reload shortly." + (dRef ? " " + dRef : ""),
             true
           );
           return;
@@ -8051,7 +8051,7 @@
             if (inMemoryProviderToken) reqBody.provider_token = inMemoryProviderToken;
           } else if (recipientUuid) {
             if (!flow.UUID_PATTERN.test(recipientUuid)) {
-              if (statusEl) statusEl.textContent = "Enter a valid Cloud Account ID or GitHub username.";
+              if (statusEl) statusEl.textContent = "Enter a valid Darkmatter Account ID or GitHub username.";
               return;
             }
             reqBody = {
@@ -8572,7 +8572,7 @@
           var proj = orgProjects.find(function (p) { return p.project_id === selectedRepoProjectId; });
           var label = proj ? (proj.name || proj.project_id) : "this repository";
           if (noticeEl) {
-            noticeEl.textContent = "Dropping " + label + " immediately revokes Cloud access for all assigned users. Active-month billing continues through the end of your current period with no mid-cycle refund, and your seat count will automatically drop at next renewal.";
+            noticeEl.textContent = "Dropping " + label + " immediately revokes Darkmatter access for all assigned users. Active-month billing continues through the end of your current period with no mid-cycle refund, and your seat count will automatically drop at next renewal.";
           }
           if (statusEl) statusEl.textContent = "";
           if (panel) panel.hidden = false;
