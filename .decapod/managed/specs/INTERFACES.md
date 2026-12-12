@@ -6,7 +6,7 @@ The homepage hero links to #darkmatter-film. The first VideoObject and #darkmatt
 
 ## Darkmatter v5 workspace entry
 
-`/darkmatter/` publishes the generated v5 Cloud portal and its source-free sample workspace. The public bundle manifest binds the generated files to the upstream source revision. Its shared frontend manifest records the 17 canonical renderer and workspace files that Desktop and Cloud use. The signed-out entry keeps GitHub, Desktop installation, Docs, and Trust on the same page as the interactive sample. The public v5 forms release uses the same recorded-layer geometry and accessible tree as the shared workspace. The canonical signed-out preview opens the pinned MIT-licensed uber-go/ratelimit v0.3.1 source through one audited public data asset. Authenticated hosted workspaces retain the source-free boundary. The portal publication now covers 46 generated files.
+`/darkmatter/` publishes the generated v5 Cloud portal and its source-free sample workspace. The public bundle manifest binds the generated files to the upstream source revision. Its shared frontend manifest records the 17 canonical renderer and workspace files that Desktop and Cloud use. Compact access controls keep GitHub, Desktop installation, Docs, Trust, and the upstream example beside the full-height stage. The public v5 forms release uses the same recorded-layer geometry and accessible tree as the shared workspace. The canonical signed-out preview opens the pinned MIT-licensed uber-go/ratelimit v0.3.1 source through one audited public data asset. Authenticated hosted workspaces retain the source-free boundary. Both modes load the v5 spatial renderer and all nested imports through the shared source revision path. The 64-file portal bundle includes 18 matching compatibility paths for the shared files and their manifest.
 
 ## Native Runtime, Assurance Matrix & Readback Public Interfaces (`#187`)
 
@@ -284,8 +284,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `511c9841d2b09cd091fce00fc1e4457c2dbd5a4731f4e5985aa4f6d8a04e6f3c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (15 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
+- Repository signal fingerprint: `12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
