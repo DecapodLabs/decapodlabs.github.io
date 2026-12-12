@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "d64a5314a71eea83b88327dbadbc75646e4f1bc0",
+    "accepted_commit": "96121afa610c42270ca7dd554acaacf978b63cc3",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -41,14 +41,14 @@
     }
   },
   "change": {
-    "id": "change_01M9MZJZR9S8ND4RYQKXZS5QMC",
-    "base_commit": "d64a5314a71eea83b88327dbadbc75646e4f1bc0",
+    "id": "change_01M9N3JNRJPA6N5N557CZK1MCA",
+    "base_commit": "96121afa610c42270ca7dd554acaacf978b63cc3",
     "target_base": "origin/main"
   },
   "claims": {
-    "whole-system": {
-      "statement": "The 28-second flagship opens a matching Observatory Core sample with reciprocal imports and read-only comparisons in both directions.",
-      "falsifier": "A different film loads, the restored pair lacks either import, a cut changes the original or any comparison writes to a repository.",
+    "chapter-two": {
+      "statement": "The featured homepage player delivers Chapter Two with no additional copy or controls below it.",
+      "falsifier": "The 95-second MP4 does not play, the metadata points to another film, or text or workspace actions follow the player inside the premiere.",
       "status": "supported",
       "proof_refs": [
         "media/twelve/player_test.py"
@@ -57,18 +57,13 @@
   },
   "checkpoints": [
     {
-      "id": "whole-system",
-      "summary": "Feature The Whole System and hand the viewer the original Darkmatter dependency pair",
-      "input_digest": "sha256:13754329e58d90329a53733b5b0f2a6efbd33d8b68dba37fd79ace8be28661f1"
-    },
-    {
-      "id": "whole-system-specs",
-      "summary": "Bind the website review and validation criteria to the 28-second cut",
-      "input_digest": "sha256:d79c3bce3ad715cd2920416791a3889487ca49b75f556ce18c0cc39c1676f53e"
+      "id": "chapter-two",
+      "summary": "Publish the 95-second Chapter Two in the existing player with no copy underneath. Both browser sizes passed.",
+      "input_digest": "sha256:c1f88a574933f7563ee9fce7076947c7cd4dfc3b8ef9602405b75624a2adb461"
     }
   ],
   "intents": {
-    "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC": {
+    "intent:change_01M9N3JNRJPA6N5N557CZK1MCA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -78,14 +73,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
+      "id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish The Whole System as the Darkmatter v5 homepage film with accessible playback and direct workspace access",
-      "refined_intent": "Publish The Whole System as the Darkmatter v5 homepage film with accessible playback and direct workspace access",
+      "raw_intent": "Publish Chapter Two as the featured Darkmatter film on decapodlabs.ai and preserve access to previous films",
+      "refined_intent": "Publish Chapter Two as the featured Darkmatter film on decapodlabs.ai and preserve access to previous films",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -98,90 +93,57 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish The Whole System as the Darkmatter v5 homepage film with accessible playback and direct workspace access",
+      "intent": "Feature the 95-second Chapter Two film in the shared homepage player at #darkmatter-film. Leave no text, actions or sample beneath it. Keep prior media URLs and the independent workspace.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "media/twelve/player_test.py"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documents the isolated film handoff and reference identifier resolution using the existing public renderer.",
-          "reviewed_code_fingerprint": "849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0",
-          "reviewed_diff_fingerprint": "bdd49b4ea57d5c5c08210433eeb9ded0e047622b4f2ae5476b5d0587936c2f08",
-          "spec_material_hash": "1a30eef782f78ca986f0999bcf66dff464c8705df35ed13546729c4f84516972"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Specifies the opt-in player, captions, public sample and reversible alternate dependencies.",
-          "reviewed_code_fingerprint": "849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0",
-          "reviewed_diff_fingerprint": "bdd49b4ea57d5c5c08210433eeb9ded0e047622b4f2ae5476b5d0587936c2f08",
-          "spec_material_hash": "5f0de2578cfe1c3ce9c77cde77fcb84f15ef2ac29af56419541f33c1d7ead3d6"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Existing Pages main and root deployment carries the new static film. No account, billing or deployment changes.",
-          "reviewed_code_fingerprint": "849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0",
-          "reviewed_diff_fingerprint": "bdd49b4ea57d5c5c08210433eeb9ded0e047622b4f2ae5476b5d0587936c2f08",
-          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The film frame uses the existing same-origin public fixture and contains no authenticated data or repository writes.",
-          "reviewed_code_fingerprint": "849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0",
-          "reviewed_diff_fingerprint": "bdd49b4ea57d5c5c08210433eeb9ded0e047622b4f2ae5476b5d0587936c2f08",
-          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish The Whole System as the Darkmatter v5 homepage film with accessible playback and direct workspace access",
+      "title": "Publish Chapter Two as the featured Darkmatter film on decapodlabs.ai and preserve access to previous films",
       "todo_ids": [
-        "code_01m9mzec277znthj"
+        "feat_01m9n3c7tr35vrdm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797074658Z"
+      "updated_at": "1797078510Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Public film and site assets only"
       ],
-      "artifact_hash": "sha256:5dd3f21e0b1c5b4259e5c04bd160bc956f37dd406dd6cfe12283005a6b9e09af",
+      "artifact_hash": "sha256:1e66e31620c5487f471953196b9f1aea5fced0fed0ec6826824a6e9ff092b7c3",
       "checks": [
         {
-          "name": "handoff",
+          "name": "browser-playback",
           "status": "passed"
         },
         {
-          "name": "playback",
+          "name": "mp4-digest",
           "status": "passed"
         }
       ],
-      "current_phase": "publication",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
+            "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
+            "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9MZJZWZ0VM2KSCQC0944JQA",
+            "detail": "trajectory:branch_01M9N3JNW6HR10JJW2SDV5ZT0N",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
+            "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -190,25 +152,29 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9MZJZWZ0VM2KSCQC0944JQA": {
+          "branch_01M9N3JNW6HR10JJW2SDV5ZT0N": {
             "evidence_only": true,
-            "id": "branch_01M9MZJZWZ0VM2KSCQC0944JQA",
-            "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
+            "id": "branch_01M9N3JNW6HR10JJW2SDV5ZT0N",
+            "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
             "steps": [
               {
-                "action": "publication",
+                "action": "trajectory.record",
                 "command": "python media/twelve/player_test.py",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "main.js",
                   "index.html",
-                  "styles.css",
                   "main.js",
-                  "Chrome 1440 and emulated 390 passed playback with sound, captions, other films, selected imports, each read-only cut and discard."
+                  "styles.css",
+                  "index.html",
+                  "main.js",
+                  "styles.css",
+                  "media/twelve/player_test.py",
+                  "assets/darkmatter-v5.0.0-chapter-two.mp4",
+                  "media/twelve/player_test.py passed 1440 and 390 in headless Chrome with keyboard, touch, seeking, optional captions and older players"
                 ],
                 "proof_refs": [
-                  "playback",
-                  "handoff"
+                  "browser-playback",
+                  "mp4-digest"
                 ],
                 "scope": [
                   "root"
@@ -225,29 +191,31 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "Chrome 1440 and emulated 390 passed playback with sound, captions, other films, selected imports, each read-only cut and discard."
+        "media/twelve/player_test.py passed 1440 and 390 in headless Chrome with keyboard, touch, seeking, optional captions and older players"
       ],
       "inspected_files": [
-        "main.js"
-      ],
-      "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
-      "modified_files": [
         "index.html",
         "main.js",
+        "styles.css"
+      ],
+      "intent_id": "intent:change_01M9N3JNRJPA6N5N557CZK1MCA",
+      "modified_files": [
+        "assets/darkmatter-v5.0.0-chapter-two.mp4",
+        "index.html",
+        "main.js",
+        "media/twelve/player_test.py",
         "styles.css"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "index.html",
-        "root",
-        "whole-system"
+        "root"
       ],
-      "run_id": "branch_01M9MZJZWZ0VM2KSCQC0944JQA",
+      "run_id": "branch_01M9N3JNW6HR10JJW2SDV5ZT0N",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9mzec277znthj",
+      "task_id": "feat_01m9n3c7tr35vrdm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

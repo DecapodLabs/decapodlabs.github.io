@@ -1,8 +1,8 @@
 # Architecture
 
-## The Whole System
+## Chapter Two
 
-The homepage loads the Observatory Core frame on request. whole-system/preview.js maps canonical endpoint identifiers through the same revision’s component table. whole-system/control.js uses the shared v5 workspace, its cycle slice and its read-only evaluator. The primary Darkmatter portal keeps its independent ratelimit example.
+index.html references the versioned MP4, mobile poster and optional WebVTT directly. main.js selects the desktop poster and coordinates the homepage players. The premiere loads no sample iframe. The separate whole-system/ page and /darkmatter/ workspace remain independent. The private production inputs stay outside the published site.
 
 ## Native Runtime, Reference-Host & Readback Assurance Surfaces (`#187`)
 
@@ -222,7 +222,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0`
+- Repository signal fingerprint: `d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

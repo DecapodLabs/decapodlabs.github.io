@@ -44,7 +44,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Local) as server,sync_playwright() as p
         page.on('request',lambda r: requests.append(r.url))
         page.on('pageerror',lambda e: print(e,flush=True))
         page.goto(os.getenv('FILM_SITE') or 'http://127.0.0.1:%d/' % server.server_port)
-        assert not any('darkmatter-v5.0.0-whole-system.mp4' in url for url in requests)
+        assert not any('darkmatter-v5.0.0-chapter-two.mp4' in url for url in requests)
         meta=json.loads(page.locator('script[type="application/ld+json"]').first.text_content())
         assert [i['@id'].split('#')[-1] for i in meta['@graph'] if i['@type']=='VideoObject'][:3]==['darkmatter-film','intro-film','two-agents-film']
         page.locator('.hero-film-link').click()
@@ -52,6 +52,10 @@ with ThreadingHTTPServer(('127.0.0.1',0),Local) as server,sync_playwright() as p
         page.wait_for_timeout(750)
         vid=page.locator('#darkmatterVideo')
         assert ('mobile' in vid.get_attribute('poster'))==(width<600)
+        feature=next(i for i in meta['@graph'] if i['@type']=='VideoObject')
+        assert feature['duration']=='PT1M35S' and feature['contentUrl'].endswith('/'+vid.locator('source').get_attribute('src'))
+        assert page.locator('#darkmatter-film .film-premiere-inner > #systemPlayer:last-child').count()==1
+        assert page.locator('#darkmatter-film iframe, #darkmatter-film .system-actions, #darkmatter-film .film-premiere-meta').count()==0
         assert vid.bounding_box()['width']<=width
         page.screenshot(path=Path(os.environ['O'])/f'site-{width}.png')
         button=page.locator('#systemPlayer button')
@@ -61,35 +65,19 @@ with ThreadingHTTPServer(('127.0.0.1',0),Local) as server,sync_playwright() as p
         else:
             button.tap()
         page.wait_for_function('!darkmatterVideo.paused && darkmatterVideo.currentTime > 0.1')
-        assert vid.evaluate('v=>!v.muted && v.duration>27.9 && v.duration<28.1')
+        assert vid.evaluate('v=>!v.muted && v.duration===95')
         if width>600 and os.environ.get('PLAY_THROUGH')=='1':
-            page.wait_for_function('darkmatterVideo.ended',timeout=70000)
+            page.wait_for_function('darkmatterVideo.ended',timeout=110000)
             print('real-time playthrough',vid.evaluate('v=>v.getVideoPlaybackQuality().totalVideoFrames'),flush=True)
             button.click()
-        vid.evaluate('v=>{v.textTracks[0].mode="showing";v.currentTime=15.6}')
-        page.wait_for_function('!darkmatterVideo.seeking && darkmatterVideo.currentTime>=15.6 && darkmatterVideo.textTracks[0].activeCues[0]?.startTime===15.22')
-        assert 'one-way' in vid.evaluate('v=>v.textTracks[0].activeCues[0].text')
+        vid.evaluate('v=>{v.textTracks[0].mode="showing";v.currentTime=84.1}')
+        page.wait_for_function('!darkmatterVideo.seeking && darkmatterVideo.currentTime>=84.1 && darkmatterVideo.textTracks[0].activeCues[0]?.startTime===83.93')
+        assert 'Chapter two.' in vid.evaluate('v=>v.textTracks[0].activeCues[0].text')
         for section,ident in [('film','filmVideo'),('two-agents-film','twoAgentsVideo')]:
             page.evaluate('s=>location.hash=s',section)
             page.locator('#'+section+' button.homepage-film-play').click()
             page.wait_for_function('id=>!document.getElementById(id).paused',arg=ident)
             page.wait_for_function('darkmatterVideo.paused')
-        page.locator('#systemTry').click()
-        page.wait_for_selector('#systemTools:visible')
-        sample=page.locator('#systemWorkspace').element_handle().content_frame()
-        assert sample.evaluate('w.store.selectedRecord.title')=='domain/metrics -> domain/graph'
-        assert sample.evaluate('w.store.model.edges.filter(e=>e.isCodeEdge).length')==15
-        for mode in ('pair','sever','reverse','pair','mesh'):
-            page.locator(f'[data-view="{mode}"]').first.click()
-            page.wait_for_function('!document.querySelector("[data-view]").disabled')
-            if mode=='mesh':continue
-            cells=sample.evaluate("""w.store.panes.map(q=>w.store.registry.listByPane(q.paneId).filter(r=>r.primitive_kind==='matrix_cell').map(r=>r.title))""")
-            both=['domain/graph -> domain/metrics','domain/metrics -> domain/graph']
-            assert sorted(cells[0])==both,cells
-            if mode=='pair':assert len(cells)==1
-            else:assert cells[1]==[both[int(mode=='sever')]]
-        page.locator('#systemTry').click()
-        assert vid.is_visible()
         print(width,'passed',flush=True)
         page.close()
     browser.close()
