@@ -142,6 +142,10 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const dmIndexHtml = await Deno.readTextFile('darkmatter/index.html');
   assert(!dmIndexHtml.includes('noindex,nofollow'), 'darkmatter/index.html must be indexable (no noindex,nofollow)');
   assert(dmIndexHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), 'darkmatter/index.html must declare canonical URL https://decapodlabs.ai/darkmatter/');
+  assert(dmIndexHtml.includes('popovertarget="dm-preview-access-popover"'), 'sign-in has a dismissible workspace control');
+  assert(dmIndexHtml.includes('popovertarget="dm-preview-film-popover"'), 'public preview has a keyboard-accessible film trigger');
+  assert(!/<iframe\b/i.test(dmIndexHtml), 'opening the preview does not embed the third-party player');
+  assert(dmIndexHtml.includes('admin.js?v=20261212-darkmatter-account&amp;preview=film-dock'), 'preview pins the changed portal host script');
 
   for (const legacyAdminPath of ['cloud/admin/index.html', 'admin/index.html']) {
     const html = await Deno.readTextFile(legacyAdminPath);
