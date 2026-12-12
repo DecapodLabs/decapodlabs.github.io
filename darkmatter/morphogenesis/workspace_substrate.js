@@ -1,0 +1,3773 @@
+// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
+// Darkmatter v5 Spatial Computational Intelligence Workspace (#185 promoted into #151)
+// Principal Computational Substrate, Universal Semantic Registry,
+// First-Class Slice Algebra Engine, and Coordinated Multi-View Store.
+// Pure ES module. Zero external dependencies. Imports ONLY ./topology_layout.js (canonical #151 layout math).
+
+import {
+  computeNormalizedLaplacianSpectral3D,
+  computeCondensationDAGPotential,
+  alignLayoutProcrustes,
+} from './topology_layout.js';
+
+// ============================================================================
+// 1. Frozen Representation, Scalar Field, and Primitive Kind Metadata
+// ============================================================================
+
+export const REPRESENTATIONS = Object.freeze([
+  Object.freeze({
+    id: 'mesh',
+    label: 'Sculpted Mesh',
+    shortLabel: 'Mesh',
+    dim: '3D',
+    engine: 'webgl2',
+    description: '3D WebGL2 relational topology & recursive morphology',
+  }),
+  Object.freeze({
+    id: 'matrix',
+    label: 'Dependency Matrix',
+    shortLabel: 'Matrix',
+    dim: '2D',
+    engine: 'canvas2d',
+    description: '2D Tarjan-ordered Design Structure Matrix',
+  }),
+  Object.freeze({
+    id: 'spacetime',
+    label: 'Spacetime',
+    shortLabel: 'Spacetime',
+    dim: '2D',
+    engine: 'canvas2d',
+    description: '2D braided historical epoch river from Genesis to HEAD',
+  }),
+  Object.freeze({
+    id: 'field',
+    label: 'Scalar Field',
+    shortLabel: 'Field',
+    dim: '2D',
+    engine: 'canvas2d',
+    description: '2D continuous mathematical iso-contour & gradient field',
+  }),
+  Object.freeze({
+    id: 'governance',
+    label: 'Custody & Proof',
+    shortLabel: 'Custody',
+    dim: '2D',
+    engine: 'canvas2d',
+    description: '2D independent governance bindings, contributions & #180 verification flow',
+  }),
+  Object.freeze({
+    id: 'source',
+    label: 'Source & Symbols',
+    shortLabel: 'Source',
+    dim: '2D',
+    engine: 'dom',
+    description: 'Direct file, symbol, live source & diff chamber',
+  }),
+]);
+
+export const REPRESENTATION_BY_ID = Object.freeze(
+  Object.fromEntries(REPRESENTATIONS.map((r) => [r.id, r])),
+);
+
+export const SCALAR_FIELDS = Object.freeze([
+  Object.freeze({
+    id: 'four_reality',
+    label: 'Proof Posture',
+    shortLabel: 'Proof',
+    title: 'Four-Reality Epistemic Posture',
+    unit: 'state',
+    derivation: 'Direct classification from live metrics.four_reality entity buckets at HEAD revision.',
+    is_computed_representation: false,
+    limits: 'Distinguishes observed_unproven from verified_current; absence of verified receipts is never rendered as proven.',
+  }),
+  Object.freeze({
+    id: 'betweenness_cb',
+    label: 'Betweenness C_B',
+    shortLabel: 'Betweenness',
+    title: 'Directed Brandes Betweenness Centrality (C_B)',
+    unit: 'score',
+    derivation: 'Brandes shortest-path centrality cb_dir over code_graph from live metrics.code_graph.modules.',
+    is_computed_representation: true,
+    limits: 'Static import/contract/schema graph centrality only; does not measure runtime call frequency or traffic.',
+  }),
+  Object.freeze({
+    id: 'sdp_instability',
+    label: 'Instability I',
+    shortLabel: 'Instability',
+    title: 'Martin Instability I = Ce / (Ca + Ce)',
+    unit: 'ratio',
+    derivation: 'Efferent coupling Ce divided by total coupling (Ca + Ce) from live metrics.code_graph.modules.',
+    is_computed_representation: true,
+    limits: 'Null for isolated modules with Ca + Ce = 0; rendered neutrally without imputing zero instability.',
+  }),
+  Object.freeze({
+    id: 'observed_churn',
+    label: 'Observed Churn',
+    shortLabel: 'Churn',
+    title: 'Observed Active-Window Contribution Churn',
+    unit: 'units',
+    derivation: 'Count of resolved Git contributions touching each component in the active temporal epoch or recent window.',
+    is_computed_representation: true,
+    limits: 'Reflects the currently loaded epoch/window; zero churn denotes pre_window_baseline or untouched in active epoch.',
+  }),
+]);
+
+export const SCALAR_FIELD_BY_ID = Object.freeze(
+  Object.fromEntries(SCALAR_FIELDS.map((f) => [f.id, f])),
+);
+
+export const PRIMITIVE_KINDS = Object.freeze([
+  'formation_domain',
+  'component_node',
+  'file_record',
+  'symbol_record',
+  'dependency_edge',
+  'dependency_bundle',
+  'scc_cycle',
+  'sdp_violation',
+  'matrix_cell',
+  'epoch_stratum',
+  'contribution_record',
+  'architectural_delta',
+  'scalar_field_locus',
+  'governance_binding',
+  'verification_channel',
+  'hypothetical_cut',
+  'genesis_anchor',
+]);
+
+const PRIMITIVE_KIND_SET = new Set(PRIMITIVE_KINDS);
+const COMPUTED_ONLY_KINDS = new Set([
+  'formation_domain',
+  'dependency_bundle',
+  'scalar_field_locus',
+]);
+
+// ============================================================================
+// Deterministic Helpers
+// ============================================================================
+
+function cmpAscii(a, b) {
+  const sa = String(a ?? '');
+  const sb = String(b ?? '');
+  return sa < sb ? -1 : (sa > sb ? 1 : 0);
+}
+
+function fnv1a32(str) {
+  let h = 2166136261;
+  const s = String(str ?? '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function hashUnit(str) {
+  return fnv1a32(str) / 4294967295;
+}
+
+export function stripCanonicalPrefix(id) {
+  const s = String(id || '').trim();
+  const marker = '::codebase_component::';
+  const idx = s.indexOf(marker);
+  return idx >= 0 ? s.slice(idx + marker.length) : s;
+}
+
+function slugify(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40) || 'group';
+}
+
+function makeEdgeKey(from, to, edgeKind = 'import') {
+  return `${from}->${to}:${edgeKind || 'import'}`;
+}
+
+// ============================================================================
+// 2. Universal SemanticRegistry & Strict Conformance Audit
+// ============================================================================
+
+export class SemanticRegistry {
+  constructor() {
+    this._byPickId = new Map();
+    this._byPrimitiveId = new Map();
+    this._byKind = new Map();
+    this._byPane = new Map();
+    this._renderedPickIds = new Set();
+    this._nextPickId = 1;
+    this._schemaViolations = [];
+  }
+
+  clear() {
+    this._byPickId.clear();
+    this._byPrimitiveId.clear();
+    this._byKind.clear();
+    this._byPane.clear();
+    this._renderedPickIds.clear();
+    this._nextPickId = 1;
+    this._schemaViolations = [];
+  }
+
+  clearPane(paneId) {
+    const pKey = String(paneId || '');
+    const ids = this._byPane.get(pKey);
+    if (!ids) return;
+    for (const pickId of ids) {
+      const rec = this._byPickId.get(pickId);
+      if (!rec) continue;
+      this._byPickId.delete(pickId);
+      this._byPrimitiveId.delete(rec.primitive_id);
+      this._renderedPickIds.delete(pickId);
+      const bucket = this._byKind.get(rec.primitive_kind);
+      if (bucket) {
+        const idx = bucket.indexOf(rec);
+        if (idx >= 0) bucket.splice(idx, 1);
+      }
+    }
+    this._byPane.delete(pKey);
+  }
+
+  register(record) {
+    if (!record || typeof record !== 'object') {
+      throw new Error('SemanticRegistry.register requires a record object');
+    }
+    const missing = [];
+    if (typeof record.primitive_id !== 'string' || !record.primitive_id.trim()) {
+      missing.push('primitive_id');
+    }
+    if (!PRIMITIVE_KIND_SET.has(record.primitive_kind)) {
+      missing.push(`primitive_kind(${String(record.primitive_kind)})`);
+    }
+    if (typeof record.title !== 'string' || !record.title.trim()) {
+      missing.push('title');
+    }
+    if (
+      !Array.isArray(record.subject_refs) ||
+      record.subject_refs.length === 0 ||
+      record.subject_refs.some((s) => typeof s !== 'string' || !s.trim())
+    ) {
+      missing.push('subject_refs[]');
+    }
+    if (
+      !record.revision_clock ||
+      typeof record.revision_clock !== 'object' ||
+      typeof record.revision_clock.source_rev !== 'string' ||
+      !record.revision_clock.source_rev.trim()
+    ) {
+      missing.push('revision_clock.source_rev');
+    }
+    if (
+      !record.derivation ||
+      typeof record.derivation !== 'object' ||
+      typeof record.derivation.formula_or_method !== 'string' ||
+      !record.derivation.formula_or_method.trim()
+    ) {
+      missing.push('derivation.formula_or_method');
+    }
+    if (typeof record.epistemic_class !== 'string' || !record.epistemic_class.trim()) {
+      missing.push('epistemic_class');
+    }
+    if (typeof record.coverage_and_limits !== 'string' || !record.coverage_and_limits.trim()) {
+      missing.push('coverage_and_limits');
+    }
+    if (
+      !Array.isArray(record.summary_facts) ||
+      record.summary_facts.length === 0 ||
+      record.summary_facts.some((f) => typeof f !== 'string' || !f.trim())
+    ) {
+      missing.push('summary_facts[]');
+    }
+    if (typeof record.representation !== 'string' || !record.representation.trim()) {
+      missing.push('representation');
+    }
+    if (typeof record.pane_id !== 'string' || !record.pane_id.trim()) {
+      missing.push('pane_id');
+    }
+
+    if (missing.length > 0) {
+      this._schemaViolations.push({
+        primitive_id: record.primitive_id || 'unknown',
+        missing,
+      });
+      throw new Error(
+        `SemanticRegistry schema violation for ${record.primitive_id || 'unknown'}: missing ${missing.join(', ')}`,
+      );
+    }
+
+    if (this._byPrimitiveId.has(record.primitive_id)) {
+      return this._byPrimitiveId.get(record.primitive_id).pickId;
+    }
+
+    const pickId = this._nextPickId++;
+    if (pickId > 0xffffff) {
+      throw new Error('SemanticRegistry exceeded 24-bit pickId address space');
+    }
+
+    const normalized = Object.freeze({
+      pickId,
+      primitive_id: record.primitive_id.trim(),
+      primitive_kind: record.primitive_kind,
+      title: record.title.trim(),
+      subtitle: typeof record.subtitle === 'string' ? record.subtitle : '',
+      subject_refs: Object.freeze(record.subject_refs.map((s) => s.trim())),
+      revision_clock: Object.freeze({
+        source_rev: record.revision_clock.source_rev.trim(),
+        governance_rev: record.revision_clock.governance_rev ?? null,
+        source_clock: record.revision_clock.source_clock ?? null,
+        governance_clock: record.revision_clock.governance_clock ?? null,
+      }),
+      derivation: Object.freeze({
+        formula_or_method: record.derivation.formula_or_method.trim(),
+        parameters: record.derivation.parameters ?? {},
+        is_computed_representation: Boolean(record.derivation.is_computed_representation),
+      }),
+      epistemic_class: record.epistemic_class.trim(),
+      coverage_and_limits: record.coverage_and_limits.trim(),
+      summary_facts: Object.freeze(record.summary_facts.map((f) => f.trim())),
+      representation: record.representation.trim(),
+      pane_id: record.pane_id.trim(),
+      drilldown_available: record.drilldown_available ?? {},
+      metadata: record.metadata ?? {},
+    });
+
+    this._byPickId.set(pickId, normalized);
+    this._byPrimitiveId.set(normalized.primitive_id, normalized);
+
+    if (!this._byKind.has(normalized.primitive_kind)) {
+      this._byKind.set(normalized.primitive_kind, []);
+    }
+    this._byKind.get(normalized.primitive_kind).push(normalized);
+
+    if (!this._byPane.has(normalized.pane_id)) {
+      this._byPane.set(normalized.pane_id, new Set());
+    }
+    this._byPane.get(normalized.pane_id).add(pickId);
+
+    return pickId;
+  }
+
+  resolve(pickId) {
+    const id = Number(pickId);
+    if (!Number.isInteger(id) || id <= 0) return null;
+    return this._byPickId.get(id) || null;
+  }
+
+  resolveById(primitiveId) {
+    if (typeof primitiveId !== 'string') return null;
+    return this._byPrimitiveId.get(primitiveId) || null;
+  }
+
+  resolveBySubject(kind, subjectId, preferredPaneId = null) {
+    const target = String(subjectId || '').trim();
+    if (!target) return null;
+    const all = kind && PRIMITIVE_KIND_SET.has(kind) ? this.listByKind(kind) : this.listAll();
+    let fallback = null;
+    for (const rec of all) {
+      const match =
+        rec.primitive_id === target ||
+        rec.metadata?.shortId === target ||
+        rec.metadata?.componentId === target ||
+        rec.metadata?.edgeKey === target ||
+        rec.metadata?.epochId === target ||
+        rec.metadata?.communityId === target ||
+        rec.metadata?.filePath === target ||
+        rec.subject_refs.some((ref) => ref === target || ref.endsWith(`:${target}`));
+      if (match) {
+        if (!preferredPaneId || rec.pane_id === preferredPaneId) return rec;
+        if (!fallback) fallback = rec;
+      }
+    }
+    return fallback;
+  }
+
+  listByKind(kind) {
+    return [...(this._byKind.get(kind) || [])];
+  }
+
+  listByPane(paneId) {
+    const ids = this._byPane.get(String(paneId || ''));
+    if (!ids) return [];
+    const out = [];
+    for (const pickId of ids) {
+      const rec = this._byPickId.get(pickId);
+      if (rec) out.push(rec);
+    }
+    return out;
+  }
+
+  listAll() {
+    return Array.from(this._byPickId.values());
+  }
+
+  markRendered(pickId) {
+    const id = Number(pickId);
+    if (Number.isInteger(id) && id > 0) {
+      this._renderedPickIds.add(id);
+    }
+  }
+
+  resetRenderedSet() {
+    this._renderedPickIds.clear();
+  }
+
+  runConformanceAudit() {
+    const all = this.listAll();
+    const kindsSummary = {};
+    for (const k of PRIMITIVE_KINDS) kindsSummary[k] = 0;
+    const representationsSummary = {};
+    for (const r of REPRESENTATIONS) representationsSummary[r.id] = 0;
+
+    let addressable = 0;
+    let unaddressable = 0;
+    let unsupportedAttributions = 0;
+    const issues = [];
+
+    for (const rec of all) {
+      kindsSummary[rec.primitive_kind] = (kindsSummary[rec.primitive_kind] || 0) + 1;
+      representationsSummary[rec.representation] = (representationsSummary[rec.representation] || 0) + 1;
+
+      if (Number.isInteger(rec.pickId) && rec.pickId >= 1 && this._byPickId.get(rec.pickId) === rec) {
+        addressable++;
+      } else {
+        unaddressable++;
+        issues.push(`unaddressable:${rec.primitive_id}`);
+      }
+
+      // Strict anti-misattribution 1: unlinked_observed never carries task: ref
+      if (rec.epistemic_class === 'unlinked_observed') {
+        const hasTaskRef = rec.subject_refs.some((s) => /^task:/i.test(s));
+        if (hasTaskRef || rec.metadata?.attributed_task) {
+          unsupportedAttributions++;
+          issues.push(`unlinked_attributed_to_task:${rec.primitive_id}`);
+        }
+      }
+
+      // Strict anti-misattribution 2: pre_window_baseline never attributed to agent
+      if (rec.epistemic_class === 'pre_window_baseline') {
+        const hasAgentRef = rec.subject_refs.some((s) => /^agent:/i.test(s));
+        if (hasAgentRef || rec.metadata?.attributed_agent) {
+          unsupportedAttributions++;
+          issues.push(`baseline_attributed_to_agent:${rec.primitive_id}`);
+        }
+      }
+
+      // Strict anti-misattribution 3: computed surfaces/fields/bundles must declare is_computed_representation: true
+      if (COMPUTED_ONLY_KINDS.has(rec.primitive_kind) && !rec.derivation.is_computed_representation) {
+        unsupportedAttributions++;
+        issues.push(`computed_primitive_missing_flag:${rec.primitive_id}`);
+      }
+
+      // Strict anti-misattribution 4: hypothetical cuts never claim verified_current or repo mutation
+      if (rec.primitive_kind === 'hypothetical_cut') {
+        if (rec.metadata?.mutates_repository === true || rec.epistemic_class === 'verified_current') {
+          unsupportedAttributions++;
+          issues.push(`hypothetical_cut_invalid_claim:${rec.primitive_id}`);
+        }
+      }
+    }
+
+    for (const rId of this._renderedPickIds) {
+      if (!this._byPickId.has(rId)) {
+        unaddressable++;
+        issues.push(`dangling_rendered_pick_id:${rId}`);
+      }
+    }
+
+    const passed =
+      all.length > 0 &&
+      unaddressable === 0 &&
+      unsupportedAttributions === 0 &&
+      this._schemaViolations.length === 0;
+
+    return {
+      schema_version: 'darkmatter.workspace.conformance.v1',
+      total_primitives: all.length,
+      addressable_primitives: addressable,
+      unaddressable_primitives: unaddressable,
+      unsupported_attributions: unsupportedAttributions,
+      schema_violations: this._schemaViolations.length,
+      rendered_semantic_pick_ids: this._renderedPickIds.size,
+      kinds_summary: kindsSummary,
+      representations_summary: representationsSummary,
+      issues,
+      passed,
+    };
+  }
+}
+
+// ============================================================================
+// 3. Exact Directed Graph Analysis (Iterative Tarjan SCC, SDP, Betti-1, Brandes)
+// ============================================================================
+
+export function computeIterativeTarjanSCCs(sortedIds, outAdj) {
+  let index = 0;
+  const indices = new Map();
+  const lowlink = new Map();
+  const onStack = new Set();
+  const stack = [];
+  const sccs = [];
+
+  for (const root of sortedIds) {
+    if (indices.has(root)) continue;
+    const callStack = [{ v: root, edgeIdx: 0 }];
+    indices.set(root, index);
+    lowlink.set(root, index);
+    index++;
+    stack.push(root);
+    onStack.add(root);
+
+    while (callStack.length > 0) {
+      const frame = callStack[callStack.length - 1];
+      const v = frame.v;
+      const neighbors = outAdj.get(v) || [];
+      if (frame.edgeIdx < neighbors.length) {
+        const w = neighbors[frame.edgeIdx++];
+        if (!indices.has(w)) {
+          indices.set(w, index);
+          lowlink.set(w, index);
+          index++;
+          stack.push(w);
+          onStack.add(w);
+          callStack.push({ v: w, edgeIdx: 0 });
+        } else if (onStack.has(w)) {
+          lowlink.set(v, Math.min(lowlink.get(v), indices.get(w)));
+        }
+      } else {
+        callStack.pop();
+        if (callStack.length > 0) {
+          const parent = callStack[callStack.length - 1].v;
+          lowlink.set(parent, Math.min(lowlink.get(parent), lowlink.get(v)));
+        }
+        if (lowlink.get(v) === indices.get(v)) {
+          const comp = [];
+          while (true) {
+            const w = stack.pop();
+            onStack.delete(w);
+            comp.push(w);
+            if (w === v) break;
+          }
+          comp.sort(cmpAscii);
+          const hasSelfLoop = comp.length === 1 && (outAdj.get(comp[0]) || []).includes(comp[0]);
+          if (comp.length >= 2 || hasSelfLoop) {
+            sccs.push({
+              id: `scc:${comp[0]}`,
+              members: comp,
+            });
+          }
+        }
+      }
+    }
+  }
+  sccs.sort((a, b) => (b.members.length - a.members.length) || cmpAscii(a.id, b.id));
+  return sccs;
+}
+
+function computeGraphTopologyStats(componentIds, directedEdges) {
+  const sortedIds = [...new Set(componentIds)].sort(cmpAscii);
+  const idSet = new Set(sortedIds);
+  const outSet = new Map(sortedIds.map((id) => [id, new Set()]));
+  const inSet = new Map(sortedIds.map((id) => [id, new Set()]));
+  const undirSet = new Map(sortedIds.map((id) => [id, new Set()]));
+  const keptEdges = [];
+
+  for (const e of directedEdges) {
+    if (!idSet.has(e.from) || !idSet.has(e.to)) continue;
+    keptEdges.push(e);
+    if (e.from !== e.to) {
+      outSet.get(e.from).add(e.to);
+      inSet.get(e.to).add(e.from);
+      undirSet.get(e.from).add(e.to);
+      undirSet.get(e.to).add(e.from);
+    } else {
+      outSet.get(e.from).add(e.to);
+      inSet.get(e.to).add(e.from);
+    }
+  }
+
+  const outAdj = new Map(sortedIds.map((id) => [id, [...outSet.get(id)].sort(cmpAscii)]));
+  const inAdj = new Map(sortedIds.map((id) => [id, [...inSet.get(id)].sort(cmpAscii)]));
+  const sccs = computeIterativeTarjanSCCs(sortedIds, outAdj);
+
+  // Connected components (beta_0) on undirected projection
+  let beta0 = 0;
+  const visited = new Set();
+  for (const id of sortedIds) {
+    if (visited.has(id)) continue;
+    beta0++;
+    const q = [id];
+    visited.add(id);
+    while (q.length > 0) {
+      const cur = q.shift();
+      for (const nb of undirSet.get(cur) || []) {
+        if (!visited.has(nb)) {
+          visited.add(nb);
+          q.push(nb);
+        }
+      }
+    }
+  }
+
+  let eDir = 0;
+  let undirDouble = 0;
+  for (const id of sortedIds) {
+    eDir += outSet.get(id).size;
+    undirDouble += undirSet.get(id).size;
+  }
+  const eUndir = Math.floor(undirDouble / 2);
+  const beta1 = Math.max(0, eUndir - sortedIds.length + beta0);
+
+  // Martin instability & SDP violations
+  const instability = new Map();
+  for (const id of sortedIds) {
+    const ca = inSet.get(id).size;
+    const ce = outSet.get(id).size;
+    instability.set(id, ca + ce > 0 ? ce / (ca + ce) : null);
+  }
+
+  const sdpViolations = [];
+  const seenSdp = new Set();
+  for (const e of keptEdges) {
+    if (e.from === e.to) continue;
+    const pairKey = `${e.from}->${e.to}`;
+    if (seenSdp.has(pairKey)) continue;
+    const iFrom = instability.get(e.from);
+    const iTo = instability.get(e.to);
+    if (iFrom !== null && iTo !== null && iTo - iFrom > 1e-6) {
+      seenSdp.add(pairKey);
+      sdpViolations.push({
+        from: e.from,
+        to: e.to,
+        edge_kind: e.edgeKind || e.edge_kind || 'import',
+        i_from: Number(iFrom.toFixed(6)),
+        i_to: Number(iTo.toFixed(6)),
+        delta_i: Number((iTo - iFrom).toFixed(6)),
+      });
+    }
+  }
+
+  // Directed Brandes betweenness centrality (normalized)
+  const cbDir = new Map(sortedIds.map((id) => [id, 0]));
+  for (const s of sortedIds) {
+    const stack = [];
+    const pred = new Map(sortedIds.map((id) => [id, []]));
+    const sigma = new Map(sortedIds.map((id) => [id, 0]));
+    const dist = new Map(sortedIds.map((id) => [id, -1]));
+    sigma.set(s, 1);
+    dist.set(s, 0);
+    const queue = [s];
+    let head = 0;
+    while (head < queue.length) {
+      const v = queue[head++];
+      stack.push(v);
+      const dv = dist.get(v);
+      for (const w of outAdj.get(v) || []) {
+        if (dist.get(w) < 0) {
+          queue.push(w);
+          dist.set(w, dv + 1);
+        }
+        if (dist.get(w) === dv + 1) {
+          sigma.set(w, sigma.get(w) + sigma.get(v));
+          pred.get(w).push(v);
+        }
+      }
+    }
+    const delta = new Map(sortedIds.map((id) => [id, 0]));
+    while (stack.length > 0) {
+      const w = stack.pop();
+      const sw = sigma.get(w) || 1;
+      for (const v of pred.get(w)) {
+        delta.set(v, delta.get(v) + (sigma.get(v) / sw) * (1 + delta.get(w)));
+      }
+      if (w !== s) cbDir.set(w, cbDir.get(w) + delta.get(w));
+    }
+  }
+  const n = sortedIds.length;
+  const norm = n > 2 ? (n - 1) * (n - 2) : 1;
+  for (const id of sortedIds) {
+    cbDir.set(id, Number((cbDir.get(id) / norm).toFixed(6)));
+  }
+
+  const sccNodeSet = new Set();
+  for (const s of sccs) for (const m of s.members) sccNodeSet.add(m);
+
+  return {
+    v: n,
+    e_dir: eDir,
+    e_undir: eUndir,
+    beta_0: beta0,
+    beta_1: beta1,
+    sccs,
+    scc_count: sccs.length,
+    scc_nodes: sccNodeSet.size,
+    sdp_violations: sdpViolations,
+    sdp_count: sdpViolations.length,
+    instability,
+    cbDir,
+    outAdj,
+    inAdj,
+  };
+}
+
+// ============================================================================
+// 4. Community Formation Partitioning (4-8 Clean Architectural Formations)
+// ============================================================================
+
+function deriveFormationBucket(comp) {
+  const p = String(comp.path || comp.shortId || '');
+  const layer = String(comp.layer || '').toLowerCase();
+  if (p.startsWith('.decapod')) return { key: 'gov_specs', label: 'Governance & Specs', layer: 'governance' };
+  if (p.startsWith('.github') || p.startsWith('scripts') || p === 'repo/root' || p.startsWith('ci')) {
+    return { key: 'delivery_root', label: 'Delivery & Root', layer: 'tooling' };
+  }
+  if (p.startsWith('docs')) return { key: 'documentation', label: 'Documentation', layer: 'docs' };
+  if (p.startsWith('tests') || p.startsWith('examples') || p.startsWith('benches')) {
+    return { key: 'verification_examples', label: 'Tests & Examples', layer: 'test' };
+  }
+  const parts = p.split('/').filter(Boolean);
+  if (parts.length >= 2) {
+    if (parts[0] === 'src') {
+      return { key: `src_${parts[1]}`, label: `src/${parts[1]}`, layer: layer || 'core' };
+    }
+    return { key: `${parts[0]}_${parts[1]}`, label: `${parts[0]}/${parts[1]}`, layer: layer || 'core' };
+  }
+  return { key: layer || parts[0] || 'core', label: parts[0] || layer || 'Core Architecture', layer: layer || 'core' };
+}
+
+function formatSegmentTitle(seg) {
+  return String(seg || '')
+    .split(/[_-]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+function labelFormationMembers(memberIds, compById, usedLabels = new Set()) {
+  const members = memberIds.map((id) => compById.get(id)).filter(Boolean);
+  if (members.length === 0) return 'Formation';
+
+  const pickUnused = (candidates) => {
+    for (const raw of candidates) {
+      const c = String(raw || '').trim();
+      if (c && !usedLabels.has(c)) return c;
+    }
+    return null;
+  };
+
+  if (members.every((m) => m.shortId.startsWith('.decapod'))) {
+    const pick = pickUnused(['Governance & Specs', 'Decapod Control']);
+    if (pick) return pick;
+  }
+  if (members.every((m) => m.shortId.startsWith('docs'))) {
+    const pick = pickUnused(['Documentation', 'Architecture Docs']);
+    if (pick) return pick;
+  }
+  if (
+    members.every(
+      (m) => m.shortId.startsWith('tests') || m.shortId.startsWith('examples') || m.shortId.startsWith('benches'),
+    )
+  ) {
+    const pick = pickUnused(['Tests & Examples', 'Verification Suite']);
+    if (pick) return pick;
+  }
+
+  // Sort members by topological prominence (degree + bytes)
+  const sorted = [...members].sort(
+    (a, b) => (b.totalDegree - a.totalDegree) || (b.sourceBytes - a.sourceBytes) || cmpAscii(a.shortId, b.shortId),
+  );
+  const hub = sorted[0];
+  const second = sorted[1];
+
+  const candidates = [];
+
+  // Check dominant 3-segment or 2-segment path prefix
+  for (const depth of [3, 2]) {
+    const prefixCounts = new Map();
+    for (const m of members) {
+      const parts = m.shortId.split('/').filter(Boolean);
+      if (parts.length >= depth) {
+        const pref = parts.slice(0, depth).join('/');
+        prefixCounts.set(pref, (prefixCounts.get(pref) || 0) + 1);
+      }
+    }
+    const top = [...prefixCounts.entries()].sort((a, b) => (b[1] - a[1]) || cmpAscii(a[0], b[0]))[0];
+    if (top && top[1] >= Math.max(2, Math.ceil(members.length * 0.5))) {
+      candidates.push(top[0].startsWith('.decapod') ? 'Governance & Specs' : top[0]);
+    }
+  }
+
+  // Hub-grounded architectural names (never "Core Core")
+  if (hub) {
+    const parts = hub.shortId.split('/').filter(Boolean);
+    const tail = parts[parts.length - 1] || hub.shortId;
+    const titleTail = formatSegmentTitle(tail);
+    if (members.length === 1) {
+      candidates.push(hub.name && hub.name !== hub.shortId ? hub.name : hub.shortId);
+      candidates.push(hub.shortId);
+    } else {
+      if (parts[0] === 'src' && parts.length >= 2) {
+        const sub = parts.slice(1).join('/');
+        const segTitle = formatSegmentTitle(parts[parts.length - 1]);
+        candidates.push(segTitle.toLowerCase() === 'core' ? 'Core Runtime' : `${segTitle} Subsystem`);
+        candidates.push(`src/${sub}`);
+      }
+      if (hub.name && hub.name !== hub.shortId) {
+        candidates.push(hub.name);
+      }
+      candidates.push(titleTail);
+      if (second) {
+        const sParts = second.shortId.split('/').filter(Boolean);
+        const sTail = formatSegmentTitle(sParts[sParts.length - 1] || second.shortId);
+        if (sTail && sTail !== titleTail) {
+          candidates.push(`${titleTail} & ${sTail}`);
+        }
+      }
+      candidates.push(hub.shortId);
+    }
+  }
+
+  const chosen = pickUnused(candidates);
+  if (chosen) return chosen;
+
+  const base = candidates[0] || hub?.shortId || 'Formation';
+  let suffix = 2;
+  while (usedLabels.has(`${base} (${suffix})`)) suffix++;
+  return `${base} (${suffix})`;
+}
+
+function buildArchitecturalFormations(components, edges, rawCorpus) {
+  const compById = new Map(components.map((c) => [c.shortId, c]));
+  const allIds = components.map((c) => c.shortId).sort(cmpAscii);
+  if (allIds.length === 0) return [];
+
+  // Build undirected edge weight lookup for affinity merging
+  const pairWeight = new Map();
+  for (const e of edges) {
+    if (e.from === e.to) continue;
+    const k1 = `${e.from}|${e.to}`;
+    const k2 = `${e.to}|${e.from}`;
+    pairWeight.set(k1, (pairWeight.get(k1) || 0) + e.weight);
+    pairWeight.set(k2, (pairWeight.get(k2) || 0) + e.weight);
+  }
+
+  const cg = rawCorpus?.metrics?.code_graph || {};
+  const rawComms =
+    (Array.isArray(cg.modularity?.communities) && cg.modularity.communities.length > 0
+      ? cg.modularity.communities
+      : null) ||
+    (Array.isArray(cg.opt_communities) && cg.opt_communities.length > 0 ? cg.opt_communities : null);
+
+  let clusters = [];
+  const assigned = new Set();
+
+  if (rawComms) {
+    // Seed with multi-member modularity communities
+    for (const rawC of rawComms) {
+      const list = Array.isArray(rawC) ? rawC : Array.isArray(rawC?.members) ? rawC.members : [];
+      const clean = list
+        .map((id) => stripCanonicalPrefix(id))
+        .filter((id) => compById.has(id) && !assigned.has(id));
+      if (clean.length >= 2) {
+        for (const id of clean) assigned.add(id);
+        clusters.push(clean);
+      }
+    }
+  }
+
+  // Group remaining (or all if no rawComms) by architectural path/layer bucket
+  const buckets = new Map();
+  for (const id of allIds) {
+    if (assigned.has(id)) continue;
+    const b = deriveFormationBucket(compById.get(id));
+    if (!buckets.has(b.key)) buckets.set(b.key, []);
+    buckets.get(b.key).push(id);
+    assigned.add(id);
+  }
+  for (const [, list] of [...buckets.entries()].sort((a, b) => cmpAscii(a[0], b[0]))) {
+    clusters.push(list);
+  }
+
+  const targetMax = Math.min(8, Math.max(4, allIds.length));
+  const targetMin = Math.min(4, allIds.length);
+
+  // Split oversized cluster if below targetMin
+  while (clusters.length < targetMin) {
+    clusters.sort((a, b) => b.length - a.length || cmpAscii(a[0], b[0]));
+    const biggest = clusters[0];
+    if (!biggest || biggest.length < 2) break;
+    // Try splitting by bucket first, else bisect deterministically
+    const subBuckets = new Map();
+    for (const id of biggest) {
+      const b = deriveFormationBucket(compById.get(id));
+      if (!subBuckets.has(b.key)) subBuckets.set(b.key, []);
+      subBuckets.get(b.key).push(id);
+    }
+    if (subBuckets.size >= 2) {
+      clusters.shift();
+      const parts = [...subBuckets.values()].sort((a, b) => b.length - a.length || cmpAscii(a[0], b[0]));
+      clusters.push(parts[0]);
+      clusters.push(parts.slice(1).flat());
+    } else {
+      const mid = Math.ceil(biggest.length / 2);
+      clusters.shift();
+      clusters.push(biggest.slice(0, mid));
+      clusters.push(biggest.slice(mid));
+    }
+  }
+
+  // Coalesce smallest clusters into highest-affinity partner until <= targetMax
+  const clusterAffinity = (a, b) => {
+    let score = 0;
+    for (const u of a) {
+      for (const v of b) {
+        score += pairWeight.get(`${u}|${v}`) || 0;
+      }
+    }
+    // Secondary layer/prefix affinity so disconnected modules merge semantically
+    const la = compById.get(a[0])?.layer || '';
+    const lb = compById.get(b[0])?.layer || '';
+    if (la && la === lb) score += 0.35;
+    const pa = (a[0] || '').split('/')[0];
+    const pb = (b[0] || '').split('/')[0];
+    if (pa && pa === pb) score += 0.2;
+    // Slight preference to merge into smaller clusters to keep balanced silhouettes
+    score -= b.length * 0.015;
+    return score;
+  };
+
+  while (clusters.length > targetMax) {
+    clusters.sort((a, b) => a.length - b.length || cmpAscii(a[0], b[0]));
+    const smallest = clusters.shift();
+    let bestIdx = 0;
+    let bestScore = -Infinity;
+    for (let i = 0; i < clusters.length; i++) {
+      const sc = clusterAffinity(smallest, clusters[i]);
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestIdx = i;
+      }
+    }
+    clusters[bestIdx] = [...clusters[bestIdx], ...smallest];
+  }
+
+  // Deterministic ordering by size desc, then first member ASCII
+  clusters = clusters
+    .map((c) => [...new Set(c)].sort(cmpAscii))
+    .filter((c) => c.length > 0)
+    .sort((a, b) => b.length - a.length || cmpAscii(a[0], b[0]));
+
+  const usedLabels = new Set();
+  return clusters.map((memberIds, idx) => {
+    const label = labelFormationMembers(memberIds, compById, usedLabels);
+    usedLabels.add(label);
+
+    const layerCounts = new Map();
+    let totalFiles = 0;
+    let totalBytes = 0;
+    let governedCount = 0;
+    let sccMembers = 0;
+    for (const id of memberIds) {
+      const c = compById.get(id);
+      if (!c) continue;
+      layerCounts.set(c.layer, (layerCounts.get(c.layer) || 0) + 1);
+      totalFiles += c.fileCount;
+      totalBytes += c.sourceBytes;
+      if (c.isGoverned) governedCount++;
+      if (c.inScc) sccMembers++;
+    }
+    const dominantLayer =
+      [...layerCounts.entries()].sort((a, b) => (b[1] - a[1]) || cmpAscii(a[0], b[0]))[0]?.[0] || 'core';
+
+    return {
+      id: `form_${idx}_${slugify(label)}`,
+      index: idx,
+      label,
+      layer: dominantLayer,
+      colorIndex: idx % 8,
+      componentIds: memberIds,
+      memberCount: memberIds.length,
+      totalFiles,
+      totalBytes,
+      governedCount,
+      sccMemberCount: sccMembers,
+      centroid: [0, 0, 0],
+      radius: 2.0,
+      hull2D: [],
+    };
+  });
+}
+
+// ============================================================================
+// 5. Convex Hull (2D XZ) & Community-Aware Separated 3D Layout
+// ============================================================================
+
+function computePaddedHull2D(points, pad = 1.15) {
+  if (!points || points.length === 0) return [];
+  if (points.length === 1) {
+    const [cx, cz] = points[0];
+    const ring = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ring.push([Number((cx + Math.cos(a) * pad).toFixed(4)), Number((cz + Math.sin(a) * pad).toFixed(4))]);
+    }
+    return ring;
+  }
+  // Andrew's monotone chain convex hull
+  const pts = [...points].sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [];
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  lower.pop();
+  upper.pop();
+  let hull = [...lower, ...upper];
+  if (hull.length < 3) {
+    // Collinear or 2-point capsule
+    const [a, b] = [pts[0], pts[pts.length - 1]];
+    const cx = (a[0] + b[0]) * 0.5;
+    const cz = (a[1] + b[1]) * 0.5;
+    const dx = b[0] - a[0];
+    const dz = b[1] - a[1];
+    const len = Math.hypot(dx, dz) || 1;
+    const nx = (-dz / len) * pad;
+    const nz = (dx / len) * pad;
+    const tx = (dx / len) * pad;
+    const tz = (dz / len) * pad;
+    return [
+      [Number((a[0] - tx + nx).toFixed(4)), Number((a[1] - tz + nz).toFixed(4))],
+      [Number((b[0] + tx + nx).toFixed(4)), Number((b[1] + tz + nz).toFixed(4))],
+      [Number((b[0] + tx - nx).toFixed(4)), Number((b[1] + tz - nz).toFixed(4))],
+      [Number((a[0] - tx - nx).toFixed(4)), Number((a[1] - tz - nz).toFixed(4))],
+    ];
+  }
+  // Expand radially around hull centroid by pad
+  let cx = 0;
+  let cz = 0;
+  for (const p of hull) {
+    cx += p[0];
+    cz += p[1];
+  }
+  cx /= hull.length;
+  cz /= hull.length;
+  return hull.map(([x, z]) => {
+    const dx = x - cx;
+    const dz = z - cz;
+    const d = Math.hypot(dx, dz) || 1;
+    return [Number((x + (dx / d) * pad).toFixed(4)), Number((z + (dz / d) * pad).toFixed(4))];
+  });
+}
+
+function layoutGraph3D({
+  sortedIds,
+  edges,
+  communityByComp,
+  radiusByComp,
+  seedKey,
+  spreadScale = 1.0,
+  yScale = 3.8,
+  minNodeGap = 1.75,
+}) {
+  const n = sortedIds.length;
+  const positions = new Map();
+  const rawSpectral = new Map();
+  const potentials = new Map();
+  if (n === 0) {
+    return {
+      positions,
+      rawSpectral,
+      potentials,
+      sccs: [],
+      condensationLayers: 1,
+      communityGeometry: new Map(),
+      bounds: { min: [0, 0, 0], max: [0, 0, 0], center: [0, 0, 0], radius: 1 },
+    };
+  }
+
+  const idSet = new Set(sortedIds);
+  const weightedAdj = new Map(sortedIds.map((id) => [id, []]));
+  const outSet = new Map(sortedIds.map((id) => [id, new Set()]));
+  const inSet = new Map(sortedIds.map((id) => [id, new Set()]));
+
+  for (const e of edges) {
+    if (!idSet.has(e.from) || !idSet.has(e.to) || e.from === e.to) continue;
+    const w = Math.max(0.25, Number(e.weight || 1));
+    weightedAdj.get(e.from).push({ to: e.to, w });
+    weightedAdj.get(e.to).push({ to: e.from, w });
+    outSet.get(e.from).add(e.to);
+    inSet.get(e.to).add(e.from);
+  }
+  const outAdj = new Map(sortedIds.map((id) => [id, [...outSet.get(id)].sort(cmpAscii)]));
+  const inAdj = new Map(sortedIds.map((id) => [id, [...inSet.get(id)].sort(cmpAscii)]));
+
+  const sccs = computeIterativeTarjanSCCs(sortedIds, outAdj);
+  const spectral = computeNormalizedLaplacianSpectral3D(sortedIds, weightedAdj, seedKey);
+  const dagResult = computeCondensationDAGPotential(sortedIds, outAdj, inAdj, sccs);
+
+  for (const id of sortedIds) {
+    const sp = spectral.get(id) || [0, 0, 0];
+    rawSpectral.set(id, sp);
+    potentials.set(id, dagResult.potentials.get(id) ?? 0);
+  }
+
+  // Group nodes by community
+  const commMembers = new Map();
+  for (const id of sortedIds) {
+    const cid = communityByComp.get(id) || 'form_0';
+    if (!commMembers.has(cid)) commMembers.set(cid, []);
+    commMembers.get(cid).push(id);
+  }
+  const commIds = [...commMembers.keys()].sort(cmpAscii);
+
+  // Initial community anchors derived from member spectral centroids
+  const commAnchor = new Map();
+  const commTargetRadius = new Map();
+  const baseRingR = Math.max(4.5, Math.sqrt(n) * 1.45) * spreadScale;
+  commIds.forEach((cid, idx) => {
+    const members = commMembers.get(cid);
+    let sx = 0;
+    let sz = 0;
+    let nonZero = 0;
+    for (const id of members) {
+      const sp = rawSpectral.get(id) || [0, 0, 0];
+      if (Math.hypot(sp[0], sp[2]) > 1e-4) {
+        sx += sp[0];
+        sz += sp[2];
+        nonZero++;
+      }
+    }
+    const angle = (idx / Math.max(1, commIds.length)) * Math.PI * 2 + 0.35;
+    let ax;
+    let az;
+    if (nonZero > 0) {
+      sx /= nonZero;
+      sz /= nonZero;
+      const mag = Math.hypot(sx, sz) || 1;
+      ax = (sx / mag) * baseRingR * (0.65 + 0.35 * Math.min(1.5, mag));
+      az = (sz / mag) * baseRingR * (0.65 + 0.35 * Math.min(1.5, mag));
+    } else {
+      ax = Math.cos(angle) * baseRingR;
+      az = Math.sin(angle) * baseRingR;
+    }
+    const rFootprint = Math.max(1.8, Math.sqrt(members.length) * 1.38) * spreadScale;
+    commAnchor.set(cid, [ax, az]);
+    commTargetRadius.set(cid, rFootprint);
+  });
+
+  // Deterministic community anchor separation (zero inter-community overlap)
+  for (let iter = 0; iter < 48; iter++) {
+    for (let i = 0; i < commIds.length; i++) {
+      for (let j = i + 1; j < commIds.length; j++) {
+        const ci = commIds[i];
+        const cj = commIds[j];
+        const ai = commAnchor.get(ci);
+        const aj = commAnchor.get(cj);
+        let dx = aj[0] - ai[0];
+        let dz = aj[1] - ai[1];
+        let d = Math.hypot(dx, dz);
+        const minDist = commTargetRadius.get(ci) + commTargetRadius.get(cj) + 2.2 * spreadScale;
+        if (d < 1e-4) {
+          const ang = hashUnit(`${seedKey}:${ci}:${cj}`) * Math.PI * 2;
+          dx = Math.cos(ang);
+          dz = Math.sin(ang);
+          d = 1e-4;
+        }
+        if (d < minDist) {
+          const push = (minDist - d) * 0.42;
+          const nx = dx / d;
+          const nz = dz / d;
+          ai[0] -= nx * push;
+          ai[1] -= nz * push;
+          aj[0] += nx * push;
+          aj[1] += nz * push;
+        }
+      }
+    }
+  }
+
+  // Place each node inside its community using spectral offset + deterministic spiral fallback
+  const sccIndexMap = new Map();
+  for (const s of sccs) {
+    s.members.forEach((m, k) => sccIndexMap.set(m, { k, len: s.members.length }));
+  }
+
+  for (const cid of commIds) {
+    const members = commMembers.get(cid);
+    const [ax, az] = commAnchor.get(cid);
+    const localR = commTargetRadius.get(cid);
+
+    let msx = 0;
+    let msz = 0;
+    for (const id of members) {
+      const sp = rawSpectral.get(id) || [0, 0, 0];
+      msx += sp[0];
+      msz += sp[2];
+    }
+    msx /= Math.max(1, members.length);
+    msz /= Math.max(1, members.length);
+
+    members.forEach((id, idx) => {
+      const sp = rawSpectral.get(id) || [0, 0, 0];
+      let lx = (sp[0] - msx) * 2.4 * spreadScale;
+      let lz = (sp[2] - msz) * 2.4 * spreadScale;
+
+      // Golden-angle Vogel spiral perturbation guarantees zero coincident points
+      const goldenAngle = idx * 2.399963229728653;
+      const spiralR = members.length === 1 ? 0 : Math.sqrt((idx + 0.5) / members.length) * localR * 0.85;
+      if (Math.hypot(lx, lz) < 0.25) {
+        lx = Math.cos(goldenAngle) * spiralR;
+        lz = Math.sin(goldenAngle) * spiralR;
+      } else {
+        lx = lx * 0.6 + Math.cos(goldenAngle) * spiralR * 0.45;
+        lz = lz * 0.6 + Math.sin(goldenAngle) * spiralR * 0.45;
+      }
+
+      // Multi-node SCC members sit on an equipotential ring so cycles read crisply
+      const sccInfo = sccIndexMap.get(id);
+      if (sccInfo && sccInfo.len >= 2) {
+        const ringA = (sccInfo.k / sccInfo.len) * Math.PI * 2;
+        lx += Math.cos(ringA) * 0.55 * spreadScale;
+        lz += Math.sin(ringA) * 0.55 * spreadScale;
+      }
+
+      const phi = potentials.get(id) ?? 0;
+      const y = phi * yScale;
+      positions.set(id, [ax + lx, y, az + lz]);
+    });
+  }
+
+  // Bounded deterministic anti-overlap relaxation in XZ while preserving community cohesion & Y potential
+  for (let iter = 0; iter < 56; iter++) {
+    let moved = false;
+    for (let i = 0; i < n; i++) {
+      const idA = sortedIds[i];
+      const pA = positions.get(idA);
+      const rA = radiusByComp?.get(idA) ?? 0.65;
+      const cA = communityByComp.get(idA);
+      for (let j = i + 1; j < n; j++) {
+        const idB = sortedIds[j];
+        const pB = positions.get(idB);
+        const rB = radiusByComp?.get(idB) ?? 0.65;
+        const cB = communityByComp.get(idB);
+        let dx = pB[0] - pA[0];
+        let dz = pB[2] - pA[2];
+        let d = Math.hypot(dx, dz);
+        const desired = (rA + rB + minNodeGap * (cA === cB ? 0.72 : 1.15)) * spreadScale;
+        if (d < 1e-4) {
+          const ang = hashUnit(`${seedKey}:sep:${idA}:${idB}`) * Math.PI * 2;
+          dx = Math.cos(ang);
+          dz = Math.sin(ang);
+          d = 1e-4;
+        }
+        if (d < desired) {
+          const push = (desired - d) * 0.45;
+          const nx = dx / d;
+          const nz = dz / d;
+          pA[0] -= nx * push;
+          pA[2] -= nz * push;
+          pB[0] += nx * push;
+          pB[2] += nz * push;
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+
+  // Center XZ centroid at origin (0, _, 0)
+  let meanX = 0;
+  let meanZ = 0;
+  for (const p of positions.values()) {
+    meanX += p[0];
+    meanZ += p[2];
+  }
+  meanX /= n;
+  meanZ /= n;
+  for (const [id, p] of positions.entries()) {
+    positions.set(id, [
+      Number((p[0] - meanX).toFixed(4)),
+      Number(p[1].toFixed(4)),
+      Number((p[2] - meanZ).toFixed(4)),
+    ]);
+  }
+
+  // Compute community centroids, radii, hulls, and overall bounds
+  const communityGeometry = new Map();
+  for (const cid of commIds) {
+    const members = commMembers.get(cid);
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    const pts2D = [];
+    for (const id of members) {
+      const p = positions.get(id);
+      cx += p[0];
+      cy += p[1];
+      cz += p[2];
+      pts2D.push([p[0], p[2]]);
+    }
+    cx /= members.length;
+    cy /= members.length;
+    cz /= members.length;
+    let maxR = 1.4;
+    for (const id of members) {
+      const p = positions.get(id);
+      const rComp = radiusByComp?.get(id) ?? 0.65;
+      maxR = Math.max(maxR, Math.hypot(p[0] - cx, p[2] - cz) + rComp + 0.8);
+    }
+    communityGeometry.set(cid, {
+      componentIds: members,
+      centroid: [Number(cx.toFixed(4)), Number(cy.toFixed(4)), Number(cz.toFixed(4))],
+      radius: Number(maxR.toFixed(4)),
+      hull2D: computePaddedHull2D(pts2D, 1.25 * spreadScale),
+    });
+  }
+
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (const p of positions.values()) {
+    for (let k = 0; k < 3; k++) {
+      if (p[k] < min[k]) min[k] = p[k];
+      if (p[k] > max[k]) max[k] = p[k];
+    }
+  }
+  const center = [
+    Number(((min[0] + max[0]) * 0.5).toFixed(4)),
+    Number(((min[1] + max[1]) * 0.5).toFixed(4)),
+    Number(((min[2] + max[2]) * 0.5).toFixed(4)),
+  ];
+  const radius = Math.max(
+    2.5,
+    Number((Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) * 0.5).toFixed(4)),
+  );
+
+  return {
+    positions,
+    rawSpectral,
+    potentials,
+    sccs,
+    condensationLayers: dagResult.condensationLayers,
+    communityGeometry,
+    bounds: { min, max, center, radius },
+  };
+}
+
+// ============================================================================
+// 6. normalizeCorpus(rawCorpus), computeSliceLayout, computeTarjanOrder
+// ============================================================================
+
+export function normalizeCorpus(rawCorpus) {
+  if (!rawCorpus || typeof rawCorpus !== 'object') {
+    throw new Error('normalizeCorpus requires a valid corpus payload');
+  }
+  const repoKey = String(rawCorpus.repo_key || 'unknown');
+  const repoId = String(rawCorpus.repo_id || repoKey);
+  const repository = String(rawCorpus.repository || repoKey);
+  const headSha = String(rawCorpus.head_sha || 'unknown');
+  const headShort = String(rawCorpus.head_short || headSha.slice(0, 8));
+
+  const rawComponents = Array.isArray(rawCorpus.mesh?.components) ? rawCorpus.mesh.components : [];
+  const rawEdges = Array.isArray(rawCorpus.mesh?.edges) ? rawCorpus.mesh.edges : [];
+  const cg = rawCorpus.metrics?.code_graph || {};
+  const fourReality = rawCorpus.metrics?.four_reality || {};
+  const rawBindings = Array.isArray(rawCorpus.overlay?.bindings) ? rawCorpus.overlay.bindings : [];
+  const contributions = Array.isArray(rawCorpus.contributions) ? rawCorpus.contributions : [];
+  const fileDetails = rawCorpus.file_details || {};
+
+  // Index module metrics from metrics.code_graph.modules
+  const modMetricByShort = new Map();
+  for (const m of Array.isArray(cg.modules) ? cg.modules : []) {
+    const sid = stripCanonicalPrefix(m.id || m.canonical_id);
+    if (sid) modMetricByShort.set(sid, m);
+  }
+
+  // Index Four-Reality posture per component
+  const postureByShort = new Map();
+  for (const stateKey of ['verified_current', 'proven_stale', 'intended_unobserved', 'observed_unproven']) {
+    const bucket = fourReality[stateKey];
+    const ids = Array.isArray(bucket?.entity_ids) ? bucket.entity_ids : [];
+    for (const eid of ids) {
+      postureByShort.set(stripCanonicalPrefix(eid), stateKey);
+    }
+  }
+
+  // Index governance overlay bindings by shortId
+  const bindingByShort = new Map();
+  for (const b of rawBindings) {
+    const sid = stripCanonicalPrefix(b.component_id);
+    if (sid) bindingByShort.set(sid, b);
+  }
+
+  // Index recent-window contribution churn per component
+  const churnByShort = new Map();
+  for (const u of contributions) {
+    for (const rawCid of u.component_ids || []) {
+      const sid = stripCanonicalPrefix(rawCid);
+      const ex = churnByShort.get(sid) || {
+        count: 0,
+        checkpoints: 0,
+        unlinked: 0,
+        additions: 0,
+        deletions: 0,
+        lastRev: null,
+        lastClock: null,
+        contributionIds: [],
+      };
+      ex.count++;
+      if (u.checkpoint_count > 0) ex.checkpoints += u.checkpoint_count;
+      else ex.unlinked++;
+      ex.additions += Number(u.additions || 0);
+      ex.deletions += Number(u.deletions || 0);
+      ex.lastRev = u.source_short || u.source_rev;
+      ex.lastClock = u.source_clock;
+      ex.contributionIds.push(u.id);
+      churnByShort.set(sid, ex);
+    }
+  }
+
+  // Normalize components
+  const compById = new Map();
+  const components = [];
+  for (const raw of rawComponents) {
+    const shortId = stripCanonicalPrefix(raw.id || raw.canonical_id);
+    if (!shortId || compById.has(shortId)) continue;
+    const canonicalId = raw.canonical_id || `${repository}::codebase_component::${shortId}`;
+    const files = Array.isArray(raw.files) ? [...raw.files].sort(cmpAscii) : [];
+    const fileCount = files.length || Number(raw.file_count || 0);
+    const sourceBytes = Number(raw.source_bytes || 0);
+    const metric = modMetricByShort.get(shortId) || null;
+    const binding = bindingByShort.get(shortId) || null;
+    const churn = churnByShort.get(shortId) || null;
+    const posture = postureByShort.get(shortId) || 'observed_unproven';
+
+    const topSymbols = [];
+    for (const fp of files) {
+      const fd = fileDetails[fp];
+      if (fd && Array.isArray(fd.symbols)) {
+        for (const sym of fd.symbols.slice(0, 4)) {
+          if (topSymbols.length < 12) {
+            topSymbols.push({ ...sym, file: fp });
+          }
+        }
+      }
+    }
+
+    const comp = {
+      shortId,
+      canonicalId,
+      path: raw.path || shortId,
+      name: raw.name || shortId,
+      layer: raw.layer || 'core',
+      language: raw.language || 'unknown',
+      files,
+      fileCount,
+      sourceBytes,
+      radius: Number((0.46 + Math.min(0.72, Math.log10(Math.max(100, sourceBytes)) * 0.12)).toFixed(4)),
+      communityId: '',
+      communityIndex: 0,
+      ca: metric?.ca ?? 0,
+      ce: metric?.ce ?? 0,
+      instability: metric?.instability ?? null,
+      cb_dir: Number(metric?.cb_dir ?? 0),
+      cb_undir: Number(metric?.cb_undir ?? 0),
+      inScc: Boolean(metric?.in_scc),
+      sccId: null,
+      sccMembers: [],
+      inDegree: 0,
+      outDegree: 0,
+      totalDegree: 0,
+      inNeighbors: [],
+      outNeighbors: [],
+      fourRealityPosture: posture,
+      binding,
+      isGoverned: Boolean(binding),
+      linkedTasks: Array.isArray(binding?.linked_tasks) ? [...binding.linked_tasks] : [],
+      linkedSpecs: Array.isArray(binding?.linked_specs) ? [...binding.linked_specs] : [],
+      churnCount: churn?.count ?? 0,
+      churnCheckpoints: churn?.checkpoints ?? 0,
+      churnAdditions: churn?.additions ?? 0,
+      churnDeletions: churn?.deletions ?? 0,
+      lastTouchedRev: churn?.lastRev ?? null,
+      lastTouchedClock: churn?.lastClock ?? null,
+      contributionIds: churn?.contributionIds ?? [],
+      isBaseline: !churn || churn.count === 0,
+      topSymbols,
+      pos: [0, 0, 0],
+      rawSpectral: [0, 0, 0],
+      phi: 0,
+      dagLayer: 0,
+    };
+    compById.set(shortId, comp);
+    components.push(comp);
+  }
+  components.sort((a, b) => cmpAscii(a.shortId, b.shortId));
+
+  // Index SDP violations from metrics.code_graph.sdp_violations
+  const sdpByPair = new Map();
+  for (const v of Array.isArray(cg.sdp_violations) ? cg.sdp_violations : []) {
+    const f = stripCanonicalPrefix(v.from);
+    const t = stripCanonicalPrefix(v.to);
+    if (f && t) sdpByPair.set(`${f}->${t}`, v);
+  }
+
+  // Normalize edges
+  const edgeByKey = new Map();
+  const edges = [];
+  for (const raw of rawEdges) {
+    const from = stripCanonicalPrefix(raw.from || raw.from_canonical_id);
+    const to = stripCanonicalPrefix(raw.to || raw.to_canonical_id);
+    if (!from || !to || !compById.has(from) || !compById.has(to)) continue;
+    const edgeKind = String(raw.edge_kind || 'import');
+    const key = makeEdgeKey(from, to, edgeKind);
+    if (edgeByKey.has(key)) {
+      edgeByKey.get(key).weight += Number(raw.weight || 1);
+      continue;
+    }
+    const isCodeEdge = edgeKind !== 'spec_ref';
+    const sdpEntry = sdpByPair.get(`${from}->${to}`) || null;
+    const edge = {
+      key,
+      edgeId: raw.edge_id || `cb:${key}`,
+      from,
+      to,
+      fromCanonical: compById.get(from).canonicalId,
+      toCanonical: compById.get(to).canonicalId,
+      edgeKind,
+      basis: String(raw.basis || 'observed'),
+      weight: Number(raw.weight || 1),
+      evidenceRefs: Array.isArray(raw.evidence_refs) ? [...raw.evidence_refs] : [],
+      isCodeEdge,
+      isSccEdge: false,
+      sccId: null,
+      isSdpViolation: Boolean(sdpEntry),
+      deltaI: sdpEntry?.delta_i ?? null,
+      iFrom: sdpEntry?.i_from ?? compById.get(from).instability,
+      iTo: sdpEntry?.i_to ?? compById.get(to).instability,
+      fromCommunity: '',
+      toCommunity: '',
+      isInterCommunity: false,
+    };
+    edgeByKey.set(key, edge);
+    edges.push(edge);
+  }
+  edges.sort((a, b) => cmpAscii(a.key, b.key));
+
+  // Populate adjacency & degrees
+  const inNbrMap = new Map(components.map((c) => [c.shortId, new Set()]));
+  const outNbrMap = new Map(components.map((c) => [c.shortId, new Set()]));
+  for (const e of edges) {
+    if (e.from !== e.to) {
+      outNbrMap.get(e.from).add(e.to);
+      inNbrMap.get(e.to).add(e.from);
+    }
+  }
+  for (const c of components) {
+    c.inNeighbors = [...inNbrMap.get(c.shortId)].sort(cmpAscii);
+    c.outNeighbors = [...outNbrMap.get(c.shortId)].sort(cmpAscii);
+    c.inDegree = c.inNeighbors.length;
+    c.outDegree = c.outNeighbors.length;
+    c.totalDegree = c.inDegree + c.outDegree;
+  }
+
+  // Compute exact code_graph topology stats (verifies/augments Tarjan SCCs, instability, cb_dir)
+  const codeEdges = edges.filter((e) => e.isCodeEdge);
+  const topoStats = computeGraphTopologyStats(
+    components.map((c) => c.shortId),
+    codeEdges.length > 0 ? codeEdges : edges,
+  );
+
+  // Merge live metrics.code_graph.sccs with exact Tarjan SCCs
+  const sccs = topoStats.sccs.map((s, idx) => ({
+    id: s.id,
+    index: idx,
+    members: s.members,
+    size: s.members.length,
+    edgeKeys: [],
+  }));
+  const sccByComp = new Map();
+  for (const s of sccs) {
+    for (const m of s.members) sccByComp.set(m, s);
+  }
+  for (const c of components) {
+    const s = sccByComp.get(c.shortId) || null;
+    c.inScc = Boolean(s);
+    c.sccId = s ? s.id : null;
+    c.sccMembers = s ? [...s.members] : [];
+    // Fill missing metric values from exact local graph stats if metrics.code_graph omitted them
+    if (!modMetricByShort.has(c.shortId)) {
+      c.instability = topoStats.instability.get(c.shortId) ?? null;
+      c.cb_dir = topoStats.cbDir.get(c.shortId) ?? 0;
+    }
+  }
+  for (const e of edges) {
+    const sf = sccByComp.get(e.from);
+    const st = sccByComp.get(e.to);
+    if (sf && st && sf.id === st.id && e.isCodeEdge) {
+      e.isSccEdge = true;
+      e.sccId = sf.id;
+      sf.edgeKeys.push(e.key);
+    }
+    if (!e.isSdpViolation && e.isCodeEdge && e.from !== e.to) {
+      const cf = compById.get(e.from);
+      const ct = compById.get(e.to);
+      if (cf.instability !== null && ct.instability !== null && ct.instability - cf.instability > 1e-6) {
+        e.isSdpViolation = true;
+        e.deltaI = Number((ct.instability - cf.instability).toFixed(6));
+      }
+    }
+  }
+
+  // Group into 4-8 clean Architectural Formations
+  const communities = buildArchitecturalFormations(components, edges, rawCorpus);
+  const communityById = new Map(communities.map((cm) => [cm.id, cm]));
+  const communityByComp = new Map();
+  for (const cm of communities) {
+    for (const cid of cm.componentIds) {
+      const c = compById.get(cid);
+      if (c) {
+        c.communityId = cm.id;
+        c.communityIndex = cm.index;
+      }
+      communityByComp.set(cid, cm.id);
+    }
+  }
+
+  // Tag edges with communities and compute Holten inter-community bundles
+  const bundleMap = new Map();
+  for (const e of edges) {
+    e.fromCommunity = communityByComp.get(e.from) || '';
+    e.toCommunity = communityByComp.get(e.to) || '';
+    e.isInterCommunity = Boolean(e.fromCommunity && e.toCommunity && e.fromCommunity !== e.toCommunity);
+    if (e.isInterCommunity) {
+      const bKey = `${e.fromCommunity}->${e.toCommunity}`;
+      const ex = bundleMap.get(bKey) || {
+        key: bKey,
+        fromCommunity: e.fromCommunity,
+        toCommunity: e.toCommunity,
+        edgeKeys: [],
+        weight: 0,
+        sccCount: 0,
+        sdpCount: 0,
+      };
+      ex.edgeKeys.push(e.key);
+      ex.weight += e.weight;
+      if (e.isSccEdge) ex.sccCount++;
+      if (e.isSdpViolation) ex.sdpCount++;
+      bundleMap.set(bKey, ex);
+    }
+  }
+  const bundles = [...bundleMap.values()].sort((a, b) => cmpAscii(a.key, b.key));
+
+  // Canonical 3D community-aware spectral + condensation-DAG layout (computed ONCE per repo)
+  const radiusByComp = new Map(components.map((c) => [c.shortId, c.radius]));
+  const fullLayout = layoutGraph3D({
+    sortedIds: components.map((c) => c.shortId),
+    edges,
+    communityByComp,
+    radiusByComp,
+    seedKey: `dm:${repoKey}:${headShort}`,
+    spreadScale: 1.0,
+    yScale: 3.8,
+    minNodeGap: 1.75,
+  });
+
+  // Compute discrete DAG layers for matrix & vertical strata inspection
+  const fullOrder = computeTarjanOrderFromParts(
+    components.map((c) => c.shortId),
+    edges,
+    compById,
+  );
+
+  for (const c of components) {
+    c.pos = fullLayout.positions.get(c.shortId) || [0, 0, 0];
+    c.rawSpectral = fullLayout.rawSpectral.get(c.shortId) || [0, 0, 0];
+    c.phi = fullLayout.potentials.get(c.shortId) ?? 0;
+    c.dagLayer = fullOrder.layerOfId.get(c.shortId) ?? 0;
+  }
+  for (const cm of communities) {
+    const geom = fullLayout.communityGeometry.get(cm.id);
+    if (geom) {
+      cm.centroid = geom.centroid;
+      cm.radius = geom.radius;
+      cm.hull2D = geom.hull2D;
+    }
+    cm.sccCount = sccs.filter((s) => s.members.some((m) => communityByComp.get(m) === cm.id)).length;
+    cm.sdpCount = edges.filter((e) => e.isSdpViolation && e.fromCommunity === cm.id).length;
+  }
+
+  // Normalize epochs & contributions
+  const historyEpochs = rawCorpus.history_epochs || {
+    epoch_count: 0,
+    total_governed_commits_exact: 0,
+    total_indexed_commits: 0,
+    coverage_ratio: 1,
+    epochs: [],
+  };
+  const epochs = Array.isArray(historyEpochs.epochs) ? historyEpochs.epochs : [];
+
+  const scalarRanges = {
+    betweenness_cb: {
+      min: 0,
+      max: Math.max(1e-6, ...components.map((c) => c.cb_dir || 0)),
+    },
+    sdp_instability: { min: 0, max: 1 },
+    observed_churn: {
+      min: 0,
+      max: Math.max(1, ...components.map((c) => c.churnCount || 0)),
+    },
+  };
+
+  return {
+    repoKey,
+    repoId,
+    repository,
+    ref: rawCorpus.ref || 'HEAD',
+    headSha,
+    headShort,
+    extractedAt: rawCorpus.extracted_at || null,
+    anchor: rawCorpus.anchor || null,
+    components,
+    compById,
+    edges,
+    edgeByKey,
+    bundles,
+    communities,
+    communityById,
+    sccs,
+    sdpViolations: edges.filter((e) => e.isSdpViolation),
+    overlay: rawCorpus.overlay || { status: 'observed', bindings: [] },
+    metrics: rawCorpus.metrics || {},
+    codeGraph: {
+      ...cg,
+      v: components.length,
+      e_dir: cg.e_dir ?? topoStats.e_dir,
+      e_undir: cg.e_undir ?? topoStats.e_undir,
+      beta_0: cg.beta_0 ?? topoStats.beta_0,
+      beta_1: cg.beta_1 ?? topoStats.beta_1,
+      scc_count: sccs.length,
+      sdp_count: edges.filter((e) => e.isSdpViolation).length,
+    },
+    fourReality: {
+      intended_unobserved: fourReality.intended_unobserved || { count: 0, entity_ids: [] },
+      observed_unproven: fourReality.observed_unproven || { count: components.length, entity_ids: [] },
+      proven_stale: fourReality.proven_stale || { count: 0, entity_ids: [] },
+      verified_current: fourReality.verified_current || { count: 0, entity_ids: [] },
+    },
+    contributions,
+    historyEpochs,
+    epochs,
+    fileDetails,
+    verificationStatus: rawCorpus.verification_status || {
+      validation: { channel: 'validation', status: 'observed', note: 'Validation channel.' },
+      formal_anneal: { channel: 'formal_anneal', status: 'provider_not_configured', note: 'Google Anneal (#2381) not configured.' },
+      bounded_anomaly_tear: { channel: 'bounded_anomaly_tear', status: 'provider_not_configured', note: 'Anomaly Tear (#2382) not configured.' },
+    },
+    coverage: rawCorpus.coverage || {},
+    scalarRanges,
+    layout: fullLayout,
+    bounds: fullLayout.bounds,
+    raw: rawCorpus,
+  };
+}
+
+export function computeSliceLayout(model, componentIds, options = {}) {
+  const sortedIds = [...new Set(componentIds)]
+    .filter((id) => model.compById.has(id))
+    .sort(cmpAscii);
+
+  if (sortedIds.length === 0) {
+    return {
+      positions: new Map(),
+      rawSpectral: new Map(),
+      potentials: new Map(),
+      sccs: [],
+      condensationLayers: 1,
+      communities: new Map(),
+      bounds: { min: [0, 0, 0], max: [0, 0, 0], center: [0, 0, 0], radius: 2 },
+      procrustes: null,
+    };
+  }
+
+  // Full repository reuses canonical precomputed layout directly
+  const cutSet = new Set(options.cutEdgeKeys || []);
+  if (sortedIds.length === model.components.length && cutSet.size === 0 && !options.forceRecompute) {
+    return {
+      positions: new Map(model.components.map((c) => [c.shortId, [...c.pos]])),
+      rawSpectral: new Map(model.components.map((c) => [c.shortId, [...c.rawSpectral]])),
+      potentials: new Map(model.components.map((c) => [c.shortId, c.phi])),
+      sccs: model.sccs,
+      condensationLayers: model.layout.condensationLayers,
+      communities: model.layout.communityGeometry,
+      bounds: model.bounds,
+      procrustes: null,
+    };
+  }
+
+  const idSet = new Set(sortedIds);
+  const sliceEdges = model.edges.filter(
+    (e) => idSet.has(e.from) && idSet.has(e.to) && !cutSet.has(e.key),
+  );
+  const communityByComp = new Map(sortedIds.map((id) => [id, model.compById.get(id).communityId]));
+  const radiusByComp = new Map(sortedIds.map((id) => [id, model.compById.get(id).radius]));
+
+  // Spacious, serene local spectral/DAG layout for isolated slices
+  const local = layoutGraph3D({
+    sortedIds,
+    edges: sliceEdges,
+    communityByComp,
+    radiusByComp,
+    seedKey: `slice:${model.repoKey}:${sortedIds.join(',')}:${cutSet.size}`,
+    spreadScale: sortedIds.length <= 12 ? 1.25 : 1.08,
+    yScale: 3.2,
+    minNodeGap: 2.05,
+  });
+
+  // Gently align XZ orientation to parent repo coordinates via SO(3) Procrustes
+  // while keeping Y strictly faithful to slice-local Condensation-DAG potential!
+  let procrustes = null;
+  if (options.alignToParent !== false && sortedIds.length >= 3) {
+    const parentPos = new Map(sortedIds.map((id) => [id, model.compById.get(id).pos]));
+    procrustes = alignLayoutProcrustes(parentPos, local.positions, sortedIds);
+    // Keep XZ from aligned orientation centered at origin, preserve exact local DAG Y
+    let mx = 0;
+    let mz = 0;
+    for (const id of sortedIds) {
+      const a = procrustes.alignedPositions.get(id) || local.positions.get(id);
+      mx += a[0];
+      mz += a[2];
+    }
+    mx /= sortedIds.length;
+    mz /= sortedIds.length;
+    for (const id of sortedIds) {
+      const a = procrustes.alignedPositions.get(id) || local.positions.get(id);
+      const origY = local.positions.get(id)[1];
+      local.positions.set(id, [
+        Number((a[0] - mx).toFixed(4)),
+        origY,
+        Number((a[2] - mz).toFixed(4)),
+      ]);
+    }
+    // Recompute community hulls & bounds after alignment
+    const byComm = new Map();
+    for (const id of sortedIds) {
+      const cm = communityByComp.get(id);
+      if (!byComm.has(cm)) byComm.set(cm, []);
+      byComm.get(cm).push(id);
+    }
+    local.communityGeometry.clear();
+    for (const [cm, members] of byComm.entries()) {
+      let cx = 0;
+      let cy = 0;
+      let cz = 0;
+      const pts2D = [];
+      for (const id of members) {
+        const p = local.positions.get(id);
+        cx += p[0];
+        cy += p[1];
+        cz += p[2];
+        pts2D.push([p[0], p[2]]);
+      }
+      cx /= members.length;
+      cy /= members.length;
+      cz /= members.length;
+      let maxR = 1.5;
+      for (const id of members) {
+        const p = local.positions.get(id);
+        maxR = Math.max(maxR, Math.hypot(p[0] - cx, p[2] - cz) + (radiusByComp.get(id) ?? 0.65) + 0.85);
+      }
+      local.communityGeometry.set(cm, {
+        componentIds: members,
+        centroid: [Number(cx.toFixed(4)), Number(cy.toFixed(4)), Number(cz.toFixed(4))],
+        radius: Number(maxR.toFixed(4)),
+        hull2D: computePaddedHull2D(pts2D, 1.3),
+      });
+    }
+    const min = [Infinity, Infinity, Infinity];
+    const max = [-Infinity, -Infinity, -Infinity];
+    for (const p of local.positions.values()) {
+      for (let k = 0; k < 3; k++) {
+        if (p[k] < min[k]) min[k] = p[k];
+        if (p[k] > max[k]) max[k] = p[k];
+      }
+    }
+    local.bounds = {
+      min,
+      max,
+      center: [
+        Number(((min[0] + max[0]) * 0.5).toFixed(4)),
+        Number(((min[1] + max[1]) * 0.5).toFixed(4)),
+        Number(((min[2] + max[2]) * 0.5).toFixed(4)),
+      ],
+      radius: Math.max(
+        2.5,
+        Number((Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) * 0.5).toFixed(4)),
+      ),
+    };
+  }
+
+  return {
+    positions: local.positions,
+    rawSpectral: local.rawSpectral,
+    potentials: local.potentials,
+    sccs: local.sccs,
+    condensationLayers: local.condensationLayers,
+    communities: local.communityGeometry,
+    bounds: local.bounds,
+    procrustes,
+  };
+}
+
+function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
+  const sortedIds = [...new Set(componentIds)].sort(cmpAscii);
+  const idSet = new Set(sortedIds);
+
+  // Build directed adjacency: u -> v means u depends on v
+  const outSet = new Map(sortedIds.map((id) => [id, new Set()]));
+  const inSet = new Map(sortedIds.map((id) => [id, new Set()]));
+  for (const e of sliceEdges) {
+    if (!idSet.has(e.from) || !idSet.has(e.to)) continue;
+    outSet.get(e.from).add(e.to);
+    inSet.get(e.to).add(e.from);
+  }
+  const outAdj = new Map(sortedIds.map((id) => [id, [...outSet.get(id)].sort(cmpAscii)]));
+  const sccs = computeIterativeTarjanSCCs(sortedIds, outAdj);
+
+  // Build Condensation DAG nodes (each multi-node SCC is one supernode; singletons are node:<id>)
+  const superOf = new Map();
+  const membersOf = new Map();
+  for (const s of sccs) {
+    membersOf.set(s.id, [...s.members]);
+    for (const m of s.members) superOf.set(m, s.id);
+  }
+  for (const id of sortedIds) {
+    if (!superOf.has(id)) {
+      const sid = `node:${id}`;
+      superOf.set(id, sid);
+      membersOf.set(sid, [id]);
+    }
+  }
+
+  const dagNodes = [...membersOf.keys()].sort(cmpAscii);
+  // Dependency direction for DSM ordering:
+  // If consumer u depends on provider v (u -> v), then provider v MUST come BEFORE consumer u!
+  // That puts all clean acyclic edges (row u > col v) in the LOWER triangle,
+  // and all cyclic feedback edges (row < col) cleanly ABOVE the diagonal!
+  const provToCons = new Map(dagNodes.map((u) => [u, new Set()]));
+  const depCount = new Map(dagNodes.map((u) => [u, 0]));
+  const depPairs = new Set();
+
+  for (const u of sortedIds) {
+    const su = superOf.get(u);
+    for (const v of outAdj.get(u) || []) {
+      const sv = superOf.get(v);
+      if (sv && sv !== su) {
+        const pk = `${sv}=>${su}`;
+        if (!depPairs.has(pk)) {
+          depPairs.add(pk);
+          provToCons.get(sv).add(su);
+          depCount.set(su, (depCount.get(su) || 0) + 1);
+        }
+      }
+    }
+  }
+
+  // Compute longest-path topological layer (0 = pure providers with zero dependencies)
+  const layerOfSuper = new Map(dagNodes.map((u) => [u, 0]));
+  const remaining = new Map(depCount);
+  const ready = dagNodes.filter((u) => (remaining.get(u) || 0) === 0);
+
+  const superSortKey = (su) => {
+    const ms = membersOf.get(su) || [];
+    const c = compById.get(ms[0]);
+    const commIdx = c?.communityIndex ?? 99;
+    const inst = c?.instability ?? 0.5;
+    return { layer: layerOfSuper.get(su) || 0, isScc: ms.length > 1 ? 0 : 1, commIdx, inst, id: su };
+  };
+  const cmpSuper = (a, b) => {
+    const ka = superSortKey(a);
+    const kb = superSortKey(b);
+    return (
+      (ka.layer - kb.layer) ||
+      (ka.commIdx - kb.commIdx) ||
+      (ka.isScc - kb.isScc) ||
+      (ka.inst - kb.inst) ||
+      cmpAscii(ka.id, kb.id)
+    );
+  };
+
+  const topoSupers = [];
+  const visitedSuper = new Set();
+  while (ready.length > 0) {
+    ready.sort(cmpSuper);
+    const cur = ready.shift();
+    if (visitedSuper.has(cur)) continue;
+    visitedSuper.add(cur);
+    topoSupers.push(cur);
+    const curLayer = layerOfSuper.get(cur) || 0;
+    for (const next of provToCons.get(cur) || []) {
+      if ((layerOfSuper.get(next) || 0) < curLayer + 1) {
+        layerOfSuper.set(next, curLayer + 1);
+      }
+      const nd = (remaining.get(next) || 0) - 1;
+      remaining.set(next, nd);
+      if (nd <= 0 && !visitedSuper.has(next)) {
+        ready.push(next);
+      }
+    }
+  }
+  for (const su of dagNodes) {
+    if (!visitedSuper.has(su)) topoSupers.push(su);
+  }
+
+  const orderedIds = [];
+  const layerOfId = new Map();
+  const sccBlocks = [];
+  for (const su of topoSupers) {
+    const ms = [...(membersOf.get(su) || [])];
+    // Inside an SCC block, sort by ascending instability then ASCII so internal flow reads smoothly
+    ms.sort((a, b) => {
+      const ia = compById.get(a)?.instability ?? 0.5;
+      const ib = compById.get(b)?.instability ?? 0.5;
+      return (ia - ib) || cmpAscii(a, b);
+    });
+    const startIdx = orderedIds.length;
+    for (const m of ms) {
+      orderedIds.push(m);
+      layerOfId.set(m, layerOfSuper.get(su) || 0);
+    }
+    if (ms.length >= 2) {
+      sccBlocks.push({
+        id: su,
+        members: ms,
+        startIndex: startIdx,
+        endIndex: orderedIds.length - 1,
+        size: ms.length,
+        layer: layerOfSuper.get(su) || 0,
+      });
+    }
+  }
+
+  const indexById = new Map(orderedIds.map((id, i) => [id, i]));
+
+  // Aggregate directed edges into DSM matrix cells (row = from/consumer, col = to/provider)
+  const cellMap = new Map();
+  for (const e of sliceEdges) {
+    const row = indexById.get(e.from);
+    const col = indexById.get(e.to);
+    if (row === undefined || col === undefined) continue;
+    const ck = `${row}:${col}`;
+    const isAboveDiagonal = row < col;
+    const ex = cellMap.get(ck) || {
+      key: ck,
+      row,
+      col,
+      from: e.from,
+      to: e.to,
+      edgeKeys: [],
+      edgeKinds: [],
+      weight: 0,
+      isScc: false,
+      isSdp: false,
+      isAboveDiagonal,
+      isDiagonal: row === col,
+      deltaI: null,
+    };
+    ex.edgeKeys.push(e.key);
+    if (!ex.edgeKinds.includes(e.edgeKind)) ex.edgeKinds.push(e.edgeKind);
+    ex.weight += e.weight;
+    if (e.isSccEdge || (superOf.get(e.from) === superOf.get(e.to) && (membersOf.get(superOf.get(e.from))?.length || 0) >= 2)) {
+      ex.isScc = true;
+    }
+    if (e.isSdpViolation) {
+      ex.isSdp = true;
+      ex.deltaI = Math.max(ex.deltaI ?? 0, e.deltaI ?? 0);
+    }
+    cellMap.set(ck, ex);
+  }
+
+  const cells = [...cellMap.values()].sort((a, b) => (a.row - b.row) || (a.col - b.col));
+  let aboveDiagonalCount = 0;
+  let belowDiagonalCount = 0;
+  for (const c of cells) {
+    if (c.isAboveDiagonal) aboveDiagonalCount++;
+    else if (c.row > c.col) belowDiagonalCount++;
+  }
+  const nonDiag = aboveDiagonalCount + belowDiagonalCount;
+
+  return {
+    orderedIds,
+    indexById,
+    sccs,
+    sccBlocks,
+    layerOfId,
+    cells,
+    aboveDiagonalCount,
+    belowDiagonalCount,
+    feedbackRatio: nonDiag > 0 ? Number((aboveDiagonalCount / nonDiag).toFixed(4)) : 0,
+  };
+}
+
+export function computeTarjanOrder(model, componentIds, edgeKeys = null) {
+  const idSet = new Set(componentIds.filter((id) => model.compById.has(id)));
+  let sliceEdges;
+  if (Array.isArray(edgeKeys)) {
+    const eSet = new Set(edgeKeys);
+    sliceEdges = model.edges.filter((e) => eSet.has(e.key) && idSet.has(e.from) && idSet.has(e.to));
+  } else {
+    sliceEdges = model.edges.filter((e) => idSet.has(e.from) && idSet.has(e.to));
+  }
+  return computeTarjanOrderFromParts([...idSet], sliceEdges, model.compById);
+}
+
+// ============================================================================
+// 7. First-Class SliceEngine (Reproducible, Serializable Set & Cut Algebra)
+// ============================================================================
+
+function finalizeSlice(model, {
+  id,
+  name,
+  kind,
+  expression,
+  recipe,
+  componentIds,
+  cutEdges = [],
+  isHypothetical = false,
+  counterfactual = null,
+  epochId = null,
+}) {
+  const cleanComps = [...new Set(componentIds)]
+    .filter((cid) => model.compById.has(cid))
+    .sort(cmpAscii);
+  const compSet = new Set(cleanComps);
+
+  const cutPairSet = new Set(cutEdges.map((ce) => `${stripCanonicalPrefix(ce.from)}->${stripCanonicalPrefix(ce.to)}`));
+  const cutKeySet = new Set(cutEdges.map((ce) => ce.edgeKey).filter(Boolean));
+
+  const sliceEdges = model.edges.filter((e) => {
+    if (!compSet.has(e.from) || !compSet.has(e.to)) return false;
+    if (cutKeySet.has(e.key) || cutPairSet.has(`${e.from}->${e.to}`)) return false;
+    return true;
+  });
+  const edgeKeys = sliceEdges.map((e) => e.key).sort(cmpAscii);
+
+  const commSet = new Set();
+  let fileCount = 0;
+  let bytesTotal = 0;
+  let governedCount = 0;
+  let unprovenCount = 0;
+  for (const cid of cleanComps) {
+    const c = model.compById.get(cid);
+    if (!c) continue;
+    if (c.communityId) commSet.add(c.communityId);
+    fileCount += c.fileCount;
+    bytesTotal += c.sourceBytes;
+    if (c.isGoverned) governedCount++;
+    if (c.fourRealityPosture === 'observed_unproven') unprovenCount++;
+  }
+
+  const codeEdges = sliceEdges.filter((e) => e.isCodeEdge);
+  const stats = computeGraphTopologyStats(cleanComps, codeEdges.length > 0 ? codeEdges : sliceEdges);
+
+  const subjectRefs = [
+    `repo:${model.repository}`,
+    `rev:${model.headShort}`,
+    `slice:${id}`,
+    ...cleanComps.slice(0, 12).map((cid) => `component:${cid}`),
+  ];
+  if (epochId) subjectRefs.push(`epoch:${epochId}`);
+  if (isHypothetical) {
+    for (const ce of cutEdges.slice(0, 6)) {
+      subjectRefs.push(`hypothetical_cut:${ce.from}->${ce.to}`);
+    }
+  }
+
+  return Object.freeze({
+    id,
+    name,
+    kind,
+    expression,
+    recipe,
+    componentIds: Object.freeze(cleanComps),
+    edgeKeys: Object.freeze(edgeKeys),
+    communityIds: Object.freeze([...commSet].sort(cmpAscii)),
+    fileCount,
+    bytesTotal,
+    sccCount: stats.scc_count,
+    sdpCount: stats.sdp_count,
+    governedCount,
+    unprovenCount,
+    is_hypothetical: Boolean(isHypothetical),
+    mutates_repository: false,
+    cutEdges: Object.freeze(cutEdges.map((ce) => ({
+      from: stripCanonicalPrefix(ce.from),
+      to: stripCanonicalPrefix(ce.to),
+      edgeKey: ce.edgeKey || null,
+    }))),
+    counterfactual: counterfactual || null,
+    epochId: epochId || null,
+    subject_refs: Object.freeze(subjectRefs),
+    createdAt: new Date().toISOString(),
+  });
+}
+
+export const SliceEngine = Object.freeze({
+  createRepositorySlice(model) {
+    return finalizeSlice(model, {
+      id: 'slice_repo',
+      name: 'Full Architecture',
+      kind: 'repository',
+      expression: `repo(${model.repoKey})`,
+      recipe: { op: 'repository' },
+      componentIds: model.components.map((c) => c.shortId),
+    });
+  },
+
+  createCommunitySlice(model, commId) {
+    const comm =
+      model.communityById.get(commId) ||
+      model.communities.find((cm) => cm.label.toLowerCase() === String(commId || '').toLowerCase()) ||
+      model.communities[0];
+    if (!comm) return SliceEngine.createRepositorySlice(model);
+    return finalizeSlice(model, {
+      id: `slice_comm_${slugify(comm.id)}`,
+      name: `Formation: ${comm.label}`,
+      kind: 'community',
+      expression: `formation(${comm.label})`,
+      recipe: { op: 'community', commId: comm.id },
+      componentIds: comm.componentIds,
+    });
+  },
+
+  createNeighborhoodSlice(model, compId, depth = 1, direction = 'both') {
+    const seed = stripCanonicalPrefix(compId);
+    const d = Math.max(1, Math.min(3, Number(depth) || 1));
+    const dir = direction === 'in' || direction === 'out' ? direction : 'both';
+    if (!model.compById.has(seed)) {
+      return finalizeSlice(model, {
+        id: `slice_nb_${slugify(seed)}_d${d}_${dir}`,
+        name: `Neighborhood: ${seed} (empty)`,
+        kind: 'neighborhood',
+        expression: `neighborhood(${seed}, d=${d}, dir=${dir})`,
+        recipe: { op: 'neighborhood', compId: seed, depth: d, direction: dir },
+        componentIds: [],
+      });
+    }
+
+    const visited = new Set([seed]);
+    let frontier = [seed];
+    for (let step = 0; step < d; step++) {
+      const next = [];
+      for (const cur of frontier) {
+        const comp = model.compById.get(cur);
+        if (!comp) continue;
+        const nbrs =
+          dir === 'in'
+            ? comp.inNeighbors
+            : dir === 'out'
+              ? comp.outNeighbors
+              : [...comp.inNeighbors, ...comp.outNeighbors];
+        for (const nb of nbrs) {
+          if (!visited.has(nb)) {
+            visited.add(nb);
+            next.push(nb);
+          }
+        }
+      }
+      frontier = next;
+      if (frontier.length === 0) break;
+    }
+
+    const dirTag = dir === 'both' ? '' : `, ${dir}`;
+    return finalizeSlice(model, {
+      id: `slice_nb_${slugify(seed)}_d${d}_${dir}`,
+      name: `${seed} (${d}-hop${dirTag})`,
+      kind: 'neighborhood',
+      expression: `neighborhood(${seed}, d=${d}${dirTag})`,
+      recipe: { op: 'neighborhood', compId: seed, depth: d, direction: dir },
+      componentIds: [...visited],
+    });
+  },
+
+  createSccSlice(model) {
+    const members = [];
+    for (const s of model.sccs) {
+      for (const m of s.members) members.push(m);
+    }
+    return finalizeSlice(model, {
+      id: 'slice_scc_closure',
+      name: 'Tarjan SCC Cycles',
+      kind: 'scc',
+      expression: 'scc_closure()',
+      recipe: { op: 'scc' },
+      componentIds: members,
+    });
+  },
+
+  createSdpSlice(model) {
+    const members = new Set();
+    for (const e of model.sdpViolations) {
+      members.add(e.from);
+      members.add(e.to);
+    }
+    return finalizeSlice(model, {
+      id: 'slice_sdp_frontier',
+      name: 'SDP Instability Frontier',
+      kind: 'sdp',
+      expression: 'sdp_frontier()',
+      recipe: { op: 'sdp' },
+      componentIds: [...members],
+    });
+  },
+
+  createGovernanceSlice(model) {
+    const members = model.components.filter((c) => c.isGoverned).map((c) => c.shortId);
+    return finalizeSlice(model, {
+      id: 'slice_governance_scope',
+      name: 'Governance-Bound Scope',
+      kind: 'governance',
+      expression: 'governance_bound()',
+      recipe: { op: 'governance' },
+      componentIds: members,
+    });
+  },
+
+  createEpochTransformedSlice(model, epochDetail) {
+    const arch = epochDetail?.architecture_transformation || null;
+    const states = arch?.component_states || {};
+    const members = [];
+    for (const [shortId, st] of Object.entries(states)) {
+      if (st.status === 'born_in_epoch' || st.status === 'transformed_in_epoch') {
+        members.push(shortId);
+      }
+    }
+    const label = epochDetail?.label || epochDetail?.epoch_id || 'Epoch';
+    const shortTag = String(label).split(' ')[0] || 'E';
+    const epochId = epochDetail?.epoch_id || 'epoch';
+    return finalizeSlice(model, {
+      id: `slice_epoch_${slugify(epochId)}`,
+      name: `Born & Transformed @ ${shortTag}`,
+      kind: 'epoch_transformed',
+      expression: `epoch_delta(${shortTag})`,
+      recipe: { op: 'epoch_transformed', epochId },
+      componentIds: members,
+      epochId,
+    });
+  },
+
+  composeSlices(model, op, sliceA, sliceB, customName = null) {
+    const normOp = op === 'union' || op === 'intersect' || op === 'subtract' ? op : 'intersect';
+    const setA = new Set(sliceA?.componentIds || []);
+    const setB = new Set(sliceB?.componentIds || []);
+    let resultIds = [];
+    let symbol = '∩';
+    if (normOp === 'union') {
+      symbol = '∪';
+      resultIds = [...new Set([...setA, ...setB])];
+    } else if (normOp === 'intersect') {
+      symbol = '∩';
+      resultIds = [...setA].filter((x) => setB.has(x));
+    } else {
+      symbol = '\\';
+      resultIds = [...setA].filter((x) => !setB.has(x));
+    }
+    const exprA = sliceA?.expression || '∅';
+    const exprB = sliceB?.expression || '∅';
+    const expression = `${exprA} ${symbol} ${exprB}`;
+    const defaultName =
+      customName ||
+      `${sliceA?.name || 'A'} ${symbol} ${sliceB?.name || 'B'}`;
+    const idHash = fnv1a32(`${normOp}:${expression}`).toString(36).slice(0, 6);
+    return finalizeSlice(model, {
+      id: `slice_${normOp}_${idHash}`,
+      name: defaultName,
+      kind: 'composed',
+      expression,
+      recipe: {
+        op: normOp,
+        left: sliceA?.recipe || { op: 'repository' },
+        right: sliceB?.recipe || { op: 'repository' },
+        customName: customName || null,
+      },
+      componentIds: resultIds,
+    });
+  },
+
+  createCounterfactualSlice(model, parentSlice, cutEdges, counterfactualResult) {
+    const base = parentSlice || SliceEngine.createRepositorySlice(model);
+    const cleanCuts = (Array.isArray(cutEdges) ? cutEdges : []).map((ce) => ({
+      from: stripCanonicalPrefix(ce.from),
+      to: stripCanonicalPrefix(ce.to),
+      edgeKey: ce.edgeKey || null,
+    }));
+    const cutLabel = cleanCuts.map((c) => `${c.from}->${c.to}`).join(', ');
+    const hash = fnv1a32(`${base.id}:${cutLabel}`).toString(36).slice(0, 6);
+    const expression = `sever(${base.expression}, [${cutLabel}])`;
+    const shortCut = cleanCuts.length === 1
+      ? `${cleanCuts[0].from} -/-> ${cleanCuts[0].to}`
+      : `${cleanCuts.length} edges severed`;
+
+    return finalizeSlice(model, {
+      id: `slice_cf_${hash}`,
+      name: `Hypothetical: ${shortCut}`,
+      kind: 'counterfactual',
+      expression,
+      recipe: {
+        op: 'counterfactual',
+        parent: base.recipe,
+        cutEdges: cleanCuts,
+      },
+      componentIds: base.componentIds,
+      cutEdges: cleanCuts,
+      isHypothetical: true,
+      counterfactual: counterfactualResult
+        ? { ...counterfactualResult, is_hypothetical: true, mutates_repository: false }
+        : { is_hypothetical: true, mutates_repository: false },
+    });
+  },
+
+  rehydrateSlice(model, serialized, extraContext = {}) {
+    if (!serialized) return SliceEngine.createRepositorySlice(model);
+
+    // Support string expression rehydration as well as structured recipe/slice objects
+    if (typeof serialized === 'string') {
+      const expr = serialized.trim();
+      if (!expr || expr.startsWith('repo(')) return SliceEngine.createRepositorySlice(model);
+      if (expr === 'scc_closure()') return SliceEngine.createSccSlice(model);
+      if (expr === 'sdp_frontier()') return SliceEngine.createSdpSlice(model);
+      if (expr === 'governance_bound()') return SliceEngine.createGovernanceSlice(model);
+      const nbM = expr.match(/^neighborhood\(([^,)]+)(?:,\s*d=(\d+))?(?:,\s*(?:dir=)?(in|out|both))?\)$/);
+      if (nbM) {
+        return SliceEngine.createNeighborhoodSlice(model, nbM[1].trim(), Number(nbM[2] || 1), nbM[3] || 'both');
+      }
+      const formM = expr.match(/^formation\((.+)\)$/);
+      if (formM) {
+        return SliceEngine.createCommunitySlice(model, formM[1].trim());
+      }
+      for (const [sym, op] of [[' ∩ ', 'intersect'], [' ∪ ', 'union'], [' \\ ', 'subtract']]) {
+        const idx = expr.indexOf(sym);
+        if (idx > 0) {
+          const left = SliceEngine.rehydrateSlice(model, expr.slice(0, idx), extraContext);
+          const right = SliceEngine.rehydrateSlice(model, expr.slice(idx + sym.length), extraContext);
+          return SliceEngine.composeSlices(model, op, left, right);
+        }
+      }
+      return SliceEngine.createRepositorySlice(model);
+    }
+
+    const recipe = serialized.recipe || serialized;
+    const op = recipe.op || serialized.kind || 'repository';
+    if (op === 'repository') return SliceEngine.createRepositorySlice(model);
+    if (op === 'community') return SliceEngine.createCommunitySlice(model, recipe.commId);
+    if (op === 'neighborhood') {
+      return SliceEngine.createNeighborhoodSlice(model, recipe.compId, recipe.depth || 1, recipe.direction || 'both');
+    }
+    if (op === 'scc') return SliceEngine.createSccSlice(model);
+    if (op === 'sdp') return SliceEngine.createSdpSlice(model);
+    if (op === 'governance') return SliceEngine.createGovernanceSlice(model);
+    if (op === 'epoch_transformed') {
+      const epochDetail = extraContext.epochCache?.get(`${model.repoKey}:${recipe.epochId}`) || serialized.epochDetail;
+      if (epochDetail) return SliceEngine.createEpochTransformedSlice(model, epochDetail);
+      // Fallback preserves explicit member list if epochDetail not yet loaded
+      if (Array.isArray(serialized.componentIds)) {
+        return finalizeSlice(model, {
+          id: serialized.id || `slice_epoch_${slugify(recipe.epochId)}`,
+          name: serialized.name || `Born & Transformed @ ${recipe.epochId}`,
+          kind: 'epoch_transformed',
+          expression: serialized.expression || `epoch_delta(${recipe.epochId})`,
+          recipe,
+          componentIds: serialized.componentIds,
+          epochId: recipe.epochId,
+        });
+      }
+      return SliceEngine.createRepositorySlice(model);
+    }
+    if (op === 'union' || op === 'intersect' || op === 'subtract') {
+      const left = SliceEngine.rehydrateSlice(model, recipe.left, extraContext);
+      const right = SliceEngine.rehydrateSlice(model, recipe.right, extraContext);
+      return SliceEngine.composeSlices(model, op, left, right, recipe.customName || serialized.name);
+    }
+    if (op === 'counterfactual') {
+      const parent = SliceEngine.rehydrateSlice(model, recipe.parent, extraContext);
+      return SliceEngine.createCounterfactualSlice(
+        model,
+        parent,
+        recipe.cutEdges || serialized.cutEdges || [],
+        serialized.counterfactual || null,
+      );
+    }
+    return SliceEngine.createRepositorySlice(model);
+  },
+
+  serializeSlice(slice) {
+    return {
+      id: slice.id,
+      name: slice.name,
+      kind: slice.kind,
+      expression: slice.expression,
+      recipe: slice.recipe,
+      componentIds: [...slice.componentIds],
+      cutEdges: [...slice.cutEdges],
+      is_hypothetical: slice.is_hypothetical,
+      counterfactual: slice.counterfactual,
+      epochId: slice.epochId,
+    };
+  },
+});
+
+// ============================================================================
+// 8. Deterministic Read-Only Counterfactual Fallback Evaluator
+//    Used ONLY if the host adapter counterfactual evaluator is absent or fails.
+// ============================================================================
+
+function evaluateLocalCounterfactual(model, cutEdges) {
+  const allIds = model.components.map((c) => c.shortId);
+  const codeEdges = model.edges.filter((e) => e.isCodeEdge);
+  const cutPairs = new Set(cutEdges.map((ce) => `${ce.from}->${ce.to}`));
+  const removedEdges = codeEdges.filter((e) => cutPairs.has(`${e.from}->${e.to}`));
+  const remainingEdges = codeEdges.filter((e) => !cutPairs.has(`${e.from}->${e.to}`));
+
+  const before = computeGraphTopologyStats(allIds, codeEdges);
+  const after = computeGraphTopologyStats(allIds, remainingEdges);
+
+  const affected = new Set();
+  for (const ce of cutEdges) {
+    affected.add(ce.from);
+    affected.add(ce.to);
+  }
+  for (const id of allIds) {
+    if (Math.abs((after.cbDir.get(id) || 0) - (before.cbDir.get(id) || 0)) > 1e-5) {
+      affected.add(id);
+    }
+  }
+
+  return {
+    schema_version: 'darkmatter.counterfactual.local_fallback.v1',
+    evaluator: 'local_graph_evaluator',
+    epistemic_class: 'hypothetical_structural_perturbation_copy',
+    is_hypothetical: true,
+    mutates_repository: false,
+    implies_runtime_causality: false,
+    governance_authority: 'none',
+    repository: model.repository,
+    rev: model.headSha,
+    removed_edges: removedEdges.map((e) => ({ from: e.from, to: e.to, edge_kind: e.edgeKind, weight: e.weight })),
+    before: {
+      v: before.v,
+      e_dir: before.e_dir,
+      e_undir: before.e_undir,
+      beta_0: before.beta_0,
+      beta_1: before.beta_1,
+      scc_count: before.scc_count,
+      scc_nodes: before.scc_nodes,
+      sdp_count: before.sdp_count,
+    },
+    after: {
+      v: after.v,
+      e_dir: after.e_dir,
+      e_undir: after.e_undir,
+      beta_0: after.beta_0,
+      beta_1: after.beta_1,
+      scc_count: after.scc_count,
+      scc_nodes: after.scc_nodes,
+      sdp_count: after.sdp_count,
+    },
+    delta: {
+      delta_beta_0: after.beta_0 - before.beta_0,
+      delta_beta_1: after.beta_1 - before.beta_1,
+      delta_scc_count: after.scc_count - before.scc_count,
+      delta_scc_nodes: after.scc_nodes - before.scc_nodes,
+      delta_sdp_net: after.sdp_count - before.sdp_count,
+    },
+    delta_beta1: after.beta_1 - before.beta_1,
+    delta_scc_count: after.scc_count - before.scc_count,
+    delta_sdp_count: after.sdp_count - before.sdp_count,
+    affected_modules: [...affected].sort(cmpAscii),
+    remaining_sccs: after.sccs.map((s) => s.members),
+    disclosure:
+      'Evaluated via deterministic read-only local_graph_evaluator fallback because upstream v4.5.0 counterfactual engine was unreachable. Does not mutate repository.',
+  };
+}
+
+function normalizeCounterfactualResponse(raw, cutEdges) {
+  const d = raw?.delta || {};
+  return {
+    ...raw,
+    evaluator: raw?.evaluator || 'host_adapter_counterfactual',
+    is_hypothetical: true,
+    mutates_repository: false,
+    cut_edges: cutEdges,
+    delta_beta1: d.delta_beta_1 ?? raw?.delta_beta1 ?? 0,
+    delta_scc_count: d.delta_scc_count ?? raw?.delta_scc_count ?? 0,
+    delta_sdp_count: d.delta_sdp_net ?? raw?.delta_sdp_count ?? 0,
+    affected_modules: Array.isArray(raw?.affected_modules) ? raw.affected_modules : [],
+    remaining_sccs: Array.isArray(raw?.remaining_sccs) ? raw.remaining_sccs : [],
+  };
+}
+
+// ============================================================================
+// 9. WorkspaceStore (Reactive Pub/Sub State Hub)
+// ============================================================================
+
+export class WorkspaceStore {
+  constructor(options = {}) {
+    this.adapter = options.adapter && typeof options.adapter === 'object' ? options.adapter : {};
+    this.estate = [];
+    this.repoKey = String(options.initialRepo || '');
+    this.model = null;
+    this.loading = false;
+    this.error = null;
+    this.theme = options.theme === 'light' ? 'light' : 'dark';
+    this.slices = [];
+    this.panes = [
+      {
+        paneId: 'pane_1',
+        sliceId: 'slice_repo',
+        representation: 'mesh',
+        epochId: null,
+        fieldId: 'four_reality',
+      },
+    ];
+    this.activePaneId = 'pane_1';
+    this.hoveredSubject = null;
+    this.selectedRecord = null;
+    this.selectedSubject = null;
+    this.epochCache = new Map();
+    this.sourceCache = new Map();
+    this.diffCache = new Map();
+    this.symbolCache = new Map();
+    this.savedInvestigations = [];
+    this.amnionHistory = [];
+    this._sessionInvestigations = [];
+    this.registry = new SemanticRegistry();
+    this._layoutCache = new Map();
+    this._tarjanCache = new Map();
+    this._listeners = new Set();
+  }
+
+  subscribe(listener) {
+    if (typeof listener !== 'function') return () => {};
+    this._listeners.add(listener);
+    return () => this._listeners.delete(listener);
+  }
+
+  _emit(type, detail = {}) {
+    const snap = this.getState();
+    const meta = { type, ...detail };
+    for (const fn of this._listeners) {
+      try {
+        fn(snap, meta);
+      } catch (err) {
+        console.error('[WorkspaceStore subscriber error]', err);
+      }
+    }
+  }
+
+  getActivePane() {
+    return this.panes.find((p) => p.paneId === this.activePaneId) || this.panes[0] || null;
+  }
+
+  getPane(paneId) {
+    return this.panes.find((p) => p.paneId === paneId) || null;
+  }
+
+  getSlice(sliceId) {
+    return this.slices.find((s) => s.id === sliceId) || this.slices[0] || null;
+  }
+
+  getActiveSlice() {
+    const pane = this.getActivePane();
+    return pane ? this.getSlice(pane.sliceId) : this.slices[0] || null;
+  }
+
+  getEpochDetail(epochId) {
+    if (!epochId || !this.repoKey) return null;
+    return this.epochCache.get(`${this.repoKey}:${epochId}`) || null;
+  }
+
+  getSliceLayout(sliceId) {
+    if (!this.model) return null;
+    const slice = this.getSlice(sliceId);
+    if (!slice) return null;
+    const cacheKey = `${this.repoKey}:${this.model.headShort}:${slice.id}`;
+    if (this._layoutCache.has(cacheKey)) return this._layoutCache.get(cacheKey);
+    const cutKeys = slice.cutEdges
+      .map((ce) => ce.edgeKey || this.model.edges.find((e) => e.from === ce.from && e.to === ce.to)?.key)
+      .filter(Boolean);
+    const layout = computeSliceLayout(this.model, slice.componentIds, {
+      alignToParent: true,
+      cutEdgeKeys: cutKeys,
+    });
+    this._layoutCache.set(cacheKey, layout);
+    return layout;
+  }
+
+  getTarjanOrder(sliceId) {
+    if (!this.model) return null;
+    const slice = this.getSlice(sliceId);
+    if (!slice) return null;
+    const cacheKey = `${this.repoKey}:${this.model.headShort}:${slice.id}`;
+    if (this._tarjanCache.has(cacheKey)) return this._tarjanCache.get(cacheKey);
+    const order = computeTarjanOrder(this.model, slice.componentIds, [...slice.edgeKeys]);
+    this._tarjanCache.set(cacheKey, order);
+    return order;
+  }
+
+  getState() {
+    const activePane = this.getActivePane();
+    const activeSlice = this.getActiveSlice();
+    return {
+      estate: this.estate,
+      repoKey: this.repoKey,
+      model: this.model,
+      loading: this.loading,
+      error: this.error,
+      theme: this.theme,
+      slices: this.slices,
+      panes: this.panes,
+      activePaneId: this.activePaneId,
+      activePane,
+      activeSlice,
+      activeEpochDetail: activePane?.epochId ? this.getEpochDetail(activePane.epochId) : null,
+      hoveredSubject: this.hoveredSubject,
+      selectedRecord: this.selectedRecord,
+      selectedSubject: this.selectedSubject,
+      epochCache: this.epochCache,
+      sourceCache: this.sourceCache,
+      diffCache: this.diffCache,
+      symbolCache: this.symbolCache,
+      savedInvestigations: this.savedInvestigations,
+      amnionHistory: this.amnionHistory,
+      registry: this.registry,
+    };
+  }
+
+  setTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    if (next === this.theme) return;
+    this.theme = next;
+    this._emit('theme_changed', { theme: next });
+  }
+
+  toggleTheme() {
+    this.setTheme(this.theme === 'dark' ? 'light' : 'dark');
+  }
+
+  // --------------------------------------------------------------------------
+  // Adapter-Injected Data Layer (darkmatter.superstructure.host.v1)
+  // Every byte of repository data flows through the injected host adapter.
+  // Missing optional methods or a source-free host surface produce explicit
+  // capability disclosures instead of silent fallbacks.
+  // --------------------------------------------------------------------------
+
+  _adapterMethod(name) {
+    const a = this.adapter;
+    if (!a || typeof a[name] !== 'function') return null;
+    return (...args) => a[name](...args);
+  }
+
+  _investigationMethod(flatName) {
+    // Workspace investigations use only the flat workspace contract
+    // (listInvestigations / saveInvestigation / deleteInvestigation).
+    return this._adapterMethod(flatName);
+  }
+
+  _isSourceFree() {
+    const a = this.adapter || {};
+    if (a.sourceFree === true) return true;
+    try {
+      const caps = typeof a.getCapabilities === 'function' ? a.getCapabilities() || {} : {};
+      return caps.sourceFree === true;
+    } catch {
+      return false;
+    }
+  }
+
+  getCapabilityDisclosure() {
+    const sourceFree = this._isSourceFree();
+    const has = (n) => Boolean(this._adapterMethod(n));
+    const surfaceLabel = (() => {
+      try {
+        const caps = typeof this.adapter?.getCapabilities === 'function' ? this.adapter.getCapabilities() || {} : {};
+        return String(caps.label || caps.surface || this.adapter?.surface || 'host');
+      } catch {
+        return 'host';
+      }
+    })();
+    const entry = (id, label, available, detail) => ({ id, label, available: Boolean(available), detail });
+    const sourceBlocked = 'Source-free host surface: file contents, patches, and symbols are never transmitted.';
+    return {
+      surface: surfaceLabel,
+      source_free: sourceFree,
+      capabilities: [
+        entry('mesh', 'Architecture mesh', has('fetchCodebaseMesh'),
+          has('fetchCodebaseMesh') ? 'Observed component mesh via host adapter.' : 'Host adapter does not provide fetchCodebaseMesh.'),
+        entry('history', 'Governance anchor', has('fetchCodebaseHistory'),
+          has('fetchCodebaseHistory') ? 'Earliest verifiable anchor via host adapter.' : 'No history method; anchor shown as unavailable.'),
+        entry('epochs', 'Full-history epochs', has('fetchEpochIndex'),
+          has('fetchEpochIndex') ? 'Bounded progressive epochs via host adapter.' : 'Host does not expose epoch indexing; spacetime shows HEAD only.'),
+        entry('epoch_detail', 'Epoch resolution', has('fetchEpochDetail'),
+          has('fetchEpochDetail') ? 'On-demand epoch resolution via host adapter.' : 'Host does not resolve individual epochs.'),
+        entry('source', 'Source reader', !sourceFree && has('fetchFileSource'),
+          sourceFree ? sourceBlocked : has('fetchFileSource') ? 'Read-only file reader via host adapter.' : 'Host does not expose file source.'),
+        entry('diff', 'Commit patches', !sourceFree && has('fetchCommitDiff'),
+          sourceFree ? sourceBlocked : has('fetchCommitDiff') ? 'Read-only unified patches via host adapter.' : 'Host does not expose commit patches.'),
+        entry('symbols', 'Symbol index', !sourceFree && has('fetchFileSymbols'),
+          sourceFree ? sourceBlocked : has('fetchFileSymbols') ? 'Line-indexed symbols via host adapter.' : 'Host does not expose symbols.'),
+        entry('counterfactual', 'Counterfactual evaluator', has('runCounterfactual') || has('evaluateCounterfactual'),
+          has('runCounterfactual') || has('evaluateCounterfactual')
+            ? 'Host-evaluated strictly subtractive counterfactuals.'
+            : 'Host evaluator absent; a bounded local structural evaluator is used and labelled as such.'),
+        entry('investigations', 'Durable investigations', Boolean(this._investigationMethod('listInvestigations')),
+          this._investigationMethod('listInvestigations')
+            ? 'Investigations persisted by the host adapter.'
+            : 'Host has no durable investigation store; investigations last for this session only.'),
+        entry('amnion', 'Amnion context', has('askAmnion'),
+          has('askAmnion') ? 'Host Amnion context packets.' : 'Host Amnion unavailable; replies are local bounded summaries.'),
+      ],
+    };
+  }
+
+  _capabilityError(id) {
+    const disc = this.getCapabilityDisclosure();
+    const cap = disc.capabilities.find((c) => c.id === id);
+    return {
+      error: `Capability unavailable on ${disc.surface}: ${cap ? cap.detail : id}`,
+      capability_unavailable: true,
+      capability: id,
+    };
+  }
+
+  async loadEstate() {
+    try {
+      const fetchRepos = this._adapterMethod('fetchRepositories');
+      let repos = [];
+      if (fetchRepos) {
+        const j = await fetchRepos({});
+        repos = Array.isArray(j?.repositories) ? j.repositories : Array.isArray(j) ? j : [];
+      }
+      this.estate = repos.map((r) => ({
+        repo_key: String(r.id || r.repo_id || r.checkout_name || 'default'),
+        repo_id: String(r.id || r.repo_id || ''),
+        repository: String(r.name || r.label || r.checkout_name || r.id || 'repository'),
+        head_short: String(r.head_short || ''),
+        posture: r.posture || 'observed',
+        freshness: r.freshness || 'local',
+        tasks_open: r.tasks_open ?? null,
+        tasks_done: r.tasks_done ?? null,
+        tasks_verified_done: r.tasks_verified_done ?? 0,
+        gravity_mass: r.gravity_mass ?? null,
+        available: true,
+      }));
+      if (!this.repoKey && this.estate.length > 0) this.repoKey = this.estate[0].repo_key;
+      await this.loadInvestigations();
+      this._emit('estate_loaded', { count: this.estate.length });
+      return this.estate;
+    } catch (err) {
+      this.error = String(err);
+      this._emit('error', { error: this.error });
+      return [];
+    }
+  }
+
+  async loadInvestigations() {
+    const list = this._investigationMethod('listInvestigations');
+    if (!list) {
+      this.savedInvestigations = [...this._sessionInvestigations];
+      this._emit('investigations_loaded', { count: this.savedInvestigations.length, scope: 'session' });
+      return this.savedInvestigations;
+    }
+    try {
+      const j = await list({ repoId: this.repoKey });
+      const items = Array.isArray(j?.investigations) ? j.investigations : Array.isArray(j) ? j : [];
+      this.savedInvestigations = items.filter((x) => x && typeof x === 'object' && x.id);
+      this._emit('investigations_loaded', { count: this.savedInvestigations.length, scope: 'host' });
+    } catch {}
+    return this.savedInvestigations;
+  }
+
+  async _assembleCorpus(key) {
+    const call = (name, args) => {
+      const fn = this._adapterMethod(name);
+      if (!fn) return Promise.resolve(null);
+      return Promise.resolve()
+        .then(() => fn(args))
+        .catch(() => null);
+    };
+    const repoId = key;
+    const [history, mesh, overlay, metrics, epochs] = await Promise.all([
+      call('fetchCodebaseHistory', { repoId, limit: 48 }),
+      call('fetchCodebaseMesh', { repoId, rev: 'HEAD' }),
+      call('fetchCodebaseOverlay', { repoId, rev: 'HEAD' }),
+      call('fetchCodebaseMetrics', { repoId, rev: 'HEAD' }),
+      call('fetchEpochIndex', { repoId }),
+    ]);
+    if (!mesh || !Array.isArray(mesh.components)) {
+      throw new Error(`Host adapter returned no architecture mesh for ${key}`);
+    }
+    const estateEntry = this.estate.find((e) => e.repo_key === key) || null;
+    const headSha = String(epochs?.head_sha || mesh?.revision?.sha || mesh?.head_sha || '');
+    const epochList = Array.isArray(epochs?.epochs) ? epochs.epochs : [];
+    const contributions = Array.isArray(epochs?.contributions) ? epochs.contributions : [];
+    const anchor = history?.anchor || epochs?.anchor || null;
+    return {
+      schema_version: 'darkmatter.workspace.corpus.v1',
+      repo_key: key,
+      repo_id: estateEntry?.repo_id || key,
+      repository: String(mesh.repository || estateEntry?.repository || key),
+      ref: 'HEAD',
+      head_sha: headSha || 'unknown',
+      head_short: headSha ? headSha.slice(0, 8) : String(mesh?.revision?.short_sha || 'HEAD').slice(0, 8),
+      extracted_at: new Date().toISOString(),
+      anchor,
+      mesh,
+      overlay: overlay || { status: 'observed', bindings: [] },
+      metrics: metrics || {},
+      contributions,
+      history_epochs: {
+        epoch_count: epochList.length,
+        total_governed_commits_exact: Number(epochs?.total_governed_commits_exact || 0),
+        total_indexed_commits: Number(epochs?.total_indexed_commits || 0),
+        coverage_ratio: Number(epochs?.coverage_ratio ?? (epochList.length > 0 ? 1 : 0)),
+        anchor_included: Boolean(epochs?.anchor_included),
+        epochs: epochList,
+      },
+      file_details: epochs?.file_details && typeof epochs.file_details === 'object' ? epochs.file_details : {},
+      verification_status: {
+        validation: {
+          channel: 'validation',
+          status: overlay?.status || 'observed',
+          note: 'Validation (tests, CI, validation gates) is distinct from formal verification and bounded execution exploration.',
+        },
+        formal_anneal: {
+          channel: 'formal_anneal',
+          status: 'provider_not_configured',
+          note: 'No qualified formal theorem receipts are attached for this revision. No proof crown or soundness is implied.',
+        },
+        bounded_anomaly_tear: {
+          channel: 'bounded_anomaly_tear',
+          status: 'provider_not_configured',
+          note: 'No qualified bounded simulation receipts are attached for this revision. Absence of receipts is never treated as clean.',
+        },
+      },
+      coverage: {
+        sampled_commits: contributions.reduce((s, u) => s + Number(u.commit_count || 0), 0),
+        contribution_units: contributions.length,
+        indexed_epoch_commits: Number(epochs?.total_indexed_commits || 0),
+        epoch_count: epochList.length,
+        full_history_progressively_accessible: Boolean(this._adapterMethod('fetchEpochDetail')) && epochList.length > 0,
+        total_governed_commits: anchor?.governed_commit_count ?? Number(epochs?.total_governed_commits_exact || 0),
+        pre_decapod_commit_count: anchor?.pre_decapod_commit_count ?? null,
+        disclosure: epochList.length > 0
+          ? 'Full governed history from the earliest verifiable anchor through HEAD is partitioned into bounded progressive epochs resolved on demand. Pre-existing files without sampled commits remain marked pre_window_baseline.'
+          : 'This host surface does not expose full-history epochs; only the HEAD architecture is observed.',
+      },
+    };
+  }
+
+  _registerBaseWorkspacePrimitives() {
+    if (!this.model) return;
+    const m = this.model;
+    const paneId = this.activePaneId || 'pane_1';
+
+    // Genesis Anchor primitive
+    if (m.anchor) {
+      this.registry.register({
+        primitive_id: `genesis_anchor:${m.repoKey}`,
+        primitive_kind: 'genesis_anchor',
+        title: `Decapod Genesis Anchor (${m.anchor.anchor_short_sha || 'root'})`,
+        subtitle: m.anchor.anchor_date ? m.anchor.anchor_date.slice(0, 10) : '',
+        subject_refs: [
+          `repo:${m.repository}`,
+          `commit:${m.anchor.anchor_short_sha || m.headShort}`,
+        ],
+        revision_clock: {
+          source_rev: m.anchor.anchor_sha || m.headSha,
+          governance_rev: m.anchor.anchor_short_sha || null,
+          source_clock: m.anchor.anchor_date || null,
+          governance_clock: m.anchor.anchor_date || null,
+        },
+        derivation: {
+          formula_or_method: `Earliest verifiable Decapod anchor via ${m.anchor.basis || 'decapod_config_toml'}`,
+          parameters: { confidence: m.anchor.confidence || 'verifiable_init' },
+          is_computed_representation: false,
+        },
+        epistemic_class: 'historical_anchor_boundary',
+        coverage_and_limits:
+          m.anchor.disclosure ||
+          'Earliest verifiable Decapod commit; pre-Decapod commits remain pre_window_baseline.',
+        summary_facts: [
+          `Anchor commit: ${m.anchor.anchor_short_sha || 'unknown'} (${m.anchor.anchor_subject || 'init'})`,
+          `Governed commits: ${m.anchor.governed_commit_count ?? m.historyEpochs.total_governed_commits_exact}`,
+          `Pre-Decapod commits: ${m.anchor.pre_decapod_commit_count ?? 0}`,
+        ],
+        representation: 'spacetime',
+        pane_id: paneId,
+        metadata: { anchor: m.anchor },
+      });
+    }
+
+    // Three independent #180 Verification Channels
+    for (const [key, ch] of Object.entries(m.verificationStatus || {})) {
+      this.registry.register({
+        primitive_id: `verification_channel:${m.repoKey}:${key}`,
+        primitive_kind: 'verification_channel',
+        title:
+          key === 'formal_anneal'
+            ? 'Formal Verification (Google Anneal #2381)'
+            : key === 'bounded_anomaly_tear'
+              ? 'Bounded Execution (Anomaly Tear #2382)'
+              : 'Validation Channel (Tests / Validation Gate)',
+        subtitle: ch.status || 'observed',
+        subject_refs: [`repo:${m.repository}`, `rev:${m.headShort}`, `channel:${key}`],
+        revision_clock: {
+          source_rev: m.headSha,
+          governance_rev: m.headShort,
+          source_clock: m.extractedAt,
+          governance_clock: m.extractedAt,
+        },
+        derivation: {
+          formula_or_method: 'Direct telemetry from the host-adapter corpus verification_status',
+          parameters: { channel: key, status: ch.status },
+          is_computed_representation: false,
+        },
+        epistemic_class: ch.status === 'provider_not_configured' ? 'observed_unproven' : 'governance_binding_overlay',
+        coverage_and_limits:
+          ch.note || 'Verification channels remain strictly distinct; absence of receipts is never treated as proven.',
+        summary_facts: [
+          `Channel: ${key}`,
+          `Status: ${ch.status}`,
+          `Four-Reality verified_current: ${m.fourReality.verified_current.count}/${m.components.length}`,
+        ],
+        representation: 'governance',
+        pane_id: paneId,
+        metadata: { channel: key, status: ch.status },
+      });
+    }
+  }
+
+  async loadRepo(repoKey, restoreState = null) {
+    const key = String(repoKey || this.repoKey || 'default');
+    this.loading = true;
+    this.error = null;
+    this.repoKey = key;
+    this._emit('repo_loading', { repoKey: key });
+
+    try {
+      const raw = await this._assembleCorpus(key);
+      const model = normalizeCorpus(raw);
+
+      this.model = model;
+      this.registry.clear();
+      this._layoutCache.clear();
+      this._tarjanCache.clear();
+      this.hoveredSubject = null;
+      this.selectedRecord = null;
+      this.selectedSubject = null;
+
+      const repoSlice = SliceEngine.createRepositorySlice(model);
+      this.slices = [repoSlice];
+      this.panes = [
+        {
+          paneId: 'pane_1',
+          sliceId: repoSlice.id,
+          representation: 'mesh',
+          epochId: null,
+          fieldId: 'four_reality',
+        },
+      ];
+      this.activePaneId = 'pane_1';
+
+      if (restoreState && typeof restoreState === 'object') {
+        if (restoreState.theme === 'light' || restoreState.theme === 'dark') {
+          this.theme = restoreState.theme;
+        }
+        // Pre-fetch any referenced epochs before rehydrating epoch_transformed slices
+        const neededEpochs = new Set();
+        for (const p of Array.isArray(restoreState.panes) ? restoreState.panes : []) {
+          if (p.epochId) neededEpochs.add(p.epochId);
+        }
+        for (const s of Array.isArray(restoreState.slices) ? restoreState.slices : []) {
+          if (s.epochId) neededEpochs.add(s.epochId);
+        }
+        await Promise.all([...neededEpochs].map((eid) => this._fetchEpochInternal(key, eid)));
+
+        if (Array.isArray(restoreState.slices) && restoreState.slices.length > 0) {
+          const restored = [repoSlice];
+          const seenIds = new Set([repoSlice.id]);
+          for (const ser of restoreState.slices) {
+            if (!ser || ser.id === 'slice_repo') continue;
+            const s = SliceEngine.rehydrateSlice(model, ser, { epochCache: this.epochCache });
+            if (!seenIds.has(s.id)) {
+              seenIds.add(s.id);
+              restored.push(s);
+            }
+          }
+          this.slices = restored;
+        }
+        if (Array.isArray(restoreState.panes) && restoreState.panes.length > 0) {
+          const sliceIdSet = new Set(this.slices.map((s) => s.id));
+          this.panes = restoreState.panes.slice(0, 2).map((p, idx) => ({
+            paneId: p.paneId || `pane_${idx + 1}`,
+            sliceId: sliceIdSet.has(p.sliceId) ? p.sliceId : repoSlice.id,
+            representation: REPRESENTATION_BY_ID[p.representation] ? p.representation : 'mesh',
+            epochId: p.epochId || null,
+            fieldId: SCALAR_FIELD_BY_ID[p.fieldId] ? p.fieldId : 'four_reality',
+          }));
+          this.activePaneId = this.panes.some((p) => p.paneId === restoreState.activePaneId)
+            ? restoreState.activePaneId
+            : this.panes[0].paneId;
+        }
+      }
+
+      this._registerBaseWorkspacePrimitives();
+      this.loading = false;
+      this._emit('repo_loaded', { repoKey: key, headShort: model.headShort });
+
+      if (restoreState?.selectedSubject) {
+        this.selectSubject(restoreState.selectedSubject.kind, restoreState.selectedSubject.id);
+      }
+
+      return model;
+    } catch (err) {
+      this.loading = false;
+      this.error = String(err);
+      this._emit('error', { error: this.error });
+      throw err;
+    }
+  }
+
+  setHover(subject) {
+    const prev = this.hoveredSubject;
+    if (!subject && !prev) return;
+    if (
+      subject &&
+      prev &&
+      subject.kind === prev.kind &&
+      subject.id === prev.id &&
+      subject.fromPaneId === prev.fromPaneId
+    ) {
+      return;
+    }
+    this.hoveredSubject = subject
+      ? {
+          kind: subject.kind,
+          id: subject.id,
+          label: subject.label || subject.id,
+          fromPaneId: subject.fromPaneId || this.activePaneId,
+          primitiveId: subject.primitiveId || null,
+        }
+      : null;
+    this._emit('hover', { hoveredSubject: this.hoveredSubject });
+  }
+
+  selectRecord(record) {
+    this.selectedRecord = record || null;
+    if (record) {
+      this.selectedSubject = {
+        kind: record.primitive_kind,
+        id:
+          record.metadata?.shortId ||
+          record.metadata?.edgeKey ||
+          record.metadata?.epochId ||
+          record.metadata?.communityId ||
+          record.metadata?.filePath ||
+          record.primitive_id,
+        label: record.title,
+      };
+    } else {
+      this.selectedSubject = null;
+    }
+    this._emit('select', { selectedRecord: this.selectedRecord, selectedSubject: this.selectedSubject });
+  }
+
+  selectSubject(kind, id, paneId = null) {
+    if (!id) {
+      this.selectRecord(null);
+      return null;
+    }
+    const existing = this.registry.resolveBySubject(kind, id, paneId || this.activePaneId);
+    if (existing) {
+      this.selectRecord(existing);
+      return existing;
+    }
+    const synthesized = this._synthesizeInspectableRecord(kind, id, paneId || this.activePaneId);
+    if (synthesized) {
+      const pickId = this.registry.register(synthesized);
+      const rec = this.registry.resolve(pickId);
+      this.selectRecord(rec);
+      return rec;
+    }
+    return null;
+  }
+
+  _synthesizeInspectableRecord(kind, id, paneId) {
+    if (!this.model) return null;
+    const m = this.model;
+    const pane = this.getPane(paneId) || this.getActivePane();
+    const repr = pane?.representation || 'mesh';
+
+    if (kind === 'component_node' || m.compById.has(id)) {
+      const c = m.compById.get(stripCanonicalPrefix(id));
+      if (!c) return null;
+      return {
+        primitive_id: `component_node:${m.repoKey}:${c.shortId}`,
+        primitive_kind: 'component_node',
+        title: c.shortId,
+        subtitle: `${c.layer} | ${c.fileCount} files`,
+        subject_refs: [
+          `component:${c.shortId}`,
+          `repo:${m.repository}`,
+          `rev:${m.headShort}`,
+          ...c.linkedTasks.map((t) => `task:${t}`),
+        ],
+        revision_clock: {
+          source_rev: m.headSha,
+          governance_rev: c.binding?.revision_sha || null,
+          source_clock: c.lastTouchedClock || m.extractedAt,
+          governance_clock: c.binding ? m.extractedAt : null,
+        },
+        derivation: {
+          formula_or_method: 'Canonical codebase component at HEAD with spectral L_sym + Condensation-DAG embedding',
+          parameters: { ca: c.ca, ce: c.ce, instability: c.instability, cb_dir: c.cb_dir },
+          is_computed_representation: false,
+        },
+        epistemic_class: c.fourRealityPosture,
+        coverage_and_limits:
+          'Static module boundary from committed Git tree; static metrics do not establish runtime behavior.',
+        summary_facts: [
+          `Files: ${c.fileCount} | Size: ${(c.sourceBytes / 1024).toFixed(1)} KB | Layer: ${c.layer}`,
+          `Coupling: Ca=${c.ca}, Ce=${c.ce}, I=${c.instability === null ? 'n/a' : c.instability.toFixed(2)}, C_B=${c.cb_dir.toFixed(4)}`,
+          `Posture: ${c.fourRealityPosture} | SCC: ${c.inScc ? c.sccMembers.join(', ') : 'acyclic'}`,
+        ],
+        representation: repr,
+        pane_id: paneId,
+        drilldown_available: { isolate_neighborhood: true, open_source: true, amnion: true },
+        metadata: { shortId: c.shortId, componentId: c.shortId, communityId: c.communityId },
+      };
+    }
+
+    if (kind === 'dependency_edge' || kind === 'scc_cycle' || kind === 'sdp_violation' || m.edgeByKey.has(id)) {
+      const e = m.edgeByKey.get(id) || m.edges.find((x) => `${x.from}->${x.to}` === id);
+      if (!e) return null;
+      const pKind = e.isSccEdge ? 'scc_cycle' : e.isSdpViolation ? 'sdp_violation' : 'dependency_edge';
+      return {
+        primitive_id: `${pKind}:${m.repoKey}:${e.key}`,
+        primitive_kind: pKind,
+        title: `${e.from} -> ${e.to}`,
+        subtitle: `${e.edgeKind} (w=${e.weight})`,
+        subject_refs: [
+          `edge:${e.key}`,
+          `component:${e.from}`,
+          `component:${e.to}`,
+          `rev:${m.headShort}`,
+        ],
+        revision_clock: {
+          source_rev: m.headSha,
+          governance_rev: null,
+          source_clock: m.extractedAt,
+          governance_clock: null,
+        },
+        derivation: {
+          formula_or_method: e.isSccEdge
+            ? 'Tarjan Strongly Connected Component mutual cycle edge'
+            : e.isSdpViolation
+              ? 'Stable Dependencies Principle violation: delta_I = I(to) - I(from) > 0'
+              : `Static ${e.edgeKind} reference from live corpus.mesh.edges`,
+          parameters: { weight: e.weight, delta_i: e.deltaI, is_scc: e.isSccEdge },
+          is_computed_representation: false,
+        },
+        epistemic_class: 'observed_unproven',
+        coverage_and_limits:
+          'Static dependency edge only; does not measure runtime invocation rate. Counterfactual severing is strictly hypothetical.',
+        summary_facts: [
+          `Direction: ${e.from} -> ${e.to} (${e.edgeKind}, basis=${e.basis})`,
+          `Tarjan SCC: ${e.isSccEdge ? 'YES (mutual cycle)' : 'no'} | SDP violation: ${e.isSdpViolation ? `YES (+${(e.deltaI || 0).toFixed(3)})` : 'no'}`,
+          `Evidence refs: ${e.evidenceRefs.length > 0 ? e.evidenceRefs.slice(0, 2).join('; ') : 'static graph edge'}`,
+        ],
+        representation: repr,
+        pane_id: paneId,
+        drilldown_available: { simulate_sever: true, amnion: true },
+        metadata: { edgeKey: e.key, from: e.from, to: e.to, isScc: e.isSccEdge, isSdp: e.isSdpViolation },
+      };
+    }
+
+    if (kind === 'formation_domain' || m.communityById.has(id)) {
+      const cm = m.communityById.get(id);
+      if (!cm) return null;
+      return {
+        primitive_id: `formation_domain:${m.repoKey}:${cm.id}`,
+        primitive_kind: 'formation_domain',
+        title: `Formation: ${cm.label}`,
+        subtitle: `${cm.memberCount} components | ${cm.totalFiles} files`,
+        subject_refs: [
+          `formation:${cm.id}`,
+          `repo:${m.repository}`,
+          ...cm.componentIds.slice(0, 8).map((cid) => `component:${cid}`),
+        ],
+        revision_clock: {
+          source_rev: m.headSha,
+          governance_rev: null,
+          source_clock: m.extractedAt,
+          governance_clock: null,
+        },
+        derivation: {
+          formula_or_method: 'Modularity community partition coalesced with architectural layer affinity',
+          parameters: { member_count: cm.memberCount, layer: cm.layer },
+          is_computed_representation: true,
+        },
+        epistemic_class: 'computed_structural_representation',
+        coverage_and_limits:
+          'Computed topological aggregate over recorded components; interpolated boundary does not represent unobserved files.',
+        summary_facts: [
+          `Members: ${cm.memberCount} components (${cm.totalFiles} files, ${(cm.totalBytes / 1024).toFixed(1)} KB)`,
+          `Governance-bound members: ${cm.governedCount} | SCC members: ${cm.sccMemberCount}`,
+          `Representative: ${cm.componentIds.slice(0, 4).join(', ')}`,
+        ],
+        representation: repr,
+        pane_id: paneId,
+        drilldown_available: { isolate_community: true, amnion: true },
+        metadata: { communityId: cm.id },
+      };
+    }
+
+    if (kind === 'epoch_stratum') {
+      const ep = m.epochs.find((x) => x.epoch_id === id);
+      if (!ep) return null;
+      return {
+        primitive_id: `epoch_stratum:${m.repoKey}:${ep.epoch_id}`,
+        primitive_kind: 'epoch_stratum',
+        title: ep.label,
+        subtitle: `${ep.from_short}..${ep.to_short} (${ep.commit_count} commits)`,
+        subject_refs: [
+          `epoch:${ep.epoch_id}`,
+          `commit:${ep.from_short}`,
+          `commit:${ep.to_short}`,
+        ],
+        revision_clock: {
+          source_rev: ep.to_sha,
+          governance_rev: ep.checkpoint_count > 0 ? ep.to_short : null,
+          source_clock: ep.date_end,
+          governance_clock: ep.governance_clock_latest || null,
+        },
+        derivation: {
+          formula_or_method: 'Full-history chronological partition from Decapod Genesis Anchor to HEAD',
+          parameters: { commit_count: ep.commit_count, checkpoints: ep.checkpoint_count },
+          is_computed_representation: false,
+        },
+        epistemic_class: ep.epistemic_class === 'unlinked_observed' ? 'unlinked_observed' : 'historical_epoch_stratum',
+        coverage_and_limits:
+          'Chronological epoch stratum; click to resolve exact git ls-tree architectural transformation on demand.',
+        summary_facts: [
+          `Span: ${ep.source_clock_span} (${ep.from_short}..${ep.to_short})`,
+          `Commits: ${ep.commit_count} (checkpoints=${ep.checkpoint_count}, pr_linked=${ep.pr_linked_count}, unlinked=${ep.unlinked_count})`,
+          `Headline: ${ep.headline}`,
+        ],
+        representation: repr,
+        pane_id: paneId,
+        drilldown_available: { resolve_epoch: true, amnion: true },
+        metadata: { epochId: ep.epoch_id },
+      };
+    }
+
+    return null;
+  }
+
+  addSlice(slice, { openInActivePane = true, openInComparePane = false, representation = null, epochId = undefined } = {}) {
+    if (!slice) return null;
+    const idx = this.slices.findIndex((s) => s.id === slice.id);
+    if (idx >= 0) {
+      this.slices = [...this.slices.slice(0, idx), slice, ...this.slices.slice(idx + 1)];
+    } else {
+      this.slices = [...this.slices, slice];
+    }
+
+    if (openInComparePane) {
+      this.hoveredSubject = null;
+      this.splitCompare({
+        sliceId: slice.id,
+        representation: representation || this.getActivePane()?.representation || 'mesh',
+        epochId: epochId !== undefined ? epochId : this.getActivePane()?.epochId ?? null,
+      });
+    } else if (openInActivePane) {
+      this.hoveredSubject = null;
+      const ap = this.getActivePane();
+      if (ap) {
+        ap.sliceId = slice.id;
+        if (representation && REPRESENTATION_BY_ID[representation]) {
+          ap.representation = representation;
+        }
+        if (epochId !== undefined) {
+          ap.epochId = epochId;
+        }
+      }
+      this._emit('slice_added', { slice, paneId: this.activePaneId });
+    } else {
+      this._emit('slice_added', { slice });
+    }
+    return slice;
+  }
+
+  removeSlice(sliceId) {
+    if (sliceId === 'slice_repo') return false;
+    const before = this.slices.length;
+    this.slices = this.slices.filter((s) => s.id !== sliceId);
+    if (this.slices.length === before) return false;
+    for (const p of this.panes) {
+      if (p.sliceId === sliceId) p.sliceId = 'slice_repo';
+    }
+    this._emit('slice_removed', { sliceId });
+    return true;
+  }
+
+  reintegrate(representation = null) {
+    const primary = this.panes[0] || {
+      paneId: 'pane_1',
+      sliceId: 'slice_repo',
+      representation: 'mesh',
+      epochId: null,
+      fieldId: 'four_reality',
+    };
+    const nextPane = {
+      ...primary,
+      paneId: 'pane_1',
+      sliceId: 'slice_repo',
+      epochId: null,
+      representation:
+        representation && REPRESENTATION_BY_ID[representation]
+          ? representation
+          : primary.representation || 'mesh',
+    };
+    for (const p of this.panes.slice(1)) {
+      this.registry.clearPane(p.paneId);
+    }
+    this.panes = [nextPane];
+    this.activePaneId = 'pane_1';
+    this.hoveredSubject = null;
+    this._emit('reintegrated', { paneId: 'pane_1' });
+  }
+
+  setActivePane(paneId) {
+    if (!this.panes.some((p) => p.paneId === paneId)) return;
+    if (this.activePaneId === paneId) return;
+    this.activePaneId = paneId;
+    this._emit('pane_activated', { paneId });
+  }
+
+  setPaneRepresentation(paneId, repr) {
+    if (!REPRESENTATION_BY_ID[repr]) return;
+    const pane = this.getPane(paneId || this.activePaneId);
+    if (!pane) return;
+    pane.representation = repr;
+    this._emit('pane_updated', { paneId: pane.paneId, field: 'representation', value: repr });
+  }
+
+  setPaneSlice(paneId, sliceId) {
+    const pane = this.getPane(paneId || this.activePaneId);
+    if (!pane || !this.slices.some((s) => s.id === sliceId)) return;
+    pane.sliceId = sliceId;
+    this.hoveredSubject = null;
+    this._emit('pane_updated', { paneId: pane.paneId, field: 'sliceId', value: sliceId });
+  }
+
+  setPaneField(paneId, fieldId) {
+    if (!SCALAR_FIELD_BY_ID[fieldId]) return;
+    const pane = this.getPane(paneId || this.activePaneId);
+    if (!pane) return;
+    pane.fieldId = fieldId;
+    this._emit('pane_updated', { paneId: pane.paneId, field: 'fieldId', value: fieldId });
+  }
+
+  async _fetchEpochInternal(repoKey, epochId) {
+    if (!epochId) return null;
+    const cacheKey = `${repoKey}:${epochId}`;
+    if (this.epochCache.has(cacheKey)) return this.epochCache.get(cacheKey);
+    const fetchDetail = this._adapterMethod('fetchEpochDetail');
+    if (!fetchDetail) throw new Error(this._capabilityError('epoch_detail').error);
+    const detail = await fetchDetail({ repoId: repoKey, epochId });
+    if (!detail || detail.error) throw new Error(detail?.error || `Epoch ${epochId} unavailable`);
+    this.epochCache.set(cacheKey, detail);
+    return detail;
+  }
+
+  async setPaneEpoch(paneId, epochId) {
+    const pane = this.getPane(paneId || this.activePaneId);
+    if (!pane) return null;
+    if (!epochId) {
+      pane.epochId = null;
+      this._emit('pane_updated', { paneId: pane.paneId, field: 'epochId', value: null });
+      return null;
+    }
+    const detail = await this._fetchEpochInternal(this.repoKey, epochId);
+    pane.epochId = epochId;
+    this._emit('epoch_loaded', { paneId: pane.paneId, epochId, detail });
+    return detail;
+  }
+
+  splitCompare({ sliceId = null, representation = null, epochId = undefined, fieldId = null } = {}) {
+    const p1 = this.panes[0];
+    const targetSlice = sliceId && this.slices.some((s) => s.id === sliceId)
+      ? sliceId
+      : p1?.sliceId || 'slice_repo';
+    const defaultRepr = p1?.representation === 'mesh' ? 'matrix' : 'mesh';
+    const targetRepr = representation && REPRESENTATION_BY_ID[representation] ? representation : defaultRepr;
+    const targetField = fieldId && SCALAR_FIELD_BY_ID[fieldId] ? fieldId : p1?.fieldId || 'four_reality';
+    const targetEpoch = epochId !== undefined ? epochId : p1?.epochId ?? null;
+
+    if (this.panes.length >= 2) {
+      const p2 = this.panes[1];
+      p2.sliceId = targetSlice;
+      p2.representation = targetRepr;
+      p2.fieldId = targetField;
+      p2.epochId = targetEpoch;
+      this.activePaneId = p2.paneId;
+    } else {
+      const p2 = {
+        paneId: 'pane_2',
+        sliceId: targetSlice,
+        representation: targetRepr,
+        epochId: targetEpoch,
+        fieldId: targetField,
+      };
+      this.panes = [...this.panes, p2];
+      this.activePaneId = 'pane_2';
+    }
+    this._emit('pane_split', { paneId: 'pane_2' });
+    return this.getPane('pane_2');
+  }
+
+  closePane(paneId) {
+    if (this.panes.length <= 1) return false;
+    const idx = this.panes.findIndex((p) => p.paneId === paneId);
+    if (idx < 0) return false;
+    this.registry.clearPane(paneId);
+    this.panes = this.panes.filter((p) => p.paneId !== paneId);
+    if (this.activePaneId === paneId) {
+      this.activePaneId = this.panes[0].paneId;
+    }
+    this._emit('pane_closed', { paneId });
+    return true;
+  }
+
+  async runCounterfactual(paneId, cutEdges, { openInComparePane = true, representation = null } = {}) {
+    if (!this.model) throw new Error('No repository loaded');
+    const cleanCuts = (Array.isArray(cutEdges) ? cutEdges : [])
+      .map((ce) => ({
+        from: stripCanonicalPrefix(ce.from),
+        to: stripCanonicalPrefix(ce.to),
+        edgeKey: ce.edgeKey || null,
+      }))
+      .filter((ce) => ce.from && ce.to);
+
+    if (cleanCuts.length === 0) {
+      throw new Error('runCounterfactual requires at least one edge { from, to }');
+    }
+
+    const perturbation =
+      cleanCuts.length === 1
+        ? { op: 'omit_edge', from: cleanCuts[0].from, to: cleanCuts[0].to, stratum: 'code_graph' }
+        : {
+            op: 'sever_cut_set',
+            edges: cleanCuts.map(({ from, to }) => ({ from, to })),
+            stratum: 'code_graph',
+          };
+
+    let cfResult;
+    try {
+      const evaluate = this._adapterMethod('runCounterfactual') || this._adapterMethod('evaluateCounterfactual');
+      if (!evaluate) throw new Error('host_counterfactual_unavailable');
+      const raw = await evaluate({ repoId: this.repoKey, rev: 'HEAD', perturbation });
+      if (!raw || raw.error) throw new Error(raw?.error || 'host_counterfactual_failed');
+      cfResult = normalizeCounterfactualResponse(raw, cleanCuts);
+    } catch {
+      cfResult = evaluateLocalCounterfactual(this.model, cleanCuts);
+    }
+
+    const pane = this.getPane(paneId || this.activePaneId) || this.getActivePane();
+    const parentSlice = pane ? this.getSlice(pane.sliceId) : this.slices[0];
+    const cfSlice = SliceEngine.createCounterfactualSlice(this.model, parentSlice, cleanCuts, cfResult);
+
+    this.addSlice(cfSlice, {
+      openInActivePane: !openInComparePane,
+      openInComparePane,
+      representation: representation || pane?.representation || 'mesh',
+    });
+
+    const targetPaneId = openInComparePane ? 'pane_2' : (pane?.paneId || this.activePaneId);
+    const cutLabel = cleanCuts.map((c) => `${c.from} -> ${c.to}`).join(', ');
+    const pickId = this.registry.register({
+      primitive_id: `hypothetical_cut:${this.repoKey}:${cfSlice.id}`,
+      primitive_kind: 'hypothetical_cut',
+      title: `Hypothetical Cut: ${cutLabel}`,
+      subtitle: `HYPOTHETICAL · DOES NOT MUTATE REPO (${cfResult.evaluator})`,
+      subject_refs: [
+        `repo:${this.model.repository}`,
+        `rev:${this.model.headShort}`,
+        ...cleanCuts.map((c) => `hypothetical_cut:${c.from}->${c.to}`),
+      ],
+      revision_clock: {
+        source_rev: this.model.headSha,
+        governance_rev: null,
+        source_clock: this.model.extractedAt,
+        governance_clock: null,
+      },
+      derivation: {
+        formula_or_method: `Strictly subtractive counterfactual (${perturbation.op}) via ${cfResult.evaluator}`,
+        parameters: {
+          perturbation,
+          delta_beta1: cfResult.delta_beta1,
+          delta_scc_count: cfResult.delta_scc_count,
+          delta_sdp_count: cfResult.delta_sdp_count,
+        },
+        is_computed_representation: true,
+      },
+      epistemic_class: 'hypothetical_structural_perturbation_copy',
+      coverage_and_limits:
+        'HYPOTHETICAL · DOES NOT MUTATE REPO. Evaluates static structural graph delta only; implies no runtime causality or governance approval.',
+      summary_facts: [
+        `Severed: ${cutLabel} (mutates_repository=false)`,
+        `Delta: dBeta1=${cfResult.delta_beta1}, dSCC=${cfResult.delta_scc_count}, dSDP=${cfResult.delta_sdp_count}`,
+        `Affected modules: ${cfResult.affected_modules.length} | Evaluator: ${cfResult.evaluator}`,
+      ],
+      representation: representation || pane?.representation || 'mesh',
+      pane_id: targetPaneId,
+      metadata: {
+        sliceId: cfSlice.id,
+        cutEdges: cleanCuts,
+        mutates_repository: false,
+        counterfactual: cfResult,
+      },
+    });
+    this.selectRecord(this.registry.resolve(pickId));
+    this._emit('counterfactual_evaluated', { slice: cfSlice, result: cfResult });
+    return { slice: cfSlice, result: cfResult };
+  }
+
+  async fetchSource(filePath, rev = '', line = 1) {
+    const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}:${line}`;
+    if (this.sourceCache.has(key)) return this.sourceCache.get(key);
+    const fn = this._adapterMethod('fetchFileSource');
+    if (this._isSourceFree() || !fn) return this._capabilityError('source');
+    const data = await fn({
+      repoId: this.repoKey,
+      path: String(filePath || ''),
+      rev: rev ? String(rev) : '',
+      line: Math.max(1, Number(line) || 1),
+    });
+    if (data && !data.error) this.sourceCache.set(key, data);
+    return data || { error: 'Source unavailable at this revision.' };
+  }
+
+  async fetchDiff(sha) {
+    const key = `${this.repoKey}:${sha}`;
+    if (this.diffCache.has(key)) return this.diffCache.get(key);
+    const fn = this._adapterMethod('fetchCommitDiff');
+    if (this._isSourceFree() || !fn) return this._capabilityError('diff');
+    const data = await fn({ repoId: this.repoKey, sha: String(sha || '') });
+    if (data && !data.error) this.diffCache.set(key, data);
+    return data || { error: 'Commit patch unavailable.' };
+  }
+
+  async fetchSymbols(filePath, rev = '') {
+    const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}`;
+    if (this.symbolCache.has(key)) return this.symbolCache.get(key);
+    const fn = this._adapterMethod('fetchFileSymbols');
+    if (this._isSourceFree() || !fn) return this._capabilityError('symbols');
+    const data = await fn({ repoId: this.repoKey, path: String(filePath || ''), rev: rev ? String(rev) : '' });
+    if (data && !data.error) this.symbolCache.set(key, data);
+    return data || { error: 'Symbols unavailable at this revision.' };
+  }
+
+  async askAmnion(payload) {
+    const fn = this._adapterMethod('askAmnion');
+    if (!fn) return null;
+    try {
+      const data = await fn({ repoId: this.repoKey, ...payload });
+      return data && typeof data === 'object' && !data.error ? data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async saveInvestigation(name) {
+    if (!this.model) throw new Error('No repository loaded');
+    const cleanName =
+      String(name || '').trim() ||
+      `${this.model.repository} · ${this.getActiveSlice()?.name || 'Investigation'}`;
+    const statePayload = {
+      theme: this.theme,
+      activePaneId: this.activePaneId,
+      panes: this.panes.map((p) => ({ ...p })),
+      slices: this.slices.map((s) => SliceEngine.serializeSlice(s)),
+      selectedSubject: this.selectedSubject,
+    };
+    const record = {
+      name: cleanName.slice(0, 96),
+      repo_key: this.repoKey,
+      head_short: this.model.headShort,
+      state: statePayload,
+    };
+    const save = this._investigationMethod('saveInvestigation');
+    let saved;
+    if (save) {
+      const j = await save({ repoId: this.repoKey, investigation: record });
+      if (!j || j.error || j.ok === false) throw new Error(j?.error || 'Investigation save failed');
+      saved = j.investigation || { ...record, id: j.id };
+    } else {
+      saved = {
+        ...record,
+        id: `inv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        saved_at: new Date().toISOString(),
+        scope: 'session_only',
+      };
+      this._sessionInvestigations = [saved, ...this._sessionInvestigations].slice(0, 40);
+    }
+    await this.loadInvestigations();
+    this._emit('investigation_saved', { investigation: saved });
+    return saved;
+  }
+
+  async deleteInvestigation(id) {
+    const del = this._investigationMethod('deleteInvestigation');
+    if (del) {
+      const j = await del({ repoId: this.repoKey, id: String(id || '') });
+      if (!j || j.ok === false || j.error) return false;
+    } else {
+      this._sessionInvestigations = this._sessionInvestigations.filter((x) => x.id !== id);
+    }
+    await this.loadInvestigations();
+    this._emit('investigation_deleted', { id });
+    return true;
+  }
+
+  async restoreInvestigation(id) {
+    if (this.savedInvestigations.length === 0) {
+      await this.loadInvestigations();
+    }
+    const inv = this.savedInvestigations.find((x) => x.id === id);
+    if (!inv) throw new Error(`Investigation not found: ${id}`);
+    await this.loadRepo(inv.repo_key || this.repoKey, inv.state || {});
+    this._emit('investigation_restored', { investigation: inv });
+    return inv;
+  }
+
+  recordAmnionExchange(input, reply) {
+    const entry = {
+      id: `amn_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+      timestamp: new Date().toISOString(),
+      input: String(input || ''),
+      reply,
+    };
+    this.amnionHistory = [entry, ...this.amnionHistory].slice(0, 24);
+    this._emit('amnion_reply', { entry });
+    return entry;
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "darkmatter.shared_frontend.manifest.v1",
-  "darkmatter_version": "4.5.0",
-  "source_commit": "e2e027aea6a1391a5538ddd5fe5e913b5f782643",
+  "darkmatter_version": "5.0.0",
+  "source_commit": "e378f0a62e6c639552a365493633e2ac91ccd86c",
   "engine_contract": {
     "schema_version": "darkmatter.superstructure.engine.v1",
     "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
@@ -34,7 +34,13 @@
     "webgl2_engine.js",
     "superstructure_controller.js",
     "preview_adapter.js",
-    "superstructure.css"
+    "superstructure.css",
+    "workspace_substrate.js",
+    "workspace_mesh3d.js",
+    "workspace_planar.js",
+    "workspace_amnion.js",
+    "workspace_shell.js",
+    "workspace.css"
   ],
   "files": {
     "topology_layout.js": {
@@ -46,8 +52,8 @@
       "bytes": 20537
     },
     "reasoning_algebra.js": {
-      "sha256": "eb0b4df616056eb200c247bf537a7af8e45665a2dcf3e5c767217393e1234f50",
-      "bytes": 59130
+      "sha256": "a27c3d70af28b79aa8888fea5b157ef29ddbda62156c66559d909114baed8e4c",
+      "bytes": 79442
     },
     "reasoning_program.js": {
       "sha256": "599cea4cb6d51e2f74743394e799a0ceb1cc5e7a7e81663d2023145c59001d73",
@@ -62,24 +68,48 @@
       "bytes": 6202
     },
     "morphogenesis.js": {
-      "sha256": "35d94869ed676fbc85759d8e694c6d881057a1acec0181a79635ea63bea7b0ad",
-      "bytes": 54036
+      "sha256": "4406f8a7e02eda71a7c4ccab5760079dfb0aefe62e05752e5ee80a384abfc59a",
+      "bytes": 64449
     },
     "webgl2_engine.js": {
-      "sha256": "a1e4dc7bd108759a47a4c683580eef691cc61ea0875383b2d23d230b5af1e1fc",
+      "sha256": "4264d4ad09f205b93986cd506be0c52e2484422eb3ea34eed033e6e517d0d3ae",
       "bytes": 527202
     },
     "superstructure_controller.js": {
-      "sha256": "6f073be5462db48981fdf714bcd3730f2257932a913eb8fc3bac16171f694fb6",
-      "bytes": 246122
+      "sha256": "11d14d4c8cf347d10ed72f69744b515b61ed41b38cd21482489a642e214cb11f",
+      "bytes": 267402
     },
     "preview_adapter.js": {
-      "sha256": "b18959d10dd2958fd04ab224c2a721a834eb6b8a8806c8eeae3567e517350f06",
-      "bytes": 31587
+      "sha256": "3d752c56423525af58485f36bf5e2f5a7696cf8ba8f6b6702aef0b336c04683f",
+      "bytes": 37602
     },
     "superstructure.css": {
-      "sha256": "d6d68317aa8ba89b00ee557313457b5abb9e9b445ae5f2ac31b1c02c4d4b51e5",
-      "bytes": 48908
+      "sha256": "0e9fb8fa7f6e7f9779119e9170f668d4fb7fcd2d080716bae6e966ccafb40a31",
+      "bytes": 53633
+    },
+    "workspace_substrate.js": {
+      "sha256": "b5b8e66d03fb2fa4ab8daebe0aac876da56e0735fbe2ebf2ac38dce2aee68bb2",
+      "bytes": 136831
+    },
+    "workspace_mesh3d.js": {
+      "sha256": "0d7d21181acfe8a04e4b8a2a35d3977ad9dfdb83a9e2984f53b3cd64fd6488a4",
+      "bytes": 144812
+    },
+    "workspace_planar.js": {
+      "sha256": "9d86f1cc81ba09e94b14f5cbbfaddba8d58c839ad78da764f9a07177be823914",
+      "bytes": 124112
+    },
+    "workspace_amnion.js": {
+      "sha256": "a752fc4f225736f62df5fe0499c98d583ffcbf9b1595ca5637bcae46eeb0b264",
+      "bytes": 40956
+    },
+    "workspace_shell.js": {
+      "sha256": "43ed237588a99c455d6fd77586d5d8177acf4b70ab3842cd9a0750c8fd485423",
+      "bytes": 62280
+    },
+    "workspace.css": {
+      "sha256": "c8555b09b410e5e9be79056dfa003c9a89277c8d577a90a0ebf34edd09bdf49a",
+      "bytes": 40033
     }
   }
 }

@@ -5,6 +5,8 @@
 // default chrome, inline contextual object popover, and 6-section Application Menu.
 
 import {
+  CAPSULE_CAPTION_SCHEMA,
+  EPISTEMIC_TIER_GRAMMAR,
   PRESENTATION_CONTRACT_VERSION,
   buildLocalInterventionPreview,
   buildRuntimeCapabilities,
@@ -16,6 +18,7 @@ import {
   placeNonOverlappingLabel,
   projectSupervisoryMarkers,
   rectsOverlap,
+  resolveEntityEpistemicCaption,
   selectEntity,
   switchMode,
 } from './morphogenesis.js';
@@ -43,6 +46,7 @@ import {
   composeExpr,
   createAtom,
   createReasoningHistory,
+  evaluateComparativeExperimentLocal,
   evaluateReasoningLocal,
   evaluateSpatialLasso,
   formatExprFormula,
@@ -82,10 +86,15 @@ import {
   SplitLensController,
   getSplitPaneContracts,
 } from './split_comparator.js';
+import { mountWorkspace, WORKSPACE_SHELL_CONTRACT } from './workspace_shell.js';
 
 export { SUPERSTRUCTURE_VERSION, SUPERSTRUCTURE_ENGINE_CONTRACT, PARETO_NON_OPTIMALITY_STATEMENT };
+export { mountWorkspace, WORKSPACE_SHELL_CONTRACT };
 
 export const SUPERSTRUCTURE_HOST_CONTRACT_VERSION = 'darkmatter.superstructure.host.v1';
+
+// v5.0.0: 11 Superstructure files + 6 spatial workspace files (workspace_*.js, workspace.css).
+export const SHARED_FRONTEND_FILE_COUNT = 17;
 
 export const DEFAULT_VISIBLE_CHROME_IDS = Object.freeze([
   'dm-gl-canvas',
@@ -175,8 +184,8 @@ export function validateSuperstructureConformance(candidate = {}) {
       errors.push('manifest engine_contract missing or mismatched');
     }
     const filesObj = m.files && typeof m.files === 'object' ? m.files : null;
-    if (!filesObj || Object.keys(filesObj).length !== 11) {
-      errors.push('manifest must declare exactly the 11 allowlisted shared frontend files');
+    if (!filesObj || Object.keys(filesObj).length !== SHARED_FRONTEND_FILE_COUNT) {
+      errors.push(`manifest must declare exactly the ${SHARED_FRONTEND_FILE_COUNT} allowlisted shared frontend files`);
     }
     if (candidate.expectedDigests && filesObj) {
       for (const [name, expectedSha] of Object.entries(candidate.expectedDigests)) {
@@ -502,6 +511,16 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   quickJumpBtn.appendChild(el('span', '', 'Search'));
   quickJumpBtn.appendChild(el('span', 'dm-kbd', '⌘K'));
   topLeftBar.appendChild(quickJumpBtn);
+
+  // Unmistakable Offline Fixture Disclosure Pill (hidden in real projection & preview modes)
+  const fixtureBanner = el('div', 'dm-fixture-banner');
+  fixtureBanner.id = 'dm-fixture-banner';
+  fixtureBanner.setAttribute('role', 'status');
+  fixtureBanner.setAttribute('aria-live', 'polite');
+  fixtureBanner.hidden = true;
+  fixtureBanner.appendChild(el('span', 'dm-fixture-badge', 'OFFLINE FIXTURE'));
+  fixtureBanner.appendChild(el('span', 'dm-fixture-text', 'Demonstration data · NOT live repository truth'));
+  stageEl.appendChild(fixtureBanner);
 
   // Top-Right Minimal Bar: ONLY Element 4 (Amnion Trigger) + Element 5 (Discreet Application Menu)
   const topRightBar = el('div', 'dm-float-tr');
@@ -1344,6 +1363,69 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
 
   rootEl.appendChild(rootContainer);
 
+  // --- v5 Spatial Workspace (#185 promoted into #151): primary surface ---
+  // Real browsers (WebGL2 + ResizeObserver) render the adapter-injected spatial
+  // workspace as the primary surface over the Superstructure observatory. Hosts may
+  // force either surface with initialOptions.workspace = true | false.
+  const workspacePrimary = initialOptions.workspace !== undefined
+    ? Boolean(initialOptions.workspace)
+    : Boolean(opts.autoBoot && win && typeof win.WebGL2RenderingContext === 'function' && typeof win.ResizeObserver === 'function');
+  let workspaceHandle = null;
+  let workspaceHost = null;
+  let workspaceReturnBtn = null;
+  let workspaceBoundAdapter = null;
+  if (workspacePrimary) {
+    workspaceHost = el('div', 'dm-workspace-host');
+    workspaceHost.id = 'dm-workspace-host';
+    rootContainer.appendChild(workspaceHost);
+    workspaceReturnBtn = el('button', 'dm-workspace-return', 'Workspace');
+    workspaceReturnBtn.type = 'button';
+    workspaceReturnBtn.id = 'dm-workspace-return';
+    workspaceReturnBtn.title = 'Return to the spatial workspace';
+    workspaceReturnBtn.hidden = true;
+    rootContainer.appendChild(workspaceReturnBtn);
+    const showWorkspace = (visible) => {
+      workspaceHost.hidden = !visible;
+      workspaceReturnBtn.hidden = Boolean(visible);
+      if (workspaceHandle) workspaceHandle.setVisible(Boolean(visible));
+    };
+    addListener(workspaceReturnBtn, 'click', () => showWorkspace(true));
+    mountWorkspaceSurface(activeAdapter, initialOptions.selectedRepoId || opts.repo || urlParams.get('repo') || '');
+  }
+
+  // Tenant isolation: the workspace is bound to exactly one adapter. Any adapter
+  // identity change (sign-in, org switch, sign-out revocation) destroys the previous
+  // workspace (DOM, caches, session investigations) before remounting on the new one.
+  function mountWorkspaceSurface(nextAdapter, repoId) {
+    if (!workspaceHost) return;
+    if (workspaceHandle) {
+      try { workspaceHandle.destroy(); } catch (_) {}
+      workspaceHandle = null;
+    }
+    workspaceBoundAdapter = nextAdapter || null;
+    if (!nextAdapter) return;
+    const wasVisible = !workspaceHost.hidden;
+    try {
+      workspaceHandle = mountWorkspace({
+        rootEl: workspaceHost,
+        adapter: nextAdapter,
+        initialRepoId: repoId || '',
+        theme: (opts.theme || urlParams.get('theme')) === 'light' ? 'light' : 'dark',
+        onOpenSuperstructure: () => {
+          workspaceHost.hidden = true;
+          workspaceReturnBtn.hidden = false;
+          if (workspaceHandle) workspaceHandle.setVisible(false);
+        },
+      });
+      workspaceHandle.setVisible(wasVisible);
+    } catch (err) {
+      workspaceHost.hidden = true;
+      workspaceReturnBtn.hidden = true;
+      workspaceHandle = null;
+      if (win?.console) win.console.error('[Darkmatter workspace mount failed]', err);
+    }
+  }
+
   // --- Controller State ---
   const initialPersp = (opts.perspective || urlParams.get('perspective')) === 'governance' ? 'governance' : 'codebase';
   const initialTheme = (opts.theme || urlParams.get('theme')) === 'light' ? 'light' : 'dark';
@@ -1510,6 +1592,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     saveRowOpen: false,
     activeInvestigation: null,
     investigationVerification: null,
+    comparativeExperiment: null,
     rrStatusText: '',
     modalReturnFocusEl: null,
     drawerReturnFocusEl: null,
@@ -1628,12 +1711,47 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     return [];
   }
 
+  function isFixtureMode() {
+    return Boolean(
+      app.health?.mode === 'fixture'
+      || app.health?.is_fixture === true
+      || app.health?.projection_kind === 'offline_fixture'
+      || app.scene?.source?.mode === 'fixture',
+    );
+  }
+
+  function isSnapshotReplayMode() {
+    return Boolean(
+      app.health?.mode === 'snapshot_file'
+      || app.health?.projection_kind === 'snapshot_replay',
+    );
+  }
+
+  function currentObservationMode() {
+    if (isFixtureMode()) return 'fixture';
+    if (isSnapshotReplayMode()) return 'snapshot_replay';
+    if (app.capabilities.surface === 'signed_out_preview') return 'preview';
+    return 'real_projection';
+  }
+
   function renderEnvironmentSection() {
     const caps = app.capabilities;
-    envTitleEl.textContent = caps.label;
-    envSubEl.textContent = caps.surface === 'signed_out_preview'
-      ? 'Reference specimen · zero customer data'
-      : (caps.localExecutionAvailable ? 'Local loopback · read-only specimen' : 'Observation-only · zero browser executor');
+    if (isFixtureMode()) {
+      envTitleEl.textContent = 'Offline Fixture Mode';
+      envSubEl.textContent = 'Demonstration fixture · NOT live repository truth';
+    } else if (isSnapshotReplayMode()) {
+      envTitleEl.textContent = 'Saved Snapshot Replay';
+      envSubEl.textContent = 'Historical capture · NOT live repository truth';
+    } else if (caps.surface === 'signed_out_preview') {
+      envTitleEl.textContent = caps.label;
+      envSubEl.textContent = 'Reference specimen · zero customer data';
+    } else if (caps.localExecutionAvailable) {
+      envTitleEl.textContent = 'Local Desktop · Real Projection';
+      envSubEl.textContent = 'Local loopback · real read-only projection';
+    } else {
+      envTitleEl.textContent = caps.label;
+      envSubEl.textContent = 'Observation-only · zero browser executor';
+    }
     if (caps.classicViewHref) {
       classicLink.href = caps.classicViewHref;
       classicLink.hidden = false;
@@ -1994,6 +2112,22 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     objectPopover.appendChild(el('div', 'dm-obj-metrics dm-mono', metricsLine));
 
     const modId = String(entity.key?.id || entity.id || entity.label || '');
+    const epCaption = resolveEntityEpistemicCaption(app.scene, entity);
+    if (epCaption) {
+      const tierKey = epCaption.certainty?.tier || 'unobserved';
+      const tierMeta = EPISTEMIC_TIER_GRAMMAR[tierKey] || EPISTEMIC_TIER_GRAMMAR.unobserved;
+      const capWrap = el('div', 'dm-obj-caption-wrap');
+      capWrap.setAttribute('data-caption-schema', epCaption.schema_version || CAPSULE_CAPTION_SCHEMA);
+      capWrap.setAttribute('data-caption-view', 'short');
+      capWrap.setAttribute('data-epistemic-tier', tierKey);
+      const pill = el('span', `dm-epistemic-pill dm-epistemic-pill--${tierKey}`, `${tierMeta.glyph} ${tierMeta.label}`);
+      pill.setAttribute('data-epistemic-tier', tierKey);
+      capWrap.appendChild(pill);
+      const shortNode = el('p', 'dm-obj-caption', epCaption.short_text);
+      shortNode.setAttribute('data-caption-view', 'short');
+      capWrap.appendChild(shortNode);
+      objectPopover.appendChild(capWrap);
+    }
     const actions = el('div', 'dm-obj-actions');
     const makeAction = (label, primary, handler, dataAct = '') => {
       const b = el('button', primary ? 'dm-tiny-btn dm-rr-interpret-btn' : 'dm-tiny-btn', label);
@@ -2096,8 +2230,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   function syncUrlHash() {
     if (!opts.syncUrlHash || !win?.history?.replaceState || !win?.location) return;
     const base = win.location.pathname + win.location.search;
-    if (app.activeInvestigation?.id) {
-      const nextHash = `#inv=${encodeURIComponent(app.activeInvestigation.id)}`;
+    const activeInvId = app.activeInvestigation?.investigation_id || app.activeInvestigation?.id || '';
+    if (activeInvId) {
+      const nextHash = `#inv=${encodeURIComponent(activeInvId)}`;
       if (win.location.hash !== nextHash) win.history.replaceState(null, '', base + nextHash);
       return;
     }
@@ -2146,24 +2281,64 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       rrSavedListEl.appendChild(el('div', 'dm-menu-meta', 'No saved investigations yet. Build a query and click Save.'));
       return;
     }
+    const activeExpr = app.reasoningHistory?.present || null;
     for (const inv of app.savedInvestigations) {
+      const invId = inv.investigation_id || inv.id || '';
+      const invRepo = inv.repository || inv.repo_id || 'default';
+      const invVer = Number(inv.version || 1);
       const row = el('div', 'dm-saved-row');
       const left = el('div', '');
-      left.appendChild(el('div', '', inv.title || inv.id));
-      left.appendChild(el('div', 'dm-muted dm-mono', `${inv.repo_id || 'default'} @ ${(inv.rev || 'HEAD').slice(0, 7)}`));
+      left.appendChild(el('div', '', inv.title || invId));
+      left.appendChild(el('div', 'dm-muted dm-mono', `${invRepo} @ ${(inv.rev || 'HEAD').slice(0, 7)} (v${invVer})`));
       const right = el('div', 'dm-rr-history');
       const openBtn = el('button', 'dm-tiny-btn', 'Reopen');
       openBtn.type = 'button';
-      openBtn.addEventListener('click', () => reopenSavedInvestigation(inv.id));
+      openBtn.addEventListener('click', () => reopenSavedInvestigation(invId));
+      const cmpBtn = el('button', 'dm-tiny-btn', 'Compare');
+      cmpBtn.type = 'button';
+      cmpBtn.disabled = !activeExpr;
+      cmpBtn.title = activeExpr ? 'Run comparative computational experiment against current query' : 'Build an active query to compare against this saved baseline';
+      cmpBtn.addEventListener('click', () => compareWithSavedInvestigation(inv));
       const delBtn = el('button', 'dm-tiny-icon', '✕');
       delBtn.type = 'button';
-      delBtn.setAttribute('aria-label', `Delete ${inv.title || inv.id}`);
-      delBtn.addEventListener('click', () => deleteSavedInvestigation(inv.id));
+      delBtn.setAttribute('aria-label', `Delete ${inv.title || invId}`);
+      delBtn.addEventListener('click', () => deleteSavedInvestigation(invId));
       right.appendChild(openBtn);
+      right.appendChild(cmpBtn);
       right.appendChild(delBtn);
       row.appendChild(left);
       row.appendChild(right);
       rrSavedListEl.appendChild(row);
+    }
+
+    if (app.comparativeExperiment) {
+      const exp = app.comparativeExperiment;
+      const cmp0 = Array.isArray(exp.comparisons) && exp.comparisons.length > 0 ? exp.comparisons[0] : null;
+      const card = el('div', 'dm-saved-row');
+      const info = el('div', '');
+      info.appendChild(el('div', '', `Experiment: ${exp.title || exp.experiment_id || 'Comparative'}`));
+      info.appendChild(el('div', 'dm-muted dm-mono', `base ${String(exp.baseline_digest || '').slice(0, 10)} | var ${String(exp.variant_digest || '').slice(0, 10)} | delta ${String(exp.delta_digest || '').slice(0, 10)}`));
+      const frontierTxt = Array.isArray(exp.pareto_frontier) && exp.pareto_frontier.length > 0
+        ? exp.pareto_frontier.join(', ')
+        : 'none';
+      const sensTxt = cmp0
+        ? `Pareto: [${frontierTxt}] | Struct sens: ${cmp0.structural_sensitivity} | Mem sens: ${cmp0.membership_sensitivity}`
+        : `Pareto: [${frontierTxt}]`;
+      info.appendChild(el('div', 'dm-muted dm-mono', sensTxt));
+      if (exp.any_stale_against_head) {
+        info.appendChild(el('div', 'dm-menu-meta', `stale_against_head: ${(exp.stale_arm_ids || []).join(', ')} (historical provenance preserved)`));
+      }
+      info.appendChild(el('div', 'dm-menu-meta', 'Metric-relative static observation only; non-authoritative.'));
+      const clearCmpBtn = el('button', 'dm-tiny-icon', '✕');
+      clearCmpBtn.type = 'button';
+      clearCmpBtn.setAttribute('aria-label', 'Dismiss comparative experiment summary');
+      clearCmpBtn.addEventListener('click', () => {
+        app.comparativeExperiment = null;
+        renderReasoningRibbon();
+      });
+      card.appendChild(info);
+      card.appendChild(clearCmpBtn);
+      rrSavedListEl.appendChild(card);
     }
   }
 
@@ -2281,6 +2456,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     app.reasoningPendingOp = '';
     app.activeInvestigation = null;
     app.investigationVerification = null;
+    app.comparativeExperiment = null;
     app.lassoActive = false;
     if (hideRibbon) {
       app.reasoningRibbonVisible = false;
@@ -2387,6 +2563,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       const saved = await invApi.save({
         title: String(title || formatExprFormula(expr)).trim(),
         notes: String(notes || '').trim(),
+        repository: app.selectedRepoId || 'default',
         repo_id: app.selectedRepoId || 'default',
         rev: app.codebaseMesh?.revision?.sha || app.codebaseRev || 'HEAD',
         compare_rev: app.codebaseCompare || '',
@@ -2398,9 +2575,10 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         setRibbonStatus(saved.error);
         return null;
       }
-      app.activeInvestigation = saved;
+      const savedRecord = saved?.investigation || saved;
+      app.activeInvestigation = savedRecord;
       app.saveRowOpen = false;
-      setRibbonStatus(`Saved investigation: ${saved.title || saved.id}`);
+      setRibbonStatus(`Saved investigation: ${savedRecord.title || savedRecord.investigation_id || savedRecord.id}`);
       syncUrlHash();
       await loadSavedInvestigations();
       renderReasoningRibbon();
@@ -2411,32 +2589,125 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     }
   }
 
+  async function compareWithSavedInvestigation(savedInv) {
+    const activeExpr = app.reasoningHistory?.present;
+    if (!savedInv || !activeExpr) {
+      setRibbonStatus('Select an active reasoning query to run a comparative experiment.');
+      return null;
+    }
+    const invId = savedInv.investigation_id || savedInv.id || '';
+    const invRepo = savedInv.repository || savedInv.repo_id || app.selectedRepoId || 'default';
+    const currentRepo = app.selectedRepoId || 'default';
+    const currentRev = app.codebaseMesh?.revision?.sha || app.codebaseRev || 'HEAD';
+    const expTitle = `${savedInv.title || invId || 'Baseline'} vs Current`;
+
+    const invApi = activeAdapter?.investigations;
+    if (invApi && typeof invApi.compare === 'function' && invId) {
+      try {
+        const resp = await invApi.compare({
+          title: expTitle,
+          arms: [
+            {
+              arm_id: 'baseline',
+              investigation_id: invId,
+              assumption: 'Saved pinned baseline investigation',
+            },
+            {
+              arm_id: 'variant-current',
+              label: 'Current workspace query',
+              repository: currentRepo,
+              rev: currentRev,
+              stratum: savedInv.stratum || app.metricsStratum || 'code_graph',
+              assumption: 'Active reasoning query in current scene',
+              expr: activeExpr,
+            },
+          ],
+          signal: dataAbort.signal,
+        });
+        if (unmounted) return null;
+        if (resp?.experiment) {
+          app.comparativeExperiment = resp.experiment;
+          setRibbonStatus(`Comparative experiment verified (delta ${String(resp.experiment.delta_digest || '').slice(0, 10)})`);
+          renderReasoningRibbon();
+          return resp.experiment;
+        }
+        if (resp?.error) {
+          setRibbonStatus(resp.error);
+          return null;
+        }
+      } catch (_) {}
+    }
+
+    const localState = buildReasoningLocalState();
+    const localExp = evaluateComparativeExperimentLocal({
+      title: expTitle,
+      state: localState,
+      arms: [
+        {
+          arm_id: 'baseline',
+          label: savedInv.title || invId || 'Baseline',
+          investigation_id: invId,
+          repository: invRepo,
+          rev: savedInv.rev || 'HEAD',
+          current_head_rev: currentRev,
+          stratum: savedInv.stratum || app.metricsStratum || 'code_graph',
+          expr: savedInv.expr,
+        },
+        {
+          arm_id: 'variant-current',
+          label: 'Current workspace query',
+          repository: currentRepo,
+          rev: currentRev,
+          current_head_rev: currentRev,
+          stratum: savedInv.stratum || app.metricsStratum || 'code_graph',
+          expr: activeExpr,
+        },
+      ],
+    });
+    if (!localExp.ok) {
+      setRibbonStatus(`Compare failed: ${localExp.error}`);
+      return null;
+    }
+    app.comparativeExperiment = localExp;
+    setRibbonStatus(`Local comparative experiment computed (delta ${String(localExp.delta_digest || '').slice(0, 10)})`);
+    renderReasoningRibbon();
+    return localExp;
+  }
+
   async function reopenSavedInvestigation(id) {
     const invApi = activeAdapter?.investigations;
     if (!id || !invApi || invApi.mode === 'disabled' || typeof invApi.reopen !== 'function') return null;
     try {
       const data = await invApi.reopen(id, { signal: dataAbort.signal });
       if (unmounted) return null;
-      if (data?.status === 403 || data?.code === 'unauthorized_repo') {
+      if (data?.status === 403 || data?.code === 'unauthorized_repo' || data?.reproduction_status === 'unauthorized_repo') {
         app.investigationVerification = { tone: 'err', label: 'Unauthorized Repo' };
         renderReasoningRibbon();
         return data;
       }
-      if (data?.status === 404 || data?.code === 'subject_unavailable') {
+      if (data?.status === 404 || data?.code === 'subject_unavailable' || data?.reproduction_status === 'subject_unavailable') {
         app.investigationVerification = { tone: 'warn', label: 'Subject Unavailable' };
         renderReasoningRibbon();
         return data;
       }
       const inv = data?.investigation || data;
-      if (inv?.repo_id && inv.repo_id !== app.selectedRepoId) {
-        await switchRepository(inv.repo_id, { preserveInvestigation: true });
+      const invRepo = inv?.repository || inv?.repo_id || '';
+      if (invRepo && invRepo !== app.selectedRepoId) {
+        await switchRepository(invRepo, { preserveInvestigation: true });
       }
       app.activeInvestigation = inv;
       const shortRev = String(inv?.rev || 'HEAD').slice(0, 7);
-      const exactMatch = data?.verified_exact_match !== false;
-      app.investigationVerification = exactMatch
-        ? { tone: 'ok', label: `Verified Exact Match @ ${shortRev}` }
-        : { tone: 'warn', label: `Reopened @ ${shortRev} (drift detected)` };
+      const staleHead = Boolean(data?.stale_against_head || data?.head_freshness_status === 'stale_against_head' || data?.reproduction_status === 'stale_against_head');
+      const exactMatch = data?.reproduced !== false && data?.verified_exact_match !== false && data?.reproduction_status !== 'drifted';
+      if (staleHead && exactMatch) {
+        app.investigationVerification = { tone: 'warn', label: `Exact Match @ ${shortRev} (stale_against_head)` };
+      } else if (staleHead) {
+        app.investigationVerification = { tone: 'warn', label: `Stale vs HEAD @ ${shortRev}` };
+      } else if (exactMatch) {
+        app.investigationVerification = { tone: 'ok', label: `Verified Exact Match @ ${shortRev}` };
+      } else {
+        app.investigationVerification = { tone: 'warn', label: `Reopened @ ${shortRev} (drift detected)` };
+      }
       if (inv?.expr) {
         await applyReasoningExpr(inv.expr, { recordHistory: true, keepInvestigation: true });
       }
@@ -2454,7 +2725,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     if (!id || !invApi || typeof invApi.remove !== 'function') return false;
     try {
       await invApi.remove(id, { signal: dataAbort.signal });
-      if (app.activeInvestigation?.id === id) {
+      const curId = app.activeInvestigation?.investigation_id || app.activeInvestigation?.id || '';
+      if (curId === id) {
         app.activeInvestigation = null;
         app.investigationVerification = null;
       }
@@ -2527,14 +2799,34 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   function updateReadouts() {
     const sc = app.scene;
     const isPreview = app.capabilities.surface === 'signed_out_preview';
+    const isFixture = isFixtureMode();
+    const obsMode = currentObservationMode();
+    rootContainer.setAttribute('data-observation-mode', obsMode);
+    fixtureBanner.hidden = !isFixture;
+    if (isFixture) {
+      repoBtn.setAttribute('data-fixture-mode', 'true');
+    } else {
+      repoBtn.removeAttribute('data-fixture-mode');
+    }
+
     if (app.ecosystem.active) {
       repoNameEl.textContent = 'Ecosystem';
-      repoRefEl.textContent = `${app.ecosystem.data?.repositories?.length || app.repositories.length} repos`;
-      repoRefEl.className = 'dm-repo-ref';
-      repoDot.className = 'dm-status-dot' + (isPreview ? ' is-preview' : '');
+      if (isFixture) {
+        repoRefEl.textContent = 'OFFLINE FIXTURE';
+        repoRefEl.className = 'dm-repo-ref is-fixture-pill';
+        repoDot.className = 'dm-status-dot is-fixture';
+      } else {
+        repoRefEl.textContent = `${app.ecosystem.data?.repositories?.length || app.repositories.length} repos`;
+        repoRefEl.className = 'dm-repo-ref';
+        repoDot.className = 'dm-status-dot' + (isPreview ? ' is-preview' : '');
+      }
     } else if (sc) {
       repoNameEl.textContent = sc.source?.repository_name || 'Repository';
-      if (isPreview) {
+      if (isFixture) {
+        repoRefEl.textContent = 'OFFLINE FIXTURE';
+        repoRefEl.className = 'dm-repo-ref is-fixture-pill';
+        repoDot.className = 'dm-status-dot is-fixture';
+      } else if (isPreview) {
         repoRefEl.textContent = 'Preview';
         repoRefEl.className = 'dm-repo-ref is-preview-pill';
         repoDot.className = 'dm-status-dot is-preview';
@@ -2555,10 +2847,10 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         coverageText.textContent = `${contractTables} tables · ${sc.source?.coverage || 'observed'}`;
       }
     } else {
-      repoNameEl.textContent = isPreview ? 'Preview' : 'Repositories';
-      repoRefEl.textContent = isPreview ? 'Preview' : '';
-      repoRefEl.className = isPreview ? 'dm-repo-ref is-preview-pill' : 'dm-repo-ref';
-      repoDot.className = 'dm-status-dot' + (isPreview ? ' is-preview' : '');
+      repoNameEl.textContent = isFixture ? 'Offline Fixture' : (isPreview ? 'Preview' : 'Repositories');
+      repoRefEl.textContent = isFixture ? 'OFFLINE FIXTURE' : (isPreview ? 'Preview' : '');
+      repoRefEl.className = isFixture ? 'dm-repo-ref is-fixture-pill' : (isPreview ? 'dm-repo-ref is-preview-pill' : 'dm-repo-ref');
+      repoDot.className = 'dm-status-dot' + (isFixture ? ' is-fixture' : (isPreview ? ' is-preview' : ''));
     }
 
     if (app.reentryPosture) {
@@ -2634,17 +2926,19 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       app.health = h || null;
       if (h?.version) app.version = h.version;
       if (app.capabilities.surface === 'local_desktop') {
-        if (h?.amnion_enabled === true && h?.amnion_startup_unavailable !== true) {
+        if (h?.amnion_enabled === true && h?.amnion_startup_unavailable !== true && h?.interaction_degraded !== true) {
           app.amnionLiveAvailable = true;
           app.amnionLiveReason = '';
         } else {
           app.amnionLiveAvailable = false;
-          app.amnionLiveReason = h?.amnion_startup_unavailable
-            ? 'Local Pincher/Amnion runtime unavailable; read-only observation remains active.'
+          app.amnionLiveReason = (h?.amnion_startup_unavailable || h?.interaction_degraded)
+            ? 'Optional local Pincher/Amnion runtime unavailable; read-only observation remains active.'
             : 'Local execution disabled; read-only observation remains active.';
         }
       }
       renderRuntimeCapabilitiesStrip();
+      renderEnvironmentSection();
+      updateReadouts();
       return app.health;
     } catch (_) {
       return null;
@@ -3212,6 +3506,32 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         }
         card.appendChild(dl);
         paneInspect.appendChild(card);
+
+        const sceneCaps = Array.isArray(app.scene?.capsule_captions) ? app.scene.capsule_captions : [];
+        if (sceneCaps.length > 0) {
+          const capListCard = el('section', 'dm-card dm-caption-list-card');
+          capListCard.setAttribute('data-caption-schema', CAPSULE_CAPTION_SCHEMA);
+          capListCard.appendChild(el('h3', 'dm-card-title', `Epistemic Capsule Captions (${sceneCaps.length})`));
+          for (const cap of sceneCaps) {
+            const tierKey = cap.certainty?.tier || 'unobserved';
+            const tierMeta = EPISTEMIC_TIER_GRAMMAR[tierKey] || EPISTEMIC_TIER_GRAMMAR.unobserved;
+            const row = el('button', 'dm-caption-summary-row');
+            row.type = 'button';
+            row.setAttribute('data-caption-view', 'short');
+            row.setAttribute('data-epistemic-tier', tierKey);
+            const pill = el('span', `dm-epistemic-pill dm-epistemic-pill--${tierKey}`, `${tierMeta.glyph} ${tierMeta.label}`);
+            row.appendChild(pill);
+            row.appendChild(el('span', 'dm-caption-summary-text', cap.short_text || cap.capsule_id));
+            row.addEventListener('click', () => {
+              const targetLoc = (cap.evidence_locators || []).find((l) => l.source_ref && app.entityByID.has(l.source_ref));
+              if (targetLoc) {
+                selectCanonicalID(targetLoc.source_ref, { openInspector: true, flyCamera: true });
+              }
+            });
+            capListCard.appendChild(row);
+          }
+          paneInspect.appendChild(capListCard);
+        }
         return;
       }
 
@@ -3231,6 +3551,98 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       }
       card.appendChild(dl);
       paneInspect.appendChild(card);
+
+      const epCaption = resolveEntityEpistemicCaption(app.scene, ent);
+      if (epCaption) {
+        const tierKey = epCaption.certainty?.tier || 'unobserved';
+        const tierMeta = EPISTEMIC_TIER_GRAMMAR[tierKey] || EPISTEMIC_TIER_GRAMMAR.unobserved;
+        const capCard = el('section', 'dm-card dm-caption-card');
+        capCard.setAttribute('data-caption-schema', epCaption.schema_version || CAPSULE_CAPTION_SCHEMA);
+        capCard.setAttribute('data-caption-view', 'long');
+        capCard.setAttribute('data-epistemic-tier', tierKey);
+
+        const capHead = el('div', 'dm-caption-card-head');
+        capHead.appendChild(el('h3', 'dm-card-title', 'Epistemic Capsule Caption'));
+        const pill = el('span', `dm-epistemic-pill dm-epistemic-pill--${tierKey}`, `${tierMeta.glyph} ${tierMeta.label}`);
+        pill.setAttribute('data-epistemic-tier', tierKey);
+        capHead.appendChild(pill);
+        capCard.appendChild(capHead);
+
+        capCard.appendChild(el('div', 'dm-muted dm-mono dm-caption-meta', [
+          `rev ${epCaption.certainty?.source_revision || 'unavailable'}`,
+          epCaption.certainty?.freshness || 'disconnected',
+          epCaption.certainty?.confident_verbs_admitted ? 'Current-candidate kernel proof' : 'Confident completion language withheld',
+        ].join(' · ')));
+
+        const capDL = el('dl', 'dm-kv dm-caption-kv');
+        for (const [dimKey, dimLabel, dimVal] of [
+          ['what_is_different', 'What is different', epCaption.dimensions?.what_is_different || ''],
+          ['why', 'Why', epCaption.dimensions?.why || ''],
+          ['impact', 'Impact', epCaption.dimensions?.impact || ''],
+          ['current_certainty', 'Current certainty', epCaption.dimensions?.current_certainty || ''],
+          ['remaining_work', 'Remaining work', epCaption.dimensions?.remaining_work || ''],
+        ]) {
+          capDL.appendChild(el('dt', '', dimLabel));
+          const dd = el('dd', '', dimVal);
+          dd.setAttribute('data-caption-dimension', dimKey);
+          capDL.appendChild(dd);
+        }
+        capCard.appendChild(capDL);
+
+        if (epCaption.contradictions?.length) {
+          const box = el('div', 'dm-caption-callout dm-caption-callout--err');
+          box.setAttribute('data-caption-section', 'contradictions');
+          box.appendChild(el('div', 'dm-inst-section-lbl', `Contradictions (${epCaption.contradictions.length})`));
+          for (const c of epCaption.contradictions) {
+            box.appendChild(el('p', 'dm-caption-callout-line', `[${c.severity || 'high'}] ${c.summary}`));
+          }
+          capCard.appendChild(box);
+        }
+
+        if (epCaption.risks?.length) {
+          const box = el('div', 'dm-caption-callout dm-caption-callout--warn');
+          box.setAttribute('data-caption-section', 'risks');
+          box.appendChild(el('div', 'dm-inst-section-lbl', `Risks (${epCaption.risks.length})`));
+          for (const r of epCaption.risks) {
+            box.appendChild(el('p', 'dm-caption-callout-line', r));
+          }
+          capCard.appendChild(box);
+        }
+
+        if (epCaption.unclassified_outcomes?.length) {
+          const box = el('div', 'dm-caption-callout dm-caption-callout--info');
+          box.setAttribute('data-caption-section', 'unclassified');
+          box.appendChild(el('div', 'dm-inst-section-lbl', `Unclassified outcomes (${epCaption.unclassified_outcomes.length})`));
+          for (const u of epCaption.unclassified_outcomes) {
+            box.appendChild(el('p', 'dm-caption-callout-line', `${u.label}: ${u.summary}`));
+          }
+          capCard.appendChild(box);
+        }
+
+        if (epCaption.evidence_locators?.length) {
+          const locBox = el('div', 'dm-caption-locators');
+          locBox.setAttribute('data-caption-section', 'evidence_locators');
+          locBox.appendChild(el('div', 'dm-inst-section-lbl', `Evidence locators (${epCaption.evidence_locators.length})`));
+          const chips = el('div', 'dm-obj-actions');
+          for (const loc of epCaption.evidence_locators) {
+            const canSelect = Boolean(loc.source_ref && app.entityByID.has(loc.source_ref));
+            const chip = el('button', 'dm-sq-cite-chip dm-caption-loc-chip', `${loc.kind}: ${loc.id}`);
+            chip.type = 'button';
+            chip.disabled = !canSelect;
+            chip.setAttribute('data-evidence-locator-kind', loc.kind);
+            chip.setAttribute('data-evidence-locator-id', loc.id);
+            chip.title = `${loc.source_ref || loc.id}${loc.applicability ? ' (' + loc.applicability + ')' : ''}`;
+            if (canSelect) {
+              chip.addEventListener('click', () => selectCanonicalID(loc.source_ref, { openInspector: true, flyCamera: true }));
+            }
+            chips.appendChild(chip);
+          }
+          locBox.appendChild(chips);
+          capCard.appendChild(locBox);
+        }
+
+        paneInspect.appendChild(capCard);
+      }
 
       const preview = buildLocalInterventionPreview(app.scene, createSubjectRef(app.scene, ent), app.reentryData);
       if (preview) {
@@ -4713,7 +5125,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       try { unsubscribeEvents(); } catch (_) {}
       unsubscribeEvents = null;
     }
-    if (typeof activeAdapter.subscribeEvents !== 'function') return;
+    if (typeof activeAdapter.subscribeEvents !== 'function' || isFixtureMode()) return;
     try {
       const unsub = activeAdapter.subscribeEvents({
         repoId: app.selectedRepoId,
@@ -5250,6 +5662,10 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     if (patch.adapter) {
       activeAdapter = patch.adapter;
       app.capabilities = normalizeCapabilities(activeAdapter);
+      if (workspaceHost && activeAdapter !== workspaceBoundAdapter) {
+        const repoForWorkspace = typeof patch.selectedRepoId === 'string' ? patch.selectedRepoId : '';
+        mountWorkspaceSurface(activeAdapter, repoForWorkspace);
+      }
     }
     if (Array.isArray(patch.hostMenuActions)) {
       opts.hostMenuActions = patch.hostMenuActions;
@@ -5306,6 +5722,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
 
   async function clearProtectedState({ nextAdapter = null, reason = 'sign_out' } = {}) {
     if (unmounted) return;
+    // 0. Revoke the workspace surface first: no previous-tenant data survives.
+    if (workspaceHost) mountWorkspaceSurface(null, '');
     // 1. Immediately abort all in-flight fetches & invalidate all epochs
     dataAbort.abort(reason);
     dataAbort = new AbortController();
@@ -5349,6 +5767,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     app.savedInvestigationsLoaded = false;
     app.activeInvestigation = null;
     app.investigationVerification = null;
+    app.comparativeExperiment = null;
     app.reasoningHistory = createReasoningHistory(null);
     app.reasoningResult = null;
     app.reasoningError = '';
@@ -5433,6 +5852,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     closeDrawer();
     closeModal();
     app.timelineVisible = false;
+    fixtureBanner.hidden = true;
     spacetimeBar.hidden = true;
     stCloudOverlay.hidden = true;
     structDiffStrip.hidden = true;
@@ -5449,6 +5869,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     if (nextAdapter) {
       activeAdapter = nextAdapter;
       app.capabilities = normalizeCapabilities(activeAdapter);
+      if (workspaceHost) mountWorkspaceSurface(activeAdapter, '');
       syncControlsUI();
       await bootCurrentAdapter({ refitCamera: true });
     } else {
@@ -5500,6 +5921,10 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       app.gpuEngine.dispose();
       app.gpuEngine = null;
     }
+    if (workspaceHandle) {
+      try { workspaceHandle.destroy(); } catch (_) {}
+      workspaceHandle = null;
+    }
     clearNode(rootEl);
   }
 
@@ -5516,6 +5941,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     return {
       version: app.version,
       surface: app.capabilities.surface,
+      observationMode: currentObservationMode(),
+      isFixture: isFixtureMode(),
       canvasMountCount,
       glContextCreationCount: app.gpuEngine?.getEngineContract?.().glContextCreationCount ?? 0,
       selectedRepoId: app.selectedRepoId,
@@ -5552,6 +5979,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     get glRenderer() { return app.gpuEngine?.glRenderer || 'unavailable'; },
     get webgl2Active() { return isWebGL2Mode(); },
     get surface() { return app.capabilities.surface; },
+    get observationMode() { return currentObservationMode(); },
+    get isFixture() { return isFixtureMode(); },
     get perspective() { return app.perspective; },
     get theme() { return app.theme; },
     get quality() { return app.gpuQuality; },
@@ -5560,6 +5989,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     get edgeCount() { return app.scene?.edges?.length || 0; },
     get selectedCanonicalId() { return app.viewerState.selectedCanonicalID; },
     get presentationContractVersion() { return PRESENTATION_CONTRACT_VERSION; },
+    get workspacePrimary() { return Boolean(workspaceHandle); },
+    get workspaceVisible() { return Boolean(workspaceHandle && workspaceHost && !workspaceHost.hidden); },
     getStateSnapshot,
     getRuntimeCapabilities() { return computeRuntimeCapabilities(); },
     getCamera() { return app.gpuEngine ? { ...app.gpuEngine.cam, target: [...app.gpuEngine.cam.target] } : { ...app.cam }; },
@@ -5572,7 +6003,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     },
     getVisibleChromeIds() {
       const ids = [];
-      for (const node of [glCanvas, canvas, repoBtn, quickJumpBtn, amnionBtn, appMenuBtn, appMenuPopover, repoMenu, objectPopover, timelineBar, reasoningRibbon, spacetimeBar, structDiffStrip, drawerEl, modalBackdrop, structureView]) {
+      for (const node of [glCanvas, canvas, repoBtn, quickJumpBtn, fixtureBanner, amnionBtn, appMenuBtn, appMenuPopover, repoMenu, objectPopover, timelineBar, reasoningRibbon, spacetimeBar, structDiffStrip, drawerEl, modalBackdrop, structureView]) {
         if (!node.hidden) ids.push(node.id);
       }
       return ids;
@@ -5712,6 +6143,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     unmount,
     getStateSnapshot,
     diagnostics,
+    get workspace() { return workspaceHandle; },
   };
 
   return publicHandle;

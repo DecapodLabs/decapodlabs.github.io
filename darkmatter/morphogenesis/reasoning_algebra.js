@@ -1484,3 +1484,511 @@ export function computeReasoningVisualState(reasoningResult, entities = [], base
     maxHorizontalDrift,
   };
 }
+
+export const COMPARATIVE_EXPERIMENT_SCHEMA_VERSION = 'darkmatter.comparative_experiment.v1';
+export const EXPERIMENT_AUTHORITY_BOUNDARY = 'Comparative computational experiment is read-only structural observation over bounded reasoning programs; metric-relative Pareto rankings and sensitivity deltas are non-authoritative and never predict runtime behavior or mutate repositories.';
+export const EXPERIMENT_MIN_ARMS = 2;
+export const EXPERIMENT_MAX_ARMS = 8;
+
+export const DEFAULT_EXPERIMENT_OBJECTIVES = Object.freeze([
+  Object.freeze({
+    key: 'coupling_edges',
+    label: 'Coupling Edges',
+    direction: 'minimize',
+    unit: 'edges',
+    description: 'Directed induced dependency edges (e_dir) inside the matched architectural slice.',
+  }),
+  Object.freeze({
+    key: 'cycle_complexity',
+    label: 'Cycle Complexity',
+    direction: 'minimize',
+    unit: 'cycles',
+    description: 'Sum of first Betti number (beta_1) and non-trivial strongly connected component count.',
+  }),
+  Object.freeze({
+    key: 'sdp_violations',
+    label: 'SDP Violations',
+    direction: 'minimize',
+    unit: 'edges',
+    description: 'Stable Dependencies Principle violations within the induced subgraph.',
+  }),
+  Object.freeze({
+    key: 'unproven_exposure',
+    label: 'Unproven Governance Exposure',
+    direction: 'minimize',
+    unit: 'modules',
+    description: 'Matched modules in observed_unproven, proven_stale, or unobserved_knowledge_boundary states.',
+  }),
+]);
+
+const SAFE_EXP_ID_RE = /^[a-zA-Z0-9._-]{1,96}$/;
+const SAFE_REPO_ID_RE = /^[a-zA-Z0-9._-]{1,128}$/;
+
+export function computeLocalResultDigest(res = {}) {
+  const ids = dedupSorted(Array.isArray(res.result_ids) ? res.result_ids : []);
+  const m = res.induced_metrics || {};
+  const payload = {
+    tree_sha: String(res.tree_sha || '').trim(),
+    stratum: String(res.stratum || 'code_graph').trim().toLowerCase(),
+    expr_digest: String(res.expr_digest || '').trim().toLowerCase(),
+    result_ids: ids,
+    induced_edges_count: Array.isArray(res.induced_edges) ? res.induced_edges.length : 0,
+    beta0: Number(m.beta_0 || 0),
+    beta1: Number(m.beta_1 || 0),
+    scc_count: Number(m.sccs_count || 0),
+  };
+  return stableHexDigest(JSON.stringify(payload));
+}
+
+function resolveLocalObjectives(keys) {
+  const byKey = new Map(DEFAULT_EXPERIMENT_OBJECTIVES.map((o) => [o.key, o]));
+  if (!Array.isArray(keys) || keys.length === 0) {
+    return { ok: true, objectives: [...DEFAULT_EXPERIMENT_OBJECTIVES] };
+  }
+  const seen = new Set();
+  const out = [];
+  for (const raw of keys) {
+    const k = String(raw || '').trim().toLowerCase();
+    if (!k) continue;
+    const spec = byKey.get(k);
+    if (!spec) {
+      return { ok: false, code: 'invalid_experiment', error: `unknown objective "${raw}"` };
+    }
+    if (!seen.has(k)) {
+      seen.add(k);
+      out.push(spec);
+    }
+  }
+  if (out.length === 0) {
+    return { ok: false, code: 'invalid_experiment', error: 'at least one valid objective is required' };
+  }
+  return { ok: true, objectives: out };
+}
+
+function computeArmObjectiveScores(res, objectives) {
+  const m = res?.induced_metrics || {};
+  const f = res?.four_reality_breakdown || {};
+  const scores = {};
+  for (const obj of objectives) {
+    switch (obj.key) {
+      case 'coupling_edges':
+        scores[obj.key] = Number(m.e_dir || 0);
+        break;
+      case 'cycle_complexity':
+        scores[obj.key] = Number(m.beta_1 || 0) + Number(m.sccs_count || 0);
+        break;
+      case 'sdp_violations':
+        scores[obj.key] = Number(m.sdp_violations_count || 0);
+        break;
+      case 'unproven_exposure':
+        scores[obj.key] = Number(f.observed_unproven || 0)
+          + Number(f.proven_stale || 0)
+          + Number(f.unobserved_knowledge_boundary || 0);
+        break;
+      default:
+        scores[obj.key] = 0;
+        break;
+    }
+  }
+  return scores;
+}
+
+function armDominates(a, b, objectives) {
+  let strictlyBetter = false;
+  for (const obj of objectives) {
+    const va = Number(a.objective_scores?.[obj.key] ?? 0);
+    const vb = Number(b.objective_scores?.[obj.key] ?? 0);
+    if (va > vb) return false;
+    if (va < vb) strictlyBetter = true;
+  }
+  return strictlyBetter;
+}
+
+function peelParetoFronts(arms, objectives) {
+  const n = arms.length;
+  for (let i = 0; i < n; i++) {
+    const domBy = [];
+    for (let j = 0; j < n; j++) {
+      if (i !== j && armDominates(arms[j], arms[i], objectives)) {
+        domBy.push(arms[j].arm_id);
+      }
+    }
+    domBy.sort();
+    arms[i].dominated_by = domBy;
+  }
+  const remaining = new Array(n).fill(true);
+  let assigned = 0;
+  let rank = 1;
+  const frontier = [];
+  while (assigned < n) {
+    const layer = [];
+    for (let i = 0; i < n; i++) {
+      if (!remaining[i]) continue;
+      let dom = false;
+      for (let j = 0; j < n; j++) {
+        if (i !== j && remaining[j] && armDominates(arms[j], arms[i], objectives)) {
+          dom = true;
+          break;
+        }
+      }
+      if (!dom) layer.push(i);
+    }
+    if (layer.length === 0) {
+      for (let i = 0; i < n; i++) if (remaining[i]) layer.push(i);
+    }
+    for (const idx of layer) {
+      remaining[idx] = false;
+      arms[idx].pareto_rank = rank;
+      arms[idx].pareto_optimal = rank === 1;
+      if (rank === 1) frontier.push(arms[idx].arm_id);
+      assigned += 1;
+    }
+    rank += 1;
+  }
+  frontier.sort();
+  return frontier;
+}
+
+/**
+ * Pure deterministic local evaluator for darkmatter.comparative_experiment.v1.
+ * Mirrors internal/investigations/experiment.go with fail-closed validation,
+ * exact Venn conservation, sensitivity scoring, Pareto front peeling,
+ * stale_against_head flagging, and explicit epistemic boundaries.
+ */
+export function evaluateComparativeExperimentLocal({
+  experimentId = '',
+  title = 'Comparative spatial reasoning experiment',
+  notes = '',
+  objectives = null,
+  arms = [],
+  state = {},
+} = {}) {
+  const objCheck = resolveLocalObjectives(objectives);
+  if (!objCheck.ok) return objCheck;
+  const activeObjectives = objCheck.objectives;
+
+  if (!Array.isArray(arms) || arms.length < EXPERIMENT_MIN_ARMS || arms.length > EXPERIMENT_MAX_ARMS) {
+    return {
+      ok: false,
+      code: 'invalid_experiment',
+      error: `arms count must be between ${EXPERIMENT_MIN_ARMS} and ${EXPERIMENT_MAX_ARMS}`,
+    };
+  }
+
+  const seenIds = new Set();
+  let commonStratum = '';
+  const evaluated = [];
+  const repoSet = new Set();
+  const revSet = new Set();
+  const staleArmIds = [];
+  let unprovenTotal = 0;
+
+  for (let i = 0; i < arms.length; i++) {
+    const raw = arms[i] || {};
+    const armId = String(raw.arm_id || raw.armId || (i === 0 ? 'baseline' : `variant-${i}`)).trim();
+    if (!SAFE_EXP_ID_RE.test(armId) || armId.startsWith('-') || armId.startsWith('.') || armId.includes('..')) {
+      return { ok: false, code: 'invalid_experiment', error: `invalid arm_id "${armId}"` };
+    }
+    if (seenIds.has(armId)) {
+      return { ok: false, code: 'invalid_experiment', error: `duplicate arm_id "${armId}"` };
+    }
+    seenIds.add(armId);
+
+    const repo = String(raw.repository || raw.repo_id || state?.repoScope || 'default').trim();
+    if (!SAFE_REPO_ID_RE.test(repo) || repo.includes('..')) {
+      return { ok: false, code: 'invalid_experiment', error: `arm "${armId}" has invalid repository "${repo}"` };
+    }
+
+    const stratum = String(raw.stratum || commonStratum || state?.stratum || 'code_graph').trim().toLowerCase();
+    if (stratum !== 'code_graph' && stratum !== 'full_graph') {
+      return { ok: false, code: 'invalid_experiment', error: `arm "${armId}" has invalid stratum "${stratum}"` };
+    }
+    if (!commonStratum) {
+      commonStratum = stratum;
+    } else if (stratum !== commonStratum) {
+      return {
+        ok: false,
+        code: 'incompatible_comparison',
+        error: `arm "${armId}" stratum "${stratum}" is incompatible with baseline stratum "${commonStratum}"`,
+      };
+    }
+
+    const exprCheck = validateReasoningExpr(raw.expr);
+    if (!exprCheck.ok) {
+      return { ok: false, code: 'invalid_experiment', error: `arm "${armId}" invalid expr: ${exprCheck.error}` };
+    }
+
+    const armState = raw.state || state || {};
+    const res = raw.result || evaluateReasoningLocal(armState, raw.expr, stratum);
+    const ids = dedupSorted(Array.isArray(res.result_ids) ? res.result_ids : []);
+    const rev = String(raw.rev || res.rev || armState.rev || 'HEAD').trim();
+    const currentHead = String(raw.current_head_rev || raw.currentHeadRev || armState.currentHeadRev || '').trim();
+    const stale = Boolean(currentHead && rev && rev !== 'HEAD' && currentHead.toLowerCase() !== rev.toLowerCase());
+    const freshness = currentHead ? (stale ? 'stale_against_head' : 'current_at_head') : 'head_unknown';
+    if (stale) staleArmIds.push(armId);
+
+    const resultDigest = String(raw.result_digest || computeLocalResultDigest({ ...res, stratum, result_ids: ids }));
+    const totalUniverse = Number(res.total_universe_count || 0);
+    const coverageRatio = totalUniverse > 0 ? round6(ids.length / totalUniverse) : 0;
+    const f = res.four_reality_breakdown || {};
+    unprovenTotal += Number(f.observed_unproven || 0)
+      + Number(f.proven_stale || 0)
+      + Number(f.unobserved_knowledge_boundary || 0);
+
+    repoSet.add(repo);
+    revSet.add(`${repo}@${rev}`);
+
+    evaluated.push({
+      arm_id: armId,
+      label: String(raw.label || armId).trim(),
+      role: i === 0 ? 'baseline' : 'variant',
+      investigation_id: String(raw.investigation_id || '').trim() || undefined,
+      repository: repo,
+      rev,
+      tree_sha: String(res.tree_sha || raw.tree_sha || '').trim(),
+      current_head_rev: currentHead || undefined,
+      stale_against_head: stale,
+      freshness_status: freshness,
+      stratum,
+      assumption: String(raw.assumption || '').trim() || undefined,
+      expr: normalizeReasoningExpr(raw.expr),
+      expr_digest: String(res.expr_digest || stableHexDigest(serializeReasoningExpr(raw.expr))),
+      result_digest: resultDigest,
+      result_count: ids.length,
+      total_universe_count: totalUniverse,
+      coverage_ratio: coverageRatio,
+      result_ids: ids,
+      induced_metrics: res.induced_metrics || {},
+      four_reality_breakdown: f,
+      objective_scores: computeArmObjectiveScores(res, activeObjectives),
+      pareto_rank: 0,
+      pareto_optimal: false,
+      dominated_by: [],
+    });
+  }
+
+  const paretoFrontier = peelParetoFronts(evaluated, activeObjectives);
+  const baseline = evaluated[0];
+  const comparisons = [];
+  const variantDigests = [];
+  const deltaDigests = [];
+  const noExplanatoryIds = [];
+
+  for (let i = 1; i < evaluated.length; i++) {
+    const variant = evaluated[i];
+    const baseSet = new Set(baseline.result_ids);
+    const varSet = new Set(variant.result_ids);
+    const onlyBaseline = baseline.result_ids.filter((id) => !varSet.has(id));
+    const shared = baseline.result_ids.filter((id) => varSet.has(id));
+    const onlyVariant = variant.result_ids.filter((id) => !baseSet.has(id));
+    const unionCount = onlyBaseline.length + shared.length + onlyVariant.length;
+    const jaccard = unionCount > 0 ? round6(shared.length / unionCount) : 1;
+    const membershipSensitivity = round6(1 - jaccard);
+
+    const bm = baseline.induced_metrics || {};
+    const vm = variant.induced_metrics || {};
+    const metricDelta = {
+      delta_v: Number(vm.v || 0) - Number(bm.v || 0),
+      delta_e_dir: Number(vm.e_dir || 0) - Number(bm.e_dir || 0),
+      delta_e_undir: Number(vm.e_undir || 0) - Number(bm.e_undir || 0),
+      delta_beta_0: Number(vm.beta_0 || 0) - Number(bm.beta_0 || 0),
+      delta_beta_1: Number(vm.beta_1 || 0) - Number(bm.beta_1 || 0),
+      delta_triangles_total: Number(vm.triangles_total || 0) - Number(bm.triangles_total || 0),
+      delta_triangles_cyclic: Number(vm.triangles_cyclic || 0) - Number(bm.triangles_cyclic || 0),
+      delta_sccs_count: Number(vm.sccs_count || 0) - Number(bm.sccs_count || 0),
+      delta_sdp_violations_count: Number(vm.sdp_violations_count || 0) - Number(bm.sdp_violations_count || 0),
+      delta_mean_instability: (vm.mean_instability != null && bm.mean_instability != null)
+        ? round6(Number(vm.mean_instability) - Number(bm.mean_instability))
+        : null,
+      delta_hhi_in: (vm.hhi_in != null && bm.hhi_in != null)
+        ? round6(Number(vm.hhi_in) - Number(bm.hhi_in))
+        : null,
+    };
+
+    const bf = baseline.four_reality_breakdown || {};
+    const vf = variant.four_reality_breakdown || {};
+    const fourRealityDelta = {
+      delta_verified_current: Number(vf.verified_current || 0) - Number(bf.verified_current || 0),
+      delta_observed_unproven: Number(vf.observed_unproven || 0) - Number(bf.observed_unproven || 0),
+      delta_proven_stale: Number(vf.proven_stale || 0) - Number(bf.proven_stale || 0),
+      delta_intended_unobserved: Number(vf.intended_unobserved || 0) - Number(bf.intended_unobserved || 0),
+      delta_potential_untouched: Number(vf.potential_untouched || 0) - Number(bf.potential_untouched || 0),
+      delta_unobserved_knowledge_boundary: Number(vf.unobserved_knowledge_boundary || 0) - Number(bf.unobserved_knowledge_boundary || 0),
+    };
+
+    const num = Math.abs(metricDelta.delta_e_dir)
+      + Math.abs(metricDelta.delta_beta_1)
+      + Math.abs(metricDelta.delta_sccs_count)
+      + Math.abs(metricDelta.delta_sdp_violations_count);
+    const den = Math.max(Number(bm.e_dir || 0), Number(vm.e_dir || 0))
+      + Math.max(Number(bm.beta_1 || 0), Number(vm.beta_1 || 0))
+      + Math.max(Number(bm.sccs_count || 0), Number(vm.sccs_count || 0))
+      + Math.max(Number(bm.sdp_violations_count || 0), Number(vm.sdp_violations_count || 0));
+    const structuralSensitivity = den > 0 ? round6(Math.min(1, num / den)) : (num > 0 ? 1 : 0);
+
+    const baseProofRatio = baseline.result_count > 0 ? Number(bf.verified_current || 0) / baseline.result_count : 0;
+    const varProofRatio = variant.result_count > 0 ? Number(vf.verified_current || 0) / variant.result_count : 0;
+    const proofCoverageDelta = round6(varProofRatio - baseProofRatio);
+
+    const hasDiff = onlyBaseline.length > 0
+      || onlyVariant.length > 0
+      || metricDelta.delta_v !== 0
+      || metricDelta.delta_e_dir !== 0
+      || metricDelta.delta_beta_1 !== 0
+      || metricDelta.delta_sccs_count !== 0
+      || metricDelta.delta_sdp_violations_count !== 0
+      || fourRealityDelta.delta_verified_current !== 0
+      || fourRealityDelta.delta_observed_unproven !== 0
+      || fourRealityDelta.delta_proven_stale !== 0;
+
+    if (!hasDiff) noExplanatoryIds.push(variant.arm_id);
+
+    const deltaDigest = stableHexDigest(JSON.stringify({
+      baseline_digest: baseline.result_digest,
+      variant_digest: variant.result_digest,
+      only_baseline: onlyBaseline,
+      shared,
+      only_variant: onlyVariant,
+      jaccard,
+      metric_delta: metricDelta,
+      four_reality_delta: fourRealityDelta,
+      membership_sensitivity: membershipSensitivity,
+      structural_sensitivity: structuralSensitivity,
+    }));
+
+    variantDigests.push(variant.result_digest);
+    deltaDigests.push(deltaDigest);
+
+    comparisons.push({
+      baseline_arm_id: baseline.arm_id,
+      variant_arm_id: variant.arm_id,
+      baseline_label: baseline.label,
+      variant_label: variant.label,
+      baseline_digest: baseline.result_digest,
+      variant_digest: variant.result_digest,
+      delta_digest: deltaDigest,
+      only_baseline: onlyBaseline,
+      shared,
+      only_variant: onlyVariant,
+      only_baseline_count: onlyBaseline.length,
+      shared_count: shared.length,
+      only_variant_count: onlyVariant.length,
+      jaccard,
+      metric_delta: metricDelta,
+      four_reality_delta: fourRealityDelta,
+      membership_sensitivity: membershipSensitivity,
+      structural_sensitivity: structuralSensitivity,
+      proof_coverage_delta: proofCoverageDelta,
+      explanatory_value: hasDiff,
+      explanatory_reason: hasDiff
+        ? 'Variant diverges from baseline in membership, induced topology, or governance proof coverage.'
+        : 'Variant matches baseline identically across membership, induced topology, and governance proof buckets.',
+    });
+  }
+
+  const baselineDigest = baseline.result_digest;
+  const variantDigest = variantDigests.length === 1 ? variantDigests[0] : stableHexDigest(JSON.stringify(variantDigests));
+  const deltaDigest = deltaDigests.length === 1 ? deltaDigests[0] : stableHexDigest(JSON.stringify(deltaDigests));
+  const objKeys = activeObjectives.map((o) => o.key);
+  const experimentDigest = stableHexDigest(JSON.stringify({
+    schema_version: COMPARATIVE_EXPERIMENT_SCHEMA_VERSION,
+    stratum: commonStratum,
+    baseline_digest: baselineDigest,
+    variant_digest: variantDigest,
+    delta_digest: deltaDigest,
+    objectives: objKeys,
+    pareto_ranks: evaluated.map((a) => a.pareto_rank),
+  }));
+
+  const sensitivityRanking = comparisons
+    .map((c, idx) => ({
+      rank: 0,
+      arm_id: evaluated[idx + 1].arm_id,
+      label: evaluated[idx + 1].label,
+      structural_sensitivity: c.structural_sensitivity,
+      membership_sensitivity: c.membership_sensitivity,
+      proof_coverage_delta: c.proof_coverage_delta,
+      pareto_rank: evaluated[idx + 1].pareto_rank,
+      pareto_optimal: evaluated[idx + 1].pareto_optimal,
+      explanatory_value: c.explanatory_value,
+    }))
+    .sort((a, b) => (
+      (b.structural_sensitivity - a.structural_sensitivity)
+      || (b.membership_sensitivity - a.membership_sensitivity)
+      || a.arm_id.localeCompare(b.arm_id)
+    ))
+    .map((entry, idx) => ({ ...entry, rank: idx + 1 }));
+
+  const crossRepo = repoSet.size > 1;
+  const atomicGlobal = !crossRepo && revSet.size === 1;
+  const anyStale = staleArmIds.length > 0;
+
+  const epistemicBoundaries = [
+    {
+      kind: 'metric_relativity',
+      severity: 'info',
+      detail: `Pareto dominance is strictly relative to ${objKeys.length} declared static graph objective(s) (${objKeys.join(', ')}) on stratum ${commonStratum}.`,
+    },
+    {
+      kind: 'non_causal_boundary',
+      severity: 'info',
+      detail: 'Observed structural differences quantify static graph topology and governance bindings only; they do not predict runtime failures or authorize mutations.',
+    },
+  ];
+  if (anyStale) {
+    epistemicBoundaries.push({
+      kind: 'stale_against_head',
+      severity: 'warn',
+      detail: `${staleArmIds.length} arm(s) evaluated against historical revision(s) behind current repository HEAD; historical provenance is preserved without silent HEAD substitution.`,
+      arm_ids: staleArmIds,
+    });
+  }
+  if (!atomicGlobal) {
+    epistemicBoundaries.push({
+      kind: 'non_atomic_snapshot',
+      severity: 'info',
+      detail: 'Arms span multiple repositories or Git revisions (atomic_global_snapshot: false); independent watermarks remain separate.',
+    });
+  }
+  if (unprovenTotal > 0) {
+    epistemicBoundaries.push({
+      kind: 'coverage_uncertainty',
+      severity: 'warn',
+      detail: `${unprovenTotal} matched module observation(s) across arms fall in observed_unproven, proven_stale, or unobserved_knowledge_boundary states.`,
+    });
+  }
+  if (noExplanatoryIds.length > 0) {
+    epistemicBoundaries.push({
+      kind: 'no_explanatory_delta',
+      severity: 'info',
+      detail: 'One or more variant arms matched baseline identically and add no explanatory value beyond baseline.',
+      arm_ids: noExplanatoryIds,
+    });
+  }
+
+  return {
+    ok: true,
+    schema_version: COMPARATIVE_EXPERIMENT_SCHEMA_VERSION,
+    read_only: true,
+    experiment_id: String(experimentId || `exp-${experimentDigest.slice(0, 12)}`),
+    title: String(title || 'Comparative spatial reasoning experiment').trim(),
+    notes: String(notes || '').trim() || undefined,
+    baseline_arm_id: baseline.arm_id,
+    baseline_digest: baselineDigest,
+    variant_digest: variantDigest,
+    delta_digest: deltaDigest,
+    experiment_digest: experimentDigest,
+    stratum: commonStratum,
+    cross_repo: crossRepo,
+    atomic_global_snapshot: atomicGlobal,
+    any_stale_against_head: anyStale,
+    stale_arm_ids: staleArmIds,
+    objectives: activeObjectives,
+    arms: evaluated,
+    comparisons,
+    pareto_frontier: paretoFrontier,
+    sensitivity_ranking: sensitivityRanking,
+    epistemic_boundaries: epistemicBoundaries,
+    authority_boundary: EXPERIMENT_AUTHORITY_BOUNDARY,
+  };
+}

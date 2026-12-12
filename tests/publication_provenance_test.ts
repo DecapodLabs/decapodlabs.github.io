@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261211-darkmatter-v450-superstructure', 'manifest asset_release');
+  assert(manifest.asset_release === '20261212-darkmatter-v500-workspace', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -56,12 +56,18 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'darkmatter/morphogenesis/superstructure_controller.js',
     'darkmatter/morphogenesis/preview_adapter.js',
     'darkmatter/morphogenesis/superstructure.css',
+    'darkmatter/morphogenesis/workspace_substrate.js',
+    'darkmatter/morphogenesis/workspace_mesh3d.js',
+    'darkmatter/morphogenesis/workspace_planar.js',
+    'darkmatter/morphogenesis/workspace_amnion.js',
+    'darkmatter/morphogenesis/workspace_shell.js',
+    'darkmatter/morphogenesis/workspace.css',
     'metrics/index.html',
     'metrics/metrics.css',
     'metrics/metrics.js',
     '404.html',
   ];
-  assert(Object.keys(manifest.files).length === expectedPaths.length, 'exact public bundle inventory (39 files)');
+  assert(Object.keys(manifest.files).length === expectedPaths.length, 'exact public bundle inventory (45 files)');
   for (const rel of expectedPaths) {
     const expectedHash = manifest.files[rel];
     assert(typeof expectedHash === 'string' && /^[a-f0-9]{64}$/.test(expectedHash), `valid sha256 entry for ${rel}`);
@@ -70,10 +76,10 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(actualHash === expectedHash, `sha256 mismatch for ${rel}: expected ${expectedHash}, got ${actualHash}`);
   }
 
-  // Verify shared Darkmatter v4.5.0 Superstructure sub-manifest digests & contract
+  // Verify shared Darkmatter v5.0.0 Superstructure and Spatial Workspace sub-manifest digests & contract
   const superManifest = JSON.parse(await Deno.readTextFile('darkmatter/morphogenesis/darkmatter-superstructure-manifest.json'));
   assert(superManifest.schema_version === 'darkmatter.shared_frontend.manifest.v1', 'superstructure manifest schema_version');
-  assert(superManifest.darkmatter_version === '4.5.0', 'superstructure manifest darkmatter_version === 4.5.0');
+  assert(superManifest.darkmatter_version === '5.0.0', 'superstructure manifest darkmatter_version === 5.0.0');
   assert(superManifest.engine_contract?.engine_id === 'darkmatter.superstructure.webgl2.pbr.v1', 'superstructure engine_id');
   assert(superManifest.engine_contract?.renderer_family === 'cook_torrance_ggx_pbr_superstructure', 'superstructure renderer_family');
   for (const cap of [
@@ -141,11 +147,12 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
         html.includes('tab-btn-darkmatter') &&
         html.includes('tab-panel-darkmatter') &&
         html.includes(`/darkmatter/morphogenesis/superstructure.css?v=${manifest.asset_release}`) &&
+        html.includes(`/darkmatter/morphogenesis/workspace.css?v=${manifest.asset_release}`) &&
         html.includes(`/admin/darkmatter-ui.css?v=${manifest.asset_release}`) &&
         html.includes(`/admin/darkmatter-cloud-parity.js?v=${manifest.asset_release}`) &&
         html.includes(`/admin/darkmatter-ui.js?v=${manifest.asset_release}`) &&
         html.includes(`/admin/darkmatter-superstructure-adapter.js?v=${manifest.asset_release}`),
-      `${appPath} must mount persistent #dm-stage-host, hidden #admin-auth-gate, and versioned Darkmatter v4.5.0 Superstructure assets`,
+      `${appPath} must mount persistent #dm-stage-host, hidden #admin-auth-gate, and versioned Darkmatter v5.0.0 Superstructure and Spatial Workspace assets`,
     );
     assert(
       html.includes('admin-open-settings-btn') &&
@@ -167,19 +174,21 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(html.includes('/trust/index.html') && html.includes('Trust &amp; Privacy'), `${appPath} must preserve /trust/index.html link`);
   }
 
-  // Darkmatter v4.5.0 single-source WebGL2 Cook-Torrance GGX PBR Superstructure contract checks
+  // Darkmatter v5.0.0 single-source WebGL2 Cook-Torrance GGX PBR Superstructure contract checks
   const webglEngineJs = await Deno.readTextFile('darkmatter/morphogenesis/webgl2_engine.js');
   assert(webglEngineJs.includes('darkmatter.superstructure.webgl2.pbr.v1'), 'darkmatter/morphogenesis/webgl2_engine.js must export darkmatter.superstructure.webgl2.pbr.v1');
   assert(webglEngineJs.includes('cook_torrance_ggx_pbr_superstructure'), 'darkmatter/morphogenesis/webgl2_engine.js must export cook_torrance_ggx_pbr_superstructure');
 
   const dmUiJs = await Deno.readTextFile('admin/darkmatter-ui.js');
-  assert(dmUiJs.includes('4.5.0'), 'admin/darkmatter-ui.js must ship Darkmatter v4.5.0');
+  assert(dmUiJs.includes('5.0.0'), 'admin/darkmatter-ui.js must ship Darkmatter v5.0.0');
   assert(dmUiJs.includes('darkmatter.presentation.v1'), 'admin/darkmatter-ui.js must export darkmatter.presentation.v1');
   assert(dmUiJs.includes('darkmatter.superstructure.webgl2.pbr.v1') && dmUiJs.includes('cook_torrance_ggx_pbr_superstructure'), 'admin/darkmatter-ui.js must enforce the shared WebGL2 Cook-Torrance GGX PBR engine contract');
   assert(!dmUiJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmUiJs), 'admin/darkmatter-ui.js must contain zero unsafe DOM sinks, storage, or em-dashes');
 
   const dmAdapterJs = await Deno.readTextFile('admin/darkmatter-superstructure-adapter.js');
-  assert(dmAdapterJs.includes("EXPECTED_SUPERSTRUCTURE_VERSION = '4.5.0'"), 'admin/darkmatter-superstructure-adapter.js must enforce Darkmatter v4.5.0');
+  assert(dmAdapterJs.includes("EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0'"), 'admin/darkmatter-superstructure-adapter.js must enforce Darkmatter v5.0.0');
+  assert(dmAdapterJs.includes('fetchEpochIndex') && dmAdapterJs.includes('fetchEpochDetail') && dmAdapterJs.includes("error: 'source_unavailable'") && dmAdapterJs.includes('sourceFree: true'), 'admin/darkmatter-superstructure-adapter.js must host the v5.0.0 Spatial Workspace source-free with explicit source-unavailable disclosures');
+  assert(superManifest.allowlist.length === 17 && superManifest.allowlist.includes('workspace_shell.js') && superManifest.allowlist.includes('workspace.css'), 'superstructure manifest must declare the 17-file v5.0.0 shared frontend');
   assert(dmAdapterJs.includes('darkmatter.superstructure.host.v1'), 'admin/darkmatter-superstructure-adapter.js must export darkmatter.superstructure.host.v1');
   assert(dmAdapterJs.includes('darkmatter.superstructure.webgl2.pbr.v1') && dmAdapterJs.includes('cook_torrance_ggx_pbr_superstructure'), 'admin/darkmatter-superstructure-adapter.js must enforce WebGL2 Cook-Torrance GGX PBR contract');
   assert(!dmAdapterJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmAdapterJs), 'admin/darkmatter-superstructure-adapter.js must contain zero unsafe DOM sinks, storage, or em-dashes');

@@ -450,7 +450,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
     async fetchHealth() {
       return {
         status: 'ok',
-        version: '4.5.0',
+        version: '5.0.0',
         mode: 'preview',
         amnion_enabled: false,
         cloud_connect_enabled: false,
@@ -490,6 +490,132 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
         },
         overview_samples: PREVIEW_COMMITS.map((c) => ({ ...c })),
         commits: PREVIEW_COMMITS.map((c) => ({ ...c })),
+      };
+    },
+
+    // --- v5 Spatial Workspace: deterministic source-free epoch metadata ---
+    // Preview never exposes file source, patches, or symbols (sourceFree); the
+    // workspace discloses those capabilities as unavailable on this surface.
+    async fetchEpochIndex({ repoId } = {}) {
+      const rid = resolveRepoId(repoId);
+      const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
+      return {
+        schema_version: 'darkmatter.workspace.epochs.v1',
+        repository: rid,
+        head_sha: head.sha,
+        head_short: head.short_sha,
+        anchor_sha: PREVIEW_COMMITS[0].sha,
+        anchor_included: true,
+        total_governed_commits_exact: PREVIEW_COMMITS.length,
+        total_indexed_commits: PREVIEW_COMMITS.length,
+        coverage_ratio: 1,
+        epoch_count: PREVIEW_COMMITS.length,
+        epochs: PREVIEW_COMMITS.map((c, idx) => {
+          const comps = buildPreviewComponents(rid, idx);
+          const touched = comps.filter((x) => x.change_kind !== 'unchanged' || idx === 0);
+          return {
+            epoch_id: `epoch_preview_${String(idx + 1).padStart(2, '0')}_${c.short_sha}`,
+            index: idx,
+            label: `E${String(idx + 1).padStart(2, '0')} · ${c.timestamp.slice(0, 10)}`,
+            date_start: c.timestamp,
+            date_end: c.timestamp,
+            from_sha: c.sha,
+            from_short: c.short_sha,
+            to_sha: c.sha,
+            to_short: c.short_sha,
+            commit_count: 1,
+            checkpoint_count: 1,
+            pr_linked_count: 0,
+            unlinked_count: 0,
+            authors_count: 1,
+            files_touched_count: touched.reduce((s, x) => s + (x.delta_files || x.file_count || 0), 0),
+            touches_specs: idx === 0 || idx === PREVIEW_COMMITS.length - 1,
+            touches_governance: true,
+            epistemic_class: 'governed_checkpoint_with_specs',
+            headline: c.subject,
+            genesis_subject: c.subject,
+            contains_anchor: idx === 0,
+            top_components: touched.slice(0, 12).map((x) => ({ component_id: x.canonical_id, files_touched: x.delta_files || x.file_count })),
+            component_ids: touched.slice(0, 12).map((x) => x.canonical_id),
+            source_clock_span: `${c.timestamp.slice(0, 10)} .. ${c.timestamp.slice(0, 10)}`,
+            governance_clock_latest: c.timestamp,
+          };
+        }),
+        contributions: [],
+        file_details: {},
+        coverage: { disclosure: PREVIEW_DISCLOSURE_LABEL },
+      };
+    },
+
+    async fetchEpochDetail({ repoId, epochId } = {}) {
+      const rid = resolveRepoId(repoId);
+      const idx = PREVIEW_COMMITS.findIndex((c, i) => `epoch_preview_${String(i + 1).padStart(2, '0')}_${c.short_sha}` === epochId);
+      if (idx < 0) return { error: 'epoch_not_found' };
+      const c = PREVIEW_COMMITS[idx];
+      const headComps = buildPreviewComponents(rid, PREVIEW_COMMITS.length - 1);
+      const cur = new Map(buildPreviewComponents(rid, idx).map((x) => [x.id, x]));
+      const prev = new Map((idx > 0 ? buildPreviewComponents(rid, idx - 1) : []).map((x) => [x.id, x]));
+      const summary = { absent_at_epoch: 0, born_in_epoch: 0, transformed_in_epoch: 0, preexisting_unchanged: 0, total_head_components: headComps.length };
+      const componentStates = {};
+      for (const h of headComps) {
+        const a = cur.get(h.id);
+        const p = prev.get(h.id);
+        let status = 'preexisting_unchanged';
+        if (!a) status = 'absent_at_epoch';
+        else if (!p) status = 'born_in_epoch';
+        else if (a.change_kind !== 'unchanged') status = 'transformed_in_epoch';
+        summary[status] += 1;
+        componentStates[h.id] = {
+          canonical_id: h.canonical_id,
+          component_id: h.id,
+          status,
+          files_at_epoch: a ? a.file_count : 0,
+          bytes_at_epoch: a ? a.source_bytes : 0,
+          files_at_prev: p ? p.file_count : 0,
+          bytes_at_prev: p ? p.source_bytes : 0,
+          files_at_head: h.file_count,
+          bytes_at_head: h.source_bytes,
+          files_delta_from_prev: (a ? a.file_count : 0) - (p ? p.file_count : 0),
+          bytes_delta_from_prev: (a ? a.source_bytes : 0) - (p ? p.source_bytes : 0),
+          scale_ratio_vs_head: a ? Math.min(1.35, Math.max(0.32, Number((a.source_bytes / Math.max(1, h.source_bytes)).toFixed(3)))) : 0,
+          resolved_units_touching: 0,
+          checkpoints_touching: 0,
+          unlinked_touching: 0,
+          attribution_class: status === 'absent_at_epoch' ? 'absent_at_epoch' : status === 'preexisting_unchanged' ? 'pre_window_baseline' : 'governed_checkpoint_with_specs',
+        };
+      }
+      return {
+        schema_version: 'darkmatter.workspace.epoch_detail.v1',
+        repo_key: rid,
+        epoch_id: epochId,
+        index: idx,
+        label: `E${String(idx + 1).padStart(2, '0')} · ${c.timestamp.slice(0, 10)}`,
+        from_sha: c.sha,
+        from_short: c.short_sha,
+        to_sha: c.sha,
+        to_short: c.short_sha,
+        date_start: c.timestamp,
+        date_end: c.timestamp,
+        total_commits_in_epoch: 1,
+        resolved_commits_count: 1,
+        bounded_sampled: false,
+        contributions: [],
+        architecture_transformation: {
+          schema_version: 'darkmatter.workspace.epoch_arch.v1',
+          repo_key: rid,
+          epoch_id: epochId,
+          revision_sha: c.sha,
+          revision_short: c.short_sha,
+          prev_revision_sha: idx > 0 ? PREVIEW_COMMITS[idx - 1].sha : null,
+          prev_revision_short: idx > 0 ? PREVIEW_COMMITS[idx - 1].short_sha : null,
+          coverage_mode: 'full_dag_ancestry',
+          first_parent_commits_in_epoch: 1,
+          full_dag_commits_in_epoch: 1,
+          summary,
+          component_states: componentStates,
+          epistemic_disclosure: `${PREVIEW_DISCLOSURE_LABEL}: deterministic reference epochs, not customer history.`,
+        },
+        coverage_disclosure: `${PREVIEW_DISCLOSURE_LABEL}: deterministic reference epochs, not customer history.`,
       };
     },
 
