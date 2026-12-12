@@ -55,6 +55,11 @@
       "id": "twelve-delivery",
       "summary": "Stage Twelve Frames and its v5 prerelease evidence, first homepage player and accessible media. Keep publication gated on the verified rollout.",
       "input_digest": "sha256:249baf2b7cc00662f42337fff5734e576909f0c6cddd6158bae117b15c6a563d"
+    },
+    {
+      "id": "film-validation",
+      "summary": "Record generated validation projections for the delivered media source",
+      "input_digest": "sha256:b45102e2e7a1d08b9e6087cdb07c01ee75974453ac7d04db17db3a14700c8f29"
     }
   ],
   "intents": {
