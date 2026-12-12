@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "87cecb7822b1ae963cb02419562bc67c0ba3ff45",
+    "accepted_commit": "152280813a5ad8835c9f2defe6bf930f6b4d4662",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -31,61 +31,26 @@
     }
   },
   "change": {
-    "id": "change_01M9GFJBYZZGDSS5JYXD9EQXTA",
-    "base_commit": "87cecb7822b1ae963cb02419562bc67c0ba3ff45",
+    "id": "change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+    "base_commit": "152280813a5ad8835c9f2defe6bf930f6b4d4662",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:native-runtime-assurance-187": {
-      "statement": "index.html, decapod.html, trust/index.html, proof.html, styles.css, llms.txt, and tests/native_runtime_assurance_187_test.ts reconcile Decapod native-runtime, reference-host, and storage/readback claims with released Decapod v0.183.0 and Pincher v0.3.1 evidence: clearly separating standalone CLI/RPC, released embedded Rust API (#2214/#2232/#2236/#2234), reference-host observations (Pincher #12/#13/#14; #2235 combined acceptance open), independently enforced operation profiles (#2145), Study F hypothesis/protocol status (accountable-agentic-execution#20/#22; transport microbenchmarks transport-only; scoped retrieval bytes not token savings), and physical storage vs provisional release-pinned 36-table logical inventory vs authoritative kernel judgments (#2277/#2239) with an exact-source v0.183.0 readback example, while preserving Darkmatter/Local/Cloud separation, zero em-dashes, commercial confidentiality, and clean 1-file-per-commit Decapod validation.",
-      "falsifier": "Any claim of upstream vendor native adoption, universal mandatory interception, hosted PostgreSQL catalog parity as already proven, Study F empirical efficacy, conflation of native linkage with authority or transport benchmarks with agent efficacy, em-dash, commercial confidentiality violation, broken link/fragment, or failing check-site/Deno/Decapod validation gate.",
-      "status": "supported",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/native_runtime_assurance_187_test.ts"
-      ]
+    "v5-site-canonical-bundle": {
+      "statement": "The generated site presents the v5 source-free workspace using the exact 17 Darkmatter shared asset bytes and preserves the existing public entry and auth handlers.",
+      "falsifier": "Any shared asset digest differs, the protected route changes behavior, or the generated bundle cannot be rebuilt from its claimed source.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-site-187-00-plan",
-      "summary": "Approve native runtime and assurance reconciliation plan, claim, and initial trajectory (#187)",
-      "input_digest": "sha256:8d7c9353067f2b24a57d1af7dc2c64655965b5c367a854a793ccb89e77db8880",
-      "proof_refs": [
-        "scripts/check-site.ts"
-      ]
-    },
-    {
-      "id": "ckpt-site-187-reviews",
-      "summary": "Record spec reviews, supported claim, and verification trajectory for #187",
-      "input_digest": "sha256:68e66a95855be8f1fa9ce98dcb6d769ad142bb55d1d6391acb0514d97850f360",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/native_runtime_assurance_187_test.ts"
-      ]
-    },
-    {
-      "id": "ckpt-site-187-merge-main",
-      "summary": "Merge origin/main (817046c, PR #200 Darkmatter v4.5.0 + PR #197 #132 evolving context) into #187 native runtime assurance branch",
-      "input_digest": "sha256:f7133a572912d91290d8146f60231b8712ad4130bd2c7aed0f5bc4e78cc27915",
-      "proof_refs": [
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/publication_provenance_test.ts"
-      ]
-    },
-    {
-      "id": "ckpt-site-187-reconcile-reviews",
-      "summary": "Record post-merge spec reviews and verification trajectory against origin/main (817046c) for #187",
-      "input_digest": "sha256:336d6dfdb15f14a8fb883b802f8b1ecc22a13c99a8457e34e31f1ff8d1c33e4d",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/publication_provenance_test.ts"
-      ]
+      "id": "website-v5-journal",
+      "summary": "Record the v5 website release trajectory",
+      "input_digest": "sha256:82bb1ee3c86a5eb2f0b47623b60a8e8438b493c46bc34e347e312a6f6d770439"
     }
   ],
   "intents": {
-    "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA": {
+    "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -95,14 +60,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
+      "id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)\n\nResolve DecapodLabs/decapodlabs.github.io#187: reconcile live site narrative, canonical docs, assurance matrix, and provenance claims with released Decapod v0.183.0 kernel evidence, Pincher #14 reference-host status, and #2277/#2239 physical storage vs logical state vs authoritative kernel judgment boundaries.",
-      "refined_intent": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)\n\nResolve DecapodLabs/decapodlabs.github.io#187: reconcile live site narrative, canonical docs, assurance matrix, and provenance claims with released Decapod v0.183.0 kernel evidence, Pincher #14 reference-host status, and #2277/#2239 physical storage vs logical state vs authoritative kernel judgment boundaries.",
+      "raw_intent": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
+      "refined_intent": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -115,7 +80,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)\n\nResolve DecapodLabs/decapodlabs.github.io#187: reconcile live site narrative, canonical docs, assurance matrix, and provenance claims with released Decapod v0.183.0 kernel evidence, Pincher #14 reference-host status, and #2277/#2239 physical storage vs logical state vs authoritative kernel judgment boundaries.",
+      "intent": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -124,134 +89,66 @@
       "spec_reviews": [
         {
           "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #187 native-runtime, reference-host, and storage/readback assurance architecture alongside merged origin/main (817046c: PR #200 Darkmatter v4.5.0 + PR #197 #132) and refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
-          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
-          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
-        },
-        {
-          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #187 homepage, decapod.html, trust/index.html, proof.html, and llms.txt assurance interfaces alongside merged origin/main (817046c) and refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
-          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
-          "spec_material_hash": "3a4428989f160a5afa248f53eeabee76cd42e198e8c6c4e2675d649343cbf6d7"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Only codebase attestation fingerprint refreshed after merging origin/main (817046c); #187 makes no deployment, workflow, or operational surface changes.",
-          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
-          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
-          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Only codebase attestation fingerprint refreshed after merging origin/main (817046c); #187 updates static assurance prose and verification links with no runtime, auth, or security-boundary implementation changes.",
-          "reviewed_code_fingerprint": "11748e3b0c494007e436b3e221898ee0fb4a5e4c3b8fbae21a45a838488a5ced",
-          "reviewed_diff_fingerprint": "cbfb6abb4f462528d4eeabc65869174a5d8dbfcd68f50b0d261991e8a7bc8e0c",
-          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
+          "reason": "Record generated v5 public workspace, source provenance and retained authentication and installation interfaces.",
+          "reviewed_code_fingerprint": "e8b01e5191549f688484908ac57dfe0fbbddfe0b7819b4aaf308de7eb535c085",
+          "reviewed_diff_fingerprint": "deed2d96e107314e301f93986e129c130b01c8eee28d75b7af9d79ef8b54f6db",
+          "spec_material_hash": "16c7849929d7bba028bde4680a4929e23e5aec50b57f851354c6e4f9829402a1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reconcile native runtime claims with released kernel and qualified reference-host evidence (#187)",
+      "title": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
       "todo_ids": [
-        "bugs_01m9gfh1b46bbzrj"
+        "code_01m9mgzqz1r3sgen"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796986181Z"
+      "updated_at": "1797063535Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0faafe86dcfa312a23eaf51058ef581bb6e145b561c571153c7f8586a81b724d",
-      "checks": [
-        {
-          "name": "deno-tests-16-of-16",
-          "status": "passed"
-        },
-        {
-          "name": "deno-tests-17-of-17",
-          "status": "passed"
-        },
-        {
-          "name": "headless-chrome-desktop-mobile-check",
-          "status": "passed"
-        },
-        {
-          "name": "live-v0.183.0-observe-readback",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "verify",
+      "artifact_hash": "sha256:ea99a04bdcf45570a8efc8b850d7e53ffe3e320ab7031bafe619daed432877e9",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
+            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
+            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
+            "detail": "trajectory:branch_01M9MH0J4ESM2M26QM1689D102",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
+            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9GFJC5AGBT14X44ARJ1NRXJ": {
+          "branch_01M9MH0J4ESM2M26QM1689D102": {
             "evidence_only": true,
-            "id": "branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
-            "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
+            "id": "branch_01M9MH0J4ESM2M26QM1689D102",
+            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
             "steps": [
               {
-                "action": "plan",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "decapod.html",
-                  "trust/index.html",
-                  "proof.html",
-                  "styles.css",
-                  "llms.txt",
-                  "scripts/check-site.ts",
-                  "tests/publication_provenance_test.ts",
-                  "tests/trust_privacy_contract_test.ts",
-                  "Verified Decapod v0.183.0 release assets, docs/security-assurance-matrix.md, docs/datastore-v2/logical_contract_v1.json, Pincher v0.3.1 release and #14 closure, open issue states for #2214/#2121/#2145/#875/#880/#2235/#2277/#2239 and accountable-agentic-execution#20, and live v0.183.0 decapod observe validation-plan/timeline/pr-manifest and decapod action matrix outputs."
+                  "Reclaimed through Decapod v0.186.0 and attached the preserved workspace. Recovered 17 shared files byte-matched to Darkmatter e378f0a6. Website publication is the first user priority, followed by Homebrew."
                 ],
                 "proof_refs": [],
                 "scope": [
@@ -259,103 +156,29 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
-              },
-              {
-                "action": "verify",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "styles.css",
-                  "index.html",
-                  "decapod.html",
-                  "trust/index.html",
-                  "proof.html",
-                  "llms.txt",
-                  "tests/native_runtime_assurance_187_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "scripts/check-site.ts passed (documents=4, local_assets=71, fragment_links=16, javascript_compiled=true); deno test passed 16/16 including native_runtime_assurance_187_test.ts, zero em-dashes, commercial confidentiality across site+specs, and trust contract v1.0.2; headless Chrome verified 1440x900 desktop and 390x844 mobile with 0 console errors and clean code wrapping."
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "deno-tests-16-of-16",
-                  "headless-chrome-desktop-mobile-check",
-                  "live-v0.183.0-observe-readback"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Merged origin/main (817046c, PR #200 Darkmatter v4.5.0 Superstructure 39-file bundle + PR #197 #132 evolving context) cleanly into #187 branch preserving 100% of Cloud/Darkmatter and #132 content; scripts/check-site.ts and deno test tests/ passed 17/17."
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "deno-tests-17-of-17"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "decapod observe timeline --format json && decapod observe validation-plan --format json && decapod action matrix --format json",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Merged origin/main (817046c, PR #200 Darkmatter v4.5.0 Superstructure 39-file bundle + PR #197 #132 evolving context) cleanly into #187 branch preserving 100% of Cloud/Darkmatter and #132 content; scripts/check-site.ts and deno test tests/ passed 17/17.",
-        "Verified Decapod v0.183.0 release assets, docs/security-assurance-matrix.md, docs/datastore-v2/logical_contract_v1.json, Pincher v0.3.1 release and #14 closure, open issue states for #2214/#2121/#2145/#875/#880/#2235/#2277/#2239 and accountable-agentic-execution#20, and live v0.183.0 decapod observe validation-plan/timeline/pr-manifest and decapod action matrix outputs.",
-        "scripts/check-site.ts passed (documents=4, local_assets=71, fragment_links=16, javascript_compiled=true); deno test passed 16/16 including native_runtime_assurance_187_test.ts, zero em-dashes, commercial confidentiality across site+specs, and trust contract v1.0.2; headless Chrome verified 1440x900 desktop and 390x844 mobile with 0 console errors and clean code wrapping."
+        "Reclaimed through Decapod v0.186.0 and attached the preserved workspace. Recovered 17 shared files byte-matched to Darkmatter e378f0a6. Website publication is the first user priority, followed by Homebrew."
       ],
-      "inspected_files": [
-        "decapod.html",
-        "index.html",
-        "llms.txt",
-        "proof.html",
-        "scripts/check-site.ts",
-        "styles.css",
-        "tests/publication_provenance_test.ts",
-        "tests/trust_privacy_contract_test.ts",
-        "trust/index.html"
-      ],
-      "intent_id": "intent:change_01M9GFJBYZZGDSS5JYXD9EQXTA",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "decapod.html",
-        "index.html",
-        "llms.txt",
-        "proof.html",
-        "styles.css",
-        "tests/native_runtime_assurance_187_test.ts",
-        "trust/index.html"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9GFJC5AGBT14X44ARJ1NRXJ",
+      "run_id": "branch_01M9MH0J4ESM2M26QM1689D102",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9gfh1b46bbzrj",
+      "task_id": "code_01m9mgzqz1r3sgen",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
