@@ -1,5 +1,7 @@
 # Architecture
 
+Portal host controls remain outside the canonical shared renderer. The portal routes the brand action into the existing v5 repository chooser and mounts the public film iframe only for a signed-out activation.
+
 ## Darkmatter sign-in and team plans
 
 The deployed v5 renderer and sample remain pinned. Account pages, handoff routes and scripts are regenerated together from the same committed upstream source and verified against cloud-app-manifest.json.
@@ -226,7 +228,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2`
+- Repository signal fingerprint: `5af230ab8ff17c51d58aed9ac6b6267d7cc900aeba6f03147fb334d102fa030e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

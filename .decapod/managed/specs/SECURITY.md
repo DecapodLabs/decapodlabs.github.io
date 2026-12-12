@@ -1,5 +1,7 @@
 # Security
 
+In the signed-out exploration, hover or keyboard focus reveals the film control without a provider request. The iframe receives the site origin as referrer and is removed on dismiss or sign-in. Protected contexts do not display the film control.
+
 ## Public film embed
 
 The homepage permits a lazy, privacy-enhanced YouTube iframe for the public Darkmatter film. It sends the origin as referrer. Keep third-party scripts out of the host page and the account surfaces. Disclose the player in trust/index.html.
@@ -192,7 +194,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2`
+- Repository signal fingerprint: `5af230ab8ff17c51d58aed9ac6b6267d7cc900aeba6f03147fb334d102fa030e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
