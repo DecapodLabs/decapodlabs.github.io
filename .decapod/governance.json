@@ -70,6 +70,11 @@
       "id": "reviewed-publication",
       "summary": "Bind reviewed player interface, architecture, security and operations to the staged site",
       "input_digest": "sha256:7a6dba0f6cc790a881f2810543b1796570cc2bc8e604559577c1ca9cdb940798"
+    },
+    {
+      "id": "player-interface-manifest",
+      "summary": "Include validation's refreshed spec input hash for the shared player interface",
+      "input_digest": "sha256:4fa25fbaf73ef78775da1010084f1064be406e2caba67a76de2139e130d40f2e"
     }
   ],
   "intents": {
