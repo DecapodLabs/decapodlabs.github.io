@@ -10,6 +10,8 @@ The Watch Darkmatter hero link targets #darkmatter-film. The native YouTube ifra
 
 ## Darkmatter v5 workspace entry
 
+The logo opens the v5 repository chooser in the current stage. Sign-in opens a compact panel that dismisses on Escape or an outside click. The trigger yields to the contextual inspector and workspace drawers. The upper-left film control opens the public YouTube film on deliberate activation.
+
 `/darkmatter/` publishes the generated v5 Cloud portal and its source-free sample workspace. The public bundle manifest binds the generated files to the upstream source revision. Its shared frontend manifest records the 17 canonical renderer and workspace files that Desktop and Cloud use. Compact access controls keep GitHub, Desktop installation, Docs, Trust, and the upstream example beside the full-height stage. The public v5 forms release uses the same recorded-layer geometry and accessible tree as the shared workspace. The canonical signed-out preview opens the pinned MIT-licensed uber-go/ratelimit v0.3.1 source through one audited public data asset. Authenticated hosted workspaces retain the source-free boundary. Both modes load the v5 spatial renderer and all nested imports through the shared source revision path. The 64-file portal bundle includes 18 matching compatibility paths for the shared files and their manifest.
 
 ## Native Runtime, Assurance Matrix & Readback Public Interfaces (`#187`)
