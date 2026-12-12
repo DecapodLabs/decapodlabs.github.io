@@ -50,6 +50,11 @@
       "id": "v5-access-site-plan",
       "summary": "Record the approved workspace access publication",
       "input_digest": "sha256:65d5c72f7634bec41375bf690343c23d8d14100c76f9606dc2d7bf6732ad10c4"
+    },
+    {
+      "id": "v5-access-site-reviews",
+      "summary": "Record revision-scoped renderer verification obligations",
+      "input_digest": "sha256:1d503a34a9027a9deefbde6fcde5981b551eae6c08f1c410325b72451fb0bb1a"
     }
   ],
   "intents": {
@@ -275,6 +280,40 @@
         "Run exact Decapod validate, verify published bytes and test both stage modes"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Static generated publication serves unchanged renderer bytes from the exact canonical release.",
+          "reviewed_code_fingerprint": "12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d",
+          "reviewed_diff_fingerprint": "1b69be152f8895bf81a9ee42897f46904c9a42941a54e6cebd7a9e5a0170d143",
+          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the precise signed-in and signed-out renderer URL and public access controls.",
+          "reviewed_code_fingerprint": "12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d",
+          "reviewed_diff_fingerprint": "1b69be152f8895bf81a9ee42897f46904c9a42941a54e6cebd7a9e5a0170d143",
+          "spec_material_hash": "72147c7681320ec0cb819cbf49a2d5bc25fb648787a1d3f29591401f5ec2e0e6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Exact publication, provenance enforcement and route parity retain the established Pages process.",
+          "reviewed_code_fingerprint": "12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d",
+          "reviewed_diff_fingerprint": "1b69be152f8895bf81a9ee42897f46904c9a42941a54e6cebd7a9e5a0170d143",
+          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Static paths contain identical public renderer bytes. Auth and tenant data stay behind existing checks.",
+          "reviewed_code_fingerprint": "12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d",
+          "reviewed_diff_fingerprint": "1b69be152f8895bf81a9ee42897f46904c9a42941a54e6cebd7a9e5a0170d143",
+          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the revision-isolated Darkmatter workspace",
@@ -283,7 +322,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797073914Z"
+      "updated_at": "1797073980Z"
     },
     "trajectory": {
       "active_boundaries": [
