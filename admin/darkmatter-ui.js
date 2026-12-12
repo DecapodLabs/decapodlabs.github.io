@@ -1,5 +1,5 @@
 /*
- * Darkmatter v4.5.0 Shared Superstructure Cloud Facade (#483).
+ * Darkmatter v5.0.0 Spatial Workspace Cloud Facade (#483).
  *
  * Completely retires the legacy v4.3 Mineral Manifold renderer.
  * Delegates rendering exclusively to the shared WebGL2 Cook-Torrance GGX PBR
@@ -8,7 +8,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "4.5.0";
+  var VERSION = "5.0.0";
   var PRESENTATION_CONTRACT_VERSION = "darkmatter.presentation.v1";
   var SUPERSTRUCTURE_ENGINE_CONTRACT = Object.freeze({
     engine_id: "darkmatter.superstructure.webgl2.pbr.v1",
@@ -87,6 +87,19 @@
         counterfactual_sandbox: { status: "available" },
         cross_repo_fusion: { status: "available" },
         dual_scissor_split_comparator: { status: "available" },
+        spatial_workspace: { status: webglActive ? "available" : "degraded_no_webgl2" },
+        workspace_epochs: {
+          status: mode === "cloud" ? "bounded_published_projections" : "available"
+        },
+        workspace_source_reader: {
+          status: mode === "cloud" ? "source_unavailable_in_hosted_cloud" : "available"
+        },
+        workspace_commit_diff: {
+          status: mode === "cloud" ? "source_unavailable_in_hosted_cloud" : "available"
+        },
+        workspace_symbol_index: {
+          status: mode === "cloud" ? "source_unavailable_in_hosted_cloud" : "available"
+        },
         temporal_pareto_drift: {
           status: mode === "cloud" ? "bounded_recorded_snapshots" : "available"
         },
