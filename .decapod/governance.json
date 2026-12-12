@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "65ad4bc518df90447310dab5b8051ee805ca08ef",
+    "accepted_commit": "74ea71760be5cc535ee69a67a1e2667174986537",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -41,46 +41,53 @@
     }
   },
   "change": {
-    "id": "change_01M9N8NE5YSWD4QBB1Q01MH152",
-    "base_commit": "65ad4bc518df90447310dab5b8051ee805ca08ef",
+    "id": "change_01M9NCT7K9XEV59CYSAFAZ86KV",
+    "base_commit": "74ea71760be5cc535ee69a67a1e2667174986537",
     "target_base": "origin/main"
   },
   "claims": {
-    "site-account-name": {
-      "statement": "First-party account pages and pricing present Darkmatter using a single clean upstream release.",
-      "falsifier": "The site tests fail if the signed-out routes, team plan label or published asset hashes diverge.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/publication_provenance_test.ts"
-      ]
+    "darkmatter-exploration-controls": {
+      "statement": "The public workspace preserves v5 with dismissible access and a user-initiated film.",
+      "falsifier": "The logo leaves v5; GitHub is unreadable or obstructs the inspector; the player requests YouTube before activation; or renderer digests differ.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "site-account-name",
-      "summary": "Use Darkmatter for hosted sign-in, team plans and repository access",
-      "input_digest": "sha256:eb6ecffe05fdf0e7cd513a1feb542aa93315b4e2bdbde377a7efe3922c294f31"
+      "id": "darkmatter-exploration-admission",
+      "summary": "Record the admitted Darkmatter exploration publication",
+      "input_digest": "sha256:605d5cd95d672f4050efa09ab08b4af956d865e9552e66623469ad3d63ed5de0"
     }
   ],
   "intents": {
-    "intent:change_01M9N8NE5YSWD4QBB1Q01MH152": {
+    "intent:change_01M9NCT7K9XEV59CYSAFAZ86KV": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "admin/admin.css",
+        "admin/admin.js",
+        "admin/index.html",
+        "cloud/admin/index.html",
+        "darkmatter/index.html",
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts",
+        "docs/website-egress-inventory.md",
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
+      "id": "intent:change_01M9NCT7K9XEV59CYSAFAZ86KV",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Carry Darkmatter branding through sign-in, onboarding, pricing and account management from the released portal source",
-      "refined_intent": "Carry Darkmatter branding through sign-in, onboarding, pricing and account management from the released portal source",
+      "raw_intent": "Publish dismissible Darkmatter preview controls and the optional film\n\nPublish the exact built portal output for the compact sign-in controls, readable GitHub pending state, opt-in film and v5 logo navigation. Preserve the deployed renderer and existing OAuth scope.",
+      "refined_intent": "Publish dismissible Darkmatter preview controls and the optional film\n\nPublish the exact built portal output for the compact sign-in controls, readable GitHub pending state, opt-in film and v5 logo navigation. Preserve the deployed renderer and existing OAuth scope.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -92,87 +99,191 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Publish the customer-facing Darkmatter brand from the v5 portal, keeping sign-in, API and billing compatibility.",
-      "phases": [],
-      "proof_hooks": [
-        "decapod validate"
-      ],
-      "schema_version": "1.1.0",
-      "spec_reviews": [
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Kept one committed release source across all routes.",
-          "reviewed_code_fingerprint": "f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2",
-          "reviewed_diff_fingerprint": "5e3d102bcf35db3a8524f3df91ea861574aa7c0c9a9fb61ef4dac05172efc0bd",
-          "spec_material_hash": "8fcb9ba2a5398d1e5878317037c524fa8b44ddd7590296f636dde16c6bf1e641"
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Make the GitHub sign-in readable after clicking and keep its controls out of the workspace popups. Add an upper-left film control that opens the requested YouTube player on click. Keep the Darkmatter logo inside v5. | Publish unobtrusive Darkmatter exploration controls | Deploy readable GitHub sign-in, opt-in film playback and a v5 repository chooser in the canonical public exploration.",
+          "owner": "codex-darkmatter-v500",
+          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "74ea71760be5cc535ee69a67a1e2667174986537"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved routes and legacy identifiers while changing visible names.",
-          "reviewed_code_fingerprint": "f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2",
-          "reviewed_diff_fingerprint": "5e3d102bcf35db3a8524f3df91ea861574aa7c0c9a9fb61ef4dac05172efc0bd",
-          "spec_material_hash": "3c32528254363f5a6d444a2c9ce0de0fb0f0ecb85a40b262163fe6807240f6f2"
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Make the GitHub sign-in readable after clicking and keep its controls out of the workspace popups. Add an upper-left film control that opens the requested YouTube player on click. Keep the Darkmatter logo inside v5. | Publish unobtrusive Darkmatter exploration controls | Deploy readable GitHub sign-in, opt-in film playback and a v5 repository chooser in the canonical public exploration.",
+          "owner": "codex-darkmatter-v500",
+          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "74ea71760be5cc535ee69a67a1e2667174986537"
         },
         {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The existing static publication and rollback process is unchanged.",
-          "reviewed_code_fingerprint": "f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2",
-          "reviewed_diff_fingerprint": "5e3d102bcf35db3a8524f3df91ea861574aa7c0c9a9fb61ef4dac05172efc0bd",
-          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Make the GitHub sign-in readable after clicking and keep its controls out of the workspace popups. Add an upper-left film control that opens the requested YouTube player on click. Keep the Darkmatter logo inside v5. | Publish unobtrusive Darkmatter exploration controls | Deploy readable GitHub sign-in, opt-in film playback and a v5 repository chooser in the canonical public exploration.",
+          "owner": "codex-darkmatter-v500",
+          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "74ea71760be5cc535ee69a67a1e2667174986537"
         },
         {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No transport, permissions, data flows or third-party identities changed.",
-          "reviewed_code_fingerprint": "f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2",
-          "reviewed_diff_fingerprint": "5e3d102bcf35db3a8524f3df91ea861574aa7c0c9a9fb61ef4dac05172efc0bd",
-          "spec_material_hash": "c3a32c253679c4f8b6860ba344ce496a3d19e01b98fee051697e29825a76552a"
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Make the GitHub sign-in readable after clicking and keep its controls out of the workspace popups. Add an upper-left film control that opens the requested YouTube player on click. Keep the Darkmatter logo inside v5. | Publish unobtrusive Darkmatter exploration controls | Deploy readable GitHub sign-in, opt-in film playback and a v5 repository chooser in the canonical public exploration.",
+          "owner": "codex-darkmatter-v500",
+          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "74ea71760be5cc535ee69a67a1e2667174986537"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Make the GitHub sign-in readable after clicking and keep its controls out of the workspace popups. Add an upper-left film control that opens the requested YouTube player on click. Keep the Darkmatter logo inside v5. | Publish unobtrusive Darkmatter exploration controls | Deploy readable GitHub sign-in, opt-in film playback and a v5 repository chooser in the canonical public exploration.",
+          "owner": "codex-darkmatter-v500",
+          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "74ea71760be5cc535ee69a67a1e2667174986537"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Make the GitHub sign-in readable after clicking and keep its controls out of the workspace popups. Add an upper-left film control that opens the requested YouTube player on click. Keep the Darkmatter logo inside v5. | Publish unobtrusive Darkmatter exploration controls | Deploy readable GitHub sign-in, opt-in film playback and a v5 repository chooser in the canonical public exploration.",
+          "owner": "codex-darkmatter-v500",
+          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "74ea71760be5cc535ee69a67a1e2667174986537"
         }
       ],
+      "human_questions": [],
+      "intent": "Deploy readable GitHub sign-in, opt-in film playback and a v5 repository chooser in the canonical public exploration.",
+      "original_request": "Make the GitHub sign-in readable after clicking and keep its controls out of the workspace popups. Add an upper-left film control that opens the requested YouTube player on click. Keep the Darkmatter logo inside v5.",
+      "phases": [],
+      "proof_hooks": [
+        "Verify generated hashes, browser keyboard and pointer activation, opt-in iframe lifecycle, live OAuth handoff and exact Decapod readiness"
+      ],
+      "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Carry Darkmatter branding through sign-in, onboarding, pricing and account management from the released portal source",
+      "title": "Publish unobtrusive Darkmatter exploration controls",
       "todo_ids": [
-        "cicd_01m9n8kwkqesddzf"
+        "fend_01m9ncp41vt48pjy"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797084531Z"
+      "updated_at": "1797089537Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1f3b90a09bed8d5cafd7fceea32a16211d3c558dac47f315820ba33c789b9a9c",
-      "checks": [
-        {
-          "name": "deno test --allow-read tests/",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:c75a892c63eaf0a6fd961d55a11f6486a97c4b61a94bc86c99fb5cce25bc8884",
+      "checks": [],
+      "current_phase": "execution",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
+            "intent_id": "intent:change_01M9NCT7K9XEV59CYSAFAZ86KV",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
+            "intent_id": "intent:change_01M9NCT7K9XEV59CYSAFAZ86KV",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9N8NE9E1P10GFJ0S5JDJVEW",
+            "detail": "trajectory:branch_01M9NCT7PFJTRWM2B3MHQ628J0",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
+            "intent_id": "intent:change_01M9NCT7K9XEV59CYSAFAZ86KV",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -181,25 +292,31 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9N8NE9E1P10GFJ0S5JDJVEW": {
+          "branch_01M9NCT7PFJTRWM2B3MHQ628J0": {
             "evidence_only": true,
-            "id": "branch_01M9N8NE9E1P10GFJ0S5JDJVEW",
-            "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
+            "id": "branch_01M9NCT7PFJTRWM2B3MHQ628J0",
+            "intent_id": "intent:change_01M9NCT7K9XEV59CYSAFAZ86KV",
             "steps": [
               {
-                "action": "trajectory.record",
-                "command": "deno test --allow-read tests/",
+                "action": "execution",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/publication_provenance_test.ts",
-                  "tests/publication_provenance_test.ts",
-                  "17 website tests passed. All 64 upstream file hashes were verified and the v5 renderer and sample stayed byte-identical."
+                  "darkmatter/index.html",
+                  "admin/admin.js"
                 ],
-                "proof_refs": [
-                  "deno test --allow-read tests/"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  ".decapod/governance.json",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs",
+                  "admin/admin.css",
+                  "admin/admin.js",
+                  "admin/index.html",
+                  "cloud-app-manifest.json",
+                  "cloud/admin/index.html",
+                  "darkmatter/index.html",
+                  "docs/website-egress-inventory.md",
+                  "tests/publication_provenance_test.ts"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -208,30 +325,36 @@
           }
         }
       },
-      "declared_commands": [
-        "deno test --allow-read tests/"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "17 website tests passed. All 64 upstream file hashes were verified and the v5 renderer and sample stayed byte-identical."
-      ],
+      "evidence": [],
       "inspected_files": [
-        "tests/publication_provenance_test.ts"
+        "admin/admin.js",
+        "darkmatter/index.html"
       ],
-      "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
-      "modified_files": [
-        "tests/publication_provenance_test.ts"
-      ],
+      "intent_id": "intent:change_01M9NCT7K9XEV59CYSAFAZ86KV",
+      "modified_files": [],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "exact-publication"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs",
+        "admin/admin.css",
+        "admin/admin.js",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud/admin/index.html",
+        "darkmatter/index.html",
+        "docs/website-egress-inventory.md",
+        "tests/publication_provenance_test.ts"
       ],
-      "run_id": "branch_01M9N8NE9E1P10GFJ0S5JDJVEW",
+      "run_id": "branch_01M9NCT7PFJTRWM2B3MHQ628J0",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9n8kwkqesddzf",
+      "task_id": "fend_01m9ncp41vt48pjy",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
