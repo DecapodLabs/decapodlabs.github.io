@@ -1,5 +1,7 @@
 # Intent
 
+Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film as deliberate actions and keep the logo within the v5 workspace.
+
 ## Darkmatter sign-in and team plans
 
 Identify Darkmatter as the hosted product from the homepage and privacy disclosures through GitHub sign-in, repository setup and plan management. Preserve the embedded Darkmatter film without adding a caption below it.
