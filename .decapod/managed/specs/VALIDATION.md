@@ -2,7 +2,11 @@
 
 ## Darkmatter film delivery
 
-Validate the 48-second cut against the two source trees and decoded media. The 60 fps captures must retain the twelve-frame difference at 48 kHz. A clock log alone cannot establish the glint or strike. Check the versioned poster, captions and MP4, verify the first VideoObject, and exercise the shared player at mobile and desktop widths. Keep the existing intro and two-agent links usable. The current film describes the v5 prerelease, and room-scale imagery represents a future direction. Run evidence is scoped to the captured film engine. Publication follows the verified product rollout.
+Check that the homepage and first VideoObject reference the same 28-second film. Exercise desktop and mobile playback, caption cues, seeking, the older film anchors and the on-demand Observatory Core workspace. Confirm both original imports, each hypothetical direction and restoration with media/twelve/player_test.py. Verify the served MP4 digest and the production handoff after Pages deploys.
+
+### Archived Twelve Frames
+
+Validate the 48-second cut against the two source trees and decoded media. The 60 fps captures must retain the twelve-frame difference at 48 kHz. A clock log alone cannot establish the glint or strike. Check the versioned poster, captions and MP4, verify the first VideoObject, and exercise the shared player at mobile and desktop widths. Keep the existing intro and two-agent links usable. The archived film describes the v5 prerelease, and room-scale imagery represents a future direction. Run evidence is scoped to the captured film engine. Publication follows the verified product rollout.
 
 ## Native Runtime, Reference-Host & Readback Assurance Verification (`#187`)
 

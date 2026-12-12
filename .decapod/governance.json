@@ -60,6 +60,11 @@
       "id": "whole-system",
       "summary": "Feature The Whole System and hand the viewer the original Darkmatter dependency pair",
       "input_digest": "sha256:13754329e58d90329a53733b5b0f2a6efbd33d8b68dba37fd79ace8be28661f1"
+    },
+    {
+      "id": "whole-system-specs",
+      "summary": "Bind the website review and validation criteria to the 28-second cut",
+      "input_digest": "sha256:d79c3bce3ad715cd2920416791a3889487ca49b75f556ce18c0cc39c1676f53e"
     }
   ],
   "intents": {
@@ -99,6 +104,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documents the isolated film handoff and reference identifier resolution using the existing public renderer.",
+          "reviewed_code_fingerprint": "849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0",
+          "reviewed_diff_fingerprint": "bdd49b4ea57d5c5c08210433eeb9ded0e047622b4f2ae5476b5d0587936c2f08",
+          "spec_material_hash": "1a30eef782f78ca986f0999bcf66dff464c8705df35ed13546729c4f84516972"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Specifies the opt-in player, captions, public sample and reversible alternate dependencies.",
+          "reviewed_code_fingerprint": "849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0",
+          "reviewed_diff_fingerprint": "bdd49b4ea57d5c5c08210433eeb9ded0e047622b4f2ae5476b5d0587936c2f08",
+          "spec_material_hash": "5f0de2578cfe1c3ce9c77cde77fcb84f15ef2ac29af56419541f33c1d7ead3d6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Existing Pages main and root deployment carries the new static film. No account, billing or deployment changes.",
+          "reviewed_code_fingerprint": "849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0",
+          "reviewed_diff_fingerprint": "bdd49b4ea57d5c5c08210433eeb9ded0e047622b4f2ae5476b5d0587936c2f08",
+          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The film frame uses the existing same-origin public fixture and contains no authenticated data or repository writes.",
+          "reviewed_code_fingerprint": "849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0",
+          "reviewed_diff_fingerprint": "bdd49b4ea57d5c5c08210433eeb9ded0e047622b4f2ae5476b5d0587936c2f08",
+          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish The Whole System as the Darkmatter v5 homepage film with accessible playback and direct workspace access",
@@ -107,7 +146,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797074320Z"
+      "updated_at": "1797074658Z"
     },
     "trajectory": {
       "active_boundaries": [
