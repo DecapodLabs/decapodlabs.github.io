@@ -52,6 +52,11 @@
       "id": "ratelimit-public-plan",
       "summary": "Record the pinned public example publication plan",
       "input_digest": "sha256:a99e27f7b791191b36fb8596bbed1916a8328fee45c11ad953511b3d18e3f699"
+    },
+    {
+      "id": "ratelimit-site-exact-review",
+      "summary": "Record exact Living Spec review for the public source preview",
+      "input_digest": "sha256:94a8cb8611d486ea42ec13e0fa8042a0fa258b41e2a1205743dc58da22ba8e49"
     }
   ],
   "intents": {
@@ -140,6 +145,40 @@
         "Exact 46-file generated digest inventory, pinned upstream source and license, live source inspection, protected controls and GitHub sign-in routing"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The current generated portal adds the single audited public data asset. Authenticated source boundaries, static publication and canonical routing retain their existing contracts.",
+          "reviewed_code_fingerprint": "511c9841d2b09cd091fce00fc1e4457c2dbd5a4731f4e5985aa4f6d8a04e6f3c",
+          "reviewed_diff_fingerprint": "983d74b57c11b87a4017d9250ea3cfd8ace1fec1706bbea7fc22f0ec13164ab3",
+          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented the exact scope and immutable source of the approved MIT-licensed public preview.",
+          "reviewed_code_fingerprint": "511c9841d2b09cd091fce00fc1e4457c2dbd5a4731f4e5985aa4f6d8a04e6f3c",
+          "reviewed_diff_fingerprint": "983d74b57c11b87a4017d9250ea3cfd8ace1fec1706bbea7fc22f0ec13164ab3",
+          "spec_material_hash": "760b11619b94c2b705d6552feee9a6166f282affb14cb12e79bc9b44eb694d62"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The current generated portal adds the single audited public data asset. Authenticated source boundaries, static publication and canonical routing retain their existing contracts.",
+          "reviewed_code_fingerprint": "511c9841d2b09cd091fce00fc1e4457c2dbd5a4731f4e5985aa4f6d8a04e6f3c",
+          "reviewed_diff_fingerprint": "983d74b57c11b87a4017d9250ea3cfd8ace1fec1706bbea7fc22f0ec13164ab3",
+          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The current generated portal adds the single audited public data asset. Authenticated source boundaries, static publication and canonical routing retain their existing contracts.",
+          "reviewed_code_fingerprint": "511c9841d2b09cd091fce00fc1e4457c2dbd5a4731f4e5985aa4f6d8a04e6f3c",
+          "reviewed_diff_fingerprint": "983d74b57c11b87a4017d9250ea3cfd8ace1fec1706bbea7fc22f0ec13164ab3",
+          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the pinned rate-limit source example",
@@ -148,7 +187,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797071035Z"
+      "updated_at": "1797071567Z"
     },
     "trajectory": {
       "active_boundaries": [
