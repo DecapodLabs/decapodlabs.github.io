@@ -1,8 +1,8 @@
 # Interfaces
 
-## Twelve Frames player
+## The Whole System player
 
-The homepage hero links to #darkmatter-film. The first VideoObject and #darkmatterVideo use the same versioned MP4. The shared player starts sound on explicit activation, pauses other films and keeps native controls. The English track describes the image and the score. Desktop and mobile posters precede media loading. The existing #film and #two-agents-film sections remain directly addressable. The interactive /darkmatter/ entry is independent of playback.
+The homepage hero links to #darkmatter-film. The first VideoObject and #darkmatterVideo use the same versioned MP4. The shared player starts sound on explicit activation, pauses other films and keeps native controls. The optional English track carries narration and the musical change. Try it yourself opens whole-system/index.html in place, whether or not the visitor has played the film. The original two imports are available after either hypothetical cut is discarded. Desktop and mobile posters precede media loading. The existing #film and #two-agents-film sections remain directly addressable. The interactive /darkmatter/ entry is independent of playback.
 
 ## Darkmatter v5 workspace entry
 
@@ -284,8 +284,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
+- Repository signal fingerprint: `849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

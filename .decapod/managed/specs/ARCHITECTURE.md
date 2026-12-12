@@ -1,5 +1,9 @@
 # Architecture
 
+## The Whole System
+
+The homepage loads the Observatory Core frame on request. whole-system/preview.js maps canonical endpoint identifiers through the same revision’s component table. whole-system/control.js uses the shared v5 workspace, its cycle slice and its read-only evaluator. The primary Darkmatter portal keeps its independent ratelimit example.
+
 ## Native Runtime, Reference-Host & Readback Assurance Surfaces (`#187`)
 
 Static presentation across `index.html`, `decapod.html`, `trust/index.html`, `proof.html`, `styles.css`, and `llms.txt` reconciles public architecture and assurance boundaries against released `Decapod v0.183.0`, `Dactyl v0.26.0`, and `Pincher v0.3.1` artifacts without adding backend logic, new pages, or commercial changes:
@@ -218,8 +222,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files)
+- Repository signal fingerprint: `849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

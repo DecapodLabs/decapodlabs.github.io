@@ -4205,3 +4205,25 @@ code, pre, kbd {
   }
   .decapod-step-badge { justify-self: start; }
 }
+
+/* Only the explicit handoff loads the sample workspace. */
+#systemPlayer { scroll-margin-top: 74px; }
+#systemPlayer [hidden], .system-actions [hidden] { display: none; }
+#systemPlayer.interactive { aspect-ratio: 16/9; }
+#systemWorkspace { position: absolute; inset: 0; border: 0; transform-origin: top left; }
+.system-actions, #systemTools:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.system-actions { margin-top: 20px; color: #b8c9df; font-size: 15px; }
+#systemTry, #systemTools button {
+  padding: 12px 17px; border-radius: 30px; background: #112134;
+  color: #e8eff9; border: 1px solid #37516c; cursor: pointer;
+  font: inherit; text-decoration: none;
+}
+#systemTry { font-weight: 650; background: #67dfd2; color: #07242c; }
+#systemTools button:hover, #systemTry:hover { border-color: white; }
+.system-actions :focus-visible { outline: 3px solid white; outline-offset: 3px; }
+@media (max-width: 1050px) {
+  #systemPlayer.interactive { height: 760px; aspect-ratio: auto; }
+  #systemPlayer.interactive.comparing { height: 1030px; }
+}

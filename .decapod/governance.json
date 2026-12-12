@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "bdcd672c4970543a0296155c703d3ec11af67eb8",
+    "accepted_commit": "d64a5314a71eea83b88327dbadbc75646e4f1bc0",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -41,84 +41,46 @@
     }
   },
   "change": {
-    "id": "change_01M9MZ6FAZ92FRDVVE0EJCR2A2",
-    "base_commit": "bdcd672c4970543a0296155c703d3ec11af67eb8",
+    "id": "change_01M9MZJZR9S8ND4RYQKXZS5QMC",
+    "base_commit": "d64a5314a71eea83b88327dbadbc75646e4f1bc0",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "whole-system": {
+      "statement": "The 28-second flagship opens a matching Observatory Core sample with reciprocal imports and read-only comparisons in both directions.",
+      "falsifier": "A different film loads, the restored pair lacks either import, a cut changes the original or any comparison writes to a repository.",
+      "status": "supported",
+      "proof_refs": [
+        "media/twelve/player_test.py"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "v5-access-site-plan",
-      "summary": "Record the approved workspace access publication",
-      "input_digest": "sha256:65d5c72f7634bec41375bf690343c23d8d14100c76f9606dc2d7bf6732ad10c4"
-    },
-    {
-      "id": "v5-access-site-reviews",
-      "summary": "Record revision-scoped renderer verification obligations",
-      "input_digest": "sha256:1d503a34a9027a9deefbde6fcde5981b551eae6c08f1c410325b72451fb0bb1a"
+      "id": "whole-system",
+      "summary": "Feature The Whole System and hand the viewer the original Darkmatter dependency pair",
+      "input_digest": "sha256:13754329e58d90329a53733b5b0f2a6efbd33d8b68dba37fd79ace8be28661f1"
     }
   ],
   "intents": {
-    "intent:change_01M9MZ6FAZ92FRDVVE0EJCR2A2": {
+    "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/governance.json",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/README.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "404.html",
-        "admin/admin.css",
-        "admin/admin.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/index.html",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "cloud/index.html",
-        "darkmatter/index.html",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/darkmatter-superstructure-manifest.json",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/design_space.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/morphogenesis.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/preview_adapter.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/reasoning_algebra.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/reasoning_program.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/spatial_query.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/split_comparator.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/superstructure.css",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/superstructure_controller.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/topology_layout.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/webgl2_engine.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace.css",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_amnion.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_mesh3d.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_planar.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_shell.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_substrate.js",
-        "metrics/index.html",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "signup/index.html",
-        "tests/publication_provenance_test.ts"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9MZ6FAZ92FRDVVE0EJCR2A2",
+      "id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the exact revision-isolated Darkmatter workspace\n\nPublish the verified public stage and pinned v5 renderer paths using the exact generated file scope.",
-      "refined_intent": "Publish the exact revision-isolated Darkmatter workspace\n\nPublish the verified public stage and pinned v5 renderer paths using the exact generated file scope.",
+      "raw_intent": "Publish The Whole System as the Darkmatter v5 homepage film with accessible playback and direct workspace access",
+      "refined_intent": "Publish The Whole System as the Darkmatter v5 homepage film with accessible playback and direct workspace access",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -130,286 +92,123 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "it's using the old node models instead of the fresh enhanced 3d art objects... on the signed-out live preview. also the bottom login bar is absolute shit. I logged into decapodlabs.ai/darkmatter and I see those legacy objects in the real live usage of darkmatter as well.. | Publish the revision-isolated Darkmatter workspace | Serve the canonical v5 workspace and compact access controls on the public signed-out and signed-in stage",
-          "owner": "codex-darkmatter-v500",
-          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "bdcd672c4970543a0296155c703d3ec11af67eb8"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "it's using the old node models instead of the fresh enhanced 3d art objects... on the signed-out live preview. also the bottom login bar is absolute shit. I logged into decapodlabs.ai/darkmatter and I see those legacy objects in the real live usage of darkmatter as well.. | Publish the revision-isolated Darkmatter workspace | Serve the canonical v5 workspace and compact access controls on the public signed-out and signed-in stage",
-          "owner": "codex-darkmatter-v500",
-          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "bdcd672c4970543a0296155c703d3ec11af67eb8"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "it's using the old node models instead of the fresh enhanced 3d art objects... on the signed-out live preview. also the bottom login bar is absolute shit. I logged into decapodlabs.ai/darkmatter and I see those legacy objects in the real live usage of darkmatter as well.. | Publish the revision-isolated Darkmatter workspace | Serve the canonical v5 workspace and compact access controls on the public signed-out and signed-in stage",
-          "owner": "codex-darkmatter-v500",
-          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "bdcd672c4970543a0296155c703d3ec11af67eb8"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "it's using the old node models instead of the fresh enhanced 3d art objects... on the signed-out live preview. also the bottom login bar is absolute shit. I logged into decapodlabs.ai/darkmatter and I see those legacy objects in the real live usage of darkmatter as well.. | Publish the revision-isolated Darkmatter workspace | Serve the canonical v5 workspace and compact access controls on the public signed-out and signed-in stage",
-          "owner": "codex-darkmatter-v500",
-          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "bdcd672c4970543a0296155c703d3ec11af67eb8"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "it's using the old node models instead of the fresh enhanced 3d art objects... on the signed-out live preview. also the bottom login bar is absolute shit. I logged into decapodlabs.ai/darkmatter and I see those legacy objects in the real live usage of darkmatter as well.. | Publish the revision-isolated Darkmatter workspace | Serve the canonical v5 workspace and compact access controls on the public signed-out and signed-in stage",
-          "owner": "codex-darkmatter-v500",
-          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "bdcd672c4970543a0296155c703d3ec11af67eb8"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "it's using the old node models instead of the fresh enhanced 3d art objects... on the signed-out live preview. also the bottom login bar is absolute shit. I logged into decapodlabs.ai/darkmatter and I see those legacy objects in the real live usage of darkmatter as well.. | Publish the revision-isolated Darkmatter workspace | Serve the canonical v5 workspace and compact access controls on the public signed-out and signed-in stage",
-          "owner": "codex-darkmatter-v500",
-          "policy_revision": "sha256:2b114b0ca021b2817ec8731a014b1fabecf0191394ba4253dc047dab6fd4769f",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "bdcd672c4970543a0296155c703d3ec11af67eb8"
-        }
-      ],
       "human_questions": [],
-      "intent": "Serve the canonical v5 workspace and compact access controls on the public signed-out and signed-in stage",
-      "original_request": "it's using the old node models instead of the fresh enhanced 3d art objects... on the signed-out live preview. also the bottom login bar is absolute shit. I logged into decapodlabs.ai/darkmatter and I see those legacy objects in the real live usage of darkmatter as well..",
+      "intent": "Publish The Whole System as the Darkmatter v5 homepage film with accessible playback and direct workspace access",
       "phases": [],
       "proof_hooks": [
-        "Run exact Decapod validate, verify published bytes and test both stage modes"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Static generated publication serves unchanged renderer bytes from the exact canonical release.",
-          "reviewed_code_fingerprint": "12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d",
-          "reviewed_diff_fingerprint": "1b69be152f8895bf81a9ee42897f46904c9a42941a54e6cebd7a9e5a0170d143",
-          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Records the precise signed-in and signed-out renderer URL and public access controls.",
-          "reviewed_code_fingerprint": "12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d",
-          "reviewed_diff_fingerprint": "1b69be152f8895bf81a9ee42897f46904c9a42941a54e6cebd7a9e5a0170d143",
-          "spec_material_hash": "72147c7681320ec0cb819cbf49a2d5bc25fb648787a1d3f29591401f5ec2e0e6"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Exact publication, provenance enforcement and route parity retain the established Pages process.",
-          "reviewed_code_fingerprint": "12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d",
-          "reviewed_diff_fingerprint": "1b69be152f8895bf81a9ee42897f46904c9a42941a54e6cebd7a9e5a0170d143",
-          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static paths contain identical public renderer bytes. Auth and tenant data stay behind existing checks.",
-          "reviewed_code_fingerprint": "12dcf6d2c79159ff8f3554dd98c7b7a3fbf3ade2cd57d89f4c4549ff4f09f15d",
-          "reviewed_diff_fingerprint": "1b69be152f8895bf81a9ee42897f46904c9a42941a54e6cebd7a9e5a0170d143",
-          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the revision-isolated Darkmatter workspace",
+      "title": "Publish The Whole System as the Darkmatter v5 homepage film with accessible playback and direct workspace access",
       "todo_ids": [
-        "code_01m9mz4ey2mntkm6"
+        "code_01m9mzec277znthj"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797073980Z"
+      "updated_at": "1797074320Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:837327385fd43f45ac662be2f1e9f0adc7aef9a0fbaf814deec0201ed6b6f28e",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:5dd3f21e0b1c5b4259e5c04bd160bc956f37dd406dd6cfe12283005a6b9e09af",
+      "checks": [
+        {
+          "name": "handoff",
+          "status": "passed"
+        },
+        {
+          "name": "playback",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "publication",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9MZ6FAZ92FRDVVE0EJCR2A2",
+            "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9MZ6FAZ92FRDVVE0EJCR2A2",
+            "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9MZJZWZ0VM2KSCQC0944JQA",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9MZJZWZ0VM2KSCQC0944JQA": {
+            "evidence_only": true,
+            "id": "branch_01M9MZJZWZ0VM2KSCQC0944JQA",
+            "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
+            "steps": [
+              {
+                "action": "publication",
+                "command": "python media/twelve/player_test.py",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "main.js",
+                  "index.html",
+                  "styles.css",
+                  "main.js",
+                  "Chrome 1440 and emulated 390 passed playback with sound, captions, other films, selected imports, each read-only cut and discard."
+                ],
+                "proof_refs": [
+                  "playback",
+                  "handoff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "python media/twelve/player_test.py"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9MZ6FAZ92FRDVVE0EJCR2A2",
-      "modified_files": [],
+      "evidence": [
+        "Chrome 1440 and emulated 390 passed playback with sound, captions, other films, selected imports, each read-only cut and discard."
+      ],
+      "inspected_files": [
+        "main.js"
+      ],
+      "intent_id": "intent:change_01M9MZJZR9S8ND4RYQKXZS5QMC",
+      "modified_files": [
+        "index.html",
+        "main.js",
+        "styles.css"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/governance.json",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/README.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "404.html",
-        "admin/admin.css",
-        "admin/admin.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/index.html",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "cloud/index.html",
-        "darkmatter/index.html",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/darkmatter-superstructure-manifest.json",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/design_space.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/morphogenesis.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/preview_adapter.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/reasoning_algebra.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/reasoning_program.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/spatial_query.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/split_comparator.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/superstructure.css",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/superstructure_controller.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/topology_layout.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/webgl2_engine.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace.css",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_amnion.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_mesh3d.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_planar.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_shell.js",
-        "darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_substrate.js",
-        "metrics/index.html",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "signup/index.html",
-        "tests/publication_provenance_test.ts"
+        "index.html",
+        "root",
+        "whole-system"
       ],
-      "run_id": "branch_01M9MZ6FEGR07AQ7DC8YE5HP52",
+      "run_id": "branch_01M9MZJZWZ0VM2KSCQC0944JQA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9mz4ey2mntkm6",
+      "task_id": "code_01m9mzec277znthj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

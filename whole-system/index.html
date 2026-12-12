@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset=utf-8>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observatory Core · Darkmatter Preview</title>
+<link rel=stylesheet
+  href=/darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace.css>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #070b13;
+}
+main {
+  position: fixed;
+  inset: 0;
+}
+.workspace-app .capability-banner {
+  bottom: 70px;
+  max-width: 270px;
+}
+</style>
+<link rel=stylesheet href=narrow.css>
+<main></main>
+<script type=module>
+import { createPreviewAdapter } from "./preview.js";
+import { mountWorkspace } from "/darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace_shell.js";
+const adapter = createPreviewAdapter();
+
+const w = window.w = mountWorkspace({
+  rootEl: document.querySelector("main"),
+  adapter,
+  initialRepoId: "ref-observatory-core",
+});
+await w.booted;
+import { explore } from "./control.js";
+window.explore = explore;
+await explore("mesh");
+window.ready = true;
+if (parent !== window) parent.postMessage("dm-ready", location.origin);
+</script>

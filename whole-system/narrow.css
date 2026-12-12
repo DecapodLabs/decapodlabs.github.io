@@ -1,0 +1,121 @@
+@media (max-width:1050px) {
+  .workspace-app .pill-top-left,
+  .workspace-app .pill-top-right,
+  .workspace-app .pill-bottom-center {
+    width: calc(100% - 16px);
+    max-width: 100%;
+    left: 8px;
+    right: auto;
+    justify-content: flex-start;
+    overflow: auto;
+    transform: none;
+  }
+  .workspace-app .pill-top-left {
+    top: 5px;
+  }
+  .workspace-app .pill-top-right {
+    top: 48px;
+    max-height: 35px;
+  }
+  .workspace-app .pill-bottom-center {
+    bottom: 6px;
+  }
+  .workspace-app .stage-grid.inspector-open {
+    padding-right: 0;
+  }
+  .workspace-app .glass-inspector {
+    inset: auto 6px 56px 6px;
+    width: auto;
+    height: 27%;
+    padding: 12px;
+  }
+  .workspace-app .glass-inspector .pop-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--surface-solid);
+  }
+  .workspace-app .stage-grid.panes-2 {
+    grid-template-columns: 100%;
+    grid-template-rows: 1fr 1fr;
+    padding: 82px 0 125px;
+  }
+  .workspace-app .stage-grid.panes-1 .planar-root {
+    padding: 84px 0 119px;
+  }
+  .workspace-app .pane-micro-header,
+  .workspace-app .planar-subbar {
+    overflow: auto;
+    flex-shrink: 0;
+  }
+  .workspace-app .context-banner-wrap {
+    bottom: 119px;
+    width: 100%;
+    z-index: 33;
+  }
+  .workspace-app .safety-pill {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 5px;
+    border-radius: 6px;
+  }
+  .workspace-app .capability-banner {
+    left: 8px;
+    bottom: 52px;
+    max-width: calc(100% - 16px);
+    max-height: 58px;
+    overflow: auto;
+    gap: 4px;
+  }
+  .workspace-app .glass-drawer {
+    max-width: 96vw;
+  }
+  .workspace-app .brand-name {
+    font-size: 8px;
+    letter-spacing: .06em;
+  }
+  .workspace-app #estate-label {
+    max-width: none;
+  }
+  .workspace-app .pill-sep {
+    display: none;
+  }
+  .workspace-app .util-btn {
+    padding: 2px 5px;
+    font-size: 11px;
+  }
+  .workspace-app .crumb-btn {
+    padding: 2px;
+  }
+}
+@media (min-width:1051px) and (max-height:600px) {
+  .workspace-app .capability-banner {
+    max-width: 150px;
+    bottom: 65px;
+    left: 4px;
+  }
+}
+@media (max-width:1050px) {
+  .workspace-app .pane-micro-group {
+    flex-shrink: 0;
+    min-width: max-content;
+  }
+  .workspace-app .pane-micro-header {
+    justify-content: start;
+    overflow-x: auto;
+  }
+  .workspace-app .pane-micro-select {
+    max-width: 115px;
+  }
+  .workspace-app .planar-subbar > * {
+    flex-shrink: 0;
+  }
+  .workspace-app .stage-grid.panes-2 {
+    padding-bottom: 157px;
+  }
+}
+@media (min-width:1051px) and (max-height:600px) {
+  .workspace-app .context-banner-wrap {
+    bottom: 50px;
+  }
+}
