@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "152280813a5ad8835c9f2defe6bf930f6b4d4662",
+    "accepted_commit": "3b5bec2d59df8bafaf66100464507d83258b4af7",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -23,6 +23,11 @@
         "statement": "TRWA and TEEA use the approved text, dated shared essay template, canonical discovery and compatibility routes. All four research cards share the TBOP/TECR treatment and are ordered newest first.",
         "status": "open"
       },
+      "claim:v5-site-canonical-bundle": {
+        "falsifier": "Any shared asset digest differs, the protected route changes behavior, or the generated bundle cannot be rebuilt from its claimed source.",
+        "statement": "The generated site presents the v5 source-free workspace using the exact 17 Darkmatter shared asset bytes and preserves the existing public entry and auth handlers.",
+        "status": "open"
+      },
       "trajectory:3848f0711f1c471f": "The site has no public GitHub Release yet. A scheduled mirror would need authentication with Contents read on private Clack. Neither repo has a listed repository-level Actions secret. The organization-level secret inventory returned 403 with the current GitHub session.",
       "trajectory:41b73ae67ec24f4a": "Live after-deploy screenshots pending PR merge to origin/main",
       "trajectory:7f7a21200f37746d": "Website origin/main and workspace HEAD were 4ca4f7f73aa7357528ea0502e93fdeda030683f2. The public DMG, checksum file and GitHub v0.9.14 release metadata all gave SHA-256 8df5da4613b7da022644f6fd41704c45d76140d2066217fd4275c6a49a85e480.",
@@ -31,36 +36,19 @@
     }
   },
   "change": {
-    "id": "change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
-    "base_commit": "152280813a5ad8835c9f2defe6bf930f6b4d4662",
+    "id": "change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+    "base_commit": "3b5bec2d59df8bafaf66100464507d83258b4af7",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "v5-site-canonical-bundle": {
-      "statement": "The generated site presents the v5 source-free workspace using the exact 17 Darkmatter shared asset bytes and preserves the existing public entry and auth handlers.",
-      "falsifier": "Any shared asset digest differs, the protected route changes behavior, or the generated bundle cannot be rebuilt from its claimed source.",
-      "status": "open"
-    }
   },
   "checkpoints": [
     {
-      "id": "website-v5-journal",
-      "summary": "Record the v5 website release trajectory",
-      "input_digest": "sha256:82bb1ee3c86a5eb2f0b47623b60a8e8438b493c46bc34e347e312a6f6d770439"
-    },
-    {
-      "id": "site-priority-final-reviews",
-      "summary": "Record exact v5 candidate Living Spec reviews",
-      "input_digest": "sha256:0ad46216b099132f33d3a2473b4f7045323c96a7db2ad2be82dd0ba212874448"
-    },
-    {
-      "id": "site-v5-alias-reviews",
-      "summary": "Review corrected v5 public provenance and legacy routes",
-      "input_digest": "sha256:bd5fc38f809b00808267f7d836cd4b458a42c1e2a5af03160c3fba8d6a34ecb5"
+      "id": "baseline",
+      "summary": "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000",
+      "input_digest": "sha256:c6c3f8d4738eab82159e293aac130d251f65af3f2e348004e50c7648810ad0e6"
     }
   ],
   "intents": {
-    "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA": {
+    "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -70,149 +58,190 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+      "id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
-      "refined_intent": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
+      "raw_intent": "Create Twelve Frames engine and stage Darkmatter flagship playback",
+      "refined_intent": "Create Twelve Frames engine and stage Darkmatter flagship playback",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
-      "phases": [],
+      "constraints": {},
+      "intent": "Create Twelve Frames engine and stage Darkmatter flagship playback",
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The alias correction restores identical app shell bytes on canonical and legacy routes apart from indexing metadata.",
-          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
-          "reviewed_diff_fingerprint": "d88375761bb3acf0b7765eb5caddc0c8de0ce703c1626cd5fc266ee7d8b15ce0",
-          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rechecked the exact generated portal and preserved one navigation, preview and authentication interface on every compatible entry.",
-          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
-          "reviewed_diff_fingerprint": "d88375761bb3acf0b7765eb5caddc0c8de0ce703c1626cd5fc266ee7d8b15ce0",
-          "spec_material_hash": "16c7849929d7bba028bde4680a4929e23e5aec50b57f851354c6e4f9829402a1"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Pages publication and live digest verification use the existing route and release mechanisms.",
-          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
-          "reviewed_diff_fingerprint": "d88375761bb3acf0b7765eb5caddc0c8de0ce703c1626cd5fc266ee7d8b15ce0",
-          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The alias pages retain noindex and the same unchanged auth handlers as the canonical shell.",
-          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
-          "reviewed_diff_fingerprint": "d88375761bb3acf0b7765eb5caddc0c8de0ce703c1626cd5fc266ee7d8b15ce0",
-          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
-        }
-      ],
-      "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
+      "state": "DRAFT",
+      "title": "Create Twelve Frames engine and stage Darkmatter flagship playback",
       "todo_ids": [
-        "code_01m9mgzqz1r3sgen"
+        "code_01m9mqwxqxq3hh75"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1797064612Z"
+      "updated_at": "1797066246Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Local until verified v5 release"
       ],
-      "artifact_hash": "sha256:ea99a04bdcf45570a8efc8b850d7e53ffe3e320ab7031bafe619daed432877e9",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:a1143eb0397403720df5d04b4b40d8649f6408db61ac1525c84c19311675ef34",
+      "checks": [
+        {
+          "name": "baseline",
+          "status": "passed"
+        },
+        {
+          "name": "desktop-version",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "production",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9MH0J4ESM2M26QM1689D102",
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9MH0J4ESM2M26QM1689D102": {
+          "branch_01M9MQXJ5VMS7355DRGXSGXT9Y": {
             "evidence_only": true,
-            "id": "branch_01M9MH0J4ESM2M26QM1689D102",
-            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+            "id": "branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "production",
+                "command": "darkmatter --version",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Reclaimed through Decapod v0.186.0 and attached the preserved workspace. Recovered 17 shared files byte-matched to Darkmatter e378f0a6. Website publication is the first user priority, followed by Homebrew."
+                  "index.html",
+                  "main.js",
+                  "e378f0a6 reports 5.0.0 darwin arm64"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "desktop-version"
+                ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "production",
+                "command": "node studio/build.mjs",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "media/twelve/engine/timing/cue.mjs",
+                  "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000"
+                ],
+                "proof_refs": [
+                  "baseline"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "production",
+                "command": "node studio/build.mjs",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "media/twelve/engine/timing/cue.mjs",
+                  "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000"
+                ],
+                "proof_refs": [
+                  "baseline"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 6,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "darkmatter --version",
+        "node studio/build.mjs"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Reclaimed through Decapod v0.186.0 and attached the preserved workspace. Recovered 17 shared files byte-matched to Darkmatter e378f0a6. Website publication is the first user priority, followed by Homebrew."
+        "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000",
+        "e378f0a6 reports 5.0.0 darwin arm64"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
-      "modified_files": [],
+      "inspected_files": [
+        "index.html",
+        "main.js"
+      ],
+      "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+      "modified_files": [
+        "media/twelve/engine/timing/cue.mjs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
+        "assets",
+        "index.html",
+        "main.js",
+        "media/twelve",
         "root"
       ],
-      "run_id": "branch_01M9MH0J4ESM2M26QM1689D102",
+      "run_id": "branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9mgzqz1r3sgen",
+      "task_id": "code_01m9mqwxqxq3hh75",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

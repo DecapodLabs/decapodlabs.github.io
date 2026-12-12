@@ -1,5 +1,9 @@
 # Intent
 
+## Twelve Frames
+
+The film engine under media/twelve/engine owns an integer 48 kHz clock. Camera and note compilation import the same cue. Hold the beat grid, scene, optics and frame rate fixed over the controlled comparison. Only the camera move and glass voice follow the changed cue. Product plates are downstream captures from read-only Darkmatter. Keep the engine independent of application and installer releases.
+
 ## Native Runtime, Reference-Host & Storage/Readback Assurance Reconciliation (`#187`)
 
 Reconcile the live Decapod Labs website (`index.html`, `decapod.html`, `trust/index.html`, `proof.html`, `styles.css`, `llms.txt`) with released `Decapod v0.183.0`, `Dactyl v0.26.0`, and `Pincher v0.3.1` evidence without reopening completed editorial work, creating a new landing page, or altering commercial pricing or the `/darkmatter/` entry:
