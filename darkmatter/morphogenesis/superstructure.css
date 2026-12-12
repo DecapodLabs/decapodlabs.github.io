@@ -270,6 +270,10 @@
   background: var(--accent);
 }
 
+.dm-superstructure-root .dm-status-dot.is-fixture {
+  background: var(--amber);
+}
+
 .dm-superstructure-root .dm-repo-name {
   max-width: 190px;
   overflow: hidden;
@@ -295,6 +299,56 @@
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: 10.5px;
+}
+
+.dm-superstructure-root .dm-repo-ref.is-fixture-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
+  color: var(--amber);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+}
+
+.dm-superstructure-root .dm-fixture-banner {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  border: 1px solid var(--amber);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.dm-superstructure-root .dm-fixture-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.dm-superstructure-root .dm-fixture-text {
+  color: var(--ink-dim);
+  font-weight: 500;
 }
 
 .dm-superstructure-root .dm-caret {
@@ -2118,4 +2172,164 @@
   border: 1px solid rgba(212, 148, 56, 0.38);
   background: rgba(212, 148, 56, 0.08);
   font-size: 11px;
+}
+
+/* --- #25 Epistemic Capsule Captions (Scoped Superstructure Popover & Inspector) --- */
+
+.dm-superstructure-root .dm-epistemic-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--border-strong);
+  background: var(--glass-soft);
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.dm-superstructure-root .dm-epistemic-pill--kernel_proven {
+  border-style: solid;
+  border-color: var(--jade);
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+.dm-superstructure-root .dm-epistemic-pill--observed {
+  border-style: solid;
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dm-superstructure-root .dm-epistemic-pill--claimed {
+  border-style: dashed;
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.dm-superstructure-root .dm-epistemic-pill--contradicted {
+  border-style: double;
+  border-width: 2px;
+  border-color: var(--rose);
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.dm-superstructure-root .dm-epistemic-pill--planned {
+  border-style: dotted;
+  border-color: var(--border-strong);
+  background: var(--glass-soft);
+  color: var(--ink-dim);
+}
+
+.dm-superstructure-root .dm-epistemic-pill--unobserved {
+  border-style: dashed;
+  border-color: var(--border);
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.dm-superstructure-root .dm-obj-caption-wrap {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 5px;
+}
+
+.dm-superstructure-root .dm-obj-caption {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-dim);
+  overflow-wrap: anywhere;
+}
+
+.dm-superstructure-root .dm-caption-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.dm-superstructure-root .dm-caption-meta {
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.dm-superstructure-root .dm-caption-kv dd {
+  overflow-wrap: anywhere;
+  line-height: 1.42;
+}
+
+.dm-superstructure-root .dm-caption-callout {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--glass-soft);
+}
+
+.dm-superstructure-root .dm-caption-callout--err {
+  border-left: 3px solid var(--rose);
+}
+
+.dm-superstructure-root .dm-caption-callout--warn {
+  border-left: 3px solid var(--amber);
+}
+
+.dm-superstructure-root .dm-caption-callout--info {
+  border-left: 3px solid var(--accent);
+}
+
+.dm-superstructure-root .dm-caption-callout-line {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-dim);
+}
+
+.dm-superstructure-root .dm-caption-locators {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.dm-superstructure-root .dm-caption-loc-chip:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.dm-superstructure-root .dm-caption-summary-row {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--glass-soft);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dm-superstructure-root .dm-caption-summary-row:hover {
+  border-color: var(--border-strong);
+  background: var(--glass-hover);
+}
+
+.dm-superstructure-root .dm-caption-summary-text {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-dim);
+  overflow-wrap: anywhere;
 }
