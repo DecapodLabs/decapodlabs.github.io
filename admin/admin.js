@@ -4942,7 +4942,61 @@
     function formatAuthorityBasisLabel(basis) {
       if (basis === "verified_repo_admin") return "Verified repo admin";
       if (basis === "delegated_repo_lead") return "Delegated repo lead";
+      if (basis === "cloud_session") return "Scoped Cloud session";
       return "GitHub admin verification on submit";
+    }
+
+    var CANONICAL_GOV_INBOX_STATES = {
+      autonomous_remediation: {
+        label: "Autonomous remediation",
+        summary: "Completed autonomously under scoped Cloud session with no mandatory human approval."
+      },
+      authoritative_pending_proof: {
+        label: "Pending authoritative proof",
+        summary: "Admitted under scoped Cloud session and awaiting independent accepted-reference proof."
+      },
+      denied_or_invalid: {
+        label: "Denied or invalid",
+        summary: "Rejected fail-closed for this scope without self-authorization."
+      },
+      external_blocker: {
+        label: "External blocker",
+        summary: "Blocked by an external prerequisite or unavailable verifier."
+      },
+      verified_delivery: {
+        label: "Verified delivery",
+        summary: "Verified against independent accepted-reference proof with full canonical provenance."
+      }
+    };
+
+    function classifyGovernanceInboxItem(req) {
+      if (req && typeof req.inbox_state === "string" && CANONICAL_GOV_INBOX_STATES[req.inbox_state]) {
+        return req.inbox_state;
+      }
+      var status = req && typeof req.status === "string" ? req.status : "";
+      if (status === "external_blocker" || (req && (req.org_suspended === true || req.installation_active === false))) {
+        return "external_blocker";
+      }
+      if (status === "autonomous_remediation" || (req && req.transition_kind === "in_scope_recovery")) {
+        return "autonomous_remediation";
+      }
+      if (status === "verified_delivery" || status === "authorized" || status === "already_authorized") {
+        return "verified_delivery";
+      }
+      if (status === "authoritative_pending_proof" || status === "pending_proof" || status === "pending") {
+        return "authoritative_pending_proof";
+      }
+      return "denied_or_invalid";
+    }
+
+    function formatGovernanceInboxStateLabel(state) {
+      var meta = CANONICAL_GOV_INBOX_STATES[state];
+      return meta ? meta.label : "Denied or invalid";
+    }
+
+    function formatGovernanceInboxStateSummary(state) {
+      var meta = CANONICAL_GOV_INBOX_STATES[state];
+      return meta ? meta.summary : "Rejected fail-closed for this scope.";
     }
 
     function createGovMetaEntry(label, value, useCode) {
@@ -5101,6 +5155,7 @@
           var isHighlighted = Boolean(pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId === item.request_id);
           card.className = "admin-gov-card" + (isHighlighted ? " is-highlighted" : "");
           card.setAttribute("data-governance-request-id", item.request_id);
+          card.setAttribute("data-governance-inbox-state", item.inbox_state || "authoritative_pending_proof");
 
           var head = doc.createElement("div");
           head.className = "admin-gov-card-head";
@@ -5111,10 +5166,17 @@
 
           var badges = doc.createElement("div");
           badges.className = "admin-gov-badges";
-          var obBadge = doc.createElement("span");
-          obBadge.className = "ds-badge";
-          obBadge.textContent = item.obligation_id;
-          badges.appendChild(obBadge);
+          var stateBadge = doc.createElement("span");
+          stateBadge.className = "ds-badge";
+          stateBadge.setAttribute("data-governance-state-badge", item.inbox_state || "authoritative_pending_proof");
+          stateBadge.textContent = formatGovernanceInboxStateLabel(item.inbox_state);
+          badges.appendChild(stateBadge);
+          if (item.obligation_id) {
+            var obBadge = doc.createElement("span");
+            obBadge.className = "ds-badge";
+            obBadge.textContent = item.obligation_id;
+            badges.appendChild(obBadge);
+          }
           var authBadge = doc.createElement("span");
           authBadge.className = "ds-badge";
           authBadge.textContent = formatAuthorityBasisLabel(item.authority_basis);
@@ -5134,70 +5196,85 @@
           meta.appendChild(createGovMetaEntry("Candidate commit", item.candidate_commit, true));
           meta.appendChild(createGovMetaEntry("Affected commit", item.affected_commit, true));
           meta.appendChild(createGovMetaEntry("Tree OID", item.tree_oid, true));
+          if (typeof item.policy_generation === "number" && item.policy_generation > 0) {
+            meta.appendChild(createGovMetaEntry("Policy generation", String(item.policy_generation), true));
+          }
+          if (item.proof_digest) {
+            meta.appendChild(createGovMetaEntry("Proof digest", item.proof_digest, true));
+          }
           meta.appendChild(createGovMetaEntry("Expires", item.expires_at, false));
           card.appendChild(meta);
 
-          var ratP = doc.createElement("p");
-          ratP.className = "admin-gov-text-block";
-          var ratLbl = doc.createElement("span");
-          ratLbl.className = "admin-gov-text-label";
-          ratLbl.textContent = "Rationale:";
-          ratP.appendChild(ratLbl);
-          ratP.appendChild(doc.createTextNode(String(item.rationale || "")));
-          card.appendChild(ratP);
-
-          var consP = doc.createElement("p");
-          consP.className = "admin-gov-text-block";
-          var consLbl = doc.createElement("span");
-          consLbl.className = "admin-gov-text-label";
-          consLbl.textContent = "Consequences:";
-          consP.appendChild(consLbl);
-          consP.appendChild(doc.createTextNode(String(item.consequences || "")));
-          card.appendChild(consP);
-
-          var controls = doc.createElement("div");
-          controls.className = "admin-gov-controls";
-          var attempt = governanceDecisionAttempts.get(item.request_id);
-          var sending = governanceDecisionBusy.has(item.request_id);
-          var reasonInput = doc.createElement("input");
-          reasonInput.type = "text";
-          reasonInput.className = "ds-input admin-gov-reason-input";
-          reasonInput.placeholder = "Decision rationale (optional)";
-          reasonInput.setAttribute("aria-label", "Decision rationale for " + item.obligation_id);
-          if (attempt) {
-            reasonInput.value = attempt.reason;
-            reasonInput.readOnly = true;
+          if (item.rationale) {
+            var ratP = doc.createElement("p");
+            ratP.className = "admin-gov-text-block";
+            var ratLbl = doc.createElement("span");
+            ratLbl.className = "admin-gov-text-label";
+            ratLbl.textContent = "Rationale:";
+            ratP.appendChild(ratLbl);
+            ratP.appendChild(doc.createTextNode(String(item.rationale || "")));
+            card.appendChild(ratP);
           }
-          controls.appendChild(reasonInput);
+
+          if (item.consequences) {
+            var consP = doc.createElement("p");
+            consP.className = "admin-gov-text-block";
+            var consLbl = doc.createElement("span");
+            consLbl.className = "admin-gov-text-label";
+            consLbl.textContent = "Consequences:";
+            consP.appendChild(consLbl);
+            consP.appendChild(doc.createTextNode(String(item.consequences || "")));
+            card.appendChild(consP);
+          }
 
           var cardStatus = doc.createElement("p");
           cardStatus.className = "ds-hint admin-gov-card-status";
           cardStatus.setAttribute("role", "status");
 
-          var authBtn = doc.createElement("button");
-          authBtn.type = "button";
-          authBtn.className = "ds-btn ds-btn-primary";
-          authBtn.setAttribute("data-gov-action", "authorize");
-          authBtn.textContent = "Authorize";
-          authBtn.disabled = sending || Boolean(attempt && attempt.action !== "authorize");
-          authBtn.onclick = function () {
-            submitGovernanceDecision(item, "authorize", reasonInput.value, cardStatus).catch(function () {});
-          };
-          controls.appendChild(authBtn);
+          if (item.requires_human_decision === false) {
+            cardStatus.textContent = item.summary || formatGovernanceInboxStateSummary(item.inbox_state);
+            card.appendChild(cardStatus);
+          } else {
+            var controls = doc.createElement("div");
+            controls.className = "admin-gov-controls";
+            var attempt = governanceDecisionAttempts.get(item.request_id);
+            var sending = governanceDecisionBusy.has(item.request_id);
+            var reasonInput = doc.createElement("input");
+            reasonInput.type = "text";
+            reasonInput.className = "ds-input admin-gov-reason-input";
+            reasonInput.placeholder = "Decision rationale (optional)";
+            reasonInput.setAttribute("aria-label", "Decision rationale for " + item.obligation_id);
+            if (attempt) {
+              reasonInput.value = attempt.reason;
+              reasonInput.readOnly = true;
+            }
+            controls.appendChild(reasonInput);
 
-          var denyBtn = doc.createElement("button");
-          denyBtn.type = "button";
-          denyBtn.className = "ds-btn ds-btn-danger";
-          denyBtn.setAttribute("data-gov-action", "deny");
-          denyBtn.textContent = "Deny";
-          denyBtn.disabled = sending || Boolean(attempt && attempt.action !== "deny");
-          denyBtn.onclick = function () {
-            submitGovernanceDecision(item, "deny", reasonInput.value, cardStatus).catch(function () {});
-          };
-          controls.appendChild(denyBtn);
+            var authBtn = doc.createElement("button");
+            authBtn.type = "button";
+            authBtn.className = "ds-btn ds-btn-primary";
+            authBtn.setAttribute("data-gov-action", "authorize");
+            authBtn.textContent = "Authorize";
+            authBtn.disabled = sending || Boolean(attempt && attempt.action !== "authorize");
+            authBtn.onclick = function () {
+              submitGovernanceDecision(item, "authorize", reasonInput.value, cardStatus).catch(function () {});
+            };
+            controls.appendChild(authBtn);
 
-          card.appendChild(controls);
-          card.appendChild(cardStatus);
+            var denyBtn = doc.createElement("button");
+            denyBtn.type = "button";
+            denyBtn.className = "ds-btn ds-btn-danger";
+            denyBtn.setAttribute("data-gov-action", "deny");
+            denyBtn.textContent = "Deny";
+            denyBtn.disabled = sending || Boolean(attempt && attempt.action !== "deny");
+            denyBtn.onclick = function () {
+              submitGovernanceDecision(item, "deny", reasonInput.value, cardStatus).catch(function () {});
+            };
+            controls.appendChild(denyBtn);
+
+            card.appendChild(controls);
+            card.appendChild(cardStatus);
+          }
           list.appendChild(card);
         })(pendingGovernanceRequests[i]);
       }
@@ -5269,7 +5346,11 @@
         }
         for (var k = 0; k < res.requests.length; k++) {
           var req = res.requests[k];
-          if (!req || typeof req.request_id !== "string" || req.status !== "pending") continue;
+          if (!req || typeof req.request_id !== "string") continue;
+          var inboxState = classifyGovernanceInboxItem(req);
+          var isSessionNative = req.mandatory_human_approval_required === false ||
+            (typeof req.inbox_state === "string" && Boolean(CANONICAL_GOV_INBOX_STATES[req.inbox_state]) && req.status !== "pending");
+          if (!isSessionNative && req.status !== "pending") continue;
           collected.push({
             request_id: req.request_id,
             project_id: req.project_id || targets[s],
@@ -5278,11 +5359,18 @@
             candidate_commit: req.candidate_commit || "",
             affected_commit: req.affected_commit || "",
             tree_oid: req.tree_oid || "",
+            policy_generation: typeof req.policy_generation === "number" ? req.policy_generation : (typeof req.authority_generation === "number" ? req.authority_generation : 0),
+            proof_digest: typeof req.proof_digest === "string" ? req.proof_digest : "",
             rationale: req.rationale || "",
             consequences: req.consequences || "",
+            summary: typeof req.summary === "string" ? req.summary : "",
             expires_at: req.expires_at || "",
+            inbox_state: inboxState,
+            requires_human_decision: !isSessionNative,
             eligible: res.eligible === true,
-            authority_basis: typeof res.authority_basis === "string" ? res.authority_basis : "none"
+            authority_basis: typeof req.authority_basis === "string"
+              ? req.authority_basis
+              : (typeof res.authority_basis === "string" ? res.authority_basis : "none")
           });
         }
       }
