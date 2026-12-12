@@ -15,10 +15,16 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261212-darkmatter-v500-ratelimit', 'manifest asset_release');
+  assert(manifest.asset_release === '20261212-darkmatter-v500-access', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
+
+  const sharedRoot = 'darkmatter/morphogenesis/';
+  const sharedManifestName = 'darkmatter-superstructure-manifest.json';
+  const superManifest = JSON.parse(await Deno.readTextFile(sharedRoot + sharedManifestName));
+  assert(/^[a-f0-9]{40}$/.test(superManifest.source_commit), 'exact shared source commit');
+  const scopedRoot = `${sharedRoot}${superManifest.source_commit}/`;
 
   const expectedPaths = [
     'cloud-flow.js',
@@ -68,7 +74,13 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'metrics/metrics.js',
     '404.html',
   ];
-  assert(Object.keys(manifest.files).length === expectedPaths.length, 'exact public bundle inventory (46 files)');
+  const sharedPaths = expectedPaths.filter(path => path.startsWith(sharedRoot));
+  for (const path of sharedPaths) {
+    const scopedPath = scopedRoot + path.slice(sharedRoot.length);
+    assert(manifest.files[scopedPath] === manifest.files[path], `canonical digest shared across both served paths for ${path}`);
+    expectedPaths.push(scopedPath);
+  }
+  assert(expectedPaths.length === 64 && Object.keys(manifest.files).length === expectedPaths.length, 'exact 64-file public bundle inventory');
   for (const rel of expectedPaths) {
     const expectedHash = manifest.files[rel];
     assert(typeof expectedHash === 'string' && /^[a-f0-9]{64}$/.test(expectedHash), `valid sha256 entry for ${rel}`);
@@ -78,7 +90,6 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   }
 
   // Verify shared Darkmatter v5.0.0 Superstructure and Spatial Workspace sub-manifest digests & contract
-  const superManifest = JSON.parse(await Deno.readTextFile('darkmatter/morphogenesis/darkmatter-superstructure-manifest.json'));
   assert(superManifest.schema_version === 'darkmatter.shared_frontend.manifest.v1', 'superstructure manifest schema_version');
   assert(superManifest.darkmatter_version === '5.0.0', 'superstructure manifest darkmatter_version === 5.0.0');
   assert(superManifest.engine_contract?.engine_id === 'darkmatter.superstructure.webgl2.pbr.v1', 'superstructure engine_id');
@@ -147,8 +158,9 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
         html.includes('id="dm-onboarding-drawer" hidden') &&
         html.includes('tab-btn-darkmatter') &&
         html.includes('tab-panel-darkmatter') &&
-        html.includes(`/darkmatter/morphogenesis/superstructure.css?v=${manifest.asset_release}`) &&
-        html.includes(`/darkmatter/morphogenesis/workspace.css?v=${manifest.asset_release}`) &&
+        html.includes(`/${scopedRoot}superstructure.css?v=${manifest.asset_release}`) &&
+        html.includes(`/${scopedRoot}workspace.css?v=${manifest.asset_release}`) &&
+        html.includes(`<meta name="darkmatter-shared-source" content="${superManifest.source_commit}">`) &&
         html.includes(`/admin/darkmatter-ui.css?v=${manifest.asset_release}`) &&
         html.includes(`/admin/darkmatter-cloud-parity.js?v=${manifest.asset_release}`) &&
         html.includes(`/admin/darkmatter-ui.js?v=${manifest.asset_release}`) &&
@@ -172,7 +184,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     );
     assert(html.includes('admin-expansion-modal') && html.includes('+ Add user') && html.includes('+ Add repository'), `${appPath} must expose inline + Add user and + Add repository modal controls`);
     assert(html.includes('No seats') && html.includes('admin-drop-repo-btn') && html.includes('Drop repository'), `${appPath} must expose No seats status and Drop repository controls`);
-    assert(html.includes('/trust/index.html') && html.includes('Trust &amp; Privacy'), `${appPath} must preserve /trust/index.html link`);
+    assert(html.includes('/trust/index.html') && /Trust (?:&amp; Privacy|and privacy)/.test(html), `${appPath} must preserve the accessible Trust link`);
   }
 
   // Darkmatter v5.0.0 single-source WebGL2 Cook-Torrance GGX PBR Superstructure contract checks

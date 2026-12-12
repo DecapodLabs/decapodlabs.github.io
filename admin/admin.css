@@ -2584,6 +2584,85 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   }
 }
 
+/* The canonical signed-out page uses the stage at full height. */
+html:has(meta[name="darkmatter-public-preview"]) .dm-landing:has(.dm-access-shelf:not([hidden])) .dm-stage-host {
+  bottom: 0;
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-landing .dm-access-shelf {
+  inset: max(4.25rem, calc(env(safe-area-inset-top) + 3.5rem)) max(1rem, env(safe-area-inset-right)) auto auto;
+  inline-size: min(19.5rem, calc(100vw - 2rem));
+  block-size: auto;
+  max-block-size: min(40dvh, 19rem);
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--dm-access-border);
+  border-radius: 1.05rem;
+  background: color-mix(in srgb, var(--dm-access-surface) 93%, transparent);
+  box-shadow: 0 15px 45px rgb(0 0 0 / 0.2);
+  backdrop-filter: blur(14px);
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-access-panel {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 0.5rem;
+  min-block-size: 0;
+  padding: 0;
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-access-actions {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-access-primary {
+  justify-content: center;
+  flex: 1 1 auto;
+  border-radius: 0.75rem;
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-access-links {
+  grid-column: 1;
+  grid-row: 2;
+  gap: 0.15rem 0.35rem;
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-access-intro {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-access-intro h1 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-access-intro p {
+  margin: 0;
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-access-intro a {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.3rem;
+  color: var(--dm-access-muted);
+  text-underline-offset: 0.24em;
+}
+
+html:has(meta[name="darkmatter-public-preview"]) .dm-access-install .admin-agent-prompt-bar {
+  background: color-mix(in srgb, var(--dm-access-surface) 92%, var(--dm-access-ink));
+}
+
+@media (max-width: 48rem) {
+  html:has(meta[name="darkmatter-public-preview"]) .dm-landing .dm-access-shelf {
+    inset-block-start: max(6.25rem, calc(env(safe-area-inset-top) + 5.5rem));
+    inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+  }
+}
+
 .dm-glass-card {
   width: 100%;
   max-width: 420px;

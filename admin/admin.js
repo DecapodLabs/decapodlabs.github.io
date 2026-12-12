@@ -1257,7 +1257,7 @@
             syncDarkmatterMount();
           }, { once: true });
         }
-        if (wantPreview) return;
+        if (hasUnifiedDarkmatterStage() || wantPreview) return;
         if (
           activeTab !== "darkmatter" ||
           (workspace && workspace.hidden) ||
@@ -1375,6 +1375,7 @@
           rootEl: mountEl,
           adapter: nextAdapter,
           initialOptions: {
+            workspace: hasUnifiedDarkmatterStage() ? true : undefined,
             mode: nextMode,
             title: "Darkmatter",
             theme: currentTheme,
