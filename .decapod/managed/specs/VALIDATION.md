@@ -2,7 +2,7 @@
 
 ## Darkmatter film delivery
 
-Check that the homepage and first VideoObject reference the same 28-second film. Exercise desktop and mobile playback, caption cues, seeking, the older film anchors and the on-demand Observatory Core workspace. Confirm both original imports, each hypothetical direction and restoration with media/twelve/player_test.py. Verify the served MP4 digest and the production handoff after Pages deploys.
+Use media/twelve/player_test.py to check the 95-second film against VideoObject metadata, playback on desktop and mobile, keyboard or touch activation, seeking, optional captions and pausing when another film plays. Require the player to end the premiere with no copy or sample tools underneath. Compare the deployed MP4 digest with the approved export.
 
 ### Archived Twelve Frames
 
@@ -245,7 +245,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `849190979772c054ec298cd649a0af406ffebd5a18642427189feb30bc3a94c0`
+- Repository signal fingerprint: `d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

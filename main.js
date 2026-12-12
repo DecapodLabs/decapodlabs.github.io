@@ -18,67 +18,7 @@
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const darkmatterFilm = document.getElementById("darkmatterVideo");
   if (darkmatterFilm && window.matchMedia("(min-width: 761px)").matches) {
-    darkmatterFilm.poster = "assets/darkmatter-v5.0.0-whole-system.webp";
-  }
-  const trySystem = document.getElementById("systemTry");
-  if (darkmatterFilm && trySystem) {
-    const frame = document.getElementById("systemWorkspace");
-    const player = document.getElementById("systemPlayer");
-    const tools = document.getElementById("systemTools");
-    const status = document.getElementById("systemStatus");
-    const play = player.querySelector(".homepage-film-play");
-    const messages = {
-      mesh: "Graph and Metrics import each other.",
-      pair: "Both imports are intact. Each row imports from the marked column.",
-      sever: "Metrics still imports Graph. The original stays intact.",
-      reverse: "Graph still imports Metrics. The original stays intact.",
-      all: "The full sample is unchanged."
-    };
-    function fitSample() {
-      const wide = window.innerWidth > 1050;
-      frame.style.width = wide ? "1280px" : "100%";
-      frame.style.height = wide ? "720px" : "100%";
-      frame.style.transform = wide ? "scale(" + player.clientWidth / 1280 + ")" : "none";
-    }
-    window.addEventListener("resize", fitSample);
-    window.addEventListener("message", event => {
-      if (frame.hidden || event.origin !== location.origin ||
-          event.source !== frame.contentWindow || event.data !== "dm-ready") return;
-      tools.hidden = false;
-      status.textContent = messages.mesh;
-    });
-    trySystem.addEventListener("click", event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      const open = frame.hidden;
-      darkmatterFilm.pause();
-      darkmatterFilm.hidden = play.hidden = open;
-      frame.hidden = !open;
-      tools.hidden = true;
-      player.classList.remove("comparing");
-      player.classList.toggle("interactive", open);
-      trySystem.textContent = open ? "Back to film" : "Try it yourself ↗";
-      status.textContent = open ? "Opening Observatory Core…" : "";
-      fitSample();
-      frame.src = open ? trySystem.href : "about:blank";
-      if (open) player.scrollIntoView({block: "start"});
-    });
-    tools.addEventListener("click", async event => {
-      const view = event.target.dataset.view;
-      if (!view) return;
-      const buttons = tools.querySelectorAll("button");
-      buttons.forEach(button => button.disabled = true);
-      player.classList.toggle("comparing", view === "sever" || view === "reverse");
-      try {
-        await frame.contentWindow.explore(view);
-        status.textContent = messages[view];
-        if (window.innerWidth <= 1050) player.scrollIntoView({block: "start"});
-      } catch {
-        status.textContent = "Return to the film and reopen the sample to reset it.";
-      } finally {
-        buttons.forEach(button => button.disabled = false);
-      }
-    });
+    darkmatterFilm.poster = "assets/darkmatter-v5.0.0-chapter-two.webp";
   }
   const homepageVideos = document.querySelectorAll(".homepage-film-player video");
   for (const video of homepageVideos) {
