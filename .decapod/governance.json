@@ -60,6 +60,11 @@
       "id": "chapter-two",
       "summary": "Publish the 95-second Chapter Two in the existing player with no copy underneath. Both browser sizes passed.",
       "input_digest": "sha256:c1f88a574933f7563ee9fce7076947c7cd4dfc3b8ef9602405b75624a2adb461"
+    },
+    {
+      "id": "chapter-two-review",
+      "summary": "Review existing deployment boundaries and the shared player for the Chapter Two film.",
+      "input_digest": "sha256:b051071668aab9c07125f5a0b80b8cb5535e6608bdde5deb14e29b1db3544313"
     }
   ],
   "intents": {
@@ -99,6 +104,40 @@
         "media/twelve/player_test.py"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The shared homepage player uses static video assets and no longer mounts the sample iframe.",
+          "reviewed_code_fingerprint": "d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54",
+          "reviewed_diff_fingerprint": "7fb0cc23ee26a015a1713f662c3810dd341a3b008b55239f4e98b8d16354a24d",
+          "spec_material_hash": "377cba293edc6a9b5a6a954b5defd6d8c31c747a90a6feb24d2bb725f106f044"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Chapter Two keeps the existing hero anchor, controls, optional captions and audio coordination. The player ends the section.",
+          "reviewed_code_fingerprint": "d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54",
+          "reviewed_diff_fingerprint": "7fb0cc23ee26a015a1713f662c3810dd341a3b008b55239f4e98b8d16354a24d",
+          "spec_material_hash": "ced84085e060ea3963aa28e6ff688666b6656d55de36afece693279d9add1414"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The Pages deployment still serves committed static assets from the same main branch and root.",
+          "reviewed_code_fingerprint": "d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54",
+          "reviewed_diff_fingerprint": "7fb0cc23ee26a015a1713f662c3810dd341a3b008b55239f4e98b8d16354a24d",
+          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The public export, optional captions and posters require no account or additional access. The sample code and production archive remain private.",
+          "reviewed_code_fingerprint": "d80fef43d59e53c92a639ab93a4efbe5da2d43d9a22daf7f9bf29936e9040c54",
+          "reviewed_diff_fingerprint": "7fb0cc23ee26a015a1713f662c3810dd341a3b008b55239f4e98b8d16354a24d",
+          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish Chapter Two as the featured Darkmatter film on decapodlabs.ai and preserve access to previous films",
@@ -107,7 +146,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797078510Z"
+      "updated_at": "1797078754Z"
     },
     "trajectory": {
       "active_boundaries": [
