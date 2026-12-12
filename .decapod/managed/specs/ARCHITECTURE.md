@@ -1,5 +1,7 @@
 # Architecture
 
+Portal host controls remain outside the canonical shared renderer. The portal routes the brand action into the existing v5 repository chooser and mounts the public film iframe only for a signed-out activation.
+
 ## Darkmatter sign-in and team plans
 
 The deployed v5 renderer and sample remain pinned. Account pages, handoff routes and scripts are regenerated together from the same committed upstream source and verified against cloud-app-manifest.json.
