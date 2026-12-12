@@ -565,6 +565,8 @@
     }
 
     function syncLegacyTopbarVisibility() {
+      var brand = byId("btn-brand");
+      if (brand && hasUnifiedDarkmatterStage()) brand.title = "Explore repositories";
       var topbar = byId("admin-topbar");
       if (!topbar) return;
       if (shouldHideLegacyTopbar()) {
@@ -2287,6 +2289,14 @@
         flow.validateSessionRecord(session, profile.projectOrigin, nowSec())
       );
       var gate = byId("admin-auth-gate");
+      var accessPanel = byId("dm-preview-access-popover");
+      if (signedIn && accessPanel && typeof accessPanel.hidePopover === "function" &&
+          accessPanel.matches(":popover-open")) accessPanel.hidePopover();
+      var filmDock = byId("dm-preview-film-dock");
+      var filmPanel = byId("dm-preview-film-popover");
+      if (filmDock) filmDock.hidden = signedIn;
+      if (signedIn && filmPanel && typeof filmPanel.hidePopover === "function" &&
+          filmPanel.matches(":popover-open")) filmPanel.hidePopover();
       if (gate) gate.hidden = signedIn;
       var cancelBtn = byId("admin-cancel-auth-btn");
       if (cancelBtn) cancelBtn.hidden = skewBlocked || !storeGet("flow", 8192);
@@ -2303,6 +2313,8 @@
         ghBtn.hidden = providers.github !== true;
         ghBtn.disabled = skewBlocked || busy || providers.github !== true;
       }
+      var githubLabel = byId("dm-preview-github-label");
+      if (githubLabel) githubLabel.textContent = busy ? "Opening GitHub…" : "Continue with GitHub";
       if (googleBtn) {
         googleBtn.hidden = providers.google !== true;
         googleBtn.disabled = skewBlocked || busy || providers.google !== true;
@@ -7650,6 +7662,48 @@
     }
 
     function bindEvents() {
+      var stageHost = byId("dm-stage-host");
+      if (stageHost && typeof stageHost.addEventListener === "function") {
+        stageHost.addEventListener("click", function (event) {
+          if (!event.target.closest || !event.target.closest("#btn-brand")) return;
+          event.stopPropagation();
+          var estate = byId("btn-estate");
+          if (estate) estate.click();
+        }, true);
+      }
+
+      var filmPlayer = byId("dm-preview-film-popover");
+      var filmFrame = byId("dm-preview-film-frame");
+      if (filmPlayer && filmFrame) {
+        filmPlayer.addEventListener("toggle", function (event) {
+          if (event.newState === "closed") {
+            filmFrame.replaceChildren();
+          } else {
+            var player = doc.createElement("iframe");
+            player.title = "Darkmatter film";
+            player.referrerPolicy = "strict-origin";
+            player.allow = "autoplay; encrypted-media; picture-in-picture";
+            player.allowFullscreen = true;
+            player.src = "https://www.youtube-nocookie.com/embed/W18x8oClXEk?playsinline=1&autoplay=1";
+            filmFrame.replaceChildren(player);
+          }
+        });
+      }
+
+      var previewAccess = byId("dm-preview-access-popover");
+      if (stageHost && typeof doc.addEventListener === "function") {
+        doc.addEventListener("keydown", function (event) {
+          var control = event.target.closest && event.target.closest(
+            "#btn-brand, #btn-estate, .dm-preview-film, #dm-preview-film-popover, #admin-auth-gate"
+          );
+          if (event.key === " " && control) event.stopPropagation();
+          if (event.key === "Escape" && previewAccess && typeof previewAccess.hidePopover === "function" &&
+              (previewAccess.matches(":popover-open") || (filmPlayer && filmPlayer.matches(":popover-open")))) {
+            event.stopPropagation();
+          }
+        }, true);
+      }
+
       for (var t = 0; t < TAB_NAMES.length; t++) {
         (function (tabName) {
           var btn = byId("tab-btn-" + tabName);
@@ -7699,6 +7753,13 @@
             localInstallTrigger.setAttribute("aria-expanded", nextHidden ? "false" : "true");
           }
         };
+        var accessPanel = byId("dm-preview-access-popover");
+        if (accessPanel) accessPanel.addEventListener("toggle", function (event) {
+          if (event.newState === "closed") {
+            localInstallPopover.hidden = true;
+            localInstallTrigger.setAttribute("aria-expanded", "false");
+          }
+        });
       }
       var onboardCloseBtn = byId("dm-onboard-close-btn");
       if (onboardCloseBtn) onboardCloseBtn.onclick = function () { closeOnboardingDrawer(); };
