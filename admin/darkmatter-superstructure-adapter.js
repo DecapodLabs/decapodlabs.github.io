@@ -1920,10 +1920,16 @@ export async function loadSharedSuperstructureBundle(options = {}) {
     const versionSuffix = (typeof window !== 'undefined' && flow && flow.ASSET_RELEASE)
       ? `?v=${encodeURIComponent(flow.ASSET_RELEASE)}`
       : '';
+    const sharedSource = typeof document === 'undefined' ? '' :
+      document.querySelector('meta[name="darkmatter-shared-source"]')?.content;
+    if (sharedSource !== undefined && sharedSource !== '' && !/^[a-f0-9]{40}$/.test(sharedSource)) {
+      throw new Error('superstructure_conformance_failed:invalid_shared_source');
+    }
+    const sharedRoot = sharedSource ? `../darkmatter/morphogenesis/${sharedSource}/` : '../darkmatter/morphogenesis/';
     const controllerMod = options.controllerModule ||
-      await import(`../darkmatter/morphogenesis/superstructure_controller.js${versionSuffix}`);
+      await import(`${sharedRoot}superstructure_controller.js`);
     const previewMod = options.previewModule ||
-      await import(`../darkmatter/morphogenesis/preview_adapter.js${versionSuffix}`);
+      await import(`${sharedRoot}preview_adapter.js`);
 
     const contract = controllerMod.SUPERSTRUCTURE_ENGINE_CONTRACT;
     validateSuperstructureEngineContract(contract);
