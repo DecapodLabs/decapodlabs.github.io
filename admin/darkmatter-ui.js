@@ -55,7 +55,7 @@
     var webglActive = o.webglActive !== false;
     var parity = root.DarkmatterCloudParity;
     var boundary = (parity && parity.HOSTED_CAPABILITY_BOUNDARY) ||
-      "Hosted Cloud provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in local Darkmatter.";
+      "Darkmatter on the web provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in local Darkmatter.";
     return {
       contract_version: PRESENTATION_CONTRACT_VERSION,
       version: VERSION,
@@ -242,7 +242,7 @@
           : (Array.isArray(rawManifold.revisions) ? rawManifold.revisions.length : 1))
       : 0;
     var historicalNote = hasManifold
-      ? ("Cloud projection covers " + revCount + " published accepted " + (revCount === 1 ? "revision" : "revisions") +
+      ? ("This projection covers " + revCount + " published accepted " + (revCount === 1 ? "revision" : "revisions") +
          "; full commit-by-commit tree history & symbol-level inspection run locally in Darkmatter Desktop.")
       : "Source-free structural projection not yet published for this repository; showing live governance topology.";
     var fallbackNotice = !hasManifold

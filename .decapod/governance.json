@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "49b14834604268916c4ffb52f1f1e20008805e02",
+    "accepted_commit": "65ad4bc518df90447310dab5b8051ee805ca08ef",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -41,29 +41,29 @@
     }
   },
   "change": {
-    "id": "change_01M9N6K6EGHPSPRG1QE09CDZ2F",
-    "base_commit": "49b14834604268916c4ffb52f1f1e20008805e02",
+    "id": "change_01M9N8NE5YSWD4QBB1Q01MH152",
+    "base_commit": "65ad4bc518df90447310dab5b8051ee805ca08ef",
     "target_base": "origin/main"
   },
   "claims": {
-    "youtube-darkmatter": {
-      "statement": "The Darkmatter film section ends with the official YouTube player for W18x8oClXEk.",
-      "falsifier": "A different film or player is shown, or text follows the player in the premiere section.",
+    "site-account-name": {
+      "statement": "First-party account pages and pricing present Darkmatter using a single clean upstream release.",
+      "falsifier": "The site tests fail if the signed-out routes, team plan label or published asset hashes diverge.",
       "status": "supported",
       "proof_refs": [
-        "media/twelve/player_test.py"
+        "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "youtube-darkmatter",
-      "summary": "Embed Darkmatter from YouTube in the homepage premiere",
-      "input_digest": "sha256:715dda6bec8cdab8313acc9438d2cc37e695f663b22f4ac027f48374bed5b3e7"
+      "id": "site-account-name",
+      "summary": "Use Darkmatter for hosted sign-in, team plans and repository access",
+      "input_digest": "sha256:eb6ecffe05fdf0e7cd513a1feb542aa93315b4e2bdbde377a7efe3922c294f31"
     }
   ],
   "intents": {
-    "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F": {
+    "intent:change_01M9N8NE5YSWD4QBB1Q01MH152": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -73,14 +73,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
+      "id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Use the native YouTube player for Darkmatter on the homepage and publish the page",
-      "refined_intent": "Use the native YouTube player for Darkmatter on the homepage and publish the page",
+      "raw_intent": "Carry Darkmatter branding through sign-in, onboarding, pricing and account management from the released portal source",
+      "refined_intent": "Carry Darkmatter branding through sign-in, onboarding, pricing and account management from the released portal source",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -93,64 +93,64 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Use the official YouTube embed W18x8oClXEk in place of the first homepage MP4. Title it Darkmatter. No subtext under the player. Publish on decapodlabs.ai.",
+      "intent": "Publish the customer-facing Darkmatter brand from the v5 portal, keeping sign-in, API and billing compatibility.",
       "phases": [],
       "proof_hooks": [
-        "media/twelve/player_test.py"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The featured film now uses a native YouTube iframe, while the other two use the existing shared player.",
-          "reviewed_code_fingerprint": "db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75",
-          "reviewed_diff_fingerprint": "e91d7c190f79f05f44a476d6ecec5aeef436619a21bca0cff14e0ad43b35ea7f",
-          "spec_material_hash": "d8eb9256f5a88c27866c1cd519141dcff090622e17a525f5b42da5c693db7213"
+          "reason": "Kept one committed release source across all routes.",
+          "reviewed_code_fingerprint": "f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2",
+          "reviewed_diff_fingerprint": "5e3d102bcf35db3a8524f3df91ea861574aa7c0c9a9fb61ef4dac05172efc0bd",
+          "spec_material_hash": "8fcb9ba2a5398d1e5878317037c524fa8b44ddd7590296f636dde16c6bf1e641"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The heading and media metadata use Darkmatter. The YouTube player ends the section.",
-          "reviewed_code_fingerprint": "db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75",
-          "reviewed_diff_fingerprint": "e91d7c190f79f05f44a476d6ecec5aeef436619a21bca0cff14e0ad43b35ea7f",
-          "spec_material_hash": "2383e0a26d6f816f5cc0bf9b207900aafc1a67b1ffde85390b7187ba8d9fae6e"
+          "reason": "Preserved routes and legacy identifiers while changing visible names.",
+          "reviewed_code_fingerprint": "f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2",
+          "reviewed_diff_fingerprint": "5e3d102bcf35db3a8524f3df91ea861574aa7c0c9a9fb61ef4dac05172efc0bd",
+          "spec_material_hash": "3c32528254363f5a6d444a2c9ce0de0fb0f0ecb85a40b262163fe6807240f6f2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Pages still publishes the root of main.",
-          "reviewed_code_fingerprint": "db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75",
-          "reviewed_diff_fingerprint": "e91d7c190f79f05f44a476d6ecec5aeef436619a21bca0cff14e0ad43b35ea7f",
+          "reason": "The existing static publication and rollback process is unchanged.",
+          "reviewed_code_fingerprint": "f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2",
+          "reviewed_diff_fingerprint": "5e3d102bcf35db3a8524f3df91ea861574aa7c0c9a9fb61ef4dac05172efc0bd",
           "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The trust page discloses the privacy-enhanced YouTube frame. No third-party player script runs in the parent page.",
-          "reviewed_code_fingerprint": "db70bc5f9e0d45dbd671dd938d7914211ef1c056f4d316f57bf100dd095fdc75",
-          "reviewed_diff_fingerprint": "e91d7c190f79f05f44a476d6ecec5aeef436619a21bca0cff14e0ad43b35ea7f",
+          "reason": "No transport, permissions, data flows or third-party identities changed.",
+          "reviewed_code_fingerprint": "f2d07615eb94801d21a00d9c824ab7b519e1f1cbaae903cfd17b9c085b485cd2",
+          "reviewed_diff_fingerprint": "5e3d102bcf35db3a8524f3df91ea861574aa7c0c9a9fb61ef4dac05172efc0bd",
           "spec_material_hash": "c3a32c253679c4f8b6860ba344ce496a3d19e01b98fee051697e29825a76552a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Use the native YouTube player for Darkmatter on the homepage and publish the page",
+      "title": "Carry Darkmatter branding through sign-in, onboarding, pricing and account management from the released portal source",
       "todo_ids": [
-        "code_01m9n67xbb0b5qbg"
+        "cicd_01m9n8kwkqesddzf"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797082945Z"
+      "updated_at": "1797084531Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ebb2fb68cdd630e11113309c824697586bedb757626b993bd171ac15241d6eb8",
+      "artifact_hash": "sha256:1f3b90a09bed8d5cafd7fceea32a16211d3c558dac47f315820ba33c789b9a9c",
       "checks": [
         {
-          "name": "homepage-playback",
+          "name": "deno test --allow-read tests/",
           "status": "passed"
         }
       ],
@@ -159,20 +159,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
+            "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
+            "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9N6K6HXB2RHZCWNGK0XTN5Z",
+            "detail": "trajectory:branch_01M9N8NE9E1P10GFJ0S5JDJVEW",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
+            "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -181,22 +181,22 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9N6K6HXB2RHZCWNGK0XTN5Z": {
+          "branch_01M9N8NE9E1P10GFJ0S5JDJVEW": {
             "evidence_only": true,
-            "id": "branch_01M9N6K6HXB2RHZCWNGK0XTN5Z",
-            "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
+            "id": "branch_01M9N8NE9E1P10GFJ0S5JDJVEW",
+            "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "homepage-playback",
+                "command": "deno test --allow-read tests/",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "media/twelve/player_test.py",
-                  "media/twelve/player_test.py",
-                  "Real YouTube playback, duration, clean layout and both local videos passed on 1440 and 390 pixel Chrome viewports."
+                  "tests/publication_provenance_test.ts",
+                  "tests/publication_provenance_test.ts",
+                  "17 website tests passed. All 64 upstream file hashes were verified and the v5 renderer and sample stayed byte-identical."
                 ],
                 "proof_refs": [
-                  "homepage-playback"
+                  "deno test --allow-read tests/"
                 ],
                 "scope": [
                   "root"
@@ -209,18 +209,18 @@
         }
       },
       "declared_commands": [
-        "homepage-playback"
+        "deno test --allow-read tests/"
       ],
       "destination": "pull request",
       "evidence": [
-        "Real YouTube playback, duration, clean layout and both local videos passed on 1440 and 390 pixel Chrome viewports."
+        "17 website tests passed. All 64 upstream file hashes were verified and the v5 renderer and sample stayed byte-identical."
       ],
       "inspected_files": [
-        "media/twelve/player_test.py"
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01M9N6K6EGHPSPRG1QE09CDZ2F",
+      "intent_id": "intent:change_01M9N8NE5YSWD4QBB1Q01MH152",
       "modified_files": [
-        "media/twelve/player_test.py"
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -228,10 +228,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9N6K6HXB2RHZCWNGK0XTN5Z",
+      "run_id": "branch_01M9N8NE9E1P10GFJ0S5JDJVEW",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9n67xbb0b5qbg",
+      "task_id": "cicd_01m9n8kwkqesddzf",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

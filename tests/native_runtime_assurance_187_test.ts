@@ -10,10 +10,10 @@ Deno.test('#187 Homepage reconciles standalone CLI, released Rust API, reference
     Deno.readTextFile('styles.css'),
   ]);
 
-  // Preserve Darkmatter nav entry, local install path, and Local vs Cloud separation
+  // Preserve Darkmatter nav entry, local install path, and Local vs Darkmatter separation
   assert(home.includes('href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>'), 'Darkmatter nav entry preserved');
   assert(home.includes('cargo binstall decapod &amp;&amp; decapod init'), 'existing local install path preserved');
-  assert(home.includes('id="cloud"') && home.includes('Decapod Local') && home.includes('Decapod Cloud'), 'Local vs Cloud separation preserved');
+  assert(home.includes('id="cloud"') && home.includes('Decapod Local') && home.includes('<h3>Darkmatter</h3>'), 'Local vs Darkmatter separation preserved');
 
   const arch = home.match(/<section\b[^>]*\bid="architecture"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert(arch, 'index.html has #architecture section');

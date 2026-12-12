@@ -11,7 +11,7 @@
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
-export const CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE = 'Source unavailable on Decapod Cloud: this source-free surface never stores or transmits file contents, commit patches, or symbol indexes. Open the repository in local Darkmatter Desktop to read source, diffs, and symbols.';
+export const CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE = 'Source unavailable on Darkmatter: this source-free surface never stores or transmits file contents, commit patches, or symbol indexes. Open the repository in local Darkmatter Desktop to read source, diffs, and symbols.';
 export const EXPECTED_ENGINE_CONTRACT = Object.freeze({
   engine_id: 'darkmatter.superstructure.webgl2.pbr.v1',
   renderer_family: 'cook_torrance_ggx_pbr_superstructure',
@@ -198,7 +198,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
   }
 
   const capabilityBoundary = (parityApi && parityApi.HOSTED_CAPABILITY_BOUNDARY) ||
-    'Hosted Cloud provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in local Darkmatter.';
+    'Darkmatter on the web provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in local Darkmatter.';
 
   const capabilities = Object.freeze({
     local_execution_available: false,
@@ -266,7 +266,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         generated_at: new Date().toISOString(),
         source: {
           mode: 'cloud',
-          repository: String(ctx.organizationLabel || 'Decapod Cloud'),
+          repository: String(ctx.organizationLabel || 'Darkmatter'),
           freshness: 'live',
           watermark: '0',
           read_only: true,
@@ -816,14 +816,14 @@ export function createCloudSourceFreeAdapter(options = {}) {
     });
   }
 
-  // Zero unrouted repo-reentry network requests in hosted Cloud (#614).
+  // Zero unrouted repo-reentry network requests in Darkmatter on the web (#614).
   async function fetchReentry() {
     return {
       schema_version: 'decapod.observe-supervisory.v1',
       status: 'unavailable',
       observation_status: 'incomplete_observation',
       unavailable: true,
-      reason: 'Supervisory re-entry observation is unavailable in hosted Cloud.',
+      reason: 'Supervisory re-entry observation is unavailable in Darkmatter on the web.',
     };
   }
 
@@ -1058,7 +1058,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return `E${String(idx + 1).padStart(2, '0')} · ${day}`;
   }
 
-  const CLOUD_EPOCH_DISCLOSURE = 'Decapod Cloud epochs are the published source-free structural projections for this repository, not full commit-level Git history. Full-history epochs require local Darkmatter Desktop.';
+  const CLOUD_EPOCH_DISCLOSURE = 'Darkmatter epochs are the published source-free structural projections for this repository, not full commit-level Git history. Full-history epochs require local Darkmatter Desktop.';
 
   async function fetchEpochIndex({ repoId, signal } = {}) {
     const mf = await fetchManifold(repoId, { signal });
@@ -1213,8 +1213,8 @@ export function createCloudSourceFreeAdapter(options = {}) {
   function getCapabilities() {
     return {
       surface: 'cloud_hosted',
-      label: 'Decapod Cloud · Source-Free Read-Only',
-      shortLabel: 'Cloud',
+      label: 'Darkmatter · Source-Free Read-Only',
+      shortLabel: 'Darkmatter',
       detail: capabilityBoundary,
       sourceFree: true,
       source_unavailable_disclosure: CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE,
@@ -1653,7 +1653,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         scope: 'cloud_bounded',
         recorded_snapshots: recordedShas.length,
         local_git_required: true,
-        disclosure: 'Temporal Pareto Drift requires at least 2 recorded Cloud structural projection snapshots for this repository. Arbitrary commit-level Git temporal drift requires local Desktop Darkmatter.',
+        disclosure: 'Temporal Pareto Drift requires at least 2 recorded hosted structural projection snapshots for this repository. Arbitrary commit-level Git temporal drift requires local Desktop Darkmatter.',
       };
     }
     const matchesRecorded = (revStr) => {
@@ -1669,10 +1669,10 @@ export function createCloudSourceFreeAdapter(options = {}) {
         scope: 'cloud_bounded',
         recorded_snapshots: recordedShas.length,
         local_git_required: true,
-        disclosure: 'Selected commit pair is not recorded as separate Cloud structural projection snapshots. Arbitrary commit-level Git temporal drift requires local Desktop Darkmatter.',
+        disclosure: 'Selected commit pair is not recorded as separate hosted structural projection snapshots. Arbitrary commit-level Git temporal drift requires local Desktop Darkmatter.',
       };
     }
-    // Both endpoints are backed by recorded Cloud structural projection snapshots:
+    // Both endpoints are backed by recorded hosted structural projection snapshots:
     // return null so superstructure_controller runs deterministic client-side drift
     // across both fetched source-free meshes and attaches cloud_revision_disclosure.
     return null;
