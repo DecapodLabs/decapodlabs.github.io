@@ -1310,3 +1310,262 @@ export function solveLabelCollisions(candidates, guardRects = [], bounds = {}, p
   }
   return results;
 }
+
+// --- #25 Epistemic Capsule Caption Grammar (darkmatter.capsule_caption.v1) ---
+
+export const CAPSULE_CAPTION_SCHEMA = 'darkmatter.capsule_caption.v1';
+
+export const EPISTEMIC_TIER_GRAMMAR = Object.freeze({
+  planned: { glyph: '○', stroke: 'dotted', label: 'Planned', tone: 'neutral' },
+  claimed: { glyph: '◇', stroke: 'dashed', label: 'Claimed (unproven)', tone: 'warn' },
+  observed: { glyph: '◎', stroke: 'solid', label: 'Observed', tone: 'cyan' },
+  kernel_proven: { glyph: '✓', stroke: 'solid', label: 'Kernel-proven', tone: 'ok' },
+  contradicted: { glyph: '⚡', stroke: 'double', label: 'Contradicted', tone: 'err' },
+  unobserved: { glyph: '∅', stroke: 'dashed', label: 'Unobserved', tone: 'muted' },
+});
+
+const DISALLOWED_CONFIDENT_VERB_RE = /\b(fixed|verified|proven|complete|completed)\b/i;
+
+export function containsDisallowedConfidentVerb(text) {
+  return DISALLOWED_CONFIDENT_VERB_RE.test(String(text || ''));
+}
+
+function shortCaptionRevision(rev) {
+  const s = String(rev || '').trim();
+  if (!s) return 'unavailable';
+  return s.length > 12 ? s.slice(0, 12) : s;
+}
+
+function sceneSourceFreshness(scene) {
+  const src = scene?.source || {};
+  if (src.mode === 'fixture') return 'fixture';
+  switch (src.coverage) {
+    case 'missing':
+    case 'denied':
+      return 'disconnected';
+    case 'stale':
+      return 'stale';
+    case 'partial':
+    case 'truncated':
+      return 'degraded';
+    case 'observed':
+      return 'live';
+    default:
+      return src.mode === 'git_codebase_mesh' ? 'live' : 'degraded';
+  }
+}
+
+export function resolveEntityEpistemicCaption(scene, entity) {
+  if (!entity || !entity.canonical_id) return null;
+
+  // 1. Prefer authoritative scene.capsule_captions[] entry bound to this entity.
+  const precomputed = Array.isArray(scene?.capsule_captions) ? scene.capsule_captions : [];
+  for (const cap of precomputed) {
+    if (cap?.schema_version !== CAPSULE_CAPTION_SCHEMA) continue;
+    const locs = Array.isArray(cap.evidence_locators) ? cap.evidence_locators : [];
+    if (locs.some((l) => l.source_ref === entity.canonical_id || (l.id && l.id === entity.key?.id))) {
+      return cap;
+    }
+  }
+
+  // 2. Deterministic synthesis for codebase mesh entities or scenes without precomputed captions.
+  const src = scene?.source || {};
+  const freshness = sceneSourceFreshness(scene);
+  const headSHA = String(src.observed_head_sha || src.snapshot_id || '').trim();
+  const rev = shortCaptionRevision(headSHA);
+  const f = entity.fields || {};
+  const flags = Array.isArray(entity.epistemic_flags) ? entity.epistemic_flags : [];
+  const findings = (Array.isArray(scene?.findings) ? scene.findings : []).filter(
+    (fn) => Array.isArray(fn.affected_entities) && fn.affected_entities.includes(entity.canonical_id),
+  );
+  const edges = (Array.isArray(scene?.edges) ? scene.edges : []).filter(
+    (ed) => ed.from_canonical_id === entity.canonical_id || ed.to_canonical_id === entity.canonical_id,
+  );
+
+  const contradictions = [];
+  const risks = [];
+  const unclassified = [];
+  const downgrades = [];
+
+  for (const fn of findings) {
+    const kind = String(fn.kind || '');
+    const title = String(fn.title || kind).replace(DISALLOWED_CONFIDENT_VERB_RE, 'recorded');
+    if (['lease_fence_mismatch', 'mismatched_fence', 'revision_mismatch', 'contradictory', 'revoked', 'tenant_scope_denied'].includes(kind)) {
+      contradictions.push({
+        code: kind,
+        severity: 'high',
+        summary: title,
+        evidence_ids: [entity.canonical_id],
+      });
+    } else {
+      risks.push(title);
+    }
+  }
+  for (const fl of flags) {
+    if (['contradictory', 'mismatched_fence', 'revoked', 'lease_fence_mismatch', 'revision_mismatch'].includes(fl)) {
+      if (!contradictions.some((c) => c.code === fl)) {
+        contradictions.push({
+          code: fl,
+          severity: 'high',
+          summary: `Entity flagged as ${fl}`,
+          evidence_ids: [entity.canonical_id],
+        });
+      }
+    } else if (['candidate_sha_mismatch', 'stale', 'expired', 'source_dependency_cycle'].includes(fl)) {
+      risks.push(`Flagged: ${fl}`);
+    }
+  }
+
+  const candBinding = entity.candidate_binding || null;
+  const candMatched = Boolean(
+    candBinding
+    && candBinding.matches_head_sha === true
+    && !candBinding.revision_mismatch
+    && !candBinding.lease_mismatch,
+  );
+  const staleOrMismatched = freshness === 'stale'
+    || freshness === 'fixture'
+    || Boolean(candBinding && candBinding.matches_head_sha === false)
+    || flags.includes('candidate_sha_mismatch')
+    || flags.includes('stale')
+    || String(entity.epistemic_state || '') === 'stale';
+
+  const st = String(entity.epistemic_state || '').toLowerCase();
+  const isCodeComponent = entity.key?.kind === 'source_component';
+  const govOverlay = f.governance_overlay || null;
+  const intentAnchor = entity.task_custody?.intent_anchor || f.intent_anchor || govOverlay?.intent_id || '';
+  const pathLoc = entity.provenance?.source_location || f.path || '';
+
+  if (!pathLoc) {
+    unclassified.push({
+      label: 'unclassified_component_scope',
+      summary: 'No source path is recorded on this entity',
+      record_ids: [entity.canonical_id],
+    });
+  }
+  if (!intentAnchor) {
+    unclassified.push({
+      label: 'unclassified_intent_provenance',
+      summary: 'No intent anchor is bound to this entity in the observed scene',
+      record_ids: [entity.canonical_id],
+    });
+  }
+
+  if (freshness !== 'live') {
+    downgrades.push(`observation freshness is ${freshness} rather than live`);
+  }
+  if (candBinding && candBinding.matches_head_sha === false) {
+    downgrades.push(`candidate rev ${shortCaptionRevision(candBinding.candidate_sha)} differs from observed HEAD ${rev}`);
+  }
+  if (!candMatched) {
+    downgrades.push('no exact current-candidate kernel proof matched observed HEAD');
+  }
+
+  let tier = 'observed';
+  if (freshness === 'disconnected' || entity.coverage === 'missing' || entity.coverage === 'denied') {
+    tier = 'unobserved';
+  } else if (contradictions.length > 0 || st === 'failed' || st === 'denied' || st === 'contradictory' || st === 'revoked') {
+    tier = 'contradicted';
+  } else if (freshness === 'live' && !isCodeComponent && candMatched && st === 'verified' && !staleOrMismatched) {
+    tier = 'kernel_proven';
+  } else if (st === 'claimed_unverified' || entity.authority === 'assertion' || st === 'done') {
+    tier = 'claimed';
+  } else if (st === 'open' || st === 'proposed' || st === 'planned') {
+    tier = 'planned';
+  } else {
+    tier = 'observed';
+  }
+
+  const admitConfident = tier === 'kernel_proven';
+  const meta = EPISTEMIC_TIER_GRAMMAR[tier] || EPISTEMIC_TIER_GRAMMAR.unobserved;
+
+  const what = admitConfident
+    ? `Verified state for ${entity.key?.kind || 'record'} ${entity.key?.id || entity.label} at rev ${rev} (${edges.length} recorded links)`
+    : (isCodeComponent
+      ? `Observed ${f.change_kind || 'unchanged'} source component ${entity.key?.id || entity.label}: ${f.file_count || 0} files, ${edges.length} links`
+      : `Recorded ${entity.key?.kind || 'record'} ${entity.key?.id || entity.label} (status: ${String(f.status || st || 'observed').replace(DISALLOWED_CONFIDENT_VERB_RE, 'recorded')}; ${edges.length} links)`);
+
+  const why = intentAnchor
+    ? `Linked intent ${intentAnchor}`
+    : 'Unclassified causality (no recorded intent anchor in scene)';
+
+  const impact = pathLoc
+    ? `scope: ${pathLoc}; ${edges.length} connected edge(s)${entity.in_cycle ? '; participates in graph cycle' : ''}`
+    : `Unclassified impact boundary (${edges.length} connected edge(s))`;
+
+  const certaintyText = admitConfident
+    ? `${meta.label} at rev ${rev} (live observation; exact candidate match)`
+    : `${meta.label} at rev ${rev} (${freshness} observation): ${contradictions[0]?.summary || downgrades[0] || 'unproven observation'}`;
+
+  const remaining = admitConfident
+    ? `Zero remaining obligations (proven at current candidate rev ${rev})`
+    : (contradictions.length > 0
+      ? `Reconcile ${contradictions.length} contradiction(s) and re-run current-candidate proof at rev ${rev}`
+      : `Obtain current-candidate kernel proof for rev ${rev}`);
+
+  const dims = {
+    what_is_different: what,
+    why,
+    impact,
+    current_certainty: certaintyText,
+    remaining_work: remaining,
+  };
+
+  const locators = [
+    {
+      id: entity.key?.id || entity.canonical_id,
+      kind: entity.key?.kind || 'record',
+      label: entity.label || entity.key?.id || entity.canonical_id,
+      source_ref: entity.canonical_id,
+      revision: rev,
+      applicability: admitConfident ? 'current_candidate' : (staleOrMismatched ? 'stale' : 'observed'),
+    },
+  ];
+  for (const ed of edges.slice(0, 6)) {
+    const other = ed.from_canonical_id === entity.canonical_id ? ed.to_canonical_id : ed.from_canonical_id;
+    locators.push({
+      id: other,
+      kind: ed.edge_kind || 'edge',
+      label: other,
+      source_ref: other,
+      revision: rev,
+      applicability: ed.basis || 'observed',
+    });
+  }
+
+  const shortText = `[${meta.label}] ${dims.what_is_different} | Why: ${dims.why} | Remaining: ${dims.remaining_work} (rev ${rev}, ${freshness})`;
+  const longLines = [
+    'What is different: ' + dims.what_is_different,
+    'Why: ' + dims.why,
+    'Impact: ' + dims.impact,
+    'Current certainty: ' + dims.current_certainty,
+    'Remaining work: ' + dims.remaining_work,
+  ];
+  if (contradictions.length) longLines.push('Contradictions: ' + contradictions.map((c) => c.summary).join('; '));
+  if (risks.length) longLines.push('Risks: ' + risks.join('; '));
+  if (unclassified.length) longLines.push('Unclassified: ' + unclassified.map((u) => u.summary).join('; '));
+
+  return {
+    schema_version: CAPSULE_CAPTION_SCHEMA,
+    capsule_id: `capsule:${entity.canonical_id}`,
+    short_text: shortText,
+    long_text: longLines.join('\n'),
+    dimensions: dims,
+    certainty: {
+      tier,
+      label: meta.label,
+      confident_verbs_admitted: admitConfident,
+      source_revision: rev,
+      freshness,
+      observed_at: scene?.observed_at || '',
+      candidate_matched: candMatched,
+      stale_or_mismatched: staleOrMismatched,
+      downgrade_reasons: admitConfident ? [] : downgrades,
+      provenance_note: `repo=${src.repository_name || ''} rev=${rev} freshness=${freshness}`,
+    },
+    contradictions,
+    risks,
+    unclassified_outcomes: unclassified,
+    evidence_locators: locators,
+  };
+}
