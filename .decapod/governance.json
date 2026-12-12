@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "152280813a5ad8835c9f2defe6bf930f6b4d4662",
+    "accepted_commit": "3b5bec2d59df8bafaf66100464507d83258b4af7",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -23,6 +23,11 @@
         "statement": "TRWA and TEEA use the approved text, dated shared essay template, canonical discovery and compatibility routes. All four research cards share the TBOP/TECR treatment and are ordered newest first.",
         "status": "open"
       },
+      "claim:v5-site-canonical-bundle": {
+        "falsifier": "Any shared asset digest differs, the protected route changes behavior, or the generated bundle cannot be rebuilt from its claimed source.",
+        "statement": "The generated site presents the v5 source-free workspace using the exact 17 Darkmatter shared asset bytes and preserves the existing public entry and auth handlers.",
+        "status": "open"
+      },
       "trajectory:3848f0711f1c471f": "The site has no public GitHub Release yet. A scheduled mirror would need authentication with Contents read on private Clack. Neither repo has a listed repository-level Actions secret. The organization-level secret inventory returned 403 with the current GitHub session.",
       "trajectory:41b73ae67ec24f4a": "Live after-deploy screenshots pending PR merge to origin/main",
       "trajectory:7f7a21200f37746d": "Website origin/main and workspace HEAD were 4ca4f7f73aa7357528ea0502e93fdeda030683f2. The public DMG, checksum file and GitHub v0.9.14 release metadata all gave SHA-256 8df5da4613b7da022644f6fd41704c45d76140d2066217fd4275c6a49a85e480.",
@@ -31,53 +36,94 @@
     }
   },
   "change": {
-    "id": "change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
-    "base_commit": "152280813a5ad8835c9f2defe6bf930f6b4d4662",
+    "id": "change_01M9MT1E42TB1SMM68GWQX9TRY",
+    "base_commit": "3b5bec2d59df8bafaf66100464507d83258b4af7",
     "target_base": "origin/main"
   },
   "claims": {
-    "v5-site-canonical-bundle": {
-      "statement": "The generated site presents the v5 source-free workspace using the exact 17 Darkmatter shared asset bytes and preserves the existing public entry and auth handlers.",
-      "falsifier": "Any shared asset digest differs, the protected route changes behavior, or the generated bundle cannot be rebuilt from its claimed source.",
+    "forms-public-asset-provenance": {
+      "statement": "The public workspace uses a single audited frontend publication and retains signed-out preview and GitHub sign-in entry.",
+      "falsifier": "An asset hash is unexplained, a route serves a mismatched release, or the signed-out preview or sign-in entry fails.",
       "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "website-v5-journal",
-      "summary": "Record the v5 website release trajectory",
-      "input_digest": "sha256:82bb1ee3c86a5eb2f0b47623b60a8e8438b493c46bc34e347e312a6f6d770439"
-    },
-    {
-      "id": "site-priority-final-reviews",
-      "summary": "Record exact v5 candidate Living Spec reviews",
-      "input_digest": "sha256:0ad46216b099132f33d3a2473b4f7045323c96a7db2ad2be82dd0ba212874448"
-    },
-    {
-      "id": "site-v5-alias-reviews",
-      "summary": "Review corrected v5 public provenance and legacy routes",
-      "input_digest": "sha256:bd5fc38f809b00808267f7d836cd4b458a42c1e2a5af03160c3fba8d6a34ecb5"
+      "id": "approved-public-forms-plan",
+      "summary": "Record the public workspace release plan and claims",
+      "input_digest": "sha256:44a66e5d97f606149d854967e844516b13ff631a71e1a6471185d1dc9ac2d25c"
     }
   ],
   "intents": {
-    "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA": {
+    "intent:change_01M9MT1E42TB1SMM68GWQX9TRY": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "404.html",
+        "admin/admin.css",
+        "admin/admin.js",
+        "admin/darkmatter-cloud-parity.js",
+        "admin/darkmatter-superstructure-adapter.js",
+        "admin/darkmatter-ui.css",
+        "admin/darkmatter-ui.js",
+        "admin/index.html",
+        "assets/fonts/Geist-Variable.woff2",
+        "assets/fonts/GeistMono-Variable.woff2",
+        "assets/fonts/OFL-LICENSE.txt",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/admin/index.html",
+        "cloud/index.html",
+        "darkmatter/index.html",
+        "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+        "darkmatter/morphogenesis/design_space.js",
+        "darkmatter/morphogenesis/morphogenesis.js",
+        "darkmatter/morphogenesis/preview_adapter.js",
+        "darkmatter/morphogenesis/reasoning_algebra.js",
+        "darkmatter/morphogenesis/reasoning_program.js",
+        "darkmatter/morphogenesis/spatial_query.js",
+        "darkmatter/morphogenesis/split_comparator.js",
+        "darkmatter/morphogenesis/superstructure.css",
+        "darkmatter/morphogenesis/superstructure_controller.js",
+        "darkmatter/morphogenesis/topology_layout.js",
+        "darkmatter/morphogenesis/webgl2_engine.js",
+        "darkmatter/morphogenesis/workspace.css",
+        "darkmatter/morphogenesis/workspace_amnion.js",
+        "darkmatter/morphogenesis/workspace_mesh3d.js",
+        "darkmatter/morphogenesis/workspace_planar.js",
+        "darkmatter/morphogenesis/workspace_shell.js",
+        "darkmatter/morphogenesis/workspace_substrate.js",
+        "metrics/index.html",
+        "metrics/metrics.css",
+        "metrics/metrics.js",
+        "pricing.css",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
+        "shared/commercial-ui.css",
+        "shared/legacy-handoff.js",
+        "signup/index.html",
+        "signup/signup.css",
+        "signup/signup.js"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+      "id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
-      "refined_intent": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
+      "raw_intent": "Publish the approved Darkmatter v5 public workspace assets\n\nPublish the approved generated public workspace on /darkmatter/ and canonical hosted routes. Verify the allowlisted release manifest, static asset hashes, routing, signed-out preview, and GitHub sign-in entry. Preserve other site content and existing edge behavior.",
+      "refined_intent": "Publish the approved Darkmatter v5 public workspace assets\n\nPublish the approved generated public workspace on /darkmatter/ and canonical hosted routes. Verify the allowlisted release manifest, static asset hashes, routing, signed-out preview, and GitHub sign-in entry. Preserve other site content and existing edge behavior.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -90,81 +136,47 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
+      "intent": "Publish the generated public v5 workspace with its new cache identity and independently verify canonical routing, signed-out interaction and the frontend digest.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "45-file publication inventory and digest audit, versioned cache identity, browser preview and GitHub sign-in entry"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The alias correction restores identical app shell bytes on canonical and legacy routes apart from indexing metadata.",
-          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
-          "reviewed_diff_fingerprint": "d88375761bb3acf0b7765eb5caddc0c8de0ce703c1626cd5fc266ee7d8b15ce0",
-          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rechecked the exact generated portal and preserved one navigation, preview and authentication interface on every compatible entry.",
-          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
-          "reviewed_diff_fingerprint": "d88375761bb3acf0b7765eb5caddc0c8de0ce703c1626cd5fc266ee7d8b15ce0",
-          "spec_material_hash": "16c7849929d7bba028bde4680a4929e23e5aec50b57f851354c6e4f9829402a1"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Pages publication and live digest verification use the existing route and release mechanisms.",
-          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
-          "reviewed_diff_fingerprint": "d88375761bb3acf0b7765eb5caddc0c8de0ce703c1626cd5fc266ee7d8b15ce0",
-          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The alias pages retain noindex and the same unchanged auth handlers as the canonical shell.",
-          "reviewed_code_fingerprint": "06da72936a79023f8f974c592e41d36357183dbb95f61dd9672b9bcc13656a06",
-          "reviewed_diff_fingerprint": "d88375761bb3acf0b7765eb5caddc0c8de0ce703c1626cd5fc266ee7d8b15ce0",
-          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Darkmatter v5.0.0 Spatial Workspace portal bundle (45 files) to decapodlabs.ai/darkmatter",
+      "title": "Publish the approved v5 workspace assets",
       "todo_ids": [
-        "code_01m9mgzqz1r3sgen"
+        "code_01m9mszzmx93vt0z"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797064612Z"
+      "updated_at": "1797068547Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ea99a04bdcf45570a8efc8b850d7e53ffe3e320ab7031bafe619daed432877e9",
+      "artifact_hash": "sha256:18d548b1e18ffa5cc13f1ba8fe42240186a4eb3cb5d499c8189a6534bec75c59",
       "checks": [],
-      "current_phase": "intent",
+      "current_phase": "preparation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+            "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+            "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9MH0J4ESM2M26QM1689D102",
+            "detail": "trajectory:branch_01M9MT1E9THYY850SAMQSSHSKA",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+            "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -173,20 +185,73 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9MH0J4ESM2M26QM1689D102": {
+          "branch_01M9MT1E9THYY850SAMQSSHSKA": {
             "evidence_only": true,
-            "id": "branch_01M9MH0J4ESM2M26QM1689D102",
-            "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
+            "id": "branch_01M9MT1E9THYY850SAMQSSHSKA",
+            "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "preparation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Reclaimed through Decapod v0.186.0 and attached the preserved workspace. Recovered 17 shared files byte-matched to Darkmatter e378f0a6. Website publication is the first user priority, followed by Homebrew."
+                  "tests/publication_provenance_test.ts",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "The current 45-file deployment verified against its public manifest, with only normalized response metadata differences. The new deployment will retain exact digest coverage and version its URLs."
                 ],
                 "proof_refs": [],
                 "scope": [
-                  "root"
+                  ".decapod/governance.json",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "404.html",
+                  "admin/admin.css",
+                  "admin/admin.js",
+                  "admin/darkmatter-cloud-parity.js",
+                  "admin/darkmatter-superstructure-adapter.js",
+                  "admin/darkmatter-ui.css",
+                  "admin/darkmatter-ui.js",
+                  "admin/index.html",
+                  "assets/fonts/Geist-Variable.woff2",
+                  "assets/fonts/GeistMono-Variable.woff2",
+                  "assets/fonts/OFL-LICENSE.txt",
+                  "cloud-app-manifest.json",
+                  "cloud-flow.js",
+                  "cloud/admin/index.html",
+                  "cloud/index.html",
+                  "darkmatter/index.html",
+                  "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+                  "darkmatter/morphogenesis/design_space.js",
+                  "darkmatter/morphogenesis/morphogenesis.js",
+                  "darkmatter/morphogenesis/preview_adapter.js",
+                  "darkmatter/morphogenesis/reasoning_algebra.js",
+                  "darkmatter/morphogenesis/reasoning_program.js",
+                  "darkmatter/morphogenesis/spatial_query.js",
+                  "darkmatter/morphogenesis/split_comparator.js",
+                  "darkmatter/morphogenesis/superstructure.css",
+                  "darkmatter/morphogenesis/superstructure_controller.js",
+                  "darkmatter/morphogenesis/topology_layout.js",
+                  "darkmatter/morphogenesis/webgl2_engine.js",
+                  "darkmatter/morphogenesis/workspace.css",
+                  "darkmatter/morphogenesis/workspace_amnion.js",
+                  "darkmatter/morphogenesis/workspace_mesh3d.js",
+                  "darkmatter/morphogenesis/workspace_planar.js",
+                  "darkmatter/morphogenesis/workspace_shell.js",
+                  "darkmatter/morphogenesis/workspace_substrate.js",
+                  "metrics/index.html",
+                  "metrics/metrics.css",
+                  "metrics/metrics.js",
+                  "pricing.css",
+                  "pricing.html",
+                  "pricing.js",
+                  "pricing/index.html",
+                  "shared/commercial-ui.css",
+                  "shared/legacy-handoff.js",
+                  "signup/index.html",
+                  "signup/signup.css",
+                  "signup/signup.js"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -198,21 +263,77 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Reclaimed through Decapod v0.186.0 and attached the preserved workspace. Recovered 17 shared files byte-matched to Darkmatter e378f0a6. Website publication is the first user priority, followed by Homebrew."
+        "The current 45-file deployment verified against its public manifest, with only normalized response metadata differences. The new deployment will retain exact digest coverage and version its URLs."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9MH0J0X6QEBYGTFJ5D6EHPA",
-      "modified_files": [],
+      "intent_id": "intent:change_01M9MT1E42TB1SMM68GWQX9TRY",
+      "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
+        "tests/publication_provenance_test.ts"
+      ],
       "next_transitions": [
+        "Import the verified generated website bundle and rerun exact publication proofs.",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "404.html",
+        "admin/admin.css",
+        "admin/admin.js",
+        "admin/darkmatter-cloud-parity.js",
+        "admin/darkmatter-superstructure-adapter.js",
+        "admin/darkmatter-ui.css",
+        "admin/darkmatter-ui.js",
+        "admin/index.html",
+        "assets/fonts/Geist-Variable.woff2",
+        "assets/fonts/GeistMono-Variable.woff2",
+        "assets/fonts/OFL-LICENSE.txt",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/admin/index.html",
+        "cloud/index.html",
+        "darkmatter/index.html",
+        "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+        "darkmatter/morphogenesis/design_space.js",
+        "darkmatter/morphogenesis/morphogenesis.js",
+        "darkmatter/morphogenesis/preview_adapter.js",
+        "darkmatter/morphogenesis/reasoning_algebra.js",
+        "darkmatter/morphogenesis/reasoning_program.js",
+        "darkmatter/morphogenesis/spatial_query.js",
+        "darkmatter/morphogenesis/split_comparator.js",
+        "darkmatter/morphogenesis/superstructure.css",
+        "darkmatter/morphogenesis/superstructure_controller.js",
+        "darkmatter/morphogenesis/topology_layout.js",
+        "darkmatter/morphogenesis/webgl2_engine.js",
+        "darkmatter/morphogenesis/workspace.css",
+        "darkmatter/morphogenesis/workspace_amnion.js",
+        "darkmatter/morphogenesis/workspace_mesh3d.js",
+        "darkmatter/morphogenesis/workspace_planar.js",
+        "darkmatter/morphogenesis/workspace_shell.js",
+        "darkmatter/morphogenesis/workspace_substrate.js",
+        "metrics/index.html",
+        "metrics/metrics.css",
+        "metrics/metrics.js",
+        "pricing.css",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
+        "shared/commercial-ui.css",
+        "shared/legacy-handoff.js",
+        "signup/index.html",
+        "signup/signup.css",
+        "signup/signup.js",
+        "tests/publication_provenance_test.ts"
       ],
-      "run_id": "branch_01M9MH0J4ESM2M26QM1689D102",
+      "run_id": "branch_01M9MT1E9THYY850SAMQSSHSKA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9mgzqz1r3sgen",
+      "task_id": "code_01m9mszzmx93vt0z",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
