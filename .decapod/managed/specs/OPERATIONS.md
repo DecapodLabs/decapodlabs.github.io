@@ -1,5 +1,7 @@
 # Operations
 
+Build the settings release from the clean accepted upstream revision. Verify the hosted API before publication and then compare every served bundle digest to the generated manifest.
+
 For a Darkmatter preview control release, verify the generated asset manifest against all listed files. Exercise logo activation by pointer and keyboard, contrast during GitHub PKCE, dismissal during exploration, and the on-demand film. Confirm the signed-out source preview and renderer remain on the published v5.0.0 revision.
 
 Publish the nontransactional pricing preview and verified launch film through the existing GitHub Pages main/root setup after exact-candidate governed validation. Rebase onto the latest accepted main and preserve other agents' design changes. Inspect actual Pages publication and all public documents; do not infer deployment from Git alone.
@@ -77,7 +79,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5af230ab8ff17c51d58aed9ac6b6267d7cc900aeba6f03147fb334d102fa030e`
+- Repository signal fingerprint: `a6fa2da9db45b8a77cb9849b7838e4b232070854866427150d7bb1744bcc6ca8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

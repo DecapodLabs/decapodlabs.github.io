@@ -940,14 +940,17 @@
       if (typeof resolver === "function") resolver(Boolean(accepted));
     }
 
-    function requestConfirm(title, message) {
+    function requestConfirm(title, message, actionLabel) {
       if (confirmActionFn) {
         return Promise.resolve(confirmActionFn(title, message));
       }
       var modal = byId("admin-confirm-modal");
       var titleEl = byId("admin-confirm-title");
       var msgEl = byId("admin-confirm-message");
-      if (!modal || !titleEl || !msgEl) return Promise.resolve(true);
+      var proceed = byId("admin-confirm-proceed-btn");
+      if (!modal || !titleEl || !msgEl || !proceed) return Promise.resolve(false);
+      proceed.textContent = actionLabel || "Confirm";
+      proceed.className = "ds-btn " + (actionLabel ? "ds-btn-primary" : "ds-btn-danger-solid");
       if (pendingModalResolve) resolveConfirmModal(false);
       titleEl.textContent = title;
       msgEl.textContent = message;
@@ -2890,10 +2893,13 @@
         var availSeats = Number.isSafeInteger(b.available_contributor_capacity)
           ? b.available_contributor_capacity
           : Math.max(0, totalCap - totalAssigned);
+        totalCap += Number(b.overseer_quantity || 0);
+        totalAssigned += Number(b.assigned_overseer_capacity || 0);
+        availSeats += Number(b.available_overseer_capacity || 0);
         if (subValEl) {
           subValEl.textContent = b.risk_hold
             ? "Action needed"
-            : (totalCap > 0 ? "Active" : "No plan");
+            : (b.paid_until && Date.parse(b.paid_until) <= nowSec() * 1000 ? "Expired" : (totalCap > 0 ? "Active" : "No plan"));
         }
         if (subMetaEl) {
           var cadLabel = b.cadence === "year" ? "Annual plan" : (b.cadence === "month" ? "Monthly plan" : "Activate from Signup");
@@ -3123,7 +3129,9 @@
             var stItem = projectStates.get(projItem.project_id) || {};
             var capNum = Number(capItem && capItem.capacity || 0);
             var assignedNum = Number(capItem && capItem.assigned || 0);
-            var itemActive = capNum >= 1 || (contributorOnlyMode && stItem.backend_authorized === true);
+            capNum += Number(capItem && capItem.overseer_capacity || 0);
+            assignedNum += Number(capItem && capItem.overseer_assigned || 0);
+            var itemActive = capNum >= 1 || stItem.backend_authorized === true || stItem.darkmatter_authorized === true;
             var isSelected = projItem.project_id === selectedRepoProjectId;
 
             var li = doc.createElement("li");
@@ -3150,7 +3158,7 @@
             var seatBadge = doc.createElement("span");
             seatBadge.className = "repo-sidebar-seats ds-tabular";
             seatBadge.textContent = contributorOnlyMode
-              ? (itemActive ? "Active" : "Pending")
+              ? (stItem.backend_authorized === true ? "Contributor" : (itemActive ? "Overseer" : "Pending"))
               : (capNum >= 1 ? (assignedNum + " / " + capNum) : "No seats");
 
             btn.appendChild(mainSpan);
@@ -3179,7 +3187,7 @@
       var overseerCap = Number(capEntry && capEntry.overseer_capacity || 0);
       var overseerAssigned = Number(capEntry && capEntry.overseer_assigned || 0);
       var granted = st.backend_authorized === true;
-      var isOverseerViewer = !granted && (st.darkmatter_authorized === true || st.seat_role === "overseer");
+      var isOverseerViewer = !granted && st.darkmatter_authorized === true;
       var isActive = capacity >= 1 || (contributorOnlyMode && granted);
       var mode = (capEntry && capEntry.assignment_mode) || (enrolledEntry && enrolledEntry.assignment_mode) || st.assignment_mode || "manual_admin_only";
 
@@ -3189,13 +3197,13 @@
       var statusBadge = byId("admin-repo-detail-status");
       if (statusBadge) {
         statusBadge.className = "ds-badge " + ((isActive || isOverseerViewer || overseerCap >= 1) ? "ds-badge-success" : "ds-badge-warning");
-        statusBadge.textContent = isOverseerViewer ? "Overseer · Read-only" : (isActive ? "Active" : (overseerCap >= 1 ? "Overseer only" : "No seats"));
+        statusBadge.textContent = isOverseerViewer ? "Overseer · Explore" : (isActive ? "Active" : (overseerCap >= 1 ? "Overseer only" : "No seats"));
       }
 
       var seatsEl = byId("admin-repo-detail-seats");
       if (seatsEl) {
         if (contributorOnlyMode) {
-          seatsEl.textContent = granted ? "Contributor seat active" : (isOverseerViewer ? "Overseer seat (read-only Darkmatter)" : "Seat pending");
+          seatsEl.textContent = granted ? "Contributor seat active" : (isOverseerViewer ? "Overseer seat active" : "Seat pending");
         } else if (billingReady && capEntry) {
           seatsEl.textContent = overseerCap > 0
             ? (assigned + " / " + capacity + " contributor · " + overseerAssigned + " / " + overseerCap + " overseer")
@@ -3212,7 +3220,7 @@
           accessEl.textContent = "Contributor access";
         } else if (isOverseerViewer) {
           accessEl.className = "access-pill is-overseer";
-          accessEl.textContent = "Overseer · Read-only Darkmatter";
+          accessEl.textContent = "Overseer · Explore";
         } else {
           accessEl.className = "access-pill is-admin-only";
           accessEl.textContent = "Admin only (no seat)";
@@ -3233,13 +3241,15 @@
       }
 
       var initCard = byId("admin-repo-init-card");
-      if (initCard) initCard.hidden = !isActive;
+      if (initCard) initCard.hidden = !isActive || !granted;
 
       var needsCapCard = byId("admin-repo-needs-capacity-card");
       if (needsCapCard) needsCapCard.hidden = isActive || contributorOnlyMode;
 
       var addUserBtn = byId("admin-open-add-user-btn");
       if (addUserBtn) addUserBtn.hidden = contributorOnlyMode;
+      var addOverseerBtn = byId("admin-open-add-overseer-btn");
+      if (addOverseerBtn) addOverseerBtn.hidden = contributorOnlyMode;
       var sidebarFooter = byId("admin-repo-sidebar-footer");
       if (sidebarFooter) sidebarFooter.hidden = contributorOnlyMode;
 
@@ -3273,7 +3283,7 @@
             var isOverseerSeat = assignment.seat_role === "overseer";
             var pill = doc.createElement("span");
             pill.className = "access-pill " + (isOverseerSeat ? "is-overseer" : "is-granted");
-            pill.textContent = isOverseerSeat ? "Overseer · Read-only" : "Contributor seat";
+            pill.textContent = isOverseerSeat ? "Overseer · Explore" : "Contributor seat";
             li.appendChild(label);
             li.appendChild(pill);
             if (!contributorOnlyMode && activeOrg) {
@@ -3283,7 +3293,7 @@
                 var upgradeBtn = doc.createElement("button");
                 upgradeBtn.type = "button";
                 upgradeBtn.className = "admin-btn-sm ds-btn-primary";
-                upgradeBtn.textContent = "Upgrade to Contributor (+$30/mo)";
+                upgradeBtn.textContent = "Upgrade to Contributor";
                 upgradeBtn.setAttribute("data-upgrade-account-id", assignment.account_id);
                 upgradeBtn.onclick = withOrgLock(async function (ctx) {
                   await upgradeOverseerSeat(ctx, selectedProj.project_id, assignment.account_id, whoLabel);
@@ -3297,7 +3307,7 @@
               revokeBtn.onclick = withOrgLock(async function (ctx) {
                 var ok = await requestConfirm(
                   "Remove user from repository",
-                  "Remove contributor access for " + whoLabel + " on " + (selectedProj.name || selectedProj.project_id) + "? Active-month billing continues through the end of your current period with no mid-cycle refund."
+                  "Remove " + (isOverseerSeat ? "Overseer" : "Contributor") + " access for " + whoLabel + " on " + (selectedProj.name || selectedProj.project_id) + "? Active-month billing continues through the end of your current period with no mid-cycle refund."
                 );
                 if (!ok) return;
                 await edgePost("billing-manage", {
@@ -3465,8 +3475,9 @@
         }
         var tdAccess = doc.createElement("td");
         var pill = doc.createElement("span");
-        pill.className = "access-pill " + (granted ? "is-granted" : "is-admin-only");
-        pill.textContent = granted ? "Contributor access" : "Admin only (no seat)";
+        var exploring = st.darkmatter_authorized === true;
+        pill.className = "access-pill " + (granted ? "is-granted" : (exploring ? "is-overseer" : "is-admin-only"));
+        pill.textContent = granted ? "Contributor access" : (exploring ? "Overseer · Explore" : "Admin only (no seat)");
         tdAccess.appendChild(pill);
         tr.appendChild(tdName);
         tr.appendChild(tdCap);
@@ -3564,7 +3575,7 @@
       var billingIds = [
         "admin-assign-seat-btn", "admin-revoke-seat-btn", "admin-more-billing-members-btn",
         "admin-billing-portal-btn", "admin-cancel-order-btn", "admin-bind-reservation-btn",
-        "admin-save-policy-btn", "admin-open-add-user-btn", "admin-open-add-repo-btn",
+        "admin-save-policy-btn", "admin-open-add-user-btn", "admin-open-add-overseer-btn", "admin-open-add-repo-btn",
         "admin-empty-add-repo-btn", "admin-billing-add-repo-btn", "admin-repo-add-capacity-btn"
       ];
       for (var k = 0; k < billingIds.length; k++) {
@@ -3619,6 +3630,10 @@
           }
           if (isAdminRevocationError(error)) {
             handleOrgAccessRevoked(ctx, error.message);
+            return;
+          }
+          if (error && error.message === "seat_upgrade_unavailable") {
+            setStatus("Seat upgrades are currently unavailable. Your seat assignment is unchanged.", true);
             return;
           }
           var actionRef = formatSupportRef(error, ctx.cloudOrgId);
@@ -4171,13 +4186,17 @@
               var upgApprovalBtn = doc.createElement("button");
               upgApprovalBtn.type = "button";
               upgApprovalBtn.className = "ds-btn ds-btn-primary ds-btn-sm";
-              upgApprovalBtn.textContent = "Upgrade to Contributor (+$30/mo)";
+              upgApprovalBtn.textContent = "Upgrade to Contributor";
               upgApprovalBtn.setAttribute("data-upgrade-approval-id", entry.approval_id);
               upgApprovalBtn.onclick = withOrgLock(async function (activeCtx) {
                 if (select.value !== projectId) return;
+                if (entry.status === "assigned" && entry.account_id) {
+                  return upgradeOverseerSeat(activeCtx, projectId, entry.account_id, "@" + entry.github_login);
+                }
                 var confirmed = await requestConfirm(
-                  "Upgrade Overseer to Contributor",
-                  "Upgrade @" + entry.github_login + " on " + resolveProjectLabel(projectId) + " from Overseer ($20/mo) to Contributor ($50/mo, +$30/mo)? This unlocks full CLI, agent execution, and pooled usage allowances."
+                  "Reserve a Contributor seat",
+                  "Use an open Contributor seat for @" + entry.github_login + " on " + resolveProjectLabel(projectId) + "? This enables collaboration and agent execution after sign-in. No new purchase.",
+                  "Use open seat"
                 );
                 if (!confirmed || !isActiveContext(activeCtx) || select.value !== projectId) return;
                 var upgRes = await edgePost("contributor-approvals", {
@@ -4562,16 +4581,18 @@
         var untilLabel = typeof state.paid_until === "string" && Number.isFinite(Date.parse(state.paid_until))
           ? new Date(state.paid_until).toISOString().slice(0, 10)
           : "Not set";
+        var hasSeats = Boolean(state.quantity || state.overseer_quantity);
+        var expired = state.status === "expired" || state.status === "canceled" ||
+          (state.paid_until && Date.parse(state.paid_until) <= nowSec() * 1000);
         if (statusEl) {
-          statusEl.textContent = state.risk_hold
-            ? "Action needed: open billing & invoices to resolve a payment issue."
-            : (state.quantity
-              ? "Your Darkmatter subscription is active."
-              : "No active repository subscription yet.");
+          if (state.risk_hold) statusEl.textContent = "Review your payment method in Manage Subscription.";
+          else if (expired) statusEl.textContent = "This subscription has ended. Renew to restore hosted access.";
+          else if (pendingBillingOrder) statusEl.textContent = "A subscription change is pending.";
+          else statusEl.textContent = hasSeats ? "Your Darkmatter subscription is active." : "No active repository subscription yet.";
         }
-        if (metaList) metaList.hidden = !state.quantity;
+        if (metaList) metaList.hidden = !hasSeats;
         if (cadenceEl) cadenceEl.textContent = cadenceLabel;
-        if (seatsEl) seatsEl.textContent = String(state.quantity || 0);
+        if (seatsEl) seatsEl.textContent = (state.quantity || 0) + " Contributor · " + (state.overseer_quantity || 0) + " Overseer";
         if (renewalEl) renewalEl.textContent = untilLabel;
 
         var capWrap = byId("admin-billing-capacities-wrap");
@@ -4591,6 +4612,10 @@
               var cTdCap = doc.createElement("td");
               cTdCap.className = "ds-tabular";
               cTdCap.textContent = String(capItem.capacity || 0) + (capItem.capacity === 1 ? " seat" : " seats");
+              if (capItem.overseer_capacity) {
+                cTdAssigned.textContent += " Contributor · " + (capItem.overseer_assigned || 0) + " Overseer";
+                cTdCap.textContent = (capItem.capacity || 0) + " Contributor · " + capItem.overseer_capacity + " Overseer";
+              }
               cTr.appendChild(cTdRepo);
               cTr.appendChild(cTdAssigned);
               cTr.appendChild(cTdCap);
@@ -5719,7 +5744,7 @@
         var rp = rawProjects[i];
         var isDmOk = rp.darkmatter_authorized === true || rp.backend_authorized === true;
         projectStates.set(rp.project_id, {
-          backend_authorized: rp.backend_authorized !== false,
+          backend_authorized: rp.backend_authorized === true,
           darkmatter_authorized: isDmOk,
           seat_role: rp.seat_role || (rp.backend_authorized === true ? "contributor" : (isDmOk ? "overseer" : null)),
           seat_assigned: Boolean(rp.seat_assigned)
@@ -5893,27 +5918,40 @@
       return Array.from(merged.values());
     }
 
+    function validateSeatQuote(quote, cadence, role) {
+      if (!quote || !quote.order_id || !quote.quote_id || quote.cadence !== cadence ||
+          (quote.seat_role || "contributor") !== role || (quote.currency && quote.currency !== "usd") ||
+          !Number.isSafeInteger(quote.amount) || quote.amount < 0 ||
+          !Number.isSafeInteger(quote.unit_cents) || quote.unit_cents < 0) throw new Error("invalid_response");
+      if (quote.quote_expires_at && !(Date.parse(quote.quote_expires_at) > nowSec() * 1000)) throw new Error("quote_stale");
+    }
+
+    function renewalPrice(quote) {
+      return formatModalMoney(quote.unit_cents) + (quote.cadence === "year" ? " / year" : " / month");
+    }
+
     async function upgradeOverseerSeat(ctx, projectId, accountId, whoLabel) {
       var repoLabel = resolveProjectLabel(projectId);
-      var ok = await requestConfirm(
-        "Upgrade Overseer to Contributor",
-        "Upgrade " + whoLabel + " on " + repoLabel + " from Overseer ($20/mo) to Contributor ($50/mo, +$30/mo)? This unlocks full CLI, agent execution, and pooled usage allowances."
-      );
-      if (!ok || !isActiveContext(ctx)) return;
+      var summary = whoLabel + " · " + repoLabel + "\nKeep full exploration and add collaboration, governed changes and agent execution.";
       var capEntry = lastCapacities.find(function (c) { return c.project_id === projectId; });
       var meta = repoApprovalsMeta.get(projectId) || { capacity: 0, assigned: 0, reserved: 0 };
       var curCap = Math.max(Number(capEntry && capEntry.capacity || 0), Number(meta.capacity || 0));
       var curAssigned = Math.max(Number(capEntry && capEntry.assigned || 0), Number(meta.assigned || 0));
       var curReserved = Number(meta.reserved || 0);
       if (curCap > curAssigned + curReserved) {
-        await edgePost("billing-manage", {
+        var ok = await requestConfirm("Upgrade to Contributor", summary +
+          "\n\nUse an open Contributor seat. The Overseer seat becomes available to someone else. Your subscription stays the same.", "Use open seat");
+        if (!ok || !isActiveContext(ctx)) return;
+        var upgraded = await edgePost("billing-manage", {
           action: "upgrade_seat",
           organization_id: ctx.orgId,
           project_id: projectId,
           account_id: accountId
         }, orgReqOpts(ctx));
         if (!isActiveContext(ctx)) return;
+        if (!upgraded || upgraded.status !== "upgraded") throw new Error("capacity_required");
         await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
+        if (!isActiveContext(ctx)) return;
         setStatus("Upgraded " + whoLabel + " to Contributor on " + repoLabel + ".", false);
         return;
       }
@@ -5929,8 +5967,23 @@
         upgrade_account_id: accountId,
         upgrade_project_id: projectId
       }, built.reservations.length ? { reservations: built.reservations } : {});
+      setStatus("Calculating your upgrade…", false);
       var quoted = await edgePost("billing-quote", qPayload, orgReqOpts(ctx));
-      if (!isActiveContext(ctx) || !quoted || !quoted.order_id || !quoted.quote_id) return;
+      if (!isActiveContext(ctx)) return;
+      validateSeatQuote(quoted, cadence, "contributor");
+      setStatus("", false);
+      var accepted = await requestConfirm("Upgrade to Contributor", summary +
+        "\n\nDue now  " + formatModalMoney(quoted.amount) +
+        (quoted.renewal_at && Number.isFinite(Date.parse(quoted.renewal_at))
+          ? "\nRenews " + new Date(quoted.renewal_at).toLocaleDateString() + "  "
+          : "\nAt renewal  ") + renewalPrice(quoted) + " per person on this repository, before applicable tax.",
+        quoted.amount ? "Pay " + formatModalMoney(quoted.amount) + " and upgrade" : "Confirm upgrade");
+      if (!isActiveContext(ctx)) return;
+      if (!accepted) {
+        await edgePost("billing-manage", { action: "order_cancel", organization_id: ctx.orgId, order_id: quoted.order_id }, orgReqOpts(ctx));
+        return;
+      }
+      validateSeatQuote(quoted, cadence, "contributor");
       var checkoutRes = await edgePost("billing-checkout", {
         request_id: makeRequestId(),
         organization_id: ctx.orgId,
@@ -5944,7 +5997,13 @@
         return;
       }
       await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
-      setStatus("Upgraded " + whoLabel + " to Contributor on " + repoLabel + ".", false);
+      if (!isActiveContext(ctx)) return;
+      var updated = lastCapacities.find(function (c) { return c.project_id === projectId; });
+      var assigned = updated && Array.isArray(updated.assignments) && updated.assignments.some(function (a) {
+        return a.account_id === accountId && a.seat_role === "contributor";
+      });
+      setStatus(assigned ? "Upgraded " + whoLabel + " to Contributor on " + repoLabel + "." :
+        "Upgrade pending for " + whoLabel + ". Refresh to check access. No need to pay again.", false);
     }
 
     async function requestExpansionQuote(overridesMap, deltaSeats, deltaSummary, quoteOpts) {
@@ -6000,8 +6059,10 @@
       if (quoteBox) quoteBox.hidden = false;
       if (deltaEl) deltaEl.textContent = deltaSummary;
       if (totalEl) totalEl.textContent = "Calculating…";
+      var renewalEl = byId("admin-exp-renewal");
+      if (renewalEl) renewalEl.textContent = "";
       if (capEl && seatRole === "overseer") {
-        capEl.textContent = "Read-only Darkmatter access · Contributes 0 to pooled organization usage allowances.";
+        capEl.textContent = "Full exploration in Darkmatter · No additional shared capacity.";
       } else if (capEl && deltaSeats > 0) {
         capEl.textContent = "Includes +" + (deltaSeats * 400).toLocaleString("en-US") + " MiB storage · +" +
           (deltaSeats * 4).toLocaleString("en-US") + " GiB transfer · +" +
@@ -6039,13 +6100,12 @@
         if (!expState.open || myQuoteGen !== expState.quoteGen || mySessionEpoch !== sessionEpoch || myRenderGen !== renderGeneration) {
           return null;
         }
+        validateSeatQuote(quoted, cadence, seatRole);
         expState.quote = quoted;
-        var quotedCadence = quoted.cadence === "year" ? "year" : "month";
-        if (totalEl) {
-          totalEl.textContent = Number.isSafeInteger(quoted.amount)
-            ? (quoted.amount === 0 ? "$0" : (formatModalMoney(quoted.amount) + (quotedCadence === "year" ? " / year" : " / month")))
-            : "Quoted";
-        }
+        if (totalEl) totalEl.textContent = formatModalMoney(quoted.amount) + " due now";
+        var renewal = byId("admin-exp-renewal");
+        if (renewal) renewal.textContent = (seatRole === "overseer" ? "Overseer" : "Contributor") +
+          " at renewal · " + renewalPrice(quoted) + " per seat, before applicable tax.";
         if (submitBtn) {
           var isZero = Number.isSafeInteger(quoted.amount) && quoted.amount === 0;
           submitBtn.textContent = expState.mode === "add_user"
@@ -6061,7 +6121,7 @@
         lastTransitionState = quoteTransition;
         if (totalEl) totalEl.textContent = "Unavailable";
         if (errCode === "overseer_price_not_configured") {
-          setExpStatus("Overseer seats are not yet enabled for checkout on this deployment. Select Contributor ($50/mo) or contact support.", true);
+          setExpStatus("Overseer purchases are currently unavailable. No payment was taken.", true);
         } else {
           setExpStatus(
             quoteTransition.kind !== "action_failed"
@@ -6086,11 +6146,17 @@
       var submitBtn = byId("admin-exp-submit-btn");
       var seatRole = (roleSel && roleSel.value === "overseer") ? "overseer" : "contributor";
       expState.seatRole = seatRole;
+      var title = byId("admin-exp-title");
+      if (title) title.textContent = seatRole === "overseer" ? "Add Overseer" : "Add Contributor";
       if (roleHint) {
         roleHint.textContent = seatRole === "overseer"
-          ? "Overseers ($20/mo) get read-only Darkmatter observatory access only. Overseer seats contribute 0 to pooled organization usage allowances."
-          : "Contributors ($50/mo) get full CLI, agent execution, Darkmatter access, and pooled organization usage allowances.";
+          ? "Explore architecture, trace history and investigate governance in Darkmatter. No agent execution or repository changes."
+          : "Explore Darkmatter, collaborate on changes and run agents with Decapod Cloud. Each seat adds shared capacity.";
       }
+      // A response for the previous role or handle list cannot enable payment.
+      expState.quoteGen++;
+      expState.quoteBusy = false;
+      setExpStatus("", false);
       var parsed = parseGitHubUsernames(input ? input.value : "");
       expState.handles = parsed.handles;
       expState.quote = null;
@@ -6315,7 +6381,7 @@
       }
     }
 
-    function openAddUserModal(projectId) {
+    function openAddUserModal(projectId, seatRole) {
       if (!activeOrg || contributorOnlyMode) return;
       var targetId = projectId || selectedRepoProjectId || (orgProjects[0] && orgProjects[0].project_id);
       if (!targetId) {
@@ -6330,13 +6396,13 @@
 
       var modal = byId("admin-expansion-modal");
       var eyebrow = byId("admin-exp-eyebrow");
-      var title = byId("admin-exp-title");
       var usersPane = byId("admin-exp-users-pane");
       var reposPane = byId("admin-exp-repos-pane");
       var usersSub = byId("admin-exp-users-sub");
-      if (eyebrow) eyebrow.textContent = "Add contributors";
-      if (title) title.textContent = "Add users to " + expState.repoLabel;
-      if (usersSub) usersSub.textContent = "Enter one or more GitHub usernames. Any additional seats needed are calculated right here.";
+      var role = byId("admin-exp-seat-role");
+      if (role) role.value = seatRole === "overseer" ? "overseer" : "contributor";
+      if (eyebrow) eyebrow.textContent = expState.repoLabel;
+      if (usersSub) usersSub.textContent = "One seat per person on this repository. We’ll use open seats first.";
       if (usersPane) usersPane.hidden = false;
       if (reposPane) reposPane.hidden = true;
       if (modal) modal.hidden = false;
@@ -6432,12 +6498,15 @@
         }, orgReqOpts(ctx));
         if (!isActiveContext(ctx)) return;
 
-        if (checkoutRes && checkoutRes.checkout_url) {
-          if (!flow.isAllowedCheckoutUrl(checkoutRes.checkout_url)) {
-            throw new Error("invalid_response");
-          }
+        if (checkoutRes && checkoutRes.checkout_url && !flow.isAllowedCheckoutUrl(checkoutRes.checkout_url)) {
+          throw new Error("invalid_response");
+        }
+        if (checkoutRes && checkoutRes.status !== "paid" && checkoutRes.continuation) {
           if (expState.mode === "add_user" && expState.handles.length) {
             storeSet("pending_user_approvals", {
+              continuation: checkoutRes.continuation,
+              orderId: expState.quote.order_id,
+              actor: ctx.actor,
               orgId: ctx.orgId,
               cloudOrgId: ctx.cloudOrgId,
               projectId: expState.projectId,
@@ -6452,11 +6521,19 @@
               savedAt: nowSec()
             });
           }
+        }
+        if (checkoutRes && checkoutRes.checkout_url) {
           navigateFn(checkoutRes.checkout_url);
           return;
         }
 
-        // Immediate settlement (no Stripe redirect required)
+        if (!checkoutRes || checkoutRes.status !== "paid") {
+          expState.reconcileRequired = true;
+          setExpStatus("Waiting for payment confirmation. Refresh to check access before adding anyone. No need to pay again.", false);
+          return;
+        }
+
+        // Only a settled order can be followed by an assignment.
         if (expState.mode === "add_user") {
           var usersToAdd = expState.handles.slice();
           var userProjId = expState.projectId;
@@ -6526,17 +6603,30 @@
     async function processPendingPostCheckoutActions(ctx) {
       if (!isActiveContext(ctx)) return;
       var pendingUsers = storeGet("pending_user_approvals", 4096);
-      if (pendingUsers && pendingUsers.cloudOrgId === ctx.cloudOrgId &&
-          Number.isSafeInteger(pendingUsers.savedAt) && (nowSec() - pendingUsers.savedAt) < 1800 &&
+      if (pendingUsers && pendingUsers.cloudOrgId === ctx.cloudOrgId && pendingUsers.actor === ctx.actor &&
+          pendingUsers.orderId && pendingUsers.continuation && Number.isSafeInteger(pendingUsers.savedAt) && (nowSec() - pendingUsers.savedAt) < 1800 &&
           Array.isArray(pendingUsers.handles) && pendingUsers.handles.length && pendingUsers.projectId) {
-        storeRemove("pending_user_approvals");
         try {
+          var receipt = await edgePost("billing-manage", {
+            action: "continuation", continuation: pendingUsers.continuation,
+            organization_id: ctx.orgId, project_id: pendingUsers.projectId
+          }, orgReqOpts(ctx));
+          if (!isActiveContext(ctx) || receipt.order_id !== pendingUsers.orderId ||
+              receipt.seat_role !== pendingUsers.seatRole || receipt.project_id !== pendingUsers.projectId) return;
+          if (receipt.order_state !== "paid") {
+            if (receipt.order_state === "closed") storeRemove("pending_user_approvals");
+            else setStatus("Waiting for payment confirmation. Refresh to check your seats.", false);
+            return;
+          }
+          storeRemove("pending_user_approvals");
           selectedRepoProjectId = pendingUsers.projectId;
           await approveHandlesBatch(ctx, pendingUsers.projectId, pendingUsers.handles, pendingUsers.seatRole);
           if (!isActiveContext(ctx)) return;
           await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
           setStatus("Added " + pendingUsers.handles.map(function (h) { return "@" + h; }).join(", ") + " to " + resolveProjectLabel(pendingUsers.projectId) + ".", false);
-        } catch (_) {}
+        } catch (_) {
+          if (isActiveContext(ctx)) setStatus("We couldn’t confirm these assignments. Check repository access before trying again.", true);
+        }
       }
       var pendingSelect = storeGet("pending_select_repo", 1024);
       if (pendingSelect && pendingSelect.cloudOrgId === ctx.cloudOrgId &&
@@ -6796,6 +6886,12 @@
             signal: sessionAbortController ? sessionAbortController.signal : null
           });
         }
+        if (!res || res.status !== "paid") {
+          if (res && res.continuation) return await pollOnboardingContinuation(res.continuation);
+          setOnboardingStatus("Waiting for payment confirmation. Refresh to check access before trying again.", false);
+          onboardingState.quote = null;
+          return;
+        }
         showOnboardingReady("Activated " + onboardingState.verifiedRepos.map(function (r) { return r.slug; }).join(", ") + ".");
       } catch (err) {
         if (err && err.name === "AbortError") return;
@@ -6829,13 +6925,19 @@
           navigateFn(res.checkout_url);
           return;
         }
+        if (!res || res.status !== "paid") {
+          if (res && res.continuation) return await pollOnboardingContinuation(res.continuation);
+          setOnboardingStatus("Waiting for payment confirmation. Refresh to check access before trying again.", false);
+          onboardingState.quote = null;
+          return;
+        }
         showOnboardingReady("Activated " + onboardingState.verifiedRepos.map(function (r) { return r.slug; }).join(", ") + ".");
       } catch (err) {
         if (err && err.name === "AbortError") return;
         setOnboardingStatus("Could not complete checkout right now. Please try again.", true);
       } finally {
         onboardingState.busy = false;
-        if (btn) btn.disabled = false;
+        if (btn) btn.disabled = !onboardingState.quote;
       }
     }
 
@@ -8587,6 +8689,8 @@
 
       var openAddUserBtn = byId("admin-open-add-user-btn");
       if (openAddUserBtn) openAddUserBtn.onclick = function () { openAddUserModal(selectedRepoProjectId); };
+      var openOverseerBtn = byId("admin-open-add-overseer-btn");
+      if (openOverseerBtn) openOverseerBtn.onclick = function () { openAddUserModal(selectedRepoProjectId, "overseer"); };
       var repoAddCapBtn = byId("admin-repo-add-capacity-btn");
       if (repoAddCapBtn) repoAddCapBtn.onclick = function () { openAddUserModal(selectedRepoProjectId); };
       var openAddRepoBtn = byId("admin-open-add-repo-btn");

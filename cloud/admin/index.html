@@ -7,21 +7,21 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261212-darkmatter-account">
+<meta name="decapod-asset-release" content="20261212-darkmatter-seats">
 <meta name="darkmatter-shared-source" content="189f781ac7700fffb5e61cac3027ca89e656cd37">
 <meta name="description" content="Explore a sample repository in Darkmatter, connect your own with GitHub, or install the spatial workspace on Apple Silicon.">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261212-darkmatter-account">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/superstructure.css?v=20261212-darkmatter-account">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace.css?v=20261212-darkmatter-account">
-<link rel="stylesheet" href="/admin/admin.css?v=20261212-darkmatter-account&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261212-darkmatter-account">
-<script src="/cloud-flow.js?v=20261212-darkmatter-account" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261212-darkmatter-account" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261212-darkmatter-account" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261212-darkmatter-account"></script>
-<script src="/admin/admin.js?v=20261212-darkmatter-account&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261212-darkmatter-seats">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/superstructure.css?v=20261212-darkmatter-seats">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/189f781ac7700fffb5e61cac3027ca89e656cd37/workspace.css?v=20261212-darkmatter-seats">
+<link rel="stylesheet" href="/admin/admin.css?v=20261212-darkmatter-seats&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261212-darkmatter-seats">
+<script src="/cloud-flow.js?v=20261212-darkmatter-seats" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261212-darkmatter-seats" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261212-darkmatter-seats" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261212-darkmatter-seats"></script>
+<script src="/admin/admin.js?v=20261212-darkmatter-seats&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark">
@@ -379,7 +379,8 @@
                         </div>
                       </div>
                       <div class="repo-detail-header-actions">
-                        <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-open-add-user-btn">+ Add user</button>
+                        <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-open-add-user-btn">Add Contributor</button>
+                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-open-add-overseer-btn">Add Overseer</button>
                       </div>
                     </div>
 
@@ -404,7 +405,7 @@
                         <h3 class="billing-subhead">Seats needed</h3>
                         <p class="ds-hint" style="margin:0">Add a contributor seat to this repository to enable Darkmatter agent initialization.</p>
                       </div>
-                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-repo-add-capacity-btn">+ Add user</button>
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-repo-add-capacity-btn">Add Contributor</button>
                     </section>
 
                     <section class="repo-detail-section" id="admin-repo-contributors-section">
@@ -415,8 +416,8 @@
                         </div>
                       </div>
 
-                      <ul id="admin-repo-assigned-list" class="admin-list repo-assigned-list" aria-label="Assigned repository contributors"></ul>
-                      <ul id="admin-contributor-list" class="admin-list" aria-label="GitHub contributor approvals"></ul>
+                      <ul id="admin-repo-assigned-list" class="admin-list repo-assigned-list" aria-label="Assigned repository seats"></ul>
+                      <ul id="admin-contributor-list" class="admin-list" aria-label="GitHub seat approvals"></ul>
                       <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-more-contributors" hidden>Load more approvals</button>
 
                       <div class="repo-contributor-bar">
@@ -506,7 +507,7 @@
                   </div>
                   <div class="admin-actions" style="margin-top:0">
                     <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-billing-add-repo-btn">+ Add repository</button>
-                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-billing-portal-btn">Manage billing portal ↗</button>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-billing-portal-btn">Manage Subscription ↗</button>
                   </div>
                 </div>
 
@@ -690,7 +691,7 @@
                         <label for="admin-assign-seat-role">Seat role</label>
                         <select id="admin-assign-seat-role" class="ds-select">
                           <option value="contributor">Contributor ($50/mo)</option>
-                          <option value="overseer">Overseer ($20/mo · Read-only)</option>
+                          <option value="overseer">Overseer · Explore and investigate</option>
                         </select>
                       </div>
                     </div>
@@ -823,8 +824,8 @@
       <div class="ds-modal-card exp-modal-card">
         <div class="exp-modal-head">
           <div>
-            <p class="ds-eyebrow" id="admin-exp-eyebrow">Add contributors</p>
-            <h3 class="ds-section-title" id="admin-exp-title">Add users</h3>
+            <p class="ds-eyebrow" id="admin-exp-eyebrow">Repository access</p>
+            <h3 class="ds-section-title" id="admin-exp-title">Add Contributor</h3>
           </div>
           <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-exp-close-btn" aria-label="Close">✕</button>
         </div>
@@ -834,8 +835,8 @@
           <div class="ds-field" style="margin-bottom:10px">
             <label for="admin-exp-seat-role">Seat role</label>
             <select id="admin-exp-seat-role" class="ds-select">
-              <option value="contributor">Contributor ($50/mo) · Full CLI, agent execution &amp; Darkmatter</option>
-              <option value="overseer">Overseer ($20/mo) · Read-only Darkmatter observatory</option>
+              <option value="contributor">Contributor · $50/mo or $552/year</option>
+              <option value="overseer">Overseer · $20/mo or $220.80/year</option>
             </select>
           </div>
           <p class="ds-hint exp-role-hint" id="admin-exp-role-hint" style="margin:0 0 10px">Contributors include pooled organization storage, transfer, and write allowances.</p>
@@ -859,11 +860,12 @@
           <ul class="admin-list exp-verified-list" id="admin-exp-verified-list" style="margin-top:12px" hidden></ul>
         </div>
 
-        <div class="exp-quote-box" id="admin-exp-quote-box" hidden>
+        <div class="exp-quote-box" id="admin-exp-quote-box" aria-live="polite" hidden>
           <div class="exp-quote-row">
             <span id="admin-exp-quote-delta" class="exp-quote-delta">Calculating seats…</span>
             <strong id="admin-exp-quote-total" class="exp-quote-total ds-tabular">…</strong>
           </div>
+          <p class="ds-hint ds-tabular" id="admin-exp-renewal"></p>
           <p class="ds-hint ds-tabular" id="admin-exp-quote-capacity" style="margin:4px 0 0"></p>
           <div class="ds-field" id="admin-exp-cadence-wrap" hidden style="margin-top:10px">
             <label for="admin-exp-cadence">Billing cycle</label>
@@ -884,7 +886,7 @@
     </div>
 
     <!-- Confirmation Modal -->
-    <div class="ds-modal-backdrop" id="admin-confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title">
+    <div class="ds-modal-backdrop" id="admin-confirm-modal" hidden role="dialog" aria-describedby="admin-confirm-message" aria-modal="true" aria-labelledby="admin-confirm-title">
       <div class="ds-modal-card">
         <h3 id="admin-confirm-title">Confirm action</h3>
         <p class="ds-copy" id="admin-confirm-message" style="margin-top:6px"></p>

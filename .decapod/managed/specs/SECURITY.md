@@ -1,5 +1,7 @@
 # Security
 
+Generated seat and checkout controls are presentation. Repository access, execution authority, signed payment settlement and revocation are enforced by the hosted service.
+
 In the signed-out exploration, hover or keyboard focus reveals the film control without a provider request. The iframe receives the site origin as referrer and is removed on dismiss or sign-in. Protected contexts do not display the film control.
 
 ## Public film embed
@@ -194,7 +196,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5af230ab8ff17c51d58aed9ac6b6267d7cc900aeba6f03147fb334d102fa030e`
+- Repository signal fingerprint: `a6fa2da9db45b8a77cb9849b7838e4b232070854866427150d7bb1744bcc6ca8`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (30 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
