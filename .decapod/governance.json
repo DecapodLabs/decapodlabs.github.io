@@ -80,6 +80,11 @@
       "id": "latest-homepage",
       "summary": "Merge accepted v5 forms and preserve the independent homepage film",
       "input_digest": "sha256:48eec739362e48f5e177674f9456bd7fbdc2eb02648caeea1e9d2f858059121e"
+    },
+    {
+      "id": "accepted-v5-site",
+      "summary": "Bind current publication review to the accepted public forms revision and final film diff",
+      "input_digest": "sha256:b37cff0b37cc98d0b7c0e2cb29f31182eb22b9baa703ada24b244db8d949d602"
     }
   ],
   "intents": {
@@ -123,33 +128,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The new film reuses the static asset and homepage player architecture. No backend or Cloud module changed.",
-          "reviewed_code_fingerprint": "111500a0a959cd7d775fb0d64d838d09466a856a874b5a0957e52f5d1990a60a",
-          "reviewed_diff_fingerprint": "d84dcdbd466a23452099c9216f6ebe50e7de93f4f6aa12ad7f3cf70aee687f4d",
+          "reason": "The accepted public v5 forms stay in the same portal and the new film reuses the static asset and homepage player architecture.",
+          "reviewed_code_fingerprint": "89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d",
+          "reviewed_diff_fingerprint": "1a843ec8f31680e5c3bc513ada6f16c236bbf02700e88464802f0e87508ce2ea",
           "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The merged v5 forms interface retains the interactive sample and recorded geometry alongside the independent Twelve Frames homepage player.",
+          "reason": "The merged v5 portal and its 45-file projection stay independent of index.html#darkmatter-film. The shared player retains previous anchors, captions and controls.",
           "reviewed_code_fingerprint": "89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d",
-          "reviewed_diff_fingerprint": "6afd933260fa3c7ecf94330d0bacc774ee25ea03ab47ac8b03a8656b843afeae",
+          "reviewed_diff_fingerprint": "1a843ec8f31680e5c3bc513ada6f16c236bbf02700e88464802f0e87508ce2ea",
           "spec_material_hash": "4176de004c666e546522b3d2c88da24790985ef2461148dceae830b166cac2ea"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The existing main and root Pages release process still applies. The separate engine build is in media/twelve/README.md.",
-          "reviewed_code_fingerprint": "111500a0a959cd7d775fb0d64d838d09466a856a874b5a0957e52f5d1990a60a",
-          "reviewed_diff_fingerprint": "d84dcdbd466a23452099c9216f6ebe50e7de93f4f6aa12ad7f3cf70aee687f4d",
+          "reason": "The existing main and root Pages release process still applies to merged v5 forms and the film. Engine build details are in media/twelve/README.md.",
+          "reviewed_code_fingerprint": "89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d",
+          "reviewed_diff_fingerprint": "1a843ec8f31680e5c3bc513ada6f16c236bbf02700e88464802f0e87508ce2ea",
           "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The diff crop excludes the author email. Only reviewed media and allowlisted evidence fields are staged. Existing private-input restrictions apply.",
-          "reviewed_code_fingerprint": "111500a0a959cd7d775fb0d64d838d09466a856a874b5a0957e52f5d1990a60a",
-          "reviewed_diff_fingerprint": "d84dcdbd466a23452099c9216f6ebe50e7de93f4f6aa12ad7f3cf70aee687f4d",
+          "reason": "The merged sample stays source-free. The film diff crop excludes the author email. Only reviewed media and allowlisted evidence fields are staged.",
+          "reviewed_code_fingerprint": "89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d",
+          "reviewed_diff_fingerprint": "1a843ec8f31680e5c3bc513ada6f16c236bbf02700e88464802f0e87508ce2ea",
           "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
         }
       ],
@@ -161,7 +166,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797069564Z"
+      "updated_at": "1797069615Z"
     },
     "trajectory": {
       "active_boundaries": [
