@@ -45,6 +45,11 @@
       "id": "baseline",
       "summary": "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000",
       "input_digest": "sha256:c6c3f8d4738eab82159e293aac130d251f65af3f2e348004e50c7648810ad0e6"
+    },
+    {
+      "id": "shift",
+      "summary": "Move the shared cue twelve frames to 192. PCM attack at 153600 and unchanged cut list verified",
+      "input_digest": "sha256:b591a0a1bd0cfa1784ec5a8356ea3d17f138e894019228edd4c34b91bd105ad0"
     }
   ],
   "intents": {
@@ -90,7 +95,7 @@
         "Current claimed task and isolated work branch",
         "Local until verified v5 release"
       ],
-      "artifact_hash": "sha256:a1143eb0397403720df5d04b4b40d8649f6408db61ac1525c84c19311675ef34",
+      "artifact_hash": "sha256:1ba5d2f464bbc6de83c44f973ce951e6b5cbb55ec7fef0a7ea13fd8e9b46bfa3",
       "checks": [
         {
           "name": "baseline",
@@ -98,6 +103,10 @@
         },
         {
           "name": "desktop-version",
+          "status": "passed"
+        },
+        {
+          "name": "shift",
           "status": "passed"
         }
       ],
@@ -136,10 +145,17 @@
             "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9MQXJ5VMS7355DRGXSGXT9Y": {
@@ -206,6 +222,27 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "production",
+                "command": "node studio/build.mjs",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "media/twelve/engine/timing/cue.mjs",
+                  "Move the shared cue twelve frames to 192. PCM attack at 153600 and unchanged cut list verified"
+                ],
+                "proof_refs": [
+                  "shift"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -218,6 +255,7 @@
       "destination": "pull request",
       "evidence": [
         "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000",
+        "Move the shared cue twelve frames to 192. PCM attack at 153600 and unchanged cut list verified",
         "e378f0a6 reports 5.0.0 darwin arm64"
       ],
       "inspected_files": [
