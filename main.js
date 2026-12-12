@@ -16,11 +16,18 @@
   window.addEventListener("hashchange", syncCurrentSection);
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const darkmatterFilm = document.getElementById("darkmatterVideo");
+  if (darkmatterFilm && window.matchMedia("(min-width: 761px)").matches) {
+    darkmatterFilm.poster = "assets/darkmatter-v5.0.0.webp";
+  }
   const homepageVideos = document.querySelectorAll(".homepage-film-player video");
   for (const video of homepageVideos) {
     const playButton = video.parentElement.querySelector(".homepage-film-play");
     playButton.hidden = false;
     playButton.addEventListener("click", async () => {
+      if (video === darkmatterFilm) {
+        video.scrollIntoView({block: "center", behavior: reducedMotion ? "instant" : "smooth"});
+      }
       video.muted = false;
       try {
         await video.play();
@@ -42,12 +49,16 @@
     });
   }
 
-  const studioFilm = document.getElementById("twoAgentsVideo");
-  if (studioFilm && typeof IntersectionObserver === "function") {
-    const filmVisibility = new IntersectionObserver(([entry]) => {
-      document.body.classList.toggle("is-viewing-premiere", entry.intersectionRatio >= 0.14);
+  if (typeof IntersectionObserver === "function") {
+    const visible = new Set();
+    const filmVisibility = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= 0.14) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      document.body.classList.toggle("is-viewing-premiere", visible.size > 0);
     }, { threshold: 0.14 });
-    filmVisibility.observe(studioFilm);
+    document.querySelectorAll(".film-premiere video").forEach(video => filmVisibility.observe(video));
   }
 
   const installMeta = Object.freeze({

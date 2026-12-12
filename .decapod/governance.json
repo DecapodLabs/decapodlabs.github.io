@@ -50,6 +50,11 @@
       "id": "shift",
       "summary": "Move the shared cue twelve frames to 192. PCM attack at 153600 and unchanged cut list verified",
       "input_digest": "sha256:b591a0a1bd0cfa1784ec5a8356ea3d17f138e894019228edd4c34b91bd105ad0"
+    },
+    {
+      "id": "twelve-delivery",
+      "summary": "Stage Twelve Frames and its v5 prerelease evidence, first homepage player and accessible media. Keep publication gated on the verified rollout.",
+      "input_digest": "sha256:249baf2b7cc00662f42337fff5734e576909f0c6cddd6158bae117b15c6a563d"
     }
   ],
   "intents": {
@@ -95,10 +100,26 @@
         "Current claimed task and isolated work branch",
         "Local until verified v5 release"
       ],
-      "artifact_hash": "sha256:1ba5d2f464bbc6de83c44f973ce951e6b5cbb55ec7fef0a7ea13fd8e9b46bfa3",
+      "artifact_hash": "sha256:9d48a8a206c8997a419f8eda9fb4cc262d52b8a4e69d64ff0c0e7286ead8ad91",
       "checks": [
         {
+          "name": "av-sync",
+          "status": "passed"
+        },
+        {
           "name": "baseline",
+          "status": "passed"
+        },
+        {
+          "name": "browser",
+          "status": "passed"
+        },
+        {
+          "name": "controlled-render",
+          "status": "passed"
+        },
+        {
+          "name": "decoded-audio",
           "status": "passed"
         },
         {
@@ -106,11 +127,15 @@
           "status": "passed"
         },
         {
+          "name": "listening",
+          "status": "unavailable"
+        },
+        {
           "name": "shift",
           "status": "passed"
         }
       ],
-      "current_phase": "production",
+      "current_phase": "staging",
       "custody": {
         "events": [
           {
@@ -152,10 +177,24 @@
             "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01M9MQXJ5VMS7355DRGXSGXT9Y",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9MQXJ5VMS7355DRGXSGXT9Y": {
@@ -243,6 +282,54 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "staging",
+                "command": "python media/twelve/check.py",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "media/twelve/edit.py",
+                  "assets/darkmatter-v5.0.0.mp4",
+                  "index.html",
+                  "main.js",
+                  "styles.css",
+                  "Desktop 5.0.0 prerelease observed the timing imports. Decoded frame onsets 192, 2220, 2352 coincide with PCM attacks. -13.9 LUFS and -2.5 dBTP. Chrome full playback counted 2880 frames. Physical speaker audition unavailable."
+                ],
+                "proof_refs": [
+                  "controlled-render",
+                  "av-sync",
+                  "decoded-audio",
+                  "browser",
+                  "listening"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
+              },
+              {
+                "action": "staging",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "Final H.264/AAC playback at 1440 and 390 CSS pixels passed. Full 2880 frame playthrough, keyboard, touch, English timed cues, seek, no competing audio. Native release publication pending."
+                ],
+                "proof_refs": [
+                  "browser"
+                ],
+                "scope": [
+                  "assets",
+                  "index.html",
+                  "main.js",
+                  "media/twelve",
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -250,11 +337,15 @@
       },
       "declared_commands": [
         "darkmatter --version",
-        "node studio/build.mjs"
+        "node studio/build.mjs",
+        "python media/twelve/check.py",
+        "python media/twelve/player_test.py"
       ],
       "destination": "pull request",
       "evidence": [
         "Build Twelve Frames with bevel and glass strike at frame 180 sample 144000",
+        "Desktop 5.0.0 prerelease observed the timing imports. Decoded frame onsets 192, 2220, 2352 coincide with PCM attacks. -13.9 LUFS and -2.5 dBTP. Chrome full playback counted 2880 frames. Physical speaker audition unavailable.",
+        "Final H.264/AAC playback at 1440 and 390 CSS pixels passed. Full 2880 frame playthrough, keyboard, touch, English timed cues, seek, no competing audio. Native release publication pending.",
         "Move the shared cue twelve frames to 192. PCM attack at 153600 and unchanged cut list verified",
         "e378f0a6 reports 5.0.0 darwin arm64"
       ],
@@ -264,7 +355,12 @@
       ],
       "intent_id": "intent:change_01M9MQXHZ7M9VFRRA7F63SSNY4",
       "modified_files": [
-        "media/twelve/engine/timing/cue.mjs"
+        "assets/darkmatter-v5.0.0.mp4",
+        "index.html",
+        "main.js",
+        "media/twelve/edit.py",
+        "media/twelve/engine/timing/cue.mjs",
+        "styles.css"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

@@ -25,12 +25,12 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261210-native-assurance-187">
+<link rel="stylesheet" href="styles.css?v=20261212-darkmatter-film">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
 </script>
-<script src="main.js?v=20261130-shared-film-player" defer></script>
+<script src="main.js?v=20261212-darkmatter-film" defer></script>
 <title>Decapod: Metacognition &amp; Governance Kernel for AI Coding Agents | Decapod Labs</title>
 <script type="application/ld+json">
 {
@@ -89,6 +89,17 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       "publisher": {
         "@id": "https://decapodlabs.ai/#organization"
       }
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://decapodlabs.ai/#darkmatter-film",
+      "name": "Darkmatter v5.0.0 | Twelve Frames",
+      "description": "An engineer traces a twelve-frame change through the camera and score of this film. Recorded Darkmatter views meet a cinematic vision of a room-scale workspace.",
+      "thumbnailUrl": "https://decapodlabs.ai/assets/darkmatter-v5.0.0.webp",
+      "contentUrl": "https://decapodlabs.ai/assets/darkmatter-v5.0.0.mp4",
+      "uploadDate": "2026-12-12",
+      "duration": "PT48S",
+      "publisher": {"@id": "https://decapodlabs.ai/#organization"}
     },
     {
       "@type": "VideoObject",
@@ -185,7 +196,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
           <a href="https://decapodlabs.ai/decapod/quickstart.html">Quickstart →</a>
           <a href="https://decapodlabs.ai/darkmatter/">Team Cloud →</a>
           <a href="/products.html">Explore Products →</a>
-          <a class="hero-film-link" href="#two-agents-film">Watch the two-agent film →</a>
+          <a class="hero-film-link" href="#darkmatter-film">Watch Darkmatter →</a>
           <a id="installSource" href="https://crates.io/crates/decapod" target="_blank" rel="noopener noreferrer">Crates.io ↗</a>
         </div>
       </div>
@@ -197,6 +208,33 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <div class="hero-halo halo-b"></div>
       <div class="crab-art"><img src="assets/mascot-github-avatar.png" width="700" height="700" alt=""></div>
     </div>
+  </div>
+</section>
+
+<section class="film-premiere" id="darkmatter-film" aria-labelledby="darkmatterHeading">
+  <div class="film-premiere-inner">
+    <div class="film-premiere-heading">
+      <h2 id="darkmatterHeading">Darkmatter <span>v5.0.0</span></h2>
+      <p id="darkmatterDescription">One cue moved twelve frames. Follow it through the code behind this film.</p>
+    </div>
+    <div class="homepage-film-player film-premiere-frame">
+      <video id="darkmatterVideo" controls playsinline preload="none" width="1920" height="1080"
+          poster="assets/darkmatter-v5.0.0-mobile.webp" aria-label="Twelve Frames, a Darkmatter film"
+          aria-describedby="darkmatterDescription darkmatterVision">
+        <source src="assets/darkmatter-v5.0.0.mp4" type="video/mp4">
+        <track kind="captions" src="assets/darkmatter-v5.0.0.vtt" srclang="en" label="English">
+        <p><a href="assets/darkmatter-v5.0.0.mp4">Download Twelve Frames</a>.</p>
+      </video>
+      <button type="button" class="homepage-film-play" aria-label="Play Darkmatter with sound" hidden>
+        <span aria-hidden="true"></span>Play with sound
+      </button>
+    </div>
+    <p class="film-premiere-meta" id="darkmatterVision">
+      Recorded in Darkmatter v5.0.0 prerelease. The room-scale scenes imagine a future workspace.
+      <a href="https://decapodlabs.ai/darkmatter/">Open the interactive mesh ↗</a> ·
+      <a href="assets/darkmatter-v5.0.0.vtt">Descriptive captions</a> ·
+      <a href="assets/darkmatter-v5.0.0-evidence.json">Run evidence</a>
+    </p>
   </div>
 </section>
 
