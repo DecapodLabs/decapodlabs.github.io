@@ -2379,6 +2379,211 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   display: none;
 }
 
+/* The public workspace stays interactive above the account and install controls. */
+.dm-landing {
+  --dm-access-height: min(46dvh, 6rem);
+}
+
+.dm-landing:has(#dm-local-install-popover:not([hidden])) {
+  --dm-access-height: min(46dvh, 16rem);
+}
+
+.dm-landing:has(.dm-access-shelf:not([hidden])) .dm-stage-host {
+  bottom: calc(var(--dm-access-height) + env(safe-area-inset-bottom));
+  contain: layout;
+}
+
+.dm-landing:has(.dm-access-shelf:not([hidden])) .workspace-app .capability-banner {
+  bottom: 4.25rem;
+}
+
+.dm-access-shelf {
+  --dm-access-surface: #0d1423;
+  --dm-access-ink: #e8eff9;
+  --dm-access-muted: #a8b8ce;
+  --dm-access-border: #304059;
+  --dm-access-accent: #45d3c5;
+  --dm-access-on-accent: #071b24;
+  position: fixed;
+  z-index: 35;
+  inset: auto 0 0;
+  height: calc(var(--dm-access-height) + env(safe-area-inset-bottom));
+  overflow: auto;
+  padding: 0 max(1rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(1rem, env(safe-area-inset-left));
+  border-top: 1px solid var(--dm-access-border);
+  background: var(--dm-access-surface);
+  color: var(--dm-access-ink);
+  pointer-events: auto;
+}
+
+.dm-landing:has(.workspace-app[data-theme="light"]) .dm-access-shelf,
+.dm-landing[data-theme="light"]:not(:has(.workspace-app)) .dm-access-shelf {
+  --dm-access-surface: #faf8f3;
+  --dm-access-ink: #141b29;
+  --dm-access-muted: #526077;
+  --dm-access-border: #c8c6bf;
+  --dm-access-accent: #0e6767;
+  --dm-access-on-accent: #fff;
+}
+
+.dm-access-shelf[hidden],
+.dm-access-shelf [hidden],
+.dm-access-note:empty,
+.dm-access-install:has([hidden]) {
+  display: none;
+}
+
+.dm-access-panel {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem clamp(0.75rem, 2.5vw, 2.25rem);
+  width: min(100%, 86rem);
+  min-height: calc(var(--dm-access-height) - 1px);
+  margin-inline: auto;
+  padding-block: 0.65rem;
+}
+
+.dm-access-intro h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+
+.dm-access-intro p,
+.dm-access-note {
+  margin: 0.25rem 0 0;
+  color: var(--dm-access-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.dm-access-actions,
+.dm-access-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.7rem;
+}
+
+.dm-access-shelf :is(button, a) {
+  min-height: 44px;
+  border-radius: 6px;
+}
+
+.dm-access-shelf :is(button, a):focus-visible {
+  outline: 2px solid var(--dm-access-accent);
+  outline-offset: 2px;
+}
+
+.dm-access-primary {
+  padding-inline: 0.9rem;
+  background: var(--dm-access-accent);
+  color: var(--dm-access-on-accent);
+}
+
+.dm-access-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dm-access-accent) 88%, var(--dm-access-on-accent));
+}
+
+.dm-access-secondary {
+  border-color: var(--dm-access-border);
+  color: var(--dm-access-ink);
+}
+
+.dm-access-links :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.3rem;
+  color: var(--dm-access-muted);
+  font-size: 0.83rem;
+  text-underline-offset: 0.24em;
+}
+
+.dm-access-links :is(a, button):hover {
+  color: var(--dm-access-ink);
+}
+
+.dm-access-note,
+.dm-access-install {
+  grid-column: 1 / -1;
+}
+
+.dm-access-install .dm-local-install-popover {
+  width: min(100%, 36rem);
+  margin: 0 0 0.3rem;
+  border-color: var(--dm-access-border);
+  background: var(--dm-access-surface);
+  color: var(--dm-access-ink);
+}
+
+.dm-access-install .admin-agent-prompt-bar {
+  background: color-mix(in srgb, var(--dm-access-surface) 92%, var(--dm-access-ink));
+  border-color: var(--dm-access-border);
+}
+
+.dm-access-install :is(.admin-agent-prompt-bar, .admin-agent-prompt-code, .admin-agent-prompt-label) {
+  color: inherit;
+}
+
+@media (max-width: 48rem) {
+  .dm-landing {
+    --dm-access-height: min(46dvh, 9.25rem);
+  }
+
+  .dm-access-panel {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .dm-access-links {
+    grid-column: 1 / -1;
+  }
+
+  .dm-landing .workspace-app .pill-top-left {
+    inset-inline: 0.75rem;
+    max-width: none;
+    width: fit-content;
+    max-inline-size: calc(100% - 1.5rem);
+  }
+
+  .dm-landing .workspace-app .pill-top-right {
+    inset: 3.5rem auto auto 0.75rem;
+  }
+
+  .dm-landing .workspace-app .crumb-btn,
+  .dm-landing .workspace-app .crumb-primary {
+    min-width: 0;
+  }
+
+  .dm-landing .workspace-app .crumb-primary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dm-landing .workspace-app .crumb-rev {
+    display: none;
+  }
+
+  .dm-landing .workspace-app .pill-bottom-center {
+    max-inline-size: calc(100% - 1.5rem);
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 33rem) {
+  .dm-landing {
+    --dm-access-height: min(46dvh, 11rem);
+  }
+
+  .dm-access-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}
+
 .dm-glass-card {
   width: 100%;
   max-width: 420px;
