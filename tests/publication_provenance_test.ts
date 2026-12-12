@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261212-darkmatter-v500-forms', 'manifest asset_release');
+  assert(manifest.asset_release === '20261212-darkmatter-v500-ratelimit', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -38,6 +38,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'cloud/admin/index.html',
     'admin/index.html',
     'darkmatter/index.html',
+    'darkmatter/preview/ratelimit-v0.3.1.json',
     'admin/admin.css',
     'admin/admin.js',
     'admin/darkmatter-ui.css',
@@ -67,7 +68,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'metrics/metrics.js',
     '404.html',
   ];
-  assert(Object.keys(manifest.files).length === expectedPaths.length, 'exact public bundle inventory (45 files)');
+  assert(Object.keys(manifest.files).length === expectedPaths.length, 'exact public bundle inventory (46 files)');
   for (const rel of expectedPaths) {
     const expectedHash = manifest.files[rel];
     assert(typeof expectedHash === 'string' && /^[a-f0-9]{64}$/.test(expectedHash), `valid sha256 entry for ${rel}`);

@@ -1785,6 +1785,125 @@ export function createCloudSourceFreeAdapter(options = {}) {
   });
 }
 
+const RATELIMIT_PREVIEW = Object.freeze({
+  marker: 'ratelimit-v0.3.1',
+  repository: 'uber-go/ratelimit',
+  tag: 'v0.3.1',
+  commit: '61eed72d6bdef7c5f51be1c7ae7c824750f53efe',
+  tree: '3c7110a11bb58aecd7f8e103075269b406b0e8be',
+  artifactSha256: '9d5408b24689c59d418e9b7ede815ad042dc12eb3931fa82dcca3b0e96bb628a',
+  files: Object.freeze([
+    'ratelimit.go', 'limiter_atomic.go', 'limiter_atomic_int64.go', 'limiter_mutexbased.go',
+    'ratelimit_test.go', 'ratelimit_bench_test.go', 'example_test.go',
+  ]),
+});
+
+function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuffix) {
+  const { marker, repository, tag, commit, tree, artifactSha256, files } = RATELIMIT_PREVIEW;
+  const label = `${repository} ${tag} (Public Preview)`;
+  const sourceURL = `https://github.com/${repository}/blob/${commit}/`;
+  const url = new URL(`../darkmatter/preview/${marker}.json${versionSuffix}`, import.meta.url);
+  const contentLimit = 128 * 1024;
+  const disclosure = 'Pinned MIT-licensed public Go source. File links reflect static symbol references; build variants may differ. History, custody, and execution are unavailable in this preview.';
+  const unavailable = () => ({ error: 'Only the pinned public ratelimit snapshot is available in this preview.' });
+  const isPinned = (rev) => !rev || rev === 'HEAD' || rev === commit || rev === commit.slice(0, 8);
+  const hasScope = ({ repoId, rev, pinnedHead, compare }) =>
+    (!repoId || repoId === 'default' || repoId === repository) && isPinned(rev) && isPinned(pinnedHead) && !compare;
+  let pendingCorpus;
+
+  function loadCorpus() {
+    if (!pendingCorpus) {
+      pendingCorpus = (async () => {
+        const response = await fetch(url, { credentials: 'omit', redirect: 'error' });
+        if (!response.ok || Number(response.headers.get('content-length')) > contentLimit) {
+          throw new Error('Public preview snapshot unavailable.');
+        }
+        const bytes = await response.arrayBuffer();
+        if (bytes.byteLength > contentLimit) throw new Error('Public preview snapshot exceeds the size limit.');
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        const digestHex = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+        if (digestHex !== artifactSha256) throw new Error('Public preview snapshot integrity check failed.');
+        const corpus = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+        if (corpus.repository !== repository || corpus.tag !== tag || corpus.commit !== commit || corpus.tree !== tree ||
+            !Array.isArray(corpus.mesh?.components) || !Array.isArray(corpus.mesh?.edges) ||
+            Object.keys(corpus.files || {}).length !== files.length ||
+            files.some((path) => typeof corpus.files[path]?.content !== 'string' || !Array.isArray(corpus.files[path].symbols))) {
+          throw new Error('Public preview snapshot identity mismatch.');
+        }
+        return corpus;
+      })().catch((error) => {
+        pendingCorpus = null;
+        throw error;
+      });
+    }
+    return pendingCorpus;
+  }
+
+  return Object.freeze({
+    id: 'public_ratelimit_preview',
+    surface: 'signed_out_preview',
+    sourceFree: false,
+    localExecutionAvailable: false,
+    getCapabilities: () => ({
+      surface: 'signed_out_preview',
+      label: 'Pinned public source preview',
+      shortLabel: 'Public Preview',
+      detail: disclosure,
+      sourceFree: false,
+      localExecutionAvailable: false,
+    }),
+    getHostMenuActions: () => Array.isArray(hostMenuActions) ? [...hostMenuActions] : [],
+    fetchHealth: async () => ({ status: 'ok', version: EXPECTED_SUPERSTRUCTURE_VERSION, mode: 'preview', disclosure }),
+    fetchRepositories: async () => ({
+      repositories: [{ id: repository, name: label, head_short: commit.slice(0, 8), freshness: 'pinned' }],
+    }),
+    async fetchCodebaseMesh(scope = {}) {
+      if (!hasScope(scope)) return unavailable();
+      const corpus = await loadCorpus();
+      return {
+        ...corpus.mesh,
+        schema_version: 'darkmatter.codebase_mesh.v1',
+        repository: label,
+        repo_scope: repository,
+        revision: { ...corpus.revision, sha: commit, short_sha: commit.slice(0, 8) },
+        coverage: { ...corpus.coverage, disclosure },
+      };
+    },
+    async fetchFileSource(scope = {}) {
+      if (!hasScope(scope) || !files.includes(scope.path)) return unavailable();
+      const file = (await loadCorpus()).files[scope.path];
+      const lines = file.content.replace(/\n$/, '').split('\n');
+      const requested = Number(scope.line);
+      const focus = Number.isSafeInteger(requested) ? Math.max(1, Math.min(lines.length, requested)) : 1;
+      const start = Math.max(1, focus - 110);
+      const end = Math.min(lines.length, focus + 109);
+      return {
+        schema_version: 'darkmatter.workspace.source.v1',
+        path: scope.path,
+        revision: commit,
+        url: sourceURL + scope.path,
+        content: lines.slice(start - 1, end).join('\n'),
+        start_line: start,
+        focus_line: focus,
+        total_lines: lines.length,
+        truncated: start > 1 || end < lines.length,
+      };
+    },
+    async fetchFileSymbols(scope = {}) {
+      if (!hasScope(scope) || !files.includes(scope.path)) return unavailable();
+      const file = (await loadCorpus()).files[scope.path];
+      return {
+        schema_version: 'darkmatter.workspace.symbols.v1',
+        path: scope.path,
+        revision: commit,
+        url: sourceURL + scope.path,
+        loc: file.loc,
+        symbols: file.symbols.slice(0, 32),
+      };
+    },
+  });
+}
+
 let cachedRuntimePromise = null;
 
 /**
@@ -1815,6 +1934,9 @@ export async function loadSharedSuperstructureBundle(options = {}) {
       throw new Error('superstructure_conformance_failed:missing_createPreviewAdapter');
     }
 
+    const usePublicPreview = !options.previewModule && typeof document !== 'undefined' &&
+      document.querySelector('meta[name="darkmatter-public-preview"]')?.content === RATELIMIT_PREVIEW.marker;
+
     const runtime = Object.freeze({
       SUPERSTRUCTURE_VERSION: String(controllerMod.SUPERSTRUCTURE_VERSION || EXPECTED_SUPERSTRUCTURE_VERSION),
       SUPERSTRUCTURE_ENGINE_CONTRACT: contract,
@@ -1822,7 +1944,9 @@ export async function loadSharedSuperstructureBundle(options = {}) {
       validateSuperstructureConformance: typeof controllerMod.validateSuperstructureConformance === 'function'
         ? controllerMod.validateSuperstructureConformance
         : undefined,
-      createPreviewAdapter: previewMod.createPreviewAdapter,
+      createPreviewAdapter: usePublicPreview
+        ? (previewOptions) => createPublicRatelimitPreview(previewOptions, versionSuffix)
+        : previewMod.createPreviewAdapter,
       createCloudSourceFreeAdapter,
       validateSuperstructureEngineContract,
       computeDataFingerprint,
