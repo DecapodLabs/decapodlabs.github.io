@@ -5,10 +5,13 @@
  * (darkmatter.superstructure.host.v1 / darkmatter.superstructure.webgl2.pbr.v1)
  * to Propodus source-free Cloud endpoints (/repo-snapshot, /repo-structural-projection)
  * and DarkmatterCloudParity without ever touching raw source or local execution.
+ * v5.0.0: also hosts the shared Spatial Workspace (workspace_*.js) with published
+ * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
-export const EXPECTED_SUPERSTRUCTURE_VERSION = '4.5.0';
+export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
+export const CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE = 'Source unavailable on Decapod Cloud: this source-free surface never stores or transmits file contents, commit patches, or symbol indexes. Open the repository in local Darkmatter Desktop to read source, diffs, and symbols.';
 export const EXPECTED_ENGINE_CONTRACT = Object.freeze({
   engine_id: 'darkmatter.superstructure.webgl2.pbr.v1',
   renderer_family: 'cook_torrance_ggx_pbr_superstructure',
@@ -1000,6 +1003,213 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return { clearedEpoch: requestEpoch, reason };
   }
 
+  // --- v5.0.0 Spatial Workspace host surface (source-free) ---
+  // Source, patches, and symbols are never transmitted by Cloud. These methods exist
+  // only to return an explicit, typed source-unavailable disclosure; they never fetch.
+  function sourceUnavailable(capability) {
+    return {
+      schema_version: 'darkmatter.workspace.capability_unavailable.v1',
+      error: 'source_unavailable',
+      capability_unavailable: true,
+      capability,
+      source_free: true,
+      surface: 'cloud_hosted',
+      local_desktop_required: true,
+      disclosure: CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE,
+    };
+  }
+
+  async function fetchFileSource() {
+    return sourceUnavailable('source');
+  }
+
+  async function fetchCommitDiff() {
+    return sourceUnavailable('diff');
+  }
+
+  async function fetchFileSymbols() {
+    return sourceUnavailable('symbols');
+  }
+
+  function publishedRevisions(mf) {
+    const revs = mf && Array.isArray(mf.revisions) ? mf.revisions : [];
+    const out = [];
+    const seen = new Set();
+    for (const r of revs) {
+      const sha = String((r && (r.sha || r.commit_sha)) || '').trim();
+      if (!sha || seen.has(sha)) continue;
+      seen.add(sha);
+      out.push({
+        sha,
+        short_sha: String((r && r.short_sha) || sha.slice(0, 7)),
+        timestamp: String((r && (r.timestamp || r.committed_at || r.generated_at)) || ''),
+        subject: String((r && r.subject) || 'Published structural projection'),
+      });
+    }
+    return out;
+  }
+
+  function cloudEpochId(idx, rev) {
+    return `epoch_cloud_${String(idx + 1).padStart(3, '0')}_${rev.short_sha}`;
+  }
+
+  function cloudEpochLabel(idx, rev) {
+    const day = rev.timestamp ? rev.timestamp.slice(0, 10) : 'undated';
+    return `E${String(idx + 1).padStart(2, '0')} · ${day}`;
+  }
+
+  const CLOUD_EPOCH_DISCLOSURE = 'Decapod Cloud epochs are the published source-free structural projections for this repository, not full commit-level Git history. Full-history epochs require local Darkmatter Desktop.';
+
+  async function fetchEpochIndex({ repoId, signal } = {}) {
+    const mf = await fetchManifold(repoId, { signal });
+    const repository = (mf && mf.repository) || String(repoId || '');
+    const revs = publishedRevisions(mf);
+    if (revs.length === 0) {
+      return {
+        schema_version: 'darkmatter.workspace.epochs.v1',
+        repository,
+        unavailable: true,
+        source_free: true,
+        head_sha: '',
+        head_short: '',
+        anchor_sha: '',
+        anchor_included: false,
+        total_governed_commits_exact: 0,
+        total_indexed_commits: 0,
+        coverage_ratio: 0,
+        epoch_count: 0,
+        epochs: [],
+        contributions: [],
+        file_details: {},
+        coverage: { source_free: true, basis: 'cloud_published_structural_projection', disclosure: 'No structural projection has been published for this repository yet. ' + CLOUD_EPOCH_DISCLOSURE },
+      };
+    }
+    const head = revs[revs.length - 1];
+    return {
+      schema_version: 'darkmatter.workspace.epochs.v1',
+      repository,
+      source_free: true,
+      head_sha: head.sha,
+      head_short: head.short_sha,
+      anchor_sha: revs[0].sha,
+      anchor_included: true,
+      total_governed_commits_exact: revs.length,
+      total_indexed_commits: revs.length,
+      coverage_ratio: 1,
+      epoch_count: revs.length,
+      epochs: revs.map((rev, idx) => ({
+        epoch_id: cloudEpochId(idx, rev),
+        index: idx,
+        label: cloudEpochLabel(idx, rev),
+        date_start: rev.timestamp,
+        date_end: rev.timestamp,
+        from_sha: rev.sha,
+        from_short: rev.short_sha,
+        to_sha: rev.sha,
+        to_short: rev.short_sha,
+        commit_count: 1,
+        checkpoint_count: 0,
+        pr_linked_count: 0,
+        unlinked_count: 0,
+        authors_count: 0,
+        files_touched_count: 0,
+        touches_specs: false,
+        touches_governance: false,
+        epistemic_class: 'cloud_published_structural_projection',
+        headline: rev.subject,
+        genesis_subject: rev.subject,
+        contains_anchor: idx === 0,
+        top_components: [],
+        component_ids: [],
+        source_clock_span: rev.timestamp ? `${rev.timestamp.slice(0, 10)} .. ${rev.timestamp.slice(0, 10)}` : '',
+        governance_clock_latest: rev.timestamp,
+      })),
+      contributions: [],
+      file_details: {},
+      coverage: { source_free: true, basis: 'cloud_published_structural_projection', disclosure: CLOUD_EPOCH_DISCLOSURE },
+    };
+  }
+
+  async function fetchEpochDetail({ repoId, epochId, signal } = {}) {
+    const headMf = await fetchManifold(repoId, { signal });
+    const revs = publishedRevisions(headMf);
+    const idx = revs.findIndex((rev, i) => cloudEpochId(i, rev) === epochId);
+    if (idx < 0) return { error: 'epoch_not_found', epoch_id: String(epochId || ''), source_free: true };
+    const rev = revs[idx];
+    const prevRev = idx > 0 ? revs[idx - 1] : null;
+    const [headMesh, atMesh, prevMesh] = await Promise.all([
+      fetchCodebaseMesh({ repoId, signal }),
+      fetchCodebaseMesh({ repoId, rev: rev.sha, signal }),
+      prevRev ? fetchCodebaseMesh({ repoId, rev: prevRev.sha, signal }) : Promise.resolve(null),
+    ]);
+    const headComps = headMesh && Array.isArray(headMesh.components) ? headMesh.components : [];
+    const cur = new Map((atMesh && Array.isArray(atMesh.components) ? atMesh.components : []).map((c) => [c.id, c]));
+    const prev = new Map((prevMesh && Array.isArray(prevMesh.components) ? prevMesh.components : []).map((c) => [c.id, c]));
+    const summary = { absent_at_epoch: 0, born_in_epoch: 0, transformed_in_epoch: 0, preexisting_unchanged: 0, total_head_components: headComps.length };
+    const componentStates = {};
+    for (const h of headComps) {
+      const a = cur.get(h.id);
+      const p = prev.get(h.id);
+      let status = 'preexisting_unchanged';
+      if (!a) status = 'absent_at_epoch';
+      else if (prevRev && !p) status = 'born_in_epoch';
+      else if (p && (a.file_count !== p.file_count || a.source_bytes !== p.source_bytes)) status = 'transformed_in_epoch';
+      summary[status] += 1;
+      componentStates[h.id] = {
+        canonical_id: h.canonical_id,
+        component_id: h.id,
+        status,
+        files_at_epoch: a ? a.file_count : 0,
+        bytes_at_epoch: a ? a.source_bytes : 0,
+        files_at_prev: p ? p.file_count : 0,
+        bytes_at_prev: p ? p.source_bytes : 0,
+        files_at_head: h.file_count,
+        bytes_at_head: h.source_bytes,
+        files_delta_from_prev: (a ? a.file_count : 0) - (p ? p.file_count : 0),
+        bytes_delta_from_prev: (a ? a.source_bytes : 0) - (p ? p.source_bytes : 0),
+        scale_ratio_vs_head: a ? Math.min(1.35, Math.max(0.32, Number((a.source_bytes / Math.max(1, h.source_bytes)).toFixed(3)))) : 0,
+        resolved_units_touching: 0,
+        checkpoints_touching: 0,
+        unlinked_touching: 0,
+        attribution_class: status === 'absent_at_epoch' ? 'absent_at_epoch' : 'cloud_published_structural_projection',
+      };
+    }
+    return {
+      schema_version: 'darkmatter.workspace.epoch_detail.v1',
+      repo_key: (headMf && headMf.repository) || String(repoId || ''),
+      epoch_id: epochId,
+      index: idx,
+      label: cloudEpochLabel(idx, rev),
+      from_sha: rev.sha,
+      from_short: rev.short_sha,
+      to_sha: rev.sha,
+      to_short: rev.short_sha,
+      date_start: rev.timestamp,
+      date_end: rev.timestamp,
+      total_commits_in_epoch: 1,
+      resolved_commits_count: 1,
+      bounded_sampled: false,
+      source_free: true,
+      contributions: [],
+      architecture_transformation: {
+        schema_version: 'darkmatter.workspace.epoch_arch.v1',
+        repo_key: (headMf && headMf.repository) || String(repoId || ''),
+        epoch_id: epochId,
+        revision_sha: rev.sha,
+        revision_short: rev.short_sha,
+        prev_revision_sha: prevRev ? prevRev.sha : null,
+        prev_revision_short: prevRev ? prevRev.short_sha : null,
+        coverage_mode: 'cloud_published_projections',
+        first_parent_commits_in_epoch: 1,
+        full_dag_commits_in_epoch: 1,
+        summary,
+        component_states: componentStates,
+        epistemic_disclosure: CLOUD_EPOCH_DISCLOSURE,
+      },
+      coverage_disclosure: CLOUD_EPOCH_DISCLOSURE,
+    };
+  }
+
   function getCapabilities() {
     return {
       surface: 'cloud_hosted',
@@ -1007,6 +1217,8 @@ export function createCloudSourceFreeAdapter(options = {}) {
       shortLabel: 'Cloud',
       detail: capabilityBoundary,
       sourceFree: true,
+      source_unavailable_disclosure: CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE,
+      workspace_epoch_basis: 'cloud_published_structural_projection',
       localExecutionAvailable: false,
       local_execution_available: false,
       local_filesystem_available: false,
@@ -1493,6 +1705,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
     localExecutionAvailable: false,
     capabilities,
     getCapabilities,
+    fetchEpochIndex,
+    fetchEpochDetail,
+    fetchFileSource,
+    fetchCommitDiff,
+    fetchFileSymbols,
     getHostMenuActions: () => getHostMenuActions(),
     getRepositories: () => {
       const ctx = getAuthContext() || {};
