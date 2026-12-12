@@ -884,16 +884,18 @@ export function mountWorkspace({
 
   function renderTreeDrawer() {
     if (!uiState.treeOpen) return;
+    const focused = drawerTree.contains(doc.activeElement) ? doc.activeElement : null;
+    const focusedId = focused?.dataset.primitiveId;
+    const scrollTop = drawerTree.querySelector('.tree-scroll')?.scrollTop ?? 0;
+    let replacement = null;
     drawerTree.replaceChildren();
 
     const head = el('div', 'pop-header');
     head.appendChild(el('span', 'pop-title', 'Accessible Primitive Tree'));
     const close = el('button', 'pop-close', '×');
     close.type = 'button';
-    close.addEventListener('click', () => {
-      uiState.treeOpen = false;
-      syncOverlayVisibility();
-    });
+    close.setAttribute('aria-label', 'Close primitive tree');
+    close.addEventListener('click', () => openTree(false));
     head.appendChild(close);
     drawerTree.appendChild(head);
 
@@ -929,6 +931,8 @@ export function mountWorkspace({
         const btn = el('button', 'tree-node-btn');
         btn.type = 'button';
         btn.setAttribute('role', 'treeitem');
+        btn.dataset.primitiveId = rec.primitive_id;
+        if (rec.primitive_id === focusedId) replacement = btn;
         btn.setAttribute('aria-selected', String(store.selectedRecord?.primitive_id === rec.primitive_id));
         btn.appendChild(el('span', 'mono', rec.title));
         btn.appendChild(el('span', 'tree-node-kind mono', rec.primitive_kind));
@@ -943,6 +947,8 @@ export function mountWorkspace({
       tree.appendChild(grp);
     }
     drawerTree.appendChild(tree);
+    tree.scrollTop = scrollTop;
+    if (focused) (replacement || close).focus({ preventScroll: true });
   }
 
   // ============================================================================
@@ -1343,10 +1349,12 @@ export function mountWorkspace({
   }
 
   function openTree(open) {
+    const restoreFocus = !open && drawerTree.contains(doc.activeElement);
     closeAllPopovers(open ? 'tree' : null);
     uiState.treeOpen = Boolean(open);
     syncOverlayVisibility();
     if (uiState.treeOpen) renderTreeDrawer();
+    else if (restoreFocus) btnTree.focus({ preventScroll: true });
   }
 
   function openAmnion(open, prefill = null) {
@@ -1387,7 +1395,9 @@ export function mountWorkspace({
     }
 
     if (e.key === 'Escape') {
-      if (uiState.amnionOpen || uiState.estateOpen || uiState.sliceOpen || uiState.investigationsOpen || uiState.treeOpen) {
+      if (uiState.treeOpen) {
+        openTree(false);
+      } else if (uiState.amnionOpen || uiState.estateOpen || uiState.sliceOpen || uiState.investigationsOpen) {
         closeAllPopovers(null);
         syncOverlayVisibility();
       } else if (store.selectedRecord) {
@@ -1397,6 +1407,7 @@ export function mountWorkspace({
     }
 
     if (inInput) return;
+    if (e.key === ' ' && (doc.activeElement === btnTree || drawerTree.contains(doc.activeElement))) return;
 
     if (e.key === ' ' || e.key === 'a' || e.key === 'A') {
       e.preventDefault();
