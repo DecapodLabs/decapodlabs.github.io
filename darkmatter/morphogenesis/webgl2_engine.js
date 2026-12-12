@@ -37,7 +37,7 @@ import {
 export const WEBGL2_ENGINE_VERSION = 'darkmatter.webgl2.v1';
 export { SENSITIVITY_SIGMA_DEFAULT };
 
-export const SUPERSTRUCTURE_VERSION = '4.5.0';
+export const SUPERSTRUCTURE_VERSION = '5.0.0';
 
 export const SUPERSTRUCTURE_ENGINE_CONTRACT = Object.freeze({
   schema_version: 'darkmatter.superstructure.engine.v1',
