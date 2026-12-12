@@ -75,6 +75,11 @@
       "id": "player-interface-manifest",
       "summary": "Include validation's refreshed spec input hash for the shared player interface",
       "input_digest": "sha256:4fa25fbaf73ef78775da1010084f1064be406e2caba67a76de2139e130d40f2e"
+    },
+    {
+      "id": "latest-homepage",
+      "summary": "Merge accepted v5 forms and preserve the independent homepage film",
+      "input_digest": "sha256:48eec739362e48f5e177674f9456bd7fbdc2eb02648caeea1e9d2f858059121e"
     }
   ],
   "intents": {
@@ -126,10 +131,10 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #darkmatter-film, sound activation, the timed track, initial load and preserved anchors from index.html and main.js.",
-          "reviewed_code_fingerprint": "111500a0a959cd7d775fb0d64d838d09466a856a874b5a0957e52f5d1990a60a",
-          "reviewed_diff_fingerprint": "d84dcdbd466a23452099c9216f6ebe50e7de93f4f6aa12ad7f3cf70aee687f4d",
-          "spec_material_hash": "8241e402a1194584348d59c310a97e8121c2fb4b9a6287a6ee88de14b3553ddf"
+          "reason": "The merged v5 forms interface retains the interactive sample and recorded geometry alongside the independent Twelve Frames homepage player.",
+          "reviewed_code_fingerprint": "89e81e8fa1f1989b2009781bbe6cb0f23944c48affb1d9bd6e28aaf4c4e7366d",
+          "reviewed_diff_fingerprint": "6afd933260fa3c7ecf94330d0bacc774ee25ea03ab47ac8b03a8656b843afeae",
+          "spec_material_hash": "4176de004c666e546522b3d2c88da24790985ef2461148dceae830b166cac2ea"
         },
         {
           "disposition": "unchanged_with_reason",
@@ -156,7 +161,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797069439Z"
+      "updated_at": "1797069564Z"
     },
     "trajectory": {
       "active_boundaries": [
