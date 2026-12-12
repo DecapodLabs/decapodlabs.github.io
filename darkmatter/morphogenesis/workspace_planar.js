@@ -879,9 +879,9 @@ function createSpacetimeView(containerEl, store, paneId) {
         ],
         revision_clock: {
           source_rev: model.anchor.anchor_sha || model.headSha,
-          governance_rev: model.anchor.anchor_short_sha || null,
+          governance_rev: null,
           source_clock: model.anchor.anchor_date || null,
-          governance_clock: model.anchor.anchor_date || null,
+          governance_clock: null,
         },
         derivation: {
           formula_or_method: `Earliest verifiable Decapod commit via ${model.anchor.basis || 'decapod_config_toml'}`,
@@ -897,7 +897,7 @@ function createSpacetimeView(containerEl, store, paneId) {
           'Marks the earliest verifiable Decapod anchor; earlier Git history remains pre_window_baseline and is never attributed to Decapod agents.',
         summary_facts: [
           `Anchor commit: ${model.anchor.anchor_short_sha || 'unknown'} (${model.anchor.anchor_subject || 'init'})`,
-          `Governed commits: ${model.anchor.governed_commit_count ?? model.historyEpochs.total_governed_commits_exact}`,
+          `Git commits from anchor: ${model.anchor.governed_commit_count ?? model.historyEpochs.total_governed_commits_exact}`,
           `Pre-Decapod commits: ${model.anchor.pre_decapod_commit_count ?? 0}`,
         ],
         representation: 'spacetime',
@@ -915,7 +915,7 @@ function createSpacetimeView(containerEl, store, paneId) {
       const sum = arch?.summary || null;
       const facts = [
         `Span: ${ep.source_clock_span} (${ep.from_short}..${ep.to_short})`,
-        `Commits: ${ep.commit_count} (checkpoints=${ep.checkpoint_count}, pr_linked=${ep.pr_linked_count}, unlinked=${ep.unlinked_count})`,
+        `Commits: ${ep.commit_count} (checkpoint trailers=${ep.checkpoint_count}, pr_linked=${ep.pr_linked_count}, unlinked=${ep.unlinked_count})`,
         `Headline: ${ep.headline || 'commit'}`,
       ];
       if (sum) {
@@ -934,9 +934,9 @@ function createSpacetimeView(containerEl, store, paneId) {
         subject_refs: [`epoch:${ep.epoch_id}`, `commit:${ep.from_short}`, `commit:${ep.to_short}`],
         revision_clock: {
           source_rev: ep.to_sha,
-          governance_rev: ep.checkpoint_count > 0 ? ep.to_short : null,
+          governance_rev: null,
           source_clock: ep.date_end,
-          governance_clock: ep.governance_clock_latest || null,
+          governance_clock: null,
         },
         derivation: {
           formula_or_method: detail
@@ -990,9 +990,9 @@ function createSpacetimeView(containerEl, store, paneId) {
               ],
               revision_clock: {
                 source_rev: ep.to_sha,
-                governance_rev: ep.checkpoint_count > 0 ? ep.to_short : null,
+                governance_rev: null,
                 source_clock: ep.date_end,
-                governance_clock: ep.governance_clock_latest || null,
+                governance_clock: null,
               },
               derivation: {
                 formula_or_method: 'Exact git ls-tree diff between previous epoch boundary and epoch tip revision',
@@ -1213,7 +1213,7 @@ function createSpacetimeView(containerEl, store, paneId) {
     ctx.textBaseline = 'top';
     ctx.fillText('COMMIT CADENCE & CUSTODY', 14, cadenceTop + 4);
     ctx.font = '500 9px ui-monospace, Menlo, monospace';
-    ctx.fillText('Emerald: Checkpoint · Sky: PR · Slate: Unlinked', 14, cadenceTop + 20);
+    ctx.fillText('Amber: Git trailer · Sky: PR/task mention · Slate: Unlinked', 14, cadenceTop + 20);
 
     for (let j = 0; j < epochs.length; j++) {
       const ep = epochs[j];
@@ -1260,10 +1260,10 @@ function createSpacetimeView(containerEl, store, paneId) {
       const unFrac = Math.max(0, 1 - cpFrac - prFrac);
 
       let curY = baseY;
-      // Bottom: Checkpointed (emerald)
+      // Bottom: checkpoint trailer observed (amber)
       const hCp = totalH * cpFrac;
       if (hCp > 0.5) {
-        ctx.fillStyle = pal.emerald;
+        ctx.fillStyle = pal.amber;
         ctx.fillRect(bx, curY - hCp, bw, hCp);
         curY -= hCp;
       }
@@ -1423,7 +1423,7 @@ function createSpacetimeView(containerEl, store, paneId) {
           const r = Math.min(rBase, 3.2 + Math.sqrt(touchCount) * 1.4);
           ctx.beginPath();
           ctx.arc(cx, ry, r, 0, Math.PI * 2);
-          ctx.fillStyle = ep.checkpoint_count > 0 ? pal.cyan : pal.amber;
+          ctx.fillStyle = pal.amber;
           ctx.fill();
         } else if (state === 'preexisting_unchanged') {
           ctx.beginPath();
@@ -1494,7 +1494,7 @@ function createSpacetimeView(containerEl, store, paneId) {
       const lane = hit.row >= 0 ? lanes[hit.row] : null;
       tip.textContent = lane
         ? `${ep.label} · ${lane.label} (${ep.commit_count} commits · click to resolve)`
-        : `${ep.label} · ${ep.commit_count} commits (${ep.checkpoint_count} ckpt, ${ep.unlinked_count} unlinked)`;
+        : `${ep.label} · ${ep.commit_count} commits (${ep.checkpoint_count} trailers, ${ep.unlinked_count} unlinked)`;
       if (lane) {
         store.setHover({ kind: lane.kind, id: lane.id, label: lane.label, fromPaneId: paneId });
       }
@@ -2333,15 +2333,14 @@ function createGovernanceView(containerEl, store, paneId) {
     // ---- COLUMN 2: Contribution Custody (contribution_record) ----
     const col2 = el('section', 'gov-col');
     const h2 = el('div', 'gov-col-head');
-    h2.appendChild(el('h3', '', 'Contribution Custody'));
+    h2.appendChild(el('h3', '', 'Observed Contributions'));
     h2.appendChild(el('span', 'gov-col-count', `${sliceContribs.length}`));
     col2.appendChild(h2);
-    col2.appendChild(el('p', 'gov-col-desc', 'Dual Source Clock vs Governance Clock. Unlinked commits are never attributed to tasks.'));
+    col2.appendChild(el('p', 'gov-col-desc', 'Git changes and commit-message references. Custody and governance time require separate evidence.'));
 
     const buckets = [
-      { key: 'governed_checkpoint_with_specs', label: 'Checkpointed & Specs', cls: 'ok' },
-      { key: 'governed_checkpoint_only', label: 'Checkpoint Only', cls: 'cyan' },
-      { key: 'pr_linked_no_checkpoint', label: 'PR-Linked (No Checkpoint)', cls: 'warn' },
+      { key: 'checkpoint_trailer_observed', label: 'Checkpoint Trailer Observed', cls: 'warn' },
+      { key: 'pr_linked_no_checkpoint', label: 'PR or Task Mention', cls: 'cyan' },
       { key: 'unlinked_observed', label: 'Unlinked Observed Git Commits', cls: 'slate' },
     ];
 
@@ -2354,10 +2353,9 @@ function createGovernanceView(containerEl, store, paneId) {
     } else {
       for (const bucket of buckets) {
         const items = sliceContribs.filter((u) => {
-          if (bucket.key === 'unlinked_observed') {
-            return u.epistemic_class === 'unlinked_observed' || u.epistemic_class === 'release_cut';
-          }
-          return u.epistemic_class === bucket.key;
+          if (u.checkpoint_count > 0) return bucket.key === 'checkpoint_trailer_observed';
+          const observedClass = u.epistemic_class === 'release_cut' ? 'unlinked_observed' : u.epistemic_class;
+          return observedClass === bucket.key;
         });
         if (items.length === 0) continue;
 
@@ -2367,16 +2365,13 @@ function createGovernanceView(containerEl, store, paneId) {
         list2.appendChild(grpHead);
 
         for (const u of items.slice(0, 12)) {
-          const isUnlinked = u.epistemic_class === 'unlinked_observed' || u.epistemic_class === 'release_cut';
+          const isUnlinked = bucket.key === 'unlinked_observed';
           const touchedComps = (u.component_ids || []).map((id) => stripCanonicalPrefix(id));
           const refs = [
             `commit:${u.source_short || u.source_rev}`,
             `repo:${model.repository}`,
             ...touchedComps.slice(0, 6).map((c) => `component:${c}`),
           ];
-          if (!isUnlinked && u.task_id) {
-            refs.push(`task:${u.task_id}`);
-          }
           const pid = store.registry.register({
             primitive_id: `contribution_record:${paneId}:${u.id}`,
             primitive_kind: 'contribution_record',
@@ -2385,9 +2380,9 @@ function createGovernanceView(containerEl, store, paneId) {
             subject_refs: refs,
             revision_clock: {
               source_rev: u.source_rev,
-              governance_rev: u.checkpoint_count > 0 ? u.source_short : null,
+              governance_rev: null,
               source_clock: u.source_clock || null,
-              governance_clock: u.governance_clock || null,
+              governance_clock: null,
             },
             derivation: {
               formula_or_method: 'Direct Git commit log + Decapod-Checkpoint trailer extraction',
@@ -2398,13 +2393,12 @@ function createGovernanceView(containerEl, store, paneId) {
               },
               is_computed_representation: false,
             },
-            epistemic_class: isUnlinked ? 'unlinked_observed' : u.epistemic_class,
+            epistemic_class: bucket.key,
             coverage_and_limits:
-              u.coverage_note ||
-              'Checkpoint proves commit custody, not behavioral correctness; unlinked commits are strictly observed Git changes.',
+              'Commit-message metadata is an observation of Git history. Custody and governance time are unavailable from this source.',
             summary_facts: [
               `Source clock: ${u.source_short} @ ${(u.source_clock || '').slice(0, 10) || 'unknown'}`,
-              `Governance clock: ${u.governance_clock ? u.governance_clock.slice(0, 10) : 'unlinked (no checkpoint)'}`,
+              ...(u.task_id ? [`Commit-message task mention: ${u.task_id}`] : []),
               `Scope: ${u.files_changed?.length || 0} files across ${touchedComps.length} components (+${u.additions}/-${u.deletions})`,
             ],
             representation: 'governance',
@@ -2415,7 +2409,7 @@ function createGovernanceView(containerEl, store, paneId) {
               shortSha: u.source_short,
               contributionId: u.id,
               shortId: touchedComps[0] || null,
-              epistemicClass: isUnlinked ? 'unlinked_observed' : u.epistemic_class,
+              epistemicClass: bucket.key,
             },
           });
           store.registry.markRendered(pid);
@@ -2433,17 +2427,13 @@ function createGovernanceView(containerEl, store, paneId) {
           const sc = el('span', 'gov-clock-chip');
           sc.appendChild(el('em', '', 'SRC'));
           sc.appendChild(document.createTextNode((u.source_clock || '').slice(0, 10) || 'n/a'));
-          const gc = el('span', `gov-clock-chip ${u.governance_clock ? 'has-gov' : ''}`);
-          gc.appendChild(el('em', '', 'GOV'));
-          gc.appendChild(document.createTextNode(u.governance_clock ? u.governance_clock.slice(0, 10) : 'unlinked'));
           clocks.appendChild(sc);
-          clocks.appendChild(gc);
           card.appendChild(clocks);
 
           const foot = el('div', 'gov-card-foot');
           foot.textContent = isUnlinked
             ? `UNLINKED OBSERVED · +${u.additions}/-${u.deletions} · ${touchedComps.slice(0, 2).join(', ')}`
-            : `${u.checkpoint_count} ckpt · +${u.additions}/-${u.deletions} · ${touchedComps.slice(0, 2).join(', ')}`;
+            : `${u.checkpoint_count} checkpoint trailers · +${u.additions}/-${u.deletions} · ${touchedComps.slice(0, 2).join(', ')}`;
           card.appendChild(foot);
 
           card.addEventListener('click', () => {
@@ -3016,10 +3006,9 @@ function createSourceView(containerEl, store, paneId) {
         return;
       }
       for (const u of contribs.slice(0, 24)) {
-        const isUnlinked = u.epistemic_class === 'unlinked_observed' || u.epistemic_class === 'release_cut';
+        const observedClass = u.checkpoint_count > 0 ? 'checkpoint_trailer_observed' : u.epistemic_class;
         const touched = (u.component_ids || []).map((id) => stripCanonicalPrefix(id));
         const refs = [`commit:${u.source_short}`, `repo:${model.repository}`, ...touched.slice(0, 4).map((c) => `component:${c}`)];
-        if (!isUnlinked && u.task_id) refs.push(`task:${u.task_id}`);
         const cPick = store.registry.register({
           primitive_id: `contribution_record:${paneId}:${u.id}`,
           primitive_kind: 'contribution_record',
@@ -3028,17 +3017,17 @@ function createSourceView(containerEl, store, paneId) {
           subject_refs: refs,
           revision_clock: {
             source_rev: u.source_rev,
-            governance_rev: u.checkpoint_count > 0 ? u.source_short : null,
+            governance_rev: null,
             source_clock: u.source_clock || null,
-            governance_clock: u.governance_clock || null,
+            governance_clock: null,
           },
           derivation: {
             formula_or_method: 'Direct Git commit & unified patch projection',
             parameters: { checkpoint_count: u.checkpoint_count, files: u.files_changed?.length || 0 },
             is_computed_representation: false,
           },
-          epistemic_class: isUnlinked ? 'unlinked_observed' : u.epistemic_class,
-          coverage_and_limits: u.coverage_note || 'Observed Git commit patch.',
+          epistemic_class: observedClass === 'release_cut' ? 'unlinked_observed' : observedClass,
+          coverage_and_limits: 'Observed Git commit patch. Custody and governance time require separate evidence.',
           summary_facts: [
             `Commit: ${u.source_short} (${(u.source_clock || '').slice(0, 10)})`,
             `Changes: +${u.additions}/-${u.deletions} across ${u.files_changed?.length || 0} files`,

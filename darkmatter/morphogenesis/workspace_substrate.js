@@ -2967,7 +2967,7 @@ export class WorkspaceStore {
         total_governed_commits: anchor?.governed_commit_count ?? Number(epochs?.total_governed_commits_exact || 0),
         pre_decapod_commit_count: anchor?.pre_decapod_commit_count ?? null,
         disclosure: epochList.length > 0
-          ? 'Full governed history from the earliest verifiable anchor through HEAD is partitioned into bounded progressive epochs resolved on demand. Pre-existing files without sampled commits remain marked pre_window_baseline.'
+          ? 'Git history from the earliest anchor through HEAD is partitioned into bounded progressive epochs resolved on demand. Custody and governance time require separate evidence.'
           : 'This host surface does not expose full-history epochs; only the HEAD architecture is observed.',
       },
     };
@@ -2991,9 +2991,9 @@ export class WorkspaceStore {
         ],
         revision_clock: {
           source_rev: m.anchor.anchor_sha || m.headSha,
-          governance_rev: m.anchor.anchor_short_sha || null,
+          governance_rev: null,
           source_clock: m.anchor.anchor_date || null,
-          governance_clock: m.anchor.anchor_date || null,
+          governance_clock: null,
         },
         derivation: {
           formula_or_method: `Earliest verifiable Decapod anchor via ${m.anchor.basis || 'decapod_config_toml'}`,
@@ -3006,7 +3006,7 @@ export class WorkspaceStore {
           'Earliest verifiable Decapod commit; pre-Decapod commits remain pre_window_baseline.',
         summary_facts: [
           `Anchor commit: ${m.anchor.anchor_short_sha || 'unknown'} (${m.anchor.anchor_subject || 'init'})`,
-          `Governed commits: ${m.anchor.governed_commit_count ?? m.historyEpochs.total_governed_commits_exact}`,
+          `Git commits from anchor: ${m.anchor.governed_commit_count ?? m.historyEpochs.total_governed_commits_exact}`,
           `Pre-Decapod commits: ${m.anchor.pre_decapod_commit_count ?? 0}`,
         ],
         representation: 'spacetime',
@@ -3354,9 +3354,9 @@ export class WorkspaceStore {
         ],
         revision_clock: {
           source_rev: ep.to_sha,
-          governance_rev: ep.checkpoint_count > 0 ? ep.to_short : null,
+          governance_rev: null,
           source_clock: ep.date_end,
-          governance_clock: ep.governance_clock_latest || null,
+          governance_clock: null,
         },
         derivation: {
           formula_or_method: 'Full-history chronological partition from Decapod Genesis Anchor to HEAD',
@@ -3368,7 +3368,7 @@ export class WorkspaceStore {
           'Chronological epoch stratum; click to resolve exact git ls-tree architectural transformation on demand.',
         summary_facts: [
           `Span: ${ep.source_clock_span} (${ep.from_short}..${ep.to_short})`,
-          `Commits: ${ep.commit_count} (checkpoints=${ep.checkpoint_count}, pr_linked=${ep.pr_linked_count}, unlinked=${ep.unlinked_count})`,
+          `Commits: ${ep.commit_count} (checkpoint trailers=${ep.checkpoint_count}, pr_linked=${ep.pr_linked_count}, unlinked=${ep.unlinked_count})`,
           `Headline: ${ep.headline}`,
         ],
         representation: repr,
