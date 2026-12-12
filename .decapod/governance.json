@@ -52,6 +52,11 @@
       "id": "approved-public-forms-plan",
       "summary": "Record the public workspace release plan and claims",
       "input_digest": "sha256:44a66e5d97f606149d854967e844516b13ff631a71e1a6471185d1dc9ac2d25c"
+    },
+    {
+      "id": "forms-site-exact-review",
+      "summary": "Record exact Living Spec review for the public forms release",
+      "input_digest": "sha256:edff723b43a34759dd38c6b3ba3b65b799f7fa7f5884fe5d2bcfc95b925f3576"
     }
   ],
   "intents": {
@@ -142,6 +147,40 @@
         "45-file publication inventory and digest audit, versioned cache identity, browser preview and GitHub sign-in entry"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed exact audited public assets, with the existing GitHub sign-in, Cloud route boundaries and static publication procedures still applicable to this release.",
+          "reviewed_code_fingerprint": "3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6",
+          "reviewed_diff_fingerprint": "1dcfb0748c3f2d841ef8e488246987bd687c7c2f104918e4d66f7b3c4d926cef",
+          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented the public release geometry, keyboard access and retained source-free signed-out routes. Reviewed the exact generated inventory and canonical public endpoints.",
+          "reviewed_code_fingerprint": "3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6",
+          "reviewed_diff_fingerprint": "1dcfb0748c3f2d841ef8e488246987bd687c7c2f104918e4d66f7b3c4d926cef",
+          "spec_material_hash": "1351f9b956a016d82607ae2ed9eceedce69f688b5d2b86cad908a23ee7cadc2b"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reviewed exact audited public assets, with the existing GitHub sign-in, Cloud route boundaries and static publication procedures still applicable to this release.",
+          "reviewed_code_fingerprint": "3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6",
+          "reviewed_diff_fingerprint": "1dcfb0748c3f2d841ef8e488246987bd687c7c2f104918e4d66f7b3c4d926cef",
+          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed exact audited public assets, with the existing GitHub sign-in, Cloud route boundaries and static publication procedures still applicable to this release.",
+          "reviewed_code_fingerprint": "3a001d23e7a4318067a6c8dd4b92adcaa5dc456abc2cb6567f4875162a4966c6",
+          "reviewed_diff_fingerprint": "1dcfb0748c3f2d841ef8e488246987bd687c7c2f104918e4d66f7b3c4d926cef",
+          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish the approved v5 workspace assets",
@@ -150,7 +189,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797068547Z"
+      "updated_at": "1797068827Z"
     },
     "trajectory": {
       "active_boundaries": [
