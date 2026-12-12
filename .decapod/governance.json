@@ -65,6 +65,11 @@
       "id": "twelve-approved",
       "summary": "Bind the reviewed staging scope and the full launch assets to the exact site tree",
       "input_digest": "sha256:405f7ef619799f373ff2245299fba43294f9343bd8fcb40f1293646ae0731da2"
+    },
+    {
+      "id": "reviewed-publication",
+      "summary": "Bind reviewed player interface, architecture, security and operations to the staged site",
+      "input_digest": "sha256:7a6dba0f6cc790a881f2810543b1796570cc2bc8e604559577c1ca9cdb940798"
     }
   ],
   "intents": {
@@ -104,6 +109,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The new film reuses the static asset and homepage player architecture. No backend or Cloud module changed.",
+          "reviewed_code_fingerprint": "111500a0a959cd7d775fb0d64d838d09466a856a874b5a0957e52f5d1990a60a",
+          "reviewed_diff_fingerprint": "d84dcdbd466a23452099c9216f6ebe50e7de93f4f6aa12ad7f3cf70aee687f4d",
+          "spec_material_hash": "2a4c01b4de9023c32d87be8b79c43840d60f8d2c5c55b2e6ff2cead5e52da421"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #darkmatter-film, sound activation, the timed track, initial load and preserved anchors from index.html and main.js.",
+          "reviewed_code_fingerprint": "111500a0a959cd7d775fb0d64d838d09466a856a874b5a0957e52f5d1990a60a",
+          "reviewed_diff_fingerprint": "d84dcdbd466a23452099c9216f6ebe50e7de93f4f6aa12ad7f3cf70aee687f4d",
+          "spec_material_hash": "8241e402a1194584348d59c310a97e8121c2fb4b9a6287a6ee88de14b3553ddf"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The existing main and root Pages release process still applies. The separate engine build is in media/twelve/README.md.",
+          "reviewed_code_fingerprint": "111500a0a959cd7d775fb0d64d838d09466a856a874b5a0957e52f5d1990a60a",
+          "reviewed_diff_fingerprint": "d84dcdbd466a23452099c9216f6ebe50e7de93f4f6aa12ad7f3cf70aee687f4d",
+          "spec_material_hash": "fee0ac754c2858945717808054bafc6941465656215b21294695bd7c3a5a3474"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The diff crop excludes the author email. Only reviewed media and allowlisted evidence fields are staged. Existing private-input restrictions apply.",
+          "reviewed_code_fingerprint": "111500a0a959cd7d775fb0d64d838d09466a856a874b5a0957e52f5d1990a60a",
+          "reviewed_diff_fingerprint": "d84dcdbd466a23452099c9216f6ebe50e7de93f4f6aa12ad7f3cf70aee687f4d",
+          "spec_material_hash": "1041b3d1eacba3aa254fad149e6ac08ecd31645b987c6cd25382582c1eba8320"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Create Twelve Frames engine and stage Darkmatter flagship playback",
@@ -112,7 +151,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797069293Z"
+      "updated_at": "1797069439Z"
     },
     "trajectory": {
       "active_boundaries": [

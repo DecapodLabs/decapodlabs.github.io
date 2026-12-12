@@ -1,5 +1,9 @@
 # Interfaces
 
+## Twelve Frames player
+
+The homepage hero links to #darkmatter-film. The first VideoObject and #darkmatterVideo use the same versioned MP4. The shared player starts sound on explicit activation, pauses other films and keeps native controls. The English track describes the image and the score. Desktop and mobile posters precede media loading. The existing #film and #two-agents-film sections remain directly addressable. The interactive /darkmatter/ entry is independent of playback.
+
 ## Darkmatter v5 workspace entry
 
 `/darkmatter/` publishes the generated v5 Cloud portal and its source-free sample workspace. The public bundle manifest binds all 45 generated files to the upstream source revision. Its shared frontend manifest records the 17 canonical renderer and workspace files that Desktop and Cloud use. The signed-out entry keeps GitHub, Desktop installation, Docs, and Trust on the same page as the interactive sample.
