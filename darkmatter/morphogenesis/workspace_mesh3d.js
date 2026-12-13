@@ -1293,6 +1293,9 @@ export function mountMesh3DView(containerEl, store, paneId) {
 
   const glCanvas = document.createElement('canvas');
   glCanvas.className = 'mesh-gl-canvas';
+  glCanvas.tabIndex = 0;
+  glCanvas.setAttribute('aria-label', 'Spatial mesh');
+  glCanvas.setAttribute('aria-description', 'With a component selected, use Option and arrow keys to move it for inspection. Add Shift to rotate. Option and Page Up or Page Down adjusts depth. Option and Backspace returns it to its place.');
   glCanvas.style.cssText =
     'position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;';
 
@@ -1547,12 +1550,17 @@ export function mountMesh3DView(containerEl, store, paneId) {
 
   let lastFrameKey = '';
   let hasInitialFrame = false;
+  let cameraFocusOrigin = null;
   let currentMode = 'macro_formations';
   let currentEpochId = null;
   let currentTheme = 'dark';
   let currentBounds = { min: [-5, -2, -5], max: [5, 2, 5], center: [0, 0, 0], radius: 7 };
 
   const renderedPickIdSet = new Set();
+  const inspectionGeometry = new Map();
+  const appliedInspectionPoses = new Map();
+  let inspectionSources = null;
+  let inspectionDrag = null;
   let labelAnchors = [];       // HUD label candidates
   let pickWorldPos = new Map(); // pickId -> [x, y, z] for synchronized sibling hover callouts
   let visibleLabelsCount = 0;
@@ -1613,6 +1621,57 @@ export function mountMesh3DView(containerEl, store, paneId) {
       cam.vTarget = [0, 0, 0];
       pickDirty = true;
     }
+  }
+
+  function focusScope() {
+    const { model, pane, slice, epochDetail, isHypothetical } = sceneCtx;
+    const revision = pane?.epochId
+      ? epochDetail?.architecture_transformation?.revision_sha
+      : model?.headSha;
+    if (store.loading || !model || !pane || !slice || isHypothetical ||
+        !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(revision ?? '')) return null;
+    return { revision, key: JSON.stringify([model.repoKey, model.headSha, slice.id, pane.epochId, revision]) };
+  }
+
+  function componentFocusAnchor(record, scope = focusScope()) {
+    if (!scope || record?.primitive_kind !== 'component_node' || record.pane_id !== paneId ||
+        record.revision_clock?.source_rev !== scope.revision || record.metadata?.epochStatus === 'absent_at_epoch') return null;
+    const rendered = store.registry.resolveById(record.primitive_id);
+    if (rendered?.revision_clock?.source_rev !== scope.revision || !renderedPickIdSet.has(rendered.pickId)) return null;
+    return pickWorldPos.get(rendered.pickId);
+  }
+
+  function focusComponent(record) {
+    if (cameraFocusOrigin) return false;
+    const scope = focusScope();
+    const anchor = componentFocusAnchor(record, scope);
+    if (!anchor) return false;
+    cameraFocusOrigin = {
+      scope: scope.key,
+      pose: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, target: [...cam.target] },
+    };
+    cam.tYaw = cam.yaw;
+    cam.tPitch = cam.pitch;
+    cam.vYaw = 0;
+    cam.vPitch = 0;
+    cam.vDist = 0;
+    cam.vTarget = [0, 0, 0];
+    cam.tDist = Math.min(cam.dist, clamp(cam.dist * 0.62, 6.2, 18));
+    cam.tTarget = [...anchor];
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) snapCamera();
+    return true;
+  }
+
+  function returnFromComponentFocus() {
+    if (!cameraFocusOrigin) return false;
+    const { pose } = cameraFocusOrigin;
+    cameraFocusOrigin = null;
+    cam.tYaw = pose.yaw;
+    cam.tPitch = pose.pitch;
+    cam.tDist = pose.dist;
+    cam.tTarget = pose.target;
+    snapCamera();
+    return true;
   }
 
   // ==========================================================================
@@ -1750,6 +1809,50 @@ export function mountMesh3DView(containerEl, store, paneId) {
     };
   }
 
+  function setDisplayedInspectionPose(componentId, pose) {
+    const geometry = inspectionGeometry.get(componentId);
+    if (!geometry || !inspectionSources || !glContextOk) return;
+    const { origin, pickId, ranges } = geometry;
+    const offset = pose?.offset ?? [0, 0, 0];
+    const sin = Math.sin(pose?.yaw ?? 0);
+    const cos = Math.cos(pose?.yaw ?? 0);
+    for (const [key, first, last] of ranges) {
+      if (first === last) continue;
+      const slot = gpuBuffers[key];
+      const source = inspectionSources[key].subarray(first, last);
+      const vertices = pose ? new Float32Array(source) : source;
+      if (pose) {
+        for (let i = 0; i < vertices.length; i += slot.strideFloats) {
+          const x = source[i] - origin[0];
+          const z = source[i + 2] - origin[2];
+          vertices[i] = origin[0] + x * cos + z * sin + offset[0];
+          vertices[i + 1] = source[i + 1] + offset[1];
+          vertices[i + 2] = origin[2] - x * sin + z * cos + offset[2];
+          if (key === 'solid') {
+            vertices[i + 3] = source[i + 3] * cos + source[i + 5] * sin;
+            vertices[i + 5] = -source[i + 3] * sin + source[i + 5] * cos;
+          }
+        }
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, slot.vbo);
+      gl.bufferSubData(gl.ARRAY_BUFFER, first * Float32Array.BYTES_PER_ELEMENT, vertices);
+    }
+    const position = origin.map((value, axis) => value + offset[axis]);
+    pickWorldPos.set(pickId, position);
+    if (pose) appliedInspectionPoses.set(componentId, { origin, position });
+    else appliedInspectionPoses.delete(componentId);
+    pickDirty = true;
+  }
+
+  function syncInspectionPoses() {
+    const frames = store.getInspectionFrames(paneId);
+    const next = new Set(frames.map((frame) => frame.componentId));
+    for (const componentId of appliedInspectionPoses.keys()) {
+      if (!next.has(componentId)) setDisplayedInspectionPose(componentId, null);
+    }
+    for (const frame of frames) setDisplayedInspectionPose(frame.componentId, frame);
+  }
+
   function rebuildScene() {
     if (destroyed || !gl || !glContextOk) return;
 
@@ -1763,8 +1866,12 @@ export function mountMesh3DView(containerEl, store, paneId) {
     renderedPickIdSet.clear();
     labelAnchors = [];
     pickWorldPos.clear();
+    inspectionGeometry.clear();
+    appliedInspectionPoses.clear();
+    inspectionSources = null;
 
     if (!model || !pane) {
+      cameraFocusOrigin = null;
       sceneCtx = {
         model: null,
         pane: null,
@@ -1792,6 +1899,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
     const epochId = pane.epochId || null;
     const epochDetail = epochId ? store.getEpochDetail(epochId) : null;
     const epochArch = epochDetail?.architecture_transformation || null;
+    const historicalDependencies = store.getPaneHistoricalDependencies(paneId);
     const epochStates = epochArch?.component_states || null;
     const epochTag = epochId || 'head';
 
@@ -1820,17 +1928,22 @@ export function mountMesh3DView(containerEl, store, paneId) {
       pane,
       slice,
       epochDetail,
+      historicalDependencies,
       fieldId,
       isMacroMode,
       isHypothetical,
       cutEdges,
     };
 
+    const invalidFocus = cameraFocusOrigin && cameraFocusOrigin.scope !== focusScope()?.key;
+    if (invalidFocus) cameraFocusOrigin = null;
+
     // Auto-frame camera smoothly whenever repo, slice, or spatial mode changes
     const frameKey = `${model.repoKey}:${model.headShort}:${slice?.id || 'none'}:${currentMode}`;
-    if (frameKey !== lastFrameKey) {
+    if (frameKey !== lastFrameKey || invalidFocus) {
       lastFrameKey = frameKey;
-      applyAutoFrame(!hasInitialFrame);
+      const reduceMotion = invalidFocus && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      applyAutoFrame(!hasInitialFrame || reduceMotion);
       hasInitialFrame = true;
     }
 
@@ -2060,77 +2173,74 @@ export function mountMesh3DView(containerEl, store, paneId) {
       const comp = model.compById.get(shortId);
       if (!comp) continue;
       const pos = posOf(shortId);
-      const epState = epochStates ? epochStates[shortId] || null : null;
-      const epStatus = epState ? epState.status : 'head';
+      const candidateState = epochStates?.[shortId];
+      const epState = candidateState?.canonical_id === comp.canonicalId ? candidateState : null;
+      const epStatus = epochId ? epState?.status || 'unavailable' : 'head';
       const isAbsent = epStatus === 'absent_at_epoch';
+      const historicalUnknown = Boolean(epochId && !epState);
       const isBorn = epStatus === 'born_in_epoch';
       const isTransformed = epStatus === 'transformed_in_epoch';
       const isUnchanged = epStatus === 'preexisting_unchanged';
-      if (!isAbsent) presentCompSet.add(shortId);
+      if (!isAbsent && !historicalUnknown) presentCompSet.add(shortId);
 
       const isActive = hi.activeCompIds.has(shortId);
       const isNbr = hi.neighborCompIds.has(shortId);
       const isAffected = isHypothetical && affectedSet.has(shortId);
       const dim = hi.hasFocus && !isActive && !isNbr ? hi.backgroundDimFloor : 1.0;
 
-      // Determine epistemic class & safe subject_refs (strict anti-misattribution!)
-      let epistemicClass = comp.fourRealityPosture;
-      const compRefs = [`component:${comp.shortId}`, `repo:${model.repository}`, `rev:${epochArch?.revision_short || model.headShort}`];
-      if (isAbsent) {
-        epistemicClass = 'absent_at_epoch';
-      } else if (isUnchanged) {
-        epistemicClass = 'pre_window_baseline';
-      } else if (isBorn || isTransformed) {
-        epistemicClass = epState.attribution_class || comp.fourRealityPosture;
+      // Historical component records carry only the selected committed-tree observation.
+      // Current geometry remains a spatial reference while an epoch is loading.
+      const revision = epochArch?.revision_sha || model.headSha;
+      const compRefs = [`component:${comp.shortId}`, `repo:${model.repository}`, `rev:${epochId ? revision : model.headShort}`];
+      const epistemicClass = epochId
+        ? isAbsent ? 'absent_at_epoch' : isUnchanged ? 'pre_window_baseline' : 'observed_unproven'
+        : comp.fourRealityPosture;
+      if (!epochId && epistemicClass !== 'unlinked_observed') {
+        for (const task of comp.linkedTasks.slice(0, 4)) compRefs.push(`task:${task}`);
       }
-      if (epistemicClass !== 'unlinked_observed' && epistemicClass !== 'pre_window_baseline' && epistemicClass !== 'absent_at_epoch') {
-        for (const t of comp.linkedTasks.slice(0, 4)) compRefs.push(`task:${t}`);
-      }
-
-      const compFacts = [
+      const compFacts = epState ? [
+        `Epoch status: ${epStatus} · ${epState.files_at_epoch} files · ${(epState.bytes_at_epoch / 1024).toFixed(1)} KB`,
+      ] : [
         `Files: ${comp.fileCount} | Size: ${(comp.sourceBytes / 1024).toFixed(1)} KB | Layer: ${comp.layer}`,
         `Coupling: Ca=${comp.ca}, Ce=${comp.ce}, I=${comp.instability === null ? 'n/a' : comp.instability.toFixed(2)}, C_B=${comp.cb_dir.toFixed(4)}`,
-        epState
-          ? `Epoch status: ${epStatus} (${epState.files_at_epoch}f / ${(epState.bytes_at_epoch / 1024).toFixed(1)} KB; scale=${epState.scale_ratio_vs_head}x)`
-          : `Posture: ${comp.fourRealityPosture} | SCC: ${comp.inScc ? `${comp.sccMembers.length} nodes` : 'acyclic'}`,
+        `Posture: ${comp.fourRealityPosture} | SCC: ${comp.inScc ? `${comp.sccMembers.length} nodes` : 'acyclic'}`,
       ];
 
-      const compPickId = registerRendered({
+      const compPickId = historicalUnknown ? 0 : registerRendered({
         primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:component_node:${comp.shortId}`,
         primitive_kind: 'component_node',
         title: comp.shortId,
         subtitle: epState ? `${epStatus} | ${epState.files_at_epoch}f` : `${comp.layer} | ${comp.fileCount} files`,
         subject_refs: compRefs,
         revision_clock: {
-          source_rev: epochArch?.revision_sha || model.headSha,
-          governance_rev: comp.binding?.revision_sha || null,
-          source_clock: epochDetail?.date_end || comp.lastTouchedClock || model.extractedAt,
-          governance_clock: comp.binding ? model.extractedAt : null,
+          source_rev: revision,
+          governance_rev: epochId ? null : comp.binding?.revision_sha || null,
+          source_clock: epochId ? epochDetail?.date_end || null : comp.lastTouchedClock || model.extractedAt,
+          governance_clock: !epochId && comp.binding ? model.extractedAt : null,
         },
         derivation: {
-          formula_or_method: isMacroMode
-            ? 'Component form from recorded layer, positioned via the Laplacian and condensation DAG'
-            : 'Component form from recorded layer, positioned using the slice layout and DAG potential',
-          parameters: {
+          formula_or_method: epochId
+            ? 'Committed-tree observation shown in the shared spatial reference frame'
+            : isMacroMode
+              ? 'Component form from recorded layer, positioned via the Laplacian and condensation DAG'
+              : 'Component form from recorded layer, positioned using the slice layout and DAG potential',
+          parameters: epochId ? { epoch_status: epStatus } : {
             ca: comp.ca,
             ce: comp.ce,
             instability: comp.instability,
             cb_dir: comp.cb_dir,
             field: fieldId,
-            epoch_status: epStatus,
           },
           is_computed_representation: false,
         },
         epistemic_class: epistemicClass,
-        coverage_and_limits: isAbsent
-          ? `Component did not yet exist at ${epochArch?.revision_short || epochId} (absent_at_epoch via git ls-tree).`
-          : isUnchanged
-            ? 'Unchanged baseline component in this epoch (pre_window_baseline); strictly unattributed.'
-            : 'Static module boundary from committed Git tree; static metrics do not prove runtime execution.',
+        coverage_and_limits: epochId
+          ? 'Committed-tree observation. Current metrics and governance evidence are unavailable for this component at the selected revision.'
+          : 'Static module boundary from committed Git tree; static metrics do not prove runtime execution.',
         summary_facts: compFacts,
         representation: 'mesh',
         pane_id: paneId,
-        drilldown_available: { isolate_neighborhood: true, open_source: true, amnion: true },
+        drilldown_available: { isolate_neighborhood: !epochId, open_source: !isAbsent, amnion: true },
         metadata: {
           shortId: comp.shortId,
           componentId: comp.shortId,
@@ -2138,7 +2248,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
           epochStatus: epStatus,
         },
       });
-      pickWorldPos.set(compPickId, pos);
+      if (compPickId) pickWorldPos.set(compPickId, pos);
 
       // Compute visual size & color
       const logSize = Math.log10(Math.max(120, comp.sourceBytes || 120));
@@ -2153,7 +2263,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
       const rNode = baseRadius * Math.pow(scaleMult, 0.45);
       const hNode = (isMacroMode ? rNode * 2.55 : rNode * 2.15) * Math.pow(scaleMult, 0.55);
 
-      let col = scalarColorForComponent(comp, fieldId, model, palette, isLight);
+      let col = epochId ? palette.baselineSlate : scalarColorForComponent(comp, fieldId, model, palette, isLight);
       if (isUnchanged) col = palette.baselineSlate;
       else if (isBorn) col = mixRgb(col, palette.bornJade, 0.62);
       else if (isTransformed) col = mixRgb(col, palette.transformedCyan, 0.48);
@@ -2164,7 +2274,9 @@ export function mountMesh3DView(containerEl, store, paneId) {
       const form = workspaceComponentForm(comp.layer);
       const emissive = (isBorn ? 0.14 : isTransformed ? 0.10 : 0.04) * dim + hiBoost * 0.19;
 
-      if (isAbsent) {
+      const solidStart = b.solid.len;
+      const pickStart = b.pickSolid.len;
+      if (isAbsent || historicalUnknown) {
         // Absent components retain the same silhouette in inspectable wireframe.
         b.addComponentForm(form, pos, rNode, hNode, palette.ghostWire, [0, 0, 0, 0], compPickId, 0.24 * dim + hiBoost * 0.35);
         if (!isMacroMode) {
@@ -2173,7 +2285,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
             pickId: compPickId,
             worldPos: [pos[0], pos[1] + hNode * 0.65 + 0.22, pos[2]],
             title: comp.shortId,
-            subtitle: 'ABSENT AT EPOCH',
+            subtitle: isAbsent ? 'ABSENT AT EPOCH' : 'OBSERVATION UNAVAILABLE',
             dotColor: rgbToCss(palette.ghostWire),
             tags: [],
             priority: (isActive ? 1000 : 0) + 1,
@@ -2183,16 +2295,16 @@ export function mountMesh3DView(containerEl, store, paneId) {
         }
       } else if (isMacroMode) {
         b.addComponentForm(form, pos, rNode, hNode, finalCol, [emissive, 0.65 + hiBoost * 0.5, 0.96, hiBoost], compPickId);
-        if (comp.inScc) {
+        if (!epochId && comp.inScc) {
           b.addRingXZ(pos[0], pos[1] - hNode * 0.22, pos[2], rNode * 1.35, 24, palette.sccColor, 0.52 * dim + hiBoost * 0.38);
         }
-        if (comp.isGoverned) {
+        if (!epochId && comp.isGoverned) {
           b.addRingXZ(pos[0], pos[1] + hNode * 0.08, pos[2], rNode * 1.28, 24, palette.govBrass, 0.54 * dim + hiBoost * 0.35);
         }
       } else {
         b.addComponentForm(form, pos, rNode, hNode, finalCol,
           [emissive, 0.72 + hiBoost * 0.55, 0.98, hiBoost], compPickId);
-        const sockCol = comp.inScc ? palette.sccColor : comp.isGoverned ? palette.govBrass : finalCol;
+        const sockCol = !epochId && comp.inScc ? palette.sccColor : !epochId && comp.isGoverned ? palette.govBrass : finalCol;
         b.addRingXZ(pos[0], pos[1] - 0.23, pos[2], rNode * 1.62, 32, sockCol, 0.52 * dim + hiBoost * 0.42);
         // Delicate plumb stem down to local datum floor
         b.addLine([pos[0], pos[1] - 0.25, pos[2]], [pos[0], floorY, pos[2]], palette.datumRing, 0.16 * dim);
@@ -2209,8 +2321,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
           subLine += ` · ${topSym.slice(0, 18)}`;
         }
         const tags = [];
-        if (comp.inScc) tags.push({ text: 'SCC', color: palette.hudScc });
-        if (comp.isGoverned) tags.push({ text: 'GOV', color: palette.hudGov });
+        if (!epochId && comp.inScc) tags.push({ text: 'SCC', color: palette.hudScc });
+        if (!epochId && comp.isGoverned) tags.push({ text: 'GOV', color: palette.hudGov });
         if (isAffected) tags.push({ text: 'CF', color: palette.hudHypo });
 
         labelAnchors.push({
@@ -2224,6 +2336,14 @@ export function mountMesh3DView(containerEl, store, paneId) {
           priority: (isActive ? 1000 : 0) + (isNbr ? 250 : 0) + comp.totalDegree * 6 + comp.fileCount,
           isActive,
           isMuted: hi.hasFocus && !isActive && !isNbr,
+        });
+      }
+
+      if (compPickId && !isAbsent) {
+        inspectionGeometry.set(comp.shortId, {
+          origin: pos,
+          pickId: compPickId,
+          ranges: [['solid', solidStart, b.solid.len], ['pickSolid', pickStart, b.pickSolid.len]],
         });
       }
 
@@ -2317,7 +2437,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
           primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:governance_binding:${comp.shortId}`,
           primitive_kind: 'governance_binding',
           title: `Governance Binding: ${comp.shortId}`,
-          subtitle: `${comp.linkedTasks.length} tasks | ${comp.linkedSpecs.length} specs`,
+          subtitle: `${epochId ? 'Current overlay · ' : ''}${comp.linkedTasks.length} tasks | ${comp.linkedSpecs.length} specs`,
           subject_refs: [
             `component:${comp.shortId}`,
             `repo:${model.repository}`,
@@ -2390,7 +2510,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
     // D. Relational Edges & Conduits (Mode A Holten Bundles vs Mode B Geodesics)
     // ------------------------------------------------------------------------
     const sliceEdgeSet = new Set(slice?.edgeKeys || []);
-    const sliceEdges = model.edges.filter(
+    const sliceEdges = historicalDependencies?.edges ?? model.edges.filter(
       (e) => sliceEdgeSet.has(e.key) && compSet.has(e.from) && compSet.has(e.to),
     );
 
@@ -2409,7 +2529,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
       return { p0: pFrom, p1, p2, p3: pTo, mid: evalCubicBezier(pFrom, p1, p2, pTo, 0.5) };
     };
 
-    if (isMacroMode) {
+    if (isMacroMode && !historicalDependencies) {
       // 1. Sleek tensioned Holten-style luminous optical conduits between formations (dependency_bundle)
       const bundlePairSet = new Set(model.bundles.map((bn) => `${bn.fromCommunity}->${bn.toCommunity}`));
       for (const bn of model.bundles) {
@@ -2668,7 +2788,9 @@ export function mountMesh3DView(containerEl, store, paneId) {
         const dim = hi.hasFocus && !isEdgeHi ? 0.16 : 1.0;
 
         const pKind = e.isSccEdge ? 'scc_cycle' : e.isSdpViolation ? 'sdp_violation' : 'dependency_edge';
-        const ePickId = registerRendered({
+        const ePickId = registerRendered(historicalDependencies
+          ? store.historicalDependencyRecord(paneId, e, historicalDependencies)
+          : {
           primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:${pKind}:${e.key}`,
           primitive_kind: pKind,
           title: `${e.from} -> ${e.to}`,
@@ -2754,7 +2876,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
     // ------------------------------------------------------------------------
     // E. Hypothetical Counterfactual Severed Edges (pulsing violet-magenta arcs)
     // ------------------------------------------------------------------------
-    if (isHypothetical && cutEdges.length > 0) {
+    if (!historicalDependencies && isHypothetical && cutEdges.length > 0) {
       const cf = slice.counterfactual || {};
       for (const ce of cutEdges) {
         const fromId = stripCanonicalPrefix(ce.from);
@@ -2837,6 +2959,9 @@ export function mountMesh3DView(containerEl, store, paneId) {
     uploadSlot(gpuBuffers.pickShell, b.pickShell);
     uploadSlot(gpuBuffers.pickSolid, b.pickSolid);
     uploadSlot(gpuBuffers.pickRibbon, b.pickRibbon);
+    inspectionSources = { solid: b.solid.view(), pickSolid: b.pickSolid.view() };
+    syncInspectionPoses();
+    if (inspectionDrag) setDisplayedInspectionPose(inspectionDrag.componentId, inspectionDrag.pose);
     pickDirty = true;
   }
 
@@ -2845,6 +2970,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
   // ==========================================================================
 
   function stepSpring(val, vel, target, omega, dt) {
+    if (val === target && vel === 0) return [val, 0];
     const f = 1 + 2 * dt * omega;
     const oo = omega * omega;
     const hoo = dt * oo;
@@ -3111,7 +3237,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
     hudCtx.clearRect(0, 0, cssW, cssH);
 
     const palette = THEMES[currentTheme];
-    const { model, slice, epochDetail, fieldId, isMacroMode, isHypothetical } = sceneCtx;
+    const { model, slice, epochDetail, historicalDependencies, fieldId, isMacroMode, isHypothetical } = sceneCtx;
 
     visibleLabelsCount = 0;
     labelOverlapCount = 0;
@@ -3145,9 +3271,29 @@ export function mountMesh3DView(containerEl, store, paneId) {
     }
 
     // 1. Project & Greedy Collision-Reject Labels (Guaranteed 0 Overlaps)
+    hudCtx.save();
+    hudCtx.setLineDash([3, 5]);
+    hudCtx.lineWidth = 1.25;
+    hudCtx.strokeStyle = rgbToCss(palette.highlightGlow);
+    for (const { origin, position } of appliedInspectionPoses.values()) {
+      const from = projectPoint(origin, cam.viewProj, cssW, cssH);
+      const to = projectPoint(position, cam.viewProj, cssW, cssH);
+      if (!from.visible || !to.visible) continue;
+      hudCtx.beginPath();
+      hudCtx.moveTo(from.x, from.y);
+      hudCtx.lineTo(to.x, to.y);
+      hudCtx.stroke();
+    }
+    hudCtx.restore();
     const projected = [];
     for (const item of labelAnchors) {
-      const p = projectPoint(item.worldPos, cam.viewProj, cssW, cssH);
+      const current = item.pickId && pickWorldPos.get(item.pickId);
+      const original = current && store.registry.resolve(item.pickId)?.metadata?.componentId;
+      const pose = original ? appliedInspectionPoses.get(original) : null;
+      const worldPos = pose
+        ? item.worldPos.map((value, axis) => value + pose.position[axis] - pose.origin[axis])
+        : item.worldPos;
+      const p = projectPoint(worldPos, cam.viewProj, cssW, cssH);
       if (!p.visible) continue;
       if (p.x < 16 || p.x > cssW - 16 || p.y < 38 || p.y > cssH - 20) continue;
       projected.push({ ...item, sx: p.x, sy: p.y, ndcZ: p.z });
@@ -3331,6 +3477,11 @@ export function mountMesh3DView(containerEl, store, paneId) {
       badgeX += w + 6;
     };
 
+    if (historicalDependencies) {
+      const { status, edges } = historicalDependencies;
+      drawChip(status === 'observed' ? `${edges.length} historical links observed`
+        : status === 'loading' ? 'Loading historical links' : 'Historical links unavailable');
+    }
     drawChip(`${modeTag} · ${fieldMeta.shortLabel.toUpperCase()}`);
     if (epochDetail?.architecture_transformation) {
       const s = epochDetail.architecture_transformation.summary || {};
@@ -3468,8 +3619,69 @@ export function mountMesh3DView(containerEl, store, paneId) {
   let lastDragY = 0;
   let dragMoved = false;
 
+  function inspectionPose(componentId) {
+    return store.getInspectionFrames(paneId).find((frame) => frame.componentId === componentId)
+      || { offset: [0, 0, 0], yaw: 0 };
+  }
+
+  function moveInspectionPose(pose, dx, dy) {
+    const speed = 2 * cam.dist * Math.tan(cam.fov * 0.5) / cssH;
+    const sinYaw = Math.sin(cam.yaw);
+    const cosYaw = Math.cos(cam.yaw);
+    const sinPitch = Math.sin(cam.pitch);
+    const offset = [
+      pose.offset[0] + speed * (dx * cosYaw + dy * sinYaw * sinPitch),
+      pose.offset[1] - speed * dy * Math.cos(cam.pitch),
+      pose.offset[2] + speed * (-dx * sinYaw + dy * cosYaw * sinPitch),
+    ];
+    return boundedInspectionPose(pose.yaw, offset);
+  }
+
+  function boundedInspectionPose(yaw, offset) {
+    const length = Math.hypot(...offset);
+    return { yaw, offset: length > 95 ? offset.map((value) => value * 95 / length) : offset };
+  }
+
+  function moveInspectionDepth(componentId, pose, distance) {
+    const origin = inspectionGeometry.get(componentId).origin;
+    const towardCamera = origin.map((value, axis) => cam.eye[axis] - value - pose.offset[axis]);
+    const length = Math.hypot(...towardCamera);
+    if (length < 0.001) return pose;
+    const step = Math.min(distance, Math.max(0, length - 1.5));
+    const offset = pose.offset.map((value, axis) => value + towardCamera[axis] * step / length);
+    return boundedInspectionPose(pose.yaw, offset);
+  }
+
+  function onInspectionKey(ev) {
+    if (inspectionDrag && ev.key === 'Escape') {
+      onPointerCancel();
+      ev.stopPropagation();
+      return;
+    }
+    const record = store.selectedRecord;
+    const componentId = record?.metadata?.componentId;
+    if (!ev.altKey || ev.ctrlKey || ev.metaKey || record?.primitive_kind !== 'component_node' ||
+        !inspectionGeometry.has(componentId)) return;
+    const basis = store.getInspectionBasis(paneId);
+    if (!basis) return;
+    const delta = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[ev.key];
+    const depth = { PageUp: 0.8, PageDown: -0.8 }[ev.key];
+    if (!delta && !depth && ev.key !== 'Backspace') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const pose = inspectionPose(componentId);
+    let next = null;
+    if (depth) next = moveInspectionDepth(componentId, pose, depth);
+    else if (delta) {
+      next = ev.shiftKey
+        ? { ...pose, yaw: pose.yaw + (delta[0] || delta[1]) * 0.016 }
+        : moveInspectionPose(pose, ...delta);
+    }
+    store.setInspectionFrame(paneId, componentId, next, basis);
+  }
+
   function onPointerDown(ev) {
-    if (destroyed) return;
+    if (destroyed || inspectionDrag) return;
     store.setActivePane(paneId);
     const rect = glCanvas.getBoundingClientRect();
     dragStartX = ev.clientX - rect.left;
@@ -3478,7 +3690,16 @@ export function mountMesh3DView(containerEl, store, paneId) {
     lastDragY = dragStartY;
     dragMoved = false;
 
-    if (ev.button === 2 || ev.button === 1 || (ev.button === 0 && ev.shiftKey)) {
+    if (ev.button === 0 && ev.altKey) {
+      const record = store.registry.resolve(readPickIdAtCss(dragStartX, dragStartY));
+      const componentId = record?.metadata?.componentId;
+      const basis = store.getInspectionBasis(paneId);
+      if (!basis || record?.primitive_kind !== 'component_node' || !inspectionGeometry.has(componentId)) return;
+      glCanvas.focus({ preventScroll: true });
+      store.selectRecord(record);
+      inspectionDrag = { pointerId: ev.pointerId, componentId, basis, pose: inspectionPose(componentId) };
+      dragMode = ev.shiftKey ? 'inspection-rotate' : 'inspection-move';
+    } else if (ev.button === 2 || ev.button === 1 || (ev.button === 0 && ev.shiftKey)) {
       dragMode = 'pan';
     } else if (ev.button === 0) {
       dragMode = 'orbit';
@@ -3497,7 +3718,7 @@ export function mountMesh3DView(containerEl, store, paneId) {
   }
 
   function onPointerMove(ev) {
-    if (destroyed) return;
+    if (destroyed || (inspectionDrag && inspectionDrag.pointerId !== ev.pointerId)) return;
     const rect = glCanvas.getBoundingClientRect();
     const x = ev.clientX - rect.left;
     const y = ev.clientY - rect.top;
@@ -3514,7 +3735,13 @@ export function mountMesh3DView(containerEl, store, paneId) {
         dragMoved = true;
       }
 
-      if (dragMode === 'orbit') {
+      if (inspectionDrag && dragMoved) {
+        const { pose } = inspectionDrag;
+        inspectionDrag.pose = dragMode === 'inspection-rotate'
+          ? { ...pose, yaw: pose.yaw + dx * 0.016 }
+          : moveInspectionPose(pose, dx, dy);
+        setDisplayedInspectionPose(inspectionDrag.componentId, inspectionDrag.pose);
+      } else if (dragMode === 'orbit') {
         cam.tYaw -= dx * 0.0068;
         cam.tPitch = clamp(cam.tPitch + dy * 0.0058, -0.10, 1.44);
       } else if (dragMode === 'pan') {
@@ -3561,14 +3788,20 @@ export function mountMesh3DView(containerEl, store, paneId) {
   }
 
   function onPointerUp(ev) {
-    if (destroyed) return;
-    const wasOrbitOrPan = Boolean(dragMode);
+    if (destroyed || (inspectionDrag && inspectionDrag.pointerId !== ev.pointerId)) return;
+    const inspection = inspectionDrag;
+    const wasOrbitOrPan = Boolean(dragMode) && !inspection;
+    inspectionDrag = null;
     dragMode = null;
     glCanvas.style.cursor = localHoverPickId > 0 ? 'pointer' : 'grab';
     try {
       glCanvas.releasePointerCapture(ev.pointerId);
     } catch {}
 
+    if (inspection && dragMoved &&
+        !store.setInspectionFrame(paneId, inspection.componentId, inspection.pose, inspection.basis)) {
+      syncInspectionPoses();
+    }
     if (wasOrbitOrPan && !dragMoved && ev.button === 0) {
       const rect = glCanvas.getBoundingClientRect();
       const x = ev.clientX - rect.left;
@@ -3579,6 +3812,17 @@ export function mountMesh3DView(containerEl, store, paneId) {
         if (rec) store.selectRecord(rec);
       }
     }
+  }
+
+  function onPointerCancel(ev) {
+    if (inspectionDrag && ev && inspectionDrag.pointerId !== ev.pointerId) return;
+    if (inspectionDrag) {
+      try { glCanvas.releasePointerCapture(inspectionDrag.pointerId); } catch {}
+      inspectionDrag = null;
+      syncInspectionPoses();
+    }
+    dragMode = null;
+    glCanvas.style.cursor = 'grab';
   }
 
   function onPointerLeave() {
@@ -3629,6 +3873,17 @@ export function mountMesh3DView(containerEl, store, paneId) {
   function onWheel(ev) {
     if (destroyed) return;
     ev.preventDefault();
+    if (ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+      const record = store.selectedRecord;
+      const componentId = record?.metadata?.componentId;
+      const basis = store.getInspectionBasis(paneId);
+      if (record?.primitive_kind === 'component_node' && inspectionGeometry.has(componentId) && basis) {
+        const step = clamp(-ev.deltaY, -120, 120) * cam.dist * 0.001;
+        const pose = moveInspectionDepth(componentId, inspectionPose(componentId), step);
+        store.setInspectionFrame(paneId, componentId, pose, basis);
+        return;
+      }
+    }
     const factor = Math.exp(ev.deltaY * 0.00125);
     cam.tDist = clamp(cam.tDist * factor, 3.6, 135.0);
   }
@@ -3651,6 +3906,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
   glCanvas.addEventListener('pointerdown', onPointerDown);
   glCanvas.addEventListener('pointermove', onPointerMove);
   glCanvas.addEventListener('pointerup', onPointerUp);
+  glCanvas.addEventListener('pointercancel', onPointerCancel);
+  glCanvas.addEventListener('keydown', onInspectionKey);
   glCanvas.addEventListener('pointerleave', onPointerLeave);
   glCanvas.addEventListener('dblclick', onDoubleClick);
   glCanvas.addEventListener('wheel', onWheel, { passive: false });
@@ -3697,6 +3954,13 @@ export function mountMesh3DView(containerEl, store, paneId) {
   const unsubscribe = store.subscribe((_snap, meta) => {
     if (destroyed) return;
     const t = meta?.type || '';
+    if (t === 'inspection_frames_changed' && meta.paneId === paneId) {
+      syncInspectionPoses();
+      return;
+    }
+    if (inspectionDrag && ['repo_loading', 'pane_updated', 'epoch_loaded'].includes(t)) {
+      onPointerCancel();
+    }
     if (
       t === 'repo_loaded' ||
       t === 'slice_added' ||
@@ -3705,6 +3969,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
       t === 'pane_updated' ||
       t === 'pane_split' ||
       t === 'pane_closed' ||
+      t === 'epoch_loading' ||
+      t === 'epoch_unavailable' ||
       t === 'epoch_loaded' ||
       t === 'theme_changed' ||
       t === 'hover' ||
@@ -3757,9 +4023,27 @@ export function mountMesh3DView(containerEl, store, paneId) {
     pickDirty = true;
   }
 
+  function getCameraPose() {
+    const [tx, ty, tz] = cam.target;
+    return { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, tx, ty, tz };
+  }
+
+  function restoreCameraPose(pose) {
+    if (destroyed || !pose) return;
+    const { yaw, pitch, dist, tx, ty, tz } = pose;
+    if (![yaw, pitch, dist, tx, ty, tz].every(Number.isFinite) || dist <= 0) return;
+    cam.tYaw = yaw;
+    cam.tPitch = pitch;
+    cam.tDist = dist;
+    cam.tTarget = [tx, ty, tz];
+    snapCamera();
+  }
+
   function getMetrics() {
     return {
       fps: Number(fpsSmoothed.toFixed(1)),
+      cameraPose: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, target: [...cam.target] },
+      cameraFocusActive: Boolean(cameraFocusOrigin),
       mode: currentMode,
       visibleLabels: visibleLabelsCount,
       labelOverlapCount,
@@ -3779,6 +4063,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
     glCanvas.removeEventListener('pointerdown', onPointerDown);
     glCanvas.removeEventListener('pointermove', onPointerMove);
     glCanvas.removeEventListener('pointerup', onPointerUp);
+    glCanvas.removeEventListener('pointercancel', onPointerCancel);
+    glCanvas.removeEventListener('keydown', onInspectionKey);
     glCanvas.removeEventListener('pointerleave', onPointerLeave);
     glCanvas.removeEventListener('dblclick', onDoubleClick);
     glCanvas.removeEventListener('wheel', onWheel);
@@ -3823,6 +4109,12 @@ export function mountMesh3DView(containerEl, store, paneId) {
     snapCamera,
     resetCamera,
     setCameraAngles,
+    getCameraPose,
+    restoreCameraPose,
+    canFocusComponent: (record) => Boolean(componentFocusAnchor(record)),
+    focusComponent,
+    hasComponentFocus: () => Boolean(cameraFocusOrigin),
+    returnFromComponentFocus,
     getMetrics,
     destroy,
   };

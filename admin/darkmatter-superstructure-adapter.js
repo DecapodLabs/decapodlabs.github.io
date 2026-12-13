@@ -61,6 +61,8 @@ function combineSignals(sigA, sigB) {
   };
 }
 
+const FULL_GIT_SHA = /^[0-9a-f]{40}$/;
+
 function isRevocationError(err) {
   if (!err || typeof err !== 'object') return false;
   if (err.status === 401 || err.status === 403) return true;
@@ -348,15 +350,23 @@ export function createCloudSourceFreeAdapter(options = {}) {
   }
 
   async function fetchManifold(repoId, fetchOpts = {}) {
+    return (await fetchManifoldObservation(repoId, fetchOpts)).value;
+  }
+
+  async function fetchManifoldObservation(repoId, fetchOpts = {}) {
+    const unobserved = { status: 'transport_unavailable', value: null };
+    const observed = (value) => ({ status: 'observed', value });
     const myEpoch = requestEpoch;
     const ctx = getAuthContext() || {};
     if (!ctx.authenticated) {
       throw makeAbortError();
     }
     const targetRepoId = String(repoId || '');
-    if (!targetRepoId || targetRepoId === '__horizon__') return null;
+    if (!targetRepoId || targetRepoId === '__horizon__') return unobserved;
 
-    const requestedRev = typeof fetchOpts.rev === 'string' ? fetchOpts.rev.trim().toLowerCase() : '';
+    const revInput = typeof fetchOpts.rev === 'string' ? fetchOpts.rev.trim().toLowerCase() : '';
+    const requestedRev = revInput === 'head' ? '' : revInput;
+    if (requestedRev && !/^[0-9a-f]{7,40}$/.test(requestedRev)) return unobserved;
     const requestedCompare = typeof fetchOpts.compare === 'string' ? fetchOpts.compare.trim().toLowerCase() : '';
     const forceRefresh = fetchOpts.forceRefresh === true;
     const callerSignal = fetchOpts.signal || null;
@@ -372,7 +382,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         telemetry.staleFencedCount += 1;
         throw makeAbortError();
       }
-      if (!orgId) return null;
+      if (!orgId) return unobserved;
 
       const revSegment = requestedRev || 'latest';
       const compareSegment = requestedCompare ? `:${requestedCompare}` : '';
@@ -384,7 +394,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         const frozenEntry = manifoldCache.get(cacheKey);
         if (frozenEntry && frozenEntry.epoch === myEpoch && frozenEntry.value) {
           telemetry.deduplicatedObservationCount += 1;
-          return frozenEntry.value;
+          return observed(frozenEntry.value);
         }
       }
 
@@ -392,18 +402,18 @@ export function createCloudSourceFreeAdapter(options = {}) {
         const directCached = manifoldCache.get(cacheKey);
         if (directCached && directCached.epoch === myEpoch && now < directCached.expiresAt) {
           telemetry.deduplicatedObservationCount += 1;
-          return directCached.value;
+          return observed(directCached.value);
         }
         if (directCached && (directCached.epoch !== myEpoch || now >= directCached.expiresAt)) {
           manifoldCache.delete(cacheKey);
         }
-        if (requestedRev && !requestedCompare) {
+        if (FULL_GIT_SHA.test(requestedRev) && !requestedCompare) {
           const latestCached = manifoldCache.get(latestCacheKey);
           if (latestCached && latestCached.epoch === myEpoch && now < latestCached.expiresAt && latestCached.value) {
             const latestSha = String(latestCached.value.commit_sha || latestCached.value.selected_rev || '').toLowerCase();
-            if (latestSha && (latestSha === requestedRev || latestSha.startsWith(requestedRev))) {
+            if (latestSha === requestedRev) {
               telemetry.deduplicatedObservationCount += 1;
-              return latestCached.value;
+              return observed(latestCached.value);
             }
           }
         }
@@ -432,7 +442,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
             throw err;
           }
           recordTransientFailure(err);
-          return null;
+          return unobserved;
         }
         if (myEpoch !== requestEpoch || (sharedSignal && sharedSignal.aborted)) {
           telemetry.staleFencedCount += 1;
@@ -441,82 +451,95 @@ export function createCloudSourceFreeAdapter(options = {}) {
         if ((latestSeqByKey.get(seqKey) || 0) > mySeq) {
           telemetry.staleFencedCount += 1;
           const existing = manifoldCache.get(cacheKey);
-          return existing ? existing.value : null;
+          return existing ? observed(existing.value) : unobserved;
         }
         if (!latestResp || latestResp.status !== 'ok' || !latestResp.overview) {
           structuralProjectionMeta.delete(scopeKey(orgId, targetRepoId));
-          return null;
+          // The RPC returns canonical scope IDs, which can differ from request
+          // aliases. Only its explicit absence result represents publication state.
+          return latestResp?.status === 'not_published' && latestResp.overview === null &&
+            latestResp.organization_id && latestResp.project_id
+            ? { status: 'not_published', value: null }
+            : unobserved;
         }
 
         let activeCommit = String(latestResp.commit_sha || '');
         let activeTree = String(latestResp.tree_sha || '');
+        if (!FULL_GIT_SHA.test(activeCommit) || !FULL_GIT_SHA.test(activeTree)) return unobserved;
+
         let overviewPayload = latestResp.overview;
+        let selectedEnvelope = latestResp;
         const availableUnits = Array.isArray(latestResp.available_units) ? latestResp.available_units : [];
         const availableRevs = Array.isArray(latestResp.available_revisions) ? latestResp.available_revisions : [];
         let deltaPayload = null;
+        const matchesUnit = (unit, kind, key, commit, tree) =>
+          unit && unit.status === 'ok' && unit.payload &&
+          latestResp.organization_id && unit.organization_id === latestResp.organization_id &&
+          latestResp.project_id && unit.project_id === latestResp.project_id &&
+          unit.unit_kind === kind && unit.unit_key === key &&
+          unit.commit_sha === commit && unit.tree_sha === tree;
 
-        const activeCommitLower = activeCommit.toLowerCase();
-        if (requestedRev && /^[0-9a-f]{7,40}$/.test(requestedRev) &&
-            requestedRev !== activeCommitLower && !activeCommitLower.startsWith(requestedRev)) {
-          const histRev = availableRevs.find((r) => {
-            const cand = r && String(r.commit_sha || '').toLowerCase();
-            return Boolean(cand && (cand === requestedRev || cand.startsWith(requestedRev)));
-          });
-          if (histRev && histRev.commit_sha) {
+        if (requestedRev) {
+          const candidates = new Map([[activeCommit, activeTree]]);
+          for (const revision of availableRevs) {
+            if (!revision || !FULL_GIT_SHA.test(revision.commit_sha) || !FULL_GIT_SHA.test(revision.tree_sha)) continue;
+            const previousTree = candidates.get(revision.commit_sha);
+            candidates.set(revision.commit_sha, previousTree === undefined || previousTree === revision.tree_sha ? revision.tree_sha : '');
+          }
+          const matches = [...candidates].filter(([commit]) => commit.startsWith(requestedRev));
+          if (matches.length !== 1 || !matches[0][1]) return unobserved;
+          const [[commit, tree]] = matches;
+          if (commit !== activeCommit) {
             try {
-              const histOv = await edgePost('repo-structural-projection', {
+              const historical = await edgePost('repo-structural-projection', {
                 version: 1,
                 organization_id: orgId,
                 project_id: targetRepoId,
                 action: 'unit',
                 unit_kind: 'overview',
-                commit_sha: histRev.commit_sha,
+                commit_sha: commit,
                 unit_key: 'overview',
-                expected_tree_sha: histRev.tree_sha || undefined,
+                expected_tree_sha: tree,
               }, sharedReqOpts);
-              if (histOv && histOv.status === 'ok' && histOv.payload) {
-                activeCommit = String(histOv.commit_sha || histRev.commit_sha);
-                activeTree = String(histOv.tree_sha || histRev.tree_sha || '');
-                overviewPayload = histOv.payload;
+              if (!matchesUnit(historical, 'overview', 'overview', commit, tree)) return unobserved;
+              activeCommit = commit;
+              activeTree = tree;
+              selectedEnvelope = historical;
+              overviewPayload = historical.payload;
+            } catch (err) {
+              if (err && err.name === 'AbortError') throw err;
+              if (isRevocationError(err)) {
+                handleRevocation(err, { repoId: targetRepoId, orgId, source: 'repo-structural-projection' });
+                throw err;
               }
-            } catch (histErr) {
-              if (histErr && histErr.name === 'AbortError') throw histErr;
-              if (isRevocationError(histErr)) {
-                handleRevocation(histErr, { repoId: targetRepoId, orgId, source: 'repo-structural-projection' });
-                throw histErr;
-              }
+              return unobserved;
             }
           }
         }
 
-        if (activeCommit && activeTree) {
-          structuralProjectionMeta.set(scopeKey(orgId, targetRepoId), {
-            orgId,
-            commit_sha: activeCommit,
-            tree_sha: activeTree,
-            available_units: availableUnits,
-            available_revisions: availableRevs,
-          });
-          const deltaMeta = availableUnits.find((u) =>
-            u && u.unit_kind === 'delta' && String(u.commit_sha || '').toLowerCase() === activeCommit.toLowerCase()
-          );
-          if (deltaMeta && deltaMeta.unit_key) {
-            try {
-              const deltaResp = await edgePost('repo-structural-projection', {
-                version: 1,
-                organization_id: orgId,
-                project_id: targetRepoId,
-                action: 'unit',
-                unit_kind: 'delta',
-                commit_sha: activeCommit,
-                unit_key: deltaMeta.unit_key,
-                expected_tree_sha: activeTree,
-              }, sharedReqOpts);
-              if (deltaResp && deltaResp.status === 'ok' && deltaResp.payload) {
-                deltaPayload = deltaResp.payload;
-              }
-            } catch (deltaErr) {
-              if (deltaErr && deltaErr.name === 'AbortError') throw deltaErr;
+        const deltaMeta = availableUnits.find((u) =>
+          u && u.unit_kind === 'delta' && String(u.commit_sha || '').toLowerCase() === activeCommit.toLowerCase()
+        );
+        if (deltaMeta && deltaMeta.unit_key) {
+          try {
+            const deltaResp = await edgePost('repo-structural-projection', {
+              version: 1,
+              organization_id: orgId,
+              project_id: targetRepoId,
+              action: 'unit',
+              unit_kind: 'delta',
+              commit_sha: activeCommit,
+              unit_key: deltaMeta.unit_key,
+              expected_tree_sha: activeTree,
+            }, sharedReqOpts);
+            if (matchesUnit(deltaResp, 'delta', deltaMeta.unit_key, activeCommit, activeTree)) {
+              deltaPayload = deltaResp.payload;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            if (isRevocationError(err)) {
+              handleRevocation(err, { repoId: targetRepoId, orgId, source: 'repo-structural-projection' });
+              throw err;
             }
           }
         }
@@ -528,17 +551,25 @@ export function createCloudSourceFreeAdapter(options = {}) {
         if ((latestSeqByKey.get(seqKey) || 0) > mySeq) {
           telemetry.staleFencedCount += 1;
           const existing = manifoldCache.get(cacheKey);
-          return existing ? existing.value : null;
+          return existing ? observed(existing.value) : unobserved;
         }
 
-        const effectiveLatest = Object.assign({}, latestResp, {
+        structuralProjectionMeta.set(scopeKey(orgId, targetRepoId), {
+          orgId,
           commit_sha: activeCommit,
           tree_sha: activeTree,
+          available_units: availableUnits,
+          available_revisions: availableRevs,
         });
+        const selected = Object.assign({}, selectedEnvelope, { available_units: availableUnits, available_revisions: availableRevs });
+        const selectedOpts = Object.assign({}, fetchOpts, { rev: activeCommit });
         const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
-        const normalized = normalizeManifoldFn(targetRepoId, effectiveLatest, overviewPayload, deltaPayload, fetchOpts, repos);
-        if (normalized && myEpoch === requestEpoch) {
-          const fp = computeDataFingerprint({ organizationId: orgId, repoId: targetRepoId, manifold: normalized });
+        const manifold = normalizeManifoldFn(targetRepoId, selected, overviewPayload, deltaPayload, selectedOpts, repos);
+        if (!manifold || manifold.commit_sha !== activeCommit || manifold.tree_sha !== activeTree) return unobserved;
+        const chain = publishedProjectionChain(selectedEnvelope, availableRevs, overviewPayload.revisions);
+        const normalized = { ...manifold, published_epoch_chain: chain };
+        if (myEpoch === requestEpoch) {
+          const fp = computeDataFingerprint({ organizationId: orgId, repoId: targetRepoId, manifold: normalized }) + JSON.stringify(chain);
           const prevFp = lastFingerprintByKey.get(seqKey);
           const existingEntry = manifoldCache.get(cacheKey);
           if (prevFp && prevFp === fp && existingEntry && existingEntry.epoch === myEpoch && existingEntry.value) {
@@ -547,7 +578,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
               existingEntry.expiresAt = nowMs() + manifoldCacheTtlMs;
             }
             recordObservationSuccess();
-            return existingEntry.value;
+            return observed(existingEntry.value);
           }
           lastFingerprintByKey.set(seqKey, fp);
           if (manifoldCacheTtlMs > 0) {
@@ -559,7 +590,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
           }
           recordObservationSuccess();
         }
-        return normalized;
+        return observed(normalized);
       };
 
       const result = (forceRefresh || fetchOpts.bypassDedupe === true)
@@ -1031,26 +1062,71 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return sourceUnavailable('symbols');
   }
 
-  function publishedRevisions(mf) {
-    const revs = mf && Array.isArray(mf.revisions) ? mf.revisions : [];
-    const out = [];
-    const seen = new Set();
-    for (const r of revs) {
-      const sha = String((r && (r.sha || r.commit_sha)) || '').trim();
-      if (!sha || seen.has(sha)) continue;
-      seen.add(sha);
-      out.push({
-        sha,
-        short_sha: String((r && r.short_sha) || sha.slice(0, 7)),
-        timestamp: String((r && (r.timestamp || r.committed_at || r.generated_at)) || ''),
-        subject: String((r && r.subject) || 'Published structural projection'),
-      });
+  function publishedProjectionChain(selected, inventory, metadata) {
+    const entries = new Map();
+    let partial = inventory.length >= 50;
+    for (const row of inventory.slice(0, 50)) {
+      if (!FULL_GIT_SHA.test(row?.commit_sha) || !FULL_GIT_SHA.test(row?.tree_sha)) {
+        partial = true;
+        continue;
+      }
+      if (entries.has(row.commit_sha)) {
+        const previous = entries.get(row.commit_sha);
+        if (!previous || previous.tree_sha !== row.tree_sha || previous.predecessor_sha !== row.predecessor_sha) {
+          entries.set(row.commit_sha, null);
+          partial = true;
+        }
+        continue;
+      }
+      entries.set(row.commit_sha, row);
     }
-    return out;
+
+    const inventoryHead = entries.get(selected.commit_sha);
+    const headConflict = entries.has(selected.commit_sha) &&
+      (!inventoryHead || inventoryHead.tree_sha !== selected.tree_sha ||
+        (Object.hasOwn(selected, 'predecessor_sha') && inventoryHead.predecessor_sha !== selected.predecessor_sha));
+    const head = {
+      commit_sha: selected.commit_sha,
+      tree_sha: selected.tree_sha,
+      predecessor_sha: headConflict ? undefined : (Object.hasOwn(selected, 'predecessor_sha')
+        ? selected.predecessor_sha : inventoryHead?.predecessor_sha),
+    };
+    entries.set(head.commit_sha, head);
+    const newestFirst = [head];
+    const seen = new Set([head.commit_sha]);
+    while (newestFirst[newestFirst.length - 1].predecessor_sha !== null) {
+      const predecessor = newestFirst[newestFirst.length - 1].predecessor_sha;
+      if (!FULL_GIT_SHA.test(predecessor) || !entries.get(predecessor)) {
+        partial = true;
+        break;
+      }
+      if (seen.has(predecessor)) {
+        newestFirst.length = 1;
+        partial = true;
+        break;
+      }
+      seen.add(predecessor);
+      newestFirst.push(entries.get(predecessor));
+    }
+    partial ||= newestFirst.length !== entries.size;
+    const raw = Array.isArray(metadata) ? metadata : [];
+    const revisions = newestFirst.reverse().map((row) => {
+      const matches = raw.filter(r => r?.sha === row.commit_sha && r.tree_sha === row.tree_sha);
+      const detail = matches.length === 1 ? matches[0] : null;
+      return {
+        sha: row.commit_sha,
+        tree_sha: row.tree_sha,
+        predecessor_sha: row.predecessor_sha,
+        short_sha: row.commit_sha.slice(0, 7),
+        timestamp: String(detail?.timestamp || detail?.committed_at || ''),
+        subject: String(detail?.subject || 'Published structural projection'),
+      };
+    });
+    return { status: partial ? 'partial' : 'observed', revisions };
   }
 
-  function cloudEpochId(idx, rev) {
-    return `epoch_cloud_${String(idx + 1).padStart(3, '0')}_${rev.short_sha}`;
+  function cloudEpochId(rev) {
+    return `epoch_cloud_${rev.sha}`;
   }
 
   function cloudEpochLabel(idx, rev) {
@@ -1060,45 +1136,43 @@ export function createCloudSourceFreeAdapter(options = {}) {
 
   const CLOUD_EPOCH_DISCLOSURE = 'Darkmatter epochs are the published source-free structural projections for this repository, not full commit-level Git history. Full-history epochs require local Darkmatter Desktop.';
 
-  async function fetchEpochIndex({ repoId, signal } = {}) {
-    const mf = await fetchManifold(repoId, { signal });
-    const repository = (mf && mf.repository) || String(repoId || '');
-    const revs = publishedRevisions(mf);
-    if (revs.length === 0) {
-      return {
-        schema_version: 'darkmatter.workspace.epochs.v1',
-        repository,
-        unavailable: true,
-        source_free: true,
-        head_sha: '',
-        head_short: '',
-        anchor_sha: '',
-        anchor_included: false,
-        total_governed_commits_exact: 0,
-        total_indexed_commits: 0,
-        coverage_ratio: 0,
-        epoch_count: 0,
-        epochs: [],
-        contributions: [],
-        file_details: {},
-        coverage: { source_free: true, basis: 'cloud_published_structural_projection', disclosure: 'No structural projection has been published for this repository yet. ' + CLOUD_EPOCH_DISCLOSURE },
-      };
-    }
+  function epochCoverage(status) {
+    const notice = {
+      not_published: 'No structural projection has been published for this repository yet.',
+      transport_unavailable: 'The structural projection could not be read. Try again when the hosted connection is available.',
+      partial: 'Some published revisions are outside the available predecessor chain.',
+      observed: '',
+    }[status];
+    return {
+      source_free: true,
+      basis: 'cloud_published_structural_projection',
+      status,
+      contribution_status: 'unavailable',
+      disclosure: [notice, CLOUD_EPOCH_DISCLOSURE].filter(Boolean).join(' '),
+    };
+  }
+
+  /** @param {{repoId?: string, pinnedHead?: string, signal?: AbortSignal}} [request] */
+  async function fetchEpochIndex({ repoId, pinnedHead = '', signal } = {}) {
+    const { value: mf, status } = await fetchManifoldObservation(repoId, { rev: pinnedHead, signal });
+    const chain = mf?.published_epoch_chain;
+    const revs = chain?.revisions || [];
     const head = revs[revs.length - 1];
     return {
       schema_version: 'darkmatter.workspace.epochs.v1',
-      repository,
+      repository: mf?.repository || String(repoId || ''),
+      unavailable: !head,
       source_free: true,
-      head_sha: head.sha,
-      head_short: head.short_sha,
-      anchor_sha: revs[0].sha,
-      anchor_included: true,
-      total_governed_commits_exact: revs.length,
+      head_sha: head?.sha || '',
+      head_short: head?.short_sha || '',
+      anchor_sha: '',
+      anchor_included: false,
+      total_governed_commits_exact: null,
       total_indexed_commits: revs.length,
-      coverage_ratio: 1,
+      coverage_ratio: null,
       epoch_count: revs.length,
       epochs: revs.map((rev, idx) => ({
-        epoch_id: cloudEpochId(idx, rev),
+        epoch_id: cloudEpochId(rev),
         index: idx,
         label: cloudEpochLabel(idx, rev),
         date_start: rev.timestamp,
@@ -1108,49 +1182,53 @@ export function createCloudSourceFreeAdapter(options = {}) {
         to_sha: rev.sha,
         to_short: rev.short_sha,
         commit_count: 1,
-        checkpoint_count: 0,
-        pr_linked_count: 0,
-        unlinked_count: 0,
-        authors_count: 0,
-        files_touched_count: 0,
-        touches_specs: false,
-        touches_governance: false,
         epistemic_class: 'cloud_published_structural_projection',
         headline: rev.subject,
-        genesis_subject: rev.subject,
-        contains_anchor: idx === 0,
+        contains_anchor: false,
         top_components: [],
         component_ids: [],
-        source_clock_span: rev.timestamp ? `${rev.timestamp.slice(0, 10)} .. ${rev.timestamp.slice(0, 10)}` : '',
-        governance_clock_latest: rev.timestamp,
+        source_clock_span: rev.timestamp ? rev.timestamp.slice(0, 10) : '',
       })),
       contributions: [],
       file_details: {},
-      coverage: { source_free: true, basis: 'cloud_published_structural_projection', disclosure: CLOUD_EPOCH_DISCLOSURE },
+      coverage: epochCoverage(chain?.status || status),
     };
   }
 
-  async function fetchEpochDetail({ repoId, epochId, signal } = {}) {
-    const headMf = await fetchManifold(repoId, { signal });
-    const revs = publishedRevisions(headMf);
-    const idx = revs.findIndex((rev, i) => cloudEpochId(i, rev) === epochId);
-    if (idx < 0) return { error: 'epoch_not_found', epoch_id: String(epochId || ''), source_free: true };
+  /** @param {{repoId?: string, epochId?: string, pinnedHead?: string, signal?: AbortSignal}} [request] */
+  async function fetchEpochDetail({ repoId, epochId, pinnedHead = '', signal } = {}) {
+    const { value: headMf, status } = await fetchManifoldObservation(repoId, { rev: pinnedHead, signal });
+    if (!headMf) return { error: 'projection_unavailable', epoch_id: String(epochId || ''),
+      source_free: true, coverage: epochCoverage(status) };
+    const chain = headMf.published_epoch_chain;
+    const revs = chain?.revisions || [];
+    const idx = revs.findIndex((rev) => cloudEpochId(rev) === epochId);
+    if (idx < 0) return { error: 'epoch_not_found', epoch_id: String(epochId || ''),
+      source_free: true, coverage: epochCoverage(chain.status) };
     const rev = revs[idx];
-    const prevRev = idx > 0 ? revs[idx - 1] : null;
+    const prevRev = revs.find(({ sha }) => sha === rev.predecessor_sha) || null;
+    const headRev = { sha: headMf.commit_sha, tree_sha: headMf.tree_sha };
     const [headMesh, atMesh, prevMesh] = await Promise.all([
-      fetchCodebaseMesh({ repoId, signal }),
+      fetchCodebaseMesh({ repoId, rev: headRev.sha, signal }),
       fetchCodebaseMesh({ repoId, rev: rev.sha, signal }),
       prevRev ? fetchCodebaseMesh({ repoId, rev: prevRev.sha, signal }) : Promise.resolve(null),
     ]);
-    const headComps = headMesh && Array.isArray(headMesh.components) ? headMesh.components : [];
-    const cur = new Map((atMesh && Array.isArray(atMesh.components) ? atMesh.components : []).map((c) => [c.id, c]));
-    const prev = new Map((prevMesh && Array.isArray(prevMesh.components) ? prevMesh.components : []).map((c) => [c.id, c]));
-    const summary = { absent_at_epoch: 0, born_in_epoch: 0, transformed_in_epoch: 0, preexisting_unchanged: 0, total_head_components: headComps.length };
+    const matchesRevision = (mesh, revision) =>
+      mesh?.revision?.sha === revision.sha && mesh.revision.tree_sha === revision.tree_sha;
+    if (!matchesRevision(headMesh, headRev) || !matchesRevision(atMesh, rev) ||
+        (prevRev && !matchesRevision(prevMesh, prevRev))) {
+      return { error: 'projection_unavailable', epoch_id: epochId, source_free: true,
+        coverage: epochCoverage('transport_unavailable') };
+    }
+    const headComps = headMesh.components;
+    const cur = new Map(atMesh.components.map((c) => [c.id, c]));
+    const prev = new Map((prevMesh ? prevMesh.components : []).map((c) => [c.id, c]));
+    const summary = { absent_at_epoch: 0, born_in_epoch: 0, transformed_in_epoch: 0, preexisting_unchanged: 0, observed_at_epoch: 0, total_head_components: headComps.length };
     const componentStates = {};
     for (const h of headComps) {
       const a = cur.get(h.id);
       const p = prev.get(h.id);
-      let status = 'preexisting_unchanged';
+      let status = prevRev ? 'preexisting_unchanged' : 'observed_at_epoch';
       if (!a) status = 'absent_at_epoch';
       else if (prevRev && !p) status = 'born_in_epoch';
       else if (p && (a.file_count !== p.file_count || a.source_bytes !== p.source_bytes)) status = 'transformed_in_epoch';
@@ -1161,12 +1239,12 @@ export function createCloudSourceFreeAdapter(options = {}) {
         status,
         files_at_epoch: a ? a.file_count : 0,
         bytes_at_epoch: a ? a.source_bytes : 0,
-        files_at_prev: p ? p.file_count : 0,
-        bytes_at_prev: p ? p.source_bytes : 0,
+        files_at_prev: prevRev ? (p?.file_count ?? 0) : null,
+        bytes_at_prev: prevRev ? (p?.source_bytes ?? 0) : null,
         files_at_head: h.file_count,
         bytes_at_head: h.source_bytes,
-        files_delta_from_prev: (a ? a.file_count : 0) - (p ? p.file_count : 0),
-        bytes_delta_from_prev: (a ? a.source_bytes : 0) - (p ? p.source_bytes : 0),
+        files_delta_from_prev: prevRev ? (a?.file_count ?? 0) - (p?.file_count ?? 0) : null,
+        bytes_delta_from_prev: prevRev ? (a?.source_bytes ?? 0) - (p?.source_bytes ?? 0) : null,
         scale_ratio_vs_head: a ? Math.min(1.35, Math.max(0.32, Number((a.source_bytes / Math.max(1, h.source_bytes)).toFixed(3)))) : 0,
         resolved_units_touching: 0,
         checkpoints_touching: 0,
@@ -1191,6 +1269,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       bounded_sampled: false,
       source_free: true,
       contributions: [],
+      coverage: epochCoverage(chain.status),
       architecture_transformation: {
         schema_version: 'darkmatter.workspace.epoch_arch.v1',
         repo_key: (headMf && headMf.repository) || String(repoId || ''),
@@ -1303,13 +1382,15 @@ export function createCloudSourceFreeAdapter(options = {}) {
       };
     }
     const revs = Array.isArray(mf.revisions) ? mf.revisions : [];
-    const activeRevObj = revs.find((r) => r && r.sha === mf.commit_sha) || revs[revs.length - 1] || {
-      sha: mf.commit_sha || '',
-      short_sha: String(mf.commit_sha || '').slice(0, 7),
+    const activeRevObj = Object.assign({
+      short_sha: mf.commit_sha.slice(0, 7),
       index: Math.max(0, revs.length - 1),
       timestamp: mf.generated_at || '',
       subject: '',
-    };
+    }, revs.find((r) => r && r.sha === mf.commit_sha), {
+      sha: mf.commit_sha,
+      tree_sha: mf.tree_sha,
+    });
     const normalizeCanonicalCompId = (rawId) => {
       const s = String(rawId || '').trim();
       if (!s) return '';

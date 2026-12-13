@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "233bd6cc78c5e864aece46e7e8c7c783764e6481",
+    "accepted_commit": "0debda14db6be33a7b8387579876c9b07de0a92a",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -46,46 +46,92 @@
     }
   },
   "change": {
-    "id": "change_01M9P0Y3QM9EJF0AJPV050287M",
-    "base_commit": "233bd6cc78c5e864aece46e7e8c7c783764e6481",
+    "id": "change_01M9PCWRABGMNPWSJR3HHX1Z0R",
+    "base_commit": "0debda14db6be33a7b8387579876c9b07de0a92a",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "seats-manifest": {
-      "statement": "Every changed generated browser artifact comes from the same clean accepted upstream revision.",
-      "falsifier": "A published bundle file has a digest different from the accepted revision manifest.",
-      "status": "supported",
-      "proof_refs": [
-        "Upstream verify-cloud-web-publication, directory_publication, verified_files=64"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "darkmatter-seats-publication",
-      "summary": "Record the accepted Darkmatter Settings bundle and public provenance checks",
-      "input_digest": "sha256:471d4f91c6a64c55d76fb991e46f15fc7483c332a297e0d6d0d115a6e7e73da2"
+      "id": "canonical-browser-publication-admission",
+      "summary": "Record browser publication admission",
+      "input_digest": "sha256:9b8e85ae6170dce8b3ea86750f6a01908c473d6595769d8a053db544eda40354"
+    },
+    {
+      "id": "canonical-browser-release-review",
+      "summary": "Record reviewed browser release",
+      "input_digest": "sha256:bfa5f031cb72b86088d4234c1b5bf9981c67bc00df7d8024e58a08b8aa153a22"
     }
   ],
   "intents": {
-    "intent:change_01M9P0Y3QM9EJF0AJPV050287M": {
+    "intent:change_01M9PCWRABGMNPWSJR3HHX1Z0R": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/README.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "404.html",
+        "admin/admin.js",
+        "admin/darkmatter-superstructure-adapter.js",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/admin/index.html",
+        "cloud/index.html",
+        "darkmatter/index.html",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/darkmatter-superstructure-manifest.json",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/design_space.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/morphogenesis.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/preview_adapter.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/reasoning_algebra.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/reasoning_program.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/spatial_query.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/split_comparator.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/superstructure.css",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/superstructure_controller.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/topology_layout.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/webgl2_engine.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace.css",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_amnion.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_mesh3d.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_planar.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_shell.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_substrate.js",
+        "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+        "darkmatter/morphogenesis/superstructure_controller.js",
+        "darkmatter/morphogenesis/workspace.css",
+        "darkmatter/morphogenesis/workspace_amnion.js",
+        "darkmatter/morphogenesis/workspace_mesh3d.js",
+        "darkmatter/morphogenesis/workspace_planar.js",
+        "darkmatter/morphogenesis/workspace_shell.js",
+        "darkmatter/morphogenesis/workspace_substrate.js",
+        "docs/cloud-app-publication.md",
+        "metrics/index.html",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
+        "signup/index.html",
+        "tests/publication_provenance_test.ts"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9P0Y3QM9EJF0AJPV050287M",
+      "id": "intent:change_01M9PCWRABGMNPWSJR3HHX1Z0R",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Darkmatter repository seat controls\n\nPublish the reviewed Darkmatter hosted Settings presentation from the accepted upstream build after the corresponding backend rollout. Verify the live manifest and all file digests.",
-      "refined_intent": "Publish Darkmatter repository seat controls\n\nPublish the reviewed Darkmatter hosted Settings presentation from the accepted upstream build after the corresponding backend rollout. Verify the live manifest and all file digests.",
+      "raw_intent": "Publish the next canonical Darkmatter browser bundle\n\nPublish only the browser-safe manifest and assets generated from the clean accepted upstream release. Preserve old revision-addressed assets and verify the currently served version before and after the Pages build. Do not publish or claim a new production version from an unaccepted upstream build.",
+      "refined_intent": "Publish the next canonical Darkmatter browser bundle\n\nPublish only the browser-safe manifest and assets generated from the clean accepted upstream release. Preserve old revision-addressed assets and verify the currently served version before and after the Pages build. Do not publish or claim a new production version from an unaccepted upstream build.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -93,152 +139,159 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": [
-          "clack"
-        ]
+        "file_touch_budget": 52,
+        "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish Darkmatter repository seat controls\n\nPublish the reviewed Darkmatter hosted Settings presentation from the accepted upstream build after the corresponding backend rollout. Verify the live manifest and all file digests.",
+      "intent": "Update the first-party website only with browser-safe bytes from the clean accepted upstream release. Preserve previous revision-addressed files, signed-out preview and managed sign-in. Verify the published Pages commit and public asset hashes.",
       "phases": [],
       "proof_hooks": [
-        "Verify every generated file against the accepted upstream manifest"
+        "Confirm the accepted upstream artifact matches the manifest at stable and revision-scoped paths.",
+        "Run checked-in site provenance and confidentiality tests and exact Decapod validation before normal publication.",
+        "Read back the exact Pages origin merge and smoke-test the public experience."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the exact generated hosted seat presentation, repository role authority boundary and publication verification.",
-          "reviewed_code_fingerprint": "a6fa2da9db45b8a77cb9849b7838e4b232070854866427150d7bb1744bcc6ca8",
-          "reviewed_diff_fingerprint": "ed02dee659056ae9e019f111e8cdedd56d3de13dc668668c9a0f21fb575f3616",
+          "reason": "The public Pages checkout still consumes generated static files; no new renderer or hosted backend integration.",
+          "reviewed_code_fingerprint": "a3d4e3b971dc212f6ab31bead217a233627efd66c7c353ab8331b5283e0f516b",
+          "reviewed_diff_fingerprint": "a160b42ff57c1909833d1648923d70f102bab6fc5932333af66ec6676362c010",
           "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed the exact generated hosted seat presentation, repository role authority boundary and publication verification.",
-          "reviewed_code_fingerprint": "a6fa2da9db45b8a77cb9849b7838e4b232070854866427150d7bb1744bcc6ca8",
-          "reviewed_diff_fingerprint": "ed02dee659056ae9e019f111e8cdedd56d3de13dc668668c9a0f21fb575f3616",
+          "reason": "The public route and manifest schemas are preserved; the release identity and pinned renderer revision advance.",
+          "reviewed_code_fingerprint": "a3d4e3b971dc212f6ab31bead217a233627efd66c7c353ab8331b5283e0f516b",
+          "reviewed_diff_fingerprint": "a160b42ff57c1909833d1648923d70f102bab6fc5932333af66ec6676362c010",
           "spec_material_hash": "4d4135e926eb9cf6dbf93c5e7e7749f7a6e23ebc433da697a397799e1a9a6832"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed the exact generated hosted seat presentation, repository role authority boundary and publication verification.",
-          "reviewed_code_fingerprint": "a6fa2da9db45b8a77cb9849b7838e4b232070854866427150d7bb1744bcc6ca8",
-          "reviewed_diff_fingerprint": "ed02dee659056ae9e019f111e8cdedd56d3de13dc668668c9a0f21fb575f3616",
-          "spec_material_hash": "1608c52e6927bb925d387a1d86e12a0342856b7004cd55eaac8278da80d35eda"
+          "reason": "Document clean upstream provenance, predecessor cache validation and exact Pages origin verification.",
+          "reviewed_code_fingerprint": "a3d4e3b971dc212f6ab31bead217a233627efd66c7c353ab8331b5283e0f516b",
+          "reviewed_diff_fingerprint": "a160b42ff57c1909833d1648923d70f102bab6fc5932333af66ec6676362c010",
+          "spec_material_hash": "490d1de53b5234de285a888c0881df093c054f3f52a3893b58180bb4fa845ebc"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed the exact generated hosted seat presentation, repository role authority boundary and publication verification.",
-          "reviewed_code_fingerprint": "a6fa2da9db45b8a77cb9849b7838e4b232070854866427150d7bb1744bcc6ca8",
-          "reviewed_diff_fingerprint": "ed02dee659056ae9e019f111e8cdedd56d3de13dc668668c9a0f21fb575f3616",
+          "reason": "The shared allowlist, public-safe artifact audit and existing authorization boundaries remain in force.",
+          "reviewed_code_fingerprint": "a3d4e3b971dc212f6ab31bead217a233627efd66c7c353ab8331b5283e0f516b",
+          "reviewed_diff_fingerprint": "a160b42ff57c1909833d1648923d70f102bab6fc5932333af66ec6676362c010",
           "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [
-        "Publish only after verifying the corresponding hosted API rollout."
+        "Missing accepted upstream identity or a public egress check failure stops publication."
       ],
-      "title": "Publish Darkmatter repository seat controls",
+      "title": "Publish the next canonical Darkmatter browser bundle",
       "todo_ids": [
-        "code_01m9p0wwa5g1ahew"
+        "code_01m9pbyxayjhqmj5"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797112829Z"
+      "updated_at": "1797122766Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ae0388d4f83746619b9f1a4f01fb91a0770ca06b8da3012af674a1db83c39444",
-      "checks": [
-        {
-          "name": "generated_artifact_digests",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "validation",
+      "artifact_hash": "sha256:64808034bf86480e2bfa11508588c7df18b6777096a837a84149e6ddcf203ca4",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9P0Y3QM9EJF0AJPV050287M",
+            "intent_id": "intent:change_01M9PCWRABGMNPWSJR3HHX1Z0R",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9P0Y3QM9EJF0AJPV050287M",
+            "intent_id": "intent:change_01M9PCWRABGMNPWSJR3HHX1Z0R",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M9P0Y3X3FY3PZ9EDR210ZZ0N",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M9P0Y3QM9EJF0AJPV050287M",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M9P0Y3X3FY3PZ9EDR210ZZ0N": {
-            "evidence_only": true,
-            "id": "branch_01M9P0Y3X3FY3PZ9EDR210ZZ0N",
-            "intent_id": "intent:change_01M9P0Y3QM9EJF0AJPV050287M",
-            "steps": [
-              {
-                "action": "validation",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "docs/cloud-app-publication.md",
-                  "Upstream builder generated the bundle from the accepted clean revision. Directory verifier matched all 64 files and the candidate file digest map matched the accepted merge."
-                ],
-                "proof_refs": [
-                  "generated_artifact_digests"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Upstream builder generated the bundle from the accepted clean revision. Directory verifier matched all 64 files and the candidate file digest map matched the accepted merge."
-      ],
+      "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9P0Y3QM9EJF0AJPV050287M",
-      "modified_files": [
-        "cloud-app-manifest.json",
-        "docs/cloud-app-publication.md",
-        "tests/publication_provenance_test.ts"
-      ],
+      "intent_id": "intent:change_01M9PCWRABGMNPWSJR3HHX1Z0R",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/README.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "404.html",
+        "admin/admin.js",
+        "admin/darkmatter-superstructure-adapter.js",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/admin/index.html",
+        "cloud/index.html",
+        "darkmatter/index.html",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/darkmatter-superstructure-manifest.json",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/design_space.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/morphogenesis.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/preview_adapter.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/reasoning_algebra.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/reasoning_program.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/spatial_query.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/split_comparator.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/superstructure.css",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/superstructure_controller.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/topology_layout.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/webgl2_engine.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace.css",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_amnion.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_mesh3d.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_planar.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_shell.js",
+        "darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/workspace_substrate.js",
+        "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+        "darkmatter/morphogenesis/superstructure_controller.js",
+        "darkmatter/morphogenesis/workspace.css",
+        "darkmatter/morphogenesis/workspace_amnion.js",
+        "darkmatter/morphogenesis/workspace_mesh3d.js",
+        "darkmatter/morphogenesis/workspace_planar.js",
+        "darkmatter/morphogenesis/workspace_shell.js",
+        "darkmatter/morphogenesis/workspace_substrate.js",
+        "docs/cloud-app-publication.md",
+        "metrics/index.html",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
+        "signup/index.html",
+        "tests/publication_provenance_test.ts"
       ],
-      "run_id": "branch_01M9P0Y3X3FY3PZ9EDR210ZZ0N",
+      "run_id": "branch_01M9PCWRE0JVC4HK4GTR86B9FG",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9p0wwa5g1ahew",
+      "task_id": "code_01m9pbyxayjhqmj5",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

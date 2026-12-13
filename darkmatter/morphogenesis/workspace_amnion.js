@@ -68,62 +68,175 @@ function findMentionedCommunity(model, text) {
   return best;
 }
 
-function pickStrongestCounterfactualEdge(model, store, text) {
-  const lower = String(text || '').toLowerCase();
+const RELATIONSHIP_KINDS = new Set(['dependency_edge', 'scc_cycle', 'sdp_violation', 'matrix_cell']);
 
-  // 1. Explicit "A -> B" or two components mentioned in prompt
-  const arrowM = lower.match(/([a-z0-9_./-]+)\s*(?:->|to|into)\s*([a-z0-9_./-]+)/i);
-  if (arrowM) {
-    const leftMatches = findMentionedComponents(model, arrowM[1]);
-    const rightMatches = findMentionedComponents(model, arrowM[2]);
-    if (leftMatches[0] && rightMatches[0]) {
-      const exact = model.edges.find(
-        (e) => e.from === leftMatches[0].comp.shortId && e.to === rightMatches[0].comp.shortId,
-      );
-      if (exact) return exact;
+function findDirectedCodeDependency(model, from, to) {
+  const matches = model.edges.filter((edge) => edge.isCodeEdge && edge.from === from && edge.to === to);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function currentObservation(store, model) {
+  const pane = store.getActivePane();
+  return Boolean(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(model.headSha) && pane && !pane.epochId &&
+    !store.getActiveSlice()?.is_hypothetical);
+}
+
+function currentSelection(store, model, paneId) {
+  const record = store.selectedRecord;
+  if (record?.pane_id !== paneId || record?.revision_clock?.source_rev !== model.headSha) return null;
+  const slice = store.getActiveSlice();
+  const { shortId, edgeKey } = record.metadata || {};
+  if (shortId && !slice?.componentIds.includes(shortId)) return null;
+  if (edgeKey && !slice?.edgeKeys.includes(edgeKey)) return null;
+  return record;
+}
+
+function historicalObservation(store, pane) {
+  if (!pane?.epochId || store.getSlice(pane.sliceId)?.is_hypothetical) return null;
+  const graph = store.getPaneHistoricalDependencies(pane.paneId);
+  if (graph?.status !== 'observed') return null;
+  return {
+    graph,
+    repoKey: store.repoKey,
+    paneId: pane.paneId,
+    sliceId: pane.sliceId,
+    epochId: pane.epochId,
+    revision: graph.revision,
+    representation: pane.representation,
+  };
+}
+
+function historicalSubject(store, context, citation) {
+  if (!context || !citation) return null;
+  const { graph, paneId, representation, revision } = context;
+  const value = citation.slice(citation.indexOf(':') + 1);
+  let record = null;
+  if (citation.startsWith('component:') && store.getPaneHistoricalMatrix(paneId)?.components?.has(value)) {
+    record = representation === 'matrix' ? store.historicalMatrixRecord(paneId, 'component_node', value)
+      : store.registry.resolveBySubject('component_node', value, paneId);
+  } else if (citation.startsWith('matrix_cell:') && representation === 'matrix') {
+    record = store.historicalMatrixRecord(paneId, 'matrix_cell', value);
+  } else if (citation.startsWith('edge:')) {
+    const edge = graph.edges.find(({ key }) => key === value);
+    if (!edge) return null;
+    record = representation === 'matrix'
+      ? store.historicalMatrixRecord(paneId, 'matrix_cell', JSON.stringify([edge.from, edge.to]))
+      : representation === 'mesh' ? store.historicalDependencyRecord(paneId, edge, graph) : null;
+  }
+  return record?.revision_clock?.source_rev === revision && record.pane_id === paneId &&
+    record.representation === representation ? record : null;
+}
+
+function historicalSelection(store, context) {
+  const record = store.selectedRecord;
+  if (!context || !record) return null;
+  const { shortId, matrixCellId, edgeKey } = record.metadata || {};
+  const reference = record.primitive_kind === 'component_node' && shortId ? `component:${shortId}`
+    : record.primitive_kind === 'matrix_cell' && matrixCellId ? `matrix_cell:${matrixCellId}`
+      : RELATIONSHIP_KINDS.has(record.primitive_kind) && edgeKey ? `edge:${edgeKey}` : null;
+  const exact = historicalSubject(store, context, reference);
+  return exact?.primitive_id === record.primitive_id ? { record: exact, reference } : null;
+}
+
+export function followHistoricalAmnionCitation(store, binding, citation) {
+  if (!binding) return false;
+  const pane = store.getPane(binding.paneId);
+  const context = historicalObservation(store, pane);
+  if (!context || ['repoKey', 'paneId', 'sliceId', 'epochId', 'revision', 'representation']
+    .some((key) => binding[key] !== context[key])) return false;
+  const record = historicalSubject(store, context, citation);
+  if (!record) return false;
+  store.setActivePane(record.pane_id);
+  store.selectRecord(record);
+  return true;
+}
+
+function selectedCodeDependency(model, record) {
+  if (!RELATIONSHIP_KINDS.has(record?.primitive_kind)) return null;
+  const { from, to, edgeKey, matrixCellId } = record.metadata || {};
+  const edge = findDirectedCodeDependency(model, from, to);
+  return edge && (edge.key === edgeKey || (!edgeKey && matrixCellId === JSON.stringify([from, to]))) ? edge : null;
+}
+
+function resolveCounterfactualEdge(model, selection, text) {
+  const prompt = text.replace(/[?!.]+$/, '').trimEnd();
+  const directed = prompt.match(
+    /^(?:(?:what if(?: we)?|hypothetically|counterfactual)\s+)?(?:sever(?:ed|ing)?|remove(?:d)?|cut|omit|break)\s+(?:the\s+)?(?:(?:edge|dependency|relationship)\s+)?(?:from\s+)?([\w./-]+)(?:\s*->\s*|\s+(?:to|into)\s+)([\w./-]+)$/i,
+  );
+  if (directed) return findDirectedCodeDependency(model, directed[1], directed[2]);
+
+  const refersToSelection = /^(?:(?:what if(?: we)?|hypothetically)\s+)?(?:sever(?:ed)?|remove(?:d)?|cut|omit(?:ted)?|break|broke)\s+(?:this(?:\s+(?:edge|dependency|relationship))?|(?:the\s+)?selected\s+(?:edge|dependency|relationship))$/i;
+  return refersToSelection.test(prompt) ? selectedCodeDependency(model, selection) : null;
+}
+
+function recommendCounterfactualEdge(model) {
+  const [candidate] = model.edges
+    .filter((edge) => edge.isCodeEdge && edge.isSccEdge)
+    .sort((a, b) => Number(b.isSdpViolation) - Number(a.isSdpViolation) || b.weight - a.weight ||
+      (a.key < b.key ? -1 : 1));
+  return candidate ? findDirectedCodeDependency(model, candidate.from, candidate.to) : null;
+}
+
+function unresolvedSubject(model, intent, summary) {
+  return {
+    ok: false,
+    intent,
+    title: 'Clarify the subject',
+    summary,
+    recipe: 'noop()',
+    actions_taken: [],
+    citations: [`repo:${model.repository}`, ...(model.headSha ? [`rev:${model.headSha}`] : [])],
+  };
+}
+
+function answerSelectedSubject(model, selection, asksDependents, observedEdges = model.edges) {
+  if (!selection) {
+    return unresolvedSubject(model, 'contextual_subject', 'Select a subject in the active view before asking about it.');
+  }
+  const revision = model.headSha;
+  const subject = selection.primitive_id;
+  const boundCitations = [`repo:${model.repository}`, `rev:${revision}`];
+  if (!asksDependents) {
+    const facts = selection.summary_facts?.slice(0, 4) || [];
+    return {
+      ok: true,
+      intent: 'contextual_subject',
+      title: selection.title,
+      summary: facts.length > 0 ? facts.join(' ') : `Selected ${selection.primitive_kind}: ${selection.title}.`,
+      recipe: `identify(${subject})`,
+      actions_taken: [],
+      citations: [...new Set([...boundCitations, ...(selection.subject_refs || [])])],
+      epistemic_note: selection.coverage_and_limits,
+      data: { subject, revision },
+    };
+  }
+
+  const component = selection.primitive_kind === 'component_node'
+    ? model.compById.get(selection.metadata?.shortId)
+    : null;
+  if (!component) {
+    return unresolvedSubject(model, 'contextual_dependents', 'Select a component to inspect its direct dependents.');
+  }
+  const incoming = new Map();
+  for (const edge of observedEdges) {
+    if (edge.isCodeEdge && edge.to === component.shortId && !incoming.has(edge.from)) {
+      incoming.set(edge.from, edge.key);
     }
   }
-  const mentioned = findMentionedComponents(model, text);
-  if (mentioned.length >= 2) {
-    const a = mentioned[0].comp.shortId;
-    const b = mentioned[1].comp.shortId;
-    const direct = model.edges.find((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
-    if (direct) return direct;
-  }
-
-  // 2. Currently selected edge / SCC / SDP / matrix cell
-  const sel = store.selectedRecord;
-  if (sel?.metadata?.from && sel?.metadata?.to) {
-    const match = model.edges.find((e) => e.from === sel.metadata.from && e.to === sel.metadata.to);
-    if (match) return match;
-  }
-
-  // 3. Strongest edge inside a Tarjan SCC (preferring SCC + SDP overlap, then highest weight)
-  const sccEdges = model.edges.filter((e) => e.isSccEdge && e.isCodeEdge);
-  if (sccEdges.length > 0) {
-    sccEdges.sort(
-      (a, b) =>
-        (Number(b.isSdpViolation) - Number(a.isSdpViolation)) ||
-        (b.weight - a.weight) ||
-        (a.key < b.key ? -1 : 1),
-    );
-    return sccEdges[0];
-  }
-
-  // 4. Highest delta_I SDP violation edge
-  const sdpEdges = model.edges.filter((e) => e.isSdpViolation && e.isCodeEdge);
-  if (sdpEdges.length > 0) {
-    sdpEdges.sort((a, b) => ((b.deltaI || 0) - (a.deltaI || 0)) || (b.weight - a.weight));
-    return sdpEdges[0];
-  }
-
-  // 5. Fallback to highest-weight code edge
-  const codeEdges = model.edges.filter((e) => e.isCodeEdge);
-  if (codeEdges.length > 0) {
-    codeEdges.sort((a, b) => b.weight - a.weight);
-    return codeEdges[0];
-  }
-  return model.edges[0] || null;
+  const dependents = [...incoming.keys()].sort().slice(0, 8);
+  return {
+    ok: true,
+    intent: 'contextual_dependents',
+    title: `Direct dependents of ${component.shortId}`,
+    summary: incoming.size > 0
+      ? `${incoming.size} component(s) directly depend on ${component.shortId}: ${dependents.join(', ')}${incoming.size > dependents.length ? ', and more' : ''}.`
+      : `The current observation lists no direct dependents of ${component.shortId}.`,
+    recipe: `direct_dependents(${component.shortId})`,
+    actions_taken: [],
+    citations: [...boundCitations, `component:${component.shortId}`, ...dependents.map((id) => `edge:${incoming.get(id)}`)],
+    epistemic_note: 'Recorded incoming static code dependencies only. Observation coverage may be incomplete.',
+    data: { subject, revision, componentId: component.shortId, dependents, total: incoming.size },
+  };
 }
 
 function resolveAlgebraOperand(model, store, tokenText) {
@@ -182,9 +295,23 @@ export function getSuggestedDirectives(store) {
     ];
   }
 
+  const context = historicalObservation(store, store.getActivePane());
+  const selection = historicalSelection(store, context);
+  if (selection) {
+    const options = [{ label: 'Identify this subject', command: 'What is this?' }];
+    if (selection.record.primitive_kind === 'component_node') {
+      options.push({ label: 'Find direct dependents', command: 'What depends on this?' });
+    } else {
+      options.push({ label: 'Model a cut', command: 'What if we removed this?' });
+    }
+    return options;
+  }
   const suggestions = [];
   const activeSlice = store.getActiveSlice();
   const sel = store.selectedRecord;
+  const selectedEdge = currentObservation(store, model)
+    ? selectedCodeDependency(model, currentSelection(store, model, store.activePaneId))
+    : null;
 
   // 1. Contextual suggestion based on active selection
   if (sel?.primitive_kind === 'component_node' && sel.metadata?.shortId) {
@@ -197,14 +324,10 @@ export function getSuggestedDirectives(store) {
       label: `Open ${sid} source`,
       command: `Open source and symbols for ${sid}`,
     });
-  } else if (
-    (sel?.primitive_kind === 'scc_cycle' || sel?.primitive_kind === 'dependency_edge' || sel?.primitive_kind === 'sdp_violation') &&
-    sel.metadata?.from &&
-    sel.metadata?.to
-  ) {
+  } else if (selectedEdge) {
     suggestions.push({
-      label: `Sever ${sel.metadata.from} -> ${sel.metadata.to}`,
-      command: `Hypothetically sever ${sel.metadata.from} -> ${sel.metadata.to}`,
+      label: `Sever ${selectedEdge.from} -> ${selectedEdge.to}`,
+      command: `Hypothetically sever ${selectedEdge.from} -> ${selectedEdge.to}`,
     });
   }
 
@@ -214,7 +337,7 @@ export function getSuggestedDirectives(store) {
       label: `Isolate ${model.sccs.length} SCC cycle${model.sccs.length > 1 ? 's' : ''}`,
       command: 'Isolate SCC cycles and compare in 3D Mesh + Dependency Matrix',
     });
-    const bestEdge = pickStrongestCounterfactualEdge(model, store, '');
+    const bestEdge = currentObservation(store, model) ? recommendCounterfactualEdge(model) : null;
     if (bestEdge) {
       suggestions.push({
         label: `What if we sever ${bestEdge.from} -> ${bestEdge.to}?`,
@@ -282,38 +405,73 @@ export async function executeAmnionDirective(store, inputText) {
   };
 
   // --------------------------------------------------------------------------
-  // 1. Reintegrate / Return to Full Architecture
+  // Exact questions about the selected subject
   // --------------------------------------------------------------------------
-  if (/\b(reintegrate|reset|full architecture|return home|single pane|collapse view|overview)\b/.test(lower)) {
-    store.reintegrate('mesh');
-    return finish({
-      ok: true,
-      intent: 'reintegrate',
-      title: 'Reintegrated to Full Architecture',
-      summary: `Collapsed multi-view back to a single 3D Sculpted Mesh pane showing all ${model.components.length} components and ${model.edges.length} edges of ${model.repository} @ ${model.headShort}. Saved slices remain intact in the Slice Shelf.`,
-      recipe: `reintegrate(repo(${model.repoKey}))`,
-      actions_taken: ['Collapsed to single primary pane (pane_1)', 'Bound slice_repo (Full Architecture) at HEAD', 'Activated Sculpted Mesh representation'],
-      citations: [`repo:${model.repository}`, `rev:${model.headShort}`, 'slice:slice_repo'],
-      epistemic_note: 'Observational view reset only; no saved slices or repository artifacts were modified.',
-    });
+  const pane = store.getActivePane();
+  const history = pane?.epochId ? historicalObservation(store, pane) : null;
+  const historicalModel = history ? { ...model, headSha: history.revision,
+    edges: history.graph.edges.map(edge => ({ ...edge, isCodeEdge: edge.edgeKind !== 'spec_ref' })) } : null;
+  const selectedHistory = history && historicalSelection(store, history);
+  const { graph: _graph, ...historicalBinding } = history || {};
+  const asksDependents = /^what depends on this\s*[?!.]*$/.test(lower);
+  if (asksDependents || /^(?:what is this|explain this)\s*[?!.]*$/.test(lower)) {
+    if (history) {
+      const answer = answerSelectedSubject(historicalModel, selectedHistory?.record, asksDependents);
+      if (answer.ok && selectedHistory) {
+        answer.observedContext = { ...historicalBinding, subjectRef: selectedHistory.reference };
+      }
+      return finish(answer);
+    }
+    if (!currentObservation(store, model)) {
+      return finish(unresolvedSubject(pane?.epochId ? { ...model, headSha: null } : model, 'contextual_subject',
+        'Select a subject in a pane with exact recorded dependencies. The current pane has no admissible observed graph.'));
+    }
+    const keys = new Set(store.getActiveSlice()?.edgeKeys || []);
+    return finish(answerSelectedSubject(model, currentSelection(store, model, activePaneId), asksDependents,
+      model.edges.filter(edge => keys.has(edge.key))));
   }
 
   // --------------------------------------------------------------------------
   // 2. Hypothetical Counterfactual Severing
   // --------------------------------------------------------------------------
-  if (/\b(sever|counterfactual|what if|hypothetical|break cycle|cut edge|omit edge|remove edge)\b/.test(lower)) {
-    const edge = pickStrongestCounterfactualEdge(model, store, rawInput);
+  if (/\b(sever(?:ed)?|counterfactual|what if|hypothetical(?:ly)?|break cycle|(?:cut|omit|remove(?:d)?|broke)\s+(?:this|(?:the\s+)?(?:edge|dependency|relationship|selected)))\b/.test(lower)) {
+    if (history) {
+      const edge = resolveCounterfactualEdge(historicalModel, selectedHistory?.record, rawInput);
+      if (!edge || history.graph.edges.some((other) => other.from === edge.from && other.to === edge.to &&
+        other.key !== edge.key)) {
+        return finish(unresolvedSubject(historicalModel, 'counterfactual',
+          'Select a single recorded dependency in the exact historical pane or name its directed endpoints.'));
+      }
+      try {
+        const { slice, result } = await store.runCounterfactual(activePaneId,
+          [{ from: edge.from, to: edge.to, edgeKey: edge.key }], { expectedRevision: history.revision });
+        return finish({
+          ok: true,
+          intent: 'counterfactual',
+          title: `Hypothetical Sever: ${edge.from} -> ${edge.to}`,
+          summary: `Opened a model of the observed slice at ${history.revision.slice(0, 12)}. Directed links: ${result.before.e_dir} → ${result.after.e_dir}.`,
+          recipe: slice.expression,
+          actions_taken: ['Opened a separate modeled Matrix at the selected historical revision'],
+          citations: [`edge:${edge.key}`, `rev:${history.revision}`],
+          epistemic_note: 'Modeled static structure only. No repository mutation or runtime conclusion.',
+          observedContext: { ...historicalBinding, subjectRef: `edge:${edge.key}` },
+          data: { sliceId: slice.id, revision: history.revision, counterfactual: result },
+        });
+      } catch (error) {
+        return finish(unresolvedSubject(historicalModel, 'counterfactual', error.message));
+      }
+    }
+    if (!currentObservation(store, model)) {
+      return finish(unresolvedSubject(pane?.epochId ? { ...model, headSha: null } : model, 'counterfactual',
+        'Open an observed pane with an exact recorded dependency before modeling a removal.'));
+    }
+    const selection = currentSelection(store, model, activePaneId);
+    const edge = resolveCounterfactualEdge(model, selection, rawInput);
     if (!edge) {
-      return finish({
-        ok: false,
-        intent: 'counterfactual',
-        title: 'No Candidate Edge Found',
-        summary: `No static dependency edge is available to sever in ${model.repository}.`,
-        recipe: `sever(repo(${model.repoKey}), [])`,
-        actions_taken: [],
-        citations: [`repo:${model.repository}`],
-        epistemic_note: 'HYPOTHETICAL · DOES NOT MUTATE REPO.',
-      });
+      const summary = selection?.primitive_kind === 'component_node' && /\bthis\b/.test(lower) && !rawInput.includes('->')
+        ? 'Component removal is unavailable. Select a dependency or give exact component IDs in the form consumer -> provider.'
+        : 'Select a single recorded dependency in the active view, or give exact component IDs in the form consumer -> provider.';
+      return finish(unresolvedSubject(model, 'counterfactual', summary));
     }
 
     const { slice, result } = await store.runCounterfactual(
@@ -343,12 +501,29 @@ export async function executeAmnionDirective(store, inputText) {
         `edge:${edge.key}`,
         `component:${edge.from}`,
         `component:${edge.to}`,
-        `rev:${model.headShort}`,
+        `rev:${model.headSha}`,
         `slice:${slice.id}`,
       ],
       epistemic_note:
         'HYPOTHETICAL · DOES NOT MUTATE REPO. Evaluates static structural graph delta only; implies no runtime causality or Decapod approval.',
-      data: { sliceId: slice.id, counterfactual: result },
+      data: { sliceId: slice.id, revision: model.headSha, counterfactual: result },
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 1. Reintegrate / Return to Full Architecture
+  // --------------------------------------------------------------------------
+  if (/\b(reintegrate|reset|full architecture|return home|single pane|collapse view|overview)\b/.test(lower)) {
+    store.reintegrate('mesh');
+    return finish({
+      ok: true,
+      intent: 'reintegrate',
+      title: 'Reintegrated to Full Architecture',
+      summary: `Collapsed multi-view back to a single 3D Sculpted Mesh pane showing all ${model.components.length} components and ${model.edges.length} edges of ${model.repository} @ ${model.headShort}. Saved slices remain intact in the Slice Shelf.`,
+      recipe: `reintegrate(repo(${model.repoKey}))`,
+      actions_taken: ['Collapsed to single primary pane (pane_1)', 'Bound slice_repo (Full Architecture) at HEAD', 'Activated Sculpted Mesh representation'],
+      citations: [`repo:${model.repository}`, `rev:${model.headShort}`, 'slice:slice_repo'],
+      epistemic_note: 'Observational view reset only; no saved slices or repository artifacts were modified.',
     });
   }
 

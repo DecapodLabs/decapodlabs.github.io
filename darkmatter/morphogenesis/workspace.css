@@ -206,6 +206,10 @@
   min-width: 0;
 }
 
+.pane-micro-header > .pane-micro-group:last-child {
+  flex-shrink: 0;
+}
+
 .pane-id-dot {
   width: 6px;
   height: 6px;
@@ -227,6 +231,7 @@
   padding: 3px 8px;
   font-size: 11.5px;
   color: var(--text);
+  min-width: 0;
   max-width: 170px;
   text-overflow: ellipsis;
   outline: none;
@@ -822,6 +827,23 @@
   text-transform: uppercase;
   color: var(--text-muted);
   padding: 4px 2px;
+}
+
+.tree-match-status:empty {
+  display: none;
+}
+
+.tree-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.tree-pagination button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .tree-node-btn {
@@ -1611,6 +1633,14 @@
 
 /* Source & Symbols 2-Column Reading Chamber */
 
+.planar-source {
+  container-type: inline-size;
+}
+
+.source-files-toggle {
+  display: none;
+}
+
 .source-split {
   flex: 1;
   min-height: 0;
@@ -1937,6 +1967,45 @@
   font-size: 13px;
 }
 
+@container (max-width: 560px) {
+  .source-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .source-files-toggle {
+    display: inline-flex;
+    white-space: nowrap;
+  }
+
+  .source-split:not(.source-files-visible) .source-nav,
+  .source-files-visible .source-reader {
+    display: none;
+  }
+
+  .source-split.source-files-visible .source-nav {
+    border-right: none;
+  }
+
+  .source-reader-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .source-reader-title-wrap {
+    max-width: 100%;
+  }
+
+  .source-sym-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .source-sym-chip {
+    flex-shrink: 0;
+  }
+}
+
 /* ============================================================================
  * Subtle Loading Veil
  * ========================================================================== */
@@ -2030,24 +2099,5 @@
 }
 
 .dm-workspace-host[hidden] {
-  display: none !important;
-}
-
-.dm-workspace-return {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  z-index: 9001;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(69, 211, 197, 0.42);
-  background: rgba(12, 18, 31, 0.82);
-  color: #e8eff9;
-  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-}
-
-.dm-workspace-return[hidden] {
   display: none !important;
 }

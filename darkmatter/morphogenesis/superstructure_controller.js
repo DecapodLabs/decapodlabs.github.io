@@ -1372,24 +1372,11 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     : Boolean(opts.autoBoot && win && typeof win.WebGL2RenderingContext === 'function' && typeof win.ResizeObserver === 'function');
   let workspaceHandle = null;
   let workspaceHost = null;
-  let workspaceReturnBtn = null;
   let workspaceBoundAdapter = null;
   if (workspacePrimary) {
     workspaceHost = el('div', 'dm-workspace-host');
     workspaceHost.id = 'dm-workspace-host';
     rootContainer.appendChild(workspaceHost);
-    workspaceReturnBtn = el('button', 'dm-workspace-return', 'Workspace');
-    workspaceReturnBtn.type = 'button';
-    workspaceReturnBtn.id = 'dm-workspace-return';
-    workspaceReturnBtn.title = 'Return to the spatial workspace';
-    workspaceReturnBtn.hidden = true;
-    rootContainer.appendChild(workspaceReturnBtn);
-    const showWorkspace = (visible) => {
-      workspaceHost.hidden = !visible;
-      workspaceReturnBtn.hidden = Boolean(visible);
-      if (workspaceHandle) workspaceHandle.setVisible(Boolean(visible));
-    };
-    addListener(workspaceReturnBtn, 'click', () => showWorkspace(true));
     mountWorkspaceSurface(activeAdapter, initialOptions.selectedRepoId || opts.repo || urlParams.get('repo') || '');
   }
 
@@ -1411,16 +1398,10 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         adapter: nextAdapter,
         initialRepoId: repoId || '',
         theme: (opts.theme || urlParams.get('theme')) === 'light' ? 'light' : 'dark',
-        onOpenSuperstructure: () => {
-          workspaceHost.hidden = true;
-          workspaceReturnBtn.hidden = false;
-          if (workspaceHandle) workspaceHandle.setVisible(false);
-        },
       });
       workspaceHandle.setVisible(wasVisible);
     } catch (err) {
       workspaceHost.hidden = true;
-      workspaceReturnBtn.hidden = true;
       workspaceHandle = null;
       if (win?.console) win.console.error('[Darkmatter workspace mount failed]', err);
     }
