@@ -55,6 +55,11 @@
       "id": "ckpt-portal-update",
       "summary": "Publish updated Darkmatter portal assets and living-spec update",
       "input_digest": "sha256:9566d413e85927cae2fe6f783e274ac9913b92125b01cc0c1ade6fc0f9c9c794"
+    },
+    {
+      "id": "ckpt-portal-reviews",
+      "summary": "Bind canonical spec reviews to committed Darkmatter portal bundle",
+      "input_digest": "sha256:afa046b2e96737747517557003c2d7236263703e8a574c843abef170e21ba584"
     }
   ],
   "intents": {
@@ -82,18 +87,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Decapod workspace coordination for antigravity-p0-646\n\nAuto-created by decapod workspace ensure so Decapod can enforce exclusive agent ownership while an external todo system may also be in use.",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Static bundle layout and versioned morphogenesis directory architecture unchanged.",
+          "reviewed_code_fingerprint": "49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c",
+          "reviewed_diff_fingerprint": "b8c3227acdf4e9e0accfae7947e229839f9510b3cd3a0071cd486f44d57ea290",
+          "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented updated 64-file Darkmatter portal bundle with bounded pagination and unpublished-revision Spacetime truth.",
+          "reviewed_code_fingerprint": "49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c",
+          "reviewed_diff_fingerprint": "b8c3227acdf4e9e0accfae7947e229839f9510b3cd3a0071cd486f44d57ea290",
+          "spec_material_hash": "030f8bee5ce623db23814d8de9a034c919af955bb198afdac68183fe7882a3be"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Standard static GitHub Pages release workflow unchanged.",
+          "reviewed_code_fingerprint": "49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c",
+          "reviewed_diff_fingerprint": "b8c3227acdf4e9e0accfae7947e229839f9510b3cd3a0071cd486f44d57ea290",
+          "spec_material_hash": "ed816fb65a0b85ecaceb5d949ae8e6365ef075c223f6c09d299327cccc620c93"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Published browser bundle passes all static confidentiality and DOM safety checks without altering security posture.",
+          "reviewed_code_fingerprint": "49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c",
+          "reviewed_diff_fingerprint": "b8c3227acdf4e9e0accfae7947e229839f9510b3cd3a0071cd486f44d57ea290",
+          "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Decapod workspace coordination for antigravity-p0-646",
       "todo_ids": [
         "code_01m9qvnz4vkgfc4d"
       ],
-      "updated_at": "1797170937Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797170946Z"
     },
     "trajectory": {
       "active_boundaries": [
