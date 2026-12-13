@@ -1371,7 +1371,7 @@ function layoutGraph3D({
 // 6. normalizeCorpus(rawCorpus), computeSliceLayout, computeTarjanOrder
 // ============================================================================
 
-const EPOCH_AVAILABILITY = new Set(['observed', 'partial', 'not_published', 'transport_unavailable', 'unavailable']);
+const EPOCH_AVAILABILITY = new Set(['observed', 'partial', 'not_published', 'unpublished_revision', 'transport_unavailable', 'unavailable']);
 
 function workspaceEpochCoverage(epochs, sourceFree) {
   const declared = epochs?.coverage;
@@ -1384,6 +1384,9 @@ function workspaceEpochCoverage(epochs, sourceFree) {
     source_free: bounded,
     contribution_status: ['observed', 'unavailable'].includes(declared?.contribution_status) ? declared.contribution_status
       : bounded || !Array.isArray(epochs?.epochs) || epochs.unavailable ? 'unavailable' : 'observed',
+    ...(typeof declared?.disclosure === 'string' && declared.disclosure ? { disclosure: declared.disclosure } : {}),
+    ...(Array.isArray(declared?.missing_predecessors) && declared.missing_predecessors.length
+      ? { missing_predecessors: [...declared.missing_predecessors] } : {}),
   };
 }
 
@@ -3436,6 +3439,7 @@ export class WorkspaceStore {
         anchor_included: Boolean(epochs?.anchor_included),
         coverage: epochCoverage,
         epochs: epochList,
+        retained_observations: !unavailableEpochs && Array.isArray(epochs?.retained_observations) ? epochs.retained_observations : [],
       },
       file_details: epochs?.file_details && typeof epochs.file_details === 'object' ? epochs.file_details : {},
       verification_status: {
@@ -4094,12 +4098,14 @@ export class WorkspaceStore {
   async _readEpoch(repoKey, epochId, model, signal) {
     const fetchDetail = this._adapterMethod('fetchEpochDetail');
     if (!fetchDetail) throw new Error(this._capabilityError('epoch_detail').error);
-    const expected = model.epochs.find((epoch) => epoch.epoch_id === epochId);
+    const expected = model.epochs.find((epoch) => epoch.epoch_id === epochId)
+      || (model.historyEpochs?.retained_observations || []).find((obs) => obs.epoch_id === epochId);
     const pinnedHead = model.headSha;
     const detail = await fetchDetail({ repoId: repoKey, epochId, pinnedHead, signal });
     const revision = detail?.architecture_transformation?.revision_sha;
+    const expectedSha = expected?.to_sha || expected?.sha;
     if (!expected || !detail || detail.error || detail.epoch_id !== epochId ||
-        revision !== expected.to_sha || !FULL_SHA.test(revision ?? '')) {
+        revision !== expectedSha || !FULL_SHA.test(revision ?? '')) {
       throw new Error(`Epoch ${epochId} is unavailable at the pinned revision.`);
     }
     const historicalDependencies = await this._readHistoricalDependencies(repoKey, model, revision, signal);

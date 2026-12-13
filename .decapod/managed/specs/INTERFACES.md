@@ -292,7 +292,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6`
+- Repository signal fingerprint: `49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -386,3 +386,7 @@ The 39-file manifest (`cloud-app-manifest.json`) publishes `asset_release: 20261
 ## Darkmatter inbox availability
 
 Darkmatter retains the existing public URLs, scoped account controls and refresh behavior. Partial decision observations carry a visible availability status.
+
+## Darkmatter bounded retrieval and unpublished-revision Spacetime truth
+
+The published 64-file `decapod-cloud-web` bundle (`cloud-app-manifest.json`, `source_revision: c6d687f764d007efcfc83de6ff1fc10faf794361`, `source_clean: true`) updates `admin/darkmatter-superstructure-adapter.js` to request explicit bounded `task_limit: 500` and `event_limit: 500` windows on initial repository snapshots and traverse keyset pagination cursors (`pagination.*.next_cursor` and `next_revisions_cursor`) automatically whenever emitted by the API while remaining backward-compatible with earlier endpoints. `darkmatter/morphogenesis/workspace_substrate.js`, `darkmatter/morphogenesis/workspace_planar.js`, and `darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` (both canonical and versioned under `darkmatter/morphogenesis/61d5647d6eb1f6e3511a806a813a14dcca4679d3/`) classify unpublished pinned revisions distinctly as `unpublished_revision`, preserve retained structural observations without fabricating synthetic predecessor edges, and surface partial-ancestry coverage honestly.
