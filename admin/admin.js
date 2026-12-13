@@ -6151,7 +6151,7 @@
       if (roleHint) {
         roleHint.textContent = seatRole === "overseer"
           ? "Explore architecture, trace history and investigate governance in Darkmatter. No agent execution or repository changes."
-          : "Explore Darkmatter, collaborate on changes and run agents with Decapod Cloud. Each seat adds shared capacity.";
+          : "Explore Darkmatter, collaborate on changes and run agents. Each seat adds shared capacity.";
       }
       // A response for the previous role or handle list cannot enable payment.
       expState.quoteGen++;
