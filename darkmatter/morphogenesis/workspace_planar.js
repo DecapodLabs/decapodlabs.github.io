@@ -8,7 +8,9 @@
 //   5. source     - Recursive File, Line-Indexed Symbol & Live Unified Diff Chamber [Safe DOM]
 // Pure ES module. Zero external dependencies. Strictly safe DOM & HiDPI Canvas2D.
 
-import { SCALAR_FIELDS, SCALAR_FIELD_BY_ID, stripCanonicalPrefix } from './workspace_substrate.js';
+import {
+  SCALAR_FIELDS, SCALAR_FIELD_BY_ID, matchesWorkspaceSourceRead, stripCanonicalPrefix, workspaceSourceRecord,
+} from './workspace_substrate.js';
 
 // ============================================================================
 // Safe DOM & Color Utilities
@@ -212,6 +214,18 @@ function buildComponentRecord(model, comp, paneId, repr, extra = {}) {
 // 1. MATRIX - Tarjan-Ordered Design Structure Matrix (DSM)
 // ============================================================================
 
+function displayUnavailableHistoricalProjection(stage, canvas, bar, theme, label) {
+  const rect = stage.getBoundingClientRect();
+  const { ctx, w, h } = setupHiDPICanvas(canvas, rect.width, rect.height);
+  ctx.fillStyle = getPalette(theme).bg;
+  ctx.fillRect(0, 0, w, h);
+  if (bar.textContent !== label) {
+    const status = el('span', 'planar-stat-pill', label);
+    status.setAttribute('role', 'status');
+    bar.replaceChildren(status);
+  }
+}
+
 function createMatrixView(containerEl, store, paneId) {
   const root = el('div', 'planar-root planar-matrix');
   const bar = el('div', 'planar-subbar');
@@ -231,7 +245,7 @@ function createMatrixView(containerEl, store, paneId) {
   let rowPickMap = new Map();
   let localHover = null;
 
-  function registerPrimitives(model, slice, order) {
+  function registerPrimitives(model, order, historical) {
     store.registry.clearPane(paneId);
     cellPickMap = new Map();
     rowPickMap = new Map();
@@ -240,9 +254,9 @@ function createMatrixView(containerEl, store, paneId) {
     for (let i = 0; i < order.orderedIds.length; i++) {
       const cid = order.orderedIds[i];
       const comp = model.compById.get(cid);
-      if (!comp) continue;
-      const pickId = store.registry.register(
-        buildComponentRecord(model, comp, paneId, 'matrix', {
+      const record = historical
+        ? store.historicalMatrixRecord(paneId, 'component_node', cid, historical)
+        : comp && buildComponentRecord(model, comp, paneId, 'matrix', {
           subtitle: `DSM Row ${i + 1} · Layer ${order.layerOfId.get(cid) ?? 0} · ${comp.fileCount} files`,
           derivation: {
             formula_or_method: 'Tarjan Condensation-DAG topological ordering for Design Structure Matrix',
@@ -250,14 +264,24 @@ function createMatrixView(containerEl, store, paneId) {
             is_computed_representation: false,
           },
           metadata: { dsmIndex: i },
-        }),
-      );
+        });
+      if (!record) continue;
+      const pickId = store.registry.register(record);
       store.registry.markRendered(pickId);
       rowPickMap.set(cid, pickId);
       renderedCount++;
     }
 
     for (const cell of order.cells) {
+      if (historical) {
+        const record = store.historicalMatrixRecord(paneId, 'matrix_cell', cell.historicalId, historical);
+        if (!record) continue;
+        const pickId = store.registry.register(record);
+        store.registry.markRendered(pickId);
+        cellPickMap.set(cell.key, pickId);
+        renderedCount++;
+        continue;
+      }
       const primaryKey = cell.edgeKeys[0] || `${cell.from}->${cell.to}:import`;
       const edgeObj = model.edgeByKey.get(primaryKey);
       const isFeedback = cell.isAboveDiagonal;
@@ -330,15 +354,18 @@ function createMatrixView(containerEl, store, paneId) {
     }
   }
 
-  function renderSubbar(slice, order) {
+  function renderSubbar(slice, order, historical) {
     bar.replaceChildren();
     const left = el('div', 'planar-subbar-group');
     left.appendChild(el('span', 'planar-stat-pill accent', `Tarjan DSM · ${order.orderedIds.length}x${order.orderedIds.length}`));
     left.appendChild(el('span', 'planar-stat-pill', `${order.cells.length} cells`));
+    if (historical) {
+      left.appendChild(el('span', 'planar-stat-pill', `${historical.hypothetical ? 'Modeled' : 'Observed'} · ${historical.revision.slice(0, 8)}`));
+    }
     if (order.aboveDiagonalCount > 0) {
       left.appendChild(el('span', 'planar-stat-pill danger', `${order.aboveDiagonalCount} SCC feedback above diag`));
-    } else {
-      left.appendChild(el('span', 'planar-stat-pill ok', '0 feedback cycles (acyclic)'));
+    } else if (!historical) {
+      left.appendChild(el('span', 'planar-stat-pill ok', order.cells.some((cell) => cell.isScc) ? 'No above-diagonal cells' : 'No feedback cycles'));
     }
     const sdpCount = order.cells.filter((c) => c.isSdp).length;
     if (sdpCount > 0) {
@@ -351,10 +378,10 @@ function createMatrixView(containerEl, store, paneId) {
 
     const legend = el('div', 'planar-legend');
     const items = [
-      ['acyclic', 'Lower: Acyclic'],
-      ['scc', 'Upper: SCC Cycle'],
-      ['sdp', 'SDP Violation'],
+      ['acyclic', 'Dependency'],
+      ['scc', 'Cycle'],
     ];
+    if (!historical) items.push(['sdp', 'SDP Violation']);
     for (const [cls, label] of items) {
       const it = el('span', 'planar-legend-item');
       it.appendChild(el('i', `legend-swatch ${cls}`));
@@ -368,15 +395,32 @@ function createMatrixView(containerEl, store, paneId) {
     const model = store.model;
     const pane = store.getPane(paneId);
     if (!model || !pane) return;
+    const historical = pane.epochId ? store.getPaneHistoricalMatrix(paneId) : null;
+    if (pane.epochId && historical?.status !== 'observed') {
+      if (lastOrderKey) store.registry.clearPane(paneId);
+      lastOrderKey = '';
+      layoutState = null;
+      cellPickMap.clear();
+      rowPickMap.clear();
+      renderedCount = 0;
+      localHover = null;
+      tip.classList.add('hidden');
+      displayUnavailableHistoricalProjection(stage, canvas, bar, store.theme,
+        historical?.status === 'loading' ? 'Loading historical dependencies' : 'Historical dependency matrix unavailable');
+      return;
+    }
     const slice = store.getSlice(pane.sliceId);
     if (!slice) return;
-    const order = store.getTarjanOrder(slice.id);
+    const order = historical?.order || store.getTarjanOrder(slice.id);
     if (!order) return;
 
-    const orderKey = `${model.repoKey}:${model.headShort}:${slice.id}:${order.orderedIds.length}:${order.cells.length}`;
+    const orderKey = JSON.stringify([model.repoKey, model.headSha, historical?.revision, slice.id,
+      order.orderedIds.length, order.cells.length]);
     if (orderKey !== lastOrderKey) {
-      registerPrimitives(model, slice, order);
-      renderSubbar(slice, order);
+      localHover = null;
+      tip.classList.add('hidden');
+      registerPrimitives(model, order, historical);
+      renderSubbar(slice, order, historical);
       lastOrderKey = orderKey;
     }
 
@@ -392,7 +436,7 @@ function createMatrixView(containerEl, store, paneId) {
       ctx.fillStyle = pal.textMuted;
       ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Active slice contains 0 components (mathematically empty set).', w * 0.5, h * 0.48);
+      ctx.fillText(historical ? 'No observed components at this revision.' : 'Active slice contains 0 components (mathematically empty set).', w * 0.5, h * 0.48);
       ctx.font = '12px ui-monospace, Menlo, monospace';
       ctx.fillStyle = pal.textFaint;
       ctx.fillText(slice.expression || '', w * 0.5, h * 0.48 + 24);
@@ -412,7 +456,7 @@ function createMatrixView(containerEl, store, paneId) {
     const ox = Math.floor(labelW + (availW - gridSide) * 0.5);
     const oy = Math.floor(topH + (availH - gridSide) * 0.5);
 
-    layoutState = { ox, oy, cellSize, n, gridSide, order, slice, model };
+    layoutState = { ox, oy, cellSize, n, gridSide, order };
 
     // Determine active crosshair from local hover, sibling hover, or selection
     const extComp = hoveredCompId(store);
@@ -480,14 +524,14 @@ function createMatrixView(containerEl, store, paneId) {
       ctx.fillStyle = pal.diagBg;
       ctx.fillRect(x, y, cellSize, cellSize);
 
-      const comp = model.compById.get(order.orderedIds[i]);
+      const comp = historical ? historical.components.get(order.orderedIds[i]) : model.compById.get(order.orderedIds[i]);
       if (comp) {
         const cx = x + cellSize * 0.5;
         const cy = y + cellSize * 0.5;
         const r = Math.max(2, Math.min(cellSize * 0.24, 5.5));
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fillStyle = postureColor(comp.fourRealityPosture, pal);
+        ctx.fillStyle = historical ? pal.textMuted : postureColor(comp.fourRealityPosture, pal);
         ctx.fill();
         if (comp.isGoverned && cellSize >= 10) {
           ctx.beginPath();
@@ -611,11 +655,17 @@ function createMatrixView(containerEl, store, paneId) {
     ctx.lineWidth = 1;
     ctx.strokeRect(ox + 0.5, oy + 0.5, gridSide - 1, gridSide - 1);
 
+    const cycleComponents = historical?.cycleComponents;
+
     // Row & Column Labels (strictly bounded for legibility at N=48)
     const fontSize = Math.max(8.5, Math.min(11.5, cellSize * 0.68));
     const labelStride = cellSize < 10.5 ? 2 : 1;
     const maxChars = n > 32 ? 18 : n > 18 ? 22 : 26;
     ctx.font = `500 ${fontSize}px ui-monospace, "SF Mono", Menlo, monospace`;
+    const charWidth = ctx.measureText('0').width;
+    const rowWidth = Math.max(1, ox - 14);
+    const rowChars = Math.min(maxChars, Math.floor(rowWidth / charWidth));
+    const angle = Math.PI * 0.24;
 
     // Row labels (left)
     ctx.textBaseline = 'middle';
@@ -624,14 +674,14 @@ function createMatrixView(containerEl, store, paneId) {
       const isHot = i === activeRow || i === selRow;
       if (!isHot && i % labelStride !== 0) continue;
       const cid = order.orderedIds[i];
-      const comp = model.compById.get(cid);
+      const inCycle = cycleComponents ? cycleComponents.has(cid) : model.compById.get(cid)?.inScc;
       const y = oy + (i + 0.5) * cellSize;
       ctx.fillStyle = isHot
         ? pal.text
-        : comp?.inScc
+        : inCycle
           ? pal.scc
           : pal.textMuted;
-      ctx.fillText(truncateText(cid, maxChars), ox - 8, y);
+      ctx.fillText(truncateText(cid, rowChars), ox - 8, y, rowWidth);
     }
 
     // Column labels (rotated -42 deg at top)
@@ -641,17 +691,19 @@ function createMatrixView(containerEl, store, paneId) {
       const isHot = j === activeCol || j === selCol;
       if (!isHot && j % labelStride !== 0) continue;
       const cid = order.orderedIds[j];
-      const comp = model.compById.get(cid);
+      const inCycle = cycleComponents ? cycleComponents.has(cid) : model.compById.get(cid)?.inScc;
       const x = ox + (j + 0.5) * cellSize;
       ctx.save();
       ctx.translate(x, oy - 7);
-      ctx.rotate(-Math.PI * 0.24);
+      ctx.rotate(-angle);
       ctx.fillStyle = isHot
         ? pal.text
-        : comp?.inScc
+        : inCycle
           ? pal.scc
           : pal.textMuted;
-      ctx.fillText(truncateText(cid, Math.min(18, maxChars)), 0, 0);
+      const columnWidth = Math.max(1, Math.min((w - x - 6) / Math.cos(angle), (oy - 16) / Math.sin(angle)));
+      const columnChars = Math.min(18, maxChars, Math.floor(columnWidth / charWidth));
+      ctx.fillText(truncateText(cid, columnChars), 0, 0, columnWidth);
       ctx.restore();
     }
 
@@ -699,7 +751,7 @@ function createMatrixView(containerEl, store, paneId) {
     const rowId = order.orderedIds[hit.row];
     const colId = order.orderedIds[hit.col];
     if (hit.cell) {
-      const tag = hit.cell.isAboveDiagonal ? 'SCC FEEDBACK' : hit.cell.isSdp ? 'SDP VIOLATION' : 'ACYCLIC';
+      const tag = hit.cell.isScc ? 'IN CYCLE' : hit.cell.isSdp ? 'SDP VIOLATION' : 'ACYCLIC';
       tip.textContent = `${rowId} -> ${colId} · w=${hit.cell.weight} · ${tag}`;
     } else if (hit.row === hit.col) {
       tip.textContent = `${rowId} (click to inspect component)`;
@@ -806,18 +858,23 @@ function createMatrixView(containerEl, store, paneId) {
 function createSpacetimeView(containerEl, store, paneId) {
   const root = el('div', 'planar-root planar-spacetime');
   const bar = el('div', 'planar-subbar');
+  const availability = el('p', 'gov-empty-box');
+  availability.setAttribute('role', 'status');
+  availability.hidden = true;
   const stage = el('div', 'planar-canvas-wrap');
   const canvas = el('canvas', 'planar-canvas');
   const tip = el('div', 'planar-hover-tip hidden');
   stage.appendChild(canvas);
   stage.appendChild(tip);
   root.appendChild(bar);
+  root.appendChild(availability);
   root.appendChild(stage);
   containerEl.replaceChildren(root);
 
   let layoutState = null;
   let renderedCount = 0;
   let lastRegKey = '';
+  let lastModel = null;
   let epochPickMap = new Map();
   let lanePickMap = new Map();
   let deltaPickMap = new Map();
@@ -913,12 +970,13 @@ function createSpacetimeView(containerEl, store, paneId) {
       const detail = store.getEpochDetail(ep.epoch_id);
       const arch = detail?.architecture_transformation || null;
       const sum = arch?.summary || null;
-      const facts = [
+      const facts = model.sourceFree ? ['Published structural projection', `Revision: ${ep.to_sha}`]
+        : [
         `Span: ${ep.source_clock_span} (${ep.from_short}..${ep.to_short})`,
         `Commits: ${ep.commit_count} (checkpoint trailers=${ep.checkpoint_count}, pr_linked=${ep.pr_linked_count}, unlinked=${ep.unlinked_count})`,
         `Headline: ${ep.headline || 'commit'}`,
       ];
-      if (sum) {
+      if (sum && !model.sourceFree) {
         facts.push(
           `Resolved git ls-tree: born=${sum.born_in_epoch}, transformed=${sum.transformed_in_epoch}, absent=${sum.absent_at_epoch}, unchanged=${sum.preexisting_unchanged}`,
         );
@@ -930,7 +988,7 @@ function createSpacetimeView(containerEl, store, paneId) {
         primitive_id: `epoch_stratum:${paneId}:${ep.epoch_id}`,
         primitive_kind: 'epoch_stratum',
         title: ep.label,
-        subtitle: `${ep.from_short}..${ep.to_short} · ${ep.commit_count} commits`,
+        subtitle: model.sourceFree ? `Published revision · ${ep.to_short}` : `${ep.from_short}..${ep.to_short} · ${ep.commit_count} commits`,
         subject_refs: [`epoch:${ep.epoch_id}`, `commit:${ep.from_short}`, `commit:${ep.to_short}`],
         revision_clock: {
           source_rev: ep.to_sha,
@@ -939,7 +997,7 @@ function createSpacetimeView(containerEl, store, paneId) {
           governance_clock: null,
         },
         derivation: {
-          formula_or_method: detail
+          formula_or_method: model.sourceFree ? 'Authorized source-free structural projection' : detail
             ? 'Resolved git ls-tree epoch stratum with first-parent vs full-DAG commit audit'
             : 'Bounded chronological partition from Decapod Genesis Anchor to HEAD',
           parameters: {
@@ -951,7 +1009,7 @@ function createSpacetimeView(containerEl, store, paneId) {
           is_computed_representation: false,
         },
         epistemic_class: ep.epistemic_class === 'unlinked_observed' ? 'unlinked_observed' : 'historical_epoch_stratum',
-        coverage_and_limits:
+        coverage_and_limits: model.sourceFree ? 'Published project structure with no source access or inferred custody.' :
           arch?.epistemic_disclosure ||
           detail?.coverage_disclosure ||
           'Click epoch column to resolve exact git ls-tree transformation on demand; unlinked commits remain unattributed.',
@@ -1087,10 +1145,24 @@ function createSpacetimeView(containerEl, store, paneId) {
     const activeEp = pane.epochId ? epochs.find((e) => e.epoch_id === pane.epochId) : null;
     const detail = pane.epochId ? store.getEpochDetail(pane.epochId) : null;
 
-    left.appendChild(el('span', 'planar-stat-pill accent', `Spacetime · ${epochs.length} Epochs`));
+    const coverage = model.historyEpochs.coverage;
+    left.appendChild(el('span', 'planar-stat-pill accent', epochs.length ? `Spacetime · ${epochs.length} Epochs` : 'Spacetime'));
+    const notices = {
+      not_published: 'A structural history projection has not been published for this repository.',
+      transport_unavailable: 'The history projection service is temporarily unavailable.',
+      unavailable: 'Historical coverage is unavailable in this workspace.',
+      partial: coverage.source_free
+        ? 'Showing authorized published projections. Full Git history is available in Desktop.'
+        : 'Showing the available portion of this history.',
+    };
+    const message = notices[coverage.status] || (coverage.source_free
+      ? 'Showing authorized published projections. Full Git history is available in Desktop.'
+      : epochs.length ? '' : 'The observed history contains no indexed epochs.');
+    availability.textContent = message;
+    availability.hidden = !message;
     if (activeEp) {
       left.appendChild(el('span', 'planar-stat-pill ok', `Active: ${activeEp.label}`));
-      if (detail?.architecture_transformation) {
+      if (detail?.architecture_transformation && !coverage.source_free) {
         const a = detail.architecture_transformation;
         left.appendChild(
           el(
@@ -1100,8 +1172,10 @@ function createSpacetimeView(containerEl, store, paneId) {
           ),
         );
       }
-    } else {
-      left.appendChild(el('span', 'planar-stat-pill', `Genesis -> HEAD (${model.headShort}) · click any epoch to resolve`));
+    } else if (epochs.length) {
+      left.appendChild(el('span', 'planar-stat-pill', coverage.source_free
+        ? 'Choose a published epoch'
+        : `Genesis -> HEAD (${model.headShort}) · click any epoch to resolve`));
     }
     bar.appendChild(left);
 
@@ -1137,10 +1211,11 @@ function createSpacetimeView(containerEl, store, paneId) {
     const lanePack = buildLanes(model, slice);
     const resolvedSig = model.epochs.map((e) => (store.getEpochDetail(e.epoch_id) ? '1' : '0')).join('');
     const regKey = `${model.repoKey}:${model.headShort}:${slice.id}:${pane.epochId || 'HEAD'}:${resolvedSig}`;
-    if (regKey !== lastRegKey) {
+    if (regKey !== lastRegKey || model !== lastModel) {
       registerPrimitives(model, slice, pane, lanePack);
       renderSubbar(model, pane);
       lastRegKey = regKey;
+      lastModel = model;
     }
 
     const rect = stage.getBoundingClientRect();
@@ -1151,16 +1226,12 @@ function createSpacetimeView(containerEl, store, paneId) {
 
     const epochs = model.epochs || [];
     if (epochs.length === 0) {
-      ctx.fillStyle = pal.textMuted;
-      ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('No chronological epochs indexed for this repository.', w * 0.5, h * 0.5);
       layoutState = null;
       return;
     }
 
     const labelW = Math.min(208, Math.max(152, w * 0.25));
-    const genesisW = 54;
+    const genesisW = model.anchor ? 54 : 0;
     const padR = 24;
     const cadenceTop = 26;
     const cadenceH = Math.min(82, Math.max(54, h * 0.16));
@@ -1179,27 +1250,29 @@ function createSpacetimeView(containerEl, store, paneId) {
     const activeEpochId = pane.epochId;
 
     // 1. Basal Genesis Anchor Datum
-    const gx = labelW;
-    ctx.save();
-    ctx.fillStyle = pal.isLight ? 'rgba(180, 105, 14, 0.08)' : 'rgba(234, 176, 84, 0.075)';
-    ctx.fillRect(gx + 4, cadenceTop, genesisW - 10, riverBot - cadenceTop);
-    ctx.strokeStyle = pal.gold;
-    ctx.lineWidth = localHover?.zone === 'genesis' ? 2.2 : 1.4;
-    ctx.beginPath();
-    ctx.moveTo(gx + genesisW - 6, cadenceTop);
-    ctx.lineTo(gx + genesisW - 6, riverBot);
-    ctx.stroke();
+    if (model.anchor) {
+      const gx = labelW;
+      ctx.save();
+      ctx.fillStyle = pal.isLight ? 'rgba(180, 105, 14, 0.08)' : 'rgba(234, 176, 84, 0.075)';
+      ctx.fillRect(gx + 4, cadenceTop, genesisW - 10, riverBot - cadenceTop);
+      ctx.strokeStyle = pal.gold;
+      ctx.lineWidth = localHover?.zone === 'genesis' ? 2.2 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(gx + genesisW - 6, cadenceTop);
+      ctx.lineTo(gx + genesisW - 6, riverBot);
+      ctx.stroke();
 
-    ctx.translate(gx + genesisW * 0.44, riverTop + riverH * 0.5);
-    ctx.rotate(-Math.PI * 0.5);
-    ctx.fillStyle = pal.gold;
-    ctx.font = '600 10px ui-monospace, "SF Mono", Menlo, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const preCount = model.anchor?.pre_decapod_commit_count ?? 0;
-    const shaTxt = model.anchor?.anchor_short_sha || 'GENESIS';
-    ctx.fillText(`GENESIS · ${shaTxt} · PRE-DECAPOD ${preCount}`, 0, 0);
-    ctx.restore();
+      ctx.translate(gx + genesisW * 0.44, riverTop + riverH * 0.5);
+      ctx.rotate(-Math.PI * 0.5);
+      ctx.fillStyle = pal.gold;
+      ctx.font = '600 10px ui-monospace, "SF Mono", Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const preCount = model.anchor?.pre_decapod_commit_count ?? 0;
+      const shaTxt = model.anchor?.anchor_short_sha || 'GENESIS';
+      ctx.fillText(`GENESIS · ${shaTxt} · PRE-DECAPOD ${preCount}`, 0, 0);
+      ctx.restore();
+    }
 
     // 2. Top Cadence Band (First-Parent vs Full DAG + Governance Custody Split)
     const maxCommits = Math.max(1, ...epochs.map((e) => {
@@ -1211,9 +1284,9 @@ function createSpacetimeView(containerEl, store, paneId) {
     ctx.font = '600 9.5px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('COMMIT CADENCE & CUSTODY', 14, cadenceTop + 4);
+    ctx.fillText(model.sourceFree ? 'PUBLISHED STRUCTURAL EPOCHS' : 'COMMIT CADENCE & CUSTODY', 14, cadenceTop + 4);
     ctx.font = '500 9px ui-monospace, Menlo, monospace';
-    ctx.fillText('Amber: Git trailer · Sky: PR/task mention · Slate: Unlinked', 14, cadenceTop + 20);
+    if (!model.sourceFree) ctx.fillText('Amber: Git trailer · Sky: PR/task mention · Slate: Unlinked', 14, cadenceTop + 20);
 
     for (let j = 0; j < epochs.length; j++) {
       const ep = epochs[j];
@@ -1492,7 +1565,7 @@ function createSpacetimeView(containerEl, store, paneId) {
     } else {
       const ep = epochs[hit.col];
       const lane = hit.row >= 0 ? lanes[hit.row] : null;
-      tip.textContent = lane
+      tip.textContent = store.model.sourceFree ? `${ep.label} · ${lane?.label || 'Published projection'}` : lane
         ? `${ep.label} · ${lane.label} (${ep.commit_count} commits · click to resolve)`
         : `${ep.label} · ${ep.commit_count} commits (${ep.checkpoint_count} trailers, ${ep.unlinked_count} unlinked)`;
       if (lane) {
@@ -1818,6 +1891,21 @@ function createFieldView(containerEl, store, paneId) {
     const model = store.model;
     const pane = store.getPane(paneId);
     if (!model || !pane) return;
+    if (pane.epochId) {
+      if (fieldCacheKey) store.registry.clearPane(paneId);
+      fieldCacheKey = '';
+      fieldGrid = null;
+      screenNodes = [];
+      locusPickMap.clear();
+      renderedCount = 0;
+      contourSegmentsCount = 0;
+      localHoverId = null;
+      tip.classList.add('hidden');
+      badge.classList.add('hidden');
+      displayUnavailableHistoricalProjection(stage, canvas, bar, store.theme, 'Historical dependency field unavailable');
+      return;
+    }
+    badge.classList.remove('hidden');
     const slice = store.getSlice(pane.sliceId);
     if (!slice) return;
 
@@ -2180,6 +2268,7 @@ function createGovernanceView(containerEl, store, paneId) {
   containerEl.replaceChildren(root);
 
   let lastKey = '';
+  let lastModel = null;
   let renderedCount = 0;
   let cardElements = [];
 
@@ -2203,29 +2292,39 @@ function createGovernanceView(containerEl, store, paneId) {
 
     const epochDetail = pane.epochId ? store.getEpochDetail(pane.epochId) : null;
     const renderKey = `${model.repoKey}:${model.headShort}:${slice.id}:${pane.epochId || 'HEAD'}:${epochDetail ? '1' : '0'}`;
-    if (renderKey === lastKey) {
+    if (renderKey === lastKey && model === lastModel) {
       syncHighlight();
       return;
     }
     lastKey = renderKey;
+    lastModel = model;
 
     store.registry.clearPane(paneId);
     renderedCount = 0;
     cardElements = [];
 
     const compSet = new Set(slice.componentIds);
-    const bindings = (model.overlay?.bindings || []).filter((b) => compSet.has(stripCanonicalPrefix(b.component_id)));
-    const sourceContribs = Array.isArray(epochDetail?.contributions) ? epochDetail.contributions : model.contributions;
-    const sliceContribs = sourceContribs.filter((u) =>
+    const overlayAvailable = model.overlay?.status !== 'unavailable' &&
+      (!model.sourceFree || (!pane.epochId && model.overlay.coverage?.binding_status === 'observed'));
+    const bindings = overlayAvailable
+      ? (model.overlay?.bindings || []).filter((b) => compSet.has(stripCanonicalPrefix(b.component_id)))
+      : [];
+    const contributionCoverage = pane.epochId ? epochDetail?.coverage : model.historyEpochs.coverage;
+    const sourceContribs = pane.epochId ? epochDetail?.contributions : model.contributions;
+    const attributionAvailable = Array.isArray(sourceContribs) && (model.sourceFree
+      ? contributionCoverage?.contribution_status === 'observed'
+      : contributionCoverage?.contribution_status !== 'unavailable');
+    const sliceContribs = attributionAvailable ? sourceContribs.filter((u) =>
       (u.component_ids || []).some((cid) => compSet.has(stripCanonicalPrefix(cid))),
-    );
+    ) : [];
 
     // Subbar summary
     bar.replaceChildren();
     const left = el('div', 'planar-subbar-group');
     left.appendChild(el('span', 'planar-stat-pill accent', 'Custody & #180 Verification Flow'));
-    left.appendChild(el('span', 'planar-stat-pill', `${bindings.length} bindings`));
-    left.appendChild(el('span', 'planar-stat-pill', `${sliceContribs.length} contributions`));
+    left.appendChild(el('span', 'planar-stat-pill', overlayAvailable ? `${bindings.length} bindings` : 'Bindings unavailable'));
+    left.appendChild(el('span', 'planar-stat-pill', attributionAvailable
+      ? `${sliceContribs.length} contributions` : 'Attribution unavailable'));
     if (epochDetail) {
       left.appendChild(el('span', 'planar-stat-pill ok', `Epoch: ${epochDetail.label}`));
     }
@@ -2240,19 +2339,21 @@ function createGovernanceView(containerEl, store, paneId) {
     const col1 = el('section', 'gov-col');
     const h1 = el('div', 'gov-col-head');
     h1.appendChild(el('h3', '', 'Recorded Decapod Intent'));
-    h1.appendChild(el('span', 'gov-col-count', `${bindings.length}`));
+    if (overlayAvailable) h1.appendChild(el('span', 'gov-col-count', `${bindings.length}`));
     col1.appendChild(h1);
     col1.appendChild(el('p', 'gov-col-desc', 'Co-located governance overlay bindings scoped to the active slice.'));
 
     const list1 = el('div', 'gov-card-list');
     if (bindings.length === 0) {
       const empty = el('div', 'gov-empty-box');
-      empty.appendChild(el('strong', '', '0 co-located governance bindings in this slice'));
+      empty.setAttribute('role', 'status');
+      empty.appendChild(el('strong', '', overlayAvailable
+        ? '0 co-located governance bindings in this slice' : 'Governance bindings are unavailable for this observation.'));
       empty.appendChild(
         el(
           'p',
           '',
-          'No `.decapod` overlay bindings currently map directly onto components inside this slice. Absence of bindings is disclosed honestly and never synthesized.',
+          overlayAvailable ? 'The supplied overlay has no bindings in this slice.' : 'Structural projections do not establish task or spec links.',
         ),
       );
       list1.appendChild(empty);
@@ -2334,7 +2435,7 @@ function createGovernanceView(containerEl, store, paneId) {
     const col2 = el('section', 'gov-col');
     const h2 = el('div', 'gov-col-head');
     h2.appendChild(el('h3', '', 'Observed Contributions'));
-    h2.appendChild(el('span', 'gov-col-count', `${sliceContribs.length}`));
+    if (attributionAvailable) h2.appendChild(el('span', 'gov-col-count', `${sliceContribs.length}`));
     col2.appendChild(h2);
     col2.appendChild(el('p', 'gov-col-desc', 'Git changes and commit-message references. Custody and governance time require separate evidence.'));
 
@@ -2347,8 +2448,10 @@ function createGovernanceView(containerEl, store, paneId) {
     const list2 = el('div', 'gov-card-list');
     if (sliceContribs.length === 0) {
       const empty = el('div', 'gov-empty-box');
-      empty.appendChild(el('strong', '', '0 sampled contributions touch this slice'));
-      empty.appendChild(el('p', '', 'Components in this slice are pre-window baseline in the active temporal window.'));
+      empty.setAttribute('role', 'status');
+      empty.appendChild(el('strong', '', attributionAvailable
+        ? '0 sampled contributions touch this slice' : 'Contribution attribution is unavailable for this observation.'));
+      if (!attributionAvailable) empty.appendChild(el('p', '', 'The supplied structure does not establish who changed it.'));
       list2.appendChild(empty);
     } else {
       for (const bucket of buckets) {
@@ -2598,6 +2701,7 @@ function createSourceView(containerEl, store, paneId) {
   const bar = el('div', 'planar-subbar');
   const body = el('div', 'source-split');
   const nav = el('aside', 'source-nav');
+  nav.id = `source-navigation-${paneId}`;
   const reader = el('section', 'source-reader');
   body.appendChild(nav);
   body.appendChild(reader);
@@ -2614,9 +2718,69 @@ function createSourceView(containerEl, store, paneId) {
   let renderedCount = 0;
   let lastStructureKey = '';
   let loadingToken = 0;
+  let modelAtStructure = null;
+  let destroyed = false;
+  let showCompactFiles = false;
 
-  async function loadFileIntoReader(filePath, line = 1, rev = '') {
-    if (!filePath || !store.model) return;
+  function showReader() {
+    showCompactFiles = false;
+    body.classList.remove('source-files-visible');
+  }
+  const componentFiles = new Map();
+  const symbolsByFile = new Map();
+
+  function structureKey(basis) {
+    return basis && JSON.stringify([basis.repoKey, basis.revision, basis.epochId, basis.slice.id]);
+  }
+
+  function owns(basis) {
+    return !destroyed && store.model === modelAtStructure &&
+      structureKey(store.getPaneSourceBasis(paneId)) === structureKey(basis);
+  }
+
+  function visibleComponents(basis) {
+    const states = basis.epoch?.architecture_transformation?.component_states;
+    return basis.slice.componentIds.map((id) => store.model.compById.get(id)).filter((comp) => {
+      if (!comp) return false;
+      if (!basis.epoch) return true;
+      const state = states?.[comp.shortId];
+      return state?.status !== 'absent_at_epoch' && state?.files_at_epoch > 0 &&
+        state.canonical_id === comp.canonicalId;
+    });
+  }
+
+  async function openComponent(componentId) {
+    const basis = store.getPaneSourceBasis(paneId);
+    if (!basis || !visibleComponents(basis).some(({ shortId }) => shortId === componentId)) return;
+    expandedCompId = componentId;
+    navMode = 'files';
+    activeFile = null;
+    activeDiffSha = null;
+    const token = ++loadingToken;
+    renderNavAndRegistry();
+    try {
+      if (basis.epoch && !componentFiles.has(componentId)) {
+        renderReaderLoading('Reading the observed component files …');
+        const detail = await store.fetchSourceComponent(paneId, componentId);
+        if (token !== loadingToken || !owns(basis)) return;
+        if (detail.error) {
+          renderReaderError(detail.error);
+          return;
+        }
+        componentFiles.set(componentId, detail.files.map(({ file_path }) => file_path).filter(Boolean));
+        renderNavAndRegistry();
+      }
+      const files = basis.epoch ? componentFiles.get(componentId) : store.model.compById.get(componentId)?.files;
+      if (files?.[0]) loadFileIntoReader(files[0], 1);
+      else renderReaderError('No source files available in this component.');
+    } catch (err) {
+      if (token === loadingToken && owns(basis)) renderReaderError(String(err));
+    }
+  }
+
+  async function loadFileIntoReader(filePath, line = 1) {
+    const basis = store.getPaneSourceBasis(paneId);
+    if (!filePath || !basis || !owns(basis)) return;
     activeFile = filePath;
     activeLine = Math.max(1, Number(line) || 1);
     activeDiffSha = null;
@@ -2625,25 +2789,29 @@ function createSourceView(containerEl, store, paneId) {
     renderReaderLoading(`Reading ${filePath}:${activeLine} ...`);
     try {
       const [srcData, symData] = await Promise.all([
-        store.fetchSource(filePath, rev, activeLine),
-        store.model.fileDetails?.[filePath]
-          ? Promise.resolve(store.model.fileDetails[filePath])
-          : store.fetchSymbols(filePath, rev).catch(() => null),
+        store.fetchSource(filePath, basis.revision, activeLine),
+        symbolsByFile.has(filePath)
+          ? Promise.resolve(symbolsByFile.get(filePath))
+          : store.fetchSymbols(filePath, basis.revision).catch(() => null),
       ]);
-      if (token !== loadingToken) return;
-      if (symData && Array.isArray(symData.symbols) && store.model?.fileDetails) {
-        store.model.fileDetails[filePath] = symData;
+      if (token !== loadingToken || !owns(basis)) return;
+      if (!matchesWorkspaceSourceRead(srcData, filePath, basis)) {
+        renderReaderError(srcData?.error || 'Source response does not match the observed revision.');
+        return;
       }
+      const symbols = matchesWorkspaceSourceRead(symData, filePath, basis) ? symData : null;
+      if (symbols && Array.isArray(symbols.symbols)) symbolsByFile.set(filePath, symbols);
       renderNavAndRegistry();
-      renderSourceContent(srcData, symData);
+      renderSourceContent(srcData, symbols);
     } catch (err) {
-      if (token !== loadingToken) return;
+      if (token !== loadingToken || !owns(basis)) return;
       renderReaderError(`Unable to load ${filePath}: ${String(err)}`);
     }
   }
 
   async function loadDiffIntoReader(sha, title = '') {
-    if (!sha || !store.model) return;
+    const basis = store.getPaneSourceBasis(paneId);
+    if (!sha || !basis || !owns(basis)) return;
     activeDiffSha = sha;
     activeDiffTitle = title;
     const token = ++loadingToken;
@@ -2651,10 +2819,10 @@ function createSourceView(containerEl, store, paneId) {
     renderReaderLoading(`Loading unified Git patch for ${sha.slice(0, 8)} ...`);
     try {
       const diffData = await store.fetchDiff(sha);
-      if (token !== loadingToken) return;
+      if (token !== loadingToken || !owns(basis)) return;
       renderDiffContent(diffData, title);
     } catch (err) {
-      if (token !== loadingToken) return;
+      if (token !== loadingToken || !owns(basis)) return;
       renderReaderError(`Unable to load diff ${sha.slice(0, 8)}: ${String(err)}`);
     }
   }
@@ -2766,55 +2934,26 @@ function createSourceView(containerEl, store, paneId) {
     reader.appendChild(codeScroll);
   }
 
-  function selectSymbolRecord(filePath, sym) {
-    const pid = `symbol_record:${paneId}:${filePath}:${sym.line}:${sym.name}`;
-    const existing = store.registry.resolveById(pid);
-    if (existing) {
-      store.selectRecord(existing);
-      return;
-    }
-    const model = store.model;
-    if (!model) return;
-    const pickId = store.registry.register({
-      primitive_id: pid,
-      primitive_kind: 'symbol_record',
-      title: `${sym.kind || 'symbol'} ${sym.name}`,
-      subtitle: `${filePath}:${sym.line}`,
-      subject_refs: [`file:${filePath}`, `symbol:${sym.name}`, `rev:${model.headShort}`],
-      revision_clock: {
-        source_rev: model.headSha,
-        governance_rev: null,
-        source_clock: model.extractedAt,
-        governance_clock: null,
-      },
-      derivation: {
-        formula_or_method: 'Direct static symbol extraction from committed git show file contents',
-        parameters: { file: filePath, line: sym.line, kind: sym.kind },
-        is_computed_representation: false,
-      },
-      epistemic_class: 'observed_unproven',
-      coverage_and_limits: 'Static declaration extraction at HEAD; does not assert runtime callability or formal proof.',
-      summary_facts: [
-        `Symbol: ${sym.kind || 'decl'} ${sym.name}`,
-        `Location: ${filePath}:${sym.line}`,
-        `Revision: ${model.headShort}`,
-      ],
-      representation: 'source',
-      pane_id: paneId,
-      drilldown_available: { open_source_line: true, amnion: true },
-      metadata: { filePath, line: sym.line, symbolName: sym.name, symbolKind: sym.kind },
+  function selectSymbolRecord(filePath, symbol) {
+    const basis = store.getPaneSourceBasis(paneId);
+    if (!basis || !owns(basis) || !expandedCompId) return;
+    const files = basis.epoch ? componentFiles.get(expandedCompId) : store.model.compById.get(expandedCompId)?.files;
+    if (!files?.includes(filePath)) return;
+    const record = workspaceSourceRecord({
+      paneId, basis, componentId: expandedCompId, path: filePath, line: symbol.line, symbol,
+      sourceClock: basis.epoch?.date_end || store.model.extractedAt,
     });
+    const pickId = store.registry.register(record);
     store.registry.markRendered(pickId);
-    renderedCount++;
     store.selectRecord(store.registry.resolve(pickId));
   }
 
   function renderNavAndRegistry() {
     const model = store.model;
-    const pane = store.getPane(paneId);
-    if (!model || !pane) return;
-    const slice = store.getSlice(pane.sliceId);
-    if (!slice) return;
+    const basis = store.getPaneSourceBasis(paneId);
+    if (!basis || !owns(basis)) return;
+    const { slice, revision, epoch } = basis;
+    const sourceClock = epoch?.date_end || model.extractedAt;
 
     store.registry.clearPane(paneId);
     renderedCount = 0;
@@ -2835,23 +2974,45 @@ function createSourceView(containerEl, store, paneId) {
       navMode = 'diffs';
       renderNavAndRegistry();
     });
-    left.appendChild(filesBtn);
-    left.appendChild(diffsBtn);
+    if (store.getSourceVisit(paneId)) {
+      const back = el('button', 'planar-pill-btn', 'Back to view');
+      back.type = 'button';
+      back.addEventListener('click', () => {
+        store.setActivePane(paneId);
+        store.closePane(paneId);
+      });
+      left.appendChild(back);
+    }
+    const filesToggle = el('button', 'planar-pill-btn source-files-toggle', model.sourceFree ? (showCompactFiles ? 'View source availability' : 'Browse components')
+      : (showCompactFiles ? 'Read source' : 'Browse files'));
+    filesToggle.type = 'button';
+    filesToggle.setAttribute('aria-expanded', String(showCompactFiles));
+    filesToggle.setAttribute('aria-controls', `source-navigation-${paneId}`);
+    filesToggle.addEventListener('click', () => {
+      showCompactFiles = !showCompactFiles;
+      body.classList.toggle('source-files-visible', showCompactFiles);
+      filesToggle.textContent = model.sourceFree ? (showCompactFiles ? 'View source availability' : 'Browse components')
+      : (showCompactFiles ? 'Read source' : 'Browse files');
+      filesToggle.setAttribute('aria-expanded', String(showCompactFiles));
+    });
+    left.appendChild(filesToggle);
+    if (model.sourceFree) {
+      left.appendChild(el('span', 'planar-stat-pill', 'Source-free workspace'));
+    } else {
+      left.appendChild(filesBtn);
+      left.appendChild(diffsBtn);
+    }
     bar.appendChild(left);
 
     const right = el('div', 'planar-subbar-group');
-    right.appendChild(el('span', 'planar-stat-pill', `${slice.componentIds.length} comps · ${slice.fileCount} files`));
+    const comps = visibleComponents(basis);
+    right.appendChild(el('span', 'planar-stat-pill', epoch
+      ? `${comps.length} observed components · ${revision.slice(0, 8)}`
+      : `${comps.length} comps · ${slice.fileCount} files`));
     bar.appendChild(right);
 
     nav.replaceChildren();
 
-    const comps = slice.componentIds.map((id) => model.compById.get(id)).filter(Boolean);
-    if (!expandedCompId || !slice.componentIds.includes(expandedCompId)) {
-      const selC = selectedCompId(store);
-      expandedCompId = (selC && slice.componentIds.includes(selC))
-        ? selC
-        : (comps.find((c) => c.files.length > 0)?.shortId || comps[0]?.shortId || null);
-    }
 
     if (navMode === 'files') {
       if (comps.length === 0) {
@@ -2860,7 +3021,21 @@ function createSourceView(containerEl, store, paneId) {
       }
 
       for (const comp of comps) {
-        const compPick = store.registry.register(buildComponentRecord(model, comp, paneId, 'source'));
+        const historicalState = epoch?.architecture_transformation?.component_states?.[comp.shortId];
+        const compPick = store.registry.register(historicalState
+          ? buildComponentRecord({ ...model, headSha: revision, headShort: revision, extractedAt: sourceClock },
+            { ...comp, binding: null, lastTouchedClock: null }, paneId, 'source', {
+              subtitle: `${historicalState.files_at_epoch} files at the observed revision`,
+              epistemic_class: 'observed_unproven',
+              summary_facts: [`Files at revision: ${historicalState.files_at_epoch}`],
+              derivation: {
+                formula_or_method: 'Component presence from the observed committed tree',
+                parameters: { revision },
+                is_computed_representation: false,
+              },
+              coverage_and_limits: 'Observed archive membership. Current metrics and governance are separate.',
+            })
+          : buildComponentRecord(model, comp, paneId, 'source'));
         store.registry.markRendered(compPick);
         renderedCount++;
         const compRec = store.registry.resolve(compPick);
@@ -2871,15 +3046,11 @@ function createSourceView(containerEl, store, paneId) {
         headBtn.type = 'button';
         headBtn.appendChild(el('span', 'source-caret', isOpen ? '▾' : '▸'));
         headBtn.appendChild(el('span', 'source-comp-name mono', comp.shortId));
-        headBtn.appendChild(el('span', 'source-comp-cnt', `${comp.fileCount}`));
+        headBtn.appendChild(el('span', 'source-comp-cnt', `${historicalState?.files_at_epoch ?? comp.fileCount}`));
         headBtn.addEventListener('click', () => {
           store.setActivePane(paneId);
-          expandedCompId = comp.shortId;
           store.selectRecord(compRec);
-          renderNavAndRegistry();
-          if (comp.files[0]) {
-            loadFileIntoReader(comp.files[0], 1);
-          }
+          if (!model.sourceFree) openComponent(comp.shortId);
         });
         headBtn.addEventListener('pointerenter', () => {
           store.setHover({ kind: 'component_node', id: comp.shortId, label: comp.shortId, fromPaneId: paneId });
@@ -2889,40 +3060,15 @@ function createSourceView(containerEl, store, paneId) {
         });
         block.appendChild(headBtn);
 
-        if (isOpen) {
+        if (isOpen && !model.sourceFree) {
           const fList = el('div', 'source-file-list');
-          for (const fp of comp.files.slice(0, 24)) {
-            const fd = model.fileDetails?.[fp] || null;
+          const files = epoch ? componentFiles.get(comp.shortId) || [] : comp.files;
+          for (const fp of files.slice(0, 24)) {
+            const fd = symbolsByFile.get(fp);
             const syms = Array.isArray(fd?.symbols) ? fd.symbols : [];
-            const fPick = store.registry.register({
-              primitive_id: `file_record:${paneId}:${fp}`,
-              primitive_kind: 'file_record',
-              title: fp.split('/').pop() || fp,
-              subtitle: fp,
-              subject_refs: [`file:${fp}`, `component:${comp.shortId}`, `rev:${model.headShort}`],
-              revision_clock: {
-                source_rev: model.headSha,
-                governance_rev: null,
-                source_clock: comp.lastTouchedClock || model.extractedAt,
-                governance_clock: null,
-              },
-              derivation: {
-                formula_or_method: 'Direct committed Git tree file record',
-                parameters: { component: comp.shortId, symbol_count: syms.length },
-                is_computed_representation: false,
-              },
-              epistemic_class: comp.fourRealityPosture,
-              coverage_and_limits: 'Committed source file at HEAD revision; read-only projection.',
-              summary_facts: [
-                `Path: ${fp}`,
-                `Component: ${comp.shortId} (${comp.layer})`,
-                `Extracted symbols: ${syms.length}`,
-              ],
-              representation: 'source',
-              pane_id: paneId,
-              drilldown_available: { open_source_line: true, amnion: true },
-              metadata: { filePath: fp, shortId: comp.shortId, componentId: comp.shortId, line: 1 },
-            });
+            const fPick = store.registry.register(workspaceSourceRecord({
+              paneId, basis, componentId: comp.shortId, path: fp, sourceClock,
+            }));
             store.registry.markRendered(fPick);
             renderedCount++;
             const fRec = store.registry.resolve(fPick);
@@ -2934,6 +3080,7 @@ function createSourceView(containerEl, store, paneId) {
               fBtn.appendChild(el('span', 'source-sym-badge', `${syms.length}`));
             }
             fBtn.addEventListener('click', () => {
+              showReader();
               store.setActivePane(paneId);
               store.selectRecord(fRec);
               loadFileIntoReader(fp, 1);
@@ -2943,35 +3090,9 @@ function createSourceView(containerEl, store, paneId) {
             if (activeFile === fp && syms.length > 0) {
               const sList = el('div', 'source-sym-list');
               for (const sym of syms.slice(0, 16)) {
-                const sPick = store.registry.register({
-                  primitive_id: `symbol_record:${paneId}:${fp}:${sym.line}:${sym.name}`,
-                  primitive_kind: 'symbol_record',
-                  title: `${sym.kind || 'symbol'} ${sym.name}`,
-                  subtitle: `${fp}:${sym.line}`,
-                  subject_refs: [`file:${fp}`, `symbol:${sym.name}`, `component:${comp.shortId}`, `rev:${model.headShort}`],
-                  revision_clock: {
-                    source_rev: model.headSha,
-                    governance_rev: null,
-                    source_clock: comp.lastTouchedClock || model.extractedAt,
-                    governance_clock: null,
-                  },
-                  derivation: {
-                    formula_or_method: 'Direct line-indexed static symbol extraction from committed source',
-                    parameters: { file: fp, line: sym.line, kind: sym.kind },
-                    is_computed_representation: false,
-                  },
-                  epistemic_class: 'observed_unproven',
-                  coverage_and_limits: 'Static symbol declaration extraction; does not prove runtime behavior.',
-                  summary_facts: [
-                    `Declaration: ${sym.kind || 'sym'} ${sym.name}`,
-                    `File: ${fp}:${sym.line}`,
-                    `Component: ${comp.shortId}`,
-                  ],
-                  representation: 'source',
-                  pane_id: paneId,
-                  drilldown_available: { open_source_line: true, amnion: true },
-                  metadata: { filePath: fp, line: sym.line, symbolName: sym.name, symbolKind: sym.kind, shortId: comp.shortId },
-                });
+                const sPick = store.registry.register(workspaceSourceRecord({
+                  paneId, basis, componentId: comp.shortId, path: fp, line: sym.line, symbol: sym, sourceClock,
+                }));
                 store.registry.markRendered(sPick);
                 renderedCount++;
                 const sRec = store.registry.resolve(sPick);
@@ -2982,6 +3103,7 @@ function createSourceView(containerEl, store, paneId) {
                 sBtn.appendChild(el('span', 'sym-name mono', sym.name));
                 sBtn.appendChild(el('span', 'sym-line mono', `L${sym.line}`));
                 sBtn.addEventListener('click', () => {
+                  showReader();
                   store.setActivePane(paneId);
                   store.selectRecord(sRec);
                   loadFileIntoReader(fp, sym.line);
@@ -3061,38 +3183,75 @@ function createSourceView(containerEl, store, paneId) {
   }
 
   function update() {
-    const model = store.model;
-    const pane = store.getPane(paneId);
-    if (!model || !pane) return;
-    const slice = store.getSlice(pane.sliceId);
-    if (!slice) return;
-
-    // React if user selected a specific file, symbol, or commit from Inspector / Amnion
-    const sel = store.selectedRecord;
-    if (sel?.metadata?.filePath && sel.metadata.filePath !== activeFile) {
-      navMode = 'files';
-      if (sel.metadata.shortId && slice.componentIds.includes(sel.metadata.shortId)) {
-        expandedCompId = sel.metadata.shortId;
+    const basis = store.getPaneSourceBasis(paneId);
+    const key = structureKey(basis);
+    const structureChanged = key !== lastStructureKey || store.model !== modelAtStructure;
+    if (structureChanged) {
+      ++loadingToken;
+      componentFiles.clear();
+      symbolsByFile.clear();
+      activeFile = null;
+      activeDiffSha = null;
+      expandedCompId = null;
+      lastStructureKey = key;
+      modelAtStructure = store.model;
+    }
+    if (!basis) {
+      if (structureChanged) {
+        store.registry.clearPane(paneId);
+        nav.replaceChildren();
+        bar.replaceChildren();
+        renderReaderError(store.model?.sourceFree
+          ? 'File contents, symbols and patches are available in Desktop.'
+          : 'Exact source is unavailable for this view.');
       }
-      loadFileIntoReader(sel.metadata.filePath, sel.metadata.line || 1);
       return;
     }
-    if (sel?.primitive_kind === 'contribution_record' && sel.metadata?.sha && navMode === 'diffs' && sel.metadata.sha !== activeDiffSha) {
+
+    if (store.model.sourceFree) {
+      if (structureChanged) {
+        renderNavAndRegistry();
+        renderReaderError('File contents, symbols and patches are available in Desktop.');
+      }
+      return;
+    }
+
+    const sel = store.selectedRecord;
+    const ownsSelection = sel?.pane_id === paneId && sel.revision_clock?.source_rev === basis.revision;
+    const selectedFile = ownsSelection ? sel.metadata?.filePath : null;
+    const selectedLine = sel?.metadata?.line || 1;
+    if (selectedFile && (selectedFile !== activeFile || selectedLine !== activeLine)) {
+      navMode = 'files';
+      expandedCompId = selectedCompId(store);
+      loadFileIntoReader(selectedFile, selectedLine);
+      return;
+    }
+    if (ownsSelection && sel?.primitive_kind === 'contribution_record' &&
+        sel.metadata?.sha && navMode === 'diffs' && sel.metadata.sha !== activeDiffSha) {
       loadDiffIntoReader(sel.metadata.sha, sel.title);
       return;
     }
 
-    const sKey = `${model.repoKey}:${model.headShort}:${slice.id}`;
-    if (sKey !== lastStructureKey) {
-      lastStructureKey = sKey;
-      activeFile = null;
-      activeDiffSha = null;
-      renderNavAndRegistry();
-      const firstComp = slice.componentIds.map((id) => model.compById.get(id)).find((c) => c && c.files.length > 0);
-      if (firstComp?.files[0]) {
-        expandedCompId = firstComp.shortId;
-        loadFileIntoReader(firstComp.files[0], 1);
-      } else {
+    if (structureChanged) {
+      const replay = store.getSourceReplay(paneId);
+      if (replay) {
+        expandedCompId = replay.anchor.componentId;
+        activeFile = replay.anchor.path;
+        activeLine = replay.anchor.line;
+        if (basis.epoch) componentFiles.set(expandedCompId, replay.componentFiles);
+        if (replay.symbols) symbolsByFile.set(activeFile, replay.symbols);
+        renderNavAndRegistry();
+        renderSourceContent(replay.source, replay.symbols);
+        return;
+      }
+      const requestedComponent = store.getSourceVisit(paneId)?.componentId;
+      const comps = visibleComponents(basis);
+      const component = comps.find(({ shortId }) => shortId === requestedComponent)
+        || comps.find(({ shortId }) => ownsSelection && shortId === selectedCompId(store))
+        || comps.find((comp) => basis.epoch || comp.files.length > 0);
+      if (component) openComponent(component.shortId);
+      else {
+        renderNavAndRegistry();
         renderReaderError('No source files in the active slice.');
       }
     }
@@ -3104,8 +3263,11 @@ function createSourceView(containerEl, store, paneId) {
     update,
     resize: () => {},
     destroy: () => {
+      destroyed = true;
+      ++loadingToken;
       store.registry.clearPane(paneId);
     },
+    openComponent,
     openFileLine: (fp, line = 1) => {
       navMode = 'files';
       loadFileIntoReader(fp, line);
