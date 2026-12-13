@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1797170940Z",
+  "generated_at": "1797170948Z",
   "repo_signal_fingerprint": "49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c",
   "declared_capabilities": [
     "authentication",
@@ -19,25 +19,25 @@
     {
       "path": "AGENTS.md",
       "template_hash": "e0e4f37920f7deb25ce2397ac70f71d657e40be67232d90caeaf8c833e1e5bc5",
-      "content_hash": "093f1a38e8bbc7e05dcbec14ccdf5d40e976e2ec87b42b4d6e4d7cf58792ad59",
+      "content_hash": "e0e4f37920f7deb25ce2397ac70f71d657e40be67232d90caeaf8c833e1e5bc5",
       "fingerprint": "bd9745494495c13a359d176d06e1a2b3f1192afc0089189ac596d42bb864449e"
     },
     {
       "path": "CLAUDE.md",
       "template_hash": "8a42d8e79727715db1da9de0c60f69af5456fdae305393b26f8e075d7c9e5087",
-      "content_hash": "ec772113170624869b15c761f9b41caa3dfb6cad082eb42054c8568000b8e16b",
+      "content_hash": "8a42d8e79727715db1da9de0c60f69af5456fdae305393b26f8e075d7c9e5087",
       "fingerprint": "fdd01119ea94ee2fbaa6238e5eef99b9b18bd41da08502d7439032b1f36d5d1d"
     },
     {
       "path": "GEMINI.md",
       "template_hash": "47dc193a87d588fc954727d2fe242711f4ab4ad632c7dedb0a7d89e65fff3e50",
-      "content_hash": "c7e7a04f2cc50204061fe2076ddd03945dbd30921ab4e0de9d121fb37efd1663",
+      "content_hash": "47dc193a87d588fc954727d2fe242711f4ab4ad632c7dedb0a7d89e65fff3e50",
       "fingerprint": "9113efbbd250eac57f2e7aefd4a3c7fbe39d3419d52cbb43e5e964675c7a2a16"
     },
     {
       "path": "CODEX.md",
       "template_hash": "32f507586fd736b0e04ac28f8e351ce3f54eef657d341b45b89a024a178ead2d",
-      "content_hash": "3127f25411a9e897c6806281e42032512c27bc0e2cf8d4742f139ecac929ff48",
+      "content_hash": "32f507586fd736b0e04ac28f8e351ce3f54eef657d341b45b89a024a178ead2d",
       "fingerprint": "39e975eebbe563e82e494ff8cc92f15eb20d44cfe06f6d3c79841843124eb4fc"
     }
   ],

@@ -60,6 +60,11 @@
       "id": "ckpt-portal-reviews",
       "summary": "Bind canonical spec reviews to committed Darkmatter portal bundle",
       "input_digest": "sha256:afa046b2e96737747517557003c2d7236263703e8a574c843abef170e21ba584"
+    },
+    {
+      "id": "ckpt-portal-bundle-0189",
+      "summary": "Commit refreshed 0.189.0 release-bound entrypoints and approve plan",
+      "input_digest": "sha256:8fb03110811cd1bcc4554f82c33619003be1868029bd376eae8835666bb52836"
     }
   ],
   "intents": {
