@@ -55,6 +55,11 @@
       "id": "public-source-site-admission",
       "summary": "Record public preview source release admission",
       "input_digest": "sha256:1dc1f03c5044298dad0ba2bcb8d063c8d0d94cc41a4efac97f136fc0c58bcfb1"
+    },
+    {
+      "id": "public-source-site-reviewed",
+      "summary": "Record reviewed public source release",
+      "input_digest": "sha256:4c2e9806612826fd4858cae579467c03127a1471ba10f22bdb40f77302267b80"
     }
   ],
   "intents": {
@@ -119,6 +124,40 @@
         "Verify live Pages manifest, keyboard source and symbols, and zero protected data requests."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The Pages site continues to serve generated browser presentation assets. The existing public corpus is the source of preview file contents.",
+          "reviewed_code_fingerprint": "dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6",
+          "reviewed_diff_fingerprint": "6f7dc39a50d1d0f55ca780a2b3c525ec2aacc0d853077852fc1fcaa157ce657b",
+          "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The existing preview adapter response now carries the repository identity already required by the shared Source contract.",
+          "reviewed_code_fingerprint": "dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6",
+          "reviewed_diff_fingerprint": "6f7dc39a50d1d0f55ca780a2b3c525ec2aacc0d853077852fc1fcaa157ce657b",
+          "spec_material_hash": "4d4135e926eb9cf6dbf93c5e7e7749f7a6e23ebc433da697a397799e1a9a6832"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Require a live public source and symbol inspection after rollout.",
+          "reviewed_code_fingerprint": "dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6",
+          "reviewed_diff_fingerprint": "6f7dc39a50d1d0f55ca780a2b3c525ec2aacc0d853077852fc1fcaa157ce657b",
+          "spec_material_hash": "ed816fb65a0b85ecaceb5d949ae8e6365ef075c223f6c09d299327cccc620c93"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The public reader fetches pinned public sample bytes; authenticated access controls and private source limits are preserved.",
+          "reviewed_code_fingerprint": "dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6",
+          "reviewed_diff_fingerprint": "6f7dc39a50d1d0f55ca780a2b3c525ec2aacc0d853077852fc1fcaa157ce657b",
+          "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [
         "Unaccepted source revision or failed public-data proof stops the rollout."
@@ -129,7 +168,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797123973Z"
+      "updated_at": "1797124785Z"
     },
     "trajectory": {
       "active_boundaries": [
