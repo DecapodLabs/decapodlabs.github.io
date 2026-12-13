@@ -1960,6 +1960,7 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
       const end = Math.min(lines.length, focus + 109);
       return {
         schema_version: 'darkmatter.workspace.source.v1',
+        repository: label,
         path: scope.path,
         revision: commit,
         url: sourceURL + scope.path,
@@ -1975,6 +1976,7 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
       const file = (await loadCorpus()).files[scope.path];
       return {
         schema_version: 'darkmatter.workspace.symbols.v1',
+        repository: label,
         path: scope.path,
         revision: commit,
         url: sourceURL + scope.path,

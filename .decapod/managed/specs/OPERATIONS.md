@@ -1,5 +1,7 @@
 # Operations
 
+For a release that updates the public preview reader, exercise file and symbol inspection after publication. The preview must bind Source to the public corpus repository, file path, and exact revision before showing text. Keep the authenticated structural view free of locally read source material.
+
 For a workspace revision release, accept only the generated browser bundle from the clean accepted upstream tree. Independently match the exact shared frontend and its manifest at the stable and revision-addressed paths. Advance the cache identity only after checking it against the live predecessor. Retain older revision-addressed files so existing clients can finish loading their original release. Confirm the exact Pages build and rerun the public asset verifier after merge.
 
 Build the settings release from the clean accepted upstream revision. Verify the hosted API before publication and then compare every served bundle digest to the generated manifest.
@@ -81,7 +83,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a3d4e3b971dc212f6ab31bead217a233627efd66c7c353ab8331b5283e0f516b`
+- Repository signal fingerprint: `dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
