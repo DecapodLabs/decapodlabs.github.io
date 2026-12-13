@@ -12,14 +12,14 @@ import {
   SCALAR_FIELDS,
   stripCanonicalPrefix,
 } from './workspace_substrate.js';
-import { executeAmnionDirective, getSuggestedDirectives } from './workspace_amnion.js';
+import { executeAmnionDirective, followHistoricalAmnionCitation, getSuggestedDirectives } from './workspace_amnion.js';
 import { mountMesh3DView } from './workspace_mesh3d.js';
 import { mountPlanarView } from './workspace_planar.js';
 
 export const WORKSPACE_SHELL_CONTRACT = Object.freeze({
   contract_id: 'darkmatter.workspace.shell.v1',
   version: '5.0.0',
-  mount: 'mountWorkspace({ rootEl, adapter, initialRepoId, theme, onOpenSuperstructure })',
+  mount: 'mountWorkspace({ rootEl, adapter, initialRepoId, theme })',
   required_adapter_methods: Object.freeze(['fetchRepositories', 'fetchCodebaseMesh']),
   optional_adapter_methods: Object.freeze([
     'fetchCodebaseHistory',
@@ -58,7 +58,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   app.appendChild(mk('main', { id: 'stage-grid', className: 'stage-grid panes-1', 'aria-label': 'Spatial Computational Intelligence Stage' }));
 
   app.appendChild(mk('header', { className: 'float-pill pill-top-left', 'aria-label': 'Repository and Slice Controls' }, [
-    mk('button', { id: 'btn-brand', className: 'brand-mark', type: 'button', title: 'Open the Superstructure observatory' }, [
+    mk('button', { id: 'btn-brand', className: 'brand-mark', type: 'button', title: 'Open repository chooser', 'aria-label': 'Darkmatter repositories', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'popover-estate' }, [
       mk('span', { className: 'brand-glyph', 'aria-hidden': 'true' }),
       mk('span', { className: 'brand-name', text: 'DARKMATTER' }),
     ]),
@@ -120,12 +120,67 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   return app;
 }
 
+// A renderer reuses registry entries across rebuilds. Navigation should only
+// list Mesh entries that describe the scope currently visible in each pane.
+export function workspaceTreeRecords(store) {
+  const historicalByPane = new Map();
+  const revisionsByPane = new Map();
+  return store.registry.listAll().filter((record) => {
+    if (record.primitive_id.startsWith('historical_dependency:')) {
+      if (!historicalByPane.has(record.pane_id)) {
+        const graph = store.getPaneHistoricalDependencies?.(record.pane_id);
+        historicalByPane.set(record.pane_id, graph?.status === 'observed'
+          ? { revision: graph.revision, keys: new Set(graph.edges.map(({ key }) => key)) }
+          : null);
+      }
+      const observed = historicalByPane.get(record.pane_id);
+      return observed?.revision === record.revision_clock.source_rev &&
+        observed.keys.has(record.metadata?.edgeKey);
+    }
+    if (!record.primitive_id.startsWith('mesh:')) return true;
+    const pane = store.getPane(record.pane_id);
+    if (pane?.representation !== 'mesh') return false;
+    const epoch = pane.epochId || 'head';
+    const slicePrefix = `mesh:${pane.paneId}:${pane.sliceId}:`;
+    if (record.primitive_kind === 'genesis_anchor') return record.primitive_id.endsWith(`:${epoch}`);
+    if (record.primitive_kind === 'hypothetical_cut') {
+      return record.primitive_id.startsWith(`${slicePrefix}hypothetical_cut:`);
+    }
+    if (!record.primitive_id.startsWith(`${slicePrefix}${epoch}:`)) return false;
+    if (!pane.epochId) return true;
+    if (!revisionsByPane.has(pane.paneId)) {
+      revisionsByPane.set(pane.paneId, store.getEpochDetail(pane.epochId)?.architecture_transformation?.revision_sha);
+    }
+    return record.revision_clock.source_rev === revisionsByPane.get(pane.paneId);
+  });
+}
+
+export function estateRevisionLabel(entry, model) {
+  if (entry.head_short) return entry.head_short;
+  const observed = model?.raw?.mesh?.revision?.sha;
+  if (entry.repo_key === model?.repoKey && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(observed || '')) {
+    return observed.slice(0, 8);
+  }
+  return 'Revision unavailable';
+}
+
+const TREE_PAGE_SIZE = 60;
+
+export function workspaceTreePage(records, query, requestedPage) {
+  const term = query.trim().toLowerCase();
+  const matches = term ? records.filter((record) =>
+    [record.title, record.primitive_kind, record.primitive_id].some((value) => value?.toLowerCase().includes(term))) : records;
+  const pageCount = Math.max(1, Math.ceil(matches.length / TREE_PAGE_SIZE));
+  const index = Math.min(Math.max(0, requestedPage), pageCount - 1);
+  const offset = index * TREE_PAGE_SIZE;
+  return { index, pageCount, offset, matchCount: matches.length, records: matches.slice(offset, offset + TREE_PAGE_SIZE) };
+}
+
 export function mountWorkspace({
   rootEl,
   adapter,
   initialRepoId = '',
   theme = 'dark',
-  onOpenSuperstructure = null,
   exposeDiagnostics = false,
 } = {}) {
   if (!rootEl) throw new Error('mountWorkspace requires a rootEl container');
@@ -159,9 +214,6 @@ export function mountWorkspace({
 
   const btnBrand = $id('btn-brand');
   const capabilityBanner = $id('capability-banner');
-  listen(btnBrand, 'click', () => {
-    if (typeof onOpenSuperstructure === 'function') onOpenSuperstructure();
-  });
 
   function renderCapabilityBanner() {
     const disc = store.getCapabilityDisclosure();
@@ -214,10 +266,16 @@ export function mountWorkspace({
     estateOpen: false,
     sliceOpen: false,
     investigationsOpen: false,
+    investigationDraft: '',
+    investigationError: '',
+    savingInvestigation: false,
     treeOpen: false,
+    treeQuery: '',
+    treePages: new Map(),
     amnionOpen: false,
     amnionBusy: false,
     lastAmnionReply: null,
+    amnionCitationVisit: null,
     algebraA: 'slice_repo',
     algebraOp: 'intersect',
     algebraB: '',
@@ -242,6 +300,7 @@ export function mountWorkspace({
 
     btnEstate.classList.toggle('is-open', uiState.estateOpen);
     btnEstate.setAttribute('aria-expanded', String(uiState.estateOpen));
+    btnBrand.setAttribute('aria-expanded', String(uiState.estateOpen));
     btnSlice.classList.toggle('is-open', uiState.sliceOpen);
     btnSlice.setAttribute('aria-expanded', String(uiState.sliceOpen));
     btnInvestigations.classList.toggle('is-open', uiState.investigationsOpen);
@@ -260,16 +319,19 @@ export function mountWorkspace({
     const fallbackOrder = ['spacetime', 'matrix', 'field', 'governance', 'source', 'mesh'];
     const nextRepr = fallbackOrder.find((r) => !usedReprs.has(r)) || 'spacetime';
     const active = store.getActivePane() || store.panes[0];
+    const slice = store.getSlice(active?.sliceId);
+    const historicalExperiment = slice?.is_hypothetical && slice.epochId;
+    const paneId = ['pane_1', 'pane_2', 'pane_3'].find((id) => !store.getPane(id));
     const pane3 = {
-      paneId: 'pane_3',
+      paneId,
       sliceId: active?.sliceId || 'slice_repo',
-      representation: nextRepr,
+      representation: historicalExperiment ? 'matrix' : nextRepr,
       epochId: active?.epochId ?? null,
       fieldId: active?.fieldId || 'four_reality',
     };
     store.panes = [...store.panes, pane3];
-    store.activePaneId = 'pane_3';
-    store._emit('pane_split', { paneId: 'pane_3' });
+    store.activePaneId = paneId;
+    store._emit('pane_split', { paneId });
   }
 
   function renderPaneMicroHeader(headerEl, pane) {
@@ -278,6 +340,8 @@ export function mountWorkspace({
     headerEl.classList.toggle('hidden', !isSplit);
     if (!isSplit || !store.model) return;
 
+    const slice = store.getSlice(pane.sliceId);
+    const historicalExperiment = Boolean(slice?.is_hypothetical && slice.epochId);
     const left = el('div', 'pane-micro-group');
     left.appendChild(el('span', 'pane-id-dot'));
 
@@ -299,6 +363,7 @@ export function mountWorkspace({
     // Representation selector
     const reprSel = el('select', 'pane-micro-select');
     reprSel.setAttribute('aria-label', `Representation for ${pane.paneId}`);
+    reprSel.disabled = historicalExperiment;
     for (const r of REPRESENTATIONS) {
       const opt = el('option', '', `${r.shortLabel} (${r.dim})`);
       opt.value = r.id;
@@ -314,6 +379,7 @@ export function mountWorkspace({
     // Epoch selector
     const epSel = el('select', 'pane-micro-select');
     epSel.setAttribute('aria-label', `Temporal epoch for ${pane.paneId}`);
+    epSel.disabled = historicalExperiment;
     const headOpt = el('option', '', `HEAD · ${store.model.headShort}`);
     headOpt.value = '';
     headOpt.selected = !pane.epochId;
@@ -474,7 +540,7 @@ export function mountWorkspace({
 
     if (model) {
       estateLabel.textContent = model.repository;
-      estateRev.textContent = model.headShort;
+      estateRev.textContent = model.sourceFree ? estateRevisionLabel({ repo_key: model.repoKey }, model) : model.headShort;
     } else {
       estateLabel.textContent = 'Loading…';
       estateRev.textContent = '';
@@ -500,6 +566,7 @@ export function mountWorkspace({
       btn.type = 'button';
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', String(activePane?.representation === r.id));
+      btn.disabled = Boolean(activeSlice?.is_hypothetical && activeSlice.epochId && r.id !== 'matrix');
       btn.title = `${r.label} (${idx + 1})`;
       btn.addEventListener('click', () => {
         store.setPaneRepresentation(store.activePaneId, r.id);
@@ -509,7 +576,9 @@ export function mountWorkspace({
 
     // Top-center Contextual Safety Pill (Hypothetical Copy or Single-Pane Epoch)
     contextBannerWrap.replaceChildren();
-    const hypoPane = store.panes.find((p) => store.getSlice(p.sliceId)?.is_hypothetical);
+    const hypoPane = activeSlice?.is_hypothetical
+      ? activePane
+      : store.panes.find((p) => store.getSlice(p.sliceId)?.is_hypothetical);
     const hypoSlice = hypoPane ? store.getSlice(hypoPane.sliceId) : null;
 
     if (hypoSlice) {
@@ -521,15 +590,17 @@ export function mountWorkspace({
           el(
             'span',
             'mono',
-            `Δβ₁=${cf.delta_beta1 ?? 0} · ΔSCC=${cf.delta_scc_count ?? 0} · ΔSDP=${cf.delta_sdp_count ?? 0}`,
+            hypoSlice.epochId
+              ? `${cf.rev.slice(0, 8)} · Δβ₁=${cf.delta_beta1} · ΔSCC=${cf.delta_scc_count}`
+              : `Δβ₁=${cf.delta_beta1 ?? 0} · ΔSCC=${cf.delta_scc_count ?? 0} · ΔSDP=${cf.delta_sdp_count ?? 0}`,
           ),
         );
       }
       const disc = el('button', 'safety-action', 'Discard Hypothetical');
       disc.type = 'button';
       disc.addEventListener('click', () => {
-        store.removeSlice(hypoSlice.id);
-        if (store.panes.length > 1 && hypoPane.paneId === 'pane_2') {
+        store.discardCounterfactual(hypoSlice.id);
+        if (!hypoSlice.epochId && store.panes.length > 1 && hypoPane.paneId === 'pane_2') {
           store.closePane('pane_2');
         }
         if (store.selectedRecord?.primitive_kind === 'hypothetical_cut') {
@@ -576,14 +647,14 @@ export function mountWorkspace({
     const list = el('div', 'pop-section');
     const repos = store.estate.length > 0
       ? store.estate
-      : [{ repo_key: store.repoKey, repository: store.model?.repository || store.repoKey, head_short: store.model?.headShort || '', posture: 'observed', available: true }];
+      : [{ repo_key: store.repoKey, repository: store.model?.repository || store.repoKey, head_short: '', posture: 'observed', available: true }];
 
     for (const r of repos) {
       const item = el('button', `estate-item${r.repo_key === store.repoKey ? ' active' : ''}`);
       item.type = 'button';
       const top = el('div', 'item-top');
       top.appendChild(el('span', 'item-name', r.repository || r.repo_key));
-      top.appendChild(el('span', 'crumb-rev mono', r.head_short || 'local'));
+      top.appendChild(el('span', 'crumb-rev mono', estateRevisionLabel(r, store.model)));
       item.appendChild(top);
 
       const meta = el('div', 'item-meta');
@@ -802,6 +873,9 @@ export function mountWorkspace({
 
   function renderInvestigationsPopover() {
     if (!uiState.investigationsOpen) return;
+    const previousInput = popoverInvestigations.querySelector('.inv-save-row input');
+    const restoreFocus = previousInput && doc.activeElement === previousInput;
+    const selection = restoreFocus ? [previousInput.selectionStart, previousInput.selectionEnd] : null;
     popoverInvestigations.replaceChildren();
 
     const head = el('div', 'pop-header');
@@ -820,23 +894,41 @@ export function mountWorkspace({
     const saveRow = el('div', 'inv-save-row');
     const input = el('input', 'glass-input');
     input.type = 'text';
+    input.value = uiState.investigationDraft;
+    input.disabled = uiState.savingInvestigation;
+    input.setAttribute('aria-label', 'Investigation name');
     input.placeholder = `${store.repoKey} · ${store.getActiveSlice()?.name || 'Investigation'}`;
+    input.addEventListener('input', () => { uiState.investigationDraft = input.value; });
     const saveBtn = el('button', 'primary-btn', 'Save');
     saveBtn.type = 'button';
+    saveBtn.disabled = uiState.savingInvestigation;
     saveBtn.addEventListener('click', async () => {
+      if (uiState.savingInvestigation) return;
+      uiState.savingInvestigation = true;
       saveBtn.disabled = true;
+      input.disabled = true;
+      uiState.investigationError = '';
       try {
-        await store.saveInvestigation(input.value);
-        input.value = '';
-        renderInvestigationsPopover();
+        const cameraByPane = Object.fromEntries([...mountedPanes].map(([paneId, entry]) =>
+          [paneId, entry.controller?.getCameraPose?.()]));
+        await store.saveInvestigation(uiState.investigationDraft, cameraByPane);
+        uiState.investigationDraft = '';
+      } catch (err) {
+        uiState.investigationError = err.message;
       } finally {
-        saveBtn.disabled = false;
+        uiState.savingInvestigation = false;
+        renderInvestigationsPopover();
       }
     });
     saveRow.appendChild(input);
     saveRow.appendChild(saveBtn);
     saveSec.appendChild(saveRow);
     popoverInvestigations.appendChild(saveSec);
+    if (uiState.investigationError) {
+      const notice = el('p', 'insp-prose', uiState.investigationError);
+      notice.setAttribute('role', 'alert');
+      popoverInvestigations.appendChild(notice);
+    }
 
     const listSec = el('div', 'pop-section');
     listSec.appendChild(el('div', 'pop-label', `Persisted Contexts (${store.savedInvestigations.length})`));
@@ -859,9 +951,15 @@ export function mountWorkspace({
         const restoreBtn = el('button', 'primary-btn', 'Restore Working Context');
         restoreBtn.type = 'button';
         restoreBtn.addEventListener('click', async () => {
-          uiState.investigationsOpen = false;
-          syncOverlayVisibility();
-          await store.restoreInvestigation(inv.id);
+          uiState.investigationError = '';
+          try {
+            await store.restoreInvestigation(inv.id);
+            uiState.investigationsOpen = false;
+            syncOverlayVisibility();
+          } catch (err) {
+            uiState.investigationError = err.message;
+            renderInvestigationsPopover();
+          }
         });
         const delBtn = el('button', 'ghost-btn danger', 'Delete');
         delBtn.type = 'button';
@@ -876,6 +974,10 @@ export function mountWorkspace({
       }
     }
     popoverInvestigations.appendChild(listSec);
+    if (selection && !input.disabled) {
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(...selection);
+    }
   }
 
   // ============================================================================
@@ -884,71 +986,130 @@ export function mountWorkspace({
 
   function renderTreeDrawer() {
     if (!uiState.treeOpen) return;
-    const focused = drawerTree.contains(doc.activeElement) ? doc.activeElement : null;
-    const focusedId = focused?.dataset.primitiveId;
-    const scrollTop = drawerTree.querySelector('.tree-scroll')?.scrollTop ?? 0;
-    let replacement = null;
-    drawerTree.replaceChildren();
-
-    const head = el('div', 'pop-header');
-    head.appendChild(el('span', 'pop-title', 'Accessible Primitive Tree'));
-    const close = el('button', 'pop-close', '×');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close primitive tree');
-    close.addEventListener('click', () => openTree(false));
-    head.appendChild(close);
-    drawerTree.appendChild(head);
-
-    const audit = store.registry.runConformanceAudit();
-    const pill = el('div', `audit-pill ${audit.passed ? 'pass' : 'fail'} mono`);
-    pill.appendChild(
-      el(
-        'span',
-        '',
-        `${audit.passed ? 'CONFORMANT' : 'AUDIT ISSUES'} · ${audit.unaddressable_primitives} unaddressable · ${audit.unsupported_attributions} unsupported`,
-      ),
-    );
-    pill.appendChild(el('span', '', `${audit.total_primitives}`));
-    drawerTree.appendChild(pill);
-
-    const tree = el('div', 'tree-scroll');
-    tree.setAttribute('role', 'tree');
-    tree.setAttribute('aria-label', 'Active Addressable Primitives');
-
-    const all = store.registry.listAll();
-    const byPane = new Map();
-    for (const rec of all) {
-      const k = `${rec.pane_id} · ${rec.representation}`;
-      if (!byPane.has(k)) byPane.set(k, []);
-      byPane.get(k).push(rec);
+    if (!drawerTree.children.length) {
+      const head = el('div', 'pop-header');
+      head.appendChild(el('span', 'pop-title', 'Accessible Primitive Tree'));
+      const close = el('button', 'pop-close', '×');
+      close.type = 'button';
+      close.setAttribute('aria-label', 'Close primitive tree');
+      close.addEventListener('click', () => openTree(false));
+      head.appendChild(close);
+      const search = el('input', 'glass-input');
+      search.type = 'search';
+      search.id = 'primitive-tree-search';
+      search.placeholder = 'Find a component or relationship';
+      search.setAttribute('aria-label', 'Find a component or relationship');
+      search.addEventListener('input', () => {
+        uiState.treeQuery = search.value;
+        uiState.treePages.clear();
+        drawerTree.querySelector('.tree-scroll').scrollTop = 0;
+        renderTreeDrawer();
+      });
+      const status = el('div', 'tree-match-status insp-prose');
+      status.setAttribute('role', 'status');
+      drawerTree.append(head, el('div', 'audit-pill'), search, status, el('div', 'tree-scroll'));
     }
 
-    for (const [groupLabel, records] of byPane.entries()) {
-      const grp = el('div', 'tree-group');
-      grp.setAttribute('role', 'group');
-      grp.appendChild(el('div', 'tree-group-head mono', `${groupLabel} (${records.length})`));
-      for (const rec of records.slice(0, 60)) {
+    const audit = store.registry.runConformanceAudit();
+    const pill = drawerTree.querySelector('.audit-pill');
+    pill.className = `audit-pill ${audit.passed ? 'pass' : 'fail'} mono`;
+    pill.replaceChildren(
+      el('span', '',
+        `${audit.passed ? 'CONFORMANT' : 'AUDIT ISSUES'} · ${audit.unaddressable_primitives} unaddressable · ${audit.unsupported_attributions} unsupported`),
+      el('span', '', `${audit.total_primitives}`),
+    );
+    const tree = drawerTree.querySelector('.tree-scroll');
+    const search = drawerTree.querySelector('#primitive-tree-search');
+    const status = drawerTree.querySelector('.tree-match-status');
+    const focused = tree.contains(doc.activeElement) ? doc.activeElement : null;
+    const savedScroll = tree.scrollTop;
+    if (search.value !== uiState.treeQuery) search.value = uiState.treeQuery;
+
+    const byPane = new Map();
+    for (const rec of workspaceTreeRecords(store)) {
+      const key = `${rec.pane_id} · ${rec.representation}`;
+      if (!byPane.has(key)) byPane.set(key, []);
+      byPane.get(key).push(rec);
+    }
+    const groups = [];
+    let matchCount = 0;
+    let replacement = null;
+    for (const [label, records] of byPane) {
+      const view = workspaceTreePage(records, uiState.treeQuery, uiState.treePages.get(label) ?? 0);
+      matchCount += view.matchCount;
+      if (!view.matchCount) continue;
+      uiState.treePages.set(label, view.index);
+      const group = el('section', 'tree-group');
+      group.appendChild(el('h3', 'tree-group-head mono', label));
+
+      if (view.pageCount > 1) {
+        const pager = el('div', 'tree-pagination');
+        pager.setAttribute('role', 'group');
+        pager.setAttribute('aria-label', `Pages for ${label}`);
+        const prev = el('button', 'ghost-btn', 'Previous');
+        const next = el('button', 'ghost-btn', 'Next');
+        for (const [button, step] of [[prev, -1], [next, 1]]) {
+          button.type = 'button';
+          button.disabled = view.index + step < 0 || view.index + step >= view.pageCount;
+          button.dataset.treePage = String(step);
+          button.dataset.treeGroup = label;
+          button.addEventListener('click', () => {
+            uiState.treePages.set(label, view.index + step);
+            renderTreeDrawer();
+          });
+        }
+        if (focused?.dataset.treeGroup === label) {
+          const same = focused.dataset.treePage === '-1' ? prev : next;
+          replacement = same.disabled ? (same === prev ? next : prev) : same;
+        }
+        const range = el('span', 'dim mono', `${view.offset + 1}–${view.offset + view.records.length} of ${view.matchCount}`);
+        range.setAttribute('aria-live', 'polite');
+        pager.append(prev, range, next);
+        group.appendChild(pager);
+      }
+
+      const rows = el('div', 'tree-group');
+      rows.setAttribute('role', 'tree');
+      rows.setAttribute('aria-label', label);
+      rows.addEventListener('keydown', (event) => {
+        const items = [...rows.children];
+        const current = items.indexOf(doc.activeElement);
+        if (current < 0) return;
+        const positions = {
+          ArrowUp: Math.max(0, current - 1),
+          ArrowDown: Math.min(items.length - 1, current + 1),
+          Home: 0,
+          End: items.length - 1,
+        };
+        if (!Object.hasOwn(positions, event.key)) return;
+        event.preventDefault();
+        items[positions[event.key]].focus();
+      });
+      for (const rec of view.records) {
         const btn = el('button', 'tree-node-btn');
         btn.type = 'button';
         btn.setAttribute('role', 'treeitem');
         btn.dataset.primitiveId = rec.primitive_id;
-        if (rec.primitive_id === focusedId) replacement = btn;
+        if (rec.primitive_id === focused?.dataset.primitiveId) replacement = btn;
         btn.setAttribute('aria-selected', String(store.selectedRecord?.primitive_id === rec.primitive_id));
         btn.appendChild(el('span', 'mono', rec.title));
         btn.appendChild(el('span', 'tree-node-kind mono', rec.primitive_kind));
         btn.addEventListener('click', () => {
+          store.setActivePane(rec.pane_id);
           store.selectRecord(rec);
         });
-        grp.appendChild(btn);
+        rows.appendChild(btn);
       }
-      if (records.length > 60) {
-        grp.appendChild(el('div', 'insp-prose', `… +${records.length - 60} additional addressable records in registry`));
-      }
-      tree.appendChild(grp);
+      group.appendChild(rows);
+      groups.push(group);
     }
-    drawerTree.appendChild(tree);
-    tree.scrollTop = scrollTop;
-    if (focused) (replacement || close).focus({ preventScroll: true });
+    const message = !matchCount ? (uiState.treeQuery.trim()
+      ? 'No matching records in the displayed panes.'
+      : 'No inspectable records in the displayed panes.') : uiState.treeQuery.trim() ? `${matchCount} matching records` : '';
+    if (status.textContent !== message) status.textContent = message;
+    tree.replaceChildren(...groups);
+    tree.scrollTop = savedScroll;
+    if (focused) (replacement || search).focus({ preventScroll: true });
   }
 
   // ============================================================================
@@ -997,6 +1158,7 @@ export function mountWorkspace({
     }
     if (!open) {
       inspectorPanel.classList.add('hidden');
+      inspectorPanel.replaceChildren();
       return;
     }
     inspectorPanel.classList.remove('hidden');
@@ -1048,14 +1210,44 @@ export function mountWorkspace({
       b.type = 'button';
       b.addEventListener('click', onClick);
       actionsWrap.appendChild(b);
+      return b;
     };
+
+    const camera = mountedPanes.get(store.activePaneId)?.controller;
+    if (camera?.hasComponentFocus?.() || camera?.canFocusComponent?.(rec)) {
+      const focusLabel = 'Focus camera';
+      const returnLabel = 'Return to previous view';
+      const action = addAction(camera.hasComponentFocus() ? returnLabel : focusLabel, 'camera-focus-action', () => {
+        if (camera.hasComponentFocus()) {
+          camera.returnFromComponentFocus();
+          if (!camera.canFocusComponent(rec)) {
+            renderInspector();
+            inspectorPanel.querySelector('.pop-close')?.focus({ preventScroll: true });
+          } else {
+            action.textContent = focusLabel;
+          }
+        } else if (camera.focusComponent(rec)) {
+          action.textContent = returnLabel;
+        }
+      });
+    }
 
     const kind = rec.primitive_kind;
     const meta = rec.metadata || {};
+    const subjectPane = store.getPane(rec.pane_id);
+    const historical = Boolean(subjectPane?.epochId);
+    const hypothetical = Boolean(subjectPane && store.getSlice(subjectPane.sliceId)?.is_hypothetical);
 
     if (kind === 'component_node' || kind === 'scalar_field_locus') {
       const sid = meta.shortId || meta.componentId;
-      if (sid) {
+      if (sid && historical && subjectPane.representation !== 'matrix') {
+        addAction('Open in Matrix', '', () => {
+          store.setActivePane(subjectPane.paneId);
+          store.setPaneRepresentation(subjectPane.paneId, 'matrix');
+          store.selectSubject('component_node', sid, subjectPane.paneId);
+        });
+      }
+      if (sid && !historical) {
         addAction('Isolate 1-Hop Slice', 'primary', () => {
           const sl = SliceEngine.createNeighborhoodSlice(model, sid, 1, 'both');
           store.addSlice(sl, { openInActivePane: true, representation: 'mesh' });
@@ -1063,15 +1255,21 @@ export function mountWorkspace({
         addAction('Open in Matrix', '', () => {
           store.splitCompare({ sliceId: store.getActiveSlice()?.id || 'slice_repo', representation: 'matrix' });
         });
+      }
+      if (sid && !hypothetical) {
+        const sourceStatus = el('p', 'dim');
+        sourceStatus.setAttribute('role', 'status');
+        sourceStatus.hidden = true;
         addAction('Inspect Source & Symbols', '', () => {
-          store.setPaneRepresentation(store.activePaneId, 'source');
-          const comp = model.compById.get(sid);
-          if (comp?.files?.[0]) {
-            requestAnimationFrame(() => {
-              mountedPanes.get(store.activePaneId)?.controller?.openFileLine?.(comp.files[0], 1);
-            });
+          const result = store.openSourceVisit(rec);
+          if (result.error) {
+            sourceStatus.textContent = result.error;
+            sourceStatus.hidden = false;
+          } else if (!result.visit) {
+            mountedPanes.get(result.paneId)?.controller?.openComponent?.(result.componentId);
           }
         });
+        actionsWrap.appendChild(sourceStatus);
       }
     } else if (kind === 'formation_domain' && meta.communityId) {
       addAction('Isolate Formation Slice', 'primary', () => {
@@ -1085,15 +1283,28 @@ export function mountWorkspace({
       });
     } else if (
       (kind === 'dependency_edge' || kind === 'scc_cycle' || kind === 'sdp_violation' || kind === 'matrix_cell') &&
+      !hypothetical &&
       meta.from &&
       meta.to
     ) {
+      const experimentStatus = el('p', 'dim', '');
+      experimentStatus.setAttribute('role', 'status');
+      experimentStatus.hidden = true;
       addAction('Simulate Hypothetical Sever', 'violet', async () => {
-        await store.runCounterfactual(store.activePaneId, [{ from: meta.from, to: meta.to, edgeKey: meta.edgeKey }], {
-          openInComparePane: true,
-        });
+        experimentStatus.hidden = true;
+        try {
+          await store.runCounterfactual(rec.pane_id || store.activePaneId,
+            [{ from: meta.from, to: meta.to, edgeKey: meta.edgeKey }], {
+              expectedRevision: rec.revision_clock?.source_rev,
+              openInComparePane: true,
+            });
+        } catch (err) {
+          experimentStatus.textContent = err?.message || 'The experiment could not be evaluated.';
+          experimentStatus.hidden = false;
+        }
       });
-      addAction('Isolate Endpoints', 'primary', () => {
+      actionsWrap.appendChild(experimentStatus);
+      if (!historical) addAction('Isolate Endpoints', 'primary', () => {
         const slA = SliceEngine.createNeighborhoodSlice(model, meta.from, 1, 'both');
         const slB = SliceEngine.createNeighborhoodSlice(model, meta.to, 1, 'both');
         const u = SliceEngine.composeSlices(model, 'union', slA, slB, `${meta.from} + ${meta.to}`);
@@ -1116,10 +1327,12 @@ export function mountWorkspace({
       });
     } else if ((kind === 'file_record' || kind === 'symbol_record') && meta.filePath) {
       addAction('Open Line in Source Chamber', 'primary', () => {
-        store.setPaneRepresentation(store.activePaneId, 'source');
-        requestAnimationFrame(() => {
-          mountedPanes.get(store.activePaneId)?.controller?.openFileLine?.(meta.filePath, meta.line || 1);
-        });
+        const paneId = rec.pane_id;
+        const basis = store.getPaneSourceBasis(paneId);
+        if (!basis || rec.revision_clock?.source_rev !== basis.revision) return;
+        store.setActivePane(paneId);
+        store.setPaneRepresentation(paneId, 'source');
+        mountedPanes.get(paneId)?.controller?.openFileLine?.(meta.filePath, meta.line || 1);
       });
     } else if (kind === 'contribution_record' && meta.sha) {
       addAction('Open Unified Diff', 'primary', () => {
@@ -1130,13 +1343,22 @@ export function mountWorkspace({
       });
     } else if (kind === 'hypothetical_cut' && meta.sliceId) {
       addAction('Discard Hypothetical', 'violet', () => {
-        store.removeSlice(meta.sliceId);
-        store.selectRecord(null);
+        store.discardCounterfactual(meta.sliceId);
       });
     }
 
+    const question = uiState.amnionCitationVisit;
+    if (question?.citationPrimitive === rec.primitive_id) {
+      addAction('Back to question', '', () => {
+        const context = question.entry.reply.observedContext;
+        if (!followHistoricalAmnionCitation(store, context, context.subjectRef)) return;
+        uiState.amnionCitationVisit = null;
+        uiState.lastAmnionReply = question.entry;
+        openAmnion(true, question.entry.input);
+      });
+    }
     addAction('Ask Amnion', '', () => {
-      openAmnion(true, `Explain ${rec.title}`);
+      openAmnion(true, historical ? 'What is this?' : `Explain ${rec.title}`);
     });
     inspectorPanel.appendChild(actionsWrap);
 
@@ -1149,6 +1371,106 @@ export function mountWorkspace({
     }
     factsSec.appendChild(ul);
     inspectorPanel.appendChild(factsSec);
+
+    if (kind === 'hypothetical_cut' && historical) {
+      const routes = el('section', 'insp-section');
+      routes.setAttribute('aria-label', 'Modeled dependency routes');
+      routes.appendChild(el('h3', 'pop-label', 'Modeled dependency routes'));
+      for (const { from, to, alternate, lost } of meta.counterfactual?.modeled_routes || []) {
+        const group = el('div');
+        group.appendChild(el('p', 'mono', `${from} → ${to}`));
+        if (alternate.length) {
+          const details = el('details');
+          details.appendChild(el('summary', 'insp-prose', `Surviving path · ${alternate.length} links`));
+          const list = el('ol', 'insp-facts');
+          for (const edge of alternate) {
+            const evidence = edge.evidenceRefs[0];
+            list.appendChild(el('li', '', `${edge.from} → ${edge.to} · ${edge.edgeKind}` + (evidence ? ` · ${evidence}` : '')));
+          }
+          details.appendChild(list);
+          group.appendChild(details);
+        } else {
+          group.appendChild(el('p', 'dim', from === to
+            ? 'Route comparison covers distinct components.'
+            : 'No surviving path in this slice.'));
+        }
+        const loss = el('details');
+        loss.appendChild(el('summary', 'insp-prose', `Components losing a route to ${to} · ${lost.length}`));
+        if (lost.length) {
+          const list = el('ul', 'insp-facts');
+          for (const id of lost.slice(0, 12)) list.appendChild(el('li', '', id));
+          if (lost.length > 12) list.appendChild(el('li', '', `${lost.length - 12} additional components`));
+          loss.appendChild(list);
+        }
+        group.appendChild(loss);
+        routes.appendChild(group);
+      }
+      routes.appendChild(el('p', 'dim', 'Routes use recorded static code dependencies within the pinned slice.'));
+      inspectorPanel.appendChild(routes);
+
+      const comparison = el('section', 'insp-section');
+      comparison.setAttribute('aria-label', 'Observed comparison');
+      comparison.appendChild(el('h3', 'pop-label', 'Observed comparison'));
+      const results = store.getHistoricalExperimentComparisons(rec.pane_id);
+      if (!results.length) {
+        comparison.appendChild(el('p', 'insp-prose', 'Open an observed pane at another revision to compare the model.'));
+      }
+      for (const result of results) {
+        const group = el('div');
+        const revision = el('p', 'mono', `Observed revision ${result.revision.slice(0, 12)}`);
+        revision.title = result.revision;
+        group.appendChild(revision);
+        if (result.status !== 'observed') {
+          group.appendChild(el('p', 'dim', result.status === 'loading'
+            ? 'Loading the observed dependency graph.'
+            : 'Exact dependency coverage is unavailable for this observation.'));
+          comparison.appendChild(group);
+          continue;
+        }
+
+        const statuses = {
+          absent: 'Absent in the observed graph',
+          present: 'Still present in the observed graph',
+          unresolved: 'Endpoint outside the comparable scope',
+        };
+        group.appendChild(el('p', 'insp-prose',
+          `${result.matchedComponents} matched components · ${result.matchingEdges} matching dependency records`));
+        for (const cut of result.cuts) {
+          group.appendChild(el('p', 'insp-prose', `${cut.from} → ${cut.to} · ${statuses[cut.status]}`));
+        }
+        if (result.modeledComponentsOutsideComparison.length) {
+          const excluded = result.modeledComponentsOutsideComparison;
+          const details = el('details');
+          details.appendChild(el('summary', 'insp-prose', `${excluded.length} modeled components outside the comparable scope`));
+          const list = el('ul', 'insp-facts');
+          for (const component of excluded) list.appendChild(el('li', '', component));
+          details.appendChild(list);
+          group.appendChild(details);
+        }
+        for (const [label, edges] of [
+          ['Modeled only', result.expectedOnly], ['Observed only', result.observedOnly],
+        ]) {
+          const details = el('details');
+          details.appendChild(el('summary', 'insp-prose', `${label} · ${edges.length}`));
+          if (edges.length) {
+            const list = el('ul', 'insp-facts');
+            for (const { from, to, edgeKind, evidenceRefs } of edges.slice(0, 12)) {
+              list.appendChild(el('li', '', `${from} → ${to} · ${edgeKind}` +
+                (evidenceRefs.length ? ` · ${evidenceRefs[0]}` : '')));
+            }
+            if (edges.length > 12) list.appendChild(el('li', '', `${edges.length - 12} additional records`));
+            details.appendChild(list);
+          }
+          group.appendChild(details);
+        }
+        comparison.appendChild(group);
+      }
+      if (results.some(({ status }) => status === 'observed')) {
+        comparison.appendChild(el('p', 'dim',
+          'This compares static dependency records. Engineering acceptance and cause require governed evidence.'));
+      }
+      inspectorPanel.appendChild(comparison);
+    }
 
     // Derivation
     const derivSec = el('div', 'insp-section');
@@ -1169,12 +1491,15 @@ export function mountWorkspace({
     const chSec = el('div', 'insp-section');
     chSec.appendChild(el('div', 'pop-label', '#180 Verification Channels'));
     const chList = el('div', 'channel-mini-list');
+    const sourceRevision = rec.revision_clock?.source_rev;
+    const proofAvailable = !historical && (!sourceRevision || sourceRevision === model.headSha);
     const vs = model.verificationStatus || {};
-    for (const [label, status] of [
+    const channels = proofAvailable ? [
       ['Validation (Tests / Validate)', vs.validation?.status || 'observed'],
       ['Formal Anneal (#2381)', vs.formal_anneal?.status || 'provider_not_configured'],
       ['Anomaly Tear (#2382)', vs.bounded_anomaly_tear?.status || 'provider_not_configured'],
-    ]) {
+    ] : [['Proof applicability', 'Unavailable at this revision']];
+    for (const [label, status] of channels) {
       const row = el('div', 'channel-mini-row');
       row.appendChild(el('span', '', label));
       row.appendChild(el('span', 'mono', status));
@@ -1188,9 +1513,22 @@ export function mountWorkspace({
     refSec.appendChild(el('div', 'pop-label', 'Grounded Subject Refs'));
     const chips = el('div', 'ref-chips');
     for (const ref of rec.subject_refs || []) {
+      const historicalTarget = ref.startsWith('component:') ? 'component_node'
+        : ref.startsWith('edge:') ? 'dependency_edge' : null;
+      if (historical && !historicalTarget) {
+        chips.appendChild(el('span', 'ref-chip mono', ref));
+        continue;
+      }
       const chip = el('button', 'ref-chip mono', ref);
       chip.type = 'button';
-      chip.addEventListener('click', () => handleCitationClick(ref));
+      chip.addEventListener('click', () => {
+        if (historical) {
+          store.setActivePane(subjectPane.paneId);
+          store.selectSubject(historicalTarget, ref.slice(ref.indexOf(':') + 1), subjectPane.paneId);
+        } else {
+          handleCitationClick(ref);
+        }
+      });
       chips.appendChild(chip);
     }
     refSec.appendChild(chips);
@@ -1298,16 +1636,33 @@ export function mountWorkspace({
         const citSec = el('div', 'pop-section');
         citSec.appendChild(el('div', 'pop-label', 'Subject Citations'));
         const chips = el('div', 'ref-chips');
+        const notice = el('p', 'amnion-epistemic');
+        notice.setAttribute('role', 'status');
+        notice.hidden = true;
         for (const c of r.citations) {
+          if (r.observedContext && !/^(component|edge|matrix_cell):/.test(c)) {
+            chips.appendChild(el('span', 'ref-chip mono', c));
+            continue;
+          }
           const btn = el('button', 'ref-chip mono', c);
           btn.type = 'button';
           btn.addEventListener('click', () => {
-            handleCitationClick(c);
+            if (r.observedContext) {
+              if (!followHistoricalAmnionCitation(store, r.observedContext, c)) {
+                notice.textContent = 'This citation is unavailable in its original observed pane.';
+                notice.hidden = false;
+                return;
+              }
+              uiState.amnionCitationVisit = { entry: latest, citationPrimitive: store.selectedRecord.primitive_id };
+              renderInspector();
+            } else {
+              handleCitationClick(c);
+            }
             openAmnion(false);
           });
           chips.appendChild(btn);
         }
-        citSec.appendChild(chips);
+        citSec.append(chips, notice);
         card.appendChild(citSec);
       }
 
@@ -1353,8 +1708,10 @@ export function mountWorkspace({
     closeAllPopovers(open ? 'tree' : null);
     uiState.treeOpen = Boolean(open);
     syncOverlayVisibility();
-    if (uiState.treeOpen) renderTreeDrawer();
-    else if (restoreFocus) btnTree.focus({ preventScroll: true });
+    if (uiState.treeOpen) {
+      renderTreeDrawer();
+      drawerTree.querySelector('#primitive-tree-search').focus({ preventScroll: true });
+    } else if (restoreFocus) btnTree.focus({ preventScroll: true });
   }
 
   function openAmnion(open, prefill = null) {
@@ -1368,7 +1725,9 @@ export function mountWorkspace({
   // Button & Global Keyboard Wiring
   // ============================================================================
 
-  btnEstate.addEventListener('click', () => openEstateMenu(!uiState.estateOpen));
+  const toggleEstateMenu = () => openEstateMenu(!uiState.estateOpen);
+  listen(btnBrand, 'click', toggleEstateMenu);
+  listen(btnEstate, 'click', toggleEstateMenu);
   btnSlice.addEventListener('click', () => openSliceMenu(!uiState.sliceOpen));
   btnInvestigations.addEventListener('click', () => openInvestigations(!uiState.investigationsOpen));
   btnTree.addEventListener('click', () => openTree(!uiState.treeOpen));
@@ -1400,6 +1759,13 @@ export function mountWorkspace({
       } else if (uiState.amnionOpen || uiState.estateOpen || uiState.sliceOpen || uiState.investigationsOpen) {
         closeAllPopovers(null);
         syncOverlayVisibility();
+      } else if (mountedPanes.get(store.activePaneId)?.controller?.returnFromComponentFocus?.()) {
+        const restoreFocus = doc.activeElement?.classList.contains('camera-focus-action');
+        renderInspector();
+        if (restoreFocus) {
+          const target = inspectorPanel.querySelector('.camera-focus-action') || inspectorPanel.querySelector('.pop-close');
+          target?.focus({ preventScroll: true });
+        }
       } else if (store.selectedRecord) {
         store.selectRecord(null);
       }
@@ -1407,7 +1773,8 @@ export function mountWorkspace({
     }
 
     if (inInput) return;
-    if (e.key === ' ' && (doc.activeElement === btnTree || drawerTree.contains(doc.activeElement))) return;
+    if (e.key === ' ' && ([btnBrand, btnEstate, btnTree].includes(doc.activeElement) || drawerTree.contains(doc.activeElement) ||
+        doc.activeElement?.classList.contains('camera-focus-action'))) return;
 
     if (e.key === ' ' || e.key === 'a' || e.key === 'A') {
       e.preventDefault();
@@ -1458,6 +1825,14 @@ export function mountWorkspace({
     renderChromePills();
     renderCapabilityBanner();
     syncStagePanes(meta);
+    if (meta.type === 'repo_loaded') {
+      uiState.amnionCitationVisit = null;
+      uiState.treeQuery = '';
+      uiState.treePages.clear();
+      for (const pane of store.panes) {
+        mountedPanes.get(pane.paneId)?.controller?.restoreCameraPose?.(pane.camera);
+      }
+    }
     renderInspector();
 
     if (uiState.estateOpen) renderEstatePopover();
