@@ -1,5 +1,7 @@
 # Operations
 
+For a release that updates the public preview reader, exercise file and symbol inspection after publication. The preview must bind Source to the public corpus repository, file path, and exact revision before showing text. Keep the authenticated structural view free of locally read source material.
+
 For a workspace revision release, accept only the generated browser bundle from the clean accepted upstream tree. Independently match the exact shared frontend and its manifest at the stable and revision-addressed paths. Advance the cache identity only after checking it against the live predecessor. Retain older revision-addressed files so existing clients can finish loading their original release. Confirm the exact Pages build and rerun the public asset verifier after merge.
 
 Build the settings release from the clean accepted upstream revision. Verify the hosted API before publication and then compare every served bundle digest to the generated manifest.
