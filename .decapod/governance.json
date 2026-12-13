@@ -55,6 +55,11 @@
       "id": "canonical-browser-publication-admission",
       "summary": "Record browser publication admission",
       "input_digest": "sha256:9b8e85ae6170dce8b3ea86750f6a01908c473d6595769d8a053db544eda40354"
+    },
+    {
+      "id": "canonical-browser-release-review",
+      "summary": "Record reviewed browser release",
+      "input_digest": "sha256:bfa5f031cb72b86088d4234c1b5bf9981c67bc00df7d8024e58a08b8aa153a22"
     }
   ],
   "intents": {
@@ -147,6 +152,40 @@
         "Read back the exact Pages origin merge and smoke-test the public experience."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The public Pages checkout still consumes generated static files; no new renderer or hosted backend integration.",
+          "reviewed_code_fingerprint": "a3d4e3b971dc212f6ab31bead217a233627efd66c7c353ab8331b5283e0f516b",
+          "reviewed_diff_fingerprint": "a160b42ff57c1909833d1648923d70f102bab6fc5932333af66ec6676362c010",
+          "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The public route and manifest schemas are preserved; the release identity and pinned renderer revision advance.",
+          "reviewed_code_fingerprint": "a3d4e3b971dc212f6ab31bead217a233627efd66c7c353ab8331b5283e0f516b",
+          "reviewed_diff_fingerprint": "a160b42ff57c1909833d1648923d70f102bab6fc5932333af66ec6676362c010",
+          "spec_material_hash": "4d4135e926eb9cf6dbf93c5e7e7749f7a6e23ebc433da697a397799e1a9a6832"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document clean upstream provenance, predecessor cache validation and exact Pages origin verification.",
+          "reviewed_code_fingerprint": "a3d4e3b971dc212f6ab31bead217a233627efd66c7c353ab8331b5283e0f516b",
+          "reviewed_diff_fingerprint": "a160b42ff57c1909833d1648923d70f102bab6fc5932333af66ec6676362c010",
+          "spec_material_hash": "490d1de53b5234de285a888c0881df093c054f3f52a3893b58180bb4fa845ebc"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The shared allowlist, public-safe artifact audit and existing authorization boundaries remain in force.",
+          "reviewed_code_fingerprint": "a3d4e3b971dc212f6ab31bead217a233627efd66c7c353ab8331b5283e0f516b",
+          "reviewed_diff_fingerprint": "a160b42ff57c1909833d1648923d70f102bab6fc5932333af66ec6676362c010",
+          "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [
         "Missing accepted upstream identity or a public egress check failure stops publication."
@@ -157,7 +196,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797121854Z"
+      "updated_at": "1797122766Z"
     },
     "trajectory": {
       "active_boundaries": [
