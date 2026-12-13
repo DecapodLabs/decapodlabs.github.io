@@ -297,11 +297,15 @@ export class SemanticRegistry {
       );
     }
 
-    if (this._byPrimitiveId.has(record.primitive_id)) {
-      return this._byPrimitiveId.get(record.primitive_id).pickId;
+    const existing = this._byPrimitiveId.get(record.primitive_id.trim());
+    if (existing && (existing.revision_clock.source_rev === record.revision_clock.source_rev.trim() ||
+        existing.pane_id !== record.pane_id.trim() || existing.primitive_kind !== record.primitive_kind)) {
+      return existing.pickId;
     }
 
-    const pickId = this._nextPickId++;
+    // A historical request can resolve after its pane has registered geometry.
+    // Replace the observation while preserving the renderer's pick identity.
+    const pickId = existing?.pickId ?? this._nextPickId++;
     if (pickId > 0xffffff) {
       throw new Error('SemanticRegistry exceeded 24-bit pickId address space');
     }
@@ -339,7 +343,9 @@ export class SemanticRegistry {
     if (!this._byKind.has(normalized.primitive_kind)) {
       this._byKind.set(normalized.primitive_kind, []);
     }
-    this._byKind.get(normalized.primitive_kind).push(normalized);
+    const records = this._byKind.get(normalized.primitive_kind);
+    if (existing) records[records.indexOf(existing)] = normalized;
+    else records.push(normalized);
 
     if (!this._byPane.has(normalized.pane_id)) {
       this._byPane.set(normalized.pane_id, new Set());
@@ -1365,6 +1371,22 @@ function layoutGraph3D({
 // 6. normalizeCorpus(rawCorpus), computeSliceLayout, computeTarjanOrder
 // ============================================================================
 
+const EPOCH_AVAILABILITY = new Set(['observed', 'partial', 'not_published', 'transport_unavailable', 'unavailable']);
+
+function workspaceEpochCoverage(epochs, sourceFree) {
+  const declared = epochs?.coverage;
+  const bounded = sourceFree || epochs?.source_free === true || declared?.source_free === true;
+  const status = EPOCH_AVAILABILITY.has(declared?.status) ? declared.status
+    : !Array.isArray(epochs?.epochs) || epochs.unavailable ? 'unavailable'
+      : bounded ? (epochs.epochs.length ? 'partial' : 'unavailable') : 'observed';
+  return {
+    status,
+    source_free: bounded,
+    contribution_status: ['observed', 'unavailable'].includes(declared?.contribution_status) ? declared.contribution_status
+      : bounded || !Array.isArray(epochs?.epochs) || epochs.unavailable ? 'unavailable' : 'observed',
+  };
+}
+
 export function normalizeCorpus(rawCorpus) {
   if (!rawCorpus || typeof rawCorpus !== 'object') {
     throw new Error('normalizeCorpus requires a valid corpus payload');
@@ -1436,6 +1458,7 @@ export function normalizeCorpus(rawCorpus) {
 
   // Normalize components
   const compById = new Map();
+  const endpointIds = new Map();
   const components = [];
   for (const raw of rawComponents) {
     const shortId = stripCanonicalPrefix(raw.id || raw.canonical_id);
@@ -1507,6 +1530,10 @@ export function normalizeCorpus(rawCorpus) {
       dagLayer: 0,
     };
     compById.set(shortId, comp);
+    for (const id of [shortId, raw.id, canonicalId]) {
+      if (typeof id !== 'string' || !id) continue;
+      endpointIds.set(id, endpointIds.has(id) && endpointIds.get(id) !== shortId ? null : shortId);
+    }
     components.push(comp);
   }
   components.sort((a, b) => cmpAscii(a.shortId, b.shortId));
@@ -1522,9 +1549,15 @@ export function normalizeCorpus(rawCorpus) {
   // Normalize edges
   const edgeByKey = new Map();
   const edges = [];
+  function resolveEndpoint(short, canonical) {
+    const shortId = endpointIds.get(short);
+    const canonicalId = endpointIds.get(canonical);
+    if (short && canonical && shortId !== canonicalId) return null;
+    return canonicalId || shortId || null;
+  }
   for (const raw of rawEdges) {
-    const from = stripCanonicalPrefix(raw.from || raw.from_canonical_id);
-    const to = stripCanonicalPrefix(raw.to || raw.to_canonical_id);
+    const from = resolveEndpoint(raw.from, raw.from_canonical_id);
+    const to = resolveEndpoint(raw.to, raw.to_canonical_id);
     if (!from || !to || !compById.has(from) || !compById.has(to)) continue;
     const edgeKind = String(raw.edge_kind || 'import');
     const key = makeEdgeKey(from, to, edgeKind);
@@ -1712,6 +1745,8 @@ export function normalizeCorpus(rawCorpus) {
     coverage_ratio: 1,
     epochs: [],
   };
+  const epochCoverage = workspaceEpochCoverage(rawCorpus.history_epochs, rawCorpus.source_free === true);
+  const sourceFree = epochCoverage.source_free;
   const epochs = Array.isArray(historyEpochs.epochs) ? historyEpochs.epochs : [];
 
   const scalarRanges = {
@@ -1733,8 +1768,11 @@ export function normalizeCorpus(rawCorpus) {
     ref: rawCorpus.ref || 'HEAD',
     headSha,
     headShort,
+    treeSha: rawCorpus.mesh?.revision?.tree_sha || '',
+    repoScope: rawCorpus.mesh?.repo_scope || '',
+    headDependencies: exactDependencyGraph(rawCorpus.mesh, repository, rawCorpus.mesh?.repo_scope, headSha),
     extractedAt: rawCorpus.extracted_at || null,
-    anchor: rawCorpus.anchor || null,
+    anchor: sourceFree ? null : rawCorpus.anchor || null,
     components,
     compById,
     edges,
@@ -1744,7 +1782,8 @@ export function normalizeCorpus(rawCorpus) {
     communityById,
     sccs,
     sdpViolations: edges.filter((e) => e.isSdpViolation),
-    overlay: rawCorpus.overlay || { status: 'observed', bindings: [] },
+    overlay: rawCorpus.overlay || { status: 'unavailable', bindings: [] },
+    sourceFree,
     metrics: rawCorpus.metrics || {},
     codeGraph: {
       ...cg,
@@ -1763,7 +1802,7 @@ export function normalizeCorpus(rawCorpus) {
       verified_current: fourReality.verified_current || { count: 0, entity_ids: [] },
     },
     contributions,
-    historyEpochs,
+    historyEpochs: { ...historyEpochs, coverage: epochCoverage },
     epochs,
     fileDetails,
     verificationStatus: rawCorpus.verification_status || {
@@ -2401,7 +2440,7 @@ export const SliceEngine = Object.freeze({
     });
   },
 
-  createCounterfactualSlice(model, parentSlice, cutEdges, counterfactualResult) {
+  createCounterfactualSlice(model, parentSlice, cutEdges, counterfactualResult, epochId = null) {
     const base = parentSlice || SliceEngine.createRepositorySlice(model);
     const cleanCuts = (Array.isArray(cutEdges) ? cutEdges : []).map((ce) => ({
       from: stripCanonicalPrefix(ce.from),
@@ -2409,7 +2448,8 @@ export const SliceEngine = Object.freeze({
       edgeKey: ce.edgeKey || null,
     }));
     const cutLabel = cleanCuts.map((c) => `${c.from}->${c.to}`).join(', ');
-    const hash = fnv1a32(`${base.id}:${cutLabel}`).toString(36).slice(0, 6);
+    const identity = epochId ? JSON.stringify([model.headSha, base.id, cleanCuts]) : `${base.id}:${cutLabel}`;
+    const hash = fnv1a32(identity).toString(36).slice(0, 6);
     const expression = `sever(${base.expression}, [${cutLabel}])`;
     const shortCut = cleanCuts.length === 1
       ? `${cleanCuts[0].from} -/-> ${cleanCuts[0].to}`
@@ -2424,7 +2464,9 @@ export const SliceEngine = Object.freeze({
         op: 'counterfactual',
         parent: base.recipe,
         cutEdges: cleanCuts,
+        ...(epochId ? { epochId, revision: model.headSha } : {}),
       },
+      epochId,
       componentIds: base.componentIds,
       cutEdges: cleanCuts,
       isHypothetical: true,
@@ -2497,6 +2539,10 @@ export const SliceEngine = Object.freeze({
     }
     if (op === 'counterfactual') {
       const parent = SliceEngine.rehydrateSlice(model, recipe.parent, extraContext);
+      if (recipe.epochId) {
+        const detail = extraContext.epochCache?.get(`${model.repoKey}:${recipe.epochId}`);
+        return historicalCounterfactualSlice(model, detail, parent, recipe.cutEdges, recipe.epochId, recipe.revision);
+      }
       return SliceEngine.createCounterfactualSlice(
         model,
         parent,
@@ -2517,7 +2563,7 @@ export const SliceEngine = Object.freeze({
       componentIds: [...slice.componentIds],
       cutEdges: [...slice.cutEdges],
       is_hypothetical: slice.is_hypothetical,
-      counterfactual: slice.counterfactual,
+      counterfactual: slice.is_hypothetical && slice.epochId ? null : slice.counterfactual,
       epochId: slice.epochId,
     };
   },
@@ -2528,7 +2574,60 @@ export const SliceEngine = Object.freeze({
 //    Used ONLY if the host adapter counterfactual evaluator is absent or fails.
 // ============================================================================
 
-function evaluateLocalCounterfactual(model, cutEdges) {
+function incomingDependencies(edges) {
+  const incoming = new Map();
+  for (const edge of edges) {
+    if (!incoming.has(edge.to)) incoming.set(edge.to, []);
+    incoming.get(edge.to).push(edge);
+  }
+  for (const edges of incoming.values()) {
+    edges.sort((a, b) => cmpAscii(a.from, b.from) || cmpAscii(a.key, b.key));
+  }
+  return incoming;
+}
+
+// A reverse breadth-first traversal records one shortest directed code path
+// to the target for every component that can still reach it.
+function routesToDependency(target, incoming) {
+  const next = new Map([[target, null]]);
+  const queue = [target];
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    for (const edge of incoming.get(queue[cursor]) || []) {
+      if (next.has(edge.from)) continue;
+      next.set(edge.from, edge);
+      queue.push(edge.from);
+    }
+  }
+  return next;
+}
+
+function modeledDependencyRoutes(beforeEdges, afterEdges, cutEdges) {
+  const before = incomingDependencies(beforeEdges);
+  const after = incomingDependencies(afterEdges);
+  const byTarget = new Map();
+  const seen = new Set();
+  const impacts = [];
+  for (const { from, to } of cutEdges) {
+    const pair = JSON.stringify([from, to]);
+    if (seen.has(pair)) continue;
+    seen.add(pair);
+    if (!byTarget.has(to)) {
+      const observed = routesToDependency(to, before);
+      const modeled = routesToDependency(to, after);
+      const lost = [...observed.keys()].filter((id) => !modeled.has(id)).sort(cmpAscii);
+      byTarget.set(to, { modeled, lost });
+    }
+    const { modeled, lost } = byTarget.get(to);
+    const alternate = [];
+    for (let edge = modeled.get(from); edge; edge = modeled.get(edge.to)) {
+      alternate.push({ from: edge.from, to: edge.to, edgeKind: edge.edgeKind, evidenceRefs: edge.evidenceRefs });
+    }
+    impacts.push({ from, to, alternate, lost });
+  }
+  return impacts;
+}
+
+function evaluateLocalCounterfactual(model, cutEdges, historical = false) {
   const allIds = model.components.map((c) => c.shortId);
   const codeEdges = model.edges.filter((e) => e.isCodeEdge);
   const cutPairs = new Set(cutEdges.map((ce) => `${ce.from}->${ce.to}`));
@@ -2560,6 +2659,7 @@ function evaluateLocalCounterfactual(model, cutEdges) {
     repository: model.repository,
     rev: model.headSha,
     removed_edges: removedEdges.map((e) => ({ from: e.from, to: e.to, edge_kind: e.edgeKind, weight: e.weight })),
+    ...(historical ? { modeled_routes: modeledDependencyRoutes(codeEdges, remainingEdges, cutEdges) } : {}),
     before: {
       v: before.v,
       e_dir: before.e_dir,
@@ -2593,7 +2693,9 @@ function evaluateLocalCounterfactual(model, cutEdges) {
     affected_modules: [...affected].sort(cmpAscii),
     remaining_sccs: after.sccs.map((s) => s.members),
     disclosure:
-      'Evaluated via deterministic read-only local_graph_evaluator fallback because upstream v4.5.0 counterfactual engine was unreachable. Does not mutate repository.',
+      historical
+        ? 'Deterministic static topology of the observed historical slice. Runtime behavior and governance are outside this model.'
+        : 'Deterministic read-only fallback using the current static graph.',
   };
 }
 
@@ -2613,9 +2715,190 @@ function normalizeCounterfactualResponse(raw, cutEdges) {
   };
 }
 
+function exactDependencyGraph(mesh, repository, scope, revision) {
+  const unavailable = { status: 'unavailable', revision, edges: [] };
+  if (!FULL_SHA.test(revision || '') || mesh?.revision?.sha !== revision || mesh.repository !== repository ||
+      (scope && mesh.repo_scope !== scope) || !Array.isArray(mesh.components) || !Array.isArray(mesh.edges)) return unavailable;
+  const coverage = mesh.coverage?.edge_status;
+  if ((coverage !== 'recorded' && coverage !== 'none_recorded') ||
+      (coverage === 'none_recorded') !== (mesh.edges.length === 0)) return unavailable;
+
+  const identities = new Map();
+  const seen = new Set();
+  for (const component of mesh.components) {
+    if (!component?.id || !component.canonical_id || identities.has(component.id) ||
+        seen.has(component.canonical_id)) return unavailable;
+    identities.set(component.id, component.canonical_id);
+    seen.add(component.canonical_id);
+  }
+  const edges = [];
+  for (const row of mesh.edges) {
+    if (!row?.from || !row.to || !row.from_canonical_id || !row.to_canonical_id || !row.edge_kind || !row.basis ||
+        identities.get(row.from) !== row.from_canonical_id || identities.get(row.to) !== row.to_canonical_id) return unavailable;
+    const weight = Number(row.weight);
+    if (!Number.isFinite(weight) || weight < 1) return unavailable;
+    edges.push({
+      key: makeEdgeKey(row.from, row.to, row.edge_kind),
+      from: row.from,
+      to: row.to,
+      fromCanonical: row.from_canonical_id,
+      toCanonical: row.to_canonical_id,
+      edgeKind: row.edge_kind,
+      basis: row.basis,
+      weight,
+      evidenceRefs: Array.isArray(row.evidence_refs) ? [...row.evidence_refs] : [],
+      isSccEdge: Boolean(row.in_cycle),
+      isSdpViolation: false,
+    });
+  }
+  return { status: 'observed', revision, edges, identities };
+}
+
+function historicalSliceGraph(model, detail, slice) {
+  const graph = detail?.historicalDependencies;
+  if (!graph || !slice) return { status: 'unavailable', edges: [] };
+  if (graph.status !== 'observed') return graph;
+  const states = detail.architecture_transformation?.component_states;
+  const componentIds = slice.componentIds.filter((id) => {
+    const row = states?.[id];
+    return row?.canonical_id && row.canonical_id === model.compById.get(id)?.canonicalId &&
+      graph.identities.get(id) === row.canonical_id &&
+      row.status !== 'absent_at_epoch' && row.files_at_epoch > 0;
+  });
+  const selected = new Set(componentIds);
+  const edges = graph.edges.filter((edge) =>
+    selected.has(edge.from) && selected.has(edge.to) &&
+    model.compById.get(edge.from)?.canonicalId === edge.fromCanonical &&
+    model.compById.get(edge.to)?.canonicalId === edge.toCanonical);
+  return { ...graph, edges, componentIds };
+}
+
+function historicalCounterfactualSlice(model, detail, parent, cuts, epochId, revision) {
+  const graph = historicalSliceGraph(model, detail, parent);
+  if (parent?.is_hypothetical || graph.status !== 'observed' || graph.revision !== revision || !FULL_SHA.test(revision)) {
+    throw new Error('The exact dependency topology for this historical pane is unavailable.');
+  }
+  const edges = graph.edges.map((edge) => ({ ...edge, isCodeEdge: edge.edgeKind !== 'spec_ref' }));
+  // The existing evaluator removes a directed pair. A keyed cut must therefore
+  // match that pair and must not silently remove other recorded relationships.
+  const paired = (cut) => edges.filter((edge) => edge.from === cut.from && edge.to === cut.to);
+  if (!Array.isArray(cuts) || !cuts.length || cuts.some((cut) => {
+    if (!cut?.from || !cut.to) return true;
+    const matching = paired(cut);
+    return !matching.some((edge) => edge.isCodeEdge && (!cut.edgeKey || edge.key === cut.edgeKey)) ||
+      matching.some((edge) => !edge.isCodeEdge || (cut.edgeKey && edge.key !== cut.edgeKey));
+  })) throw new Error('An unambiguous observed code dependency between the selected endpoints is required.');
+  const historical = {
+    ...model,
+    headSha: revision,
+    headShort: revision.slice(0, 8),
+    components: graph.componentIds.map((id) => model.compById.get(id)),
+    edges,
+  };
+  return SliceEngine.createCounterfactualSlice(historical, { ...parent, componentIds: graph.componentIds },
+    cuts, evaluateLocalCounterfactual(historical, cuts, true), epochId);
+}
+
 // ============================================================================
 // 9. WorkspaceStore (Reactive Pub/Sub State Hub)
 // ============================================================================
+
+const EXPERIMENT_ORIGIN_KINDS = new Set(['matrix_cell', 'dependency_edge', 'scc_cycle', 'component_node']);
+const MAX_INSPECTION_FRAMES = 16;
+const MAX_INSPECTION_OFFSET = 96;
+
+function sameInspectionBasis(left, right) {
+  return Boolean(left && right && left.repoKey === right.repoKey &&
+    left.revision === right.revision && left.sliceId === right.sliceId);
+}
+
+function normalizeInspectionFrame(frame) {
+  if (!frame || typeof frame.repoKey !== 'string' || typeof frame.sliceId !== 'string' ||
+      typeof frame.componentId !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(frame.revision ?? '') ||
+      !Array.isArray(frame.offset) || frame.offset.length !== 3 ||
+      !frame.offset.every(Number.isFinite) || !Number.isFinite(frame.yaw) ||
+      Math.hypot(...frame.offset) > MAX_INSPECTION_OFFSET) return null;
+  return {
+    componentId: frame.componentId,
+    repoKey: frame.repoKey,
+    revision: frame.revision,
+    sliceId: frame.sliceId,
+    offset: [...frame.offset],
+    yaw: Math.abs(frame.yaw) <= Math.PI ? frame.yaw : Math.atan2(Math.sin(frame.yaw), Math.cos(frame.yaw)),
+  };
+}
+
+function restoreInspectionFrames(frames) {
+  if (!Array.isArray(frames)) return [];
+  const restored = [];
+  for (const input of frames.slice(0, MAX_INSPECTION_FRAMES)) {
+    const frame = normalizeInspectionFrame(input);
+    if (frame && !restored.some((prior) => prior.componentId === frame.componentId && sameInspectionBasis(prior, frame))) {
+      restored.push(frame);
+    }
+  }
+  return restored;
+}
+
+const WORKSPACE_INVESTIGATION_SCHEMA = 'darkmatter.workspace.investigation.v1';
+const FULL_SHA = /^[a-f0-9]{40}$/;
+const compareRefs = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+
+function workspaceInvestigationRecord(row) {
+  return {
+    id: row.investigation_id,
+    name: row.title,
+    repo_key: row.repository,
+    head_short: row.rev.slice(0, 8),
+    saved_at: row.updated_at,
+    state: row.workspace,
+    anchor: { revision: row.rev, tree: row.tree_sha },
+  };
+}
+
+function sourceBasis(model, repoKey, pane, slice, epoch) {
+  if (!model || model.repoKey !== repoKey || !pane || !slice || slice.is_hypothetical) return null;
+  const revision = pane.epochId ? epoch?.architecture_transformation?.revision_sha : model.headSha;
+  if (!FULL_SHA.test(revision || '')) return null;
+  return { repoKey, repository: model.repository, revision, epoch, epochId: pane.epochId, slice };
+}
+
+export function matchesWorkspaceSourceRead(result, path, basis) {
+  return Boolean(result && basis && result.repository === basis.repository &&
+    result.revision === basis.revision && result.path === path && !result.error);
+}
+
+export function workspaceSourceRecord({ paneId, basis, componentId, path, line = 1, symbol = null, sourceClock }) {
+  const revision = basis.revision;
+  const kind = symbol ? 'symbol_record' : 'file_record';
+  const symbolId = symbol ? `:${line}:${symbol.name}` : '';
+  const refs = [`file:${path}`];
+  if (symbol) refs.push(`symbol:${symbol.name}`);
+  refs.push(`component:${componentId}`, `rev:${revision}`);
+  return {
+    primitive_id: `${kind}:${paneId}:${revision}:${path}${symbolId}`,
+    primitive_kind: kind,
+    title: symbol ? `${symbol.kind} ${symbol.name}` : path.split('/').pop(),
+    subtitle: symbol ? `${path}:${line}` : path,
+    subject_refs: refs,
+    revision_clock: { source_rev: revision, governance_rev: null, source_clock: sourceClock },
+    derivation: {
+      formula_or_method: symbol ? 'Line-indexed static declaration from committed source' : 'Committed Git tree file',
+      parameters: { componentId, path, line },
+      is_computed_representation: false,
+    },
+    epistemic_class: 'observed_unproven',
+    coverage_and_limits: 'Read-only committed source observation. No runtime or proof claim.',
+    summary_facts: [`Component: ${componentId}`, `Path: ${path}:${line}`],
+    representation: 'source',
+    pane_id: paneId,
+    drilldown_available: { open_source_line: true, amnion: true },
+    metadata: {
+      filePath: path, componentId, shortId: componentId, line,
+      ...(symbol ? { symbolName: symbol.name, symbolKind: symbol.kind } : {}),
+    },
+  };
+}
 
 export class WorkspaceStore {
   constructor(options = {}) {
@@ -2641,7 +2924,11 @@ export class WorkspaceStore {
     this.selectedRecord = null;
     this.selectedSubject = null;
     this.epochCache = new Map();
+    this._epochRequests = new WeakMap();
     this.sourceCache = new Map();
+    this._sourceVisits = new Map();
+    this._experimentVisits = new Map();
+    this._sourceReplay = null;
     this.diffCache = new Map();
     this.symbolCache = new Map();
     this.savedInvestigations = [];
@@ -2688,9 +2975,199 @@ export class WorkspaceStore {
     return pane ? this.getSlice(pane.sliceId) : this.slices[0] || null;
   }
 
+  getInspectionBasis(paneId) {
+    const pane = this.getPane(paneId);
+    if (!pane || this.loading || this.model?.repoKey !== this.repoKey || !this.getSlice(pane.sliceId)) return null;
+    const revision = pane.epochId
+      ? this.getEpochDetail(pane.epochId)?.architecture_transformation?.revision_sha
+      : this.model.headSha;
+    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision ?? '')) return null;
+    return { repoKey: this.repoKey, revision, sliceId: pane.sliceId };
+  }
+
+  getInspectionFrames(paneId) {
+    const pane = this.getPane(paneId);
+    const basis = this.getInspectionBasis(paneId);
+    const slice = basis ? this.getSlice(basis.sliceId) : null;
+    if (!pane || !slice) return [];
+    return (pane.inspectionFrames || []).filter((frame) =>
+      sameInspectionBasis(frame, basis) && slice.componentIds.includes(frame.componentId));
+  }
+
+  setInspectionFrame(paneId, componentId, pose, expectedBasis) {
+    const pane = this.getPane(paneId);
+    const basis = this.getInspectionBasis(paneId);
+    if (!pane || !sameInspectionBasis(basis, expectedBasis) ||
+        !this.getSlice(basis.sliceId)?.componentIds.includes(componentId)) return false;
+    const prior = pane.inspectionFrames || [];
+    const frames = prior.filter((frame) => frame.componentId !== componentId || !sameInspectionBasis(frame, basis));
+    if (pose !== null) {
+      const frame = normalizeInspectionFrame({ ...basis, componentId, offset: pose?.offset, yaw: pose?.yaw });
+      if (!frame || frames.length >= MAX_INSPECTION_FRAMES) return false;
+      frames.push(frame);
+    } else if (frames.length === prior.length) {
+      return false;
+    }
+    pane.inspectionFrames = frames;
+    this._emit('inspection_frames_changed', { paneId, componentId });
+    return true;
+  }
+
   getEpochDetail(epochId) {
     if (!epochId || !this.repoKey) return null;
     return this.epochCache.get(`${this.repoKey}:${epochId}`) || null;
+  }
+
+  getPaneHistoricalDependencies(paneId) {
+    const pane = this.getPane(paneId);
+    if (!pane?.epochId) return null;
+    if (this.loading || this._epochRequests.has(pane)) return { status: 'loading', edges: [] };
+    const slice = this.getSlice(pane.sliceId);
+    const detail = this.getEpochDetail(pane.epochId);
+    if (!slice?.is_hypothetical) {
+      const { componentIds, identities, ...graph } = historicalSliceGraph(this.model, detail, slice);
+      return graph;
+    }
+    if (slice.epochId !== pane.epochId || slice.recipe.revision !== detail?.historicalDependencies?.revision) {
+      return { status: 'unavailable', edges: [] };
+    }
+    const { identities, ...graph } = historicalSliceGraph(this.model, detail, slice);
+    const retained = new Set(slice.edgeKeys);
+    return { ...graph, hypothetical: true, edges: graph.edges.filter((edge) => retained.has(edge.key)) };
+  }
+
+  getPaneHistoricalMatrix(paneId) {
+    const graph = this.getPaneHistoricalDependencies(paneId);
+    if (graph?.status !== 'observed') return graph;
+    const pane = this.getPane(paneId);
+    const slice = this.getSlice(pane.sliceId);
+    const detail = this.getEpochDetail(pane.epochId);
+    const key = JSON.stringify(['historical_matrix', this.repoKey, this.model.headSha, slice.id, pane.epochId, graph.revision]);
+    if (this._tarjanCache.has(key)) return this._tarjanCache.get(key);
+
+    const components = new Map();
+    const states = detail.architecture_transformation.component_states;
+    for (const id of slice.componentIds) {
+      const state = states?.[id];
+      const identity = this.model.compById.get(id)?.canonicalId;
+      if (!identity || state?.canonical_id !== identity ||
+          state.status === 'absent_at_epoch' || !(state.files_at_epoch > 0)) continue;
+      components.set(id, { fileCount: state.files_at_epoch });
+    }
+    const edges = graph.edges.filter(({ from, to }) => components.has(from) && components.has(to));
+    // Derive cycles within the displayed slice, without importing full-graph or HEAD classifications.
+    const inputs = edges.map((edge) => ({ ...edge, isSccEdge: edge.from === edge.to }));
+    const order = computeTarjanOrderFromParts([...components.keys()], inputs, components);
+    const cellById = new Map();
+    const cycleComponents = new Set();
+    for (const cell of order.cells) {
+      cell.historicalId = JSON.stringify([cell.from, cell.to]);
+      cellById.set(cell.historicalId, cell);
+      if (cell.isScc) {
+        cycleComponents.add(cell.from);
+        cycleComponents.add(cell.to);
+      }
+    }
+    const projection = {
+      status: 'observed',
+      hypothetical: Boolean(graph.hypothetical),
+      revision: graph.revision,
+      sourceClock: detail.date_end || null,
+      components,
+      cellById,
+      cycleComponents,
+      edgeByKey: new Map(edges.map((edge) => [edge.key, edge])),
+      order,
+    };
+    this._tarjanCache.set(key, projection);
+    return projection;
+  }
+
+  historicalMatrixRecord(paneId, kind, id, projection = this.getPaneHistoricalMatrix(paneId)) {
+    if (projection?.status !== 'observed') return null;
+    const { revision, sourceClock, components, cellById, edgeByKey, order, hypothetical } = projection;
+    const base = {
+      primitive_id: `historical_matrix:${paneId}:${revision}:${kind}:${id}`,
+      primitive_kind: kind,
+      representation: 'matrix',
+      pane_id: paneId,
+      revision_clock: { source_rev: revision, governance_rev: null, source_clock: sourceClock, governance_clock: null },
+      epistemic_class: hypothetical ? 'hypothetical_structural_perturbation_copy' : 'observed_unproven',
+      coverage_and_limits: hypothetical
+        ? 'Static topology projected from a historical slice after a hypothetical cut. Runtime behavior and proof applicability are unavailable here.'
+        : 'Static recorded relationships in the selected committed slice. SDP, runtime behavior and proof applicability are unavailable here.',
+    };
+    if (kind === 'component_node') {
+      const component = components.get(id);
+      if (!component) return null;
+      const layer = order.layerOfId.get(id);
+      return {
+        ...base,
+        title: id,
+        subtitle: `Layer ${layer} · ${component.fileCount} files at this revision`,
+        subject_refs: [`component:${id}`, `repo:${this.model.repository}`, `rev:${revision}`],
+        derivation: {
+          formula_or_method: 'Tarjan ordering of the selected observed historical slice',
+          parameters: { dag_layer: layer, dsm_index: order.indexById.get(id) },
+          is_computed_representation: true,
+        },
+        summary_facts: [`Observed files: ${component.fileCount}`],
+        metadata: { shortId: id, componentId: id, historicalEvidenceRefs: [] },
+      };
+    }
+    if (kind !== 'matrix_cell') return null;
+    const cell = cellById.get(id);
+    if (!cell) return null;
+    const evidence = [...new Set(cell.edgeKeys.flatMap((key) => edgeByKey.get(key)?.evidenceRefs || []))];
+    // Saved selection envelopes bound each reference list to 64 entries.
+    const subjectRefs = [`component:${cell.from}`, `component:${cell.to}`, `rev:${revision}`];
+    const edgeRefs = cell.edgeKeys.map((key) => `edge:${key}`);
+    return {
+      ...base,
+      title: `${cell.from} -> ${cell.to}`,
+      subtitle: `${cell.edgeKinds.join(', ')} · weight ${cell.weight}`,
+      subject_refs: [...subjectRefs, ...edgeRefs.slice(0, 64 - subjectRefs.length)],
+      derivation: {
+        formula_or_method: 'Tarjan-ordered cell aggregating recorded links with the same directed endpoints',
+        parameters: { row: cell.row, col: cell.col, weight: cell.weight, is_scc: cell.isScc },
+        is_computed_representation: true,
+      },
+      summary_facts: [
+        `${cell.edgeKeys.length} recorded links · ${cell.isScc ? 'inside a cycle' : 'outside a cycle'} in this slice`,
+        ...evidence.slice(0, 2).map((ref) => `Source: ${ref}`),
+        ...(evidence.length > 64 || edgeRefs.length > 64 - subjectRefs.length ? ['Saved references are bounded.'] : []),
+      ],
+      metadata: { matrixCellId: id, from: cell.from, to: cell.to, historicalEvidenceRefs: evidence.slice(0, 64) },
+    };
+  }
+
+  historicalDependencyRecord(paneId, edge, graph) {
+    const pane = this.getPane(paneId);
+    if (!pane?.epochId || !graph?.revision || !edge) return null;
+    return {
+      primitive_id: `historical_dependency:${paneId}:${graph.revision}:${edge.key}`,
+      primitive_kind: edge.isSccEdge ? 'scc_cycle' : 'dependency_edge',
+      title: `${edge.from} -> ${edge.to}`,
+      subtitle: `${edge.edgeKind} at ${graph.revision.slice(0, 8)}`,
+      subject_refs: [`edge:${edge.key}`, `component:${edge.from}`, `component:${edge.to}`, `rev:${graph.revision}`],
+      revision_clock: {
+        source_rev: graph.revision,
+        governance_rev: null,
+        source_clock: this.getEpochDetail(pane.epochId)?.date_end || null,
+        governance_clock: null,
+      },
+      derivation: {
+        formula_or_method: 'Static dependency observed in the selected committed tree',
+        parameters: { weight: edge.weight, basis: edge.basis },
+        is_computed_representation: false,
+      },
+      epistemic_class: 'observed_unproven',
+      coverage_and_limits: 'The committed source analysis supplies this relationship. Runtime behavior and proof applicability are unavailable.',
+      summary_facts: [`Basis: ${edge.basis}`, ...edge.evidenceRefs.slice(0, 2).map((ref) => `Source: ${ref}`)],
+      representation: pane.representation,
+      pane_id: paneId,
+      metadata: { edgeKey: edge.key, from: edge.from, to: edge.to, historicalEvidenceRefs: [...edge.evidenceRefs] },
+    };
   }
 
   getSliceLayout(sliceId) {
@@ -2780,6 +3257,11 @@ export class WorkspaceStore {
     return this._adapterMethod(flatName);
   }
 
+  _desktopInvestigations() {
+    const store = this.adapter?.investigations;
+    return store?.mode === 'local_durable' ? store : null;
+  }
+
   _isSourceFree() {
     const a = this.adapter || {};
     if (a.sourceFree === true) return true;
@@ -2826,8 +3308,8 @@ export class WorkspaceStore {
           has('runCounterfactual') || has('evaluateCounterfactual')
             ? 'Host-evaluated strictly subtractive counterfactuals.'
             : 'Host evaluator absent; a bounded local structural evaluator is used and labelled as such.'),
-        entry('investigations', 'Durable investigations', Boolean(this._investigationMethod('listInvestigations')),
-          this._investigationMethod('listInvestigations')
+        entry('investigations', 'Durable investigations', Boolean(this._desktopInvestigations() || this._investigationMethod('listInvestigations')),
+          (this._desktopInvestigations() || this._investigationMethod('listInvestigations'))
             ? 'Investigations persisted by the host adapter.'
             : 'Host has no durable investigation store; investigations last for this session only.'),
         entry('amnion', 'Amnion context', has('askAmnion'),
@@ -2879,22 +3361,27 @@ export class WorkspaceStore {
   }
 
   async loadInvestigations() {
+    const durable = this._desktopInvestigations();
     const list = this._investigationMethod('listInvestigations');
-    if (!list) {
+    if (!durable && !list) {
       this.savedInvestigations = [...this._sessionInvestigations];
       this._emit('investigations_loaded', { count: this.savedInvestigations.length, scope: 'session' });
       return this.savedInvestigations;
     }
     try {
-      const j = await list({ repoId: this.repoKey });
+      const j = durable ? await durable.list() : await list({ repoId: this.repoKey });
       const items = Array.isArray(j?.investigations) ? j.investigations : Array.isArray(j) ? j : [];
-      this.savedInvestigations = items.filter((x) => x && typeof x === 'object' && x.id);
+      this.savedInvestigations = durable
+        ? items.filter((row) => row?.workspace?.schemaVersion === WORKSPACE_INVESTIGATION_SCHEMA &&
+          FULL_SHA.test(row.rev) && FULL_SHA.test(row.tree_sha) &&
+          this.estate.some((entry) => entry.repo_key === row.repository)).map(workspaceInvestigationRecord)
+        : items.filter((x) => x && typeof x === 'object' && x.id);
       this._emit('investigations_loaded', { count: this.savedInvestigations.length, scope: 'host' });
     } catch {}
     return this.savedInvestigations;
   }
 
-  async _assembleCorpus(key) {
+  async _assembleCorpus(key, anchor = null) {
     const call = (name, args) => {
       const fn = this._adapterMethod(name);
       if (!fn) return Promise.resolve(null);
@@ -2903,33 +3390,42 @@ export class WorkspaceStore {
         .catch(() => null);
     };
     const repoId = key;
+    const pinnedHead = anchor?.revision || '';
+    const rev = pinnedHead || 'HEAD';
     const [history, mesh, overlay, metrics, epochs] = await Promise.all([
-      call('fetchCodebaseHistory', { repoId, limit: 48 }),
-      call('fetchCodebaseMesh', { repoId, rev: 'HEAD' }),
-      call('fetchCodebaseOverlay', { repoId, rev: 'HEAD' }),
-      call('fetchCodebaseMetrics', { repoId, rev: 'HEAD' }),
-      call('fetchEpochIndex', { repoId }),
+      call('fetchCodebaseHistory', { repoId, limit: 48, pinnedHead }),
+      call('fetchCodebaseMesh', { repoId, rev, pinnedHead }),
+      call('fetchCodebaseOverlay', { repoId, rev, pinnedHead }),
+      call('fetchCodebaseMetrics', { repoId, rev, pinnedHead }),
+      call('fetchEpochIndex', { repoId, pinnedHead }),
     ]);
     if (!mesh || !Array.isArray(mesh.components)) {
       throw new Error(`Host adapter returned no architecture mesh for ${key}`);
     }
+    if (anchor && (mesh?.revision?.sha !== anchor.revision || mesh?.revision?.tree_sha !== anchor.tree ||
+        (epochs && epochs.head_sha !== anchor.revision))) {
+      throw new Error('The exact saved commit and tree are unavailable.');
+    }
     const estateEntry = this.estate.find((e) => e.repo_key === key) || null;
-    const headSha = String(epochs?.head_sha || mesh?.revision?.sha || mesh?.head_sha || '');
-    const epochList = Array.isArray(epochs?.epochs) ? epochs.epochs : [];
+    const headSha = String(mesh?.revision?.sha || epochs?.head_sha || mesh?.head_sha || '');
+    const epochCoverage = workspaceEpochCoverage(epochs, this._isSourceFree());
+    const unavailableEpochs = !['partial', 'observed'].includes(epochCoverage.status);
+    const epochList = !unavailableEpochs && Array.isArray(epochs?.epochs) ? epochs.epochs : [];
     const contributions = Array.isArray(epochs?.contributions) ? epochs.contributions : [];
-    const anchor = history?.anchor || epochs?.anchor || null;
+    const governanceAnchor = epochCoverage.source_free ? null : history?.anchor || epochs?.anchor || null;
     return {
       schema_version: 'darkmatter.workspace.corpus.v1',
       repo_key: key,
       repo_id: estateEntry?.repo_id || key,
       repository: String(mesh.repository || estateEntry?.repository || key),
-      ref: 'HEAD',
+      ref: rev,
       head_sha: headSha || 'unknown',
       head_short: headSha ? headSha.slice(0, 8) : String(mesh?.revision?.short_sha || 'HEAD').slice(0, 8),
       extracted_at: new Date().toISOString(),
-      anchor,
+      anchor: governanceAnchor,
       mesh,
-      overlay: overlay || { status: 'observed', bindings: [] },
+      overlay: overlay || { status: 'unavailable', bindings: [] },
+      source_free: epochCoverage.source_free,
       metrics: metrics || {},
       contributions,
       history_epochs: {
@@ -2938,13 +3434,14 @@ export class WorkspaceStore {
         total_indexed_commits: Number(epochs?.total_indexed_commits || 0),
         coverage_ratio: Number(epochs?.coverage_ratio ?? (epochList.length > 0 ? 1 : 0)),
         anchor_included: Boolean(epochs?.anchor_included),
+        coverage: epochCoverage,
         epochs: epochList,
       },
       file_details: epochs?.file_details && typeof epochs.file_details === 'object' ? epochs.file_details : {},
       verification_status: {
         validation: {
           channel: 'validation',
-          status: overlay?.status || 'observed',
+          status: overlay?.status || 'unavailable',
           note: 'Validation (tests, CI, validation gates) is distinct from formal verification and bounded execution exploration.',
         },
         formal_anneal: {
@@ -2963,12 +3460,15 @@ export class WorkspaceStore {
         contribution_units: contributions.length,
         indexed_epoch_commits: Number(epochs?.total_indexed_commits || 0),
         epoch_count: epochList.length,
-        full_history_progressively_accessible: Boolean(this._adapterMethod('fetchEpochDetail')) && epochList.length > 0,
-        total_governed_commits: anchor?.governed_commit_count ?? Number(epochs?.total_governed_commits_exact || 0),
-        pre_decapod_commit_count: anchor?.pre_decapod_commit_count ?? null,
-        disclosure: epochList.length > 0
-          ? 'Git history from the earliest anchor through HEAD is partitioned into bounded progressive epochs resolved on demand. Custody and governance time require separate evidence.'
-          : 'This host surface does not expose full-history epochs; only the HEAD architecture is observed.',
+        full_history_progressively_accessible: !epochCoverage.source_free && epochCoverage.status === 'observed' &&
+          Boolean(this._adapterMethod('fetchEpochDetail')) && epochList.length > 0,
+        total_governed_commits: governanceAnchor?.governed_commit_count ?? Number(epochs?.total_governed_commits_exact || 0),
+        pre_decapod_commit_count: governanceAnchor?.pre_decapod_commit_count ?? null,
+        disclosure: epochCoverage.source_free
+          ? 'Hosted history contains only the authorized published structural projections.'
+          : epochList.length > 0
+            ? 'Git history from the earliest anchor through HEAD is partitioned into bounded progressive epochs resolved on demand. Custody and governance time require separate evidence.'
+            : 'Full history is unavailable in this observation.',
       },
     };
   }
@@ -3054,93 +3554,157 @@ export class WorkspaceStore {
     }
   }
 
-  async loadRepo(repoKey, restoreState = null) {
+  async loadRepo(repoKey, restoreState = null, anchor = null) {
     const key = String(repoKey || this.repoKey || 'default');
+    const load = (this._loadSequence || 0) + 1;
+    for (const pane of this.panes) this._epochRequests.get(pane)?.abort();
+    this._loadSequence = load;
     this.loading = true;
     this.error = null;
-    this.repoKey = key;
     this._emit('repo_loading', { repoKey: key });
 
     try {
-      const raw = await this._assembleCorpus(key);
-      const model = normalizeCorpus(raw);
+      const model = normalizeCorpus(await this._assembleCorpus(key, anchor));
+      const repoSlice = SliceEngine.createRepositorySlice(model);
+      const slices = [repoSlice];
+      const epochCache = new Map();
+      const knownEpoch = new Set(model.epochs.map((epoch) => epoch.epoch_id));
+      let panes = [{ paneId: 'pane_1', sliceId: repoSlice.id, representation: 'mesh', epochId: null, fieldId: 'four_reality' }];
+      const sourceVisits = new Map();
+      const experimentVisits = new Map();
+      let sourceReplay = null;
 
+      if (restoreState) {
+        const savedPanes = restoreState.panes || [];
+        const savedSlices = restoreState.slices || [];
+        const epochs = new Set([...savedPanes, ...savedSlices].map(({epochId}) => epochId).filter(Boolean));
+        await Promise.all([...epochs].map(async (epochId) => {
+          if (anchor && !knownEpoch.has(epochId)) throw new Error(`Saved epoch ${epochId} is unavailable.`);
+          const detail = await this._readEpoch(key, epochId, model);
+          epochCache.set(`${key}:${epochId}`, detail);
+        }));
+
+        const seen = new Set([repoSlice.id]);
+        for (const snapshot of savedSlices) {
+          const slice = snapshot.id === repoSlice.id ? repoSlice : SliceEngine.rehydrateSlice(model, snapshot, { epochCache });
+          if (anchor && (slice.id !== snapshot.id || !compareRefs(slice.componentIds, snapshot.componentIds || []) ||
+              !compareRefs(slice.edgeKeys, snapshot.edgeKeys || []))) {
+            throw new Error('Saved slice cannot be reproduced at the pinned observation.');
+          }
+          if (!seen.has(slice.id)) {
+            seen.add(slice.id);
+            slices.push(slice);
+          }
+        }
+        if (savedPanes.length > 0) {
+          panes = savedPanes.slice(0, 3).map((pane, idx) => {
+            const slice = slices.find(({ id }) => id === pane.sliceId);
+            if (slice?.is_hypothetical && slice.epochId &&
+                (pane.epochId !== slice.epochId || pane.representation !== 'matrix')) {
+              throw new Error('Saved historical experiment pane cannot be reproduced.');
+            }
+            if (anchor && (!seen.has(pane.sliceId) || !REPRESENTATION_BY_ID[pane.representation] ||
+                !SCALAR_FIELD_BY_ID[pane.fieldId])) throw new Error('Saved pane cannot be reproduced.');
+            return {
+              paneId: pane.paneId || `pane_${idx + 1}`,
+              sliceId: seen.has(pane.sliceId) ? pane.sliceId : repoSlice.id,
+              representation: REPRESENTATION_BY_ID[pane.representation] ? pane.representation : 'mesh',
+              epochId: pane.epochId || null,
+              fieldId: SCALAR_FIELD_BY_ID[pane.fieldId] ? pane.fieldId : 'four_reality',
+              ...(pane.camera ? { camera: pane.camera } : {}),
+              inspectionFrames: restoreInspectionFrames(pane.inspectionFrames),
+            };
+          });
+        }
+        const paneBasis = (pane) => sourceBasis(model, key, pane,
+          slices.find(({ id }) => id === pane?.sliceId), epochCache.get(`${key}:${pane?.epochId}`));
+        const savedSubject = restoreState.selectedSubject;
+        if (savedSubject && (savedSubject.kind === 'file_record' || savedSubject.kind === 'symbol_record')) {
+          const pane = panes.find(({ paneId }) => paneId === savedSubject.paneId);
+          if (pane?.representation !== 'source') throw new Error('The saved source pane is unavailable.');
+          sourceReplay = await this._readSavedSource(model, paneBasis(pane), pane.paneId, savedSubject);
+        }
+        for (const { paneId, experimentReturn } of savedPanes) {
+          if (!experimentReturn) continue;
+          const child = panes.find((pane) => pane.paneId === paneId);
+          const modelSlice = child && slices.find(({ id }) => id === child.sliceId);
+          const parent = panes.find((pane) => pane.paneId === experimentReturn.paneId);
+          const basis = paneBasis(parent);
+          if (modelSlice?.is_hypothetical && child.epochId === modelSlice.epochId && basis &&
+              parent.paneId !== paneId && parent.epochId === child.epochId && basis.revision === experimentReturn.revision &&
+              basis.slice.id === experimentReturn.sliceId && modelSlice.recipe.revision === basis.revision) {
+            experimentVisits.set(paneId, { modelSliceId: child.sliceId, origin: experimentReturn });
+          }
+        }
+        for (const { paneId, sourceReturn } of savedPanes) {
+          if (!sourceReturn) continue;
+          const child = panes.find((pane) => pane.paneId === paneId);
+          const parent = panes.find((pane) => pane.paneId === sourceReturn.paneId);
+          const returnBasis = paneBasis(parent);
+          if (child?.representation !== 'source' || !returnBasis || parent.representation === 'source' ||
+              returnBasis.revision !== sourceReturn.revision || returnBasis.slice.id !== sourceReturn.sliceId) {
+            throw new Error('The saved spatial source return path is unavailable.');
+          }
+          sourceVisits.set(paneId, {
+            parentPaneId: parent.paneId,
+            componentId: paneId === sourceReplay?.record.pane_id ? sourceReplay.anchor.componentId : null,
+            recordId: sourceReturn.recordId,
+            revision: returnBasis.revision,
+            sliceId: returnBasis.slice.id,
+          });
+        }
+      }
+      if (load !== this._loadSequence) throw new Error('Investigation load was superseded.');
+
+      this.repoKey = key;
       this.model = model;
+      this.pinnedRevision = anchor?.revision || '';
+      this.epochCache = epochCache;
       this.registry.clear();
       this._layoutCache.clear();
       this._tarjanCache.clear();
+      this.sourceCache.clear();
+      this.symbolCache.clear();
+      this.diffCache.clear();
       this.hoveredSubject = null;
       this.selectedRecord = null;
       this.selectedSubject = null;
-
-      const repoSlice = SliceEngine.createRepositorySlice(model);
-      this.slices = [repoSlice];
-      this.panes = [
-        {
-          paneId: 'pane_1',
-          sliceId: repoSlice.id,
-          representation: 'mesh',
-          epochId: null,
-          fieldId: 'four_reality',
-        },
-      ];
-      this.activePaneId = 'pane_1';
-
-      if (restoreState && typeof restoreState === 'object') {
-        if (restoreState.theme === 'light' || restoreState.theme === 'dark') {
-          this.theme = restoreState.theme;
-        }
-        // Pre-fetch any referenced epochs before rehydrating epoch_transformed slices
-        const neededEpochs = new Set();
-        for (const p of Array.isArray(restoreState.panes) ? restoreState.panes : []) {
-          if (p.epochId) neededEpochs.add(p.epochId);
-        }
-        for (const s of Array.isArray(restoreState.slices) ? restoreState.slices : []) {
-          if (s.epochId) neededEpochs.add(s.epochId);
-        }
-        await Promise.all([...neededEpochs].map((eid) => this._fetchEpochInternal(key, eid)));
-
-        if (Array.isArray(restoreState.slices) && restoreState.slices.length > 0) {
-          const restored = [repoSlice];
-          const seenIds = new Set([repoSlice.id]);
-          for (const ser of restoreState.slices) {
-            if (!ser || ser.id === 'slice_repo') continue;
-            const s = SliceEngine.rehydrateSlice(model, ser, { epochCache: this.epochCache });
-            if (!seenIds.has(s.id)) {
-              seenIds.add(s.id);
-              restored.push(s);
-            }
-          }
-          this.slices = restored;
-        }
-        if (Array.isArray(restoreState.panes) && restoreState.panes.length > 0) {
-          const sliceIdSet = new Set(this.slices.map((s) => s.id));
-          this.panes = restoreState.panes.slice(0, 2).map((p, idx) => ({
-            paneId: p.paneId || `pane_${idx + 1}`,
-            sliceId: sliceIdSet.has(p.sliceId) ? p.sliceId : repoSlice.id,
-            representation: REPRESENTATION_BY_ID[p.representation] ? p.representation : 'mesh',
-            epochId: p.epochId || null,
-            fieldId: SCALAR_FIELD_BY_ID[p.fieldId] ? p.fieldId : 'four_reality',
-          }));
-          this.activePaneId = this.panes.some((p) => p.paneId === restoreState.activePaneId)
-            ? restoreState.activePaneId
-            : this.panes[0].paneId;
-        }
+      this.slices = slices;
+      this.panes = panes;
+      this._sourceReplay = sourceReplay;
+      this._sourceVisits = sourceVisits;
+      this._experimentVisits = experimentVisits;
+      if (sourceReplay) {
+        const { anchor: saved, source, symbols, revision } = sourceReplay;
+        this.sourceCache.set(`${key}:${revision}:${saved.path}:${saved.line}`, source);
+        if (symbols) this.symbolCache.set(`${key}:${revision}:${saved.path}`, symbols);
       }
+      this.activePaneId = panes.some((p) => p.paneId === restoreState?.activePaneId) ? restoreState.activePaneId : panes[0].paneId;
+      if (restoreState?.theme === 'light' || restoreState?.theme === 'dark') this.theme = restoreState.theme;
 
       this._registerBaseWorkspacePrimitives();
       this.loading = false;
       this._emit('repo_loaded', { repoKey: key, headShort: model.headShort });
 
-      if (restoreState?.selectedSubject) {
-        this.selectSubject(restoreState.selectedSubject.kind, restoreState.selectedSubject.id);
+      const selected = restoreState?.selectedSubject;
+      if (selected) {
+        if (sourceReplay) this.registry.register(sourceReplay.record);
+        const restored = this.selectSubject(selected.kind, selected.id, selected.paneId);
+        if (anchor && (!restored || !compareRefs(restored.subject_refs, selected.subjectRefs || []) ||
+            restored.revision_clock.source_rev !== selected.sourceRev ||
+            (restored.revision_clock.governance_rev || '') !== (selected.governanceRev || '') ||
+            !compareRefs(this._selectionEvidenceRefs(restored), selected.evidenceRefs || []))) {
+          this.selectRecord(null);
+          throw new Error('The saved subject or its evidence references are unavailable at the pinned observation.');
+        }
       }
-
       return model;
     } catch (err) {
-      this.loading = false;
-      this.error = String(err);
-      this._emit('error', { error: this.error });
+      if (load === this._loadSequence) {
+        this.loading = false;
+        this.error = String(err);
+        this._emit('error', { error: this.error });
+      }
       throw err;
     }
   }
@@ -3174,8 +3738,10 @@ export class WorkspaceStore {
     if (record) {
       this.selectedSubject = {
         kind: record.primitive_kind,
-        id:
-          record.metadata?.shortId ||
+        id: record.primitive_kind === 'file_record' || record.primitive_kind === 'symbol_record'
+          ? record.primitive_id
+          : record.metadata?.shortId ||
+          record.metadata?.matrixCellId ||
           record.metadata?.edgeKey ||
           record.metadata?.epochId ||
           record.metadata?.communityId ||
@@ -3194,8 +3760,24 @@ export class WorkspaceStore {
       this.selectRecord(null);
       return null;
     }
-    const existing = this.registry.resolveBySubject(kind, id, paneId || this.activePaneId);
-    if (existing) {
+    const selectedPaneId = paneId || this.activePaneId;
+    const pane = this.getPane(selectedPaneId);
+    const slice = pane && this.getSlice(pane.sliceId);
+    if (kind === 'hypothetical_cut' && slice?.is_hypothetical && slice.epochId &&
+        id === `hypothetical_cut:${this.repoKey}:${slice.id}`) {
+      return this._selectHistoricalExperiment(pane, slice);
+    }
+    if (pane?.epochId && pane.representation === 'matrix' && (kind === 'component_node' || kind === 'matrix_cell')) {
+      const record = this.historicalMatrixRecord(selectedPaneId, kind, id);
+      if (record) this.selectRecord(record);
+      return record;
+    }
+    const existing = this.registry.resolveBySubject(kind, id, selectedPaneId);
+    const historical = this.getPaneHistoricalDependencies(selectedPaneId);
+    const existingEdge = existing?.metadata?.edgeKey;
+    if (existing && (!historical || !existingEdge ||
+        (existing.revision_clock?.source_rev === historical.revision &&
+          historical.edges.some((edge) => edge.key === existingEdge)))) {
       this.selectRecord(existing);
       return existing;
     }
@@ -3256,6 +3838,10 @@ export class WorkspaceStore {
     }
 
     if (kind === 'dependency_edge' || kind === 'scc_cycle' || kind === 'sdp_violation' || m.edgeByKey.has(id)) {
+      if (this.getPane(paneId)?.epochId) {
+        const graph = this.getPaneHistoricalDependencies(paneId);
+        return this.historicalDependencyRecord(paneId, graph?.edges.find((edge) => edge.key === id), graph);
+      }
       const e = m.edgeByKey.get(id) || m.edges.find((x) => `${x.from}->${x.to}` === id);
       if (!e) return null;
       const pKind = e.isSccEdge ? 'scc_cycle' : e.isSdpViolation ? 'sdp_violation' : 'dependency_edge';
@@ -3401,6 +3987,7 @@ export class WorkspaceStore {
       this.hoveredSubject = null;
       const ap = this.getActivePane();
       if (ap) {
+        if (ap.sliceId !== slice.id) this._experimentVisits.delete(ap.paneId);
         ap.sliceId = slice.id;
         if (representation && REPRESENTATION_BY_ID[representation]) {
           ap.representation = representation;
@@ -3422,7 +4009,10 @@ export class WorkspaceStore {
     this.slices = this.slices.filter((s) => s.id !== sliceId);
     if (this.slices.length === before) return false;
     for (const p of this.panes) {
-      if (p.sliceId === sliceId) p.sliceId = 'slice_repo';
+      if (p.sliceId === sliceId) {
+        this._experimentVisits.delete(p.paneId);
+        p.sliceId = 'slice_repo';
+      }
     }
     this._emit('slice_removed', { sliceId });
     return true;
@@ -3450,6 +4040,8 @@ export class WorkspaceStore {
       this.registry.clearPane(p.paneId);
     }
     this.panes = [nextPane];
+    this._sourceVisits.clear();
+    this._experimentVisits.clear();
     this.activePaneId = 'pane_1';
     this.hoveredSubject = null;
     this._emit('reintegrated', { paneId: 'pane_1' });
@@ -3466,13 +4058,26 @@ export class WorkspaceStore {
     if (!REPRESENTATION_BY_ID[repr]) return;
     const pane = this.getPane(paneId || this.activePaneId);
     if (!pane) return;
+    const slice = this.getSlice(pane.sliceId);
+    if (slice?.is_hypothetical && slice.epochId && repr !== 'matrix') return;
+    if (repr !== 'source') this._sourceVisits.delete(pane.paneId);
     pane.representation = repr;
     this._emit('pane_updated', { paneId: pane.paneId, field: 'representation', value: repr });
   }
 
   setPaneSlice(paneId, sliceId) {
     const pane = this.getPane(paneId || this.activePaneId);
-    if (!pane || !this.slices.some((s) => s.id === sliceId)) return;
+    const target = this.slices.find((s) => s.id === sliceId);
+    if (!pane || !target) return;
+    if (target.is_hypothetical && target.epochId) {
+      this._epochRequests.get(pane)?.abort();
+      this._epochRequests.delete(pane);
+      pane.epochId = target.epochId;
+      pane.representation = 'matrix';
+    }
+    if (this.selectedRecord?.pane_id === pane.paneId &&
+        this.getSlice(pane.sliceId)?.is_hypothetical) this.selectRecord(null);
+    if (pane.sliceId !== sliceId) this._experimentVisits.delete(pane.paneId);
     pane.sliceId = sliceId;
     this.hoveredSubject = null;
     this._emit('pane_updated', { paneId: pane.paneId, field: 'sliceId', value: sliceId });
@@ -3486,29 +4091,80 @@ export class WorkspaceStore {
     this._emit('pane_updated', { paneId: pane.paneId, field: 'fieldId', value: fieldId });
   }
 
-  async _fetchEpochInternal(repoKey, epochId) {
-    if (!epochId) return null;
-    const cacheKey = `${repoKey}:${epochId}`;
-    if (this.epochCache.has(cacheKey)) return this.epochCache.get(cacheKey);
+  async _readEpoch(repoKey, epochId, model, signal) {
     const fetchDetail = this._adapterMethod('fetchEpochDetail');
     if (!fetchDetail) throw new Error(this._capabilityError('epoch_detail').error);
-    const detail = await fetchDetail({ repoId: repoKey, epochId });
-    if (!detail || detail.error) throw new Error(detail?.error || `Epoch ${epochId} unavailable`);
-    this.epochCache.set(cacheKey, detail);
-    return detail;
+    const expected = model.epochs.find((epoch) => epoch.epoch_id === epochId);
+    const pinnedHead = model.headSha;
+    const detail = await fetchDetail({ repoId: repoKey, epochId, pinnedHead, signal });
+    const revision = detail?.architecture_transformation?.revision_sha;
+    if (!expected || !detail || detail.error || detail.epoch_id !== epochId ||
+        revision !== expected.to_sha || !FULL_SHA.test(revision ?? '')) {
+      throw new Error(`Epoch ${epochId} is unavailable at the pinned revision.`);
+    }
+    const historicalDependencies = await this._readHistoricalDependencies(repoKey, model, revision, signal);
+    return { ...detail, historicalDependencies };
+  }
+
+  async _readHistoricalDependencies(repoKey, model, revision, signal) {
+    const unavailable = { status: 'unavailable', revision, edges: [] };
+    const fetchMesh = this._adapterMethod('fetchCodebaseMesh');
+    if (signal?.aborted || !fetchMesh || !FULL_SHA.test(model.headSha ?? '')) return unavailable;
+    let mesh;
+    try {
+      mesh = await fetchMesh({ repoId: repoKey, rev: revision, pinnedHead: model.headSha, signal });
+    } catch {
+      return unavailable;
+    }
+    return exactDependencyGraph(mesh, model.repository, model.repoScope, revision);
   }
 
   async setPaneEpoch(paneId, epochId) {
     const pane = this.getPane(paneId || this.activePaneId);
     if (!pane) return null;
+    const slice = this.getSlice(pane.sliceId);
+    if (slice?.is_hypothetical && slice.epochId && epochId !== slice.epochId) return null;
+    this._epochRequests.get(pane)?.abort();
+    this._epochRequests.delete(pane);
+    pane.epochId = epochId || null;
+    const selectedKind = this.selectedRecord?.primitive_kind;
+    if (this.selectedRecord?.pane_id === pane.paneId &&
+        (['dependency_edge', 'dependency_bundle', 'scc_cycle', 'sdp_violation', 'matrix_cell', 'hypothetical_cut']
+          .includes(selectedKind) || (pane.representation === 'matrix' && selectedKind === 'component_node'))) {
+      this.selectRecord(null);
+    }
     if (!epochId) {
-      pane.epochId = null;
       this._emit('pane_updated', { paneId: pane.paneId, field: 'epochId', value: null });
       return null;
     }
-    const detail = await this._fetchEpochInternal(this.repoKey, epochId);
-    pane.epochId = epochId;
-    this._emit('epoch_loaded', { paneId: pane.paneId, epochId, detail });
+
+    const repoKey = this.repoKey;
+    const model = this.model;
+    const load = this._loadSequence;
+    const cacheKey = `${repoKey}:${epochId}`;
+    const cached = this.epochCache.get(cacheKey);
+    if (cached?.historicalDependencies?.status === 'observed') {
+      this._emit('epoch_loaded', { paneId: pane.paneId, epochId, detail: cached });
+      return cached;
+    }
+    if (!model || this.loading) return null;
+
+    const controller = new AbortController();
+    this._epochRequests.set(pane, controller);
+    this._emit('epoch_loading', { paneId: pane.paneId, epochId });
+    let detail = null;
+    try {
+      detail = await this._readEpoch(repoKey, epochId, model, controller.signal);
+    } catch {
+      // An unavailable observation never falls back to the current graph.
+    }
+    const latest = this._epochRequests.get(pane) === controller;
+    if (latest) this._epochRequests.delete(pane);
+    if (!latest || load !== this._loadSequence || model !== this.model || repoKey !== this.repoKey ||
+        pane !== this.getPane(pane.paneId) || pane.epochId !== epochId) return null;
+
+    if (detail) this.epochCache.set(cacheKey, detail);
+    this._emit(detail ? 'epoch_loaded' : 'epoch_unavailable', { paneId: pane.paneId, epochId, detail });
     return detail;
   }
 
@@ -3517,13 +4173,16 @@ export class WorkspaceStore {
     const targetSlice = sliceId && this.slices.some((s) => s.id === sliceId)
       ? sliceId
       : p1?.sliceId || 'slice_repo';
+    const slice = this.getSlice(targetSlice);
+    const historicalExperiment = slice?.is_hypothetical && slice.epochId;
     const defaultRepr = p1?.representation === 'mesh' ? 'matrix' : 'mesh';
-    const targetRepr = representation && REPRESENTATION_BY_ID[representation] ? representation : defaultRepr;
+    const targetRepr = historicalExperiment ? 'matrix' : (REPRESENTATION_BY_ID[representation] ? representation : defaultRepr);
     const targetField = fieldId && SCALAR_FIELD_BY_ID[fieldId] ? fieldId : p1?.fieldId || 'four_reality';
-    const targetEpoch = epochId !== undefined ? epochId : p1?.epochId ?? null;
+    const targetEpoch = historicalExperiment || (epochId !== undefined ? epochId : p1?.epochId ?? null);
 
     if (this.panes.length >= 2) {
       const p2 = this.panes[1];
+      if (p2.sliceId !== targetSlice) this._experimentVisits.delete(p2.paneId);
       p2.sliceId = targetSlice;
       p2.representation = targetRepr;
       p2.fieldId = targetField;
@@ -3548,17 +4207,47 @@ export class WorkspaceStore {
     if (this.panes.length <= 1) return false;
     const idx = this.panes.findIndex((p) => p.paneId === paneId);
     if (idx < 0) return false;
+    const visit = this.getSourceVisit(paneId);
+    const closing = this.panes[idx];
+    const closingSlice = this.getSlice(closing.sliceId);
+    const origin = this._exactExperimentOrigin(closing);
+    this._sourceVisits.delete(paneId);
+    this._experimentVisits.delete(paneId);
     this.registry.clearPane(paneId);
     this.panes = this.panes.filter((p) => p.paneId !== paneId);
-    if (this.activePaneId === paneId) {
-      this.activePaneId = this.panes[0].paneId;
+    const wasActive = this.activePaneId === paneId;
+    if (wasActive) {
+      this.activePaneId = this.getPane(visit?.parentPaneId || origin?.paneId)?.paneId || this.panes[0].paneId;
     }
     this._emit('pane_closed', { paneId });
+    if (visit && wasActive) {
+      const basis = this.getPaneSourceBasis(visit.parentPaneId);
+      const original = this.registry.resolveById(visit.recordId);
+      const exact = basis?.slice.id === visit.sliceId && basis.revision === visit.revision &&
+        original?.pane_id === visit.parentPaneId && original.revision_clock?.source_rev === visit.revision;
+      this.selectRecord(exact ? original : null);
+    } else if (wasActive && closingSlice?.is_hypothetical && closingSlice.epochId) {
+      this.selectRecord(origin ? this._resolveExperimentOrigin(origin) : null);
+    }
     return true;
   }
 
-  async runCounterfactual(paneId, cutEdges, { openInComparePane = true, representation = null } = {}) {
-    if (!this.model) throw new Error('No repository loaded');
+  async runCounterfactual(paneId, cutEdges, { openInComparePane = true, representation = null, expectedRevision = null } = {}) {
+    const model = this.model;
+    const repoKey = this.repoKey;
+    const pane = paneId ? this.getPane(paneId) : this.getActivePane();
+    const parentSlice = pane ? this.getSlice(pane.sliceId) : null;
+    const epochId = pane?.epochId || null;
+    if (this.loading || !model || model.repoKey !== repoKey || !pane || !parentSlice) {
+      throw new Error('The workspace graph is unavailable.');
+    }
+    const revision = epochId ? this.getEpochDetail(epochId)?.architecture_transformation?.revision_sha : model.headSha;
+    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision ?? '')) {
+      throw new Error('The exact dependency topology for this historical pane is unavailable.');
+    }
+    if (expectedRevision && expectedRevision !== revision) {
+      throw new Error('The selected relationship belongs to a different revision.');
+    }
     const cleanCuts = (Array.isArray(cutEdges) ? cutEdges : [])
       .map((ce) => ({
         from: stripCanonicalPrefix(ce.from),
@@ -3571,6 +4260,39 @@ export class WorkspaceStore {
       throw new Error('runCounterfactual requires at least one edge { from, to }');
     }
 
+    if (epochId) {
+      if (parentSlice.is_hypothetical) throw new Error('Select the observed historical pane to start another experiment.');
+      const slice = historicalCounterfactualSlice(model, this.getEpochDetail(epochId), parentSlice, cleanCuts, epochId, revision);
+      const existing = this.panes.find((entry) => entry.sliceId === slice.id);
+      const paneId = existing?.paneId || ['pane_1', 'pane_2', 'pane_3'].find((id) => !this.getPane(id));
+      if (!paneId) throw new Error('Close a pane to compare the historical experiment.');
+      if (!existing) {
+        const record = this.selectedRecord;
+        const subject = this.selectedSubject;
+        const origin = { paneId: pane.paneId, sliceId: parentSlice.id, revision };
+        if (record?.pane_id === pane.paneId && record.revision_clock?.source_rev === revision &&
+            record.representation === pane.representation && subject?.id && EXPERIMENT_ORIGIN_KINDS.has(record.primitive_kind)) {
+          Object.assign(origin, { recordId: record.primitive_id, subjectKind: record.primitive_kind, subjectId: subject.id });
+        }
+        this.addSlice(slice, { openInActivePane: false });
+        this.panes = [...this.panes, { paneId, sliceId: slice.id, representation: 'matrix', epochId, fieldId: pane.fieldId }];
+        this._experimentVisits.set(paneId, { modelSliceId: slice.id, origin });
+        this.activePaneId = paneId;
+        this._emit('pane_split', { paneId });
+      } else {
+        this.setActivePane(paneId);
+      }
+      this._selectHistoricalExperiment(this.getPane(paneId), slice);
+      return { slice, result: slice.counterfactual };
+    }
+
+    const componentIds = new Set(parentSlice.componentIds);
+    const visibleEdges = model.edges.filter((edge) => edge.isCodeEdge &&
+      componentIds.has(edge.from) && componentIds.has(edge.to));
+    if (cleanCuts.some((cut) => !visibleEdges.some((edge) => edge.from === cut.from && edge.to === cut.to &&
+        (!cut.edgeKey || edge.key === cut.edgeKey)))) {
+      throw new Error('An observed code dependency between the selected endpoints is unavailable.');
+    }
     const perturbation =
       cleanCuts.length === 1
         ? { op: 'omit_edge', from: cleanCuts[0].from, to: cleanCuts[0].to, stratum: 'code_graph' }
@@ -3584,16 +4306,19 @@ export class WorkspaceStore {
     try {
       const evaluate = this._adapterMethod('runCounterfactual') || this._adapterMethod('evaluateCounterfactual');
       if (!evaluate) throw new Error('host_counterfactual_unavailable');
-      const raw = await evaluate({ repoId: this.repoKey, rev: 'HEAD', perturbation });
-      if (!raw || raw.error) throw new Error(raw?.error || 'host_counterfactual_failed');
+      const raw = await evaluate({ repoId: repoKey, rev: revision, pinnedHead: revision, perturbation });
+      if (!raw || raw.error || raw.rev !== revision || raw.mutates_repository !== false) {
+        throw new Error('host_counterfactual_revision_unverified');
+      }
       cfResult = normalizeCounterfactualResponse(raw, cleanCuts);
     } catch {
-      cfResult = evaluateLocalCounterfactual(this.model, cleanCuts);
+      cfResult = evaluateLocalCounterfactual(model, cleanCuts);
     }
-
-    const pane = this.getPane(paneId || this.activePaneId) || this.getActivePane();
-    const parentSlice = pane ? this.getSlice(pane.sliceId) : this.slices[0];
-    const cfSlice = SliceEngine.createCounterfactualSlice(this.model, parentSlice, cleanCuts, cfResult);
+    if (this.loading || this.model !== model || this.repoKey !== repoKey || this.getPane(pane.paneId) !== pane ||
+        this.getSlice(pane.sliceId) !== parentSlice || (pane.epochId || null) !== epochId) {
+      throw new Error('The workspace changed while the experiment was being evaluated.');
+    }
+    const cfSlice = SliceEngine.createCounterfactualSlice(model, parentSlice, cleanCuts, cfResult);
 
     this.addSlice(cfSlice, {
       openInActivePane: !openInComparePane,
@@ -3604,19 +4329,19 @@ export class WorkspaceStore {
     const targetPaneId = openInComparePane ? 'pane_2' : (pane?.paneId || this.activePaneId);
     const cutLabel = cleanCuts.map((c) => `${c.from} -> ${c.to}`).join(', ');
     const pickId = this.registry.register({
-      primitive_id: `hypothetical_cut:${this.repoKey}:${cfSlice.id}`,
+      primitive_id: `hypothetical_cut:${repoKey}:${cfSlice.id}`,
       primitive_kind: 'hypothetical_cut',
       title: `Hypothetical Cut: ${cutLabel}`,
       subtitle: `HYPOTHETICAL · DOES NOT MUTATE REPO (${cfResult.evaluator})`,
       subject_refs: [
-        `repo:${this.model.repository}`,
-        `rev:${this.model.headShort}`,
+        `repo:${model.repository}`,
+        `rev:${revision}`,
         ...cleanCuts.map((c) => `hypothetical_cut:${c.from}->${c.to}`),
       ],
       revision_clock: {
-        source_rev: this.model.headSha,
+        source_rev: revision,
         governance_rev: null,
-        source_clock: this.model.extractedAt,
+        source_clock: model.extractedAt,
         governance_clock: null,
       },
       derivation: {
@@ -3651,7 +4376,253 @@ export class WorkspaceStore {
     return { slice: cfSlice, result: cfResult };
   }
 
+  getHistoricalExperimentComparisons(paneId) {
+    const pane = this.getPane(paneId);
+    const slice = pane && this.getSlice(pane.sliceId);
+    if (this.loading || !slice?.is_hypothetical || !slice.epochId || pane.epochId !== slice.epochId) return [];
+
+    const baseline = historicalSliceGraph(this.model, this.getEpochDetail(slice.epochId), slice);
+    if (baseline.status !== 'observed' || baseline.revision !== slice.recipe.revision) return [];
+    const modeledKeys = new Set(slice.edgeKeys);
+
+    return this.panes.flatMap((peer) => {
+      if (peer.paneId === paneId) return [];
+      const peerSlice = this.getSlice(peer.sliceId);
+      if (peerSlice?.is_hypothetical) return [];
+
+      const detail = this.getEpochDetail(peer.epochId);
+      const revision = peer.epochId
+        ? this.model.epochs.find(({ epoch_id }) => epoch_id === peer.epochId)?.to_sha
+        : this.model.headSha;
+      if (!FULL_SHA.test(revision || '') || revision === baseline.revision) return [];
+      const target = { paneId: peer.paneId, revision };
+      if (this._epochRequests.has(peer)) return [{ ...target, status: 'loading' }];
+
+      const observed = peer.epochId
+        ? historicalSliceGraph(this.model, detail, peerSlice)
+        : this.model.headDependencies;
+      if (observed.status !== 'observed' || observed.revision !== revision) {
+        return [{ ...target, status: 'unavailable' }];
+      }
+
+      const peerComponents = new Set(observed.componentIds || peerSlice.componentIds);
+      const common = new Set(baseline.componentIds.filter((id) =>
+        peerComponents.has(id) && observed.identities.get(id) === baseline.identities.get(id)));
+      const inScope = (edge) => edge.edgeKind !== 'spec_ref' && common.has(edge.from) && common.has(edge.to);
+      const predicted = new Map(baseline.edges.filter((edge) => modeledKeys.has(edge.key) && inScope(edge))
+        .map((edge) => [edge.key, edge]));
+      const actual = new Map(observed.edges.filter(inScope).map((edge) => [edge.key, edge]));
+      const actualPairs = new Set([...actual.values()].map(({ from, to }) => JSON.stringify([from, to])));
+      return [{
+        ...target,
+        status: 'observed',
+        matchedComponents: common.size,
+        modeledComponentsOutsideComparison: slice.componentIds.filter((id) => !common.has(id)),
+        expectedOnly: [...predicted.values()].filter((edge) => !actual.has(edge.key)).sort((a, b) => cmpAscii(a.key, b.key)),
+        observedOnly: [...actual.values()].filter((edge) => !predicted.has(edge.key)).sort((a, b) => cmpAscii(a.key, b.key)),
+        matchingEdges: [...predicted.keys()].filter((key) => actual.has(key)).length,
+        cuts: slice.cutEdges.map(({ from, to }) => ({
+          from,
+          to,
+          status: !common.has(from) || !common.has(to)
+            ? 'unresolved'
+            : actualPairs.has(JSON.stringify([from, to])) ? 'present' : 'absent',
+        })),
+      }];
+    });
+  }
+
+  _exactExperimentOrigin(pane) {
+    const visit = this._experimentVisits.get(pane.paneId);
+    const slice = this.getSlice(pane.sliceId);
+    if (visit?.modelSliceId !== pane.sliceId || !slice?.is_hypothetical || !slice.epochId) return null;
+    const { origin } = visit;
+    const parent = this.getPaneSourceBasis(origin.paneId);
+    return parent?.revision === origin.revision && parent.epochId === pane.epochId && parent.slice.id === origin.sliceId
+      ? origin
+      : null;
+  }
+
+  _resolveExperimentOrigin(origin) {
+    if (!origin.recordId) return null;
+    const parent = this.getPane(origin.paneId);
+    let record;
+    if (parent.representation === 'matrix') {
+      record = this.historicalMatrixRecord(parent.paneId, origin.subjectKind, origin.subjectId);
+    } else if (origin.subjectKind === 'dependency_edge' || origin.subjectKind === 'scc_cycle') {
+      const graph = this.getPaneHistoricalDependencies(parent.paneId);
+      const edge = graph?.edges.find(({ key }) => key === origin.subjectId);
+      record = edge && this.historicalDependencyRecord(parent.paneId, edge, graph);
+    } else {
+      record = this.registry.resolveById(origin.recordId);
+    }
+    return record?.primitive_id === origin.recordId && record.primitive_kind === origin.subjectKind &&
+      record.pane_id === parent.paneId && record.representation === parent.representation &&
+      record.revision_clock?.source_rev === origin.revision ? record : null;
+  }
+
+  _selectHistoricalExperiment(pane, slice) {
+    const result = slice.counterfactual;
+    const revision = slice.recipe.revision;
+    const operands = slice.cutEdges.map(({ from, to }) => `${from} -> ${to}`);
+    const pick = this.registry.register({
+      primitive_id: `hypothetical_cut:${this.repoKey}:${slice.id}`,
+      primitive_kind: 'hypothetical_cut',
+      pane_id: pane.paneId,
+      representation: 'matrix',
+      title: `Hypothetical Cut: ${operands.join(', ')}`,
+      subject_refs: [`repo:${this.model.repository}`, `rev:${revision}`, ...operands.map((edge) => `hypothetical_cut:${edge}`)],
+      revision_clock: { source_rev: revision, governance_rev: null },
+      derivation: { formula_or_method: 'Static topology of the observed historical slice after removing the selected dependency', is_computed_representation: true },
+      epistemic_class: 'hypothetical_structural_perturbation_copy',
+      coverage_and_limits: result.disclosure,
+      summary_facts: [
+        `Modeled revision: ${revision.slice(0, 12)}`,
+        `Directed links: ${result.before.e_dir} → ${result.after.e_dir}`,
+        `Cycle groups: ${result.before.scc_count} → ${result.after.scc_count}`,
+        `Affected modules: ${result.affected_modules.join(', ')}`,
+      ],
+      metadata: { sliceId: slice.id, cutEdges: slice.cutEdges, mutates_repository: false, counterfactual: result },
+    });
+    const record = this.registry.resolve(pick);
+    this.selectRecord(record);
+    return record;
+  }
+
+  discardCounterfactual(sliceId) {
+    const slice = this.slices.find((entry) => entry.id === sliceId);
+    if (!slice?.is_hypothetical) return false;
+    if (slice.epochId) {
+      for (const pane of this.panes.filter((entry) => entry.sliceId === sliceId)) this.closePane(pane.paneId);
+    }
+    this.removeSlice(sliceId);
+    if (this.selectedRecord?.metadata?.sliceId === sliceId) this.selectRecord(null);
+    return true;
+  }
+
+  openSourceVisit(record) {
+    const parent = this.getPane(record?.pane_id);
+    const basis = this.getPaneSourceBasis(parent?.paneId);
+    const componentId = record?.metadata?.shortId || record?.metadata?.componentId;
+    if (!basis || !componentId || !basis.slice.componentIds.includes(componentId) ||
+        record.revision_clock?.source_rev !== basis.revision) {
+      return { error: 'The selected component is unavailable at the observed revision.' };
+    }
+    if (parent.representation === 'source') return { paneId: parent.paneId, componentId };
+    const paneId = ['pane_1', 'pane_2', 'pane_3'].find((id) => !this.getPane(id));
+    if (!paneId) return { error: 'Close a pane to open source alongside the current view.' };
+    this._sourceVisits.set(paneId, {
+      parentPaneId: parent.paneId,
+      componentId,
+      recordId: record.primitive_id,
+      revision: basis.revision,
+      sliceId: basis.slice.id,
+    });
+    this.panes = [...this.panes, {
+      paneId,
+      sliceId: parent.sliceId,
+      epochId: parent.epochId,
+      fieldId: parent.fieldId,
+      representation: 'source',
+    }];
+    this.activePaneId = paneId;
+    this._emit('pane_split', { paneId });
+    return { paneId, componentId, visit: true };
+  }
+
+  getSourceVisit(paneId) {
+    if (this.getPane(paneId)?.representation !== 'source') return null;
+    return this._sourceVisits.get(paneId) || null;
+  }
+
+  getPaneSourceBasis(paneId) {
+    if (this.loading) return null;
+    const pane = this.getPane(paneId);
+    const slice = this.slices.find(({ id }) => id === pane?.sliceId);
+    return sourceBasis(this.model, this.repoKey, pane, slice, this.getEpochDetail(pane?.epochId));
+  }
+
+  async fetchSourceComponent(paneId, componentId) {
+    const basis = this.getPaneSourceBasis(paneId);
+    if (!basis?.epoch || !basis.slice.componentIds.includes(componentId)) {
+      return { error: 'Component is outside the observed source slice.' };
+    }
+    return this._readSourceComponent(this.model, basis, componentId);
+  }
+
+  async _readSourceComponent(model, basis, componentId) {
+    const component = model.compById.get(componentId);
+    const observed = basis.epoch.architecture_transformation?.component_states?.[componentId];
+    if (!observed || observed.status === 'absent_at_epoch' || !(observed.files_at_epoch > 0) ||
+        observed.canonical_id !== component?.canonicalId) {
+      return { error: 'Component files are unavailable at this revision.' };
+    }
+    const request = this._adapterMethod('fetchComponentDetail');
+    if (this._isSourceFree() || !request) return this._capabilityError('source');
+    const repoScope = model.repoScope || model.raw?.mesh?.repo_scope;
+    const result = await request({
+      repoId: basis.repoKey,
+      compId: componentId,
+      rev: basis.revision,
+      pinnedHead: model.headSha,
+    });
+    if (result?.repository !== basis.repository || result?.revision?.sha !== basis.revision ||
+        (repoScope && result?.repo_scope !== repoScope) ||
+        result?.component_id !== componentId || !Array.isArray(result.files)) {
+      return { error: 'Component file inventory does not match the observed revision.' };
+    }
+    return result;
+  }
+
+  getSourceReplay(paneId) {
+    const replay = this._sourceReplay;
+    const basis = this.getPaneSourceBasis(paneId);
+    return replay?.record.pane_id === paneId && replay.revision === basis?.revision &&
+      replay.sliceId === basis?.slice.id ? replay : null;
+  }
+
+  async _readSavedSource(model, basis, paneId, saved) {
+    const anchor = saved.source;
+    const unavailable = () => new Error('The saved file or symbol cannot be reobserved exactly.');
+    if (!basis || !anchor || basis.revision !== saved.sourceRev || !basis.slice.componentIds.includes(anchor.componentId) ||
+        !Number.isInteger(anchor.line) || anchor.line < 1) throw unavailable();
+    const sourceReader = this._adapterMethod('fetchFileSource');
+    const symbolsReader = this._adapterMethod('fetchFileSymbols');
+    if (this._isSourceFree() || !sourceReader || (saved.kind === 'symbol_record' && !symbolsReader)) throw unavailable();
+
+    const componentFiles = basis.epoch
+      ? (await this._readSourceComponent(model, basis, anchor.componentId))?.files?.map(({ file_path }) => file_path)
+      : model.compById.get(anchor.componentId)?.files;
+    if (!componentFiles?.includes(anchor.path)) throw unavailable();
+    const opts = { repoId: basis.repoKey, path: anchor.path, rev: basis.revision };
+    const [source, symbols] = await Promise.all([
+      sourceReader({ ...opts, line: anchor.line }),
+      symbolsReader?.(opts),
+    ]);
+    if (!matchesWorkspaceSourceRead(source, anchor.path, basis) || source.focus_line !== anchor.line ||
+        !Number.isInteger(source.total_lines) || source.total_lines < anchor.line) throw unavailable();
+    const declarations = matchesWorkspaceSourceRead(symbols, anchor.path, basis) && Array.isArray(symbols.symbols)
+      ? symbols : null;
+    const symbol = saved.kind === 'symbol_record'
+      ? declarations?.symbols.find((entry) =>
+        entry.line === anchor.line && entry.kind === anchor.symbolKind && entry.name === anchor.symbolName)
+      : null;
+    if (saved.kind === 'symbol_record' && !symbol) throw unavailable();
+    const record = workspaceSourceRecord({
+      paneId, basis, path: anchor.path, componentId: anchor.componentId, line: anchor.line,
+      sourceClock: basis.epoch?.date_end || model.extractedAt, symbol,
+    });
+    if (record.primitive_kind !== saved.kind || record.primitive_id !== saved.id ||
+        !compareRefs(record.subject_refs, saved.subjectRefs || []) || saved.governanceRev || saved.evidenceRefs?.length) {
+      throw unavailable();
+    }
+    return {
+      anchor, record, componentFiles, source, symbols: declarations, revision: basis.revision, sliceId: basis.slice.id,
+    };
+  }
+
   async fetchSource(filePath, rev = '', line = 1) {
+    if (!rev || rev === 'HEAD') rev = this.pinnedRevision || rev;
     const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}:${line}`;
     if (this.sourceCache.has(key)) return this.sourceCache.get(key);
     const fn = this._adapterMethod('fetchFileSource');
@@ -3677,6 +4648,7 @@ export class WorkspaceStore {
   }
 
   async fetchSymbols(filePath, rev = '') {
+    if (!rev || rev === 'HEAD') rev = this.pinnedRevision || rev;
     const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}`;
     if (this.symbolCache.has(key)) return this.symbolCache.get(key);
     const fn = this._adapterMethod('fetchFileSymbols');
@@ -3697,17 +4669,62 @@ export class WorkspaceStore {
     }
   }
 
-  async saveInvestigation(name) {
+  _selectionEvidenceRefs(record) {
+    if (Array.isArray(record.metadata?.historicalEvidenceRefs)) return [...record.metadata.historicalEvidenceRefs];
+    const edge = this.model?.edgeByKey.get(record.metadata?.edgeKey);
+    return [...(edge?.evidenceRefs || [])];
+  }
+
+  async saveInvestigation(name, cameraByPane = {}) {
     if (!this.model) throw new Error('No repository loaded');
     const cleanName =
       String(name || '').trim() ||
       `${this.model.repository} · ${this.getActiveSlice()?.name || 'Investigation'}`;
+    const durable = this._desktopInvestigations();
+    const selected = this.selectedRecord;
+    let sourceAnchor = null;
+    if (selected && (selected.primitive_kind === 'file_record' || selected.primitive_kind === 'symbol_record')) {
+      const basis = this.getPaneSourceBasis(selected.pane_id);
+      const { filePath, componentId, line, symbolName, symbolKind } = selected.metadata || {};
+      const source = basis && this.sourceCache.get(`${basis.repoKey}:${basis.revision}:${filePath}:${line}`);
+      const symbols = basis && this.symbolCache.get(`${basis.repoKey}:${basis.revision}:${filePath}`);
+      const symbolObserved = selected.primitive_kind === 'file_record' ||
+        (matchesWorkspaceSourceRead(symbols, filePath, basis || {}) &&
+          symbols.symbols?.some((row) => row.name === symbolName && row.kind === symbolKind && row.line === line));
+      if (!basis || selected.revision_clock.source_rev !== basis.revision || !basis.slice.componentIds.includes(componentId) ||
+          !matchesWorkspaceSourceRead(source, filePath, basis) || source.focus_line !== line || !symbolObserved) {
+        throw new Error('Wait for the exact selected source line before saving.');
+      }
+      sourceAnchor = { componentId, path: filePath, line, ...(symbolName ? { symbolName, symbolKind } : {}) };
+    }
     const statePayload = {
+      schemaVersion: WORKSPACE_INVESTIGATION_SCHEMA,
       theme: this.theme,
       activePaneId: this.activePaneId,
-      panes: this.panes.map((p) => ({ ...p })),
-      slices: this.slices.map((s) => SliceEngine.serializeSlice(s)),
-      selectedSubject: this.selectedSubject,
+      panes: this.panes.map((p) => {
+        const visit = this.getSourceVisit(p.paneId);
+        const experimentReturn = this._exactExperimentOrigin(p);
+        const parent = visit && this.getPaneSourceBasis(visit.parentPaneId);
+        const returnAvailable = parent?.revision === visit?.revision && parent?.slice.id === visit?.sliceId && visit?.recordId;
+        return {
+          ...p, camera: cameraByPane[p.paneId] || p.camera,
+          ...(experimentReturn ? { experimentReturn } : {}),
+          ...(returnAvailable ? { sourceReturn: {
+            paneId: visit.parentPaneId, sliceId: visit.sliceId, revision: visit.revision, recordId: visit.recordId,
+          } } : {}),
+        };
+      }),
+      slices: this.slices.map((slice) => ({ ...SliceEngine.serializeSlice(slice), edgeKeys: [...slice.edgeKeys] })),
+      selectedSubject: selected && {
+        kind: this.selectedSubject.kind,
+        id: this.selectedSubject.id,
+        paneId: selected.pane_id,
+        sourceRev: selected.revision_clock.source_rev,
+        governanceRev: selected.revision_clock.governance_rev || '',
+        subjectRefs: selected.subject_refs,
+        evidenceRefs: this._selectionEvidenceRefs(selected),
+        ...(sourceAnchor ? { source: sourceAnchor } : {}),
+      },
     };
     const record = {
       name: cleanName.slice(0, 96),
@@ -3717,7 +4734,21 @@ export class WorkspaceStore {
     };
     const save = this._investigationMethod('saveInvestigation');
     let saved;
-    if (save) {
+    if (durable) {
+      if (!FULL_SHA.test(this.model.headSha) || !FULL_SHA.test(this.model.treeSha)) {
+        throw new Error('The current observation has no exact commit and tree to save.');
+      }
+      const j = await durable.save({
+        repository: this.repoKey,
+        title: record.name,
+        rev: this.model.headSha,
+        workspace_tree: this.model.treeSha,
+        expr: { op: 'metric_filter', metric: 'bytes', cmp: '>=', value: 0 },
+        workspace: statePayload,
+      });
+      if (!j?.investigation?.workspace) throw new Error(j?.error || 'Desktop investigation save failed.');
+      saved = workspaceInvestigationRecord(j.investigation);
+    } else if (save) {
       const j = await save({ repoId: this.repoKey, investigation: record });
       if (!j || j.error || j.ok === false) throw new Error(j?.error || 'Investigation save failed');
       saved = j.investigation || { ...record, id: j.id };
@@ -3736,8 +4767,11 @@ export class WorkspaceStore {
   }
 
   async deleteInvestigation(id) {
+    const durable = this._desktopInvestigations();
     const del = this._investigationMethod('deleteInvestigation');
-    if (del) {
+    if (durable) {
+      if (!this.savedInvestigations.some((inv) => inv.id === id) || !(await durable.remove(id)).ok) return false;
+    } else if (del) {
       const j = await del({ repoId: this.repoKey, id: String(id || '') });
       if (!j || j.ok === false || j.error) return false;
     } else {
@@ -3754,7 +4788,19 @@ export class WorkspaceStore {
     }
     const inv = this.savedInvestigations.find((x) => x.id === id);
     if (!inv) throw new Error(`Investigation not found: ${id}`);
-    await this.loadRepo(inv.repo_key || this.repoKey, inv.state || {});
+    const durable = this._desktopInvestigations();
+    if (durable) {
+      const result = await durable.reopen(inv.id, {mode: 'pinned'});
+      const row = result?.investigation;
+      if (!result?.reproduced || row?.repository !== inv.repo_key || row?.rev !== inv.anchor.revision ||
+          row?.tree_sha !== inv.anchor.tree || result.verified_rev !== inv.anchor.revision ||
+          result.verified_tree_sha !== inv.anchor.tree || row.workspace?.schemaVersion !== WORKSPACE_INVESTIGATION_SCHEMA) {
+        throw new Error(result?.drift_reasons?.[0] || 'The exact saved investigation is unavailable.');
+      }
+      await this.loadRepo(row.repository, row.workspace, inv.anchor);
+    } else {
+      await this.loadRepo(inv.repo_key || this.repoKey, inv.state || {});
+    }
     this._emit('investigation_restored', { investigation: inv });
     return inv;
   }
