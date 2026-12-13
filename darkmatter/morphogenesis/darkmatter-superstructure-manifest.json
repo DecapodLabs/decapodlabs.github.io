@@ -88,16 +88,16 @@
       "bytes": 53633
     },
     "workspace_substrate.js": {
-      "sha256": "5316a299636b1ccd4ac102a3434d3cc57deb816612991732e4c39e2491a748cd",
-      "bytes": 191431
+      "sha256": "0f4b42becd409e9639ed464e29fd3e6e9094ce33621df4a3f2f271699951fd7c",
+      "bytes": 192032
     },
     "workspace_mesh3d.js": {
       "sha256": "9efa8a5889f9c329d86ebbd076cb895eb3c9c316a6a1e2442a2d9a88e8c2e037",
       "bytes": 158575
     },
     "workspace_planar.js": {
-      "sha256": "d69d8ba543f89b91767e48c20d43cb66b48377141cc293c3b24224c4ee4786ae",
-      "bytes": 131506
+      "sha256": "80dc74b44a32e15ab17d37c9ff2c4f0c3856126a12bd8b8560bbd160972325a0",
+      "bytes": 132777
     },
     "workspace_amnion.js": {
       "sha256": "0b5180c0e5edd5bf63bc520b925c7dbcad1106a98b9921132a95066f1965bc59",

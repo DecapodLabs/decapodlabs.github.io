@@ -307,11 +307,115 @@ export function createCloudSourceFreeAdapter(options = {}) {
         const seqKey = `snap:${cacheKey}`;
         latestSeqByKey.set(seqKey, mySeq);
         try {
-          const snap = await edgePost('repo-snapshot', {
+          const firstPage = await edgePost('repo-snapshot', {
             version: 1,
             organization_id: orgId,
             project_id: targetRepoId,
+            task_limit: 500,
+            event_limit: 500,
           }, reqOpts);
+          const snap = firstPage && typeof firstPage === 'object' ? { ...firstPage } : firstPage;
+          // Follow bounded server keyset cursors when supported (migration 108+), preserving
+          // strict backward compatibility with pre-108 servers that omit `pagination.*.next_cursor`.
+          if (snap && snap.pagination && typeof snap.pagination === 'object') {
+            const mergeUnique = (existing, incoming, keyFn) => {
+              const out = Array.isArray(existing) ? [...existing] : [];
+              const seen = new Set(out.map(keyFn));
+              for (const item of Array.isArray(incoming) ? incoming : []) {
+                const k = keyFn(item);
+                if (!seen.has(k)) {
+                  seen.add(k);
+                  out.push(item);
+                }
+              }
+              return out;
+            };
+            const maxExtraPages = 10;
+            let pageNum = 0;
+            let taskCursor = snap.pagination.tasks?.next_cursor || null;
+            let eventCursor = snap.pagination.events?.next_cursor || null;
+            let knowledgeCursor = snap.pagination.knowledge?.next_cursor || null;
+            let relationsCursor = snap.pagination.relations?.next_cursor || null;
+            let allTasks = Array.isArray(snap.tasks) ? [...snap.tasks] : [];
+            let allEvents = Array.isArray(snap.events) ? [...snap.events] : [];
+            let allKnowledge = Array.isArray(snap.knowledge) ? [...snap.knowledge] : [];
+            let allRelations = Array.isArray(snap.relations) ? [...snap.relations] : [];
+            while (pageNum < maxExtraPages && (taskCursor || eventCursor || knowledgeCursor || relationsCursor)) {
+              if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
+                telemetry.staleFencedCount += 1;
+                throw makeAbortError();
+              }
+              pageNum += 1;
+              const pageBody = {
+                version: 1,
+                organization_id: orgId,
+                project_id: targetRepoId,
+                task_limit: taskCursor ? 500 : 1,
+                event_limit: eventCursor ? 500 : 1,
+                knowledge_limit: knowledgeCursor ? 500 : 1,
+                relations_limit: relationsCursor ? 500 : 1,
+              };
+              if (taskCursor) pageBody.task_cursor = taskCursor;
+              if (eventCursor) pageBody.event_cursor = eventCursor;
+              if (knowledgeCursor) pageBody.knowledge_cursor = knowledgeCursor;
+              if (relationsCursor) pageBody.relations_cursor = relationsCursor;
+              const nextPage = await edgePost('repo-snapshot', pageBody, reqOpts);
+              if (taskCursor) {
+                allTasks = mergeUnique(allTasks, nextPage?.tasks, (t) => String(t?.id || ''));
+                taskCursor = nextPage?.pagination?.tasks?.next_cursor || null;
+              }
+              if (eventCursor) {
+                allEvents = mergeUnique(allEvents, nextPage?.events, (e) => String(e?.event_id || e?.seq || ''));
+                eventCursor = nextPage?.pagination?.events?.next_cursor || null;
+              }
+              if (knowledgeCursor) {
+                allKnowledge = mergeUnique(allKnowledge, nextPage?.knowledge, (k) => String(k?.id || ''));
+                knowledgeCursor = nextPage?.pagination?.knowledge?.next_cursor || null;
+              }
+              if (relationsCursor) {
+                allRelations = mergeUnique(allRelations, nextPage?.relations, (r) => `${r?.edge_type || ''}|${r?.source_id || ''}|${r?.target_id || ''}`);
+                relationsCursor = nextPage?.pagination?.relations?.next_cursor || null;
+              }
+            }
+            snap.tasks = allTasks;
+            snap.events = allEvents;
+            snap.knowledge = allKnowledge;
+            snap.relations = allRelations;
+            const totalEvents = Number(snap.summary?.event_count ?? snap.window?.total_events ?? allEvents.length);
+            const totalTasks = Number(snap.summary?.tasks_total ?? allTasks.length);
+            const totalKnowledge = Number(snap.summary?.knowledge_count ?? allKnowledge.length);
+            const totalRelations = Number(snap.summary?.relations_count ?? allRelations.length);
+            snap.pagination = {
+              ...snap.pagination,
+              tasks: { total: totalTasks, loaded: allTasks.length, truncated: Boolean(taskCursor) || allTasks.length < totalTasks, next_cursor: taskCursor },
+              events: { total: totalEvents, loaded: allEvents.length, truncated: Boolean(eventCursor) || allEvents.length < totalEvents, next_cursor: eventCursor },
+              knowledge: { total: totalKnowledge, loaded: allKnowledge.length, truncated: Boolean(knowledgeCursor) || allKnowledge.length < totalKnowledge, next_cursor: knowledgeCursor },
+              relations: { total: totalRelations, loaded: allRelations.length, truncated: Boolean(relationsCursor) || allRelations.length < totalRelations, next_cursor: relationsCursor },
+            };
+            if (snap.window && typeof snap.window === 'object') {
+              snap.window = {
+                ...snap.window,
+                observed_events: allEvents.length,
+                total_events: totalEvents,
+                bounded: allEvents.length < totalEvents,
+              };
+            }
+          } else if (snap && typeof snap === 'object') {
+            const tasksArr = Array.isArray(snap.tasks) ? snap.tasks : [];
+            const eventsArr = Array.isArray(snap.events) ? snap.events : [];
+            const knowledgeArr = Array.isArray(snap.knowledge) ? snap.knowledge : [];
+            const relationsArr = Array.isArray(snap.relations) ? snap.relations : [];
+            const totalTasks = Number(snap.summary?.tasks_total ?? tasksArr.length);
+            const totalEvents = Number(snap.summary?.event_count ?? snap.window?.total_events ?? eventsArr.length);
+            const totalKnowledge = Number(snap.summary?.knowledge_count ?? knowledgeArr.length);
+            const totalRelations = Number(snap.summary?.relations_count ?? relationsArr.length);
+            snap.pagination = {
+              tasks: { total: totalTasks, loaded: tasksArr.length, truncated: tasksArr.length < totalTasks, next_cursor: null },
+              events: { total: totalEvents, loaded: eventsArr.length, truncated: eventsArr.length < totalEvents, next_cursor: null },
+              knowledge: { total: totalKnowledge, loaded: knowledgeArr.length, truncated: knowledgeArr.length < totalKnowledge, next_cursor: null },
+              relations: { total: totalRelations, loaded: relationsArr.length, truncated: relationsArr.length < totalRelations, next_cursor: null },
+            };
+          }
           if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
             telemetry.staleFencedCount += 1;
             throw makeAbortError();
@@ -470,7 +574,48 @@ export function createCloudSourceFreeAdapter(options = {}) {
         let overviewPayload = latestResp.overview;
         let selectedEnvelope = latestResp;
         const availableUnits = Array.isArray(latestResp.available_units) ? latestResp.available_units : [];
-        const availableRevs = Array.isArray(latestResp.available_revisions) ? latestResp.available_revisions : [];
+        let availableRevs = Array.isArray(latestResp.available_revisions) ? [...latestResp.available_revisions] : [];
+        let revCursor = typeof latestResp.next_revisions_cursor === 'string' && latestResp.next_revisions_cursor
+          ? latestResp.next_revisions_cursor
+          : null;
+        let revPages = 0;
+        const maxRevPages = 10;
+        const seenRevShas = new Set(availableRevs.map((r) => String(r?.commit_sha || '').toLowerCase()).filter(Boolean));
+        while (revCursor && revPages < maxRevPages) {
+          if (myEpoch !== requestEpoch || (sharedSignal && sharedSignal.aborted)) {
+            telemetry.staleFencedCount += 1;
+            throw makeAbortError();
+          }
+          revPages += 1;
+          try {
+            const moreResp = await edgePost('repo-structural-projection', {
+              version: 1,
+              organization_id: orgId,
+              project_id: targetRepoId,
+              action: 'latest',
+              revisions_cursor: revCursor,
+              revisions_limit: 200,
+            }, sharedReqOpts);
+            const extraRevs = Array.isArray(moreResp?.available_revisions) ? moreResp.available_revisions : [];
+            for (const row of extraRevs) {
+              const sha = String(row?.commit_sha || '').toLowerCase();
+              if (sha && !seenRevShas.has(sha)) {
+                seenRevShas.add(sha);
+                availableRevs.push(row);
+              }
+            }
+            revCursor = typeof moreResp?.next_revisions_cursor === 'string' && moreResp.next_revisions_cursor
+              ? moreResp.next_revisions_cursor
+              : null;
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            break;
+          }
+        }
+        const totalRevisionsReported = Number.isFinite(Number(latestResp.total_revisions))
+          ? Number(latestResp.total_revisions)
+          : availableRevs.length;
+        const revisionsTruncated = Boolean(revCursor) || availableRevs.length < totalRevisionsReported;
         let deltaPayload = null;
         const matchesUnit = (unit, kind, key, commit, tree) =>
           unit && unit.status === 'ok' && unit.payload &&
@@ -487,6 +632,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
             candidates.set(revision.commit_sha, previousTree === undefined || previousTree === revision.tree_sha ? revision.tree_sha : '');
           }
           const matches = [...candidates].filter(([commit]) => commit.startsWith(requestedRev));
+          if (matches.length === 0) {
+            return latestResp.organization_id && latestResp.project_id
+              ? { status: 'unpublished_revision', value: null }
+              : unobserved;
+          }
           if (matches.length !== 1 || !matches[0][1]) return unobserved;
           const [[commit, tree]] = matches;
           if (commit !== activeCommit) {
@@ -566,7 +716,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
         const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
         const manifold = normalizeManifoldFn(targetRepoId, selected, overviewPayload, deltaPayload, selectedOpts, repos);
         if (!manifold || manifold.commit_sha !== activeCommit || manifold.tree_sha !== activeTree) return unobserved;
-        const chain = publishedProjectionChain(selectedEnvelope, availableRevs, overviewPayload.revisions);
+        const chain = publishedProjectionChain(selectedEnvelope, availableRevs, overviewPayload.revisions, {
+          pinned: Boolean(requestedRev),
+          truncated: revisionsTruncated,
+          paginated: latestResp.total_revisions !== undefined && latestResp.total_revisions !== null,
+        });
         const normalized = { ...manifold, published_epoch_chain: chain };
         if (myEpoch === requestEpoch) {
           const fp = computeDataFingerprint({ organizationId: orgId, repoId: targetRepoId, manifold: normalized }) + JSON.stringify(chain);
@@ -1062,10 +1216,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return sourceUnavailable('symbols');
   }
 
-  function publishedProjectionChain(selected, inventory, metadata) {
+  function publishedProjectionChain(selected, inventory, metadata, { pinned = false, truncated = false, paginated = false } = {}) {
     const entries = new Map();
-    let partial = inventory.length >= 50;
-    for (const row of inventory.slice(0, 50)) {
+    const maxEntries = paginated ? 2000 : 50;
+    let partial = truncated || (!paginated && inventory.length >= 50) || inventory.length > maxEntries;
+    for (const row of inventory.slice(0, maxEntries)) {
       if (!FULL_GIT_SHA.test(row?.commit_sha) || !FULL_GIT_SHA.test(row?.tree_sha)) {
         partial = true;
         continue;
@@ -1094,13 +1249,20 @@ export function createCloudSourceFreeAdapter(options = {}) {
     entries.set(head.commit_sha, head);
     const newestFirst = [head];
     const seen = new Set([head.commit_sha]);
+    const cycleNodes = new Set();
+    const missingPredecessors = [];
     while (newestFirst[newestFirst.length - 1].predecessor_sha !== null) {
       const predecessor = newestFirst[newestFirst.length - 1].predecessor_sha;
       if (!FULL_GIT_SHA.test(predecessor) || !entries.get(predecessor)) {
+        if (FULL_GIT_SHA.test(predecessor) && !entries.has(predecessor)) {
+          missingPredecessors.push(predecessor);
+        }
         partial = true;
         break;
       }
       if (seen.has(predecessor)) {
+        for (const item of newestFirst) cycleNodes.add(item.commit_sha);
+        cycleNodes.add(predecessor);
         newestFirst.length = 1;
         partial = true;
         break;
@@ -1110,7 +1272,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     }
     partial ||= newestFirst.length !== entries.size;
     const raw = Array.isArray(metadata) ? metadata : [];
-    const revisions = newestFirst.reverse().map((row) => {
+    const formatRevision = (row) => {
       const matches = raw.filter(r => r?.sha === row.commit_sha && r.tree_sha === row.tree_sha);
       const detail = matches.length === 1 ? matches[0] : null;
       return {
@@ -1121,8 +1283,61 @@ export function createCloudSourceFreeAdapter(options = {}) {
         timestamp: String(detail?.timestamp || detail?.committed_at || ''),
         subject: String(detail?.subject || 'Published structural projection'),
       };
-    });
-    return { status: partial ? 'partial' : 'observed', revisions };
+    };
+    const revisions = newestFirst.reverse().map(formatRevision);
+    const connectedShas = new Set(revisions.map((r) => r.sha));
+    const retainedObservations = [];
+    if (!pinned) {
+      const validDetached = new Map();
+      for (const [sha, row] of entries) {
+        if (!row || connectedShas.has(sha) || cycleNodes.has(sha)) continue;
+        // Verify this detached entry is acyclic, non-conflicting, and not a descendant of head.
+        const visited = new Set([sha]);
+        let cur = row;
+        let valid = true;
+        while (cur && cur.predecessor_sha !== null && cur.predecessor_sha !== undefined) {
+          const pred = cur.predecessor_sha;
+          if (!FULL_GIT_SHA.test(pred)) break;
+          if (pred === head.commit_sha || connectedShas.has(pred) || cycleNodes.has(pred)) {
+            valid = false;
+            break;
+          }
+          if (visited.has(pred)) {
+            valid = false;
+            break;
+          }
+          if (entries.has(pred) && !entries.get(pred)) {
+            valid = false;
+            break;
+          }
+          const next = entries.get(pred);
+          if (!next) break;
+          visited.add(pred);
+          cur = next;
+        }
+        if (valid) validDetached.set(sha, row);
+      }
+      // Order valid detached chains oldest-first within each chain without inventing parent edges.
+      const emitted = new Set();
+      const emitChain = (sha) => {
+        if (emitted.has(sha) || !validDetached.has(sha)) return;
+        const row = validDetached.get(sha);
+        if (row.predecessor_sha && validDetached.has(row.predecessor_sha)) {
+          emitChain(row.predecessor_sha);
+        }
+        emitted.add(sha);
+        retainedObservations.push(formatRevision(row));
+      };
+      for (const sha of validDetached.keys()) {
+        emitChain(sha);
+      }
+    }
+    return {
+      status: partial ? 'partial' : 'observed',
+      revisions,
+      retained_observations: retainedObservations,
+      missing_predecessors: missingPredecessors,
+    };
   }
 
   function cloudEpochId(rev) {
@@ -1136,11 +1351,15 @@ export function createCloudSourceFreeAdapter(options = {}) {
 
   const CLOUD_EPOCH_DISCLOSURE = 'Darkmatter epochs are the published source-free structural projections for this repository, not full commit-level Git history. Full-history epochs require local Darkmatter Desktop.';
 
-  function epochCoverage(status) {
+  function epochCoverage(status, extra = {}) {
+    const missingPreds = Array.isArray(extra?.missing_predecessors) ? extra.missing_predecessors.filter(Boolean) : [];
     const notice = {
       not_published: 'No structural projection has been published for this repository yet.',
+      unpublished_revision: 'No structural projection has been published for the pinned revision.',
       transport_unavailable: 'The structural projection could not be read. Try again when the hosted connection is available.',
-      partial: 'Some published revisions are outside the available predecessor chain.',
+      partial: missingPreds.length > 0
+        ? `Partial history: predecessor ${missingPreds[0].slice(0, 7)} has no published overview. Retained older observations remain inspectable without invented parent edges.`
+        : 'Partial history: some published revisions are outside the available predecessor chain without invented parent edges.',
       observed: '',
     }[status];
     return {
@@ -1148,6 +1367,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       basis: 'cloud_published_structural_projection',
       status,
       contribution_status: 'unavailable',
+      ...(missingPreds.length > 0 ? { missing_predecessors: missingPreds } : {}),
       disclosure: [notice, CLOUD_EPOCH_DISCLOSURE].filter(Boolean).join(' '),
     };
   }
@@ -1157,6 +1377,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const { value: mf, status } = await fetchManifoldObservation(repoId, { rev: pinnedHead, signal });
     const chain = mf?.published_epoch_chain;
     const revs = chain?.revisions || [];
+    const retained = chain?.retained_observations || [];
     const head = revs[revs.length - 1];
     return {
       schema_version: 'darkmatter.workspace.epochs.v1',
@@ -1189,9 +1410,23 @@ export function createCloudSourceFreeAdapter(options = {}) {
         component_ids: [],
         source_clock_span: rev.timestamp ? rev.timestamp.slice(0, 10) : '',
       })),
+      retained_observations: retained.map((rev, idx) => ({
+        epoch_id: cloudEpochId(rev),
+        index: idx,
+        label: `Retained · ${rev.short_sha}`,
+        sha: rev.sha,
+        to_sha: rev.sha,
+        short_sha: rev.short_sha,
+        tree_sha: rev.tree_sha,
+        predecessor_sha: rev.predecessor_sha ?? null,
+        date_start: rev.timestamp,
+        date_end: rev.timestamp,
+        epistemic_class: 'cloud_published_structural_projection',
+        headline: rev.subject,
+      })),
       contributions: [],
       file_details: {},
-      coverage: epochCoverage(chain?.status || status),
+      coverage: epochCoverage(chain?.status || status, { missing_predecessors: chain?.missing_predecessors }),
     };
   }
 
@@ -1202,11 +1437,22 @@ export function createCloudSourceFreeAdapter(options = {}) {
       source_free: true, coverage: epochCoverage(status) };
     const chain = headMf.published_epoch_chain;
     const revs = chain?.revisions || [];
-    const idx = revs.findIndex((rev) => cloudEpochId(rev) === epochId);
-    if (idx < 0) return { error: 'epoch_not_found', epoch_id: String(epochId || ''),
-      source_free: true, coverage: epochCoverage(chain.status) };
-    const rev = revs[idx];
-    const prevRev = revs.find(({ sha }) => sha === rev.predecessor_sha) || null;
+    const retained = chain?.retained_observations || [];
+    let idx = revs.findIndex((rev) => cloudEpochId(rev) === epochId);
+    let rev = idx >= 0 ? revs[idx] : null;
+    let isRetained = false;
+    if (!rev) {
+      const rIdx = retained.findIndex((item) => cloudEpochId(item) === epochId);
+      if (rIdx >= 0) {
+        idx = rIdx;
+        rev = retained[rIdx];
+        isRetained = true;
+      }
+    }
+    if (!rev) return { error: 'epoch_not_found', epoch_id: String(epochId || ''),
+      source_free: true, coverage: epochCoverage(chain.status, { missing_predecessors: chain?.missing_predecessors }) };
+    const allKnown = isRetained ? retained : revs;
+    const prevRev = rev.predecessor_sha ? (allKnown.find(({ sha }) => sha === rev.predecessor_sha) || null) : null;
     const headRev = { sha: headMf.commit_sha, tree_sha: headMf.tree_sha };
     const [headMesh, atMesh, prevMesh] = await Promise.all([
       fetchCodebaseMesh({ repoId, rev: headRev.sha, signal }),
@@ -1257,7 +1503,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       repo_key: (headMf && headMf.repository) || String(repoId || ''),
       epoch_id: epochId,
       index: idx,
-      label: cloudEpochLabel(idx, rev),
+      label: isRetained ? `Retained · ${rev.short_sha}` : cloudEpochLabel(idx, rev),
       from_sha: rev.sha,
       from_short: rev.short_sha,
       to_sha: rev.sha,
@@ -1269,7 +1515,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       bounded_sampled: false,
       source_free: true,
       contributions: [],
-      coverage: epochCoverage(chain.status),
+      coverage: epochCoverage(chain.status, { missing_predecessors: chain?.missing_predecessors }),
       architecture_transformation: {
         schema_version: 'darkmatter.workspace.epoch_arch.v1',
         repo_key: (headMf && headMf.repository) || String(repoId || ''),

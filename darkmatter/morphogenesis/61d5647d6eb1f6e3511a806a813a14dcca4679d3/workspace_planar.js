@@ -1142,17 +1142,26 @@ function createSpacetimeView(containerEl, store, paneId) {
     bar.replaceChildren();
     const left = el('div', 'planar-subbar-group');
     const epochs = model.epochs || [];
-    const activeEp = pane.epochId ? epochs.find((e) => e.epoch_id === pane.epochId) : null;
+    const retainedObs = model.historyEpochs?.retained_observations || [];
+    const activeEp = pane.epochId
+      ? (epochs.find((e) => e.epoch_id === pane.epochId) || retainedObs.find((o) => o.epoch_id === pane.epochId))
+      : null;
     const detail = pane.epochId ? store.getEpochDetail(pane.epochId) : null;
 
     const coverage = model.historyEpochs.coverage;
     left.appendChild(el('span', 'planar-stat-pill accent', epochs.length ? `Spacetime · ${epochs.length} Epochs` : 'Spacetime'));
+    const missingPred = Array.isArray(coverage.missing_predecessors) && coverage.missing_predecessors.length
+      ? coverage.missing_predecessors[0].slice(0, 7)
+      : '';
     const notices = {
       not_published: 'A structural history projection has not been published for this repository.',
+      unpublished_revision: 'No structural projection has been published for the pinned revision.',
       transport_unavailable: 'The history projection service is temporarily unavailable.',
       unavailable: 'Historical coverage is unavailable in this workspace.',
       partial: coverage.source_free
-        ? 'Showing authorized published projections. Full Git history is available in Desktop.'
+        ? (missingPred
+            ? `Partial history: predecessor ${missingPred} has no published overview. Valid older observations remain inspectable without invented parent edges. Full Git history is available in Desktop.`
+            : 'Partial history: a predecessor projection is unavailable. Valid older observations remain inspectable without invented parent edges. Full Git history is available in Desktop.')
         : 'Showing the available portion of this history.',
     };
     const message = notices[coverage.status] || (coverage.source_free
@@ -1180,6 +1189,18 @@ function createSpacetimeView(containerEl, store, paneId) {
     bar.appendChild(left);
 
     const actions = el('div', 'planar-subbar-group');
+    if (retainedObs.length > 0) {
+      actions.appendChild(el('span', 'planar-stat-pill', `Retained (${retainedObs.length})`));
+      for (const obs of retainedObs) {
+        const btn = el('button', 'planar-mini-btn', obs.short_sha || obs.label);
+        btn.type = 'button';
+        btn.title = 'Inspect retained published observation without inventing a parent edge';
+        btn.addEventListener('click', () => {
+          store.setPaneEpoch(paneId, obs.epoch_id);
+        });
+        actions.appendChild(btn);
+      }
+    }
     if (activeEp) {
       if (store.panes.length > 1) {
         const syncBtn = el('button', 'planar-mini-btn', 'Sync Panes');

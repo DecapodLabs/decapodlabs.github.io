@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "02adcbe5fa35d873e4571b67a06f53839fbec2d5",
+    "accepted_commit": "35f28ad9373b98ed0440348d53f3b387f18284e4",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -46,148 +46,73 @@
     }
   },
   "change": {
-    "id": "change_01M9PEJD5GXAV55F5H7H6YAWPN",
-    "base_commit": "02adcbe5fa35d873e4571b67a06f53839fbec2d5",
+    "id": "change_01M9QVRFXD0SM8CE02PW53Q182",
+    "base_commit": "35f28ad9373b98ed0440348d53f3b387f18284e4",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "public-source-site-admission",
-      "summary": "Record public preview source release admission",
-      "input_digest": "sha256:1dc1f03c5044298dad0ba2bcb8d063c8d0d94cc41a4efac97f136fc0c58bcfb1"
-    },
-    {
-      "id": "public-source-site-reviewed",
-      "summary": "Record reviewed public source release",
-      "input_digest": "sha256:4c2e9806612826fd4858cae579467c03127a1471ba10f22bdb40f77302267b80"
+      "id": "ckpt-portal-update",
+      "summary": "Publish updated Darkmatter portal assets and living-spec update",
+      "input_digest": "sha256:9566d413e85927cae2fe6f783e274ac9913b92125b01cc0c1ade6fc0f9c9c794"
     }
   ],
   "intents": {
-    "intent:change_01M9PEJD5GXAV55F5H7H6YAWPN": {
+    "intent:change_01M9QVRFXD0SM8CE02PW53Q182": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/governance.json",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/README.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "404.html",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/index.html",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "cloud/index.html",
-        "darkmatter/index.html",
-        "metrics/index.html",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "signup/index.html",
-        "tests/publication_provenance_test.ts"
+        "workspace"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9PEJD5GXAV55F5H7H6YAWPN",
+      "id": "intent:change_01M9QVRFXD0SM8CE02PW53Q182",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Restore source inspection in the signed-out Darkmatter preview\n\nPublish only the clean accepted browser bundle that restores pinned public sample file and symbol inspection. Keep the shared renderer and preview data unchanged. Verify the browser loads the public source without a protected request.",
-      "refined_intent": "Restore source inspection in the signed-out Darkmatter preview\n\nPublish only the clean accepted browser bundle that restores pinned public sample file and symbol inspection. Keep the shared renderer and preview data unchanged. Verify the browser loads the public source without a protected request.",
+      "raw_intent": "Decapod workspace coordination for antigravity-p0-646\n\nAuto-created by decapod workspace ensure so Decapod can enforce exclusive agent ownership while an external todo system may also be in use.",
+      "refined_intent": "Decapod workspace coordination for antigravity-p0-646\n\nAuto-created by decapod workspace ensure so Decapod can enforce exclusive agent ownership while an external todo system may also be in use.",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": 24,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Use the exact browser artifact from the accepted upstream preview fix. Verify public source and symbol inspection after the Pages build.",
-      "phases": [],
+      "constraints": {},
+      "intent": "Decapod workspace coordination for antigravity-p0-646\n\nAuto-created by decapod workspace ensure so Decapod can enforce exclusive agent ownership while an external todo system may also be in use.",
       "proof_hooks": [
-        "Verify accepted 64-file browser artifact and exact shared renderer identity.",
-        "Run site provenance, confidentiality, and exact Decapod gates.",
-        "Verify live Pages manifest, keyboard source and symbols, and zero protected data requests."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Pages site continues to serve generated browser presentation assets. The existing public corpus is the source of preview file contents.",
-          "reviewed_code_fingerprint": "dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6",
-          "reviewed_diff_fingerprint": "6f7dc39a50d1d0f55ca780a2b3c525ec2aacc0d853077852fc1fcaa157ce657b",
-          "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing preview adapter response now carries the repository identity already required by the shared Source contract.",
-          "reviewed_code_fingerprint": "dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6",
-          "reviewed_diff_fingerprint": "6f7dc39a50d1d0f55ca780a2b3c525ec2aacc0d853077852fc1fcaa157ce657b",
-          "spec_material_hash": "4d4135e926eb9cf6dbf93c5e7e7749f7a6e23ebc433da697a397799e1a9a6832"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Require a live public source and symbol inspection after rollout.",
-          "reviewed_code_fingerprint": "dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6",
-          "reviewed_diff_fingerprint": "6f7dc39a50d1d0f55ca780a2b3c525ec2aacc0d853077852fc1fcaa157ce657b",
-          "spec_material_hash": "ed816fb65a0b85ecaceb5d949ae8e6365ef075c223f6c09d299327cccc620c93"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The public reader fetches pinned public sample bytes; authenticated access controls and private source limits are preserved.",
-          "reviewed_code_fingerprint": "dc77b60dc0f167b8145bf36baf48c2a28c8d40247716e59678f505bf149e9ff6",
-          "reviewed_diff_fingerprint": "6f7dc39a50d1d0f55ca780a2b3c525ec2aacc0d853077852fc1fcaa157ce657b",
-          "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
-        }
-      ],
-      "state": "APPROVED",
-      "stop_conditions": [
-        "Unaccepted source revision or failed public-data proof stops the rollout."
-      ],
-      "title": "Restore signed-out public sample source inspection",
+      "state": "DRAFT",
+      "title": "Decapod workspace coordination for antigravity-p0-646",
       "todo_ids": [
-        "test_01m9pehm331d6xmd"
+        "code_01m9qvnz4vkgfc4d"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1797124785Z"
+      "updated_at": "1797170937Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:66d3446f916f0e9a66b999dd396c03436c874d1cc3f77b381294f4cd58455e08",
+      "artifact_hash": "sha256:a138f18415d109d09540dac00a9bcccf98e82f96f9fe69c01b8e1fbaa6b6e5b7",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9PEJD5GXAV55F5H7H6YAWPN",
+            "intent_id": "intent:change_01M9QVRFXD0SM8CE02PW53Q182",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9PEJD5GXAV55F5H7H6YAWPN",
+            "intent_id": "intent:change_01M9QVRFXD0SM8CE02PW53Q182",
             "kind": "refined",
             "sequence": 3
           }
@@ -201,41 +126,18 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9PEJD5GXAV55F5H7H6YAWPN",
+      "intent_id": "intent:change_01M9QVRFXD0SM8CE02PW53Q182",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/governance.json",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/README.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "404.html",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/index.html",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "cloud/index.html",
-        "darkmatter/index.html",
-        "metrics/index.html",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "signup/index.html",
-        "tests/publication_provenance_test.ts"
+        "workspace"
       ],
-      "run_id": "branch_01M9PEJD8WKHD6P7C3BX27MKPE",
+      "run_id": "branch_01M9QVRG1DMW2XE4FK6A61GNC6",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01m9pehm331d6xmd",
+      "task_id": "code_01m9qvnz4vkgfc4d",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
