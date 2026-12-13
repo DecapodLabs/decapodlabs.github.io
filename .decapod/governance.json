@@ -70,6 +70,11 @@
       "id": "ckpt-portal-reviews-0189",
       "summary": "Rebind canonical spec reviews after 0.189.0 bundle refresh",
       "input_digest": "sha256:bdfb23d906938bf0183d756a85ad90501179a6a7a4ef52b7abb782ff67ec3dd8"
+    },
+    {
+      "id": "ckpt-portal-plan-approved",
+      "summary": "Approve plan for Darkmatter portal release",
+      "input_digest": "sha256:3869332cc60bd544f508ba9cf14c10d2ad5e46103a0c1156bad2bdac6ea06030"
     }
   ],
   "intents": {
@@ -143,7 +148,7 @@
           "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
       "title": "Decapod workspace coordination for antigravity-p0-646",
       "todo_ids": [
@@ -151,7 +156,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797171044Z"
+      "updated_at": "1797171056Z"
     },
     "trajectory": {
       "active_boundaries": [
