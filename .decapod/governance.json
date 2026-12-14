@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "35f28ad9373b98ed0440348d53f3b387f18284e4",
+    "accepted_commit": "51a711540224f143da66582654b90dbd06299207",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -46,56 +46,41 @@
     }
   },
   "change": {
-    "id": "change_01M9QVRFXD0SM8CE02PW53Q182",
-    "base_commit": "35f28ad9373b98ed0440348d53f3b387f18284e4",
+    "id": "change_01M9SP6C1CBJXX34KJ20SB22XV",
+    "base_commit": "51a711540224f143da66582654b90dbd06299207",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "ckpt-portal-update",
-      "summary": "Publish updated Darkmatter portal assets and living-spec update",
-      "input_digest": "sha256:9566d413e85927cae2fe6f783e274ac9913b92125b01cc0c1ade6fc0f9c9c794"
+      "id": "ckpt-enable-db-maintenance-1",
+      "summary": "Enable canonical [governance.db_maintenance] backup opt-in for container snapshots and refresh v0.191.0 entrypoints",
+      "input_digest": "sha256:57cf71bc7b0a868c4c07155a28e5414c49d50f38db16b2cd6dc8aea8be50e179"
     },
     {
-      "id": "ckpt-portal-reviews",
-      "summary": "Bind canonical spec reviews to committed Darkmatter portal bundle",
-      "input_digest": "sha256:afa046b2e96737747517557003c2d7236263703e8a574c843abef170e21ba584"
-    },
-    {
-      "id": "ckpt-portal-bundle-0189",
-      "summary": "Commit refreshed 0.189.0 release-bound entrypoints and approve plan",
-      "input_digest": "sha256:8fb03110811cd1bcc4554f82c33619003be1868029bd376eae8835666bb52836"
-    },
-    {
-      "id": "ckpt-portal-reviews-0189",
-      "summary": "Rebind canonical spec reviews after 0.189.0 bundle refresh",
-      "input_digest": "sha256:bdfb23d906938bf0183d756a85ad90501179a6a7a4ef52b7abb782ff67ec3dd8"
-    },
-    {
-      "id": "ckpt-portal-plan-approved",
-      "summary": "Approve plan for Darkmatter portal release",
-      "input_digest": "sha256:3869332cc60bd544f508ba9cf14c10d2ad5e46103a0c1156bad2bdac6ea06030"
+      "id": "ckpt-enable-db-maintenance-reviews",
+      "summary": "Bind canonical spec reviews for db_maintenance opt-in",
+      "input_digest": "sha256:daf3bf0b6cfcb1598a5c6499358011f9ba00a302aba8f34dc67ba9d9e1c0d442"
     }
   ],
   "intents": {
-    "intent:change_01M9QVRFXD0SM8CE02PW53Q182": {
+    "intent:change_01M9SP6C1CBJXX34KJ20SB22XV": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "workspace"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9QVRFXD0SM8CE02PW53Q182",
+      "id": "intent:change_01M9SP6C1CBJXX34KJ20SB22XV",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Decapod workspace coordination for antigravity-p0-646\n\nAuto-created by decapod workspace ensure so Decapod can enforce exclusive agent ownership while an external todo system may also be in use.",
-      "refined_intent": "Decapod workspace coordination for antigravity-p0-646\n\nAuto-created by decapod workspace ensure so Decapod can enforce exclusive agent ownership while an external todo system may also be in use.",
+      "raw_intent": "Enable canonical [governance.db_maintenance] backup opt-in for container workspace snapshots",
+      "refined_intent": "Enable canonical [governance.db_maintenance] backup opt-in for container workspace snapshots",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -108,7 +93,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Decapod workspace coordination for antigravity-p0-646\n\nAuto-created by decapod workspace ensure so Decapod can enforce exclusive agent ownership while an external todo system may also be in use.",
+      "intent": "Enable [governance.db_maintenance] enabled = true (safe diagnostics + backup allowlist, owner_repair_enabled = false) in .decapod/config.toml so container-isolated workspaces can prepare private database snapshots under Decapod v0.191.0+.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -118,64 +103,64 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Static bundle layout and versioned morphogenesis directory architecture unchanged.",
+          "reason": "Config-only change; static site architecture unchanged.",
           "reviewed_code_fingerprint": "49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c",
-          "reviewed_diff_fingerprint": "4d9ccbaa1333be06810010dff417a75eef505b4dd7ee16fb58e704955da995e4",
+          "reviewed_diff_fingerprint": "77f6e007aa30216bbd4f625bf634cd1601a002bda27ecb2b95898466344e44ca",
           "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated 64-file Darkmatter portal bundle with bounded pagination and unpublished-revision Spacetime truth.",
+          "reason": "Config-only change; public website and portal interfaces unchanged.",
           "reviewed_code_fingerprint": "49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c",
-          "reviewed_diff_fingerprint": "4d9ccbaa1333be06810010dff417a75eef505b4dd7ee16fb58e704955da995e4",
+          "reviewed_diff_fingerprint": "77f6e007aa30216bbd4f625bf634cd1601a002bda27ecb2b95898466344e44ca",
           "spec_material_hash": "030f8bee5ce623db23814d8de9a034c919af955bb198afdac68183fe7882a3be"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Standard static GitHub Pages release workflow unchanged.",
+          "reason": "Documented canonical [governance.db_maintenance] enabled = true opt-in required for container snapshot preparation under Decapod v0.191.0+.",
           "reviewed_code_fingerprint": "49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c",
-          "reviewed_diff_fingerprint": "4d9ccbaa1333be06810010dff417a75eef505b4dd7ee16fb58e704955da995e4",
-          "spec_material_hash": "ed816fb65a0b85ecaceb5d949ae8e6365ef075c223f6c09d299327cccc620c93"
+          "reviewed_diff_fingerprint": "77f6e007aa30216bbd4f625bf634cd1601a002bda27ecb2b95898466344e44ca",
+          "spec_material_hash": "8e7c3fc2f9a4ad8fdee0bd2ba9941eb5c2fd7aaabe06816c97f1bfd2e54a3cd9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Published browser bundle passes all static confidentiality and DOM safety checks without altering security posture.",
+          "reason": "Preserves container isolation and keeps owner_repair_enabled = false; permits only safe default diagnostics and private tmpfs snapshot backups.",
           "reviewed_code_fingerprint": "49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c",
-          "reviewed_diff_fingerprint": "4d9ccbaa1333be06810010dff417a75eef505b4dd7ee16fb58e704955da995e4",
+          "reviewed_diff_fingerprint": "77f6e007aa30216bbd4f625bf634cd1601a002bda27ecb2b95898466344e44ca",
           "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Decapod workspace coordination for antigravity-p0-646",
+      "title": "Enable canonical [governance.db_maintenance] backup opt-in for container workspace snapshots",
       "todo_ids": [
-        "code_01m9qvnz4vkgfc4d"
+        "data_01m9sp5hp0eg50b9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797171056Z"
+      "updated_at": "1797232276Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a138f18415d109d09540dac00a9bcccf98e82f96f9fe69c01b8e1fbaa6b6e5b7",
+      "artifact_hash": "sha256:e609547b6e4767e06345b9dbe55d8d0c59657e34f74116d78525c1aee1a3b95e",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9QVRFXD0SM8CE02PW53Q182",
+            "intent_id": "intent:change_01M9SP6C1CBJXX34KJ20SB22XV",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9QVRFXD0SM8CE02PW53Q182",
+            "intent_id": "intent:change_01M9SP6C1CBJXX34KJ20SB22XV",
             "kind": "refined",
             "sequence": 3
           }
@@ -189,18 +174,18 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9QVRFXD0SM8CE02PW53Q182",
+      "intent_id": "intent:change_01M9SP6C1CBJXX34KJ20SB22XV",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "workspace"
+        "root"
       ],
-      "run_id": "branch_01M9QVRG1DMW2XE4FK6A61GNC6",
+      "run_id": "branch_01M9SP6C5AQN95XJF5MWCR9644",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9qvnz4vkgfc4d",
+      "task_id": "data_01m9sp5hp0eg50b9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
