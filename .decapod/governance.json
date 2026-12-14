@@ -90,6 +90,11 @@
       "id": "ckpt-site-reviews-post-221",
       "summary": "Rebind canonical spec reviews after #221 merge commit",
       "input_digest": "sha256:e99757a9fee2930f63980b96fd7ab8495d95e802f4bb46ca20bbcf7ab1055859"
+    },
+    {
+      "id": "ckpt-site-all-specs-material",
+      "summary": "Update ARCHITECTURE.md, SECURITY.md, OPERATIONS.md, INTERFACES.md, and INTENT.md materially for #205/#206/#207/#201/#141",
+      "input_digest": "sha256:90ab858812c86308e7f469d6bdf4d643da4d8c9adef1f0739862607986eb0e05"
     }
   ],
   "intents": {

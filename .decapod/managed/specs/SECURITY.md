@@ -1,5 +1,11 @@
 # Security
 
+## Walkthrough DOM safety, pre-auth pricing boundary, and strict edge HTML provenance (#206, #207, #201, #141)
+
+- **Zero unsafe DOM sinks & fail-closed evidence verification:** `main.js` updates `#explore-change` and `#teamPriceEstimator` exclusively via `textContent`, `createElement`, and `replaceChildren` (zero `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `localStorage`, or third-party scripts). Missing or tampered Signal/Twelve Frames evidence JSON degrades to explicit unavailability notices instead of rendering passing verdicts, and missing/malformed `assets/public-pricing.json` omits the estimator cleanly and links to `https://decapodlabs.ai/darkmatter/`.
+- **No unauthenticated billing authority:** `#teamPriceEstimator` displays published single-repository list estimates only, does not reserve seats or transfer selections, and directs all team purchases through the single authenticated `https://decapodlabs.ai/darkmatter/` entrypoint.
+- **Strict edge HTML transform provenance (`#141`, `tests/seo_discovery_201_test.ts`):** Origin-vs-edge verification accepts only the exact 4-tag Cloudflare `agent:*` metadata block immediately preceding the first `<link >` in `<head>` and fails closed on any arbitrary HTML mutation. Legacy/fixture pages (`whole-system/index.html`, `research/engineering-attention.html`) declare `noindex` and canonical targets.
+
 Generated seat and checkout controls are presentation. Repository access, execution authority, signed payment settlement and revocation are enforced by the hosted service.
 
 In the signed-out exploration, hover or keyboard focus reveals the film control without a provider request. The iframe receives the site origin as referrer and is removed on dismiss or sign-in. Protected contexts do not display the film control.
