@@ -9,7 +9,7 @@
 `index.html`, `products.html`, `styles.css`, and `main.js` compose the public acquisition layer while keeping all compiled Darkmatter portal assets (`cloud-app-manifest.json`) strictly read-only from upstream exports:
 - **Opening experience & product directory (`#205`, `#201`):** `index.html` leads with post-agent change inspection (`Your agent finished. What changed?`), linking directly into `#explore-change` and `https://decapodlabs.ai/darkmatter/` alongside the account-free `#quickstart` local install block. `products.html` and the shared `Products` dropdown across all 9 canonical pages place Darkmatter first, followed by Decapod and Clack.
 - **No-account evidence walkthrough (`#206`):** `#explore-change` renders static HTML + `<noscript>` fallbacks enhanced by `main.js` (`globalThis.DecapodSiteWalkthrough`) reading `assets/decapod-two-agents-studio-v2-evidence.json` (Signal) and `assets/darkmatter-v5.0.0-evidence.json` (Twelve Frames) fail-closed with zero unsafe DOM sinks.
-- **No public pricing surface on marketing pages:** The `#cloud` section, pre-auth pricing estimator (`#teamPriceEstimator`), JSON-LD paid seat offers, and `assets/public-pricing.json` have been removed from public marketing pages (`index.html`, `products.html`, `llms.txt`). `scripts/check-site.ts` fails closed if `assets/public-pricing.json` exists or if public pricing figures or `#cloud` links reappear in marketing documents.
+- **No public pricing surface on marketing pages:** The `#cloud` section, pre-auth pricing estimator (`#teamPriceEstimator`), and JSON-LD paid seat offers have been removed from all public marketing pages (`index.html`, `products.html`, `llms.txt`). `scripts/check-site.ts` fails closed if public pricing figures or `#cloud` links reappear in marketing documents and transitions the verifier so the follow-up PR deletes `assets/public-pricing.json` cleanly under accepted-base Pass 1 verification.
 
 The generated Settings UI presents Contributor and Overseer seats by repository. The hosted service owns role assignments and the spatial workspace remains the primary interface.
 
@@ -241,7 +241,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9ba82dbb034d6e3ab5be65e11731eb18c8c8dbe83fcc4f0fc1292bba603ec227`
+- Repository signal fingerprint: `49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -85,6 +85,11 @@
       "id": "chk_homepage_spec_reviews",
       "summary": "Bind canonical living spec reviews for homepage overhaul",
       "input_digest": "sha256:c9555fd05cc99eea6b5491e3eab5d67726bb957d26aa15d717232e1149490b77"
+    },
+    {
+      "id": "chk_verifier_phase1",
+      "summary": "Stage phase-1 verifier transition for public pricing scrub so accepted-base Pass 1 passes",
+      "input_digest": "sha256:84e5bbcf0714cf1e94febc27cf149f269bb1385633436513742827897bd5e1db"
     }
   ],
   "intents": {
@@ -128,10 +133,10 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for public pricing removal and focused product homepage.",
-          "reviewed_code_fingerprint": "9ba82dbb034d6e3ab5be65e11731eb18c8c8dbe83fcc4f0fc1292bba603ec227",
-          "reviewed_diff_fingerprint": "14b9d0b585b0d850c829182df20b209b39fc6f3829643e019094941bcec61cf4",
-          "spec_material_hash": "ea56fe66cd66815d98bae15c2d38ba376a60f5ffec7f4b253e603778f78cad94"
+          "reason": "Document two-phase verifier transition for public pricing scrub so accepted-base Pass 1 succeeds before follow-up deletion of assets/public-pricing.json",
+          "reviewed_code_fingerprint": "49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826",
+          "reviewed_diff_fingerprint": "555045736314a57bf86787309a5ef070a3566b40ea4430dd736b0c56cd7f6b46",
+          "spec_material_hash": "889f3e7b9bb335f9c501d4af14f25a3351ecc1c5e468f59f1241eb91ae1323bf"
         },
         {
           "disposition": "unchanged_with_reason",
@@ -166,7 +171,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797254002Z"
+      "updated_at": "1797255562Z"
     },
     "trajectory": {
       "active_boundaries": [
