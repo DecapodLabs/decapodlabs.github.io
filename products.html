@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fafaf8">
+<meta name="theme-color" content="#07080a">
 <title>Products · Decapod Labs</title>
 <meta name="description" content="Explore Darkmatter for spatial architecture and revision provenance, Decapod for local-first agent governance, and Clack for native macOS agent workspaces.">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-obsidian">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -68,9 +68,9 @@
 </head>
 <body class="products-page">
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav">
+<header class="nav nav-obsidian">
   <div class="wrap nav-content">
-    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-a.png" alt="Decapod Labs" width="420" height="140"></a>
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
@@ -99,12 +99,16 @@
 </header>
 
 <main id="main" class="products-main">
-  <div class="wrap">
-    <header class="products-header">
-      <p class="kicker">PRODUCTS · DECAPOD LABS</p>
-      <h1>Inspect what shipped.<br><span>Govern what runs next.</span></h1>
-      <p class="products-lead">Use Darkmatter to explore changes. Add Decapod Cloud when contributors need to share the project’s recorded decisions and checks. Decapod remains an independently usable open-source local kernel, and Clack is a distinct native macOS local workspace.</p>
-    </header>
+  <section class="products-cover">
+    <div class="wrap">
+      <header class="products-header">
+        <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>PRODUCTS · DECAPOD LABS</p>
+        <h1>Inspect what shipped.<br><span>Govern what runs next.</span></h1>
+        <p class="products-lead">Run Darkmatter and Decapod locally for single-user, multi-agent engineering, or connect the Darkmatter web app to a shared hosted repository database for your team. Clack brings native multi-agent worktrees to macOS.</p>
+      </header>
+    </div>
+  </section>
+  <div class="wrap products-body-wrap">
 
     <section class="products-grid products-grid-three" aria-label="Decapod Labs products">
       <article class="product-hub-card is-darkmatter" id="darkmatter" aria-labelledby="productDarkmatterHeading">
@@ -117,8 +121,8 @@
         </div>
         <p>Open a shipped change in Darkmatter, inspect module dependencies across Git history, and trace recorded decisions and revision-bound checks where Decapod governed the work.</p>
         <ul class="product-hub-list">
-          <li><strong>Source-only exploration:</strong> Explore the pinned public sample in the browser or run Darkmatter locally on macOS 14+ (Apple silicon) against Git history with no paid seat required.</li>
-          <li><strong>Governed team evidence:</strong> Connect a GitHub repository with optional Decapod Cloud to share recorded decisions, task custody, and revision-bound checks across contributors.</li>
+          <li><strong>Run locally via Homebrew:</strong> Install with <code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code> and tell Amnion to <code>initialize decapod</code> in any repo. Darkmatter and Decapod both run locally for single-user, multi-agent work.</li>
+          <li><strong>Web app &amp; shared team database:</strong> When a team enables hosted Cloud custody for a repository, the Darkmatter web app connects to that shared Decapod database so invited contributors and their agents target the same live repository record.</li>
           <li><strong>Read-only discipline:</strong> Inspects structural observations and verification records without mutating repository source or transferring stale checks across commits.</li>
         </ul>
         <div class="product-hub-sublinks" aria-label="Darkmatter sections">
@@ -135,14 +139,14 @@
         <div class="product-hub-top">
           <span class="product-hub-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="#f4f3ef" stroke-width="1.7"><rect x="4" y="4" width="8" height="8" rx="1.8"/><rect x="16" y="4" width="8" height="8" rx="1.8" stroke="#e04826"/><rect x="4" y="16" width="8" height="8" rx="1.8"/><rect x="16" y="16" width="8" height="8" rx="1.8"/></svg></span>
           <div>
-            <span class="product-hub-badge">GOVERNANCE KERNEL · LOCAL + DARKMATTER</span>
+            <span class="product-hub-badge">METACOGNITIVE KERNEL · LOCAL + DARKMATTER</span>
             <h2 id="productDecapodHeading">Decapod</h2>
           </div>
         </div>
         <p>The local-first, daemonless metacognitive governance kernel for coding agents. Keep project intent, living specs, task custody, isolated Git worktrees, and commit-bound proof directly inside your repository.</p>
         <ul class="product-hub-list">
           <li>Works with Codex, Claude Code, Cursor, Antigravity, and Pi through one CLI and structured RPC.</li>
-          <li>Decapod Local is free forever with zero signup; optional Darkmatter adds shared multi-agent custody for teams.</li>
+          <li>Decapod Local is single-user, multi-agent and free forever with zero signup; hosted Cloud custody via Darkmatter shares the repository database across invited teammates and their agents.</li>
           <li>Includes our thesis, recorded autonomous proof case study, security assurance matrix, and research essays.</li>
         </ul>
         <div class="product-hub-sublinks" aria-label="Decapod sections">
@@ -195,7 +199,7 @@
   <div class="wrap">
     <div class="footer-monument">
       <div class="footer-brand-col">
-        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-obsidian" alt="Decapod Labs" width="420" height="140"></a>
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
         <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
       </div>
       <div class="footer-col">

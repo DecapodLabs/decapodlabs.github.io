@@ -25,12 +25,12 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261214-obsidian">
+<link rel="stylesheet" href="styles.css?v=20261214-metacog">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
 </script>
-<script src="main.js?v=20261214-obsidian" defer></script>
+<script src="main.js?v=20261214-metacog" defer></script>
 <title>Decapod: Metacognition &amp; Governance Kernel for AI Coding Agents | Decapod Labs</title>
 <script type="application/ld+json">
 {
@@ -151,7 +151,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
-    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-obsidian" alt="Decapod Labs" width="420" height="140"></a>
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
@@ -182,17 +182,21 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 <main id="main">
 <section class="hero-stage" aria-labelledby="heroHeading">
   <div class="wrap hero-inner">
-    <h1 id="heroHeading" class="hero-display">Metacognition for<br><span class="hero-accent">coding agents.</span></h1>
+    <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>DECAPOD LABS · AGENTIC METACOGNITION</p>
+    <h1 id="heroHeading" class="hero-display"><span class="hero-accent">Metacognition</span><br>for coding agents.</h1>
 
     <div class="hero-split">
       <div class="hero-copy-col">
-        <p class="hero-body">Decapod is the local-first governance kernel your coding agents call to understand what the project intends, examine their assumptions, and verify their work. Give your agents an outcome. They discover what the work requires, coordinate changes, and deliver within your project’s authority. Keep your attention on architecture, creative exploration, and what to build next.</p>
+        <p class="hero-body">Decapod is the local-first metacognitive governance kernel your coding agents call to understand what the project intends, examine their assumptions, and verify their work. Give your agents an outcome. They orient before acting, coordinate across isolated worktrees, and deliver within your project’s authority. Keep your attention on architecture, creative exploration, and what to build next.</p>
 
-        <ol class="hero-trace" aria-label="Metacognitive governance loop">
+        <div class="hero-trace-wrap">
+          <span class="hero-trace-label">CLOSED-LOOP METACOGNITION</span>
+          <ol class="hero-trace" aria-label="Metacognitive governance loop">
           <li><span>01</span> Orient &amp; reflect</li>
           <li><span>02</span> Isolate &amp; coordinate</li>
           <li><span>03</span> Prove &amp; deliver</li>
-        </ol>
+          </ol>
+        </div>
 
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
@@ -210,6 +214,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
             <button type="button" class="install-method is-active" id="installBinstall" aria-pressed="true">Cargo binstall</button>
             <button type="button" class="install-method" id="installCargo" aria-pressed="false">Cargo source</button>
             <button type="button" class="install-method" id="installNix" aria-pressed="false">Nix + Cachix</button>
+            <button type="button" class="install-method" id="installBrew" aria-pressed="false">Darkmatter Brew</button>
           </div>
         </div>
         <div class="shell install-shell">
@@ -219,7 +224,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         </div>
         <div class="hero-console-foot">
           <p class="hero-install-promise" id="copyStatus" aria-live="polite">One initialization per project. No daemon, no signup.</p>
-          <p class="hero-install-finish">Now just <strong>tell your agent what you want.</strong></p>
+          <p class="hero-install-finish">Or install Darkmatter locally via Homebrew and tell Amnion to <code>initialize decapod</code>. Now just <strong>tell your agent what you want.</strong></p>
         </div>
       </div>
     </div>
@@ -290,7 +295,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <div class="wrap">
     <div class="flow-grid">
       <div class="flow-copy">
-        <p class="eyebrow">OPERATING MODEL</p>
+        <p class="eyebrow">OPERATIONALIZED METACOGNITION · OPERATING MODEL</p>
         <h2 id="flowHeading">Delegate the work.<br><span>Retain the judgment.</span></h2>
         <p>Each layer keeps a distinct job. You set the outcome and reserved decisions. Your preferred coding agent reasons and edits in its own runtime. The repository owns specs, decisions, and Git history, CI verifies applicable checks, and Decapod adjudicates supported governed transitions and commit-bound proof.</p>
         <p>Ownership and handoff records let agents work in parallel inside isolated Git worktrees and reconcile what changes as their work comes together. They investigate failures, repair the work, verify the current candidate, and escalate when a decision requires your authority or judgment.</p>
@@ -316,7 +321,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <li class="flow-layer is-kernel">
           <span class="flow-layer-num">03</span>
           <div>
-            <b>Decapod kernel</b>
+            <b>Decapod metacognitive kernel</b>
             <span class="flow-layer-sub">Intent · Custody · Trajectory · Proof</span>
           </div>
         </li>
@@ -381,7 +386,8 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <h3>Agent coordination, not a human issue tracker</h3>
         <ul>
           <li><strong>Live engineering custody:</strong> Decapod TODO and custody records coordinate active agents after work is dispatched, covering ownership, leases, collision avoidance, handoffs, and commit-bound proof custody.</li>
-          <li><strong>External orchestration stays optional:</strong> Decapod is not a human task tracker, issue board, or job scheduler. Keep Jira, Linear, GitHub Issues, or custom dispatchers if you use them; Decapod governs the work once it reaches the repository.</li>
+          <li><strong>Local is single-user, multi-agent:</strong> Install Darkmatter via Homebrew (<code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>) and tell Amnion to <code>initialize decapod</code>, or run <code>decapod init</code> directly. Both Darkmatter and Decapod run locally for one engineer running many parallel agents in isolated worktrees.</li>
+          <li><strong>Hosted shared repository database for teams:</strong> The <a href="https://decapodlabs.ai/darkmatter/">Darkmatter web app</a> connects to a repository’s hosted Decapod database when a team enables Cloud custody, so invited contributors and their agents target the same governed repository record. External issue trackers remain optional.</li>
         </ul>
       </article>
 
@@ -441,8 +447,8 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <div class="wrap">
     <div class="capabilities-heading">
       <div>
-        <p class="eyebrow">FEATURES · CLOSED-LOOP METACOGNITION</p>
-        <h2 id="capabilitiesHeading">Make your agents<br><span>think before they ship.</span></h2>
+        <p class="eyebrow">CLOSED-LOOP METACOGNITION · 14 CAPABILITIES</p>
+        <h2 id="capabilitiesHeading"><span>Metacognition</span> before<br>every commit.</h2>
       </div>
       <p>Fourteen repo-native capabilities your coding agents call via CLI or RPC to orient, reflect, coordinate, and verify.</p>
     </div>
@@ -469,7 +475,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <p>Keep the original request and the agent’s interpretation in reviewable, versioned specifications right beside the source.</p>
         <span class="capability-link">Intent &amp; decisions <span aria-hidden="true">→</span></span>
       </a>
-      <a class="capability-cell" href="https://decapodlabs.ai/decapod/concepts/convergence.html">
+      <a class="capability-cell is-metacognition" href="https://decapodlabs.ai/decapod/concepts/convergence.html">
         <span class="capability-index">04 / METACOGNITION</span>
         <h3>Bounded reflection &amp; metacognition.</h3>
         <p>Orient intent, resolve context capsules, and challenge assumptions at decision boundaries before mutating files or escalating to humans.</p>
@@ -609,7 +615,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <div class="wrap">
     <div class="footer-monument">
       <div class="footer-brand-col">
-        <a href="#top" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-obsidian" alt="Decapod Labs" width="420" height="140"></a>
+        <a href="#top" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
         <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
       </div>
       <div class="footer-col">

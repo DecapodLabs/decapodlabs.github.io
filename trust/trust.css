@@ -1,5 +1,5 @@
 /*!
- * Decapod Labs - Behavioral Privacy & Trust Contract Stylesheet (20261214-obsidian)
+ * Decapod Labs: Behavioral Privacy & Trust Contract Stylesheet (20261214-metacog)
  */
 
 .trust-page {
@@ -11,23 +11,26 @@
 .trust-page .nav-links a:focus-visible,
 .trust-page a:focus-visible,
 .trust-page summary:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--orange-bright);
   outline-offset: 3px;
 }
 
+/* Commanding Obsidian Trust Cover */
 .trust-hero {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 64% 60% at 86% 12%, rgba(224, 72, 38, 0.055), transparent 70%),
-    radial-gradient(rgba(17, 19, 23, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 28px 28px;
-  padding: clamp(52px, 6.5vw, 88px) 0 clamp(44px, 5vw, 64px);
-  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse 64% 52% at 20% 0%, rgba(229, 72, 38, 0.13), transparent 72%),
+    linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    var(--obsidian);
+  background-size: 100% 100%, 76px 76px, 76px 76px, 100% 100%;
+  color: var(--obsidian-ink);
+  padding: clamp(56px, 7.5vw, 96px) 0 clamp(48px, 6vw, 76px);
+  border-bottom: 1px solid var(--obsidian-border);
 }
 
 .trust-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.48fr) minmax(280px, 0.82fr);
+  grid-template-columns: minmax(0, 1.42fr) minmax(300px, 0.88fr);
   gap: clamp(28px, 4.5vw, 64px);
   align-items: start;
 }
@@ -41,32 +44,37 @@
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.45;
-  font-weight: 650;
-  letter-spacing: 0.11em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   color: var(--accent-ink);
   text-transform: uppercase;
 }
 
+.trust-hero .trust-eyebrow {
+  color: var(--orange-bright);
+}
+
 .trust-hero h1 {
   font-family: var(--font-sans);
-  font-size: clamp(36px, 5vw, 64px);
-  letter-spacing: -0.048em;
-  line-height: 1.02;
-  font-weight: 760;
-  margin: 0 0 18px;
+  font-size: clamp(38px, 5.4vw, 68px);
+  letter-spacing: -0.05em;
+  line-height: 1.0;
+  font-weight: 720;
+  margin: 0 0 20px;
+  color: #f7f6f2;
   text-wrap: balance;
 }
 
 .trust-hero h1 span {
-  color: var(--accent-ink);
+  color: var(--orange-bright);
 }
 
 .trust-intro {
-  max-width: 62ch;
-  font-size: 17px;
-  line-height: 1.64;
-  color: var(--ink-secondary);
-  margin: 0 0 26px;
+  max-width: 60ch;
+  font-size: 16.5px;
+  line-height: 1.66;
+  color: var(--obsidian-secondary);
+  margin: 0 0 28px;
 }
 
 .trust-qa-nav {
@@ -80,47 +88,46 @@
   align-items: center;
   min-height: 36px;
   padding: 6px 13px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--obsidian-border-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--obsidian-ink);
+  font-size: 12.5px;
+  font-weight: 560;
   text-decoration: none;
   transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
 .trust-qa-nav a:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #ffffff;
 }
 
 .trust-meta-card {
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--obsidian-border-strong);
+  background: var(--obsidian-surface);
+  border-radius: var(--radius-md);
   padding: 24px 26px;
-  box-shadow: var(--shadow-sm);
   position: relative;
+  overflow: hidden;
 }
 
 .trust-meta-card::before {
   content: "";
   position: absolute;
-  inset: -1px -1px auto -1px;
-  height: 3px;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: var(--ink);
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--orange-bright);
 }
 
 .trust-meta-card h2 {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 10.5px;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   margin: 0 0 16px;
-  color: var(--ink-muted);
+  color: var(--obsidian-muted);
 }
 
 .trust-meta-list {
@@ -132,11 +139,17 @@
   gap: 12px;
   font-size: 14px;
   line-height: 1.48;
+  color: var(--obsidian-ink);
+}
+
+.trust-meta-list code {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
 
 .trust-meta-list li {
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--obsidian-border);
 }
 
 .trust-meta-list li:last-child {
@@ -147,29 +160,34 @@
 .trust-meta-list li strong {
   display: block;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-muted);
+  letter-spacing: 0.09em;
+  color: var(--obsidian-muted);
   margin-bottom: 3px;
 }
 
 .trust-change-promise {
   margin: 16px 0 0;
   padding-top: 14px;
-  border-top: 1px solid var(--border-strong);
-  font-size: 13.5px;
-  line-height: 1.56;
-  color: var(--ink-secondary);
+  border-top: 1px solid var(--obsidian-border-strong);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--obsidian-secondary);
 }
 
+.trust-change-promise strong {
+  color: #ffffff;
+}
+
+/* Content Sections */
 .trust-section {
-  padding: clamp(52px, 6.5vw, 84px) 0;
-  scroll-margin-top: 96px;
+  padding: clamp(56px, 7vw, 92px) 0;
+  scroll-margin-top: 84px;
 }
 
 .trust-section-alt {
-  background: var(--milk);
+  background: var(--surface);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
@@ -183,21 +201,21 @@
 
 .trust-section-heading {
   max-width: 72ch;
-  margin: 0 0 32px;
+  margin: 0 0 34px;
 }
 
 .trust-section-heading h2 {
   font-family: var(--font-sans);
-  font-size: clamp(28px, 3.6vw, 44px);
-  font-weight: 740;
-  letter-spacing: -0.042em;
-  line-height: 1.07;
+  font-size: clamp(28px, 3.8vw, 46px);
+  font-weight: 720;
+  letter-spacing: -0.044em;
+  line-height: 1.05;
   margin: 0 0 14px;
 }
 
 .trust-section-heading p {
-  font-size: 16px;
-  line-height: 1.64;
+  font-size: 15.5px;
+  line-height: 1.66;
   color: var(--ink-secondary);
   margin: 0 0 12px;
 }
@@ -207,53 +225,64 @@
 }
 
 .trust-section-dark .trust-section-heading p {
-  color: var(--obsidian-muted);
+  color: var(--obsidian-secondary);
 }
 
 .trust-section-dark .trust-eyebrow {
-  color: #f3886d;
+  color: var(--orange-bright);
 }
 
 .trust-section-dark code {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f4f3ef;
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
 }
 
+/* Seamless Swiss Hairline Matrices (Zero Box Soup) */
 .trust-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .trust-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.trust-section-dark .trust-grid-2,
+.trust-section-dark .trust-grid-3 {
+  background: var(--obsidian-border);
+  border-color: var(--obsidian-border);
 }
 
 .trust-card {
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  padding: 26px 28px;
+  padding: clamp(24px, 3vw, 32px);
   min-width: 0;
-  box-shadow: var(--shadow-xs);
 }
 
 .trust-section-dark .trust-card {
   background: var(--obsidian-surface);
-  border-color: var(--obsidian-border-strong);
   color: var(--obsidian-ink);
 }
 
 .trust-card-tag {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 650;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: var(--radius-xs);
   background: var(--milk);
   border: 1px solid var(--border);
@@ -262,35 +291,47 @@
 }
 
 .trust-section-dark .trust-card-tag {
-  background: rgba(224, 72, 38, 0.14);
-  border-color: rgba(224, 72, 38, 0.32);
-  color: #f3886d;
+  background: rgba(229, 72, 38, 0.14);
+  border-color: rgba(229, 72, 38, 0.34);
+  color: #ff947c;
 }
 
 .trust-card h3 {
   font-family: var(--font-sans);
-  font-size: 21px;
-  font-weight: 720;
-  letter-spacing: -0.028em;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.026em;
   margin: 0 0 10px;
 }
 
 .trust-card p,
 .trust-card li {
   font-size: 14.5px;
-  line-height: 1.62;
+  line-height: 1.64;
   color: var(--ink-secondary);
 }
 
 .trust-card a {
-  color: var(--accent-ink);
+  color: var(--ink);
+  font-weight: 560;
   text-decoration: underline;
+  text-decoration-color: var(--border-strong);
   text-underline-offset: 3px;
+}
+
+.trust-card a:hover {
+  color: var(--accent-ink);
+  text-decoration-color: var(--accent-ink);
 }
 
 .trust-section-dark .trust-card p,
 .trust-section-dark .trust-card li {
-  color: var(--obsidian-muted);
+  color: var(--obsidian-secondary);
+}
+
+.trust-section-dark .trust-card a {
+  color: #ffffff;
+  text-decoration-color: var(--obsidian-border-strong);
 }
 
 .trust-card ul {
@@ -305,26 +346,25 @@
 .trust-limitations {
   margin-top: 22px;
   padding: 16px 20px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--orange);
-  background: var(--surface);
-  font-size: 14.5px;
-  line-height: 1.6;
+  border-radius: var(--radius-sm);
+  border-left: 2px solid var(--orange);
+  background: var(--milk);
+  font-size: 14px;
+  line-height: 1.62;
   color: var(--ink-secondary);
 }
 
 .trust-details {
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--surface);
-  padding: 18px 22px;
+  padding: 16px 22px;
 }
 
 .trust-details summary {
   cursor: pointer;
-  font-weight: 680;
-  font-size: 15px;
+  font-weight: 640;
+  font-size: 14.5px;
   color: var(--ink);
 }
 
@@ -333,7 +373,7 @@
 }
 
 .trust-details-dark {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--obsidian-surface);
   border-color: var(--obsidian-border-strong);
 }
 
@@ -351,26 +391,26 @@
 .trust-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 13.5px;
   text-align: left;
 }
 
 .trust-table th,
 .trust-table td {
-  padding: 14px 16px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
-  line-height: 1.55;
+  line-height: 1.56;
   overflow-wrap: anywhere;
 }
 
 .trust-table th {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: var(--milk);
+  background: var(--bg);
   color: var(--ink-muted);
 }
 
@@ -381,14 +421,16 @@
 .trust-invariants {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .trust-invariant {
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 22px 24px;
+  padding: 24px 26px;
   min-width: 0;
 }
 
@@ -405,7 +447,7 @@
 .trust-invariant h3 {
   font-family: var(--font-sans);
   font-size: 18px;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.024em;
   margin: 0 0 8px;
 }
@@ -413,7 +455,7 @@
 .trust-invariant p {
   margin: 0;
   font-size: 14px;
-  line-height: 1.58;
+  line-height: 1.6;
   color: var(--ink-secondary);
 }
 
@@ -422,16 +464,18 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 12px;
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .trust-changelog li {
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
   padding: 16px 20px;
   font-size: 14px;
-  line-height: 1.58;
+  line-height: 1.6;
   color: var(--ink-secondary);
 }
 
@@ -460,7 +504,7 @@
     padding: 20px;
   }
   .trust-qa-nav a {
-    font-size: 12.5px;
+    font-size: 12px;
     padding: 6px 11px;
   }
 }

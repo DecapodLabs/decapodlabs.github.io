@@ -1,5 +1,5 @@
 /*!
- * Decapod Labs - Literary Essay & Monograph Stylesheet (20261214-obsidian)
+ * Decapod Labs: Literary Essay & Monograph Stylesheet (20261214-metacog)
  * Shared by /trwa.html, /teea.html, /tbop.html, and /tecr.html.
  */
 
@@ -12,31 +12,67 @@ body.tecr-page {
   background: var(--bg);
 }
 
-.letter-inner {
-  width: min(740px, calc(100% - 48px));
+/* Dramatic Obsidian Editorial Masthead */
+.letter-masthead {
+  position: relative;
+  background:
+    radial-gradient(ellipse 62% 52% at 20% 0%, rgba(229, 72, 38, 0.14), transparent 72%),
+    linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    var(--obsidian);
+  background-size: 100% 100%, 76px 76px, 76px 76px, 100% 100%;
+  color: var(--obsidian-ink);
+  padding: clamp(44px, 6.5vw, 76px) 0 clamp(44px, 6vw, 68px);
+  border-bottom: 1px solid var(--obsidian-border);
+}
+
+.letter-masthead-inner {
+  width: min(760px, calc(100% - 48px));
   margin-inline: auto;
-  padding: clamp(44px, 6vh, 76px) 0 clamp(64px, 8vh, 96px);
+}
+
+.letter-masthead .writing-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--obsidian-border-strong);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--obsidian-secondary);
+  text-decoration: none;
+  margin-bottom: 28px;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.letter-masthead .writing-back-link:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
 }
 
 .letter-kicker {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.11em;
+  font-weight: 600;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--accent-ink);
-  margin: 0 0 14px;
+  color: var(--orange-bright);
+  margin: 0 0 16px;
 }
 
 .letter-header h1 {
   max-width: 18ch;
   font-family: var(--font-serif);
-  font-size: clamp(38px, 5.2vw, 62px);
+  font-size: clamp(40px, 5.6vw, 66px);
   font-weight: 700;
-  letter-spacing: -0.036em;
-  line-height: 1.07;
-  margin: 0 0 16px;
-  color: var(--ink);
+  letter-spacing: -0.032em;
+  line-height: 1.05;
+  margin: 0 0 24px;
+  color: #f7f6f2;
   text-wrap: balance;
 }
 
@@ -46,26 +82,39 @@ body.tecr-page {
   align-items: center;
   gap: 8px 14px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--ink-muted);
-  margin: 0 0 38px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--border-strong);
+  letter-spacing: 0.03em;
+  color: var(--obsidian-muted);
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--obsidian-border);
+}
+
+/* Gallery Paper Reading Column */
+.letter-inner {
+  width: min(760px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: clamp(52px, 7vh, 84px) 0 clamp(68px, 9vh, 108px);
 }
 
 .letter-body {
   font-family: var(--font-serif);
-  font-size: clamp(19px, 1.45vw, 21px);
-  line-height: 1.78;
+  font-size: clamp(19.5px, 1.5vw, 21.5px);
+  line-height: 1.82;
   letter-spacing: -0.004em;
-  color: var(--ink);
-  max-width: 62ch;
+  color: #14171c;
+  max-width: 60ch;
 }
 
 .letter-body p {
-  margin: 0 0 26px;
+  margin: 0 0 28px;
+}
+
+.letter-body p:first-child {
+  font-size: clamp(20.5px, 1.62vw, 23px);
+  line-height: 1.72;
+  color: var(--ink);
 }
 
 .letter-body p:last-child {
@@ -78,13 +127,23 @@ body.tecr-page {
 }
 
 .letter-closing {
-  margin-top: 40px;
-  padding-top: 26px;
-  border-top: 1px solid var(--border);
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-strong);
+  position: relative;
+}
+
+.letter-closing::before {
+  content: "";
+  position: absolute;
+  inset: -1px auto auto 0;
+  width: 48px;
+  height: 2px;
+  background: var(--orange);
 }
 
 .letter-signoff {
-  font: 400 18.5px/1.65 var(--font-serif);
+  font: 400 18.5px/1.68 var(--font-serif);
   color: var(--ink-secondary);
   margin: 0;
 }
@@ -93,31 +152,33 @@ body.tecr-page {
   display: block;
 }
 
+/* Obsidian Continue Reading Monograph Card */
 .letter-next {
-  margin-top: 48px;
-  padding: 26px 28px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-xs);
+  margin-top: 56px;
+  padding: clamp(26px, 3.6vw, 36px);
+  border-radius: var(--radius-md);
+  background: var(--obsidian);
+  border: 1px solid var(--obsidian-border-strong);
+  color: var(--obsidian-ink);
+  box-shadow: var(--shadow-dark);
 }
 
 .letter-next-kicker {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent-ink);
+  color: var(--orange-bright);
   margin: 0 0 8px;
 }
 
-.letter-next p {
-  margin: 0 0 18px;
+.letter-next > p:not(.letter-next-kicker) {
+  margin: 0 0 20px;
   font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: 550;
-  color: var(--ink-secondary);
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--obsidian-secondary);
 }
 
 .letter-next-actions {
@@ -126,70 +187,100 @@ body.tecr-page {
   gap: 10px;
 }
 
+.letter-next .btn-dark {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #ffffff;
+}
+
+.letter-next .btn-dark:hover {
+  background: var(--orange2);
+  border-color: var(--orange2);
+}
+
+.letter-next .btn-outline {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--obsidian-border-strong);
+  color: var(--obsidian-ink);
+}
+
+.letter-next .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.30);
+}
+
 .letter-essay-nav {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
+  margin-top: 26px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 1px;
+  background: var(--obsidian-border);
+  border: 1px solid var(--obsidian-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
 }
 
 .letter-essay-link {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  border: 1px solid var(--border);
+  gap: 5px;
+  padding: 16px 18px;
+  background: var(--obsidian-surface);
   text-decoration: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: background 0.14s ease;
 }
 
 .letter-essay-link:hover {
-  border-color: var(--ink);
-  background: var(--milk);
+  background: #171b24;
 }
 
 .letter-essay-link span {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--obsidian-muted);
 }
 
 .letter-essay-link strong {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.28;
 }
 
 @media (max-width: 650px) {
+  .letter-masthead-inner,
   .letter-inner {
     width: calc(100% - 32px);
-    padding: 30px 0 48px;
+  }
+
+  .letter-masthead {
+    padding: 34px 0 36px;
+  }
+
+  .letter-inner {
+    padding: 36px 0 56px;
   }
 
   .letter-header h1 {
     font-size: clamp(32px, 9.2vw, 46px);
-    line-height: 1.1;
-  }
-
-  .letter-date {
-    margin-bottom: 26px;
+    line-height: 1.08;
   }
 
   .letter-body {
     font-size: 18.5px;
-    line-height: 1.72;
+    line-height: 1.74;
+  }
+
+  .letter-body p:first-child {
+    font-size: 19.5px;
   }
 
   .letter-body p {
-    margin-bottom: 21px;
+    margin-bottom: 22px;
   }
 
   .letter-essay-nav {
@@ -204,14 +295,20 @@ body.tecr-page {
   .writing-back-link {
     display: none;
   }
+  .letter-masthead {
+    background: #ffffff;
+    color: #000000;
+    padding: 0 0 18pt;
+  }
+  .letter-header h1 {
+    color: #000000;
+    font-size: 30pt;
+  }
   .letter-inner {
-    padding: 0;
+    padding: 18pt 0 0;
   }
   .letter-body {
     font-size: 12pt;
     line-height: 1.5;
-  }
-  .letter-header h1 {
-    font-size: 32pt;
   }
 }

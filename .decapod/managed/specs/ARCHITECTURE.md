@@ -1,5 +1,12 @@
 # Architecture
 
+## Unified Obsidian Masthead & Metacognition Sub-Site Architecture (`20261214-metacog`)
+
+All nine website-owned canonical HTML pages and stylesheets (`?v=20261214-metacog`) now share one unified Obsidian-cover-to-Gallery-Paper architectural pattern without adding runtime dependencies, external scripts, or touching any of the 64 `cloud-app-manifest.json` compiled portal files:
+- **Homepage & CLI Switcher (`index.html`, `main.js`, `styles.css`):** `.hero-stage` introduces `.hero-kicker`, vermilion `Metacognition` display typography, `.hero-trace-wrap` (`CLOSED-LOOP METACOGNITION`), and a fourth `installBrew` (`Darkmatter Brew`) option in `main.js` (`installMeta.brew`) copying `brew install decapodlabs/tap/darkmatter && darkmatter` alongside `Cargo binstall`, `Cargo source`, and `Nix + Cachix`. `#architecture` distinguishes single-user multi-agent local runs (Homebrew Darkmatter + Amnion `initialize decapod` or standalone `decapod init`) from multi-user shared repository databases accessed through the Darkmatter web app, with zero `"Jira"` or internal infrastructure names disclosed.
+- **Decapod Monograph (`decapod.html`, `styles.css`):** Opens with `.nav-obsidian` and `.decapod-cover` (`Externalized metacognition. Verify the work.` + 4-chapter `.decapod-chapter-index`) above a full-bleed sticky `.decapod-jump-nav` rail. All four chapters (`#thesis`, `#proof`, `#evolving-context`, `#research`) render via seamless `1px` hairline matrices, horizontal-rule tables, obsidian `.launch-proof` and `.research-paper-panel` stages, and a collapsed-by-default `.decapod-disclosure` for historical PR #2 probes while preserving every `#187`, `#132`, and `check-launch.ts` DOM ID and verification string verbatim.
+- **Products, Trust & Founder Essays (`products.html`, `trust/index.html`, `trust/trust.css`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`, `tecr.css`):** All four founder essays pair `.nav-obsidian` and `.letter-masthead` (`#07080a` architectural grid) with gallery-paper serif typography (`.letter-body` preserved verbatim) and an obsidian `.letter-next` reading module. `trust/index.html` and `products.html` adopt matching obsidian covers and hairline matrices while preserving every Trust Contract `1.0.2` disclosure and `products.html`'s Darkmatter / Decapod / Clack triptych.
+
 ## Obsidian & Gallery Paper Architectural Design System (`20261214-obsidian`)
 
 All nine website-owned canonical HTML documents (`index.html`, `products.html`, `decapod.html`, `clack/index.html`, `trust/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`) and stylesheets (`styles.css`, `tecr.css`, `trust/trust.css`, `clack/clack.css`) share a unified `?v=20261214-obsidian` static design system built on self-hosted `Geist` and `Geist Mono`, cinema-obsidian (`#07080a`) stages, Swiss gallery paper (`#fafaf8` / `#ffffff`) reading surfaces, hairline matrix grids, and a static five-column architectural footer (retiring `site-footer-pinned`):
@@ -248,7 +255,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d5e4515e367e8534843da8c56c9d1b7e6dcca68ff660740daf4906778733ae7c`
+- Repository signal fingerprint: `1296d8f3649743779a7afbb53a3ceddb12d004ff929d2e05d2eb69d58fd7b9ee`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
