@@ -95,6 +95,21 @@
       "id": "chk_phase1_digest",
       "summary": "Reconcile reviewed_sources_digest for phase-1 public pricing scrub verifier transition",
       "input_digest": "sha256:8e6d8a93fd9b29361433064bdf3db1a154b104c7d3a766d482335ef475674150"
+    },
+    {
+      "id": "chk_manifest_sync",
+      "summary": "Commit refreshed .decapod/managed/.manifest.json after config_input_hash update",
+      "input_digest": "sha256:0defd99e9b0a360aa97db657ded363e4ade22554d1b393e4b2305ff959678502"
+    },
+    {
+      "id": "chk_phase1_final",
+      "summary": "Bind canonical spec reviews and refreshed manifest for phase-1 pricing scrub",
+      "input_digest": "sha256:0defd99e9b0a360aa97db657ded363e4ade22554d1b393e4b2305ff959678502"
+    },
+    {
+      "id": "chk_phase1_bound",
+      "summary": "Bind all 4 canonical spec reviews and refreshed manifest to final phase-1 diff",
+      "input_digest": "sha256:7b5809d1b89e1655c8df62bec6ac3bbed329c813e66d0b0b2206228370ec6e4d"
     }
   ],
   "intents": {
@@ -138,33 +153,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document two-phase verifier transition for public pricing scrub so accepted-base Pass 1 succeeds before follow-up deletion of assets/public-pricing.json",
+          "reason": "Document two-phase verifier transition for public pricing scrub and reviewed_sources_digest reconciliation.",
           "reviewed_code_fingerprint": "49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826",
-          "reviewed_diff_fingerprint": "555045736314a57bf86787309a5ef070a3566b40ea4430dd736b0c56cd7f6b46",
+          "reviewed_diff_fingerprint": "6fe7ea7110fcc11c3dcc7324e19d902b74597012b2c39f3a2afa5df518d06ae5",
           "spec_material_hash": "889f3e7b9bb335f9c501d4af14f25a3351ecc1c5e468f59f1241eb91ae1323bf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed INTERFACES.md: compiled cloud-app-manifest.json routes remain unchanged.",
-          "reviewed_code_fingerprint": "9ba82dbb034d6e3ab5be65e11731eb18c8c8dbe83fcc4f0fc1292bba603ec227",
-          "reviewed_diff_fingerprint": "14b9d0b585b0d850c829182df20b209b39fc6f3829643e019094941bcec61cf4",
+          "reason": "Compiled cloud-app-manifest.json routes remain unchanged after phase-1 pricing scrub.",
+          "reviewed_code_fingerprint": "49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826",
+          "reviewed_diff_fingerprint": "6fe7ea7110fcc11c3dcc7324e19d902b74597012b2c39f3a2afa5df518d06ae5",
           "spec_material_hash": "f312c5604fd2be4f74643ba7c9774ab6a0711accdd06184f17b5506e29a3a650"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md: GitHub Pages publication workflow unchanged.",
-          "reviewed_code_fingerprint": "9ba82dbb034d6e3ab5be65e11731eb18c8c8dbe83fcc4f0fc1292bba603ec227",
-          "reviewed_diff_fingerprint": "14b9d0b585b0d850c829182df20b209b39fc6f3829643e019094941bcec61cf4",
+          "reason": "Static GitHub Pages delivery and proof command execution remain unchanged.",
+          "reviewed_code_fingerprint": "49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826",
+          "reviewed_diff_fingerprint": "6fe7ea7110fcc11c3dcc7324e19d902b74597012b2c39f3a2afa5df518d06ae5",
           "spec_material_hash": "a471a07194f1b1e6c10061ad63e6de10cbf690812423f41e8ba09fff1b51cbad"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md: public pricing disclosure removed and fail-closed check added in scripts/check-site.ts.",
-          "reviewed_code_fingerprint": "9ba82dbb034d6e3ab5be65e11731eb18c8c8dbe83fcc4f0fc1292bba603ec227",
-          "reviewed_diff_fingerprint": "14b9d0b585b0d850c829182df20b209b39fc6f3829643e019094941bcec61cf4",
+          "reason": "Fail-closed marketing pricing-leak check remains enforced; zero credentials or trackers added.",
+          "reviewed_code_fingerprint": "49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826",
+          "reviewed_diff_fingerprint": "6fe7ea7110fcc11c3dcc7324e19d902b74597012b2c39f3a2afa5df518d06ae5",
           "spec_material_hash": "0afa935ab60ba5e1a866ef70b0c73f94651fd04564215c05f4a0fbd310fb3b6e"
         }
       ],
@@ -176,7 +191,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797255562Z"
+      "updated_at": "1797256130Z"
     },
     "trajectory": {
       "active_boundaries": [
