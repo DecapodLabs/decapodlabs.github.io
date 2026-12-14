@@ -65,6 +65,11 @@
       "id": "ckpt-site-reconcile-digest",
       "summary": "Reconcile reviewed_sources_digest after expanding check-site.ts and Deno test inventory",
       "input_digest": "sha256:ddd76dc8f648748ba3fc0f11f613552583db2dbf953b943402cf277a88f5c36c"
+    },
+    {
+      "id": "ckpt-site-reconcile-reviews",
+      "summary": "Rebind canonical spec reviews after source inventory digest reconciliation",
+      "input_digest": "sha256:e44ec191b51628ebfe9ecd1e1da8719a37d0d51a5fe2fa2e4dbff9aa974b93b8"
     }
   ],
   "intents": {
@@ -110,7 +115,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Static GitHub Pages site architecture and upstream portal publication boundary unchanged.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
-          "reviewed_diff_fingerprint": "a35aa589f6c6018ce2998ec6cd4c534887f97510e0b5092fc68365891e5974d7",
+          "reviewed_diff_fingerprint": "a79e461d63eaa4d2c6876503cfd5259fa4138bceb385770ed9ecce167a8e1eb2",
           "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
         },
         {
@@ -118,7 +123,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented DecapodSiteWalkthrough helpers, assets/public-pricing.json contract, and expanded check-site.ts and Deno SEO/edge provenance gates.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
-          "reviewed_diff_fingerprint": "a35aa589f6c6018ce2998ec6cd4c534887f97510e0b5092fc68365891e5974d7",
+          "reviewed_diff_fingerprint": "a79e461d63eaa4d2c6876503cfd5259fa4138bceb385770ed9ecce167a8e1eb2",
           "spec_material_hash": "a7b2294284544ea8c420e7ee993a195d2c725e2b03421ed715b3f2bdd67a23f2"
         },
         {
@@ -126,7 +131,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "GitHub Pages publication workflow and offline check-site proof contract preserved.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
-          "reviewed_diff_fingerprint": "a35aa589f6c6018ce2998ec6cd4c534887f97510e0b5092fc68365891e5974d7",
+          "reviewed_diff_fingerprint": "a79e461d63eaa4d2c6876503cfd5259fa4138bceb385770ed9ecce167a8e1eb2",
           "spec_material_hash": "ed816fb65a0b85ecaceb5d949ae8e6365ef075c223f6c09d299327cccc620c93"
         },
         {
@@ -134,7 +139,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserves zero unsafe DOM sinks, zero third-party analytics, commercial confidentiality gate, and strict edge HTML provenance rules.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
-          "reviewed_diff_fingerprint": "a35aa589f6c6018ce2998ec6cd4c534887f97510e0b5092fc68365891e5974d7",
+          "reviewed_diff_fingerprint": "a79e461d63eaa4d2c6876503cfd5259fa4138bceb385770ed9ecce167a8e1eb2",
           "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
         }
       ],
@@ -146,7 +151,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797209523Z"
+      "updated_at": "1797209622Z"
     },
     "trajectory": {
       "active_boundaries": [
