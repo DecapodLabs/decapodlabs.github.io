@@ -101,10 +101,14 @@ if (!robots.includes('Sitemap: https://decapodlabs.ai/sitemap.xml') || !robots.i
   throw Error('invalid_robots_policy');
 }
 
-// #206 / #207: Validate public pricing and walkthrough evidence JSON files offline.
-const pricing = JSON.parse(await Deno.readTextFile('assets/public-pricing.json'));
-if (pricing.schema !== 'decapod.public-pricing.v1' || pricing.monthly_usd !== 50 || pricing.annual_usd !== 552) {
-  throw Error('invalid_public_pricing_source');
+// Verify public marketing pages do not expose pricing figures or #cloud pricing estimator.
+// Step 1 of the two-phase verifier transition removes the public-pricing.json requirement so
+// the follow-up PR can delete assets/public-pricing.json while passing accepted-base Pass 1.
+for (const doc of ['index.html', 'products.html', 'llms.txt']) {
+  const txt = await Deno.readTextFile(doc);
+  if (/id="cloud"|href="\/?#cloud"|teamPriceEstimator|public-pricing\.json|\$50\/|\$552\/|\$100\/|\$1,104\//.test(txt)) {
+    throw Error(`forbidden_public_pricing_leak:${doc}`);
+  }
 }
 const signalEv = JSON.parse(await Deno.readTextFile('assets/decapod-two-agents-studio-v2-evidence.json'));
 if (signalEv.prove?.red?.commit !== '4b74e39282f05eab17871f33211137a158d3fefb' || signalEv.prove?.green?.commit !== 'cf8a1c575227deb1d4fb721e9695c63045bf66fa') {

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "f14db601b08b2896f64b33bb5d7a9b18d6f631c8",
+    "accepted_commit": "04150e88d335c8dab6ae37349ff358579eaa2eb4",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -46,40 +46,74 @@
     }
   },
   "change": {
-    "id": "change_01M9SS4SYRZVT0A6EC2ZW55REC",
-    "base_commit": "f14db601b08b2896f64b33bb5d7a9b18d6f631c8",
+    "id": "change_01M9TA22H0HXPX66Z4NCP8RFN9",
+    "base_commit": "04150e88d335c8dab6ae37349ff358579eaa2eb4",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-portal-20261213-seo": {
-      "statement": "All 64 files in the 20261213-darkmatter-seo-discovery bundle match cloud-app-manifest.json SHA-256 digests and darkmatter/index.html declares Open Graph and Twitter metadata before its canonical link.",
-      "falsifier": "Any SHA-256 mismatch, missing social meta tag, or failing deno test / check-site.ts / container decapod validate check.",
-      "status": "supported",
+    "claim-site-no-public-pricing": {
+      "statement": "decapodlabs.ai public marketing pages (index.html, products.html, llms.txt) contain zero #cloud pricing section, zero pricing estimator, zero public-pricing.json, and zero public dollar pricing figures, verified fail-closed by scripts/check-site.ts",
+      "falsifier": "Any failure in deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts or decapod validate",
+      "status": "open",
       "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts"
+        "decapod validate --format json"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-portal-20261213-bundle",
-      "summary": "Publish clean 64-file 20261213-darkmatter-seo-discovery portal bundle, provenance assertions, and living spec updates (#201, #141)",
-      "input_digest": "sha256:61dc83d9405dc41e9146b610cde74b9c04c03f38beda10e08bc33530483a9c74"
+      "id": "chk_scrub_public_pricing",
+      "summary": "Remove #cloud pricing section, public-pricing.json, and all public pricing figures from marketing pages",
+      "input_digest": "sha256:1b81c193ba505945d1b9ee63b104c12f7d4a1a28cb46d976bdd4be0aa912b614"
     },
     {
-      "id": "ckpt-portal-20261213-reviews",
-      "summary": "Bind canonical spec reviews for 20261213-darkmatter-seo-discovery bundle",
-      "input_digest": "sha256:4d59f3062a67140066d81a822cf02004b78bd6f5cc032d7cea1d9038c395767d"
+      "id": "chk_gov_scrub_pricing",
+      "summary": "Record claim, trajectory, and living spec reviews for public pricing removal",
+      "input_digest": "sha256:2e2629ae68efd9ee50b09994ff95e4e81487854a5fb365fac7ffd5dde2c660a0"
     },
     {
-      "id": "ckpt-portal-20261213-approved",
-      "summary": "Approve governance plan, record falsifiable claim, and record trajectory checks for 20261213-darkmatter-seo-discovery",
-      "input_digest": "sha256:f63ff53033ebb5f8ab50b9221dc3ffcd51e5160c57ad4b54df1b91dbee974719"
+      "id": "chk_reconcile_sources_digest",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after updating scripts/check-site.ts",
+      "input_digest": "sha256:ffe8d7a3b30cedda5675566910cedaf7f15815384d889d2c68c24232da59dfd9"
+    },
+    {
+      "id": "chk_homepage_atlassian_grade",
+      "summary": "Overhaul index.html and styles.css into focused 6-band product homepage and refresh living specs",
+      "input_digest": "sha256:701675ea60074c2cf4b32f4b2cb1407ce87879b7f0e3ede2b6844664f689679a"
+    },
+    {
+      "id": "chk_homepage_spec_reviews",
+      "summary": "Bind canonical living spec reviews for homepage overhaul",
+      "input_digest": "sha256:c9555fd05cc99eea6b5491e3eab5d67726bb957d26aa15d717232e1149490b77"
+    },
+    {
+      "id": "chk_verifier_phase1",
+      "summary": "Stage phase-1 verifier transition for public pricing scrub so accepted-base Pass 1 passes",
+      "input_digest": "sha256:84e5bbcf0714cf1e94febc27cf149f269bb1385633436513742827897bd5e1db"
+    },
+    {
+      "id": "chk_phase1_digest",
+      "summary": "Reconcile reviewed_sources_digest for phase-1 public pricing scrub verifier transition",
+      "input_digest": "sha256:8e6d8a93fd9b29361433064bdf3db1a154b104c7d3a766d482335ef475674150"
+    },
+    {
+      "id": "chk_manifest_sync",
+      "summary": "Commit refreshed .decapod/managed/.manifest.json after config_input_hash update",
+      "input_digest": "sha256:0defd99e9b0a360aa97db657ded363e4ade22554d1b393e4b2305ff959678502"
+    },
+    {
+      "id": "chk_phase1_final",
+      "summary": "Bind canonical spec reviews and refreshed manifest for phase-1 pricing scrub",
+      "input_digest": "sha256:0defd99e9b0a360aa97db657ded363e4ade22554d1b393e4b2305ff959678502"
+    },
+    {
+      "id": "chk_phase1_bound",
+      "summary": "Bind all 4 canonical spec reviews and refreshed manifest to final phase-1 diff",
+      "input_digest": "sha256:7b5809d1b89e1655c8df62bec6ac3bbed329c813e66d0b0b2206228370ec6e4d"
     }
   ],
   "intents": {
-    "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC": {
+    "intent:change_01M9TA22H0HXPX66Z4NCP8RFN9": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -89,14 +123,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
+      "id": "intent:change_01M9TA22H0HXPX66Z4NCP8RFN9",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Export 20261213-darkmatter-seo-discovery portal bundle for #201 and #141",
-      "refined_intent": "Export 20261213-darkmatter-seo-discovery portal bundle for #201 and #141",
+      "raw_intent": "Remove #cloud pricing section, public pricing figures, and estimator from decapodlabs.ai",
+      "refined_intent": "Remove #cloud pricing section, public pricing figures, and estimator from decapodlabs.ai",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -109,7 +143,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Export 20261213-darkmatter-seo-discovery portal bundle for #201 and #141",
+      "intent": "Scrub #cloud section, teamPriceEstimator, JSON-LD paid seat offers, public-pricing.json, and all public pricing figures from index.html, products.html, and llms.txt, and enforce fail-closed absence in scripts/check-site.ts.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -119,58 +153,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented verbatim 64-file 20261213-darkmatter-seo-discovery static portal bundle distribution.",
-          "reviewed_code_fingerprint": "a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e",
-          "reviewed_diff_fingerprint": "0819e1f0a849b9ab03db580896bd50c4dad7fada630d5b0a94b722cab013b578",
-          "spec_material_hash": "09424f69a5672a2cd543f5c5e75bd7b61dbcdca7fe65562769d20b1129eea6dc"
+          "reason": "Document two-phase verifier transition for public pricing scrub and reviewed_sources_digest reconciliation.",
+          "reviewed_code_fingerprint": "49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826",
+          "reviewed_diff_fingerprint": "6fe7ea7110fcc11c3dcc7324e19d902b74597012b2c39f3a2afa5df518d06ae5",
+          "spec_material_hash": "889f3e7b9bb335f9c501d4af14f25a3351ecc1c5e468f59f1241eb91ae1323bf"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented 20261213-darkmatter-seo-discovery darkmatter/index.html OG/Twitter metadata and manifest contract.",
-          "reviewed_code_fingerprint": "a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e",
-          "reviewed_diff_fingerprint": "0819e1f0a849b9ab03db580896bd50c4dad7fada630d5b0a94b722cab013b578",
+          "reason": "Compiled cloud-app-manifest.json routes remain unchanged after phase-1 pricing scrub.",
+          "reviewed_code_fingerprint": "49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826",
+          "reviewed_diff_fingerprint": "6fe7ea7110fcc11c3dcc7324e19d902b74597012b2c39f3a2afa5df518d06ae5",
           "spec_material_hash": "f312c5604fd2be4f74643ba7c9774ab6a0711accdd06184f17b5506e29a3a650"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented 20261213-darkmatter-seo-discovery release verification and post-deploy edge provenance checks.",
-          "reviewed_code_fingerprint": "a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e",
-          "reviewed_diff_fingerprint": "0819e1f0a849b9ab03db580896bd50c4dad7fada630d5b0a94b722cab013b578",
+          "reason": "Static GitHub Pages delivery and proof command execution remain unchanged.",
+          "reviewed_code_fingerprint": "49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826",
+          "reviewed_diff_fingerprint": "6fe7ea7110fcc11c3dcc7324e19d902b74597012b2c39f3a2afa5df518d06ae5",
           "spec_material_hash": "a471a07194f1b1e6c10061ad63e6de10cbf690812423f41e8ba09fff1b51cbad"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented immutable 64-file bundle provenance and pre-canonical social metadata ordering for #141.",
-          "reviewed_code_fingerprint": "a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e",
-          "reviewed_diff_fingerprint": "0819e1f0a849b9ab03db580896bd50c4dad7fada630d5b0a94b722cab013b578",
+          "reason": "Fail-closed marketing pricing-leak check remains enforced; zero credentials or trackers added.",
+          "reviewed_code_fingerprint": "49e511fe62cbd02c16e58d044c146729ae978d4cb8675d75673a8faffbd7c826",
+          "reviewed_diff_fingerprint": "6fe7ea7110fcc11c3dcc7324e19d902b74597012b2c39f3a2afa5df518d06ae5",
           "spec_material_hash": "0afa935ab60ba5e1a866ef70b0c73f94651fd04564215c05f4a0fbd310fb3b6e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Export 20261213-darkmatter-seo-discovery portal bundle for #201 and #141",
+      "title": "Remove #cloud pricing section, estimator, and public pricing figures from decapodlabs.ai",
       "todo_ids": [
-        "code_01m9ss3d37xvbzcs"
+        "cicd_01m9ta100sjafcjg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797235502Z"
+      "updated_at": "1797256130Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5cf078736079083523939dc8ae9f248ac401f5ce4f0eafbf2a3f16ce2e568533",
+      "artifact_hash": "sha256:35149e234350dbf229e50fb72da8c53636e60df1c6ac22e9481210f105859aca",
       "checks": [
         {
-          "name": "check_site",
-          "status": "passed"
-        },
-        {
-          "name": "deno_test",
+          "name": "static_source",
           "status": "passed"
         }
       ],
@@ -179,20 +209,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
+            "intent_id": "intent:change_01M9TA22H0HXPX66Z4NCP8RFN9",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
+            "intent_id": "intent:change_01M9TA22H0HXPX66Z4NCP8RFN9",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9SS4T30HW8YT8EYGQNM7DPC",
+            "detail": "trajectory:branch_01M9TA22RN907497F4X5JGKMYE",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
+            "intent_id": "intent:change_01M9TA22H0HXPX66Z4NCP8RFN9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -201,25 +231,23 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9SS4T30HW8YT8EYGQNM7DPC": {
+          "branch_01M9TA22RN907497F4X5JGKMYE": {
             "evidence_only": true,
-            "id": "branch_01M9SS4T30HW8YT8EYGQNM7DPC",
-            "intent_id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
+            "id": "branch_01M9TA22RN907497F4X5JGKMYE",
+            "intent_id": "intent:change_01M9TA22H0HXPX66Z4NCP8RFN9",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "tests/publication_provenance_test.ts",
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "tests/publication_provenance_test.ts"
+                  "index.html",
+                  "products.html",
+                  "llms.txt",
+                  "scripts/check-site.ts",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
                 ],
                 "proof_refs": [
-                  "deno_test",
-                  "check_site"
+                  "static_source"
                 ],
                 "scope": [
                   "root"
@@ -234,16 +262,14 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/publication_provenance_test.ts"
-      ],
-      "intent_id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9TA22H0HXPX66Z4NCP8RFN9",
       "modified_files": [
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/publication_provenance_test.ts"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "index.html",
+        "llms.txt",
+        "products.html",
+        "scripts/check-site.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -251,10 +277,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9SS4T30HW8YT8EYGQNM7DPC",
+      "run_id": "branch_01M9TA22RN907497F4X5JGKMYE",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9ss3d37xvbzcs",
+      "task_id": "cicd_01m9ta100sjafcjg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
