@@ -85,6 +85,11 @@
       "id": "ckpt-site-merge-main-221",
       "summary": "Merge origin/main (#221) cleanly into #205/#206/#207/#201/#141 branch",
       "input_digest": "sha256:5e199304083c1b3c7400584729219765bf8287d49b204143263dc316b5db74d5"
+    },
+    {
+      "id": "ckpt-site-reviews-post-221",
+      "summary": "Rebind canonical spec reviews after #221 merge commit",
+      "input_digest": "sha256:e99757a9fee2930f63980b96fd7ab8495d95e802f4bb46ca20bbcf7ab1055859"
     }
   ],
   "intents": {
@@ -130,7 +135,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Static GitHub Pages site architecture and upstream portal publication boundary unchanged.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
-          "reviewed_diff_fingerprint": "b5bed66f7465708f87f03783d3e25a0812e62e5f0d3ce4792288f32a6b32e2a0",
+          "reviewed_diff_fingerprint": "d9fc2af66caada1722292952bcd4d1702b28268661232e7bd2cc837c3aeaddc0",
           "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
         },
         {
@@ -138,7 +143,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented DecapodSiteWalkthrough helpers, assets/public-pricing.json contract, and expanded check-site.ts and Deno SEO/edge provenance gates.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
-          "reviewed_diff_fingerprint": "b5bed66f7465708f87f03783d3e25a0812e62e5f0d3ce4792288f32a6b32e2a0",
+          "reviewed_diff_fingerprint": "d9fc2af66caada1722292952bcd4d1702b28268661232e7bd2cc837c3aeaddc0",
           "spec_material_hash": "a7b2294284544ea8c420e7ee993a195d2c725e2b03421ed715b3f2bdd67a23f2"
         },
         {
@@ -146,15 +151,15 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Preserves PR #221 container snapshot db_maintenance documentation and GitHub Pages publication workflow.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
-          "reviewed_diff_fingerprint": "b5bed66f7465708f87f03783d3e25a0812e62e5f0d3ce4792288f32a6b32e2a0",
-          "spec_material_hash": "ed816fb65a0b85ecaceb5d949ae8e6365ef075c223f6c09d299327cccc620c93"
+          "reviewed_diff_fingerprint": "d9fc2af66caada1722292952bcd4d1702b28268661232e7bd2cc837c3aeaddc0",
+          "spec_material_hash": "8e7c3fc2f9a4ad8fdee0bd2ba9941eb5c2fd7aaabe06816c97f1bfd2e54a3cd9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserves zero unsafe DOM sinks, zero third-party analytics, commercial confidentiality gate, and strict edge HTML provenance rules.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
-          "reviewed_diff_fingerprint": "b5bed66f7465708f87f03783d3e25a0812e62e5f0d3ce4792288f32a6b32e2a0",
+          "reviewed_diff_fingerprint": "d9fc2af66caada1722292952bcd4d1702b28268661232e7bd2cc837c3aeaddc0",
           "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
         }
       ],
@@ -166,7 +171,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797232490Z"
+      "updated_at": "1797232555Z"
     },
     "trajectory": {
       "active_boundaries": [
