@@ -95,6 +95,11 @@
       "id": "ckpt-site-all-specs-material",
       "summary": "Update ARCHITECTURE.md, SECURITY.md, OPERATIONS.md, INTERFACES.md, and INTENT.md materially for #205/#206/#207/#201/#141",
       "input_digest": "sha256:90ab858812c86308e7f469d6bdf4d643da4d8c9adef1f0739862607986eb0e05"
+    },
+    {
+      "id": "ckpt-site-all-specs-reviews",
+      "summary": "Bind canonical spec reviews after material spec updates",
+      "input_digest": "sha256:1230f11d7aa58f91b86db5b86901758d6a68f5ec3e432f31b756bfa22328277f"
     }
   ],
   "intents": {
@@ -136,12 +141,12 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Static GitHub Pages site architecture and upstream portal publication boundary unchanged.",
+          "reason": "Documented Darkmatter-first acquisition layer, static walkthrough architecture, and public pricing boundary.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
           "reviewed_diff_fingerprint": "d9fc2af66caada1722292952bcd4d1702b28268661232e7bd2cc837c3aeaddc0",
-          "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
+          "spec_material_hash": "8bd61f186a52ca8c5b9d4a4447cadfd26e57b34caf12de64ffe32a7b17dba805"
         },
         {
           "disposition": "updated",
@@ -152,20 +157,20 @@
           "spec_material_hash": "a7b2294284544ea8c420e7ee993a195d2c725e2b03421ed715b3f2bdd67a23f2"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserves PR #221 container snapshot db_maintenance documentation and GitHub Pages publication workflow.",
+          "reason": "Documented expanded offline check-site.ts and Deno SEO, walkthrough, pricing, and edge-provenance release gates.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
           "reviewed_diff_fingerprint": "d9fc2af66caada1722292952bcd4d1702b28268661232e7bd2cc837c3aeaddc0",
-          "spec_material_hash": "8e7c3fc2f9a4ad8fdee0bd2ba9941eb5c2fd7aaabe06816c97f1bfd2e54a3cd9"
+          "spec_material_hash": "0e17fb173d904b8f190a04a627b59199aa8093b8d0c4dce300269b4bb054924e"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves zero unsafe DOM sinks, zero third-party analytics, commercial confidentiality gate, and strict edge HTML provenance rules.",
+          "reason": "Documented zero-unsafe-DOM-sink walkthrough handling, fail-closed pricing/evidence boundaries, and #141 strict edge HTML provenance.",
           "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
           "reviewed_diff_fingerprint": "d9fc2af66caada1722292952bcd4d1702b28268661232e7bd2cc837c3aeaddc0",
-          "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
+          "spec_material_hash": "7638600fe9836a04fa3c78de9ea32044c518bc98635b654e42b4c0b49e0648f7"
         }
       ],
       "state": "APPROVED",
@@ -176,7 +181,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797232555Z"
+      "updated_at": "1797232919Z"
     },
     "trajectory": {
       "active_boundaries": [
