@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff9f0">
+<meta name="theme-color" content="#fafaf8">
 <title>Products · Decapod Labs</title>
 <meta name="description" content="Explore Darkmatter for spatial architecture and revision provenance, Decapod for local-first agent governance, and Clack for native macOS agent workspaces.">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261213-darkmatter-story">
+<link rel="stylesheet" href="/styles.css?v=20261214-obsidian">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -66,13 +66,12 @@
 }
 </script>
 </head>
-<body class="products-page site-footer-pinned">
+<body class="products-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-a.png" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links" aria-label="Site navigation">
-      <a href="/#explore-change">Explore a change</a>
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
@@ -110,7 +109,7 @@
     <section class="products-grid products-grid-three" aria-label="Decapod Labs products">
       <article class="product-hub-card is-darkmatter" id="darkmatter" aria-labelledby="productDarkmatterHeading">
         <div class="product-hub-top">
-          <img class="product-hub-icon" src="/assets/mascot.png" alt="Darkmatter spatial workspace" width="52" height="52">
+          <span class="product-hub-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="26" height="26" fill="none"><circle cx="14" cy="14" r="9.5" stroke="#e04826" stroke-width="1.6" stroke-dasharray="3 2.5"/><ellipse cx="14" cy="14" rx="11" ry="4.5" transform="rotate(-28 14 14)" stroke="#f4f3ef" stroke-width="1.5"/><circle cx="14" cy="14" r="3" fill="#e04826"/></svg></span>
           <div>
             <span class="product-hub-badge">SPATIAL WORKSPACE · WEB + APPLE SILICON</span>
             <h2 id="productDarkmatterHeading">Darkmatter</h2>
@@ -123,18 +122,18 @@
           <li><strong>Read-only discipline:</strong> Inspects structural observations and verification records without mutating repository source or transferring stale checks across commits.</li>
         </ul>
         <div class="product-hub-sublinks" aria-label="Darkmatter sections">
-          <a href="/#explore-change">Explore a change →</a>
+          <a href="/#darkmatter-film">Watch Darkmatter →</a>
           <a href="/trust/index.html">Trust &amp; Privacy →</a>
         </div>
         <div class="product-hub-actions">
           <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href="/#explore-change">Explore a change</a>
+          <a class="btn btn-outline" href="/#darkmatter-film">Watch film</a>
         </div>
       </article>
 
       <article class="product-hub-card" id="decapod" aria-labelledby="productDecapodHeading">
         <div class="product-hub-top">
-          <img class="product-hub-icon" src="/assets/mascot.svg" alt="Decapod mascot" width="52" height="52">
+          <span class="product-hub-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="#f4f3ef" stroke-width="1.7"><rect x="4" y="4" width="8" height="8" rx="1.8"/><rect x="16" y="4" width="8" height="8" rx="1.8" stroke="#e04826"/><rect x="4" y="16" width="8" height="8" rx="1.8"/><rect x="16" y="16" width="8" height="8" rx="1.8"/></svg></span>
           <div>
             <span class="product-hub-badge">GOVERNANCE KERNEL · LOCAL + DARKMATTER</span>
             <h2 id="productDecapodHeading">Decapod</h2>
@@ -193,20 +192,52 @@
 </main>
 
 <footer class="footer">
-  <div class="wrap footer-grid">
-    <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261127-uplift" alt="Decapod Labs" width="420" height="140"></a>
-    <span class="footer-copy">© 2026 Decapod Labs</span>
-    <div class="footer-links">
-      <a href="/products.html" aria-current="page">Products</a>
-      <a href="/decapod.html">Decapod</a>
-      <a href="/clack/index.html">Clack</a>
-      <a href="https://decapodlabs.ai/docs/">Docs →</a>
-      <a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a>
-      <a href="/decapod.html#proof">Proof</a>
-      <a href="/decapod.html#research">Research</a>
-      <a href="/trust/index.html">Trust &amp; Privacy →</a>
-      <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-      <a href="/llms.txt">For agents</a>
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-obsidian" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html" aria-current="page">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Capabilities</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+          <li><a href="/decapod.html#proof">Proof &amp; Evaluation</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/decapod.html#research">Papers &amp; Studies</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
     </div>
   </div>
 </footer>
