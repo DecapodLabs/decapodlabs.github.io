@@ -1,5 +1,10 @@
 # Security
 
+## Immutable `20261213-darkmatter-seo-discovery` bundle provenance (#201, #141)
+
+- All 64 portal assets and `cloud-app-manifest.json` are copied byte-for-byte verbatim from clean upstream revision `e12a190d45b723ca5fa94c1e8a2c15c4b830611b` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` preserved across all portal HTML entrypoints.
+- `tests/publication_provenance_test.ts` pins all 64 SHA-256 digests and verifies that `darkmatter/index.html` places its social metadata before `<link rel="canonical">`, preserving deterministic origin-vs-edge SHA-256 parity under `#141`.
+
 ## Walkthrough DOM safety, pre-auth pricing boundary, and strict edge HTML provenance (#206, #207, #201, #141)
 
 - **Zero unsafe DOM sinks & fail-closed evidence verification:** `main.js` updates `#explore-change` and `#teamPriceEstimator` exclusively via `textContent`, `createElement`, and `replaceChildren` (zero `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `localStorage`, or third-party scripts). Missing or tampered Signal/Twelve Frames evidence JSON degrades to explicit unavailability notices instead of rendering passing verdicts, and missing/malformed `assets/public-pricing.json` omits the estimator cleanly and links to `https://decapodlabs.ai/darkmatter/`.
@@ -202,7 +207,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14`
+- Repository signal fingerprint: `a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

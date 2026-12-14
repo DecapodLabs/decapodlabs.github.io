@@ -2,6 +2,11 @@
 
 Settings shows repository role, available seats and purchase terms from the hosted Darkmatter service. Pending payment leaves the current access state in place.
 
+## Darkmatter `/darkmatter/` discovery metadata & manifest contract (`20261213-darkmatter-seo-discovery`, #201, #141)
+
+- **`GET /darkmatter/` (`darkmatter/index.html`)**: Serves `<meta name="decapod-asset-release" content="20261213-darkmatter-seo-discovery">` and dedicated Open Graph + Twitter Card metadata (`https://decapodlabs.ai/assets/darkmatter-v5.0.0-whole-system.webp`) before `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, preserving `<meta name="referrer" content="no-referrer">`, the signed-out `ratelimit-v0.3.1` preview, and zero inline scripts.
+- **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261213-darkmatter-seo-discovery"`, `source_revision: "e12a190d45b723ca5fa94c1e8a2c15c4b830611b"`, `source_clean: true`, and exact SHA-256 digests across all 64 files verified by `tests/publication_provenance_test.ts`.
+
 ## Darkmatter sign-in and team plans
 
 All first-party entry points continue to route to /darkmatter/. Preserve the legacy /cloud/ compatibility paths, #cloud anchor and machine-readable product ID. The visible team plan and account flow use Darkmatter.
@@ -292,7 +297,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14`
+- Repository signal fingerprint: `a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
