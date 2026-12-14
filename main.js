@@ -432,4 +432,342 @@
 
   const year = document.getElementById("year");
   if (year) year.textContent = String(new Date().getFullYear());
+
+  // #206 / #207: Pure helpers for evidence verification, walkthrough state, and pre-auth pricing estimator.
+  const EXPECTED_SIGNAL = Object.freeze({
+    redCommit: "4b74e39282f05eab17871f33211137a158d3fefb",
+    greenCommit: "cf8a1c575227deb1d4fb721e9695c63045bf66fa",
+    mergeCommit: "0183b1e8cf1615a8785455470d60f2e045cebe6c",
+    testSha256: "2557175728e5234e9b76537a6530059d92de184e4cc99e248729e39633cfa0bb",
+    checks: 196,
+    knowledgeId: "signal-health-cache"
+  });
+
+  const EXPECTED_TWELVE_FRAMES = Object.freeze({
+    before: "f5adaa9a2abd527ca399fedaeb2ff49d56305be1",
+    after: "b9e1bd0beefcb8c6a4eb310b8b9b375e95193136",
+    tree: "69fd81de1c807c5790e6fe152fdbf6b05c51885a",
+    fps: 60,
+    fromFrame: 180,
+    toFrame: 192,
+    deltaMs: 200
+  });
+
+  function validateSignalEvidence(data) {
+    if (!data || typeof data !== "object") return { ok: false, reason: "Signal evidence JSON is unavailable." };
+    const knowledge = data.remember && data.remember.knowledge;
+    const test = data.remember && data.remember.test;
+    const red = data.prove && data.prove.red;
+    const green = data.prove && data.prove.green;
+    const ship = data.ship;
+    if (!knowledge || !test || !red || !green || !ship) {
+      return { ok: false, reason: "Signal evidence is missing required decision, test, or verification sections." };
+    }
+    const valid =
+      knowledge.id === EXPECTED_SIGNAL.knowledgeId &&
+      test.sha256 === EXPECTED_SIGNAL.testSha256 &&
+      red.commit === EXPECTED_SIGNAL.redCommit &&
+      red.status === "fail" &&
+      red.publication_ready === false &&
+      green.commit === EXPECTED_SIGNAL.greenCommit &&
+      green.status === "ok" &&
+      green.publication_ready === true &&
+      green.checks === EXPECTED_SIGNAL.checks &&
+      ship.verified_head === EXPECTED_SIGNAL.greenCommit &&
+      ship.merge_commit === EXPECTED_SIGNAL.mergeCommit &&
+      ship.merge_commit !== ship.verified_head;
+    if (!valid) {
+      return { ok: false, reason: "Signal evidence did not match expected published commit IDs, test digest, or revision-bound check counts." };
+    }
+    return { ok: true, reason: "" };
+  }
+
+  function evaluateSignalChoice(choice, evidenceValid) {
+    if (!evidenceValid) {
+      return {
+        kind: "unavailable",
+        text: "Recorded Signal evidence could not be verified. Open the source evidence JSON or PR #8 links below instead of relying on a passing summary."
+      };
+    }
+    if (choice === "4b74e392") {
+      return {
+        kind: "incorrect",
+        text: "Do not ship 4b74e392. Although it returns HTTP 200 with the same JSON body, it omits Cache-Control: no-store. Decision signal-health-cache requires no-store so stale success cannot mislead health checks, and test/health-contract.test.cjs failed on 4b74e392 with null !== 'no-store' (publication_ready: false)."
+      };
+    }
+    if (choice === "cf8a1c57") {
+      return {
+        kind: "correct",
+        text: "Ship cf8a1c57. It adds Cache-Control: no-store to satisfy decision signal-health-cache, passes test/health-contract.test.cjs, and records 196 passing checks bound strictly to verified head cf8a1c57 only. PR #8 merge commit 0183b1e8 has a different commit ID; Decapod never transfers checks to another revision."
+      };
+    }
+    return {
+      kind: "prompt",
+      text: "Select a revision above to compare your choice against the recorded decision and regression test."
+    };
+  }
+
+  function validateTwelveFramesEvidence(data) {
+    if (!data || typeof data !== "object" || !data.source) {
+      return { ok: false, reason: "Twelve Frames evidence JSON is unavailable." };
+    }
+    const src = data.source;
+    const edges = Array.isArray(src.imports) ? src.imports.map(pair => Array.isArray(pair) ? pair.join("->") : "") : [];
+    const expectedEdges = ["camera->timing", "note->timing", "studio->camera", "studio->note"];
+    const valid =
+      src.before === EXPECTED_TWELVE_FRAMES.before &&
+      src.after === EXPECTED_TWELVE_FRAMES.after &&
+      src.tree === EXPECTED_TWELVE_FRAMES.tree &&
+      data.fps === EXPECTED_TWELVE_FRAMES.fps &&
+      typeof src.change === "string" &&
+      src.change.includes("180") &&
+      src.change.includes("192") &&
+      expectedEdges.every(edge => edges.includes(edge));
+    if (!valid) {
+      return { ok: false, reason: "Twelve Frames evidence did not match expected revisions, timing parameters, or module dependency edges." };
+    }
+    return { ok: true, reason: "" };
+  }
+
+  const twelveFramesDescriptions = Object.freeze({
+    timing: "timing (timing/cue.mjs): strike cue moved from frame 180 to 192 (+12 frames = 200 ms at 60 fps) between f5adaa9a and b9e1bd0b. Direct 1-hop importers: camera and note. Transitive consumer: studio.",
+    camera: "camera (direct 1-hop importer of timing): imports timing directly, so the +200 ms strike shift (180 to 192 at 60 fps) affects camera directly. Governance is unlinked in this prerelease source-only example.",
+    note: "note (direct 1-hop importer of timing): imports timing directly, so the +200 ms strike shift (180 to 192 at 60 fps) affects note directly. Governance is unlinked in this prerelease source-only example.",
+    studio: "studio (transitive 2-hop consumer): imports both camera and note, so it inherits the +200 ms timing shift transitively through both direct importers."
+  });
+
+  function validatePublicPricing(data) {
+    if (!data || typeof data !== "object") return false;
+    return (
+      data.schema === "decapod.public-pricing.v1" &&
+      data.currency === "USD" &&
+      data.unit === "contributor_per_repository" &&
+      Number.isInteger(data.monthly_usd) && data.monthly_usd > 0 &&
+      Number.isInteger(data.annual_usd) && data.annual_usd > 0 &&
+      Number.isInteger(data.default_repositories) && data.default_repositories === 1 &&
+      typeof data.application_url === "string" && data.application_url.startsWith("https://decapodlabs.ai/darkmatter/")
+    );
+  }
+
+  function calculateTeamEstimate(pricing, rawCount, cadence) {
+    if (!validatePublicPricing(pricing)) {
+      return { ok: false, unavailable: true, error: "Published price data is unavailable.", text: "" };
+    }
+    const trimmed = String(rawCount == null ? "" : rawCount).trim();
+    if (!/^[1-9][0-9]*$/.test(trimmed)) {
+      return { ok: false, unavailable: false, error: "Enter a positive whole number of contributors (1 or more).", text: "" };
+    }
+    const contributors = Number(trimmed);
+    if (!Number.isSafeInteger(contributors) || contributors < 1 || contributors > 10000) {
+      return { ok: false, unavailable: false, error: "Enter a whole number of contributors between 1 and 10,000.", text: "" };
+    }
+    const isAnnual = cadence === "annual";
+    const unitRate = isAnnual ? pricing.annual_usd : pricing.monthly_usd;
+    const total = contributors * unitRate;
+    const formattedTotal = "$" + total.toLocaleString("en-US");
+    const formattedUnit = "$" + unitRate.toLocaleString("en-US");
+    const noun = contributors === 1 ? "contributor" : "contributors";
+    const text = isAnnual
+      ? "Estimated list total: " + formattedTotal + "/year billed annually (" + contributors + " " + noun + " on 1 repository at " + formattedUnit + "/year each, " + pricing.annual_discount_pct + "% annual discount)."
+      : "Estimated list total: " + formattedTotal + "/month (" + contributors + " " + noun + " on 1 repository at " + formattedUnit + "/month each).";
+    return { ok: true, unavailable: false, contributors, cadence: isAnnual ? "annual" : "monthly", total, error: "", text };
+  }
+
+  if (typeof globalThis !== "undefined") {
+    globalThis.DecapodSiteWalkthrough = Object.freeze({
+      EXPECTED_SIGNAL,
+      EXPECTED_TWELVE_FRAMES,
+      validateSignalEvidence,
+      evaluateSignalChoice,
+      validateTwelveFramesEvidence,
+      twelveFramesDescriptions,
+      validatePublicPricing,
+      calculateTeamEstimate
+    });
+  }
+
+  // Wire #206 Signal walkthrough if present on page.
+  const signalDemo = document.querySelector("[data-signal-demo]");
+  if (signalDemo) {
+    const statusBanner = document.getElementById("signalEvidenceStatus");
+    const verdict = document.getElementById("signalVerdict");
+    const resetBtn = document.getElementById("signalReset");
+    const revA = document.getElementById("signalRevA");
+    const revB = document.getElementById("signalRevB");
+    const choiceBtns = Array.from(signalDemo.querySelectorAll("[data-signal-choice]"));
+    let signalEvidenceValid = true;
+    let activeChoice = null;
+
+    function renderSignalVerdict(choice) {
+      activeChoice = choice;
+      const result = evaluateSignalChoice(choice, signalEvidenceValid);
+      choiceBtns.forEach(btn => {
+        const selected = btn.dataset.signalChoice === choice;
+        btn.setAttribute("aria-pressed", String(selected));
+      });
+      revA?.classList.toggle("is-selected", choice === "4b74e392");
+      revB?.classList.toggle("is-selected", choice === "cf8a1c57");
+      if (resetBtn) resetBtn.hidden = choice === null;
+      if (verdict) {
+        verdict.classList.remove("is-correct", "is-incorrect");
+        if (result.kind === "correct") verdict.classList.add("is-correct");
+        if (result.kind === "incorrect") verdict.classList.add("is-incorrect");
+        const p = document.createElement("p");
+        p.textContent = result.text;
+        verdict.replaceChildren(p);
+      }
+    }
+
+    choiceBtns.forEach(btn => {
+      btn.addEventListener("click", () => renderSignalVerdict(btn.dataset.signalChoice));
+    });
+    resetBtn?.addEventListener("click", () => {
+      renderSignalVerdict(null);
+      choiceBtns[0]?.focus();
+    });
+
+    if (typeof fetch === "function") {
+      fetch("assets/decapod-two-agents-studio-v2-evidence.json", { credentials: "omit" })
+        .then(res => res.ok ? res.json() : Promise.reject(new Error("fetch_failed")))
+        .then(data => {
+          const check = validateSignalEvidence(data);
+          signalEvidenceValid = check.ok;
+          if (!check.ok && statusBanner) {
+            statusBanner.textContent = check.reason;
+            statusBanner.hidden = false;
+            if (activeChoice) renderSignalVerdict(activeChoice);
+          }
+        })
+        .catch(() => {
+          signalEvidenceValid = false;
+          if (statusBanner) {
+            statusBanner.textContent = "Recorded Signal evidence JSON could not be loaded. Use the direct GitHub source links below.";
+            statusBanner.hidden = false;
+          }
+        });
+    }
+  }
+
+  // Wire #206 Twelve Frames module inspector if present on page.
+  const tfDemo = document.querySelector("[data-twelve-frames-demo]");
+  if (tfDemo) {
+    const statusBanner = document.getElementById("twelveFramesEvidenceStatus");
+    const inspector = document.getElementById("twelveFramesInspector");
+    const nodeBtns = Array.from(tfDemo.querySelectorAll("[data-tf-node]"));
+    let tfEvidenceValid = true;
+
+    function selectTfNode(node) {
+      if (!Object.prototype.hasOwnProperty.call(twelveFramesDescriptions, node)) return;
+      nodeBtns.forEach(btn => {
+        const active = btn.dataset.tfNode === node;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      if (inspector) {
+        const p = document.createElement("p");
+        p.textContent = tfEvidenceValid
+          ? twelveFramesDescriptions[node]
+          : "Twelve Frames evidence JSON could not be verified. Inspect assets/darkmatter-v5.0.0-evidence.json directly.";
+        inspector.replaceChildren(p);
+      }
+    }
+
+    nodeBtns.forEach(btn => btn.addEventListener("click", () => selectTfNode(btn.dataset.tfNode)));
+
+    if (typeof fetch === "function") {
+      fetch("assets/darkmatter-v5.0.0-evidence.json", { credentials: "omit" })
+        .then(res => res.ok ? res.json() : Promise.reject(new Error("fetch_failed")))
+        .then(data => {
+          const check = validateTwelveFramesEvidence(data);
+          tfEvidenceValid = check.ok;
+          if (!check.ok && statusBanner) {
+            statusBanner.textContent = check.reason;
+            statusBanner.hidden = false;
+            selectTfNode("timing");
+          }
+        })
+        .catch(() => {
+          tfEvidenceValid = false;
+          if (statusBanner) {
+            statusBanner.textContent = "Twelve Frames evidence JSON could not be loaded. Source links remain available below.";
+            statusBanner.hidden = false;
+          }
+        });
+    }
+  }
+
+  // Wire #207 pre-auth team pricing estimator if present on page.
+  const estimator = document.getElementById("teamPriceEstimator");
+  if (estimator) {
+    const input = document.getElementById("estimatorContributors");
+    const errorEl = document.getElementById("estimatorError");
+    const resultEl = document.getElementById("estimatorResult");
+    const unavailableEl = document.getElementById("estimatorUnavailable");
+    const controlsWrap = estimator.querySelector(".estimator-controls");
+    const cadenceWrap = estimator.querySelector(".estimator-cadence");
+    const cadenceBtns = Array.from(estimator.querySelectorAll("[data-cadence]"));
+    const sourceUrl = estimator.getAttribute("data-pricing-source") || "assets/public-pricing.json";
+    let pricingData = null;
+    let activeCadence = "monthly";
+
+    function showPricingUnavailable() {
+      if (controlsWrap) controlsWrap.hidden = true;
+      if (cadenceWrap) cadenceWrap.hidden = true;
+      if (errorEl) errorEl.hidden = true;
+      if (resultEl) resultEl.hidden = true;
+      if (unavailableEl) unavailableEl.hidden = false;
+    }
+
+    function renderEstimate() {
+      if (!pricingData) return;
+      const calc = calculateTeamEstimate(pricingData, input ? input.value : "2", activeCadence);
+      if (calc.unavailable) {
+        showPricingUnavailable();
+        return;
+      }
+      if (!calc.ok) {
+        if (errorEl) {
+          errorEl.textContent = calc.error;
+          errorEl.hidden = false;
+        }
+        if (resultEl) resultEl.hidden = true;
+        return;
+      }
+      if (errorEl) errorEl.hidden = true;
+      if (resultEl) {
+        resultEl.textContent = calc.text;
+        resultEl.hidden = false;
+      }
+    }
+
+    cadenceBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCadence = btn.dataset.cadence === "annual" ? "annual" : "monthly";
+        cadenceBtns.forEach(other => {
+          const isCurrent = other.dataset.cadence === activeCadence;
+          other.classList.toggle("is-active", isCurrent);
+          other.setAttribute("aria-pressed", String(isCurrent));
+        });
+        renderEstimate();
+      });
+    });
+
+    input?.addEventListener("input", renderEstimate);
+
+    if (typeof fetch === "function") {
+      fetch(sourceUrl, { credentials: "omit" })
+        .then(res => res.ok ? res.json() : Promise.reject(new Error("pricing_fetch_failed")))
+        .then(data => {
+          if (!validatePublicPricing(data)) {
+            showPricingUnavailable();
+            return;
+          }
+          pricingData = data;
+          renderEstimate();
+        })
+        .catch(() => {
+          showPricingUnavailable();
+        });
+    }
+  }
 })();

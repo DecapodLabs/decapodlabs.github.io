@@ -286,10 +286,14 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(src.includes('no-store'), `${label} must enforce cache: no-store on control-plane requests`);
   }
 
-  // First-party public site CTA unification (#164 & #131) while preserving Decapod Local #quickstart
+  // First-party public site CTA unification (#164, #131, #205, #207) while preserving Decapod Local #quickstart
   const indexHtml = await Deno.readTextFile('index.html');
   assert(indexHtml.includes('FREE FOREVER · ZERO SIGNUP') && indexHtml.includes('href="#quickstart"'), 'index.html must preserve Decapod Local account-free #quickstart flow');
-  assert(indexHtml.includes('href="https://decapodlabs.ai/darkmatter/">Open Darkmatter →</a>'), 'index.html Cloud card must link directly to https://decapodlabs.ai/darkmatter/');
+  assert(
+    indexHtml.includes('href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>') &&
+      indexHtml.includes('href="https://decapodlabs.ai/darkmatter/">Set up a team in Darkmatter <span aria-hidden="true">→</span></a>'),
+    'index.html hero and Cloud card must link directly to https://decapodlabs.ai/darkmatter/',
+  );
   assert(!indexHtml.includes('https://decapodlabs.ai/pricing') && !indexHtml.includes('https://decapodlabs.ai/cloud/'), 'index.html must retire legacy /pricing and /cloud/ CTAs');
 
   for (const sitePage of ['products.html', 'decapod.html', 'clack/index.html', 'tbop.html', 'tecr.html', 'teea.html', 'trwa.html', 'trust/index.html', 'offerings.html', 'sitemap.xml', 'llms.txt']) {
