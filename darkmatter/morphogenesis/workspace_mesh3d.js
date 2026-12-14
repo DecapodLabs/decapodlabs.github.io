@@ -204,6 +204,17 @@ function encodePickRgb(pickId) {
 // 2. Minimal Column-Major 3D Linear Algebra
 // ============================================================================
 
+// #185: Adaptive near/far clip planes keep close-up components from slicing on
+// the near plane and wide estates from clipping on the far plane while preserving
+// 24-bit depth buffer precision across continuous camera motion.
+export function computeAdaptiveClipPlanes(distance, sceneRadius = 24) {
+  const safeDist = Number.isFinite(distance) && distance > 0 ? distance : 16;
+  const safeRadius = Number.isFinite(sceneRadius) && sceneRadius > 0 ? sceneRadius : 24;
+  const near = Math.max(0.04, Math.min(0.2, safeDist * 0.015));
+  const far = Math.max(320.0, safeDist + safeRadius * 6.0);
+  return { near, far };
+}
+
 function mat4Perspective(fovRad, aspect, near, far) {
   const f = 1 / Math.tan(fovRad * 0.5);
   const nf = 1 / (near - far);
@@ -367,13 +378,82 @@ in vec2 vUv;
 uniform vec3 uBgCenter;
 uniform vec3 uBgEdge;
 uniform vec3 uBgZenith;
+uniform vec2 uBgCamAngles;
+uniform float uBgTime;
+uniform float uBgDarkMode;
 out vec4 fragColor;
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float amp = 0.5;
+  for (int i = 0; i < 3; i++) {
+    v += amp * vnoise(p);
+    p = p * 2.07 + vec2(13.7, 7.3);
+    amp *= 0.5;
+  }
+  return v;
+}
+
+float starLayer(vec2 uv, float scale, float density, float timePhase) {
+  vec2 g = uv * scale;
+  vec2 id = floor(g);
+  vec2 lv = fract(g) - 0.5;
+  float h = hash21(id);
+  if (h < density) return 0.0;
+  vec2 offset = vec2(hash21(id + 17.1), hash21(id + 31.7)) - 0.5;
+  float dist = length(lv - offset * 0.55);
+  float spark = smoothstep(0.085, 0.0, dist);
+  float twinkle = 0.72 + 0.28 * sin(uBgTime * 0.65 + h * 62.83 + timePhase);
+  return spark * twinkle * smoothstep(density, 1.0, h);
+}
+
 void main() {
   vec2 d = (vUv - vec2(0.5, 0.48)) * vec2(1.22, 1.0);
   float r = clamp(length(d) * 1.15, 0.0, 1.0);
   vec3 col = mix(uBgCenter, uBgEdge, smoothstep(0.0, 1.0, r));
   float zenith = smoothstep(0.35, 1.0, vUv.y) * (1.0 - smoothstep(0.0, 0.85, abs(vUv.x - 0.5)));
   col = mix(col, uBgZenith, zenith * 0.42);
+
+  if (uBgDarkMode > 0.5) {
+    vec2 parallax = vec2(uBgCamAngles.x * 0.16, -uBgCamAngles.y * 0.14);
+    vec2 skyUv = vUv * vec2(1.45, 1.0) + parallax;
+    float cmbA = fbm(skyUv * 2.6 + vec2(uBgTime * 0.004, -uBgTime * 0.002));
+    float cmbB = fbm(skyUv * 5.2 - parallax * 0.4 + vec2(4.2, 9.1));
+    float anisotropy = (cmbA * 0.65 + cmbB * 0.35) - 0.5;
+    vec3 coldTint = vec3(0.06, 0.22, 0.34);
+    vec3 warmTint = vec3(0.18, 0.11, 0.30);
+    col += mix(coldTint, warmTint, smoothstep(-0.22, 0.22, anisotropy)) * (abs(anisotropy) * 0.11);
+
+    float horizon = exp(-pow((vUv.y - 0.46) * 4.2, 2.0)) * (1.0 - r * 0.55);
+    col += vec3(0.04, 0.13, 0.18) * horizon * 0.18;
+
+    float farStars = starLayer(vUv + parallax * 0.35, 38.0, 0.992, 0.0);
+    float nearStars = starLayer(vUv + parallax * 0.65 + vec2(3.1, 7.4), 22.0, 0.996, 2.1);
+    col += vec3(0.68, 0.82, 0.96) * (farStars * 0.24 + nearStars * 0.34) * (1.0 - r * 0.35);
+  } else {
+    float grain = (hash21(gl_FragCoord.xy * 0.5) - 0.5) * 0.008;
+    col += vec3(grain);
+  }
+
+  // Subtle 8-bit anti-banding dither for museum-smooth gradients.
+  col += (hash21(gl_FragCoord.xy + fract(uBgTime)) - 0.5) * (1.0 / 255.0);
   fragColor = vec4(col, 1.0);
 }
 `;
@@ -855,6 +935,224 @@ export function workspaceComponentForm(layer) {
   return Object.hasOwn(COMPONENT_FORMS, layer) ? COMPONENT_FORMS[layer] : 'module';
 }
 
+// #190: Canonical appearance-independent semantic 3D silhouette grammar covering
+// formations, components (with neutral 'module' fallback), dependencies, cyclic
+// groups, governance bindings, and historical deltas.
+export const WORKSPACE_SEMANTIC_SILHOUETTES = Object.freeze({
+  formation: Object.freeze({
+    kind: 'formation',
+    silhouette: 'faceted-containment-shell',
+    channel: 'shell',
+    pickChannel: 'pickShell',
+    colorIndependent: true,
+  }),
+  dependency: Object.freeze({
+    kind: 'dependency',
+    silhouette: 'directed-tapered-ribbon',
+    channel: 'ribbon',
+    pickChannel: 'pickRibbon',
+    colorIndependent: true,
+  }),
+  cyclic_group: Object.freeze({
+    kind: 'cyclic_group',
+    silhouette: 'closed-toroidal-loop',
+    channel: 'ribbon',
+    pickChannel: 'pickRibbon',
+    colorIndependent: true,
+  }),
+  governance_binding: Object.freeze({
+    kind: 'governance_binding',
+    silhouette: 'anchored-keystone-arch',
+    channel: 'ribbon',
+    pickChannel: 'pickRibbon',
+    colorIndependent: true,
+  }),
+  historical_delta: Object.freeze({
+    kind: 'historical_delta',
+    silhouette: 'paired-revision-monolith',
+    channel: 'solid',
+    pickChannel: 'pickSolid',
+    colorIndependent: true,
+  }),
+});
+
+export function describeWorkspaceSemanticGeometry(entity) {
+  const raw = entity && typeof entity === 'object' ? entity : {};
+  const kind = String(raw.kind || 'component').trim().toLowerCase();
+  if (Object.hasOwn(WORKSPACE_SEMANTIC_SILHOUETTES, kind)) {
+    return WORKSPACE_SEMANTIC_SILHOUETTES[kind];
+  }
+  const form = workspaceComponentForm(typeof raw.layer === 'string' ? raw.layer.trim().toLowerCase() : '');
+  return Object.freeze({
+    kind: 'component',
+    form,
+    silhouette: form === 'module' ? 'neutral-chamfered-module' : `component-${form}`,
+    channel: 'solid',
+    pickChannel: 'pickSolid',
+    colorIndependent: true,
+  });
+}
+
+// #145: Adaptive perceptual LOD hierarchy and GPU rendering stability budget.
+export const GPU_RENDER_STABILITY_BUDGET = Object.freeze({
+  maxSolidVertices: 262144,
+  maxRibbonSegments: 32768,
+  maxVisibleLabels: 48,
+  targetFrameBudgetMs: 16.6,
+});
+
+export function computePerceptualLODTier({ distance = 18, componentCount = 0, reducedMotion = false } = {}) {
+  const d = Number.isFinite(distance) && distance > 0 ? distance : 18;
+  const n = Math.max(0, Number(componentCount) || 0);
+  const tier = d <= 10 ? 'detail' : (d <= 28 ? 'structural' : 'overview');
+  const maxLabels = tier === 'detail' ? 48 : (tier === 'structural' ? 24 : 12);
+  const ribbonOpacityScale = tier === 'overview' && n > 120 ? 0.55 : 1.0;
+  return Object.freeze({
+    tier,
+    max_labels: Math.min(maxLabels, GPU_RENDER_STABILITY_BUDGET.maxVisibleLabels),
+    ribbon_opacity_scale: ribbonOpacityScale,
+    instant_camera_settle: Boolean(reducedMotion),
+    preserves_picking: true,
+  });
+}
+
+// #187: Continuous multiscale traversal stack (estate -> formation -> component -> dependency)
+// preserving exact camera orientation poses and discarding stale frames on scope change.
+export const MULTISCALE_LEVELS = Object.freeze(['estate', 'formation', 'component', 'dependency']);
+
+export function createMultiscaleTraversalStack({ repoKey = '', revision = '' } = {}) {
+  let scopeRepo = String(repoKey || '');
+  let scopeRev = String(revision || '');
+  let frames = [];
+
+  function clonePose(pose) {
+    const p = pose && typeof pose === 'object' ? pose : {};
+    return Object.freeze({
+      theta: Number(p.theta) || 0,
+      phi: Number(p.phi) || 0,
+      distance: Number(p.distance) || 18,
+      target: Object.freeze(Array.isArray(p.target) && p.target.length === 3 ? p.target.map(Number) : [0, 0, 0]),
+    });
+  }
+
+  return {
+    push({ level, subjectId, returnPose }) {
+      const lvl = MULTISCALE_LEVELS.includes(level) ? level : 'component';
+      const entry = Object.freeze({
+        level: lvl,
+        subject_id: String(subjectId || ''),
+        repo: scopeRepo,
+        revision: scopeRev,
+        return_pose: clonePose(returnPose),
+      });
+      frames.push(entry);
+      return entry;
+    },
+    stepBack() {
+      return frames.length > 0 ? frames.pop() : null;
+    },
+    returnToRoot() {
+      const root = frames.length > 0 ? frames[0] : null;
+      frames = [];
+      return root;
+    },
+    resetScope({ repoKey: nextRepo = '', revision: nextRev = '' } = {}) {
+      if (String(nextRepo) !== scopeRepo || String(nextRev) !== scopeRev) {
+        scopeRepo = String(nextRepo);
+        scopeRev = String(nextRev);
+        frames = [];
+      }
+    },
+    depth() { return frames.length; },
+    breadcrumbs() { return frames.map((f) => ({ level: f.level, subject_id: f.subject_id })); },
+  };
+}
+
+// #188: Unified spatial manipulation input router across pointer, keyboard,
+// tracked hands, and six-axis devices preserving subject continuity on handoff.
+export const SPATIAL_INPUT_MODALITIES = Object.freeze(['pointer', 'keyboard', 'tracked_hand', 'six_axis']);
+export const SPATIAL_MANIPULATION_VERBS = Object.freeze([
+  'focus', 'acquire', 'translate', 'rotate', 'scale', 'section', 'pin', 'release', 'cancel', 'undo',
+]);
+
+export function createSpatialInputRouter() {
+  let activeSubject = '';
+  let activeDevice = 'pointer';
+  const history = [];
+
+  return {
+    dispatch({ device = 'pointer', verb = 'focus', subjectId = '', vector = [0, 0, 0] } = {}) {
+      const mod = SPATIAL_INPUT_MODALITIES.includes(device) ? device : null;
+      const act = SPATIAL_MANIPULATION_VERBS.includes(verb) ? verb : null;
+      if (!mod || !act) {
+        return Object.freeze({ accepted: false, reason: !mod ? 'unsupported_device' : 'unsupported_verb', governance_authority: 'none' });
+      }
+      if (subjectId) activeSubject = String(subjectId);
+      activeDevice = mod;
+      if (act === 'cancel') {
+        return Object.freeze({ accepted: true, device: mod, verb: act, subject_id: activeSubject, cancelled: true, governance_authority: 'none' });
+      }
+      if (act === 'undo') {
+        const reverted = history.pop() || null;
+        return Object.freeze({ accepted: true, device: mod, verb: act, subject_id: activeSubject, reverted, governance_authority: 'none' });
+      }
+      const frame = Object.freeze({
+        accepted: true,
+        device: mod,
+        verb: act,
+        subject_id: activeSubject,
+        vector: Object.freeze(Array.isArray(vector) && vector.length === 3 ? vector.map(Number) : [0, 0, 0]),
+        governance_authority: 'none',
+      });
+      if (act === 'translate' || act === 'rotate' || act === 'scale' || act === 'section' || act === 'pin') {
+        history.push(frame);
+      }
+      return frame;
+    },
+    getState() {
+      return Object.freeze({ active_subject: activeSubject, active_device: activeDevice, undo_depth: history.length });
+    },
+  };
+}
+
+// #189: Opt-in local discrete BCI evaluation gate scoped strictly to one
+// reversible comparison toggle with confidence + refractory cooldown guards
+// and zero biometric telemetry retention or governance authority.
+export const BCI_ALLOWED_DISCRETE_COMMANDS = Object.freeze(['toggle_revision_compare']);
+
+export function createDiscreteBCIComparisonGate({ enabled = false, minConfidence = 0.85, cooldownMs = 1500 } = {}) {
+  let isEnabled = Boolean(enabled);
+  let lastTriggerMs = -Infinity;
+  let comparisonActive = false;
+
+  return {
+    setEnabled(flag) { isEnabled = Boolean(flag); },
+    evaluate({ command = '', confidence = 0, timestampMs = 0 } = {}) {
+      if (!isEnabled) return Object.freeze({ admitted: false, reason: 'opt_in_disabled', reversible: true, governance_authority: 'none' });
+      const cmd = String(command || '').trim().toLowerCase();
+      if (!BCI_ALLOWED_DISCRETE_COMMANDS.includes(cmd)) {
+        return Object.freeze({ admitted: false, reason: 'command_not_reversible_comparison', reversible: false, governance_authority: 'none' });
+      }
+      if (!(typeof confidence === 'number' && Number.isFinite(confidence) && confidence >= minConfidence)) {
+        return Object.freeze({ admitted: false, reason: 'below_confidence_threshold', reversible: true, governance_authority: 'none' });
+      }
+      if (timestampMs - lastTriggerMs < cooldownMs) {
+        return Object.freeze({ admitted: false, reason: 'refractory_cooldown', reversible: true, governance_authority: 'none' });
+      }
+      lastTriggerMs = timestampMs;
+      comparisonActive = !comparisonActive;
+      return Object.freeze({
+        admitted: true,
+        command: cmd,
+        comparison_active: comparisonActive,
+        reversible: true,
+        telemetry_stored: false,
+        governance_authority: 'none',
+      });
+    },
+  };
+}
+
 function createSceneGeometryBuilder() {
   const solid = new DynamicFloatList(16384);       // 13 floats/vert: pos3, norm3, col3, meta4
   const shell = new DynamicFloatList(16384);       // 13 floats/vert: pos3, norm3, col3, params4
@@ -1280,10 +1578,12 @@ function subjectIdForRecord(rec) {
 // 6. Exported Factory: mountMesh3DView(containerEl, store, paneId)
 // ============================================================================
 
-export function mountMesh3DView(containerEl, store, paneId) {
+export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   if (!containerEl || !store) {
     throw new Error('mountMesh3DView requires containerEl and store');
   }
+  const onRenderStateChange =
+    typeof options?.onRenderStateChange === 'function' ? options.onRenderStateChange : null;
 
   // Ensure container establishes positioning context for stacked full-bleed canvases
   const computedPos = typeof window !== 'undefined' ? window.getComputedStyle(containerEl).position : '';
@@ -1320,6 +1620,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
   // Programs & GPU buffers
   let programs = null;
   let glContextOk = false;
+  let glFailureReason = null;
+  let glFailureDetail = null;
   let gpuBuffers = null;
   let pickFbo = null;
   let pickTex = null;
@@ -1329,8 +1631,16 @@ export function mountMesh3DView(containerEl, store, paneId) {
   let pickDirty = true;
 
   function initWebGL() {
-    if (!gl || gl.isContextLost()) {
+    if (!gl) {
       glContextOk = false;
+      glFailureReason = 'webgl2_unavailable';
+      glFailureDetail = 'WebGL2 graphics context is unavailable in this browser session.';
+      return;
+    }
+    if (gl.isContextLost()) {
+      glContextOk = false;
+      glFailureReason = 'webgl_context_lost';
+      glFailureDetail = 'WebGL2 graphics context was lost.';
       return;
     }
     const bg = linkProgram(gl, BG_VS, BG_FS);
@@ -1343,6 +1653,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
 
     if (!bg || !solid || !shell || !ribbon || !line || !pickSolid || !pickRibbon) {
       glContextOk = false;
+      glFailureReason = 'shader_setup_failed';
+      glFailureDetail = 'WebGL2 shader program setup failed.';
       return;
     }
 
@@ -1352,6 +1664,9 @@ export function mountMesh3DView(containerEl, store, paneId) {
         uBgCenter: gl.getUniformLocation(bg, 'uBgCenter'),
         uBgEdge: gl.getUniformLocation(bg, 'uBgEdge'),
         uBgZenith: gl.getUniformLocation(bg, 'uBgZenith'),
+        uBgCamAngles: gl.getUniformLocation(bg, 'uBgCamAngles'),
+        uBgTime: gl.getUniformLocation(bg, 'uBgTime'),
+        uBgDarkMode: gl.getUniformLocation(bg, 'uBgDarkMode'),
       },
       solid: {
         prog: solid,
@@ -1476,6 +1791,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
     };
 
     glContextOk = true;
+    glFailureReason = null;
+    glFailureDetail = null;
   }
 
   function allocatePickFbo(w, h) {
@@ -3014,7 +3331,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
     cam.eye[2] = cam.target[2] + cam.dist * cp * cy;
 
     const aspect = cssW / Math.max(1, cssH);
-    const proj = mat4Perspective(cam.fov, aspect, 0.2, 320.0);
+    const clip = computeAdaptiveClipPlanes(cam.distance, 24);
+    const proj = mat4Perspective(cam.fov, aspect, clip.near, clip.far);
     const view = mat4LookAt(cam.eye, cam.target, [0, 1, 0]);
     cam.viewProj = mat4Mul(proj, view);
     if (moved) pickDirty = true;
@@ -3124,6 +3442,9 @@ export function mountMesh3DView(containerEl, store, paneId) {
     gl.uniform3fv(programs.bg.uBgCenter, palette.bgCenter);
     gl.uniform3fv(programs.bg.uBgEdge, palette.bgEdge);
     gl.uniform3fv(programs.bg.uBgZenith, palette.bgZenith);
+    if (programs.bg.uBgCamAngles) gl.uniform2f(programs.bg.uBgCamAngles, cam.yaw, cam.pitch);
+    if (programs.bg.uBgTime) gl.uniform1f(programs.bg.uBgTime, timeSec || 0);
+    if (programs.bg.uBgDarkMode) gl.uniform1f(programs.bg.uBgDarkMode, currentTheme === 'light' ? 0.0 : 1.0);
     gl.bindVertexArray(gpuBuffers.bgVao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -3895,12 +4216,41 @@ export function mountMesh3DView(containerEl, store, paneId) {
   function onContextLost(ev) {
     ev.preventDefault();
     glContextOk = false;
+    glFailureReason = 'webgl_context_lost';
+    glFailureDetail = 'WebGL2 graphics context was lost.';
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (onRenderStateChange) {
+      onRenderStateChange({
+        ok: false,
+        reason: glFailureReason,
+        detail: glFailureDetail,
+        paneId,
+      });
+    }
   }
 
   function onContextRestored() {
     initWebGL();
-    resize();
-    rebuildScene();
+    if (glContextOk) {
+      resize();
+      rebuildScene();
+      if (!rafId && !destroyed) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+      if (onRenderStateChange) {
+        onRenderStateChange({ ok: true, reason: null, detail: null, paneId });
+      }
+    } else if (onRenderStateChange) {
+      onRenderStateChange({
+        ok: false,
+        reason: glFailureReason || 'shader_setup_failed',
+        detail: glFailureDetail || 'WebGL2 context restoration failed.',
+        paneId,
+      });
+    }
   }
 
   glCanvas.addEventListener('pointerdown', onPointerDown);
@@ -3981,13 +4331,15 @@ export function mountMesh3DView(containerEl, store, paneId) {
     }
   });
 
-  // Initial sizing, build, and rAF startup
-  resize();
-  rebuildScene();
-  updateCameraMatrices(0.016);
-  renderWebGL(0);
-  renderHud();
-  rafId = window.requestAnimationFrame(renderFrame);
+  // Initial sizing, build, and rAF startup (only when WebGL2 is healthy)
+  if (glContextOk) {
+    resize();
+    rebuildScene();
+    updateCameraMatrices(0.016);
+    renderWebGL(0);
+    renderHud();
+    rafId = window.requestAnimationFrame(renderFrame);
+  }
 
   // ==========================================================================
   // Exported Control Handle
@@ -4048,6 +4400,8 @@ export function mountMesh3DView(containerEl, store, paneId) {
       visibleLabels: visibleLabelsCount,
       labelOverlapCount,
       glContextOk: Boolean(glContextOk && gl && !gl.isContextLost()),
+      fallbackReason: glFailureReason,
+      fallbackDetail: glFailureDetail,
       renderedPickIds: renderedPickIdSet.size,
       activeEpochId: currentEpochId,
     };

@@ -1,5 +1,11 @@
 # Security
 
+## Immutable `20261214-darkmatter-webgl2-cloud-todos` Bundle Provenance & Read-Only Host Boundary
+
+- All 64 portal assets (including the 18 revision-addressed `6662c1825f61ebbd07d07966bc58c9112a16b830` shared Morphogenesis files) and `cloud-app-manifest.json` are copied byte-for-byte verbatim from clean upstream revision `75f4e8083dce4bbea4f7a5db2caa32c303650088` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` across all portal HTML entrypoints.
+- Hosted Cloud sessions retain a strict read-only host posture: WebGL2 accessible fallback rendering, hardened evidence substrate inspection, Amnion guidance/todo handoff, and `#admin-renewal-inventory` billing displays act solely as presentation over server-authorized endpoints without client-side privilege escalation or private source-locator disclosure.
+- `tests/publication_provenance_test.ts` pins all 64 SHA-256 digests, verifies the `6662c182` sub-manifest hashes, confirms zero commercial confidentiality or private renderer-locator violations, and preserves deterministic origin-vs-edge SHA-256 parity under `#141`.
+
 ## Immutable `20261213-darkmatter-seo-discovery` bundle provenance (#201, #141)
 
 - All 64 portal assets and `cloud-app-manifest.json` are copied byte-for-byte verbatim from clean upstream revision `e12a190d45b723ca5fa94c1e8a2c15c4b830611b` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` preserved across all portal HTML entrypoints.
@@ -207,8 +213,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1296d8f3649743779a7afbb53a3ceddb12d004ff929d2e05d2eb69d58fd7b9ee`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `98eb937168b279c96a05ddcc6490bb4d713d42df6503a047b996304eac7b51ca`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (60 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

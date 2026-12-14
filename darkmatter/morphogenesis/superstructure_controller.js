@@ -87,8 +87,24 @@ import {
   getSplitPaneContracts,
 } from './split_comparator.js';
 import { mountWorkspace, WORKSPACE_SHELL_CONTRACT } from './workspace_shell.js';
+import {
+  FORBIDDEN_PRIVATE_SUMMARY_KEYS,
+  OBSERVATION_INTEGRITY_CONTRACT,
+  reconcileObservationIntegrityState,
+  rejectMixedRevisionGeneration,
+  verifySourceFreeStructuralSummary,
+} from './workspace_substrate.js';
 
-export { SUPERSTRUCTURE_VERSION, SUPERSTRUCTURE_ENGINE_CONTRACT, PARETO_NON_OPTIMALITY_STATEMENT };
+export {
+  SUPERSTRUCTURE_VERSION,
+  SUPERSTRUCTURE_ENGINE_CONTRACT,
+  PARETO_NON_OPTIMALITY_STATEMENT,
+  OBSERVATION_INTEGRITY_CONTRACT,
+  FORBIDDEN_PRIVATE_SUMMARY_KEYS,
+  reconcileObservationIntegrityState,
+  rejectMixedRevisionGeneration,
+  verifySourceFreeStructuralSummary,
+};
 export { mountWorkspace, WORKSPACE_SHELL_CONTRACT };
 
 export const SUPERSTRUCTURE_HOST_CONTRACT_VERSION = 'darkmatter.superstructure.host.v1';
@@ -1380,6 +1396,13 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     mountWorkspaceSurface(activeAdapter, initialOptions.selectedRepoId || opts.repo || urlParams.get('repo') || '');
   }
 
+  function syncWorkspaceStageVisibility() {
+    const wsActive = Boolean(workspaceHandle && workspaceHost && !workspaceHost.hidden);
+    stageEl.hidden = wsActive;
+    if (wsActive) stageEl.setAttribute('aria-hidden', 'true');
+    else stageEl.removeAttribute('aria-hidden');
+  }
+
   // Tenant isolation: the workspace is bound to exactly one adapter. Any adapter
   // identity change (sign-in, org switch, sign-out revocation) destroys the previous
   // workspace (DOM, caches, session investigations) before remounting on the new one.
@@ -1390,7 +1413,10 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       workspaceHandle = null;
     }
     workspaceBoundAdapter = nextAdapter || null;
-    if (!nextAdapter) return;
+    if (!nextAdapter) {
+      syncWorkspaceStageVisibility();
+      return;
+    }
     const wasVisible = !workspaceHost.hidden;
     try {
       workspaceHandle = mountWorkspace({
@@ -1405,6 +1431,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       workspaceHandle = null;
       if (win?.console) win.console.error('[Darkmatter workspace mount failed]', err);
     }
+    syncWorkspaceStageVisibility();
   }
 
   // --- Controller State ---
@@ -1497,6 +1524,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     reentryData: null,
     reentryPosture: null,
     pinnedBaseline: null,
+    observationIntegrityInput: null,
+    observationIntegrity: null,
+    quietRefreshTimer: null,
 
     cam: { x: 0, y: 0, zoom: 1.0 },
     viewport: { w: 1280, h: 780, dpr: 1 },
@@ -2813,19 +2843,52 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         repoDot.className = 'dm-status-dot is-preview';
       } else {
         const br = sc.source?.branch || '';
-        const sha = sc.source?.observed_head_sha ? sc.source.observed_head_sha.slice(0, 7) : '';
-        repoRefEl.textContent = [br, sha].filter(Boolean).join(' · ');
-        repoRefEl.className = 'dm-repo-ref';
-        repoDot.className = 'dm-status-dot' + (sc.source?.coverage === 'observed' ? '' : ' is-warn');
+        const integrity = recomputeObservationIntegrity();
+        const obsShort = integrity.observed_head_sha ? integrity.observed_head_sha.slice(0, 7) : '';
+        const projShort = integrity.last_projected_revision_sha ? integrity.last_projected_revision_sha.slice(0, 7) : '';
+        const selShort = integrity.selected_revision_sha ? integrity.selected_revision_sha.slice(0, 7) : '';
+        if (integrity.status === 'denied_transport') {
+          repoRefEl.textContent = [br, 'access denied'].filter(Boolean).join(' · ');
+          repoRefEl.className = 'dm-repo-ref';
+          repoDot.className = 'dm-status-dot is-warn';
+        } else if (integrity.status === 'unavailable_transport') {
+          repoRefEl.textContent = [br, 'transport unavailable'].filter(Boolean).join(' · ');
+          repoRefEl.className = 'dm-repo-ref';
+          repoDot.className = 'dm-status-dot is-warn';
+        } else if (integrity.status === 'missing_publication') {
+          repoRefEl.textContent = [br, obsShort, 'unprojected'].filter(Boolean).join(' · ');
+          repoRefEl.className = 'dm-repo-ref';
+          repoDot.className = 'dm-status-dot is-warn';
+        } else if (integrity.status === 'stale_behind_head') {
+          repoRefEl.textContent = [br, `projected ${projShort}`, `HEAD ${obsShort}`].filter(Boolean).join(' · ');
+          repoRefEl.className = 'dm-repo-ref';
+          repoDot.className = 'dm-status-dot is-warn';
+        } else if (integrity.status === 'historical_selection') {
+          repoRefEl.textContent = [br, `viewing ${selShort}`, `HEAD ${obsShort}`].filter(Boolean).join(' · ');
+          repoRefEl.className = 'dm-repo-ref';
+          repoDot.className = 'dm-status-dot is-warn';
+        } else {
+          const sha = obsShort || (sc.source?.observed_head_sha ? sc.source.observed_head_sha.slice(0, 7) : '');
+          repoRefEl.textContent = [br, sha].filter(Boolean).join(' · ');
+          repoRefEl.className = 'dm-repo-ref';
+          repoDot.className = 'dm-status-dot' + (integrity.is_current && sc.source?.coverage === 'observed' ? '' : ' is-warn');
+        }
       }
 
       if (app.perspective === 'codebase' && app.codebaseMesh) {
         const a = app.codebaseMesh.anchor || {};
         const compCnt = (app.codebaseMesh.components || []).length;
-        coverageText.textContent = `${compCnt} modules · ${a.governed_commit_count || 0} commits`;
+        const pag = app.observationIntegrity?.pagination;
+        const pagNote = pag?.is_bounded_partial && pag.loaded_count !== null && pag.total_count !== null
+          ? ` · ${pag.loaded_count}/${pag.total_count} loaded`
+          : '';
+        coverageText.textContent = `${compCnt} modules · ${a.governed_commit_count || 0} commits${pagNote}`;
       } else {
         const contractTables = sc.logical_contract?.table_count || 36;
-        coverageText.textContent = `${contractTables} tables · ${sc.source?.coverage || 'observed'}`;
+        const statusLabel = app.observationIntegrity && !app.observationIntegrity.is_current
+          ? app.observationIntegrity.status
+          : (sc.source?.coverage || 'observed');
+        coverageText.textContent = `${contractTables} tables · ${statusLabel}`;
       }
     } else {
       repoNameEl.textContent = isFixture ? 'Offline Fixture' : (isPreview ? 'Preview' : 'Repositories');
@@ -3853,6 +3916,11 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         },
         onRepoInitialized(newRepoId) {
           loadRepositories().then(() => { if (newRepoId) switchRepository(newRepoId); });
+        },
+        onTodoCreated() {
+          if (app.selectedRepoId) {
+            switchRepository(app.selectedRepoId, { preserveInvestigation: true });
+          }
         },
       });
       return;
@@ -5694,6 +5762,12 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       app.reentryData = patch.reentryData;
       app.reentryPosture = patch.reentryData?.display_posture || deriveSupervisoryDisplayPosture(patch.reentryData);
     }
+    if (patch.observationIntegrity !== undefined) {
+      app.observationIntegrityInput = patch.observationIntegrity && typeof patch.observationIntegrity === 'object'
+        ? { ...patch.observationIntegrity }
+        : null;
+    }
+    recomputeObservationIntegrity();
     updateReadouts();
     syncControlsUI();
     if (app.activeMode === 'structure') renderStructureView();
@@ -5701,8 +5775,101 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     requestDraw();
   }
 
+  function recomputeObservationIntegrity() {
+    const ext = app.observationIntegrityInput || {};
+    const sc = app.scene;
+    const mesh = app.codebaseMesh;
+    const hist = app.codebaseHistory;
+    const observedHeadSha = ext.observedHeadSha
+      || sc?.source?.observed_head_sha
+      || mesh?.revision?.sha
+      || hist?.pinned_head_sha
+      || '';
+    const lastProjectedRevisionSha = ext.lastProjectedRevisionSha !== undefined
+      ? ext.lastProjectedRevisionSha
+      : (sc?.source?.last_projected_revision_sha !== undefined
+        ? sc.source.last_projected_revision_sha
+        : (ext.publicationStatus === 'missing' || sc?.source?.publication_status === 'missing' ? '' : observedHeadSha));
+    const selectedRevisionSha = ext.selectedRevisionSha
+      || (app.codebaseRev && app.codebaseRev !== 'HEAD' ? app.codebaseRev : '')
+      || (app.spacetime.active && app.spacetime.selectedIndex >= 0
+        ? (app.spacetime.trajectory?.points?.[app.spacetime.selectedIndex]?.commit_sha || '')
+        : '');
+    const evidenceRefs = [
+      ...(Array.isArray(ext.evidenceRefs) ? ext.evidenceRefs : []),
+      ...(Array.isArray(app.spacetime?.trajectory?.evidence_refs) ? app.spacetime.trajectory.evidence_refs : []),
+    ];
+    app.observationIntegrity = reconcileObservationIntegrityState({
+      observedHeadSha,
+      lastProjectedRevisionSha,
+      selectedRevisionSha,
+      sourceWatermark: ext.sourceWatermark ?? (mesh?.revision?.sha || hist?.pinned_head_sha || ''),
+      governanceWatermark: ext.governanceWatermark ?? (app.lastSseWatermark || app.govScene?.source?.watermark || ''),
+      publicationStatus: ext.publicationStatus ?? sc?.source?.publication_status ?? (lastProjectedRevisionSha ? 'published' : 'missing'),
+      transportStatus: ext.transportStatus ?? sc?.source?.transport_status ?? 'ok',
+      transportErrorCode: ext.transportErrorCode ?? sc?.source?.transport_error_code ?? '',
+      historyCompleteness: ext.historyCompleteness ?? (mesh?.anchor?.is_shallow || sc?.source?.coverage === 'partial' ? 'partial' : 'complete'),
+      isShallow: Boolean(ext.isShallow || mesh?.anchor?.is_shallow),
+      taskCount: ext.taskCount !== undefined ? ext.taskCount : (Array.isArray(app.govScene?.entities) ? app.govScene.entities.length : null),
+      edgeCount: ext.edgeCount !== undefined ? ext.edgeCount : (Array.isArray(sc?.edges) ? sc.edges.length : null),
+      pagination: ext.pagination ?? sc?.source?.pagination ?? null,
+      evidenceRefs,
+      representation: app.spacetime.active ? 'spacetime' : app.perspective,
+    });
+    return app.observationIntegrity;
+  }
+
+  async function quietRefresh() {
+    if (unmounted || isFixtureMode()) return { refreshed: false, reason: 'inactive' };
+    try {
+      if (typeof activeAdapter.fetchGovernanceScene === 'function' && app.perspective === 'governance') {
+        await loadGovernancePerspective({ refitCamera: false, preserveSelection: true });
+      } else if (typeof activeAdapter.fetchCodebaseMesh === 'function') {
+        const rev = app.codebaseRev || 'HEAD';
+        await loadCodebaseMeshAtRev(rev, app.codebaseCompare, { refitCamera: false });
+      } else if (typeof activeAdapter.refreshObservation === 'function') {
+        const next = await activeAdapter.refreshObservation({ repoId: app.selectedRepoId, signal: dataAbort.signal });
+        if (next && typeof next === 'object') updateAdapterData(next);
+      }
+      recomputeObservationIntegrity();
+      updateReadouts();
+      return { refreshed: true, integrity: app.observationIntegrity };
+    } catch (err) {
+      if (unmounted || err?.name === 'AbortError') return { refreshed: false, reason: 'aborted' };
+      const status = err?.status === 401 || err?.status === 403 ? 'denied' : 'unavailable';
+      app.observationIntegrityInput = {
+        ...(app.observationIntegrityInput || {}),
+        transportStatus: status,
+        transportErrorCode: err?.code || (err?.status ? `http_${err.status}` : 'network_error'),
+      };
+      recomputeObservationIntegrity();
+      updateReadouts();
+      return { refreshed: false, reason: status, integrity: app.observationIntegrity };
+    }
+  }
+
+  async function retryObservation() {
+    if (unmounted) return { retried: false, reason: 'unmounted' };
+    const integrity = app.observationIntegrity || recomputeObservationIntegrity();
+    if (!integrity.retry_policy?.retryable) {
+      return {
+        retried: false,
+        reason: integrity.retry_policy?.kind || 'not_retryable',
+        integrity,
+      };
+    }
+    const res = await quietRefresh();
+    return { retried: true, ...res };
+  }
+
   async function clearProtectedState({ nextAdapter = null, reason = 'sign_out' } = {}) {
     if (unmounted) return;
+    if (app.quietRefreshTimer) {
+      clearInterval(app.quietRefreshTimer);
+      app.quietRefreshTimer = null;
+    }
+    app.observationIntegrityInput = null;
+    app.observationIntegrity = null;
     // 0. Revoke the workspace surface first: no previous-tenant data survives.
     if (workspaceHost) mountWorkspaceSurface(null, '');
     // 1. Immediately abort all in-flight fetches & invalidate all epochs
@@ -5890,6 +6057,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       unsubscribeEvents = null;
     }
     stopPlayback();
+    if (app.quietRefreshTimer) { clearInterval(app.quietRefreshTimer); app.quietRefreshTimer = null; }
     if (app.receding.timer) { clearTimeout(app.receding.timer); app.receding.timer = null; }
     if (resizeRafId && typeof win?.cancelAnimationFrame === 'function') { win.cancelAnimationFrame(resizeRafId); resizeRafId = 0; }
     if (drawRafId && typeof win?.cancelAnimationFrame === 'function') { win.cancelAnimationFrame(drawRafId); drawRafId = 0; }
@@ -5948,6 +6116,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       savedInvestigationsCount: app.savedInvestigations.length,
       intentDraftObjective: app.intentDraftObjective,
       codebaseRev: app.codebaseRev,
+      observationIntegrity: app.observationIntegrity,
     };
   }
 
@@ -6120,6 +6289,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     setTheme: applyTheme,
     setOptions,
     clearProtectedState,
+    quietRefresh,
+    retryObservation,
     resize: performResize,
     unmount,
     getStateSnapshot,

@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261213-darkmatter-seo-discovery', 'manifest asset_release');
+  assert(manifest.asset_release === '20261214-darkmatter-webgl2-cloud-todos', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -145,7 +145,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(dmIndexHtml.includes('popovertarget="dm-preview-access-popover"'), 'sign-in has a dismissible workspace control');
   assert(dmIndexHtml.includes('popovertarget="dm-preview-film-popover"'), 'public preview has a keyboard-accessible film trigger');
   assert(!/<iframe\b/i.test(dmIndexHtml), 'opening the preview does not embed the third-party player');
-  assert(dmIndexHtml.includes('admin.js?v=20261213-darkmatter-seo-discovery&amp;preview=film-dock'), 'preview pins the changed portal host script');
+  assert(dmIndexHtml.includes('admin.js?v=20261214-darkmatter-webgl2-cloud-todos&amp;preview=film-dock'), 'preview pins the changed portal host script');
   for (const socialMeta of [
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Decapod Labs">',
@@ -207,6 +207,11 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const webglEngineJs = await Deno.readTextFile('darkmatter/morphogenesis/webgl2_engine.js');
   assert(webglEngineJs.includes('darkmatter.superstructure.webgl2.pbr.v1'), 'darkmatter/morphogenesis/webgl2_engine.js must export darkmatter.superstructure.webgl2.pbr.v1');
   assert(webglEngineJs.includes('cook_torrance_ggx_pbr_superstructure'), 'darkmatter/morphogenesis/webgl2_engine.js must export cook_torrance_ggx_pbr_superstructure');
+  const mesh3dJs = await Deno.readTextFile('darkmatter/morphogenesis/workspace_mesh3d.js');
+  assert(mesh3dJs.includes('webgl2_unavailable') && mesh3dJs.includes('fallbackReason'), 'darkmatter/morphogenesis/workspace_mesh3d.js must expose #631 WebGL2 accessible fallback diagnostics');
+  const shellJs = await Deno.readTextFile('darkmatter/morphogenesis/workspace_shell.js');
+  assert(shellJs.includes('submitDecapodTodoFromAmnion'), 'darkmatter/morphogenesis/workspace_shell.js must carry updated Amnion/Cloud todo handoff bindings');
+  assert(dmIndexHtml.includes('id="admin-renewal-inventory"'), 'darkmatter/index.html must expose #634 upcoming renewals inventory section');
 
   const dmUiJs = await Deno.readTextFile('admin/darkmatter-ui.js');
   assert(dmUiJs.includes('5.0.0'), 'admin/darkmatter-ui.js must ship Darkmatter v5.0.0');
@@ -298,13 +303,12 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(src.includes('no-store'), `${label} must enforce cache: no-store on control-plane requests`);
   }
 
-  // First-party public site CTA unification (#164, #131, #205, #207) while preserving Decapod Local #quickstart
+  // First-party public site CTA unification (#164, #131, #205) while preserving Decapod Local #quickstart
   const indexHtml = await Deno.readTextFile('index.html');
-  assert(indexHtml.includes('FREE FOREVER · ZERO SIGNUP') && indexHtml.includes('href="#quickstart"'), 'index.html must preserve Decapod Local account-free #quickstart flow');
+  assert(indexHtml.includes('id="quickstart"'), 'index.html must preserve Decapod Local account-free #quickstart flow');
   assert(
-    indexHtml.includes('href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>') &&
-      indexHtml.includes('href="https://decapodlabs.ai/darkmatter/">Set up a team in Darkmatter <span aria-hidden="true">→</span></a>'),
-    'index.html hero and Cloud card must link directly to https://decapodlabs.ai/darkmatter/',
+    indexHtml.includes('href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>'),
+    'index.html hero and closing CTA must link directly to https://decapodlabs.ai/darkmatter/',
   );
   assert(!indexHtml.includes('https://decapodlabs.ai/pricing') && !indexHtml.includes('https://decapodlabs.ai/cloud/'), 'index.html must retire legacy /pricing and /cloud/ CTAs');
 

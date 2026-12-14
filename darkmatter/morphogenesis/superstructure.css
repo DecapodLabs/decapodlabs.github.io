@@ -135,6 +135,10 @@
   background: var(--void);
 }
 
+.dm-superstructure-root .dm-stage[hidden] {
+  display: none !important;
+}
+
 .dm-superstructure-root .dm-gl-canvas,
 .dm-superstructure-root .dm-2d-canvas {
   position: absolute;

@@ -2,6 +2,12 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film as deliberate actions and keep the logo within the v5 workspace.
 
+## Darkmatter WebGL2 Fallback, Cloud Todo Handoff & Admin Renewals Bundle (`20261214-darkmatter-webgl2-cloud-todos`)
+
+Publish the clean 64-file `20261214-darkmatter-webgl2-cloud-todos` Cloud web bundle (`source_revision: 75f4e8083dce4bbea4f7a5db2caa32c303650088`, `darkmatter-shared-source: 6662c1825f61ebbd07d07966bc58c9112a16b830`, `source_clean: true`, `64/64` SHA-256 verified) while preserving all marketing pages, SEO/OG/Twitter metadata, `sitemap.xml`, `robots.txt`, and public/private boundaries:
+- **Accessible WebGL2 Fallback & Hardened Spatial Workspace (`darkmatter/morphogenesis/{workspace_mesh3d,workspace_shell,workspace_substrate,workspace_amnion,superstructure_controller}.js`, `{workspace,superstructure}.css`):** Upgrade the shared v5.0.0 frontend (`6662c182`) so browsers without WebGL2 render an accessible structured fallback with explicit diagnostics (`webgl2_unavailable`, `fallbackReason`), preserve read-only host posture in hosted Cloud sessions, harden the evidence substrate, and deliver updated Amnion handoff guidance and Decapod todo submission bindings (`submitDecapodTodoFromAmnion`).
+- **Admin Renewals Inventory & Operations Telemetry (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `admin/admin.{js,css}`, `metrics/{index.html,metrics.js}`):** Expose `#admin-renewal-inventory` (`Upcoming renewals`) inside Billing settings alongside refreshed owner-gated `/metrics/` views and coherent `?v=20261214-darkmatter-webgl2-cloud-todos` cache identity across all 64 manifested assets.
+
 ## Prominent Metacognition Positioning, Darkmatter Homebrew/Amnion Flow, and Cohesive Sub-Site Monograph Craft (`20261214-metacog`)
 
 Elevate **Metacognition** as the unmistakable typographic and conceptual centerpiece across `decapodlabs.ai`, align all sub-sites (`decapod.html`, `products.html`, `trust/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`) with the homepage Obsidian & Gallery Paper aesthetic, remove all remaining `"Jira"` references, and state the exact local vs. team topology cleanly while keeping `darkmatter/` and all 64 `cloud-app-manifest.json` assets untouched:
@@ -273,7 +279,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 85 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (45), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (8), `whole-system/` (2)
+- Tracked significant codebase files: 100 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (60), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (8), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -281,8 +287,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1296d8f3649743779a7afbb53a3ceddb12d004ff929d2e05d2eb69d58fd7b9ee`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `98eb937168b279c96a05ddcc6490bb4d713d42df6503a047b996304eac7b51ca`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (60 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

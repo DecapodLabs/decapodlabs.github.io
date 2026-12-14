@@ -2,6 +2,12 @@
 
 Settings shows repository role, available seats and purchase terms from the hosted Darkmatter service. Pending payment leaves the current access state in place.
 
+## Darkmatter `20261214-darkmatter-webgl2-cloud-todos` Portal & Manifest Contract
+
+- **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261214-darkmatter-webgl2-cloud-todos">` and `<meta name="darkmatter-shared-source" content="6662c1825f61ebbd07d07966bc58c9112a16b830">`, load versioned `/darkmatter/morphogenesis/6662c1825f61ebbd07d07966bc58c9112a16b830/{superstructure,workspace}.css?v=20261214-darkmatter-webgl2-cloud-todos`, expose `#admin-renewal-inventory` (`#admin-renewal-heading`, `#admin-renewal-status`, `#admin-renewal-items`), and preserve all Open Graph/Twitter metadata before `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, `<meta name="referrer" content="no-referrer">`, and zero inline `<script>` tags.
+- **`GET /darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` & `/darkmatter/morphogenesis/6662c1825f61ebbd07d07966bc58c9112a16b830/darkmatter-superstructure-manifest.json`**: Pin `darkmatter_version: "5.0.0"`, `source_commit: "6662c1825f61ebbd07d07966bc58c9112a16b830"`, and SHA-256 digests/byte counts for all 17 shared renderer and workspace files including WebGL2 fallback (`workspace_mesh3d.js`) and Amnion handoff (`workspace_amnion.js`, `workspace_shell.js`).
+- **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261214-darkmatter-webgl2-cloud-todos"`, `source_revision: "75f4e8083dce4bbea4f7a5db2caa32c303650088"`, `source_clean: true`, and exact SHA-256 digests across all 64 files verified by `tests/publication_provenance_test.ts` and `verify-cloud-web-publication.mjs`.
+
 ## Darkmatter `/darkmatter/` discovery metadata & manifest contract (`20261213-darkmatter-seo-discovery`, #201, #141)
 
 - **`GET /darkmatter/` (`darkmatter/index.html`)**: Serves `<meta name="decapod-asset-release" content="20261213-darkmatter-seo-discovery">` and dedicated Open Graph + Twitter Card metadata (`https://decapodlabs.ai/assets/darkmatter-v5.0.0-whole-system.webp`) before `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, preserving `<meta name="referrer" content="no-referrer">`, the signed-out `ratelimit-v0.3.1` preview, and zero inline scripts.
@@ -297,8 +303,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1296d8f3649743779a7afbb53a3ceddb12d004ff929d2e05d2eb69d58fd7b9ee`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `98eb937168b279c96a05ddcc6490bb4d713d42df6503a047b996304eac7b51ca`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (60 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

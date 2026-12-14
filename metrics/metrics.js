@@ -13,7 +13,7 @@ const queries = {
   database: ['Supabase', 'Postgres capacity, connections and host diagnostics.'],
   tenant: ['Tenant databases', 'Dedicated tenant databases and active shared organizations.'],
 };
-const state = { view: 'overview', hours: 24, token: '', databases: [], tenant: '', filter: '', providerFilter: 'all', response: null, epoch: 0 };
+const state = { view: 'overview', hours: 24, token: '', databases: [], tenant: '', filter: '', providerFilter: 'all', renewalWindow: 'all', renewalAfter: '', response: null, epoch: 0 };
 const number = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
 const raw = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 const stamp = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -93,7 +93,7 @@ byId('signout').addEventListener('click', async () => {
 function signOut(message = '') {
   sessionStorage.removeItem(SESSION);
   sessionStorage.removeItem(FLOW);
-  Object.assign(state, { token: '', databases: [], tenant: '', filter: '', response: null });
+  Object.assign(state, { token: '', databases: [], tenant: '', filter: '', renewalWindow: 'all', renewalAfter: '', response: null });
   showGate(message);
 }
 
@@ -152,6 +152,10 @@ async function run() {
   byId('refresh').disabled = true;
   const params = new URLSearchParams({ view: view === 'tenant' && !org ? 'database' : view, hours: String(hours) });
   if (view === 'tenant' && org) params.set('org', org);
+  if (view === 'capacity') {
+    params.set('renewal_window', state.renewalWindow);
+    if (state.renewalAfter) params.set('renewal_after', state.renewalAfter);
+  }
   try {
     const response = await fetch(ENDPOINT + '?' + params, {
       headers: { Authorization: 'Bearer ' + state.token }, cache: 'no-store', redirect: 'error',
@@ -766,6 +770,55 @@ function attentionStrip(summary) {
   return box;
 }
 
+function renderRenewals(result) {
+  const filters = document.createElement('div');
+  filters.className = 'filter-bar';
+  filters.setAttribute('aria-label', 'Filter customer renewals');
+  for (const [value, label] of [['all', 'All'], ['due_7', 'Due in 7 days'], ['due_30', 'Due in 30 days'],
+    ['past_due', 'Past due'], ['needs_review', 'Needs review']]) {
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.textContent = label;
+    control.setAttribute('aria-pressed', String(state.renewalWindow === value));
+    control.addEventListener('click', () => {
+      state.renewalWindow = value;
+      state.renewalAfter = '';
+      void run();
+    });
+    filters.append(control);
+  }
+  const page = result?.available === true && result.data?.version === 1 ? result.data : null;
+  const formatDate = value => Number.isFinite(Date.parse(value)) ? stamp.format(new Date(value)) : 'Unavailable';
+  const rows = Array.isArray(page?.items) ? page.items.flatMap(event => {
+    const columns = (item = {}) => [
+      event.organization_id, event.state,
+      item.role ? item.role + ' · ' + (item.cadence === 'year' ? 'Annual' : 'Monthly') + ' · ' + count(item.quantity) : 'Unavailable',
+      formatDate(item.renewal_at),
+      item.currency === 'usd' ? currencyCents(item.expected_base_cents) : 'Unavailable',
+      formatDate(event.last_checked_at),
+      Array.isArray(event.discrepancies) && event.discrepancies.length ? event.discrepancies.join(', ') : '-',
+      event.next_action ?? 'Inspect billing evidence',
+    ];
+    return event.roles?.length ? event.roles.map(columns) : [columns()];
+  }) : [];
+  const body = document.createElement('div');
+  body.append(filters,
+    dataTable(['Organization', 'State', 'Role and seats', 'Renewal', 'Base before tax', 'Last checked', 'Discrepancy', 'Next action'],
+      rows, page ? 'No renewals in this view.' : 'Renewal evidence unavailable.'));
+  for (const [label, after] of [['First page', state.renewalAfter ? '' : null], ['Next page', page?.next]]) {
+    if (typeof after !== 'string') continue;
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.textContent = label;
+    control.addEventListener('click', () => {
+      state.renewalAfter = after;
+      void run();
+    });
+    filters.append(control);
+  }
+  return panel('Customer renewals', 'Last reconciled role terms and billing observations.', body);
+}
+
 function renderCapacity(surface, result) {
   const data = result.database || {};
   const allLimits = Array.isArray(data.limits) ? data.limits : [];
@@ -798,6 +851,7 @@ function renderCapacity(surface, result) {
     ['Unknown-outcome holds', currencyCents(fin.unknown_outcome_cents), count(fin.unknown_outcome_count) + ' unreconciled reservation(s)'],
     ['Invoice drift spend gate', gateText, fin.latest_invoice ? 'Drift ' + count(fin.latest_invoice.drift_bps) + ' bps · ' + (fin.latest_invoice.cost_basis_status || 'unknown') : 'No invoice reconciliation recorded'],
   ]));
+  surface.append(renderRenewals(result.renewals));
 
   // Database size chart with effective limit, warn/prepare/action overlays, projected band, and discontinuity markers
   const dbLimitRow = allLimits.find(r => r.provider === 'supabase' && r.meter_key === 'project_db_size_bytes');
