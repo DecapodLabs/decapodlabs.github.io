@@ -60,6 +60,11 @@
       "id": "ckpt-site-205-206-207-201-reviews",
       "summary": "Bind canonical spec reviews for #205, #206, #207, #201, #141",
       "input_digest": "sha256:e4afcae59b57065cfb1c38cc207349e3abde02e7c06ad48af625df4153eb775a"
+    },
+    {
+      "id": "ckpt-site-reconcile-digest",
+      "summary": "Reconcile reviewed_sources_digest after expanding check-site.ts and Deno test inventory",
+      "input_digest": "sha256:ddd76dc8f648748ba3fc0f11f613552583db2dbf953b943402cf277a88f5c36c"
     }
   ],
   "intents": {
