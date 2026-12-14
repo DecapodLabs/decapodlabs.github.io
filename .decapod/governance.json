@@ -55,6 +55,11 @@
       "id": "ckpt-portal-20261213-bundle",
       "summary": "Publish clean 64-file 20261213-darkmatter-seo-discovery portal bundle, provenance assertions, and living spec updates (#201, #141)",
       "input_digest": "sha256:61dc83d9405dc41e9146b610cde74b9c04c03f38beda10e08bc33530483a9c74"
+    },
+    {
+      "id": "ckpt-portal-20261213-reviews",
+      "summary": "Bind canonical spec reviews for 20261213-darkmatter-seo-discovery bundle",
+      "input_digest": "sha256:4d59f3062a67140066d81a822cf02004b78bd6f5cc032d7cea1d9038c395767d"
     }
   ],
   "intents": {
@@ -82,18 +87,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Export 20261213-darkmatter-seo-discovery portal bundle for #201 and #141",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented verbatim 64-file 20261213-darkmatter-seo-discovery static portal bundle distribution.",
+          "reviewed_code_fingerprint": "a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e",
+          "reviewed_diff_fingerprint": "0819e1f0a849b9ab03db580896bd50c4dad7fada630d5b0a94b722cab013b578",
+          "spec_material_hash": "09424f69a5672a2cd543f5c5e75bd7b61dbcdca7fe65562769d20b1129eea6dc"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented 20261213-darkmatter-seo-discovery darkmatter/index.html OG/Twitter metadata and manifest contract.",
+          "reviewed_code_fingerprint": "a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e",
+          "reviewed_diff_fingerprint": "0819e1f0a849b9ab03db580896bd50c4dad7fada630d5b0a94b722cab013b578",
+          "spec_material_hash": "f312c5604fd2be4f74643ba7c9774ab6a0711accdd06184f17b5506e29a3a650"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented 20261213-darkmatter-seo-discovery release verification and post-deploy edge provenance checks.",
+          "reviewed_code_fingerprint": "a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e",
+          "reviewed_diff_fingerprint": "0819e1f0a849b9ab03db580896bd50c4dad7fada630d5b0a94b722cab013b578",
+          "spec_material_hash": "a471a07194f1b1e6c10061ad63e6de10cbf690812423f41e8ba09fff1b51cbad"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented immutable 64-file bundle provenance and pre-canonical social metadata ordering for #141.",
+          "reviewed_code_fingerprint": "a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e",
+          "reviewed_diff_fingerprint": "0819e1f0a849b9ab03db580896bd50c4dad7fada630d5b0a94b722cab013b578",
+          "spec_material_hash": "0afa935ab60ba5e1a866ef70b0c73f94651fd04564215c05f4a0fbd310fb3b6e"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Export 20261213-darkmatter-seo-discovery portal bundle for #201 and #141",
       "todo_ids": [
         "code_01m9ss3d37xvbzcs"
       ],
-      "updated_at": "1797235304Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797235401Z"
     },
     "trajectory": {
       "active_boundaries": [
