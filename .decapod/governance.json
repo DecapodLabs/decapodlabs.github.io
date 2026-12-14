@@ -90,6 +90,11 @@
       "id": "chk_verifier_phase1",
       "summary": "Stage phase-1 verifier transition for public pricing scrub so accepted-base Pass 1 passes",
       "input_digest": "sha256:84e5bbcf0714cf1e94febc27cf149f269bb1385633436513742827897bd5e1db"
+    },
+    {
+      "id": "chk_phase1_digest",
+      "summary": "Reconcile reviewed_sources_digest for phase-1 public pricing scrub verifier transition",
+      "input_digest": "sha256:8e6d8a93fd9b29361433064bdf3db1a154b104c7d3a766d482335ef475674150"
     }
   ],
   "intents": {
