@@ -75,6 +75,16 @@
       "id": "chk_reconcile_sources_digest",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after updating scripts/check-site.ts",
       "input_digest": "sha256:ffe8d7a3b30cedda5675566910cedaf7f15815384d889d2c68c24232da59dfd9"
+    },
+    {
+      "id": "chk_homepage_atlassian_grade",
+      "summary": "Overhaul index.html and styles.css into focused 6-band product homepage and refresh living specs",
+      "input_digest": "sha256:701675ea60074c2cf4b32f4b2cb1407ce87879b7f0e3ede2b6844664f689679a"
+    },
+    {
+      "id": "chk_homepage_spec_reviews",
+      "summary": "Bind canonical living spec reviews for homepage overhaul",
+      "input_digest": "sha256:c9555fd05cc99eea6b5491e3eab5d67726bb957d26aa15d717232e1149490b77"
     }
   ],
   "intents": {
@@ -118,9 +128,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented removal of #cloud pricing section, teamPriceEstimator, and public-pricing.json from public marketing pages.",
+          "reason": "Updated ARCHITECTURE.md for public pricing removal and focused product homepage.",
           "reviewed_code_fingerprint": "9ba82dbb034d6e3ab5be65e11731eb18c8c8dbe83fcc4f0fc1292bba603ec227",
-          "reviewed_diff_fingerprint": "e35e785d419e29b8d1782d4c7b564c3cb6f7c683e77b542ee7f0818017c2b32c",
+          "reviewed_diff_fingerprint": "14b9d0b585b0d850c829182df20b209b39fc6f3829643e019094941bcec61cf4",
           "spec_material_hash": "ea56fe66cd66815d98bae15c2d38ba376a60f5ffec7f4b253e603778f78cad94"
         },
         {
@@ -128,7 +138,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Reviewed INTERFACES.md: compiled cloud-app-manifest.json routes remain unchanged.",
           "reviewed_code_fingerprint": "9ba82dbb034d6e3ab5be65e11731eb18c8c8dbe83fcc4f0fc1292bba603ec227",
-          "reviewed_diff_fingerprint": "e35e785d419e29b8d1782d4c7b564c3cb6f7c683e77b542ee7f0818017c2b32c",
+          "reviewed_diff_fingerprint": "14b9d0b585b0d850c829182df20b209b39fc6f3829643e019094941bcec61cf4",
           "spec_material_hash": "f312c5604fd2be4f74643ba7c9774ab6a0711accdd06184f17b5506e29a3a650"
         },
         {
@@ -136,7 +146,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Reviewed OPERATIONS.md: GitHub Pages publication workflow unchanged.",
           "reviewed_code_fingerprint": "9ba82dbb034d6e3ab5be65e11731eb18c8c8dbe83fcc4f0fc1292bba603ec227",
-          "reviewed_diff_fingerprint": "e35e785d419e29b8d1782d4c7b564c3cb6f7c683e77b542ee7f0818017c2b32c",
+          "reviewed_diff_fingerprint": "14b9d0b585b0d850c829182df20b209b39fc6f3829643e019094941bcec61cf4",
           "spec_material_hash": "a471a07194f1b1e6c10061ad63e6de10cbf690812423f41e8ba09fff1b51cbad"
         },
         {
@@ -144,7 +154,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reviewed SECURITY.md: public pricing disclosure removed and fail-closed check added in scripts/check-site.ts.",
           "reviewed_code_fingerprint": "9ba82dbb034d6e3ab5be65e11731eb18c8c8dbe83fcc4f0fc1292bba603ec227",
-          "reviewed_diff_fingerprint": "e35e785d419e29b8d1782d4c7b564c3cb6f7c683e77b542ee7f0818017c2b32c",
+          "reviewed_diff_fingerprint": "14b9d0b585b0d850c829182df20b209b39fc6f3829643e019094941bcec61cf4",
           "spec_material_hash": "0afa935ab60ba5e1a866ef70b0c73f94651fd04564215c05f4a0fbd310fb3b6e"
         }
       ],
@@ -156,7 +166,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797253211Z"
+      "updated_at": "1797254002Z"
     },
     "trajectory": {
       "active_boundaries": [
