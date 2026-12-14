@@ -67,26 +67,6 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       "operatingSystem": "Web, macOS 14+ (Apple silicon)",
       "url": "https://decapodlabs.ai/darkmatter/",
       "description": "Spatial computational intelligence workspace for inspecting shipped repository changes, module dependencies, and shared Decapod Cloud decisions and revision-bound checks.",
-      "offers": [
-        {
-          "@type": "Offer",
-          "name": "Local & Public Sample Exploration",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        {
-          "@type": "Offer",
-          "name": "Decapod Cloud Team Seat (Monthly, per contributor per repository)",
-          "price": "50",
-          "priceCurrency": "USD"
-        },
-        {
-          "@type": "Offer",
-          "name": "Decapod Cloud Team Seat (Annual, per contributor per repository)",
-          "price": "552",
-          "priceCurrency": "USD"
-        }
-      ],
       "publisher": {
         "@id": "https://decapodlabs.ai/#organization"
       }
@@ -230,7 +210,6 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <p class="hero-install-finish"><strong>Local CLI:</strong> macOS, Linux, Windows. <strong>Desktop workspace:</strong> macOS 14+ (Apple silicon).</p>
         <div class="hero-install-links">
           <a href="https://decapodlabs.ai/decapod/quickstart.html">Quickstart →</a>
-          <a href="#cloud">Team pricing →</a>
           <a href="/products.html">Products →</a>
           <a class="hero-film-link" href="#darkmatter-film">Watch Darkmatter →</a>
           <a id="installSource" href="https://crates.io/crates/decapod" target="_blank" rel="noopener noreferrer">Crates.io ↗</a>
@@ -389,11 +368,11 @@ Cache-Control: no-store
       <div class="walkthrough-next-bridge" id="team-summary">
         <div>
           <p class="walkthrough-bridge-kicker">FROM LOCAL EXPLORATION TO SHARED TEAM RECORDS</p>
-          <p><strong>Bring a teammate into the same repository.</strong> Explore the code in Darkmatter. Decapod Cloud lets contributors share the engineering records for that repository. Each contributor needs a seat on the repository where they work. Agents and worktrees add no seats. At current public list prices, 1 contributor on 1 repo is <strong>$50/month</strong> or <strong>$552/year</strong>; 2 contributors on that repo are <strong>$100/month</strong> or <strong>$1,104/year</strong>.</p>
+          <p><strong>Bring your team into the same repository.</strong> Explore architecture, module dependencies, and commit-bound engineering records in Darkmatter, locally or across shared repositories.</p>
         </div>
         <div class="walkthrough-bridge-actions">
           <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href="#cloud">Estimate team cost ↓</a>
+          <a class="btn btn-outline" href="/products.html">Explore Products</a>
         </div>
       </div>
     </article>
@@ -557,7 +536,7 @@ Cache-Control: no-store
         <h3>No model credentials. Clear host and enforcement limits.</h3>
         <ul>
           <li><strong>Host owns execution, kernel owns judgment:</strong> Decapod governs engineering work rather than running models or replacing your coding agent, IDE, or subscription. The host remains the execution driver and security boundary; the kernel never grants privileges denied by the host.</li>
-          <li><strong>No model-provider OAuth tokens:</strong> Local governance runs offline with zero signup and requires no model-provider API keys or OAuth tokens. Optional <a href="#cloud">Darkmatter</a> authorization and any explicitly configured SCM or CI credentials stay separate (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</li>
+          <li><strong>No model-provider OAuth tokens:</strong> Local governance runs offline with zero signup and requires no model-provider API keys or OAuth tokens. Optional <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a> authorization and any explicitly configured SCM or CI credentials stay separate (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</li>
           <li><strong>Honest enforcement limits:</strong> Neither instruction files nor in-process library linkage establish universal mandatory interception. Independently enforced operation profiles (<code>oci_confined</code>, <code>host_mediated</code>) vs. voluntary adapters and unsupported direct tools are documented in the <a href="/decapod.html#security-assurance">assurance matrix →</a>.</li>
         </ul>
       </article>
@@ -746,82 +725,6 @@ Cache-Control: no-store
       </div>
     </div>
     <p class="swarm-note">Three concurrent terminal swarms shipping across Decapod repositories.</p>
-  </div>
-</section>
-
-<section class="section-band is-warm" id="cloud" aria-labelledby="cloudHeading">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <p class="kicker">LOCAL AND TEAM PLANS</p>
-        <h2 id="cloudHeading">Bring a teammate into<br><span>the same repository.</span></h2>
-      </div>
-      <p>Explore the code in Darkmatter. Decapod Cloud lets contributors share the engineering records for that repository. Each contributor needs a seat on the repository where they work. Agents and worktrees add no seats.</p>
-    </div>
-
-    <div class="offerings-grid">
-      <article class="offering-card">
-        <span class="offering-badge">FREE FOREVER · ZERO SIGNUP</span>
-        <h3>Decapod Local</h3>
-        <p class="offering-price">$0 · MIT/Apache local kernel &amp; local Git view</p>
-        <p>The local kernel, the desktop install on Apple Silicon, and viewing Git history never require a paid seat or account.</p>
-        <ul>
-          <li>Unlimited local repositories, coding agents, worktrees, and runs.</li>
-          <li>All living specs, Constitution doctrine, reflection, trajectory, and <code>decapod validate</code> gates.</li>
-          <li>Local SQLite state with zero outbound telemetry and zero login required.</li>
-        </ul>
-        <a class="btn btn-dark" href="#quickstart">Initialize locally ↑</a>
-      </article>
-
-      <article class="offering-card offering-cloud">
-        <span class="offering-badge">DECAPOD CLOUD · SHARED REPOSITORY RECORDS</span>
-        <h3>Darkmatter</h3>
-        <p class="offering-price">$50/month or $552/year per contributor, per repository</p>
-        <p>Seats are assigned <strong>per contributor on each repository where they work</strong> (not as an organization-wide user count). Annual billing is charged once per year with an 8% annual discount. Agents and worktrees add no seats.</p>
-
-        <dl class="pricing-worked-examples" aria-label="Worked single-repository examples at public list prices">
-          <div>
-            <dt>1 contributor on 1 repository</dt>
-            <dd><strong>$50/month</strong> or <strong>$552/year</strong> (billed annually)</dd>
-          </div>
-          <div>
-            <dt>2 contributors on 1 repository</dt>
-            <dd><strong>$100/month</strong> or <strong>$1,104/year</strong> (billed annually)</dd>
-          </div>
-        </dl>
-
-        <div class="team-estimator" id="teamPriceEstimator" data-pricing-source="assets/public-pricing.json" aria-labelledby="estimatorHeading">
-          <div class="team-estimator-head">
-            <h4 id="estimatorHeading">Pre-authentication estimate (1 repository)</h4>
-            <div class="estimator-cadence" role="group" aria-label="Billing cadence">
-              <button type="button" class="estimator-cadence-btn is-active" id="cadenceMonthly" data-cadence="monthly" aria-pressed="true">Monthly</button>
-              <button type="button" class="estimator-cadence-btn" id="cadenceAnnual" data-cadence="annual" aria-pressed="false">Annual (save 8%)</button>
-            </div>
-          </div>
-          <div class="estimator-controls">
-            <label for="estimatorContributors">Contributors on 1 repository</label>
-            <input id="estimatorContributors" type="number" inputmode="numeric" min="1" step="1" value="2" aria-describedby="estimatorHint estimatorError">
-            <span id="estimatorHint" class="estimator-hint">Whole number of human contributors on one repository. Agents and worktrees are $0.</span>
-          </div>
-          <p class="estimator-error" id="estimatorError" role="alert" hidden></p>
-          <p class="estimator-result" id="estimatorResult" role="status" aria-live="polite">Estimated list total: <strong>$100/month</strong> (2 contributors on 1 repository at $50/month each).</p>
-          <p class="estimator-unavailable" id="estimatorUnavailable" role="status" hidden>Published price data could not be loaded here. Open Darkmatter to review current pricing for your repository.</p>
-          <noscript>
-            <p class="estimator-noscript">JavaScript is off: use the worked list-price examples above ($50/month or $552/year per contributor on 1 repository) or open Darkmatter directly.</p>
-          </noscript>
-        </div>
-
-        <ul>
-          <li><strong>Unlimited AI agents, $0 extra agent fees:</strong> Connect Claude, Codex, Gemini, parallel worktrees, sessions, and devices with no additional seat charges.</li>
-          <li><strong>Shared repository records:</strong> Share recorded decisions, task custody, living specs, and revision-bound checks across contributors on the same repository.</li>
-          <li><strong>Predictable shared capacity:</strong> Each seat adds 400 MiB retained storage, 4 GiB monthly transfer, 400,000 monthly write operations, and 800 MiB monthly write volume to your organization’s shared capacity. Paid overages are disabled by default.</li>
-        </ul>
-
-        <p class="estimator-quote-note"><strong>Estimate only:</strong> This pre-authentication estimate does not reserve seats or transfer selections. To purchase, sign in to Darkmatter, verify your repository, confirm contributor count and billing cadence, and review the final charge before checkout.</p>
-
-        <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Set up a team in Darkmatter <span aria-hidden="true">→</span></a>
-      </article>
-    </div>
   </div>
 </section>
 
