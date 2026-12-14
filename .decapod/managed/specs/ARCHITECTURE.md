@@ -1,5 +1,9 @@
 # Architecture
 
+## Darkmatter discovery bundle distribution (`20261213-darkmatter-seo-discovery`, #201, #141)
+
+`cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `e12a190d45b723ca5fa94c1e8a2c15c4b830611b` (`asset_release: "20261213-darkmatter-seo-discovery"`, `source_clean: true`), adding Open Graph and Twitter social discovery metadata to `darkmatter/index.html` and stamping the cohesive release identifier across all 9 portal HTML documents, `cloud-flow.js`, and `pricing.js` while leaving the shared 17-file v5.0.0 renderer and `ratelimit-v0.3.1` preview unchanged.
+
 ## Darkmatter-first acquisition, static walkthrough, and public price boundary (#205, #206, #207, #201)
 
 `index.html`, `products.html`, `styles.css`, and `main.js` compose the public acquisition layer while keeping all compiled Darkmatter portal assets (`cloud-app-manifest.json`) strictly read-only from upstream exports:
@@ -237,7 +241,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14`
+- Repository signal fingerprint: `a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

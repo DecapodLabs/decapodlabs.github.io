@@ -1,5 +1,9 @@
 # Operations
 
+## `20261213-darkmatter-seo-discovery` portal bundle release (#201, #141)
+
+- Ingest the clean 64-file `20261213-darkmatter-seo-discovery` export (`source_revision: e12a190d45b723ca5fa94c1e8a2c15c4b830611b`, `source_clean: true`) verbatim into `DecapodLabs/decapodlabs.github.io`, verify all 64 SHA-256 digests and `darkmatter/index.html` social metadata via `tests/publication_provenance_test.ts` and containerized `decapod validate`, merge to `main`, wait for GitHub Pages deployment, and verify live `64/64` edge provenance (`--verify-edge-headers`) and canonical crawl health on `https://decapodlabs.ai/`.
+
 For a release that updates the public preview reader, exercise file and symbol inspection after publication. The preview must bind Source to the public corpus repository, file path, and exact revision before showing text. Keep the authenticated structural view free of locally read source material.
 
 For a workspace revision release, accept only the generated browser bundle from the clean accepted upstream tree. Independently match the exact shared frontend and its manifest at the stable and revision-addressed paths. Advance the cache identity only after checking it against the live predecessor. Retain older revision-addressed files so existing clients can finish loading their original release. Confirm the exact Pages build and rerun the public asset verifier after merge.
@@ -83,7 +87,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14`
+- Repository signal fingerprint: `a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

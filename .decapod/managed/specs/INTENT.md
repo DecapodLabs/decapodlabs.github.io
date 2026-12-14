@@ -2,6 +2,10 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film as deliberate actions and keep the logo within the v5 workspace.
 
+## Darkmatter `/darkmatter/` discovery metadata bundle (`20261213-darkmatter-seo-discovery`, #201, #141)
+
+Publish the clean 64-file `20261213-darkmatter-seo-discovery` Cloud web bundle (`source_clean: true`, `64/64` SHA-256 verified) updating `darkmatter/index.html` with dedicated Open Graph (`og:type`, `og:locale`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image`, `og:image:width`, `og:image:height`, `og:image:alt`) and Twitter Card (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`) metadata referencing `https://decapodlabs.ai/assets/darkmatter-v5.0.0-whole-system.webp` immediately prior to `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, while preserving the indexable `/darkmatter/` entrypoint, `noindex,nofollow` legacy compatibility routes, and exact `cloud-app-manifest.json` origin provenance for `#141` edge-transform verification.
+
 ## Darkmatter-first acquisition, no-account walkthrough, pre-auth team clarity, and canonical discovery (#205, #206, #207, #201, #141)
 
 Lead `https://decapodlabs.ai/` with the working engineer picking up a shipped change after an agent session ends (`index.html`), give Darkmatter first billing alongside Decapod and Clack (`products.html`, site-wide `Products` dropdown, `llms.txt`, JSON-LD), and verify canonical public discovery and edge HTML provenance end to end:
@@ -264,7 +268,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14`
+- Repository signal fingerprint: `a42b643206c852d55a3b098eb9784b6e2e7d853585f0ae65831cebbcbd78f53e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
