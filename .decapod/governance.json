@@ -70,6 +70,11 @@
       "id": "ckpt-site-reconcile-reviews",
       "summary": "Rebind canonical spec reviews after source inventory digest reconciliation",
       "input_digest": "sha256:e44ec191b51628ebfe9ecd1e1da8719a37d0d51a5fe2fa2e4dbff9aa974b93b8"
+    },
+    {
+      "id": "ckpt-site-merge-221",
+      "summary": "Merge PR #221 (governance.db_maintenance opt-in) and refresh specs",
+      "input_digest": "sha256:2e4a53db17e607fd8479839becd00d8cf03cbbe69bcc20093cfd301258a18c5f"
     }
   ],
   "intents": {
