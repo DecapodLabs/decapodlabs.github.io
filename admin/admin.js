@@ -2192,6 +2192,7 @@
       if (revokeWrap) revokeWrap.hidden = true;
       var billingMeta = byId("admin-billing-meta-list");
       if (billingMeta) billingMeta.hidden = true;
+      renderRenewalInventory(null);
     }
 
     function hideAllProtectedPanels() {
@@ -3289,11 +3290,11 @@
             if (!contributorOnlyMode && activeOrg) {
               var actionsWrap = doc.createElement("div");
               actionsWrap.className = "list-item-actions";
-              if (isOverseerSeat) {
+              if (isOverseerSeat && (billingStateSnapshot?.monthly_seat_upgrade_available || billingStateSnapshot?.operator_seat_conversion_available)) {
                 var upgradeBtn = doc.createElement("button");
                 upgradeBtn.type = "button";
                 upgradeBtn.className = "admin-btn-sm ds-btn-primary";
-                upgradeBtn.textContent = "Upgrade to Contributor";
+                upgradeBtn.textContent = billingStateSnapshot.operator_seat_conversion_available ? "Assign Contributor access" : "Upgrade to Contributor";
                 upgradeBtn.setAttribute("data-upgrade-account-id", assignment.account_id);
                 upgradeBtn.onclick = withOrgLock(async function (ctx) {
                   await upgradeOverseerSeat(ctx, selectedProj.project_id, assignment.account_id, whoLabel);
@@ -4182,11 +4183,11 @@
             : ("@" + entry.github_login + " · " + labels[entry.status]);
           row.appendChild(label);
           if (entry.status !== "revoked") {
-            if (entry.seat_role === "overseer") {
+            if (entry.seat_role === "overseer" && (entry.status === "pending" || billingStateSnapshot?.monthly_seat_upgrade_available || billingStateSnapshot?.operator_seat_conversion_available)) {
               var upgApprovalBtn = doc.createElement("button");
               upgApprovalBtn.type = "button";
               upgApprovalBtn.className = "ds-btn ds-btn-primary ds-btn-sm";
-              upgApprovalBtn.textContent = "Upgrade to Contributor";
+              upgApprovalBtn.textContent = entry.status === "pending" ? "Reserve Contributor seat" : "Upgrade to Contributor";
               upgApprovalBtn.setAttribute("data-upgrade-approval-id", entry.approval_id);
               upgApprovalBtn.onclick = withOrgLock(async function (activeCtx) {
                 if (select.value !== projectId) return;
@@ -4200,7 +4201,7 @@
                 );
                 if (!confirmed || !isActiveContext(activeCtx) || select.value !== projectId) return;
                 var upgRes = await edgePost("contributor-approvals", {
-                  operation: "upgrade",
+                  operation: "reserve_contributor",
                   organization_id: activeCtx.orgId,
                   project_id: projectId,
                   approval_id: entry.approval_id
@@ -4553,6 +4554,75 @@
       }
     }
 
+    function renewalTime(value) {
+      if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(value)) return null;
+      var time = Date.parse(value);
+      if (!Number.isFinite(time)) return null;
+      var date = new Date(time).toISOString();
+      return date.slice(0, 19) === value.slice(0, 19) ? date : null;
+    }
+
+    function renderRenewalInventory(inventory) {
+      var panel = byId("admin-renewal-inventory");
+      var statusEl = byId("admin-renewal-status");
+      var itemsEl = byId("admin-renewal-items");
+      if (!panel || !statusEl || !itemsEl) return;
+      itemsEl.replaceChildren();
+      itemsEl.hidden = true;
+      statusEl.textContent = "";
+      panel.hidden = !inventory || inventory.version !== 1;
+      if (panel.hidden) return;
+
+      var observedAt = renewalTime(inventory.observed_at);
+      if (inventory.status !== "current" || !observedAt || !Array.isArray(inventory.items)
+          || inventory.items.length === 0 || inventory.items.length > 4) {
+        statusEl.textContent = "Renewal information unavailable.";
+        return;
+      }
+
+      for (var item of inventory.items) {
+        var role = item?.role === "contributor" ? "Contributor" : item?.role === "overseer" ? "Overseer" : null;
+        var cadence = item?.cadence === "month" ? "Monthly" : item?.cadence === "year" ? "Annual" : null;
+        if (!role || !cadence || !Number.isSafeInteger(item.quantity) || item.quantity < 1) {
+          itemsEl.replaceChildren();
+          statusEl.textContent = "Renewal information unavailable.";
+          return;
+        }
+
+        var lifecycle;
+        switch (item.state) {
+        case "scheduled":
+          var renewsAt = renewalTime(item.renewal_at);
+          lifecycle = renewsAt && renewsAt > observedAt
+            ? "Renews " + renewsAt.slice(0, 10) + " (UTC)" : "Renewal date unavailable";
+          break;
+        case "auto_renew_off": lifecycle = "Auto-renew off"; break;
+        case "past_due": lifecycle = "Payment past due"; break;
+        case "paused": lifecycle = "Renewal paused"; break;
+        case "canceled": lifecycle = "Canceled"; break;
+        case "changed": lifecycle = "Upcoming change"; break;
+        default: lifecycle = "Renewal date unavailable";
+        }
+        var row = doc.createElement("li");
+        row.textContent = role + " · " + item.quantity + (item.quantity === 1 ? " seat" : " seats")
+          + " · " + cadence + " · " + lifecycle;
+        itemsEl.appendChild(row);
+      }
+      itemsEl.hidden = false;
+
+      var invoice = inventory.next_invoice;
+      var invoiceLabel = "Next invoice amount unavailable.";
+      if (invoice?.currency === "usd" && Number.isSafeInteger(invoice.amount_cents) && invoice.amount_cents >= 0) {
+        if (invoice.amount_basis === "estimate_before_tax") {
+          invoiceLabel = "Estimated next invoice " + formatCents(invoice.amount_cents) + " before applicable tax.";
+        } else if (invoice.amount_basis === "verified_total") {
+          invoiceLabel = "Verified next invoice total " + formatCents(invoice.amount_cents) + ".";
+        }
+      }
+      statusEl.textContent = invoiceLabel + " Last checked "
+        + observedAt.slice(0, 16).replace("T", " ") + " UTC.";
+    }
+
     async function loadBillingSection(ctx) {
       if (!isActiveContext(ctx)) return;
       var statusEl = byId("admin-billing-status");
@@ -4594,6 +4664,7 @@
         if (cadenceEl) cadenceEl.textContent = cadenceLabel;
         if (seatsEl) seatsEl.textContent = (state.quantity || 0) + " Contributor · " + (state.overseer_quantity || 0) + " Overseer";
         if (renewalEl) renewalEl.textContent = untilLabel;
+        renderRenewalInventory(state.renewal_inventory);
 
         var capWrap = byId("admin-billing-capacities-wrap");
         var capTbody = byId("admin-billing-capacities");
@@ -4628,7 +4699,10 @@
         }
 
         if (pendingBox && pendingSummary) {
-          if (pendingBillingOrder && pendingBillingOrder.order_id) {
+          if (state.monthly_seat_upgrade && ["payment_pending", "payment_verified", "recurring_verified", "review_required", "applied"].includes(state.monthly_seat_upgrade.status)) {
+            pendingSummary.textContent = monthlyUpgradeStatus(state.monthly_seat_upgrade);
+            pendingBox.hidden = false;
+          } else if (pendingBillingOrder && pendingBillingOrder.order_id) {
             pendingSummary.textContent = "Pending subscription change (" + (pendingBillingOrder.status || "pending") + ").";
             pendingBox.hidden = false;
           } else {
@@ -4699,6 +4773,7 @@
         pendingBillingOrder = null;
         if (pendingBox) pendingBox.hidden = true;
         if (metaList) metaList.hidden = true;
+        renderRenewalInventory(null);
         var code = error && error.message ? error.message : "billing_not_configured";
         if (statusEl) {
           statusEl.textContent = (code === "billing_not_configured" || code === "live_sale_disabled")
@@ -5932,78 +6007,52 @@
 
     async function upgradeOverseerSeat(ctx, projectId, accountId, whoLabel) {
       var repoLabel = resolveProjectLabel(projectId);
-      var summary = whoLabel + " · " + repoLabel + "\nKeep full exploration and add collaboration, governed changes and agent execution.";
-      var capEntry = lastCapacities.find(function (c) { return c.project_id === projectId; });
-      var meta = repoApprovalsMeta.get(projectId) || { capacity: 0, assigned: 0, reserved: 0 };
-      var curCap = Math.max(Number(capEntry && capEntry.capacity || 0), Number(meta.capacity || 0));
-      var curAssigned = Math.max(Number(capEntry && capEntry.assigned || 0), Number(meta.assigned || 0));
-      var curReserved = Number(meta.reserved || 0);
-      if (curCap > curAssigned + curReserved) {
-        var ok = await requestConfirm("Upgrade to Contributor", summary +
-          "\n\nUse an open Contributor seat. The Overseer seat becomes available to someone else. Your subscription stays the same.", "Use open seat");
-        if (!ok || !isActiveContext(ctx)) return;
-        var upgraded = await edgePost("billing-manage", {
-          action: "upgrade_seat",
-          organization_id: ctx.orgId,
-          project_id: projectId,
-          account_id: accountId
-        }, orgReqOpts(ctx));
-        if (!isActiveContext(ctx)) return;
-        if (!upgraded || upgraded.status !== "upgraded") throw new Error("capacity_required");
-        await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
-        if (!isActiveContext(ctx)) return;
-        setStatus("Upgraded " + whoLabel + " to Contributor on " + repoLabel + ".", false);
+      if (billingStateSnapshot?.operator_seat_conversion_available === true) {
+        var allowed = await requestConfirm("Assign Contributor access",
+          "Assign Contributor access to " + whoLabel + " on " + repoLabel + "? This enables CLI access and agent execution.",
+          "Assign Contributor access");
+        if (!allowed || !isActiveContext(ctx)) return;
+        await edgePost("billing-manage", { action: "upgrade_seat", organization_id: ctx.orgId,
+          project_id: projectId, account_id: accountId }, orgReqOpts(ctx));
+        if (isActiveContext(ctx)) await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
         return;
       }
-      var overrides = new Map();
-      overrides.set(projectId, curCap + 1);
-      var built = buildOrgAllocationsWithOverrides(overrides);
-      var cadence = (billingStateSnapshot && billingStateSnapshot.cadence === "year") ? "year" : "month";
-      var qPayload = Object.assign({
-        request_id: makeRequestId(),
-        organization_id: ctx.orgId,
-        cadence: cadence,
-        allocations: built.allocations,
-        upgrade_account_id: accountId,
-        upgrade_project_id: projectId
-      }, built.reservations.length ? { reservations: built.reservations } : {});
-      setStatus("Calculating your upgrade…", false);
-      var quoted = await edgePost("billing-quote", qPayload, orgReqOpts(ctx));
+      if (billingStateSnapshot?.monthly_seat_upgrade_available !== true) return;
+      var quoted = await edgePost("billing-manage", { action: "upgrade_quote", organization_id: ctx.orgId,
+        project_id: projectId, account_id: accountId, request_id: makeRequestId() }, orgReqOpts(ctx));
       if (!isActiveContext(ctx)) return;
-      validateSeatQuote(quoted, cadence, "contributor");
-      setStatus("", false);
-      var accepted = await requestConfirm("Upgrade to Contributor", summary +
-        "\n\nDue now  " + formatModalMoney(quoted.amount) +
-        (quoted.renewal_at && Number.isFinite(Date.parse(quoted.renewal_at))
-          ? "\nRenews " + new Date(quoted.renewal_at).toLocaleDateString() + "  "
-          : "\nAt renewal  ") + renewalPrice(quoted) + " per person on this repository, before applicable tax.",
-        quoted.amount ? "Pay " + formatModalMoney(quoted.amount) + " and upgrade" : "Confirm upgrade");
+      if (quoted.status !== "quoted" || quoted.currency !== "usd" || quoted.upgrade_amount_cents !== 3000
+        || !flow.UUID_PATTERN.test(quoted.order_id || "") || !flow.UUID_PATTERN.test(quoted.quote_id || "")
+        || !Number.isSafeInteger(quoted.renewal_at) || !Number.isSafeInteger(quoted.next_amount_cents)
+        || !Number.isSafeInteger(quoted.next_contributor_unit_cents)) throw new Error("invalid_response");
+      var accepted = await requestConfirm("Upgrade to Contributor",
+        whoLabel + " on " + repoLabel + " gets Contributor access for the rest of this billing period after payment clears."
+        + "\n\n$30 today before applicable tax. Next renewal on " + new Date(quoted.renewal_at * 1000).toLocaleDateString()
+        + ": " + formatModalMoney(quoted.next_contributor_unit_cents) + " per month before tax for this seat."
+        + "\nNext subscription charge: " + formatModalMoney(quoted.next_amount_cents) + " including estimated tax.",
+        "Continue to payment");
       if (!isActiveContext(ctx)) return;
       if (!accepted) {
-        await edgePost("billing-manage", { action: "order_cancel", organization_id: ctx.orgId, order_id: quoted.order_id }, orgReqOpts(ctx));
+        await edgePost("billing-manage", { action: "upgrade_cancel", organization_id: ctx.orgId, order_id: quoted.order_id }, orgReqOpts(ctx));
         return;
       }
-      validateSeatQuote(quoted, cadence, "contributor");
-      var checkoutRes = await edgePost("billing-checkout", {
-        request_id: makeRequestId(),
-        organization_id: ctx.orgId,
-        order_id: quoted.order_id,
-        quote_id: quoted.quote_id
-      }, orgReqOpts(ctx));
+      var result = await edgePost("billing-manage", { action: "upgrade_confirm", organization_id: ctx.orgId,
+        order_id: quoted.order_id, quote_id: quoted.quote_id }, orgReqOpts(ctx));
       if (!isActiveContext(ctx)) return;
-      if (checkoutRes && checkoutRes.checkout_url) {
-        if (!flow.isAllowedCheckoutUrl(checkoutRes.checkout_url)) throw new Error("invalid_response");
-        navigateFn(checkoutRes.checkout_url);
+      if (result.checkout_url) {
+        if (!flow.isAllowedCheckoutUrl(result.checkout_url)) throw new Error("invalid_response");
+        navigateFn(result.checkout_url);
         return;
       }
-      await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
-      if (!isActiveContext(ctx)) return;
-      var updated = lastCapacities.find(function (c) { return c.project_id === projectId; });
-      var assigned = updated && Array.isArray(updated.assignments) && updated.assignments.some(function (a) {
-        return a.account_id === accountId && a.seat_role === "contributor";
-      });
-      setStatus(assigned ? "Upgraded " + whoLabel + " to Contributor on " + repoLabel + "." :
-        "Upgrade pending for " + whoLabel + ". Refresh to check access. No need to pay again.", false);
+      await loadBillingSection(ctx);
+      if (isActiveContext(ctx)) setStatus(monthlyUpgradeStatus(result), result.status === "review_required");
+    }
+
+    function monthlyUpgradeStatus(result) {
+      if (result.status === "applied") return "Contributor access is active.";
+      if (result.status === "review_required") return "The upgrade needs billing review. Contact support before paying again.";
+      if (result.status === "closed") return "The upgrade was closed.";
+      return "The upgrade is awaiting payment verification. Overseer access remains available.";
     }
 
     async function requestExpansionQuote(overridesMap, deltaSeats, deltaSummary, quoteOpts) {
@@ -6304,6 +6353,18 @@
       return requestExpansionQuote(overrides, deltaSeats, label);
     }
 
+    function repositoryConsentIsStale(err) {
+      return Boolean(err && err.status === 403 && err.message === "repository_verification_required" &&
+        err.recovery && err.recovery.authority_freshness === "stale");
+    }
+
+    function repositoryVerificationMessage(err) {
+      if (err && (err.status === 429 || err.status >= 500)) {
+        return "Repository verification is temporarily unavailable. Try again shortly.";
+      }
+      return "Could not verify GitHub repository access. Check repository administration and organization access.";
+    }
+
     async function verifyModalRepos() {
       if (!activeOrg || !expState.open || expState.mode !== "add_repo" || expState.verifyBusy) return;
       var input = byId("admin-exp-repos-input");
@@ -6319,14 +6380,17 @@
           return String(p.name || p.project_id || "").toLowerCase() === s.slug.toLowerCase();
         });
       });
-      if (needsToken && !inMemoryProviderToken) {
+      function requestRepoConsent() {
         storeSet("pending_add_repos", {
           cloudOrgId: activeOrg.cloud_org_id,
           rawSlugs: input ? input.value : "",
           savedAt: nowSec()
         });
         if (ghAuthBtn) ghAuthBtn.hidden = false;
-        setExpStatus("Authorize GitHub repository access once to verify ownership.", false);
+        setExpStatus("Authorize GitHub repository access to continue.", false);
+      }
+      if (needsToken && !inMemoryProviderToken) {
+        requestRepoConsent();
         return;
       }
 
@@ -6373,8 +6437,13 @@
         renderModalVerifiedRepos();
         await quoteModalVerifiedRepos();
       } catch (err) {
-        if (err && err.name === "AbortError") return;
-        setExpStatus("Could not verify repository access. Confirm you administer this repository in " + orgDisplayName(activeOrg) + ".", true);
+        if (!expState.open || !activeOrg || (err && err.name === "AbortError")) return;
+        if (repositoryConsentIsStale(err)) {
+          inMemoryProviderToken = null;
+          requestRepoConsent();
+          return;
+        }
+        setExpStatus(repositoryVerificationMessage(err), true);
       } finally {
         expState.verifyBusy = false;
         if (verifyBtn) verifyBtn.disabled = false;
@@ -6801,7 +6870,7 @@
         setOnboardingStatus("Enter one or more valid GitHub repositories as owner/repo.", true);
         return;
       }
-      if (!inMemoryProviderToken) {
+      function requestRepoConsent() {
         storeSet("pending_onboarding", {
           rawSlugs: input ? input.value : "",
           seats: (incomingOnboardingIntent && incomingOnboardingIntent.seats) || 1,
@@ -6810,7 +6879,10 @@
           savedAt: nowSec()
         });
         if (ghAuthBtn) ghAuthBtn.hidden = false;
-        setOnboardingStatus("Grant GitHub repository access once to verify ownership.", false);
+        setOnboardingStatus("Authorize GitHub repository access to continue.", false);
+      }
+      if (!inMemoryProviderToken) {
+        requestRepoConsent();
         return;
       }
 
@@ -6854,8 +6926,13 @@
         setOnboardingStep("quote");
         await quoteOnboardingRepos();
       } catch (err) {
-        if (err && err.name === "AbortError") return;
-        setOnboardingStatus("Could not verify repository access. Confirm you administer this repository on GitHub.", true);
+        if (!onboardingDrawerOpen || (err && err.name === "AbortError")) return;
+        if (repositoryConsentIsStale(err)) {
+          inMemoryProviderToken = null;
+          requestRepoConsent();
+          return;
+        }
+        setOnboardingStatus(repositoryVerificationMessage(err), true);
       } finally {
         onboardingState.busy = false;
         if (verifyBtn) verifyBtn.disabled = false;
@@ -7991,23 +8068,36 @@
             if (statusEl) statusEl.textContent = "Enter a valid repository as owner/repo.";
             return;
           }
-          if (!inMemoryProviderToken) {
+          function requestRepoConsent() {
             var authBtn = byId("admin-authorize-github-btn");
             if (authBtn) authBtn.hidden = false;
-            if (statusEl) statusEl.textContent = "GitHub repository authorization is required before adding a new repository.";
+            if (statusEl) statusEl.textContent = "Authorize GitHub repository access to continue.";
+          }
+          if (!inMemoryProviderToken) {
+            requestRepoConsent();
             return;
           }
           if (enrollRepoSlug !== parsed.slug || !enrollRequestId) {
             enrollRepoSlug = parsed.slug;
             enrollRequestId = makeRequestId();
           }
-          var enrolled = await edgePost("repository-enroll", {
-            request_id: enrollRequestId,
-            provider: "github",
-            repository: parsed.slug,
-            organization_id: ctx.orgId,
-            provider_token: inMemoryProviderToken
-          }, orgReqOpts(ctx));
+          var enrolled;
+          try {
+            enrolled = await edgePost("repository-enroll", {
+              request_id: enrollRequestId,
+              provider: "github",
+              repository: parsed.slug,
+              organization_id: ctx.orgId,
+              provider_token: inMemoryProviderToken
+            }, orgReqOpts(ctx));
+          } catch (err) {
+            if (!repositoryConsentIsStale(err)) throw err;
+            if (isActiveContext(ctx)) {
+              inMemoryProviderToken = null;
+              requestRepoConsent();
+            }
+            return;
+          }
           if (!isActiveContext(ctx)) return;
           if (enrolled.status !== "repository_enrolled") {
             if (statusEl) statusEl.textContent = "Status: " + enrolled.status;

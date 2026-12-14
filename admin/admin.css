@@ -2843,6 +2843,29 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   }
 }
 
+/* Keep WebGL2-unavailable fallback banner clear of floating HUD pills and preview controls. */
+.dm-stage-host .stage-grid.panes-1 .dm-render-fallback {
+  padding-top: 3.75rem;
+}
+
+.dm-stage-host .stage-grid.panes-1 .dm-render-fallback-stage .planar-root {
+  padding-top: 0;
+}
+
+.dm-landing:has(#dm-preview-access-popover) .stage-grid.panes-1 .dm-render-fallback {
+  padding-top: calc(var(--dm-preview-dock-top, 4.25rem) + 3.25rem);
+}
+
+@media (max-width: 48rem) {
+  .dm-stage-host .stage-grid.panes-1 .dm-render-fallback {
+    padding-top: 6.75rem;
+  }
+
+  .dm-landing:has(#dm-preview-access-popover) .stage-grid.panes-1 .dm-render-fallback {
+    padding-top: calc(var(--dm-preview-dock-top, 6.25rem) + 3.25rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dm-preview-film-icon,
   .dm-preview-film-caption {

@@ -5,7 +5,7 @@
 // executable Slice Algebra, Coordinated Multi-View actions, and host-adapter Amnion context grounding.
 // Pure ES module. Zero external dependencies. Zero mutations to repository state.
 
-import { SliceEngine, SCALAR_FIELD_BY_ID } from './workspace_substrate.js';
+import { SliceEngine, SCALAR_FIELD_BY_ID, normalizeEvidenceReferences } from './workspace_substrate.js';
 
 // ============================================================================
 // Entity Matchers (Components, Communities, Edges, Epochs)
@@ -377,6 +377,190 @@ export function getSuggestedDirectives(store) {
 }
 
 // ============================================================================
+// Direct Decapod Todo Authoring Helpers
+// ============================================================================
+
+const ALLOWED_TODO_PRIORITIES = new Set(['critical', 'high', 'medium', 'low']);
+
+export function parseTodoDirective(rawText) {
+  const text = String(rawText || '').trim();
+  if (!text) return null;
+  const m = text.match(/^(?:(?:add|queue|create|new)\s+todo(?:\s*[:\-])?\s+|todo\s*:\s*)(.+)$/i);
+  if (!m) return null;
+  let body = String(m[1] || '').trim();
+  let priority = 'medium';
+  const prioLead = body.match(/^[\[(](critical|high|medium|low)[\])]\s+(.+)$/i);
+  if (prioLead) {
+    priority = prioLead[1].toLowerCase();
+    body = prioLead[2].trim();
+  }
+  if (!body) return null;
+  return { title: body, priority, raw: text };
+}
+
+export function buildTodoSelectionContext(store) {
+  const model = store?.model;
+  if (!model) return null;
+  const ctx = {};
+  const sel = store.selectedRecord;
+  if (sel && typeof sel === 'object') {
+    if (sel.primitive_kind) ctx.entity_kind = String(sel.primitive_kind);
+    if (sel.primitive_id) ctx.entity_id = String(sel.primitive_id);
+    if (sel.title) ctx.label = String(sel.title);
+    const meta = sel.metadata || {};
+    if (meta.shortId || meta.componentId) ctx.component_id = String(meta.shortId || meta.componentId);
+    if (meta.filePath) ctx.file_path = String(meta.filePath);
+    if (meta.edgeKey) ctx.edge_key = String(meta.edgeKey);
+    if (sel.revision_clock?.source_rev) ctx.accepted_rev = String(sel.revision_clock.source_rev);
+  }
+  if (!ctx.accepted_rev && model.headSha) {
+    ctx.accepted_rev = String(model.headSha);
+  }
+  const activeSlice = store.getActiveSlice?.();
+  if (activeSlice?.expression && activeSlice.id !== 'slice_repo') {
+    ctx.slice_expression = String(activeSlice.expression);
+  }
+  return Object.keys(ctx).length > 0 ? ctx : null;
+}
+
+export async function submitDecapodTodoFromAmnion(store, rawText, extraOpts = {}) {
+  const model = store?.model;
+  const parsed = parseTodoDirective(rawText);
+  const title = (parsed ? parsed.title : String(rawText || '').trim());
+  const rawPrio = String(extraOpts.priority || (parsed ? parsed.priority : 'medium') || 'medium').toLowerCase().trim();
+  const priority = ALLOWED_TODO_PRIORITIES.has(rawPrio) ? rawPrio : 'medium';
+
+  if (!model) {
+    return {
+      ok: false,
+      intent: 'no_repo',
+      title: 'Workspace Not Loaded',
+      summary: 'Load a repository before queuing a Decapod todo.',
+      recipe: 'noop()',
+      actions_taken: [],
+      citations: [],
+      epistemic_note: 'No repository corpus is currently bound.',
+    };
+  }
+
+  if (!title) {
+    return {
+      ok: false,
+      intent: 'decapod_todo_error',
+      title: 'Todo Title Required',
+      summary: 'Describe what you want changed before queuing a Decapod todo.',
+      recipe: 'queue_todo(empty)',
+      actions_taken: [],
+      citations: [`repo:${model.repository}`],
+      epistemic_note: 'No task write was attempted.',
+    };
+  }
+
+  const canAuthor = typeof store.canAuthorDecapodTodos === 'function'
+    ? store.canAuthorDecapodTodos()
+    : Boolean(store._adapterMethod?.('createDecapodTodo'));
+
+  if (!canAuthor) {
+    return {
+      ok: false,
+      intent: 'decapod_todo_unavailable',
+      title: 'Todo Authoring Requires Local Darkmatter',
+      summary: 'Hosted and read-only preview surfaces cannot write tasks. Open this repository in local Darkmatter or use your local Decapod CLI to add a governed task.',
+      recipe: `queue_todo(read_only_surface, repo=${model.repoKey})`,
+      actions_taken: [],
+      citations: [`repo:${model.repository}`, ...(model.headShort ? [`rev:${model.headShort}`] : [])],
+      epistemic_note: 'Read-only observation boundary preserved; zero task writes were attempted or fabricated.',
+    };
+  }
+
+  const selectionContext = buildTodoSelectionContext(store);
+  const payload = {
+    title,
+    priority,
+  };
+  if (extraOpts.description) payload.description = String(extraOpts.description);
+  if (extraOpts.tags) payload.tags = extraOpts.tags;
+  if (extraOpts.scope) payload.scope = String(extraOpts.scope);
+  if (selectionContext) payload.selection_context = selectionContext;
+
+  try {
+    const res = await store.createDecapodTodo(payload);
+    if (!res || res.ok === false || !res.id) {
+      const errMsg = String((res && (res.message || res.error)) || 'Failed to queue Decapod todo.');
+      const opNote = res?.operation_id ? ` Resumable operation_id: ${res.operation_id}.` : '';
+      return {
+        ok: false,
+        intent: 'decapod_todo_error',
+        title: 'Decapod Todo Authoring Failed',
+        summary: errMsg + opNote,
+        recipe: `queue_todo(error, repo=${model.repoKey})`,
+        actions_taken: [],
+        citations: [`repo:${model.repository}`, ...(model.headShort ? [`rev:${model.headShort}`] : [])],
+        epistemic_note: res?.backend?.is_cloud
+          ? 'Elected Cloud backend failed closed; zero local SQLite fallback was attempted.'
+          : 'Decapod CLI returned an error; no local database write was bypassed.',
+        data: { error: res?.error || 'decapod_todo_failed', operation_id: res?.operation_id || '', backend: res?.backend || null },
+      };
+    }
+
+    const backendLabel = String(res.backend?.label || (res.backend?.is_cloud ? 'Decapod Cloud' : 'Local SQLite'));
+    const createdTitle = String(res.title || title);
+    const agentPrompt = String(res.agent_prompt || `Work on Decapod todo ${res.id}: ${createdTitle}`);
+    const handoffCommand = String(res.handoff_command || '');
+    const actionsTaken = [
+      `Persisted ${res.id} via verified Decapod CLI (${backendLabel})`,
+    ];
+    if (selectionContext?.component_id) {
+      actionsTaken.push(`Attached spatial context for component ${selectionContext.component_id}`);
+    } else if (selectionContext?.file_path) {
+      actionsTaken.push(`Attached spatial context for file ${selectionContext.file_path}`);
+    }
+    actionsTaken.push(`Agent handoff prompt: ${agentPrompt}`);
+
+    const citations = [`repo:${model.repository}`];
+    if (model.headShort) citations.push(`rev:${model.headShort}`);
+    if (selectionContext?.component_id) citations.push(`component:${selectionContext.component_id}`);
+    if (selectionContext?.edge_key) citations.push(`edge:${selectionContext.edge_key}`);
+
+    return {
+      ok: true,
+      intent: 'decapod_todo_created',
+      title: `Queued Decapod Todo: ${res.id}`,
+      summary: `Created "${createdTitle}" in ${backendLabel}. Hand off to any coding agent with: "${agentPrompt}".`,
+      recipe: `queue_todo(id=${res.id}, backend=${res.backend?.elected || 'local'})`,
+      actions_taken: actionsTaken,
+      citations,
+      epistemic_note: `Authoritative task created via verified Decapod CLI against ${backendLabel}.`,
+      data: {
+        id: res.id,
+        title: createdTitle,
+        backend: res.backend || null,
+        agent_prompt: agentPrompt,
+        handoff_command: handoffCommand,
+        todo: res.todo || null,
+      },
+    };
+  } catch (err) {
+    const pl = err?.payload && typeof err.payload === 'object' ? err.payload : null;
+    const errMsg = String(err?.message || pl?.message || pl?.error || 'Failed to queue Decapod todo.');
+    const opId = String(pl?.operation_id || '');
+    return {
+      ok: false,
+      intent: 'decapod_todo_error',
+      title: 'Decapod Todo Authoring Failed',
+      summary: opId ? `${errMsg} Resumable operation_id: ${opId}.` : errMsg,
+      recipe: `queue_todo(error, repo=${model.repoKey})`,
+      actions_taken: [],
+      citations: [`repo:${model.repository}`, ...(model.headShort ? [`rev:${model.headShort}`] : [])],
+      epistemic_note: pl?.backend?.is_cloud
+        ? 'Elected Cloud backend failed closed; zero local SQLite fallback was attempted.'
+        : 'Decapod CLI request failed.',
+      data: { error: pl?.error || 'decapod_todo_failed', operation_id: opId, backend: pl?.backend || null },
+    };
+  }
+}
+
+// ============================================================================
 // Main Bounded Directive Executor
 // ============================================================================
 
@@ -403,6 +587,14 @@ export async function executeAmnionDirective(store, inputText) {
     store.recordAmnionExchange(rawInput, payload);
     return payload;
   };
+
+  // --------------------------------------------------------------------------
+  // 0. Direct Decapod Todo Authoring Directive (todo: / add todo / queue todo / create todo)
+  // --------------------------------------------------------------------------
+  if (parseTodoDirective(rawInput)) {
+    const todoReply = await submitDecapodTodoFromAmnion(store, rawInput);
+    return finish(todoReply);
+  }
 
   // --------------------------------------------------------------------------
   // Exact questions about the selected subject
@@ -1038,3 +1230,72 @@ export async function executeAmnionDirective(store, inputText) {
     epistemic_note: 'Read-only observation grounded strictly in recorded corpus telemetry; Darkmatter observes and explains, Decapod adjudicates.',
   });
 }
+
+// #146: Minimal versioned Amnion investigation context envelope & explicit
+// local-UI vs inference vs governed-mutation boundary classification.
+export const AMNION_CONTEXT_ENVELOPE_SCHEMA = 'darkmatter.amnion.investigation_envelope.v1';
+
+export function classifyAmnionDirectiveBoundary({
+  directive = '',
+  hostRuntimeAvailable = false,
+  providerAuthorized = false,
+  requiresGovernedMutation = false,
+} = {}) {
+  const text = String(directive || '').trim();
+  if (requiresGovernedMutation) {
+    return Object.freeze({
+      boundary: 'governed_mutation',
+      admitted: false,
+      status: 'requires_decapod_authority',
+      epistemic_note: 'Darkmatter observes and proposes; canonical mutations require Decapod authority.',
+    });
+  }
+  if (!hostRuntimeAvailable) {
+    return Object.freeze({
+      boundary: 'model_inference',
+      admitted: false,
+      status: 'runtime_unavailable',
+      epistemic_note: 'Host Amnion runtime is unavailable; no simulated inference answer emitted.',
+    });
+  }
+  if (!providerAuthorized) {
+    return Object.freeze({
+      boundary: 'model_inference',
+      admitted: false,
+      status: 'authorization_expired',
+      epistemic_note: 'Provider authorization is missing or expired; explicit failure returned.',
+    });
+  }
+  return Object.freeze({
+    boundary: text.startsWith('/') ? 'local_deterministic_action' : 'model_inference',
+    admitted: true,
+    status: 'authorized',
+    epistemic_note: 'Bounded to the exact repository, revision, slice, and evidence references in the envelope.',
+  });
+}
+
+export function buildAmnionInvestigationEnvelope({
+  repository = '',
+  revisionSha = '',
+  sliceExpression = '',
+  paneRepresentation = 'mesh',
+  evidenceRefs = [],
+  providerId = 'none',
+  runtimeStatus = 'unavailable',
+} = {}) {
+  const cleanRevision = typeof revisionSha === 'string' ? revisionSha.trim() : '';
+  const normalizedEvidence = normalizeEvidenceReferences(evidenceRefs, { activeRevision: cleanRevision });
+  return Object.freeze({
+    schema: AMNION_CONTEXT_ENVELOPE_SCHEMA,
+    repository: typeof repository === 'string' ? repository.trim() : '',
+    revision_sha: cleanRevision,
+    slice_expression: typeof sliceExpression === 'string' ? sliceExpression.trim() : '',
+    pane_representation: typeof paneRepresentation === 'string' && paneRepresentation.trim() ? paneRepresentation.trim() : 'mesh',
+    evidence_refs: normalizedEvidence.ref_ids,
+    rejected_evidence_count: normalizedEvidence.rejected_count,
+    provider_id: typeof providerId === 'string' && providerId.trim() ? providerId.trim() : 'none',
+    runtime_status: typeof runtimeStatus === 'string' && runtimeStatus.trim() ? runtimeStatus.trim() : 'unavailable',
+    governance_authority: 'read_only_observation',
+  });
+}
+

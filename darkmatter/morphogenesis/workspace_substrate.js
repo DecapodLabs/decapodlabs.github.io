@@ -14,6 +14,659 @@ import {
 // 1. Frozen Representation, Scalar Field, and Primitive Kind Metadata
 // ============================================================================
 
+// #142: Canonical typed subject identity, equality, and spatial query envelope
+// binding authorized repo, revision/tree, independent source/governance clocks,
+// and explicit hypothetical boundary without promoting a parallel authority.
+export const SUBSTRATE_SUBJECT_CONTRACT = 'darkmatter.substrate_subject.v1';
+
+export function canonicalSubjectIdentity(input) {
+  const raw = input && typeof input === 'object' ? input : {};
+  const repo = String(raw.repo || raw.repoKey || '').trim();
+  const kind = String(raw.kind || 'component').trim().toLowerCase();
+  const id = String(raw.id || raw.primitive_id || '').trim();
+  const sourceRev = String(raw.source_rev || raw.commit_sha || raw.rev || '').trim().toLowerCase();
+  const treeSha = String(raw.tree_sha || '').trim().toLowerCase();
+  const govWatermark = String(raw.governance_watermark || '').trim();
+  const hypothetical = Boolean(raw.hypothetical);
+  const key = [repo, kind, id, sourceRev || 'unpinned', hypothetical ? 'hypothetical' : 'observed'].join('::');
+  return Object.freeze({
+    schema_version: SUBSTRATE_SUBJECT_CONTRACT,
+    key,
+    repo,
+    kind,
+    id,
+    source_rev: sourceRev,
+    tree_sha: treeSha,
+    governance_watermark: govWatermark,
+    hypothetical,
+    authoritative_proof: false,
+  });
+}
+
+export function subjectsEqual(a, b) {
+  const left = canonicalSubjectIdentity(a);
+  const right = canonicalSubjectIdentity(b);
+  return left.key === right.key && left.tree_sha === right.tree_sha;
+}
+
+export function buildTypedSpatialQueryEnvelope({ subject, queryKind, representation = 'mesh', sliceId = '' } = {}) {
+  const canonical = canonicalSubjectIdentity(subject);
+  return Object.freeze({
+    schema_version: 'darkmatter.spatial_query_envelope.v1',
+    query_kind: String(queryKind || 'inspect').trim().toLowerCase(),
+    representation: String(representation || 'mesh').trim().toLowerCase(),
+    slice_id: String(sliceId || '').trim(),
+    subject: canonical,
+    mutates_repository: false,
+    governance_authority: 'none',
+  });
+}
+
+// #183: First-class computational slice membership delta and coordinated
+// multi-representation selection reconciliation (separating canonical slice
+// membership from transient camera/LOD presentation visibility).
+export function computeSliceMembershipDelta(beforeIds, afterIds) {
+  const before = new Set(Array.isArray(beforeIds) ? beforeIds.map(String) : []);
+  const after = new Set(Array.isArray(afterIds) ? afterIds.map(String) : []);
+  const added = [];
+  const removed = [];
+  const retained = [];
+  for (const id of after) {
+    if (before.has(id)) retained.push(id);
+    else added.push(id);
+  }
+  for (const id of before) {
+    if (!after.has(id)) removed.push(id);
+  }
+  added.sort();
+  removed.sort();
+  retained.sort();
+  return Object.freeze({
+    schema_version: 'darkmatter.slice_delta.v1',
+    added: Object.freeze(added),
+    removed: Object.freeze(removed),
+    retained: Object.freeze(retained),
+    conserved: added.length + retained.length === after.size && removed.length + retained.length === before.size,
+  });
+}
+
+export function reconcileCoordinatedSelection({ selectedId, canonicalMemberIds, visibleInViewportIds } = {}) {
+  const id = String(selectedId || '').trim();
+  const members = new Set(Array.isArray(canonicalMemberIds) ? canonicalMemberIds.map(String) : []);
+  const visible = new Set(Array.isArray(visibleInViewportIds) ? visibleInViewportIds.map(String) : []);
+  if (!id || !members.has(id)) {
+    return Object.freeze({ selected_id: '', in_canonical_slice: false, visible_in_viewport: false, preserved: false });
+  }
+  return Object.freeze({
+    selected_id: id,
+    in_canonical_slice: true,
+    visible_in_viewport: visible.has(id),
+    preserved: true,
+  });
+}
+
+// #144: Exact historical topology reconstruction guard. Never animates current
+// HEAD topology backward when historical edges are absent, and keeps source Git
+// clocks strictly independent from governance watermarks.
+export function reconcileHistoricalTopologyEnvelope({
+  sourceRev = '',
+  treeSha = '',
+  headRev = '',
+  governanceWatermark = '',
+  observedEdges = null,
+} = {}) {
+  const rev = String(sourceRev || '').trim().toLowerCase();
+  const head = String(headRev || '').trim().toLowerCase();
+  const isHistorical = Boolean(rev && head && rev !== head);
+  const hasObservedEdges = Array.isArray(observedEdges);
+  return Object.freeze({
+    schema_version: 'darkmatter.historical_topology.v1',
+    source_rev: rev,
+    tree_sha: String(treeSha || '').trim().toLowerCase(),
+    head_rev: head,
+    is_historical: isHistorical,
+    governance_watermark: String(governanceWatermark || '').trim(),
+    clocks_independent: true,
+    topology_status: hasObservedEdges ? 'observed' : 'unavailable',
+    edges: hasObservedEdges ? Object.freeze(observedEdges.slice()) : Object.freeze([]),
+    proof_applicability: isHistorical ? 'historical_non_current' : 'requires_canonical_receipt',
+  });
+}
+
+// #228: Canonical observation-integrity contract for shared Desktop and Cloud
+// host adapters. Independently separates authorized observed HEAD, last complete
+// projected revision, and selected historical revision; separates source and
+// governance watermarks; distinguishes missing publication, partial history, and
+// unavailable/denied transport; preserves total_count vs loaded_count pagination
+// and exact evidence refs across representations including Spacetime; enforces
+// null_never_zero for missing task/edge counts; rejects mixed revision
+// generations; and verifies source-free private structural summaries.
+export const OBSERVATION_INTEGRITY_CONTRACT = 'darkmatter.observation_integrity.v1';
+
+export const FORBIDDEN_PRIVATE_SUMMARY_KEYS = Object.freeze([
+  'raw_source',
+  'source_code',
+  'patch_text',
+  'diff_body',
+  'raw_diff',
+  'private_notes',
+  'symbol_body',
+  'secret_token',
+  'credentials',
+]);
+
+const FORBIDDEN_SUMMARY_KEY_SET = new Set(FORBIDDEN_PRIVATE_SUMMARY_KEYS);
+
+export function verifySourceFreeStructuralSummary(payload) {
+  const violations = [];
+  const walk = (node, path) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length; i++) walk(node[i], `${path}[${i}]`);
+      return;
+    }
+    for (const [k, v] of Object.entries(node)) {
+      const norm = String(k || '').trim().toLowerCase();
+      const nextPath = path ? `${path}.${k}` : k;
+      if (FORBIDDEN_SUMMARY_KEY_SET.has(norm)) {
+        violations.push(nextPath);
+      }
+      walk(v, nextPath);
+    }
+  };
+  walk(payload, '');
+  return Object.freeze({
+    schema_version: 'darkmatter.source_free_check.v1',
+    ok: violations.length === 0,
+    violations: Object.freeze(violations),
+  });
+}
+
+export function rejectMixedRevisionGeneration(expectedRevisionSha, candidateRevisionSha) {
+  const expected = String(expectedRevisionSha || '').trim().toLowerCase();
+  const candidate = String(candidateRevisionSha || '').trim().toLowerCase();
+  if (!expected || !candidate) {
+    return Object.freeze({ ok: true, mixed: false, expected_revision_sha: expected || null, candidate_revision_sha: candidate || null });
+  }
+  if (expected !== candidate) {
+    return Object.freeze({
+      ok: false,
+      mixed: true,
+      reason: 'mixed_revision_generation',
+      expected_revision_sha: expected,
+      candidate_revision_sha: candidate,
+    });
+  }
+  return Object.freeze({ ok: true, mixed: false, expected_revision_sha: expected, candidate_revision_sha: candidate });
+}
+
+const EVIDENCE_REF_RESOLUTION_STATES = Object.freeze([
+  'resolved',
+  'unresolved',
+  'stale',
+  'inaccessible',
+  'denied',
+  'unavailable',
+  'missing',
+  'contradicted',
+]);
+
+function sanitizeNonEmptyString(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : '';
+}
+
+function sanitizeNonEmptyStringList(values) {
+  if (!Array.isArray(values)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of values) {
+    const clean = sanitizeNonEmptyString(item);
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean);
+    out.push(clean);
+  }
+  return out;
+}
+
+function normalizeVerificationResultToken(value, explicitVerified = undefined) {
+  const raw = sanitizeNonEmptyString(value).toLowerCase();
+  if (raw === 'pass' || raw === 'passed' || raw === 'verified') return 'passed';
+  if (raw === 'fail' || raw === 'failed') return 'failed';
+  if (raw === 'contradicted') return 'contradicted';
+  if (raw === 'inconclusive') return 'inconclusive';
+  if (raw === 'error') return 'error';
+  if (raw === 'not_run') return 'not_run';
+  if (raw === 'unverified') return 'unverified';
+  if (!raw) {
+    if (explicitVerified === true) return 'passed';
+    if (explicitVerified === false) return 'unverified';
+  }
+  return 'unknown';
+}
+
+function sanitizeSafeLimitation(item) {
+  if (typeof item === 'string') {
+    const clean = item.trim();
+    return clean.length > 0 ? clean : '';
+  }
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return '';
+  const code = sanitizeNonEmptyString(item.code);
+  const restricted = Boolean(item.restricted === true || item.sensitive === true || item.confidential === true);
+  if (restricted) {
+    return code || 'restricted_limitation_redacted';
+  }
+  const message = sanitizeNonEmptyString(item.message);
+  if (code && message) return `${code}: ${message}`;
+  return message || code || '';
+}
+
+export function normalizeEvidenceReference(raw, { activeRevision = '' } = {}) {
+  if (raw === null || raw === undefined) {
+    return Object.freeze({ ok: false, reason: 'invalid_type' });
+  }
+  const cleanActiveRev = sanitizeNonEmptyString(activeRevision);
+  if (typeof raw === 'string') {
+    const ref = raw.trim();
+    if (!ref) {
+      return Object.freeze({ ok: false, reason: 'empty_or_whitespace' });
+    }
+    return Object.freeze({
+      ok: true,
+      entry: Object.freeze({
+        ref,
+        kind: 'string_ref',
+        resolution_status: 'unresolved',
+        result_status: 'unknown',
+        evidence_revision: '',
+        revision_match: null,
+        accessible: null,
+        verified_current: false,
+        limitation: null,
+      }),
+    });
+  }
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    return Object.freeze({ ok: false, reason: 'invalid_type' });
+  }
+
+  const locatorCandidates = [raw.ref, raw.id, raw.source_ref, raw.uri];
+  let ref = '';
+  for (const candidate of locatorCandidates) {
+    const clean = sanitizeNonEmptyString(candidate);
+    if (clean) {
+      ref = clean;
+      break;
+    }
+  }
+  if (!ref) {
+    return Object.freeze({ ok: false, reason: 'malformed_object' });
+  }
+
+  const rawKindInput = raw.kind !== undefined ? raw.kind : raw.type;
+  if (rawKindInput !== undefined && rawKindInput !== null) {
+    if (typeof rawKindInput !== 'string' || !rawKindInput.trim()) {
+      return Object.freeze({ ok: false, reason: 'malformed_object' });
+    }
+  }
+  const kind = sanitizeNonEmptyString(rawKindInput) || 'typed_ref';
+
+  const evidenceRevision = sanitizeNonEmptyString(
+    raw.revision_sha !== undefined
+      ? raw.revision_sha
+      : (raw.evidence_revision !== undefined ? raw.evidence_revision : raw.revision)
+  );
+  const revisionMatch = evidenceRevision && cleanActiveRev ? evidenceRevision === cleanActiveRev : null;
+
+  let accessible = null;
+  if (raw.accessible === false || raw.inaccessible === true) {
+    accessible = false;
+  } else if (raw.accessible === true) {
+    accessible = true;
+  }
+
+  const rawRes = sanitizeNonEmptyString(
+    raw.resolution_status !== undefined ? raw.resolution_status : raw.resolution
+  ).toLowerCase();
+  const resultStatus = normalizeVerificationResultToken(
+    raw.result_status !== undefined
+      ? raw.result_status
+      : (raw.result !== undefined ? raw.result : raw.status),
+    raw.verified
+  );
+
+  const isStaleFreshness = sanitizeNonEmptyString(raw.freshness).toLowerCase();
+  const explicitStale = Boolean(
+    raw.stale === true
+    || rawRes === 'stale'
+    || isStaleFreshness === 'stale'
+    || isStaleFreshness === 'stale_behind_head'
+    || isStaleFreshness === 'historical_selection'
+  );
+
+  let resolutionStatus = 'unresolved';
+  let limitation = null;
+  if (accessible === false || rawRes === 'inaccessible' || rawRes === 'denied' || rawRes === 'restricted' || rawRes === 'unauthorized') {
+    resolutionStatus = rawRes === 'denied' ? 'denied' : 'inaccessible';
+    accessible = false;
+    limitation = 'inaccessible_evidence_reference';
+  } else if (rawRes === 'contradicted' || resultStatus === 'contradicted') {
+    resolutionStatus = 'contradicted';
+    limitation = 'contradicted_evidence_reference';
+  } else if (rawRes === 'missing' || rawRes === 'not_found') {
+    resolutionStatus = 'missing';
+    limitation = 'missing_evidence_reference';
+  } else if (rawRes === 'unavailable') {
+    resolutionStatus = 'unavailable';
+    limitation = 'unavailable_evidence_reference';
+  } else if (rawRes === 'unresolved' || raw.resolved === false) {
+    resolutionStatus = 'unresolved';
+  } else if (explicitStale || revisionMatch === false) {
+    resolutionStatus = 'stale';
+    limitation = 'stale_evidence_reference';
+  } else if (rawRes === 'resolved' || raw.resolved === true) {
+    resolutionStatus = 'resolved';
+    if (accessible === null) accessible = true;
+  } else if (EVIDENCE_REF_RESOLUTION_STATES.includes(rawRes)) {
+    resolutionStatus = rawRes;
+  } else {
+    resolutionStatus = 'unresolved';
+  }
+
+  const verifiedCurrent = Boolean(
+    resolutionStatus === 'resolved'
+    && accessible !== false
+    && resultStatus === 'passed'
+    && cleanActiveRev
+    && evidenceRevision
+    && revisionMatch === true
+  );
+
+  return Object.freeze({
+    ok: true,
+    entry: Object.freeze({
+      ref,
+      kind,
+      resolution_status: resolutionStatus,
+      result_status: resultStatus,
+      evidence_revision: evidenceRevision,
+      revision_match: revisionMatch,
+      accessible,
+      verified_current: verifiedCurrent,
+      limitation,
+    }),
+  });
+}
+
+export function normalizeEvidenceReferences(evidenceRefs = [], { activeRevision = '' } = {}) {
+  const byRef = new Map();
+  const order = [];
+  const rejectedReasons = [];
+  let rejectedCount = 0;
+  let duplicateCount = 0;
+
+  if (Array.isArray(evidenceRefs)) {
+    for (const raw of evidenceRefs) {
+      const parsed = normalizeEvidenceReference(raw, { activeRevision });
+      if (!parsed.ok) {
+        rejectedCount += 1;
+        rejectedReasons.push(parsed.reason);
+        continue;
+      }
+      const next = parsed.entry;
+      if (!byRef.has(next.ref)) {
+        byRef.set(next.ref, next);
+        order.push(next.ref);
+        continue;
+      }
+      duplicateCount += 1;
+      const prev = byRef.get(next.ref);
+      const conflictingResults = (
+        (prev.result_status === 'passed' && next.result_status === 'failed')
+        || (prev.result_status === 'failed' && next.result_status === 'passed')
+      );
+      const conflictingRevisions = Boolean(
+        prev.evidence_revision
+        && next.evidence_revision
+        && prev.evidence_revision !== next.evidence_revision
+      );
+      const conflictingResolution = (
+        prev.resolution_status === 'contradicted'
+        || next.resolution_status === 'contradicted'
+        || (prev.resolution_status === 'resolved' && (next.resolution_status === 'missing' || next.resolution_status === 'inaccessible' || next.resolution_status === 'denied'))
+        || (next.resolution_status === 'resolved' && (prev.resolution_status === 'missing' || prev.resolution_status === 'inaccessible' || prev.resolution_status === 'denied'))
+      );
+      if (conflictingResults || conflictingRevisions || conflictingResolution) {
+        byRef.set(next.ref, Object.freeze({
+          ...prev,
+          kind: prev.kind === 'string_ref' ? next.kind : prev.kind,
+          resolution_status: 'contradicted',
+          result_status: 'contradicted',
+          verified_current: false,
+          limitation: 'contradicted_evidence_reference',
+        }));
+      } else if (prev.kind === 'string_ref' && next.kind !== 'string_ref') {
+        byRef.set(next.ref, next);
+      }
+    }
+  }
+
+  const suppliedRefs = order.map((k) => byRef.get(k));
+  const refIds = suppliedRefs.map((e) => e.ref);
+  const resolvedRefs = suppliedRefs.filter((e) => e.resolution_status === 'resolved');
+  const verifiedRefs = suppliedRefs.filter((e) => e.verified_current === true);
+  const staleRefs = suppliedRefs.filter((e) => e.resolution_status === 'stale');
+  const inaccessibleRefs = suppliedRefs.filter((e) => e.resolution_status === 'inaccessible' || e.resolution_status === 'denied');
+  const contradictedRefs = suppliedRefs.filter((e) => e.resolution_status === 'contradicted');
+  const unresolvedRefs = suppliedRefs.filter((e) => (
+    e.resolution_status === 'unresolved'
+    || e.resolution_status === 'missing'
+    || e.resolution_status === 'unavailable'
+  ));
+
+  return Object.freeze({
+    supplied_refs: Object.freeze(suppliedRefs),
+    ref_ids: Object.freeze(refIds),
+    resolved_refs: Object.freeze(resolvedRefs),
+    verified_refs: Object.freeze(verifiedRefs),
+    stale_refs: Object.freeze(staleRefs),
+    inaccessible_refs: Object.freeze(inaccessibleRefs),
+    contradicted_refs: Object.freeze(contradictedRefs),
+    unresolved_refs: Object.freeze(unresolvedRefs),
+    rejected_count: rejectedCount,
+    rejected_reasons: Object.freeze(rejectedReasons),
+    duplicate_count: duplicateCount,
+  });
+}
+
+export function reconcileObservationIntegrityState({
+  observedHeadSha = '',
+  lastProjectedRevisionSha = '',
+  selectedRevisionSha = '',
+  sourceWatermark = '',
+  governanceWatermark = '',
+  publicationStatus = '',
+  transportStatus = 'ok',
+  transportErrorCode = '',
+  historyCompleteness = 'complete',
+  isShallow = false,
+  taskCount = null,
+  edgeCount = null,
+  pagination = null,
+  evidenceRefs = [],
+  representation = 'mesh',
+} = {}) {
+  const observedHead = String(observedHeadSha || '').trim().toLowerCase() || null;
+  const lastProjected = String(lastProjectedRevisionSha || '').trim().toLowerCase() || null;
+  const selectedRev = String(selectedRevisionSha || '').trim().toLowerCase() || null;
+  const srcWatermark = String(sourceWatermark || '').trim() || null;
+  const govWatermark = String(governanceWatermark || '').trim() || null;
+
+  const normTransport = String(transportStatus || 'ok').trim().toLowerCase();
+  const normPub = String(publicationStatus || (lastProjected ? 'published' : 'missing')).trim().toLowerCase();
+  const normHistory = String(historyCompleteness || (isShallow ? 'partial' : 'complete')).trim().toLowerCase();
+
+  const rawLoaded = pagination && typeof pagination.loaded_count === 'number' && Number.isFinite(pagination.loaded_count)
+    ? Math.max(0, Math.trunc(pagination.loaded_count))
+    : null;
+  const rawTotal = pagination && typeof pagination.total_count === 'number' && Number.isFinite(pagination.total_count)
+    ? Math.max(0, Math.trunc(pagination.total_count))
+    : null;
+  const hasMore = Boolean(pagination?.has_more || (rawLoaded !== null && rawTotal !== null && rawLoaded < rawTotal));
+  const nextCursor = String(pagination?.next_cursor || '').trim() || null;
+
+  const normalizedTaskCount = typeof taskCount === 'number' && Number.isFinite(taskCount) ? Math.max(0, Math.trunc(taskCount)) : null;
+  const normalizedEdgeCount = typeof edgeCount === 'number' && Number.isFinite(edgeCount) ? Math.max(0, Math.trunc(edgeCount)) : null;
+
+  const isHistoricalSelection = Boolean(selectedRev && observedHead && selectedRev !== observedHead);
+  const isStaleBehindHead = Boolean(observedHead && lastProjected && observedHead !== lastProjected);
+  const isPartialHistory = Boolean(isShallow || normHistory === 'partial' || hasMore);
+
+  let status = 'current';
+  let notice = '';
+  let retryPolicy = Object.freeze({ retryable: false, kind: 'none', action_label: '' });
+
+  if (normTransport === 'denied' || normTransport === 'revoked' || normTransport === 'unauthorized') {
+    status = 'denied_transport';
+    notice = transportErrorCode ? `Authorized transport denied (${transportErrorCode}).` : 'Authorized transport denied.';
+    retryPolicy = Object.freeze({ retryable: false, kind: 'auth_denied', action_label: 'Sign in again' });
+  } else if (normTransport === 'unavailable' || normTransport === 'error' || normTransport === 'offline') {
+    status = 'unavailable_transport';
+    notice = transportErrorCode ? `Observation transport unavailable (${transportErrorCode}).` : 'Observation transport unavailable.';
+    retryPolicy = Object.freeze({ retryable: true, kind: 'transient_transport', action_label: 'Retry observation' });
+  } else if (normPub === 'missing' || normPub === 'not_published' || !lastProjected) {
+    status = 'missing_publication';
+    notice = observedHead
+      ? `Observed HEAD ${observedHead.slice(0, 7)} has no published structural projection yet.`
+      : 'No published structural projection available yet.';
+    retryPolicy = Object.freeze({ retryable: true, kind: 'missing_publication', action_label: 'Check publication status' });
+  } else if (isHistoricalSelection) {
+    status = 'historical_selection';
+    notice = `Viewing historical revision ${selectedRev.slice(0, 7)} (observed HEAD ${observedHead.slice(0, 7)}).`;
+    retryPolicy = Object.freeze({ retryable: false, kind: 'none', action_label: '' });
+  } else if (isStaleBehindHead) {
+    status = 'stale_behind_head';
+    notice = `Last projected revision ${lastProjected.slice(0, 7)} lags observed HEAD ${observedHead.slice(0, 7)}.`;
+    retryPolicy = Object.freeze({ retryable: true, kind: 'stale_projection', action_label: 'Refresh projection' });
+  } else if (isPartialHistory) {
+    status = 'partial_history';
+    notice = rawLoaded !== null && rawTotal !== null
+      ? `Partial observation: loaded ${rawLoaded} of ${rawTotal}.`
+      : 'Partial revision history observed (bounded or shallow coverage).';
+    retryPolicy = Object.freeze({ retryable: true, kind: 'partial_history', action_label: 'Load more history' });
+  }
+
+  const normalizedEvidence = normalizeEvidenceReferences(evidenceRefs, {
+    activeRevision: observedHead || '',
+  });
+  const cleanRefs = Array.from(new Set(normalizedEvidence.ref_ids)).sort();
+
+  return Object.freeze({
+    schema_version: OBSERVATION_INTEGRITY_CONTRACT,
+    representation: String(representation || 'mesh').trim().toLowerCase(),
+    observed_head_sha: observedHead,
+    last_projected_revision_sha: lastProjected,
+    selected_revision_sha: selectedRev,
+    source_watermark: srcWatermark,
+    governance_watermark: govWatermark,
+    watermarks_independent: true,
+    publication_status: normPub,
+    transport_status: normTransport,
+    history_completeness: isPartialHistory ? 'partial' : normHistory,
+    status,
+    is_current: status === 'current',
+    notice,
+    null_never_zero: true,
+    task_count: normalizedTaskCount,
+    task_count_status: normalizedTaskCount === null ? 'unavailable' : 'observed',
+    edge_count: normalizedEdgeCount,
+    edge_count_status: normalizedEdgeCount === null ? 'unavailable' : 'observed',
+    pagination: Object.freeze({
+      loaded_count: rawLoaded,
+      total_count: rawTotal,
+      has_more: hasMore,
+      next_cursor: nextCursor,
+      is_bounded_partial: hasMore,
+    }),
+    retry_policy: retryPolicy,
+    evidence_refs: Object.freeze(cleanRefs),
+    rejected_evidence_count: normalizedEvidence.rejected_count,
+  });
+}
+
+// #143: Substrate-bound differential scalar field projection with strict
+// null_never_zero semantics so missing metrics are never coerced to zero.
+export function computeDifferentialScalarField({ fieldId = 'metric', baselineValues = {}, variantValues = {} } = {}) {
+  const keys = Array.from(new Set([...Object.keys(baselineValues || {}), ...Object.keys(variantValues || {})])).sort();
+  const entries = {};
+  let observedCount = 0;
+  let missingCount = 0;
+  for (const k of keys) {
+    const b = baselineValues?.[k];
+    const v = variantValues?.[k];
+    const bOk = typeof b === 'number' && Number.isFinite(b);
+    const vOk = typeof v === 'number' && Number.isFinite(v);
+    if (bOk && vOk) {
+      observedCount++;
+      entries[k] = Object.freeze({ baseline: b, variant: v, delta: Number((v - b).toFixed(6)), status: 'observed' });
+    } else {
+      missingCount++;
+      entries[k] = Object.freeze({ baseline: bOk ? b : null, variant: vOk ? v : null, delta: null, status: 'unavailable' });
+    }
+  }
+  return Object.freeze({
+    schema_version: 'darkmatter.differential_field.v1',
+    field_id: String(fieldId || 'metric'),
+    null_never_zero: true,
+    observed_count: observedCount,
+    missing_count: missingCount,
+    entries: Object.freeze(entries),
+  });
+}
+
+// #179: Deterministic gesture-to-query compiler mapping direct spatial
+// manipulations onto typed, reversible, strictly read-only query commands.
+export const SPATIAL_GESTURE_ACTIONS = Object.freeze([
+  'select',
+  'extract_slice',
+  'expand_neighbors',
+  'focus_interior',
+  'sever_hypothetical',
+]);
+
+export function compileGestureToSpatialQuery({
+  gesture = 'select',
+  targetIds = [],
+  sliceId = '',
+  representation = 'mesh',
+} = {}) {
+  const action = String(gesture || 'select').trim().toLowerCase();
+  const normalizedTargets = Array.from(new Set((Array.isArray(targetIds) ? targetIds : [targetIds]).map((v) => String(v || '').trim()).filter(Boolean))).sort();
+  if (!SPATIAL_GESTURE_ACTIONS.includes(action) || normalizedTargets.length === 0) {
+    return Object.freeze({
+      schema_version: 'darkmatter.gesture_query.v1',
+      valid: false,
+      action,
+      targets: Object.freeze(normalizedTargets),
+      reason: !SPATIAL_GESTURE_ACTIONS.includes(action) ? 'unsupported_gesture' : 'missing_target',
+      mutates_repository: false,
+    });
+  }
+  return Object.freeze({
+    schema_version: 'darkmatter.gesture_query.v1',
+    valid: true,
+    action,
+    targets: Object.freeze(normalizedTargets),
+    slice_id: String(sliceId || '').trim(),
+    representation: String(representation || 'mesh').trim().toLowerCase(),
+    reversible: true,
+    hypothetical: action === 'sever_hypothetical',
+    mutates_repository: false,
+    governance_authority: 'none',
+  });
+}
+
 export const REPRESENTATIONS = Object.freeze([
   Object.freeze({
     id: 'mesh',
@@ -3317,6 +3970,10 @@ export class WorkspaceStore {
             : 'Host has no durable investigation store; investigations last for this session only.'),
         entry('amnion', 'Amnion context', has('askAmnion'),
           has('askAmnion') ? 'Host Amnion context packets.' : 'Host Amnion unavailable; replies are local bounded summaries.'),
+        entry('decapod_todos', 'Decapod todo authoring', has('createDecapodTodo'),
+          has('createDecapodTodo')
+            ? 'Direct local Decapod task authoring to the repository\'s elected backend.'
+            : 'Read-only observation surface; task authoring requires local Darkmatter.'),
       ],
     };
   }
@@ -4675,6 +5332,22 @@ export class WorkspaceStore {
     }
   }
 
+  canAuthorDecapodTodos() {
+    return Boolean(this._adapterMethod('createDecapodTodo'));
+  }
+
+  async listDecapodTodos({ status = '', signal } = {}) {
+    const fn = this._adapterMethod('listDecapodTodos');
+    if (!fn) return this._capabilityError('decapod_todos');
+    return fn({ repoId: this.repoKey, status, signal });
+  }
+
+  async createDecapodTodo(payload = {}, { signal } = {}) {
+    const fn = this._adapterMethod('createDecapodTodo');
+    if (!fn) return this._capabilityError('decapod_todos');
+    return fn({ repoId: this.repoKey, ...payload, signal });
+  }
+
   _selectionEvidenceRefs(record) {
     if (Array.isArray(record.metadata?.historicalEvidenceRefs)) return [...record.metadata.historicalEvidenceRefs];
     const edge = this.model?.edgeByKey.get(record.metadata?.edgeKey);
@@ -4823,3 +5496,355 @@ export class WorkspaceStore {
     return entry;
   }
 }
+
+// #180 / #232: Inspectable formal property & evidence applicability projection across
+// representations while keeping source identity, observation status, channel,
+// result, and applicability strictly distinct. Never upgrades missing or unknown
+// channels to formal_verification, and preserves unavailable, not_configured,
+// provider_not_configured, not_run, unsupported, unknown, and stale causes.
+// Consumer status: read-only substrate helper (currently not wired into a live browser UI view).
+export const VERIFICATION_CHANNEL_KINDS = Object.freeze([
+  'validation',
+  'formal_verification',
+  'bounded_exploration',
+  'runtime_evidence',
+]);
+
+export const VERIFICATION_OBSERVATION_STATUSES = Object.freeze([
+  'observed',
+  'provider_not_configured',
+  'not_configured',
+  'unavailable',
+  'not_run',
+  'unsupported',
+  'stale',
+  'unknown',
+]);
+
+export const VERIFICATION_RESULT_KINDS = Object.freeze([
+  'passed',
+  'failed',
+  'inconclusive',
+  'error',
+  'contradicted',
+  'not_run',
+  'unknown',
+]);
+
+function normalizeObservationStatus(raw) {
+  if (typeof raw !== 'string') return 'unknown';
+  const norm = raw.trim().toLowerCase();
+  if (!norm) return 'unknown';
+  if (VERIFICATION_OBSERVATION_STATUSES.includes(norm)) return norm;
+  if (norm === 'skipped' || norm === 'pending' || norm === 'queued') return 'not_run';
+  return 'unknown';
+}
+
+export function evaluateVerificationApplicability({
+  providerStatus,
+  observationStatus,
+  evidenceRevision = '',
+  activeRevision = '',
+  channel = '',
+  propertyId = '',
+  sourceId = '',
+  subjectRef = '',
+  result = '',
+  freshness = '',
+  stale = false,
+} = {}) {
+  const rawObsInput = observationStatus !== undefined
+    ? observationStatus
+    : (providerStatus !== undefined ? providerStatus : 'provider_not_configured');
+  const normObservation = normalizeObservationStatus(rawObsInput);
+
+  const rawChannel = sanitizeNonEmptyString(channel).toLowerCase();
+  const channelKnown = VERIFICATION_CHANNEL_KINDS.includes(rawChannel);
+  const normalizedChannel = channelKnown ? rawChannel : 'unknown';
+  const reportedChannel = rawChannel || null;
+
+  const normalizedResult = normalizeVerificationResultToken(result);
+  const propId = sanitizeNonEmptyString(propertyId);
+  const srcId = sanitizeNonEmptyString(sourceId);
+  const subjRef = sanitizeNonEmptyString(subjectRef);
+  const evRev = sanitizeNonEmptyString(evidenceRevision);
+  const actRev = sanitizeNonEmptyString(activeRevision);
+
+  const revisionMatch = Boolean(evRev && actRev && evRev === actRev);
+  const revisionStatus = (!evRev && !actRev)
+    ? 'missing_revisions'
+    : (!evRev ? 'missing_evidence_revision'
+      : (!actRev ? 'missing_active_revision'
+        : (revisionMatch ? 'exact_match' : 'mismatch')));
+
+  const normFreshness = sanitizeNonEmptyString(freshness).toLowerCase();
+  const staleSignal = Boolean(
+    stale === true
+    || normObservation === 'stale'
+    || normFreshness === 'stale'
+    || normFreshness === 'stale_behind_head'
+    || normFreshness === 'historical_selection'
+  );
+
+  let applicable = false;
+  let status = 'unknown';
+
+  if (normObservation !== 'observed') {
+    applicable = false;
+    status = normObservation;
+  } else if (normalizedResult === 'contradicted') {
+    applicable = false;
+    status = 'contradicted';
+  } else if (staleSignal) {
+    applicable = false;
+    status = 'stale';
+  } else if (!evRev || !actRev) {
+    applicable = false;
+    status = 'missing_revision';
+  } else if (!revisionMatch) {
+    applicable = false;
+    status = 'stale_revision_mismatch';
+  } else if (!channelKnown) {
+    applicable = false;
+    status = 'unknown_channel';
+  } else {
+    applicable = true;
+    status = 'applicable_exact_revision';
+  }
+
+  const verified = Boolean(applicable && normalizedResult === 'passed');
+
+  return Object.freeze({
+    property_id: propId,
+    source_id: srcId,
+    subject_ref: subjRef,
+    observation_status: normObservation,
+    channel: normalizedChannel,
+    channel_known: channelKnown,
+    reported_channel: reportedChannel,
+    result: normalizedResult,
+    applicable,
+    verified,
+    status,
+    evidence_revision: evRev,
+    active_revision: actRev,
+    revision_match: revisionMatch,
+    revision_status: revisionStatus,
+    freshness: normFreshness || null,
+    governance_authority: 'none',
+  });
+}
+
+export function projectFormalPropertyRecords(records = [], activeRevision = '') {
+  if (!Array.isArray(records)) return Object.freeze([]);
+  const evaluated = records.map((rec) => {
+    const safeRec = rec && typeof rec === 'object' && !Array.isArray(rec) ? rec : {};
+    const rawStatus = safeRec.provider_status !== undefined
+      ? safeRec.provider_status
+      : (safeRec.observation_status !== undefined ? safeRec.observation_status : 'unknown');
+    const applicability = evaluateVerificationApplicability({
+      providerStatus: rawStatus,
+      evidenceRevision: safeRec.evidence_revision ?? '',
+      activeRevision,
+      channel: safeRec.channel ?? '',
+      propertyId: safeRec.property_id ?? '',
+      sourceId: safeRec.source_id ?? '',
+      subjectRef: safeRec.subject_ref ?? '',
+      result: safeRec.result ?? '',
+      freshness: safeRec.freshness ?? '',
+      stale: Boolean(safeRec.stale),
+    });
+    return {
+      property_id: sanitizeNonEmptyString(safeRec.property_id),
+      source_id: sanitizeNonEmptyString(safeRec.source_id),
+      subject_ref: sanitizeNonEmptyString(safeRec.subject_ref),
+      applicability,
+    };
+  });
+
+  // Detect contradictory observations for the exact same subject, property, channel, and revision.
+  const resultsByKey = new Map();
+  for (const item of evaluated) {
+    const app = item.applicability;
+    if (!app.applicable || (app.result !== 'passed' && app.result !== 'failed')) continue;
+    const key = `${item.property_id}\0${item.subject_ref}\0${app.channel}\0${app.evidence_revision}`;
+    if (!resultsByKey.has(key)) resultsByKey.set(key, new Set());
+    resultsByKey.get(key).add(app.result);
+  }
+
+  return Object.freeze(evaluated.map((item) => {
+    const app = item.applicability;
+    const key = `${item.property_id}\0${item.subject_ref}\0${app.channel}\0${app.evidence_revision}`;
+    const seenResults = resultsByKey.get(key);
+    const contradicted = Boolean(seenResults && seenResults.has('passed') && seenResults.has('failed'));
+    const finalApplicability = contradicted
+      ? Object.freeze({
+        ...app,
+        result: 'contradicted',
+        applicable: false,
+        verified: false,
+        status: 'contradicted',
+      })
+      : app;
+    return Object.freeze({
+      property_id: item.property_id,
+      source_id: item.source_id,
+      subject_ref: item.subject_ref,
+      contradicted,
+      applicability: finalApplicability,
+    });
+  }));
+}
+
+// #194 / #232: Evidence-addressable engineering outcome & comparative review projection.
+// Preserves supported typed references, rejects empty/malformed values before conversion,
+// distinguishes supplied references from resolved and verified evidence, and preserves
+// legitimate limitations without leaking restricted data.
+// Consumer status: read-only substrate helper (currently not wired into a live browser UI view).
+export const OUTCOME_REVIEW_SCHEMA = 'darkmatter.outcome.review.v1';
+
+export function projectEvidenceAddressableOutcome({
+  intentId = '',
+  revisionSha = '',
+  baselineSha = '',
+  affectedComponents = [],
+  evidenceRefs = [],
+  unresolvedLimitations = [],
+  tradeoffs = [],
+} = {}) {
+  const cleanIntentId = sanitizeNonEmptyString(intentId);
+  const cleanRevisionSha = sanitizeNonEmptyString(revisionSha);
+  const cleanBaselineSha = sanitizeNonEmptyString(baselineSha);
+  const components = sanitizeNonEmptyStringList(affectedComponents);
+  const normalizedEvidence = normalizeEvidenceReferences(evidenceRefs, {
+    activeRevision: cleanRevisionSha,
+  });
+
+  const limitationSet = new Set();
+  const limitations = [];
+  if (Array.isArray(unresolvedLimitations)) {
+    for (const item of unresolvedLimitations) {
+      const clean = sanitizeSafeLimitation(item);
+      if (clean && !limitationSet.has(clean)) {
+        limitationSet.add(clean);
+        limitations.push(clean);
+      }
+    }
+  }
+  for (const entry of normalizedEvidence.supplied_refs) {
+    if (entry.limitation && !limitationSet.has(entry.limitation)) {
+      limitationSet.add(entry.limitation);
+      limitations.push(entry.limitation);
+    }
+  }
+
+  const notes = sanitizeNonEmptyStringList(tradeoffs);
+  const hasContradictions = normalizedEvidence.contradicted_refs.length > 0;
+  const hasFailedResolved = normalizedEvidence.resolved_refs.some((e) => e.result_status === 'failed');
+  const currentVerifiedProof = Boolean(
+    normalizedEvidence.verified_refs.length > 0
+    && !hasContradictions
+    && !hasFailedResolved
+  );
+
+  let evidenceStatus = 'no_evidence';
+  if (normalizedEvidence.supplied_refs.length === 0) {
+    evidenceStatus = 'no_evidence';
+  } else if (hasContradictions) {
+    evidenceStatus = 'contradicted';
+  } else if (hasFailedResolved) {
+    evidenceStatus = 'failed_evidence';
+  } else if (currentVerifiedProof) {
+    evidenceStatus = 'current_verified';
+  } else if (normalizedEvidence.resolved_refs.length > 0) {
+    evidenceStatus = 'resolved_unverified';
+  } else if (normalizedEvidence.stale_refs.length > 0 && normalizedEvidence.unresolved_refs.length === 0 && normalizedEvidence.inaccessible_refs.length === 0) {
+    evidenceStatus = 'stale_evidence';
+  } else if (normalizedEvidence.inaccessible_refs.length > 0 && normalizedEvidence.unresolved_refs.length === 0 && normalizedEvidence.stale_refs.length === 0) {
+    evidenceStatus = 'inaccessible_evidence';
+  } else {
+    evidenceStatus = 'unresolved_references';
+  }
+
+  return Object.freeze({
+    schema: OUTCOME_REVIEW_SCHEMA,
+    intent_id: cleanIntentId,
+    revision_sha: cleanRevisionSha,
+    baseline_sha: cleanBaselineSha,
+    affected_components: Object.freeze(components),
+    evidence_refs: normalizedEvidence.ref_ids,
+    supplied_evidence_refs: normalizedEvidence.supplied_refs,
+    resolved_evidence_refs: normalizedEvidence.resolved_refs,
+    verified_evidence_refs: normalizedEvidence.verified_refs,
+    unresolved_evidence_refs: normalizedEvidence.unresolved_refs,
+    stale_evidence_refs: normalizedEvidence.stale_refs,
+    inaccessible_evidence_refs: normalizedEvidence.inaccessible_refs,
+    contradicted_evidence_refs: normalizedEvidence.contradicted_refs,
+    rejected_evidence_count: normalizedEvidence.rejected_count,
+    rejected_evidence_reasons: normalizedEvidence.rejected_reasons,
+    duplicate_evidence_count: normalizedEvidence.duplicate_count,
+    unresolved_limitations: Object.freeze(limitations),
+    tradeoffs: Object.freeze(notes),
+    comparative_ready: Boolean(cleanRevisionSha && cleanBaselineSha && cleanRevisionSha !== cleanBaselineSha),
+    evidence_bound: normalizedEvidence.supplied_refs.length > 0,
+    resolved_evidence_bound: normalizedEvidence.resolved_refs.length > 0,
+    current_verified_proof: currentVerifiedProof,
+    has_contradictions: hasContradictions,
+    evidence_status: evidenceStatus,
+    governance_authority: 'read_only_observation',
+  });
+}
+
+// #195 / #232: Inspectable institutional learning and applicability over time.
+// Consumer status: read-only substrate helper (currently not wired into a live browser UI view).
+export const KNOWLEDGE_ARTIFACT_KINDS = Object.freeze([
+  'advisory_technique',
+  'task_correction',
+  'reusable_lesson',
+  'architectural_decision',
+  'approved_convention',
+  'binding_policy',
+]);
+
+export function projectInstitutionalLearningApplicability(entries = [], {
+  componentId = '',
+  activeRevision = '',
+} = {}) {
+  if (!Array.isArray(entries)) return Object.freeze([]);
+  const cleanComponentId = sanitizeNonEmptyString(componentId);
+  const cleanActiveRevision = sanitizeNonEmptyString(activeRevision);
+  return Object.freeze(entries.map((entry) => {
+    const safeEntry = entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : {};
+    const rawKind = sanitizeNonEmptyString(safeEntry.kind);
+    const kind = KNOWLEDGE_ARTIFACT_KINDS.includes(rawKind) ? rawKind : 'unknown';
+    const supersededBy = sanitizeNonEmptyString(safeEntry.superseded_by) || null;
+    const superseded = Boolean(supersededBy);
+    const scopeComponents = sanitizeNonEmptyStringList(safeEntry.scope_components);
+    const scopeMatches = !cleanComponentId || scopeComponents.length === 0 || scopeComponents.includes(cleanComponentId);
+    const normalizedEvidence = normalizeEvidenceReferences(safeEntry.evidence_refs, {
+      activeRevision: cleanActiveRevision,
+    });
+    const contradictions = sanitizeNonEmptyStringList(safeEntry.contradictions);
+    const status = superseded
+      ? 'superseded'
+      : !scopeMatches
+        ? 'out_of_scope'
+        : contradictions.length > 0 || normalizedEvidence.contradicted_refs.length > 0
+          ? 'contradicted'
+          : 'applicable';
+    return Object.freeze({
+      id: sanitizeNonEmptyString(safeEntry.id),
+      kind,
+      canonical_authority: sanitizeNonEmptyString(safeEntry.authority) || 'advisory',
+      origin_revision: sanitizeNonEmptyString(safeEntry.origin_revision),
+      active_revision: cleanActiveRevision,
+      evidence_refs: normalizedEvidence.ref_ids,
+      rejected_evidence_count: normalizedEvidence.rejected_count,
+      superseded_by: supersededBy,
+      contradictions: Object.freeze(contradictions),
+      applicability_status: status,
+      inferred_from_prominence: false,
+    });
+  }));
+}
+
