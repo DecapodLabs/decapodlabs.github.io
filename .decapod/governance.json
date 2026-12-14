@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "61a272a6aa9b99be2a7bb206714de90d7454fcc5",
+    "accepted_commit": "2b9f798732dfe7e0dfd59c5179595e7549408ee5",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -11,6 +11,15 @@
       "claim:clack-hero-mascot": {
         "falsifier": "The emoji remains, the mascot fails to load or appears on a line by itself, or either tagline is clipped.",
         "statement": "The Clack hero displays the repository mascot beside the tagline and keeps both tagline lines readable at mobile and desktop widths.",
+        "status": "open"
+      },
+      "claim:claim-obsidian-site-redesign": {
+        "falsifier": "Any failure in scripts/check-site.ts, trust/SEO Deno tests, em-dash scan, darkmatter/ diff check, or decapod validate",
+        "proof_refs": [
+          "decapod validate",
+          "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts"
+        ],
+        "statement": "All nine canonical decapodlabs.ai pages use the 20261214-obsidian design system with all 14 Decapod capabilities, films, architecture, and swarms restored, Darkmatter immediately below the hero with title and video only, assets/public-pricing.json and assets/darkmatter-v5.0.0.webp deleted, zero #explore-change or pricing leaks, zero em-dashes, and zero changes to darkmatter/ or cloud-app-manifest.json.",
         "status": "open"
       },
       "claim:claim-site-no-public-pricing": {
@@ -54,14 +63,14 @@
     }
   },
   "change": {
-    "id": "change_01M9TD9XYPPAJ1CQY3JXVT547F",
-    "base_commit": "61a272a6aa9b99be2a7bb206714de90d7454fcc5",
+    "id": "change_01M9TFCA0TZBH7T0QEZWVYV2TS",
+    "base_commit": "2b9f798732dfe7e0dfd59c5179595e7549408ee5",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-obsidian-site-redesign": {
-      "statement": "All nine canonical decapodlabs.ai pages use the 20261214-obsidian design system with all 14 Decapod capabilities, films, architecture, and swarms restored, Darkmatter immediately below the hero with title and video only, assets/public-pricing.json and assets/darkmatter-v5.0.0.webp deleted, zero #explore-change or pricing leaks, zero em-dashes, and zero changes to darkmatter/ or cloud-app-manifest.json.",
-      "falsifier": "Any failure in scripts/check-site.ts, trust/SEO Deno tests, em-dash scan, darkmatter/ diff check, or decapod validate",
+    "claim-metacognition-subpages": {
+      "statement": "All nine canonical decapodlabs.ai pages share the 20261214-metacog Obsidian & Gallery Paper monograph aesthetic with prominent Metacognition positioning, Darkmatter Homebrew/Amnion local vs shared-DB clarity, zero Jira mentions, zero em-dashes, verbatim founder essay bodies, and zero touches to darkmatter/ or cloud-app-manifest.json.",
+      "falsifier": "Any failure in scripts/check-site.ts, trust/SEO Deno tests, em-dash/Jira scan, darkmatter/ diff check, or decapod validate",
       "status": "open",
       "proof_refs": [
         "decapod validate",
@@ -71,9 +80,9 @@
   },
   "checkpoints": [
     {
-      "id": "chk_obsidian_redesign",
-      "summary": "Obsidian & Gallery Paper redesign across all 9 canonical pages, restored authentic Decapod homepage sections & 14 capabilities, clean Darkmatter title+video premiere, deleted assets/public-pricing.json and assets/darkmatter-v5.0.0.webp, zero #explore-change or pricing leaks, darkmatter/ untouched.",
-      "input_digest": "sha256:92894b9e975c15384ad4849db891dec84c5863ba058da913a6ea10596ff8cf4f",
+      "id": "chk_metacog_monograph",
+      "summary": "Elevate Metacognition prominence, add Darkmatter Homebrew + Amnion local vs shared-DB workflow, remove Jira mention, and unify decapod.html, products.html, trust/index.html, and all four founder essays with Obsidian mastheads and Gallery Paper monograph craft.",
+      "input_digest": "sha256:a4c089169246e7c68e08c70ce6d3c9c06d115bc9b1cbe5799c2ce9933e8e4377",
       "proof_refs": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --no-remote --no-npm --allow-read=. tests/trust_privacy_contract_test.ts tests/website_delivered_privacy_test.ts tests/seo_discovery_201_test.ts"
@@ -81,7 +90,7 @@
     }
   ],
   "intents": {
-    "intent:change_01M9TD9XYPPAJ1CQY3JXVT547F": {
+    "intent:change_01M9TFCA0TZBH7T0QEZWVYV2TS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -91,14 +100,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9TD9XYPPAJ1CQY3JXVT547F",
+      "id": "intent:change_01M9TFCA0TZBH7T0QEZWVYV2TS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Monumental architectural redesign of decapodlabs.ai and all sub-sites (excluding darkmatter/), remove #explore-change and delete assets/public-pricing.json",
-      "refined_intent": "Monumental architectural redesign of decapodlabs.ai and all sub-sites (excluding darkmatter/), remove #explore-change and delete assets/public-pricing.json",
+      "raw_intent": "Elevate Metacognition prominence across homepage and decapod.html, redesign decapod.html to design-firm monograph quality, and remove remaining Jira mention",
+      "refined_intent": "Elevate Metacognition prominence across homepage and decapod.html, redesign decapod.html to design-firm monograph quality, and remove remaining Jira mention",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -111,7 +120,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Deliver a cohesive Obsidian & Gallery Paper architectural redesign across all nine canonical decapodlabs.ai pages, restore all authentic Decapod homepage sections and 14 capabilities, keep Darkmatter immediately below the hero with title and video only, delete assets/public-pricing.json and assets/darkmatter-v5.0.0.webp, and keep darkmatter/ and cloud-app-manifest.json untouched.",
+      "intent": "Make Metacognition unmistakably prominent on decapodlabs.ai and decapod.html, add the Darkmatter Homebrew + Amnion initialize decapod local workflow and hosted shared-repo-DB distinction, remove the remaining Jira mention, and upgrade decapod.html, products.html, trust/index.html, and all four founder essays into cohesive Obsidian & Gallery Paper design-firm craft without touching darkmatter/ or cloud-app-manifest.json.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -121,51 +130,51 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for the 20261214-obsidian design system, restored homepage architecture/capabilities/films/swarms, static five-column footer, deleted pricing/preview assets, and fail-closed check-site.ts checks.",
-          "reviewed_code_fingerprint": "d5e4515e367e8534843da8c56c9d1b7e6dcca68ff660740daf4906778733ae7c",
-          "reviewed_diff_fingerprint": "54c8871392266b1e49089e2f9a2da90015a8d188d0cdfcff5f74202bcada44bc",
-          "spec_material_hash": "24b576951efbdc72fe7b3c87b495724af971b7c9cf1b711ab9c92645586d08e1"
+          "reason": "Updated ARCHITECTURE.md for the 20261214-metacog Obsidian masthead unification across decapod.html, products.html, trust/index.html, and all four founder essays plus the Darkmatter Brew CLI option.",
+          "reviewed_code_fingerprint": "1296d8f3649743779a7afbb53a3ceddb12d004ff929d2e05d2eb69d58fd7b9ee",
+          "reviewed_diff_fingerprint": "c53620cba0ca7fe47e0a71e19bebd3810ecff9f6402fe856b06e85002fa28e5b",
+          "spec_material_hash": "ff7d4b1fa851a0b484c5cf5a3ef32f6e0d626eb17325de5bd97aa2ee753cdcbc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No external API, CLI/RPC interface, or Cloud portal protocol changed; all 64 cloud-app-manifest.json assets and /darkmatter/ remain untouched.",
-          "reviewed_code_fingerprint": "d5e4515e367e8534843da8c56c9d1b7e6dcca68ff660740daf4906778733ae7c",
-          "reviewed_diff_fingerprint": "54c8871392266b1e49089e2f9a2da90015a8d188d0cdfcff5f74202bcada44bc",
+          "reason": "No external API, CLI/RPC contract, or Cloud portal protocol changed; all 64 cloud-app-manifest.json files and /darkmatter/ remain untouched.",
+          "reviewed_code_fingerprint": "1296d8f3649743779a7afbb53a3ceddb12d004ff929d2e05d2eb69d58fd7b9ee",
+          "reviewed_diff_fingerprint": "c53620cba0ca7fe47e0a71e19bebd3810ecff9f6402fe856b06e85002fa28e5b",
           "spec_material_hash": "f312c5604fd2be4f74643ba7c9774ab6a0711accdd06184f17b5506e29a3a650"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages delivery and CI workflow topology are unchanged; static-source proof contract reconciled in config.toml.",
-          "reviewed_code_fingerprint": "d5e4515e367e8534843da8c56c9d1b7e6dcca68ff660740daf4906778733ae7c",
-          "reviewed_diff_fingerprint": "54c8871392266b1e49089e2f9a2da90015a8d188d0cdfcff5f74202bcada44bc",
+          "reason": "Static GitHub Pages build and verifier contract are unchanged.",
+          "reviewed_code_fingerprint": "1296d8f3649743779a7afbb53a3ceddb12d004ff929d2e05d2eb69d58fd7b9ee",
+          "reviewed_diff_fingerprint": "c53620cba0ca7fe47e0a71e19bebd3810ecff9f6402fe856b06e85002fa28e5b",
           "spec_material_hash": "a471a07194f1b1e6c10061ad63e6de10cbf690812423f41e8ba09fff1b51cbad"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security posture regression; fail-closed absence checks strengthen pricing/asset hygiene and zero third-party scripts or trackers exist.",
-          "reviewed_code_fingerprint": "d5e4515e367e8534843da8c56c9d1b7e6dcca68ff660740daf4906778733ae7c",
-          "reviewed_diff_fingerprint": "54c8871392266b1e49089e2f9a2da90015a8d188d0cdfcff5f74202bcada44bc",
+          "reason": "No security posture regression; zero third-party scripts/trackers, zero internal infrastructure names disclosed, and Trust Contract 1.0.2 disclosures preserved verbatim.",
+          "reviewed_code_fingerprint": "1296d8f3649743779a7afbb53a3ceddb12d004ff929d2e05d2eb69d58fd7b9ee",
+          "reviewed_diff_fingerprint": "c53620cba0ca7fe47e0a71e19bebd3810ecff9f6402fe856b06e85002fa28e5b",
           "spec_material_hash": "0afa935ab60ba5e1a866ef70b0c73f94651fd04564215c05f4a0fbd310fb3b6e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Obsidian & Gallery Paper site redesign, full content restoration, and pricing/asset hygiene",
+      "title": "Elevate Metacognition prominence, add Darkmatter Homebrew/Amnion local vs shared-DB clarity, and unify all sub-pages and essays",
       "todo_ids": [
-        "cicd_01m9td89p3vg5qvf"
+        "arch_01m9tfaz1c206a66"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797257582Z"
+      "updated_at": "1797259055Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:96e638e789893dfb0ea19abee3c331ed5af43fe227ac6377701c9dbcb5199fe5",
+      "artifact_hash": "sha256:166b7b143619a061581688811f01339cf8e1a8265d7ae590b6f858769678f373",
       "checks": [
         {
           "name": "check_site",
@@ -181,20 +190,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9TD9XYPPAJ1CQY3JXVT547F",
+            "intent_id": "intent:change_01M9TFCA0TZBH7T0QEZWVYV2TS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9TD9XYPPAJ1CQY3JXVT547F",
+            "intent_id": "intent:change_01M9TFCA0TZBH7T0QEZWVYV2TS",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9TD9Y34JAP0JNESWJR97P8S",
+            "detail": "trajectory:branch_01M9TFCA4K1G4AX4AV1961GCX1",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9TD9XYPPAJ1CQY3JXVT547F",
+            "intent_id": "intent:change_01M9TFCA0TZBH7T0QEZWVYV2TS",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -203,10 +212,10 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9TD9Y34JAP0JNESWJR97P8S": {
+          "branch_01M9TFCA4K1G4AX4AV1961GCX1": {
             "evidence_only": true,
-            "id": "branch_01M9TD9Y34JAP0JNESWJR97P8S",
-            "intent_id": "intent:change_01M9TD9XYPPAJ1CQY3JXVT547F",
+            "id": "branch_01M9TFCA4K1G4AX4AV1961GCX1",
+            "intent_id": "intent:change_01M9TFCA0TZBH7T0QEZWVYV2TS",
             "steps": [
               {
                 "action": "trajectory.record",
@@ -214,29 +223,25 @@
                 "custody_event_id": "event:4",
                 "observations": [
                   "index.html",
-                  "styles.css",
-                  "products.html",
-                  "scripts/check-site.ts",
+                  "decapod.html",
+                  "tecr.css",
+                  "trust/trust.css",
                   "index.html",
+                  "main.js",
                   "styles.css",
                   "products.html",
                   "decapod.html",
-                  "clack/index.html",
                   "trust/index.html",
+                  "trust/trust.css",
                   "trwa.html",
                   "teea.html",
                   "tbop.html",
                   "tecr.html",
                   "tecr.css",
-                  "trust/trust.css",
-                  "clack/clack.css",
-                  "llms.txt",
-                  "scripts/check-site.ts",
-                  "tests/seo_discovery_201_test.ts",
-                  ".decapod/config.toml",
+                  "clack/index.html",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  "check-site.ts passed (documents=12, local_assets=391, fragment_links=111, json_ld_blocks=9); 8/8 Deno privacy/SEO/edge tests passed; 0 em-dashes; 2x DPR Chrome visual audit verified across desktop and mobile."
+                  "check-site.ts passed (documents=12, local_assets=396, fragment_links=116, json_ld_blocks=9); 8/8 Deno privacy/SEO/edge tests passed; 0 em-dashes; 0 Jira mentions; 2x DPR visual audit verified across home, decapod, products, trust, and founder essays on desktop and mobile."
                 ],
                 "proof_refs": [
                   "check_site",
@@ -258,32 +263,28 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "check-site.ts passed (documents=12, local_assets=391, fragment_links=111, json_ld_blocks=9); 8/8 Deno privacy/SEO/edge tests passed; 0 em-dashes; 2x DPR Chrome visual audit verified across desktop and mobile."
+        "check-site.ts passed (documents=12, local_assets=396, fragment_links=116, json_ld_blocks=9); 8/8 Deno privacy/SEO/edge tests passed; 0 em-dashes; 0 Jira mentions; 2x DPR visual audit verified across home, decapod, products, trust, and founder essays on desktop and mobile."
       ],
       "inspected_files": [
+        "decapod.html",
         "index.html",
-        "products.html",
-        "scripts/check-site.ts",
-        "styles.css"
+        "tecr.css",
+        "trust/trust.css"
       ],
-      "intent_id": "intent:change_01M9TD9XYPPAJ1CQY3JXVT547F",
+      "intent_id": "intent:change_01M9TFCA0TZBH7T0QEZWVYV2TS",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
-        "clack/clack.css",
         "clack/index.html",
         "decapod.html",
         "index.html",
-        "llms.txt",
+        "main.js",
         "products.html",
-        "scripts/check-site.ts",
         "styles.css",
         "tbop.html",
         "tecr.css",
         "tecr.html",
         "teea.html",
-        "tests/seo_discovery_201_test.ts",
         "trust/index.html",
         "trust/trust.css",
         "trwa.html"
@@ -294,10 +295,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9TD9Y34JAP0JNESWJR97P8S",
+      "run_id": "branch_01M9TFCA4K1G4AX4AV1961GCX1",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9td89p3vg5qvf",
+      "task_id": "arch_01m9tfaz1c206a66",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

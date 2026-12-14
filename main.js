@@ -76,6 +76,12 @@
       note: "Pulls the cached Nix flake build via Cachix and initializes .decapod/ once per project.",
       href: "https://app.cachix.org/organization/decapodlabs/cache/decapod#pull",
       label: "Decapod Cachix ↗"
+    },
+    brew: {
+      command: "brew install decapodlabs/tap/darkmatter && darkmatter",
+      note: "Runs Darkmatter and Decapod locally. Tell Darkmatter Amnion to 'initialize decapod' in your repo.",
+      href: "https://decapodlabs.ai/darkmatter/",
+      label: "Darkmatter →"
     }
   });
 
@@ -85,6 +91,7 @@
   const binstallButton = document.getElementById("installBinstall");
   const cargoButton = document.getElementById("installCargo");
   const nixButton = document.getElementById("installNix");
+  const brewButton = document.getElementById("installBrew");
   const sourceLink = document.getElementById("installSource");
   let selectedInstall = "binstall";
 
@@ -96,9 +103,11 @@
     binstallButton?.classList.toggle("is-active", method === "binstall");
     cargoButton?.classList.toggle("is-active", method === "cargo");
     nixButton?.classList.toggle("is-active", method === "nix");
+    brewButton?.classList.toggle("is-active", method === "brew");
     binstallButton?.setAttribute("aria-pressed", String(method === "binstall"));
     cargoButton?.setAttribute("aria-pressed", String(method === "cargo"));
     nixButton?.setAttribute("aria-pressed", String(method === "nix"));
+    brewButton?.setAttribute("aria-pressed", String(method === "brew"));
     if (sourceLink) {
       sourceLink.href = item.href;
       sourceLink.textContent = item.label;
@@ -110,6 +119,7 @@
   binstallButton?.addEventListener("click", () => selectInstall("binstall"));
   cargoButton?.addEventListener("click", () => selectInstall("cargo"));
   nixButton?.addEventListener("click", () => selectInstall("nix"));
+  brewButton?.addEventListener("click", () => selectInstall("brew"));
 
   copy?.addEventListener("click", async () => {
     const command = installMeta[selectedInstall].command;

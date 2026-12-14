@@ -2,6 +2,12 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film as deliberate actions and keep the logo within the v5 workspace.
 
+## Prominent Metacognition Positioning, Darkmatter Homebrew/Amnion Flow, and Cohesive Sub-Site Monograph Craft (`20261214-metacog`)
+
+Elevate **Metacognition** as the unmistakable typographic and conceptual centerpiece across `decapodlabs.ai`, align all sub-sites (`decapod.html`, `products.html`, `trust/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`) with the homepage Obsidian & Gallery Paper aesthetic, remove all remaining `"Jira"` references, and state the exact local vs. team topology cleanly while keeping `darkmatter/` and all 64 `cloud-app-manifest.json` assets untouched:
+- **Metacognition Centerpiece & Local/Team Topology (`index.html`, `main.js`, `products.html`):** Open `index.html` with `DECAPOD LABS · AGENTIC METACOGNITION`, vermilion display `Metacognition` over `for coding agents.`, `CLOSED-LOOP METACOGNITION` trace, `Metacognition before every commit.` on `#features` (highlighting `04 / METACOGNITION`), and an interactive `Darkmatter Brew` tab (`brew install decapodlabs/tap/darkmatter && darkmatter`) alongside `Cargo binstall`, `Cargo source`, and `Nix + Cachix`. Explain clearly that Darkmatter and Decapod both run locally for single-user, multi-agent work (tell Darkmatter Amnion to `initialize decapod` in any repository), while enabling hosted Cloud custody in the Darkmatter web app connects invited contributors and their agents to a shared repository database. Remove the remaining `"Jira"` mention in `#architecture`.
+- **Cohesive Obsidian Covers & Design-Firm Monograph Styling (`decapod.html`, `products.html`, `trust/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`, `styles.css`, `tecr.css`, `trust/trust.css`):** Unify `decapod.html` (`Externalized metacognition. Verify the work.` obsidian cover, 4-chapter index, full-bleed sticky chapter rail, hairline 2x2 thesis quartet, obsidian Proof cinema theater, Swiss horizontal-rule assurance/readback tables, collapsible historical probe disclosure, and obsidian `Accountable Agentic Execution` research panel), `products.html` (obsidian cover over the 3-column Darkmatter / Decapod / Clack hairline triptych), `trust/index.html` (obsidian cover + matte-carbon Contract Metadata ledger + hairline invariant matrices), and all four founder essays (`trwa.html`, `teea.html`, `tbop.html`, `tecr.html` with obsidian editorial mastheads, luminous serif gallery reading columns preserving 100% verbatim prose, and obsidian `Continue Reading` cards).
+
 ## Obsidian & Gallery Paper Site Redesign, Full Content Restoration, and Asset/Pricing Hygiene (`20261214-obsidian`)
 
 Deliver a cohesive, architectural redesign across all nine canonical `decapodlabs.ai` pages (`index.html`, `products.html`, `decapod.html`, `clack/index.html`, `trust/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`) and stylesheets (`styles.css`, `tecr.css`, `trust/trust.css`, `clack/clack.css`) while keeping `darkmatter/` and all 64 `cloud-app-manifest.json` compiled Cloud portal assets untouched:
@@ -275,7 +281,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d5e4515e367e8534843da8c56c9d1b7e6dcca68ff660740daf4906778733ae7c`
+- Repository signal fingerprint: `1296d8f3649743779a7afbb53a3ceddb12d004ff929d2e05d2eb69d58fd7b9ee`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
