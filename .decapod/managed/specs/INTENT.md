@@ -2,6 +2,14 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film as deliberate actions and keep the logo within the v5 workspace.
 
+## Darkmatter-first acquisition, no-account walkthrough, pre-auth team clarity, and canonical discovery (#205, #206, #207, #201, #141)
+
+Lead `https://decapodlabs.ai/` with the working engineer picking up a shipped change after an agent session ends (`index.html`), give Darkmatter first billing alongside Decapod and Clack (`products.html`, site-wide `Products` dropdown, `llms.txt`, JSON-LD), and verify canonical public discovery and edge HTML provenance end to end:
+- **Opening experience (`#205`):** Open `index.html` with `"Your agent finished. What changed?"`, primary actions `Explore a change` (`/#explore-change`) and `Open Darkmatter` (`https://decapodlabs.ai/darkmatter/`), the single-sentence paid relationship (`"Use Darkmatter to explore changes. Add Decapod Cloud when contributors need to share the project's recorded decisions and checks."`), and a visible free Local path (`#quickstart` with macOS/Linux/Windows CLI and macOS 14+ Apple silicon desktop platform qualification).
+- **Interactive no-account walkthrough (`#206`):** Provide `#explore-change` backed by reviewed public evidence JSON (`assets/decapod-two-agents-studio-v2-evidence.json` and `assets/darkmatter-v5.0.0-evidence.json`) with full static `<noscript>` fallback and fail-closed degradation when evidence is missing or mismatched. Present Signal (`4b74e392` vs. `cf8a1c57`, `Cache-Control: no-store`, `signal-health-cache`, `test/health-contract.test.cjs#L13-L17`, 196 checks bound strictly to verified head `cf8a1c57` and never transferred to merge commit `0183b1e8`) separately from the source-only Twelve Frames Darkmatter v5.0.0 prerelease example (`timing/cue.mjs` 180 to 192 at 60 fps = 200 ms, `camera`/`note` direct importers, `studio` transitive consumer, governance unlinked).
+- **Pre-authentication team purchase clarity (`#207`):** Resolve `"What am I buying, how many seats do we need, and where do we start?"` immediately after `#explore-change` and inside `#cloud` using versioned approved public list rates (`assets/public-pricing.json`: `$50`/month or `$552`/year per contributor per repository with an 8% annual discount; 1 contributor = `$50`/mo or `$552`/yr, 2 contributors = `$100`/mo or `$1,104`/yr; agents and worktrees add `$0`), an accessible positive-integer estimator with invalid-input handling and graceful omission when price data is unavailable, explicit estimate-vs-authenticated-quote boundaries, an equally prominent `$0` Decapod Local path, and one commercial CTA (`Set up a team in Darkmatter` -> `https://decapodlabs.ai/darkmatter/`).
+- **Canonical discovery & edge integrity (`#201`, `#141`):** Reconcile site-wide navigation (`Products` dropdown across all canonical pages), `products.html` metadata and 3-card product hierarchy, `llms.txt`, `sitemap.xml`, homepage `#darkmatter` JSON-LD, index-safe `noindex` + canonical links on legacy/preview stubs (`research/engineering-attention.html`, `whole-system/index.html`), and extend `scripts/check-site.ts` and `tests/seo_discovery_201_test.ts` with offline sitemap, robots, duplicate-metadata, JSON-LD, and strict Cloudflare `agent:*` edge-transform provenance checks against `cloud-app-manifest.json`.
+
 ## Darkmatter sign-in and team plans
 
 Identify Darkmatter as the hosted product from the homepage and privacy disclosures through GitHub sign-in, repository setup and plan management. Preserve the embedded Darkmatter film without adding a caption below it.
@@ -248,7 +256,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 83 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (45), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (6), `whole-system/` (2)
+- Tracked significant codebase files: 85 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (45), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (8), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -256,8 +264,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

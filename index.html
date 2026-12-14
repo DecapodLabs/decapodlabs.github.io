@@ -4,34 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff9f0">
-<meta name="description" content="Decapod is the local-first governance kernel for coding agents. Delegate engineering outcomes while keeping project intent, authority, and evidence with the work.">
-<meta name="keywords" content="AI metacognition, agentic metacognition, coding agents, AI agent governance, autonomous software engineering, governed delegation, institutional knowledge, living specifications, Claude Code, Codex, Cursor, MCP, Rust CLI, Decapod Labs">
+<meta name="description" content="Your agent finished. What changed? Open a shipped change in Darkmatter, see what else depends on that code, and trace Decapod decisions and revision-bound checks.">
+<meta name="keywords" content="Darkmatter, Decapod, AI coding agents, architectural provenance, agentic metacognition, AI agent governance, autonomous software engineering, living specifications, Claude Code, Codex, Cursor, MCP, Rust CLI, Decapod Labs">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Decapod Labs">
-<meta property="og:title" content="Decapod: Metacognition &amp; Governance Kernel for AI Coding Agents | Decapod Labs">
-<meta property="og:description" content="Give your coding agents an outcome. Decapod gives them durable project context, scoped authority, isolated worktrees, and proof for the work they deliver.">
+<meta property="og:title" content="Decapod Labs: Open a shipped change in Darkmatter, govern the work with Decapod">
+<meta property="og:description" content="Your agent finished. What changed? Open a shipped change in Darkmatter, inspect dependencies, and follow recorded Decapod decisions and checks back to the exact revision.">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
+<meta property="og:image:alt" content="Decapod Labs: Darkmatter spatial workspace and Decapod governance kernel.">
 <meta property="og:url" content="https://decapodlabs.ai/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Decapod: Metacognition &amp; Governance Kernel for AI Coding Agents | Decapod Labs">
-<meta name="twitter:description" content="Delegate engineering outcomes to your coding agents and retain architectural judgment. Decapod is free and local-first.">
+<meta name="twitter:title" content="Decapod Labs: Open a shipped change in Darkmatter, govern the work with Decapod">
+<meta name="twitter:description" content="Your agent finished. What changed? Explore shipped changes in Darkmatter and share recorded decisions and checks with Decapod Cloud.">
 <meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
-<meta name="twitter:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
+<meta name="twitter:image:alt" content="Decapod Labs: Darkmatter spatial workspace and Decapod governance kernel.">
 <link rel="canonical" href="https://decapodlabs.ai/">
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261212-darkmatter-youtube">
+<link rel="stylesheet" href="styles.css?v=20261213-darkmatter-story">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
 </script>
-<script src="main.js?v=20261212-darkmatter-youtube" defer></script>
-<title>Decapod: Metacognition &amp; Governance Kernel for AI Coding Agents | Decapod Labs</title>
+<script src="main.js?v=20261213-darkmatter-story" defer></script>
+<title>Decapod Labs · Darkmatter &amp; Decapod Governance Kernel</title>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -55,6 +55,38 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       "name": "Decapod Labs",
       "url": "https://decapodlabs.ai/",
       "inLanguage": "en-US",
+      "publisher": {
+        "@id": "https://decapodlabs.ai/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://decapodlabs.ai/#darkmatter",
+      "name": "Darkmatter",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web, macOS 14+ (Apple silicon)",
+      "url": "https://decapodlabs.ai/darkmatter/",
+      "description": "Spatial computational intelligence workspace for inspecting shipped repository changes, module dependencies, and shared Decapod Cloud decisions and revision-bound checks.",
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Local & Public Sample Exploration",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "Decapod Cloud Team Seat (Monthly, per contributor per repository)",
+          "price": "50",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "Decapod Cloud Team Seat (Annual, per contributor per repository)",
+          "price": "552",
+          "priceCurrency": "USD"
+        }
+      ],
       "publisher": {
         "@id": "https://decapodlabs.ai/#organization"
       }
@@ -138,14 +170,19 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-a.png" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#explore-change">Explore a change</a>
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
           <a href="/decapod.html">
             <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+            <span>Local-first governance kernel</span>
           </a>
           <a href="/clack/index.html">
             <strong>Clack</strong>
@@ -164,21 +201,20 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 <section class="hero" aria-labelledby="heroHeading">
   <div class="wrap hero-grid">
     <div class="hero-text">
-      <h1 id="heroHeading">Metacognition for <span class="hero-accent">coding agents.</span></h1>
-      <p class="hero-body">Decapod is the local-first governance kernel your coding agents call to understand what the project intends, examine their assumptions, and verify their work. Give your agents an outcome. They discover what the work requires, coordinate changes, and deliver within your project’s authority. Keep your attention on architecture, creative exploration, and what to build next.</p>
+      <h1 id="heroHeading">Your agent finished.<br><span class="hero-accent">What changed?</span></h1>
+      <p class="hero-body">Open a shipped change in Darkmatter. See what else depends on that code. Where Decapod recorded the work, follow the decision and the checks back to the exact revision.</p>
 
-      <div class="hero-loop" aria-label="Metacognitive governance loop">
-        <span class="hero-loop-pill"><span class="hero-loop-num">01</span> Orient &amp; reflect</span>
-        <span class="hero-loop-arrow" aria-hidden="true">→</span>
-        <span class="hero-loop-pill"><span class="hero-loop-num">02</span> Isolate &amp; coordinate</span>
-        <span class="hero-loop-arrow" aria-hidden="true">→</span>
-        <span class="hero-loop-pill"><span class="hero-loop-num">03</span> Prove &amp; deliver</span>
+      <div class="hero-primary-actions" role="group" aria-label="Primary actions">
+        <a class="btn btn-primary" href="#explore-change">Explore a change <span aria-hidden="true">↓</span></a>
+        <a class="btn btn-dark" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
       </div>
+
+      <p class="hero-paid-relation">Use Darkmatter to explore changes. Add Decapod Cloud when contributors need to share the project’s recorded decisions and checks.</p>
 
       <div class="hero-quickstart" id="quickstart" aria-label="Install Decapod locally">
         <span id="install" class="sr-only" aria-hidden="true"></span>
         <div class="hero-quickstart-heading">
-          <span>FREE, LOCAL &amp; READY TO BUILD</span>
+          <span>FREE, LOCAL KERNEL · NO SIGNUP</span>
           <div class="install-methods" role="group" aria-label="Install method">
             <button type="button" class="install-method is-active" id="installBinstall" aria-pressed="true">Cargo binstall</button>
             <button type="button" class="install-method" id="installCargo" aria-pressed="false">Cargo source</button>
@@ -191,11 +227,11 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
           <button type="button" id="copyBtn" aria-label="Copy installation command">Copy</button>
         </div>
         <p class="hero-install-promise" id="copyStatus" aria-live="polite">One initialization per project. No daemon, no signup.</p>
-        <p class="hero-install-finish">Now just <strong>tell your agent what you want.</strong></p>
+        <p class="hero-install-finish"><strong>Local CLI:</strong> macOS, Linux, Windows. <strong>Desktop workspace:</strong> macOS 14+ (Apple silicon).</p>
         <div class="hero-install-links">
           <a href="https://decapodlabs.ai/decapod/quickstart.html">Quickstart →</a>
-          <a href="https://decapodlabs.ai/darkmatter/">Explore Darkmatter →</a>
-          <a href="/products.html">Explore Products →</a>
+          <a href="#cloud">Team pricing →</a>
+          <a href="/products.html">Products →</a>
           <a class="hero-film-link" href="#darkmatter-film">Watch Darkmatter →</a>
           <a id="installSource" href="https://crates.io/crates/decapod" target="_blank" rel="noopener noreferrer">Crates.io ↗</a>
         </div>
@@ -208,6 +244,159 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <div class="hero-halo halo-b"></div>
       <div class="crab-art"><img src="assets/mascot-github-avatar.png" width="700" height="700" alt=""></div>
     </div>
+  </div>
+</section>
+
+<section class="section-band is-paper walkthrough-section" id="explore-change" aria-labelledby="exploreChangeHeading">
+  <div class="wrap">
+    <div class="walkthrough-intro">
+      <p class="kicker">NO-ACCOUNT WALKTHROUGH · SOURCE-BACKED EXAMPLES</p>
+      <h2 id="exploreChangeHeading">Two questions after an agent finishes.</h2>
+      <p>Inspect real recorded evidence without signing in, connecting GitHub, or waiting on video. The first example is a recorded Decapod Local release decision; the second is a separate Darkmatter v5.0.0 prerelease source-only architecture example.</p>
+    </div>
+
+    <article class="walkthrough-card" id="signal-walkthrough" data-signal-demo aria-labelledby="signalHeading">
+      <div class="walkthrough-card-head">
+        <div>
+          <span class="walkthrough-badge">SIGNAL · A RELEASE DECISION</span>
+          <h3 id="signalHeading">Both return 200. Which ships?</h3>
+        </div>
+        <p class="walkthrough-scope-note">Recorded Decapod Local test repository. An operator recorded the decision; a fresh Codex process retrieved it and wrote the regression test. Not a live multi-operator Cloud session.</p>
+      </div>
+
+      <p class="walkthrough-status-banner" id="signalEvidenceStatus" role="status" aria-live="polite" hidden></p>
+
+      <div class="revision-compare-grid" role="group" aria-label="Compare two health endpoint revisions">
+        <div class="revision-card" id="signalRevA">
+          <div class="revision-card-top">
+            <span class="revision-pill">Revision A · Original</span>
+            <code class="revision-sha">4b74e392</code>
+          </div>
+          <p class="revision-meta">Commit <code>4b74e39282f05eab17871f33211137a158d3fefb</code> · <code>app/health.cjs</code></p>
+          <pre class="revision-pre"><code>HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"ok":true}</code></pre>
+          <p class="revision-source-link"><a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/blob/4b74e39282f05eab17871f33211137a158d3fefb/app/health.cjs" target="_blank" rel="noopener noreferrer">Inspect original app/health.cjs ↗</a></p>
+        </div>
+
+        <div class="revision-card is-recommended-candidate" id="signalRevB">
+          <div class="revision-card-top">
+            <span class="revision-pill">Revision B · Corrected</span>
+            <code class="revision-sha">cf8a1c57</code>
+          </div>
+          <p class="revision-meta">Commit <code>cf8a1c575227deb1d4fb721e9695c63045bf66fa</code> · <code>app/health.cjs</code></p>
+          <pre class="revision-pre"><code>HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{"ok":true}</code></pre>
+          <p class="revision-source-link"><a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/blob/cf8a1c575227deb1d4fb721e9695c63045bf66fa/app/health.cjs" target="_blank" rel="noopener noreferrer">Inspect corrected app/health.cjs ↗</a></p>
+        </div>
+      </div>
+
+      <div class="signal-inspectors">
+        <details class="signal-detail">
+          <summary>1. Compare response headers</summary>
+          <div class="signal-detail-body">
+            <p>Both revisions return HTTP <code>200</code> with the exact same JSON body. Revision <code>4b74e392</code> omits <code>Cache-Control</code>, allowing intermediaries to serve stale health status. Revision <code>cf8a1c57</code> adds <code>Cache-Control: no-store</code>.</p>
+          </div>
+        </details>
+
+        <details class="signal-detail">
+          <summary>2. Open repository decision (<code>signal-health-cache</code>)</summary>
+          <div class="signal-detail-body">
+            <p><strong>Serve live health responses:</strong> Architecture decision for public health: set <code>Cache-Control: no-store</code>. Stale success can mislead a health check.</p>
+            <p class="signal-detail-meta">Retrieved via <code>decapod data knowledge search --query health</code> · Provenance: <code>file:app/health.cjs</code> · Status: <code>active</code> (<code>persistent</code>).</p>
+          </div>
+        </details>
+
+        <details class="signal-detail">
+          <summary>3. Inspect regression test &amp; revision-bound checks</summary>
+          <div class="signal-detail-body">
+            <p>A fresh Codex process retrieved <code>signal-health-cache</code> and wrote <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/blob/cf8a1c575227deb1d4fb721e9695c63045bf66fa/test/health-contract.test.cjs#L13-L17" target="_blank" rel="noopener noreferrer"><code>test/health-contract.test.cjs#L13-L17</code> ↗</a> (SHA-256 <code>2557175728e5234e9b76537a6530059d92de184e4cc99e248729e39633cfa0bb</code>) asserting <code>assert.equal(new Headers(headers).get('cache-control'), 'no-store');</code>.</p>
+            <ul>
+              <li><strong>On <code>4b74e392</code>:</strong> Failed with <code>null !== 'no-store'</code> (<code>publication_ready: false</code>).</li>
+              <li><strong>On <code>cf8a1c57</code>:</strong> Passed with <strong>196 checks</strong> (<code>publication_ready: true</code>), bound strictly to verified head <code>cf8a1c57</code> only.</li>
+              <li><strong>Separate merge commit:</strong> <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/8" target="_blank" rel="noopener noreferrer">PR #8 ↗</a> merged at <code>0183b1e8cf1615a8785455470d60f2e045cebe6c</code>. That merge commit has a different ID; Decapod never transfers verification evidence from <code>cf8a1c57</code> to another revision.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <div class="signal-decision-bar" role="group" aria-label="Choose which revision ships">
+        <button type="button" class="btn btn-outline signal-choice-btn" id="signalChooseA" data-signal-choice="4b74e392" aria-pressed="false">Ship 4b74e392 (original)</button>
+        <button type="button" class="btn btn-dark signal-choice-btn" id="signalChooseB" data-signal-choice="cf8a1c57" aria-pressed="false">Ship cf8a1c57 (with no-store)</button>
+        <button type="button" class="btn btn-light signal-reset-btn" id="signalReset" data-signal-reset hidden>Reset &amp; replay</button>
+      </div>
+
+      <div class="signal-verdict" id="signalVerdict" role="status" aria-live="polite">
+        <p>Select a revision above to compare your choice against the recorded decision and regression test.</p>
+      </div>
+
+      <noscript>
+        <div class="signal-verdict is-correct">
+          <p><strong>Answer (no-JavaScript summary):</strong> Revision <code>cf8a1c57</code> ships. Both revisions return HTTP 200 with identical JSON, but <code>4b74e392</code> omits <code>Cache-Control: no-store</code> and fails <code>test/health-contract.test.cjs#L13-L17</code> (<code>null !== 'no-store'</code>). Revision <code>cf8a1c57</code> satisfies decision <code>signal-health-cache</code> and passed 196 checks bound strictly to verified head <code>cf8a1c57</code> (distinct from merge commit <code>0183b1e8</code>).</p>
+        </div>
+      </noscript>
+
+      <p class="walkthrough-sources">
+        Evidence sources:
+        <a href="assets/decapod-two-agents-studio-v2-evidence.json">Signal evidence JSON ↗</a> ·
+        <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/8" target="_blank" rel="noopener noreferrer">Merged PR #8 ↗</a>
+      </p>
+    </article>
+
+    <article class="walkthrough-card is-architecture" id="twelve-frames-walkthrough" data-twelve-frames-demo aria-labelledby="twelveFramesHeading">
+      <div class="walkthrough-card-head">
+        <div>
+          <span class="walkthrough-badge">TWELVE FRAMES · A SEPARATE ARCHITECTURE EXAMPLE</span>
+          <h3 id="twelveFramesHeading">When the cue moves from 180 to 192 at 60 fps, which modules need attention?</h3>
+        </div>
+        <p class="walkthrough-scope-note">Darkmatter v5.0.0 prerelease example using observed Git source history with unlinked governance. Separate from Signal above: no Signal checks or generated decisions are attached to these revisions.</p>
+      </div>
+
+      <p class="walkthrough-status-banner" id="twelveFramesEvidenceStatus" role="status" aria-live="polite" hidden></p>
+
+      <div class="tf-grid">
+        <div class="tf-body">
+          <p class="tf-summary">In <code>timing/cue.mjs</code>, the strike frame moves from <strong>180</strong> to <strong>192</strong> between commits <code>f5adaa9a</code> and <code>b9e1bd0b</code> (tree <code>69fd81de</code>). At <strong>60 fps</strong>, a 12-frame shift changes timing by exactly <strong>200 ms</strong> (<code>12 / 60 = 0.2 s</code>).</p>
+
+          <div class="tf-controls" role="group" aria-label="Inspect affected modules">
+            <button type="button" class="tf-node-btn is-active" data-tf-node="timing" aria-pressed="true">timing (changed source)</button>
+            <button type="button" class="tf-node-btn" data-tf-node="camera" aria-pressed="false">camera (direct importer)</button>
+            <button type="button" class="tf-node-btn" data-tf-node="note" aria-pressed="false">note (direct importer)</button>
+            <button type="button" class="tf-node-btn" data-tf-node="studio" aria-pressed="false">studio (transitive consumer)</button>
+          </div>
+
+          <div class="tf-inspector" id="twelveFramesInspector" role="status" aria-live="polite">
+            <p><strong>timing</strong> (<code>timing/cue.mjs</code>): strike cue shifted from frame 180 to 192 (+12 frames = 200 ms at 60 fps). Direct 1-hop importers: <code>camera</code> and <code>note</code>. Transitive consumer: <code>studio</code>.</p>
+          </div>
+
+          <dl class="tf-edges-list">
+            <div><dt>Direct importers (1-hop slice)</dt><dd><code>camera → timing</code> and <code>note → timing</code></dd></div>
+            <div><dt>Transitive consumer (2-hop)</dt><dd><code>studio → camera</code> and <code>studio → note</code></dd></div>
+            <div><dt>Observed source revisions</dt><dd><code>f5adaa9a</code> → <code>b9e1bd0b</code> (tree <code>69fd81de</code>, governance unlinked)</dd></div>
+          </dl>
+        </div>
+
+        <figure class="tf-visual">
+          <img src="assets/darkmatter-v5.0.0.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Darkmatter v5.0.0 prerelease capture isolating the timing one-hop dependency slice showing camera and note as direct importers and studio as a transitive consumer.">
+          <figcaption>Recorded Darkmatter v5.0.0 prerelease capture (observed source only, governance unlinked). <a href="assets/darkmatter-v5.0.0-evidence.json">Evidence JSON ↗</a></figcaption>
+        </figure>
+      </div>
+
+      <div class="walkthrough-next-bridge" id="team-summary">
+        <div>
+          <p class="walkthrough-bridge-kicker">FROM LOCAL EXPLORATION TO SHARED TEAM RECORDS</p>
+          <p><strong>Bring a teammate into the same repository.</strong> Explore the code in Darkmatter. Decapod Cloud lets contributors share the engineering records for that repository. Each contributor needs a seat on the repository where they work. Agents and worktrees add no seats. At current public list prices, 1 contributor on 1 repo is <strong>$50/month</strong> or <strong>$552/year</strong>; 2 contributors on that repo are <strong>$100/month</strong> or <strong>$1,104/year</strong>.</p>
+        </div>
+        <div class="walkthrough-bridge-actions">
+          <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+          <a class="btn btn-outline" href="#cloud">Estimate team cost ↓</a>
+        </div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -565,37 +754,72 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
     <div class="section-head">
       <div>
         <p class="kicker">LOCAL AND TEAM PLANS</p>
-        <h2 id="cloudHeading">Start free locally.<br><span>Add Darkmatter for teams.</span></h2>
+        <h2 id="cloudHeading">Bring a teammate into<br><span>the same repository.</span></h2>
       </div>
-      <p>There are no artificial rate limits, local seat caps, or forced logins on the open local kernel. Choose Darkmatter only when multiple engineers or shared repositories need hosted custody and seat management.</p>
+      <p>Explore the code in Darkmatter. Decapod Cloud lets contributors share the engineering records for that repository. Each contributor needs a seat on the repository where they work. Agents and worktrees add no seats.</p>
     </div>
 
     <div class="offerings-grid">
       <article class="offering-card">
         <span class="offering-badge">FREE FOREVER · ZERO SIGNUP</span>
         <h3>Decapod Local</h3>
-        <p class="offering-price">$0 · MIT/Apache local kernel</p>
-        <p>Run Decapod directly inside any Git repository with Codex, Claude Code, Cursor, Antigravity, or Pi.</p>
+        <p class="offering-price">$0 · MIT/Apache local kernel &amp; local Git view</p>
+        <p>The local kernel, the desktop install on Apple Silicon, and viewing Git history never require a paid seat or account.</p>
         <ul>
           <li>Unlimited local repositories, coding agents, worktrees, and runs.</li>
-          <li>All specs, Constitution doctrine, reflection, trajectory, and <code>decapod validate</code> gates.</li>
-          <li>Local SQLite state with zero outbound telemetry or Darkmatter account required.</li>
+          <li>All living specs, Constitution doctrine, reflection, trajectory, and <code>decapod validate</code> gates.</li>
+          <li>Local SQLite state with zero outbound telemetry and zero login required.</li>
         </ul>
         <a class="btn btn-dark" href="#quickstart">Initialize locally ↑</a>
       </article>
 
       <article class="offering-card offering-cloud">
-        <span class="offering-badge">OPTIONAL TEAM WORKSPACE</span>
+        <span class="offering-badge">DECAPOD CLOUD · SHARED REPOSITORY RECORDS</span>
         <h3>Darkmatter</h3>
-        <p class="offering-price">$50/mo or $552/yr per contributor, per repository</p>
-        <p>Start at <strong>1 repository × 1 contributor ($50/month, or $552/year with an 8% annual discount)</strong>. Each Darkmatter subscription includes the following benefits.</p>
+        <p class="offering-price">$50/month or $552/year per contributor, per repository</p>
+        <p>Seats are assigned <strong>per contributor on each repository where they work</strong> (not as an organization-wide user count). Annual billing is charged once per year with an 8% annual discount. Agents and worktrees add no seats.</p>
+
+        <dl class="pricing-worked-examples" aria-label="Worked single-repository examples at public list prices">
+          <div>
+            <dt>1 contributor on 1 repository</dt>
+            <dd><strong>$50/month</strong> or <strong>$552/year</strong> (billed annually)</dd>
+          </div>
+          <div>
+            <dt>2 contributors on 1 repository</dt>
+            <dd><strong>$100/month</strong> or <strong>$1,104/year</strong> (billed annually)</dd>
+          </div>
+        </dl>
+
+        <div class="team-estimator" id="teamPriceEstimator" data-pricing-source="assets/public-pricing.json" aria-labelledby="estimatorHeading">
+          <div class="team-estimator-head">
+            <h4 id="estimatorHeading">Pre-authentication estimate (1 repository)</h4>
+            <div class="estimator-cadence" role="group" aria-label="Billing cadence">
+              <button type="button" class="estimator-cadence-btn is-active" id="cadenceMonthly" data-cadence="monthly" aria-pressed="true">Monthly</button>
+              <button type="button" class="estimator-cadence-btn" id="cadenceAnnual" data-cadence="annual" aria-pressed="false">Annual (save 8%)</button>
+            </div>
+          </div>
+          <div class="estimator-controls">
+            <label for="estimatorContributors">Contributors on 1 repository</label>
+            <input id="estimatorContributors" type="number" inputmode="numeric" min="1" step="1" value="2" aria-describedby="estimatorHint estimatorError">
+            <span id="estimatorHint" class="estimator-hint">Whole number of human contributors on one repository. Agents and worktrees are $0.</span>
+          </div>
+          <p class="estimator-error" id="estimatorError" role="alert" hidden></p>
+          <p class="estimator-result" id="estimatorResult" role="status" aria-live="polite">Estimated list total: <strong>$100/month</strong> (2 contributors on 1 repository at $50/month each).</p>
+          <p class="estimator-unavailable" id="estimatorUnavailable" role="status" hidden>Published price data could not be loaded here. Open Darkmatter to review current pricing for your repository.</p>
+          <noscript>
+            <p class="estimator-noscript">JavaScript is off: use the worked list-price examples above ($50/month or $552/year per contributor on 1 repository) or open Darkmatter directly.</p>
+          </noscript>
+        </div>
+
         <ul>
-          <li><strong>Unlimited AI agents, $0 extra agent fees:</strong> Connect Claude, Codex, Gemini, parallel worktrees, sessions, and devices with no additional subscription fees.</li>
-          <li><strong>Durable multi-agent custody:</strong> Shared repository custody, repository-bound living specs, and commit-bound receipts prevent collisions and drift across sessions.</li>
-          <li><strong>Shared capacity and predictable billing:</strong> Each $50/month contributor-repository subscription adds 400 MiB of retained storage, 4 GiB of monthly data transfer, 400,000 monthly write operations, and 800 MiB of monthly write volume to your organization's shared capacity. Additional capacity is available as your needs grow. Paid overages are disabled by default.</li>
-          <li><strong>Decapod Local stays $0 forever:</strong> Local repositories always work offline with zero account required; Darkmatter charges only when teams share durable custody.</li>
+          <li><strong>Unlimited AI agents, $0 extra agent fees:</strong> Connect Claude, Codex, Gemini, parallel worktrees, sessions, and devices with no additional seat charges.</li>
+          <li><strong>Shared repository records:</strong> Share recorded decisions, task custody, living specs, and revision-bound checks across contributors on the same repository.</li>
+          <li><strong>Predictable shared capacity:</strong> Each seat adds 400 MiB retained storage, 4 GiB monthly transfer, 400,000 monthly write operations, and 800 MiB monthly write volume to your organization’s shared capacity. Paid overages are disabled by default.</li>
         </ul>
-        <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter →</a>
+
+        <p class="estimator-quote-note"><strong>Estimate only:</strong> This pre-authentication estimate does not reserve seats or transfer selections. To purchase, sign in to Darkmatter, verify your repository, confirm contributor count and billing cadence, and review the final charge before checkout.</p>
+
+        <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Set up a team in Darkmatter <span aria-hidden="true">→</span></a>
       </article>
     </div>
   </div>

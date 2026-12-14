@@ -83,8 +83,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -92,3 +92,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 - Static GitHub Pages serves `https://decapodlabs.ai/darkmatter/` as the primary Cloud application entrypoint while retaining `/cloud/`, `/pricing`, `/pricing/`, `/signup/`, `/admin/`, and `/cloud/admin/` as `noindex,nofollow` compatibility routes pointing `rel="canonical"` to `https://decapodlabs.ai/darkmatter/`.
 - All 39 portal files and `cloud-app-manifest.json` (`asset_release: 20261211-darkmatter-v450-superstructure`, `source_revision: 9c9d9ce945260aad3da8d06b2821e20007a1082a`, `source_clean: true`) are copied byte-for-byte verbatim from clean upstream builds with per-file SHA-256 verification and confirmed live after GitHub Pages deployment succeeds.
+
+## Expanded offline SEO, walkthrough, pricing, and edge-provenance release gates (#201, #205, #206, #207, #141)
+
+- `scripts/check-site.ts` (invoked by `decapod validate` inside the prepared Linux ARM64 container) validates all 12 public HTML documents (unique IDs, local assets, fragment targets, accessibility baseline, JSON-LD syntax, duplicate canonical titles/descriptions), `sitemap.xml` canonical alignment, `robots.txt` directives, `assets/public-pricing.json`, and walkthrough evidence JSON files offline.
+- `tests/seo_discovery_201_test.ts` and `tests/product_walkthrough_205_206_207_test.ts` enforce Darkmatter-first navigation, social metadata/assets, `#141` strict edge HTML transform provenance, Signal/Twelve Frames evidence integrity, and pre-auth price parity before GitHub Pages publication and post-deploy live crawl/header verification.

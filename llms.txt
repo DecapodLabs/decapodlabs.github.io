@@ -8,8 +8,9 @@ This index covers public product information, research, and documentation. Authe
 
 ## Start here
 
-- [Decapod Labs](https://decapodlabs.ai/): Metacognition for coding agents, covering the operating model, 14 kernel capabilities, concurrent multi-agent swarms, and Local vs. Cloud offerings.
-- [Products](https://decapodlabs.ai/products.html): Hub for Decapod (governance kernel) and Clack (native macOS multi-agent workspace).
+- [Decapod Labs](https://decapodlabs.ai/): Lead experience starting with an engineer inspecting a shipped change after an agent session ends, no-account interactive walkthrough (`/#explore-change`), operating model, 14 kernel capabilities, concurrent swarms, and Local vs. Cloud team pricing (`/#cloud`).
+- [Explore a change (no-account walkthrough)](https://decapodlabs.ai/#explore-change): Interactive comparison of a recorded Decapod Local release decision (Signal: `4b74e392` vs. `cf8a1c57`, `Cache-Control: no-store`, 196 checks bound strictly to verified head `cf8a1c57`) and a separate source-only Darkmatter v5.0.0 prerelease dependency example (Twelve Frames: frame `180` to `192` at `60 fps` = `200 ms`, `camera`/`note` direct importers, `studio` transitive consumer).
+- [Products](https://decapodlabs.ai/products.html): Hub for Darkmatter (spatial computational intelligence workspace and unified Cloud entry), Decapod (open-source local-first governance kernel), and Clack (native macOS multi-agent workspace).
 - [Decapod](https://decapodlabs.ai/decapod.html): Dedicated Decapod product page consolidating Thesis, observed autonomous Proof & v0.173.0 causal execution assurance matrix, verified cross-task Evolving Context (`#evolving-context`, Decapod v0.183.0), and Research & founder essays.
 - [Cross-task evolving context](https://decapodlabs.ai/decapod.html#evolving-context): Verified three-agent Decapod v0.183.0 CLI/RPC example showing source-bound knowledge, supersession, isolated task custody, and explicit separation of advisory links from decisions, obligations, and commit-bound proof (`local verified`; shared cross-machine Cloud context `not demonstrated` / `planned`).
 - [Documentation](https://decapodlabs.ai/docs/): Redirects to the public Decapod documentation and chapter index at `https://decapodlabs.ai/decapod/`.
@@ -44,9 +45,9 @@ This index covers public product information, research, and documentation. Authe
 
 ## Products
 
-- [Decapod](https://decapodlabs.ai/decapod.html): Local-first governance kernel, thesis, proof, and research.
-- [Darkmatter](https://decapodlabs.ai/darkmatter/): Canonical Decapod Cloud web application for source-free repository architecture, team governance provenance, and subscription terms ($50/month or $552/year per human-repository unit, default-OFF paid overages), alongside the $0 Decapod Local option.
-- [Clack for macOS](https://decapodlabs.ai/clack/): Standalone native macOS coding workspace, its current download, and release information.
+- [Darkmatter](https://decapodlabs.ai/darkmatter/): Canonical spatial workspace and unified customer application for exploring shipped changes, module dependencies, and shared team governance provenance. Explore changes locally or in the public browser sample for $0; optional Decapod Cloud adds shared repository records at $50/month or $552/year per contributor per repository (8% annual discount; agents and worktrees add no seats; paid overages disabled by default).
+- [Decapod](https://decapodlabs.ai/decapod.html): Independently usable open-source local-first governance kernel, thesis, proof, and research.
+- [Clack for macOS](https://decapodlabs.ai/clack/): Standalone native macOS coding workspace (macOS 14+ Apple silicon), its current download, and release information.
 
 ## Optional
 

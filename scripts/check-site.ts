@@ -1,6 +1,7 @@
 // Local source qualification only: no network, account or payment authority.
 import { verifyLaunch } from './check-launch.ts';
 const origin = 'https://site.invalid';
+const publicOrigin = 'https://decapodlabs.ai';
 const documents = new Map<string, string[]>();
 function localTarget(reference: string, document: string): URL | null {
   const url = new URL(reference, new URL(document, origin + '/'));
@@ -8,7 +9,8 @@ function localTarget(reference: string, document: string): URL | null {
   return url.origin === origin ? url : null;
 }
 function targetPath(url: URL): string {
-  return url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+  const raw = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+  return raw.endsWith('/') ? raw + 'index.html' : raw;
 }
 function requireFragment(url: URL, ids: readonly string[]): void {
   if (url.hash && !ids.includes(decodeURIComponent(url.hash.slice(1)))) throw Error('missing_fragment_target');
@@ -32,28 +34,90 @@ async function documentIds(path: string): Promise<string[]> {
   }
   return documents.get(path)!;
 }
-let localAssets = 0, anchors = 0;
-for (const document of ['index.html', 'offerings.html', 'pricing.html', 'proof.html']) {
-const html = await Deno.readTextFile(document);
-await documentIds(document);
-const references = [...html.matchAll(/\b(?:href|src|poster)="([^"]+)"/g)].map(x => x[1]);
-for (const reference of references) {
-  const url = localTarget(reference, document);
-  if (!url) continue;
-  const path = targetPath(url);
-  const info = await Deno.stat(path);
-  if (!info.isFile || info.size === 0) throw Error('missing_or_empty_document_asset');
-  localAssets++;
-  if (url.hash) {
-    requireFragment(url, await documentIds(path));
-    anchors++;
+const checkedDocs = [
+  'index.html',
+  'products.html',
+  'decapod.html',
+  'clack/index.html',
+  'trust/index.html',
+  'trwa.html',
+  'tbop.html',
+  'tecr.html',
+  'teea.html',
+  'offerings.html',
+  'pricing.html',
+  'proof.html',
+];
+let localAssets = 0, anchors = 0, jsonLdBlocks = 0;
+const canonicalTitles = new Set<string>();
+const canonicalDescs = new Set<string>();
+for (const document of checkedDocs) {
+  const html = await Deno.readTextFile(document);
+  await documentIds(document);
+  const references = [...html.matchAll(/\b(?:href|src|poster)="([^"]+)"/g)].map(x => x[1]);
+  for (const reference of references) {
+    const url = localTarget(reference, document);
+    if (!url) continue;
+    const path = targetPath(url);
+    const info = await Deno.stat(path);
+    if (!info.isFile || info.size === 0) throw Error(`missing_or_empty_document_asset:${document}:${path}`);
+    localAssets++;
+    if (url.hash) {
+      requireFragment(url, await documentIds(path));
+      anchors++;
+    }
+  }
+  if (!html.includes('lang="en"') || !/<meta\s+name="viewport"/i.test(html)) throw Error('missing_document_accessibility_baseline');
+  for (const match of html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)) {
+    JSON.parse(match[1]);
+    jsonLdBlocks++;
+  }
+  if (!/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(html)) {
+    const title = html.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim();
+    const desc = html.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1]?.trim();
+    if (!title || !desc) throw Error(`missing_canonical_seo_metadata:${document}`);
+    if (canonicalTitles.has(title)) throw Error(`duplicate_canonical_title:${document}`);
+    if (canonicalDescs.has(desc)) throw Error(`duplicate_canonical_description:${document}`);
+    canonicalTitles.add(title);
+    canonicalDescs.add(desc);
   }
 }
-if (!html.includes('lang="en"') || !/<meta\s+name="viewport"/i.test(html)) throw Error('missing_document_accessibility_baseline');
+
+// #201: Validate sitemap.xml and robots.txt canonical alignment offline.
+const sitemap = await Deno.readTextFile('sitemap.xml');
+const sitemapUrls = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g)];
+if (sitemapUrls.length < 10) throw Error('invalid_sitemap_inventory');
+for (const [, loc] of sitemapUrls) {
+  const parsed = new URL(loc);
+  if (parsed.origin !== publicOrigin) throw Error(`sitemap_foreign_origin:${loc}`);
+  if (parsed.pathname === '/decapod/') continue; // Published by upstream mdBook workflow.
+  const rel = targetPath(parsed);
+  const html = await Deno.readTextFile(rel);
+  if (/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(html)) throw Error(`sitemap_contains_noindex:${rel}`);
+  if (!html.includes(`<link rel="canonical" href="${loc}">`)) throw Error(`sitemap_canonical_mismatch:${rel}`);
 }
+const robots = await Deno.readTextFile('robots.txt');
+if (!robots.includes('Sitemap: https://decapodlabs.ai/sitemap.xml') || !robots.includes('Disallow: /admin')) {
+  throw Error('invalid_robots_policy');
+}
+
+// #206 / #207: Validate public pricing and walkthrough evidence JSON files offline.
+const pricing = JSON.parse(await Deno.readTextFile('assets/public-pricing.json'));
+if (pricing.schema !== 'decapod.public-pricing.v1' || pricing.monthly_usd !== 50 || pricing.annual_usd !== 552) {
+  throw Error('invalid_public_pricing_source');
+}
+const signalEv = JSON.parse(await Deno.readTextFile('assets/decapod-two-agents-studio-v2-evidence.json'));
+if (signalEv.prove?.red?.commit !== '4b74e39282f05eab17871f33211137a158d3fefb' || signalEv.prove?.green?.commit !== 'cf8a1c575227deb1d4fb721e9695c63045bf66fa') {
+  throw Error('invalid_signal_evidence_source');
+}
+const tfEv = JSON.parse(await Deno.readTextFile('assets/darkmatter-v5.0.0-evidence.json'));
+if (tfEv.source?.before !== 'f5adaa9a2abd527ca399fedaeb2ff49d56305be1' || tfEv.source?.after !== 'b9e1bd0beefcb8c6a4eb310b8b9b375e95193136') {
+  throw Error('invalid_twelve_frames_evidence_source');
+}
+
 // Compile the actual script without executing browser effects or requiring a
 // synthetic DOM. This catches JavaScript syntax failures without a new bundler.
 for (const script of ['main.js', 'pricing.js']) new Function(await Deno.readTextFile(script));
 if (!localAssets || !anchors) throw Error('unexpected_document_shape');
 await verifyLaunch();
-console.log(JSON.stringify({scope:'static_source',documents:4,local_assets:localAssets,fragment_links:anchors,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));
+console.log(JSON.stringify({scope:'static_source',documents:checkedDocs.length,local_assets:localAssets,fragment_links:anchors,json_ld_blocks:jsonLdBlocks,sitemap_urls:sitemapUrls.length,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));

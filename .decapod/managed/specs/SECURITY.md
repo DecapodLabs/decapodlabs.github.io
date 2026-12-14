@@ -1,5 +1,11 @@
 # Security
 
+## Walkthrough DOM safety, pre-auth pricing boundary, and strict edge HTML provenance (#206, #207, #201, #141)
+
+- **Zero unsafe DOM sinks & fail-closed evidence verification:** `main.js` updates `#explore-change` and `#teamPriceEstimator` exclusively via `textContent`, `createElement`, and `replaceChildren` (zero `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `localStorage`, or third-party scripts). Missing or tampered Signal/Twelve Frames evidence JSON degrades to explicit unavailability notices instead of rendering passing verdicts, and missing/malformed `assets/public-pricing.json` omits the estimator cleanly and links to `https://decapodlabs.ai/darkmatter/`.
+- **No unauthenticated billing authority:** `#teamPriceEstimator` displays published single-repository list estimates only, does not reserve seats or transfer selections, and directs all team purchases through the single authenticated `https://decapodlabs.ai/darkmatter/` entrypoint.
+- **Strict edge HTML transform provenance (`#141`, `tests/seo_discovery_201_test.ts`):** Origin-vs-edge verification accepts only the exact 4-tag Cloudflare `agent:*` metadata block immediately preceding the first `<link >` in `<head>` and fails closed on any arbitrary HTML mutation. Legacy/fixture pages (`whole-system/index.html`, `research/engineering-attention.html`) declare `noindex` and canonical targets.
+
 Generated seat and checkout controls are presentation. Repository access, execution authority, signed payment settlement and revocation are enforced by the hosted service.
 
 In the signed-out exploration, hover or keyboard focus reveals the film control without a provider request. The iframe receives the site origin as referrer and is removed on dismiss or sign-in. Protected contexts do not display the film control.
@@ -196,8 +202,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

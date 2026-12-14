@@ -1,5 +1,12 @@
 # Architecture
 
+## Darkmatter-first acquisition, static walkthrough, and public price boundary (#205, #206, #207, #201)
+
+`index.html`, `products.html`, `styles.css`, and `main.js` compose the public acquisition layer while keeping all compiled Darkmatter portal assets (`cloud-app-manifest.json`) strictly read-only from upstream exports:
+- **Opening experience & product directory (`#205`, `#201`):** `index.html` leads with post-agent change inspection (`Your agent finished. What changed?`), linking directly into `#explore-change` and `https://decapodlabs.ai/darkmatter/` alongside the account-free `#quickstart` local install block. `products.html` and the shared `Products` dropdown across all 9 canonical pages place Darkmatter first, followed by Decapod and Clack.
+- **No-account evidence walkthrough (`#206`):** `#explore-change` renders static HTML + `<noscript>` fallbacks enhanced by `main.js` (`globalThis.DecapodSiteWalkthrough`) reading `assets/decapod-two-agents-studio-v2-evidence.json` (Signal) and `assets/darkmatter-v5.0.0-evidence.json` (Twelve Frames) fail-closed with zero unsafe DOM sinks.
+- **Pre-auth pricing estimator (`#207`):** `#teamPriceEstimator` reads `assets/public-pricing.json` (`schema: decapod.public-pricing.v1`) for single-repository list estimates only; authenticated quotes, repository verification, and checkout remain exclusively in Darkmatter (`https://decapodlabs.ai/darkmatter/`).
+
 The generated Settings UI presents Contributor and Overseer seats by repository. The hosted service owns role assignments and the spatial workspace remains the primary interface.
 
 Portal host controls remain outside the canonical shared renderer. The portal routes the brand action into the existing v5 repository chooser and mounts the public film iframe only for a signed-out activation.
@@ -230,8 +237,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `49bc64e2a039827dd5886e131a7491e804bc8af14e2b17551d9e8e4c01401e3c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (6 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (45 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
