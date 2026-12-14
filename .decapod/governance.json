@@ -55,6 +55,11 @@
       "id": "ckpt-site-205-206-207-201-1",
       "summary": "Implement Darkmatter-first homepage, Signal/Twelve Frames walkthrough, team pricing estimator, and SEO/edge regression checks (#205, #206, #207, #201, #141)",
       "input_digest": "sha256:5e15240a18d873755640ab47aafb6177aabfbaa86b44d9b8a6966e15cc6836b4"
+    },
+    {
+      "id": "ckpt-site-205-206-207-201-reviews",
+      "summary": "Bind canonical spec reviews for #205, #206, #207, #201, #141",
+      "input_digest": "sha256:e4afcae59b57065cfb1c38cc207349e3abde02e7c06ad48af625df4153eb775a"
     }
   ],
   "intents": {
@@ -94,6 +99,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Static GitHub Pages site architecture and upstream portal publication boundary unchanged.",
+          "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
+          "reviewed_diff_fingerprint": "a35aa589f6c6018ce2998ec6cd4c534887f97510e0b5092fc68365891e5974d7",
+          "spec_material_hash": "03f2c55b15f0ba49ee78c1d3084e7fc5dc8e18ad5ad0856e9140bab2270ca0c5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented DecapodSiteWalkthrough helpers, assets/public-pricing.json contract, and expanded check-site.ts and Deno SEO/edge provenance gates.",
+          "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
+          "reviewed_diff_fingerprint": "a35aa589f6c6018ce2998ec6cd4c534887f97510e0b5092fc68365891e5974d7",
+          "spec_material_hash": "a7b2294284544ea8c420e7ee993a195d2c725e2b03421ed715b3f2bdd67a23f2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "GitHub Pages publication workflow and offline check-site proof contract preserved.",
+          "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
+          "reviewed_diff_fingerprint": "a35aa589f6c6018ce2998ec6cd4c534887f97510e0b5092fc68365891e5974d7",
+          "spec_material_hash": "ed816fb65a0b85ecaceb5d949ae8e6365ef075c223f6c09d299327cccc620c93"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves zero unsafe DOM sinks, zero third-party analytics, commercial confidentiality gate, and strict edge HTML provenance rules.",
+          "reviewed_code_fingerprint": "e8146e02841f52ed96d9e01571bcd418234fc50df9419cbd9c1d498ec23d1b14",
+          "reviewed_diff_fingerprint": "a35aa589f6c6018ce2998ec6cd4c534887f97510e0b5092fc68365891e5974d7",
+          "spec_material_hash": "a992883b88631894318eeb70d7ac7708de2fabe2734fdc8559958fc5740cbcae"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Lead decapodlabs.ai with Darkmatter change recovery, no-account walkthrough, pre-auth team pricing clarity, and SEO/edge regression gates (#205, #206, #207, #201, #141)",
@@ -102,7 +141,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797209462Z"
+      "updated_at": "1797209523Z"
     },
     "trajectory": {
       "active_boundaries": [
