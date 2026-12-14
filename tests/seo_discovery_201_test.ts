@@ -137,7 +137,8 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   assert(robots.includes('Sitemap: https://decapodlabs.ai/sitemap.xml'), 'robots.txt declares root sitemap');
   assert(robots.includes('Sitemap: https://decapodlabs.ai/decapod/sitemap.xml'), 'robots.txt declares docs sitemap');
   assert(!robots.includes('Disallow: /darkmatter'), 'robots.txt must not block canonical /darkmatter/');
-  assert(llms.includes('https://decapodlabs.ai/#explore-change'), 'llms.txt indexes no-account walkthrough');
+  assert(!llms.includes('#explore-change'), 'llms.txt omits removed #explore-change walkthrough');
+  assert(llms.includes('/#darkmatter-film') && llms.includes('/#architecture') && llms.includes('/#features'), 'llms.txt indexes Darkmatter film, architecture, and features');
   assert(llms.includes('Hub for Darkmatter') && llms.includes('Decapod') && llms.includes('Clack'), 'llms.txt Products hub reconciles Darkmatter, Decapod, and Clack');
 });
 
