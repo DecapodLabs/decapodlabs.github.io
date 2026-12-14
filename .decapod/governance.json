@@ -80,6 +80,11 @@
       "id": "ckpt-site-reviews-221",
       "summary": "Rebind canonical spec reviews after merging #221",
       "input_digest": "sha256:94f6b4c5e324c01c032bf6021d8d4d3f77c5fccaba9029dd71da29dcdeac771e"
+    },
+    {
+      "id": "ckpt-site-merge-main-221",
+      "summary": "Merge origin/main (#221) cleanly into #205/#206/#207/#201/#141 branch",
+      "input_digest": "sha256:5e199304083c1b3c7400584729219765bf8287d49b204143263dc316b5db74d5"
     }
   ],
   "intents": {
