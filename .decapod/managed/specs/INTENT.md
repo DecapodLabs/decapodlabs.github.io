@@ -2,6 +2,12 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film as deliberate actions and keep the logo within the v5 workspace.
 
+## Darkmatter Browser-Direct Source, Spacetime & Custody Parity Bundle (`20261214-darkmatter-source-spacetime-custody`)
+
+Publish the clean 64-file `20261214-darkmatter-source-spacetime-custody` Cloud web bundle (`source_revision: 518a3ca974a225bced3ebc32a4a7f15962af705d`, `darkmatter-shared-source: 75bb47184ecd931ba80e64f1620ef4b070492537`, `source_clean: true`, `64/64` SHA-256 verified) while preserving all marketing pages, SEO/OG/Twitter metadata, `sitemap.xml`, `robots.txt`, and public/private boundaries:
+- **Browser-Direct Read-Only GitHub Source & Spacetime/Custody Parity (`admin/darkmatter-superstructure-adapter.js`, `admin/admin.js`, `darkmatter/morphogenesis/{workspace_substrate,workspace_planar,workspace_mesh3d}.js`):** Enable opt-in browser-direct read-only source, symbol, and bounded 200-line commit diff reading straight from the user's browser to GitHub API using ephemeral in-memory OAuth credentials without ever sending source bytes to hosted Darkmatter servers; render single-epoch and `observed_at_epoch` Spacetime rivers with matched dates, component glyphs, and retained observations; and populate Custody bindings (`linked_tasks`, `linked_specs`) and observed contribution records.
+- **Coherent Asset Release Identity (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `cloud-flow.js`, `pricing.js`, `cloud-app-manifest.json`):** Advance all 64 manifested assets and `<meta name="decapod-asset-release">` tags cleanly to `20261214-darkmatter-source-spacetime-custody` while retaining earlier revision-addressed shared renderer directories for active tabs.
+
 ## Darkmatter WebGL2 Fallback, Cloud Todo Handoff & Admin Renewals Bundle (`20261214-darkmatter-webgl2-cloud-todos`)
 
 Publish the clean 64-file `20261214-darkmatter-webgl2-cloud-todos` Cloud web bundle (`source_revision: 75f4e8083dce4bbea4f7a5db2caa32c303650088`, `darkmatter-shared-source: 6662c1825f61ebbd07d07966bc58c9112a16b830`, `source_clean: true`, `64/64` SHA-256 verified) while preserving all marketing pages, SEO/OG/Twitter metadata, `sitemap.xml`, `robots.txt`, and public/private boundaries:
@@ -279,7 +285,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 100 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (60), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (8), `whole-system/` (2)
+- Tracked significant codebase files: 115 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (75), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (8), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -287,8 +293,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `98eb937168b279c96a05ddcc6490bb4d713d42df6503a047b996304eac7b51ca`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (60 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (75 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

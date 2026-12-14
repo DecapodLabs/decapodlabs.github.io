@@ -1442,17 +1442,20 @@ function createSpacetimeView(containerEl, store, paneId) {
         if (arch?.component_states) {
           let born = 0;
           let transformed = 0;
+          let observed = 0;
           let present = 0;
           for (const mid of lane.memberIds) {
             const st = arch.component_states[mid];
             if (!st) continue;
             if (st.status === 'born_in_epoch') { born++; present++; }
             else if (st.status === 'transformed_in_epoch') { transformed++; present++; }
+            else if (st.status === 'observed_at_epoch') { observed++; present++; }
             else if (st.status === 'preexisting_unchanged') { present++; }
           }
           if (present === 0) state = 'absent_at_epoch';
           else if (born > 0) state = 'born_in_epoch';
           else if (transformed > 0) state = 'transformed_in_epoch';
+          else if (observed > 0) state = 'observed_at_epoch';
           else state = 'preexisting_unchanged';
           touchCount = born + transformed;
         } else {
@@ -1474,7 +1477,7 @@ function createSpacetimeView(containerEl, store, paneId) {
             ctx.setLineDash([3, 4]);
             ctx.strokeStyle = pal.textFaint;
             ctx.lineWidth = 1;
-          } else if (state === 'born_in_epoch' || state === 'transformed_in_epoch' || state === 'indexed_touched') {
+          } else if (state === 'born_in_epoch' || state === 'transformed_in_epoch' || state === 'observed_at_epoch' || state === 'indexed_touched') {
             ctx.strokeStyle = state === 'born_in_epoch' ? pal.emerald : pal.cyan;
             ctx.lineWidth = isLaneHovered ? 2.4 : 1.75;
           } else {
@@ -1507,6 +1510,15 @@ function createSpacetimeView(containerEl, store, paneId) {
           ctx.strokeStyle = pal.bg;
           ctx.lineWidth = 1.2;
           ctx.stroke();
+        } else if (state === 'observed_at_epoch') {
+          const r = Math.max(3.2, Math.min(rBase * 0.78, 5.2));
+          ctx.beginPath();
+          ctx.arc(cx, ry, r, 0, Math.PI * 2);
+          ctx.fillStyle = pal.cyan;
+          ctx.fill();
+          ctx.strokeStyle = pal.bg;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
         } else if (state === 'absent_at_epoch') {
           ctx.beginPath();
           ctx.arc(cx, ry, Math.max(2.2, rBase * 0.5), 0, Math.PI * 2);
@@ -1524,6 +1536,11 @@ function createSpacetimeView(containerEl, store, paneId) {
           ctx.arc(cx, ry, 2.6, 0, Math.PI * 2);
           ctx.fillStyle = pal.slate;
           ctx.fill();
+        } else if (state === 'indexed_idle') {
+          ctx.beginPath();
+          ctx.arc(cx, ry, 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = pal.isLight ? 'rgba(100, 116, 139, 0.45)' : 'rgba(148, 163, 184, 0.45)';
+          ctx.fill();
         }
       }
     }
@@ -1534,7 +1551,9 @@ function createSpacetimeView(containerEl, store, paneId) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
     ctx.fillText(
-      'CLICK ANY EPOCH TO RESOLVE EXACT git ls-tree · EMERALD DIAMOND: BORN · CYAN: TRANSFORMED · DASHED: ABSENT AT EPOCH',
+      model.sourceFree
+        ? 'CLICK ANY EPOCH TO INSPECT PUBLISHED SNAPSHOT · EMERALD DIAMOND: BORN · CYAN: TRANSFORMED / OBSERVED · DASHED: ABSENT'
+        : 'CLICK ANY EPOCH TO RESOLVE EXACT git ls-tree · EMERALD DIAMOND: BORN · CYAN: TRANSFORMED · DASHED: ABSENT AT EPOCH',
       gridX,
       h - 10,
     );
@@ -2770,6 +2789,17 @@ function createSourceView(containerEl, store, paneId) {
     });
   }
 
+  function canReadSource() {
+    return typeof store.canReadSource === 'function' ? store.canReadSource() : !store.model?.sourceFree;
+  }
+
+  function filesForComponent(basis, componentId) {
+    if (componentFiles.has(componentId)) return componentFiles.get(componentId);
+    if (basis?.epoch) return [];
+    const staticFiles = store.model?.compById?.get(componentId)?.files;
+    return Array.isArray(staticFiles) ? staticFiles : [];
+  }
+
   async function openComponent(componentId) {
     const basis = store.getPaneSourceBasis(paneId);
     if (!basis || !visibleComponents(basis).some(({ shortId }) => shortId === componentId)) return;
@@ -2780,18 +2810,20 @@ function createSourceView(containerEl, store, paneId) {
     const token = ++loadingToken;
     renderNavAndRegistry();
     try {
-      if (basis.epoch && !componentFiles.has(componentId)) {
-        renderReaderLoading('Reading the observed component files …');
+      const staticFiles = !basis.epoch ? store.model.compById.get(componentId)?.files : null;
+      const needsFetch = !componentFiles.has(componentId) && (basis.epoch || !(staticFiles && staticFiles.length > 0));
+      if (needsFetch) {
+        renderReaderLoading('Reading the observed component files ...');
         const detail = await store.fetchSourceComponent(paneId, componentId);
         if (token !== loadingToken || !owns(basis)) return;
         if (detail.error) {
-          renderReaderError(detail.error);
+          renderReaderError(detail.disclosure || detail.error, detail);
           return;
         }
         componentFiles.set(componentId, detail.files.map(({ file_path }) => file_path).filter(Boolean));
         renderNavAndRegistry();
       }
-      const files = basis.epoch ? componentFiles.get(componentId) : store.model.compById.get(componentId)?.files;
+      const files = filesForComponent(basis, componentId);
       if (files?.[0]) loadFileIntoReader(files[0], 1);
       else renderReaderError('No source files available in this component.');
     } catch (err) {
@@ -2817,7 +2849,7 @@ function createSourceView(containerEl, store, paneId) {
       ]);
       if (token !== loadingToken || !owns(basis)) return;
       if (!matchesWorkspaceSourceRead(srcData, filePath, basis)) {
-        renderReaderError(srcData?.error || 'Source response does not match the observed revision.');
+        renderReaderError(srcData?.disclosure || srcData?.error || 'Source response does not match the observed revision.', srcData);
         return;
       }
       const symbols = matchesWorkspaceSourceRead(symData, filePath, basis) ? symData : null;
@@ -2841,6 +2873,10 @@ function createSourceView(containerEl, store, paneId) {
     try {
       const diffData = await store.fetchDiff(sha);
       if (token !== loadingToken || !owns(basis)) return;
+      if (diffData?.error) {
+        renderReaderError(diffData.disclosure || diffData.error, diffData);
+        return;
+      }
       renderDiffContent(diffData, title);
     } catch (err) {
       if (token !== loadingToken || !owns(basis)) return;
@@ -2854,22 +2890,32 @@ function createSourceView(containerEl, store, paneId) {
     reader.appendChild(box);
   }
 
-  function renderReaderError(msg) {
+  function renderReaderError(msg, detail = null) {
     reader.replaceChildren();
-    const box = el('div', 'source-reader-empty error', msg);
+    const box = el('div', 'source-reader-empty error');
+    box.appendChild(el('p', '', msg));
+    if (detail?.auth_required && typeof store.canAuthorizeSource === 'function' && store.canAuthorizeSource()) {
+      const authBtn = el('button', 'planar-pill-btn active', 'Connect GitHub to Read Source');
+      authBtn.type = 'button';
+      authBtn.style.marginTop = '12px';
+      authBtn.addEventListener('click', () => {
+        store.requestSourceAuthorization();
+      });
+      box.appendChild(authBtn);
+    }
     reader.appendChild(box);
   }
 
   function renderSourceContent(data, symData) {
     reader.replaceChildren();
     if (!data || data.error) {
-      renderReaderError(data?.error || 'Source file not found at this revision.');
+      renderReaderError(data?.disclosure || data?.error || 'Source file not found at this revision.', data);
       return;
     }
 
     const head = el('div', 'source-reader-head');
     const headLeft = el('div', 'source-reader-title-wrap');
-    headLeft.appendChild(el('span', 'source-mode-pill', 'GIT SHOW · READ-ONLY'));
+    headLeft.appendChild(el('span', 'source-mode-pill', data.source_origin === 'browser_github' ? 'GITHUB · READ-ONLY' : 'GIT SHOW · READ-ONLY'));
     headLeft.appendChild(el('span', 'source-file-path mono', data.path));
     head.appendChild(headLeft);
     head.appendChild(
@@ -2958,7 +3004,7 @@ function createSourceView(containerEl, store, paneId) {
   function selectSymbolRecord(filePath, symbol) {
     const basis = store.getPaneSourceBasis(paneId);
     if (!basis || !owns(basis) || !expandedCompId) return;
-    const files = basis.epoch ? componentFiles.get(expandedCompId) : store.model.compById.get(expandedCompId)?.files;
+    const files = filesForComponent(basis, expandedCompId);
     if (!files?.includes(filePath)) return;
     const record = workspaceSourceRecord({
       paneId, basis, componentId: expandedCompId, path: filePath, line: symbol.line, symbol,
@@ -3004,7 +3050,8 @@ function createSourceView(containerEl, store, paneId) {
       });
       left.appendChild(back);
     }
-    const filesToggle = el('button', 'planar-pill-btn source-files-toggle', model.sourceFree ? (showCompactFiles ? 'View source availability' : 'Browse components')
+    const readable = canReadSource();
+    const filesToggle = el('button', 'planar-pill-btn source-files-toggle', !readable ? (showCompactFiles ? 'View source availability' : 'Browse components')
       : (showCompactFiles ? 'Read source' : 'Browse files'));
     filesToggle.type = 'button';
     filesToggle.setAttribute('aria-expanded', String(showCompactFiles));
@@ -3012,16 +3059,19 @@ function createSourceView(containerEl, store, paneId) {
     filesToggle.addEventListener('click', () => {
       showCompactFiles = !showCompactFiles;
       body.classList.toggle('source-files-visible', showCompactFiles);
-      filesToggle.textContent = model.sourceFree ? (showCompactFiles ? 'View source availability' : 'Browse components')
+      filesToggle.textContent = !readable ? (showCompactFiles ? 'View source availability' : 'Browse components')
       : (showCompactFiles ? 'Read source' : 'Browse files');
       filesToggle.setAttribute('aria-expanded', String(showCompactFiles));
     });
     left.appendChild(filesToggle);
-    if (model.sourceFree) {
+    if (!readable) {
       left.appendChild(el('span', 'planar-stat-pill', 'Source-free workspace'));
     } else {
       left.appendChild(filesBtn);
       left.appendChild(diffsBtn);
+      if (model.sourceFree) {
+        left.appendChild(el('span', 'planar-stat-pill', 'Browser-direct source'));
+      }
     }
     bar.appendChild(left);
 
@@ -3071,7 +3121,7 @@ function createSourceView(containerEl, store, paneId) {
         headBtn.addEventListener('click', () => {
           store.setActivePane(paneId);
           store.selectRecord(compRec);
-          if (!model.sourceFree) openComponent(comp.shortId);
+          if (readable) openComponent(comp.shortId);
         });
         headBtn.addEventListener('pointerenter', () => {
           store.setHover({ kind: 'component_node', id: comp.shortId, label: comp.shortId, fromPaneId: paneId });
@@ -3081,9 +3131,9 @@ function createSourceView(containerEl, store, paneId) {
         });
         block.appendChild(headBtn);
 
-        if (isOpen && !model.sourceFree) {
+        if (isOpen && readable) {
           const fList = el('div', 'source-file-list');
-          const files = epoch ? componentFiles.get(comp.shortId) || [] : comp.files;
+          const files = filesForComponent(basis, comp.shortId);
           for (const fp of files.slice(0, 24)) {
             const fd = symbolsByFile.get(fp);
             const syms = Array.isArray(fd?.symbols) ? fd.symbols : [];
@@ -3222,14 +3272,14 @@ function createSourceView(containerEl, store, paneId) {
         store.registry.clearPane(paneId);
         nav.replaceChildren();
         bar.replaceChildren();
-        renderReaderError(store.model?.sourceFree
+        renderReaderError(!canReadSource()
           ? 'File contents, symbols and patches are available in Desktop.'
           : 'Exact source is unavailable for this view.');
       }
       return;
     }
 
-    if (store.model.sourceFree) {
+    if (!canReadSource()) {
       if (structureChanged) {
         renderNavAndRegistry();
         renderReaderError('File contents, symbols and patches are available in Desktop.');
@@ -3259,7 +3309,7 @@ function createSourceView(containerEl, store, paneId) {
         expandedCompId = replay.anchor.componentId;
         activeFile = replay.anchor.path;
         activeLine = replay.anchor.line;
-        if (basis.epoch) componentFiles.set(expandedCompId, replay.componentFiles);
+        if (replay.componentFiles?.length) componentFiles.set(expandedCompId, replay.componentFiles);
         if (replay.symbols) symbolsByFile.set(activeFile, replay.symbols);
         renderNavAndRegistry();
         renderSourceContent(replay.source, replay.symbols);
@@ -3269,7 +3319,8 @@ function createSourceView(containerEl, store, paneId) {
       const comps = visibleComponents(basis);
       const component = comps.find(({ shortId }) => shortId === requestedComponent)
         || comps.find(({ shortId }) => ownsSelection && shortId === selectedCompId(store))
-        || comps.find((comp) => basis.epoch || comp.files.length > 0);
+        || comps.find((comp) => basis.epoch || comp.files.length > 0)
+        || (canReadSource() ? comps[0] : null);
       if (component) openComponent(component.shortId);
       else {
         renderNavAndRegistry();

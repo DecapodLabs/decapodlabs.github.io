@@ -1586,7 +1586,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     typeof options?.onRenderStateChange === 'function' ? options.onRenderStateChange : null;
 
   // Ensure container establishes positioning context for stacked full-bleed canvases
-  const computedPos = typeof window !== 'undefined' ? window.getComputedStyle(containerEl).position : '';
+  const computedPos = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+    ? window.getComputedStyle(containerEl).position
+    : '';
   if (!computedPos || computedPos === 'static') {
     containerEl.style.position = 'relative';
   }
