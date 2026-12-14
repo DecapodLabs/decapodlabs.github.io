@@ -50,6 +50,17 @@
     "base_commit": "f14db601b08b2896f64b33bb5d7a9b18d6f631c8",
     "target_base": "origin/main"
   },
+  "claims": {
+    "claim-portal-20261213-seo": {
+      "statement": "All 64 files in the 20261213-darkmatter-seo-discovery bundle match cloud-app-manifest.json SHA-256 digests and darkmatter/index.html declares Open Graph and Twitter metadata before its canonical link.",
+      "falsifier": "Any SHA-256 mismatch, missing social meta tag, or failing deno test / check-site.ts / container decapod validate check.",
+      "status": "supported",
+      "proof_refs": [
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "ckpt-portal-20261213-bundle",
@@ -60,6 +71,11 @@
       "id": "ckpt-portal-20261213-reviews",
       "summary": "Bind canonical spec reviews for 20261213-darkmatter-seo-discovery bundle",
       "input_digest": "sha256:4d59f3062a67140066d81a822cf02004b78bd6f5cc032d7cea1d9038c395767d"
+    },
+    {
+      "id": "ckpt-portal-20261213-approved",
+      "summary": "Approve governance plan, record falsifiable claim, and record trajectory checks for 20261213-darkmatter-seo-discovery",
+      "input_digest": "sha256:f63ff53033ebb5f8ab50b9221dc3ffcd51e5160c57ad4b54df1b91dbee974719"
     }
   ],
   "intents": {
@@ -133,7 +149,7 @@
           "spec_material_hash": "0afa935ab60ba5e1a866ef70b0c73f94651fd04564215c05f4a0fbd310fb3b6e"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
       "title": "Export 20261213-darkmatter-seo-discovery portal bundle for #201 and #141",
       "todo_ids": [
@@ -141,14 +157,23 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797235401Z"
+      "updated_at": "1797235502Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4c5472a95e1151ab348b730cb238f54e0855fab7794df33fd106cc4a44a48a39",
-      "checks": [],
+      "artifact_hash": "sha256:5cf078736079083523939dc8ae9f248ac401f5ce4f0eafbf2a3f16ce2e568533",
+      "checks": [
+        {
+          "name": "check_site",
+          "status": "passed"
+        },
+        {
+          "name": "deno_test",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -163,19 +188,63 @@
             "intent_id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9SS4T30HW8YT8EYGQNM7DPC",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9SS4T30HW8YT8EYGQNM7DPC": {
+            "evidence_only": true,
+            "id": "branch_01M9SS4T30HW8YT8EYGQNM7DPC",
+            "intent_id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "tests/publication_provenance_test.ts",
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "tests/publication_provenance_test.ts"
+                ],
+                "proof_refs": [
+                  "deno_test",
+                  "check_site"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "tests/publication_provenance_test.ts"
+      ],
       "intent_id": "intent:change_01M9SS4SYRZVT0A6EC2ZW55REC",
-      "modified_files": [],
+      "modified_files": [
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "tests/publication_provenance_test.ts"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
