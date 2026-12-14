@@ -70,6 +70,11 @@
       "id": "chk_gov_scrub_pricing",
       "summary": "Record claim, trajectory, and living spec reviews for public pricing removal",
       "input_digest": "sha256:2e2629ae68efd9ee50b09994ff95e4e81487854a5fb365fac7ffd5dde2c660a0"
+    },
+    {
+      "id": "chk_reconcile_sources_digest",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after updating scripts/check-site.ts",
+      "input_digest": "sha256:ffe8d7a3b30cedda5675566910cedaf7f15815384d889d2c68c24232da59dfd9"
     }
   ],
   "intents": {

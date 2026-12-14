@@ -61,7 +61,7 @@ source = ".github/workflows/site-bootstrap.yml"
 
 [proof.required_profile]
 id = "repo.pr-readiness.v1"
-reviewed_sources_digest = "sha256:53edd3860f8cd84a0492c66ef158ac2e6b8ad2d9858518425bcda46120441f1a"
+reviewed_sources_digest = "sha256:82100e9371cb4c6dce4d1a4758907b9d3939a4fe20873b0de5b7958487e4c818"
 
 [repo]
 architecture_direction = "Architecture is not established by repository shape; inspect entrypoints, components, and their interactions."
