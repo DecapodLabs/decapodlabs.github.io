@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3d98c97a58fe7e5048f6bb49940c2525de67e007",
+    "accepted_commit": "9d3cc591f10146a9d0aa7b90d668294dcb9ef867",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -72,48 +72,54 @@
     }
   },
   "change": {
-    "id": "change_01M9TR4V7M1WNP75KD578DYB50",
-    "base_commit": "3d98c97a58fe7e5048f6bb49940c2525de67e007",
+    "id": "change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
+    "base_commit": "9d3cc591f10146a9d0aa7b90d668294dcb9ef867",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-portal-20261214-webgl2-cloud-todos": {
-      "statement": "All 64 files in the 20261214-darkmatter-webgl2-cloud-todos bundle match cloud-app-manifest.json SHA-256 digests from clean propodus@75f4e8083dce4bbea4f7a5db2caa32c303650088 with darkmatter-shared-source 6662c1825f61ebbd07d07966bc58c9112a16b830, zero U+2014 em-dashes, and preserved SEO/OG/Twitter and public/private boundaries.",
-      "falsifier": "Any SHA-256 digest mismatch, em-dash, confidentiality leak, or failing verify-cloud-web-publication.mjs / check-site.ts / publication_provenance_test.ts / container decapod validate check.",
-      "status": "supported",
-      "proof_refs": [
-        "cloud-app-manifest.json",
-        "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts"
-      ]
+    "claim-site-bundle-20261214": {
+      "statement": "Published 64-file portal bundle 20261214-darkmatter-source-spacetime-custody matches propodus@518a3ca974 and darkmatter@75bb4718 with zero em-dashes, confidentiality leaks, or broken local assets",
+      "falsifier": "Fails if verify-cloud-web-publication.mjs, scripts/check-site.ts, publication_provenance_test.ts Cloud checks, or decapod validate fails",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-portal-20261214-webgl2-cloud-todos",
-      "summary": "Publish clean 64-file 20261214-darkmatter-webgl2-cloud-todos portal bundle (propodus@75f4e8083, shared 6662c182), provenance assertions, living spec updates, and bound canonical reviews",
-      "input_digest": "sha256:0a82834d86caa0f349791b09d15dc1c25577e6e0650e28a8f0de9cef44eb2dcb"
+      "id": "chk-site-bundle-20261214",
+      "summary": "Published 20261214-darkmatter-source-spacetime-custody bundle (propodus 518a3ca9, shared 75bb4718)",
+      "input_digest": "sha256:300529ee0bdd9cac7f6f24c58d424ea0990387d8d7369ba5114508694945ebab"
     }
   ],
   "intents": {
-    "intent:change_01M9TR4V7M1WNP75KD578DYB50": {
+    "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "darkmatter/",
+        "admin/",
+        "cloud/",
+        "pricing/",
+        "pricing.html",
+        "pricing.js",
+        "signup/",
+        "metrics/",
+        "404.html",
+        "tests/publication_provenance_test.ts"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9TR4V7M1WNP75KD578DYB50",
+      "id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish 20261214-darkmatter-webgl2-cloud-todos portal bundle (#631, #661, #232, #235, #634)",
-      "refined_intent": "Publish 20261214-darkmatter-webgl2-cloud-todos portal bundle (#631, #661, #232, #235, #634)",
+      "raw_intent": "Publish portal bundle 20261214-darkmatter-source-spacetime-custody (shared 75bb4718, propodus 518a3ca9)",
+      "refined_intent": "Publish portal bundle 20261214-darkmatter-source-spacetime-custody (shared 75bb4718, propodus 518a3ca9)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -126,7 +132,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish 20261214-darkmatter-webgl2-cloud-todos portal bundle (#631, #661, #232, #235, #634)",
+      "intent": "Publish portal bundle 20261214-darkmatter-source-spacetime-custody (shared 75bb4718, propodus 518a3ca9)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -136,92 +142,71 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented verbatim 64-file 20261214-darkmatter-webgl2-cloud-todos portal bundle and 6662c182 versioned shared frontend distribution.",
-          "reviewed_code_fingerprint": "98eb937168b279c96a05ddcc6490bb4d713d42df6503a047b996304eac7b51ca",
-          "reviewed_diff_fingerprint": "82affb3bf511fc03087a35d22577bcb3f22f79386ba0f01e56cd66a46fb4fd25",
-          "spec_material_hash": "eafefd47f1a176bfeaedb7ddb408ebc63066be267c16e98627b4818d134f38c7"
+          "reason": "Documented 20261214-darkmatter-source-spacetime-custody 64-file portal bundle and 75bb4718 shared frontend pin",
+          "reviewed_code_fingerprint": "841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b",
+          "reviewed_diff_fingerprint": "27010541c872623023ab7fe033fa33a3ec7047c526d69b74c4c2b80d973b1640",
+          "spec_material_hash": "f654b810d4fdab5b15f62974d41b5d0b14ed18d351c8214c44986fa8983d1e86"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented 20261214-darkmatter-webgl2-cloud-todos manifest, 6662c182 shared manifest, and #admin-renewal-inventory public interfaces.",
-          "reviewed_code_fingerprint": "98eb937168b279c96a05ddcc6490bb4d713d42df6503a047b996304eac7b51ca",
-          "reviewed_diff_fingerprint": "82affb3bf511fc03087a35d22577bcb3f22f79386ba0f01e56cd66a46fb4fd25",
-          "spec_material_hash": "09de026859543f58fa3b727bffe2b4f10402c1dad76ae17b751d3f5146d39c30"
+          "reason": "Documented updated /darkmatter/, /admin/, manifest, and shared-source metadata contracts",
+          "reviewed_code_fingerprint": "841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b",
+          "reviewed_diff_fingerprint": "27010541c872623023ab7fe033fa33a3ec7047c526d69b74c4c2b80d973b1640",
+          "spec_material_hash": "b7977aa3e754993acea538bb2cbbe430d39c5de4f04a43e9bf8076364ceb1777"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented 20261214-darkmatter-webgl2-cloud-todos build, predecessor manifest verification, container validate, and live Pages readback.",
-          "reviewed_code_fingerprint": "98eb937168b279c96a05ddcc6490bb4d713d42df6503a047b996304eac7b51ca",
-          "reviewed_diff_fingerprint": "82affb3bf511fc03087a35d22577bcb3f22f79386ba0f01e56cd66a46fb4fd25",
-          "spec_material_hash": "3a26821188f3c63ed49030190269e58cd707b12b0b3c3dd244e99c0d7c1bf971"
+          "reason": "Documented 20261214-darkmatter-source-spacetime-custody release export and verification steps",
+          "reviewed_code_fingerprint": "841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b",
+          "reviewed_diff_fingerprint": "27010541c872623023ab7fe033fa33a3ec7047c526d69b74c4c2b80d973b1640",
+          "spec_material_hash": "834a3c922c1829edb70bb74d65b0f9df2c97e3639f7d87ede96f66161b350434"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented immutable 64-file provenance, read-only hosted Cloud posture, WebGL2 fallback, and confidentiality/em-dash gates.",
-          "reviewed_code_fingerprint": "98eb937168b279c96a05ddcc6490bb4d713d42df6503a047b996304eac7b51ca",
-          "reviewed_diff_fingerprint": "82affb3bf511fc03087a35d22577bcb3f22f79386ba0f01e56cd66a46fb4fd25",
-          "spec_material_hash": "c7fe1fa2d704bed939a53399957cee63e00fc4f450012fbad5df270342795c68"
+          "reason": "Documented immutable 64-file bundle provenance and ephemeral browser-direct GitHub source security boundary",
+          "reviewed_code_fingerprint": "841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b",
+          "reviewed_diff_fingerprint": "27010541c872623023ab7fe033fa33a3ec7047c526d69b74c4c2b80d973b1640",
+          "spec_material_hash": "05c3400283dcbae66749c03336416485eacf3dffbefed36a744d263662c6b3e2"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish 20261214-darkmatter-webgl2-cloud-todos portal bundle (#631, #661, #232, #235, #634)",
+      "title": "Publish portal bundle 20261214-darkmatter-source-spacetime-custody (shared 75bb4718, propodus 518a3ca9)",
       "todo_ids": [
-        "fend_01m9tr3xpn1gvwcd"
+        "code_01m9v4y24tx1kq0x"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797268018Z"
+      "updated_at": "1797281329Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:30fe038aa0dd4bcd2d62890d74736a2cf90471bad7064d0bc0b2b30232a1f673",
-      "checks": [
-        {
-          "name": "check_site",
-          "status": "passed"
-        },
-        {
-          "name": "publication_provenance_test",
-          "status": "passed"
-        },
-        {
-          "name": "seo_discovery_201_test",
-          "status": "passed"
-        },
-        {
-          "name": "trust_privacy_contract_test",
-          "status": "passed"
-        },
-        {
-          "name": "verify_directory_publication",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:66f23c0aec36d5a06171205174eb7544e6c85fbece73195142a7344dce71d800",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9TR4V7M1WNP75KD578DYB50",
+            "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9TR4V7M1WNP75KD578DYB50",
+            "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9TR4VD3199F4DZKEPKYGD33",
+            "detail": "trajectory:branch_01M9V4ZDSBBBSY27WWQVTATDVB",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9TR4V7M1WNP75KD578DYB50",
+            "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -230,32 +215,43 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9TR4VD3199F4DZKEPKYGD33": {
+          "branch_01M9V4ZDSBBBSY27WWQVTATDVB": {
             "evidence_only": true,
-            "id": "branch_01M9TR4VD3199F4DZKEPKYGD33",
-            "intent_id": "intent:change_01M9TR4V7M1WNP75KD578DYB50",
+            "id": "branch_01M9V4ZDSBBBSY27WWQVTATDVB",
+            "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
                   "cloud-app-manifest.json",
-                  "darkmatter/index.html",
                   "tests/publication_provenance_test.ts",
-                  "scripts/check-site.ts",
                   "cloud-app-manifest.json",
+                  "cloud-flow.js",
                   "darkmatter/index.html",
-                  "tests/publication_provenance_test.ts"
+                  "admin/admin.js",
+                  "admin/darkmatter-superstructure-adapter.js",
+                  "tests/publication_provenance_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md"
                 ],
-                "proof_refs": [
-                  "verify_directory_publication",
-                  "check_site",
-                  "publication_provenance_test",
-                  "seo_discovery_201_test",
-                  "trust_privacy_contract_test"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  "404.html",
+                  "admin/",
+                  "cloud-app-manifest.json",
+                  "cloud-flow.js",
+                  "cloud/",
+                  "darkmatter/",
+                  "metrics/",
+                  "pricing.html",
+                  "pricing.js",
+                  "pricing/",
+                  "signup/",
+                  "tests/publication_provenance_test.ts"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -269,13 +265,19 @@
       "evidence": [],
       "inspected_files": [
         "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "scripts/check-site.ts",
         "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01M9TR4V7M1WNP75KD578DYB50",
+      "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "admin/admin.js",
+        "admin/darkmatter-superstructure-adapter.js",
         "cloud-app-manifest.json",
+        "cloud-flow.js",
         "darkmatter/index.html",
         "tests/publication_provenance_test.ts"
       ],
@@ -283,12 +285,23 @@
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "404.html",
+        "admin/",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/",
+        "darkmatter/",
+        "metrics/",
+        "pricing.html",
+        "pricing.js",
+        "pricing/",
+        "signup/",
+        "tests/publication_provenance_test.ts"
       ],
-      "run_id": "branch_01M9TR4VD3199F4DZKEPKYGD33",
+      "run_id": "branch_01M9V4ZDSBBBSY27WWQVTATDVB",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m9tr3xpn1gvwcd",
+      "task_id": "code_01m9v4y24tx1kq0x",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -1129,10 +1129,17 @@
           ? st.darkmatter_authorized === true
           : (st.darkmatter_authorized === true || st.backend_authorized === true));
         if (!dmAllowed) continue;
+        var rawSlug = p.github_slug || p.repository || p.slug || p.name || "";
+        var slugStr = String(rawSlug).replace(/^github:/i, "").trim();
+        if (slugStr.indexOf("/") === -1 && activeOrg && activeOrg.scm_owner_slug && slugStr) {
+          slugStr = String(activeOrg.scm_owner_slug).trim() + "/" + slugStr;
+        }
+        var githubSlug = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(slugStr) ? slugStr : "";
         list.push({
           id: p.project_id,
           label: p.name || p.project_id,
           name: p.name || p.project_id,
+          github_slug: githubSlug,
           seat_role: (st && st.seat_role) || (st && st.backend_authorized === true ? "contributor" : "overseer")
         });
       }
@@ -1331,7 +1338,12 @@
             getHostMenuActions: buildHostMenuActions,
             parityApi: cloudParityApi,
             normalizeManifold: normalizeCloudManifoldPayloadPure,
-            resolveOrganizationId: resolveDarkmatterOrganizationId
+            resolveOrganizationId: resolveDarkmatterOrganizationId,
+            enableBrowserGitHubSource: true,
+            getProviderToken: function () { return inMemoryProviderToken; },
+            requestSourceAuthorization: function () {
+              return startSignIn("github", { repoVerification: true });
+            }
           });
         }
 

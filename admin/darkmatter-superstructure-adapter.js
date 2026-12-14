@@ -62,6 +62,254 @@ function combineSignals(sigA, sigB) {
 }
 
 const FULL_GIT_SHA = /^[0-9a-f]{40}$/;
+const GITHUB_SLUG_RX = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+const SHORT_GIT_SHA_RX = /^[0-9a-f]{7,40}$/;
+const MAX_GITHUB_SOURCE_BYTES = 512 * 1024;
+const MAX_GITHUB_DIFF_BYTES = 256 * 1024;
+const MAX_GITHUB_TREE_BYTES = 8 * 1024 * 1024;
+const MAX_GITHUB_DIFF_LINES = 200;
+
+function stripCompPrefixGlobal(rawId) {
+  const s = String(rawId || '').trim();
+  return s.startsWith('source_component::') ? s.slice('source_component::'.length) : s;
+}
+
+function classifyRustCoreSubsystem(filename) {
+  const low = String(filename || '').toLowerCase();
+  const base = low.endsWith('.rs') ? low.slice(0, -3) : low;
+  if (base === 'backend' || base === 'storage' || base === 'db' || base.startsWith('db_') || base.includes('sqlite') || base.includes('store')) {
+    return 'storage';
+  }
+  if (base.startsWith('dactyl')) return 'dactyl';
+  if (base.startsWith('cloud_') || base === 'propodus') return 'cloud';
+  if (base === 'workspace' || base === 'broker' || base === 'group_broker' || base.startsWith('custody') || base === 'authoring' || base.includes('confinement')) {
+    return 'custody';
+  }
+  if (base.startsWith('derived_release')) return 'release';
+  if (base.includes('authority') || base === 'auth' || base === 'action_admission' || base === 'effective_grant' || base === 'assurance' || base === 'completion_evidence') {
+    return 'authority';
+  }
+  if (base.startsWith('context_') || base.startsWith('capsule_') || base.startsWith('constitution_')) {
+    return 'context';
+  }
+  return '';
+}
+
+function componentIdForGitHubPath(filePath, knownCompIds) {
+  const clean = String(filePath || '')
+    .trim()
+    .replace(/^"+|"+$/g, '')
+    .replace(/\\/g, '/')
+    .replace(/^\.\//, '')
+    .replace(/^\/+/, '');
+  if (!clean || clean === '.') return 'repo/root';
+  const parts = clean.split('/').filter(Boolean);
+  if (parts.length <= 1) return 'repo/root';
+  const top = parts[0];
+  const second = parts[1];
+  let derived = '';
+  switch (top) {
+    case '.decapod':
+      derived = (parts.length >= 3 && second === 'managed' && parts[2] === 'specs')
+        ? '.decapod/managed/specs'
+        : '.decapod/governance';
+      break;
+    case '.github':
+      derived = '.github/workflows';
+      break;
+    case 'supabase':
+      if (parts.length >= 4 && second === 'functions') derived = `${top}/${second}/${parts[2]}`;
+      else if (parts.length >= 3) derived = `${top}/${second}`;
+      else derived = `${top}/config`;
+      break;
+    case 'portal':
+      if (parts.length >= 4 && second === 'app') derived = `${top}/${second}/${parts[2]}`;
+      else if (parts.length >= 3 && second === 'app') derived = `${top}/${second}`;
+      else derived = top;
+      break;
+    case 'internal':
+    case 'pkg':
+    case 'cmd':
+    case 'api':
+    case 'bindings':
+    case 'Sources':
+      if (parts.length >= 4 && (parts[2] === 'schema' || parts[2] === 'migrations' || parts[2] === 'sql')) {
+        derived = `${top}/${second}/${parts[2]}`;
+      } else if (parts.length >= 3) {
+        derived = `${top}/${second}`;
+      } else {
+        derived = top;
+      }
+      break;
+    case 'src':
+      if (parts.length >= 4) {
+        if (parts[2] === 'core' && parts.length === 4 && parts[3].endsWith('.rs')) {
+          const sub = classifyRustCoreSubsystem(parts[3]);
+          if (sub) {
+            derived = `src/${second}/core/${sub}`;
+            break;
+          }
+        }
+        derived = `src/${second}/${parts[2]}`;
+      } else if (parts.length === 3) {
+        derived = `src/${second}`;
+      } else if (parts.length === 2 && second.endsWith('.rs')) {
+        const stem = second.slice(0, -3);
+        derived = (stem && stem !== 'lib' && stem !== 'main' && stem !== 'mod') ? `src/${stem}` : 'src/core';
+      } else {
+        derived = 'src/core';
+      }
+      break;
+    case 'tests':
+    case 'Tests':
+      derived = (parts.length >= 3 && !second.includes('.')) ? `${top.toLowerCase()}/${second}` : 'tests';
+      break;
+    case 'migrations':
+    case 'contracts':
+    case 'web':
+    case 'packaging':
+    case 'deploy':
+    case 'scripts':
+    case 'tools':
+    case 'linux':
+      derived = top;
+      break;
+    case 'docs':
+      derived = (parts.length >= 3 && !second.includes('.')) ? `docs/${second}` : 'docs';
+      break;
+    default:
+      derived = (parts.length >= 3 && !second.includes('.')) ? `${top}/${second}` : top;
+      break;
+  }
+  if (knownCompIds && knownCompIds.size > 0) {
+    if (knownCompIds.has(derived)) return derived;
+    // Fall back to deepest prefix match among observed manifold component IDs.
+    let best = '';
+    for (const cid of knownCompIds) {
+      if (cid === clean || clean.startsWith(`${cid}/`)) {
+        if (cid.length > best.length) best = cid;
+      }
+    }
+    if (best) return best;
+  }
+  return derived;
+}
+
+function encodeGitHubRepoPath(relPath) {
+  const raw = String(relPath || '').trim();
+  if (!raw || raw.startsWith('/') || raw.includes('\\') || raw.includes('\0') || raw.includes('?') || raw.includes('#')) {
+    return '';
+  }
+  const segs = raw.split('/');
+  if (segs.some((s) => !s || s === '.' || s === '..')) return '';
+  return segs.map((s) => encodeURIComponent(s)).join('/');
+}
+
+function extractSymbolsFromSource(filePath, content) {
+  const ext = String(filePath || '').split('.').pop()?.toLowerCase() || '';
+  const lines = String(content || '').split('\n');
+  const symbols = [];
+  const seen = new Set();
+  const pushSym = (name, kind, line, exported) => {
+    const clean = String(name || '').trim();
+    if (!clean || clean.length < 2 || symbols.length >= 64) return;
+    const key = `${kind}:${clean}:${line}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    symbols.push({ name: clean, kind, line, exported: Boolean(exported) });
+  };
+  for (let i = 0; i < lines.length && symbols.length < 64; i += 1) {
+    const ln = lines[i];
+    const lineNo = i + 1;
+    let m;
+    if (ext === 'go') {
+      if ((m = ln.match(/^func\s+(?:\([^)]+\)\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*\(/))) {
+        pushSym(m[1], 'func', lineNo, /^[A-Z]/.test(m[1]));
+      } else if ((m = ln.match(/^type\s+([A-Za-z_][A-Za-z0-9_]*)\s+(struct|interface|\S+)/))) {
+        pushSym(m[1], m[2] === 'interface' ? 'interface' : 'type', lineNo, /^[A-Z]/.test(m[1]));
+      }
+    } else if (ext === 'js' || ext === 'mjs' || ext === 'cjs' || ext === 'ts' || ext === 'tsx' || ext === 'jsx') {
+      if ((m = ln.match(/^\s*(export\s+(?:default\s+)?)?(?:async\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(/))) {
+        pushSym(m[2], 'function', lineNo, Boolean(m[1]));
+      } else if ((m = ln.match(/^\s*(export\s+(?:default\s+)?)?class\s+([A-Za-z_$][A-Za-z0-9_$]*)/))) {
+        pushSym(m[2], 'class', lineNo, Boolean(m[1]));
+      } else if ((m = ln.match(/^\s*(export\s+)(?:interface|type)\s+([A-Za-z_$][A-Za-z0-9_$]*)/))) {
+        pushSym(m[2], 'type', lineNo, true);
+      } else if ((m = ln.match(/^\s*(export\s+)(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=/))) {
+        pushSym(m[2], 'const', lineNo, true);
+      }
+    } else if (ext === 'rs') {
+      if ((m = ln.match(/^\s*(pub(?:\([^)]*\))?\s+)?(?:async\s+)?(fn|struct|enum|trait|type|mod)\s+([A-Za-z_][A-Za-z0-9_]*)/))) {
+        pushSym(m[3], m[2], lineNo, Boolean(m[1]));
+      }
+    } else if (ext === 'py') {
+      if ((m = ln.match(/^(?:async\s+)?(def|class)\s+([A-Za-z_][A-Za-z0-9_]*)/))) {
+        pushSym(m[2], m[1] === 'class' ? 'class' : 'function', lineNo, !m[2].startsWith('_'));
+      }
+    } else if (ext === 'sql') {
+      if ((m = ln.match(/^\s*CREATE\s+(?:OR\s+REPLACE\s+)?(TABLE|FUNCTION|VIEW|TYPE)\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:public\.)?([A-Za-z_][A-Za-z0-9_]*)/i))) {
+        pushSym(m[2], m[1].toLowerCase(), lineNo, true);
+      }
+    } else if (ext === 'md') {
+      if ((m = ln.match(/^#{1,3}\s+(.+?)\s*$/))) {
+        pushSym(m[1].slice(0, 64), 'section', lineNo, true);
+      }
+    }
+  }
+  return symbols;
+}
+
+function buildObservedContributions(rawRevisions) {
+  if (!Array.isArray(rawRevisions) || rawRevisions.length === 0) return [];
+  const out = [];
+  for (let i = 0; i < rawRevisions.length; i += 1) {
+    const r = rawRevisions[i];
+    if (!r || typeof r !== 'object') continue;
+    const touched = Array.isArray(r.touched_components)
+      ? r.touched_components.map((c) => stripCompPrefixGlobal(c)).filter(Boolean)
+      : [];
+    if (touched.length === 0) continue;
+    const hasObservedMeta = Boolean(
+      r.derived_intent ||
+      r.pr_number ||
+      Number(r.files_changed || 0) > 0 ||
+      Number(r.insertions || 0) > 0 ||
+      Number(r.deletions || 0) > 0,
+    );
+    if (!hasObservedMeta) continue;
+    const shortSha = String(r.short_sha || (typeof r.sha === 'string' ? r.sha.slice(0, 7) : '')).trim();
+    const fullSha = String(r.sha || shortSha).trim();
+    const prNum = Number.isFinite(Number(r.pr_number)) && Number(r.pr_number) > 0 ? Number(r.pr_number) : null;
+    const title = String(r.derived_intent || r.subject || (prNum ? `PR #${prNum}` : `Revision ${shortSha || i + 1}`)).trim();
+    const taskMatch = title.match(/\b(?:todo|bugs|task)_[a-z0-9]+\b/i);
+    const touchesSpecs = touched.some((c) => c === '.decapod/managed/specs' || c.includes('specs'));
+    const checkpointCount = Number.isFinite(Number(r.checkpoint_count)) ? Math.max(0, Number(r.checkpoint_count)) : 0;
+    const epistemicClass = checkpointCount > 0
+      ? 'checkpoint_trailer_observed'
+      : ((prNum || taskMatch) ? 'pr_linked_no_checkpoint' : 'unlinked_observed');
+    out.push({
+      id: `cloud_rev_${shortSha || i}`,
+      source_rev: fullSha,
+      source_short: shortSha || fullSha.slice(0, 7),
+      source_clock: String(r.timestamp || r.committed_at || ''),
+      title,
+      author: String(r.author || 'projected_history'),
+      commit_count: 1,
+      additions: Number(r.insertions || 0),
+      deletions: Number(r.deletions || 0),
+      files_changed_count: Number(r.files_changed || 0),
+      files_changed: Array.isArray(r.files) ? r.files.slice(0, 64) : [],
+      component_ids: touched,
+      checkpoint_count: checkpointCount,
+      pr_number: prNum,
+      task_id: taskMatch ? taskMatch[0] : null,
+      touches_specs: touchesSpecs,
+      recorded_checks: Array.isArray(r.recorded_checks) ? r.recorded_checks.slice(0, 32) : [],
+      epistemic_class: epistemicClass,
+    });
+  }
+  return out;
+}
 
 function isRevocationError(err) {
   if (!err || typeof err !== 'object') return false;
@@ -130,6 +378,18 @@ export function createCloudSourceFreeAdapter(options = {}) {
   const resolveOrganizationId = typeof options.resolveOrganizationId === 'function'
     ? options.resolveOrganizationId
     : null;
+  const browserSourceEnabled = options.enableBrowserGitHubSource === true;
+  const getProviderToken = typeof options.getProviderToken === 'function'
+    ? options.getProviderToken
+    : () => null;
+  const requestSourceAuthorizationFn = typeof options.requestSourceAuthorization === 'function'
+    ? options.requestSourceAuthorization
+    : null;
+  const githubFetchFn = typeof options.githubFetch === 'function'
+    ? options.githubFetch
+    : (typeof globalThis !== 'undefined' && typeof globalThis.fetch === 'function'
+      ? (url, init) => globalThis.fetch(url, init)
+      : null);
   const parityApi = options.parityApi || (typeof globalThis !== 'undefined' ? globalThis.DarkmatterCloudParity : null);
   const normalizeManifoldFn = typeof options.normalizeManifold === 'function'
     ? options.normalizeManifold
@@ -158,6 +418,10 @@ export function createCloudSourceFreeAdapter(options = {}) {
   const structuralProjectionMeta = new Map();
   const snapshotCache = new Map();
   const manifoldCache = new Map();
+  const githubTreeCache = new Map();
+  const githubSourceCache = new Map();
+  const githubDiffCache = new Map();
+  const githubSymbolCache = new Map();
   const lastFingerprintByKey = new Map();
   const latestSeqByKey = new Map();
   let lastPushedFingerprint = '';
@@ -207,6 +471,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     local_filesystem_available: false,
     provider_model_execution_available: false,
     source_free: true,
+    browser_source_available: browserSourceEnabled,
     read_only: true,
     capability_boundary: capabilityBoundary,
   });
@@ -1130,6 +1395,15 @@ export function createCloudSourceFreeAdapter(options = {}) {
         inFlightRequests.delete(k);
       }
     }
+    const repoPrefix = `${target}:`;
+    for (const cache of [githubTreeCache, githubSourceCache, githubDiffCache, githubSymbolCache]) {
+      for (const k of Array.from(cache.keys())) {
+        if (k === target || k.startsWith(repoPrefix)) {
+          cache.delete(k);
+          removed += 1;
+        }
+      }
+    }
     lastPushedFingerprint = '';
     return { removed, reason };
   }
@@ -1174,6 +1448,10 @@ export function createCloudSourceFreeAdapter(options = {}) {
     structuralProjectionMeta.clear();
     snapshotCache.clear();
     manifoldCache.clear();
+    githubTreeCache.clear();
+    githubSourceCache.clear();
+    githubDiffCache.clear();
+    githubSymbolCache.clear();
     lastFingerprintByKey.clear();
     latestSeqByKey.clear();
     lastPushedFingerprint = '';
@@ -1188,9 +1466,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return { clearedEpoch: requestEpoch, reason };
   }
 
-  // --- v5.0.0 Spatial Workspace host surface (source-free) ---
-  // Source, patches, and symbols are never transmitted by Cloud. These methods exist
-  // only to return an explicit, typed source-unavailable disclosure; they never fetch.
+  // --- v5.0.0 Spatial Workspace host surface ---
+  // Cloud/backend endpoints remain strictly source-free: raw source, patches, and symbols
+  // are never uploaded to or proxied by Darkmatter servers. When enableBrowserGitHubSource is
+  // explicitly enabled by the browser host, read-only source reads execute directly from
+  // the user's browser to api.github.com and stay strictly in ephemeral in-memory caches.
   function sourceUnavailable(capability) {
     return {
       schema_version: 'darkmatter.workspace.capability_unavailable.v1',
@@ -1198,22 +1478,409 @@ export function createCloudSourceFreeAdapter(options = {}) {
       capability_unavailable: true,
       capability,
       source_free: true,
+      browser_source_available: browserSourceEnabled,
       surface: 'cloud_hosted',
-      local_desktop_required: true,
+      local_desktop_required: !browserSourceEnabled,
       disclosure: CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE,
     };
   }
 
-  async function fetchFileSource() {
-    return sourceUnavailable('source');
+  function sourceAuthRequired(capability, slug, expired = false) {
+    return {
+      schema_version: 'darkmatter.workspace.capability_unavailable.v1',
+      error: 'source_auth_required',
+      capability_unavailable: true,
+      auth_required: true,
+      capability,
+      source_free: true,
+      browser_source_available: true,
+      surface: 'cloud_hosted',
+      github_repository: slug || '',
+      disclosure: expired
+        ? 'GitHub authorization expired or lacks repository read access. Reconnect GitHub to read source directly in your browser without sending code to Darkmatter servers.'
+        : 'Connect GitHub to read private repository source directly in your browser. Source bytes stay in browser memory and are never sent to Darkmatter servers.',
+    };
   }
 
-  async function fetchCommitDiff() {
-    return sourceUnavailable('diff');
+  function resolveGitHubSlug(repoId, mf) {
+    const ctx = getAuthContext() || {};
+    const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
+    const target = String(repoId || '').trim();
+    const found = repos.find((r) => r && (r.id === target || r.project_id === target || r.name === target || r.github_slug === target));
+    const candidates = [
+      found?.github_slug,
+      found?.repository,
+      found?.slug,
+      found?.name,
+      mf?.repository,
+      target,
+    ];
+    for (const raw of candidates) {
+      const clean = String(raw || '').replace(/^github:/i, '').trim();
+      if (GITHUB_SLUG_RX.test(clean)) return clean;
+    }
+    const owner = String(ctx.organizationLabel || '').trim();
+    const shortName = String(found?.name || '').trim();
+    if (owner && shortName && !shortName.includes('/')) {
+      const combinedSlug = `${owner}/${shortName}`;
+      if (GITHUB_SLUG_RX.test(combinedSlug)) return combinedSlug;
+    }
+    return '';
   }
 
-  async function fetchFileSymbols() {
-    return sourceUnavailable('symbols');
+  async function fetchGitHubBounded(url, { accept, capability, slug, maxBytes, allowBinary = false, signal } = {}) {
+    if (!browserSourceEnabled || !githubFetchFn) {
+      return { ok: false, result: sourceUnavailable(capability || 'source') };
+    }
+    const myEpoch = requestEpoch;
+    const token = String(getProviderToken() || '').trim();
+    const headers = {
+      Accept: accept || 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    const combined = combineSignals(currentAbortSignal(), signal || null);
+    try {
+      const resp = await githubFetchFn(url, {
+        method: 'GET',
+        credentials: 'omit',
+        redirect: 'error',
+        headers,
+        signal: combined.signal || undefined,
+      });
+      if (myEpoch !== requestEpoch) throw makeAbortError();
+      if (!resp) {
+        return { ok: false, result: sourceUnavailable(capability || 'source') };
+      }
+      if (resp.status === 401 || resp.status === 403) {
+        return { ok: false, result: sourceAuthRequired(capability || 'source', slug, Boolean(token)) };
+      }
+      if (resp.status === 404) {
+        if (!token) {
+          return { ok: false, result: sourceAuthRequired(capability || 'source', slug, false) };
+        }
+        return {
+          ok: false,
+          result: {
+            schema_version: 'darkmatter.workspace.capability_unavailable.v1',
+            error: 'source_not_found',
+            capability_unavailable: true,
+            capability: capability || 'source',
+            source_free: true,
+            browser_source_available: true,
+            surface: 'cloud_hosted',
+            disclosure: 'Requested file, tree, or revision was not found on GitHub.',
+          },
+        };
+      }
+      if (!resp.ok) {
+        return {
+          ok: false,
+          result: {
+            schema_version: 'darkmatter.workspace.capability_unavailable.v1',
+            error: 'source_fetch_failed',
+            capability_unavailable: true,
+            capability: capability || 'source',
+            status: resp.status,
+            source_free: true,
+            browser_source_available: true,
+            surface: 'cloud_hosted',
+            disclosure: `GitHub returned HTTP ${resp.status} while reading repository source.`,
+          },
+        };
+      }
+      const clHeader = Number(resp.headers?.get?.('content-length') || 0);
+      if (maxBytes && Number.isFinite(clHeader) && clHeader > maxBytes) {
+        return {
+          ok: false,
+          result: {
+            schema_version: 'darkmatter.workspace.capability_unavailable.v1',
+            error: 'source_too_large',
+            capability_unavailable: true,
+            capability: capability || 'source',
+            source_free: true,
+            browser_source_available: true,
+            surface: 'cloud_hosted',
+            disclosure: 'File exceeds the browser read-only source size limit.',
+          },
+        };
+      }
+      const buf = await resp.arrayBuffer();
+      if (myEpoch !== requestEpoch) throw makeAbortError();
+      if (maxBytes && buf.byteLength > maxBytes) {
+        return {
+          ok: false,
+          result: {
+            schema_version: 'darkmatter.workspace.capability_unavailable.v1',
+            error: 'source_too_large',
+            capability_unavailable: true,
+            capability: capability || 'source',
+            source_free: true,
+            browser_source_available: true,
+            surface: 'cloud_hosted',
+            disclosure: 'File exceeds the browser read-only source size limit.',
+          },
+        };
+      }
+      const bytes = new Uint8Array(buf);
+      if (!allowBinary) {
+        const probeLen = Math.min(bytes.byteLength, 8192);
+        for (let i = 0; i < probeLen; i += 1) {
+          if (bytes[i] === 0) {
+            return {
+              ok: false,
+              result: {
+                schema_version: 'darkmatter.workspace.capability_unavailable.v1',
+                error: 'binary_file_unsupported',
+                capability_unavailable: true,
+                capability: capability || 'source',
+                source_free: true,
+                browser_source_available: true,
+                surface: 'cloud_hosted',
+                disclosure: 'Binary files cannot be displayed in the text source inspector.',
+              },
+            };
+          }
+        }
+      }
+      const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+      return { ok: true, text, bytesLength: bytes.byteLength };
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      return {
+        ok: false,
+        result: {
+          schema_version: 'darkmatter.workspace.capability_unavailable.v1',
+          error: 'source_network_error',
+          capability_unavailable: true,
+          capability: capability || 'source',
+          source_free: true,
+          browser_source_available: true,
+          surface: 'cloud_hosted',
+          disclosure: 'Browser could not reach GitHub API to read repository source.',
+        },
+      };
+    } finally {
+      combined.cleanup();
+    }
+  }
+
+  async function loadGitHubTreeForManifold(repoId, mf, signal) {
+    const slug = resolveGitHubSlug(repoId, mf);
+    if (!slug || !mf?.tree_sha) {
+      return { ok: false, result: sourceUnavailable('source') };
+    }
+    const cacheKey = `${String(repoId || slug)}:${mf.tree_sha}`;
+    const cached = githubTreeCache.get(cacheKey);
+    if (cached && cached.epoch === requestEpoch) {
+      return { ok: true, tree: cached, slug };
+    }
+    const url = `https://api.github.com/repos/${slug}/git/trees/${encodeURIComponent(mf.tree_sha)}?recursive=1`;
+    const fetched = await fetchGitHubBounded(url, {
+      accept: 'application/vnd.github+json',
+      capability: 'source',
+      slug,
+      maxBytes: MAX_GITHUB_TREE_BYTES,
+      signal,
+    });
+    if (!fetched.ok) return fetched;
+    let parsed;
+    try {
+      parsed = JSON.parse(fetched.text);
+    } catch (_) {
+      return { ok: false, result: sourceUnavailable('source') };
+    }
+    const entries = Array.isArray(parsed?.tree) ? parsed.tree : [];
+    const knownCompIds = new Set(
+      (Array.isArray(mf.components) ? mf.components : [])
+        .map((c) => stripCompPrefixGlobal(c?.id || c?.canonical_id || ''))
+        .filter(Boolean),
+    );
+    const filesByComponent = new Map();
+    const allFiles = new Set();
+    for (const item of entries) {
+      if (!item || item.type !== 'blob' || typeof item.path !== 'string') continue;
+      const p = item.path.trim();
+      if (!p) continue;
+      allFiles.add(p);
+      const cid = componentIdForGitHubPath(p, knownCompIds);
+      if (!filesByComponent.has(cid)) filesByComponent.set(cid, []);
+      filesByComponent.get(cid).push({
+        file_path: p,
+        path: p,
+        size: Number(item.size || 0),
+        lines: Math.max(1, Math.round(Number(item.size || 0) / 38)),
+      });
+    }
+    for (const list of filesByComponent.values()) {
+      list.sort((a, b) => {
+        const aTest = /(?:_test\.|\.test\.|\.spec\.)/i.test(a.path) ? 1 : 0;
+        const bTest = /(?:_test\.|\.test\.|\.spec\.)/i.test(b.path) ? 1 : 0;
+        if (aTest !== bTest) return aTest - bTest;
+        return a.path.localeCompare(b.path);
+      });
+    }
+    const treeRecord = {
+      epoch: requestEpoch,
+      filesByComponent,
+      allFiles,
+      truncated: Boolean(parsed?.truncated),
+    };
+    githubTreeCache.set(cacheKey, treeRecord);
+    return { ok: true, tree: treeRecord, slug };
+  }
+
+  async function fetchComponentDetail({ repoId, compId, rev = 'HEAD', signal } = {}) {
+    if (!browserSourceEnabled) return sourceUnavailable('source');
+    const cleanCompId = stripCompPrefixGlobal(compId);
+    if (!cleanCompId) return sourceUnavailable('source');
+    const mf = await fetchManifold(repoId, { rev: rev && rev !== 'HEAD' ? rev : '', signal });
+    if (!mf || !mf.commit_sha || !mf.tree_sha) {
+      return { error: 'projection_unavailable', component_id: cleanCompId, source_free: true };
+    }
+    const loaded = await loadGitHubTreeForManifold(repoId, mf, signal);
+    if (!loaded.ok) return loaded.result;
+    const files = (loaded.tree.filesByComponent.get(cleanCompId) || []).slice(0, 200);
+    const repoLabel = mf.repository || String(repoId || '');
+    return {
+      schema_version: 'darkmatter.workspace.component_detail.v1',
+      repository: repoLabel,
+      repo_scope: repoLabel,
+      revision: { sha: mf.commit_sha, short_sha: mf.commit_sha.slice(0, 7) },
+      component_id: cleanCompId,
+      source_origin: 'browser_github',
+      files,
+      truncated: loaded.tree.truncated,
+    };
+  }
+
+  async function loadRawGitHubFile({ repoId, path, rev = 'HEAD', capability = 'source', signal } = {}) {
+    const relPath = String(path || '').trim();
+    const encodedPath = encodeGitHubRepoPath(relPath);
+    if (!encodedPath) {
+      return { ok: false, result: sourceUnavailable(capability) };
+    }
+    const requestedRev = rev && rev !== 'HEAD' ? String(rev).trim() : '';
+    const mf = await fetchManifold(repoId, { rev: requestedRev, signal });
+    const resolvedRev = (mf && mf.commit_sha) || (FULL_GIT_SHA.test(requestedRev) ? requestedRev : '');
+    const slug = resolveGitHubSlug(repoId, mf);
+    if (!slug || !resolvedRev) {
+      return { ok: false, result: sourceUnavailable(capability) };
+    }
+    const repoLabel = (mf && mf.repository) || String(repoId || '');
+    const cacheKey = `${String(repoId || slug)}:${resolvedRev}:${relPath}`;
+    const cached = githubSourceCache.get(cacheKey);
+    if (cached && cached.epoch === requestEpoch) {
+      return { ok: true, file: cached, slug, resolvedRev, repoLabel, encodedPath, relPath };
+    }
+    const url = `https://api.github.com/repos/${slug}/contents/${encodedPath}?ref=${encodeURIComponent(resolvedRev)}`;
+    const fetched = await fetchGitHubBounded(url, {
+      accept: 'application/vnd.github.raw+json',
+      capability,
+      slug,
+      maxBytes: MAX_GITHUB_SOURCE_BYTES,
+      signal,
+    });
+    if (!fetched.ok) return fetched;
+    const lines = fetched.text.replace(/\n$/, '').split('\n');
+    const record = {
+      epoch: requestEpoch,
+      content: fetched.text,
+      lines,
+      totalLines: lines.length,
+    };
+    githubSourceCache.set(cacheKey, record);
+    return { ok: true, file: record, slug, resolvedRev, repoLabel, encodedPath, relPath };
+  }
+
+  async function fetchFileSource({ repoId, path, rev = 'HEAD', line = 1, signal } = {}) {
+    if (!browserSourceEnabled) return sourceUnavailable('source');
+    const loaded = await loadRawGitHubFile({ repoId, path, rev, capability: 'source', signal });
+    if (!loaded.ok) return loaded.result;
+    const { file, slug, resolvedRev, repoLabel, encodedPath, relPath } = loaded;
+    const requested = Number(line);
+    const focus = Number.isSafeInteger(requested) ? Math.max(1, Math.min(file.totalLines, requested)) : 1;
+    const start = Math.max(1, focus - 150);
+    const end = Math.min(file.totalLines, focus + 249);
+    return {
+      schema_version: 'darkmatter.workspace.source.v1',
+      repository: repoLabel,
+      path: relPath,
+      revision: resolvedRev,
+      source_origin: 'browser_github',
+      url: `https://github.com/${slug}/blob/${resolvedRev}/${encodedPath}`,
+      content: file.lines.slice(start - 1, end).join('\n'),
+      start_line: start,
+      focus_line: focus,
+      total_lines: file.totalLines,
+      truncated: start > 1 || end < file.totalLines,
+    };
+  }
+
+  async function fetchCommitDiff({ repoId, sha, rev, signal } = {}) {
+    if (!browserSourceEnabled) return sourceUnavailable('diff');
+    const targetSha = String(sha || rev || '').trim().toLowerCase();
+    if (!SHORT_GIT_SHA_RX.test(targetSha)) return sourceUnavailable('diff');
+    const mf = await fetchManifold(repoId, { signal });
+    const slug = resolveGitHubSlug(repoId, mf);
+    if (!slug) return sourceUnavailable('diff');
+    const repoLabel = (mf && mf.repository) || String(repoId || '');
+    const cacheKey = `${String(repoId || slug)}:${targetSha}`;
+    const cached = githubDiffCache.get(cacheKey);
+    if (cached && cached.epoch === requestEpoch) {
+      return Object.assign({ repository: repoLabel }, cached.payload);
+    }
+    const url = `https://api.github.com/repos/${slug}/commits/${encodeURIComponent(targetSha)}`;
+    const fetched = await fetchGitHubBounded(url, {
+      accept: 'application/vnd.github.diff',
+      capability: 'diff',
+      slug,
+      maxBytes: MAX_GITHUB_DIFF_BYTES,
+      signal,
+    });
+    if (!fetched.ok) return fetched.result;
+    const allLines = fetched.text.split('\n');
+    const truncated = allLines.length > MAX_GITHUB_DIFF_LINES;
+    const boundedDiff = allLines.slice(0, MAX_GITHUB_DIFF_LINES).join('\n');
+    const payload = {
+      schema_version: 'darkmatter.workspace.diff.v1',
+      sha: targetSha,
+      source_origin: 'browser_github',
+      url: `https://github.com/${slug}/commit/${targetSha}`,
+      diff: boundedDiff,
+      patch: boundedDiff,
+      total_lines: allLines.length,
+      truncated,
+    };
+    githubDiffCache.set(cacheKey, { epoch: requestEpoch, payload });
+    return Object.assign({ repository: repoLabel }, payload);
+  }
+
+  async function fetchFileSymbols({ repoId, path, rev = 'HEAD', signal } = {}) {
+    if (!browserSourceEnabled) return sourceUnavailable('symbols');
+    const loaded = await loadRawGitHubFile({ repoId, path, rev, capability: 'symbols', signal });
+    if (!loaded.ok) return loaded.result;
+    const { file, slug, resolvedRev, repoLabel, encodedPath, relPath } = loaded;
+    const cacheKey = `${String(repoId || slug)}:${resolvedRev}:${relPath}`;
+    const cached = githubSymbolCache.get(cacheKey);
+    const symbols = (cached && cached.epoch === requestEpoch)
+      ? cached.symbols
+      : extractSymbolsFromSource(relPath, file.content);
+    if (!cached || cached.epoch !== requestEpoch) {
+      githubSymbolCache.set(cacheKey, { epoch: requestEpoch, symbols });
+    }
+    return {
+      schema_version: 'darkmatter.workspace.symbols.v1',
+      repository: repoLabel,
+      path: relPath,
+      revision: resolvedRev,
+      source_origin: 'browser_github',
+      url: `https://github.com/${slug}/blob/${resolvedRev}/${encodedPath}`,
+      loc: file.totalLines,
+      symbols,
+    };
   }
 
   function publishedProjectionChain(selected, inventory, metadata, { pinned = false, truncated = false, paginated = false } = {}) {
@@ -1243,6 +1910,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const head = {
       commit_sha: selected.commit_sha,
       tree_sha: selected.tree_sha,
+      published_at: selected.published_at || inventoryHead?.published_at || '',
       predecessor_sha: headConflict ? undefined : (Object.hasOwn(selected, 'predecessor_sha')
         ? selected.predecessor_sha : inventoryHead?.predecessor_sha),
     };
@@ -1273,15 +1941,37 @@ export function createCloudSourceFreeAdapter(options = {}) {
     partial ||= newestFirst.length !== entries.size;
     const raw = Array.isArray(metadata) ? metadata : [];
     const formatRevision = (row) => {
-      const matches = raw.filter(r => r?.sha === row.commit_sha && r.tree_sha === row.tree_sha);
+      const commitLow = String(row.commit_sha || '').toLowerCase();
+      let matches = raw.filter((r) => r?.sha === row.commit_sha && r.tree_sha === row.tree_sha);
+      if (matches.length === 0) {
+        matches = raw.filter((r) =>
+          typeof r?.sha === 'string' &&
+          r.sha.toLowerCase() === commitLow &&
+          (!r.tree_sha || r.tree_sha === row.tree_sha),
+        );
+      }
+      if (matches.length === 0) {
+        matches = raw.filter((r) => {
+          const shortVal = String(r?.short_sha || '').trim().toLowerCase();
+          return SHORT_GIT_SHA_RX.test(shortVal) && commitLow.startsWith(shortVal);
+        });
+      }
       const detail = matches.length === 1 ? matches[0] : null;
+      const touched = Array.isArray(detail?.touched_components)
+        ? detail.touched_components.map((c) => stripCompPrefixGlobal(c)).filter(Boolean)
+        : [];
+      const prNum = Number.isFinite(Number(detail?.pr_number)) && Number(detail?.pr_number) > 0
+        ? Number(detail.pr_number)
+        : null;
       return {
         sha: row.commit_sha,
         tree_sha: row.tree_sha,
         predecessor_sha: row.predecessor_sha,
         short_sha: row.commit_sha.slice(0, 7),
-        timestamp: String(detail?.timestamp || detail?.committed_at || ''),
-        subject: String(detail?.subject || 'Published structural projection'),
+        timestamp: String(detail?.timestamp || detail?.committed_at || row.published_at || ''),
+        subject: String(detail?.subject || detail?.derived_intent || (prNum ? `PR #${prNum}` : '') || 'Published structural projection'),
+        touched_components: touched,
+        pr_number: prNum,
       };
     };
     const revisions = newestFirst.reverse().map(formatRevision);
@@ -1366,7 +2056,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       source_free: true,
       basis: 'cloud_published_structural_projection',
       status,
-      contribution_status: 'unavailable',
+      contribution_status: extra?.contribution_status === 'observed' ? 'observed' : 'unavailable',
       ...(missingPreds.length > 0 ? { missing_predecessors: missingPreds } : {}),
       disclosure: [notice, CLOUD_EPOCH_DISCLOSURE].filter(Boolean).join(' '),
     };
@@ -1379,6 +2069,8 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const revs = chain?.revisions || [];
     const retained = chain?.retained_observations || [];
     const head = revs[revs.length - 1];
+    const contributions = head ? buildObservedContributions(mf?.revisions) : [];
+    const contributionStatus = contributions.length > 0 ? 'observed' : 'unavailable';
     return {
       schema_version: 'darkmatter.workspace.epochs.v1',
       repository: mf?.repository || String(repoId || ''),
@@ -1406,8 +2098,9 @@ export function createCloudSourceFreeAdapter(options = {}) {
         epistemic_class: 'cloud_published_structural_projection',
         headline: rev.subject,
         contains_anchor: false,
-        top_components: [],
-        component_ids: [],
+        top_components: Array.isArray(rev.touched_components) ? rev.touched_components.slice(0, 5) : [],
+        component_ids: Array.isArray(rev.touched_components) ? rev.touched_components : [],
+        pr_linked_count: rev.pr_number ? 1 : 0,
         source_clock_span: rev.timestamp ? rev.timestamp.slice(0, 10) : '',
       })),
       retained_observations: retained.map((rev, idx) => ({
@@ -1423,10 +2116,15 @@ export function createCloudSourceFreeAdapter(options = {}) {
         date_end: rev.timestamp,
         epistemic_class: 'cloud_published_structural_projection',
         headline: rev.subject,
+        top_components: Array.isArray(rev.touched_components) ? rev.touched_components.slice(0, 5) : [],
+        component_ids: Array.isArray(rev.touched_components) ? rev.touched_components : [],
       })),
-      contributions: [],
+      contributions,
       file_details: {},
-      coverage: epochCoverage(chain?.status || status, { missing_predecessors: chain?.missing_predecessors }),
+      coverage: epochCoverage(chain?.status || status, {
+        missing_predecessors: chain?.missing_predecessors,
+        contribution_status: contributionStatus,
+      }),
     };
   }
 
@@ -1498,6 +2196,13 @@ export function createCloudSourceFreeAdapter(options = {}) {
         attribution_class: status === 'absent_at_epoch' ? 'absent_at_epoch' : 'cloud_published_structural_projection',
       };
     }
+    const allObservedContributions = buildObservedContributions(headMf.revisions);
+    const epochContributions = allObservedContributions.filter((c) => {
+      const cRev = String(c.source_rev || '').toLowerCase();
+      const cShort = String(c.source_short || '').toLowerCase();
+      const target = String(rev.sha || '').toLowerCase();
+      return (cRev && target.startsWith(cRev)) || (cShort && target.startsWith(cShort));
+    });
     return {
       schema_version: 'darkmatter.workspace.epoch_detail.v1',
       repo_key: (headMf && headMf.repository) || String(repoId || ''),
@@ -1514,8 +2219,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
       resolved_commits_count: 1,
       bounded_sampled: false,
       source_free: true,
-      contributions: [],
-      coverage: epochCoverage(chain.status, { missing_predecessors: chain?.missing_predecessors }),
+      contributions: epochContributions,
+      coverage: epochCoverage(chain.status, {
+        missing_predecessors: chain?.missing_predecessors,
+        contribution_status: epochContributions.length > 0 ? 'observed' : 'unavailable',
+      }),
       architecture_transformation: {
         schema_version: 'darkmatter.workspace.epoch_arch.v1',
         repo_key: (headMf && headMf.repository) || String(repoId || ''),
@@ -1538,10 +2246,12 @@ export function createCloudSourceFreeAdapter(options = {}) {
   function getCapabilities() {
     return {
       surface: 'cloud_hosted',
-      label: 'Darkmatter · Source-Free Read-Only',
+      label: browserSourceEnabled ? 'Darkmatter · Read-Only' : 'Darkmatter · Source-Free Read-Only',
       shortLabel: 'Darkmatter',
       detail: capabilityBoundary,
       sourceFree: true,
+      browserSourceAvailable: browserSourceEnabled,
+      browser_source_available: browserSourceEnabled,
       source_unavailable_disclosure: CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE,
       workspace_epoch_basis: 'cloud_published_structural_projection',
       localExecutionAvailable: false,
@@ -1733,21 +2443,108 @@ export function createCloudSourceFreeAdapter(options = {}) {
       : null;
     const revSha = (mf && (mf.commit_sha || mf.selected_rev)) || '';
     const comps = mf && Array.isArray(mf.components) ? mf.components : [];
+    const edges = mf && Array.isArray(mf.edges) ? mf.edges : [];
+    const correspondences = mf && Array.isArray(mf.correspondences) ? mf.correspondences : [];
+    const tasks = snap && Array.isArray(snap.tasks) ? snap.tasks : [];
+    const taskById = new Map();
+    for (const t of tasks) {
+      if (t && t.id) taskById.set(String(t.id), t);
+    }
+    const compIds = new Set(comps.map((c) => stripCompPrefixGlobal(c.id || c.canonical_id || '')).filter(Boolean));
+    const compToTasks = new Map();
+    const compToSpecs = new Map();
+    const addLink = (map, key, val) => {
+      if (!key || !val) return;
+      if (!map.has(key)) map.set(key, new Set());
+      map.get(key).add(val);
+    };
+    for (const corr of correspondences) {
+      if (!corr) continue;
+      const cid = stripCompPrefixGlobal(corr.component_id || corr.component || '');
+      const tid = String(corr.task_id || corr.subject_id || corr.governance_id || '').trim();
+      if (cid && tid && compIds.has(cid)) {
+        addLink(compToTasks, cid, tid);
+      }
+    }
+    for (const t of tasks) {
+      if (!t || !t.id) continue;
+      const hints = [t.scope, t.dir_path, t.component].map((h) => String(h || '').trim().toLowerCase()).filter(Boolean);
+      for (const hint of hints) {
+        for (const c of comps) {
+          const cid = stripCompPrefixGlobal(c.id || c.canonical_id || '');
+          const slug = String(c.slug || c.name || cid).toLowerCase();
+          const cidLow = cid.toLowerCase();
+          if (hint === cidLow || hint === slug || (cidLow.length >= 3 && hint.includes(cidLow)) || (slug.length >= 3 && hint.includes(slug))) {
+            addLink(compToTasks, cid, String(t.id));
+          }
+        }
+      }
+    }
+    for (const c of comps) {
+      const cid = stripCompPrefixGlobal(c.id || c.canonical_id || '');
+      if (Array.isArray(c.spec_citations)) {
+        for (const sp of c.spec_citations) {
+          const clean = String(sp || '').trim();
+          if (clean) addLink(compToSpecs, cid, clean);
+        }
+      }
+    }
+    for (const e of edges) {
+      if (!e) continue;
+      const kind = String(e.edge_kind || e.kind || '');
+      if (kind !== 'spec_ref') continue;
+      const fromId = stripCompPrefixGlobal(e.from || e.from_canonical_id || '');
+      const toId = stripCompPrefixGlobal(e.to || e.to_canonical_id || '');
+      const refs = Array.isArray(e.evidence_refs) ? e.evidence_refs.map((r) => String(r || '').trim()).filter(Boolean) : [];
+      const fromIsSpec = fromId.includes('specs') || fromId.startsWith('.decapod');
+      const targetComp = fromIsSpec ? toId : fromId;
+      const specLabel = refs.length > 0 ? refs : [fromIsSpec ? fromId : toId];
+      if (targetComp && compIds.has(targetComp)) {
+        for (const sp of specLabel) addLink(compToSpecs, targetComp, sp);
+      }
+    }
     const verifiedSet = new Set((metrics && metrics.four_reality && metrics.four_reality.verified_current && metrics.four_reality.verified_current.entity_ids) || []);
     const staleSet = new Set((metrics && metrics.four_reality && metrics.four_reality.proven_stale && metrics.four_reality.proven_stale.entity_ids) || []);
+    const bindings = comps.map((c) => {
+      const rawId = stripCompPrefixGlobal(c.id || c.canonical_id || '');
+      const cid = `source_component::${rawId}`;
+      const linkedTasks = Array.from(compToTasks.get(rawId) || []).sort();
+      const linkedSpecs = Array.from(compToSpecs.get(rawId) || []).sort();
+      let blockerCount = 0;
+      for (const tid of linkedTasks) {
+        const task = taskById.get(tid);
+        if (task && String(task.status || '').toLowerCase() === 'blocked') blockerCount += 1;
+      }
+      const proofStatus = verifiedSet.has(cid) ? 'verified' : (staleSet.has(cid) ? 'stale' : 'unverified');
+      const bindingStatus = proofStatus === 'verified'
+        ? 'verified'
+        : (proofStatus === 'stale' ? 'stale' : ((linkedTasks.length > 0 || linkedSpecs.length > 0) ? 'bound' : 'observed'));
+      return {
+        component_id: rawId,
+        revision_sha: revSha,
+        status: bindingStatus,
+        proof_status: proofStatus,
+        linked_tasks: linkedTasks,
+        linked_specs: linkedSpecs,
+        task_count: linkedTasks.length,
+        blocker_count: blockerCount,
+      };
+    });
+    bindings.sort((a, b) => {
+      const scoreA = (a.linked_tasks.length * 3) + (a.linked_specs.length * 2) + (a.proof_status === 'verified' ? 4 : 0);
+      const scoreB = (b.linked_tasks.length * 3) + (b.linked_specs.length * 2) + (b.proof_status === 'verified' ? 4 : 0);
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return a.component_id.localeCompare(b.component_id);
+    });
     return {
       status: mf ? 'observed' : 'unavailable',
       revision_sha: revSha,
-      bindings: comps.map((c) => {
-        const cid = `source_component::${c.id}`;
-        return {
-          component_id: c.id,
-          revision_sha: revSha,
-          proof_status: verifiedSet.has(cid) ? 'verified' : (staleSet.has(cid) ? 'stale' : 'unverified'),
-          task_count: 0,
-          blocker_count: 0,
-        };
-      }),
+      coverage: {
+        binding_status: mf ? 'observed' : 'unavailable',
+        source_free: true,
+        task_count_total: tasks.length,
+      },
+      bindings,
     };
   }
 
@@ -2029,11 +2826,14 @@ export function createCloudSourceFreeAdapter(options = {}) {
     contractVersion: SUPERSTRUCTURE_HOST_CONTRACT,
     mode: 'cloud',
     sourceFree: true,
+    browserSourceAvailable: browserSourceEnabled,
     localExecutionAvailable: false,
     capabilities,
     getCapabilities,
     fetchEpochIndex,
     fetchEpochDetail,
+    ...(browserSourceEnabled ? { fetchComponentDetail } : {}),
+    ...(browserSourceEnabled && requestSourceAuthorizationFn ? { requestSourceAuthorization: requestSourceAuthorizationFn } : {}),
     fetchFileSource,
     fetchCommitDiff,
     fetchFileSymbols,

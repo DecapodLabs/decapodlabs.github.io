@@ -3929,8 +3929,35 @@ export class WorkspaceStore {
     }
   }
 
+  _hasBrowserSource() {
+    const a = this.adapter || {};
+    if (a.browserSourceAvailable === true) return true;
+    try {
+      const caps = typeof a.getCapabilities === 'function' ? a.getCapabilities() || {} : {};
+      return caps.browserSourceAvailable === true || caps.browser_source_available === true;
+    } catch {
+      return false;
+    }
+  }
+
+  canReadSource() {
+    return Boolean(this._adapterMethod('fetchFileSource')) && (!this._isSourceFree() || this._hasBrowserSource());
+  }
+
+  canAuthorizeSource() {
+    return Boolean(this._adapterMethod('requestSourceAuthorization'));
+  }
+
+  requestSourceAuthorization() {
+    const fn = this._adapterMethod('requestSourceAuthorization');
+    if (!fn) return Promise.resolve({ error: 'Source authorization is unavailable on this host.' });
+    return Promise.resolve().then(() => fn({ repoId: this.repoKey }));
+  }
+
   getCapabilityDisclosure() {
     const sourceFree = this._isSourceFree();
+    const browserSource = sourceFree && this._hasBrowserSource();
+    const sourceReadable = !sourceFree || browserSource;
     const has = (n) => Boolean(this._adapterMethod(n));
     const surfaceLabel = (() => {
       try {
@@ -3945,6 +3972,7 @@ export class WorkspaceStore {
     return {
       surface: surfaceLabel,
       source_free: sourceFree,
+      browser_source_available: browserSource,
       capabilities: [
         entry('mesh', 'Architecture mesh', has('fetchCodebaseMesh'),
           has('fetchCodebaseMesh') ? 'Observed component mesh via host adapter.' : 'Host adapter does not provide fetchCodebaseMesh.'),
@@ -3954,12 +3982,12 @@ export class WorkspaceStore {
           has('fetchEpochIndex') ? 'Bounded progressive epochs via host adapter.' : 'Host does not expose epoch indexing; spacetime shows HEAD only.'),
         entry('epoch_detail', 'Epoch resolution', has('fetchEpochDetail'),
           has('fetchEpochDetail') ? 'On-demand epoch resolution via host adapter.' : 'Host does not resolve individual epochs.'),
-        entry('source', 'Source reader', !sourceFree && has('fetchFileSource'),
-          sourceFree ? sourceBlocked : has('fetchFileSource') ? 'Read-only file reader via host adapter.' : 'Host does not expose file source.'),
-        entry('diff', 'Commit patches', !sourceFree && has('fetchCommitDiff'),
-          sourceFree ? sourceBlocked : has('fetchCommitDiff') ? 'Read-only unified patches via host adapter.' : 'Host does not expose commit patches.'),
-        entry('symbols', 'Symbol index', !sourceFree && has('fetchFileSymbols'),
-          sourceFree ? sourceBlocked : has('fetchFileSymbols') ? 'Line-indexed symbols via host adapter.' : 'Host does not expose symbols.'),
+        entry('source', 'Source reader', sourceReadable && has('fetchFileSource'),
+          !sourceReadable ? sourceBlocked : browserSource ? 'Browser-direct read-only source reader (never stored or proxied by hosted backend).' : has('fetchFileSource') ? 'Read-only file reader via host adapter.' : 'Host does not expose file source.'),
+        entry('diff', 'Commit patches', sourceReadable && has('fetchCommitDiff'),
+          !sourceReadable ? sourceBlocked : browserSource ? 'Browser-direct read-only commit patches (never stored or proxied by hosted backend).' : has('fetchCommitDiff') ? 'Read-only unified patches via host adapter.' : 'Host does not expose commit patches.'),
+        entry('symbols', 'Symbol index', sourceReadable && has('fetchFileSymbols'),
+          !sourceReadable ? sourceBlocked : browserSource ? 'Browser-direct client-side symbol index (never stored or proxied by hosted backend).' : has('fetchFileSymbols') ? 'Line-indexed symbols via host adapter.' : 'Host does not expose symbols.'),
         entry('counterfactual', 'Counterfactual evaluator', has('runCounterfactual') || has('evaluateCounterfactual'),
           has('runCounterfactual') || has('evaluateCounterfactual')
             ? 'Host-evaluated strictly subtractive counterfactuals.'
@@ -5207,7 +5235,19 @@ export class WorkspaceStore {
 
   async fetchSourceComponent(paneId, componentId) {
     const basis = this.getPaneSourceBasis(paneId);
-    if (!basis?.epoch || !basis.slice.componentIds.includes(componentId)) {
+    if (!basis || !basis.slice.componentIds.includes(componentId)) {
+      return { error: 'Component is outside the observed source slice.' };
+    }
+    if (!basis.epoch && !this._hasBrowserSource()) {
+      const files = this.model?.compById?.get(componentId)?.files;
+      if (Array.isArray(files) && files.length > 0) {
+        return {
+          repository: basis.repository,
+          revision: { sha: basis.revision },
+          component_id: componentId,
+          files: files.map((file_path) => ({ file_path })),
+        };
+      }
       return { error: 'Component is outside the observed source slice.' };
     }
     return this._readSourceComponent(this.model, basis, componentId);
@@ -5215,13 +5255,17 @@ export class WorkspaceStore {
 
   async _readSourceComponent(model, basis, componentId) {
     const component = model.compById.get(componentId);
-    const observed = basis.epoch.architecture_transformation?.component_states?.[componentId];
-    if (!observed || observed.status === 'absent_at_epoch' || !(observed.files_at_epoch > 0) ||
-        observed.canonical_id !== component?.canonicalId) {
+    if (basis.epoch) {
+      const observed = basis.epoch.architecture_transformation?.component_states?.[componentId];
+      if (!observed || observed.status === 'absent_at_epoch' || !(observed.files_at_epoch > 0) ||
+          observed.canonical_id !== component?.canonicalId) {
+        return { error: 'Component files are unavailable at this revision.' };
+      }
+    } else if (!component) {
       return { error: 'Component files are unavailable at this revision.' };
     }
     const request = this._adapterMethod('fetchComponentDetail');
-    if (this._isSourceFree() || !request) return this._capabilityError('source');
+    if (!this.canReadSource() || !request) return this._capabilityError('source');
     const repoScope = model.repoScope || model.raw?.mesh?.repo_scope;
     const result = await request({
       repoId: basis.repoKey,
@@ -5229,6 +5273,7 @@ export class WorkspaceStore {
       rev: basis.revision,
       pinnedHead: model.headSha,
     });
+    if (result?.error) return result;
     if (result?.repository !== basis.repository || result?.revision?.sha !== basis.revision ||
         (repoScope && result?.repo_scope !== repoScope) ||
         result?.component_id !== componentId || !Array.isArray(result.files)) {
@@ -5251,11 +5296,12 @@ export class WorkspaceStore {
         !Number.isInteger(anchor.line) || anchor.line < 1) throw unavailable();
     const sourceReader = this._adapterMethod('fetchFileSource');
     const symbolsReader = this._adapterMethod('fetchFileSymbols');
-    if (this._isSourceFree() || !sourceReader || (saved.kind === 'symbol_record' && !symbolsReader)) throw unavailable();
+    if (!this.canReadSource() || !sourceReader || (saved.kind === 'symbol_record' && !symbolsReader)) throw unavailable();
 
-    const componentFiles = basis.epoch
+    const staticFiles = !basis.epoch ? model.compById.get(anchor.componentId)?.files : null;
+    const componentFiles = (basis.epoch || !(staticFiles && staticFiles.length > 0))
       ? (await this._readSourceComponent(model, basis, anchor.componentId))?.files?.map(({ file_path }) => file_path)
-      : model.compById.get(anchor.componentId)?.files;
+      : staticFiles;
     if (!componentFiles?.includes(anchor.path)) throw unavailable();
     const opts = { repoId: basis.repoKey, path: anchor.path, rev: basis.revision };
     const [source, symbols] = await Promise.all([
@@ -5289,7 +5335,7 @@ export class WorkspaceStore {
     const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}:${line}`;
     if (this.sourceCache.has(key)) return this.sourceCache.get(key);
     const fn = this._adapterMethod('fetchFileSource');
-    if (this._isSourceFree() || !fn) return this._capabilityError('source');
+    if (!this.canReadSource() || !fn) return this._capabilityError('source');
     const data = await fn({
       repoId: this.repoKey,
       path: String(filePath || ''),
@@ -5304,7 +5350,7 @@ export class WorkspaceStore {
     const key = `${this.repoKey}:${sha}`;
     if (this.diffCache.has(key)) return this.diffCache.get(key);
     const fn = this._adapterMethod('fetchCommitDiff');
-    if (this._isSourceFree() || !fn) return this._capabilityError('diff');
+    if ((!this._hasBrowserSource() && this._isSourceFree()) || !fn) return this._capabilityError('diff');
     const data = await fn({ repoId: this.repoKey, sha: String(sha || '') });
     if (data && !data.error) this.diffCache.set(key, data);
     return data || { error: 'Commit patch unavailable.' };
@@ -5315,7 +5361,7 @@ export class WorkspaceStore {
     const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}`;
     if (this.symbolCache.has(key)) return this.symbolCache.get(key);
     const fn = this._adapterMethod('fetchFileSymbols');
-    if (this._isSourceFree() || !fn) return this._capabilityError('symbols');
+    if (!this.canReadSource() || !fn) return this._capabilityError('symbols');
     const data = await fn({ repoId: this.repoKey, path: String(filePath || ''), rev: rev ? String(rev) : '' });
     if (data && !data.error) this.symbolCache.set(key, data);
     return data || { error: 'Symbols unavailable at this revision.' };
