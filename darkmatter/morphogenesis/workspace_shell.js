@@ -13,8 +13,10 @@ import {
   stripCanonicalPrefix,
 } from './workspace_substrate.js';
 import { executeAmnionDirective, followHistoricalAmnionCitation, getSuggestedDirectives, submitDecapodTodoFromAmnion } from './workspace_amnion.js';
-import { mountMesh3DView } from './workspace_mesh3d.js';
+import { mountMesh3DView, SPATIAL_MESH_REPRESENTATIONS } from './workspace_mesh3d.js';
 import { mountPlanarView } from './workspace_planar.js';
+
+const SPATIAL_REPR_SET = new Set(SPATIAL_MESH_REPRESENTATIONS);
 
 export const WORKSPACE_SHELL_CONTRACT = Object.freeze({
   contract_id: 'darkmatter.workspace.shell.v1',
@@ -918,7 +920,7 @@ export function mountWorkspace({
     let meshCtrl = null;
     let fallbackCtrl = null;
     let fallbackWrap = null;
-    let fallbackMode = 'matrix';
+    let fallbackMode = pane.representation && pane.representation !== 'mesh' ? pane.representation : 'matrix';
     let fallbackReason = null;
     let fallbackDetail = null;
     let destroyed = false;
@@ -1041,6 +1043,17 @@ export function mountWorkspace({
       update: () => (fallbackCtrl ? fallbackCtrl.update?.() : meshCtrl?.update?.()),
       updateHover: () => (fallbackCtrl ? fallbackCtrl.update?.() : meshCtrl?.updateHover?.()),
       resize: () => (fallbackCtrl ? fallbackCtrl.resize?.() : meshCtrl?.resize?.()),
+      syncFallbackRepresentation: (nextRepr) => {
+        if (!fallbackCtrl || destroyed) return;
+        const nextMode = nextRepr && nextRepr !== 'mesh' ? nextRepr : 'matrix';
+        if (nextMode === fallbackMode) return;
+        fallbackMode = nextMode;
+        const prevReason = fallbackReason;
+        const prevDetail = fallbackDetail;
+        const keepMeshForRestore = prevReason === 'webgl_context_lost';
+        tearDownFallback();
+        activateFallback(prevReason, prevDetail, keepMeshForRestore);
+      },
       snapCamera: () => meshCtrl?.snapCamera?.(),
       resetCamera: () => (fallbackCtrl ? fallbackCtrl.resetCamera?.() : meshCtrl?.resetCamera?.()),
       setCameraAngles: (...args) => meshCtrl?.setCameraAngles?.(...args),
@@ -1083,9 +1096,116 @@ export function mountWorkspace({
     };
   }
 
+  function renderPaneLensBar(lensBarEl, pane, controller) {
+    if (!lensBarEl) return;
+    const model = store.model;
+    const repr = pane?.representation || 'mesh';
+    const isFallback = Boolean(controller?.getMetrics?.()?.fallbackActive);
+    if (!model || store.scaleMode === 'galaxy' || isFallback || repr === 'mesh' || repr === 'source') {
+      lensBarEl.hidden = true;
+      lensBarEl.replaceChildren();
+      return;
+    }
+
+    const slice = store.getSlice(pane.sliceId) || store.activeSlice;
+    lensBarEl.replaceChildren();
+    lensBarEl.dataset.lens = repr;
+
+    if (repr === 'field') {
+      const grp = el('div', 'mesh-lens-group');
+      grp.setAttribute('role', 'group');
+      grp.setAttribute('aria-label', 'Scalar metric surface');
+      for (const f of SCALAR_FIELDS) {
+        const btn = el('button', `mesh-lens-btn${pane.fieldId === f.id ? ' is-active' : ''}`, f.shortLabel);
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed', String(pane.fieldId === f.id));
+        btn.addEventListener('click', () => {
+          store.setActivePane(pane.paneId);
+          store.setPaneField(pane.paneId, f.id);
+        });
+        grp.appendChild(btn);
+      }
+      lensBarEl.appendChild(grp);
+      lensBarEl.hidden = false;
+      return;
+    }
+
+    if (repr === 'matrix') {
+      const historical = pane.epochId ? store.getPaneHistoricalMatrix(pane.paneId) : null;
+      const order = historical?.status === 'observed' ? historical.order : (slice ? store.getTarjanOrder(slice.id) : null);
+      if (order) {
+        const n = order.orderedIds.length;
+        lensBarEl.appendChild(el('span', 'mesh-lens-stat accent', `${n}×${n}`));
+        lensBarEl.appendChild(el('span', 'mesh-lens-stat', `${order.cells.length} links`));
+        if (order.aboveDiagonalCount > 0) {
+          lensBarEl.appendChild(el('span', 'mesh-lens-stat danger', `${order.aboveDiagonalCount} ${order.aboveDiagonalCount === 1 ? 'cycle' : 'cycles'}`));
+        } else {
+          lensBarEl.appendChild(el('span', 'mesh-lens-stat ok', 'Acyclic'));
+        }
+        const sdpCount = order.cells.filter((c) => c.isSdp).length;
+        if (sdpCount > 0) {
+          lensBarEl.appendChild(el('span', 'mesh-lens-stat warn', `${sdpCount} fragile`));
+        }
+        lensBarEl.hidden = false;
+        return;
+      }
+      lensBarEl.hidden = true;
+      return;
+    }
+
+    if (repr === 'spacetime') {
+      const epCount = Math.max(1, Array.isArray(model.epochs) ? model.epochs.length : 0);
+      const commits = model.historyEpochs?.total_governed_commits_exact ?? model.contributions?.length ?? 0;
+      lensBarEl.appendChild(el('span', 'mesh-lens-stat accent', `${epCount} ${epCount === 1 ? 'stratum' : 'strata'}`));
+      if (commits > 0) {
+        lensBarEl.appendChild(el('span', 'mesh-lens-stat', `${commits} commits`));
+      }
+      if (pane.epochId) {
+        const epObj = (model.epochs || []).find((e) => e.epoch_id === pane.epochId);
+        lensBarEl.appendChild(el('span', 'mesh-lens-stat ok', epObj ? epObj.label.split(' ')[0] : pane.epochId));
+        const headBtn = el('button', 'mesh-lens-btn', 'Return to HEAD');
+        headBtn.type = 'button';
+        headBtn.addEventListener('click', () => {
+          store.setActivePane(pane.paneId);
+          store.setPaneEpoch(pane.paneId, null);
+        });
+        lensBarEl.appendChild(headBtn);
+      }
+      lensBarEl.hidden = false;
+      return;
+    }
+
+    if (repr === 'governance') {
+      const compSet = new Set(slice?.componentIds || []);
+      const overlayAvailable = model.overlay?.status !== 'unavailable' &&
+        (!model.sourceFree || (!pane.epochId && model.overlay?.coverage?.binding_status === 'observed'));
+      const bindings = overlayAvailable
+        ? (model.overlay?.bindings || []).filter((b) => compSet.has(stripCanonicalPrefix(b.component_id)))
+        : [];
+      let verified = 0;
+      let stale = 0;
+      let unproven = 0;
+      for (const cid of compSet) {
+        const c = model.compById.get(cid);
+        if (!c) continue;
+        if (c.fourRealityPosture === 'verified_current') verified++;
+        else if (c.fourRealityPosture === 'proven_stale') stale++;
+        else unproven++;
+      }
+      lensBarEl.appendChild(el('span', 'mesh-lens-stat accent', `${bindings.length} bindings`));
+      if (verified > 0) lensBarEl.appendChild(el('span', 'mesh-lens-stat ok', `${verified} verified`));
+      if (stale > 0) lensBarEl.appendChild(el('span', 'mesh-lens-stat warn', `${stale} stale`));
+      lensBarEl.appendChild(el('span', 'mesh-lens-stat', `${unproven} unverified`));
+      lensBarEl.hidden = false;
+      return;
+    }
+
+    lensBarEl.hidden = true;
+  }
+
   function mountControllerForPane(viewportEl, pane) {
     viewportEl.replaceChildren();
-    if (pane.representation === 'mesh') {
+    if (SPATIAL_REPR_SET.has(pane.representation)) {
       return mountMeshWithFallback(viewportEl, pane);
     }
     return mountPlanarView(viewportEl, store, pane.paneId, pane.representation);
@@ -1119,8 +1239,11 @@ export function mountWorkspace({
         paneEl.dataset.paneId = pane.paneId;
         const headerEl = el('div', 'pane-micro-header');
         const viewportEl = el('div', 'pane-viewport');
+        const lensBarEl = el('div', 'mesh-lens-bar');
+        lensBarEl.hidden = true;
         paneEl.appendChild(headerEl);
         paneEl.appendChild(viewportEl);
+        paneEl.appendChild(lensBarEl);
         paneEl.addEventListener('pointerdown', () => {
           if (store.activePaneId !== pane.paneId) {
             store.setActivePane(pane.paneId);
@@ -1132,6 +1255,7 @@ export function mountWorkspace({
           paneEl,
           headerEl,
           viewportEl,
+          lensBarEl,
           representation: null,
           controller: null,
         };
@@ -1142,9 +1266,22 @@ export function mountWorkspace({
       entry.paneEl.classList.toggle('is-active', pane.paneId === store.activePaneId);
       renderPaneMicroHeader(entry.headerEl, pane);
 
-      if (!store.model && store.scaleMode !== 'galaxy') continue;
+      if (!store.model && store.scaleMode !== 'galaxy') {
+        renderPaneLensBar(entry.lensBarEl, pane, entry.controller);
+        continue;
+      }
 
-      if (entry.representation !== pane.representation || meta.type === 'repo_loaded') {
+      const keepSpatialController = Boolean(
+        entry.controller &&
+        SPATIAL_REPR_SET.has(entry.representation) &&
+        SPATIAL_REPR_SET.has(pane.representation) &&
+        meta.type !== 'repo_loaded',
+      );
+      if (keepSpatialController) {
+        entry.representation = pane.representation;
+        entry.controller.syncFallbackRepresentation?.(pane.representation);
+        entry.controller.update?.();
+      } else if (entry.representation !== pane.representation || meta.type === 'repo_loaded') {
         try {
           entry.controller?.destroy?.();
         } catch {}
@@ -1154,6 +1291,7 @@ export function mountWorkspace({
       } else {
         entry.controller?.update?.();
       }
+      renderPaneLensBar(entry.lensBarEl, pane, entry.controller);
     }
 
     if (layoutChanged) {

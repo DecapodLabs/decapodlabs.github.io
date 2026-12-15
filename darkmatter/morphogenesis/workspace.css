@@ -304,6 +304,101 @@
   left: calc(50% - 194px);
 }
 
+/* Floating 3D spatial lens sub-pill tethered cleanly above the bottom dock */
+.mesh-lens-bar {
+  position: absolute;
+  z-index: 26;
+  bottom: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 32px);
+  padding: 4px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--shadow-glass);
+  transition: left 180ms ease;
+}
+
+.mesh-lens-bar[hidden] {
+  display: none !important;
+}
+
+.stage-grid.is-split .mesh-lens-bar {
+  bottom: 12px;
+}
+
+.stage-grid.inspector-open:not(.is-split) .mesh-lens-bar {
+  left: calc(50% - 194px);
+}
+
+.mesh-lens-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mesh-lens-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.mesh-lens-btn:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.mesh-lens-btn.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+}
+
+.mesh-lens-stat {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.mesh-lens-stat.accent {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mesh-lens-stat.ok {
+  color: var(--emerald);
+}
+
+.mesh-lens-stat.warn {
+  color: var(--amber);
+}
+
+.mesh-lens-stat.danger {
+  color: var(--crimson);
+}
+
 .brand-mark {
   display: inline-flex;
   align-items: center;

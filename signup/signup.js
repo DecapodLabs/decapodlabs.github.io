@@ -2594,6 +2594,15 @@
       return { ok: true, slugs: slugs, invalid: null };
     }
 
+    function repositoryConsentIsStale(err) {
+      return Boolean(err && err.status === 403 && err.message === "repository_verification_required" &&
+        err.recovery && err.recovery.authority_freshness === "stale");
+    }
+
+    function repositoryVerificationIsTemporary(err) {
+      return Boolean(err && (err.status === 429 || err.status >= 500 || err.message === "service_unavailable"));
+    }
+
     async function handleVerifyAndEnrollRepo() {
       if (enrollInFlight) return;
       var input = byId("repo-input");
@@ -2774,11 +2783,27 @@
           );
           return;
         }
+        if (repositoryConsentIsStale(error)) {
+          inMemoryProviderToken = null;
+          savePendingIntent();
+          if (hint) {
+            hint.textContent = "GitHub repository verification needs renewal. Authorize GitHub repository access to continue.";
+          }
+          if (extraBox) extraBox.hidden = false;
+          return;
+        }
+        if (repositoryVerificationIsTemporary(error)) {
+          if (extraBox) extraBox.hidden = true;
+          if (hint) {
+            hint.textContent = "Repository verification is temporarily unavailable. Your session is still active; try again shortly.";
+          }
+          return;
+        }
         if (code === "repository_verification_required") {
           if (hint) {
             hint.textContent = "We could not confirm administrator permission on GitHub for " + primaryParsed.slug + ".";
           }
-          if (extraBox) extraBox.hidden = false;
+          if (extraBox) extraBox.hidden = true;
           return;
         }
         if (code === "repository_identity_mismatch") {
@@ -2867,6 +2892,8 @@
           hintEl.classList.remove("is-error");
           hintEl.textContent = "Verifying GitHub admin access for " + parsed.slug + "…";
         }
+        var addAuthBtn = byId("add-alloc-authorize-github-btn");
+        if (addAuthBtn) addAuthBtn.hidden = true;
         var enrolled = await edgePost("repository-enroll", {
           request_id: addAllocRequestId,
           provider: "github",
@@ -2913,6 +2940,34 @@
       } catch (err) {
         if ((err && err.name === "AbortError") || !isActiveView(mySessionEpoch, myViewGen)) return;
         var errCode = err && err.message ? err.message : "verification_failed";
+        var addAuthBtnErr = byId("add-alloc-authorize-github-btn");
+        if (repositoryConsentIsStale(err)) {
+          inMemoryProviderToken = null;
+          savePendingIntent();
+          if (addAuthBtnErr) addAuthBtnErr.hidden = false;
+          var extraBoxAlloc = byId("repo-auth-extra");
+          if (extraBoxAlloc) extraBoxAlloc.hidden = false;
+          if (hintEl) {
+            hintEl.classList.remove("is-error");
+            hintEl.textContent = "GitHub repository verification needs renewal for " + parsed.slug + ". Authorize GitHub repository access to continue.";
+          }
+          return;
+        }
+        if (addAuthBtnErr) addAuthBtnErr.hidden = true;
+        if (repositoryVerificationIsTemporary(err)) {
+          if (hintEl) {
+            hintEl.classList.add("is-error");
+            hintEl.textContent = "Repository verification is temporarily unavailable. Your session is still active; try again shortly.";
+          }
+          return;
+        }
+        if (errCode === "repository_verification_required") {
+          if (hintEl) {
+            hintEl.classList.add("is-error");
+            hintEl.textContent = "We could not confirm administrator permission on GitHub for " + parsed.slug + ".";
+          }
+          return;
+        }
         if (hintEl) {
           hintEl.classList.add("is-error");
           hintEl.textContent = (
@@ -3633,6 +3688,8 @@
       }
       var authReposBtn = byId("authorize-github-repos-btn");
       if (authReposBtn) authReposBtn.onclick = function () { beginAuth("github", "sign_in", true).catch(function () { setStatus("Could not open GitHub authorization.", true); }); };
+      var addAllocAuthBtn = byId("add-alloc-authorize-github-btn");
+      if (addAllocAuthBtn) addAllocAuthBtn.onclick = function () { beginAuth("github", "sign_in", true).catch(function () { setStatus("Could not open GitHub authorization.", true); }); };
       var stateRetryBtn = byId("state-retry-btn");
       if (stateRetryBtn) {
         stateRetryBtn.onclick = function () {

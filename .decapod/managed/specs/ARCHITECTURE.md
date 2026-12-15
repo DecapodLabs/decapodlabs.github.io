@@ -1,5 +1,12 @@
 # Architecture
 
+## Darkmatter Pass 4 Unified 3D Spatial Mesh Mutations, Polished Orbital Beacons & Settings Audit/Close Bundle (`20261214-darkmatter-ux-pass4`)
+
+`cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `82007fa16eea78c241b74b581bd44e07c0b23d1f` (`asset_release: "20261214-darkmatter-ux-pass4"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "303d14758f21edd2dcd86305f51d799211c82240"`:
+- **Versioned Shared Frontend Continuity (`darkmatter/morphogenesis/303d14758f21edd2dcd86305f51d799211c82240/`):** Publishes the 18 revision-addressed shared files (`darkmatter-superstructure-manifest.json` plus all 17 allowlisted renderer and workspace modules) alongside the matching stable `darkmatter/morphogenesis/` paths while retaining earlier revision directories (`8b311c22...`, `ba255ec5...`, `5f34c031...`, `75bb4718...`, `6662c182...`, `61d5647d...`, `189f781a...`) so active browser tabs finish loading without skew.
+- **Unified 3D Spatial Mesh Mutations & Polished Orbital Beacons (`workspace_mesh3d.js`, `workspace_shell.js`, `workspace_substrate.js`, `workspace.css`):** Unifies `Metrics`, `Matrix`, `Spacetime`, and `Custody` with `Mesh` as live 360-degree rotatable 3D spatial mutations on the single persistent WebGL2 context (`SPATIAL_MESH_REPRESENTATIONS`, `.mesh-lens-bar` metric selector above the bottom dock, zero context teardown/black flash), and replaces the legacy crystal octahedra in All View with polished spherical precision orbital beacons encircled by calibrated reticle rings (`addOrbitalBeacon`).
+- **Settings Top-Right Close Button, Deduplicated Active Access, Audit Tab & Managed Auth Boundary Separation (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `admin/admin.{css,js}`, `signup/signup.js`):** Replaces `← Back to Darkmatter` in Settings with a consistent top-right `✕` close button (`.settings-close-btn#admin-back-to-darkmatter-btn`) with mobile heading clearance; introduces the `Audit` tab (`#tab-btn-audit` / `#tab-panel-audit`) holding historical revoked repository approvals and revoked org admins; deduplicates active assigned seats in repository Access and makes unused paid seat capacity explicit (`1 / 2 seats (1 unused)`); and carries forward upstream `#639` managed-auth vs stale GitHub consent renewal separation without touching any marketing page, `sitemap.xml`, `robots.txt`, or `llms.txt`.
+
 ## Darkmatter Pass 3 Cohesive Settings, Top-Center Preview Dock, Zero-Black-Flash UI & 500-Repo Constellation Bundle (`20261214-darkmatter-ux-pass3`)
 
 `cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `eaa714d918e7ed49ef5fab2a29c449b17c0f9f9c` (`asset_release: "20261214-darkmatter-ux-pass3"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "8b311c22dc2876d937d279cbd92cc1daef722d16"`:
@@ -289,8 +296,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `254d9297e14b0427c4c7dd1a29897464d0cea3c01406fb86a2b5313981999dbf`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (120 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `deb6dc7c677e0890f6d5f8e9da9ef3408f4ac1aab9e21948958117a01d7f5059`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (135 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

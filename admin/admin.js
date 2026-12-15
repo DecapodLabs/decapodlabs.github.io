@@ -8,7 +8,7 @@
     request_pressure: "Request traffic"
   };
 
-  var TAB_NAMES = ["darkmatter", "preferences", "overview", "repositories", "people", "billing", "usage", "settings"];
+  var TAB_NAMES = ["darkmatter", "preferences", "overview", "repositories", "people", "billing", "usage", "settings", "audit"];
   var USAGE_STALE_SECONDS = 900;
 
   var LIFECYCLE_STATES = Object.freeze([
@@ -459,6 +459,7 @@
       if (typeof token !== "string" || !token) return;
       inMemoryProviderToken = token;
       inMemoryProviderTokenHasRepoScope = Boolean(hasRepoScope);
+      governanceConsentRenewal = null;
       if (profile && profile.projectOrigin) {
         storeSet("gh_source_session", {
           version: 1,
@@ -745,6 +746,7 @@
     var billingMemberCursor = null;
     var invitationCursor = null;
     var contributorCursor = null;
+    var revokedApprovalsByProject = new Map();
     var pendingContributorApproval = null;
     var createdInvitation = null;
     var limitsSnapshot = null;
@@ -763,6 +765,7 @@
     var governanceDecisionBusy = new Set();
     var governanceDecisionAttempts = new Map();
     var governanceDiscovery = null;
+    var governanceConsentRenewal = null;
     var governanceMfaRequired = false;
     var governanceMfaBusy = false;
     var governanceMfaEnrollment = null;
@@ -2320,6 +2323,11 @@
         scheduleOnce("limits", loadResourceLimits);
         scheduleOnce("devices", loadDevices);
       }
+      if (target === "audit") {
+        scheduleOnce("members", loadMembers);
+        scheduleOnce("delegation", loadAdminDelegation);
+        scheduleOnce("audit", loadAuditSection);
+      }
       if (tasks.length > 0) {
         await Promise.all(tasks);
         if (isActiveContext(ctx)) renderOverviewSection();
@@ -2506,6 +2514,7 @@
       governanceDecisionBusy.clear();
       governanceDecisionAttempts.clear();
       governanceDiscovery = null;
+      governanceConsentRenewal = null;
       governanceMfaRequired = false;
       governanceMfaBusy = false;
       governanceMfaEnrollment = null;
@@ -2518,6 +2527,7 @@
       recoveryContact = null;
       repoApprovalsMeta = new Map();
       repoApprovalsByAccountId = new Map();
+      revokedApprovalsByProject = new Map();
       closeExpansionModal();
       resolveConfirmModal(false);
 
@@ -2550,6 +2560,7 @@
         "admin-overview-alerts", "admin-members-list",
         "admin-contributor-list", "admin-contributor-project",
         "admin-invitations-list", "admin-delegation-list", "admin-delegation-invites-list",
+        "admin-audit-revoked-approvals-list", "admin-audit-revoked-admins-list",
         "admin-template-audit-list", "admin-resource-cards", "admin-resource-alerts",
         "admin-devices-list", "admin-assign-project-select", "admin-assign-member-select",
         "admin-delegate-member-select", "admin-recovery-contact-select",
@@ -3640,9 +3651,12 @@
         if (contributorOnlyMode) {
           seatsEl.textContent = granted ? "Contributor seat active" : (isOverseerViewer ? "Overseer seat active" : "Seat pending");
         } else if (billingReady && capEntry) {
+          var unusedSeats = Math.max(0, capacity - assigned);
           seatsEl.textContent = overseerCap > 0
             ? (assigned + " / " + capacity + " contributor · " + overseerAssigned + " / " + overseerCap + " overseer")
-            : (assigned + " / " + capacity + " seats");
+            : (unusedSeats > 0
+              ? (assigned + " / " + capacity + " seats (" + unusedSeats + " unused)")
+              : (assigned + " / " + capacity + " seats"));
         } else {
           seatsEl.textContent = billingReady ? "0 / 0 seats" : "No plan";
         }
@@ -4635,6 +4649,79 @@
       }
     }
 
+    function renderAuditSection() {
+      var approvalsList = byId("admin-audit-revoked-approvals-list");
+      var approvalsStatus = byId("admin-audit-revoked-approvals-status");
+      if (approvalsList && typeof approvalsList.replaceChildren === "function") {
+        approvalsList.replaceChildren();
+        var allRevoked = [];
+        revokedApprovalsByProject.forEach(function (entries, projId) {
+          var projLabel = resolveProjectLabel(projId);
+          for (var i = 0; i < entries.length; i++) {
+            allRevoked.push({ projectLabel: projLabel, entry: entries[i] });
+          }
+        });
+        for (var r = 0; r < allRevoked.length; r++) {
+          var item = allRevoked[r];
+          var li = doc.createElement("li");
+          var span = doc.createElement("span");
+          var roleText = item.entry.seat_role === "overseer" ? "Overseer" : "Contributor";
+          span.textContent = "@" + item.entry.github_login + " · " + item.projectLabel + " · " + roleText + " · Revoked";
+          li.appendChild(span);
+          approvalsList.appendChild(li);
+        }
+        if (approvalsStatus) {
+          approvalsStatus.textContent = allRevoked.length > 0
+            ? (allRevoked.length + (allRevoked.length === 1 ? " revoked access entry across your repositories." : " revoked access entries across your repositories."))
+            : "No revoked repository access recorded.";
+        }
+      }
+
+      var adminsList = byId("admin-audit-revoked-admins-list");
+      var adminsStatus = byId("admin-audit-revoked-admins-status");
+      if (adminsList && typeof adminsList.replaceChildren === "function") {
+        adminsList.replaceChildren();
+        var revokedAdmins = orgAdminsCache.filter(function (a) { return Boolean(a && a.revoked_at); });
+        for (var j = 0; j < revokedAdmins.length; j++) {
+          var adm = revokedAdmins[j];
+          var matchedMember = orgMembersCache.find(function (m) { return m.account_id === adm.account_id; });
+          var who = (currentUser && adm.account_id === currentUser.id)
+            ? (extractGitHubHandle(currentUser) + " (You)")
+            : (matchedMember ? memberDisplayName(matchedMember) : "Administrator");
+          var aLi = doc.createElement("li");
+          var aSpan = doc.createElement("span");
+          aSpan.textContent = who + " · " + (adm.role || "admin") + " · Revoked";
+          aLi.appendChild(aSpan);
+          adminsList.appendChild(aLi);
+        }
+        if (adminsStatus) {
+          adminsStatus.textContent = revokedAdmins.length > 0
+            ? (revokedAdmins.length + (revokedAdmins.length === 1 ? " revoked administrator record." : " revoked administrator records."))
+            : "No revoked administrators recorded.";
+        }
+      }
+    }
+
+    async function loadAuditSection(ctx) {
+      if (!isActiveContext(ctx) || contributorOnlyMode) return;
+      var targets = orgProjects.slice(0, 24);
+      await Promise.all(targets.map(async function (proj) {
+        try {
+          var body = await edgePost("contributor-approvals", {
+            operation: "list",
+            organization_id: ctx.orgId,
+            project_id: proj.project_id
+          }, orgReqOpts(ctx));
+          if (!isActiveContext(ctx) || !body || !Array.isArray(body.approvals)) return;
+          var revoked = body.approvals.filter(function (entry) {
+            return entry && entry.status === "revoked" && typeof entry.github_login === "string";
+          });
+          revokedApprovalsByProject.set(proj.project_id, revoked);
+        } catch (_) {}
+      }));
+      if (isActiveContext(ctx)) renderAuditSection();
+    }
+
     async function loadContributorApprovals(ctx, after) {
       var select = byId("admin-contributor-project");
       var list = byId("admin-contributor-list");
@@ -4656,15 +4743,39 @@
         if (body.project_id !== projectId || !Array.isArray(body.approvals)) throw new Error("invalid_response");
         var labels = { pending: "Reserved · waiting for GitHub sign-in", assigned: "Assigned", revoked: "Revoked", capacity_blocked: "Capacity unavailable" };
         var learnedNewLogins = false;
+        var capMatch = lastCapacities.find(function (c) { return c.project_id === projectId; });
+        var assignedRoster = capMatch && Array.isArray(capMatch.assignments) ? capMatch.assignments : [];
+        var assignedAccountIds = new Set();
+        var assignedHandles = new Set();
+        for (var rI = 0; rI < assignedRoster.length; rI++) {
+          var ar = assignedRoster[rI];
+          if (ar && ar.account_id) {
+            assignedAccountIds.add(ar.account_id);
+            var resolvedLbl = resolveAccountDisplayLabel(ar.account_id);
+            if (typeof resolvedLbl === "string" && resolvedLbl.startsWith("@")) {
+              assignedHandles.add(resolvedLbl.slice(1).toLowerCase());
+            }
+          }
+        }
+        var revokedRows = after ? (revokedApprovalsByProject.get(projectId) || []).slice() : [];
         body.approvals.forEach(function (entry) {
           if (!flow.UUID_PATTERN.test(entry.approval_id || "") || typeof entry.github_login !== "string" ||
               !Object.prototype.hasOwnProperty.call(labels, entry.status)) return;
-          if (entry.account_id && entry.github_login.trim()) {
-            var cleanLogin = entry.github_login.trim().replace(/^@/, "");
+          var cleanLogin = entry.github_login.trim().replace(/^@/, "");
+          if (entry.account_id && cleanLogin) {
             if (repoApprovalsByAccountId.get(entry.account_id) !== cleanLogin) {
               repoApprovalsByAccountId.set(entry.account_id, cleanLogin);
               learnedNewLogins = true;
             }
+          }
+          if (entry.status === "revoked") {
+            revokedRows.push(entry);
+            return;
+          }
+          if (entry.status === "assigned" &&
+              ((entry.account_id && assignedAccountIds.has(entry.account_id)) ||
+               (cleanLogin && assignedHandles.has(cleanLogin.toLowerCase())))) {
+            return;
           }
           var row = doc.createElement("li");
           var label = doc.createElement("span");
@@ -4672,62 +4783,62 @@
             ? ("@" + entry.github_login + " · Overseer · " + labels[entry.status])
             : ("@" + entry.github_login + " · " + labels[entry.status]);
           row.appendChild(label);
-          if (entry.status !== "revoked") {
-            if (entry.seat_role === "overseer" && (entry.status === "pending" || billingStateSnapshot?.monthly_seat_upgrade_available || billingStateSnapshot?.operator_seat_conversion_available)) {
-              var upgApprovalBtn = doc.createElement("button");
-              upgApprovalBtn.type = "button";
-              upgApprovalBtn.className = "ds-btn ds-btn-primary ds-btn-sm";
-              upgApprovalBtn.textContent = entry.status === "pending" ? "Reserve Contributor seat" : "Upgrade to Contributor";
-              upgApprovalBtn.setAttribute("data-upgrade-approval-id", entry.approval_id);
-              upgApprovalBtn.onclick = withOrgLock(async function (activeCtx) {
-                if (select.value !== projectId) return;
-                if (entry.status === "assigned" && entry.account_id) {
-                  return upgradeOverseerSeat(activeCtx, projectId, entry.account_id, "@" + entry.github_login);
-                }
-                var confirmed = await requestConfirm(
-                  "Reserve a Contributor seat",
-                  "Use an open Contributor seat for @" + entry.github_login + " on " + resolveProjectLabel(projectId) + "? This enables collaboration and agent execution after sign-in. No new purchase.",
-                  "Use open seat"
-                );
-                if (!confirmed || !isActiveContext(activeCtx) || select.value !== projectId) return;
-                var upgRes = await edgePost("contributor-approvals", {
-                  operation: "reserve_contributor",
-                  organization_id: activeCtx.orgId,
-                  project_id: projectId,
-                  approval_id: entry.approval_id
-                }, orgReqOpts(activeCtx));
-                if (!isActiveContext(activeCtx) || select.value !== projectId) return;
-                var status = byId("admin-contributor-status");
-                if (upgRes && upgRes.status === "capacity_blocked") {
-                  if (status) status.textContent = "No open Contributor seat available. Add a Contributor seat to complete the upgrade.";
-                } else {
-                  if (status) status.textContent = "Upgraded @" + entry.github_login + " to Contributor.";
-                  await Promise.all([loadBillingSection(activeCtx), loadContributorApprovals(activeCtx)]);
-                }
-              });
-              row.appendChild(upgApprovalBtn);
-            }
-            var revoke = doc.createElement("button");
-            revoke.type = "button";
-            revoke.className = "ds-btn ds-btn-danger ds-btn-sm";
-            revoke.textContent = "Revoke";
-            revoke.onclick = withOrgLock(async function (activeCtx) {
+          if (entry.seat_role === "overseer" && (entry.status === "pending" || billingStateSnapshot?.monthly_seat_upgrade_available || billingStateSnapshot?.operator_seat_conversion_available)) {
+            var upgApprovalBtn = doc.createElement("button");
+            upgApprovalBtn.type = "button";
+            upgApprovalBtn.className = "ds-btn ds-btn-primary ds-btn-sm";
+            upgApprovalBtn.textContent = entry.status === "pending" ? "Reserve Contributor seat" : "Upgrade to Contributor";
+            upgApprovalBtn.setAttribute("data-upgrade-approval-id", entry.approval_id);
+            upgApprovalBtn.onclick = withOrgLock(async function (activeCtx) {
               if (select.value !== projectId) return;
-              var confirmed = await requestConfirm("Revoke repository access",
-                "Remove access for @" + entry.github_login + " on " + resolveProjectLabel(projectId) + "?");
+              if (entry.status === "assigned" && entry.account_id) {
+                return upgradeOverseerSeat(activeCtx, projectId, entry.account_id, "@" + entry.github_login);
+              }
+              var confirmed = await requestConfirm(
+                "Reserve a Contributor seat",
+                "Use an open Contributor seat for @" + entry.github_login + " on " + resolveProjectLabel(projectId) + "? This enables collaboration and agent execution after sign-in. No new purchase.",
+                "Use open seat"
+              );
               if (!confirmed || !isActiveContext(activeCtx) || select.value !== projectId) return;
-              await edgePost("contributor-approvals", {
-                operation: "revoke", organization_id: activeCtx.orgId, project_id: projectId, approval_id: entry.approval_id
+              var upgRes = await edgePost("contributor-approvals", {
+                operation: "reserve_contributor",
+                organization_id: activeCtx.orgId,
+                project_id: projectId,
+                approval_id: entry.approval_id
               }, orgReqOpts(activeCtx));
               if (!isActiveContext(activeCtx) || select.value !== projectId) return;
               var status = byId("admin-contributor-status");
-              if (status) status.textContent = "Repository approval revoked.";
-              await Promise.all([loadBillingSection(activeCtx), loadContributorApprovals(activeCtx)]);
+              if (upgRes && upgRes.status === "capacity_blocked") {
+                if (status) status.textContent = "No open Contributor seat available. Add a Contributor seat to complete the upgrade.";
+              } else {
+                if (status) status.textContent = "Upgraded @" + entry.github_login + " to Contributor.";
+                await Promise.all([loadBillingSection(activeCtx), loadContributorApprovals(activeCtx)]);
+              }
             });
-            row.appendChild(revoke);
+            row.appendChild(upgApprovalBtn);
           }
+          var revoke = doc.createElement("button");
+          revoke.type = "button";
+          revoke.className = "ds-btn ds-btn-danger ds-btn-sm";
+          revoke.textContent = "Revoke";
+          revoke.onclick = withOrgLock(async function (activeCtx) {
+            if (select.value !== projectId) return;
+            var confirmed = await requestConfirm("Revoke repository access",
+              "Remove access for @" + entry.github_login + " on " + resolveProjectLabel(projectId) + "?");
+            if (!confirmed || !isActiveContext(activeCtx) || select.value !== projectId) return;
+            await edgePost("contributor-approvals", {
+              operation: "revoke", organization_id: activeCtx.orgId, project_id: projectId, approval_id: entry.approval_id
+            }, orgReqOpts(activeCtx));
+            if (!isActiveContext(activeCtx) || select.value !== projectId) return;
+            var status = byId("admin-contributor-status");
+            if (status) status.textContent = "Repository approval revoked.";
+            await Promise.all([loadBillingSection(activeCtx), loadContributorApprovals(activeCtx)]);
+          });
+          row.appendChild(revoke);
           list.appendChild(row);
         });
+        revokedApprovalsByProject.set(projectId, revokedRows);
+        renderAuditSection();
         if (learnedNewLogins) {
           renderRepositoriesSection();
         }
@@ -4739,7 +4850,9 @@
         var ovReservedNum = Number(body.overseer_reserved || 0);
         if (capacity) {
           if (capNum > 0 || ovCapNum > 0) {
-            var capText = assignedNum + " assigned · " + reservedNum + " reserved · " + Math.max(0, capNum - assignedNum - reservedNum) + " available";
+            var openNum = Math.max(0, capNum - assignedNum - reservedNum);
+            var capText = assignedNum + " assigned · " + reservedNum + " reserved · " + openNum + " available" +
+              (capNum > 0 ? (" (of " + capNum + " paid)") : "");
             if (ovCapNum > 0) {
               capText += " | Overseer: " + ovAssignedNum + " assigned · " + ovReservedNum + " reserved · " + Math.max(0, ovCapNum - ovAssignedNum - ovReservedNum) + " available";
             }
@@ -4862,15 +4975,16 @@
         }
         for (var i = 0; i < admins.length; i++) {
           (function (a) {
+            if (a.revoked_at) return;
             var li = doc.createElement("li");
             var span = doc.createElement("span");
             var matchedMember = orgMembersCache.find(function (m) { return m.account_id === a.account_id; });
             var who = (currentUser && a.account_id === currentUser.id)
               ? (extractGitHubHandle(currentUser) + " (You)")
               : (matchedMember ? memberDisplayName(matchedMember) : "Administrator");
-            span.textContent = who + " · " + (a.role || "admin") + (a.revoked_at ? " (Revoked)" : "");
+            span.textContent = who + " · " + (a.role || "admin");
             li.appendChild(span);
-            if (!a.revoked_at && a.role !== "owner") {
+            if (a.role !== "owner") {
               var revBtn = doc.createElement("button");
               revBtn.type = "button";
               revBtn.textContent = "Revoke admin";
@@ -4901,6 +5015,7 @@
             listEl.appendChild(li);
           })(admins[i]);
         }
+        renderAuditSection();
         var pendingInvites = Array.isArray(res.pending_invitations) ? res.pending_invitations : [];
         if (invitesEl) {
           for (var j = 0; j < pendingInvites.length; j++) {
@@ -5678,7 +5793,7 @@
       if (!panel) return;
       var receipts = Array.from(governanceDecisionReceipts.values());
       if (pendingGovernanceRequests.length === 0 && receipts.length === 0 && !governanceDiscovery &&
-          !governanceMfaRequired && !governanceListIncomplete) {
+          !governanceConsentRenewal && !governanceMfaRequired && !governanceListIncomplete) {
         panel.hidden = true;
         if (typeof panel.replaceChildren === "function") panel.replaceChildren();
         return;
@@ -5777,6 +5892,33 @@
         verifyButton.disabled = governanceDiscovery.busy;
         verifyButton.onclick = function () { prepareGovernanceDiscovery().catch(function () {}); };
         panel.appendChild(verifyButton);
+      }
+
+      if (!governanceMfaRequired && governanceConsentRenewal) {
+        var renewBox = doc.createElement("div");
+        renewBox.className = "admin-gov-consent-renewal";
+        renewBox.setAttribute("data-governance-consent-renewal", "true");
+        var renewCopy = doc.createElement("p");
+        renewCopy.className = "ds-hint";
+        renewCopy.setAttribute("role", "status");
+        renewCopy.textContent = "GitHub repository verification needs renewal. Authorize GitHub repository access to continue.";
+        renewBox.appendChild(renewCopy);
+        var renewBtn = doc.createElement("button");
+        renewBtn.type = "button";
+        renewBtn.id = "admin-gov-authorize-github-btn";
+        renewBtn.className = "ds-btn ds-btn-primary";
+        renewBtn.setAttribute("data-gov-action", "renew-github-consent");
+        renewBtn.textContent = "Authorize GitHub repository access";
+        renewBtn.onclick = function () {
+          var prepTarget = governanceConsentRenewal && governanceConsentRenewal.preparation
+            ? governanceConsentRenewal.preparation
+            : governanceDiscovery;
+          beginAuth("github", "sign_in", true, prepTarget || undefined).catch(function () {
+            setStatus("Could not open GitHub authorization.", true);
+          });
+        };
+        renewBox.appendChild(renewBtn);
+        panel.appendChild(renewBox);
       }
 
       var list = doc.createElement("div");
@@ -6183,16 +6325,29 @@
       renderGovernanceDecisionsPanel();
       try {
         await reconcileGovernanceDiscovery(preparation, { sessionEpoch: epoch });
+        governanceConsentRenewal = null;
         if (epoch === sessionEpoch && generation === renderGeneration) {
           await loadPendingGovernanceDecisions({ sessionEpoch: epoch, generation: generation });
         }
       } catch (err) {
         if (epoch !== sessionEpoch || generation !== renderGeneration) return;
-        if (err && err.message === "github_reconciliation_required") {
+        if (repositoryConsentIsStale(err)) {
+          clearProviderToken();
+          governanceConsentRenewal = {
+            requestId: preparation.requestId,
+            projectId: preparation.projectId,
+            preparation: preparation
+          };
+          setStatus("Authorize GitHub repository access to continue.", false);
+        } else if (err && err.message === "github_reconciliation_required") {
           await beginAuth("github", "sign_in", true, preparation);
         } else if (err && err.message === "mfa_step_up_required") {
           governanceMfaRequired = true;
+        } else if (err && (err.status === 429 || err.status >= 500 || err.message === "service_unavailable")) {
+          governanceConsentRenewal = null;
+          setStatus("Repository verification is temporarily unavailable. Try again shortly.", true);
         } else {
+          governanceConsentRenewal = null;
           setStatus("Repository authority could not be verified for this request.", true);
         }
       } finally {
@@ -6257,6 +6412,10 @@
               sendError.message !== "outcome_unknown") {
             throw sendError;
           }
+          if (sendError && (sendError.status === 429 || sendError.status >= 500) &&
+              sendError.recovery && sendError.recovery.dispatch_phase === "pre_dispatch") {
+            throw sendError;
+          }
         }
         if (mySessionEpoch !== sessionEpoch) return null;
         if (!matchesGovernanceReceipt(res, attempt, outcome)) {
@@ -6274,6 +6433,7 @@
         if (!matchesGovernanceReceipt(res, attempt, outcome)) {
           throw new Error("governance_decision_unconfirmed");
         }
+        governanceConsentRenewal = null;
         governanceDecisionAttempts.delete(item.request_id);
         if (pendingGovernanceDeepLink && pendingGovernanceDeepLink.requestId === item.request_id) {
           pendingGovernanceDeepLink = null;
@@ -6302,6 +6462,39 @@
         }
         if (errCode === "mfa_step_up_required") {
           governanceMfaRequired = true;
+          return null;
+        }
+        if (repositoryConsentIsStale(err)) {
+          clearProviderToken();
+          governanceConsentRenewal = {
+            requestId: item.request_id,
+            projectId: item.project_id,
+            preparation: null
+          };
+          pendingGovernanceDeepLink = { requestId: item.request_id, projectId: item.project_id };
+          storeSet("pending_governance_request", {
+            requestId: item.request_id,
+            projectId: item.project_id,
+            savedAt: nowSec()
+          });
+          var staleMsg = "Authorize GitHub repository access to continue.";
+          if (cardStatusEl) cardStatusEl.textContent = staleMsg;
+          setStatus(staleMsg, false);
+          return null;
+        }
+        if (err && (err.status === 429 || err.status >= 500 || errCode === "service_unavailable") &&
+            err.recovery && err.recovery.dispatch_phase === "pre_dispatch") {
+          governanceConsentRenewal = null;
+          var tempMsg = "Repository verification is temporarily unavailable. Try again shortly.";
+          if (cardStatusEl) cardStatusEl.textContent = tempMsg;
+          setStatus(tempMsg, true);
+          return null;
+        }
+        if (errCode === "repository_verification_required") {
+          governanceConsentRenewal = null;
+          var denyMsg = repositoryVerificationMessage(err);
+          if (cardStatusEl) cardStatusEl.textContent = denyMsg;
+          setStatus(denyMsg, true);
           return null;
         }
         if (errCode === "github_reconciliation_required") {
@@ -8582,9 +8775,22 @@
             flow.UUID_PATTERN.test(preparation.operationId || "")) {
           try {
             await reconcileGovernanceDiscovery(preparation, reqOpts);
+            governanceConsentRenewal = null;
           } catch (err) {
-            var needsStepUp = Boolean(err && err.message === "mfa_step_up_required");
-            if (!needsStepUp) setStatus("Repository authority could not be verified for this request.", true);
+            if (repositoryConsentIsStale(err)) {
+              clearProviderToken();
+              governanceConsentRenewal = {
+                requestId: preparation.requestId,
+                projectId: preparation.projectId,
+                preparation: preparation
+              };
+              setStatus("Authorize GitHub repository access to continue.", false);
+            } else if (err && (err.status === 429 || err.status >= 500 || err.message === "service_unavailable")) {
+              setStatus("Repository verification is temporarily unavailable. Try again shortly.", true);
+            } else {
+              var needsStepUp = Boolean(err && err.message === "mfa_step_up_required");
+              if (!needsStepUp) setStatus("Repository authority could not be verified for this request.", true);
+            }
           }
           if (mySessionEpoch !== sessionEpoch) return;
         }

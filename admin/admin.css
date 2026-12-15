@@ -2191,6 +2191,7 @@
 
 /* Consolidated Full-Height Settings Shell */
 .settings-shell {
+  position: relative;
   display: grid;
   grid-template-columns: 224px minmax(0, 1fr);
   gap: var(--ds-space-6, 24px);
@@ -2207,27 +2208,40 @@
   min-width: 0;
 }
 
-.settings-back-btn {
+.settings-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 6;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  width: fit-content;
-  height: 30px;
-  padding: 0 12px;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border-radius: 999px;
   border: 1px solid var(--ds-border);
   background: var(--ds-surface);
   color: var(--ds-fg-muted);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
-.settings-back-btn:hover {
+.settings-close-btn:hover {
   color: var(--ds-fg);
   background: var(--ds-bg-hover);
   border-color: var(--ds-border-strong);
+}
+
+.settings-close-btn:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+.dm-settings-drawer-panel .settings-content {
+  padding-top: 32px;
 }
 
 .settings-org-title {
@@ -2334,6 +2348,12 @@
   }
   .settings-sidebar {
     position: static;
+  }
+  .settings-org-title {
+    padding-right: 44px;
+  }
+  .dm-settings-drawer-panel .settings-content {
+    padding-top: 0;
   }
   .admin-darkmatter-stage {
     height: calc(100vh - 48px);
@@ -3558,6 +3578,7 @@ body.dm-unified-app[data-theme="light"] .dm-glass-drawer {
 }
 
 .dm-settings-drawer-panel {
+  position: relative;
   width: min(1040px, 96vw);
   height: 100vh;
   overflow-y: auto;
