@@ -5752,6 +5752,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     if (workspaceHandle && (patch.constellation || patch.ecosystem) && typeof workspaceHandle.updateConstellation === 'function') {
       workspaceHandle.updateConstellation(patch.constellation || patch.ecosystem);
     }
+    if (workspaceHandle && patch.viewBeacon && typeof workspaceHandle.triggerViewUpdateBeacon === 'function') {
+      workspaceHandle.triggerViewUpdateBeacon(patch.viewBeacon.viewKey, patch.viewBeacon.summary, patch.viewBeacon);
+    }
     if (patch.health !== undefined) app.health = patch.health;
     if (Array.isArray(patch.repositories)) {
       app.repositories = patch.repositories;

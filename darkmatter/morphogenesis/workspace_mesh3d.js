@@ -1370,7 +1370,7 @@ export function createDiscreteBCIComparisonGate({ enabled = false, minConfidence
   };
 }
 
-function createSceneGeometryBuilder() {
+function createSceneGeometryBuilder(isLight = false) {
   const solid = new DynamicFloatList(16384);       // 13 floats/vert: pos3, norm3, col3, meta4
   const shell = new DynamicFloatList(16384);       // 13 floats/vert: pos3, norm3, col3, params4
   const ribbon = new DynamicFloatList(16384);      // 17 floats/vert: pos3, tan3, col3, uvSideW4, style4
@@ -1651,10 +1651,21 @@ function createSceneGeometryBuilder() {
 
   function addComponentForm(form, pos, radius, height, color, meta, pickId, wireAlpha = null) {
     const [x, y, z] = pos;
-    const crown = wireAlpha === null ? mixRgb(color, [0.94, 0.98, 1.0], 0.34) : color;
-    const plinth = wireAlpha === null ? mixRgb(color, [0.05, 0.08, 0.14], 0.56) : color;
-    const body = wireAlpha === null ? mixRgb(color, [0.14, 0.22, 0.34], 0.16) : color;
+    const crown = wireAlpha === null
+      ? (isLight ? mixRgb(color, [0.98, 0.99, 1.0], 0.24) : mixRgb(color, [0.94, 0.98, 1.0], 0.34))
+      : color;
+    const plinth = wireAlpha === null
+      ? (isLight ? mixRgb(color, [0.76, 0.79, 0.84], 0.48) : mixRgb(color, [0.05, 0.08, 0.14], 0.56))
+      : color;
+    const body = wireAlpha === null
+      ? (isLight ? mixRgb(color, [0.90, 0.91, 0.93], 0.12) : mixRgb(color, [0.14, 0.22, 0.34], 0.16))
+      : color;
     const collarMeta = [Math.min(0.68, (meta[0] || 0) + 0.28), Math.min(1.0, (meta[1] || 0) + 0.25), meta[2] ?? 1.0, meta[3] ?? 0];
+    // Grounded contact ambient-occlusion shadow wafer beneath solid monolith plinth
+    if (wireAlpha === null) {
+      const aoCol = isLight ? [0.68, 0.69, 0.72] : [0.015, 0.025, 0.055];
+      addStorageTier([x, y - 0.012, z], radius * 1.12, 0.016, aoCol, [0.0, 0.08, 0.85, 0.0], 0);
+    }
     const p = (dx, dy, dz) => [x + radius * dx, y + height * dy, z + radius * dz];
     const block = (dx, dy, dz, w, h, d, tint = body, m = meta) => {
       addBox(p(dx, dy, dz), [radius * w, height * h, radius * d], tint, m, pickId, wireAlpha);
@@ -2464,6 +2475,147 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   let pickW = 1;
   let pickH = 1;
   let pickDirty = true;
+  let cameraSettling = false;
+  const pickPixelBuf = new Uint8Array(36);
+  const hudOffsetCache = new Map();
+  let lastHoverRebuildKey = '';
+  const activeTouchPointers = new Map();
+  let lastPinchDist = 0;
+  let lastPinchMidX = 0;
+  let lastPinchMidY = 0;
+  let hudHitBoxes = [];
+  let hoveredHudTag = null;
+
+  const HUD_TAG_HELP = {
+    Cycle: {
+      title: 'Dependency Cycle',
+      body: 'Mutual circular import loop between modules; changes ripple in both directions.',
+    },
+    Tracked: {
+      title: 'Tracked by Decapod',
+      body: 'Linked to living specs, Decapod todos, or recorded verification checkpoints.',
+    },
+    Sim: {
+      title: 'Simulated Impact',
+      body: 'Affected by the active read-only counterfactual dependency removal experiment.',
+    },
+    Active: {
+      title: 'Active Revision',
+      body: 'The commit stratum currently pinned for inspection on the stage.',
+    },
+    Live: {
+      title: 'Live Activity',
+      body: 'Recent commit or active agent update detected in this workspace.',
+    },
+    Open: {
+      title: 'Current Workspace',
+      body: 'The repository currently loaded in your active view.',
+    },
+  };
+
+  function describeHudTag(tagText) {
+    const t = String(tagText || '').trim();
+    if (HUD_TAG_HELP[t]) return HUD_TAG_HELP[t];
+    if (/live/i.test(t)) return HUD_TAG_HELP.Live;
+    return { title: t, body: 'Architectural status indicator for this item.' };
+  }
+
+  function hitTestHud(x, y) {
+    for (let i = hudHitBoxes.length - 1; i >= 0; i--) {
+      const box = hudHitBoxes[i];
+      if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) {
+        let hitTag = null;
+        for (const tg of box.tags || []) {
+          if (x >= tg.x - 2 && x <= tg.x + tg.w + 2 && y >= tg.y - 2 && y <= tg.y + tg.h + 2) {
+            hitTag = tg;
+            break;
+          }
+        }
+        return { box, tag: hitTag };
+      }
+    }
+    return null;
+  }
+
+  function drawHudTagTooltip(palette) {
+    if (!hoveredHudTag || !pointerInside) return;
+    const { tag } = hoveredHudTag;
+    const info = describeHudTag(tag.text);
+    const padX = 12;
+    const padY = 9;
+    const maxW = Math.min(286, cssW - 24);
+    const titleFont = '600 11px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+    const bodyFont = '400 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+
+    // Word-wrap explanation cleanly into 2-3 lines
+    hudCtx.font = bodyFont;
+    const words = info.body.split(/\s+/);
+    const bodyLines = [];
+    let cur = '';
+    const innerMax = maxW - padX * 2;
+    for (const w of words) {
+      const next = cur ? `${cur} ${w}` : w;
+      if (hudCtx.measureText(next).width > innerMax && cur) {
+        bodyLines.push(cur);
+        cur = w;
+      } else {
+        cur = next;
+      }
+    }
+    if (cur) bodyLines.push(cur);
+
+    hudCtx.font = titleFont;
+    const titleW = hudCtx.measureText(info.title).width + 14;
+    hudCtx.font = bodyFont;
+    const maxLineW = bodyLines.reduce((acc, ln) => Math.max(acc, hudCtx.measureText(ln).width), 0);
+    const cardW = clamp(Math.max(titleW, maxLineW) + padX * 2, 168, maxW);
+    const cardH = padY * 2 + 16 + bodyLines.length * 14.5;
+
+    const anchorCx = tag.x + tag.w * 0.5;
+    const tx = clamp(anchorCx - cardW * 0.5, 10, cssW - cardW - 10);
+    const preferAbove = tag.y - cardH - 10 >= 58;
+    const ty = preferAbove ? (tag.y - cardH - 10) : clamp(tag.y + tag.h + 10, 58, cssH - cardH - 12);
+
+    hudCtx.save();
+    hudCtx.shadowColor = currentTheme === 'light' ? 'rgba(20, 27, 41, 0.16)' : 'rgba(0, 0, 0, 0.55)';
+    hudCtx.shadowBlur = 22;
+    hudCtx.shadowOffsetY = 8;
+    drawRoundedRect(hudCtx, tx, ty, cardW, cardH, 9);
+    hudCtx.fillStyle = currentTheme === 'light' ? 'rgba(252, 250, 245, 0.97)' : 'rgba(11, 18, 32, 0.96)';
+    hudCtx.fill();
+    hudCtx.shadowBlur = 0;
+    hudCtx.shadowOffsetY = 0;
+    hudCtx.strokeStyle = tag.color || palette.hudPillBorderActive;
+    hudCtx.lineWidth = 1.05;
+    hudCtx.stroke();
+
+    // Specular 1px top rim
+    hudCtx.beginPath();
+    hudCtx.moveTo(tx + 9, ty + 0.9);
+    hudCtx.lineTo(tx + cardW - 9, ty + 0.9);
+    hudCtx.strokeStyle = currentTheme === 'light' ? 'rgba(255,255,255,0.88)' : 'rgba(220,242,255,0.24)';
+    hudCtx.lineWidth = 0.9;
+    hudCtx.stroke();
+
+    // Pip + Title
+    hudCtx.beginPath();
+    hudCtx.arc(tx + padX + 3.5, ty + padY + 6, 3.2, 0, Math.PI * 2);
+    hudCtx.fillStyle = tag.color || palette.hudCyan;
+    hudCtx.fill();
+
+    hudCtx.font = titleFont;
+    hudCtx.fillStyle = palette.hudTextPrimary;
+    hudCtx.textAlign = 'left';
+    hudCtx.textBaseline = 'middle';
+    hudCtx.fillText(info.title, tx + padX + 12, ty + padY + 6);
+
+    hudCtx.font = bodyFont;
+    hudCtx.fillStyle = palette.hudTextSecondary;
+    for (let li = 0; li < bodyLines.length; li++) {
+      hudCtx.fillText(bodyLines[li], tx + padX, ty + padY + 23 + li * 14.5);
+    }
+    hudCtx.restore();
+  }
 
   function initWebGL() {
     if (!gl) {
@@ -2784,8 +2936,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   function computeIdealCamera(bounds, isMacro) {
     const rad = Math.max(2.6, bounds?.radius || 6);
     const center = bounds?.center || [0, 0, 0];
-    const aspect = Math.max(0.5, cssW / Math.max(1, cssH));
-    const aspectBoost = aspect < 1.0 ? 1.0 / Math.max(0.65, aspect) : 1.0;
+    const aspect = Math.max(0.42, cssW / Math.max(1, cssH));
+    const aspectBoost = aspect < 1.0 ? 1.0 / Math.max(0.44, aspect) : 1.0;
     const isGalaxy = currentMode === 'galaxy_constellation';
     const isMetrics = currentMode === 'metrics_plane';
     const isMatrix = currentMode === 'matrix_plane';
@@ -2846,21 +2998,22 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   }
 
   function focusComponent(record) {
-    if (cameraFocusOrigin) return false;
     const scope = focusScope();
     const anchor = componentFocusAnchor(record, scope);
     if (!anchor) return false;
-    cameraFocusOrigin = {
-      scope: scope.key,
-      pose: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, target: [...cam.target] },
-    };
+    if (!cameraFocusOrigin) {
+      cameraFocusOrigin = {
+        scope: scope.key,
+        pose: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, target: [...cam.target] },
+      };
+    }
     cam.tYaw = cam.yaw;
     cam.tPitch = cam.pitch;
     cam.vYaw = 0;
     cam.vPitch = 0;
     cam.vDist = 0;
     cam.vTarget = [0, 0, 0];
-    cam.tDist = Math.min(cam.dist, clamp(cam.dist * 0.50, 2.6, 12.0));
+    cam.tDist = Math.min(cam.dist, clamp(cam.dist * 0.52, 2.6, 11.5));
     cam.tTarget = [...anchor];
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) snapCamera();
     return true;
@@ -3001,8 +3154,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       activeHypo;
 
     const hasFocus = matchesCurrentSlice;
-    // Transient hover gently boosts the target without dissolving surrounding gems; explicit selection softly recedes context
-    const backgroundDimFloor = !hasFocus ? 1.0 : (isSelMode ? 0.66 : 0.86);
+    // Transient hover gently spotlights target + 1-hop; explicit selection gives crisp spotlight contrast
+    const backgroundDimFloor = !hasFocus ? 1.0 : (isSelMode ? 0.38 : 0.78);
 
     return {
       hasFocus,
@@ -3769,7 +3922,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
 
       const tags = [];
-      if (comp.inScc) tags.push({ text: 'SCC', color: palette.hudScc });
+      if (comp.inScc) tags.push({ text: 'Cycle', color: palette.hudScc });
       if (m.isNull) tags.push({ text: 'N/A', color: palette.hudTextMuted });
       labelAnchors.push({
         kind: 'component',
@@ -3982,13 +4135,28 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           pickId: rowPickId,
           worldPos: [x0 - 0.56, planeY + 0.22, z0 + (i + 0.5) * cell],
           title: cid,
-          subtitle: isHot ? `Row ${i + 1} · Ca ${comp?.ca ?? 0} / Ce ${comp?.ce ?? 0}` : '',
+          subtitle: isHot ? `Row ${i + 1} · in ${comp?.ca ?? 0} · out ${comp?.ce ?? 0}` : '',
           dotColor: rgbToCss(axisCol),
-          tags: comp?.inScc ? [{ text: 'SCC', color: palette.hudScc }] : [],
+          tags: comp?.inScc ? [{ text: 'Cycle', color: palette.hudScc }] : [],
           priority: (isHot ? 900 : 180) - i,
           isActive: isHot,
           isMuted: Boolean(hi.hasFocus && !isHot && !hi.neighborCompIds.has(cid)),
         });
+        // Project compact provider column marker along top Z edge so users can read both axes
+        if (n <= 12 || isHot) {
+          labelAnchors.push({
+            kind: 'matrix_col',
+            pickId: rowPickId,
+            worldPos: [x0 + (i + 0.5) * cell, planeY + 0.22, z0 - 0.56],
+            title: cid.length > 16 ? `${cid.slice(0, 14)}…` : cid,
+            subtitle: '',
+            dotColor: rgbToCss(axisCol),
+            tags: [],
+            priority: (isHot ? 640 : 110) - i,
+            isActive: isHot,
+            isMuted: Boolean(hi.hasFocus && !isHot && !hi.neighborCompIds.has(cid)),
+          });
+        }
       }
     }
 
@@ -4069,7 +4237,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addBox(
         [cxCell, planeY + 0.015, czCell],
         [prismHalf * 1.08, 0.07, prismHalf * 1.08],
-        mixRgb(cellCol, [0.06, 0.10, 0.18], 0.55),
+        mixRgb(cellCol, isLight ? [0.72, 0.75, 0.80] : [0.06, 0.10, 0.18], 0.52),
         [0.12, 0.55, 1.0, 0.0],
         cellPickId,
       );
@@ -4332,7 +4500,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           countText: `${ep.commit_count || 0}c`,
           subtitle: ep.date_end ? ep.date_end.slice(0, 10) : '',
           dotColor: rgbToCss(discCol),
-          tags: isFocused ? [{ text: 'ACTIVE', color: palette.hudCyan }] : (ep.checkpoint_count > 0 ? [{ text: 'GOV', color: palette.hudGov }] : []),
+          tags: isFocused ? [{ text: 'Active', color: palette.hudCyan }] : (ep.checkpoint_count > 0 ? [{ text: 'Tracked', color: palette.hudGov }] : []),
           priority: (isFocused ? 920 : isHead ? 780 : 280) + ei,
           isActive: isFocused,
           isMuted: false,
@@ -4601,7 +4769,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
 
       b.addComponentForm(
-        comp.form || 'default',
+        workspaceComponentForm(comp.layer),
         basePos,
         0.30,
         h,
@@ -4914,7 +5082,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     // ------------------------------------------------------------------------
     if (activeRepr === 'field' || activeRepr === 'matrix' || activeRepr === 'spacetime' || activeRepr === 'governance') {
       const hiMut = computeHighlightState(state, model, slice);
-      const bMut = createSceneGeometryBuilder();
+      const bMut = createSceneGeometryBuilder(isLight);
       shellSlices = [];
       let mutBounds = bounds;
       if (activeRepr === 'field') {
@@ -4996,7 +5164,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     const hi = computeHighlightState(state, model, slice);
-    const b = createSceneGeometryBuilder();
+    const b = createSceneGeometryBuilder(isLight);
 
     const posOf = (id) => layout?.positions?.get(id) || model.compById.get(id)?.pos || [0, 0, 0];
     const floorY = (bounds.min?.[1] ?? -1.5) - (isMacroMode ? 1.15 : 0.92);
@@ -5211,8 +5379,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
         // Register ONLY the 4-8 Formation labels on HUD in Macro mode (zero text wall!)
         const tags = [];
-        if (cm.sccMemberCount > 0 && !allAbsent) tags.push({ text: 'SCC', color: palette.hudScc });
-        if (cm.governedCount > 0 && !allAbsent) tags.push({ text: 'GOV', color: palette.hudGov });
+        if (cm.sccMemberCount > 0 && !allAbsent) tags.push({ text: 'Cycle', color: palette.hudScc });
+        if (cm.governedCount > 0 && !allAbsent) tags.push({ text: 'Tracked', color: palette.hudGov });
         if (bornCount > 0) tags.push({ text: `+${bornCount} BORN`, color: palette.hudJade });
 
         labelAnchors.push({
@@ -5372,9 +5540,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         // Store close-zoom semantic label candidate so zooming into a formation seamlessly reveals pointed component details
         const macroDetails = buildPointedComponentDetails(comp, model, epState, epStatus);
         const macroTags = [];
-        if (!epochId && comp.inScc) macroTags.push({ text: 'SCC', color: palette.hudScc });
-        if (!epochId && comp.isGoverned) macroTags.push({ text: 'GOV', color: palette.hudGov });
-        if (isAffected) macroTags.push({ text: 'CF', color: palette.hudHypo });
+        if (!epochId && comp.inScc) macroTags.push({ text: 'Cycle', color: palette.hudScc });
+        if (!epochId && comp.isGoverned) macroTags.push({ text: 'Tracked', color: palette.hudGov });
+        if (isAffected) macroTags.push({ text: 'Sim', color: palette.hudHypo });
         macroComponentAnchors.push({
           kind: 'component',
           pickId: compPickId,
@@ -5414,9 +5582,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         // Mode B etched optical title plate anchor with pointed close-zoom engineering details
         const details = buildPointedComponentDetails(comp, model, epState, epStatus);
         const tags = [];
-        if (!epochId && comp.inScc) tags.push({ text: 'SCC', color: palette.hudScc });
-        if (!epochId && comp.isGoverned) tags.push({ text: 'GOV', color: palette.hudGov });
-        if (isAffected) tags.push({ text: 'CF', color: palette.hudHypo });
+        if (!epochId && comp.inScc) tags.push({ text: 'Cycle', color: palette.hudScc });
+        if (!epochId && comp.isGoverned) tags.push({ text: 'Tracked', color: palette.hudGov });
+        if (isAffected) tags.push({ text: 'Sim', color: palette.hudHypo });
 
         labelAnchors.push({
           kind: 'component',
@@ -5608,14 +5776,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       (e) => sliceEdgeSet.has(e.key) && compSet.has(e.from) && compSet.has(e.to),
     );
 
-    // Helper for smooth elevated directed Bezier between two 3D points
-    const buildEdgeBezier = (pFrom, pTo, liftBoost = 0, lateralOffset = 0) => {
+    // Helper for smooth elevated directed Bezier between two 3D module positions
+    const buildEdgeBezier = (pFrom, pTo, liftBoost = 0, lateralOffset = 0, spanLiftScale = 0.20, minLift = 0.42, maxLift = 3.4) => {
       const dx = pTo[0] - pFrom[0];
       const dy = pTo[1] - pFrom[1];
       const dz = pTo[2] - pFrom[2];
       const horiz = Math.hypot(dx, dz) || 1;
       const span = Math.hypot(dx, dy, dz);
-      const lift = clamp(span * 0.20, 0.55, 3.4) + liftBoost;
+      const lift = clamp(span * spanLiftScale, minLift, maxLift) + liftBoost;
       const px = (-dz / horiz) * lateralOffset;
       const pz = (dx / horiz) * lateralOffset;
       const p1 = [lerp(pFrom[0], pTo[0], 0.30) + px, Math.max(pFrom[1], pTo[1]) + lift * 0.85, lerp(pFrom[2], pTo[2], 0.30) + pz];
@@ -5623,263 +5791,55 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return { p0: pFrom, p1, p2, p3: pTo, mid: evalCubicBezier(pFrom, p1, p2, pTo, 0.5) };
     };
 
-    if (isMacroMode && !historicalDependencies) {
-      // 1. Sleek tensioned Holten-style luminous optical conduits between formations (dependency_bundle)
-      const bundlePairSet = new Set(model.bundles.map((bn) => `${bn.fromCommunity}->${bn.toCommunity}`));
-      for (const bn of model.bundles) {
-        const gFrom = commRenderGeom.get(bn.fromCommunity);
-        const gTo = commRenderGeom.get(bn.toCommunity);
-        if (!gFrom || !gTo) continue;
-
-        // Check how many edges in this bundle connect present components at this epoch
-        const activeBundleEdges = bn.edgeKeys.filter((ek) => {
-          if (!sliceEdgeSet.has(ek)) return false;
-          const ed = model.edgeByKey.get(ek);
-          return ed && (!epochStates || (presentCompSet.has(ed.from) && presentCompSet.has(ed.to)));
-        });
-        if (activeBundleEdges.length === 0 && !epochStates) continue;
-
-        const ghostBundle = Boolean(epochStates && activeBundleEdges.length === 0);
-        const isReverseAlso = bundlePairSet.has(`${bn.toCommunity}->${bn.fromCommunity}`);
-        const lateral = isReverseAlso ? 0.55 : 0.0;
-        const pFrom = [gFrom.centroid[0], lerp(gFrom.baseY, gFrom.crownY, 0.45), gFrom.centroid[2]];
-        const pTo = [gTo.centroid[0], lerp(gTo.baseY, gTo.crownY, 0.45), gTo.centroid[2]];
-        const bz = buildEdgeBezier(pFrom, pTo, 0.75, lateral);
-
-        const isBundleHi =
-          hi.activeBundleKeys.has(bn.key) ||
-          (hi.activeCommIds.has(bn.fromCommunity) && hi.activeCommIds.has(bn.toCommunity));
-        const isTouchComm =
-          hi.activeCommIds.has(bn.fromCommunity) || hi.activeCommIds.has(bn.toCommunity);
-        const dim = hi.hasFocus ? (isBundleHi ? 1.0 : isTouchComm ? 0.72 : 0.18) : 1.0;
-
-        const bundlePickId = registerRendered({
-          primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:dependency_bundle:${bn.key}`,
-          primitive_kind: 'dependency_bundle',
-          title: `${gFrom.cm.label} -> ${gTo.cm.label}`,
-          subtitle: `${bn.edgeKeys.length} edges | weight ${bn.weight}`,
-          subject_refs: [
-            `formation:${bn.fromCommunity}`,
-            `formation:${bn.toCommunity}`,
-            `repo:${model.repository}`,
-          ],
-          revision_clock: {
-            source_rev: epochArch?.revision_sha || model.headSha,
-            governance_rev: null,
-            source_clock: epochDetail?.date_end || model.extractedAt,
-            governance_clock: null,
-          },
-          derivation: {
-            formula_or_method:
-              'Holten-style directed inter-formation optical conduit aggregating static dependency edges between formation centroids',
-            parameters: {
-              edge_count: bn.edgeKeys.length,
-              total_weight: bn.weight,
-              scc_count: bn.sccCount,
-              sdp_count: bn.sdpCount,
-            },
-            is_computed_representation: true,
-          },
-          epistemic_class: 'computed_structural_representation',
-          coverage_and_limits:
-            'Aggregated visual conduit over recorded inter-formation edges; isolate either formation to inspect individual edges.',
-          summary_facts: [
-            `Direction: ${gFrom.cm.label} -> ${gTo.cm.label}`,
-            `Edges bundled: ${bn.edgeKeys.length} (active at view: ${activeBundleEdges.length}, weight=${bn.weight})`,
-            `Cycles: ${bn.sccCount} | SDP violations: ${bn.sdpCount}`,
-          ],
-          representation: 'mesh',
-          pane_id: paneId,
-          metadata: {
-            bundleKey: bn.key,
-            fromCommunity: bn.fromCommunity,
-            toCommunity: bn.toCommunity,
-            weight: bn.weight,
-          },
-        });
-        pickWorldPos.set(bundlePickId, bz.mid);
-
-        if (ghostBundle) {
-          // Near-invisible ghost hairline for absent epoch conduit
-          const steps = 10;
-          for (let s = 0; s < steps; s++) {
-            b.addLine(
-              evalCubicBezier(bz.p0, bz.p1, bz.p2, bz.p3, s / steps),
-              evalCubicBezier(bz.p0, bz.p1, bz.p2, bz.p3, (s + 1) / steps),
-              palette.ghostWire,
-              0.04,
-            );
-          }
-        } else {
-          const w = clamp(0.048 + Math.log1p(bn.weight) * 0.032, 0.048, 0.17);
-          const colA = bn.sccCount > 0 ? mixRgb(gFrom.tint, palette.sccColor, 0.45) : mixRgb(gFrom.tint, palette.bundleBase, 0.45);
-          const colB = mixRgb(gTo.tint, palette.bundleBase, 0.45);
-          b.addBezierRibbon({
-            p0: bz.p0,
-            p1: bz.p1,
-            p2: bz.p2,
-            p3: bz.p3,
-            segments: 24,
-            width: w,
-            colorStart: colA,
-            colorEnd: colB,
-            alpha: (isLight ? 0.56 : 0.62) * dim,
-            flowSpeed: 0.34,
-            dashMode: 0,
-            highlight: isBundleHi ? 1.0 : 0.0,
-            pickId: bundlePickId,
-          });
-        }
-      }
-
-      // 2. Restrained unmistakable vermilion-coral Tarjan SCC resonance arcs ONLY on actual cycles
-      for (const e of sliceEdges) {
-        if (!e.isSccEdge) continue;
-        const absentTouch = Boolean(epochStates && (!presentCompSet.has(e.from) || !presentCompSet.has(e.to)));
-        const pFrom = posOf(e.from);
-        const pTo = posOf(e.to);
-        const bz = buildEdgeBezier(pFrom, pTo, 0.65, 0.24);
-        const isEdgeHi = hi.activeEdgeKeys.has(e.key) || (hi.activeCompIds.has(e.from) && hi.activeCompIds.has(e.to));
-        const dim = hi.hasFocus && !isEdgeHi ? 0.28 : 1.0;
-
-        const sccPickId = registerRendered({
-          primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:scc_cycle:${e.key}`,
-          primitive_kind: 'scc_cycle',
-          title: `SCC Cycle: ${e.from} -> ${e.to}`,
-          subtitle: `Tarjan mutual cycle (${e.edgeKind}, w=${e.weight})`,
-          subject_refs: [`edge:${e.key}`, `component:${e.from}`, `component:${e.to}`, `rev:${model.headShort}`],
-          revision_clock: {
-            source_rev: model.headSha,
-            governance_rev: null,
-            source_clock: model.extractedAt,
-            governance_clock: null,
-          },
-          derivation: {
-            formula_or_method: 'Iterative Tarjan Strongly Connected Component mutual cycle edge over static code_graph',
-            parameters: { weight: e.weight, scc_id: e.sccId, delta_i: e.deltaI },
-            is_computed_representation: false,
-          },
-          epistemic_class: 'observed_unproven',
-          coverage_and_limits:
-            'Static circular dependency edge; counterfactual severing evaluates graph impact read-only.',
-          summary_facts: [
-            `Cycle edge: ${e.from} -> ${e.to} (${e.edgeKind}, w=${e.weight})`,
-            `SCC cluster: ${e.sccId || 'cycle'} | SDP violation: ${e.isSdpViolation ? 'YES' : 'no'}`,
-            `Evidence: ${e.evidenceRefs.length > 0 ? e.evidenceRefs[0] : 'static code_graph edge'}`,
-          ],
-          representation: 'mesh',
-          pane_id: paneId,
-          drilldown_available: { simulate_sever: true, isolate_scc: true, amnion: true },
-          metadata: { edgeKey: e.key, from: e.from, to: e.to, sccId: e.sccId, isScc: true, isSdp: e.isSdpViolation },
-        });
-        pickWorldPos.set(sccPickId, bz.mid);
-
-        if (absentTouch) {
-          for (let s = 0; s < 8; s++) {
-            b.addLine(
-              evalCubicBezier(bz.p0, bz.p1, bz.p2, bz.p3, s / 8),
-              evalCubicBezier(bz.p0, bz.p1, bz.p2, bz.p3, (s + 1) / 8),
-              palette.ghostWire,
-              0.04,
-            );
-          }
-        } else {
-          b.addBezierRibbon({
-            p0: bz.p0,
-            p1: bz.p1,
-            p2: bz.p2,
-            p3: bz.p3,
-            segments: 20,
-            width: 0.056,
-            colorStart: palette.sccColor,
-            colorEnd: mixRgb(palette.sccColor, palette.sdpColor, 0.3),
-            alpha: 0.88 * dim,
-            flowSpeed: 0.58,
-            dashMode: 3.0,
-            highlight: isEdgeHi ? 1.0 : 0.25,
-            pickId: sccPickId,
-          });
-        }
-      }
-
-      // 3. On-demand focused component neighborhood filaments in Macro mode (keeps vista clutter-free!)
-      if (hi.activeCompIds.size > 0 && hi.activeCompIds.size <= 3) {
-        for (const e of sliceEdges) {
-          if (e.isSccEdge) continue;
-          if (!hi.activeCompIds.has(e.from) && !hi.activeCompIds.has(e.to)) continue;
-          const absentTouch = Boolean(epochStates && (!presentCompSet.has(e.from) || !presentCompSet.has(e.to)));
-          if (absentTouch) continue;
-          const pFrom = posOf(e.from);
-          const pTo = posOf(e.to);
-          const bz = buildEdgeBezier(pFrom, pTo, e.isSdpViolation ? 0.52 : 0.24, 0.12);
-          const eKind = e.isSdpViolation ? 'sdp_violation' : 'dependency_edge';
-          const ePickId = registerRendered({
-            primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:${eKind}:${e.key}`,
-            primitive_kind: eKind,
-            title: `${e.from} -> ${e.to}`,
-            subtitle: `${e.edgeKind} (w=${e.weight})`,
-            subject_refs: [`edge:${e.key}`, `component:${e.from}`, `component:${e.to}`, `rev:${model.headShort}`],
-            revision_clock: {
-              source_rev: model.headSha,
-              governance_rev: null,
-              source_clock: model.extractedAt,
-              governance_clock: null,
-            },
-            derivation: {
-              formula_or_method: e.isSdpViolation
-                ? 'Stable Dependencies Principle violation (delta_I = I(to) - I(from) > 0)'
-                : `Static ${e.edgeKind} dependency from live corpus.mesh.edges`,
-              parameters: { weight: e.weight, delta_i: e.deltaI },
-              is_computed_representation: false,
-            },
-            epistemic_class: 'observed_unproven',
-            coverage_and_limits: 'Static dependency edge; does not measure runtime invocation rate.',
-            summary_facts: [
-              `Direction: ${e.from} -> ${e.to} (${e.edgeKind}, w=${e.weight})`,
-              `SDP violation: ${e.isSdpViolation ? `YES (+${(e.deltaI || 0).toFixed(3)})` : 'no'}`,
-              `Basis: ${e.basis}`,
-            ],
-            representation: 'mesh',
-            pane_id: paneId,
-            drilldown_available: { simulate_sever: true, amnion: true },
-            metadata: { edgeKey: e.key, from: e.from, to: e.to, isScc: false, isSdp: e.isSdpViolation },
-          });
-          pickWorldPos.set(ePickId, bz.mid);
-          b.addBezierRibbon({
-            p0: bz.p0,
-            p1: bz.p1,
-            p2: bz.p2,
-            p3: bz.p3,
-            segments: 18,
-            width: 0.036,
-            colorStart: e.isSdpViolation ? palette.sdpColor : palette.edgeBase,
-            colorEnd: e.isSdpViolation ? palette.sdpColor : palette.highlightGlow,
-            alpha: 0.78,
-            flowSpeed: 0.55,
-            dashMode: 0,
-            highlight: 0.65,
-            pickId: ePickId,
-          });
-        }
-      }
-    } else {
-      // Mode B (Slice Morphology): Every individual directional geodesic ribbon cleanly separated!
+    // Unified Module-to-Module Directional Ribbons (both intra-group and cross-group edges
+    // connect directly between module monoliths, never from group centroid to group centroid).
+    {
       const pairSet = new Set(sliceEdges.map((e) => `${e.from}->${e.to}`));
-      for (const e of sliceEdges) {
+      const orderedEdges = sliceEdges.length > 420
+        ? [...sliceEdges].sort((a, bEdge) => {
+            const sa = (a.isSccEdge ? 1000 : 0) + (a.isSdpViolation ? 500 : 0) +
+              (hi.activeEdgeKeys.has(a.key) || hi.activeCompIds.has(a.from) || hi.activeCompIds.has(a.to) ? 800 : 0) +
+              (a.weight || 1);
+            const sb = (bEdge.isSccEdge ? 1000 : 0) + (bEdge.isSdpViolation ? 500 : 0) +
+              (hi.activeEdgeKeys.has(bEdge.key) || hi.activeCompIds.has(bEdge.from) || hi.activeCompIds.has(bEdge.to) ? 800 : 0) +
+              (bEdge.weight || 1);
+            return sb - sa;
+          })
+        : sliceEdges;
+      const edgeDensity = orderedEdges.length;
+      const macroScale = isMacroMode
+        ? clamp(1.0 - Math.max(0, edgeDensity - 28) / 260, 0.58, 0.90)
+        : 1.0;
+
+      let ribbonCount = 0;
+      for (const e of orderedEdges) {
         if (e.from === e.to) continue;
         const absentTouch = Boolean(epochStates && (!presentCompSet.has(e.from) || !presentCompSet.has(e.to)));
-        const pFrom = posOf(e.from);
-        const pTo = posOf(e.to);
+        const compFrom = model.compById.get(e.from);
+        const compTo = model.compById.get(e.to);
+        const sameGroup = Boolean(compFrom?.communityId && compFrom.communityId === compTo?.communityId);
+        const rawFrom = posOf(e.from);
+        const rawTo = posOf(e.to);
+        const pFrom = [rawFrom[0], rawFrom[1] + 0.14, rawFrom[2]];
+        const pTo = [rawTo[0], rawTo[1] + 0.14, rawTo[2]];
         const isBidirectional = pairSet.has(`${e.to}->${e.from}`);
-        const lateral = isBidirectional ? 0.34 : 0.0;
-        const lift = e.isSccEdge ? 0.62 : e.isSdpViolation ? 0.84 : 0.28;
-        const bz = buildEdgeBezier(pFrom, pTo, lift, lateral);
+        const lateral = isBidirectional ? (sameGroup ? 0.22 : 0.34) : 0.0;
+        const lift = sameGroup
+          ? (e.isSccEdge ? 0.34 : e.isSdpViolation ? 0.42 : 0.16)
+          : (e.isSccEdge ? 0.64 : e.isSdpViolation ? 0.84 : (isMacroMode ? 0.48 : 0.28));
+        const bz = sameGroup
+          ? buildEdgeBezier(pFrom, pTo, lift, lateral, 0.16, 0.26, 1.55)
+          : buildEdgeBezier(pFrom, pTo, lift, lateral, 0.20, 0.55, 3.4);
 
         const isEdgeHi =
           hi.activeEdgeKeys.has(e.key) ||
           hi.activeCompIds.has(e.from) ||
           hi.activeCompIds.has(e.to);
-        const dim = hi.hasFocus && !isEdgeHi ? 0.16 : 1.0;
+        const isCommTouch = Boolean(
+          (compFrom?.communityId && hi.activeCommIds.has(compFrom.communityId)) ||
+          (compTo?.communityId && hi.activeCommIds.has(compTo.communityId)),
+        );
+        const dim = hi.hasFocus ? (isEdgeHi ? 1.0 : isCommTouch ? 0.42 : 0.14) : 1.0;
 
         const pKind = e.isSccEdge ? 'scc_cycle' : e.isSdpViolation ? 'sdp_violation' : 'dependency_edge';
         const ePickId = registerRendered(historicalDependencies
@@ -5889,10 +5849,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           primitive_kind: pKind,
           title: `${e.from} -> ${e.to}`,
           subtitle: e.isSccEdge
-            ? `Tarjan SCC cycle (${e.edgeKind}, w=${e.weight})`
+            ? `Circular dependency (${sameGroup ? 'within group' : 'cross-group'}, w=${e.weight})`
             : e.isSdpViolation
-              ? `SDP violation (+${(e.deltaI || 0).toFixed(3)})`
-              : `${e.edgeKind} (w=${e.weight})`,
+              ? `Fragile dependency (+${(e.deltaI || 0).toFixed(3)})`
+              : `${sameGroup ? 'Intra-group' : 'Cross-group'} ${e.edgeKind} (w=${e.weight})`,
           subject_refs: [`edge:${e.key}`, `component:${e.from}`, `component:${e.to}`, `rev:${model.headShort}`],
           revision_clock: {
             source_rev: model.headSha,
@@ -5902,25 +5862,25 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           },
           derivation: {
             formula_or_method: e.isSccEdge
-              ? 'Tarjan Strongly Connected Component mutual cycle edge'
+              ? 'Mutual dependency cycle edge between modules'
               : e.isSdpViolation
-                ? 'Martin Stable Dependencies Principle violation (delta_I = I(to) - I(from) > 0)'
-                : `Static ${e.edgeKind} geodesic ribbon from live corpus.mesh.edges`,
-            parameters: { weight: e.weight, delta_i: e.deltaI, is_scc: e.isSccEdge },
+                ? 'Dependency from a more stable module to a less stable module'
+                : `Static ${e.edgeKind} dependency between modules`,
+            parameters: { weight: e.weight, delta_i: e.deltaI, is_scc: e.isSccEdge, same_group: sameGroup },
             is_computed_representation: false,
           },
           epistemic_class: 'observed_unproven',
           coverage_and_limits:
-            'Static dependency edge only; does not measure runtime invocation rate. Counterfactual severing is strictly read-only.',
+            'Static module dependency edge; does not measure runtime invocation rate. Counterfactual severing is strictly read-only.',
           summary_facts: [
-            `Direction: ${e.from} -> ${e.to} (${e.edgeKind}, basis=${e.basis}, w=${e.weight})`,
-            `Tarjan SCC: ${e.isSccEdge ? 'YES' : 'no'} | SDP violation: ${e.isSdpViolation ? `YES (+${(e.deltaI || 0).toFixed(3)})` : 'no'}`,
-            `Evidence: ${e.evidenceRefs.length > 0 ? e.evidenceRefs.slice(0, 2).join('; ') : 'static code_graph edge'}`,
+            `Direction: ${e.from} -> ${e.to} (${e.edgeKind}, ${sameGroup ? 'same group' : 'cross-group'}, weight ${e.weight})`,
+            `Cycle: ${e.isSccEdge ? 'Yes' : 'No'} | Stability drift: ${e.isSdpViolation ? `+${(e.deltaI || 0).toFixed(3)}` : 'None'}`,
+            `Evidence: ${e.evidenceRefs.length > 0 ? e.evidenceRefs.slice(0, 2).join('; ') : 'static code graph'}`,
           ],
           representation: 'mesh',
           pane_id: paneId,
-          drilldown_available: { simulate_sever: true, amnion: true },
-          metadata: { edgeKey: e.key, from: e.from, to: e.to, isScc: e.isSccEdge, isSdp: e.isSdpViolation },
+          drilldown_available: { simulate_sever: true, isolate_scc: e.isSccEdge, amnion: true },
+          metadata: { edgeKey: e.key, from: e.from, to: e.to, isScc: e.isSccEdge, isSdp: e.isSdpViolation, sameGroup },
         });
         pickWorldPos.set(ePickId, bz.mid);
 
@@ -5933,37 +5893,64 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
               0.04,
             );
           }
-        } else {
-          const width = clamp(0.042 + Math.log1p(e.weight) * 0.018, 0.042, 0.092);
-          const colA = e.isSccEdge
-            ? palette.sccColor
-            : e.isSdpViolation
-              ? palette.sdpColor
-              : e.edgeKind === 'spec_ref'
-                ? palette.edgeSpec
-                : palette.edgeBase;
-          const colB = e.isSccEdge
-            ? mixRgb(palette.sccColor, palette.sdpColor, 0.25)
-            : e.isSdpViolation
-              ? mixRgb(palette.sdpColor, palette.highlightGlow, 0.25)
-              : mixRgb(colA, palette.transformedCyan, 0.35);
-
-          b.addBezierRibbon({
-            p0: bz.p0,
-            p1: bz.p1,
-            p2: bz.p2,
-            p3: bz.p3,
-            segments: 22,
-            width,
-            colorStart: colA,
-            colorEnd: colB,
-            alpha: (e.isSccEdge || e.isSdpViolation ? 0.90 : 0.72) * dim,
-            flowSpeed: e.isSccEdge ? 0.62 : 0.44,
-            dashMode: e.isSccEdge ? 3.0 : 0.0,
-            highlight: isEdgeHi && hi.hasFocus ? 0.9 : 0.0,
-            pickId: ePickId,
-          });
+          continue;
         }
+
+        const gFrom = compFrom?.communityId ? commRenderGeom.get(compFrom.communityId) : null;
+        const gTo = compTo?.communityId ? commRenderGeom.get(compTo.communityId) : null;
+        const colA = e.isSccEdge
+          ? palette.sccColor
+          : e.isSdpViolation
+            ? palette.sdpColor
+            : e.edgeKind === 'spec_ref'
+              ? palette.edgeSpec
+              : (sameGroup && gFrom?.tint ? mixRgb(gFrom.tint, palette.transformedCyan, 0.36) : (gFrom?.tint ? mixRgb(gFrom.tint, palette.edgeBase, 0.52) : palette.edgeBase));
+        const colB = e.isSccEdge
+          ? mixRgb(palette.sccColor, palette.sdpColor, 0.25)
+          : e.isSdpViolation
+            ? mixRgb(palette.sdpColor, palette.highlightGlow, 0.25)
+            : (sameGroup && gTo?.tint ? mixRgb(gTo.tint, palette.highlightGlow, 0.34) : mixRgb(gTo?.tint || colA, palette.transformedCyan, 0.42));
+
+        const allowRibbon = ribbonCount < 420 || e.isSccEdge || e.isSdpViolation || isEdgeHi;
+        if (!allowRibbon) {
+          const steps = 10;
+          for (let s = 0; s < steps; s++) {
+            b.addLine(
+              evalCubicBezier(bz.p0, bz.p1, bz.p2, bz.p3, s / steps),
+              evalCubicBezier(bz.p0, bz.p1, bz.p2, bz.p3, (s + 1) / steps),
+              colA,
+              (sameGroup ? 0.32 : 0.26) * dim,
+            );
+          }
+          continue;
+        }
+        ribbonCount++;
+
+        const baseW = sameGroup
+          ? clamp((0.028 + Math.log1p(e.weight) * 0.012) * macroScale, 0.022, 0.058)
+          : clamp((0.040 + Math.log1p(e.weight) * 0.016) * macroScale, 0.026, 0.084);
+        const width = isEdgeHi && hi.hasFocus ? baseW * 1.24 : baseW;
+        const baseAlpha = e.isSccEdge || e.isSdpViolation
+          ? 0.90
+          : sameGroup
+            ? (isMacroMode ? 0.62 : 0.72)
+            : (isMacroMode ? clamp(0.64 * macroScale + 0.14, 0.44, 0.72) : 0.72);
+
+        b.addBezierRibbon({
+          p0: bz.p0,
+          p1: bz.p1,
+          p2: bz.p2,
+          p3: bz.p3,
+          segments: sameGroup ? 16 : 20,
+          width,
+          colorStart: colA,
+          colorEnd: colB,
+          alpha: baseAlpha * dim,
+          flowSpeed: e.isSccEdge ? 0.62 : (sameGroup ? 0.38 : 0.46),
+          dashMode: e.isSccEdge ? 3.0 : 0.0,
+          highlight: isEdgeHi && hi.hasFocus ? 0.92 : (e.isSccEdge ? 0.24 : 0.0),
+          pickId: ePickId,
+        });
       }
     }
 
@@ -6094,18 +6081,24 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     [cam.yaw, cam.vYaw] = stepSpring(cam.yaw, cam.vYaw, cam.tYaw, omega, dt);
     [cam.pitch, cam.vPitch] = stepSpring(cam.pitch, cam.vPitch, cam.tPitch, omega, dt);
     [cam.dist, cam.vDist] = stepSpring(cam.dist, cam.vDist, cam.tDist, omega, dt);
+    let rapidMove = false;
     for (let k = 0; k < 3; k++) {
       const prevT = cam.target[k];
       [cam.target[k], cam.vTarget[k]] = stepSpring(cam.target[k], cam.vTarget[k], cam.tTarget[k], omega, dt);
-      if (Math.abs(cam.target[k] - prevT) > 1e-4) moved = true;
+      const dT = Math.abs(cam.target[k] - prevT);
+      if (dT > 1e-4) moved = true;
+      if (dT > 0.015) rapidMove = true;
     }
-    if (
-      Math.abs(cam.yaw - prevY) > 1e-4 ||
-      Math.abs(cam.pitch - prevP) > 1e-4 ||
-      Math.abs(cam.dist - prevD) > 1e-4
-    ) {
+    const dY = Math.abs(cam.yaw - prevY);
+    const dP = Math.abs(cam.pitch - prevP);
+    const dD = Math.abs(cam.dist - prevD);
+    if (dY > 1e-4 || dP > 1e-4 || dD > 1e-4) {
       moved = true;
     }
+    if (dY > 0.008 || dP > 0.008 || dD > 0.08) {
+      rapidMove = true;
+    }
+    cameraSettling = rapidMove;
 
     const cp = Math.cos(cam.pitch);
     const sp = Math.sin(cam.pitch);
@@ -6181,7 +6174,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const y1 = Math.min(pickH - 1, py + 1);
     const rw = x1 - x0 + 1;
     const rh = y1 - y0 + 1;
-    const buf = new Uint8Array(rw * rh * 4);
+    const buf = rw * rh * 4 <= pickPixelBuf.length ? pickPixelBuf : new Uint8Array(rw * rh * 4);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, pickFbo);
     gl.readPixels(x0, y0, rw, rh, gl.RGBA, gl.UNSIGNED_BYTE, buf);
@@ -6469,6 +6462,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     // 2. Project Org Galaxy Headers & Close-Zoom Star Labels (bounded budget, 0 overlaps!)
+    hudHitBoxes = [];
     const candidates = [];
     for (const gal of galaxyLayout.galaxies) {
       const p = projectPoint([gal.center[0], gal.center[1] + Math.max(1.2, gal.radius * 0.28), gal.center[2]], cam.viewProj, cssW, cssH);
@@ -6477,9 +6471,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const distToEye = Math.hypot(gal.center[0] - cam.eye[0], gal.center[1] - cam.eye[1], gal.center[2] - cam.eye[2]);
       const tint = palette.formations[gal.colorIndex % palette.formations.length];
       const tags = [];
-      if (gal.activeCount > 0) tags.push({ text: `${gal.activeCount} LIVE`, color: palette.hudJade });
+      if (gal.activeCount > 0) tags.push({ text: `${gal.activeCount} Live`, color: palette.hudJade });
       candidates.push({
         kind: 'galaxy',
+        pickId: gal.pickId || 0,
+        gal,
         sx: p.x,
         sy: p.y,
         ndcZ: p.z,
@@ -6521,10 +6517,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const age = formatRelativeAge(star.updatedAt);
         if (age) subParts.push(age);
         const tags = [];
-        if (star.recentlyUpdated) tags.push({ text: 'LIVE', color: palette.hudJade });
-        else if (star.isActive) tags.push({ text: 'OPEN', color: palette.hudCyan });
+        if (star.recentlyUpdated) tags.push({ text: 'Live', color: palette.hudJade });
+        else if (star.isActive) tags.push({ text: 'Open', color: palette.hudCyan });
         candidates.push({
           kind: 'star',
+          pickId: star.pickId || 0,
+          star,
           sx: p.x,
           sy: p.y,
           ndcZ: p.z,
@@ -6609,12 +6607,15 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.fillText(displayTitle, chosen.x + padX + dotSpace, cyTop);
 
       let tx = chosen.x + chosen.w - padX;
+      const tagRects = [];
       hudCtx.font = fontMono;
       for (let k = (item.tags || []).length - 1; k >= 0; k--) {
         const tg = item.tags[k];
         const tw = hudCtx.measureText(tg.text).width + 8;
         tx -= tw;
-        drawRoundedRect(hudCtx, tx, cyTop - 7, tw, 14, 4);
+        const tRect = { x: tx, y: cyTop - 7, w: tw, h: 14, text: tg.text, color: tg.color };
+        tagRects.push(tRect);
+        drawRoundedRect(hudCtx, tRect.x, tRect.y, tRect.w, tRect.h, 4);
         hudCtx.fillStyle = tg.color;
         hudCtx.globalAlpha = 0.16;
         hudCtx.fill();
@@ -6624,9 +6625,20 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         hudCtx.stroke();
         hudCtx.fillStyle = tg.color;
         hudCtx.textAlign = 'center';
-        hudCtx.fillText(tg.text, tx + tw * 0.5, cyTop + 0.5);
+        hudCtx.fillText(tg.text, tRect.x + tw * 0.5, cyTop + 0.5);
         tx -= 4;
       }
+      hudHitBoxes.push({
+        x: chosen.x,
+        y: chosen.y,
+        w: chosen.w,
+        h: chosen.h,
+        pickId: item.pickId || 0,
+        kind: item.kind,
+        star: item.star || null,
+        gal: item.gal || null,
+        tags: tagRects,
+      });
 
       if (item.subtitle) {
         hudCtx.font = fontMono;
@@ -6637,6 +6649,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
       hudCtx.restore();
     }
+    drawHudTagTooltip(palette);
 
     // 3. Pointed Hover Callout for Star or Org Galaxy
     if (pointerInside && (hoveredStar || hoveredOrg)) {
@@ -6801,16 +6814,89 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     projected.sort((a, b) => b.priority - a.priority || a.ndcZ - b.ndcZ);
 
     const placedBoxes = [];
+    hudHitBoxes = [];
     const isSinglePane = store.panes.length <= 1;
     const safeTop = isSinglePane ? 62 : 18;
+    const inspectorIsOpen = Boolean(store.selectedRecord && store.model && cssW > 760);
+    const rightGuard = inspectorIsOpen ? 404 : 12;
 
-    // Reserve floating shell pill zones so 3D labels never collide with top or bottom controls
-    placedBoxes.push({ x: 8, y: 8, w: Math.min(440, cssW * 0.52), h: safeTop });
+    // Reserve floating shell pill zones, open Inspector panel, and bottom-right View Guide (i) button
+    placedBoxes.push({ x: 8, y: 8, w: Math.min(460, cssW * 0.52), h: safeTop });
     if (isSinglePane) {
       const hasLensBar = currentMode === 'metrics_plane' || currentMode === 'matrix_plane' || currentMode === 'spacetime_strata' || currentMode === 'custody_plane';
-      const bottomReserve = hasLensBar ? 112 : 64;
-      placedBoxes.push({ x: Math.max(8, cssW - 440), y: 8, w: Math.min(432, cssW * 0.48), h: 52 });
-      placedBoxes.push({ x: Math.max(8, (cssW - 540) * 0.5), y: Math.max(8, cssH - bottomReserve - 4), w: Math.min(540, cssW - 16), h: bottomReserve });
+      const bottomReserve = hasLensBar ? 116 : 68;
+      placedBoxes.push({ x: Math.max(8, cssW - 440), y: 8, w: Math.min(432, cssW * 0.48), h: 54 });
+      placedBoxes.push({ x: Math.max(8, (cssW - 560) * 0.5), y: Math.max(8, cssH - bottomReserve - 4), w: Math.min(560, cssW - 16), h: bottomReserve });
+      // Bottom-right View Guide (i) button reserve
+      placedBoxes.push({ x: Math.max(8, cssW - rightGuard - 56), y: Math.max(8, cssH - 64), w: 56, h: 56 });
+    }
+    if (inspectorIsOpen) {
+      placedBoxes.push({ x: Math.max(8, cssW - 396), y: 58, w: 392, h: Math.max(200, cssH - 72) });
+    }
+    const firstLabelIdx = placedBoxes.length;
+
+    // 1A. Real-Time 60 FPS 1-Hop Hover Dependency Isolation Arcs (pure HUD projection, zero VBO rebuild!)
+    if (
+      pointerInside &&
+      localHoverPickId > 0 &&
+      (currentMode === 'slice_morphology' || currentMode === 'macro_formations' || currentMode === 'metrics_plane' || currentMode === 'custody_plane') &&
+      sceneCtx.model
+    ) {
+      const hRec = store.registry.resolve(localHoverPickId);
+      const hSid = hRec?.primitive_kind === 'component_node' || hRec?.primitive_kind === 'scalar_field_locus'
+        ? (hRec.metadata?.shortId || hRec.metadata?.componentId)
+        : null;
+      const hComp = hSid ? sceneCtx.model.compById.get(hSid) : null;
+      const anchorPosBySid = new Map();
+      for (const a of labelAnchors) {
+        if (a.kind === 'component' && a.title && a.worldPos) anchorPosBySid.set(a.title, a.worldPos);
+      }
+      const originWorld = hSid ? anchorPosBySid.get(hSid) : null;
+      if (hComp && originWorld) {
+        const origin2d = projectPoint(originWorld, cam.viewProj, cssW, cssH);
+        if (origin2d) {
+          const pulseT = ((performance.now() - startTs) * 0.00085) % 1.0;
+          const drawHoverFlowArc = (otherSid, isIncoming) => {
+            const otherW = anchorPosBySid.get(otherSid);
+            if (!otherW) return;
+            const other2d = projectPoint(otherW, cam.viewProj, cssW, cssH);
+            if (!other2d) return;
+            const sxA = isIncoming ? other2d.x : origin2d.x;
+            const syA = isIncoming ? other2d.y : origin2d.y;
+            const sxB = isIncoming ? origin2d.x : other2d.x;
+            const syB = isIncoming ? origin2d.y : other2d.y;
+            const mx = (sxA + sxB) * 0.5;
+            const dist2d = Math.hypot(sxB - sxA, syB - syA);
+            const my = Math.min(syA, syB) - clamp(dist2d * 0.24, 24, 96);
+            const isCycle = Boolean(hComp.inScc && sceneCtx.model.compById.get(otherSid)?.inScc && hComp.sccId === sceneCtx.model.compById.get(otherSid)?.sccId);
+            const strokeCol = isCycle
+              ? palette.hudScc
+              : (isIncoming ? palette.hudCyan : (currentTheme === 'light' ? '#b4690e' : '#f4b860'));
+            hudCtx.save();
+            hudCtx.beginPath();
+            hudCtx.moveTo(sxA, syA);
+            hudCtx.quadraticCurveTo(mx, my, sxB, syB);
+            hudCtx.strokeStyle = strokeCol;
+            hudCtx.lineWidth = isCycle ? 2.4 : 1.9;
+            hudCtx.globalAlpha = 0.86;
+            hudCtx.shadowColor = strokeCol;
+            hudCtx.shadowBlur = currentTheme === 'light' ? 4 : 10;
+            hudCtx.stroke();
+            // Traveling kinetic pearl along hovered 1-hop dependency curve
+            const t = pulseT;
+            const mt = 1 - t;
+            const px = mt * mt * sxA + 2 * mt * t * mx + t * t * sxB;
+            const py = mt * mt * syA + 2 * mt * t * my + t * t * syB;
+            hudCtx.beginPath();
+            hudCtx.arc(px, py, 3.2, 0, Math.PI * 2);
+            hudCtx.fillStyle = currentTheme === 'light' ? '#ffffff' : '#f0fdff';
+            hudCtx.fill();
+            hudCtx.restore();
+          };
+          for (const caller of hComp.inNeighbors || []) drawHoverFlowArc(caller, true);
+          for (const callee of hComp.outNeighbors || []) drawHoverFlowArc(callee, false);
+        }
+      }
     }
 
     const fontTitle = isMacroMode && !macroRevealComponents
@@ -6838,45 +6924,63 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const boxW = Math.min(296, Math.max(topRowW, subW + dotSpace + 4, detW + dotSpace + 4) + padX * 2);
       const boxH = showDetailLine ? 50 : (item.subtitle ? 36 : 24);
 
-      // Prefer a position above the object, then try 16 generous radial offsets to prevent clutter
+      // Prefer a position above the object, then generous spread offsets with temporal stability so labels never overlap or jitter
       const offsets = [
-        [0, -26],
-        [0, -44],
-        [44, -26],
-        [-44, -26],
-        [0, 16],
-        [68, -42],
-        [-68, -42],
-        [86, -14],
-        [-86, -14],
-        [52, 16],
-        [-52, 16],
-        [0, -64],
-        [108, -32],
-        [-108, -32],
-        [96, 14],
-        [-96, 14],
+        [0, -28],
+        [0, -48],
+        [56, -28],
+        [-56, -28],
+        [0, 20],
+        [84, -46],
+        [-84, -46],
+        [106, -14],
+        [-106, -14],
+        [64, 22],
+        [-64, 22],
+        [0, -72],
+        [124, -36],
+        [-124, -36],
+        [114, 18],
+        [-114, 18],
+        [0, 44],
+        [146, -12],
+        [-146, -12],
+        [72, -74],
+        [-72, -74],
       ];
 
+      const cacheKey = `${item.kind}:${item.title}`;
+      const prevIdx = hudOffsetCache.get(cacheKey);
+      const tryOrder = [];
+      if (Number.isInteger(prevIdx) && prevIdx >= 0 && prevIdx < offsets.length) tryOrder.push(prevIdx);
+      for (let oi = 0; oi < offsets.length; oi++) {
+        if (oi !== prevIdx) tryOrder.push(oi);
+      }
+
       let chosen = null;
-      for (const [ox, oy] of offsets) {
-        const bx = clamp(item.sx - boxW * 0.5 + ox, 10, cssW - boxW - 10);
+      let chosenIdx = -1;
+      const maxRight = Math.max(boxW + 14, cssW - rightGuard);
+      for (const oi of tryOrder) {
+        const [ox, oy] = offsets[oi];
+        const bx = clamp(item.sx - boxW * 0.5 + ox, 10, maxRight - boxW);
         const by = clamp(item.sy - boxH + oy, safeTop + 6, cssH - boxH - 12);
         const cand = { x: bx, y: by, w: boxW, h: boxH };
         let hits = false;
         for (const existing of placedBoxes) {
-          if (boxesOverlap(cand, existing, 8)) {
+          if (boxesOverlap(cand, existing, 10)) {
             hits = true;
             break;
           }
         }
         if (!hits) {
           chosen = cand;
+          chosenIdx = oi;
           break;
         }
       }
 
       if (!chosen) continue;
+      hudOffsetCache.set(cacheKey, chosenIdx);
       placedBoxes.push(chosen);
       visibleLabelsCount++;
 
@@ -6884,7 +6988,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const stemX = clamp(item.sx, chosen.x + 10, chosen.x + chosen.w - 10);
       const stemY = chosen.y + chosen.h < item.sy ? chosen.y + chosen.h : chosen.y;
       hudCtx.save();
-      hudCtx.globalAlpha = item.isMuted ? 0.42 : 1.0;
+      hudCtx.globalAlpha = item.isMuted ? 0.28 : 1.0;
 
       hudCtx.beginPath();
       hudCtx.moveTo(item.sx, item.sy);
@@ -6935,25 +7039,40 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
       hudCtx.fillText(displayTitle, chosen.x + padX + dotSpace, cyTop);
 
-      // Compact semantic tags (SCC / GOV / BORN / CF)
+      // Compact semantic tags (Cycle / Tracked / Sim / Active) with interactive hover hitboxes
       let tx = chosen.x + chosen.w - padX;
+      const tagRects = [];
       hudCtx.font = fontMono;
       for (let k = (item.tags || []).length - 1; k >= 0; k--) {
         const tg = item.tags[k];
-        const tw = hudCtx.measureText(tg.text).width + 8;
+        const tw = hudCtx.measureText(tg.text).width + 10;
         tx -= tw;
-        drawRoundedRect(hudCtx, tx, cyTop - 7, tw, 14, 4);
+        const tRect = { x: tx, y: cyTop - 7, w: tw, h: 14, text: tg.text, color: tg.color };
+        tagRects.push(tRect);
+        const isTagHovered = Boolean(hoveredHudTag && hoveredHudTag.tag.text === tg.text && Math.abs(hoveredHudTag.tag.x - tRect.x) < 6 && Math.abs(hoveredHudTag.tag.y - tRect.y) < 6);
+        drawRoundedRect(hudCtx, tRect.x, tRect.y, tRect.w, tRect.h, 4);
         hudCtx.fillStyle = tg.color;
-        hudCtx.globalAlpha = (item.isMuted ? 0.42 : 1.0) * 0.16;
+        hudCtx.globalAlpha = (item.isMuted ? 0.28 : 1.0) * (isTagHovered ? 0.30 : 0.16);
         hudCtx.fill();
-        hudCtx.globalAlpha = item.isMuted ? 0.42 : 1.0;
+        hudCtx.globalAlpha = item.isMuted ? 0.28 : 1.0;
         hudCtx.strokeStyle = tg.color;
-        hudCtx.lineWidth = 0.8;
+        hudCtx.lineWidth = isTagHovered ? 1.15 : 0.8;
         hudCtx.stroke();
         hudCtx.fillStyle = tg.color;
         hudCtx.textAlign = 'center';
-        hudCtx.fillText(tg.text, tx + tw * 0.5, cyTop + 0.5);
+        hudCtx.fillText(tg.text, tRect.x + tw * 0.5, cyTop + 0.5);
         tx -= 4;
+      }
+      if (item.pickId) {
+        hudHitBoxes.push({
+          x: chosen.x,
+          y: chosen.y,
+          w: chosen.w,
+          h: chosen.h,
+          pickId: item.pickId,
+          kind: item.kind,
+          tags: tagRects,
+        });
       }
 
       // Subtitle (metrics or epoch status)
@@ -6976,14 +7095,17 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.restore();
     }
 
-    // Verify exact overlap count among placed label boxes (skipping index 0 reserved badge)
-    for (let i = 1; i < placedBoxes.length; i++) {
+    // Verify exact overlap count strictly among placed label boxes (skipping chrome/inspector reserve rects)
+    for (let i = firstLabelIdx; i < placedBoxes.length; i++) {
       for (let j = i + 1; j < placedBoxes.length; j++) {
         if (boxesOverlap(placedBoxes[i], placedBoxes[j], 0)) {
           labelOverlapCount++;
         }
       }
     }
+
+    // 3. Draw interactive tag context tooltip last so it floats crisply above all HUD cards
+    drawHudTagTooltip(palette);
 
     // 2. Contextual Status Chips ONLY when non-default state is active (historical epoch / simulation / mutation notice),
     //    positioned cleanly at bottom-left in single-pane mode so top-left stays completely clear.
@@ -7031,63 +7153,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2B. Spacious Dynamically-Measured Bottom-Right Elevation Legend for 3D Metrics Topographic Slab
-    if (currentMode === 'metrics_plane' && activeFieldMeta && cssW > 460) {
-      const labelTitle = activeFieldMeta.shortLabel.toUpperCase();
-      const rangeText = activeFieldMeta.fieldId === 'sdp_instability' ? '0.00 -> 1.00' : 'LOW -> HIGH';
-      const peakText = activeFieldMeta.peakId ? `PEAK ${activeFieldMeta.peakId} (${activeFieldMeta.peakDisplay})` : '';
-      hudCtx.font = '600 9px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
-      const titleW = hudCtx.measureText(labelTitle).width;
-      const rangeW = hudCtx.measureText(rangeText).width;
-      const peakW = peakText ? hudCtx.measureText(peakText).width : 0;
-      const innerW = Math.max(186, titleW + rangeW + 26, Math.min(256, peakW));
-      const cardW = innerW + 24;
-      const cardH = peakText ? 54 : 40;
-      const rx = cssW - cardW - 16;
-      const ry = cssH - cardH - 18;
-
-      drawRoundedRect(hudCtx, rx, ry, cardW, cardH, 9);
-      hudCtx.fillStyle = palette.hudPillBg;
-      hudCtx.fill();
-      hudCtx.strokeStyle = palette.hudPillBorder;
-      hudCtx.lineWidth = 0.95;
-      hudCtx.stroke();
-      hudCtx.beginPath();
-      hudCtx.moveTo(rx + 8, ry + 0.8);
-      hudCtx.lineTo(rx + cardW - 8, ry + 0.8);
-      hudCtx.strokeStyle = currentTheme === 'light' ? 'rgba(255,255,255,0.75)' : 'rgba(220,240,255,0.16)';
-      hudCtx.stroke();
-
-      hudCtx.font = '600 9px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
-      hudCtx.fillStyle = palette.hudTextPrimary;
-      hudCtx.textAlign = 'left';
-      hudCtx.textBaseline = 'top';
-      hudCtx.fillText(labelTitle, rx + 12, ry + 8);
-      hudCtx.textAlign = 'right';
-      hudCtx.fillStyle = palette.hudTextMuted;
-      hudCtx.fillText(rangeText, rx + cardW - 12, ry + 8);
-
-      const barX = rx + 12;
-      const barY = ry + 24;
-      const rampW = innerW;
-      const rampH = 7;
-      const isLightHud = currentTheme === 'light';
-      for (let k = 0; k < rampW; k += 2) {
-        const c = sampleFieldColorRgb(k / Math.max(1, rampW - 1), isLightHud);
-        hudCtx.fillStyle = rgbToCss(c);
-        hudCtx.fillRect(barX + k, barY, 2.5, rampH);
-      }
-      hudCtx.strokeStyle = palette.hudPillBorder;
-      hudCtx.lineWidth = 0.8;
-      hudCtx.strokeRect(barX + 0.5, barY + 0.5, rampW - 1, rampH - 1);
-
-      if (peakText) {
-        hudCtx.font = '500 8.8px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
-        hudCtx.fillStyle = palette.hudCyan;
-        hudCtx.textAlign = 'left';
-        hudCtx.fillText(peakText, rx + 12, ry + 37, innerW);
-      }
-    }
+    // 2B. Metrics elevation legend is now surfaced cleanly by the bottom-right View Guide (i) popover,
+    //     keeping the 3D canvas corner unobstructed at all zoom levels and avoiding popover overlap.
 
     // 2C. 60 FPS 3D-Projected Hover Crosshair Light-Rails & Live Sweeping Bezier Arc for Matrix Plane
     if (currentMode === 'matrix_plane' && matrixPlaneMeta && pointerInside && localHoverPickId > 0) {
@@ -7350,8 +7417,22 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     if (destroyed || inspectionDrag) return;
     store.setActivePane(paneId);
     const rect = glCanvas.getBoundingClientRect();
-    dragStartX = ev.clientX - rect.left;
-    dragStartY = ev.clientY - rect.top;
+    const px = ev.clientX - rect.left;
+    const py = ev.clientY - rect.top;
+    if (ev.pointerType === 'touch') {
+      activeTouchPointers.set(ev.pointerId, { x: px, y: py });
+      if (activeTouchPointers.size === 2) {
+        const pts = [...activeTouchPointers.values()];
+        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        lastPinchMidX = (pts[0].x + pts[1].x) * 0.5;
+        lastPinchMidY = (pts[0].y + pts[1].y) * 0.5;
+        dragMode = 'pinch';
+        dragMoved = true;
+        return;
+      }
+    }
+    dragStartX = px;
+    dragStartY = py;
     lastDragX = dragStartX;
     lastDragY = dragStartY;
     dragMoved = false;
@@ -7370,6 +7451,32 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     } else if (ev.button === 0) {
       dragMode = 'orbit';
     }
+    if (ev.pointerType === 'touch' && activeTouchPointers.has(ev.pointerId)) {
+      activeTouchPointers.set(ev.pointerId, { x, y });
+      if (activeTouchPointers.size === 2) {
+        const pts = [...activeTouchPointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        if (lastPinchDist > 4 && dist > 4) {
+          const zoomRatio = lastPinchDist / dist;
+          const maxD = currentMode === 'galaxy_constellation' ? Math.max(190, (galaxyLayout?.bounds?.radius || 40) * 4.4) : 135.0;
+          cam.tDist = clamp(cam.tDist * zoomRatio, 1.5, maxD);
+        }
+        const mdx = midX - lastPinchMidX;
+        const mdy = midY - lastPinchMidY;
+        const panSpeed = cam.dist * 0.0014;
+        cam.tTarget[0] -= (Math.cos(cam.yaw) * mdx + Math.sin(cam.yaw) * Math.sin(cam.pitch) * mdy) * panSpeed;
+        cam.tTarget[1] += Math.cos(cam.pitch) * mdy * panSpeed;
+        cam.tTarget[2] -= (-Math.sin(cam.yaw) * mdx + Math.cos(cam.yaw) * Math.sin(cam.pitch) * mdy) * panSpeed;
+        lastPinchDist = dist;
+        lastPinchMidX = midX;
+        lastPinchMidY = midY;
+        dragMoved = true;
+        return;
+      }
+    }
+
     if (dragMode) {
       // #185 fix: Always clear transient local hover immediately when starting camera orbit/pan
       localHoverPickId = 0;
@@ -7391,6 +7498,32 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     pointerCssX = x;
     pointerCssY = y;
     pointerInside = true;
+
+    if (ev.pointerType === 'touch' && activeTouchPointers.has(ev.pointerId)) {
+      activeTouchPointers.set(ev.pointerId, { x, y });
+      if (activeTouchPointers.size === 2) {
+        const pts = [...activeTouchPointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        if (lastPinchDist > 4 && dist > 4) {
+          const zoomRatio = lastPinchDist / dist;
+          const maxD = currentMode === 'galaxy_constellation' ? Math.max(190, (galaxyLayout?.bounds?.radius || 40) * 4.4) : 135.0;
+          cam.tDist = clamp(cam.tDist * zoomRatio, 1.5, maxD);
+        }
+        const mdx = midX - lastPinchMidX;
+        const mdy = midY - lastPinchMidY;
+        const panSpeed = cam.dist * 0.0014;
+        cam.tTarget[0] -= (Math.cos(cam.yaw) * mdx + Math.sin(cam.yaw) * Math.sin(cam.pitch) * mdy) * panSpeed;
+        cam.tTarget[1] += Math.cos(cam.pitch) * mdy * panSpeed;
+        cam.tTarget[2] -= (-Math.sin(cam.yaw) * mdx + Math.cos(cam.yaw) * Math.sin(cam.pitch) * mdy) * panSpeed;
+        lastPinchDist = dist;
+        lastPinchMidX = midX;
+        lastPinchMidY = midY;
+        dragMoved = true;
+        return;
+      }
+    }
 
     if (dragMode) {
       const dx = x - lastDragX;
@@ -7424,9 +7557,49 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return;
     }
 
-    // Throttled 24-bit GPU FBO hover picking (~30Hz)
+    // Interactive 2D HUD Label & Tag Hit-Testing FIRST (zero GPU readPixels needed when pointing at a title label or tag!)
+    const hudHit = hitTestHud(x, y);
+    if (hudHit) {
+      hoveredHudTag = hudHit.tag ? { tag: hudHit.tag, box: hudHit.box } : null;
+      glCanvas.style.cursor = hudHit.tag ? 'help' : 'pointer';
+      if (currentMode === 'galaxy_constellation') {
+        const nextGalaxyId = hudHit.box.pickId || 0;
+        if (nextGalaxyId !== galaxyHoverPickId) {
+          galaxyHoverPickId = nextGalaxyId;
+          const hoveredOrg = hudHit.box.gal || galaxyOrgByPickId.get(nextGalaxyId) || null;
+          const hoveredStar = hudHit.box.star || galaxyStarByPickId.get(nextGalaxyId) || null;
+          for (const sl of shellSlices) {
+            const isHit = Boolean(
+              (hoveredOrg && sl.commId === `galaxy:${hoveredOrg.id}`) ||
+              (hoveredStar && sl.commId === `galaxy:${hoveredStar.galaxyId}`),
+            );
+            sl.targetVeil = isHit ? 0.92 : 0.0;
+          }
+        }
+        return;
+      }
+      const lblPickId = hudHit.box.pickId || 0;
+      if (lblPickId > 0 && lblPickId !== localHoverPickId) {
+        localHoverPickId = lblPickId;
+        const rec = store.registry.resolve(lblPickId);
+        if (rec) {
+          store.setHover({
+            kind: rec.primitive_kind,
+            id: subjectIdForRecord(rec),
+            label: rec.title,
+            fromPaneId: paneId,
+            primitiveId: rec.primitive_id,
+          });
+        }
+      }
+      return;
+    }
+    hoveredHudTag = null;
+
+    // Throttled 24-bit GPU FBO hover picking (~28Hz); skip while camera spring is rapidly settling to prevent ReadPixels GPU stalls
+    if (cameraSettling) return;
     const now = performance.now();
-    if (now - lastPickMs < 32) return;
+    if (now - lastPickMs < 36) return;
     lastPickMs = now;
 
     const pickId = readPickIdAtCss(x, y);
@@ -7471,6 +7644,16 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
   function onPointerUp(ev) {
     if (destroyed || (inspectionDrag && inspectionDrag.pointerId !== ev.pointerId)) return;
+    if (ev.pointerType === 'touch') {
+      activeTouchPointers.delete(ev.pointerId);
+      if (dragMode === 'pinch') {
+        if (activeTouchPointers.size < 2) {
+          lastPinchDist = 0;
+          dragMode = null;
+        }
+        return;
+      }
+    }
     const inspection = inspectionDrag;
     const wasOrbitOrPan = Boolean(dragMode) && !inspection;
     inspectionDrag = null;
@@ -7488,7 +7671,31 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const rect = glCanvas.getBoundingClientRect();
       const x = ev.clientX - rect.left;
       const y = ev.clientY - rect.top;
-      const pickId = readPickIdAtCss(x, y);
+      const hudHit = hitTestHud(x, y);
+      if (currentMode === 'galaxy_constellation') {
+        const star = hudHit?.box?.star || galaxyStarByPickId.get(hudHit?.box?.pickId || 0) || null;
+        const org = hudHit?.box?.gal || galaxyOrgByPickId.get(hudHit?.box?.pickId || 0) || null;
+        if (star) {
+          if (ev.shiftKey && typeof store.toggleConstellationRepoFilter === 'function') {
+            store.toggleConstellationRepoFilter(star.repoKey);
+            return;
+          }
+          diveIntoStar(star);
+          return;
+        }
+        if (org) {
+          if (ev.shiftKey && typeof store.toggleConstellationOrgFilter === 'function') {
+            store.toggleConstellationOrgFilter(org.id);
+            return;
+          }
+          cam.tTarget = [...org.center];
+          cam.tDist = clamp(org.radius * 2.85, 8.5, 36.0);
+          return;
+        }
+      }
+      const freshHover = !pickDirty && (performance.now() - lastPickMs < 120) && Math.hypot(x - pointerCssX, y - pointerCssY) < 4;
+      const cachedId = currentMode === 'galaxy_constellation' ? galaxyHoverPickId : localHoverPickId;
+      const pickId = hudHit?.box?.pickId || (freshHover && cachedId > 0 ? cachedId : readPickIdAtCss(x, y));
       if (currentMode === 'galaxy_constellation') {
         const star = galaxyStarByPickId.get(pickId);
         if (star) {
@@ -7523,6 +7730,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   }
 
   function onPointerCancel(ev) {
+    if (ev && ev.pointerType === 'touch') activeTouchPointers.delete(ev.pointerId);
     if (inspectionDrag && ev && inspectionDrag.pointerId !== ev.pointerId) return;
     if (inspectionDrag) {
       try { glCanvas.releasePointerCapture(inspectionDrag.pointerId); } catch {}
@@ -7537,6 +7745,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     pointerInside = false;
     localHoverPickId = 0;
     galaxyHoverPickId = 0;
+    hoveredHudTag = null;
     if (store.hoveredSubject?.fromPaneId === paneId) {
       store.setHover(null);
     }
@@ -7544,10 +7753,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
   function onDoubleClick(ev) {
     if (destroyed) return;
+    const rectDbl = glCanvas.getBoundingClientRect();
+    const dx = ev.clientX - rectDbl.left;
+    const dy = ev.clientY - rectDbl.top;
+    const hudHitDbl = hitTestHud(dx, dy);
     if (currentMode === 'galaxy_constellation') {
-      const rect = glCanvas.getBoundingClientRect();
-      const pickId = readPickIdAtCss(ev.clientX - rect.left, ev.clientY - rect.top);
-      const star = galaxyStarByPickId.get(pickId);
+      const star = hudHitDbl?.box?.star || galaxyStarByPickId.get(hudHitDbl?.box?.pickId || readPickIdAtCss(dx, dy));
       if (star) {
         diveIntoStar(star);
       } else {
@@ -7557,10 +7768,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
     if (!sceneCtx.model) return;
     store.setActivePane(paneId);
-    const rect = glCanvas.getBoundingClientRect();
-    const x = ev.clientX - rect.left;
-    const y = ev.clientY - rect.top;
-    const pickId = readPickIdAtCss(x, y);
+    const pickId = hudHitDbl?.box?.pickId || readPickIdAtCss(dx, dy);
 
     if (pickId <= 0) {
       applyAutoFrame(false);
@@ -7793,8 +8001,34 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
   }
 
+  let lastRebuildEpochToken = '';
+  function rebuildSceneSignature() {
+    const p = store.getPane(paneId);
+    return [
+      store.scaleMode,
+      store.repoKey,
+      store.model?.headSha || '',
+      store.theme,
+      p?.representation || '',
+      p?.sliceId || '',
+      p?.epochId || '',
+      p?.fieldId || '',
+      store.selectedRecord?.primitive_id || '',
+      store.panes.length,
+      store.constellation?.updatedAt || '',
+      store.constellationFilter?.orgIds?.size || 0,
+      store.constellationFilter?.repoKeys?.size || 0,
+      store.constellationFilter?.query || '',
+      store.constellationFilter?.onlyLive ? 1 : 0,
+      store.constellationFilter?.onlyOpenTasks ? 1 : 0,
+    ].join('|');
+  }
+
   function update() {
     if (destroyed) return;
+    const sig = rebuildSceneSignature();
+    if (sig === lastRebuildEpochToken && gpuBuffers) return;
+    lastRebuildEpochToken = sig;
     rebuildScene();
   }
 
@@ -7831,6 +8065,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       t === 'counterfactual_evaluated'
     ) {
       if ((t === 'constellation_updated' || t === 'constellation_filter_changed') && store.scaleMode !== 'galaxy') return;
+      lastRebuildEpochToken = rebuildSceneSignature();
       rebuildScene();
     }
   });

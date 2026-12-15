@@ -528,8 +528,10 @@
     var bootPillTimer = null;
     var bootPillDelayMs = typeof d.bootPillDelayMs === "number" ? d.bootPillDelayMs : 180;
     var embeddedSettingsSubview = null;
+    var filmHoverOpenTimer = null;
     var filmHoverCloseTimer = null;
     var filmPinnedByClick = false;
+    var repoSidebarFilterQuery = "";
     var constellationPollTimer = null;
     var constellationLandingDoneEpoch = -1;
     var constellationPollIntervalMs = typeof d.constellationPollIntervalMs === "number" ? d.constellationPollIntervalMs : 25000;
@@ -1545,10 +1547,15 @@
         var locSearch = new URL(winLocation.href).searchParams;
         explicitRepoDeepLink = Boolean(locSearch.get("repo") || locSearch.get("project"));
       } catch (_) {}
+      var savedAuthCtx = !wantPreview ? storeGet("last_authorized_context", 4096) : null;
+      var hasRestoredRepoChoice = Boolean(savedAuthCtx && savedAuthCtx.project_id && savedAuthCtx.project_id === chosenRepoId);
+      var isInitialCloudMount = !darkmatterHandle || darkmatterMountedMode === "preview";
       var shouldLandInConstellation = Boolean(
         !wantPreview &&
+        isInitialCloudMount &&
         hasUnifiedDarkmatterStage() &&
         !explicitRepoDeepLink &&
+        !hasRestoredRepoChoice &&
         constellationCatalog.repositories.length >= 2 &&
         constellationLandingDoneEpoch !== sessionEpoch
       );
@@ -1641,7 +1648,7 @@
               repositories: repos,
               constellation: wantPreview ? undefined : constellationCatalog,
               initialView: shouldLandInConstellation ? "galaxy" : undefined,
-              selectedRepoId: chosenRepoId,
+              selectedRepoId: shouldLandInConstellation ? null : chosenRepoId,
               organizationId: activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : ""
             });
           }
@@ -1651,7 +1658,7 @@
               mode: nextMode,
               theme: currentTheme,
               repositories: repos,
-              selectedRepoId: chosenRepoId,
+              selectedRepoId: shouldLandInConstellation ? null : chosenRepoId,
               hostMenuActions: hostMenuActions
             });
           }
@@ -1686,7 +1693,7 @@
             title: "Darkmatter",
             theme: currentTheme,
             repositories: repos,
-            selectedRepoId: chosenRepoId,
+            selectedRepoId: shouldLandInConstellation ? null : chosenRepoId,
             pollIntervalMs: darkmatterPollIntervalMs,
             hostMenuActions: buildHostMenuActions(),
             onThemeChange: function (nextTheme) {
@@ -1696,14 +1703,40 @@
             },
             onSelectRepo: function (repoId, repoMeta) {
               selectedRepoProjectId = repoId || null;
-              if (repoMeta && (repoMeta.cloud_org_id || repoMeta.organization_id)) {
-                var targetOrgId = repoMeta.cloud_org_id || repoMeta.organization_id;
+              var targetOrgId = (repoMeta && (repoMeta.cloud_org_id || repoMeta.organization_id)) || "";
+              if (!targetOrgId && repoId && constellationCatalog && Array.isArray(constellationCatalog.repositories)) {
+                var catMatch = constellationCatalog.repositories.find(function (r) {
+                  return r && (r.id === repoId || r.project_id === repoId || r.repo_id === repoId || r.repo_key === repoId);
+                });
+                if (catMatch) targetOrgId = catMatch.cloud_org_id || catMatch.organization_id || "";
+              }
+              if (targetOrgId) {
                 var matchedOrg = adminOrgs.find(function (o) {
                   return o && (o.cloud_org_id === targetOrgId || o.id === targetOrgId);
                 });
                 if (matchedOrg && (!activeOrg || activeOrg.cloud_org_id !== matchedOrg.cloud_org_id)) {
                   activeOrg = matchedOrg;
+                  loadedAdminPanels.clear();
+                  billingSectionLoaded = false;
+                  orgProjects = [];
+                  if (activeOrgContext && currentUser && session) {
+                    activeOrgContext = {
+                      sessionEpoch: sessionEpoch,
+                      generation: ++renderGeneration,
+                      signal: orgAbortController ? orgAbortController.signal : null,
+                      cloudOrgId: matchedOrg.cloud_org_id,
+                      orgId: matchedOrg.id,
+                      actor: currentUser.id,
+                      bearer: session.access_token
+                    };
+                  }
                   renderAccountBar();
+                  if (darkmatterHandle && typeof darkmatterHandle.setOptions === "function") {
+                    darkmatterHandle.setOptions({ hostMenuActions: buildHostMenuActions() });
+                  }
+                  if (settingsDrawerOpen && activeTab !== "darkmatter") {
+                    activateOrganization(matchedOrg, sessionEpoch).catch(function () {});
+                  }
                 }
               }
               persistLastAuthorizedContext();
@@ -2485,6 +2518,9 @@
       loadedAdminPanels.clear();
       activeOrgContext = null;
       orgProjects = [];
+      repoSidebarFilterQuery = "";
+      var repoFilterInput = byId("admin-repo-filter-input");
+      if (repoFilterInput) repoFilterInput.value = "";
       projectStates = new Map();
       lastCapacities = [];
       billingStateSnapshot = null;
@@ -3562,14 +3598,36 @@
         ? billingStateSnapshot.enrolled_repositories
         : [];
 
-      if (countPill) countPill.textContent = String(orgProjects.length);
+      var searchWrap = byId("admin-repo-search-wrap");
+      var filterInput = byId("admin-repo-filter-input");
+      if (searchWrap) searchWrap.hidden = orgProjects.length <= 6;
+      if (filterInput && !filterInput._boundRepoFilter) {
+        filterInput._boundRepoFilter = true;
+        filterInput.oninput = function () {
+          repoSidebarFilterQuery = String(filterInput.value || "").trim().toLowerCase();
+          renderRepositoryDetailPane();
+        };
+      }
+      var filteredProjects = repoSidebarFilterQuery
+        ? orgProjects.filter(function (p) {
+            var hay = String((p.name || "") + " " + (p.github_slug || "") + " " + (p.project_id || "")).toLowerCase();
+            return hay.indexOf(repoSidebarFilterQuery) !== -1;
+          })
+        : orgProjects;
+
+      if (countPill) {
+        countPill.textContent = repoSidebarFilterQuery
+          ? (filteredProjects.length + " / " + orgProjects.length)
+          : String(orgProjects.length);
+      }
       if (!selectedRepoProjectId || !orgProjects.some(function (p) { return p.project_id === selectedRepoProjectId; })) {
         selectedRepoProjectId = orgProjects.length > 0 ? orgProjects[0].project_id : null;
       }
 
       if (sidebarList && typeof sidebarList.replaceChildren === "function") {
         sidebarList.replaceChildren();
-        for (var idx = 0; idx < orgProjects.length; idx++) {
+        var visibleProjects = filteredProjects.slice(0, 120);
+        for (var idx = 0; idx < visibleProjects.length; idx++) {
           (function (projItem) {
             var capItem = lastCapacities.find(function (c) { return c.project_id === projItem.project_id; });
             var stItem = projectStates.get(projItem.project_id) || {};
@@ -3611,7 +3669,18 @@
             btn.appendChild(seatBadge);
             li.appendChild(btn);
             sidebarList.appendChild(li);
-          })(orgProjects[idx]);
+          })(visibleProjects[idx]);
+        }
+        if (filteredProjects.length > visibleProjects.length) {
+          var moreLi = doc.createElement("li");
+          moreLi.className = "repo-sidebar-overflow";
+          moreLi.textContent = "Showing " + visibleProjects.length + " of " + filteredProjects.length + ". Type above to narrow.";
+          sidebarList.appendChild(moreLi);
+        } else if (repoSidebarFilterQuery && visibleProjects.length === 0) {
+          var noneLi = doc.createElement("li");
+          noneLi.className = "repo-sidebar-overflow";
+          noneLi.textContent = "No repositories match \"" + repoSidebarFilterQuery + "\".";
+          sidebarList.appendChild(noneLi);
         }
       }
 
@@ -4392,6 +4461,7 @@
             if (alertItem.state === "pending" || alertItem.state === "dispatched") {
               var btn = doc.createElement("button");
               btn.type = "button";
+              btn.className = "ds-btn ds-btn-ghost ds-btn-sm";
               btn.textContent = "Dismiss";
               btn.onclick = withOrgLock(async function (activeCtx) {
                 var statusSaveEl = byId("admin-limit-save-status");
@@ -4579,7 +4649,7 @@
         memberCursor = res.next !== undefined ? res.next : null;
         if (nextBtn) nextBtn.hidden = memberCursor === null;
         if (listEl) {
-          listEl.replaceChildren();
+          if (after === undefined) listEl.replaceChildren();
           for (var i = 0; i < entries.length; i++) {
             (function (entry) {
               var li = doc.createElement("li");
@@ -4595,6 +4665,7 @@
                 actionsWrap.className = "list-item-actions";
                 var revokeSeatBtn = doc.createElement("button");
                 revokeSeatBtn.type = "button";
+                revokeSeatBtn.className = "ds-btn ds-btn-ghost ds-btn-sm";
                 revokeSeatBtn.textContent = "Remove seat";
                 revokeSeatBtn.onclick = withOrgLock(async function (activeCtx) {
                   var ok = await requestConfirm("Remove organization seat", "Remove seat assignment for " + memberDisplayName(entry) + "?");
@@ -4612,6 +4683,7 @@
 
                 var revokeMemBtn = doc.createElement("button");
                 revokeMemBtn.type = "button";
+                revokeMemBtn.className = "ds-btn ds-btn-danger ds-btn-sm";
                 revokeMemBtn.textContent = "Drop user";
                 revokeMemBtn.onclick = withOrgLock(async function (activeCtx) {
                   var ok = await requestConfirm(
@@ -4635,8 +4707,9 @@
           }
         }
         if (statusEl) {
-          statusEl.textContent = entries.length
-            ? entries.length + (entries.length === 1 ? " member" : " members")
+          var totalLoaded = orgMembersCache.length;
+          statusEl.textContent = totalLoaded
+            ? totalLoaded + (totalLoaded === 1 ? " member" : " members")
             : "No members in this organization yet.";
         }
       } catch (error) {
@@ -4905,7 +4978,7 @@
         invitationCursor = res.next !== undefined ? res.next : null;
         if (moreBtn) moreBtn.hidden = invitationCursor === null;
         if (listEl) {
-          listEl.replaceChildren();
+          if (after === undefined) listEl.replaceChildren();
           for (var i = 0; i < entries.length; i++) {
             (function (entry) {
               var li = doc.createElement("li");
@@ -4915,6 +4988,7 @@
                 (expired ? "Expired" : "Expires " + formatDeviceDate(entry.expires_at));
               var btn = doc.createElement("button");
               btn.type = "button";
+              btn.className = "ds-btn ds-btn-ghost ds-btn-sm";
               btn.textContent = "Cancel invitation";
               btn.onclick = withOrgLock(async function (activeCtx) {
                 var ok = await requestConfirm("Cancel invitation", "Revoke this pending invitation?");
@@ -4987,6 +5061,7 @@
             if (a.role !== "owner") {
               var revBtn = doc.createElement("button");
               revBtn.type = "button";
+              revBtn.className = "ds-btn ds-btn-danger ds-btn-sm";
               revBtn.textContent = "Revoke admin";
               revBtn.onclick = withOrgLock(async function (activeCtx) {
                 var ok = await requestConfirm("Revoke admin role", "Remove administrator permissions for " + who + "?");
@@ -5025,6 +5100,7 @@
               iSpan.textContent = "Pending admin invite";
               var cBtn = doc.createElement("button");
               cBtn.type = "button";
+              cBtn.className = "ds-btn ds-btn-ghost ds-btn-sm";
               cBtn.textContent = "Cancel admin invite";
               cBtn.onclick = withOrgLock(async function (activeCtx) {
                 var ok = await requestConfirm("Cancel admin invitation", "Revoke this pending administrator invitation?");
@@ -5503,6 +5579,7 @@
             if ((key.revoked_at === null || key.revoked_at === undefined) && key.status !== "revoked") {
               var btn = doc.createElement("button");
               btn.type = "button";
+              btn.className = "ds-btn ds-btn-danger ds-btn-sm";
               btn.textContent = "Revoke device";
               btn.onclick = async function () {
                 if (!isActiveContext(ctx) || myDevGen !== devicesGeneration) return;
@@ -8885,15 +8962,36 @@
             if (ev && ev.pointerType === "touch") return;
             filmPointerInside = true;
             clearFilmHoverCloseTimer();
-            if (typeof filmPlayer.showPopover === "function" && (!filmPlayer.matches || !filmPlayer.matches(":popover-open"))) {
-              try { filmPlayer.showPopover(); } catch (_) {}
+            if (filmHoverOpenTimer !== null) {
+              clearTimeoutFn(filmHoverOpenTimer);
+              filmHoverOpenTimer = null;
             }
+            filmHoverOpenTimer = setTimeoutFn(function () {
+              filmHoverOpenTimer = null;
+              if (!filmPointerInside) return;
+              if (typeof filmPlayer.showPopover === "function" && (!filmPlayer.matches || !filmPlayer.matches(":popover-open"))) {
+                try { filmPlayer.showPopover(); } catch (_) {}
+              }
+            }, 160);
           });
           filmDock.addEventListener("pointerleave", function () {
             filmPointerInside = false;
+            if (filmHoverOpenTimer !== null) {
+              clearTimeoutFn(filmHoverOpenTimer);
+              filmHoverOpenTimer = null;
+            }
             scheduleFilmHoverClose();
           });
-          filmDock.addEventListener("click", function () {
+          filmDock.addEventListener("click", function (ev) {
+            if (filmHoverOpenTimer !== null) {
+              clearTimeoutFn(filmHoverOpenTimer);
+              filmHoverOpenTimer = null;
+            }
+            if (filmPlayer.matches && filmPlayer.matches(":popover-open") && !filmPinnedByClick) {
+              if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+              filmPinnedByClick = true;
+              return;
+            }
             filmPinnedByClick = true;
           });
         }
@@ -9024,12 +9122,14 @@
       var onboardDrawerBackdrop = byId("dm-onboarding-drawer");
       if (onboardDrawerBackdrop && typeof onboardDrawerBackdrop.addEventListener === "function") {
         onboardDrawerBackdrop.addEventListener("click", function (event) {
+          if (onboardDrawerBackdrop.hasAttribute && onboardDrawerBackdrop.hasAttribute("data-embedded")) return;
           if (event && event.target === onboardDrawerBackdrop) closeOnboardingDrawer();
         });
       }
       var expModalBackdrop = byId("admin-expansion-modal");
       if (expModalBackdrop && typeof expModalBackdrop.addEventListener === "function") {
         expModalBackdrop.addEventListener("click", function (event) {
+          if (expModalBackdrop.hasAttribute && expModalBackdrop.hasAttribute("data-embedded")) return;
           if (event && event.target === expModalBackdrop) closeExpansionModal();
         });
       }
@@ -9098,10 +9198,15 @@
       var cancelModalBtn = byId("admin-confirm-cancel-btn");
       if (cancelModalBtn) cancelModalBtn.onclick = function () { resolveConfirmModal(false); };
 
+      var showAuthProviderError = function (msg) {
+        setStatus(msg, true);
+        var noteEl = byId("admin-auth-provider-note");
+        if (noteEl) noteEl.textContent = msg;
+      };
       var ghBtn = byId("admin-auth-github");
-      if (ghBtn) ghBtn.onclick = function () { beginAuth("github", "sign_in", false).catch(function () { setStatus("Could not start GitHub sign-in.", true); }); };
+      if (ghBtn) ghBtn.onclick = function () { beginAuth("github", "sign_in", false).catch(function () { showAuthProviderError("Could not start GitHub sign-in."); }); };
       var googleBtn = byId("admin-auth-google");
-      if (googleBtn) googleBtn.onclick = function () { beginAuth("google", "sign_in", false).catch(function () { setStatus("Could not start Google sign-in.", true); }); };
+      if (googleBtn) googleBtn.onclick = function () { beginAuth("google", "sign_in", false).catch(function () { showAuthProviderError("Could not start Google sign-in."); }); };
       var cancelBtn = byId("admin-cancel-auth-btn");
       if (cancelBtn) cancelBtn.onclick = function () { storeRemove("flow"); syncAuthGateUi(); setStatus("Sign-in canceled.", false); };
 
@@ -9929,16 +10034,16 @@
 
       if (flowOk && typeof flow.bindPromptCopy === "function") {
         flow.bindPromptCopy(
-          byId("admin-repo-init-copy-btn"), byId("admin-repo-init-code"), byId("admin-repo-init-copy-status")
+          byId("admin-repo-init-copy-btn"), byId("admin-repo-init-code"), byId("admin-repo-init-copy-status"), "Command copied."
         );
         flow.bindPromptCopy(
           byId("admin-auth-agent-prompt-copy"), byId("admin-auth-agent-prompt"), byId("admin-auth-agent-prompt-status")
         );
         flow.bindPromptCopy(
-          byId("admin-auth-install-copy"), byId("admin-auth-install-code"), byId("admin-auth-install-status")
+          byId("admin-auth-install-copy"), byId("admin-auth-install-code"), byId("admin-auth-install-status"), "Command copied."
         );
         flow.bindPromptCopy(
-          byId("dm-onboard-init-copy-btn"), byId("dm-onboard-init-code"), byId("dm-onboard-init-copy-status")
+          byId("dm-onboard-init-copy-btn"), byId("dm-onboard-init-code"), byId("dm-onboard-init-copy-status"), "Command copied."
         );
       }
 
@@ -10159,6 +10264,7 @@
       switchOrganization: async function (cloudOrgId) {
         var target = adminOrgs.find(function (o) { return o.cloud_org_id === cloudOrgId; });
         if (!target) throw new Error("organization_access_denied");
+        constellationLandingDoneEpoch = sessionEpoch;
         requestedOrgLocator = target.scm_owner_slug || target.cloud_org_id;
         await activateOrganization(target, sessionEpoch, { forceOrgVerify: true });
       },
@@ -10299,14 +10405,17 @@
       collectIds(deltaCollision.observed_changes, reshapedSet);
     }
 
+    var stripCompPrefix = function (val) {
+      return String(val || "").trim().replace(/^source_component::/i, "");
+    };
     var rawComps = Array.isArray(ov.components) ? ov.components : [];
     var components = rawComps.map(function (c) {
-      var id = String((c && c.id) || "");
+      var id = stripCompPrefix((c && (c.id || c.canonical_id || c.slug)) || "");
       var x = Number(c && c.x) || 0;
       var y = Number(c && c.y) || 0;
       var w = Number(c && c.w) || 180;
       var h = Number(c && c.h) || 96;
-      var displayName = String((c && (c.name || c.id || c.slug)) || "");
+      var displayName = String((c && (c.name || id || c.slug)) || "");
       var presentAtRev = typeof (c && c.present_at_rev) === "boolean" ? c.present_at_rev : true;
       var derivedStatus = addedSet.has(id)
         ? "added"
@@ -10315,8 +10424,8 @@
       return Object.assign({}, c, {
         id: id,
         name: displayName,
-        label: String((c && (c.label || c.name || c.id || c.slug)) || ""),
-        slug: String((c && (c.slug || c.name || c.id)) || ""),
+        label: String((c && (c.label || c.name || id || c.slug)) || ""),
+        slug: String((c && (c.slug || c.name || id)) || ""),
         layer: String((c && c.layer) || "domain"),
         approx_lines: Number(c && c.approx_lines) || 0,
         present_at_rev: presentAtRev,
@@ -10334,9 +10443,9 @@
     var edges = rawEdges.map(function (e, idx) {
       return Object.assign({}, e, {
         id: String((e && e.id) || ("edge-" + idx)),
-        from: String((e && e.from) || ""),
-        to: String((e && e.to) || ""),
-        kind: String((e && e.kind) || "import"),
+        from: stripCompPrefix((e && (e.from || e.from_canonical_id || e.source_id)) || ""),
+        to: stripCompPrefix((e && (e.to || e.to_canonical_id || e.target_id)) || ""),
+        kind: String((e && (e.kind || e.edge_kind)) || "import"),
         recorded: !(e && e.recorded === false)
       });
     });

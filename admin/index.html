@@ -7,21 +7,21 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass5">
-<meta name="darkmatter-shared-source" content="1232b116ef8775da7e54714dba4c776fb4dc66c3">
+<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass6">
+<meta name="darkmatter-shared-source" content="d6bf7433d51476fb77bf27fcb1c231de5927cd90">
 <meta name="description" content="Explore a sample repository in Darkmatter, connect your own with GitHub, or install the spatial workspace on Apple Silicon.">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261215-darkmatter-ux-pass5">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/1232b116ef8775da7e54714dba4c776fb4dc66c3/superstructure.css?v=20261215-darkmatter-ux-pass5">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/1232b116ef8775da7e54714dba4c776fb4dc66c3/workspace.css?v=20261215-darkmatter-ux-pass5">
-<link rel="stylesheet" href="/admin/admin.css?v=20261215-darkmatter-ux-pass5&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261215-darkmatter-ux-pass5">
-<script src="/cloud-flow.js?v=20261215-darkmatter-ux-pass5" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261215-darkmatter-ux-pass5" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261215-darkmatter-ux-pass5" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261215-darkmatter-ux-pass5"></script>
-<script src="/admin/admin.js?v=20261215-darkmatter-ux-pass5&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261215-darkmatter-ux-pass6">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/d6bf7433d51476fb77bf27fcb1c231de5927cd90/superstructure.css?v=20261215-darkmatter-ux-pass6">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/d6bf7433d51476fb77bf27fcb1c231de5927cd90/workspace.css?v=20261215-darkmatter-ux-pass6">
+<link rel="stylesheet" href="/admin/admin.css?v=20261215-darkmatter-ux-pass6&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261215-darkmatter-ux-pass6">
+<script src="/cloud-flow.js?v=20261215-darkmatter-ux-pass6" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261215-darkmatter-ux-pass6" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261215-darkmatter-ux-pass6" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261215-darkmatter-ux-pass6"></script>
+<script src="/admin/admin.js?v=20261215-darkmatter-ux-pass6&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark">
@@ -385,6 +385,9 @@
                     </div>
                   </div>
 
+                  <div class="repo-sidebar-search-wrap" id="admin-repo-search-wrap" hidden>
+                    <input type="search" class="ds-input repo-sidebar-search-input" id="admin-repo-filter-input" placeholder="Filter repositories..." aria-label="Filter organization repositories">
+                  </div>
                   <ul class="repo-sidebar-list" id="admin-repo-sidebar-list" role="listbox" aria-label="Enrolled repositories"></ul>
                   <p class="ds-empty" id="admin-repos-empty" hidden style="margin-top:4px">No repositories connected yet.</p>
 
@@ -648,7 +651,7 @@
                     </div>
                     <div class="capacity-plan-item">
                       <strong>Planning for growth</strong>
-                      <span>Add Contributor seats to expand your shared org pool, drop unused repositories, or tune thresholds in Organization settings.</span>
+                      <span>Add Contributor seats to expand your shared org pool, drop unused repositories, or tune alert thresholds below.</span>
                     </div>
                   </div>
                 </div>

@@ -244,10 +244,10 @@ function resolveAlgebraOperand(model, store, tokenText) {
   if (/\b(scc|cycle|cycles|circular|loop)\b/.test(lower)) {
     return SliceEngine.createSccSlice(model);
   }
-  if (/\b(sdp|instability|violation)\b/.test(lower)) {
+  if (/\b(sdp|instability|violation|fragile)\b/.test(lower)) {
     return SliceEngine.createSdpSlice(model);
   }
-  if (/\b(gov|governance|custody|bound|binding|spec)\b/.test(lower)) {
+  if (/\b(gov|governed|governance|custody|bound|binding|spec)\b/.test(lower)) {
     return SliceEngine.createGovernanceSlice(model);
   }
   if (/\b(current|active|this slice)\b/.test(lower)) {
@@ -727,9 +727,9 @@ export async function executeAmnionDirective(store, inputText) {
   // 3. Set Algebra Composition (Union / Intersect / Subtract)
   // --------------------------------------------------------------------------
   const hasExplicitSetOp = /\b(intersect|intersection|union|subtract|minus|without|combine|difference)\b|[∩∪\\]/.test(lower);
-  const mentionsGov = /\b(governance|gov|custody|bound)\b/.test(lower);
+  const mentionsGov = /\b(governance|governed|gov|custody|bound)\b/.test(lower);
   const mentionsScc = /\b(scc|cycle|cycles|circular)\b/.test(lower);
-  const mentionsSdp = /\b(sdp|instability|violation)\b/.test(lower);
+  const mentionsSdp = /\b(sdp|instability|violation|fragile)\b/.test(lower);
   const implicitCombine = mentionsGov && (mentionsScc || mentionsSdp);
 
   if (hasExplicitSetOp || implicitCombine) {
@@ -1081,10 +1081,46 @@ export async function executeAmnionDirective(store, inputText) {
   }
 
   // --------------------------------------------------------------------------
-  // 9. Isolate 1-hop / 2-hop Neighborhood or Formation Community
+  // 9. Explain Named Module OR Isolate 1-hop / 2-hop Neighborhood / Formation
   // --------------------------------------------------------------------------
   const mentionedComps = findMentionedComponents(model, rawInput);
   const mentionedComm = findMentionedCommunity(model, rawInput);
+  const wantsExplainNamed =
+    mentionedComps.length > 0 &&
+    /^(?:explain|describe|summarize|tell\s+me\s+about|what\s+(?:is|does))\b/.test(lower) &&
+    !/\b(isolate|neighborhood|neighbourhood|focus|slice|hop|zoom|compare|matrix)\b/.test(lower);
+
+  if (wantsExplainNamed) {
+    const targetComp = mentionedComps[0].comp;
+    store.selectSubject('component_node', targetComp.shortId, activePaneId);
+    const inList = (targetComp.inNeighbors || []).slice(0, 6);
+    const outList = (targetComp.outNeighbors || []).slice(0, 6);
+    const instText = targetComp.instability === null || targetComp.instability === undefined
+      ? 'n/a'
+      : targetComp.instability.toFixed(2);
+    const cycleNote = targetComp.inScc
+      ? `Participates in a mutual dependency cycle with ${targetComp.sccMembers.filter((m) => m !== targetComp.shortId).join(', ') || 'itself'}.`
+      : 'Acyclic (no circular dependencies).';
+    const callersNote = inList.length > 0 ? `Called by ${inList.join(', ')}.` : 'No incoming callers in this scope.';
+    const calleesNote = outList.length > 0 ? `Depends on ${outList.join(', ')}.` : 'No outgoing module dependencies.';
+    const taskNote = targetComp.linkedTasks?.length ? ` Linked tasks: ${targetComp.linkedTasks.length}.` : '';
+    return finish({
+      ok: true,
+      intent: 'explain_component',
+      title: targetComp.shortId,
+      summary: `${targetComp.shortId} (${targetComp.layer || 'module'}, ${targetComp.fileCount || 1} file${(targetComp.fileCount || 1) === 1 ? '' : 's'}) has ${targetComp.ca ?? targetComp.inDegree ?? 0} incoming and ${targetComp.ce ?? targetComp.outDegree ?? 0} outgoing links (instability ${instText}). ${cycleNote} ${callersNote} ${calleesNote}${taskNote}`,
+      actions_taken: [`Focused ${targetComp.shortId} in Inspector without altering your active view`],
+      citations: [
+        `component:${targetComp.shortId}`,
+        ...inList.slice(0, 2).map((id) => `component:${id}`),
+        ...outList.slice(0, 2).map((id) => `component:${id}`),
+        `rev:${model.headShort}`,
+      ],
+      epistemic_note: 'Derived directly from the committed static code graph at the active revision.',
+      data: { componentId: targetComp.shortId },
+    });
+  }
+
   const wantsIsolate =
     /\b(isolate|neighborhood|neighbourhood|callers|dependents|dependencies|callees|around|hop|radius|focus|formation|community|zoom)\b/.test(lower) ||
     mentionedComps.length > 0 ||

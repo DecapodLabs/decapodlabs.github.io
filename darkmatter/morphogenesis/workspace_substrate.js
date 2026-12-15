@@ -2299,9 +2299,16 @@ export function normalizeCorpus(rawCorpus) {
       c.cb_dir = topoStats.cbDir.get(c.shortId) ?? 0;
     } else {
       const m = modMetricByShort.get(c.shortId);
-      if (m && m.ca === undefined && m.ce === undefined && c.totalDegree > 0) {
+      const zeroOrMissing = !m || (
+        (m.ca === undefined && m.ce === undefined) ||
+        (Number(m.ca) === 0 && Number(m.ce) === 0)
+      );
+      if (zeroOrMissing && c.totalDegree > 0) {
         c.ca = c.inDegree;
         c.ce = c.outDegree;
+        if (c.instability === null || c.instability === undefined) {
+          c.instability = topoStats.instability.get(c.shortId) ?? null;
+        }
       }
     }
   }
@@ -3616,7 +3623,65 @@ export class WorkspaceStore {
     this.registry = new SemanticRegistry();
     this._layoutCache = new Map();
     this._tarjanCache = new Map();
+    this.viewUpdates = new Map();
     this._listeners = new Set();
+  }
+
+  getActiveViewKey() {
+    if (this.scaleMode === 'galaxy') return 'galaxy';
+    return this.getActivePane()?.representation || 'mesh';
+  }
+
+  recordViewUpdate(viewKey, summary, { kind = 'update', beacon = true, silent = false } = {}) {
+    const key = String(viewKey || '').trim().toLowerCase();
+    const text = String(summary || '').trim();
+    if (!key || !text) return null;
+    const now = Date.now();
+    const existing = this.viewUpdates.get(key) || {
+      unread: false,
+      count: 0,
+      latestText: '',
+      updatedAt: 0,
+      items: [],
+    };
+    const items = [{ text, kind, ts: now }, ...existing.items.filter((it) => it.text !== text)].slice(0, 6);
+    const next = {
+      unread: beacon ? true : existing.unread,
+      count: beacon ? existing.count + 1 : existing.count,
+      latestText: text,
+      updatedAt: now,
+      items,
+    };
+    this.viewUpdates.set(key, next);
+    if (!silent) this._emit('view_update', { viewKey: key, summary: text, kind, beacon });
+    return next;
+  }
+
+  triggerViewUpdateBeacon(viewKey, summary, opts = {}) {
+    const key = viewKey || this.getActiveViewKey();
+    return this.recordViewUpdate(key, summary, { ...opts, beacon: true });
+  }
+
+  acknowledgeViewUpdates(viewKey) {
+    const key = String(viewKey || '').trim().toLowerCase();
+    const existing = this.viewUpdates.get(key);
+    if (!existing || !existing.unread) return false;
+    this.viewUpdates.set(key, { ...existing, unread: false, count: 0 });
+    this._emit('view_update', { viewKey: key, acknowledged: true });
+    return true;
+  }
+
+  getViewUpdateState(viewKey) {
+    const key = String(viewKey || '').trim().toLowerCase();
+    const entry = this.viewUpdates.get(key);
+    if (!entry) return { unread: false, count: 0, latestText: '', updatedAt: 0, items: [] };
+    return {
+      unread: Boolean(entry.unread),
+      count: Number(entry.count || 0),
+      latestText: entry.latestText || '',
+      updatedAt: Number(entry.updatedAt || 0),
+      items: entry.items.map((it) => ({ ...it })),
+    };
   }
 
   subscribe(listener) {
@@ -3660,7 +3725,7 @@ export class WorkspaceStore {
     const revision = pane.epochId
       ? this.getEpochDetail(pane.epochId)?.architecture_transformation?.revision_sha
       : this.model.headSha;
-    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision ?? '')) return null;
+    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(revision ?? '')) return null;
     return { repoKey: this.repoKey, revision, sliceId: pane.sliceId };
   }
 
@@ -4273,6 +4338,18 @@ export class WorkspaceStore {
     this.constellation.organizations = [...orgById.values()];
     this.constellation.repos = normalized;
     this.constellation.updatedAt = new Date(nowMs).toISOString();
+    if (pulsedCount > 0) {
+      const msg = pulsedCount === 1
+        ? '1 repository received a live update'
+        : `${pulsedCount} repositories received live updates`;
+      this.recordViewUpdate('galaxy', msg, { kind: 'live', beacon: true, silent: true });
+      if (this.repoKey && this.constellation.livePulses.has(this.repoKey)) {
+        const activeView = this.getActiveViewKey();
+        if (activeView !== 'galaxy') {
+          this.recordViewUpdate(activeView, `Active repository updated (${this.model?.headShort || 'live'})`, { kind: 'live', beacon: true, silent: true });
+        }
+      }
+    }
     this.constellation._fingerprintByRepo = nextFp;
 
     // Keep estate synchronized with accessible constellation catalog when broader than single-org list
@@ -4659,6 +4736,45 @@ export class WorkspaceStore {
 
       this._registerBaseWorkspacePrimitives();
       this.loading = false;
+      // Seed view activity feed and gently beacon views that carry recent updates or active signals
+      const headShort = model.headShort || '';
+      const sccCount = (model.sccs || []).length;
+      const epochCount = (model.epochs || []).length;
+      const contribCount = (model.contributions || []).length;
+      const taskCount = (model.tasks || []).length;
+      if (headShort) {
+        this.recordViewUpdate('mesh', sccCount > 0
+          ? `Head ${headShort} loaded · ${model.components.length} modules · ${sccCount} cycle${sccCount === 1 ? '' : 's'} detected`
+          : `Head ${headShort} loaded · ${model.components.length} modules · acyclic`, {
+          kind: sccCount > 0 ? 'attention' : 'sync',
+          beacon: sccCount > 0,
+          silent: true,
+        });
+        this.recordViewUpdate('matrix', sccCount > 0
+          ? `${model.components.length}x${model.components.length} matrix · ${sccCount} cycle cluster${sccCount === 1 ? '' : 's'} highlighted`
+          : `${model.components.length}x${model.components.length} matrix synced at ${headShort}`, {
+          kind: sccCount > 0 ? 'attention' : 'sync',
+          beacon: false,
+          silent: true,
+        });
+      }
+      if (epochCount > 0) {
+        const latestEpoch = model.epochs[model.epochs.length - 1];
+        const latestMs = Date.parse(latestEpoch?.timestamp || '');
+        const isFresh = Number.isFinite(latestMs) && (Date.now() - latestMs) <= 24 * 60 * 60 * 1000;
+        this.recordViewUpdate('spacetime', `${epochCount} commit strata synced through ${headShort || 'HEAD'}`, {
+          kind: isFresh ? 'live' : 'sync',
+          beacon: isFresh,
+          silent: true,
+        });
+      }
+      if (taskCount > 0 || contribCount > 0) {
+        this.recordViewUpdate('custody', `${contribCount} contributions · ${taskCount} linked task${taskCount === 1 ? '' : 's'} observed`, {
+          kind: 'sync',
+          beacon: taskCount > 0,
+          silent: true,
+        });
+      }
       this._emit('repo_loaded', { repoKey: key, headShort: model.headShort });
 
       const selected = restoreState?.selectedSubject;
@@ -5121,6 +5237,7 @@ export class WorkspaceStore {
     const cacheKey = `${repoKey}:${epochId}`;
     const cached = this.epochCache.get(cacheKey);
     if (cached?.historicalDependencies?.status === 'observed') {
+      this.recordViewUpdate(pane.representation || 'spacetime', `Viewing historical epoch ${epochId}`, { kind: 'epoch', beacon: true, silent: true });
       this._emit('epoch_loaded', { paneId: pane.paneId, epochId, detail: cached });
       return cached;
     }

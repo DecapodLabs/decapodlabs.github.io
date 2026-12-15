@@ -2769,6 +2769,78 @@ function createSourceView(containerEl, store, paneId) {
   let modelAtStructure = null;
   let destroyed = false;
   let showCompactFiles = false;
+  let sourceFilterQuery = '';
+  const expandedFileLimits = new Set();
+  let lastLoadedSource = null;
+
+  function detectCodeLang(filePath) {
+    const ext = String(filePath || '').split('.').pop()?.toLowerCase() || '';
+    if (ext === 'go') return 'go';
+    if (ext === 'rs') return 'rust';
+    if (['js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx'].includes(ext)) return 'js';
+    if (ext === 'py') return 'py';
+    if (ext === 'sql') return 'sql';
+    if (ext === 'css' || ext === 'scss') return 'css';
+    if (ext === 'json') return 'json';
+    if (['md', 'mdx'].includes(ext)) return 'md';
+    return 'generic';
+  }
+
+  const LANG_KEYWORDS = {
+    go: new Set(['package', 'import', 'func', 'type', 'struct', 'interface', 'var', 'const', 'return', 'if', 'else', 'for', 'range', 'switch', 'case', 'default', 'defer', 'go', 'chan', 'select', 'map', 'break', 'continue', 'fallthrough', 'nil', 'true', 'false', 'iota', 'make', 'new', 'len', 'cap', 'append', 'error']),
+    rust: new Set(['fn', 'let', 'mut', 'pub', 'struct', 'enum', 'impl', 'trait', 'use', 'mod', 'match', 'if', 'else', 'for', 'in', 'while', 'loop', 'return', 'async', 'await', 'where', 'type', 'const', 'static', 'ref', 'move', 'unsafe', 'crate', 'self', 'Self', 'super', 'true', 'false', 'Some', 'None', 'Ok', 'Err', 'Result', 'Option']),
+    js: new Set(['import', 'export', 'from', 'default', 'function', 'const', 'let', 'var', 'return', 'if', 'else', 'for', 'of', 'in', 'while', 'switch', 'case', 'break', 'continue', 'try', 'catch', 'finally', 'throw', 'new', 'class', 'extends', 'async', 'await', 'typeof', 'instanceof', 'null', 'undefined', 'true', 'false', 'this', 'super', 'interface', 'type', 'readonly', 'as']),
+    py: new Set(['def', 'class', 'import', 'from', 'as', 'return', 'if', 'elif', 'else', 'for', 'in', 'while', 'try', 'except', 'finally', 'raise', 'with', 'yield', 'async', 'await', 'pass', 'break', 'continue', 'lambda', 'and', 'or', 'not', 'is', 'None', 'True', 'False', 'self']),
+    sql: new Set(['SELECT', 'FROM', 'WHERE', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE', 'CREATE', 'TABLE', 'ALTER', 'DROP', 'INDEX', 'VIEW', 'FUNCTION', 'RETURNS', 'BEGIN', 'END', 'AS', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'ON', 'AND', 'OR', 'NOT', 'NULL', 'PRIMARY', 'KEY', 'REFERENCES', 'DEFAULT', 'CHECK', 'POLICY', 'SECURITY', 'DEFINER', 'GRANT', 'REVOKE', 'select', 'from', 'where', 'create', 'table', 'function', 'returns', 'begin', 'end', 'as', 'and', 'or', 'not', 'null']),
+    css: new Set(['@media', '@keyframes', '@supports', '@import', 'from', 'to', 'important', 'var', 'calc', 'clamp', 'min', 'max', 'color-mix']),
+  };
+
+  function appendHighlightedCodeLine(parent, lineText, lang) {
+    const text = String(lineText || '');
+    if (!text) {
+      parent.textContent = ' ';
+      return;
+    }
+    const kwSet = LANG_KEYWORDS[lang] || LANG_KEYWORDS.js;
+    const isHashComment = lang === 'py';
+    const isSqlComment = lang === 'sql';
+    const tokenRe = isHashComment
+      ? /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/g
+      : isSqlComment
+        ? /(--.*$)|('(?:''|[^'])*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/g
+        : /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b)|(@?[A-Za-z_][A-Za-z0-9_-]*)/g;
+
+    let lastIdx = 0;
+    let m;
+    while ((m = tokenRe.exec(text)) !== null) {
+      if (m.index > lastIdx) {
+        parent.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+      }
+      const [full, com, str, num, ident] = m;
+      if (com) {
+        parent.appendChild(el('span', 'tok-com', full));
+      } else if (str) {
+        parent.appendChild(el('span', 'tok-str', full));
+      } else if (num) {
+        parent.appendChild(el('span', 'tok-num', full));
+      } else if (ident) {
+        const nextCh = text[m.index + full.length] || '';
+        if (kwSet.has(ident)) {
+          parent.appendChild(el('span', 'tok-kw', full));
+        } else if (lang !== 'md' && nextCh === '(') {
+          parent.appendChild(el('span', 'tok-fn', full));
+        } else if (lang !== 'md' && /^[A-Z][A-Za-z0-9_]*$/.test(ident) && ident.length > 1) {
+          parent.appendChild(el('span', 'tok-typ', full));
+        } else {
+          parent.appendChild(document.createTextNode(full));
+        }
+      }
+      lastIdx = m.index + full.length;
+    }
+    if (lastIdx < text.length) {
+      parent.appendChild(document.createTextNode(text.slice(lastIdx)));
+    }
+  }
 
   function showReader() {
     showCompactFiles = false;
@@ -2839,11 +2911,54 @@ function createSourceView(containerEl, store, paneId) {
     }
   }
 
+  function jumpFocusLineInReader(line) {
+    activeLine = Math.max(1, Number(line) || 1);
+    const rows = reader.querySelectorAll('.code-line');
+    let focusEl = null;
+    for (const r of rows) {
+      const ln = Number(r.dataset.line || 0);
+      const isFocus = ln === activeLine;
+      r.classList.toggle('focus-line', isFocus);
+      if (isFocus) focusEl = r;
+    }
+    const chips = reader.querySelectorAll('.source-sym-chip');
+    for (const ch of chips) {
+      ch.classList.toggle('active', Number(ch.dataset.line || 0) === activeLine);
+    }
+    const metaEl = reader.querySelector('.source-reader-meta');
+    if (metaEl && lastLoadedSource?.data) {
+      const d = lastLoadedSource.data;
+      metaEl.textContent = `${String(d.revision || '').slice(0, 8)} · ${d.total_lines || 0} lines · focus L${activeLine}`;
+    }
+    if (focusEl) {
+      requestAnimationFrame(() => focusEl.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    }
+    renderNavAndRegistry();
+  }
+
   async function loadFileIntoReader(filePath, line = 1) {
     const basis = store.getPaneSourceBasis(paneId);
     if (!filePath || !basis || !owns(basis)) return;
+    const targetLine = Math.max(1, Number(line) || 1);
+    // Avoid full blank-and-refetch flash when jumping between symbols inside the already-rendered file!
+    if (
+      lastLoadedSource &&
+      !activeDiffSha &&
+      lastLoadedSource.path === filePath &&
+      lastLoadedSource.revision === basis.revision &&
+      reader.querySelector('.source-code-scroll')
+    ) {
+      const d = lastLoadedSource.data;
+      const startL = Number(d.start_line || 1);
+      const endL = startL + String(d.content || '').split('\n').length - 1;
+      if (targetLine >= startL && targetLine <= endL) {
+        activeFile = filePath;
+        jumpFocusLineInReader(targetLine);
+        return;
+      }
+    }
     activeFile = filePath;
-    activeLine = Math.max(1, Number(line) || 1);
+    activeLine = targetLine;
     activeDiffSha = null;
     const token = ++loadingToken;
 
@@ -2857,15 +2972,18 @@ function createSourceView(containerEl, store, paneId) {
       ]);
       if (token !== loadingToken || !owns(basis)) return;
       if (!matchesWorkspaceSourceRead(srcData, filePath, basis)) {
+        lastLoadedSource = null;
         renderReaderError(srcData?.disclosure || srcData?.error || 'Source response does not match the observed revision.', srcData);
         return;
       }
       const symbols = matchesWorkspaceSourceRead(symData, filePath, basis) ? symData : null;
       if (symbols && Array.isArray(symbols.symbols)) symbolsByFile.set(filePath, symbols);
+      lastLoadedSource = { path: filePath, revision: basis.revision, data: srcData };
       renderNavAndRegistry();
       renderSourceContent(srcData, symbols);
     } catch (err) {
       if (token !== loadingToken || !owns(basis)) return;
+      lastLoadedSource = null;
       renderReaderError(`Unable to load ${filePath}: ${String(err)}`);
     }
   }
@@ -2926,22 +3044,46 @@ function createSourceView(containerEl, store, paneId) {
     headLeft.appendChild(el('span', 'source-mode-pill', data.source_origin === 'browser_github' ? 'GitHub' : 'Local Git'));
     headLeft.appendChild(el('span', 'source-file-path mono', data.path));
     head.appendChild(headLeft);
-    head.appendChild(
+
+    const headRight = el('div', 'source-reader-actions');
+    headRight.appendChild(
       el(
         'span',
         'source-reader-meta mono',
         `${String(data.revision || '').slice(0, 8)} · ${data.total_lines || 0} lines · focus L${data.focus_line || 1}`,
       ),
     );
+    const makeCopyBtn = (label, getText) => {
+      const btn = el('button', 'source-copy-btn', label);
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        const val = getText();
+        if (navigator?.clipboard?.writeText) {
+          navigator.clipboard.writeText(val).then(() => {
+            btn.textContent = 'Copied';
+            btn.classList.add('is-copied');
+            setTimeout(() => {
+              btn.textContent = label;
+              btn.classList.remove('is-copied');
+            }, 1400);
+          }).catch(() => {});
+        }
+      });
+      return btn;
+    };
+    headRight.appendChild(makeCopyBtn('Copy path', () => String(data.path || '')));
+    headRight.appendChild(makeCopyBtn('Copy code', () => String(data.content || '')));
+    head.appendChild(headRight);
     reader.appendChild(head);
 
     // Quick inline symbol jump strip for active file
     const syms = Array.isArray(symData?.symbols) ? symData.symbols : [];
     if (syms.length > 0) {
       const symStrip = el('div', 'source-sym-strip');
-      for (const s of syms.slice(0, 14)) {
+      for (const s of syms.slice(0, 24)) {
         const chip = el('button', `source-sym-chip${s.line === data.focus_line ? ' active' : ''}`);
         chip.type = 'button';
+        chip.dataset.line = String(s.line || 1);
         chip.appendChild(el('span', 'sym-kind', s.kind || 'sym'));
         chip.appendChild(el('span', 'sym-name mono', s.name));
         chip.appendChild(el('span', 'sym-line mono', `:${s.line}`));
@@ -2958,13 +3100,19 @@ function createSourceView(containerEl, store, paneId) {
     const lines = String(data.content || '').split('\n');
     const startLine = Number(data.start_line || 1);
     const focusLine = Number(data.focus_line || 1);
+    const lang = detectCodeLang(data.path);
     let focusEl = null;
 
     for (let i = 0; i < lines.length; i++) {
       const ln = startLine + i;
       const row = el('div', `code-line${ln === focusLine ? ' focus-line' : ''}`);
-      row.appendChild(el('span', 'code-gutter mono', String(ln)));
-      row.appendChild(el('span', 'code-text mono', lines[i] || ' '));
+      row.dataset.line = String(ln);
+      const gutter = el('span', 'code-gutter mono', String(ln));
+      gutter.addEventListener('click', () => jumpFocusLineInReader(ln));
+      row.appendChild(gutter);
+      const codeCell = el('span', 'code-text mono');
+      appendHighlightedCodeLine(codeCell, lines[i], lang);
+      row.appendChild(codeCell);
       if (ln === focusLine) focusEl = row;
       codeScroll.appendChild(row);
     }
@@ -2994,15 +3142,41 @@ function createSourceView(containerEl, store, paneId) {
 
     const codeScroll = el('div', 'source-code-scroll');
     const lines = String(data.diff || '').split('\n');
+    let oldLine = 0;
+    let newLine = 0;
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       let cls = 'code-line';
-      if (line.startsWith('@@')) cls += ' diff-hunk';
-      else if (line.startsWith('+') && !line.startsWith('+++')) cls += ' diff-add';
-      else if (line.startsWith('-') && !line.startsWith('---')) cls += ' diff-del';
-      else if (line.startsWith('diff --git')) cls += ' diff-file';
+      let gutterText = '';
+      if (line.startsWith('@@')) {
+        cls += ' diff-hunk';
+        const hm = line.match(/@@\s*-(\d+)(?:,\d+)?\s+\+(\d+)(?:,\d+)?\s*@@/);
+        if (hm) {
+          oldLine = Number(hm[1]);
+          newLine = Number(hm[2]);
+        }
+        gutterText = '@@';
+      } else if (line.startsWith('+') && !line.startsWith('+++')) {
+        cls += ' diff-add';
+        gutterText = newLine > 0 ? `+${newLine++}` : '+';
+      } else if (line.startsWith('-') && !line.startsWith('---')) {
+        cls += ' diff-del';
+        gutterText = oldLine > 0 ? `-${oldLine++}` : '-';
+      } else if (line.startsWith('diff --git')) {
+        cls += ' diff-file';
+        oldLine = 0;
+        newLine = 0;
+        gutterText = '·';
+      } else {
+        if (newLine > 0) {
+          gutterText = String(newLine++);
+          if (oldLine > 0) oldLine++;
+        } else {
+          gutterText = String(i + 1);
+        }
+      }
       const row = el('div', cls);
-      row.appendChild(el('span', 'code-gutter mono', String(i + 1)));
+      row.appendChild(el('span', 'code-gutter mono', gutterText));
       row.appendChild(el('span', 'code-text mono', line || ' '));
       codeScroll.appendChild(row);
     }
@@ -3096,7 +3270,30 @@ function createSourceView(containerEl, store, paneId) {
         return;
       }
 
+      const filterWrap = el('div', 'source-filter-wrap');
+      const filterInput = el('input', 'source-filter-input');
+      filterInput.type = 'search';
+      filterInput.placeholder = 'Filter modules or files\u2026';
+      filterInput.value = sourceFilterQuery;
+      filterInput.setAttribute('aria-label', 'Filter modules or files');
+      filterInput.addEventListener('input', () => {
+        sourceFilterQuery = filterInput.value;
+        const pos = filterInput.selectionStart;
+        renderNavAndRegistry();
+        const nextInput = nav.querySelector('.source-filter-input');
+        if (nextInput) {
+          nextInput.focus({ preventScroll: true });
+          if (typeof pos === 'number') nextInput.setSelectionRange(pos, pos);
+        }
+      });
+      filterWrap.appendChild(filterInput);
+      nav.appendChild(filterWrap);
+
+      const q = sourceFilterQuery.trim().toLowerCase();
       for (const comp of comps) {
+        const compFiles = readable ? filesForComponent(basis, comp.shortId) : [];
+        const compMatch = !q || comp.shortId.toLowerCase().includes(q) || compFiles.some((fp) => fp.toLowerCase().includes(q));
+        if (!compMatch) continue;
         const historicalState = epoch?.architecture_transformation?.component_states?.[comp.shortId];
         const compPick = store.registry.register(historicalState
           ? buildComponentRecord({ ...model, headSha: revision, headShort: revision, extractedAt: sourceClock },
@@ -3138,8 +3335,12 @@ function createSourceView(containerEl, store, paneId) {
 
         if (isOpen && readable) {
           const fList = el('div', 'source-file-list');
-          const files = filesForComponent(basis, comp.shortId);
-          for (const fp of files.slice(0, 24)) {
+          const allFiles = filesForComponent(basis, comp.shortId);
+          const filteredFiles = q
+            ? allFiles.filter((fp) => fp.toLowerCase().includes(q) || comp.shortId.toLowerCase().includes(q))
+            : allFiles;
+          const fileCap = expandedFileLimits.has(comp.shortId) ? filteredFiles.length : 48;
+          for (const fp of filteredFiles.slice(0, fileCap)) {
             const fd = symbolsByFile.get(fp);
             const syms = Array.isArray(fd?.symbols) ? fd.symbols : [];
             const fPick = store.registry.register(workspaceSourceRecord({
@@ -3165,7 +3366,7 @@ function createSourceView(containerEl, store, paneId) {
 
             if (activeFile === fp && syms.length > 0) {
               const sList = el('div', 'source-sym-list');
-              for (const sym of syms.slice(0, 16)) {
+              for (const sym of syms.slice(0, 32)) {
                 const sPick = store.registry.register(workspaceSourceRecord({
                   paneId, basis, componentId: comp.shortId, path: fp, line: sym.line, symbol: sym, sourceClock,
                 }));
@@ -3188,6 +3389,15 @@ function createSourceView(containerEl, store, paneId) {
               }
               fList.appendChild(sList);
             }
+          }
+          if (filteredFiles.length > fileCap) {
+            const moreBtn = el('button', 'source-more-btn', `Show all ${filteredFiles.length} files`);
+            moreBtn.type = 'button';
+            moreBtn.addEventListener('click', () => {
+              expandedFileLimits.add(comp.shortId);
+              renderNavAndRegistry();
+            });
+            fList.appendChild(moreBtn);
           }
           block.appendChild(fList);
         }
@@ -3246,6 +3456,7 @@ function createSourceView(containerEl, store, paneId) {
         btn.appendChild(top);
         btn.appendChild(el('div', 'source-diff-title', truncateText(u.title, 44)));
         btn.addEventListener('click', () => {
+          showReader();
           store.setActivePane(paneId);
           store.selectRecord(cRec);
           loadDiffIntoReader(u.source_rev, u.title);
