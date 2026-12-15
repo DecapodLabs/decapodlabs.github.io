@@ -2293,8 +2293,16 @@ export function normalizeCorpus(rawCorpus) {
     c.sccMembers = s ? [...s.members] : [];
     // Fill missing metric values from exact local graph stats if metrics.code_graph omitted them
     if (!modMetricByShort.has(c.shortId)) {
+      c.ca = c.inDegree;
+      c.ce = c.outDegree;
       c.instability = topoStats.instability.get(c.shortId) ?? null;
       c.cb_dir = topoStats.cbDir.get(c.shortId) ?? 0;
+    } else {
+      const m = modMetricByShort.get(c.shortId);
+      if (m && m.ca === undefined && m.ce === undefined && c.totalDegree > 0) {
+        c.ca = c.inDegree;
+        c.ce = c.outDegree;
+      }
     }
   }
   for (const e of edges) {

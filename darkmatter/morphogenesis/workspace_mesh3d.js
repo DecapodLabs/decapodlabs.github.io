@@ -457,6 +457,8 @@ uniform vec3 uBgZenith;
 uniform vec2 uBgCamAngles;
 uniform float uBgTime;
 uniform float uBgDarkMode;
+uniform vec3 uBgLensTint;
+uniform float uBgGalaxyBoost;
 out vec4 fragColor;
 
 float hash21(vec2 p) {
@@ -479,7 +481,7 @@ float vnoise(vec2 p) {
 float fbm(vec2 p) {
   float v = 0.0;
   float amp = 0.5;
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 4; i++) {
     v += amp * vnoise(p);
     p = p * 2.07 + vec2(13.7, 7.3);
     amp *= 0.5;
@@ -495,8 +497,8 @@ float starLayer(vec2 uv, float scale, float density, float timePhase) {
   if (h < density) return 0.0;
   vec2 offset = vec2(hash21(id + 17.1), hash21(id + 31.7)) - 0.5;
   float dist = length(lv - offset * 0.55);
-  float spark = smoothstep(0.085, 0.0, dist);
-  float twinkle = 0.72 + 0.28 * sin(uBgTime * 0.65 + h * 62.83 + timePhase);
+  float spark = smoothstep(0.095, 0.0, dist);
+  float twinkle = 0.68 + 0.32 * sin(uBgTime * 0.85 + h * 62.83 + timePhase);
   return spark * twinkle * smoothstep(density, 1.0, h);
 }
 
@@ -504,27 +506,39 @@ void main() {
   vec2 d = (vUv - vec2(0.5, 0.48)) * vec2(1.22, 1.0);
   float r = clamp(length(d) * 1.15, 0.0, 1.0);
   vec3 col = mix(uBgCenter, uBgEdge, smoothstep(0.0, 1.0, r));
-  float zenith = smoothstep(0.35, 1.0, vUv.y) * (1.0 - smoothstep(0.0, 0.85, abs(vUv.x - 0.5)));
-  col = mix(col, uBgZenith, zenith * 0.42);
+  float zenith = smoothstep(0.30, 1.0, vUv.y) * (1.0 - smoothstep(0.0, 0.88, abs(vUv.x - 0.5)));
+  col = mix(col, uBgZenith, zenith * 0.44);
 
   if (uBgDarkMode > 0.5) {
     vec2 parallax = vec2(uBgCamAngles.x * 0.16, -uBgCamAngles.y * 0.14);
     vec2 skyUv = vUv * vec2(1.45, 1.0) + parallax;
-    float cmbA = fbm(skyUv * 2.6 + vec2(uBgTime * 0.004, -uBgTime * 0.002));
-    float cmbB = fbm(skyUv * 5.2 - parallax * 0.4 + vec2(4.2, 9.1));
+    float cmbA = fbm(skyUv * 2.4 + vec2(uBgTime * 0.005, -uBgTime * 0.003));
+    float cmbB = fbm(skyUv * 5.0 - parallax * 0.4 + vec2(4.2, 9.1));
     float anisotropy = (cmbA * 0.65 + cmbB * 0.35) - 0.5;
-    vec3 coldTint = vec3(0.06, 0.22, 0.34);
-    vec3 warmTint = vec3(0.18, 0.11, 0.30);
-    col += mix(coldTint, warmTint, smoothstep(-0.22, 0.22, anisotropy)) * (abs(anisotropy) * 0.11);
+    vec3 coldTint = mix(vec3(0.06, 0.24, 0.38), uBgLensTint, 0.52);
+    vec3 warmTint = mix(vec3(0.20, 0.12, 0.34), uBgLensTint * vec3(1.15, 0.88, 1.25), 0.35);
+    float nebGain = mix(0.16, 0.28, uBgGalaxyBoost);
+    col += mix(coldTint, warmTint, smoothstep(-0.22, 0.22, anisotropy)) * (abs(anisotropy) * nebGain);
 
-    float horizon = exp(-pow((vUv.y - 0.46) * 4.2, 2.0)) * (1.0 - r * 0.55);
-    col += vec3(0.04, 0.13, 0.18) * horizon * 0.18;
+    // Subtle oblique galactic dust band & soft optical stage pool
+    float bandAxis = (vUv.y - 0.46) * 0.92 + (vUv.x - 0.5) * 0.34;
+    float band = exp(-pow(bandAxis * 3.8, 2.0)) * (0.45 + cmbA * 0.55);
+    col += uBgLensTint * band * mix(0.075, 0.14, uBgGalaxyBoost);
 
-    float farStars = starLayer(vUv + parallax * 0.35, 38.0, 0.992, 0.0);
-    float nearStars = starLayer(vUv + parallax * 0.65 + vec2(3.1, 7.4), 22.0, 0.996, 2.1);
-    col += vec3(0.68, 0.82, 0.96) * (farStars * 0.24 + nearStars * 0.34) * (1.0 - r * 0.35);
+    float stageGlow = exp(-pow(length((vUv - vec2(0.5, 0.48)) * vec2(1.15, 1.35)) * 1.9, 2.0));
+    col += uBgLensTint * stageGlow * 0.095;
+
+    float farDensity = mix(0.988, 0.976, uBgGalaxyBoost);
+    float midDensity = mix(0.993, 0.986, uBgGalaxyBoost);
+    float farStars = starLayer(vUv + parallax * 0.28, 46.0, farDensity, 0.0);
+    float midStars = starLayer(vUv + parallax * 0.52 + vec2(5.7, 2.3), 29.0, midDensity, 1.4);
+    float nearStars = starLayer(vUv + parallax * 0.78 + vec2(3.1, 7.4), 19.0, 0.994, 2.7);
+    vec3 starTint = mix(vec3(0.72, 0.86, 1.0), vec3(0.92, 0.95, 1.0), 0.4);
+    col += starTint * (farStars * 0.28 + midStars * 0.38 + nearStars * 0.52) * (1.0 - r * 0.28);
   } else {
-    float grain = (hash21(gl_FragCoord.xy * 0.5) - 0.5) * 0.008;
+    float stagePool = exp(-pow(length((vUv - vec2(0.5, 0.48)) * vec2(1.1, 1.3)) * 1.8, 2.0));
+    col = mix(col, col * 0.985 + uBgLensTint * 0.022, stagePool);
+    float grain = (hash21(gl_FragCoord.xy * 0.5) - 0.5) * 0.007;
     col += vec3(grain);
   }
 
@@ -569,43 +583,54 @@ out vec4 fragColor;
 void main() {
   vec3 N = gl_FrontFacing ? normalize(vNormal) : -normalize(vNormal);
   vec3 V = normalize(uEyePos - vWorldPos);
-  // A soft camera fill keeps the physical forms legible through a full orbit.
-  vec3 L1 = normalize(vec3(0.52, 0.82, 0.44));
-  vec3 L2 = normalize(vec3(-0.68, 0.34, -0.64));
-  vec3 Lcam = normalize(V + vec3(0.18, 0.32, 0.12));
+  // 3-point anodized hardware studio rig: warm key, cool rim, camera fill
+  vec3 L1 = normalize(vec3(0.54, 0.84, 0.42));
+  vec3 L2 = normalize(vec3(-0.72, 0.38, -0.58));
+  vec3 Lcam = normalize(V + vec3(0.16, 0.34, 0.10));
 
   float ndl1 = max(dot(N, L1), 0.0);
   float ndl2 = max(dot(N, L2), 0.0);
   float ndlCam = max(dot(N, Lcam), 0.0);
   float hemi = N.y * 0.5 + 0.5;
 
-  vec3 ambient = mix(vec3(0.46, 0.54, 0.66), vec3(0.72, 0.80, 0.92), hemi);
+  vec3 ambient = mix(vec3(0.34, 0.42, 0.56), vec3(0.76, 0.84, 0.96), hemi);
   if (uIsLight > 0.5) {
-    ambient = mix(vec3(0.56, 0.58, 0.62), vec3(0.84, 0.86, 0.90), hemi);
+    ambient = mix(vec3(0.54, 0.57, 0.62), vec3(0.88, 0.90, 0.94), hemi);
   }
-  vec3 diffuse = vColor * (ambient * 0.66 + ndl1 * 0.58 + ndl2 * 0.22 + ndlCam * 0.25);
+  vec3 keyTint = uIsLight > 0.5 ? vec3(1.0, 0.98, 0.95) : vec3(0.96, 0.98, 1.0);
+  vec3 fillTint = uIsLight > 0.5 ? vec3(0.88, 0.93, 1.0) : vec3(0.46, 0.74, 0.98);
+  vec3 diffuse = vColor * (ambient * 0.56 + keyTint * ndl1 * 0.66 + fillTint * ndl2 * 0.28 + ndlCam * 0.20);
 
+  // Dual-lobe specular clearcoat + satin brushed sheen (guarded > 0.001 for Angle/Metal)
   vec3 H1 = normalize(L1 + V);
   vec3 Hcam = normalize(Lcam + V);
   float ndh1 = max(dot(N, H1), 0.0);
   float ndhCam = max(dot(N, Hcam), 0.0);
   float spec1 = ndh1 > 0.001 ? pow(ndh1, 32.0) : 0.0;
+  float specSharp = ndh1 > 0.001 ? pow(ndh1, 96.0) : 0.0;
   float specCam = ndhCam > 0.001 ? pow(ndhCam, 24.0) : 0.0;
-  float spec = (spec1 * 0.56 + specCam * 0.44) * (uIsLight > 0.5 ? 0.19 : 0.28);
-  vec3 specCol = mix(vColor, vec3(1.0), 0.82) * spec;
+  float specGain = uIsLight > 0.5 ? 0.26 : 0.42;
+  vec3 specCol = mix(vColor, vec3(1.0), 0.86) * ((specSharp * 0.62 + spec1 * 0.34 + specCam * 0.28) * specGain);
 
+  // Procedural studio environment reflection + Schlick Fresnel rim
+  vec3 R = reflect(-V, N);
+  float envBand = smoothstep(-0.25, 0.85, R.y);
+  vec3 envRefl = uIsLight > 0.5
+    ? mix(vec3(0.76, 0.78, 0.82), vec3(1.0, 0.99, 0.96), envBand)
+    : mix(vec3(0.05, 0.11, 0.22), vec3(0.42, 0.76, 0.96), envBand);
   float oneMinusNdv = clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0);
   float fresnel = oneMinusNdv > 0.001 ? pow(oneMinusNdv, 1.95) : 0.0;
-  vec3 rimTint = uIsLight > 0.5 ? mix(vColor, vec3(0.12, 0.26, 0.48), 0.35) : mix(vColor, vec3(0.94, 0.99, 1.0), 0.70);
-  vec3 rim = rimTint * fresnel * (0.10 + vMeta.y * 0.16);
+  vec3 rimTint = uIsLight > 0.5 ? mix(vColor, vec3(0.10, 0.28, 0.46), 0.40) : mix(vColor, envRefl, 0.72);
+  vec3 rim = rimTint * fresnel * (0.16 + vMeta.y * 0.26);
 
-  float pulse = vMeta.w > 0.01 ? (0.86 + 0.14 * sin(uTime * 3.4)) * vMeta.w : 0.0;
-  vec3 emissive = vColor * (vMeta.x + pulse * 0.18);
+  float pulse = vMeta.w > 0.01 ? (0.84 + 0.16 * sin(uTime * 3.6)) * vMeta.w : 0.0;
+  vec3 emissive = vColor * (vMeta.x * 1.18 + pulse * 0.24);
 
   vec3 col = diffuse + specCol + rim + emissive;
-  col /= 1.0 + 0.27 * col;
+  // Filmic soft shoulder preserves highlight vibrancy without clipping
+  col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
   float dist = length(uEyePos - vWorldPos);
-  float fog = smoothstep(uFogRange.x, uFogRange.y, dist) * 0.20;
+  float fog = smoothstep(uFogRange.x, uFogRange.y, dist) * 0.22;
   col = mix(col, uFogColor, fog);
 
   fragColor = vec4(col, 1.0);
@@ -732,12 +757,13 @@ uniform vec3 uFogColor;
 uniform vec2 uFogRange;
 uniform float uTime;
 uniform float uIsLight;
+uniform float uMorphProgress;
 out vec4 fragColor;
 void main() {
   float across = abs(vUV.y);
-  float edgeFade = 1.0 - smoothstep(0.45, 1.0, across);
-  float core = 1.0 - smoothstep(0.0, 0.42, across);
-  float endFade = smoothstep(0.0, 0.04, vUV.x) * (1.0 - smoothstep(0.96, 1.0, vUV.x));
+  float edgeFade = 1.0 - smoothstep(0.38, 1.0, across);
+  float core = 1.0 - smoothstep(0.0, 0.36, across);
+  float endFade = smoothstep(0.0, 0.035, vUV.x) * (1.0 - smoothstep(0.965, 1.0, vUV.x));
 
   float flowSpeed = vStyle.x;
   float dashMode = vStyle.y;
@@ -746,11 +772,22 @@ void main() {
   float pattern = 1.0;
   float pulse = 0.0;
 
-  if (dashMode > 0.5 && dashMode < 1.5) {
+  if (dashMode >= 3.5) {
+    // Mode 4: Ephemeral 3D Lens Morph Migration Comet Trail (0 -> 1 fade)
+    if (uMorphProgress >= 0.995) discard;
+    float head = uMorphProgress;
+    float behind = head - vUV.x;
+    float trail = (behind >= -0.04 && behind <= 0.42)
+      ? exp(-pow(max(0.0, behind) * 5.8, 1.6)) * smoothstep(-0.04, 0.01, behind)
+      : 0.0;
+    float envFade = (1.0 - smoothstep(0.68, 1.0, uMorphProgress));
+    pattern = trail * envFade;
+    pulse = trail * 1.45;
+  } else if (dashMode > 0.5 && dashMode < 1.5) {
     // Mode 1: Governance binding antique-brass dashed meridian arch
-    float d = fract(vUV.x * 14.0 - uTime * 0.14);
-    pattern = smoothstep(0.18, 0.28, d) * (1.0 - smoothstep(0.72, 0.82, d));
-    pulse = 0.25 * (0.5 + 0.5 * sin(uTime * 2.2 + vUV.x * 6.283));
+    float d = fract(vUV.x * 14.0 - uTime * 0.22);
+    pattern = smoothstep(0.14, 0.26, d) * (1.0 - smoothstep(0.74, 0.86, d));
+    pulse = 0.35 * (0.5 + 0.5 * sin(uTime * 2.6 + vUV.x * 6.283));
   } else if (dashMode >= 1.5 && dashMode < 2.5) {
     // Mode 2: Hypothetical counterfactual severed dashed arc with central severance gap
     float gap = smoothstep(0.055, 0.095, abs(vUV.x - 0.5));
@@ -760,28 +797,114 @@ void main() {
     float severSpark = exp(-pow((abs(vUV.x - 0.5) - 0.095) * 26.0, 2.0));
     pulse = (0.45 + 0.55 * sin(uTime * 4.4)) * (0.45 + severSpark * 1.4);
   } else if (dashMode >= 2.5) {
-    // Mode 3: Tarjan SCC vermilion resonance arc
-    float cw = max(0.0, cos((vUV.x * 3.0 - uTime * flowSpeed) * 6.283185));
-    float wave = cw > 0.001 ? pow(cw, 6.0) : 0.0;
-    pulse = 0.35 + wave * 0.95;
+    // Mode 3: Tarjan SCC vermilion resonance arc with vivid kinetic current
+    float cw = max(0.0, cos((vUV.x * 3.0 - uTime * (flowSpeed * 1.35)) * 6.283185));
+    float wave = cw > 0.001 ? pow(cw, 5.0) : 0.0;
+    pulse = 0.45 + wave * 1.15;
   } else {
-    // Mode 0: Directed optical conduit / geodesic edge with directional light pearls
-    float cp = max(0.0, cos((vUV.x * 2.5 - uTime * flowSpeed) * 6.283185));
-    float pearl = cp > 0.001 ? pow(cp, 10.0) : 0.0;
-    pulse = pearl * 0.85;
+    // Mode 0: Directed optical conduit with incandescent directional comet pearls
+    float phaseA = fract(vUV.x * 2.0 - uTime * max(0.24, flowSpeed * 1.25));
+    float cometA = smoothstep(0.72, 0.98, phaseA) * (1.0 - smoothstep(0.98, 1.0, phaseA));
+    float cp = max(0.0, cos((vUV.x * 2.5 - uTime * max(0.24, flowSpeed * 1.15)) * 6.283185));
+    float pearl = cp > 0.001 ? pow(cp, 8.0) : 0.0;
+    pulse = clamp(pearl * 0.92 + cometA * 0.75, 0.0, 1.45);
   }
 
-  if (pattern < 0.02) discard;
+  if (pattern < 0.015) discard;
 
-  vec3 coreTint = uIsLight > 0.5 ? mix(vColor, vec3(0.08, 0.16, 0.28), 0.2) : mix(vColor, vec3(0.95, 0.99, 1.0), 0.55);
-  vec3 col = mix(vColor, coreTint, clamp(core * 0.55 + pulse * 0.55 + hi * 0.35, 0.0, 1.0));
-  float alpha = vAlpha * edgeFade * endFade * pattern * (0.78 + pulse * 0.45 + hi * 0.35);
+  vec3 coreTint = uIsLight > 0.5 ? mix(vColor, vec3(0.06, 0.16, 0.30), 0.22) : mix(vColor, vec3(0.96, 0.995, 1.0), 0.68);
+  vec3 col = mix(vColor, coreTint, clamp(core * 0.58 + pulse * 0.62 + hi * 0.38, 0.0, 1.0));
+  float alpha = vAlpha * edgeFade * endFade * pattern * (0.82 + pulse * 0.56 + hi * 0.38);
 
   float dist = length(uEyePos - vWorldPos);
-  float fog = smoothstep(uFogRange.x, uFogRange.y, dist) * 0.38;
+  float fog = smoothstep(uFogRange.x, uFogRange.y, dist) * 0.36;
   col = mix(col, uFogColor, fog);
 
-  fragColor = vec4(col, clamp(alpha, 0.0, 0.96));
+  fragColor = vec4(col, clamp(alpha, 0.0, 0.98));
+}
+`;
+
+// Volumetric Optical Glow, Expanding Sonar Pulse, 4-Point Zeiss Starburst & Spiral Star-Dust
+const GLOW_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aCenter;
+layout(location = 1) in vec3 aCornerSize; // xy in [-1, 1], z = world radius
+layout(location = 2) in vec3 aColor;
+layout(location = 3) in vec3 aParams;     // x = mode (0=corona, 1=sonar, 2=starburst, 3=dust), y = alpha, z = phase
+uniform mat4 uViewProj;
+uniform vec3 uCamRight;
+uniform vec3 uCamUp;
+out vec3 vWorldPos;
+out vec2 vLocal;
+out vec3 vColor;
+out vec3 vParams;
+void main() {
+  vec3 worldPos = aCenter + (uCamRight * aCornerSize.x + uCamUp * aCornerSize.y) * aCornerSize.z;
+  vWorldPos = worldPos;
+  vLocal = aCornerSize.xy;
+  vColor = aColor;
+  vParams = aParams;
+  gl_Position = uViewProj * vec4(worldPos, 1.0);
+}
+`;
+
+const GLOW_FS = `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec2 vLocal;
+in vec3 vColor;
+in vec3 vParams;
+uniform vec3 uEyePos;
+uniform vec2 uFogRange;
+uniform float uTime;
+uniform float uIsLight;
+out vec4 fragColor;
+void main() {
+  float r2 = dot(vLocal, vLocal);
+  if (r2 >= 1.0) discard;
+  float r = sqrt(r2);
+  float edgeMask = 1.0 - smoothstep(0.68, 1.0, r);
+  float mode = vParams.x;
+  float baseAlpha = vParams.y;
+  float phase = vParams.z;
+  float intensity = 0.0;
+  vec3 col = vColor;
+
+  if (mode < 0.5) {
+    // Mode 0: Multi-scale soft volumetric optical corona
+    float g = exp(-r2 * 3.2) * 0.44 + exp(-r2 * 12.5) * 0.56 + exp(-r2 * 38.0) * 0.42;
+    float shimmer = 0.90 + 0.10 * sin(uTime * 1.85 + phase * 6.28318);
+    intensity = g * shimmer * edgeMask;
+    col = mix(vColor, uIsLight > 0.5 ? vColor : vec3(0.95, 0.99, 1.0), exp(-r2 * 24.0) * 0.52);
+  } else if (mode < 1.5) {
+    // Mode 1: Animated expanding telemetry sonar ripple ring
+    float w = fract(uTime * 0.42 + phase);
+    float targetR = 0.16 + w * 0.78;
+    float waveRing = exp(-pow((r - targetR) * 19.0, 2.0)) * (1.0 - w) * 1.15;
+    float innerRing = exp(-pow((r - 0.24) * 26.0, 2.0)) * 0.55;
+    intensity = (waveRing + innerRing) * edgeMask;
+    col = mix(vColor, uIsLight > 0.5 ? vColor : vec3(0.92, 1.0, 0.98), 0.35);
+  } else if (mode < 2.5) {
+    // Mode 2: Delicate 4-point optical diffraction starburst
+    float spikeH = exp(-abs(vLocal.y) * 26.0) * exp(-abs(vLocal.x) * 3.0);
+    float spikeV = exp(-abs(vLocal.x) * 26.0) * exp(-abs(vLocal.y) * 3.0);
+    float core = exp(-r2 * 22.0) * 0.95;
+    float twinkle = 0.84 + 0.16 * sin(uTime * 2.4 + phase * 6.28318);
+    intensity = (core + (spikeH + spikeV) * 0.65) * twinkle * edgeMask;
+    col = mix(vColor, uIsLight > 0.5 ? vColor : vec3(1.0), clamp(core * 0.8, 0.0, 1.0));
+  } else {
+    // Mode 3: Sparkling spiral galaxy star-dust mote
+    float dotGlow = exp(-r2 * 13.0);
+    float twinkle = 0.66 + 0.34 * sin(uTime * 1.55 + phase * 62.8318);
+    intensity = dotGlow * twinkle * edgeMask;
+    col = mix(vColor, uIsLight > 0.5 ? vColor : vec3(0.94, 0.98, 1.0), dotGlow * 0.45);
+  }
+
+  float dist = length(uEyePos - vWorldPos);
+  float fog = smoothstep(uFogRange.x, uFogRange.y, dist) * 0.45;
+  float alpha = baseAlpha * intensity * (1.0 - fog * 0.65) * (uIsLight > 0.5 ? 0.58 : 1.0);
+  if (alpha < 0.004) discard;
+  fragColor = vec4(col, clamp(alpha, 0.0, 0.95));
 }
 `;
 
@@ -952,6 +1075,17 @@ class DynamicFloatList {
     this.data[this.len++] = i;
     this.data[this.len++] = j;
     this.data[this.len++] = k;
+  }
+
+  push12(a, b, c, d, e, f, g, h, i, j, k, l) {
+    this._ensure(12);
+    const arr = this.data;
+    let o = this.len;
+    arr[o++] = a; arr[o++] = b; arr[o++] = c;
+    arr[o++] = d; arr[o++] = e; arr[o++] = f;
+    arr[o++] = g; arr[o++] = h; arr[o++] = i;
+    arr[o++] = j; arr[o++] = k; arr[o++] = l;
+    this.len = o;
   }
 
   push13(a, b, c, d, e, f, g, h, i, j, k, l, m) {
@@ -1241,9 +1375,41 @@ function createSceneGeometryBuilder() {
   const shell = new DynamicFloatList(16384);       // 13 floats/vert: pos3, norm3, col3, params4
   const ribbon = new DynamicFloatList(16384);      // 17 floats/vert: pos3, tan3, col3, uvSideW4, style4
   const lines = new DynamicFloatList(16384);       // 7 floats/vert: pos3, rgba4
+  const glow = new DynamicFloatList(8192);         // 12 floats/vert: center3, cornerSize3, col3, params3
   const pickShell = new DynamicFloatList(8192);    // 6 floats/vert: pos3, pickCol3 (background priority)
   const pickSolid = new DynamicFloatList(16384);   // 6 floats/vert: pos3, pickCol3 (foreground priority)
   const pickRibbon = new DynamicFloatList(16384);  // 11 floats/vert: pos3, tan3, pickCol3, sideW2
+
+  function addGlowSprite(pos, worldRadius, color, mode = 0, alpha = 0.62, phase = 0) {
+    const [x, y, z] = pos;
+    const [r, g, b] = color;
+    const sz = Math.max(0.04, worldRadius);
+    // Two triangles forming a camera-facing billboard quad expanded in GLOW_VS
+    glow.push12(x, y, z, -1, -1, sz, r, g, b, mode, alpha, phase);
+    glow.push12(x, y, z, 1, -1, sz, r, g, b, mode, alpha, phase);
+    glow.push12(x, y, z, 1, 1, sz, r, g, b, mode, alpha, phase);
+    glow.push12(x, y, z, -1, -1, sz, r, g, b, mode, alpha, phase);
+    glow.push12(x, y, z, 1, 1, sz, r, g, b, mode, alpha, phase);
+    glow.push12(x, y, z, -1, 1, sz, r, g, b, mode, alpha, phase);
+  }
+
+  function addTiltedRing(cx, cy, cz, radius, tiltX, tiltZ, segments, rgb, alpha) {
+    const cX = Math.cos(tiltX), sX = Math.sin(tiltX);
+    const cZ = Math.cos(tiltZ), sZ = Math.sin(tiltZ);
+    const pt = (ang) => {
+      const lx = Math.cos(ang) * radius;
+      const lz = Math.sin(ang) * radius;
+      // Rotate around X then Z
+      const y1 = -lz * sX;
+      const z1 = lz * cX;
+      const x2 = lx * cZ - y1 * sZ;
+      const y2 = lx * sZ + y1 * cZ;
+      return [cx + x2, cy + y2, cz + z1];
+    };
+    for (let i = 0; i < segments; i++) {
+      addLine(pt((i / segments) * Math.PI * 2), pt(((i + 1) / segments) * Math.PI * 2), rgb, alpha);
+    }
+  }
 
   function pushSolidTri(a, b, c, color, meta, pickRgb = null, pickTarget = pickSolid) {
     const n = computeTriNormal(a, b, c);
@@ -1485,64 +1651,79 @@ function createSceneGeometryBuilder() {
 
   function addComponentForm(form, pos, radius, height, color, meta, pickId, wireAlpha = null) {
     const [x, y, z] = pos;
-    const edge = wireAlpha === null ? mixRgb(color, [0.86, 0.9, 0.96], 0.28) : color;
-    const inset = wireAlpha === null ? mixRgb(color, [0.08, 0.12, 0.17], 0.3) : color;
+    const crown = wireAlpha === null ? mixRgb(color, [0.94, 0.98, 1.0], 0.34) : color;
+    const plinth = wireAlpha === null ? mixRgb(color, [0.05, 0.08, 0.14], 0.56) : color;
+    const body = wireAlpha === null ? mixRgb(color, [0.14, 0.22, 0.34], 0.16) : color;
+    const collarMeta = [Math.min(0.68, (meta[0] || 0) + 0.28), Math.min(1.0, (meta[1] || 0) + 0.25), meta[2] ?? 1.0, meta[3] ?? 0];
     const p = (dx, dy, dz) => [x + radius * dx, y + height * dy, z + radius * dz];
-    const block = (dx, dy, dz, w, h, d, tint = color) => {
-      addBox(p(dx, dy, dz), [radius * w, height * h, radius * d],
-        tint, meta, pickId, wireAlpha);
+    const block = (dx, dy, dz, w, h, d, tint = body, m = meta) => {
+      addBox(p(dx, dy, dz), [radius * w, height * h, radius * d], tint, m, pickId, wireAlpha);
     };
     switch (form) {
       case 'gateway':
-        block(0, 0, 0, 0.96, 0.12, 0.72, inset);
-        block(-0.72, 0.12, 0, 0.18, 0.62, 0.32);
-        block(0.72, 0.12, 0, 0.18, 0.62, 0.32);
-        block(0, 0.74, 0, 0.91, 0.2, 0.54, edge);
+        // Machined architectural gateway portal with recessed luminous collar
+        block(0, 0, 0, 0.96, 0.14, 0.78, plinth);
+        block(0, 0.14, 0, 0.88, 0.05, 0.70, crown, collarMeta);
+        block(-0.56, 0.19, 0, 0.22, 0.58, 0.42, body);
+        block(0.56, 0.19, 0, 0.22, 0.58, 0.42, body);
+        block(0, 0.77, 0, 0.86, 0.18, 0.50, crown, collarMeta);
         break;
       case 'storage':
-        // Non-interpenetrating stepped platters linked by recessed central collars
-        addStorageTier(p(0, 0, 0), radius * 0.86, height * 0.21, color, meta, pickId, wireAlpha);
-        addStorageTier(p(0, 0.21, 0), radius * 0.42, height * 0.08, inset, meta, pickId, wireAlpha);
-        addStorageTier(p(0, 0.29, 0), radius * 0.86, height * 0.21, color, meta, pickId, wireAlpha);
-        addStorageTier(p(0, 0.50, 0), radius * 0.42, height * 0.08, inset, meta, pickId, wireAlpha);
-        addStorageTier(p(0, 0.58, 0), radius * 0.86, height * 0.21, edge, meta, pickId, wireAlpha);
+        // Precision machined cylindrical vault tiers with glowing recessed collars
+        addStorageTier(p(0, 0, 0), radius * 0.90, height * 0.18, plinth, meta, pickId, wireAlpha);
+        addStorageTier(p(0, 0.18, 0), radius * 0.62, height * 0.07, crown, collarMeta, pickId, wireAlpha);
+        addStorageTier(p(0, 0.25, 0), radius * 0.84, height * 0.26, body, meta, pickId, wireAlpha);
+        addStorageTier(p(0, 0.51, 0), radius * 0.56, height * 0.07, crown, collarMeta, pickId, wireAlpha);
+        addStorageTier(p(0, 0.58, 0), radius * 0.78, height * 0.24, crown, meta, pickId, wireAlpha);
         break;
       case 'panel':
-        block(0, 0, 0, 0.86, 0.12, 0.53, inset);
-        block(0, 0.12, 0, 0.19, 0.16, 0.19);
-        block(0, 0.28, 0, 0.98, 0.62, 0.16, edge);
-        block(0, 0.36, 0.195, 0.76, 0.44, 0.03, inset);
+        // Sculpted precision instrument blade on beveled stand
+        block(0, 0, 0, 0.86, 0.13, 0.60, plinth);
+        block(0, 0.13, 0, 0.42, 0.07, 0.36, crown, collarMeta);
+        block(0, 0.20, 0, 0.88, 0.64, 0.26, body);
+        block(0, 0.84, 0, 0.82, 0.08, 0.22, crown, collarMeta);
         break;
       case 'record':
-        block(0, 0, 0, 0.84, 0.25, 0.60, inset);
-        block(0.14, 0.25, 0.06, 0.66, 0.57, 0.45, edge);
-        block(-0.68, 0.25, 0.06, 0.14, 0.64, 0.47);
+        // Stepped architectural monolith with luminous telemetry spine
+        block(0, 0, 0, 0.88, 0.16, 0.72, plinth);
+        block(0, 0.16, 0, 0.76, 0.05, 0.62, crown, collarMeta);
+        block(0.10, 0.21, 0, 0.62, 0.62, 0.52, body);
+        block(-0.52, 0.21, 0, 0.16, 0.72, 0.54, crown, collarMeta);
         break;
       case 'folio':
-        block(-0.16, 0, 0.15, 0.8, 0.19, 0.55, inset);
-        block(0, 0.24, 0, 0.8, 0.19, 0.55);
-        block(0.16, 0.48, -0.15, 0.8, 0.19, 0.55, edge);
+        // Precision stacked specification tablets with glowing edge reveals
+        block(-0.10, 0, 0.10, 0.84, 0.18, 0.62, plinth);
+        block(0, 0.24, 0, 0.80, 0.18, 0.58, body);
+        block(0.10, 0.48, -0.10, 0.76, 0.19, 0.54, crown, collarMeta);
         break;
       case 'test-fixture':
-        block(0, 0, 0, 0.94, 0.16, 0.65, inset);
-        block(-0.47, 0.16, 0, 0.21, 0.62, 0.26);
-        block(0.38, 0.16, 0, 0.27, 0.28, 0.32);
-        block(-0.07, 0.78, 0, 0.62, 0.12, 0.24, edge);
+        // Precision verification prism & calibrated twin calibration column (zero clunky C-overhang)
+        block(0, 0, 0, 0.90, 0.15, 0.76, plinth);
+        block(0, 0.15, 0, 0.78, 0.05, 0.66, crown, collarMeta);
+        block(-0.24, 0.20, 0, 0.36, 0.64, 0.44, body);
+        block(0.36, 0.20, 0, 0.24, 0.42, 0.36, body);
+        block(-0.24, 0.84, 0, 0.32, 0.10, 0.38, crown, collarMeta);
         break;
       case 'tooling':
-        block(0, 0, 0, 0.91, 0.37, 0.62, inset);
-        block(0, 0.37, 0, 0.72, 0.24, 0.51);
-        block(-0.37, 0.61, 0, 0.16, 0.23, 0.22, edge);
-        block(0.37, 0.61, 0, 0.16, 0.23, 0.22, edge);
+        // Stepped foundry actuator block with dual glowing crowns
+        block(0, 0, 0, 0.90, 0.20, 0.70, plinth);
+        block(0, 0.20, 0, 0.74, 0.40, 0.56, body);
+        block(-0.28, 0.60, 0, 0.20, 0.22, 0.28, crown, collarMeta);
+        block(0.28, 0.60, 0, 0.20, 0.22, 0.28, crown, collarMeta);
         break;
       case 'assembly':
-        block(-0.34, 0, 0, 0.54, 0.57, 0.70);
-        block(0.54, 0, 0, 0.30, 0.33, 0.48, inset);
-        block(-0.28, 0.57, -0.10, 0.44, 0.27, 0.49, edge);
+        // Twin tiered precision core module
+        block(0, 0, 0, 0.90, 0.15, 0.74, plinth);
+        block(-0.20, 0.15, 0, 0.50, 0.56, 0.58, body);
+        block(0.42, 0.15, 0, 0.28, 0.36, 0.44, body);
+        block(-0.20, 0.71, 0, 0.44, 0.14, 0.50, crown, collarMeta);
         break;
       default:
-        block(0, 0, 0, 0.80, 0.64, 0.65);
-        block(0, 0.64, 0, 0.86, 0.15, 0.70, edge);
+        // Precision chamfered core monolith with luminous telemetry collar & cap
+        block(0, 0, 0, 0.88, 0.16, 0.74, plinth);
+        block(0, 0.16, 0, 0.78, 0.06, 0.66, crown, collarMeta);
+        block(0, 0.22, 0, 0.72, 0.54, 0.60, body);
+        block(0, 0.76, 0, 0.64, 0.12, 0.52, crown, collarMeta);
     }
   }
 
@@ -1796,23 +1977,22 @@ function createSceneGeometryBuilder() {
     }
   }
 
-  // Polished aerospace precision orbital telemetry sphere + calibrated reticle ring for 500+ repo All View
-  function addOrbitalBeacon(pos, radius, color, meta, pickId, ringAlpha = 0.42) {
+  // Ultra-polished aerospace dual-gimbal orbital precision indicator + volumetric optical corona
+  function addOrbitalBeacon(pos, radius, color, meta, pickId, ringAlpha = 0.52, opts = {}) {
     const [x, y, z] = pos;
-    const r = radius * 0.92;
-    const segs = 12;
-    const rings = 5;
+    const r = radius * 0.96;
+    const segs = opts.lowPoly ? 14 : 24;
+    const rings = opts.lowPoly ? 6 : 12;
     const pickRgb = pickId ? encodePickRgb(pickId) : null;
 
-    const topCol = mixRgb(color, [0.96, 0.99, 1.0], 0.24);
-    const midCol = color;
-    const botCol = mixRgb(color, [0.06, 0.11, 0.19], 0.34);
+    const topCol = mixRgb(color, [0.97, 0.995, 1.0], 0.36);
+    const midCol = mixRgb(color, [0.90, 0.96, 1.0], 0.10);
+    const botCol = mixRgb(color, [0.05, 0.10, 0.18], 0.42);
 
-    // Precompute smooth lat/lon sphere points + analytical unit normals
     const grid = [];
     for (let j = 0; j <= rings; j++) {
       const v = j / rings;
-      const phi = (0.5 - v) * Math.PI; // +pi/2 (north pole) -> -pi/2 (south pole)
+      const phi = (0.5 - v) * Math.PI;
       const cp = Math.cos(phi);
       const sp = Math.sin(phi);
       const rowCol = v < 0.5 ? mixRgb(topCol, midCol, v * 2) : mixRgb(midCol, botCol, (v - 0.5) * 2);
@@ -1846,24 +2026,39 @@ function createSceneGeometryBuilder() {
       }
     }
 
-    // Calibrated precision equatorial reticle ring + 4 cardinal micro-caliper ticks
-    const reticleR = radius * 1.56;
-    const reticleCol = mixRgb(color, [0.90, 0.97, 1.0], 0.32);
-    addRingXZ(x, y, z, reticleR, 24, reticleCol, ringAlpha);
+    // Calibrated dual-axis precision gimbal rings + 4 cardinal micro-caliper ticks
+    const reticleR = radius * 1.66;
+    const reticleCol = mixRgb(color, [0.92, 0.98, 1.0], 0.42);
+    addRingXZ(x, y, z, reticleR, 28, reticleCol, ringAlpha);
+    if (!opts.noTiltGimbal) {
+      const tiltPhase = opts.phase || 0;
+      addTiltedRing(x, y, z, radius * 1.38, 0.54, tiltPhase * 1.4, 24, mixRgb(color, [0.96, 0.99, 1.0], 0.52), ringAlpha * 0.85);
+    }
     const tickIn = reticleR * 0.84;
-    const tickOut = reticleR * 1.16;
+    const tickOut = reticleR * 1.18;
     for (let k = 0; k < 4; k++) {
       const a = k * Math.PI * 0.5;
       const ca = Math.cos(a), sa = Math.sin(a);
-      addLine([x + ca * tickIn, y, z + sa * tickIn], [x + ca * tickOut, y, z + sa * tickOut], reticleCol, ringAlpha * 1.25);
+      addLine([x + ca * tickIn, y, z + sa * tickIn], [x + ca * tickOut, y, z + sa * tickOut], reticleCol, Math.min(0.95, ringAlpha * 1.35));
+    }
+
+    // Volumetric optical corona halo (plus optional starburst flare & live sonar pulse)
+    if (!opts.noGlow) {
+      addGlowSprite(pos, radius * (opts.glowScale || 3.4), mixRgb(color, [0.92, 0.98, 1.0], 0.22), 0, opts.glowAlpha ?? 0.62, opts.phase || 0);
+      if (opts.starburst) {
+        addGlowSprite(pos, radius * 4.6, mixRgb(color, [1.0, 1.0, 1.0], 0.45), 2, 0.56, opts.phase || 0);
+      }
+      if (opts.sonar) {
+        addGlowSprite(pos, radius * 5.2, color, 1, 0.72, opts.phase || 0);
+      }
     }
   }
 
-  // Soft oblate translucent galaxy nebula envelope (12 segs x 4 rings = 96 tris per org)
+  // Soft oblate translucent galaxy nebula envelope (48 segs x 6 rings = razor-smooth circular perimeter)
   function addGalaxyHalo(center, radius, color, baseAlpha, highlight, pickId) {
     const [cx, cy, cz] = center;
-    const segs = 16;
-    const rings = 4;
+    const segs = 48;
+    const rings = 6;
     const halfH = Math.max(1.1, radius * 0.26);
     const pickRgb = pickId ? encodePickRgb(pickId) : null;
     const latRings = [];
@@ -1921,13 +2116,17 @@ function createSceneGeometryBuilder() {
     shell,
     ribbon,
     lines,
+    glow,
     pickShell,
     pickSolid,
     pickRibbon,
     pushSolidTri,
     pushSmoothSolidTri,
     addLine,
+    addGlowSprite,
+    addTiltedRing,
     addBox,
+    addStorageTier,
     addRingXZ,
     addPolyRingXZ,
     addGlassPlaneXZ,
@@ -2284,10 +2483,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const shell = linkProgram(gl, SHELL_VS, SHELL_FS);
     const ribbon = linkProgram(gl, RIBBON_VS, RIBBON_FS);
     const line = linkProgram(gl, LINE_VS, LINE_FS);
+    const glow = linkProgram(gl, GLOW_VS, GLOW_FS);
     const pickSolid = linkProgram(gl, PICK_SOLID_VS, PICK_FS);
     const pickRibbon = linkProgram(gl, PICK_RIBBON_VS, PICK_FS);
 
-    if (!bg || !solid || !shell || !ribbon || !line || !pickSolid || !pickRibbon) {
+    if (!bg || !solid || !shell || !ribbon || !line || !glow || !pickSolid || !pickRibbon) {
       glContextOk = false;
       glFailureReason = 'shader_setup_failed';
       glFailureDetail = 'WebGL2 shader program setup failed.';
@@ -2303,6 +2503,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         uBgCamAngles: gl.getUniformLocation(bg, 'uBgCamAngles'),
         uBgTime: gl.getUniformLocation(bg, 'uBgTime'),
         uBgDarkMode: gl.getUniformLocation(bg, 'uBgDarkMode'),
+        uBgLensTint: gl.getUniformLocation(bg, 'uBgLensTint'),
+        uBgGalaxyBoost: gl.getUniformLocation(bg, 'uBgGalaxyBoost'),
       },
       solid: {
         prog: solid,
@@ -2331,6 +2533,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         uFogRange: gl.getUniformLocation(ribbon, 'uFogRange'),
         uTime: gl.getUniformLocation(ribbon, 'uTime'),
         uIsLight: gl.getUniformLocation(ribbon, 'uIsLight'),
+        uMorphProgress: gl.getUniformLocation(ribbon, 'uMorphProgress'),
       },
       line: {
         prog: line,
@@ -2338,6 +2541,16 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         uEyePos: gl.getUniformLocation(line, 'uEyePos'),
         uFogColor: gl.getUniformLocation(line, 'uFogColor'),
         uFogRange: gl.getUniformLocation(line, 'uFogRange'),
+      },
+      glow: {
+        prog: glow,
+        uViewProj: gl.getUniformLocation(glow, 'uViewProj'),
+        uEyePos: gl.getUniformLocation(glow, 'uEyePos'),
+        uCamRight: gl.getUniformLocation(glow, 'uCamRight'),
+        uCamUp: gl.getUniformLocation(glow, 'uCamUp'),
+        uTime: gl.getUniformLocation(glow, 'uTime'),
+        uIsLight: gl.getUniformLocation(glow, 'uIsLight'),
+        uFogRange: gl.getUniformLocation(glow, 'uFogRange'),
       },
       pickSolid: {
         prog: pickSolid,
@@ -2401,6 +2614,15 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           { loc: 1, size: 4, offset: 3 },
         ],
         7,
+      ),
+      glow: makeMeshSlot(
+        [
+          { loc: 0, size: 3, offset: 0 },
+          { loc: 1, size: 3, offset: 3 },
+          { loc: 2, size: 3, offset: 6 },
+          { loc: 3, size: 3, offset: 9 },
+        ],
+        12,
       ),
       pickShell: makeMeshSlot(
         [
@@ -2529,6 +2751,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   let matrixPlaneMeta = null;
   let mutationNotice = null;
   let lastRenderedRepr = null;
+  let prevCompPosById = new Map();
+  let lastMorphRepoKey = null;
+  let morphStartSec = -10;
+  const morphDurationSec = 0.85;
   let visibleLabelsCount = 0;
   let labelOverlapCount = 0;
   let localHoverPickId = 0;
@@ -2565,18 +2791,18 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const isMatrix = currentMode === 'matrix_plane';
     const isSpacetime = currentMode === 'spacetime_strata';
     const isCustody = currentMode === 'custody_plane';
-    const fillFactor = isGalaxy ? 1.18
-      : isMatrix ? 1.04
-      : isMetrics ? 1.22
-      : isSpacetime ? 1.24
-      : isCustody ? 1.22
-      : (isMacro ? 1.36 : 1.42);
+    const fillFactor = isGalaxy ? 1.24
+      : isMatrix ? 0.84
+      : isMetrics ? 1.04
+      : isSpacetime ? 1.08
+      : isCustody ? 1.06
+      : (isMacro ? 1.28 : 1.32);
     const maxDist = isGalaxy ? Math.max(180, rad * 3.8) : 92;
-    const minDist = isGalaxy ? 11.0 : 6.2;
+    const minDist = isGalaxy ? 9.5 : 5.8;
     const idealDist = clamp((rad * fillFactor * aspectBoost) / Math.tan(cam.fov * 0.5), minDist, maxDist);
     return {
-      yaw: isGalaxy ? 0.42 : isMatrix ? 0.40 : isMetrics ? 0.66 : isSpacetime ? 0.56 : 0.62,
-      pitch: isGalaxy ? 0.56 : isMatrix ? 0.86 : isMetrics ? 0.54 : isSpacetime ? 0.34 : isCustody ? 0.48 : (isMacro ? 0.48 : 0.44),
+      yaw: isGalaxy ? 0.44 : isMatrix ? 0.44 : isMetrics ? 0.68 : isSpacetime ? 0.54 : isCustody ? 0.58 : 0.62,
+      pitch: isGalaxy ? 0.52 : isMatrix ? 0.78 : isMetrics ? 0.48 : isSpacetime ? 0.30 : isCustody ? 0.50 : (isMacro ? 0.46 : 0.42),
       dist: idealDist,
       target: [center[0], center[1], center[2]],
     };
@@ -2850,8 +3076,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
   function buildPointedComponentDetails(comp, model, epState, epStatus) {
     const kb = ((comp.sourceBytes || 0) / 1024).toFixed(1);
+    const ca = comp.ca ?? comp.inDegree ?? 0;
+    const ce = comp.ce ?? comp.outDegree ?? 0;
     const inst = comp.instability === null || comp.instability === undefined ? 'n/a' : comp.instability.toFixed(2);
-    let subtitle = `${comp.fileCount}f · ${kb}KB · in ${comp.ca ?? 0} -> out ${comp.ce ?? 0} · I ${inst}`;
+    let subtitle = ca === 0 && ce === 0
+      ? `${comp.fileCount}f · ${kb}KB · isolated`
+      : `in ${ca} · out ${ce} · I ${inst} · ${kb}KB`;
     if (epState) {
       const df = epState.files_delta_from_prev;
       const sign = df > 0 ? '+' : '';
@@ -2897,6 +3127,42 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     } else {
       Promise.resolve(store.loadRepo(star.repoKey)).finally(finish);
     }
+  }
+
+  function emitMorphMigrationTrails(b, nextPosMap, repoKey, isLensSwitch, palette) {
+    const reduceMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    if (isLensSwitch && !reduceMotion && lastMorphRepoKey === repoKey && prevCompPosById.size > 0 && nextPosMap.size > 0) {
+      let emitted = 0;
+      for (const [cid, nextPos] of nextPosMap.entries()) {
+        if (emitted >= 48) break;
+        const oldPos = prevCompPosById.get(cid);
+        if (!oldPos) continue;
+        const dist = Math.hypot(nextPos[0] - oldPos[0], nextPos[1] - oldPos[1], nextPos[2] - oldPos[2]);
+        if (dist < 0.25) continue;
+        const lift = clamp(dist * 0.22, 0.45, 2.6);
+        const midY = Math.max(oldPos[1], nextPos[1]) + lift;
+        b.addBezierRibbon({
+          p0: oldPos,
+          p1: [lerp(oldPos[0], nextPos[0], 0.32), midY, lerp(oldPos[2], nextPos[2], 0.32)],
+          p2: [lerp(oldPos[0], nextPos[0], 0.68), midY, lerp(oldPos[2], nextPos[2], 0.68)],
+          p3: nextPos,
+          segments: 18,
+          width: 0.056,
+          colorStart: palette.transformedCyan,
+          colorEnd: palette.highlightGlow,
+          alpha: 0.88,
+          flowSpeed: 0.8,
+          dashMode: 4.0,
+          highlight: 1.0,
+        });
+        emitted++;
+      }
+      if (emitted > 0) {
+        morphStartSec = (performance.now() - startTs) * 0.001;
+      }
+    }
+    prevCompPosById = nextPosMap;
+    lastMorphRepoKey = repoKey;
   }
 
   function rebuildGalaxyScene(state, palette, isLight) {
@@ -2961,15 +3227,20 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     let nextPickId = 1;
 
-    // 1. Organization Galaxies (nebula halos, orbital rings, logarithmic spiral arm guides)
-    for (const gal of layout.galaxies) {
+    // 1. Organization Galaxies (radiant volumetric cores, 3-arm logarithmic spiral star-dust clouds, astrolabe rings & luminous arm conduits)
+    for (let gi = 0; gi < layout.galaxies.length; gi++) {
+      const gal = layout.galaxies[gi];
       const orgPickId = nextPickId++;
       galaxyOrgByPickId.set(orgPickId, gal);
       pickWorldPos.set(orgPickId, gal.center);
 
       const tint = palette.formations[gal.colorIndex % palette.formations.length];
+      const brightTint = mixRgb(tint, [0.95, 0.99, 1.0], 0.48);
+      const warmCore = mixRgb(tint, [0.98, 0.95, 0.88], 0.55);
+
+      // Whisper-clear smooth pickable cosmic envelope (zero muddy pancake or polygonal edges)
       const haloStartVert = Math.floor(b.shell.len / 13);
-      const haloAlpha = (isLight ? 0.14 : 0.17) + (gal.activeCount > 0 ? 0.04 : 0);
+      const haloAlpha = (isLight ? 0.032 : 0.038) + (gal.activeCount > 0 ? 0.014 : 0);
       b.addGalaxyHalo(gal.center, gal.radius, tint, haloAlpha, 0.0, orgPickId);
       const haloVertCount = Math.floor(b.shell.len / 13) - haloStartVert;
       if (haloVertCount > 0) {
@@ -2984,28 +3255,93 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         });
       }
 
-      // Delicate concentric orbital rings around each Org Galaxy
-      b.addRingXZ(gal.center[0], gal.center[1] - 0.18, gal.center[2], gal.radius * 0.48, 36, tint, isLight ? 0.20 : 0.22);
-      b.addRingXZ(gal.center[0], gal.center[1] - 0.18, gal.center[2], gal.radius * 1.02, 48, tint, isLight ? 0.28 : 0.30);
+      // Radiant Galactic Nucleus (smooth 24x12 satin star core + volumetric corona + 4-point optical starburst)
+      const coreR = clamp(gal.radius * 0.072, 0.20, 0.36);
+      b.addOrbitalBeacon(
+        gal.center,
+        coreR,
+        warmCore,
+        [0.52, 0.94, 1.0, gal.activeCount > 0 ? 0.85 : 0.38],
+        orgPickId,
+        isLight ? 0.34 : 0.48,
+        { lowPoly: false, noTiltGimbal: true, glowScale: 5.4, glowAlpha: isLight ? 0.34 : 0.68, starburst: true, phase: gi * 0.37 },
+      );
+      b.addGlowSprite(gal.center, gal.radius * 1.15, tint, 0, isLight ? 0.22 : 0.34, gi * 0.51);
 
-      // Luminous spiral arm guide filaments linking stars smoothly along each arm
+      // 3-Arm Logarithmic Spiral Star-Dust Field (pure batched GPU glow motes, 60 FPS for dozens of orgs)
+      const dustPerGal = layout.galaxies.length > 16 ? 64 : (layout.galaxies.length > 8 ? 105 : 156);
+      const galSeed = fnv1a32(gal.id || gal.label || `gal_${gi}`);
+      const arms = 3;
+      for (let d = 0; d < dustPerGal; d++) {
+        const armIdx = d % arms;
+        const u = Math.pow((d + 0.5) / dustPerGal, 0.78);
+        const rDust = gal.radius * (0.12 + u * 0.94);
+        const spiralAngle = (armIdx * Math.PI * 2) / arms + u * 2.55 + gi * 0.7;
+        const spread = (hashUnit(galSeed + d * 17) - 0.5) * (0.58 + u * 0.72);
+        const radJitter = (hashUnit(galSeed + d * 31) - 0.5) * gal.radius * 0.14;
+        const ang = spiralAngle + spread;
+        const rr = Math.max(0.25, rDust + radJitter);
+        const dy = (hashUnit(galSeed + d * 43) - 0.5) * Math.max(0.24, gal.radius * 0.12) * (1 - u * 0.45);
+        const motePos = [gal.center[0] + Math.cos(ang) * rr, gal.center[1] + dy, gal.center[2] + Math.sin(ang) * rr];
+        const moteCol = mixRgb(warmCore, brightTint, clamp(u * 1.15, 0, 1));
+        const moteSize = (0.14 + hashUnit(galSeed + d * 59) * 0.24) * (1.15 - u * 0.45);
+        const moteAlpha = (0.34 + hashUnit(galSeed + d * 71) * 0.46) * (1.0 - u * 0.42);
+        b.addGlowSprite(motePos, moteSize, moteCol, 3, moteAlpha, hashUnit(galSeed + d * 89));
+      }
+
+      // Precision calibrated astrolabe perimeter ring with 24 degree ticks + tilted inner orbital track
+      const outerR = gal.radius * 1.06;
+      const ringY = gal.center[1] - 0.12;
+      b.addRingXZ(gal.center[0], ringY, gal.center[2], gal.radius * 0.52, 40, tint, isLight ? 0.22 : 0.26);
+      b.addRingXZ(gal.center[0], ringY, gal.center[2], outerR, 64, brightTint, isLight ? 0.34 : 0.42);
+      b.addTiltedRing(gal.center[0], gal.center[1], gal.center[2], gal.radius * 0.76, 0.22, gi * 0.9, 48, tint, isLight ? 0.14 : 0.18);
+      for (let t = 0; t < 24; t++) {
+        const ta = (t / 24) * Math.PI * 2;
+        const isCardinal = t % 6 === 0;
+        const rIn = outerR * (isCardinal ? 0.93 : 0.965);
+        const rOut = outerR * (isCardinal ? 1.07 : 1.03);
+        b.addLine(
+          [gal.center[0] + Math.cos(ta) * rIn, ringY, gal.center[2] + Math.sin(ta) * rIn],
+          [gal.center[0] + Math.cos(ta) * rOut, ringY, gal.center[2] + Math.sin(ta) * rOut],
+          brightTint,
+          isCardinal ? (isLight ? 0.52 : 0.65) : (isLight ? 0.24 : 0.30),
+        );
+      }
+
+      // Luminous smooth Bezier spiral conduits threading repo stars gracefully along each arm
       for (const arm of gal.armStars) {
         if (arm.length === 0) continue;
-        b.addLine(gal.center, arm[0].pos, tint, isLight ? 0.20 : 0.22);
-        for (let i = 0; i < arm.length - 1; i++) {
-          b.addLine(arm[i].pos, arm[i + 1].pos, tint, isLight ? 0.16 : 0.18);
+        const chain = [gal.center, ...arm.map((st) => st.pos)];
+        for (let i = 0; i < chain.length - 1; i++) {
+          const a = chain[i];
+          const c = chain[i + 1];
+          const midY = (a[1] + c[1]) * 0.5 + 0.18;
+          b.addBezierRibbon({
+            p0: a,
+            p1: [lerp(a[0], c[0], 0.35), midY, lerp(a[2], c[2], 0.35)],
+            p2: [lerp(a[0], c[0], 0.65), midY, lerp(a[2], c[2], 0.65)],
+            p3: c,
+            segments: 12,
+            width: 0.036,
+            colorStart: tint,
+            colorEnd: brightTint,
+            alpha: isLight ? 0.34 : 0.44,
+            flowSpeed: 0.26,
+          });
         }
       }
     }
 
-    // 2. Repository Star Systems (single batched solid VBO + 24-bit pick VBO, 60 FPS for 500+ repos)
-    for (const star of layout.stars) {
+    // 2. Repository Star Systems (ultra-polished dual-gimbal orbital precision indicators + live sonar pulses)
+    const denseEstate = layout.stars.length > 140;
+    for (let si = 0; si < layout.stars.length; si++) {
+      const star = layout.stars[si];
       const starPickId = nextPickId++;
       galaxyStarByPickId.set(starPickId, star);
       pickWorldPos.set(starPickId, star.pos);
 
       const galTint = palette.formations[star.colorIndex % palette.formations.length];
-      let col = mixRgb(galTint, palette.posture.observed_unproven, 0.35);
+      let col = mixRgb(galTint, palette.posture.observed_unproven, 0.25);
       if (star.recentlyUpdated) {
         col = palette.bornJade;
       } else if (star.posture === 'blocked' || star.posture === 'failed') {
@@ -3013,20 +3349,35 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       } else if (star.posture === 'attention_needed' || (Number(star.tasksOpen || 0) > 0 && star.freshness === 'stale')) {
         col = palette.sdpColor;
       } else if (star.posture === 'verified_current' || star.posture === 'quiet_verified') {
-        col = mixRgb(palette.posture.verified_current, galTint, 0.35);
+        col = mixRgb(palette.posture.verified_current, galTint, 0.28);
       } else if (!star.hasProjection) {
-        col = palette.baselineSlate;
+        col = mixRgb(palette.baselineSlate, galTint, 0.25);
       }
 
-      const hiBoost = star.isActive ? 1.0 : (star.recentlyUpdated ? 0.55 : 0.0);
-      const emissive = star.isActive ? 0.34 : (star.recentlyUpdated ? 0.26 : 0.10);
-      const baseRingAlpha = star.isActive ? 0.85 : (star.recentlyUpdated ? 0.68 : (isLight ? 0.34 : 0.38));
-      b.addOrbitalBeacon(star.pos, star.radius, col, [emissive, 0.72 + hiBoost * 0.4, 1.0, hiBoost], starPickId, baseRingAlpha);
+      const hiBoost = star.isActive ? 1.0 : (star.recentlyUpdated ? 0.65 : 0.0);
+      const emissive = star.isActive ? 0.46 : (star.recentlyUpdated ? 0.36 : 0.16);
+      const baseRingAlpha = star.isActive ? 0.92 : (star.recentlyUpdated ? 0.78 : (isLight ? 0.42 : 0.50));
+      const beaconR = star.radius * (star.isActive ? 1.24 : 1.14);
+      b.addOrbitalBeacon(
+        star.pos,
+        beaconR,
+        col,
+        [emissive, 0.85 + hiBoost * 0.35, 1.0, hiBoost],
+        starPickId,
+        baseRingAlpha,
+        {
+          lowPoly: denseEstate && !star.isActive && !star.recentlyUpdated,
+          noTiltGimbal: denseEstate && !star.isActive && !star.recentlyUpdated,
+          phase: (si * 0.19) % 1.0,
+          glowScale: star.isActive ? 4.4 : (star.recentlyUpdated ? 3.8 : 3.0),
+          glowAlpha: star.isActive ? 0.84 : (star.recentlyUpdated ? 0.72 : 0.48),
+          starburst: star.isActive || star.recentlyUpdated,
+          sonar: star.recentlyUpdated || star.isActive,
+        },
+      );
 
       if (star.isActive) {
-        b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], star.radius * 2.35, 28, palette.highlightGlow, 0.78);
-      } else if (star.recentlyUpdated) {
-        b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], star.radius * 2.25, 24, palette.bornJade, 0.62);
+        b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], beaconR * 2.35, 32, palette.highlightGlow, 0.84);
       }
     }
 
@@ -3034,6 +3385,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     uploadSlot(gpuBuffers.shell, b.shell);
     uploadSlot(gpuBuffers.ribbon, b.ribbon);
     uploadSlot(gpuBuffers.lines, b.lines);
+    uploadSlot(gpuBuffers.glow, b.glow);
     uploadSlot(gpuBuffers.pickShell, b.pickShell);
     uploadSlot(gpuBuffers.pickSolid, b.pickSolid);
     uploadSlot(gpuBuffers.pickRibbon, b.pickRibbon);
@@ -3094,7 +3446,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const spanZ = maxZ - minZ;
     const cx = (minX + maxX) * 0.5;
     const cz = (minZ + maxZ) * 0.5;
-    const maxRelief = clamp(Math.hypot(spanX, spanZ) * 0.21, 1.9, 4.8);
+    const maxRelief = clamp(Math.hypot(spanX, spanZ) * 0.26, 2.4, 5.4);
+    const slabBottomY = planeY - 0.62;
 
     // 1. Evaluate continuous harmonic Gaussian topographic heightfield on XZ plane
     const gx = 56;
@@ -3108,6 +3461,16 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const dxStep = spanX / (gx - 1);
     const dzStep = spanZ / (gz - 1);
     const activePts = pts.filter((p) => !p.m.isNull);
+
+    // Track highest measured peak for bottom-right elevation legend
+    let peakEntry = null;
+    for (const pt of activePts) {
+      if (!peakEntry || pt.m.val > peakEntry.m.val) peakEntry = pt;
+    }
+    if (peakEntry) {
+      activeFieldMeta.peakId = peakEntry.id;
+      activeFieldMeta.peakDisplay = peakEntry.m.display;
+    }
 
     for (let j = 0; j < gz; j++) {
       const z = minZ + j * dzStep;
@@ -3182,14 +3545,52 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2. Calibrated Reference Plane Bezel & Draped Surface Coordinate Hairlines
-    b.addGlassPlaneXZ(minX - 0.18, maxX + 0.18, minZ - 0.18, maxZ + 0.18, planeY - 0.04, palette.datumRing, isLight ? 0.10 : 0.14, 0, 0);
+    // 2. Sculpted Milled Architectural Cutaway Slab Walls, Datum Plinth & Corner Calibration Posts
+    const wallTopCol = isLight ? [0.80, 0.79, 0.75] : [0.09, 0.14, 0.22];
+    const wallBotCol = isLight ? [0.72, 0.71, 0.67] : [0.04, 0.065, 0.115];
+    const wallMeta = [0.02, 0.35, 1.0, 0.0];
+    const pushSkirtSeg = (pTopA, pTopB, nOut) => {
+      const pBotA = [pTopA[0], slabBottomY, pTopA[2]];
+      const pBotB = [pTopB[0], slabBottomY, pTopB[2]];
+      b.pushSmoothSolidTri(pTopA, pBotA, pBotB, nOut, nOut, nOut, wallTopCol, wallBotCol, wallBotCol, wallMeta, wallMeta, wallMeta);
+      b.pushSmoothSolidTri(pTopA, pBotB, pTopB, nOut, nOut, nOut, wallTopCol, wallBotCol, wallTopCol, wallMeta, wallMeta, wallMeta);
+    };
+    for (let i = 0; i < gx - 1; i++) {
+      const x0 = minX + i * dxStep;
+      const x1 = minX + (i + 1) * dxStep;
+      pushSkirtSeg([x0, heights[i], minZ], [x1, heights[i + 1], minZ], [0, 0, -1]);
+      const jLast = (gz - 1) * gx;
+      pushSkirtSeg([x1, heights[jLast + i + 1], maxZ], [x0, heights[jLast + i], maxZ], [0, 0, 1]);
+    }
+    for (let j = 0; j < gz - 1; j++) {
+      const z0 = minZ + j * dzStep;
+      const z1 = minZ + (j + 1) * dzStep;
+      pushSkirtSeg([minX, heights[(j + 1) * gx], z1], [minX, heights[j * gx], z0], [-1, 0, 0]);
+      pushSkirtSeg([maxX, heights[j * gx + gx - 1], z0], [maxX, heights[(j + 1) * gx + gx - 1], z1], [1, 0, 0]);
+    }
+    // Solid underside datum plate + illuminated outer bezel + corner calibration columns
+    b.addGlassPlaneXZ(minX - 0.24, maxX + 0.24, minZ - 0.24, maxZ + 0.24, slabBottomY - 0.01, palette.datumRing, isLight ? 0.14 : 0.20, 0, 0);
     const frameY = planeY + 0.015;
-    const frameAlpha = isLight ? 0.32 : 0.36;
-    b.addLine([minX, frameY, minZ], [maxX, frameY, minZ], palette.datumRing, frameAlpha);
-    b.addLine([maxX, frameY, minZ], [maxX, frameY, maxZ], palette.datumRing, frameAlpha);
-    b.addLine([maxX, frameY, maxZ], [minX, frameY, maxZ], palette.datumRing, frameAlpha);
-    b.addLine([minX, frameY, maxZ], [minX, frameY, minZ], palette.datumRing, frameAlpha);
+    const frameAlpha = isLight ? 0.44 : 0.56;
+    const baseFrameAlpha = isLight ? 0.34 : 0.42;
+    const bezelCol = mixRgb(palette.transformedCyan, palette.datumRing, 0.45);
+    for (const [yLine, aLine] of [[frameY, frameAlpha], [slabBottomY, baseFrameAlpha]]) {
+      b.addLine([minX, yLine, minZ], [maxX, yLine, minZ], bezelCol, aLine);
+      b.addLine([maxX, yLine, minZ], [maxX, yLine, maxZ], bezelCol, aLine);
+      b.addLine([maxX, yLine, maxZ], [minX, yLine, maxZ], bezelCol, aLine);
+      b.addLine([minX, yLine, maxZ], [minX, yLine, minZ], bezelCol, aLine);
+    }
+    // Illuminated elevation graduation rails at 33% and 66% along the cutaway perimeter
+    for (const frac of [0.33, 0.66]) {
+      const gy = lerp(slabBottomY, planeY, frac);
+      b.addLine([minX - 0.01, gy, minZ - 0.01], [maxX + 0.01, gy, minZ - 0.01], palette.datumRing, 0.20);
+      b.addLine([maxX + 0.01, gy, minZ - 0.01], [maxX + 0.01, gy, maxZ + 0.01], palette.datumRing, 0.20);
+      b.addLine([maxX + 0.01, gy, maxZ + 0.01], [minX - 0.01, gy, maxZ + 0.01], palette.datumRing, 0.20);
+      b.addLine([minX - 0.01, gy, maxZ + 0.01], [minX - 0.01, gy, minZ - 0.01], palette.datumRing, 0.20);
+    }
+    for (const [cxC, czC] of [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]]) {
+      b.addCylinderSpire([cxC, slabBottomY, czC], 0.065, 0.045, planeY - slabBottomY + 0.14, bezelCol, [0.22, 0.7, 1.0, 0.2], 0);
+    }
 
     // Terrain-draped coordinate mesh hairlines (subtle sculptural topography grid)
     const gridAlpha = isLight ? 0.12 : 0.14;
@@ -3325,22 +3726,45 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const beaconCol = mixRgb(peakCol, isActive ? palette.highlightGlow : [0.92, 0.97, 1.0], isActive ? 0.42 : 0.16);
       const hiVal = isActive ? 1.0 : (isNeighbor ? 0.35 : 0.0);
 
-      // Vertical calibrated drop-plumb stem from peak down to datum plane
-      b.addLine([p.x, planeY + 0.02, p.z], [p.x, peakY + 0.02, p.z], beaconCol, (isActive ? 0.85 : 0.34) * dim);
-      b.addRingXZ(p.x, planeY + 0.02, p.z, 0.24 + (isActive ? 0.12 : 0), 20, beaconCol, (isActive ? 0.80 : 0.36) * dim);
-      b.addRingXZ(p.x, peakY + 0.03, p.z, 0.28 + (isActive ? 0.14 : 0), 20, beaconCol, (isActive ? 0.90 : 0.46) * dim);
+      // Vertical calibrated telemetry drop-stem & precision glass spire crowned by luminous orb
+      const spireStemH = m.isNull ? 0.18 : clamp(0.36 + m.val * 0.52, 0.34, 0.88);
+      const orbPos = [p.x, peakY + spireStemH + 0.16, p.z];
+      peakPosById.set(p.id, orbPos);
+      pickWorldPos.set(pickId, orbPos);
+
+      b.addLine([p.x, slabBottomY + 0.02, p.z], [p.x, peakY + 0.02, p.z], beaconCol, (isActive ? 0.85 : 0.32) * dim);
+      b.addRingXZ(p.x, peakY + 0.03, p.z, 0.26 + (isActive ? 0.14 : 0), 24, beaconCol, (isActive ? 0.92 : 0.56) * dim);
+      if (m.val >= 0.65 || isActive) {
+        b.addRingXZ(p.x, peakY + 0.03, p.z, 0.44 + (isActive ? 0.16 : 0), 28, beaconCol, (isActive ? 0.65 : 0.34) * dim);
+      }
 
       if (m.isNull) {
-        b.addBox(basePos, [0.22, 0.14, 0.22], palette.baselineSlate, [0.05, 0.4, 0.7, hiVal], pickId, 0.65);
+        b.addBox(basePos, [0.18, 0.14, 0.18], palette.baselineSlate, [0.05, 0.4, 0.7, hiVal], pickId, 0.65);
       } else {
-        b.addComponentForm(
-          comp.form || 'default',
-          basePos,
-          clamp(0.20 + m.val * 0.14, 0.20, 0.35),
-          spireH,
-          beaconCol,
-          [0.14 + hiVal * 0.30, 0.55 + hiVal * 0.4, 1.0, hiVal],
+        b.addCylinderSpire(
+          [p.x, peakY + 0.02, p.z],
+          0.072,
+          0.028,
+          spireStemH,
+          mixRgb(beaconCol, [0.85, 0.92, 1.0], 0.25),
+          [0.18 + hiVal * 0.25, 0.7, 1.0, hiVal],
           pickId,
+        );
+        const orbR = clamp(0.13 + m.val * 0.10, 0.13, 0.24);
+        b.addOrbitalBeacon(
+          orbPos,
+          orbR,
+          beaconCol,
+          [0.28 + m.val * 0.24 + hiVal * 0.32, 0.82 + hiVal * 0.3, 1.0, hiVal],
+          pickId,
+          (isActive ? 0.92 : 0.52) * dim,
+          {
+            noTiltGimbal: !isActive && m.val < 0.75,
+            glowScale: isActive ? 4.8 : (m.val >= 0.7 ? 4.2 : 3.2),
+            glowAlpha: (isActive ? 0.88 : (0.38 + m.val * 0.42)) * dim,
+            starburst: isActive || m.val >= 0.85,
+            sonar: isActive,
+          },
         );
       }
 
@@ -3350,10 +3774,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       labelAnchors.push({
         kind: 'component',
         pickId,
-        worldPos: [p.x, peakY + spireH + 0.28, p.z],
+        worldPos: [p.x, orbPos[1] + 0.30, p.z],
         title: p.id,
-        subtitle: `${fMeta?.shortLabel || fieldId}: ${m.display} · Ca ${comp.ca} / Ce ${comp.ce}`,
-        detailLine: buildPointedComponentDetails(comp, model, null, null),
+        subtitle: `${fMeta?.shortLabel || fieldId}: ${m.display} · in ${comp.ca} · out ${comp.ce}`,
+        detailLine: buildPointedComponentDetails(comp, model, null, null).detailLine,
         dotColor: rgbToCss(beaconCol),
         tags,
         priority: (isActive ? 950 : isNeighbor ? 520 : 120) + m.val * 220 + (comp.inScc ? 45 : 0),
@@ -3424,59 +3848,82 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     const n = order.orderedIds.length;
     const planeY = -0.6;
-    const side = clamp(n * 0.78, 6.8, 17.5);
+    const side = clamp(n * 1.04, 9.6, 19.5);
     const half = side * 0.5;
     const cell = side / n;
     const x0 = -half;
     const z0 = -half;
 
-    // 1. Sleek Calibrated 3D Matrix Plane Deck
-    b.addGlassPlaneXZ(x0 - 0.32, x0 + side + 0.32, z0 - 0.32, z0 + side + 0.32, planeY - 0.03, palette.datumRing, isLight ? 0.13 : 0.17, 0, 0);
+    // 1. Milled Thick Obsidian-Glass 3D Matrix Plinth Deck + Illuminated Bezel & Corner Calipers
+    const deckPad = 0.52;
+    const deckH = 0.32;
+    const deckCol = isLight ? [0.87, 0.86, 0.82] : [0.065, 0.095, 0.155];
+    b.addBox([0, planeY - deckH, 0], [half + deckPad, deckH, half + deckPad], deckCol, [0.02, 0.42, 1.0, 0.0], 0);
+    b.addGlassPlaneXZ(x0 - deckPad, x0 + side + deckPad, z0 - deckPad, z0 + side + deckPad, planeY + 0.008, palette.transformedCyan, isLight ? 0.08 : 0.11, 0, 0);
 
-    // Outer bezel frame
-    const fy = planeY + 0.015;
-    b.addLine([x0, fy, z0], [x0 + side, fy, z0], palette.datumRing, isLight ? 0.42 : 0.48);
-    b.addLine([x0 + side, fy, z0], [x0 + side, fy, z0 + side], palette.datumRing, isLight ? 0.42 : 0.48);
-    b.addLine([x0 + side, fy, z0 + side], [x0, fy, z0 + side], palette.datumRing, isLight ? 0.42 : 0.48);
-    b.addLine([x0, fy, z0 + side], [x0, fy, z0], palette.datumRing, isLight ? 0.42 : 0.48);
+    // Outer luminous bezel frame + 4 glowing corner calibration posts
+    const fy = planeY + 0.02;
+    const bezelCol = mixRgb(palette.transformedCyan, palette.datumRing, 0.42);
+    b.addLine([x0, fy, z0], [x0 + side, fy, z0], bezelCol, isLight ? 0.50 : 0.62);
+    b.addLine([x0 + side, fy, z0], [x0 + side, fy, z0 + side], bezelCol, isLight ? 0.50 : 0.62);
+    b.addLine([x0 + side, fy, z0 + side], [x0, fy, z0 + side], bezelCol, isLight ? 0.50 : 0.62);
+    b.addLine([x0, fy, z0 + side], [x0, fy, z0], bezelCol, isLight ? 0.50 : 0.62);
+    for (const [bxC, bzC] of [[x0 - deckPad, z0 - deckPad], [x0 + side + deckPad, z0 - deckPad], [x0 + side + deckPad, z0 + side + deckPad], [x0 - deckPad, z0 + side + deckPad]]) {
+      b.addCylinderSpire([bxC, planeY - deckH, bzC], 0.075, 0.05, deckH + 0.16, bezelCol, [0.24, 0.72, 1.0, 0.25], 0);
+    }
 
     // Grid lines (subtle inside, stronger every 4)
     for (let i = 1; i < n; i++) {
       const isMaj = i % 4 === 0;
-      const ga = isMaj ? (isLight ? 0.24 : 0.26) : (isLight ? 0.10 : 0.12);
+      const ga = isMaj ? (isLight ? 0.28 : 0.30) : (isLight ? 0.12 : 0.14);
       const gxPos = x0 + i * cell;
       const gzPos = z0 + i * cell;
       b.addLine([gxPos, fy, z0], [gxPos, fy, z0 + side], palette.datumRing, ga);
       b.addLine([x0, fy, gzPos], [x0 + side, fy, gzPos], palette.datumRing, ga);
     }
 
-    // Diagonal identity spine dividing Lower (acyclic) vs Upper (feedback cycle)
-    b.addLine([x0, fy + 0.01, z0], [x0 + side, fy + 0.01, z0 + side], palette.transformedCyan, isLight ? 0.42 : 0.48);
+    // Luminous diagonal identity spine dividing Lower (acyclic) vs Upper (feedback cycle)
+    b.addBezierRibbon({
+      p0: [x0, fy + 0.02, z0],
+      p1: [x0 + side * 0.33, fy + 0.02, z0 + side * 0.33],
+      p2: [x0 + side * 0.66, fy + 0.02, z0 + side * 0.66],
+      p3: [x0 + side, fy + 0.02, z0 + side],
+      segments: 16,
+      width: 0.042,
+      colorStart: palette.transformedCyan,
+      colorEnd: mixRgb(palette.transformedCyan, palette.highlightGlow, 0.45),
+      alpha: isLight ? 0.55 : 0.68,
+      flowSpeed: 0.22,
+    });
     for (let i = 0; i < n; i++) {
       const cxCell = x0 + (i + 0.5) * cell;
       const czCell = z0 + (i + 0.5) * cell;
-      const dHalf = cell * 0.34;
+      const dHalf = cell * 0.28;
       b.addBox(
-        [cxCell, planeY, czCell],
-        [dHalf, 0.04, dHalf],
-        isLight ? [0.80, 0.82, 0.85] : [0.14, 0.20, 0.30],
-        [0.04, 0.3, 1.0, 0.0],
+        [cxCell, planeY + 0.01, czCell],
+        [dHalf, 0.06, dHalf],
+        isLight ? [0.76, 0.80, 0.86] : [0.14, 0.24, 0.36],
+        [0.14, 0.55, 1.0, 0.0],
         0,
       );
     }
 
-    // Highlight Tarjan SCC square blocks directly on the 3D matrix plane
+    // Highlight Tarjan SCC square blocks with luminous crimson 3D corner laser posts
     if (Array.isArray(order.sccBlocks)) {
       for (const blk of order.sccBlocks) {
         const bx0 = x0 + blk.start * cell;
         const bx1 = x0 + (blk.end + 1) * cell;
         const bz0 = z0 + blk.start * cell;
         const bz1 = z0 + (blk.end + 1) * cell;
-        const by = fy + 0.025;
-        b.addLine([bx0, by, bz0], [bx1, by, bz0], palette.sccColor, 0.82);
-        b.addLine([bx1, by, bz0], [bx1, by, bz1], palette.sccColor, 0.82);
-        b.addLine([bx1, by, bz1], [bx0, by, bz1], palette.sccColor, 0.82);
-        b.addLine([bx0, by, bz1], [bx0, by, bz0], palette.sccColor, 0.82);
+        const by = fy + 0.03;
+        b.addLine([bx0, by, bz0], [bx1, by, bz0], palette.sccColor, 0.92);
+        b.addLine([bx1, by, bz0], [bx1, by, bz1], palette.sccColor, 0.92);
+        b.addLine([bx1, by, bz1], [bx0, by, bz1], palette.sccColor, 0.92);
+        b.addLine([bx0, by, bz1], [bx0, by, bz0], palette.sccColor, 0.92);
+        for (const [pxC, pzC] of [[bx0, bz0], [bx1, bz0], [bx1, bz1], [bx0, bz1]]) {
+          b.addCylinderSpire([pxC, planeY + 0.01, pzC], 0.055, 0.03, 0.48, palette.sccColor, [0.46, 0.85, 1.0, 0.7], 0);
+        }
+        b.addGlowSprite([(bx0 + bx1) * 0.5, planeY + 0.35, (bz0 + bz1) * 0.5], Math.max(0.85, (bx1 - bx0) * 0.95), palette.sccColor, 0, 0.34, blk.start * 0.2);
       }
     }
 
@@ -3601,9 +4048,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const cellPickId = cellRecord ? registerRendered(cellRecord) : 0;
       const cxCell = x0 + (c.col + 0.5) * cell;
       const czCell = z0 + (c.row + 0.5) * cell;
-      const prismH = clamp(0.24 + Math.log2(1 + (c.weight || 1)) * 0.34 + (isFeedback ? 0.28 : 0), 0.24, 2.35);
+      const prismH = clamp(0.34 + Math.log2(1 + (c.weight || 1)) * 0.48 + (isFeedback ? 0.44 : 0), 0.34, 2.85);
       if (prismH > maxH) maxH = prismH;
-      const prismHalf = cell * 0.36;
+      const prismHalf = cell * 0.35;
 
       const isCellHot = hi.activeEdgeKeys.has(primaryKey) ||
         (selRec?.primitive_kind === 'matrix_cell' && selMeta?.row === c.row && selMeta?.col === c.col) ||
@@ -3612,17 +4059,47 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         ? palette.sccColor
         : c.isSdp
           ? palette.sdpColor
-          : palette.edgeBase;
-      const cellCol = isCellHot ? mixRgb(baseCol, palette.highlightGlow, 0.34) : baseCol;
-      const dim = hi.hasFocus && !isCellHot && !hi.activeCompIds.has(c.from) && !hi.activeCompIds.has(c.to) ? 0.5 : 1.0;
+          : palette.transformedCyan;
+      const cellCol = isCellHot ? mixRgb(baseCol, palette.highlightGlow, 0.36) : baseCol;
+      const dim = hi.hasFocus && !isCellHot && !hi.activeCompIds.has(c.from) && !hi.activeCompIds.has(c.to) ? 0.45 : 1.0;
+      const bodyCol = mixRgb(cellCol, isLight ? [0.86, 0.86, 0.86] : [0.07, 0.12, 0.22], 1 - dim * 0.85);
+      const capCol = mixRgb(cellCol, [0.95, 0.99, 1.0], 0.38);
 
+      // Stepped architectural glass-and-metal cell prism (base plinth + body + glowing crown cap)
       b.addBox(
-        [cxCell, planeY + 0.01, czCell],
-        [prismHalf, prismH, prismHalf],
-        mixRgb(cellCol, isLight ? [0.85, 0.85, 0.85] : [0.08, 0.12, 0.20], 1 - dim),
-        [(isCellHot ? 0.42 : (isFeedback ? 0.24 : 0.10)), 0.65, 1.0, isCellHot ? 1.0 : 0.0],
+        [cxCell, planeY + 0.015, czCell],
+        [prismHalf * 1.08, 0.07, prismHalf * 1.08],
+        mixRgb(cellCol, [0.06, 0.10, 0.18], 0.55),
+        [0.12, 0.55, 1.0, 0.0],
         cellPickId,
       );
+      b.addBox(
+        [cxCell, planeY + 0.085, czCell],
+        [prismHalf * 0.88, Math.max(0.18, prismH - 0.16), prismHalf * 0.88],
+        bodyCol,
+        [(isCellHot ? 0.44 : (isFeedback ? 0.28 : 0.14)), 0.72, 1.0, isCellHot ? 1.0 : 0.0],
+        cellPickId,
+      );
+      b.addBox(
+        [cxCell, planeY + prismH - 0.075, czCell],
+        [prismHalf * 0.76, 0.09, prismHalf * 0.76],
+        capCol,
+        [(isCellHot ? 0.62 : (isFeedback ? 0.48 : 0.28)), 0.9, 1.0, isCellHot ? 1.0 : (isFeedback ? 0.6 : 0.0)],
+        cellPickId,
+      );
+      if (isCellHot || isFeedback || c.isSdp || (c.weight || 1) >= 2) {
+        b.addGlowSprite(
+          [cxCell, planeY + prismH + 0.06, czCell],
+          Math.max(0.45, cell * (isFeedback || isCellHot ? 1.35 : 0.95)),
+          cellCol,
+          0,
+          (isCellHot ? 0.82 : isFeedback ? 0.64 : 0.36) * dim,
+          (c.row * 7 + c.col * 13) * 0.07,
+        );
+        if (isFeedback) {
+          b.addGlowSprite([cxCell, planeY + prismH + 0.08, czCell], Math.max(0.65, cell * 1.6), palette.sccColor, 1, 0.52 * dim, (c.row + c.col) * 0.19);
+        }
+      }
       if (cellPickId) pickWorldPos.set(cellPickId, [cxCell, planeY + prismH + 0.12, czCell]);
 
       // Sweeping 3D Bezier optical arc over the matrix deck for selected cell
@@ -3682,10 +4159,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       mutationNotice = 'Published structural snapshot · Connect local Git history for multi-epoch strata';
     }
 
-    const strataR = clamp((bounds.radius || 7) * 0.92, 4.6, 11.5);
+    const strataR = clamp((bounds.radius || 7) * 0.94, 4.8, 11.8);
     const scaleXZ = bounds.radius > 0.1 ? (strataR * 0.78) / bounds.radius : 1.0;
     const epCount = epochs.length;
-    const totalH = epCount <= 1 ? 0.5 : clamp((epCount - 1) * 1.15, 2.4, 9.6);
+    const totalH = epCount <= 1 ? 0.8 : clamp((epCount - 1) * 1.62, 3.6, 12.0);
     const stepY = epCount > 1 ? totalH / (epCount - 1) : 0;
     const baseY = -totalH * 0.48;
 
@@ -3815,14 +4292,34 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       });
 
       const discCol = isFocused ? palette.transformedCyan : (ep.checkpoint_count > 0 ? palette.govBrass : palette.datumRing);
-      const discAlpha = isFocused ? (isLight ? 0.16 : 0.20) : (isLight ? 0.08 : 0.10);
-      b.addGlassDiscXZ(bcx, ey, bcz, strataR, 48, discCol, discAlpha, isFocused ? 0.35 : 0.0, 0);
-      b.addRingXZ(bcx, ey + 0.01, bcz, strataR, 64, discCol, isFocused ? 0.72 : (isLight ? 0.24 : 0.28));
+      const discAlpha = isFocused ? (isLight ? 0.18 : 0.22) : (isLight ? 0.065 : 0.085);
+      b.addGlassDiscXZ(bcx, ey, bcz, strataR, 56, discCol, discAlpha, isFocused ? 0.42 : 0.0, 0);
+      b.addRingXZ(bcx, ey + 0.015, bcz, strataR, 72, discCol, isFocused ? 0.88 : (isLight ? 0.28 : 0.34));
+      if (isFocused) {
+        b.addRingXZ(bcx, ey + 0.015, bcz, strataR * 1.045, 72, mixRgb(discCol, [0.95, 0.99, 1.0], 0.45), 0.56);
+        b.addRingXZ(bcx, ey + 0.015, bcz, strataR * 0.52, 48, discCol, 0.32);
+        b.addGlowSprite([bcx, ey + 0.12, bcz], strataR * 0.65, discCol, 0, isLight ? 0.18 : 0.28, ei * 0.3);
+      }
+      // 12 calibrated radial compass ticks along each astrolabe stratum rim
+      for (let t = 0; t < 12; t++) {
+        const ta = (t / 12) * Math.PI * 2;
+        const rIn = strataR * (isFocused ? 0.91 : 0.95);
+        const rOut = strataR * (isFocused ? 1.045 : 1.015);
+        b.addLine(
+          [bcx + Math.cos(ta) * rIn, ey + 0.016, bcz + Math.sin(ta) * rIn],
+          [bcx + Math.cos(ta) * rOut, ey + 0.016, bcz + Math.sin(ta) * rOut],
+          discCol,
+          isFocused ? 0.72 : 0.24,
+        );
+      }
 
       // Clickable West Stratum Index Tab
-      const tabPos = [spineX, ey - 0.08, bcz];
-      b.addBox(tabPos, [0.34, 0.18, 0.28], discCol, [isFocused ? 0.42 : 0.12, 0.65, 1.0, isFocused ? 0.85 : 0], epPickId);
-      b.addLine([spineX + 0.34, ey, bcz], [bcx - strataR, ey, bcz], discCol, isFocused ? 0.75 : 0.34);
+      const tabPos = [spineX, ey - 0.09, bcz];
+      b.addBox(tabPos, [0.36, 0.20, 0.30], discCol, [isFocused ? 0.48 : 0.14, 0.72, 1.0, isFocused ? 0.95 : 0], epPickId);
+      b.addLine([spineX + 0.36, ey, bcz], [bcx - strataR, ey, bcz], discCol, isFocused ? 0.88 : 0.38);
+      if (isFocused) {
+        b.addGlowSprite([spineX, ey + 0.06, bcz], 0.95, discCol, 0, 0.68, ei * 0.2);
+      }
       pickWorldPos.set(epPickId, [spineX, ey + 0.12, bcz]);
 
       if (isFocused || isHead || ei === 0 || ei % labelStride === 0) {
@@ -3922,30 +4419,51 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           });
         }
 
-        const rNode = hasBorn || hasChanged ? 0.22 : (isHead ? 0.20 : 0.12);
+        const rNode = hasBorn || hasChanged ? 0.22 : (isHead ? 0.20 : 0.11);
         b.addCylinderSpire(
           [tr.x, ey + 0.01, tr.z],
           rNode,
-          rNode * 0.72,
+          rNode * 0.68,
           nodeH,
           nodeCol,
-          [hasBorn || hasChanged ? 0.34 : (isHead ? 0.18 : 0.06), 0.6, 1.0, hasBorn ? 0.65 : 0],
+          [hasBorn || hasChanged ? 0.42 : (isHead ? 0.24 : 0.08), 0.72, 1.0, hasBorn ? 0.80 : 0],
           nodePickId,
         );
+        if (hasBorn || hasChanged) {
+          b.addRingXZ(tr.x, ey + 0.03, tr.z, rNode * 2.1, 24, nodeCol, 0.85);
+          b.addGlowSprite([tr.x, ey + nodeH + 0.06, tr.z], 0.82, nodeCol, hasBorn ? 1 : 0, 0.68, ei * 0.31);
+        } else if (isHead) {
+          b.addOrbitalBeacon(
+            [tr.x, ey + nodeH + 0.10, tr.z],
+            0.13,
+            nodeCol,
+            [0.32, 0.82, 1.0, hi.activeCompIds.has(tr.id) ? 0.9 : 0.15],
+            nodePickId,
+            0.48,
+            { lowPoly: true, noTiltGimbal: true, glowScale: 3.4, glowAlpha: hi.activeCompIds.has(tr.id) ? 0.78 : 0.44 },
+          );
+        }
       }
     }
 
-    // 3. Vertical Luminous Worldline Filaments Threading Through All Strata
+    // 3. Vertical Luminous Worldline Conduits Threading Through All Strata
     const topY = baseY + totalH;
     if (epCount > 1) {
       for (const tr of tracks) {
         const isHot = tr.memberIds.some((mid) => hi.activeCompIds.has(mid));
-        b.addLine(
-          [tr.x, baseY, tr.z],
-          [tr.x, topY, tr.z],
-          isHot ? palette.highlightGlow : tr.color,
-          isHot ? 0.82 : (isLight ? 0.28 : 0.34),
-        );
+        b.addBezierRibbon({
+          p0: [tr.x, baseY, tr.z],
+          p1: [tr.x, lerp(baseY, topY, 0.33), tr.z],
+          p2: [tr.x, lerp(baseY, topY, 0.66), tr.z],
+          p3: [tr.x, topY, tr.z],
+          segments: 12,
+          width: isHot ? 0.052 : 0.026,
+          colorStart: mixRgb(tr.color, palette.datumRing, 0.35),
+          colorEnd: isHot ? palette.highlightGlow : tr.color,
+          alpha: isHot ? 0.90 : (isLight ? 0.36 : 0.46),
+          flowSpeed: isHot ? 0.55 : 0.24,
+          highlight: isHot ? 0.9 : 0.0,
+        });
       }
     }
 
@@ -3994,11 +4512,27 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const planeY = -1.0;
     const planeR = Math.max(5.6, (bounds.radius || 7) * 1.18);
 
-    // 1. Sleek Calibrated Custody Plane & Verification Aura Rings
-    b.addGlassDiscXZ(bcx, planeY - 0.03, bcz, planeR * 0.96, 64, palette.datumRing, isLight ? 0.11 : 0.14, 0, 0);
-    b.addRingXZ(bcx, planeY + 0.01, bcz, planeR * 0.52, 64, palette.posture.verified_current, isLight ? 0.24 : 0.28);
-    b.addRingXZ(bcx, planeY + 0.01, bcz, planeR * 0.96, 80, palette.datumRing, isLight ? 0.32 : 0.36);
-    b.addRingXZ(bcx, planeY + 0.01, bcz, planeR * 1.18, 96, palette.govBrass, isLight ? 0.24 : 0.28);
+    // 1. Four-Reality Concentric Stepped Obsidian Vault Astrolabe
+    const vaultBaseCol = isLight ? [0.87, 0.86, 0.82] : [0.055, 0.082, 0.135];
+    b.addStorageTier([bcx, planeY - 0.18, bcz], planeR * 0.34, 0.14, vaultBaseCol, [0.04, 0.45, 1.0, 0.0], 0, null);
+    b.addGlassDiscXZ(bcx, planeY - 0.02, bcz, planeR * 1.18, 72, palette.datumRing, isLight ? 0.09 : 0.12, 0, 0);
+    b.addGlassDiscXZ(bcx, planeY + 0.005, bcz, planeR * 0.84, 64, palette.transformedCyan, isLight ? 0.07 : 0.09, 0, 0);
+    b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 0.34, 56, palette.posture.verified_current, isLight ? 0.46 : 0.58);
+    b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 0.84, 72, palette.transformedCyan, isLight ? 0.36 : 0.44);
+    b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 1.06, 84, palette.datumRing, isLight ? 0.32 : 0.38);
+    b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 1.22, 96, palette.govBrass, isLight ? 0.42 : 0.52);
+    // 12 calibrated radial astrolabe spokes dividing the vault rings
+    for (let s = 0; s < 12; s++) {
+      const a = (s / 12) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      b.addLine(
+        [bcx + ca * planeR * 0.34, planeY + 0.018, bcz + sa * planeR * 0.34],
+        [bcx + ca * planeR * 1.22, planeY + 0.018, bcz + sa * planeR * 1.22],
+        s % 3 === 0 ? palette.govBrass : palette.datumRing,
+        s % 3 === 0 ? 0.34 : 0.16,
+      );
+    }
+    b.addGlowSprite([bcx, planeY + 0.25, bcz], planeR * 0.58, palette.posture.verified_current, 0, isLight ? 0.16 : 0.26, 0.2);
 
     // 2. Stratify All Slice Components Honestly by Four-Reality Epistemic State
     const compAnchor = new Map();
@@ -4069,21 +4603,31 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addComponentForm(
         comp.form || 'default',
         basePos,
-        0.28,
+        0.30,
         h,
         renderCol,
-        [(posture === 'verified_current' ? 0.28 : 0.08) + hiVal * 0.28, 0.65, 1.0, hiVal],
+        [(posture === 'verified_current' ? 0.34 : 0.10) + hiVal * 0.30, 0.74, 1.0, hiVal],
         pickId,
         posture === 'intended_unobserved' ? 0.72 : null,
       );
+      if (posture === 'verified_current' || posture === 'proven_stale' || isHot) {
+        b.addGlowSprite(
+          [p[0], planeY + lift + h + 0.10, p[2]],
+          posture === 'verified_current' || isHot ? 1.15 : 0.85,
+          renderCol,
+          0,
+          (isHot ? 0.80 : posture === 'verified_current' ? 0.62 : 0.44) * dim,
+          compIds.indexOf(cid) * 0.17,
+        );
+      }
 
       if (compIds.length <= 20 || isHot || posture === 'verified_current' || posture === 'proven_stale') {
         labelAnchors.push({
           kind: 'component',
           pickId,
-          worldPos: [p[0], planeY + lift + h + 0.24, p[2]],
+          worldPos: [p[0], planeY + lift + h + 0.26, p[2]],
           title: cid,
-          subtitle: humanPostureLabel(posture),
+          subtitle: isHot ? `${humanPostureLabel(posture)} · ${comp.fileCount}f` : '',
           dotColor: rgbToCss(renderCol),
           tags: posture === 'verified_current'
             ? [{ text: 'VERIFIED', color: palette.hudJade }]
@@ -4143,8 +4687,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         metadata: { shortId: cid, componentId: cid, tasks, specs },
       });
       pickWorldPos.set(pid, [bx, planeY + 0.9, bz]);
-      b.addComponentForm('folio', bPos, 0.34, 0.86, palette.govBrass, [0.24, 0.72, 1.0, 0.25], pid);
-      b.addRingXZ(bx, planeY + 0.02, bz, 0.50, 20, palette.govBrass, 0.62);
+      b.addComponentForm('folio', bPos, 0.36, 0.92, palette.govBrass, [0.30, 0.80, 1.0, 0.30], pid);
+      b.addRingXZ(bx, planeY + 0.02, bz, 0.56, 24, palette.govBrass, 0.72);
+      b.addGlowSprite([bx, planeY + 0.95, bz], 1.15, palette.govBrass, 0, 0.58, i * 0.23);
 
       const targetPos = compAnchor.get(cid);
       if (targetPos) {
@@ -4245,9 +4790,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         pane_id: paneId,
         metadata: { channel: ch.key, status },
       });
-      pickWorldPos.set(pid, [vx, planeY + 1.05, vz]);
-      b.addBox([vx, planeY + 0.02, vz], [0.28, 0.96, 0.28], vCol, [0.24, 0.72, 1.0, 0.2], pid);
-      b.addRingXZ(vx, planeY + 0.02, vz, 0.48, 24, vCol, 0.62);
+      pickWorldPos.set(pid, [vx, planeY + 1.12, vz]);
+      b.addBox([vx, planeY + 0.02, vz], [0.32, 1.08, 0.32], vCol, [0.30, 0.80, 1.0, 0.28], pid);
+      b.addOrbitalBeacon([vx, planeY + 1.24, vz], 0.16, vCol, [0.42, 0.88, 1.0, 0.45], pid, 0.72, { lowPoly: true, noTiltGimbal: true, glowScale: 4.0, glowAlpha: 0.68, starburst: true });
+      b.addRingXZ(vx, planeY + 0.02, vz, 0.56, 28, vCol, 0.72);
       labelAnchors.push({
         kind: 'formation',
         pickId: pid,
@@ -4319,6 +4865,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       uploadSlot(gpuBuffers.shell, empty.shell);
       uploadSlot(gpuBuffers.ribbon, empty.ribbon);
       uploadSlot(gpuBuffers.lines, empty.lines);
+      uploadSlot(gpuBuffers.glow, empty.glow);
       uploadSlot(gpuBuffers.pickShell, empty.pickShell);
       uploadSlot(gpuBuffers.pickSolid, empty.pickSolid);
       uploadSlot(gpuBuffers.pickRibbon, empty.pickRibbon);
@@ -4327,7 +4874,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     const activeRepr = pane.representation || 'mesh';
-    if (lastRenderedRepr !== null && lastRenderedRepr !== activeRepr) {
+    const isReprSwitch = lastRenderedRepr !== null && lastRenderedRepr !== activeRepr;
+    if (isReprSwitch) {
       store.registry.clearPane(paneId);
       localHoverPickId = 0;
       cameraFocusOrigin = null;
@@ -4401,10 +4949,18 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         applyAutoFrame(!hasInitialFrame || reduceMotion);
         hasInitialFrame = true;
       }
+      const nextMutPos = new Map();
+      for (const anchor of labelAnchors) {
+        if (anchor.kind === 'component' && anchor.title && anchor.worldPos) {
+          nextMutPos.set(anchor.title, [...anchor.worldPos]);
+        }
+      }
+      emitMorphMigrationTrails(bMut, nextMutPos, model.repoKey, isReprSwitch, palette);
       uploadSlot(gpuBuffers.solid, bMut.solid);
       uploadSlot(gpuBuffers.shell, bMut.shell);
       uploadSlot(gpuBuffers.ribbon, bMut.ribbon);
       uploadSlot(gpuBuffers.lines, bMut.lines);
+      uploadSlot(gpuBuffers.glow, bMut.glow);
       uploadSlot(gpuBuffers.pickShell, bMut.pickShell);
       uploadSlot(gpuBuffers.pickSolid, bMut.pickSolid);
       uploadSlot(gpuBuffers.pickRibbon, bMut.pickRibbon);
@@ -4834,12 +5390,26 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         });
       } else {
         b.addComponentForm(form, pos, rNode, hNode, finalCol,
-          [emissive, 0.72 + hiBoost * 0.55, 0.98, hiBoost], compPickId);
+          [emissive, 0.76 + hiBoost * 0.55, 0.98, hiBoost], compPickId);
         const sockCol = !epochId && comp.inScc ? palette.sccColor : !epochId && comp.isGoverned ? palette.govBrass : finalCol;
-        b.addRingXZ(pos[0], pos[1] - 0.02, pos[2], rNode * 1.48, 32, sockCol, 0.52 * dim + hiBoost * 0.42);
+        b.addRingXZ(pos[0], pos[1] - 0.02, pos[2], rNode * 1.52, 32, sockCol, 0.62 * dim + hiBoost * 0.36);
+        b.addRingXZ(pos[0], pos[1] - 0.02, pos[2], rNode * 1.92, 36, sockCol, 0.22 * dim + hiBoost * 0.28);
+        // Subtle volumetric crown optical glow on every live Mode B component (stronger on active/SCC/governed)
+        const crownPos = [pos[0], pos[1] + hNode * 0.85, pos[2]];
+        b.addGlowSprite(
+          crownPos,
+          rNode * (isActive ? 4.4 : (comp.inScc ? 3.8 : comp.isGoverned ? 3.2 : 2.8)),
+          sockCol,
+          0,
+          (isActive ? 0.78 : comp.inScc ? 0.56 : comp.isGoverned ? 0.42 : 0.28) * dim,
+          (comp.totalDegree || 0) * 0.19,
+        );
+        if (isActive || (!epochId && comp.inScc)) {
+          b.addGlowSprite(crownPos, rNode * (isActive ? 5.0 : 3.6), sockCol, isActive ? 2 : 1, (isActive ? 0.62 : 0.42) * dim, 0.1);
+        }
         // Delicate plumb stem seated flush beneath socket down to local datum floor
-        b.addLine([pos[0], pos[1] - 0.03, pos[2]], [pos[0], floorY, pos[2]], palette.datumRing, 0.16 * dim);
-        b.addRingXZ(pos[0], floorY + 0.01, pos[2], rNode * 0.55, 16, palette.datumRing, 0.18 * dim);
+        b.addLine([pos[0], pos[1] - 0.03, pos[2]], [pos[0], floorY, pos[2]], sockCol, 0.22 * dim);
+        b.addRingXZ(pos[0], floorY + 0.01, pos[2], rNode * 0.64, 20, sockCol, 0.28 * dim);
 
         // Mode B etched optical title plate anchor with pointed close-zoom engineering details
         const details = buildPointedComponentDetails(comp, model, epState, epStatus);
@@ -5475,11 +6045,20 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
+    // Record component positions for smooth 3D lens morph migration trails
+    const nextMeshPos = new Map();
+    for (const cid of compIds) {
+      const p = posOf(cid);
+      if (p) nextMeshPos.set(cid, [p[0], p[1] + 0.4, p[2]]);
+    }
+    emitMorphMigrationTrails(b, nextMeshPos, model.repoKey, isReprSwitch, palette);
+
     // Upload all geometry buffers to GPU
     uploadSlot(gpuBuffers.solid, b.solid);
     uploadSlot(gpuBuffers.shell, b.shell);
     uploadSlot(gpuBuffers.ribbon, b.ribbon);
     uploadSlot(gpuBuffers.lines, b.lines);
+    uploadSlot(gpuBuffers.glow, b.glow);
     uploadSlot(gpuBuffers.pickShell, b.pickShell);
     uploadSlot(gpuBuffers.pickSolid, b.pickSolid);
     uploadSlot(gpuBuffers.pickRibbon, b.pickRibbon);
@@ -5641,7 +6220,17 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, glCanvas.width, glCanvas.height);
 
-    // 1. Atmospheric Observatory Backdrop
+    // 1. Atmospheric Observatory Backdrop (subtly keyed to active spatial lens)
+    const lensTint = currentMode === 'galaxy_constellation' ? [0.16, 0.36, 0.62]
+      : currentMode === 'metrics_plane' ? [0.12, 0.44, 0.42]
+      : currentMode === 'matrix_plane' ? [0.16, 0.28, 0.56]
+      : currentMode === 'spacetime_strata' ? [0.14, 0.40, 0.54]
+      : currentMode === 'custody_plane' ? [0.42, 0.34, 0.18]
+      : [0.10, 0.32, 0.46];
+    const galaxyBoost = currentMode === 'galaxy_constellation' ? 1.0 : 0.0;
+    const rawMorphT = clamp((timeSec - morphStartSec) / morphDurationSec, 0, 1);
+    const morphProgress = 1 - Math.pow(1 - rawMorphT, 3);
+
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(false);
     gl.disable(gl.BLEND);
@@ -5652,6 +6241,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     if (programs.bg.uBgCamAngles) gl.uniform2f(programs.bg.uBgCamAngles, cam.yaw, cam.pitch);
     if (programs.bg.uBgTime) gl.uniform1f(programs.bg.uBgTime, timeSec || 0);
     if (programs.bg.uBgDarkMode) gl.uniform1f(programs.bg.uBgDarkMode, currentTheme === 'light' ? 0.0 : 1.0);
+    if (programs.bg.uBgLensTint) gl.uniform3fv(programs.bg.uBgLensTint, lensTint);
+    if (programs.bg.uBgGalaxyBoost) gl.uniform1f(programs.bg.uBgGalaxyBoost, galaxyBoost);
     gl.bindVertexArray(gpuBuffers.bgVao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -5704,8 +6295,41 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.uniform2f(programs.ribbon.uFogRange, fogNear, fogFar);
       gl.uniform1f(programs.ribbon.uTime, timeSec);
       gl.uniform1f(programs.ribbon.uIsLight, isLight);
+      if (programs.ribbon.uMorphProgress) gl.uniform1f(programs.ribbon.uMorphProgress, morphProgress);
       gl.bindVertexArray(gpuBuffers.ribbon.vao);
       gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.ribbon.count);
+    }
+
+    // 4B. Volumetric Optical Coronæ, Sonar Pulse Rings, Optical Starbursts & Spiral Star-Dust
+    if (gpuBuffers.glow && gpuBuffers.glow.count > 0 && programs.glow) {
+      let fx = cam.target[0] - cam.eye[0];
+      let fy = cam.target[1] - cam.eye[1];
+      let fz = cam.target[2] - cam.eye[2];
+      const fl = Math.hypot(fx, fy, fz) || 1;
+      fx /= fl; fy /= fl; fz /= fl;
+      // Right = normalize(cross(forward, worldUp(0,1,0))) = normalize(-fz, 0, fx)
+      let rx = -fz, ry = 0, rz = fx;
+      let rl = Math.hypot(rx, ry, rz);
+      if (rl < 1e-4) { rx = 1; ry = 0; rz = 0; } else { rx /= rl; rz /= rl; }
+      // Up = cross(right, forward)
+      const ux = ry * fz - rz * fy;
+      const uy = rz * fx - rx * fz;
+      const uz = rx * fy - ry * fx;
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, isLight > 0.5 ? gl.ONE_MINUS_SRC_ALPHA : (gl.ONE || 1));
+      gl.depthMask(false);
+      gl.disable(gl.CULL_FACE);
+      gl.useProgram(programs.glow.prog);
+      gl.uniformMatrix4fv(programs.glow.uViewProj, false, cam.viewProj);
+      gl.uniform3fv(programs.glow.uEyePos, cam.eye);
+      gl.uniform3f(programs.glow.uCamRight, rx, ry, rz);
+      gl.uniform3f(programs.glow.uCamUp, ux, uy, uz);
+      gl.uniform1f(programs.glow.uTime, timeSec || 0);
+      gl.uniform1f(programs.glow.uIsLight, isLight);
+      gl.uniform2f(programs.glow.uFogRange, fogNear, fogFar);
+      gl.bindVertexArray(gpuBuffers.glow.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.glow.count);
     }
 
     // 5. Closed Translucent Subsystem Glass Shells (sorted back-to-front with smooth animated hover veil!)
@@ -5931,8 +6555,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
       const padX = 10;
       const dotSpace = 12;
-      const topRowW = dotSpace + titleW + (tagsW > 0 ? 6 + tagsW : 0);
-      const boxW = Math.min(248, Math.max(topRowW, subW + dotSpace) + padX * 2);
+      const topRowW = dotSpace + titleW + (tagsW > 0 ? 6 + tagsW : 0) + 4;
+      const boxW = Math.min(272, Math.max(topRowW, subW + dotSpace + 4) + padX * 2);
       const boxH = item.subtitle ? 35 : 23;
 
       const offsets = [[0, -22], [0, -38], [32, -22], [-32, -22], [0, 14]];
@@ -5977,7 +6601,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.fillStyle = palette.hudTextPrimary;
       hudCtx.textAlign = 'left';
       hudCtx.textBaseline = 'middle';
-      const maxTitleW = chosen.w - padX * 2 - dotSpace - tagsW - 2;
+      const maxTitleW = chosen.w - padX * 2 - dotSpace - (tagsW > 0 ? tagsW + 6 : 0) + 1;
       let displayTitle = item.title;
       while (displayTitle.length > 6 && hudCtx.measureText(displayTitle).width > maxTitleW) {
         displayTitle = displayTitle.slice(0, -2) + '…';
@@ -6210,21 +6834,28 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
       const padX = 10;
       const dotSpace = 12;
-      const topRowW = dotSpace + titleW + (tagsW > 0 ? 6 + tagsW : 0);
-      const boxW = Math.min(286, Math.max(topRowW, subW + dotSpace, detW + dotSpace) + padX * 2);
+      const topRowW = dotSpace + titleW + (tagsW > 0 ? 6 + tagsW : 0) + 4;
+      const boxW = Math.min(296, Math.max(topRowW, subW + dotSpace + 4, detW + dotSpace + 4) + padX * 2);
       const boxH = showDetailLine ? 50 : (item.subtitle ? 36 : 24);
 
-      // Prefer a position above the object, then try nearby offsets.
+      // Prefer a position above the object, then try 16 generous radial offsets to prevent clutter
       const offsets = [
-        [0, -24],
-        [0, -40],
-        [36, -24],
-        [-36, -24],
-        [0, 14],
-        [52, -38],
-        [-52, -38],
-        [68, -14],
-        [-68, -14],
+        [0, -26],
+        [0, -44],
+        [44, -26],
+        [-44, -26],
+        [0, 16],
+        [68, -42],
+        [-68, -42],
+        [86, -14],
+        [-86, -14],
+        [52, 16],
+        [-52, 16],
+        [0, -64],
+        [108, -32],
+        [-108, -32],
+        [96, 14],
+        [-96, 14],
       ];
 
       let chosen = null;
@@ -6234,7 +6865,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const cand = { x: bx, y: by, w: boxW, h: boxH };
         let hits = false;
         for (const existing of placedBoxes) {
-          if (boxesOverlap(cand, existing, 6)) {
+          if (boxesOverlap(cand, existing, 8)) {
             hits = true;
             break;
           }
@@ -6268,12 +6899,21 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.fillStyle = item.dotColor;
       hudCtx.fill();
 
-      // Frosted optical pill / etched plate
+      // Frosted optical pill / etched plate with subtle top-edge specular hairline highlight
       drawRoundedRect(hudCtx, chosen.x, chosen.y, chosen.w, chosen.h, isMacroMode ? 7 : 6);
       hudCtx.fillStyle = item.isActive ? palette.hudPillBgHover : palette.hudPillBg;
       hudCtx.fill();
       hudCtx.strokeStyle = item.isActive ? palette.hudPillBorderActive : palette.hudPillBorder;
       hudCtx.lineWidth = item.isActive ? 1.25 : 0.9;
+      hudCtx.stroke();
+      // Subtle 1px optical top-edge specular glint
+      hudCtx.beginPath();
+      hudCtx.moveTo(chosen.x + 7, chosen.y + 0.8);
+      hudCtx.lineTo(chosen.x + chosen.w - 7, chosen.y + 0.8);
+      hudCtx.strokeStyle = currentTheme === 'light'
+        ? 'rgba(255, 255, 255, 0.72)'
+        : (item.isActive ? 'rgba(176, 232, 255, 0.36)' : 'rgba(220, 240, 255, 0.14)');
+      hudCtx.lineWidth = 0.9;
       hudCtx.stroke();
 
       // Status pip
@@ -6288,7 +6928,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.fillStyle = palette.hudTextPrimary;
       hudCtx.textAlign = 'left';
       hudCtx.textBaseline = 'middle';
-      const maxTitleW = chosen.w - padX * 2 - dotSpace - tagsW - 2;
+      const maxTitleW = chosen.w - padX * 2 - dotSpace - (tagsW > 0 ? tagsW + 6 : 0) + 1;
       let displayTitle = titleText;
       while (displayTitle.length > 6 && hudCtx.measureText(displayTitle).width > maxTitleW) {
         displayTitle = displayTitle.slice(0, -2) + '…';
@@ -6391,32 +7031,46 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2B. Sleek Bottom-Right Color Scale Pill for 3D Metrics Topographic Plane
+    // 2B. Spacious Dynamically-Measured Bottom-Right Elevation Legend for 3D Metrics Topographic Slab
     if (currentMode === 'metrics_plane' && activeFieldMeta && cssW > 460) {
-      const rampW = 152;
-      const rampH = 6;
-      const cardW = rampW + 24;
-      const cardH = 38;
+      const labelTitle = activeFieldMeta.shortLabel.toUpperCase();
+      const rangeText = activeFieldMeta.fieldId === 'sdp_instability' ? '0.00 -> 1.00' : 'LOW -> HIGH';
+      const peakText = activeFieldMeta.peakId ? `PEAK ${activeFieldMeta.peakId} (${activeFieldMeta.peakDisplay})` : '';
+      hudCtx.font = '600 9px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+      const titleW = hudCtx.measureText(labelTitle).width;
+      const rangeW = hudCtx.measureText(rangeText).width;
+      const peakW = peakText ? hudCtx.measureText(peakText).width : 0;
+      const innerW = Math.max(186, titleW + rangeW + 26, Math.min(256, peakW));
+      const cardW = innerW + 24;
+      const cardH = peakText ? 54 : 40;
       const rx = cssW - cardW - 16;
       const ry = cssH - cardH - 18;
-      drawRoundedRect(hudCtx, rx, ry, cardW, cardH, 8);
+
+      drawRoundedRect(hudCtx, rx, ry, cardW, cardH, 9);
       hudCtx.fillStyle = palette.hudPillBg;
       hudCtx.fill();
       hudCtx.strokeStyle = palette.hudPillBorder;
-      hudCtx.lineWidth = 0.9;
+      hudCtx.lineWidth = 0.95;
+      hudCtx.stroke();
+      hudCtx.beginPath();
+      hudCtx.moveTo(rx + 8, ry + 0.8);
+      hudCtx.lineTo(rx + cardW - 8, ry + 0.8);
+      hudCtx.strokeStyle = currentTheme === 'light' ? 'rgba(255,255,255,0.75)' : 'rgba(220,240,255,0.16)';
       hudCtx.stroke();
 
       hudCtx.font = '600 9px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
-      hudCtx.fillStyle = palette.hudTextSecondary;
+      hudCtx.fillStyle = palette.hudTextPrimary;
       hudCtx.textAlign = 'left';
       hudCtx.textBaseline = 'top';
-      hudCtx.fillText(activeFieldMeta.shortLabel.toUpperCase(), rx + 12, ry + 7);
+      hudCtx.fillText(labelTitle, rx + 12, ry + 8);
       hudCtx.textAlign = 'right';
       hudCtx.fillStyle = palette.hudTextMuted;
-      hudCtx.fillText('LOW → HIGH', rx + cardW - 12, ry + 7);
+      hudCtx.fillText(rangeText, rx + cardW - 12, ry + 8);
 
       const barX = rx + 12;
-      const barY = ry + 23;
+      const barY = ry + 24;
+      const rampW = innerW;
+      const rampH = 7;
       const isLightHud = currentTheme === 'light';
       for (let k = 0; k < rampW; k += 2) {
         const c = sampleFieldColorRgb(k / Math.max(1, rampW - 1), isLightHud);
@@ -6426,19 +7080,26 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.strokeStyle = palette.hudPillBorder;
       hudCtx.lineWidth = 0.8;
       hudCtx.strokeRect(barX + 0.5, barY + 0.5, rampW - 1, rampH - 1);
+
+      if (peakText) {
+        hudCtx.font = '500 8.8px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+        hudCtx.fillStyle = palette.hudCyan;
+        hudCtx.textAlign = 'left';
+        hudCtx.fillText(peakText, rx + 12, ry + 37, innerW);
+      }
     }
 
-    // 2C. 60 FPS 3D-Projected Hover Crosshair & Sweeping Arc for Matrix Plane
+    // 2C. 60 FPS 3D-Projected Hover Crosshair Light-Rails & Live Sweeping Bezier Arc for Matrix Plane
     if (currentMode === 'matrix_plane' && matrixPlaneMeta && pointerInside && localHoverPickId > 0) {
       const hRec = store.registry.resolve(localHoverPickId);
       if (hRec?.primitive_kind === 'matrix_cell' && Number.isInteger(hRec.metadata?.row) && Number.isInteger(hRec.metadata?.col)) {
         const { x0, z0, side, cell, planeY } = matrixPlaneMeta;
         const rz = z0 + (hRec.metadata.row + 0.5) * cell;
         const cxM = x0 + (hRec.metadata.col + 0.5) * cell;
-        const rA = projectPoint([x0, planeY + 0.04, rz], cam.viewProj, cssW, cssH);
-        const rB = projectPoint([x0 + side, planeY + 0.04, rz], cam.viewProj, cssW, cssH);
-        const cA = projectPoint([cxM, planeY + 0.04, z0], cam.viewProj, cssW, cssH);
-        const cB = projectPoint([cxM, planeY + 0.04, z0 + side], cam.viewProj, cssW, cssH);
+        const rA = projectPoint([x0 - 0.36, planeY + 0.06, rz], cam.viewProj, cssW, cssH);
+        const rB = projectPoint([x0 + side, planeY + 0.06, rz], cam.viewProj, cssW, cssH);
+        const cA = projectPoint([cxM, planeY + 0.06, z0 - 0.36], cam.viewProj, cssW, cssH);
+        const cB = projectPoint([cxM, planeY + 0.06, z0 + side], cam.viewProj, cssW, cssH);
         const accent = hRec.metadata.isAboveDiagonal || hRec.metadata.isScc
           ? palette.hudScc
           : hRec.metadata.isSdp
@@ -6446,8 +7107,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
             : palette.hudCyan;
         hudCtx.save();
         hudCtx.strokeStyle = accent;
-        hudCtx.globalAlpha = 0.55;
-        hudCtx.lineWidth = 1.4;
+        hudCtx.globalAlpha = 0.72;
+        hudCtx.lineWidth = 1.6;
         if (rA.visible && rB.visible) {
           hudCtx.beginPath();
           hudCtx.moveTo(rA.x, rA.y);
@@ -6460,6 +7121,23 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           hudCtx.lineTo(cB.x, cB.y);
           hudCtx.stroke();
         }
+        // Live projected 3D Bezier conduit sweeping from consumer row to provider col on hover
+        const pStart = [x0 - 0.36, planeY + 0.24, rz];
+        const pEnd = [cxM, planeY + 0.24, z0 - 0.36];
+        const pCtrl1 = [lerp(pStart[0], pEnd[0], 0.35), planeY + 2.4, rz];
+        const pCtrl2 = [cxM, planeY + 2.4, lerp(pStart[2], pEnd[2], 0.65)];
+        hudCtx.beginPath();
+        let started = false;
+        for (let s = 0; s <= 20; s++) {
+          const pt3 = evalCubicBezier(pStart, pCtrl1, pCtrl2, pEnd, s / 20);
+          const pr = projectPoint(pt3, cam.viewProj, cssW, cssH);
+          if (!pr.visible) continue;
+          if (!started) { hudCtx.moveTo(pr.x, pr.y); started = true; }
+          else hudCtx.lineTo(pr.x, pr.y);
+        }
+        hudCtx.globalAlpha = 0.88;
+        hudCtx.lineWidth = 2.0;
+        hudCtx.stroke();
         hudCtx.restore();
       }
     }

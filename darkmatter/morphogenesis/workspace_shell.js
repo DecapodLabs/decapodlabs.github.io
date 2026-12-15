@@ -1096,11 +1096,25 @@ export function mountWorkspace({
     };
   }
 
+  let spacetimePlayTimer = null;
+  let spacetimePlayingPaneId = null;
+
+  function stopSpacetimePlayback() {
+    if (spacetimePlayTimer !== null) {
+      clearInterval(spacetimePlayTimer);
+      spacetimePlayTimer = null;
+    }
+    spacetimePlayingPaneId = null;
+  }
+
   function renderPaneLensBar(lensBarEl, pane, controller) {
     if (!lensBarEl) return;
     const model = store.model;
     const repr = pane?.representation || 'mesh';
     const isFallback = Boolean(controller?.getMetrics?.()?.fallbackActive);
+    if (spacetimePlayingPaneId === pane?.paneId && repr !== 'spacetime') {
+      stopSpacetimePlayback();
+    }
     if (!model || store.scaleMode === 'galaxy' || isFallback || repr === 'mesh' || repr === 'source') {
       lensBarEl.hidden = true;
       lensBarEl.replaceChildren();
@@ -1154,22 +1168,83 @@ export function mountWorkspace({
     }
 
     if (repr === 'spacetime') {
-      const epCount = Math.max(1, Array.isArray(model.epochs) ? model.epochs.length : 0);
+      const rawEpochs = Array.isArray(model.epochs) ? model.epochs : [];
+      const epochs = rawEpochs.slice(-14);
+      const epCount = Math.max(1, epochs.length);
       const commits = model.historyEpochs?.total_governed_commits_exact ?? model.contributions?.length ?? 0;
-      lensBarEl.appendChild(el('span', 'mesh-lens-stat accent', `${epCount} ${epCount === 1 ? 'stratum' : 'strata'}`));
+
+      if (epochs.length > 1) {
+        const isPlaying = spacetimePlayingPaneId === pane.paneId && spacetimePlayTimer !== null;
+        const playBtn = el('button', `mesh-lens-btn mesh-lens-play${isPlaying ? ' is-active' : ''}`, isPlaying ? 'Pause' : 'Play');
+        playBtn.type = 'button';
+        playBtn.setAttribute('aria-pressed', String(isPlaying));
+        playBtn.setAttribute('aria-label', isPlaying ? 'Pause spacetime playback' : 'Play spacetime timeline');
+        playBtn.addEventListener('click', () => {
+          store.setActivePane(pane.paneId);
+          if (spacetimePlayingPaneId === pane.paneId && spacetimePlayTimer !== null) {
+            stopSpacetimePlayback();
+            renderPaneLensBar(lensBarEl, store.getPane(pane.paneId) || pane, controller);
+            return;
+          }
+          stopSpacetimePlayback();
+          spacetimePlayingPaneId = pane.paneId;
+          let curIdx = pane.epochId ? epochs.findIndex((e) => e.epoch_id === pane.epochId) : -1;
+          const stepNext = () => {
+            const pNow = store.getPane(pane.paneId);
+            if (!pNow || pNow.representation !== 'spacetime') {
+              stopSpacetimePlayback();
+              return;
+            }
+            curIdx++;
+            if (curIdx >= epochs.length) {
+              stopSpacetimePlayback();
+              store.setPaneEpoch(pane.paneId, null);
+              return;
+            }
+            const targetEp = epochs[curIdx];
+            store.setPaneEpoch(pane.paneId, curIdx === epochs.length - 1 ? null : targetEp.epoch_id);
+          };
+          stepNext();
+          spacetimePlayTimer = setInterval(stepNext, 1350);
+          renderPaneLensBar(lensBarEl, store.getPane(pane.paneId) || pane, controller);
+        });
+        lensBarEl.appendChild(playBtn);
+
+        const rail = el('div', 'mesh-lens-group mesh-lens-rail');
+        rail.setAttribute('role', 'group');
+        rail.setAttribute('aria-label', 'Epoch timeline');
+        // Show up to 6 evenly sampled epochs + HEAD for crisp interactive scrubbing
+        const sampled = [];
+        if (epochs.length <= 6) {
+          for (let i = 0; i < epochs.length; i++) sampled.push({ ep: epochs[i], idx: i });
+        } else {
+          for (let k = 0; k < 5; k++) {
+            const idx = Math.round((k / 5) * (epochs.length - 1));
+            sampled.push({ ep: epochs[idx], idx });
+          }
+          sampled.push({ ep: epochs[epochs.length - 1], idx: epochs.length - 1 });
+        }
+        for (const { ep, idx } of sampled) {
+          const isHead = idx === epochs.length - 1;
+          const isActiveEp = isHead ? !pane.epochId : pane.epochId === ep.epoch_id;
+          const shortLbl = isHead ? 'HEAD' : String(ep.label || `E${idx + 1}`).split(' ')[0];
+          const stepBtn = el('button', `mesh-lens-btn mesh-lens-step${isActiveEp ? ' is-active' : ''}`, shortLbl);
+          stepBtn.type = 'button';
+          stepBtn.setAttribute('aria-pressed', String(isActiveEp));
+          stepBtn.addEventListener('click', () => {
+            stopSpacetimePlayback();
+            store.setActivePane(pane.paneId);
+            store.setPaneEpoch(pane.paneId, isHead ? null : ep.epoch_id);
+          });
+          rail.appendChild(stepBtn);
+        }
+        lensBarEl.appendChild(rail);
+      } else {
+        lensBarEl.appendChild(el('span', 'mesh-lens-stat accent', `${epCount} ${epCount === 1 ? 'stratum' : 'strata'}`));
+      }
+
       if (commits > 0) {
         lensBarEl.appendChild(el('span', 'mesh-lens-stat', `${commits} commits`));
-      }
-      if (pane.epochId) {
-        const epObj = (model.epochs || []).find((e) => e.epoch_id === pane.epochId);
-        lensBarEl.appendChild(el('span', 'mesh-lens-stat ok', epObj ? epObj.label.split(' ')[0] : pane.epochId));
-        const headBtn = el('button', 'mesh-lens-btn', 'Return to HEAD');
-        headBtn.type = 'button';
-        headBtn.addEventListener('click', () => {
-          store.setActivePane(pane.paneId);
-          store.setPaneEpoch(pane.paneId, null);
-        });
-        lensBarEl.appendChild(headBtn);
       }
       lensBarEl.hidden = false;
       return;
@@ -3365,6 +3440,7 @@ export function mountWorkspace({
       }
     },
     destroy() {
+      stopSpacetimePlayback();
       lifecycle.abort();
       for (const entry of mountedPanes.values()) {
         try { entry.controller?.destroy?.(); } catch (_) {}

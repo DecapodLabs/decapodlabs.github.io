@@ -2,6 +2,12 @@
 
 Settings shows repository role, available seats and purchase terms from the hosted Darkmatter service. Pending payment leaves the current access state in place.
 
+## Darkmatter `20261215-darkmatter-ux-pass5` Portal & Manifest Contract
+
+- **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass5">` and `<meta name="darkmatter-shared-source" content="1232b116ef8775da7e54714dba4c776fb4dc66c3">`, load versioned `/darkmatter/morphogenesis/1232b116ef8775da7e54714dba4c776fb4dc66c3/{superstructure,workspace}.css?v=20261215-darkmatter-ux-pass5` and `/admin/admin.css?v=20261215-darkmatter-ux-pass5&amp;preview=film-dock`, add cohesive specular glass highlights and motion micro-interactions (gated under `prefers-reduced-motion: reduce`), and preserve Open Graph/Twitter metadata before `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, `<meta name="referrer" content="no-referrer">`, and zero inline `<script>` tags.
+- **`GET /darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` & `/darkmatter/morphogenesis/1232b116ef8775da7e54714dba4c776fb4dc66c3/darkmatter-superstructure-manifest.json`**: Pin `darkmatter_version: "5.0.0"`, `source_commit: "1232b116ef8775da7e54714dba4c776fb4dc66c3"`, and SHA-256 digests/byte counts for all 17 shared renderer and workspace files including volumetric additive optical glow shaders, spiral galaxies & dual-gimbal beacons, 3D cutaway Metrics plinth, milled glass Matrix DSM, interactive Spacetime scrubber, Custody vault astrolabe, beveled Mesh monoliths, real fallback coupling totals, and untruncated single-line HUD pills.
+- **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261215-darkmatter-ux-pass5"`, `source_revision: "791d2965c35910a09072898d1b3ddd4ddfc26d98"`, `source_clean: true`, and exact SHA-256 digests across all 64 files verified by `tests/publication_provenance_test.ts` and `verify-cloud-web-publication.mjs`.
+
 ## Darkmatter `20261214-darkmatter-ux-pass4` Portal & Manifest Contract
 
 - **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261214-darkmatter-ux-pass4">` and `<meta name="darkmatter-shared-source" content="303d14758f21edd2dcd86305f51d799211c82240">`, load versioned `/darkmatter/morphogenesis/303d14758f21edd2dcd86305f51d799211c82240/{superstructure,workspace}.css?v=20261214-darkmatter-ux-pass4`, expose top-right `.settings-close-btn#admin-back-to-darkmatter-btn` (`✕`, dropping `← Back to Darkmatter`), expose the `Audit` tab (`#tab-btn-audit`, `#tab-panel-audit`, `#admin-audit-revoked-approvals-list`, `#admin-audit-revoked-admins-list`) with deduplicated active Access and explicit unused-seat labels, and preserve Open Graph/Twitter metadata before `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, `<meta name="referrer" content="no-referrer">`, and zero inline `<script>` tags.
@@ -333,8 +339,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `deb6dc7c677e0890f6d5f8e9da9ef3408f4ac1aab9e21948958117a01d7f5059`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (135 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `31b75ddba83d18fa0312fa42a8bf749b58dd76b77ce5cc01266f74bfdbfc8f5b`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (150 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
