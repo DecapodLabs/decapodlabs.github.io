@@ -526,6 +526,12 @@
     var activeOrgContext = null;
     var bootPillTimer = null;
     var bootPillDelayMs = typeof d.bootPillDelayMs === "number" ? d.bootPillDelayMs : 180;
+    var embeddedSettingsSubview = null;
+    var filmHoverCloseTimer = null;
+    var filmPinnedByClick = false;
+    var constellationPollTimer = null;
+    var constellationLandingDoneEpoch = -1;
+    var constellationPollIntervalMs = typeof d.constellationPollIntervalMs === "number" ? d.constellationPollIntervalMs : 25000;
     var incomingOnboardingIntent = null;
     var incomingCheckoutReturn = null;
     var onboardingState = {
@@ -1129,8 +1135,24 @@
       }
     }
 
+    function clearFilmHoverCloseTimer() {
+      if (filmHoverCloseTimer !== null) {
+        clearTimeout(filmHoverCloseTimer);
+        filmHoverCloseTimer = null;
+      }
+    }
+
+    function stopConstellationLivePoller() {
+      if (constellationPollTimer !== null) {
+        clearInterval(constellationPollTimer);
+        constellationPollTimer = null;
+      }
+    }
+
     function clearProtectedCanvasState(reason) {
       var safeReason = reason || "session_cleared";
+      stopConstellationLivePoller();
+      constellationLandingDoneEpoch = -1;
       observationPipeline.purgeAll();
       if (cloudAdapter && typeof cloudAdapter.resetProtectedState === "function") {
         try { cloudAdapter.resetProtectedState(safeReason); } catch (_) {}
@@ -1202,19 +1224,189 @@
       return list;
     }
 
+    function buildAllAccessibleConstellationCatalog() {
+      var orgById = new Map();
+      var orgsList = [];
+      function registerOrg(org) {
+        if (!org || typeof org !== "object") return;
+        var primaryId = String(org.cloud_org_id || org.id || "").trim();
+        var altId = String(org.id || org.cloud_org_id || "").trim();
+        if (!primaryId && !altId) return;
+        var key = primaryId || altId;
+        var slug = String(org.scm_owner_slug || org.slug || org.name || key).trim();
+        var name = String(org.name || org.scm_owner_slug || org.slug || key).trim();
+        var entry = orgById.get(key) || (altId ? orgById.get(altId) : null);
+        if (!entry) {
+          entry = {
+            id: primaryId || altId,
+            cloud_org_id: primaryId || altId,
+            scm_org_id: altId || primaryId,
+            slug: slug,
+            name: name,
+            admin: org.admin === true
+          };
+          orgsList.push(entry);
+        } else {
+          if (slug && (!entry.slug || entry.slug === entry.id)) entry.slug = slug;
+          if (name && (!entry.name || entry.name === entry.id)) entry.name = name;
+          if (org.admin === true) entry.admin = true;
+        }
+        if (primaryId) orgById.set(primaryId, entry);
+        if (altId) orgById.set(altId, entry);
+      }
+
+      if (accountSnapshot && Array.isArray(accountSnapshot.organizations)) {
+        for (var oi = 0; oi < accountSnapshot.organizations.length; oi++) registerOrg(accountSnapshot.organizations[oi]);
+      }
+      for (var ai = 0; ai < adminOrgs.length; ai++) registerOrg(adminOrgs[ai]);
+      if (activeOrg) registerOrg(activeOrg);
+
+      var repoMap = new Map();
+      function upsertRepo(raw, st, fallbackOrg) {
+        if (!raw || typeof raw !== "object") return;
+        var pid = String(raw.project_id || raw.id || raw.repo_id || "").trim();
+        if (!pid) return;
+        var explicitAuth = st && (st.darkmatter_authorized === true || st.backend_authorized === true);
+        var rawAuth = raw.darkmatter_authorized === true || raw.backend_authorized === true || raw.seat_assigned === true;
+        var isDenied = (st && st.darkmatter_authorized === false && st.backend_authorized === false) ||
+          (raw.darkmatter_authorized === false && raw.backend_authorized === false && raw.seat_assigned !== true);
+        if (isDenied) return;
+        if (st && !explicitAuth && !rawAuth) return;
+
+        var rawOrgKey = String(
+          raw.cloud_org_id || raw.organization_id ||
+          (st && (st.cloud_org_id || st.organization_id)) ||
+          (fallbackOrg && (fallbackOrg.cloud_org_id || fallbackOrg.id)) || ""
+        ).trim();
+        var orgMeta = (rawOrgKey && orgById.get(rawOrgKey)) || (fallbackOrg && orgById.get(fallbackOrg.cloud_org_id || fallbackOrg.id)) || null;
+        var rawSlug = raw.github_slug || raw.scm_slug || raw.repository ||
+          (st && (st.github_slug || st.scm_slug || st.repository)) || raw.slug || raw.name || pid;
+        var slugStr = String(rawSlug || "").replace(/^github:/i, "").trim();
+        var ownerSlug = (orgMeta && orgMeta.slug) || raw.scm_owner_slug || (st && st.scm_owner_slug) || "";
+        if (slugStr.indexOf("/") === -1 && ownerSlug && slugStr && slugStr !== pid) {
+          slugStr = String(ownerSlug).trim() + "/" + slugStr;
+        }
+        var githubSlug = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(slugStr) ? slugStr : "";
+        if (!orgMeta && githubSlug) {
+          var inferredOwner = githubSlug.split("/")[0];
+          orgMeta = orgsList.find(function (o) { return o.slug.toLowerCase() === inferredOwner.toLowerCase(); }) || null;
+        }
+        var orgId = (orgMeta && orgMeta.id) || rawOrgKey || "workspace";
+        var orgSlug = (orgMeta && orgMeta.slug) || ownerSlug || (githubSlug ? githubSlug.split("/")[0] : "workspace");
+        var orgName = (orgMeta && orgMeta.name) || orgSlug;
+        var existing = repoMap.get(pid) || {};
+        repoMap.set(pid, {
+          id: pid,
+          repo_id: pid,
+          label: raw.name || existing.label || githubSlug || pid,
+          name: raw.name || existing.name || githubSlug || pid,
+          github_slug: githubSlug || existing.github_slug || "",
+          organization_id: orgId,
+          cloud_org_id: (orgMeta && orgMeta.cloud_org_id) || raw.cloud_org_id || existing.cloud_org_id || orgId,
+          organization_slug: orgSlug,
+          organization_name: orgName,
+          seat_role: (st && st.seat_role) || raw.seat_role || existing.seat_role || ((st && st.backend_authorized === true) || raw.backend_authorized === true ? "contributor" : "overseer"),
+          branch: raw.default_branch || raw.branch || existing.branch || "main",
+          head_sha: String(raw.head_sha || raw.commit_sha || existing.head_sha || ""),
+          module_count: Number(raw.module_count || existing.module_count || 0),
+          edge_count: Number(raw.edge_count || existing.edge_count || 0),
+          tasks_open: Number(raw.tasks_open || existing.tasks_open || 0),
+          active_agent_count: Number(raw.active_agent_count || raw.active_agents || existing.active_agent_count || 0),
+          event_count: Number(raw.event_count || existing.event_count || 0),
+          updated_at: String(raw.updated_at || raw.last_synced_at || raw.last_event_at || existing.updated_at || ""),
+          governance_posture: String(raw.governance_posture || raw.posture || existing.governance_posture || "quiet_verified")
+        });
+      }
+
+      if (accountSnapshot && Array.isArray(accountSnapshot.projects)) {
+        for (var pi = 0; pi < accountSnapshot.projects.length; pi++) {
+          upsertRepo(accountSnapshot.projects[pi], null, null);
+        }
+      }
+      if (accountSnapshot && Array.isArray(accountSnapshot.project_details)) {
+        for (var di = 0; di < accountSnapshot.project_details.length; di++) {
+          upsertRepo(accountSnapshot.project_details[di], accountSnapshot.project_details[di], null);
+        }
+      }
+      for (var li = 0; li < orgProjects.length; li++) {
+        var op = orgProjects[li];
+        if (!op || !op.project_id) continue;
+        upsertRepo(op, projectStates.get(op.project_id) || null, activeOrg);
+      }
+
+      return {
+        generated_at: new Date().toISOString(),
+        organizations: orgsList,
+        repositories: Array.from(repoMap.values())
+      };
+    }
+
+    function startConstellationLivePoller() {
+      stopConstellationLivePoller();
+      if (!hasUnifiedDarkmatterStage() || !session || !currentUser || skewBlocked) return;
+      if (constellationPollIntervalMs <= 0 || typeof setInterval !== "function") return;
+      var isRealBrowser = typeof window !== "undefined" && typeof window.document !== "undefined" && doc === window.document;
+      if (!isRealBrowser && d.enableLiveConstellationPoll !== true) return;
+      var myEpoch = sessionEpoch;
+      constellationPollTimer = setInterval(function () {
+        if (myEpoch !== sessionEpoch || !session || !currentUser || skewBlocked) {
+          stopConstellationLivePoller();
+          return;
+        }
+        if (doc && doc.visibilityState === "hidden") return;
+        edgePost("account-register", { operation: "account" }, {
+          sessionEpoch: myEpoch,
+          signal: sessionAbortController ? sessionAbortController.signal : null
+        }).then(function (fresh) {
+          if (myEpoch !== sessionEpoch || !session || !fresh || fresh.account_id !== currentUser.id) return;
+          accountSnapshot = fresh;
+          adminOrgs = flow.listAdminOrganizations(fresh.organizations);
+          var constellation = buildAllAccessibleConstellationCatalog();
+          if (darkmatterHandle && typeof darkmatterHandle.updateAdapterData === "function") {
+            darkmatterHandle.updateAdapterData({ constellation: constellation });
+          }
+        }).catch(function () {});
+      }, constellationPollIntervalMs);
+    }
+
     async function resolveDarkmatterOrganizationId(repoId, requestOptions) {
       var project = orgProjects.find(function (entry) {
         return entry && entry.project_id === repoId;
       });
-      if (!project) return "";
-      if (project.organization_id) return project.organization_id;
+      if (project && (project.cloud_org_id || project.organization_id)) {
+        return project.cloud_org_id || project.organization_id;
+      }
+      if (accountSnapshot && Array.isArray(accountSnapshot.project_details)) {
+        var detailMatch = accountSnapshot.project_details.find(function (entry) {
+          return entry && entry.project_id === repoId;
+        });
+        if (detailMatch && (detailMatch.cloud_org_id || detailMatch.organization_id)) {
+          return detailMatch.cloud_org_id || detailMatch.organization_id;
+        }
+      }
+      if (accountSnapshot && Array.isArray(accountSnapshot.projects)) {
+        var projMatch = accountSnapshot.projects.find(function (entry) {
+          return entry && entry.project_id === repoId;
+        });
+        if (projMatch) {
+          if (projMatch.cloud_org_id) return projMatch.cloud_org_id;
+          if (projMatch.organization_id && Array.isArray(accountSnapshot.organizations)) {
+            var orgRec = accountSnapshot.organizations.find(function (o) {
+              return o && (o.id === projMatch.organization_id || o.cloud_org_id === projMatch.organization_id);
+            });
+            if (orgRec && (orgRec.cloud_org_id || orgRec.id)) return orgRec.cloud_org_id || orgRec.id;
+          }
+        }
+      }
+      if (!project && !accountSnapshot) return "";
       var access = await edgePost("account-status", {
         project_id: repoId,
         operation: "access_details"
       }, requestOptions);
       if (!access || (access.backend_authorized !== true && access.darkmatter_authorized !== true)) return "";
-      project.organization_id = access.cloud_org_id || access.organization_id || null;
-      return project.organization_id || "";
+      var resolvedOrgId = access.cloud_org_id || access.organization_id || null;
+      if (project) project.organization_id = resolvedOrgId;
+      return resolvedOrgId || "";
     }
 
     function hasActiveAdminSeat() {
@@ -1341,9 +1533,22 @@
       updateDarkmatterSeatHelperBar();
 
       var repos = wantPreview ? [] : buildAuthorizedDarkmatterRepositories();
+      var constellationCatalog = wantPreview ? { organizations: [], repositories: [] } : buildAllAccessibleConstellationCatalog();
       var chosenRepoId = selectedRepoProjectId && repos.some(function (r) { return r.id === selectedRepoProjectId; })
         ? selectedRepoProjectId
-        : (repos[0] ? repos[0].id : "");
+        : (repos[0] ? repos[0].id : (constellationCatalog.repositories[0] ? constellationCatalog.repositories[0].id : ""));
+      var explicitRepoDeepLink = false;
+      try {
+        var locSearch = new URL(winLocation.href).searchParams;
+        explicitRepoDeepLink = Boolean(locSearch.get("repo") || locSearch.get("project"));
+      } catch (_) {}
+      var shouldLandInConstellation = Boolean(
+        !wantPreview &&
+        hasUnifiedDarkmatterStage() &&
+        !explicitRepoDeepLink &&
+        constellationCatalog.repositories.length >= 2 &&
+        constellationLandingDoneEpoch !== sessionEpoch
+      );
       var cloudParityApi = Object.prototype.hasOwnProperty.call(d, "cloudParity") ? d.cloudParity : root.DarkmatterCloudParity;
 
       if (runtime && typeof runtime.mountSuperstructure === "function") {
@@ -1356,12 +1561,15 @@
         if (!cloudAdapter && typeof runtime.createCloudSourceFreeAdapter === "function") {
           cloudAdapter = runtime.createCloudSourceFreeAdapter({
             getAuthContext: function () {
+              var fullCatalog = buildAllAccessibleConstellationCatalog();
               return {
                 authenticated: Boolean(!skewBlocked && session && currentUser),
                 sessionEpoch: sessionEpoch,
                 organizationId: activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "",
                 organizationLabel: activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Darkmatter",
                 repositories: buildAuthorizedDarkmatterRepositories(),
+                allOrganizations: fullCatalog.organizations,
+                allRepositories: fullCatalog.repositories,
                 getGovernanceDecisions: function (repoId) {
                   if (!Array.isArray(pendingGovernanceRequests)) return [];
                   if (!repoId || repoId === "__horizon__") return pendingGovernanceRequests.slice();
@@ -1411,6 +1619,11 @@
 
         var nextAdapter = wantPreview ? previewAdapter : cloudAdapter;
         var nextMode = wantPreview ? "preview" : "cloud";
+        if (!wantPreview) {
+          startConstellationLivePoller();
+        } else {
+          stopConstellationLivePoller();
+        }
 
         // SINGLE PERSISTENT MOUNT: NEVER unmount/recreate WebGL2 canvas on org switch, settings drawer, theme, or poll!
         if (darkmatterHandle) {
@@ -1423,6 +1636,8 @@
               hostMenuActions: hostMenuActions,
               mode: nextMode,
               repositories: repos,
+              constellation: wantPreview ? undefined : constellationCatalog,
+              initialView: shouldLandInConstellation ? "galaxy" : undefined,
               selectedRepoId: chosenRepoId,
               organizationId: activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : ""
             });
@@ -1440,7 +1655,12 @@
           if (typeof darkmatterHandle.setTheme === "function") {
             darkmatterHandle.setTheme(currentTheme);
           }
-          if (!wantPreview && chosenRepoId && modeOrContextChanged && typeof darkmatterHandle.setRepository === "function") {
+          if (shouldLandInConstellation) {
+            constellationLandingDoneEpoch = sessionEpoch;
+            if (darkmatterHandle.workspace && typeof darkmatterHandle.workspace.enterGalaxyView === "function") {
+              try { darkmatterHandle.workspace.enterGalaxyView(); } catch (_) {}
+            }
+          } else if (!wantPreview && chosenRepoId && modeOrContextChanged && typeof darkmatterHandle.setRepository === "function") {
             darkmatterHandle.setRepository(chosenRepoId);
           }
           darkmatterMountedMode = nextMode;
@@ -1450,11 +1670,15 @@
           return;
         }
 
+        if (shouldLandInConstellation) {
+          constellationLandingDoneEpoch = sessionEpoch;
+        }
         darkmatterHandle = runtime.mountSuperstructure({
           rootEl: mountEl,
           adapter: nextAdapter,
           initialOptions: {
             workspace: hasUnifiedDarkmatterStage() ? true : undefined,
+            initialView: shouldLandInConstellation ? "galaxy" : undefined,
             mode: nextMode,
             title: "Darkmatter",
             theme: currentTheme,
@@ -1467,12 +1691,25 @@
                 applyTheme(nextTheme, true);
               }
             },
-            onSelectRepo: function (repoId) {
+            onSelectRepo: function (repoId, repoMeta) {
               selectedRepoProjectId = repoId || null;
+              if (repoMeta && (repoMeta.cloud_org_id || repoMeta.organization_id)) {
+                var targetOrgId = repoMeta.cloud_org_id || repoMeta.organization_id;
+                var matchedOrg = adminOrgs.find(function (o) {
+                  return o && (o.cloud_org_id === targetOrgId || o.id === targetOrgId);
+                });
+                if (matchedOrg && (!activeOrg || activeOrg.cloud_org_id !== matchedOrg.cloud_org_id)) {
+                  activeOrg = matchedOrg;
+                  renderAccountBar();
+                }
+              }
               persistLastAuthorizedContext();
             }
           }
         });
+        if (!wantPreview && darkmatterHandle && typeof darkmatterHandle.updateAdapterData === "function" && constellationCatalog.repositories.length > 0) {
+          darkmatterHandle.updateAdapterData({ constellation: constellationCatalog });
+        }
         darkmatterMountedMode = nextMode;
         darkmatterContextKey = sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : nextMode);
         lifecycle.canvasMountCount++;
@@ -2089,6 +2326,70 @@
       }
     }
 
+    function restoreEmbeddedSettingsSubview() {
+      if (!embeddedSettingsSubview) return;
+      var sub = embeddedSettingsSubview;
+      embeddedSettingsSubview = null;
+      if (sub.el) {
+        if (typeof sub.el.removeAttribute === "function") {
+          sub.el.removeAttribute("data-embedded");
+        }
+        if (sub.parent && typeof sub.parent.insertBefore === "function") {
+          try {
+            sub.parent.insertBefore(sub.el, sub.nextSibling && sub.nextSibling.parentNode === sub.parent ? sub.nextSibling : null);
+          } catch (_) {
+            if (typeof sub.parent.appendChild === "function") {
+              try { sub.parent.appendChild(sub.el); } catch (_) {}
+            }
+          }
+        }
+      }
+      var host = byId("admin-settings-subview-host");
+      if (host) host.hidden = true;
+      var returnTab = sub.returnTab && sub.returnTab !== "darkmatter" ? sub.returnTab : activeTab;
+      if (settingsDrawerOpen && returnTab && returnTab !== "darkmatter") {
+        var panel = byId("tab-panel-" + returnTab);
+        if (panel) panel.hidden = false;
+      }
+    }
+
+    function embedInSettingsSubview(kind, panelEl, crumbText) {
+      if (!settingsDrawerOpen || !panelEl) return false;
+      var host = byId("admin-settings-subview-host");
+      var slot = byId("admin-settings-subview-slot");
+      var crumb = byId("admin-settings-subview-crumb");
+      if (!host || !slot || typeof slot.appendChild !== "function" || !panelEl.parentNode) return false;
+      if (embeddedSettingsSubview && embeddedSettingsSubview.el !== panelEl) {
+        if (embeddedSettingsSubview.kind === "onboarding") closeOnboardingDrawer();
+        else if (embeddedSettingsSubview.kind === "expansion") closeExpansionModal();
+        else restoreEmbeddedSettingsSubview();
+      }
+      if (!embeddedSettingsSubview) {
+        embeddedSettingsSubview = {
+          kind: kind,
+          el: panelEl,
+          parent: panelEl.parentNode,
+          nextSibling: panelEl.nextSibling || null,
+          returnTab: activeTab
+        };
+      } else {
+        embeddedSettingsSubview.kind = kind;
+      }
+      for (var i = 0; i < TAB_NAMES.length; i++) {
+        var t = TAB_NAMES[i];
+        if (t === "darkmatter") continue;
+        var p = byId("tab-panel-" + t);
+        if (p) p.hidden = true;
+      }
+      if (typeof panelEl.setAttribute === "function") {
+        panelEl.setAttribute("data-embedded", "settings");
+      }
+      slot.appendChild(panelEl);
+      if (crumb) crumb.textContent = crumbText || "";
+      host.hidden = false;
+      return true;
+    }
+
     function openSettingsDrawer(tabName) {
       var target = tabName || (contributorOnlyMode ? "preferences" : "repositories");
       settingsDrawerOpen = true;
@@ -2098,6 +2399,11 @@
     }
 
     function closeSettingsDrawer() {
+      if (embeddedSettingsSubview) {
+        if (embeddedSettingsSubview.kind === "onboarding") closeOnboardingDrawer();
+        else if (embeddedSettingsSubview.kind === "expansion") closeExpansionModal();
+        else restoreEmbeddedSettingsSubview();
+      }
       settingsDrawerOpen = false;
       var drawer = byId("admin-settings-drawer");
       if (drawer) drawer.hidden = true;
@@ -2106,6 +2412,11 @@
 
     function selectTab(name, isUserClick) {
       if (!TAB_NAMES.includes(name)) return;
+      if (embeddedSettingsSubview && name !== "darkmatter") {
+        if (embeddedSettingsSubview.kind === "onboarding") closeOnboardingDrawer();
+        else if (embeddedSettingsSubview.kind === "expansion") closeExpansionModal();
+        else restoreEmbeddedSettingsSubview();
+      }
       if (contributorOnlyMode && name !== "darkmatter" && name !== "preferences" && (byId("dm-stage-host") || byId("admin-darkmatter-mount"))) {
         name = "darkmatter";
       }
@@ -2139,17 +2450,22 @@
           openSettingsBtn.setAttribute("aria-expanded", isDarkmatter ? "false" : "true");
         }
       }
+      var unified = hasUnifiedDarkmatterStage();
       var appShell = byId("admin-app");
       if (appShell && appShell.classList) {
-        appShell.classList.toggle("is-darkmatter-active", isDarkmatter);
+        appShell.classList.toggle("is-darkmatter-active", unified ? true : isDarkmatter);
       }
       if (doc && doc.body && doc.body.classList) {
-        doc.body.classList.toggle("is-darkmatter-active", isDarkmatter);
+        doc.body.classList.toggle("is-darkmatter-active", unified ? true : isDarkmatter);
       }
       updateDarkmatterSeatHelperBar();
-      // NEVER unmount the persistent WebGL2 Superstructure canvas when toggling Settings drawer (#614)!
+      // NEVER unmount or needlessly resync the persistent WebGL2 Superstructure canvas when toggling Settings drawer (#614)!
       if (isDarkmatter) {
-        syncDarkmatterMount();
+        var expectedMode = (!session || lifecycle.bootState === "unauthenticated_preview") ? "preview" : "cloud";
+        var expectedKey = sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : expectedMode);
+        if (!unified || !darkmatterHandle || darkmatterMountedMode !== expectedMode || darkmatterContextKey !== expectedKey) {
+          syncDarkmatterMount();
+        }
       } else if (!contributorOnlyMode && activeOrgContext) {
         ensureAdminPanelsLoaded(name).catch(function () {});
       }
@@ -6103,6 +6419,9 @@
       expState.reconcileRequired = false;
       var modal = byId("admin-expansion-modal");
       if (modal) modal.hidden = true;
+      if (embeddedSettingsSubview && embeddedSettingsSubview.kind === "expansion") {
+        restoreEmbeddedSettingsSubview();
+      }
       var seatRoleSel = byId("admin-exp-seat-role");
       if (seatRoleSel) seatRoleSel.value = "contributor";
       var usersInput = byId("admin-exp-users-input");
@@ -6819,7 +7138,13 @@
       if (usersSub) usersSub.textContent = "One seat per person on this repository. We’ll use open seats first.";
       if (usersPane) usersPane.hidden = false;
       if (reposPane) reposPane.hidden = true;
-      if (modal) modal.hidden = false;
+      if (modal) {
+        if (settingsDrawerOpen) {
+          var roleTitle = seatRole === "overseer" ? "Add Overseer" : "Add Contributor";
+          embedInSettingsSubview("expansion", modal, (expState.repoLabel ? expState.repoLabel + " / " : "") + roleTitle);
+        }
+        modal.hidden = false;
+      }
       syncPrepaid24mSelectors();
       recomputeAddUserPlan(true);
     }
@@ -6846,7 +7171,12 @@
         submitBtn.textContent = "Confirm & pay";
         submitBtn.disabled = true;
       }
-      if (modal) modal.hidden = false;
+      if (modal) {
+        if (settingsDrawerOpen) {
+          embedInSettingsSubview("expansion", modal, orgDisplayName(activeOrg) + " / Add repositories");
+        }
+        modal.hidden = false;
+      }
       syncPrepaid24mSelectors();
     }
 
@@ -7088,6 +7418,9 @@
       resetPrepaid24mConsentUI("dm-onboard");
       var drawer = byId("dm-onboarding-drawer");
       if (drawer) drawer.hidden = true;
+      if (embeddedSettingsSubview && embeddedSettingsSubview.kind === "onboarding") {
+        restoreEmbeddedSettingsSubview();
+      }
       setOnboardingStatus("", false);
       publishLifecycleTelemetry();
     }
@@ -7519,6 +7852,9 @@
       var deniedPanel = byId("admin-denied-panel");
       if (deniedPanel) deniedPanel.hidden = true;
       syncPrepaid24mSelectors();
+      if (settingsDrawerOpen || opts.embedInSettings === true) {
+        embedInSettingsSubview("onboarding", drawer, "Connect organization / repository");
+      }
       drawer.hidden = false;
       if (opts.checkout === "returned" && opts.continuation) {
         pollOnboardingContinuation(opts.continuation).catch(function () {});
@@ -8304,21 +8640,64 @@
         }, true);
       }
 
+      var filmDock = byId("dm-preview-film-dock");
       var filmPlayer = byId("dm-preview-film-popover");
       var filmFrame = byId("dm-preview-film-frame");
       if (filmPlayer && filmFrame) {
+        var filmPointerInside = false;
+        function scheduleFilmHoverClose() {
+          clearFilmHoverCloseTimer();
+          if (filmPinnedByClick) return;
+          filmHoverCloseTimer = setTimeout(function () {
+            filmHoverCloseTimer = null;
+            if (filmPointerInside || filmPinnedByClick) return;
+            // Keep open once the user clicks into the YouTube player to watch.
+            if (doc && doc.activeElement && filmFrame.contains && filmFrame.contains(doc.activeElement)) return;
+            if (typeof filmPlayer.hidePopover === "function" && filmPlayer.matches && filmPlayer.matches(":popover-open")) {
+              try { filmPlayer.hidePopover(); } catch (_) {}
+            }
+          }, 320);
+        }
         filmPlayer.addEventListener("toggle", function (event) {
           if (event.newState === "closed") {
+            filmPinnedByClick = false;
+            clearFilmHoverCloseTimer();
             filmFrame.replaceChildren();
           } else {
             var player = doc.createElement("iframe");
             player.title = "Darkmatter film";
             player.referrerPolicy = "strict-origin";
-            player.allow = "autoplay; encrypted-media; picture-in-picture";
+            player.allow = "encrypted-media; picture-in-picture";
             player.allowFullscreen = true;
-            player.src = "https://www.youtube-nocookie.com/embed/W18x8oClXEk?playsinline=1&autoplay=1";
+            // Load thumbnail ready-to-play (no autoplay) so hovering reveals the video pane cleanly and the user presses play in the player.
+            player.src = "https://www.youtube-nocookie.com/embed/W18x8oClXEk?playsinline=1&rel=0";
             filmFrame.replaceChildren(player);
           }
+        });
+        if (filmDock && typeof filmDock.addEventListener === "function") {
+          filmDock.addEventListener("pointerenter", function (ev) {
+            if (ev && ev.pointerType === "touch") return;
+            filmPointerInside = true;
+            clearFilmHoverCloseTimer();
+            if (typeof filmPlayer.showPopover === "function" && (!filmPlayer.matches || !filmPlayer.matches(":popover-open"))) {
+              try { filmPlayer.showPopover(); } catch (_) {}
+            }
+          });
+          filmDock.addEventListener("pointerleave", function () {
+            filmPointerInside = false;
+            scheduleFilmHoverClose();
+          });
+          filmDock.addEventListener("click", function () {
+            filmPinnedByClick = true;
+          });
+        }
+        filmPlayer.addEventListener("pointerenter", function () {
+          filmPointerInside = true;
+          clearFilmHoverCloseTimer();
+        });
+        filmPlayer.addEventListener("pointerleave", function () {
+          filmPointerInside = false;
+          scheduleFilmHoverClose();
         });
       }
 
@@ -8545,11 +8924,22 @@
           activateOrganization(chosen, sessionEpoch, { forceOrgVerify: true }).catch(function () { setStatus("Could not switch organization.", true); });
         };
       }
+      var subviewBackBtn = byId("admin-settings-subview-back-btn");
+      if (subviewBackBtn) {
+        subviewBackBtn.onclick = function () {
+          if (embeddedSettingsSubview && embeddedSettingsSubview.kind === "onboarding") {
+            closeOnboardingDrawer();
+          } else if (embeddedSettingsSubview && embeddedSettingsSubview.kind === "expansion") {
+            closeExpansionModal();
+          } else {
+            restoreEmbeddedSettingsSubview();
+          }
+        };
+      }
       var drawerConnectBtn = byId("admin-drawer-connect-org-btn");
       if (drawerConnectBtn) {
         drawerConnectBtn.onclick = function () {
-          closeSettingsDrawer();
-          openOnboardingDrawer({ step: "verify" });
+          openOnboardingDrawer({ step: "verify", embedInSettings: true });
         };
       }
       var drawerSignOutBtn = byId("admin-drawer-signout-btn");
@@ -9570,7 +9960,7 @@
         var btn = byId("admin-sign-out-btn");
         if (btn && typeof btn.onclick === "function") btn.onclick();
       },
-      close: function () { clearBootPillTimer(); onboardingState.pollCancelled = true; unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
+      close: function () { clearBootPillTimer(); clearFilmHoverCloseTimer(); stopConstellationLivePoller(); onboardingState.pollCancelled = true; unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
       setTheme: function (nextTheme) { applyTheme(nextTheme, true); },
       getState: function () {
         return {

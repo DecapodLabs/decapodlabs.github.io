@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d11">
+<meta name="theme-color" content="#070b13">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261214-darkmatter-ux-pass2">
-<meta name="darkmatter-shared-source" content="ba255ec5edc39a167e94035bf3df4e3a8cafdce0">
+<meta name="decapod-asset-release" content="20261214-darkmatter-ux-pass3">
+<meta name="darkmatter-shared-source" content="8b311c22dc2876d937d279cbd92cc1daef722d16">
 <meta name="description" content="Explore a sample repository in Darkmatter, connect your own with GitHub, or install the spatial workspace on Apple Silicon.">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261214-darkmatter-ux-pass2">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/ba255ec5edc39a167e94035bf3df4e3a8cafdce0/superstructure.css?v=20261214-darkmatter-ux-pass2">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/ba255ec5edc39a167e94035bf3df4e3a8cafdce0/workspace.css?v=20261214-darkmatter-ux-pass2">
-<link rel="stylesheet" href="/admin/admin.css?v=20261214-darkmatter-ux-pass2&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261214-darkmatter-ux-pass2">
-<script src="/cloud-flow.js?v=20261214-darkmatter-ux-pass2" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261214-darkmatter-ux-pass2" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261214-darkmatter-ux-pass2" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261214-darkmatter-ux-pass2"></script>
-<script src="/admin/admin.js?v=20261214-darkmatter-ux-pass2&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261214-darkmatter-ux-pass3">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/8b311c22dc2876d937d279cbd92cc1daef722d16/superstructure.css?v=20261214-darkmatter-ux-pass3">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/8b311c22dc2876d937d279cbd92cc1daef722d16/workspace.css?v=20261214-darkmatter-ux-pass3">
+<link rel="stylesheet" href="/admin/admin.css?v=20261214-darkmatter-ux-pass3&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261214-darkmatter-ux-pass3">
+<script src="/cloud-flow.js?v=20261214-darkmatter-ux-pass3" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261214-darkmatter-ux-pass3" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261214-darkmatter-ux-pass3" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261214-darkmatter-ux-pass3"></script>
+<script src="/admin/admin.js?v=20261214-darkmatter-ux-pass3&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark">
@@ -116,17 +116,19 @@
         </nav>
 
         <div class="dm-access-install">
-          <div class="dm-local-install-popover" id="dm-local-install-popover" hidden>
-            <div class="admin-agent-prompt-meta">
-              <span class="admin-agent-prompt-label">Homebrew · Apple Silicon</span>
-              <span class="admin-prompt-copy-status" id="admin-auth-install-status" role="status" aria-live="polite"></span>
+          <div class="dm-local-install-popover dm-snippet-box" id="dm-local-install-popover" hidden>
+            <div class="dm-snippet-head admin-agent-prompt-meta">
+              <span class="dm-snippet-label admin-agent-prompt-label">Homebrew · Apple Silicon</span>
+              <div class="dm-snippet-actions">
+                <span class="dm-snippet-status admin-prompt-copy-status" id="admin-auth-install-status" role="status" aria-live="polite"></span>
+                <button type="button" class="dm-snippet-copy admin-prompt-copy-btn" id="admin-auth-install-copy" aria-label="Copy Darkmatter Homebrew install and launch command">
+                  <span>Copy</span>
+                </button>
+              </div>
             </div>
-            <div class="admin-agent-prompt-bar">
-              <span class="admin-agent-prompt-glyph" aria-hidden="true">$</span>
-              <code class="admin-agent-prompt-code" id="admin-auth-install-code">brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>
-              <button type="button" class="admin-prompt-copy-btn" id="admin-auth-install-copy" aria-label="Copy Darkmatter Homebrew install and launch command">
-                <span>Copy</span>
-              </button>
+            <div class="dm-snippet-body admin-agent-prompt-bar">
+              <span class="dm-snippet-glyph admin-agent-prompt-glyph" aria-hidden="true">$</span>
+              <code class="dm-snippet-code admin-agent-prompt-code" id="admin-auth-install-code">brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>
             </div>
           </div>
         </div>
@@ -260,9 +262,17 @@
           <p class="ds-copy" id="dm-onboard-ready-summary" style="margin-top:6px"></p>
           <div class="repo-init-card" style="margin-top:14px">
             <p class="repo-init-copy" style="margin-top:0">Paste this prompt into your coding agent inside a local checkout:</p>
-            <div class="terminal-snippet-box">
-              <pre class="ds-mono"><code id="dm-onboard-init-code">Initialize Decapod with the Darkmatter backend.</code></pre>
-              <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm snippet-copy-btn" id="dm-onboard-init-copy-btn" aria-label="Copy Initialize Decapod with the Darkmatter backend.">Copy</button>
+            <div class="terminal-snippet-box dm-snippet-box">
+              <div class="dm-snippet-head">
+                <span class="dm-snippet-label">Agent prompt</span>
+                <div class="dm-snippet-actions">
+                  <button type="button" class="dm-snippet-copy snippet-copy-btn" id="dm-onboard-init-copy-btn" aria-label="Copy Initialize Decapod with the Darkmatter backend.">Copy</button>
+                </div>
+              </div>
+              <div class="dm-snippet-body">
+                <span class="dm-snippet-glyph" aria-hidden="true">&gt;</span>
+                <pre class="ds-mono dm-snippet-pre"><code id="dm-onboard-init-code">Initialize Decapod with the Darkmatter backend.</code></pre>
+              </div>
             </div>
             <p class="ds-hint" id="dm-onboard-init-copy-status" role="status"></p>
             <p class="ds-hint" id="dm-onboard-cli-resume-note" style="margin-bottom:0">Return to your terminal. Any waiting <code class="ds-mono">decapod init</code> session resumes automatically.</p>
@@ -332,6 +342,15 @@
           </aside>
 
           <div class="settings-content">
+            <!-- Cohesive Inline Subview Host (embeds Connect org/repo, Add repository, Add Contributor/Overseer inside Settings) -->
+            <div class="settings-inline-subview" id="admin-settings-subview-host" hidden>
+              <div class="settings-subview-bar">
+                <button type="button" class="settings-subview-back" id="admin-settings-subview-back-btn">← Back</button>
+                <span class="settings-subview-crumb" id="admin-settings-subview-crumb"></span>
+              </div>
+              <div class="settings-subview-slot" id="admin-settings-subview-slot"></div>
+            </div>
+
             <!-- SETTINGS TAB: PERSONAL PREFERENCES (All users) -->
             <section role="tabpanel" class="admin-panel" id="tab-panel-preferences" aria-labelledby="tab-btn-preferences" hidden>
               <article class="ds-card">
@@ -411,9 +430,17 @@
                         <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> Ready</span>
                       </div>
                       <p class="repo-init-copy">Paste this prompt into your coding agent inside a local checkout:</p>
-                      <div class="terminal-snippet-box">
-                        <pre class="ds-mono"><code id="admin-repo-init-code">Initialize Decapod with the Darkmatter backend.</code></pre>
-                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm snippet-copy-btn" id="admin-repo-init-copy-btn" aria-label="Copy Initialize Decapod with the Darkmatter backend.">Copy</button>
+                      <div class="terminal-snippet-box dm-snippet-box">
+                        <div class="dm-snippet-head">
+                          <span class="dm-snippet-label">Agent prompt</span>
+                          <div class="dm-snippet-actions">
+                            <button type="button" class="dm-snippet-copy snippet-copy-btn" id="admin-repo-init-copy-btn" aria-label="Copy Initialize Decapod with the Darkmatter backend.">Copy</button>
+                          </div>
+                        </div>
+                        <div class="dm-snippet-body">
+                          <span class="dm-snippet-glyph" aria-hidden="true">&gt;</span>
+                          <pre class="ds-mono dm-snippet-pre"><code id="admin-repo-init-code">Initialize Decapod with the Darkmatter backend.</code></pre>
+                        </div>
                       </div>
                       <p class="ds-hint" id="admin-repo-init-copy-status" role="status"></p>
                     </section>

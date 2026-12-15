@@ -1,7 +1,7 @@
 {
   "schema_version": "darkmatter.shared_frontend.manifest.v1",
   "darkmatter_version": "5.0.0",
-  "source_commit": "ba255ec5edc39a167e94035bf3df4e3a8cafdce0",
+  "source_commit": "8b311c22dc2876d937d279cbd92cc1daef722d16",
   "engine_contract": {
     "schema_version": "darkmatter.superstructure.engine.v1",
     "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
@@ -76,8 +76,8 @@
       "bytes": 527202
     },
     "superstructure_controller.js": {
-      "sha256": "81304cd9d2b13e5c118da655c98ae022beda140b74e1baadc7888da164d108b6",
-      "bytes": 276011
+      "sha256": "301833ecdc2e7cbcafdb4da194fc5555f46b8148e257c806474f08107dbb53f9",
+      "bytes": 277009
     },
     "preview_adapter.js": {
       "sha256": "bb4b6f7e777965a9c786e2a8028ed5d84970e34f4db57fdbd8c805ef18b64b22",
@@ -88,12 +88,12 @@
       "bytes": 53708
     },
     "workspace_substrate.js": {
-      "sha256": "48f16becf1ebb1e98789e972b1adc428918d05b1eab59baaf7c4830c7edd675a",
-      "bytes": 234628
+      "sha256": "e9e0e7e30690cf3f89737468821a49455aa08f5ace91d312f39796fd17caa1ae",
+      "bytes": 245366
     },
     "workspace_mesh3d.js": {
-      "sha256": "521a62d4d09b42cf2d4df9886a3d52ba6bdf23d3c0e79cea52a3c9401159b38a",
-      "bytes": 183927
+      "sha256": "b31b488027e4f304e7c9a712efdea5b5905f7ae198398c189fef78d49d757607",
+      "bytes": 228317
     },
     "workspace_planar.js": {
       "sha256": "66cc6dfc780f579c138a57281ea874dde502d22f52e08b3897ca0de4e5ae3742",
@@ -104,12 +104,12 @@
       "bytes": 62128
     },
     "workspace_shell.js": {
-      "sha256": "b7a3f8bc4e1070dc48cb775985a8a88fdf47f1d157d32b869efede2c1e4cd24e",
-      "bytes": 117429
+      "sha256": "21d71299e0a108f893d46e9f574e1e5b1edb0b8b3d7ea71157e050202825e937",
+      "bytes": 141528
     },
     "workspace.css": {
-      "sha256": "6e980f3ed32ae898b9360559f5f7658b5fb64be960998e10ce5f1f4044c66f30",
-      "bytes": 51064
+      "sha256": "3094c01dcfedd4890058ce3a9fd7a48c5d700a2ffdd3953f46dd87b8707f288f",
+      "bytes": 58610
     }
   }
 }

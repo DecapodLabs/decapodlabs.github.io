@@ -3561,6 +3561,21 @@ export class WorkspaceStore {
     this.adapter = options.adapter && typeof options.adapter === 'object' ? options.adapter : {};
     this.estate = [];
     this.repoKey = String(options.initialRepo || '');
+    this.scaleMode = options.initialView === 'galaxy' ? 'galaxy' : 'repo';
+    this.constellation = {
+      organizations: [],
+      repos: [],
+      updatedAt: null,
+      livePulses: new Map(),
+      _fingerprintByRepo: new Map(),
+    };
+    this.constellationFilter = {
+      orgIds: new Set(),
+      repoKeys: new Set(),
+      query: '',
+      onlyLive: false,
+      onlyOpenTasks: false,
+    };
     this.model = null;
     this.loading = false;
     this.error = null;
@@ -3860,6 +3875,9 @@ export class WorkspaceStore {
     return {
       estate: this.estate,
       repoKey: this.repoKey,
+      scaleMode: this.scaleMode,
+      constellation: this.constellation,
+      constellationFilter: this.constellationFilter,
       model: this.model,
       loading: this.loading,
       error: this.error,
@@ -4016,6 +4034,274 @@ export class WorkspaceStore {
     };
   }
 
+  _normalizeEstateEntry(r) {
+    const rawName = String(r?.name || r?.full_name || r?.label || r?.checkout_name || r?.id || 'repository').trim();
+    const slashIdx = rawName.indexOf('/');
+    const inferredOrg = slashIdx > 0 ? rawName.slice(0, slashIdx).trim() : '';
+    const orgSlug = String(r?.organization_slug || r?.org_slug || r?.scm_owner_slug || inferredOrg || 'workspace').trim();
+    const orgName = String(r?.organization_name || r?.org_name || orgSlug || 'Workspace').trim();
+    const orgId = String(r?.organization_id || r?.org_id || orgSlug).trim();
+    const repoKey = String(r?.repo_key || r?.id || r?.repo_id || r?.checkout_name || rawName || 'default').trim();
+    return {
+      repo_key: repoKey,
+      repo_id: String(r?.id || r?.repo_id || repoKey).trim(),
+      repository: rawName,
+      organization_id: orgId,
+      organization_slug: orgSlug,
+      organization_name: orgName,
+      head_short: String(r?.head_short || r?.latest_head_short || '').trim(),
+      branch: String(r?.branch || r?.default_branch || 'main').trim(),
+      posture: String(r?.posture || r?.health_posture || 'observed').trim(),
+      freshness: String(r?.freshness || 'local').trim(),
+      module_count: Number.isFinite(Number(r?.module_count ?? r?.component_count)) ? Number(r?.module_count ?? r?.component_count) : null,
+      tasks_open: r?.tasks_open ?? null,
+      tasks_done: r?.tasks_done ?? null,
+      tasks_verified_done: r?.tasks_verified_done ?? 0,
+      gravity_mass: r?.gravity_mass ?? null,
+      updated_at: String(r?.updated_at || r?.last_activity_at || r?.last_projected_at || '').trim(),
+      watermark: String(r?.watermark || r?.projection_watermark || '').trim(),
+      active_agent_count: Number.isFinite(Number(r?.active_agent_count)) ? Number(r.active_agent_count) : 0,
+      has_projection: r?.has_projection !== undefined ? Boolean(r.has_projection) : true,
+      available: r?.available !== false,
+    };
+  }
+
+  getConstellationRepos() {
+    return this.constellation.repos.length > 0 ? this.constellation.repos : this.estate;
+  }
+
+  isConstellationFiltered() {
+    const f = this.constellationFilter;
+    return Boolean(
+      f.orgIds.size > 0 ||
+      f.repoKeys.size > 0 ||
+      String(f.query || '').trim().length > 0 ||
+      f.onlyLive ||
+      f.onlyOpenTasks,
+    );
+  }
+
+  getConstellationFilterSignature() {
+    const f = this.constellationFilter;
+    return [
+      [...f.orgIds].sort().join(','),
+      [...f.repoKeys].sort().join(','),
+      String(f.query || '').trim().toLowerCase(),
+      f.onlyLive ? '1' : '0',
+      f.onlyOpenTasks ? '1' : '0',
+    ].join('|');
+  }
+
+  getFilteredConstellationRepos() {
+    const all = this.getConstellationRepos();
+    if (!this.isConstellationFiltered()) return all;
+    const f = this.constellationFilter;
+    const hasExplicitSelection = f.orgIds.size > 0 || f.repoKeys.size > 0;
+    const terms = String(f.query || '').trim().toLowerCase().split(/[\s,]+/).filter(Boolean);
+    const nowMs = Date.now();
+    const pulses = this.constellation.livePulses;
+
+    return all.filter((r) => {
+      if (hasExplicitSelection) {
+        const orgMatch = f.orgIds.has(r.organization_id) || f.orgIds.has(r.organization_slug);
+        const repoMatch = f.repoKeys.has(r.repo_key);
+        if (!orgMatch && !repoMatch) return false;
+      }
+      if (f.onlyLive) {
+        const updatedMs = r.updated_at ? Date.parse(r.updated_at) : NaN;
+        const recentClock = Number.isFinite(updatedMs) && nowMs - updatedMs >= 0 && nowMs - updatedMs <= 15 * 60 * 1000;
+        const isLive = Boolean(pulses.has(r.repo_key) || Number(r.active_agent_count || 0) > 0 || recentClock);
+        if (!isLive) return false;
+      }
+      if (f.onlyOpenTasks && !(Number(r.tasks_open || 0) > 0)) {
+        return false;
+      }
+      if (terms.length > 0) {
+        const hay = `${r.repository || ''} ${r.organization_name || ''} ${r.organization_slug || ''} ${r.repo_key || ''}`.toLowerCase();
+        if (!terms.every((term) => hay.includes(term))) return false;
+      }
+      return true;
+    });
+  }
+
+  toggleConstellationOrgFilter(orgId) {
+    const id = String(orgId || '').trim();
+    if (!id) return;
+    if (this.constellationFilter.orgIds.has(id)) {
+      this.constellationFilter.orgIds.delete(id);
+    } else {
+      this.constellationFilter.orgIds.add(id);
+    }
+    this._emit('constellation_filter_changed', { signature: this.getConstellationFilterSignature() });
+  }
+
+  toggleConstellationRepoFilter(repoKey) {
+    const key = String(repoKey || '').trim();
+    if (!key) return;
+    if (this.constellationFilter.repoKeys.has(key)) {
+      this.constellationFilter.repoKeys.delete(key);
+    } else {
+      this.constellationFilter.repoKeys.add(key);
+    }
+    this._emit('constellation_filter_changed', { signature: this.getConstellationFilterSignature() });
+  }
+
+  setConstellationFilter(patch = {}) {
+    if (!patch || typeof patch !== 'object') return;
+    if ('orgIds' in patch) {
+      this.constellationFilter.orgIds = new Set(Array.isArray(patch.orgIds) ? patch.orgIds.map(String).filter(Boolean) : []);
+    }
+    if ('repoKeys' in patch) {
+      this.constellationFilter.repoKeys = new Set(Array.isArray(patch.repoKeys) ? patch.repoKeys.map(String).filter(Boolean) : []);
+    }
+    if ('query' in patch) {
+      this.constellationFilter.query = String(patch.query || '');
+    }
+    if ('onlyLive' in patch) {
+      this.constellationFilter.onlyLive = Boolean(patch.onlyLive);
+    }
+    if ('onlyOpenTasks' in patch) {
+      this.constellationFilter.onlyOpenTasks = Boolean(patch.onlyOpenTasks);
+    }
+    this._emit('constellation_filter_changed', { signature: this.getConstellationFilterSignature() });
+  }
+
+  clearConstellationFilter() {
+    if (!this.isConstellationFiltered()) return;
+    this.constellationFilter.orgIds.clear();
+    this.constellationFilter.repoKeys.clear();
+    this.constellationFilter.query = '';
+    this.constellationFilter.onlyLive = false;
+    this.constellationFilter.onlyOpenTasks = false;
+    this._emit('constellation_filter_changed', { signature: '' });
+  }
+
+  canEnterGalaxyView() {
+    return this.getConstellationRepos().length >= 2 || this.scaleMode === 'galaxy';
+  }
+
+  setScaleMode(mode) {
+    const next = mode === 'galaxy' ? 'galaxy' : 'repo';
+    if (next === 'galaxy' && !this.canEnterGalaxyView()) return false;
+    if (this.scaleMode === next) return true;
+    this.scaleMode = next;
+    if (next === 'galaxy') {
+      this.hoveredSubject = null;
+      this.selectedRecord = null;
+      this.selectedSubject = null;
+    }
+    this._emit('scale_mode_changed', { scaleMode: next });
+    return true;
+  }
+
+  updateConstellation(payload, { silent = false } = {}) {
+    const rawList = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.repositories)
+        ? payload.repositories
+        : Array.isArray(payload?.repos)
+          ? payload.repos
+          : Array.isArray(payload?.items)
+            ? payload.items
+            : [];
+    const normalized = rawList.map((r) => this._normalizeEstateEntry(r));
+    const nowMs = Date.now();
+    const prevFp = this.constellation._fingerprintByRepo;
+    const nextFp = new Map();
+    const hadPrior = prevFp.size > 0;
+    let pulsedCount = 0;
+
+    for (const entry of normalized) {
+      const fp = [
+        entry.head_short,
+        entry.updated_at,
+        entry.watermark,
+        entry.tasks_open ?? '',
+        entry.tasks_done ?? '',
+        entry.module_count ?? '',
+        entry.active_agent_count,
+      ].join('|');
+      nextFp.set(entry.repo_key, fp);
+      if (hadPrior && prevFp.has(entry.repo_key) && prevFp.get(entry.repo_key) !== fp) {
+        this.constellation.livePulses.set(entry.repo_key, { at: nowMs, reason: 'live_update' });
+        pulsedCount++;
+      } else if (entry.updated_at) {
+        const parsedMs = Date.parse(entry.updated_at);
+        if (Number.isFinite(parsedMs) && nowMs - parsedMs >= 0 && nowMs - parsedMs <= 15 * 60 * 1000) {
+          if (!this.constellation.livePulses.has(entry.repo_key)) {
+            this.constellation.livePulses.set(entry.repo_key, { at: parsedMs, reason: 'recent_activity' });
+          }
+        }
+      }
+    }
+    // Prune stale live pulses older than 20 minutes
+    for (const [key, info] of this.constellation.livePulses.entries()) {
+      if (!nextFp.has(key) || nowMs - (info?.at || 0) > 20 * 60 * 1000) {
+        this.constellation.livePulses.delete(key);
+      }
+    }
+
+    const orgById = new Map();
+    const rawOrgs = Array.isArray(payload?.organizations) ? payload.organizations : [];
+    for (const o of rawOrgs) {
+      const oid = String(o?.id || o?.organization_id || o?.slug || '').trim();
+      if (!oid) continue;
+      orgById.set(oid, {
+        id: oid,
+        slug: String(o?.slug || o?.scm_owner_slug || o?.name || oid).trim(),
+        name: String(o?.name || o?.display_name || o?.slug || oid).trim(),
+      });
+    }
+    for (const entry of normalized) {
+      if (!orgById.has(entry.organization_id)) {
+        orgById.set(entry.organization_id, {
+          id: entry.organization_id,
+          slug: entry.organization_slug,
+          name: entry.organization_name,
+        });
+      }
+    }
+
+    this.constellation.organizations = [...orgById.values()];
+    this.constellation.repos = normalized;
+    this.constellation.updatedAt = new Date(nowMs).toISOString();
+    this.constellation._fingerprintByRepo = nextFp;
+
+    // Keep estate synchronized with accessible constellation catalog when broader than single-org list
+    if (normalized.length > this.estate.length) {
+      this.estate = normalized;
+    }
+    if (!silent) {
+      this._emit('constellation_updated', {
+        count: normalized.length,
+        orgCount: this.constellation.organizations.length,
+        pulsedCount,
+      });
+    }
+    return this.constellation;
+  }
+
+  async loadConstellation() {
+    try {
+      const fetchEco = this._adapterMethod('fetchEcosystem');
+      if (fetchEco) {
+        const eco = await fetchEco({});
+        if (eco && (Array.isArray(eco) || Array.isArray(eco.repositories) || Array.isArray(eco.repos) || Array.isArray(eco.items))) {
+          return this.updateConstellation(eco);
+        }
+      }
+      if (this.estate.length > 0) {
+        return this.updateConstellation({ repositories: this.estate });
+      }
+      return this.constellation;
+    } catch {
+      if (this.estate.length > 0 && this.constellation.repos.length === 0) {
+        return this.updateConstellation({ repositories: this.estate });
+      }
+      return this.constellation;
+    }
+  }
+
   async loadEstate() {
     try {
       const fetchRepos = this._adapterMethod('fetchRepositories');
@@ -4024,19 +4310,10 @@ export class WorkspaceStore {
         const j = await fetchRepos({});
         repos = Array.isArray(j?.repositories) ? j.repositories : Array.isArray(j) ? j : [];
       }
-      this.estate = repos.map((r) => ({
-        repo_key: String(r.id || r.repo_id || r.checkout_name || 'default'),
-        repo_id: String(r.id || r.repo_id || ''),
-        repository: String(r.name || r.label || r.checkout_name || r.id || 'repository'),
-        head_short: String(r.head_short || ''),
-        posture: r.posture || 'observed',
-        freshness: r.freshness || 'local',
-        tasks_open: r.tasks_open ?? null,
-        tasks_done: r.tasks_done ?? null,
-        tasks_verified_done: r.tasks_verified_done ?? 0,
-        gravity_mass: r.gravity_mass ?? null,
-        available: true,
-      }));
+      this.estate = repos.map((r) => this._normalizeEstateEntry(r));
+      if (this.estate.length > 0 && this.constellation.repos.length === 0) {
+        this.updateConstellation({ repositories: this.estate }, { silent: true });
+      }
       if (!this.repoKey && this.estate.length > 0) this.repoKey = this.estate[0].repo_key;
       await this.loadInvestigations();
       this._emit('estate_loaded', { count: this.estate.length });
@@ -4346,6 +4623,7 @@ export class WorkspaceStore {
       if (load !== this._loadSequence) throw new Error('Investigation load was superseded.');
 
       this.repoKey = key;
+      this.scaleMode = 'repo';
       this.model = model;
       this.pinnedRevision = anchor?.revision || '';
       this.epochCache = epochCache;

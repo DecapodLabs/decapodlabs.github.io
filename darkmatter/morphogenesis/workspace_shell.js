@@ -42,6 +42,7 @@ export const WORKSPACE_SHELL_CONTRACT = Object.freeze({
 });
 
 function buildWorkspaceSkeleton(doc, rootEl) {
+  const SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
   const mk = (tag, attrs = {}, children = []) => {
     const node = doc.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -52,6 +53,38 @@ function buildWorkspaceSkeleton(doc, rootEl) {
     }
     for (const c of children) if (c) node.appendChild(c);
     return node;
+  };
+  const mkSvg = (shapes) => {
+    const svg = typeof doc.createElementNS === 'function'
+      ? doc.createElementNS(SVG_NS, 'svg')
+      : doc.createElement('svg');
+    svg.setAttribute('width', '15');
+    svg.setAttribute('height', '15');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.55');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const [tag, attrs] of shapes) {
+      const elNode = typeof doc.createElementNS === 'function'
+        ? doc.createElementNS(SVG_NS, tag)
+        : doc.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) elNode.setAttribute(k, String(v));
+      svg.appendChild(elNode);
+    }
+    return svg;
+  };
+  const ICONS = {
+    compare: [['rect', { x: '2', y: '3', width: '12', height: '10', rx: '2' }], ['line', { x1: '8', y1: '3', x2: '8', y2: '13' }]],
+    addPane: [['rect', { x: '2', y: '3', width: '12', height: '10', rx: '2' }], ['line', { x1: '8', y1: '5.8', x2: '8', y2: '10.2' }], ['line', { x1: '5.8', y1: '8', x2: '10.2', y2: '8' }]],
+    reset: [['path', { d: 'M3 6.5V4a1 1 0 0 1 1-1h2.5M13 6.5V4a1 1 0 0 0-1-1H9.5M3 9.5V12a1 1 0 0 0 1 1h2.5M13 9.5V12a1 1 0 0 1-1 1H9.5' }]],
+    bookmark: [['path', { d: 'M4.5 2.5h7a1 1 0 0 1 1 1v10.2L8 11l-4.5 2.7V3.5a1 1 0 0 1 1-1z' }]],
+    sun: [['circle', { cx: '8', cy: '8', r: '2.6' }], ['path', { d: 'M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1' }]],
+    outline: [['path', { d: 'M3 4h10M6 8h7M6 12h7' }], ['circle', { cx: '3.4', cy: '8', r: '0.85', fill: 'currentColor', stroke: 'none' }], ['circle', { cx: '3.4', cy: '12', r: '0.85', fill: 'currentColor', stroke: 'none' }]],
+    cog: [['circle', { cx: '8', cy: '8', r: '2.2' }], ['path', { d: 'M13.2 8c0-.3 0-.6-.1-.9l1.2-1-1.2-2-1.5.5a5 5 0 0 0-1.5-.9L9.7 2H6.3l-.4 1.7a5 5 0 0 0-1.5.9l-1.5-.5-1.2 2 1.2 1a4.7 4.7 0 0 0 0 1.8l-1.2 1 1.2 2 1.5-.5c.4.4 1 .7 1.5.9L6.3 14h3.4l.4-1.7a5 5 0 0 0 1.5-.9l1.5.5 1.2-2-1.2-1c.1-.3.1-.6.1-.9z' }]],
+    help: [['circle', { cx: '8', cy: '8', r: '5.6' }], ['path', { d: 'M6.4 6.4a1.65 1.65 0 0 1 3.1.8c0 1.1-1.5 1.3-1.5 2.3' }], ['circle', { cx: '8', cy: '11.5', r: '0.7', fill: 'currentColor', stroke: 'none' }]],
   };
   const sep = () => mk('span', { className: 'pill-sep', 'aria-hidden': 'true' });
 
@@ -65,6 +98,8 @@ function buildWorkspaceSkeleton(doc, rootEl) {
       mk('span', { className: 'brand-name', text: 'DARKMATTER' }),
     ]),
     sep(),
+    mk('button', { id: 'btn-constellation', className: 'crumb-btn hidden', type: 'button', title: 'All organizations and repositories', text: 'All' }),
+    sep(),
     mk('button', { id: 'btn-estate', className: 'crumb-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, [
       mk('span', { id: 'estate-pulse', className: 'dm-telemetry-dot is-loading', 'aria-hidden': 'true' }),
       mk('span', { id: 'estate-label', className: 'crumb-primary', text: 'Loading\u2026' }),
@@ -77,20 +112,26 @@ function buildWorkspaceSkeleton(doc, rootEl) {
       mk('span', { id: 'slice-badge', className: 'crumb-count mono' }),
       mk('span', { className: 'crumb-caret', 'aria-hidden': 'true', text: '\u25be' }),
     ]),
+    mk('button', { id: 'btn-isolate', className: 'crumb-btn dm-isolate-trigger hidden', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Isolate organizations or repositories (F)' }, [
+      mk('span', { id: 'isolate-label', className: 'crumb-primary', text: 'Isolate' }),
+      mk('span', { id: 'isolate-badge', className: 'crumb-count mono hidden' }),
+      mk('span', { className: 'crumb-caret', 'aria-hidden': 'true', text: '\u25be' }),
+    ]),
+    mk('button', { id: 'btn-isolate-clear', className: 'dm-isolate-clear-btn hidden', type: 'button', title: 'Clear constellation filter', 'aria-label': 'Clear constellation filter', text: '\u00d7' }),
   ]));
 
   app.appendChild(mk('div', { id: 'context-banner-wrap', className: 'context-banner-wrap hidden', role: 'status', 'aria-live': 'polite' }));
 
   app.appendChild(mk('nav', { className: 'float-pill pill-top-right', 'aria-label': 'Workspace Controls' }, [
-    mk('button', { id: 'btn-compare', className: 'util-btn', type: 'button', title: 'Compare side by side (C)', text: 'Compare' }),
-    mk('button', { id: 'btn-add-pane', className: 'util-btn hidden', type: 'button', title: 'Add pane', text: '+ Pane' }),
-    mk('button', { id: 'btn-reintegrate', className: 'util-btn hidden', type: 'button', title: 'Reset to full repository view', text: 'Reset View' }),
+    mk('button', { id: 'btn-compare', className: 'util-btn util-icon-btn', type: 'button', 'aria-label': 'Compare side by side', title: 'Compare side by side (C)', 'data-tip': 'Compare (C)' }, [mkSvg(ICONS.compare)]),
+    mk('button', { id: 'btn-add-pane', className: 'util-btn util-icon-btn hidden', type: 'button', 'aria-label': 'Add pane', title: 'Add pane', 'data-tip': 'Add pane' }, [mkSvg(ICONS.addPane)]),
+    mk('button', { id: 'btn-reintegrate', className: 'util-btn util-icon-btn hidden', type: 'button', 'aria-label': 'Reset to full repository view', title: 'Reset view', 'data-tip': 'Reset view' }, [mkSvg(ICONS.reset)]),
     sep(),
-    mk('button', { id: 'btn-investigations', className: 'util-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Saved views and snapshots', text: 'Saved Views' }),
-    mk('button', { id: 'btn-theme', className: 'util-btn', type: 'button', title: 'Toggle light / dark theme (T)', text: 'Light' }),
-    mk('button', { id: 'btn-tree', className: 'util-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Browse architecture outline', text: 'Outline' }),
-    mk('button', { id: 'btn-host-menu', className: 'util-btn hidden', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'popover-host-menu', title: 'Organization, repositories, users, billing & settings', text: 'Settings' }),
-    mk('button', { id: 'btn-shortcuts', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Keyboard shortcuts', title: 'Keyboard shortcuts (?)', text: '?' }),
+    mk('button', { id: 'btn-investigations', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Saved views', title: 'Saved views and snapshots', 'data-tip': 'Saved views' }, [mkSvg(ICONS.bookmark)]),
+    mk('button', { id: 'btn-theme', className: 'util-btn util-icon-btn', type: 'button', 'aria-label': 'Switch to light theme', title: 'Toggle light / dark theme (T)', 'data-tip': 'Light mode (T)' }, [mkSvg(ICONS.sun)]),
+    mk('button', { id: 'btn-tree', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Architecture outline', title: 'Architecture outline (O)', 'data-tip': 'Outline (O)' }, [mkSvg(ICONS.outline)]),
+    mk('button', { id: 'btn-host-menu', className: 'util-btn util-icon-btn hidden', type: 'button', 'aria-label': 'Settings', title: 'Settings', 'data-tip': 'Settings' }, [mkSvg(ICONS.cog)]),
+    mk('button', { id: 'btn-shortcuts', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Keyboard shortcuts', title: 'Keyboard shortcuts (?)', 'data-tip': 'Shortcuts (?)' }, [mkSvg(ICONS.help)]),
   ]));
 
   app.appendChild(mk('div', { className: 'float-pill pill-bottom-center', role: 'toolbar', 'aria-label': 'View Switcher and Amnion' }, [
@@ -107,9 +148,10 @@ function buildWorkspaceSkeleton(doc, rootEl) {
 
   app.appendChild(mk('section', { id: 'popover-estate', className: 'glass-popover popover-left hidden', role: 'dialog', 'aria-label': 'Repositories' }));
   app.appendChild(mk('section', { id: 'popover-slice', className: 'glass-popover popover-slice hidden', role: 'dialog', 'aria-label': 'Views and Slices' }));
+  app.appendChild(mk('section', { id: 'popover-isolate', className: 'glass-popover dm-isolate-popover hidden', role: 'dialog', 'aria-label': 'Isolate Workspaces' }));
   app.appendChild(mk('section', { id: 'popover-investigations', className: 'glass-popover popover-right hidden', role: 'dialog', 'aria-label': 'Saved Views' }));
   app.appendChild(mk('section', { id: 'popover-host-menu', className: 'glass-popover popover-right hidden', role: 'dialog', 'aria-label': 'Settings and Account' }));
-  app.appendChild(mk('aside', { id: 'drawer-tree', className: 'glass-drawer drawer-left hidden', role: 'dialog', 'aria-label': 'Architecture Outline' }));
+  app.appendChild(mk('aside', { id: 'drawer-tree', className: 'glass-drawer drawer-right hidden', role: 'dialog', 'aria-label': 'Architecture Outline' }));
   app.appendChild(mk('aside', { id: 'inspector-panel', className: 'glass-inspector hidden', role: 'complementary', 'aria-label': 'Inspector' }));
   app.appendChild(mk('div', { id: 'amnion-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Amnion' }, [
     mk('div', { id: 'amnion-horizon', className: 'amnion-horizon' }),
@@ -195,9 +237,11 @@ export function mountWorkspace({
   rootEl,
   adapter,
   initialRepoId = '',
+  initialView = '',
   theme = 'dark',
   hostMenuActions = null,
   onSelectRepo = null,
+  onThemeChange = null,
   exposeDiagnostics = false,
 } = {}) {
   if (!rootEl) throw new Error('mountWorkspace requires a rootEl container');
@@ -224,6 +268,7 @@ export function mountWorkspace({
   const store = new WorkspaceStore({
     adapter,
     initialRepo,
+    initialView: initialView === 'galaxy' ? 'galaxy' : 'repo',
     theme: theme === 'light' ? 'light' : 'dark',
   });
 
@@ -240,6 +285,7 @@ export function mountWorkspace({
   }
 
   const stageGrid = $id('stage-grid');
+  const btnConstellation = $id('btn-constellation');
   const btnEstate = $id('btn-estate');
   const estatePulse = $id('estate-pulse');
   const estateLabel = $id('estate-label');
@@ -247,6 +293,10 @@ export function mountWorkspace({
   const btnSlice = $id('btn-slice');
   const sliceLabel = $id('slice-label');
   const sliceBadge = $id('slice-badge');
+  const btnIsolate = $id('btn-isolate');
+  const isolateLabel = $id('isolate-label');
+  const isolateBadge = $id('isolate-badge');
+  const btnIsolateClear = $id('btn-isolate-clear');
   const contextBannerWrap = $id('context-banner-wrap');
 
   const btnCompare = $id('btn-compare');
@@ -263,6 +313,7 @@ export function mountWorkspace({
 
   const popoverEstate = $id('popover-estate');
   const popoverSlice = $id('popover-slice');
+  const popoverIsolate = $id('popover-isolate');
   const popoverInvestigations = $id('popover-investigations');
   const popoverHostMenu = $id('popover-host-menu');
   const drawerTree = $id('drawer-tree');
@@ -284,7 +335,9 @@ export function mountWorkspace({
 
   const uiState = {
     estateOpen: false,
+    estateQuery: '',
     sliceOpen: false,
+    isolateOpen: false,
     investigationsOpen: false,
     hostMenuOpen: false,
     investigationDraft: '',
@@ -342,6 +395,7 @@ export function mountWorkspace({
   function closeAllPopovers(except = null) {
     if (except !== 'estate') uiState.estateOpen = false;
     if (except !== 'slice') uiState.sliceOpen = false;
+    if (except !== 'isolate') uiState.isolateOpen = false;
     if (except !== 'investigations') uiState.investigationsOpen = false;
     if (except !== 'hostMenu') uiState.hostMenuOpen = false;
     if (except !== 'tree') uiState.treeOpen = false;
@@ -353,6 +407,7 @@ export function mountWorkspace({
   function syncOverlayVisibility() {
     popoverEstate.classList.toggle('hidden', !uiState.estateOpen);
     popoverSlice.classList.toggle('hidden', !uiState.sliceOpen);
+    if (popoverIsolate) popoverIsolate.classList.toggle('hidden', !uiState.isolateOpen);
     popoverInvestigations.classList.toggle('hidden', !uiState.investigationsOpen);
     if (popoverHostMenu) popoverHostMenu.classList.toggle('hidden', !uiState.hostMenuOpen);
     drawerTree.classList.toggle('hidden', !uiState.treeOpen);
@@ -365,6 +420,10 @@ export function mountWorkspace({
     btnBrand.setAttribute('aria-expanded', String(uiState.estateOpen));
     btnSlice.classList.toggle('is-open', uiState.sliceOpen);
     btnSlice.setAttribute('aria-expanded', String(uiState.sliceOpen));
+    if (btnIsolate) {
+      btnIsolate.classList.toggle('is-open', uiState.isolateOpen);
+      btnIsolate.setAttribute('aria-expanded', String(uiState.isolateOpen));
+    }
     btnInvestigations.classList.toggle('is-open', uiState.investigationsOpen);
     btnInvestigations.setAttribute('aria-expanded', String(uiState.investigationsOpen));
     if (btnHostMenu) {
@@ -385,6 +444,13 @@ export function mountWorkspace({
     if (uiState.loadError) {
       estatePulse.classList.add('is-error');
       btnEstate.title = `Unable to load: ${uiState.loadError}`;
+      return;
+    }
+    if (store.scaleMode === 'galaxy') {
+      estatePulse.classList.add('is-live');
+      const repos = store.getConstellationRepos();
+      const orgs = store.constellation.organizations.length || 1;
+      btnEstate.title = `${orgs} ${orgs === 1 ? 'organization' : 'organizations'} · ${repos.length} repositories`;
       return;
     }
     if (store.loading || !store.model) {
@@ -440,8 +506,56 @@ export function mountWorkspace({
     loadErrorCard.appendChild(actions);
   }
 
+  async function activateRepositorySelection(repoKey, meta = null) {
+    const key = String(repoKey || '').trim();
+    if (!key) return;
+    let hostHandled = false;
+    if (typeof onSelectRepo === 'function') {
+      try {
+        const res = await onSelectRepo(key, meta);
+        if (res === true || (res && typeof res === 'object' && res.handled === true)) {
+          hostHandled = true;
+        }
+      } catch {}
+    }
+    if (hostHandled || lifecycle.signal.aborted) return;
+    if (key !== store.repoKey || !store.model || store.scaleMode !== 'repo') {
+      await store.loadRepo(key);
+    }
+  }
+
   function spotlightCandidates(query) {
     const q = String(query || '').trim().toLowerCase();
+    if (store.scaleMode === 'galaxy') {
+      const repos = store.getConstellationRepos();
+      const scored = [];
+      for (const r of repos) {
+        const label = String(r.repository || r.repo_key || '');
+        const orgLabel = String(r.organization_name || r.organization_slug || '');
+        const hay = `${label} ${orgLabel} ${r.repo_key || ''}`.toLowerCase();
+        const item = {
+          kind: 'repo',
+          repo: r,
+          shortId: r.repo_key,
+          label,
+          communityName: orgLabel,
+          degree: Number(r.module_count || 0),
+          fileCount: 0,
+        };
+        if (!q) {
+          scored.push({ ...item, score: (r.updated_at ? 50 : 0) + (Number(r.module_count) || 0) });
+          continue;
+        }
+        const idx = hay.indexOf(q);
+        if (idx >= 0) {
+          const prefixBonus = label.toLowerCase().startsWith(q) || orgLabel.toLowerCase().startsWith(q) ? 1000 : 0;
+          scored.push({ ...item, score: prefixBonus + 500 - idx });
+        }
+      }
+      scored.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
+      return scored.slice(0, 18);
+    }
+
     const comps = Array.isArray(store.model?.components) ? store.model.components : [];
     const commLabelById = new Map((store.model?.communities || []).map((cm) => [cm.id, cm.label]));
     const scored = [];
@@ -452,7 +566,7 @@ export function mountWorkspace({
       const degree = Number.isFinite(c.totalDegree) ? c.totalDegree : (Number.isFinite(c.degree) ? c.degree : 0);
       const fileCount = Number.isFinite(c.fileCount) ? c.fileCount : 0;
       const hay = `${label} ${shortId} ${communityName}`.toLowerCase();
-      const item = { comp: c, shortId, label, communityName, degree, fileCount };
+      const item = { kind: 'component', comp: c, shortId, label, communityName, degree, fileCount };
       if (!q) {
         scored.push({ ...item, score: degree * 2 + fileCount * 0.25 });
         continue;
@@ -468,6 +582,16 @@ export function mountWorkspace({
   }
 
   function selectSpotlightComponent(item) {
+    if (item?.kind === 'repo' && item.repo) {
+      uiState.spotlightOpen = false;
+      syncOverlayVisibility();
+      activateRepositorySelection(item.repo.repo_key, item.repo).catch((err) => {
+        uiState.loadError = err?.message || 'Unable to load repository.';
+        renderLoadErrorOverlay();
+        renderTelemetryPulse();
+      });
+      return;
+    }
     const comp = item?.comp || item;
     if (!comp) return;
     const shortId = String(item?.shortId || comp.shortId || comp.id || '');
@@ -503,8 +627,10 @@ export function mountWorkspace({
     const input = el('input', 'dm-spotlight-input');
     input.type = 'search';
     input.value = uiState.spotlightQuery;
-    input.placeholder = 'Jump to module or subsystem...';
-    input.setAttribute('aria-label', 'Filter repository modules');
+    input.placeholder = store.scaleMode === 'galaxy'
+      ? 'Jump to organization or repository...'
+      : 'Jump to module or subsystem...';
+    input.setAttribute('aria-label', store.scaleMode === 'galaxy' ? 'Filter organizations and repositories' : 'Filter repository modules');
     header.appendChild(input);
 
     const kbdEsc = el('kbd', 'kbd-hint', 'ESC');
@@ -603,10 +729,12 @@ export function mountWorkspace({
     shortcutsCard.appendChild(head);
 
     const rows = [
-      ['/', 'Quick-jump to any module'],
+      ['/', 'Quick-jump to any module or workspace'],
       ['\u2318K / A', 'Open Amnion'],
       ['1 - 6', 'Switch active view'],
       ['C', 'Toggle side-by-side compare'],
+      ['O', 'Toggle architecture outline'],
+      ['F', 'Isolate orgs / repos (constellation)'],
       ['R', 'Reset 3D camera framing'],
       ['T', 'Toggle dark / light theme'],
       ['\u2325 + Arrows', 'Inspect selected module in 3D'],
@@ -892,7 +1020,16 @@ export function mountWorkspace({
       activateFallback(state?.reason || 'webgl2_unavailable', state?.detail, keepForRestore);
     }
 
-    meshCtrl = mountMesh3DView(meshHost, store, pane.paneId, { onRenderStateChange });
+    meshCtrl = mountMesh3DView(meshHost, store, pane.paneId, {
+      onRenderStateChange,
+      onSelectConstellationRepo: (repoKey, star) => {
+        return activateRepositorySelection(repoKey, star).catch((err) => {
+          uiState.loadError = err?.message || 'Unable to load repository.';
+          renderLoadErrorOverlay();
+          renderTelemetryPulse();
+        });
+      },
+    });
     const initialMetrics = meshCtrl.getMetrics?.();
     if (!initialMetrics?.glContextOk) {
       const reason = initialMetrics?.fallbackReason || 'webgl2_unavailable';
@@ -902,10 +1039,12 @@ export function mountWorkspace({
 
     return {
       update: () => (fallbackCtrl ? fallbackCtrl.update?.() : meshCtrl?.update?.()),
+      updateHover: () => (fallbackCtrl ? fallbackCtrl.update?.() : meshCtrl?.updateHover?.()),
       resize: () => (fallbackCtrl ? fallbackCtrl.resize?.() : meshCtrl?.resize?.()),
       snapCamera: () => meshCtrl?.snapCamera?.(),
       resetCamera: () => (fallbackCtrl ? fallbackCtrl.resetCamera?.() : meshCtrl?.resetCamera?.()),
       setCameraAngles: (...args) => meshCtrl?.setCameraAngles?.(...args),
+      focusGalaxyOrg: (orgId) => meshCtrl?.focusGalaxyOrg?.(orgId),
       getCameraPose: () => meshCtrl?.getCameraPose?.() || null,
       restoreCameraPose: (pose) => meshCtrl?.restoreCameraPose?.(pose),
       canFocusComponent: (record) => Boolean(meshCtrl?.canFocusComponent?.(record)),
@@ -1003,7 +1142,7 @@ export function mountWorkspace({
       entry.paneEl.classList.toggle('is-active', pane.paneId === store.activePaneId);
       renderPaneMicroHeader(entry.headerEl, pane);
 
-      if (!store.model) continue;
+      if (!store.model && store.scaleMode !== 'galaxy') continue;
 
       if (entry.representation !== pane.representation || meta.type === 'repo_loaded') {
         try {
@@ -1034,10 +1173,25 @@ export function mountWorkspace({
 
   function renderChromePills() {
     const model = store.model;
+    const isGalaxy = store.scaleMode === 'galaxy';
     const activePane = store.getActivePane();
     const activeSlice = store.getActiveSlice();
 
-    if (model) {
+    if (btnConstellation) {
+      const showConstellationCrumb = !isGalaxy && store.canEnterGalaxyView();
+      btnConstellation.classList.toggle('hidden', !showConstellationCrumb);
+      if (btnConstellation.nextElementSibling?.classList.contains('pill-sep')) {
+        btnConstellation.nextElementSibling.classList.toggle('hidden', !showConstellationCrumb);
+      }
+    }
+
+    if (isGalaxy) {
+      const repos = store.getConstellationRepos();
+      const orgs = store.constellation.organizations.length || 1;
+      estateLabel.textContent = 'All Workspaces';
+      estateRev.textContent = `${orgs} ${orgs === 1 ? 'org' : 'orgs'} · ${repos.length} ${repos.length === 1 ? 'repo' : 'repos'}`;
+      estateRev.classList.remove('hidden');
+    } else if (model) {
       estateLabel.textContent = model.repository;
       const revText = model.sourceFree ? estateRevisionLabel({ repo_key: model.repoKey }, model) : model.headShort;
       const showRev = Boolean(revText && revText !== 'Revision unavailable');
@@ -1049,29 +1203,90 @@ export function mountWorkspace({
       estateRev.classList.add('hidden');
     }
 
-    if (activeSlice) {
+    const sliceSep = btnSlice.previousElementSibling;
+    const totalConstRepos = store.getConstellationRepos().length;
+    const showIsolate = isGalaxy && totalConstRepos >= 2;
+    btnSlice.classList.toggle('hidden', isGalaxy);
+    if (sliceSep?.classList.contains('pill-sep')) sliceSep.classList.toggle('hidden', isGalaxy && !showIsolate);
+    if (btnIsolate) {
+      btnIsolate.classList.toggle('hidden', !showIsolate);
+      if (showIsolate) {
+        const filtered = store.isConstellationFiltered();
+        const shownCount = store.getFilteredConstellationRepos().length;
+        btnIsolate.classList.toggle('is-active', filtered);
+        if (isolateLabel) isolateLabel.textContent = filtered ? 'Isolated' : 'Isolate';
+        if (isolateBadge) {
+          isolateBadge.textContent = filtered ? `${shownCount}/${totalConstRepos}` : '';
+          isolateBadge.classList.toggle('hidden', !filtered);
+        }
+        if (btnIsolateClear) btnIsolateClear.classList.toggle('hidden', !filtered);
+      } else if (btnIsolateClear) {
+        btnIsolateClear.classList.add('hidden');
+      }
+    }
+
+    if (!isGalaxy && activeSlice) {
       sliceLabel.textContent = activeSlice.name;
       sliceBadge.textContent = `${activeSlice.componentIds.length}`;
     }
 
     // Top-right utilities
     const isSplit = store.panes.length >= 2;
-    btnCompare.classList.toggle('hidden', isSplit);
-    btnAddPane.classList.toggle('hidden', !isSplit || store.panes.length >= 3);
-    btnReintegrate.classList.toggle('hidden', !isSplit && activeSlice?.id === 'slice_repo' && !activePane?.epochId);
-    btnTheme.textContent = store.theme === 'dark' ? 'Light' : 'Dark';
+    btnCompare.classList.toggle('hidden', isGalaxy || isSplit);
+    btnAddPane.classList.toggle('hidden', isGalaxy || !isSplit || store.panes.length >= 3);
+    btnReintegrate.classList.toggle('hidden', isGalaxy || (!isSplit && activeSlice?.id === 'slice_repo' && !activePane?.epochId));
+    btnInvestigations.classList.toggle('hidden', isGalaxy);
+    btnTree.classList.toggle('hidden', isGalaxy);
+    const rightSep = btnInvestigations.previousElementSibling;
+    if (rightSep?.classList.contains('pill-sep')) rightSep.classList.toggle('hidden', isGalaxy);
+    const wantLightIcon = store.theme === 'dark';
+    const nextThemeTip = wantLightIcon ? 'Light mode (T)' : 'Dark mode (T)';
+    if (btnTheme.dataset.iconTheme !== store.theme) {
+      btnTheme.dataset.iconTheme = store.theme;
+      btnTheme.setAttribute('aria-label', wantLightIcon ? 'Switch to light theme' : 'Switch to dark theme');
+      btnTheme.setAttribute('title', nextThemeTip);
+      btnTheme.setAttribute('data-tip', nextThemeTip);
+      const SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+      const svg = typeof doc.createElementNS === 'function'
+        ? doc.createElementNS(SVG_NS, 'svg')
+        : doc.createElement('svg');
+      svg.setAttribute('width', '15');
+      svg.setAttribute('height', '15');
+      svg.setAttribute('viewBox', '0 0 16 16');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.55');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const shapes = wantLightIcon
+        ? [['circle', { cx: '8', cy: '8', r: '2.6' }], ['path', { d: 'M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1' }]]
+        : [['path', { d: 'M12.8 9.8A5.4 5.4 0 0 1 6.2 3.2a5.5 5.5 0 1 0 6.6 6.6z' }]];
+      for (const [tag, attrs] of shapes) {
+        const node = typeof doc.createElementNS === 'function'
+          ? doc.createElementNS(SVG_NS, tag)
+          : doc.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+        svg.appendChild(node);
+      }
+      btnTheme.replaceChildren(svg);
+    }
 
     // Bottom-center representation capsule
     reprSegment.replaceChildren();
     for (let idx = 0; idx < REPRESENTATIONS.length; idx++) {
       const r = REPRESENTATIONS[idx];
-      const btn = el('button', `repr-btn${activePane?.representation === r.id ? ' active' : ''}`, r.shortLabel);
+      const isActiveRepr = isGalaxy ? r.id === 'mesh' : activePane?.representation === r.id;
+      const btn = el('button', `repr-btn${isActiveRepr ? ' active' : ''}`, r.shortLabel);
       btn.type = 'button';
       btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', String(activePane?.representation === r.id));
-      btn.disabled = Boolean(activeSlice?.is_hypothetical && activeSlice.epochId && r.id !== 'matrix');
-      btn.title = `${r.label} (${idx + 1})`;
+      btn.setAttribute('aria-selected', String(isActiveRepr));
+      btn.disabled = isGalaxy
+        ? r.id !== 'mesh'
+        : Boolean(activeSlice?.is_hypothetical && activeSlice.epochId && r.id !== 'matrix');
+      btn.title = isGalaxy && r.id !== 'mesh' ? 'Select a repository to open view' : `${r.label} (${idx + 1})`;
       btn.addEventListener('click', () => {
+        if (store.scaleMode === 'galaxy') return;
         store.setPaneRepresentation(store.activePaneId, r.id);
       });
       reprSegment.appendChild(btn);
@@ -1143,70 +1358,90 @@ export function mountWorkspace({
     head.appendChild(close);
     popoverEstate.appendChild(head);
 
-    const list = el('div', 'pop-section');
-    const repos = store.estate.length > 0
-      ? store.estate
-      : [{ repo_key: store.repoKey, repository: store.model?.repository || store.repoKey, head_short: '', posture: 'observed', available: true }];
+    const allRepos = store.getConstellationRepos().length > 0
+      ? store.getConstellationRepos()
+      : (store.estate.length > 0
+          ? store.estate
+          : [{ repo_key: store.repoKey, repository: store.model?.repository || store.repoKey, head_short: '', posture: 'observed', available: true }]);
 
-    for (const r of repos) {
-      const item = el('button', `estate-item${r.repo_key === store.repoKey ? ' active' : ''}`);
-      item.type = 'button';
+    if (store.canEnterGalaxyView()) {
+      const galSec = el('div', 'pop-section');
+      const galBtn = el('button', `estate-item${store.scaleMode === 'galaxy' ? ' active' : ''}`);
+      galBtn.type = 'button';
       const top = el('div', 'item-top');
-      top.appendChild(el('span', 'item-name', r.repository || r.repo_key));
-      const revLabel = estateRevisionLabel(r, store.model);
-      if (revLabel && revLabel !== 'Revision unavailable') {
-        top.appendChild(el('span', 'crumb-rev mono', revLabel));
-      }
-      item.appendChild(top);
-
-      const meta = el('div', 'item-meta');
-      if (r.tasks_open !== null && r.tasks_open !== undefined) {
-        meta.appendChild(el('span', '', `${r.tasks_open} open`));
-      }
-      if (r.tasks_done !== null && r.tasks_done !== undefined) {
-        meta.appendChild(el('span', '', `${r.tasks_done} done`));
-      }
-      if (meta.childNodes.length > 0) item.appendChild(meta);
-
-      item.addEventListener('click', async () => {
+      top.appendChild(el('span', 'item-name', 'All Workspaces (Constellation)'));
+      const orgCount = store.constellation.organizations.length || 1;
+      top.appendChild(el('span', 'crumb-rev mono', `${orgCount} org · ${allRepos.length}`));
+      galBtn.appendChild(top);
+      galBtn.addEventListener('click', () => {
         uiState.estateOpen = false;
         syncOverlayVisibility();
-        if (r.repo_key !== store.repoKey) {
-          if (typeof onSelectRepo === 'function') onSelectRepo(r.repo_key);
-          await store.loadRepo(r.repo_key);
-        }
+        store.setScaleMode('galaxy');
       });
-      list.appendChild(item);
+      galSec.appendChild(galBtn);
+      popoverEstate.appendChild(galSec);
     }
-    popoverEstate.appendChild(list);
 
-    const hostActions = visibleHostMenuActions();
-    const connectAct = hostActions.find((a) => a.id === 'connect_repositories');
-    const settingsAct = hostActions.find((a) => a.id === 'open_settings');
-    if (connectAct || settingsAct) {
-      const foot = el('div', 'pop-section estate-footer-actions');
-      if (connectAct) {
-        const cBtn = el('button', 'ghost-btn', '+ Connect org / repo');
-        cBtn.type = 'button';
-        cBtn.addEventListener('click', () => {
+    const listWrap = el('div', 'pop-section');
+    const renderItems = (queryStr) => {
+      const q = String(queryStr || '').trim().toLowerCase();
+      const filtered = q
+        ? allRepos.filter((r) => `${r.repository || ''} ${r.organization_name || ''} ${r.repo_key || ''}`.toLowerCase().includes(q))
+        : allRepos;
+      itemsContainer.replaceChildren();
+      const visible = filtered.slice(0, 60);
+      for (const r of visible) {
+        const isCurrent = store.scaleMode !== 'galaxy' && r.repo_key === store.repoKey;
+        const item = el('button', `estate-item${isCurrent ? ' active' : ''}`);
+        item.type = 'button';
+        const top = el('div', 'item-top');
+        top.appendChild(el('span', 'item-name', r.repository || r.repo_key));
+        const revLabel = estateRevisionLabel(r, store.model);
+        if (revLabel && revLabel !== 'Revision unavailable') {
+          top.appendChild(el('span', 'crumb-rev mono', revLabel));
+        }
+        item.appendChild(top);
+
+        const meta = el('div', 'item-meta');
+        if (r.tasks_open !== null && r.tasks_open !== undefined) {
+          meta.appendChild(el('span', '', `${r.tasks_open} open`));
+        }
+        if (r.tasks_done !== null && r.tasks_done !== undefined) {
+          meta.appendChild(el('span', '', `${r.tasks_done} done`));
+        }
+        if (meta.childNodes.length > 0) item.appendChild(meta);
+
+        item.addEventListener('click', async () => {
           uiState.estateOpen = false;
           syncOverlayVisibility();
-          if (typeof connectAct.onSelect === 'function') connectAct.onSelect();
+          await activateRepositorySelection(r.repo_key, r);
         });
-        foot.appendChild(cBtn);
+        itemsContainer.appendChild(item);
       }
-      if (settingsAct) {
-        const sBtn = el('button', 'ghost-btn', 'Settings');
-        sBtn.type = 'button';
-        sBtn.addEventListener('click', () => {
-          uiState.estateOpen = false;
-          syncOverlayVisibility();
-          if (typeof settingsAct.onSelect === 'function') settingsAct.onSelect();
-        });
-        foot.appendChild(sBtn);
+      if (filtered.length > visible.length) {
+        itemsContainer.appendChild(el('div', 'item-meta', `Showing ${visible.length} of ${filtered.length} repositories. Type to filter.`));
+      } else if (visible.length === 0) {
+        itemsContainer.appendChild(el('div', 'item-meta', 'No matching repositories.'));
       }
-      popoverEstate.appendChild(foot);
+    };
+
+    if (allRepos.length > 8) {
+      const search = el('input', 'estate-search-input');
+      search.type = 'search';
+      search.placeholder = `Filter ${allRepos.length} repositories...`;
+      search.value = uiState.estateQuery || '';
+      search.setAttribute('aria-label', 'Filter repositories');
+      search.addEventListener('input', () => {
+        uiState.estateQuery = search.value;
+        renderItems(search.value);
+      });
+      listWrap.appendChild(search);
     }
+
+    const itemsContainer = el('div', 'estate-list-scroll');
+    listWrap.appendChild(itemsContainer);
+    renderItems(uiState.estateQuery || '');
+    popoverEstate.appendChild(listWrap);
   }
 
   function renderHostMenuPopover() {
@@ -1228,7 +1463,10 @@ export function mountWorkspace({
     const actions = visibleHostMenuActions();
     const orgActions = actions.filter((a) => typeof a.id === 'string' && a.id.startsWith('switch_org:'));
     const signOutAction = actions.find((a) => a.id === 'sign_out');
-    const manageActions = actions.filter((a) => a !== signOutAction && !orgActions.includes(a));
+    // Connect repositories lives strictly inside the Settings pane, never duplicated under the top-right Settings button.
+    const manageActions = actions.filter(
+      (a) => a !== signOutAction && !orgActions.includes(a) && a.id !== 'connect_repositories',
+    );
 
     const makeActionBtn = (act, extraCls = '') => {
       const btn = el('button', `host-menu-item${extraCls ? ' ' + extraCls : ''}${act.tone === 'danger' ? ' is-danger' : ''}`);
@@ -2448,6 +2686,180 @@ export function mountWorkspace({
     if (uiState.estateOpen) renderEstatePopover();
   }
 
+  function renderIsolatePopover() {
+    if (!popoverIsolate || !uiState.isolateOpen) return;
+    const prevActive = doc.activeElement;
+    const preserveSearchFocus = Boolean(prevActive && prevActive.id === 'dm-isolate-search-input');
+    const prevSelStart = preserveSearchFocus ? prevActive.selectionStart : null;
+    const prevSelEnd = preserveSearchFocus ? prevActive.selectionEnd : null;
+
+    popoverIsolate.replaceChildren();
+    const f = store.constellationFilter;
+    const allRepos = store.getConstellationRepos();
+    const filteredRepos = store.getFilteredConstellationRepos();
+    const isFiltered = store.isConstellationFiltered();
+    const pulses = store.constellation.livePulses;
+
+    // 1. Sleek search header (live real-time filtering, zero apply-button friction)
+    const searchWrap = el('div', 'dm-isolate-search-wrap');
+    const input = el('input', 'dm-isolate-search');
+    input.id = 'dm-isolate-search-input';
+    input.type = 'search';
+    input.value = f.query || '';
+    input.placeholder = `Filter ${allRepos.length} repos across orgs...`;
+    input.setAttribute('aria-label', 'Filter organizations and repositories');
+    input.addEventListener('input', () => {
+      store.setConstellationFilter({ query: input.value });
+    });
+    searchWrap.appendChild(input);
+    const close = el('button', 'pop-close', '\u00d7');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close isolator');
+    close.addEventListener('click', () => {
+      uiState.isolateOpen = false;
+      syncOverlayVisibility();
+    });
+    searchWrap.appendChild(close);
+    popoverIsolate.appendChild(searchWrap);
+
+    // 2. Signal pills (Live updates, Open tasks, Reset)
+    const signalRow = el('div', 'dm-isolate-signals');
+    const liveBtn = el('button', `dm-iso-chip${f.onlyLive ? ' is-active' : ''}`);
+    liveBtn.type = 'button';
+    liveBtn.appendChild(el('span', 'dm-iso-live-dot'));
+    liveBtn.appendChild(el('span', '', 'Live updates'));
+    liveBtn.addEventListener('click', () => store.setConstellationFilter({ onlyLive: !f.onlyLive }));
+    signalRow.appendChild(liveBtn);
+
+    const tasksBtn = el('button', `dm-iso-chip${f.onlyOpenTasks ? ' is-active' : ''}`, 'Open tasks');
+    tasksBtn.type = 'button';
+    tasksBtn.addEventListener('click', () => store.setConstellationFilter({ onlyOpenTasks: !f.onlyOpenTasks }));
+    signalRow.appendChild(tasksBtn);
+
+    if (isFiltered) {
+      const clearBtn = el('button', 'dm-iso-reset', 'Reset');
+      clearBtn.type = 'button';
+      clearBtn.addEventListener('click', () => store.clearConstellationFilter());
+      signalRow.appendChild(clearBtn);
+    }
+    popoverIsolate.appendChild(signalRow);
+
+    // 3. Organization Galaxy multi-select pills
+    const orgCounts = new Map();
+    for (const r of allRepos) {
+      const oid = r.organization_id || r.organization_slug || 'workspace';
+      if (!orgCounts.has(oid)) {
+        orgCounts.set(oid, { id: oid, label: r.organization_name || r.organization_slug || oid, count: 0, live: 0 });
+      }
+      const o = orgCounts.get(oid);
+      o.count++;
+      if (pulses.has(r.repo_key) || Number(r.active_agent_count || 0) > 0) o.live++;
+    }
+    const orgs = [...orgCounts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+    if (orgs.length > 0) {
+      const orgSec = el('div', 'dm-isolate-section');
+      const orgHead = el('div', 'dm-isolate-sec-head');
+      orgHead.appendChild(el('span', 'pop-label', `Organizations (${orgs.length})`));
+      if (f.orgIds.size > 0) {
+        orgHead.appendChild(el('span', 'dm-iso-count mono', `${f.orgIds.size} selected`));
+      }
+      orgSec.appendChild(orgHead);
+
+      const pillGrid = el('div', 'dm-iso-org-grid');
+      for (const org of orgs) {
+        const active = f.orgIds.has(org.id);
+        const pill = el('button', `dm-iso-org-pill${active ? ' is-active' : ''}`);
+        pill.type = 'button';
+        pill.setAttribute('aria-pressed', String(active));
+        pill.appendChild(el('span', 'dm-iso-org-name', org.label));
+        pill.appendChild(el('span', 'dm-iso-org-num mono', String(org.count)));
+        pill.addEventListener('click', () => store.toggleConstellationOrgFilter(org.id));
+        pillGrid.appendChild(pill);
+      }
+      orgSec.appendChild(pillGrid);
+      popoverIsolate.appendChild(orgSec);
+    }
+
+    // 4. Sleek Repository quick-pin list (filtered by query & selected orgs for instant scanning across 500+ repos)
+    const repoSec = el('div', 'dm-isolate-section');
+    const repoHead = el('div', 'dm-isolate-sec-head');
+    repoHead.appendChild(el('span', 'pop-label', 'Repositories'));
+    repoHead.appendChild(el('span', 'dm-iso-count mono', `${filteredRepos.length} of ${allRepos.length}`));
+    repoSec.appendChild(repoHead);
+
+    const qTerms = String(f.query || '').trim().toLowerCase().split(/[\s,]+/).filter(Boolean);
+    const listCandidates = allRepos
+      .filter((r) => {
+        if (qTerms.length === 0) return true;
+        const hay = `${r.repository || ''} ${r.organization_name || ''} ${r.organization_slug || ''}`.toLowerCase();
+        return qTerms.every((t) => hay.includes(t));
+      })
+      .sort((a, b) => {
+        const pa = f.repoKeys.has(a.repo_key) ? 1 : 0;
+        const pb = f.repoKeys.has(b.repo_key) ? 1 : 0;
+        if (pb !== pa) return pb - pa;
+        const la = pulses.has(a.repo_key) ? 1 : 0;
+        const lb = pulses.has(b.repo_key) ? 1 : 0;
+        if (lb !== la) return lb - la;
+        return String(a.repository || '').localeCompare(String(b.repository || ''));
+      });
+
+    const repoList = el('div', 'dm-iso-repo-list');
+    const visibleRepos = listCandidates.slice(0, 60);
+    for (const r of visibleRepos) {
+      const pinned = f.repoKeys.has(r.repo_key);
+      const viaOrg = f.orgIds.has(r.organization_id) || f.orgIds.has(r.organization_slug);
+      const isLive = pulses.has(r.repo_key) || Number(r.active_agent_count || 0) > 0;
+      const row = el('button', `dm-iso-repo-row${pinned ? ' is-pinned' : (viaOrg ? ' is-org-included' : '')}`);
+      row.type = 'button';
+      row.setAttribute('aria-pressed', String(pinned));
+
+      const left = el('div', 'dm-iso-repo-left');
+      left.appendChild(el('span', `dm-iso-pin-dot${pinned ? ' is-pinned' : (isLive ? ' is-live' : '')}`));
+      left.appendChild(el('span', 'dm-iso-repo-name', r.repository || r.repo_key));
+      row.appendChild(left);
+
+      const right = el('div', 'dm-iso-repo-right mono');
+      if (r.module_count) right.appendChild(el('span', '', `${r.module_count}m`));
+      if (pinned) right.appendChild(el('span', 'dm-iso-check', '\u2713'));
+      row.appendChild(right);
+
+      row.addEventListener('click', () => store.toggleConstellationRepoFilter(r.repo_key));
+      repoList.appendChild(row);
+    }
+    if (listCandidates.length > visibleRepos.length) {
+      repoList.appendChild(el('div', 'dm-iso-overflow', `Showing ${visibleRepos.length} of ${listCandidates.length} matches. Type to narrow.`));
+    } else if (visibleRepos.length === 0) {
+      repoList.appendChild(el('div', 'dm-iso-overflow', 'No matching repositories.'));
+    }
+    repoSec.appendChild(repoList);
+    popoverIsolate.appendChild(repoSec);
+
+    // 5. Crisp footer hint
+    const foot = el('div', 'dm-isolate-footer');
+    foot.appendChild(el('span', 'dm-iso-hint', 'Tip: Shift+click any star or galaxy in 3D to pin'));
+    popoverIsolate.appendChild(foot);
+
+    if (preserveSearchFocus) {
+      input.focus({ preventScroll: true });
+      if (prevSelStart !== null && prevSelEnd !== null) {
+        try { input.setSelectionRange(prevSelStart, prevSelEnd); } catch {}
+      }
+    }
+  }
+
+  function openIsolateMenu(open) {
+    const canOpen = Boolean(open) && store.scaleMode === 'galaxy' && store.getConstellationRepos().length >= 2;
+    closeAllPopovers(canOpen ? 'isolate' : null);
+    uiState.isolateOpen = canOpen;
+    syncOverlayVisibility();
+    if (uiState.isolateOpen) {
+      renderIsolatePopover();
+      const inp = popoverIsolate?.querySelector('#dm-isolate-search-input');
+      if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 0);
+    }
+  }
+
   function openSliceMenu(open) {
     closeAllPopovers(open ? 'slice' : null);
     uiState.sliceOpen = Boolean(open);
@@ -2498,10 +2910,36 @@ export function mountWorkspace({
   const toggleEstateMenu = () => openEstateMenu(!uiState.estateOpen);
   listen(btnBrand, 'click', toggleEstateMenu);
   listen(btnEstate, 'click', toggleEstateMenu);
+  if (btnConstellation) {
+    btnConstellation.addEventListener('click', () => {
+      closeAllPopovers(null);
+      syncOverlayVisibility();
+      store.setScaleMode('galaxy');
+    });
+  }
   btnSlice.addEventListener('click', () => openSliceMenu(!uiState.sliceOpen));
+  if (btnIsolate) btnIsolate.addEventListener('click', () => openIsolateMenu(!uiState.isolateOpen));
+  if (btnIsolateClear) {
+    btnIsolateClear.addEventListener('click', (e) => {
+      e.stopPropagation();
+      store.clearConstellationFilter();
+    });
+  }
   btnInvestigations.addEventListener('click', () => openInvestigations(!uiState.investigationsOpen));
   btnTree.addEventListener('click', () => openTree(!uiState.treeOpen));
-  if (btnHostMenu) btnHostMenu.addEventListener('click', () => openHostMenu(!uiState.hostMenuOpen));
+  if (btnHostMenu) {
+    btnHostMenu.addEventListener('click', () => {
+      const actions = visibleHostMenuActions();
+      const directSettings = actions.find((a) => a.id === 'open_settings');
+      if (directSettings && typeof directSettings.onSelect === 'function') {
+        closeAllPopovers(null);
+        syncOverlayVisibility();
+        directSettings.onSelect();
+        return;
+      }
+      openHostMenu(!uiState.hostMenuOpen);
+    });
+  }
   if (btnShortcuts) btnShortcuts.addEventListener('click', () => openShortcuts(!uiState.shortcutsOpen));
   btnAmnion.addEventListener('click', () => openAmnion(!uiState.amnionOpen));
 
@@ -2524,7 +2962,15 @@ export function mountWorkspace({
     const dialogs = doc.querySelectorAll?.('[role="dialog"]:not([hidden])');
     if (!dialogs) return false;
     for (const d of dialogs) {
-      if (!appRoot.contains(d)) return true;
+      if (appRoot.contains(d)) continue;
+      // Ignore dialogs inside hidden ancestors (e.g. legacy superstructure overlays), class-hidden dialogs, or closed native popovers.
+      if (d.closest?.('[hidden]') || d.classList?.contains('hidden')) continue;
+      if (d.hasAttribute?.('popover') && typeof d.matches === 'function' && !d.matches(':popover-open')) continue;
+      if (typeof win.getComputedStyle === 'function') {
+        const cs = win.getComputedStyle(d);
+        if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) continue;
+      }
+      return true;
     }
     return false;
   }
@@ -2549,6 +2995,7 @@ export function mountWorkspace({
         uiState.shortcutsOpen ||
         uiState.estateOpen ||
         uiState.sliceOpen ||
+        uiState.isolateOpen ||
         uiState.investigationsOpen ||
         uiState.hostMenuOpen
       ) {
@@ -2576,6 +3023,12 @@ export function mountWorkspace({
       return;
     }
 
+    if ((e.key === 'f' || e.key === 'F') && store.scaleMode === 'galaxy') {
+      e.preventDefault();
+      openIsolateMenu(!uiState.isolateOpen);
+      return;
+    }
+
     if (e.key === '?') {
       e.preventDefault();
       openShortcuts(!uiState.shortcutsOpen);
@@ -2599,14 +3052,24 @@ export function mountWorkspace({
       return;
     }
 
+    if (e.key === 'o' || e.key === 'O') {
+      if (store.scaleMode !== 'galaxy') {
+        e.preventDefault();
+        openTree(!uiState.treeOpen);
+      }
+      return;
+    }
+
     if (e.key === 'c' || e.key === 'C') {
-      if (store.panes.length >= 2) store.reintegrate();
-      else store.splitCompare();
+      if (store.scaleMode !== 'galaxy') {
+        if (store.panes.length >= 2) store.reintegrate();
+        else store.splitCompare();
+      }
       return;
     }
 
     const num = Number(e.key);
-    if (num >= 1 && num <= REPRESENTATIONS.length) {
+    if (num >= 1 && num <= REPRESENTATIONS.length && store.scaleMode !== 'galaxy') {
       store.setPaneRepresentation(store.activePaneId, REPRESENTATIONS[num - 1].id);
     }
   });
@@ -2618,6 +3081,9 @@ export function mountWorkspace({
   store.subscribe((snap, meta) => {
     if (meta.type === 'theme_changed') {
       appRoot.dataset.theme = snap.theme;
+      if (typeof onThemeChange === 'function') {
+        try { onThemeChange(snap.theme); } catch (_) {}
+      }
     }
 
     loadingVeil.classList.toggle('hidden', !snap.loading);
@@ -2658,6 +3124,7 @@ export function mountWorkspace({
 
     if (uiState.estateOpen) renderEstatePopover();
     if (uiState.sliceOpen) renderSlicePopover();
+    if (uiState.isolateOpen) renderIsolatePopover();
     if (uiState.investigationsOpen) renderInvestigationsPopover();
     if (uiState.treeOpen) renderTreeDrawer();
     if (uiState.amnionOpen && meta.type !== 'amnion_reply') renderAmnionHorizon();
@@ -2686,6 +3153,9 @@ export function mountWorkspace({
       currentHostMenuActions = normalizeHostActions(nextActions);
       syncHostMenuTrigger();
     },
+    setTheme: (nextTheme) => store.setTheme(nextTheme),
+    updateConstellation: (payload) => store.updateConstellation(payload),
+    enterGalaxyView: () => store.setScaleMode('galaxy'),
     getAudit: () => store.registry.runConformanceAudit(),
     getPaneMetrics: () => {
       const out = {};
@@ -2722,6 +3192,20 @@ export function mountWorkspace({
     renderCapabilityBanner();
     await store.loadEstate();
     if (lifecycle.signal.aborted) return;
+    await store.loadConstellation();
+    if (lifecycle.signal.aborted) return;
+    if (store.scaleMode === 'galaxy' && !initialRepo && store.getConstellationRepos().length >= 2) {
+      renderChromePills();
+      renderTelemetryPulse();
+      syncStagePanes({ type: 'scale_mode_changed' });
+      return;
+    }
+    if (store.scaleMode === 'galaxy' && !initialRepo && store.getConstellationRepos().length === 0) {
+      renderChromePills();
+      renderTelemetryPulse();
+      syncStagePanes({ type: 'scale_mode_changed' });
+      return;
+    }
     await store.loadRepo(initialRepo || store.repoKey || 'default');
   }
 
