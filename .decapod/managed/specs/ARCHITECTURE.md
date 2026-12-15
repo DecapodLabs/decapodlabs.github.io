@@ -1,5 +1,12 @@
 # Architecture
 
+## Darkmatter Pass 6 Craft, View Guide (`i`) & Beacon, Module-to-Module Mesh & 500-Repo Cloud Scale Bundle (`20261215-darkmatter-ux-pass6`)
+
+`cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `c8c95b5bf3e7587a4817e7326d63873335051282` (`asset_release: "20261215-darkmatter-ux-pass6"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "d6bf7433d51476fb77bf27fcb1c231de5927cd90"`:
+- **Versioned Shared Frontend Continuity (`darkmatter/morphogenesis/d6bf7433d51476fb77bf27fcb1c231de5927cd90/`):** Publishes the 18 revision-addressed shared files (`darkmatter-superstructure-manifest.json` plus all 17 allowlisted renderer and workspace modules) alongside the matching stable `darkmatter/morphogenesis/` paths while retaining earlier revision directories (`1232b116...`, `303d1475...`, `8b311c22...`, `ba255ec5...`, `5f34c031...`, `75bb4718...`, `6662c182...`, `61d5647d...`, `189f781a...`) so active browser tabs finish loading without skew.
+- **View Guide (`i`) + Live Update Beacon, Module-to-Module Mesh Ribbons, Interactive HUD Tags, Rich Inspector & Syntax-Highlighted Source (`workspace_mesh3d.js`, `workspace_shell.js`, `workspace_substrate.js`, `workspace_planar.js`, `workspace_amnion.js`, `workspace.css`):** Adds the bottom-right `#view-guide-dock` (`i` button + sonar beacon ring + dynamic Legend/Recent Activity popover across all 7 views), replaces macro group-to-group mesh tubes with direct module-to-module Bezier ribbons (intra-group, cross-group, and ungrouped nodes), retires audit-style HUD acronyms (`Cycle`, `Tracked`, `Sim`, `Active`, `Live`, `Open`) with clickable title labels and hover context tooltips, delivers 60 FPS projected 1-hop hover dependency spotlighting with zero VBO rebuilds or camera-settle GPU stalls, upgrades the Inspector to a 4-tile KPI grid with clickable neighbor chips and file jumps, adds zero-dep XSS-safe syntax highlighting + filter + Copy buttons in Source, and fixes Amnion/Outline/mobile UX.
+- **Cross-Org/Constellation Fixes, Modal Isolation & 500-Repo Settings Scale (`admin/admin.{css,js}`, `admin/darkmatter-superstructure-adapter.js`, `admin/darkmatter-cloud-parity.js`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Fixes cross-org repo resolution (`resolveOrgId`, `resolveGitHubSlug`, `onSelectRepo` Settings sync), Constellation initial landing and `>12`-repo cache unwrapping, canonical `source_component::` edge coupling parity, pre-sign-in Play/Sign-in modal z-index hiding and click-to-pin, clean `"uber-go/ratelimit v0.3.1"` preview title, instant 500-repo Settings sidebar filter (`#admin-repo-filter-input`), append pagination, styled management buttons, and full-bleed mobile Settings without touching any marketing page, `styles.css`, `sitemap.xml`, `robots.txt`, or `llms.txt`.
+
 ## Darkmatter Pass 5 Cinema-Grade Spatial Engine & Specular Glass Portal Bundle (`20261215-darkmatter-ux-pass5`)
 
 `cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `791d2965c35910a09072898d1b3ddd4ddfc26d98` (`asset_release: "20261215-darkmatter-ux-pass5"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "1232b116ef8775da7e54714dba4c776fb4dc66c3"`:
@@ -303,8 +310,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `31b75ddba83d18fa0312fa42a8bf749b58dd76b77ce5cc01266f74bfdbfc8f5b`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (150 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

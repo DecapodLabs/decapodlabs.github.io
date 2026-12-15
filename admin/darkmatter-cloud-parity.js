@@ -576,13 +576,17 @@
     ];
   }
 
+  function stripSourceComponentPrefix(value) {
+    return String(value || '').trim().replace(/^source_component::/i, '');
+  }
+
   function normalizeComponents(manifold) {
     const raw = manifold && Array.isArray(manifold.components) ? manifold.components : [];
     const seen = new Set();
     const out = [];
     for (const c of raw) {
       if (!c) continue;
-      const id = String(c.id || c.slug || '').trim();
+      const id = stripSourceComponentPrefix(c.id || c.canonical_id || c.slug || '');
       if (!id || seen.has(id)) continue;
       seen.add(id);
       out.push({
@@ -608,8 +612,8 @@
     for (const e of raw) {
       if (!e) continue;
       if (String(e.change_kind || '').toLowerCase() === 'removed') continue;
-      const from = String(e.from || e.source_id || '').trim();
-      const to = String(e.to || e.target_id || '').trim();
+      const from = stripSourceComponentPrefix(e.from || e.from_canonical_id || e.source_id || '');
+      const to = stripSourceComponentPrefix(e.to || e.to_canonical_id || e.target_id || '');
       if (!from || !to || from === to) continue;
       if (!compSet.has(from) || !compSet.has(to)) continue;
       const kind = String(e.kind || e.edge_kind || 'import').trim().toLowerCase() || 'import';

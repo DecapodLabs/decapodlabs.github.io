@@ -87,6 +87,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
     outline: [['path', { d: 'M3 4h10M6 8h7M6 12h7' }], ['circle', { cx: '3.4', cy: '8', r: '0.85', fill: 'currentColor', stroke: 'none' }], ['circle', { cx: '3.4', cy: '12', r: '0.85', fill: 'currentColor', stroke: 'none' }]],
     cog: [['circle', { cx: '8', cy: '8', r: '2.2' }], ['path', { d: 'M13.2 8c0-.3 0-.6-.1-.9l1.2-1-1.2-2-1.5.5a5 5 0 0 0-1.5-.9L9.7 2H6.3l-.4 1.7a5 5 0 0 0-1.5.9l-1.5-.5-1.2 2 1.2 1a4.7 4.7 0 0 0 0 1.8l-1.2 1 1.2 2 1.5-.5c.4.4 1 .7 1.5.9L6.3 14h3.4l.4-1.7a5 5 0 0 0 1.5-.9l1.5.5 1.2-2-1.2-1c.1-.3.1-.6.1-.9z' }]],
     help: [['circle', { cx: '8', cy: '8', r: '5.6' }], ['path', { d: 'M6.4 6.4a1.65 1.65 0 0 1 3.1.8c0 1.1-1.5 1.3-1.5 2.3' }], ['circle', { cx: '8', cy: '11.5', r: '0.7', fill: 'currentColor', stroke: 'none' }]],
+    info: [['circle', { cx: '8', cy: '4.6', r: '0.85', fill: 'currentColor', stroke: 'none' }], ['path', { d: 'M8 7.2v4.6' }]],
   };
   const sep = () => mk('span', { className: 'pill-sep', 'aria-hidden': 'true' });
 
@@ -125,24 +126,41 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   app.appendChild(mk('div', { id: 'context-banner-wrap', className: 'context-banner-wrap hidden', role: 'status', 'aria-live': 'polite' }));
 
   app.appendChild(mk('nav', { className: 'float-pill pill-top-right', 'aria-label': 'Workspace Controls' }, [
-    mk('button', { id: 'btn-compare', className: 'util-btn util-icon-btn', type: 'button', 'aria-label': 'Compare side by side', title: 'Compare side by side (C)', 'data-tip': 'Compare (C)' }, [mkSvg(ICONS.compare)]),
-    mk('button', { id: 'btn-add-pane', className: 'util-btn util-icon-btn hidden', type: 'button', 'aria-label': 'Add pane', title: 'Add pane', 'data-tip': 'Add pane' }, [mkSvg(ICONS.addPane)]),
-    mk('button', { id: 'btn-reintegrate', className: 'util-btn util-icon-btn hidden', type: 'button', 'aria-label': 'Reset to full repository view', title: 'Reset view', 'data-tip': 'Reset view' }, [mkSvg(ICONS.reset)]),
+    mk('button', { id: 'btn-compare', className: 'util-btn util-icon-btn', type: 'button', 'aria-label': 'Compare side by side', 'data-tip': 'Compare (C)' }, [mkSvg(ICONS.compare)]),
+    mk('button', { id: 'btn-add-pane', className: 'util-btn util-icon-btn hidden', type: 'button', 'aria-label': 'Add pane', 'data-tip': 'Add pane' }, [mkSvg(ICONS.addPane)]),
+    mk('button', { id: 'btn-reintegrate', className: 'util-btn util-icon-btn hidden', type: 'button', 'aria-label': 'Reset to full repository view', 'data-tip': 'Reset view' }, [mkSvg(ICONS.reset)]),
     sep(),
-    mk('button', { id: 'btn-investigations', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Saved views', title: 'Saved views and snapshots', 'data-tip': 'Saved views' }, [mkSvg(ICONS.bookmark)]),
-    mk('button', { id: 'btn-theme', className: 'util-btn util-icon-btn', type: 'button', 'aria-label': 'Switch to light theme', title: 'Toggle light / dark theme (T)', 'data-tip': 'Light mode (T)' }, [mkSvg(ICONS.sun)]),
-    mk('button', { id: 'btn-tree', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Architecture outline', title: 'Architecture outline (O)', 'data-tip': 'Outline (O)' }, [mkSvg(ICONS.outline)]),
-    mk('button', { id: 'btn-host-menu', className: 'util-btn util-icon-btn hidden', type: 'button', 'aria-label': 'Settings', title: 'Settings', 'data-tip': 'Settings' }, [mkSvg(ICONS.cog)]),
-    mk('button', { id: 'btn-shortcuts', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Keyboard shortcuts', title: 'Keyboard shortcuts (?)', 'data-tip': 'Shortcuts (?)' }, [mkSvg(ICONS.help)]),
+    mk('button', { id: 'btn-investigations', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Saved views', 'data-tip': 'Saved views' }, [mkSvg(ICONS.bookmark)]),
+    mk('button', { id: 'btn-theme', className: 'util-btn util-icon-btn', type: 'button', 'aria-label': 'Switch to light theme', 'data-tip': 'Light mode (T)' }, [mkSvg(ICONS.sun)]),
+    mk('button', { id: 'btn-tree', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Architecture outline', 'data-tip': 'Outline (O)' }, [mkSvg(ICONS.outline)]),
+    mk('button', { id: 'btn-host-menu', className: 'util-btn util-icon-btn hidden', type: 'button', 'aria-label': 'Settings', 'data-tip': 'Settings' }, [mkSvg(ICONS.cog)]),
+    mk('button', { id: 'btn-shortcuts', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Keyboard shortcuts', 'data-tip': 'Shortcuts (?)' }, [mkSvg(ICONS.help)]),
   ]));
 
   app.appendChild(mk('div', { className: 'float-pill pill-bottom-center', role: 'toolbar', 'aria-label': 'View Switcher and Amnion' }, [
     mk('div', { id: 'repr-segment', className: 'repr-segment', role: 'tablist', 'aria-label': 'Active View' }),
     sep(),
-    mk('button', { id: 'btn-amnion', className: 'amnion-trigger', type: 'button', title: 'Ask Amnion (Cmd+K)' }, [
+    mk('button', { id: 'btn-amnion', className: 'amnion-trigger', type: 'button', 'aria-label': 'Ask Amnion' }, [
       mk('span', { className: 'amnion-orb', 'aria-hidden': 'true' }),
       mk('span', { text: 'Ask Amnion' }),
       mk('kbd', { className: 'kbd-hint', text: '\u2318K' }),
+    ]),
+  ]));
+
+  app.appendChild(mk('div', { id: 'view-guide-dock', className: 'view-guide-dock' }, [
+    mk('section', { id: 'popover-view-guide', className: 'view-guide-popover hidden', role: 'dialog', 'aria-label': 'View Guide and Legend' }),
+    mk('button', {
+      id: 'btn-view-guide',
+      className: 'view-guide-btn',
+      type: 'button',
+      'aria-label': 'View guide and legend',
+      'aria-haspopup': 'dialog',
+      'aria-expanded': 'false',
+      'aria-controls': 'popover-view-guide',
+    }, [
+      mk('span', { className: 'view-guide-beacon-ring', 'aria-hidden': 'true' }),
+      mkSvg(ICONS.info),
+      mk('span', { id: 'view-guide-dot', className: 'view-guide-beacon-dot hidden', 'aria-hidden': 'true' }),
     ]),
   ]));
 
@@ -312,6 +330,10 @@ export function mountWorkspace({
 
   const reprSegment = $id('repr-segment');
   const btnAmnion = $id('btn-amnion');
+  const viewGuideDock = $id('view-guide-dock');
+  const btnViewGuide = $id('btn-view-guide');
+  const viewGuideDot = $id('view-guide-dot');
+  const popoverViewGuide = $id('popover-view-guide');
 
   const popoverEstate = $id('popover-estate');
   const popoverSlice = $id('popover-slice');
@@ -353,6 +375,8 @@ export function mountWorkspace({
     spotlightQuery: '',
     spotlightIndex: 0,
     shortcutsOpen: false,
+    viewGuideOpen: false,
+    viewGuidePinned: false,
     loadError: '',
     amnionBusy: false,
     lastAmnionReply: null,
@@ -404,6 +428,10 @@ export function mountWorkspace({
     if (except !== 'amnion') uiState.amnionOpen = false;
     if (except !== 'spotlight') uiState.spotlightOpen = false;
     if (except !== 'shortcuts') uiState.shortcutsOpen = false;
+    if (except !== 'viewGuide') {
+      uiState.viewGuideOpen = false;
+      uiState.viewGuidePinned = false;
+    }
   }
 
   function syncOverlayVisibility() {
@@ -416,6 +444,7 @@ export function mountWorkspace({
     amnionBackdrop.classList.toggle('hidden', !uiState.amnionOpen);
     spotlightBackdrop.classList.toggle('hidden', !uiState.spotlightOpen);
     shortcutsBackdrop.classList.toggle('hidden', !uiState.shortcutsOpen);
+    if (popoverViewGuide) popoverViewGuide.classList.toggle('hidden', !uiState.viewGuideOpen);
 
     btnEstate.classList.toggle('is-open', uiState.estateOpen);
     btnEstate.setAttribute('aria-expanded', String(uiState.estateOpen));
@@ -437,6 +466,10 @@ export function mountWorkspace({
     if (btnShortcuts) {
       btnShortcuts.classList.toggle('is-open', uiState.shortcutsOpen);
       btnShortcuts.setAttribute('aria-expanded', String(uiState.shortcutsOpen));
+    }
+    if (btnViewGuide) {
+      btnViewGuide.classList.toggle('is-open', uiState.viewGuideOpen);
+      btnViewGuide.setAttribute('aria-expanded', String(uiState.viewGuideOpen));
     }
   }
 
@@ -461,12 +494,13 @@ export function mountWorkspace({
       return;
     }
     const freshness = String(store.model.freshness || 'live').toLowerCase();
+    const fullName = store.model.repository || store.repoKey || 'Repository';
     if (freshness === 'stale' || freshness === 'degraded') {
       estatePulse.classList.add('is-stale');
-      btnEstate.title = `Snapshot ${freshness} at ${store.model.headShort || 'HEAD'}`;
+      btnEstate.title = `${fullName} · ${freshness} at ${store.model.headShort || 'HEAD'}`;
     } else {
       estatePulse.classList.add('is-live');
-      btnEstate.title = `Current at ${store.model.headShort || 'HEAD'}`;
+      btnEstate.title = `${fullName} · ${store.model.headShort || 'HEAD'}`;
     }
   }
 
@@ -737,6 +771,7 @@ export function mountWorkspace({
       ['C', 'Toggle side-by-side compare'],
       ['O', 'Toggle architecture outline'],
       ['F', 'Isolate orgs / repos (constellation)'],
+      ['I', 'Show view guide & legend'],
       ['R', 'Reset 3D camera framing'],
       ['T', 'Toggle dark / light theme'],
       ['\u2325 + Arrows', 'Inspect selected module in 3D'],
@@ -754,6 +789,281 @@ export function mountWorkspace({
       grid.appendChild(item);
     }
     shortcutsCard.appendChild(grid);
+  }
+
+  // ============================================================================
+  // Bottom-Right View Guide (i), Dynamic Legend & Live Update Beacon
+  // ============================================================================
+
+  let viewGuideHoverTimer = null;
+  let viewGuideAckTimer = null;
+
+  function activeViewGuideKey() {
+    if (store.scaleMode === 'galaxy') return 'galaxy';
+    const repr = store.getActivePane()?.representation || 'mesh';
+    if (repr === 'field') return 'metrics';
+    if (repr === 'governance') return 'custody';
+    return repr;
+  }
+
+  function formatAgo(ts) {
+    if (!ts) return 'just now';
+    const diff = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    if (diff < 10) return 'just now';
+    if (diff < 60) return `${diff}s ago`;
+    const mins = Math.round(diff / 60);
+    if (mins < 60) return `${mins}m ago`;
+    return `${Math.round(mins / 60)}h ago`;
+  }
+
+  function buildViewGuideSpec(viewKey) {
+    const model = store.model;
+    const pane = store.getActivePane();
+    const slice = store.getActiveSlice();
+    const modCount = slice?.componentIds?.length ?? model?.components?.length ?? 0;
+    const edgeCount = slice?.edgeKeys?.length ?? model?.edges?.length ?? 0;
+    const sccCount = (model?.sccs || []).length;
+
+    if (viewKey === 'galaxy') {
+      const repos = store.getConstellationRepos();
+      const orgs = store.constellation.organizations.length || 1;
+      const liveCount = store.constellation.livePulses?.size || 0;
+      return {
+        title: 'All Workspaces',
+        stat: `${orgs} org${orgs === 1 ? '' : 's'} · ${repos.length} repo${repos.length === 1 ? '' : 's'}`,
+        summary: 'Every organization you have access to orbits as a spiral galaxy; each orbital beacon is a repository sized by architectural mass. Scroll or click any beacon to dive straight into its codebase, or press F to isolate subsets.',
+        hint: 'Drag to orbit · Scroll into a beacon to open · Shift+click to isolate',
+        legend: [
+          { swatch: 'emerald', label: 'Verified repository beacon', detail: 'Current checks passed' },
+          { swatch: 'cyan', label: 'Observed repository beacon', detail: 'Active architecture indexed' },
+          { swatch: 'crimson', label: 'Attention / cycle beacon', detail: 'Cycles or alerts present' },
+          { swatch: 'pulse', label: 'Live update sonar ring', detail: liveCount > 0 ? `${liveCount} active right now` : 'Recent Decapod / commit activity' },
+        ],
+      };
+    }
+
+    if (viewKey === 'matrix') {
+      return {
+        title: 'Dependency Matrix',
+        stat: `${modCount}×${modCount} · ${edgeCount} links`,
+        summary: 'A 3D milled-glass Design Structure Matrix of your architecture. Rows are callers, columns are dependencies, and the cyan diagonal marks each module. Cells above the diagonal reveal circular feedback cycles.',
+        hint: 'Hover any prism to trace a live caller-to-callee arc · Click to simulate cutting',
+        legend: [
+          { swatch: 'cyan', label: 'Diagonal module spine', detail: 'Module row/column alignment' },
+          { swatch: 'teal', label: 'Acyclic dependency prism', detail: 'Taller prism = stronger coupling' },
+          { swatch: 'crimson', label: 'Circular cycle tower', detail: 'Upper-triangle mutual import loop' },
+          { swatch: 'amber', label: 'Fragile stability link', detail: 'Stable module depends on unstable' },
+        ],
+      };
+    }
+
+    if (viewKey === 'spacetime') {
+      const epochs = (model?.epochs || []).length;
+      return {
+        title: 'Spacetime Strata',
+        stat: epochs > 0 ? `${epochs} strata · HEAD ${model?.headShort || ''}` : `HEAD ${model?.headShort || ''}`,
+        summary: 'Chronological crystalline strata rising through commit history up to the glowing cyan HEAD ring. Vertical worldline ribbons connect each module across revisions so you can watch architecture evolve over time.',
+        hint: 'Use Play / scrubber above dock · Double-click any disc to inspect that revision',
+        legend: [
+          { swatch: 'cyan', label: 'HEAD astrolabe disc', detail: 'Current committed architecture' },
+          { swatch: 'slate', label: 'Historical commit stratum', detail: 'Earlier observed snapshot' },
+          { swatch: 'teal', label: 'Module worldline ribbon', detail: 'Continuous module trajectory' },
+          { swatch: 'emerald', label: 'Change burst ring', detail: 'Module modified in this commit' },
+        ],
+      };
+    }
+
+    if (viewKey === 'metrics') {
+      const fId = pane?.fieldId || 'four_reality';
+      const fieldObj = SCALAR_FIELDS.find((f) => f.id === fId) || SCALAR_FIELDS[0];
+      const fieldLabel = fieldObj?.label || 'Proof Posture';
+      const fieldBlurb = {
+        four_reality: 'Proof Posture contrasts observed modules against cryptographically verified ones, elevating gaps that still need validation proof.',
+        betweenness_cb: 'Betweenness highlights architectural crossroads sitting on the most dependency paths across your codebase.',
+        sdp_instability: 'Instability measures outgoing vs total dependencies (0.00 = stable core, 1.00 = volatile leaf).',
+        observed_churn: 'Observed Churn elevates modules touched most frequently across the loaded commit window.',
+      }[fId] || 'Continuous 3D elevation surface mapping architectural intensity across modules.';
+      let peakDetail = 'Highest measured concentration in scope';
+      if (model && Array.isArray(model.components) && model.components.length > 0) {
+        const compSet = slice?.componentIds ? new Set(slice.componentIds) : null;
+        let bestId = '';
+        let bestVal = -Infinity;
+        for (const c of model.components) {
+          if (compSet && !compSet.has(c.id)) continue;
+          let v = 0;
+          if (fId === 'four_reality') {
+            v = c.fourReality === 'verified_current' ? 1.0 : c.fourReality === 'proven_stale' ? 0.65 : 0.35;
+          } else if (fId === 'betweenness_cb') {
+            v = Number(c.cbDir ?? c.centrality ?? 0);
+          } else if (fId === 'sdp_instability') {
+            v = Number(c.instability ?? 0);
+          } else if (fId === 'observed_churn') {
+            v = Number(c.churn ?? c.commitCount ?? 0);
+          }
+          if (v > bestVal) {
+            bestVal = v;
+            bestId = c.shortId || c.id;
+          }
+        }
+        if (bestId && bestVal > 0) {
+          const fmtVal = fId === 'four_reality'
+            ? (bestVal >= 0.9 ? 'Verified' : bestVal >= 0.6 ? 'Stale' : 'Observed')
+            : (fId === 'sdp_instability' || fId === 'betweenness_cb'
+              ? bestVal.toFixed(2)
+              : `${Math.round(bestVal)} changes`);
+          peakDetail = `Peak: ${bestId} (${fmtVal})`;
+        }
+      }
+      return {
+        title: `Metrics · ${fieldLabel}`,
+        stat: `${modCount} modules`,
+        summary: `A 3D cutaway topographic elevation slab projecting ${fieldLabel.toLowerCase()} across your codebase. ${fieldBlurb}`,
+        hint: 'Switch metric pills above the dock · Hover any spire to isolate its neighbors',
+        spectrum: true,
+        legend: [
+          { swatch: 'cyan', label: 'Glass telemetry spire', detail: 'Module elevation needle & crown beacon' },
+          { swatch: 'crimson', label: 'Peak hotspot spire', detail: peakDetail },
+        ],
+      };
+    }
+
+    if (viewKey === 'custody') {
+      const tasks = (model?.tasks || []).length;
+      const contribs = (model?.contributions || []).length;
+      return {
+        title: 'Custody Vault',
+        stat: `${contribs} commits · ${tasks} tasks`,
+        summary: 'Four concentric verification rings radiating from the central repository vault; tying committed code, recorded contributions, verification checks, and Decapod governance tasks into one auditable plane.',
+        hint: 'Orbit to compare verified vs observed modules · Click any pillar or ring to inspect',
+        legend: [
+          { swatch: 'emerald', label: 'Verified & passing pillar', detail: 'Backed by passing validation proof' },
+          { swatch: 'cyan', label: 'Observed module ring', detail: 'Indexed code structure without proof yet' },
+          { swatch: 'amber', label: 'Governance & tasks ring', detail: 'Linked specs and Decapod todos' },
+          { swatch: 'crimson', label: 'Attention / stale proof', detail: 'Needs re-verification or has cycle' },
+        ],
+      };
+    }
+
+    if (viewKey === 'source') {
+      return {
+        title: 'Source & Symbols',
+        stat: `${modCount} modules`,
+        summary: 'Read-only syntax-highlighted code explorer, symbol jump outline, and unified Git commit diff inspector synchronized with your active architectural slice.',
+        hint: 'Filter modules on the left · Click any symbol chip to jump · Copy path or code',
+        legend: [
+          { swatch: 'cyan', label: 'Types, interfaces & structs', detail: 'Structural declarations' },
+          { swatch: 'teal', label: 'Functions & methods', detail: 'Callable entrypoints' },
+          { swatch: 'emerald', label: 'Diff additions (+)', detail: 'Lines introduced in commit' },
+          { swatch: 'crimson', label: 'Diff removals (-)', detail: 'Lines removed in commit' },
+        ],
+      };
+    }
+
+    // Default: Mesh
+    return {
+      title: 'Architecture Mesh',
+      stat: sccCount > 0 ? `${modCount} modules · ${sccCount} cycle${sccCount === 1 ? '' : 's'}` : `${modCount} modules · ${edgeCount} links`,
+      summary: 'A live 3D map of your codebase. Each machined monolith is a module grouped inside translucent subsystem shells; luminous arcs trace direct module-to-module dependencies both across and within groups.',
+      hint: 'Hover to spotlight 1-hop callers & callees · Click to inspect · Drag to orbit · Scroll to zoom',
+      legend: [
+        { swatch: 'cyan', label: 'Healthy module monolith', detail: 'Height & form reflect role and mass' },
+        { swatch: 'crimson', label: 'Dependency cycle', detail: 'Glowing red aura marks circular imports' },
+        { swatch: 'teal', label: 'Module-to-module flow arc', detail: 'Pearls stream caller -> callee' },
+        { swatch: 'amber', label: 'Outgoing / fragile dependency', detail: 'Highlighted on hover or stability drift' },
+      ],
+    };
+  }
+
+  function renderViewGuide() {
+    if (!viewGuideDock || !btnViewGuide || !popoverViewGuide) return;
+    const viewKey = activeViewGuideKey();
+    const updateState = store.getViewUpdateState?.(viewKey) || { unread: false, count: 0, items: [] };
+    const isInspectorOpen = Boolean(store.selectedRecord && store.model);
+    viewGuideDock.classList.toggle('inspector-shifted', isInspectorOpen);
+    btnViewGuide.dataset.viewKey = viewKey;
+    btnViewGuide.classList.toggle('is-beaconing', Boolean(updateState.unread));
+    if (viewGuideDot) viewGuideDot.classList.toggle('hidden', !updateState.unread);
+    btnViewGuide.setAttribute(
+      'aria-label',
+      updateState.unread
+        ? `View guide and legend (${updateState.latestText || 'recent update'})`
+        : 'View guide and legend',
+    );
+
+    if (!uiState.viewGuideOpen) return;
+
+    const spec = buildViewGuideSpec(viewKey);
+    popoverViewGuide.replaceChildren();
+
+    const head = el('div', 'vg-head');
+    const titleWrap = el('div', 'vg-title-wrap');
+    titleWrap.appendChild(el('span', 'vg-title', spec.title));
+    if (spec.stat) titleWrap.appendChild(el('span', 'vg-stat mono', spec.stat));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close view guide');
+    closeBtn.addEventListener('click', () => openViewGuide(false));
+    head.appendChild(closeBtn);
+    popoverViewGuide.appendChild(head);
+
+    popoverViewGuide.appendChild(el('p', 'vg-summary', spec.summary));
+
+    if (spec.spectrum) {
+      const rampWrap = el('div', 'vg-spectrum-wrap');
+      const rampLabels = el('div', 'vg-spectrum-labels mono');
+      rampLabels.appendChild(el('span', '', 'LOW'));
+      rampLabels.appendChild(el('span', '', 'ELEVATED'));
+      rampLabels.appendChild(el('span', '', 'PEAK'));
+      rampWrap.appendChild(rampLabels);
+      rampWrap.appendChild(el('div', 'vg-spectrum-bar'));
+      popoverViewGuide.appendChild(rampWrap);
+    }
+
+    const legendSec = el('div', 'vg-legend');
+    legendSec.appendChild(el('div', 'vg-section-label', 'Legend'));
+    for (const item of spec.legend) {
+      const row = el('div', 'vg-legend-row');
+      row.appendChild(el('span', `vg-swatch is-${item.swatch}`));
+      const txt = el('div', 'vg-legend-text');
+      txt.appendChild(el('span', 'vg-legend-name', item.label));
+      if (item.detail) txt.appendChild(el('span', 'vg-legend-detail', item.detail));
+      row.appendChild(txt);
+      legendSec.appendChild(row);
+    }
+    popoverViewGuide.appendChild(legendSec);
+
+    if (updateState.items.length > 0) {
+      const actSec = el('div', 'vg-updates');
+      actSec.appendChild(el('div', 'vg-section-label', updateState.unread ? 'Recent Updates · New' : 'Recent Activity'));
+      for (const u of updateState.items.slice(0, 3)) {
+        const row = el('div', 'vg-update-row');
+        row.appendChild(el('span', `vg-update-dot is-${u.kind || 'update'}`));
+        row.appendChild(el('span', 'vg-update-text', u.text));
+        row.appendChild(el('span', 'vg-update-time mono', formatAgo(u.ts)));
+        actSec.appendChild(row);
+      }
+      popoverViewGuide.appendChild(actSec);
+    }
+
+    if (spec.hint) {
+      popoverViewGuide.appendChild(el('div', 'vg-hint', spec.hint));
+    }
+  }
+
+  function openViewGuide(open, { pinned = false } = {}) {
+    if (viewGuideHoverTimer) { clearTimeout(viewGuideHoverTimer); viewGuideHoverTimer = null; }
+    if (viewGuideAckTimer) { clearTimeout(viewGuideAckTimer); viewGuideAckTimer = null; }
+    uiState.viewGuideOpen = Boolean(open);
+    uiState.viewGuidePinned = open ? Boolean(pinned) : false;
+    if (uiState.viewGuideOpen) {
+      renderViewGuide();
+      const key = activeViewGuideKey();
+      viewGuideAckTimer = setTimeout(() => {
+        store.acknowledgeViewUpdates?.(key);
+      }, 450);
+    }
+    syncOverlayVisibility();
   }
 
   function openShortcuts(open) {
@@ -1457,7 +1767,6 @@ export function mountWorkspace({
     if (btnTheme.dataset.iconTheme !== store.theme) {
       btnTheme.dataset.iconTheme = store.theme;
       btnTheme.setAttribute('aria-label', wantLightIcon ? 'Switch to light theme' : 'Switch to dark theme');
-      btnTheme.setAttribute('title', nextThemeTip);
       btnTheme.setAttribute('data-tip', nextThemeTip);
       const SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
       const svg = typeof doc.createElementNS === 'function'
@@ -1962,7 +2271,7 @@ export function mountWorkspace({
     const saveBtn = el('button', 'primary-btn', 'Save');
     saveBtn.type = 'button';
     saveBtn.disabled = uiState.savingInvestigation;
-    saveBtn.addEventListener('click', async () => {
+    const performSave = async () => {
       if (uiState.savingInvestigation) return;
       uiState.savingInvestigation = true;
       saveBtn.disabled = true;
@@ -1979,10 +2288,20 @@ export function mountWorkspace({
         uiState.savingInvestigation = false;
         renderInvestigationsPopover();
       }
+    };
+    saveBtn.addEventListener('click', performSave);
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        performSave();
+      }
     });
     saveRow.appendChild(input);
     saveRow.appendChild(saveBtn);
     saveSec.appendChild(saveRow);
+    if (store.getCapabilityDisclosure?.()?.investigations?.mode === 'disabled') {
+      saveSec.appendChild(el('p', 'insp-prose dim', 'Session-only in preview mode (clears on reload).'));
+    }
     popoverInvestigations.appendChild(saveSec);
     if (uiState.investigationError) {
       const notice = el('p', 'insp-prose', uiState.investigationError);
@@ -2114,6 +2433,7 @@ export function mountWorkspace({
     const byPane = new Map();
     const multiPane = store.panes.length > 1;
     for (const rec of workspaceTreeRecords(store)) {
+      if (rec.epistemic_class === 'provider_not_configured') continue;
       const paneNum = String(rec.pane_id || '').replace(/^pane_/, '');
       const key = multiPane ? `Pane ${paneNum} · ${reprTitle(rec.representation)}` : reprTitle(rec.representation);
       if (!byPane.has(key)) byPane.set(key, []);
@@ -2185,6 +2505,10 @@ export function mountWorkspace({
         btn.addEventListener('click', () => {
           store.setActivePane(rec.pane_id);
           store.selectRecord(rec);
+          const ctrl = mountedPanes.get(rec.pane_id)?.controller;
+          if (ctrl?.focusComponent) ctrl.focusComponent(rec);
+          // Close Outline automatically so the Inspector opens cleanly on the right without being buried
+          openTree(false);
         });
         rows.appendChild(btn);
       }
@@ -2386,7 +2710,8 @@ export function mountWorkspace({
 
     if (kind === 'component_node' || kind === 'scalar_field_locus') {
       const sid = meta.shortId || meta.componentId;
-      if (sid && historical && subjectPane.representation !== 'matrix') {
+      const activeRepr = subjectPane?.representation || store.getActivePane()?.representation || 'mesh';
+      if (sid && historical && activeRepr !== 'matrix') {
         addAction('Open in Matrix', '', () => {
           store.setActivePane(subjectPane.paneId);
           store.setPaneRepresentation(subjectPane.paneId, 'matrix');
@@ -2398,11 +2723,13 @@ export function mountWorkspace({
           const sl = SliceEngine.createNeighborhoodSlice(model, sid, 1, 'both');
           store.addSlice(sl, { openInActivePane: true, representation: 'mesh' });
         });
-        addAction('Open in Matrix', '', () => {
-          store.splitCompare({ sliceId: store.getActiveSlice()?.id || 'slice_repo', representation: 'matrix' });
-        });
+        if (activeRepr !== 'matrix') {
+          addAction('Open in Matrix', '', () => {
+            store.splitCompare({ sliceId: store.getActiveSlice()?.id || 'slice_repo', representation: 'matrix' });
+          });
+        }
       }
-      if (sid && !hypothetical) {
+      if (sid && !hypothetical && activeRepr !== 'source') {
         const sourceStatus = el('p', 'dim');
         sourceStatus.setAttribute('role', 'status');
         sourceStatus.hidden = true;
@@ -2508,15 +2835,122 @@ export function mountWorkspace({
     });
     inspectorPanel.appendChild(actionsWrap);
 
-    // Summary Facts
-    const factsSec = el('div', 'insp-section');
-    factsSec.appendChild(el('div', 'pop-label', 'Summary'));
-    const ul = el('ul', 'insp-facts');
-    for (const f of rec.summary_facts || []) {
-      ul.appendChild(el('li', '', f));
+    // Rich Structured Telemetry for Component Nodes (KPI Grid, Clickable Neighbors, Files & Tasks)
+    const compSid = (kind === 'component_node' || kind === 'scalar_field_locus')
+      ? (meta.shortId || meta.componentId)
+      : null;
+    const compObj = compSid ? model.compById.get(compSid) : null;
+    if (compObj && !historical) {
+      const kpiGrid = el('div', 'insp-kpi-grid');
+      const instVal = compObj.instability === null || compObj.instability === undefined ? null : Number(compObj.instability);
+      const cbVal = Number(compObj.cb_dir || 0);
+      const kpis = [
+        ['Fan-in', String(compObj.ca ?? compObj.inDegree ?? 0), 'Incoming callers'],
+        ['Fan-out', String(compObj.ce ?? compObj.outDegree ?? 0), 'Outgoing links'],
+        ['Instability', instVal === null ? 'n/a' : instVal.toFixed(2), instVal !== null && instVal >= 0.75 ? 'Volatile' : instVal !== null && instVal <= 0.25 ? 'Stable core' : 'Balanced'],
+        ['Centrality', cbVal.toFixed(2), compObj.inScc ? 'In cycle' : 'Acyclic'],
+      ];
+      for (const [kLabel, kVal, kSub] of kpis) {
+        const tile = el('div', 'insp-kpi-tile');
+        tile.appendChild(el('span', 'insp-kpi-label', kLabel));
+        const valEl = el('span', `insp-kpi-val mono${kLabel === 'Centrality' && compObj.inScc ? ' is-danger' : ''}`, kVal);
+        tile.appendChild(valEl);
+        tile.appendChild(el('span', 'insp-kpi-sub', kSub));
+        kpiGrid.appendChild(tile);
+      }
+      inspectorPanel.appendChild(kpiGrid);
+
+      if (instVal !== null) {
+        const meterWrap = el('div', 'insp-instability-wrap');
+        const meterHead = el('div', 'insp-instability-head');
+        meterHead.appendChild(el('span', 'pop-label', 'Stability Index'));
+        meterHead.appendChild(el('span', 'mono dim', `${Math.round(instVal * 100)}%`));
+        meterWrap.appendChild(meterHead);
+        const track = el('div', 'insp-instability-track');
+        const fill = el('div', `insp-instability-fill${compObj.inScc ? ' is-danger' : instVal >= 0.75 ? ' is-warn' : ''}`);
+        fill.style.width = `${Math.max(4, Math.min(100, Math.round(instVal * 100)))}%`;
+        track.appendChild(fill);
+        meterWrap.appendChild(track);
+        inspectorPanel.appendChild(meterWrap);
+      }
+
+      const renderNeighborChips = (heading, list, dirCls) => {
+        if (!Array.isArray(list) || list.length === 0) return;
+        const sec = el('div', 'insp-section');
+        sec.appendChild(el('div', 'pop-label', `${heading} (${list.length})`));
+        const wrap = el('div', 'insp-neighbor-chips');
+        for (const nbId of list.slice(0, 10)) {
+          const nbComp = model.compById.get(nbId);
+          const isCyclePair = Boolean(compObj.inScc && nbComp?.inScc && compObj.sccId === nbComp.sccId);
+          const chip = el('button', `insp-neighbor-chip mono ${dirCls}${isCyclePair ? ' is-cycle' : ''}`, nbId);
+          chip.type = 'button';
+          chip.addEventListener('click', () => {
+            const paneId = store.activePaneId;
+            store.selectSubject('component_node', nbId, paneId);
+            const ctrl = mountedPanes.get(paneId)?.controller;
+            if (ctrl?.focusComponent && store.selectedRecord) ctrl.focusComponent(store.selectedRecord);
+          });
+          wrap.appendChild(chip);
+        }
+        if (list.length > 10) wrap.appendChild(el('span', 'dim mono', `+${list.length - 10} more`));
+        sec.appendChild(wrap);
+        inspectorPanel.appendChild(sec);
+      };
+      renderNeighborChips('Called By', compObj.inNeighbors, 'is-in');
+      renderNeighborChips('Depends On', compObj.outNeighbors, 'is-out');
+
+      if (Array.isArray(compObj.files) && compObj.files.length > 0) {
+        const fSec = el('div', 'insp-section');
+        fSec.appendChild(el('div', 'pop-label', `Files (${compObj.files.length})`));
+        const fList = el('div', 'insp-file-list');
+        for (const fp of compObj.files.slice(0, 8)) {
+          const fBtn = el('button', 'insp-file-btn mono', fp);
+          fBtn.type = 'button';
+          fBtn.addEventListener('click', () => {
+            store.setPaneRepresentation(store.activePaneId, 'source');
+            requestAnimationFrame(() => {
+              mountedPanes.get(store.activePaneId)?.controller?.openFileLine?.(fp, 1);
+            });
+          });
+          fList.appendChild(fBtn);
+        }
+        if (compObj.files.length > 8) fList.appendChild(el('span', 'dim mono', `+${compObj.files.length - 8} more files`));
+        fSec.appendChild(fList);
+        inspectorPanel.appendChild(fSec);
+      }
+
+      const linkedTasks = compObj.linkedTasks || [];
+      const linkedSpecs = compObj.linkedSpecs || [];
+      if (linkedTasks.length > 0 || linkedSpecs.length > 0) {
+        const gSec = el('div', 'insp-section');
+        gSec.appendChild(el('div', 'pop-label', `Tasks & Specs (${linkedTasks.length + linkedSpecs.length})`));
+        const wrap = el('div', 'ref-chips');
+        for (const t of linkedTasks.slice(0, 6)) {
+          const label = typeof t === 'string' ? t : (t.title || t.id || 'Task');
+          wrap.appendChild(el('span', 'ref-chip is-static mono', label));
+        }
+        for (const sp of linkedSpecs.slice(0, 4)) {
+          const label = typeof sp === 'string' ? sp : (sp.path || sp.id || 'Spec');
+          wrap.appendChild(el('span', 'ref-chip is-static mono', label));
+        }
+        gSec.appendChild(wrap);
+        inspectorPanel.appendChild(gSec);
+      }
+    } else {
+      // Summary Facts (humanized for non-component records)
+      const factsSec = el('div', 'insp-section');
+      factsSec.appendChild(el('div', 'pop-label', 'Summary'));
+      const ul = el('ul', 'insp-facts');
+      for (const f of rec.summary_facts || []) {
+        const cleanFact = String(f)
+          .replace(/\bobserved_unproven\b/g, 'Observed')
+          .replace(/\bverified_current\b/g, 'Verified')
+          .replace(/\bproven_stale\b/g, 'Stale proof');
+        ul.appendChild(el('li', '', cleanFact));
+      }
+      factsSec.appendChild(ul);
+      inspectorPanel.appendChild(factsSec);
     }
-    factsSec.appendChild(ul);
-    inspectorPanel.appendChild(factsSec);
 
     if (kind === 'hypothetical_cut' && historical) {
       const routes = el('section', 'insp-section');
@@ -2618,8 +3052,13 @@ export function mountWorkspace({
       inspectorPanel.appendChild(comparison);
     }
 
-    // References (only navigable refs render as interactive buttons)
-    const visibleRefs = (rec.subject_refs || []).filter((ref) => !String(ref).startsWith('repo:') && !String(ref).startsWith('rev:'));
+    // References (only navigable refs render as interactive buttons; omit redundant self-component chip when KPI card is shown)
+    const visibleRefs = (rec.subject_refs || []).filter((ref) => {
+      const s = String(ref);
+      if (s.startsWith('repo:') || s.startsWith('rev:')) return false;
+      if (compObj && s === `component:${compObj.shortId}`) return false;
+      return true;
+    });
     if (visibleRefs.length > 0) {
       const refSec = el('div', 'insp-section');
       refSec.appendChild(el('div', 'pop-label', 'References'));
@@ -2774,6 +3213,12 @@ export function mountWorkspace({
       if (!val) return;
       await runAmnionPrompt(val);
     });
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowUp' && !input.value.trim() && store.amnionHistory.length > 0) {
+        ev.preventDefault();
+        input.value = store.amnionHistory[0]?.input || '';
+      }
+    });
     amnionHorizon.appendChild(form);
 
     // Context-sensitive suggestions
@@ -2883,6 +3328,34 @@ export function mountWorkspace({
         card.appendChild(trace);
       }
       amnionHorizon.appendChild(card);
+
+      if (store.amnionHistory.length > 1) {
+        const histSec = el('div', 'amnion-history');
+        const hHead = el('div', 'amnion-history-head');
+        hHead.appendChild(el('span', 'pop-label', `Recent (${store.amnionHistory.length})`));
+        const clrBtn = el('button', 'ghost-btn', 'Clear');
+        clrBtn.type = 'button';
+        clrBtn.addEventListener('click', () => {
+          store.amnionHistory = [];
+          uiState.lastAmnionReply = null;
+          renderAmnionHorizon('');
+        });
+        hHead.appendChild(clrBtn);
+        histSec.appendChild(hHead);
+        const hList = el('div', 'amnion-history-list');
+        for (const item of store.amnionHistory.slice(0, 4)) {
+          const isCur = item === latest;
+          const hBtn = el('button', `amnion-history-chip${isCur ? ' active' : ''}`, item.input || item.reply?.title || 'Query');
+          hBtn.type = 'button';
+          hBtn.addEventListener('click', () => {
+            uiState.lastAmnionReply = item;
+            renderAmnionHorizon(item.input || '');
+          });
+          hList.appendChild(hBtn);
+        }
+        histSec.appendChild(hList);
+        amnionHorizon.appendChild(histSec);
+      }
     }
 
     requestAnimationFrame(() => input.focus());
@@ -3156,6 +3629,57 @@ export function mountWorkspace({
   if (btnShortcuts) btnShortcuts.addEventListener('click', () => openShortcuts(!uiState.shortcutsOpen));
   btnAmnion.addEventListener('click', () => openAmnion(!uiState.amnionOpen));
 
+  if (viewGuideDock && btnViewGuide && popoverViewGuide) {
+    const scheduleCloseGuide = () => {
+      if (uiState.viewGuidePinned) return;
+      if (viewGuideHoverTimer) clearTimeout(viewGuideHoverTimer);
+      viewGuideHoverTimer = setTimeout(() => {
+        openViewGuide(false);
+      }, 220);
+    };
+    const cancelCloseGuide = () => {
+      if (viewGuideHoverTimer) { clearTimeout(viewGuideHoverTimer); viewGuideHoverTimer = null; }
+    };
+    listen(btnViewGuide, 'pointerenter', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      cancelCloseGuide();
+      if (!uiState.viewGuideOpen) openViewGuide(true, { pinned: false });
+    });
+    listen(btnViewGuide, 'pointerleave', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      scheduleCloseGuide();
+    });
+    listen(popoverViewGuide, 'pointerenter', () => cancelCloseGuide());
+    listen(popoverViewGuide, 'pointerleave', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      scheduleCloseGuide();
+    });
+    listen(btnViewGuide, 'click', (ev) => {
+      ev?.stopPropagation?.();
+      if (uiState.viewGuideOpen && uiState.viewGuidePinned) {
+        openViewGuide(false);
+      } else {
+        openViewGuide(true, { pinned: true });
+      }
+    });
+  }
+
+  // Click-outside dismissal on the canvas/stage for open floating popovers
+  listen(stageGrid, 'pointerdown', () => {
+    if (
+      uiState.estateOpen ||
+      uiState.sliceOpen ||
+      uiState.isolateOpen ||
+      uiState.investigationsOpen ||
+      uiState.hostMenuOpen ||
+      uiState.treeOpen ||
+      uiState.viewGuideOpen
+    ) {
+      closeAllPopovers(null);
+      syncOverlayVisibility();
+    }
+  });
+
   btnTheme.addEventListener('click', () => store.toggleTheme());
   btnCompare.addEventListener('click', () => store.splitCompare());
   btnAddPane.addEventListener('click', () => addThirdPane());
@@ -3172,7 +3696,7 @@ export function mountWorkspace({
   });
 
   function hasOpenHostModal() {
-    const dialogs = doc.querySelectorAll?.('[role="dialog"]:not([hidden])');
+    const dialogs = doc.querySelectorAll?.('[role="dialog"]:not([hidden]), [popover]:popover-open');
     if (!dialogs) return false;
     for (const d of dialogs) {
       if (appRoot.contains(d)) continue;
@@ -3210,7 +3734,8 @@ export function mountWorkspace({
         uiState.sliceOpen ||
         uiState.isolateOpen ||
         uiState.investigationsOpen ||
-        uiState.hostMenuOpen
+        uiState.hostMenuOpen ||
+        uiState.viewGuideOpen
       ) {
         closeAllPopovers(null);
         syncOverlayVisibility();
@@ -3248,6 +3773,12 @@ export function mountWorkspace({
       return;
     }
 
+    if (e.key === 'i' || e.key === 'I') {
+      e.preventDefault();
+      openViewGuide(!uiState.viewGuideOpen, { pinned: !uiState.viewGuideOpen });
+      return;
+    }
+
     if (e.key === 'r' || e.key === 'R') {
       e.preventDefault();
       mountedPanes.get(store.activePaneId)?.controller?.resetCamera?.();
@@ -3275,8 +3806,13 @@ export function mountWorkspace({
 
     if (e.key === 'c' || e.key === 'C') {
       if (store.scaleMode !== 'galaxy') {
-        if (store.panes.length >= 2) store.reintegrate();
-        else store.splitCompare();
+        if (store.panes.length >= 2) {
+          const extra = store.panes[store.panes.length - 1];
+          if (extra && extra.paneId !== 'pane_1') store.closePane(extra.paneId);
+          else store.reintegrate();
+        } else {
+          store.splitCompare();
+        }
       }
       return;
     }
@@ -3317,6 +3853,11 @@ export function mountWorkspace({
       return;
     }
 
+    if (meta.type === 'view_update') {
+      renderViewGuide();
+      return;
+    }
+
     if (meta.type === 'repo_loaded') {
       uiState.loadError = '';
       renderLoadErrorOverlay();
@@ -3334,6 +3875,7 @@ export function mountWorkspace({
       }
     }
     renderInspector();
+    renderViewGuide();
 
     if (uiState.estateOpen) renderEstatePopover();
     if (uiState.sliceOpen) renderSlicePopover();
@@ -3368,6 +3910,7 @@ export function mountWorkspace({
     },
     setTheme: (nextTheme) => store.setTheme(nextTheme),
     updateConstellation: (payload) => store.updateConstellation(payload),
+    triggerViewUpdateBeacon: (viewKey, summary, opts) => store.triggerViewUpdateBeacon(viewKey, summary, opts),
     enterGalaxyView: () => store.setScaleMode('galaxy'),
     getAudit: () => store.registry.runConformanceAudit(),
     getPaneMetrics: () => {

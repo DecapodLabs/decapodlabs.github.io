@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261215-darkmatter-ux-pass5";
+  var ASSET_RELEASE = "20261215-darkmatter-ux-pass6";
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([
@@ -1586,9 +1586,10 @@
     return encodeBase64Url(new Uint8Array(digest));
   }
 
-  function bindPromptCopy(button, prompt, status) {
+  function bindPromptCopy(button, prompt, status, copiedMessage) {
     if (!button || !prompt || !status) return;
     var reset;
+    var successText = (typeof copiedMessage === "string" && copiedMessage) ? copiedMessage : "Prompt copied.";
 
     button.onclick = async function () {
       root.clearTimeout(reset);
@@ -1614,7 +1615,7 @@
       }
 
       button.classList.add("is-copied");
-      status.textContent = "Prompt copied.";
+      status.textContent = successText;
       reset = root.setTimeout(function () {
         button.classList.remove("is-copied");
         status.textContent = "";

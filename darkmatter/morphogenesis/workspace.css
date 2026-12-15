@@ -11,9 +11,21 @@
   --bg: #070b13;
   --bg-radial: radial-gradient(ellipse 80% 60% at 50% 0%, #10192b 0%, #070b13 68%);
   --surface: rgba(12, 18, 31, 0.78);
+  --surface-2: rgba(24, 36, 58, 0.78);
   --surface-solid: #0d1423;
   --surface-elevated: rgba(16, 24, 41, 0.90);
   --surface-hover: rgba(28, 42, 68, 0.72);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --emerald: #4ade80;
+  --amber: #eab054;
+  --crimson: #f45b69;
+  --tok-kw: #c084fc;
+  --tok-str: #7dd3fc;
+  --tok-com: #64748b;
+  --tok-typ: #45d3c5;
+  --tok-fn: #60a5fa;
+  --tok-num: #fbbf24;
   --border: rgba(148, 179, 224, 0.14);
   --border-strong: rgba(148, 179, 224, 0.26);
   --hairline: rgba(148, 179, 224, 0.12);
@@ -46,9 +58,21 @@
   --bg: #f5f2ea;
   --bg-radial: radial-gradient(ellipse 80% 60% at 50% 0%, #fcfaf5 0%, #f1ede3 72%);
   --surface: rgba(251, 249, 244, 0.86);
+  --surface-2: rgba(232, 227, 215, 0.78);
   --surface-solid: #faf8f3;
   --surface-elevated: rgba(253, 252, 249, 0.96);
   --surface-hover: rgba(232, 227, 215, 0.82);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --emerald: #15803d;
+  --amber: #b4690e;
+  --crimson: #c92a3e;
+  --tok-kw: #7c3aed;
+  --tok-str: #0369a1;
+  --tok-com: #7c889d;
+  --tok-typ: #0e7c7b;
+  --tok-fn: #1d4ed8;
+  --tok-num: #b45309;
   --border: rgba(20, 27, 41, 0.12);
   --border-strong: rgba(20, 27, 41, 0.24);
   --hairline: rgba(20, 27, 41, 0.11);
@@ -550,7 +574,7 @@
 
 .crumb-primary {
   color: var(--text);
-  max-width: 185px;
+  max-width: clamp(185px, 28vw, 360px);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -649,7 +673,7 @@
 
 .context-banner-wrap {
   position: absolute;
-  bottom: 72px;
+  bottom: 118px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 28;
@@ -2701,7 +2725,7 @@
 }
 
 .workspace-app .host-menu-item:hover:not(:disabled) {
-  background: var(--surface-2, rgba(255, 255, 255, 0.06));
+  background: var(--surface-hover);
   border-color: var(--border-strong);
 }
 
@@ -3091,4 +3115,663 @@
 
 .workspace-app .insp-details[open] .insp-details-summary::after {
   content: '-';
+}
+
+/* ============================================================================
+ * Pass 6: Bottom-Right View Guide (i), Legend & Live Update Beacon
+ * ========================================================================== */
+
+.workspace-app .view-guide-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+  transition: right 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.workspace-app .view-guide-dock.inspector-shifted {
+  right: 404px;
+}
+
+.workspace-app .view-guide-btn {
+  position: relative;
+  pointer-events: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-muted);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow: var(--shadow-glass), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.workspace-app[data-theme="light"] .view-guide-btn {
+  box-shadow: var(--shadow-glass), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.workspace-app .view-guide-btn:hover,
+.workspace-app .view-guide-btn.is-open {
+  color: var(--text);
+  border-color: var(--accent-border);
+  background: var(--surface-elevated);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), 0 0 16px var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.workspace-app .view-guide-btn.is-beaconing {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.workspace-app .view-guide-beacon-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes dmGuideBeacon {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.68;
+  }
+  72% {
+    transform: scale(1.56);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.56);
+    opacity: 0;
+  }
+}
+
+.workspace-app .view-guide-btn.is-beaconing .view-guide-beacon-ring {
+  animation: dmGuideBeacon 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.workspace-app .view-guide-btn:is(:hover, .is-open) .view-guide-beacon-ring {
+  animation: none;
+  opacity: 0;
+}
+
+.workspace-app .view-guide-beacon-dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  border: 1.5px solid var(--surface-solid);
+  box-shadow: 0 0 8px var(--ok);
+}
+
+.workspace-app .view-guide-popover {
+  pointer-events: auto;
+  width: min(344px, calc(100vw - 32px));
+  max-height: min(68vh, 520px);
+  overflow-y: auto;
+  padding: 14px 15px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: var(--shadow-modal), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: dmViewGuidePop 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dmViewGuidePop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.workspace-app .vg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.workspace-app .vg-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.workspace-app .vg-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.workspace-app .vg-stat {
+  font-size: 10.5px;
+  color: var(--accent);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+}
+
+.workspace-app .vg-summary {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.workspace-app .vg-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 2px;
+}
+
+.workspace-app .vg-spectrum-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workspace-app .vg-spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: var(--text-faint);
+}
+
+.workspace-app .vg-spectrum-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b4d8f 0%, #38bdf8 38%, #eab054 72%, #f45b69 100%);
+  border: 1px solid var(--border);
+}
+
+.workspace-app .vg-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.workspace-app .vg-legend-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.workspace-app .vg-swatch {
+  width: 9px;
+  height: 9px;
+  margin-top: 3px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.workspace-app .vg-swatch.is-cyan { background: var(--sky); box-shadow: 0 0 8px rgba(56, 189, 248, 0.55); }
+.workspace-app .vg-swatch.is-teal { background: var(--accent); box-shadow: 0 0 8px var(--accent-soft); }
+.workspace-app .vg-swatch.is-emerald { background: var(--ok); box-shadow: 0 0 8px var(--ok-soft); }
+.workspace-app .vg-swatch.is-amber { background: var(--warn); box-shadow: 0 0 8px var(--warn-soft); }
+.workspace-app .vg-swatch.is-crimson { background: var(--danger); box-shadow: 0 0 8px var(--danger-soft); }
+.workspace-app .vg-swatch.is-slate { background: var(--text-faint); }
+.workspace-app .vg-swatch.is-pulse {
+  background: transparent;
+  border: 2px solid var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+
+.workspace-app .vg-legend-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.workspace-app .vg-legend-name {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.workspace-app .vg-legend-detail {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.workspace-app .vg-updates {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.workspace-app .vg-update-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.workspace-app .vg-update-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.workspace-app .vg-update-dot.is-live { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.workspace-app .vg-update-dot.is-attention { background: var(--danger); }
+
+.workspace-app .vg-update-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-app .vg-update-time {
+  font-size: 10px;
+  color: var(--text-faint);
+  flex-shrink: 0;
+}
+
+.workspace-app .vg-hint {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  padding-top: 7px;
+  border-top: 1px solid var(--hairline);
+  line-height: 1.4;
+}
+
+/* ============================================================================
+ * Pass 6: Rich Inspector KPI Grid, Clickable Neighbors & Files
+ * ========================================================================== */
+
+.workspace-app .insp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.workspace-app .insp-kpi-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.workspace-app .insp-kpi-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.workspace-app .insp-kpi-val {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.workspace-app .insp-kpi-val.is-danger {
+  color: var(--danger);
+}
+
+.workspace-app .insp-kpi-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.workspace-app .insp-instability-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.workspace-app .insp-instability-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.workspace-app .insp-instability-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.workspace-app .insp-instability-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--sky));
+}
+
+.workspace-app .insp-instability-fill.is-warn {
+  background: var(--warn);
+}
+
+.workspace-app .insp-instability-fill.is-danger {
+  background: var(--danger);
+}
+
+.workspace-app .insp-neighbor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.workspace-app .insp-neighbor-chip {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 130ms ease, background-color 130ms ease, color 130ms ease;
+}
+
+.workspace-app .insp-neighbor-chip.is-in {
+  border-left: 2px solid var(--sky);
+}
+
+.workspace-app .insp-neighbor-chip.is-out {
+  border-left: 2px solid var(--warn);
+}
+
+.workspace-app .insp-neighbor-chip.is-cycle {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.workspace-app .insp-neighbor-chip:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.workspace-app .insp-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workspace-app .insp-file-btn {
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+
+.workspace-app .insp-file-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* ============================================================================
+ * Pass 6: IDE-Grade Source Syntax Tokens, Filter, Copy & Amnion History
+ * ========================================================================== */
+
+.workspace-app .tok-kw { color: var(--tok-kw); font-weight: 500; }
+.workspace-app .tok-str { color: var(--tok-str); }
+.workspace-app .tok-com { color: var(--tok-com); font-style: italic; }
+.workspace-app .tok-typ { color: var(--tok-typ); }
+.workspace-app .tok-fn { color: var(--tok-fn); }
+.workspace-app .tok-num { color: var(--tok-num); }
+
+.workspace-app .code-gutter {
+  cursor: pointer;
+  user-select: none;
+}
+
+.workspace-app .code-gutter:hover {
+  color: var(--accent);
+}
+
+.workspace-app .source-filter-wrap {
+  padding: 0 0 8px;
+}
+
+.workspace-app .source-filter-input {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-solid);
+  color: var(--text);
+  font-size: 12px;
+  outline: none;
+}
+
+.workspace-app .source-filter-input:focus {
+  border-color: var(--accent-border);
+}
+
+.workspace-app .source-reader-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.workspace-app .source-copy-btn,
+.workspace-app .source-more-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-solid);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+
+.workspace-app .source-copy-btn:hover,
+.workspace-app .source-more-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.workspace-app .source-copy-btn.is-copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.workspace-app .source-more-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.workspace-app .amnion-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.workspace-app .amnion-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.workspace-app .amnion-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.workspace-app .amnion-history-chip {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.workspace-app .amnion-history-chip.active,
+.workspace-app .amnion-history-chip:hover {
+  border-color: var(--accent-border);
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+/* Outline selected row highlight, Dropdown chevrons & Light-Mode polish */
+.workspace-app .tree-node-btn[aria-selected="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.workspace-app .pane-micro-select {
+  padding-right: 22px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 11px) 52%, calc(100% - 7px) 52%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.workspace-app[data-theme="light"] .loading-veil {
+  background: rgba(245, 242, 234, 0.56);
+}
+
+.workspace-app[data-theme="light"] .amnion-trigger {
+  background: linear-gradient(135deg, rgba(14, 124, 123, 0.14), rgba(109, 40, 217, 0.08));
+}
+
+.workspace-app[data-theme="light"] .mesh-lens-btn.is-active {
+  box-shadow: 0 2px 10px rgba(14, 124, 123, 0.14);
+}
+
+.workspace-app .mesh-lens-bar {
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.workspace-app .mesh-lens-bar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .workspace-app .stage-grid.inspector-open ~ .pill-bottom-center,
+  .workspace-app .stage-grid.inspector-open ~ .mesh-lens-bar {
+    left: 50%;
+  }
+
+  .workspace-app .view-guide-dock.inspector-shifted {
+    right: 16px;
+  }
+}
+
+@media (max-width: 680px) {
+  .workspace-app .popover-slice,
+  .workspace-app .popover-right,
+  .workspace-app .popover-left,
+  .workspace-app .glass-drawer,
+  .workspace-app .glass-inspector {
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .workspace-app .stage-grid.panes-2,
+  .workspace-app .stage-grid.panes-3 {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .workspace-app .pill-bottom-center {
+    bottom: 10px;
+    padding: 3px 6px;
+    gap: 4px;
+  }
+
+  .workspace-app .repr-btn {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+
+  .workspace-app .view-guide-dock {
+    right: 10px;
+    bottom: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-app .view-guide-btn.is-beaconing .view-guide-beacon-ring,
+  .workspace-app .view-guide-popover {
+    animation: none;
+  }
 }

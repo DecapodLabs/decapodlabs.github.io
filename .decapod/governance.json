@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c612fb9b1a4144227b5057b7182599628aee2f32",
+    "accepted_commit": "3c72e50f42bac7fb9b12e3173fd41106c3136125",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -90,29 +90,31 @@
     }
   },
   "change": {
-    "id": "change_01M9WJW0220250F0VJQHYPC368",
-    "base_commit": "c612fb9b1a4144227b5057b7182599628aee2f32",
+    "id": "change_01M9WRW0JAYM22491D3Z80D2PN",
+    "base_commit": "3c72e50f42bac7fb9b12e3173fd41106c3136125",
     "target_base": "origin/main"
   },
   "claims": {
-    "pass5-pages-bundle-publication": {
-      "statement": "Published 64-file 20261215-darkmatter-ux-pass5 static bundle matches propodus 791d2965c35910a09072898d1b3ddd4ddfc26d98 and darkmatter 1232b116 digests verbatim while preserving historical revision paths, SEO, and privacy invariants",
-      "falsifier": "verify-cloud-web-publication.mjs, scripts/check-site.ts, publication_provenance_test.ts, or trust/seo/privacy tests fail or detect digest/provenance skew",
+    "pass6-site-publication": {
+      "statement": "Publishes the clean 64-file Pass 6 Darkmatter cloud bundle (20261215-darkmatter-ux-pass6, propodus c8c95b5b, darkmatter d6bf7433) to decapodlabs.ai with verified SHA-256 digests, preserved historical morphogenesis revisions, and untouched marketing pages.",
+      "falsifier": "Any mismatch in verify-cloud-web-publication.mjs --dir, scripts/check-site.ts, publication provenance/privacy tests, or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "verify-cloud-web-publication.mjs (64/64); scripts/check-site.ts; deno test trust/seo/privacy (8/8); publication_provenance_test.ts (1/1)"
+        "decapod validate --format json",
+        "deno run --allow-read scripts/check-site.ts (pass)",
+        "verify-cloud-web-publication.mjs --dir (64/64 pass)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "pass5-pages-commit-1",
-      "summary": "Publish Pass 5 Darkmatter 20261215-darkmatter-ux-pass5 bundle (propodus 791d2965c, darkmatter 1232b116)",
-      "input_digest": "sha256:eb1fc4698bb8d94d51aa6f150e97f7fa8b747b636f64a924b03075e37a104d7c"
+      "id": "pass6-site-publish-ready",
+      "summary": "Published 64-file Pass 6 Darkmatter cloud bundle (20261215-darkmatter-ux-pass6) ready for validation",
+      "input_digest": "sha256:88d800c5492648525598c88cd28d37b1840fe42db3700829604272a95a8ecae2"
     }
   ],
   "intents": {
-    "intent:change_01M9WJW0220250F0VJQHYPC368": {
+    "intent:change_01M9WRW0JAYM22491D3Z80D2PN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -122,14 +124,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9WJW0220250F0VJQHYPC368",
+      "id": "intent:change_01M9WRW0JAYM22491D3Z80D2PN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Pass 5 Darkmatter cinema-grade spatial engine & specular glass portal (20261215-darkmatter-ux-pass5, propodus 791d2965c)",
-      "refined_intent": "Publish Pass 5 Darkmatter cinema-grade spatial engine & specular glass portal (20261215-darkmatter-ux-pass5, propodus 791d2965c)",
+      "raw_intent": "Publish Pass 6 Darkmatter cloud bundle (20261215-darkmatter-ux-pass6, propodus c8c95b5b, darkmatter d6bf7433) to decapodlabs.ai",
+      "refined_intent": "Publish Pass 6 Darkmatter cloud bundle (20261215-darkmatter-ux-pass6, propodus c8c95b5b, darkmatter d6bf7433) to decapodlabs.ai",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -142,7 +144,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish Pass 5 Darkmatter cinema-grade spatial engine & specular glass portal (20261215-darkmatter-ux-pass5, propodus 791d2965c)",
+      "intent": "Publish Pass 6 Darkmatter cloud bundle (20261215-darkmatter-ux-pass6, propodus c8c95b5b, darkmatter d6bf7433) to decapodlabs.ai",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -152,66 +154,62 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Pass 5 20261215-darkmatter-ux-pass5 64-file bundle from propodus 791d2965c and darkmatter 1232b116",
-          "reviewed_code_fingerprint": "31b75ddba83d18fa0312fa42a8bf749b58dd76b77ce5cc01266f74bfdbfc8f5b",
-          "reviewed_diff_fingerprint": "f59753b5e704147996a5233e5240fba3e39d3552627b47734862069c5be98d7a",
-          "spec_material_hash": "17e31063cb1d37ac1218ce12b13986c7e62dc4c64a766af6f23898b516ffa573"
+          "reason": "Documented Pass 6 20261215-darkmatter-ux-pass6 cloud bundle publication (propodus c8c95b5b, darkmatter d6bf7433) and preserved historical morphogenesis revisions",
+          "reviewed_code_fingerprint": "5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072",
+          "reviewed_diff_fingerprint": "5a1021d4ab89cb62a3a473eeb8ac36b24cccc9b84271167ea983350cc72e43b6",
+          "spec_material_hash": "85d85d6f5fc110de1eca291955f4f5ef57019dc1dbbc59ebfdc661aa30993297"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented 20261215-darkmatter-ux-pass5 manifest, Darkmatter 1232b116 shared bundle, and specular glass portal contracts",
-          "reviewed_code_fingerprint": "31b75ddba83d18fa0312fa42a8bf749b58dd76b77ce5cc01266f74bfdbfc8f5b",
-          "reviewed_diff_fingerprint": "f59753b5e704147996a5233e5240fba3e39d3552627b47734862069c5be98d7a",
-          "spec_material_hash": "9f019c4784479c089ce64b44250e6a4f31a719eabfce5d7457ff41e6577167bd"
+          "reason": "Documented 20261215-darkmatter-ux-pass6 portal routes, d6bf7433 manifest pin, and 64-file cloud-app-manifest.json contract",
+          "reviewed_code_fingerprint": "5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072",
+          "reviewed_diff_fingerprint": "5a1021d4ab89cb62a3a473eeb8ac36b24cccc9b84271167ea983350cc72e43b6",
+          "spec_material_hash": "494d4cad9b70b8bfc9d2245978c1d765d5b1a7230bd6ac7574697a3a5ed7b3b4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Standard GitHub Pages static publication workflow unchanged",
-          "reviewed_code_fingerprint": "31b75ddba83d18fa0312fa42a8bf749b58dd76b77ce5cc01266f74bfdbfc8f5b",
-          "reviewed_diff_fingerprint": "f59753b5e704147996a5233e5240fba3e39d3552627b47734862069c5be98d7a",
+          "reason": "Standard GitHub Pages static deployment workflow unchanged",
+          "reviewed_code_fingerprint": "5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072",
+          "reviewed_diff_fingerprint": "5a1021d4ab89cb62a3a473eeb8ac36b24cccc9b84271167ea983350cc72e43b6",
           "spec_material_hash": "2508e10f3934ea097639a2e756669c4e173b31128f9559bac92a887673ae7b9f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No CSP, privacy, or security boundary changes; trust_privacy_contract_test and website_delivered_privacy_test pass unchanged",
-          "reviewed_code_fingerprint": "31b75ddba83d18fa0312fa42a8bf749b58dd76b77ce5cc01266f74bfdbfc8f5b",
-          "reviewed_diff_fingerprint": "f59753b5e704147996a5233e5240fba3e39d3552627b47734862069c5be98d7a",
+          "reason": "Compiled bundle passes fail-closed #434 confidentiality, zero-inline-script CSP, zero-localStorage, and SHA-256 digest verification",
+          "reviewed_code_fingerprint": "5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072",
+          "reviewed_diff_fingerprint": "5a1021d4ab89cb62a3a473eeb8ac36b24cccc9b84271167ea983350cc72e43b6",
           "spec_material_hash": "f9b5e0082f35a7e44d3b150630e363fb19ba3b398d1390e6e92839828d69fcc3"
         }
       ],
       "state": "DONE",
       "stop_conditions": [],
-      "title": "Publish Pass 5 Darkmatter cinema-grade spatial engine & specular glass portal (20261215-darkmatter-ux-pass5, propodus 791d2965c)",
+      "title": "Publish Pass 6 Darkmatter cloud bundle (20261215-darkmatter-ux-pass6, propodus c8c95b5b, darkmatter d6bf7433) to decapodlabs.ai",
       "todo_ids": [
-        "cicd_01m9wjv73jn2d8kj"
+        "code_01m9wrv7e5crm53s"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797329457Z"
+      "updated_at": "1797335752Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3e4148bdb2936791ce2c60662a77e3eaddfb3661d182e246b88ad272fd931a27",
+      "artifact_hash": "sha256:d24c1df2f39df4dfcc1cc13f2c5d623afc6f810175e0ad1bd2f098382049ad0b",
       "checks": [
         {
-          "name": "publication_provenance_test.ts (1/1)",
+          "name": "check_site_ts",
           "status": "passed"
         },
         {
-          "name": "scripts/check-site.ts",
+          "name": "publication_provenance_and_privacy_tests",
           "status": "passed"
         },
         {
-          "name": "trust/seo/privacy deno tests (8/8)",
-          "status": "passed"
-        },
-        {
-          "name": "verify-cloud-web-publication --dir (64/64)",
+          "name": "verify_cloud_web_64_files",
           "status": "passed"
         }
       ],
@@ -220,20 +218,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9WJW0220250F0VJQHYPC368",
+            "intent_id": "intent:change_01M9WRW0JAYM22491D3Z80D2PN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9WJW0220250F0VJQHYPC368",
+            "intent_id": "intent:change_01M9WRW0JAYM22491D3Z80D2PN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9WJW05FAZ1HQCG54FJKY5MW",
+            "detail": "trajectory:branch_01M9WRW0MZV082PN4TDQFZTNA2",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9WJW0220250F0VJQHYPC368",
+            "intent_id": "intent:change_01M9WRW0JAYM22491D3Z80D2PN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -242,33 +240,28 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9WJW05FAZ1HQCG54FJKY5MW": {
+          "branch_01M9WRW0MZV082PN4TDQFZTNA2": {
             "evidence_only": true,
-            "id": "branch_01M9WJW05FAZ1HQCG54FJKY5MW",
-            "intent_id": "intent:change_01M9WJW0220250F0VJQHYPC368",
+            "id": "branch_01M9WRW0MZV082PN4TDQFZTNA2",
+            "intent_id": "intent:change_01M9WRW0JAYM22491D3Z80D2PN",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
                   "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
                   "darkmatter/index.html",
-                  "admin/admin.css",
+                  "tests/publication_provenance_test.ts",
                   "cloud-app-manifest.json",
                   "darkmatter/index.html",
-                  "admin/admin.css",
-                  "darkmatter/morphogenesis/workspace_mesh3d.js",
-                  "darkmatter/morphogenesis/workspace_shell.js",
-                  "darkmatter/morphogenesis/workspace_substrate.js",
                   "tests/publication_provenance_test.ts",
-                  "64/64 clean cloud bundle files published from propodus 791d2965c35910a09072898d1b3ddd4ddfc26d98 under 20261215-darkmatter-ux-pass5 with darkmatter shared commit 1232b116ef8775da7e54714dba4c776fb4dc66c3; historical morphogenesis revision directories preserved and marketing pages untouched"
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
                 "proof_refs": [
-                  "verify-cloud-web-publication --dir (64/64)",
-                  "scripts/check-site.ts",
-                  "trust/seo/privacy deno tests (8/8)",
-                  "publication_provenance_test.ts (1/1)"
+                  "verify_cloud_web_64_files",
+                  "check_site_ts",
+                  "publication_provenance_and_privacy_tests"
                 ],
                 "scope": [
                   "root"
@@ -282,23 +275,18 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "64/64 clean cloud bundle files published from propodus 791d2965c35910a09072898d1b3ddd4ddfc26d98 under 20261215-darkmatter-ux-pass5 with darkmatter shared commit 1232b116ef8775da7e54714dba4c776fb4dc66c3; historical morphogenesis revision directories preserved and marketing pages untouched"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "admin/admin.css",
         "cloud-app-manifest.json",
         "darkmatter/index.html",
         "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01M9WJW0220250F0VJQHYPC368",
+      "intent_id": "intent:change_01M9WRW0JAYM22491D3Z80D2PN",
       "modified_files": [
-        "admin/admin.css",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
         "cloud-app-manifest.json",
         "darkmatter/index.html",
-        "darkmatter/morphogenesis/workspace_mesh3d.js",
-        "darkmatter/morphogenesis/workspace_shell.js",
-        "darkmatter/morphogenesis/workspace_substrate.js",
         "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
@@ -307,10 +295,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9WJW05FAZ1HQCG54FJKY5MW",
+      "run_id": "branch_01M9WRW0MZV082PN4TDQFZTNA2",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9wjv73jn2d8kj",
+      "task_id": "code_01m9wrv7e5crm53s",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -102,9 +102,18 @@ function componentIdForGitHubPath(filePath, knownCompIds) {
     .replace(/\\/g, '/')
     .replace(/^\.\//, '')
     .replace(/^\/+/, '');
-  if (!clean || clean === '.') return 'repo/root';
+  const resolveRootComponent = () => {
+    if (knownCompIds && knownCompIds.size > 0) {
+      if (knownCompIds.has('repo/root')) return 'repo/root';
+      if (knownCompIds.has('root')) return 'root';
+      if (knownCompIds.has('.')) return '.';
+      if (knownCompIds.size === 1) return Array.from(knownCompIds)[0];
+    }
+    return 'repo/root';
+  };
+  if (!clean || clean === '.') return resolveRootComponent();
   const parts = clean.split('/').filter(Boolean);
-  if (parts.length <= 1) return 'repo/root';
+  if (parts.length <= 1) return resolveRootComponent();
   const top = parts[0];
   const second = parts[1];
   let derived = '';
@@ -369,12 +378,15 @@ export function computeDataFingerprint({ repoId, organizationId, snapshot, manif
   const verifiedDone = Number(sum.tasks_verified_done || 0);
   const doneCount = Number(sum.tasks_done || 0);
   const activeAgents = Number(sum.active_agents || 0);
+  const unavailableKey = snapshot && Array.isArray(snapshot.unavailable_surfaces)
+    ? [...snapshot.unavailable_surfaces].map((s) => String(s || '')).filter(Boolean).sort().join(',')
+    : '';
   const commitSha = String((manifold && (manifold.commit_sha || manifold.selected_rev)) || '');
   const treeSha = String((manifold && manifold.tree_sha) || '');
   const revCount = manifold && Array.isArray(manifold.revisions) ? manifold.revisions.length : 0;
   const compCount = manifold && Array.isArray(manifold.components) ? manifold.components.length : 0;
   const edgeCount = manifold && Array.isArray(manifold.edges) ? manifold.edges.length : 0;
-  return `${org}|${r}|${watermark}|${taskCount}:${eventCount}:${doneCount}:${verifiedDone}:${activeAgents}|${commitSha}|${treeSha}|${revCount}:${compCount}:${edgeCount}`;
+  return `${org}|${r}|${watermark}|${taskCount}:${eventCount}:${doneCount}:${verifiedDone}:${activeAgents}|${unavailableKey}|${commitSha}|${treeSha}|${revCount}:${compCount}:${edgeCount}`;
 }
 
 export function createCloudSourceFreeAdapter(options = {}) {
@@ -512,10 +524,19 @@ export function createCloudSourceFreeAdapter(options = {}) {
 
   async function resolveOrgId(repoId, reqOpts) {
     const ctx = getAuthContext() || {};
+    const target = String(repoId || '').trim();
+    const allRepos = [
+      ...(Array.isArray(ctx.allRepositories) ? ctx.allRepositories : []),
+      ...(Array.isArray(ctx.repositories) ? ctx.repositories : []),
+    ];
+    if (target) {
+      const found = allRepos.find((r) => r && (
+        r.id === target || r.project_id === target || r.repo_id === target || r.repo_key === target
+      ));
+      const foundOrg = found && (found.cloud_org_id || found.organization_id);
+      if (foundOrg) return String(foundOrg);
+    }
     if (ctx.organizationId) return String(ctx.organizationId);
-    const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
-    const found = repos.find((r) => r && (r.id === repoId || r.project_id === repoId));
-    if (found && found.organization_id) return String(found.organization_id);
     if (resolveOrganizationId) {
       const resolved = await resolveOrganizationId(repoId, reqOpts);
       if (resolved) return String(resolved);
@@ -599,8 +620,34 @@ export function createCloudSourceFreeAdapter(options = {}) {
             event_limit: 500,
           }, reqOpts);
           const snap = firstPage && typeof firstPage === 'object' ? { ...firstPage } : firstPage;
-          // Follow bounded server keyset cursors when supported (migration 108+), preserving
-          // strict backward compatibility with pre-108 servers that omit `pagination.*.next_cursor`.
+          const unavailableSurfaceSet = new Set();
+          const degradedReadMap = new Map();
+          const collectDegradedMetadata = (page) => {
+            if (!page || typeof page !== 'object') return;
+            if (Array.isArray(page.unavailable_surfaces)) {
+              for (const s of page.unavailable_surfaces) {
+                const clean = String(s || '').trim();
+                if (clean) unavailableSurfaceSet.add(clean);
+              }
+            }
+            if (Array.isArray(page.degraded_reads)) {
+              for (const entry of page.degraded_reads) {
+                if (!entry || typeof entry !== 'object') continue;
+                const surface = String(entry.surface || '').trim();
+                const relation = String(entry.relation || '').trim();
+                const reason = String(entry.reason || 'read_failed').trim();
+                const pgCode = entry.pg_code ? String(entry.pg_code).trim() : null;
+                if (surface) unavailableSurfaceSet.add(surface);
+                const key = `${surface}|${relation}|${reason}|${pgCode || ''}`;
+                if (!degradedReadMap.has(key)) {
+                  degradedReadMap.set(key, { surface, relation, reason, pg_code: pgCode });
+                }
+              }
+            }
+          };
+          collectDegradedMetadata(snap);
+          // Follow bounded server keyset cursors when supported (migration 108+ and shard parity),
+          // preserving strict backward compatibility with pre-108 servers that omit `pagination.*.next_cursor`.
           if (snap && snap.pagination && typeof snap.pagination === 'object') {
             const mergeUnique = (existing, incoming, keyFn) => {
               const out = Array.isArray(existing) ? [...existing] : [];
@@ -620,6 +667,10 @@ export function createCloudSourceFreeAdapter(options = {}) {
             let eventCursor = snap.pagination.events?.next_cursor || null;
             let knowledgeCursor = snap.pagination.knowledge?.next_cursor || null;
             let relationsCursor = snap.pagination.relations?.next_cursor || null;
+            let tasksHasMore = Boolean(snap.pagination.tasks?.has_more || snap.pagination.tasks?.truncated || taskCursor);
+            let eventsHasMore = Boolean(snap.pagination.events?.has_more || snap.pagination.events?.truncated || eventCursor);
+            let knowledgeHasMore = Boolean(snap.pagination.knowledge?.has_more || snap.pagination.knowledge?.truncated || knowledgeCursor);
+            let relationsHasMore = Boolean(snap.pagination.relations?.has_more || snap.pagination.relations?.truncated || relationsCursor);
             let allTasks = Array.isArray(snap.tasks) ? [...snap.tasks] : [];
             let allEvents = Array.isArray(snap.events) ? [...snap.events] : [];
             let allKnowledge = Array.isArray(snap.knowledge) ? [...snap.knowledge] : [];
@@ -644,21 +695,26 @@ export function createCloudSourceFreeAdapter(options = {}) {
               if (knowledgeCursor) pageBody.knowledge_cursor = knowledgeCursor;
               if (relationsCursor) pageBody.relations_cursor = relationsCursor;
               const nextPage = await edgePost('repo-snapshot', pageBody, reqOpts);
+              collectDegradedMetadata(nextPage);
               if (taskCursor) {
                 allTasks = mergeUnique(allTasks, nextPage?.tasks, (t) => String(t?.id || ''));
                 taskCursor = nextPage?.pagination?.tasks?.next_cursor || null;
+                tasksHasMore = Boolean(nextPage?.pagination?.tasks?.has_more || nextPage?.pagination?.tasks?.truncated || taskCursor);
               }
               if (eventCursor) {
                 allEvents = mergeUnique(allEvents, nextPage?.events, (e) => String(e?.event_id || e?.seq || ''));
                 eventCursor = nextPage?.pagination?.events?.next_cursor || null;
+                eventsHasMore = Boolean(nextPage?.pagination?.events?.has_more || nextPage?.pagination?.events?.truncated || eventCursor);
               }
               if (knowledgeCursor) {
                 allKnowledge = mergeUnique(allKnowledge, nextPage?.knowledge, (k) => String(k?.id || ''));
                 knowledgeCursor = nextPage?.pagination?.knowledge?.next_cursor || null;
+                knowledgeHasMore = Boolean(nextPage?.pagination?.knowledge?.has_more || nextPage?.pagination?.knowledge?.truncated || knowledgeCursor);
               }
               if (relationsCursor) {
                 allRelations = mergeUnique(allRelations, nextPage?.relations, (r) => `${r?.edge_type || ''}|${r?.source_id || ''}|${r?.target_id || ''}`);
                 relationsCursor = nextPage?.pagination?.relations?.next_cursor || null;
+                relationsHasMore = Boolean(nextPage?.pagination?.relations?.has_more || nextPage?.pagination?.relations?.truncated || relationsCursor);
               }
             }
             snap.tasks = allTasks;
@@ -669,19 +725,23 @@ export function createCloudSourceFreeAdapter(options = {}) {
             const totalTasks = Number(snap.summary?.tasks_total ?? allTasks.length);
             const totalKnowledge = Number(snap.summary?.knowledge_count ?? allKnowledge.length);
             const totalRelations = Number(snap.summary?.relations_count ?? allRelations.length);
+            const tasksTruncated = Boolean(taskCursor) || tasksHasMore || allTasks.length < totalTasks;
+            const eventsTruncated = Boolean(eventCursor) || eventsHasMore || allEvents.length < totalEvents;
+            const knowledgeTruncated = Boolean(knowledgeCursor) || knowledgeHasMore || allKnowledge.length < totalKnowledge;
+            const relationsTruncated = Boolean(relationsCursor) || relationsHasMore || allRelations.length < totalRelations;
             snap.pagination = {
               ...snap.pagination,
-              tasks: { total: totalTasks, loaded: allTasks.length, truncated: Boolean(taskCursor) || allTasks.length < totalTasks, next_cursor: taskCursor },
-              events: { total: totalEvents, loaded: allEvents.length, truncated: Boolean(eventCursor) || allEvents.length < totalEvents, next_cursor: eventCursor },
-              knowledge: { total: totalKnowledge, loaded: allKnowledge.length, truncated: Boolean(knowledgeCursor) || allKnowledge.length < totalKnowledge, next_cursor: knowledgeCursor },
-              relations: { total: totalRelations, loaded: allRelations.length, truncated: Boolean(relationsCursor) || allRelations.length < totalRelations, next_cursor: relationsCursor },
+              tasks: { total: totalTasks, loaded: allTasks.length, has_more: tasksTruncated, truncated: tasksTruncated, next_cursor: taskCursor },
+              events: { total: totalEvents, loaded: allEvents.length, has_more: eventsTruncated, truncated: eventsTruncated, next_cursor: eventCursor },
+              knowledge: { total: totalKnowledge, loaded: allKnowledge.length, has_more: knowledgeTruncated, truncated: knowledgeTruncated, next_cursor: knowledgeCursor },
+              relations: { total: totalRelations, loaded: allRelations.length, has_more: relationsTruncated, truncated: relationsTruncated, next_cursor: relationsCursor },
             };
             if (snap.window && typeof snap.window === 'object') {
               snap.window = {
                 ...snap.window,
                 observed_events: allEvents.length,
                 total_events: totalEvents,
-                bounded: allEvents.length < totalEvents,
+                bounded: eventsTruncated,
               };
             }
           } else if (snap && typeof snap === 'object') {
@@ -694,11 +754,31 @@ export function createCloudSourceFreeAdapter(options = {}) {
             const totalKnowledge = Number(snap.summary?.knowledge_count ?? knowledgeArr.length);
             const totalRelations = Number(snap.summary?.relations_count ?? relationsArr.length);
             snap.pagination = {
-              tasks: { total: totalTasks, loaded: tasksArr.length, truncated: tasksArr.length < totalTasks, next_cursor: null },
-              events: { total: totalEvents, loaded: eventsArr.length, truncated: eventsArr.length < totalEvents, next_cursor: null },
-              knowledge: { total: totalKnowledge, loaded: knowledgeArr.length, truncated: knowledgeArr.length < totalKnowledge, next_cursor: null },
-              relations: { total: totalRelations, loaded: relationsArr.length, truncated: relationsArr.length < totalRelations, next_cursor: null },
+              tasks: { total: totalTasks, loaded: tasksArr.length, has_more: tasksArr.length < totalTasks, truncated: tasksArr.length < totalTasks, next_cursor: null },
+              events: { total: totalEvents, loaded: eventsArr.length, has_more: eventsArr.length < totalEvents, truncated: eventsArr.length < totalEvents, next_cursor: null },
+              knowledge: { total: totalKnowledge, loaded: knowledgeArr.length, has_more: knowledgeArr.length < totalKnowledge, truncated: knowledgeArr.length < totalKnowledge, next_cursor: null },
+              relations: { total: totalRelations, loaded: relationsArr.length, has_more: relationsArr.length < totalRelations, truncated: relationsArr.length < totalRelations, next_cursor: null },
             };
+          }
+          if (snap && typeof snap === 'object') {
+            const unavailableSurfaces = Array.from(unavailableSurfaceSet).sort();
+            const degradedReads = Array.from(degradedReadMap.values());
+            if (unavailableSurfaces.length > 0 || degradedReads.length > 0) {
+              snap.unavailable_surfaces = unavailableSurfaces;
+              snap.degraded_reads = degradedReads;
+              snap.degraded = true;
+              if (snap.source && typeof snap.source === 'object') {
+                const notice = snap.source.notice
+                  ? String(snap.source.notice)
+                  : `Partial snapshot: unavailable surfaces (${unavailableSurfaces.join(', ')}).`;
+                snap.source = {
+                  ...snap.source,
+                  freshness: 'degraded',
+                  degraded_surfaces: unavailableSurfaces,
+                  notice,
+                };
+              }
+            }
           }
           if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
             telemetry.staleFencedCount += 1;
@@ -1524,9 +1604,15 @@ export function createCloudSourceFreeAdapter(options = {}) {
 
   function resolveGitHubSlug(repoId, mf) {
     const ctx = getAuthContext() || {};
-    const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
+    const repos = [
+      ...(Array.isArray(ctx.allRepositories) ? ctx.allRepositories : []),
+      ...(Array.isArray(ctx.repositories) ? ctx.repositories : []),
+    ];
     const target = String(repoId || '').trim();
-    const found = repos.find((r) => r && (r.id === target || r.project_id === target || r.name === target || r.github_slug === target));
+    const found = repos.find((r) => r && (
+      r.id === target || r.project_id === target || r.repo_id === target || r.repo_key === target ||
+      r.name === target || r.github_slug === target
+    ));
     const candidates = [
       found?.github_slug,
       found?.repository,
@@ -1539,7 +1625,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       const clean = String(raw || '').replace(/^github:/i, '').trim();
       if (GITHUB_SLUG_RX.test(clean)) return clean;
     }
-    const owner = String(ctx.organizationLabel || '').trim();
+    const owner = String(found?.organization_slug || found?.organization_name || ctx.organizationLabel || '').trim();
     const shortName = String(found?.name || '').trim();
     if (owner && shortName && !shortName.includes('/')) {
       const combinedSlug = `${owner}/${shortName}`;
@@ -1782,7 +1868,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
     if (!browserSourceEnabled) return sourceUnavailable('source');
     const cleanCompId = stripCompPrefixGlobal(compId);
     if (!cleanCompId) return sourceUnavailable('source');
-    const mf = await fetchManifold(repoId, { rev: rev && rev !== 'HEAD' ? rev : '', signal });
+    const requestedRev = rev && rev !== 'HEAD' ? String(rev).trim() : '';
+    let mf = await fetchManifold(repoId, { rev: requestedRev, signal });
+    if (!mf && requestedRev) {
+      mf = await fetchManifold(repoId, { rev: '', signal });
+    }
     if (!mf || !mf.commit_sha || !mf.tree_sha) {
       return { error: 'projection_unavailable', component_id: cleanCompId, source_free: true };
     }
@@ -1809,8 +1899,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
       return { ok: false, result: sourceUnavailable(capability) };
     }
     const requestedRev = rev && rev !== 'HEAD' ? String(rev).trim() : '';
-    const mf = await fetchManifold(repoId, { rev: requestedRev, signal });
-    const resolvedRev = (mf && mf.commit_sha) || (FULL_GIT_SHA.test(requestedRev) ? requestedRev : '');
+    let mf = await fetchManifold(repoId, { rev: requestedRev, signal });
+    if (!mf && requestedRev) {
+      mf = await fetchManifold(repoId, { rev: '', signal });
+    }
+    const resolvedRev = (FULL_GIT_SHA.test(requestedRev) ? requestedRev : '') || (mf && mf.commit_sha) || '';
     const slug = resolveGitHubSlug(repoId, mf);
     if (!slug || !resolvedRev) {
       return { ok: false, result: sourceUnavailable(capability) };
@@ -2116,7 +2209,8 @@ export function createCloudSourceFreeAdapter(options = {}) {
     if (!slug) return null;
     const cacheKey = `${String(repoId || '')}:${slug}`;
     const cached = githubCommitCache.get(cacheKey);
-    if (cached) return cached;
+    if (cached && cached.epoch === requestEpoch && nowMs() < cached.expiresAt) return cached.value;
+    if (cached) githubCommitCache.delete(cacheKey);
 
     const listRes = await fetchGitHubBounded(
       `https://api.github.com/repos/${slug}/commits?per_page=30`,
@@ -2308,7 +2402,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
       const oldestKey = githubCommitCache.keys().next().value;
       if (oldestKey !== undefined) githubCommitCache.delete(oldestKey);
     }
-    githubCommitCache.set(cacheKey, record);
+    githubCommitCache.set(cacheKey, {
+      epoch: requestEpoch,
+      expiresAt: nowMs() + 5 * 60 * 1000,
+      value: record,
+    });
     return record;
   }
 
@@ -3102,12 +3200,13 @@ export function createCloudSourceFreeAdapter(options = {}) {
         const repoId = String(r.id || r.repo_id || r.project_id || '');
         const orgId = String(r.cloud_org_id || r.organization_id || activeOrgId || '');
         const key = scopeKey(orgId, repoId);
-        const cachedMf = manifoldCache.get(key) || null;
+        const mfEntry = manifoldCache.get(`${orgId}:${repoId}:latest`) || null;
+        const cachedMf = (mfEntry && mfEntry.epoch === requestEpoch && mfEntry.value) ? mfEntry.value : null;
         const cachedSnap = snapshotCache.get(key) || null;
         const meta = structuralProjectionMeta.get(key) || null;
         const headSha = String(
           (cachedMf && (cachedMf.commit_sha || cachedMf.selected_rev))
-          || (meta && meta.head_sha)
+          || (meta && (meta.commit_sha || meta.head_sha))
           || r.head_sha
           || ''
         );
@@ -3450,7 +3549,7 @@ const RATELIMIT_PREVIEW = Object.freeze({
 
 function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuffix) {
   const { marker, repository, tag, commit, tree, artifactSha256, files } = RATELIMIT_PREVIEW;
-  const label = `${repository} ${tag} (Public Preview)`;
+  const label = `${repository} ${tag}`;
   const sourceURL = `https://github.com/${repository}/blob/${commit}/`;
   const url = new URL(`../darkmatter/preview/${marker}.json${versionSuffix}`, import.meta.url);
   const contentLimit = 128 * 1024;
