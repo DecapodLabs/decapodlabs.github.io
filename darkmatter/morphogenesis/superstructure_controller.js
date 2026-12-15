@@ -1424,6 +1424,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         adapter: nextAdapter,
         initialRepoId: repoId || '',
         theme: (opts.theme || urlParams.get('theme')) === 'light' ? 'light' : 'dark',
+        hostMenuActions: getActiveHostMenuActions(),
+        onSelectRepo: typeof initialOptions.onSelectRepo === 'function' ? initialOptions.onSelectRepo : null,
       });
       workspaceHandle.setVisible(wasVisible);
     } catch (err) {
@@ -1773,6 +1775,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
 
     clearNode(hostActionsContainer);
     const actions = getActiveHostMenuActions();
+    if (workspaceHandle && typeof workspaceHandle.setHostMenuActions === 'function') {
+      workspaceHandle.setHostMenuActions(actions);
+    }
     if (actions.length > 0) {
       hostActionsContainer.appendChild(el('div', 'dm-menu-sep'));
       for (const act of actions) {
@@ -5708,6 +5713,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   // --- Public Handle Lifecycle API ---
   function updateAdapterData(patch = {}) {
     if (unmounted || !patch || typeof patch !== 'object') return;
+    if (Array.isArray(patch.hostMenuActions)) {
+      opts.hostMenuActions = patch.hostMenuActions;
+    }
     if (patch.adapter) {
       activeAdapter = patch.adapter;
       app.capabilities = normalizeCapabilities(activeAdapter);
@@ -5716,8 +5724,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         mountWorkspaceSurface(activeAdapter, repoForWorkspace);
       }
     }
-    if (Array.isArray(patch.hostMenuActions)) {
-      opts.hostMenuActions = patch.hostMenuActions;
+    if (workspaceHandle && typeof workspaceHandle.setHostMenuActions === 'function') {
+      workspaceHandle.setHostMenuActions(getActiveHostMenuActions());
     }
     if (patch.health !== undefined) app.health = patch.health;
     if (Array.isArray(patch.repositories)) {

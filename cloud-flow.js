@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261214-darkmatter-source-spacetime-custody";
+  var ASSET_RELEASE = "20261214-darkmatter-source-auth-fix";
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([
@@ -590,6 +590,12 @@
       }
       params.set("code_challenge", opts.codeChallenge);
       params.set("code_challenge_method", "s256");
+    }
+    if (opts.scopes !== undefined && opts.scopes !== null && opts.scopes !== "") {
+      if (provider !== "github" || opts.scopes !== "repo") {
+        throw new Error("invalid_scopes");
+      }
+      params.set("scopes", "repo");
     }
     url.search = params.toString();
     return url.href;

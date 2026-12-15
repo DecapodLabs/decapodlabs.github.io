@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0b0d11">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261214-darkmatter-source-spacetime-custody">
-<meta name="darkmatter-shared-source" content="75bb47184ecd931ba80e64f1620ef4b070492537">
+<meta name="decapod-asset-release" content="20261214-darkmatter-source-auth-fix">
+<meta name="darkmatter-shared-source" content="5f34c03101c571db3ca97d9f59b79dd382b17fdd">
 <meta name="darkmatter-public-preview" content="ratelimit-v0.3.1">
 <meta name="description" content="Explore repository architecture, dependencies, and revision history in Darkmatter. Connect a GitHub repository for shared team decisions and commit-bound checks, or install on Apple Silicon.">
 <meta property="og:type" content="website">
@@ -27,16 +27,16 @@
 <meta name="twitter:image:alt" content="Darkmatter v5 spatial architecture graph showing source modules, dependencies, and revision timeline">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261214-darkmatter-source-spacetime-custody">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/75bb47184ecd931ba80e64f1620ef4b070492537/superstructure.css?v=20261214-darkmatter-source-spacetime-custody">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/75bb47184ecd931ba80e64f1620ef4b070492537/workspace.css?v=20261214-darkmatter-source-spacetime-custody">
-<link rel="stylesheet" href="/admin/admin.css?v=20261214-darkmatter-source-spacetime-custody&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261214-darkmatter-source-spacetime-custody">
-<script src="/cloud-flow.js?v=20261214-darkmatter-source-spacetime-custody" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261214-darkmatter-source-spacetime-custody" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261214-darkmatter-source-spacetime-custody" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261214-darkmatter-source-spacetime-custody"></script>
-<script src="/admin/admin.js?v=20261214-darkmatter-source-spacetime-custody&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261214-darkmatter-source-auth-fix">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/5f34c03101c571db3ca97d9f59b79dd382b17fdd/superstructure.css?v=20261214-darkmatter-source-auth-fix">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/5f34c03101c571db3ca97d9f59b79dd382b17fdd/workspace.css?v=20261214-darkmatter-source-auth-fix">
+<link rel="stylesheet" href="/admin/admin.css?v=20261214-darkmatter-source-auth-fix&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261214-darkmatter-source-auth-fix">
+<script src="/cloud-flow.js?v=20261214-darkmatter-source-auth-fix" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261214-darkmatter-source-auth-fix" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261214-darkmatter-source-auth-fix" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261214-darkmatter-source-auth-fix"></script>
+<script src="/admin/admin.js?v=20261214-darkmatter-source-auth-fix&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark">
@@ -320,6 +320,12 @@
             <button type="button" class="settings-back-btn" id="admin-back-to-darkmatter-btn">← Back to Darkmatter</button>
             <h1 class="settings-org-title" id="admin-heading">Organization</h1>
 
+            <div class="dm-drawer-org-switcher" id="admin-drawer-org-switcher" hidden>
+              <label class="sr-only" for="admin-drawer-org-select">Switch organization</label>
+              <select id="admin-drawer-org-select" class="ds-select"></select>
+            </div>
+            <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm dm-drawer-connect-btn" id="admin-drawer-connect-org-btn">+ Connect org / repo</button>
+
             <nav class="settings-nav" id="admin-tabs" role="tablist" aria-label="Settings sections">
               <div class="settings-nav-group">
                 <div class="settings-nav-label">Personal</div>
@@ -345,6 +351,8 @@
               <a href="https://decapodlabs.ai/docs/" target="_blank" rel="noopener noreferrer">Docs</a>
               <span aria-hidden="true">·</span>
               <a href="/trust/index.html">Trust &amp; Privacy</a>
+              <span aria-hidden="true">·</span>
+              <button type="button" class="dm-drawer-signout-btn" id="admin-drawer-signout-btn">Sign out</button>
             </div>
           </aside>
 
@@ -607,6 +615,29 @@
                   <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-overages-revoke-btn">Disable paid overages</button>
                 </div>
                 <p class="ds-hint" id="admin-overage-save-status" role="status"></p>
+
+                <div class="ds-card-subtle capacity-plan-box" id="admin-capacity-plan-box" style="margin-top:14px">
+                  <div class="capacity-plan-head">
+                    <div>
+                      <span class="admin-setup-eyebrow">Pooled seat capacity &amp; overage planning</span>
+                      <p class="ds-hint ds-tabular" id="admin-capacity-pool-summary" style="margin:4px 0 0">Each Contributor seat ($50/mo) adds 400 MiB storage · 4 GiB/mo transfer · 400,000 writes/mo · 800 MiB/mo write volume pooled across your organization. Overseer seats ($20/mo) share your pool.</p>
+                    </div>
+                    <div class="capacity-plan-actions">
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-capacity-scale-btn">+ Add seats / repo</button>
+                      <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-open-thresholds-btn">Alert thresholds</button>
+                    </div>
+                  </div>
+                  <div class="capacity-plan-grid">
+                    <div class="capacity-plan-item">
+                      <strong>No surprise bills</strong>
+                      <span>Paid overages are off by default ($0 automatic overages). Alerts trigger at 80% and 95%.</span>
+                    </div>
+                    <div class="capacity-plan-item">
+                      <strong>Planning for growth</strong>
+                      <span>Add Contributor seats to expand your shared org pool, drop unused repositories, or tune thresholds in Organization settings.</span>
+                    </div>
+                  </div>
+                </div>
 
                 <p class="ds-empty" id="admin-usage-empty-note" hidden style="margin-top:14px">Checking usage metrics…</p>
                 <div class="admin-resource-grid" id="admin-resource-cards" style="margin-top:16px"></div>

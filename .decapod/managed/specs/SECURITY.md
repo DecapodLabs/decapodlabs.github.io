@@ -1,5 +1,11 @@
 # Security
 
+## Immutable `20261214-darkmatter-source-auth-fix` Bundle Provenance & Tab-Scoped Browser Source Boundary
+
+- All 64 portal assets (including the 18 revision-addressed `5f34c03101c571db3ca97d9f59b79dd382b17fdd` shared Morphogenesis files) and `cloud-app-manifest.json` are copied byte-for-byte verbatim from clean upstream revision `e45646eb796779a6514a406f555533c811e6eb9e` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` across all portal HTML entrypoints.
+- Initial GitHub PKCE sign-in requests allowlisted `scopes=repo` via `cloud-flow.js`, and `admin/admin.js` stores the read-only browser GitHub token strictly in tab-scoped `sessionStorage` (`gh_source_session`, isolated from onboarding state and cleared immediately on sign-out, HTTP `401`, stale consent, or hostile fragment keys). Browser-direct source reads go solely browser to `https://api.github.com` (`credentials: "omit"`, `redirect: "error"`); zero source bytes or provider tokens are ever transmitted to hosted Darkmatter servers, and all Settings organization, repository, seat, and billing mutations remain server-authorized.
+- `tests/publication_provenance_test.ts` pins all 64 SHA-256 digests, verifies the `5f34c031` sub-manifest hashes, and confirms zero commercial confidentiality or private renderer-locator violations.
+
 ## Immutable `20261214-darkmatter-source-spacetime-custody` Bundle Provenance & Ephemeral Browser Source Boundary
 
 - All 64 portal assets (including the 18 revision-addressed `75bb47184ecd931ba80e64f1620ef4b070492537` shared Morphogenesis files) and `cloud-app-manifest.json` are copied byte-for-byte verbatim from clean upstream revision `518a3ca974a225bced3ebc32a4a7f15962af705d` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` across all portal HTML entrypoints.
@@ -219,8 +225,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (75 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `a1a14640eafacb2a036f7f62770ff4488d304d222cd67531de36610332e211e0`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (90 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

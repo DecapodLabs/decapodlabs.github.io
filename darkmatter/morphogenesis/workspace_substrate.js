@@ -670,11 +670,11 @@ export function compileGestureToSpatialQuery({
 export const REPRESENTATIONS = Object.freeze([
   Object.freeze({
     id: 'mesh',
-    label: 'Sculpted Mesh',
+    label: '3D Mesh',
     shortLabel: 'Mesh',
     dim: '3D',
     engine: 'webgl2',
-    description: '3D WebGL2 relational topology & recursive morphology',
+    description: '3D interactive architecture topology',
   }),
   Object.freeze({
     id: 'matrix',
@@ -682,7 +682,7 @@ export const REPRESENTATIONS = Object.freeze([
     shortLabel: 'Matrix',
     dim: '2D',
     engine: 'canvas2d',
-    description: '2D Tarjan-ordered Design Structure Matrix',
+    description: '2D dependency structure matrix',
   }),
   Object.freeze({
     id: 'spacetime',
@@ -690,23 +690,23 @@ export const REPRESENTATIONS = Object.freeze([
     shortLabel: 'Spacetime',
     dim: '2D',
     engine: 'canvas2d',
-    description: '2D braided historical epoch river from Genesis to HEAD',
+    description: '2D repository history across epochs',
   }),
   Object.freeze({
     id: 'field',
-    label: 'Scalar Field',
-    shortLabel: 'Field',
+    label: 'Metrics Field',
+    shortLabel: 'Metrics',
     dim: '2D',
     engine: 'canvas2d',
-    description: '2D continuous mathematical iso-contour & gradient field',
+    description: '2D architectural metrics and contour map',
   }),
   Object.freeze({
     id: 'governance',
-    label: 'Custody & Proof',
+    label: 'Custody & Verification',
     shortLabel: 'Custody',
     dim: '2D',
     engine: 'canvas2d',
-    description: '2D independent governance bindings, contributions & #180 verification flow',
+    description: '2D governance bindings, commits, and verification status',
   }),
   Object.freeze({
     id: 'source',
@@ -714,7 +714,7 @@ export const REPRESENTATIONS = Object.freeze([
     shortLabel: 'Source',
     dim: '2D',
     engine: 'dom',
-    description: 'Direct file, symbol, live source & diff chamber',
+    description: 'Files, symbols, source code, and diffs',
   }),
 ]);
 
@@ -2463,8 +2463,8 @@ export function normalizeCorpus(rawCorpus) {
     fileDetails,
     verificationStatus: rawCorpus.verification_status || {
       validation: { channel: 'validation', status: 'observed', note: 'Validation channel.' },
-      formal_anneal: { channel: 'formal_anneal', status: 'provider_not_configured', note: 'Google Anneal (#2381) not configured.' },
-      bounded_anomaly_tear: { channel: 'bounded_anomaly_tear', status: 'provider_not_configured', note: 'Anomaly Tear (#2382) not configured.' },
+      formal_anneal: { channel: 'formal_anneal', status: 'provider_not_configured', note: 'Formal Anneal provider not configured.' },
+      bounded_anomaly_tear: { channel: 'bounded_anomaly_tear', status: 'provider_not_configured', note: 'Anomaly Tear provider not configured.' },
     },
     coverage: rawCorpus.coverage || {},
     scalarRanges,
@@ -4211,10 +4211,10 @@ export class WorkspaceStore {
         primitive_kind: 'verification_channel',
         title:
           key === 'formal_anneal'
-            ? 'Formal Verification (Google Anneal #2381)'
+            ? 'Formal Verification (Anneal)'
             : key === 'bounded_anomaly_tear'
-              ? 'Bounded Execution (Anomaly Tear #2382)'
-              : 'Validation Channel (Tests / Validation Gate)',
+              ? 'Bounded Simulation (Anomaly Tear)'
+              : 'Validation (Tests & Gate)',
         subtitle: ch.status || 'observed',
         subject_refs: [`repo:${m.repository}`, `rev:${m.headShort}`, `channel:${key}`],
         revision_clock: {

@@ -289,20 +289,20 @@ export function getSuggestedDirectives(store) {
   const model = store?.model;
   if (!model) {
     return [
-      { label: 'Isolate SCC cycles', command: 'Isolate and compare SCC cycles in Mesh and Matrix' },
-      { label: 'Compare Genesis E01', command: 'Compare Genesis E01 against HEAD' },
-      { label: 'Inspect Proof Gaps', command: 'Inspect #180 proof posture and verification gaps' },
+      { label: 'Find dependency cycles', command: 'Isolate dependency cycles and compare Mesh with Matrix' },
+      { label: 'Compare first epoch vs HEAD', command: 'Compare Genesis E01 against HEAD' },
+      { label: 'Check verification gaps', command: 'Inspect proof status and verification gaps' },
     ];
   }
 
   const context = historicalObservation(store, store.getActivePane());
   const selection = historicalSelection(store, context);
   if (selection) {
-    const options = [{ label: 'Identify this subject', command: 'What is this?' }];
+    const options = [{ label: 'What is this?', command: 'What is this?' }];
     if (selection.record.primitive_kind === 'component_node') {
-      options.push({ label: 'Find direct dependents', command: 'What depends on this?' });
+      options.push({ label: 'Show dependents', command: 'What depends on this?' });
     } else {
-      options.push({ label: 'Model a cut', command: 'What if we removed this?' });
+      options.push({ label: 'Simulate removal', command: 'What if we removed this?' });
     }
     return options;
   }
@@ -317,7 +317,7 @@ export function getSuggestedDirectives(store) {
   if (sel?.primitive_kind === 'component_node' && sel.metadata?.shortId) {
     const sid = sel.metadata.shortId;
     suggestions.push({
-      label: `Isolate ${sid} (1-hop)`,
+      label: `Focus ${sid} neighbors`,
       command: `Isolate 1-hop neighborhood of ${sid} and compare in Matrix`,
     });
     suggestions.push({
@@ -326,49 +326,49 @@ export function getSuggestedDirectives(store) {
     });
   } else if (selectedEdge) {
     suggestions.push({
-      label: `Sever ${selectedEdge.from} -> ${selectedEdge.to}`,
+      label: `Simulate removing ${selectedEdge.from} -> ${selectedEdge.to}`,
       command: `Hypothetically sever ${selectedEdge.from} -> ${selectedEdge.to}`,
     });
   }
 
-  // 2. Repo-grounded SCC / Counterfactual / Algebra / Genesis / Proof prompts
+  // 2. Repo-grounded architecture, history, and verification prompts
   if (model.sccs.length > 0) {
     suggestions.push({
-      label: `Isolate ${model.sccs.length} SCC cycle${model.sccs.length > 1 ? 's' : ''}`,
+      label: `Find ${model.sccs.length} dependency cycle${model.sccs.length > 1 ? 's' : ''}`,
       command: 'Isolate SCC cycles and compare in 3D Mesh + Dependency Matrix',
     });
     const bestEdge = currentObservation(store, model) ? recommendCounterfactualEdge(model) : null;
     if (bestEdge) {
       suggestions.push({
-        label: `What if we sever ${bestEdge.from} -> ${bestEdge.to}?`,
+        label: `Simulate cutting ${bestEdge.from} -> ${bestEdge.to}`,
         command: `What if we sever ${bestEdge.from} -> ${bestEdge.to}?`,
       });
     }
   } else {
     suggestions.push({
-      label: 'Inspect SDP instability field',
+      label: 'Inspect instability',
       command: 'Open Scalar Field on SDP instability',
     });
   }
 
   suggestions.push({
-    label: 'Compare Genesis E01 vs HEAD',
+    label: 'Compare first epoch vs HEAD',
     command: 'Compare Genesis E01 evolution against HEAD in Spacetime',
   });
 
   suggestions.push({
-    label: 'Intersect Governance & SDP',
+    label: 'Governed & unstable modules',
     command: 'Intersect governance-bound scope with SDP frontier',
   });
 
   suggestions.push({
-    label: 'Inspect #180 Verification Gaps',
-    command: 'Show #180 proof posture, Anneal, and Anomaly Tear gaps',
+    label: 'Check verification status',
+    command: 'Show proof posture, Anneal, and Anomaly Tear gaps',
   });
 
   if (store.panes.length > 1 || (activeSlice && activeSlice.id !== 'slice_repo')) {
     suggestions.push({
-      label: 'Reintegrate Full Architecture',
+      label: 'Reset to full architecture',
       command: 'Reintegrate back to Full Architecture overview',
     });
   }
@@ -938,15 +938,15 @@ export async function executeAmnionDirective(store, inputText) {
       `verified_current=${fr.verified_current.count}, proven_stale=${fr.proven_stale.count}, ` +
       `observed_unproven=${fr.observed_unproven.count}, intended_unobserved=${fr.intended_unobserved.count} ` +
       `(${model.overlay.bindings.length} co-located governance bindings). ` +
-      `#180 Independent Verification Channels: ` +
+      `Verification channels: ` +
       `Validation=${vs.validation?.status || 'observed'} | ` +
-      `Anneal (#2381)=${vs.formal_anneal?.status || 'provider_not_configured'} | ` +
-      `Anomaly Tear (#2382)=${vs.bounded_anomaly_tear?.status || 'provider_not_configured'}.`;
+      `Formal Anneal=${vs.formal_anneal?.status || 'provider_not_configured'} | ` +
+      `Anomaly Tear=${vs.bounded_anomaly_tear?.status || 'provider_not_configured'}.`;
 
     return finish({
       ok: true,
       intent: 'governance_proof',
-      title: 'Custody & #180 Verification Posture',
+      title: 'Custody & Verification Status',
       summary,
       recipe: `inspect_custody(slice=${sliceId}, channels=[validation, formal_anneal, bounded_anomaly_tear])`,
       actions_taken: actions,
@@ -958,7 +958,7 @@ export async function executeAmnionDirective(store, inputText) {
         'channel:bounded_anomaly_tear',
       ],
       epistemic_note:
-        'Validation, Formal Anneal (#2381), and Bounded Anomaly Tear (#2382) are strictly separate channels. Absence of receipts is never rendered as clean or proven; Darkmatter observes and explains while Decapod adjudicates.',
+        'Validation, Formal Anneal, and Anomaly Tear are separate verification channels. Missing receipts are never shown as verified.',
       data: { fourReality: fr, verificationStatus: vs },
     });
   }

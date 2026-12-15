@@ -1,5 +1,12 @@
 # Architecture
 
+## Darkmatter Unified Auth Source Access, Settings Drawer & Spatial UX Overhaul Bundle (`20261214-darkmatter-source-auth-fix`)
+
+`cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `e45646eb796779a6514a406f555533c811e6eb9e` (`asset_release: "20261214-darkmatter-source-auth-fix"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "5f34c03101c571db3ca97d9f59b79dd382b17fdd"`:
+- **Versioned Shared Frontend Continuity (`darkmatter/morphogenesis/5f34c03101c571db3ca97d9f59b79dd382b17fdd/`):** Publishes the 18 revision-addressed shared files (`darkmatter-superstructure-manifest.json` plus all 17 allowlisted renderer and workspace modules) alongside the matching stable `darkmatter/morphogenesis/` paths while retaining earlier revision directories (`75bb4718...`, `6662c182...`, `61d5647d...`, `189f781a...`) so active browser tabs finish loading without skew.
+- **Seamless Sign-In Source Access & Multi-Org Settings (`cloud-flow.js`, `admin/admin.js`, `admin/darkmatter-superstructure-adapter.js`, `admin/admin.css`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Requests allowlisted `scopes=repo` automatically during initial GitHub PKCE sign-in, preserves the tab-scoped GitHub token (`gh_source_session` in `sessionStorage`) across reloads with fail-closed cleanup on sign-out/401/hostile fragments, wires multi-org onboarding (`verifyOnboardingRepos`) and the Settings slide-over drawer (`#btn-host-menu`, `#admin-drawer-org-switcher`, `+ Connect org / repo`, `#admin-capacity-plan-box` overage planning and threshold jump) while restoring active repository selection across OAuth returns.
+- **Closed Hover-Transparent 3D Formation Envelopes & Noise Reduction (`workspace_mesh3d.js`, `workspace_shell.js`, `superstructure_controller.js`, `workspace_amnion.js`, `workspace_planar.js`, `workspace_substrate.js`, `workspace.css`):** Replaces open-bottom 3D mesh half-domes with closed bottom-to-top superellipsoid manifolds (`addFormationShell`) and hover interior transparency reveal (`veilClear` in `SHELL_FS`), hides the permanent bottom-left `#capability-banner` and default QA conformance pill, simplifies Amnion and Inspector presentation (collapsible `<details class="insp-details">`), and removes internal issue tags without touching any marketing page, `sitemap.xml`, `robots.txt`, or `llms.txt`.
+
 ## Darkmatter Browser-Direct Source, Spacetime & Custody Parity Bundle (`20261214-darkmatter-source-spacetime-custody`)
 
 `cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `518a3ca974a225bced3ebc32a4a7f15962af705d` (`asset_release: "20261214-darkmatter-source-spacetime-custody"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "75bb47184ecd931ba80e64f1620ef4b070492537"`:
@@ -268,8 +275,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (75 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `a1a14640eafacb2a036f7f62770ff4488d304d222cd67531de36610332e211e0`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (90 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
