@@ -1,5 +1,10 @@
 # Operations
 
+## `20261214-darkmatter-ux-pass2` Portal Bundle Release
+
+- Export the clean 64-file `20261214-darkmatter-ux-pass2` bundle (`source_revision: cb58dcab564bd5546c8296be474fe74fb0901708`, `darkmatter-shared-source: ba255ec5edc39a167e94035bf3df4e3a8cafdce0`, `source_clean: true`) verbatim into an isolated site worktree while retaining earlier `darkmatter/morphogenesis/<rev>/` directories (`5f34c031...`, `75bb4718...`, `6662c182...`, `61d5647d...`, `189f781a...`) for in-flight clients.
+- Verify all 64 SHA-256 digests against the predecessor manifest (`verify-cloud-web-publication.mjs --dir ... --previous-manifest ... --expected-source-revision cb58dcab564bd5546c8296be474fe74fb0901708`), pass `scripts/check-site.ts` and Cloud provenance/confidentiality checks in `tests/publication_provenance_test.ts`, complete `decapod validate`, merge to `main`, wait for GitHub Pages deployment, and run independent live edge readback (`verify-cloud-web-publication.mjs --url https://decapodlabs.ai --expected-source-revision cb58dcab564bd5546c8296be474fe74fb0901708 --verify-edge-headers`).
+
 ## `20261214-darkmatter-source-auth-fix` Portal Bundle Release
 
 - Export the clean 64-file `20261214-darkmatter-source-auth-fix` bundle (`source_revision: e45646eb796779a6514a406f555533c811e6eb9e`, `darkmatter-shared-source: 5f34c03101c571db3ca97d9f59b79dd382b17fdd`, `source_clean: true`) verbatim into an isolated site worktree while retaining earlier `darkmatter/morphogenesis/<rev>/` directories (`75bb4718...`, `6662c182...`, `61d5647d...`, `189f781a...`) for in-flight clients.
@@ -102,8 +107,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a1a14640eafacb2a036f7f62770ff4488d304d222cd67531de36610332e211e0`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (90 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bbd5b152c3bc28034ba4575e8b8125dfb2482b58ed14f6672cb17c333a6471ff`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (105 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

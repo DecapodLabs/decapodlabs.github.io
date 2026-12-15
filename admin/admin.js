@@ -703,6 +703,7 @@
     var currentTheme = (d.initialTheme === "light" || d.initialTheme === "dark") ? d.initialTheme : "dark";
     var quoteDebounceMs = typeof d.quoteDebounceMs === "number" ? d.quoteDebounceMs : 220;
     var repoApprovalsMeta = new Map();
+    var repoApprovalsByAccountId = new Map();
     var expQuoteTimer = null;
     var expState = {
       open: false,
@@ -1119,8 +1120,12 @@
     }
 
     function syncHostMenuActions() {
+      var actions = buildHostMenuActions();
+      if (darkmatterHandle && typeof darkmatterHandle.updateAdapterData === "function") {
+        darkmatterHandle.updateAdapterData({ hostMenuActions: actions });
+      }
       if (darkmatterHandle && typeof darkmatterHandle.setOptions === "function") {
-        darkmatterHandle.setOptions({ hostMenuActions: buildHostMenuActions() });
+        darkmatterHandle.setOptions({ hostMenuActions: actions });
       }
     }
 
@@ -2196,6 +2201,7 @@
       recoveryRevision = 0;
       recoveryContact = null;
       repoApprovalsMeta = new Map();
+      repoApprovalsByAccountId = new Map();
       closeExpansionModal();
       resolveConfirmModal(false);
 
@@ -2694,12 +2700,26 @@
       if (currentUser && entry.account_id === currentUser.id) {
         return extractGitHubHandle(currentUser) + " (You · " + (entry.role || "member") + ")";
       }
+      var roleLabel = entry.role ? (" · " + entry.role) : "";
+      var ghLogin = (typeof entry.github_login === "string" && entry.github_login.trim())
+        ? entry.github_login.trim().replace(/^@/, "")
+        : (entry.account_id ? (repoApprovalsByAccountId.get(entry.account_id) || "") : "");
+      if (ghLogin) {
+        return "@" + ghLogin + roleLabel;
+      }
       var hosts = Array.isArray(entry.providers) && entry.providers.length
         ? entry.providers.map(function (p) { return p === "github" ? "GitHub" : p; }).join(", ")
         : "unlinked";
       var slotNum = Number.isSafeInteger(entry.slot) ? entry.slot : "?";
-      var roleLabel = entry.role ? (" · " + entry.role) : "";
       return "Member #" + slotNum + roleLabel + " · " + hosts;
+    }
+
+    function resolveAccountDisplayLabel(accountId) {
+      var matchedMem = orgMembersCache.find(function (m) { return m.account_id === accountId; });
+      if (matchedMem) return memberDisplayName(matchedMem);
+      var knownLogin = accountId ? repoApprovalsByAccountId.get(accountId) : "";
+      if (knownLogin) return "@" + knownLogin;
+      return String(accountId || "").slice(0, 8);
     }
 
     function populateMemberSelectors() {
@@ -3375,7 +3395,7 @@
           (function (assignment) {
             var li = doc.createElement("li");
             var matchedMem = orgMembersCache.find(function (m) { return m.account_id === assignment.account_id; });
-            var whoLabel = matchedMem ? memberDisplayName(matchedMem) : String(assignment.account_id || "").slice(0, 8);
+            var whoLabel = resolveAccountDisplayLabel(assignment.account_id);
             var label = doc.createElement("span");
             label.className = "ds-mono";
             label.textContent = whoLabel;
@@ -3565,8 +3585,7 @@
         var roster = capEntry && Array.isArray(capEntry.assignments) ? capEntry.assignments : [];
         if (roster.length > 0) {
           var names = roster.map(function (a) {
-            var matchedMem = orgMembersCache.find(function (m) { return m.account_id === a.account_id; });
-            return matchedMem ? memberDisplayName(matchedMem) : String(a.account_id || "").slice(0, 8);
+            return resolveAccountDisplayLabel(a.account_id);
           });
           tdContributors.textContent = names.join(", ");
         } else {
@@ -3854,7 +3873,7 @@
         summaryEl.textContent =
           contribSeats + " Contributor " + (contribSeats === 1 ? "seat" : "seats") +
           (overseerSeats > 0 ? (" + " + overseerSeats + " Overseer " + (overseerSeats === 1 ? "seat" : "seats")) : "") +
-          " active -> " + storageLabel + " storage · " + transferGiB + " GiB/mo transfer · " +
+          " active · " + storageLabel + " storage · " + transferGiB + " GiB/mo transfer · " +
           writesLabel + " writes/mo · " + writeVolLabel + "/mo write volume pooled across " + orgName + ".";
       } else {
         summaryEl.textContent =
@@ -3910,6 +3929,24 @@
           : "";
       }
 
+      var METRIC_LABELS = {
+        retained_logical_bytes: "Retained storage",
+        retained_bytes: "Retained storage",
+        monthly_write_ops: "Monthly writes",
+        write_ops: "Monthly writes",
+        monthly_write_bytes: "Write volume",
+        write_bytes: "Write volume",
+        monthly_read_egress_bytes: "Read egress",
+        read_egress_bytes: "Read egress",
+        egress_bytes: "Read egress",
+        api_requests_per_min: "API requests",
+        api_requests: "API requests",
+        requests: "API requests"
+      };
+      function formatMetricLabel(key) {
+        var clean = String(key || "").trim();
+        return METRIC_LABELS[clean] || clean.replaceAll("_", " ");
+      }
       var cardsEl = byId("admin-resource-cards");
       var metricSelect = byId("admin-limit-metric");
       var list = Array.isArray(snap.metrics) ? snap.metrics : [];
@@ -3932,19 +3969,20 @@
             row.className = "usage-metric-row";
             var head = doc.createElement("div");
             head.className = "usage-metric-head";
+            var pct = (Number.isFinite(Number(metric.effective_limit)) && Number(metric.effective_limit) > 0)
+              ? Math.max(0, Math.min(100, Math.round((Number(metric.used || 0) * 100) / Number(metric.effective_limit))))
+              : 0;
             var labelSpan = doc.createElement("span");
-            labelSpan.textContent = metric.key.replaceAll("_", " ");
+            labelSpan.textContent = formatMetricLabel(metric.key);
             var valSpan = doc.createElement("span");
-            valSpan.textContent = formatMetricValue(metric.used, metric.unit) + " / " + formatMetricValue(metric.effective_limit, metric.unit);
+            valSpan.className = "ds-tabular";
+            valSpan.textContent = formatMetricValue(metric.used, metric.unit) + " / " + formatMetricValue(metric.effective_limit, metric.unit) + " (" + pct + "%)";
             head.appendChild(labelSpan);
             head.appendChild(valSpan);
 
             var track = doc.createElement("div");
             track.className = "usage-meter-track";
             var fill = doc.createElement("div");
-            var pct = (Number.isFinite(Number(metric.effective_limit)) && Number(metric.effective_limit) > 0)
-              ? Math.max(0, Math.min(100, Math.round((Number(metric.used || 0) * 100) / Number(metric.effective_limit))))
-              : 0;
             fill.className = "usage-meter-fill" +
               (metric.alert_state === "critical" || metric.alert_state === "blocked" ? " is-crit" : (metric.alert_state === "warning" ? " is-warn" : ""));
             if (fill.style && typeof fill.style.setProperty === "function") {
@@ -3973,8 +4011,9 @@
             var repoHead = doc.createElement("div");
             repoHead.className = "usage-metric-head";
             var repoName = doc.createElement("span");
-            repoName.textContent = String(rm.project_id || "repository");
+            repoName.textContent = rm.project_id ? resolveProjectLabel(String(rm.project_id)) : "repository";
             var repoStats = doc.createElement("span");
+            repoStats.className = "ds-tabular";
             repoStats.textContent =
               formatMetricValue(Number(rm.retained_bytes || 0), "bytes") + " retained · " +
               String(Number(rm.write_ops || 0)) + " writes · " +
@@ -3995,7 +4034,7 @@
         for (var k = 0; k < list.length; k++) {
           var opt = doc.createElement("option");
           opt.value = String(list[k].metric);
-          opt.textContent = list[k].key.replaceAll("_", " ") + " (" + list[k].window + ")";
+          opt.textContent = formatMetricLabel(list[k].key) + " (" + list[k].window + ")";
           metricSelect.appendChild(opt);
         }
         if (list.length) {
@@ -4300,9 +4339,17 @@
         if (!isActiveContext(ctx) || select.value !== projectId) return;
         if (body.project_id !== projectId || !Array.isArray(body.approvals)) throw new Error("invalid_response");
         var labels = { pending: "Reserved · waiting for GitHub sign-in", assigned: "Assigned", revoked: "Revoked", capacity_blocked: "Capacity unavailable" };
+        var learnedNewLogins = false;
         body.approvals.forEach(function (entry) {
           if (!flow.UUID_PATTERN.test(entry.approval_id || "") || typeof entry.github_login !== "string" ||
               !Object.prototype.hasOwnProperty.call(labels, entry.status)) return;
+          if (entry.account_id && entry.github_login.trim()) {
+            var cleanLogin = entry.github_login.trim().replace(/^@/, "");
+            if (repoApprovalsByAccountId.get(entry.account_id) !== cleanLogin) {
+              repoApprovalsByAccountId.set(entry.account_id, cleanLogin);
+              learnedNewLogins = true;
+            }
+          }
           var row = doc.createElement("li");
           var label = doc.createElement("span");
           label.textContent = entry.seat_role === "overseer"
@@ -4346,7 +4393,7 @@
             }
             var revoke = doc.createElement("button");
             revoke.type = "button";
-            revoke.className = "ds-btn ds-btn-danger";
+            revoke.className = "ds-btn ds-btn-danger ds-btn-sm";
             revoke.textContent = "Revoke";
             revoke.onclick = withOrgLock(async function (activeCtx) {
               if (select.value !== projectId) return;
@@ -4359,12 +4406,15 @@
               if (!isActiveContext(activeCtx) || select.value !== projectId) return;
               var status = byId("admin-contributor-status");
               if (status) status.textContent = "Repository approval revoked.";
-              await loadContributorApprovals(activeCtx);
+              await Promise.all([loadBillingSection(activeCtx), loadContributorApprovals(activeCtx)]);
             });
             row.appendChild(revoke);
           }
           list.appendChild(row);
         });
+        if (learnedNewLogins) {
+          renderRepositoriesSection();
+        }
         var capNum = Number(body.capacity || 0);
         var assignedNum = Number(body.assigned || 0);
         var reservedNum = Number(body.reserved || 0);
@@ -6066,6 +6116,7 @@
       }
       var quoteBox = byId("admin-exp-quote-box");
       if (quoteBox) quoteBox.hidden = true;
+      resetPrepaid24mConsentUI("admin-exp");
       var ghAuthBtn = byId("admin-exp-gh-auth-btn");
       if (ghAuthBtn) ghAuthBtn.hidden = true;
       var statusEl = byId("admin-exp-status");
@@ -6188,7 +6239,110 @@
       if (quote.quote_expires_at && !(Date.parse(quote.quote_expires_at) > nowSec() * 1000)) throw new Error("quote_stale");
     }
 
+    var PREPAID_24M_BASE_TERMS = Object.freeze({
+      contributor: Object.freeze({ unitCents: 99360, monthlyEquivalentCents: 4140, savingsPct: "17.2%" }),
+      overseer: Object.freeze({ unitCents: 39744, monthlyEquivalentCents: 1656, savingsPct: "17.2%" })
+    });
+
+    function isPrepaid24mEnabled() {
+      return Boolean(profile && profile.prepaid24mEnabled === true);
+    }
+
+    function syncPrepaid24mSelectOption(selectEl) {
+      if (!selectEl || !selectEl.children) return;
+      var enabled = isPrepaid24mEnabled();
+      var existing = null;
+      for (var i = 0; i < selectEl.children.length; i++) {
+        var child = selectEl.children[i];
+        if (child && (child.value === "24_month" || (child.getAttribute && child.getAttribute("data-prepaid-24m-option") === "true"))) {
+          existing = child;
+          break;
+        }
+      }
+      if (enabled) {
+        if (!existing && doc && typeof doc.createElement === "function") {
+          var opt = doc.createElement("option");
+          opt.value = "24_month";
+          opt.textContent = "2-Year Prepaid (Save 17.2%)";
+          if (typeof opt.setAttribute === "function") opt.setAttribute("data-prepaid-24m-option", "true");
+          selectEl.appendChild(opt);
+        }
+      } else {
+        if (existing && typeof selectEl.removeChild === "function") {
+          selectEl.removeChild(existing);
+        }
+        if (selectEl.value === "24_month") {
+          selectEl.value = "month";
+        }
+      }
+    }
+
+    function resetPrepaid24mConsentUI(prefix) {
+      var summary = byId(prefix + "-prepaid24m-summary");
+      var terms = byId(prefix + "-prepaid24m-terms");
+      var consent = byId(prefix + "-prepaid24m-consent");
+      if (summary) summary.hidden = true;
+      if (terms) terms.textContent = "";
+      if (consent) consent.checked = false;
+    }
+
+    function syncPrepaid24mSelectors() {
+      syncPrepaid24mSelectOption(byId("dm-onboard-cadence"));
+      syncPrepaid24mSelectOption(byId("admin-exp-cadence"));
+      if (!isPrepaid24mEnabled()) {
+        resetPrepaid24mConsentUI("dm-onboard");
+        resetPrepaid24mConsentUI("admin-exp");
+      }
+    }
+
+    function selectedPurchaseCadence(selectEl) {
+      var val = selectEl ? selectEl.value : "month";
+      if (val === "24_month" && isPrepaid24mEnabled()) return "24_month";
+      if (val === "year") return "year";
+      return "month";
+    }
+
+    function formatPrepaid24mDisclosure(seatRole, quantity) {
+      var roleKey = seatRole === "overseer" ? "overseer" : "contributor";
+      var roleLabel = roleKey === "overseer" ? "Overseer" : "Contributor";
+      var base = PREPAID_24M_BASE_TERMS[roleKey];
+      var qty = Number.isSafeInteger(quantity) && quantity > 0 ? quantity : 1;
+      var totalUpfront = formatModalMoney(base.unitCents * qty);
+      var unitUpfront = formatModalMoney(base.unitCents);
+      var monthlyEq = formatModalMoney(base.monthlyEquivalentCents);
+      var qtyNote = qty > 1
+        ? (qty + " seats (" + totalUpfront + " upfront total, " + unitUpfront + "/seat) · ")
+        : ("Upfront " + unitUpfront + " · ");
+      return "2-Year Prepaid (" + roleLabel + ") · " + qtyNote
+        + monthlyEq + "/month equivalent · Save " + base.savingsPct + " vs 24 monthly payments. "
+        + "Single 24-month upfront payment before applicable tax, not monthly installments.";
+    }
+
+    function syncPrepaid24mConsentUI(prefix, cadence, seatRole, quantity, submitBtn, canSubmitWithoutConsent) {
+      var summary = byId(prefix + "-prepaid24m-summary");
+      var terms = byId(prefix + "-prepaid24m-terms");
+      var consent = byId(prefix + "-prepaid24m-consent");
+      var show = isPrepaid24mEnabled() && cadence === "24_month";
+      if (summary) summary.hidden = !show;
+      if (terms) terms.textContent = show ? formatPrepaid24mDisclosure(seatRole, quantity) : "";
+      if (!show && consent) consent.checked = false;
+      if (submitBtn) {
+        var consented = !show || !consent || consent.checked === true;
+        submitBtn.disabled = !canSubmitWithoutConsent || !consented;
+      }
+    }
+
+    function hasPrepaid24mConsent(prefix, cadence) {
+      if (cadence !== "24_month") return true;
+      if (!isPrepaid24mEnabled()) return false;
+      var consent = byId(prefix + "-prepaid24m-consent");
+      return !consent || consent.checked === true;
+    }
+
     function renewalPrice(quote) {
+      if (quote.cadence === "24_month" || quote.cadence === "2_year") {
+        return formatModalMoney(quote.unit_cents) + " / 24 months";
+      }
       return formatModalMoney(quote.unit_cents) + (quote.cadence === "year" ? " / year" : " / month");
     }
 
@@ -6250,7 +6404,8 @@
         : buildOrgAllocationsWithOverrides(overridesMap);
       if (seatRole === "overseer" ? !built.overseer_allocations.length : !built.allocations.length) return null;
       var cadenceEl = byId("admin-exp-cadence");
-      var existingCadence = billingStateSnapshot && (billingStateSnapshot.cadence === "year" || billingStateSnapshot.cadence === "month")
+      syncPrepaid24mSelectOption(cadenceEl);
+      var existingCadence = billingStateSnapshot && (billingStateSnapshot.cadence === "year" || billingStateSnapshot.cadence === "month" || billingStateSnapshot.cadence === "24_month")
         ? billingStateSnapshot.cadence
         : null;
       var hasActiveSub = Boolean(existingCadence && billingStateSnapshot && (Number(billingStateSnapshot.quantity || 0) > 0 || Number(billingStateSnapshot.overseer_quantity || 0) > 0));
@@ -6261,7 +6416,7 @@
       }
       var cadence = hasActiveSub
         ? existingCadence
-        : (cadenceEl && cadenceEl.value === "year" ? "year" : "month");
+        : selectedPurchaseCadence(cadenceEl);
 
       var payload = seatRole === "overseer"
         ? {
@@ -6308,6 +6463,7 @@
         capEl.textContent = "";
       }
       if (submitBtn) submitBtn.disabled = true;
+      syncPrepaid24mConsentUI("admin-exp", cadence, seatRole, deltaSeats || 1, submitBtn, false);
       setExpStatus("", false);
 
       try {
@@ -6347,7 +6503,9 @@
           submitBtn.textContent = expState.mode === "add_user"
             ? (isZero ? "Confirm & add users" : "Confirm & pay")
             : (isZero ? "Activate repositories" : "Confirm & pay");
-          submitBtn.disabled = !quoted.quote_id || expState.submitBusy;
+          syncPrepaid24mConsentUI("admin-exp", cadence, seatRole, quoted.quantity || deltaSeats || 1, submitBtn, Boolean(quoted.quote_id && !expState.submitBusy));
+        } else {
+          syncPrepaid24mConsentUI("admin-exp", cadence, seatRole, quoted.quantity || deltaSeats || 1, null, false);
         }
         return quoted;
       } catch (error) {
@@ -6662,6 +6820,7 @@
       if (usersPane) usersPane.hidden = false;
       if (reposPane) reposPane.hidden = true;
       if (modal) modal.hidden = false;
+      syncPrepaid24mSelectors();
       recomputeAddUserPlan(true);
     }
 
@@ -6688,6 +6847,7 @@
         submitBtn.disabled = true;
       }
       if (modal) modal.hidden = false;
+      syncPrepaid24mSelectors();
     }
 
     async function approveHandlesBatch(ctx, projectId, handles, seatRole) {
@@ -6742,6 +6902,10 @@
 
         if (!expState.quote || !expState.quote.quote_id || !expState.quote.order_id) {
           setExpStatus("Waiting for price confirmation.", true);
+          return;
+        }
+        if (!hasPrepaid24mConsent("admin-exp", expState.quote.cadence)) {
+          setExpStatus("Confirm the 24-month upfront prepaid non-installment terms before continuing.", true);
           return;
         }
 
@@ -6921,6 +7085,7 @@
     function closeOnboardingDrawer() {
       onboardingState.pollCancelled = true;
       onboardingDrawerOpen = false;
+      resetPrepaid24mConsentUI("dm-onboard");
       var drawer = byId("dm-onboarding-drawer");
       if (drawer) drawer.hidden = true;
       setOnboardingStatus("", false);
@@ -6983,19 +7148,35 @@
     async function quoteOnboardingRepos() {
       if (!onboardingDrawerOpen || !onboardingState.organizationId || !onboardingState.verifiedRepos.length) return null;
       var cadenceEl = byId("dm-onboard-cadence");
-      var cadence = cadenceEl && cadenceEl.value === "year" ? "year" : "month";
+      syncPrepaid24mSelectOption(cadenceEl);
+      var cadence = selectedPurchaseCadence(cadenceEl);
       var totalEl = byId("dm-onboard-quote-total");
       var detailsEl = byId("dm-onboard-quote-details");
       var checkoutBtn = byId("dm-onboard-checkout-btn");
       var selfServeWrap = byId("dm-onboard-selfserve-wrap");
-      var allocations = onboardingState.verifiedRepos.map(function (r) {
-        return { project_id: r.project_id, capacity: r.capacity };
-      });
-      var payload = {
+      var allocations;
+      var reservations = [];
+      if (activeOrg && onboardingState.organizationId === activeOrg.id && Array.isArray(lastCapacities) && lastCapacities.length > 0) {
+        var onboardOverrides = new Map();
+        for (var ovIdx = 0; ovIdx < onboardingState.verifiedRepos.length; ovIdx++) {
+          var vr = onboardingState.verifiedRepos[ovIdx];
+          onboardOverrides.set(vr.project_id, vr.capacity);
+        }
+        var builtOnboard = buildOrgAllocationsWithOverrides(onboardOverrides);
+        allocations = builtOnboard.allocations;
+        reservations = builtOnboard.reservations;
+      } else {
+        allocations = onboardingState.verifiedRepos.map(function (r) {
+          return { project_id: r.project_id, capacity: r.capacity };
+        });
+      }
+      var totalRequestedSeats = allocations.reduce(function (acc, item) { return acc + (Number(item.capacity) || 1); }, 0);
+      syncPrepaid24mConsentUI("dm-onboard", cadence, "contributor", totalRequestedSeats, checkoutBtn, false);
+      var payload = Object.assign({
         organization_id: onboardingState.organizationId,
         cadence: cadence,
         allocations: allocations
-      };
+      }, reservations.length ? { reservations: reservations } : {});
       var key = JSON.stringify(payload);
       if (onboardingState.quoteKey !== key || !onboardingState.quoteRequestId) {
         onboardingState.quoteKey = key;
@@ -7016,17 +7197,39 @@
       if (checkoutBtn) checkoutBtn.hidden = false;
 
       try {
-        var quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), {
+        var onboardReqOpts = {
           sessionEpoch: sessionEpoch,
           signal: sessionAbortController ? sessionAbortController.signal : null
-        });
+        };
+        var quoted;
+        try {
+          quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
+        } catch (qErr) {
+          if (qErr && (qErr.status === 409 || qErr.message === "order_pending" || qErr.message === "order_conflict") &&
+              activeOrg && onboardingState.organizationId === activeOrg.id &&
+              pendingBillingOrder && pendingBillingOrder.order_id &&
+              (pendingBillingOrder.status === "quoted" || pendingBillingOrder.status === "prepared")) {
+            await edgePost("billing-manage", {
+              action: "order_cancel",
+              organization_id: onboardingState.organizationId,
+              order_id: pendingBillingOrder.order_id
+            }, onboardReqOpts);
+            onboardingState.quoteRequestId = makeRequestId();
+            quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
+          } else {
+            throw qErr;
+          }
+        }
         if (!onboardingDrawerOpen || myGen !== onboardingState.quoteGen) return null;
         onboardingState.quote = quoted;
-        var qCadence = quoted.cadence === "year" ? "year" : "month";
+        var qCadence = (quoted.cadence === "24_month" || quoted.cadence === "2_year")
+          ? "24_month"
+          : (quoted.cadence === "year" ? "year" : "month");
         var isZero = Number.isSafeInteger(quoted.amount) && quoted.amount === 0;
         if (totalEl) {
+          var suffix = qCadence === "24_month" ? " / 24 months" : (qCadence === "year" ? " / year" : " / month");
           totalEl.textContent = Number.isSafeInteger(quoted.amount)
-            ? (isZero ? "$0" : (formatModalMoney(quoted.amount) + (qCadence === "year" ? " / year" : " / month")))
+            ? (isZero ? "$0" : (formatModalMoney(quoted.amount) + suffix))
             : "Quoted";
         }
         if (detailsEl) {
@@ -7036,8 +7239,8 @@
         }
         if (checkoutBtn) {
           checkoutBtn.textContent = isZero ? "Activate workspace" : "Confirm & pay";
-          checkoutBtn.disabled = !quoted.quote_id;
         }
+        syncPrepaid24mConsentUI("dm-onboard", qCadence, "contributor", quoted.quantity || totalRequestedSeats, checkoutBtn, Boolean(quoted.quote_id));
         return quoted;
       } catch (err) {
         if (err && err.name === "AbortError") return null;
@@ -7157,8 +7360,9 @@
       onboardingState.busy = true;
       setOnboardingStatus("Activating workspace…", false);
       try {
+        var res = null;
         for (var i = 0; i < onboardingState.verifiedRepos.length; i++) {
-          await edgePost("account-activate", {
+          res = await edgePost("account-activate", {
             request_id: makeRequestId(),
             organization_id: onboardingState.organizationId,
             project_id: onboardingState.verifiedRepos[i].project_id
@@ -7167,9 +7371,10 @@
             signal: sessionAbortController ? sessionAbortController.signal : null
           });
         }
-        if (!res || res.status !== "paid") {
+        var activated = Boolean(res && (res.backend_authorized === true || res.status === "paid" || res.status === "activated"));
+        if (!activated) {
           if (res && res.continuation) return await pollOnboardingContinuation(res.continuation);
-          setOnboardingStatus("Waiting for payment confirmation. Refresh to check access before trying again.", false);
+          setOnboardingStatus("Waiting for activation confirmation. Refresh to check access before trying again.", false);
           onboardingState.quote = null;
           return;
         }
@@ -7184,6 +7389,10 @@
 
     async function submitOnboardingCheckout() {
       if (!onboardingDrawerOpen || onboardingState.busy || !onboardingState.quote || !onboardingState.quote.quote_id) return;
+      if (!hasPrepaid24mConsent("dm-onboard", onboardingState.quote.cadence)) {
+        setOnboardingStatus("Confirm the 24-month upfront prepaid non-installment terms before continuing.", true);
+        return;
+      }
       onboardingState.busy = true;
       var btn = byId("dm-onboard-checkout-btn");
       if (btn) btn.disabled = true;
@@ -7309,6 +7518,7 @@
       }
       var deniedPanel = byId("admin-denied-panel");
       if (deniedPanel) deniedPanel.hidden = true;
+      syncPrepaid24mSelectors();
       drawer.hidden = false;
       if (opts.checkout === "returned" && opts.continuation) {
         pollOnboardingContinuation(opts.continuation).catch(function () {});
@@ -7348,6 +7558,10 @@
         workspaceScopeEpoch++;
         userSelectedTab = false;
         clearWorkspaceUi();
+        if (cloudAdapter && typeof cloudAdapter.resetProtectedState === "function") {
+          try { cloudAdapter.resetProtectedState("org_switch"); } catch (_) {}
+        }
+        cloudAdapter = null;
         if (darkmatterHandle && !hasUnifiedDarkmatterStage()) {
           unmountDarkmatter();
         }
@@ -7436,14 +7650,27 @@
 
       if (previousAuthorizedIds) {
         var nextAuthorizedIds = new Set(buildAuthorizedDarkmatterRepositories().map(function (r) { return r.id; }));
+        var authorizedSetChanged = previousAuthorizedIds.size !== nextAuthorizedIds.size;
         previousAuthorizedIds.forEach(function (oldRepoId) {
           if (!nextAuthorizedIds.has(oldRepoId)) {
+            authorizedSetChanged = true;
             observationPipeline.purgeRepo(oldRepoId);
             if (cloudAdapter && typeof cloudAdapter.purgeRepo === "function") {
               try { cloudAdapter.purgeRepo(oldRepoId, "authorization_revoked"); } catch (_) {}
             }
           }
         });
+        if (!authorizedSetChanged) {
+          nextAuthorizedIds.forEach(function (newRepoId) {
+            if (!previousAuthorizedIds.has(newRepoId)) authorizedSetChanged = true;
+          });
+        }
+        if (authorizedSetChanged && cloudAdapter) {
+          if (typeof cloudAdapter.resetProtectedState === "function") {
+            try { cloudAdapter.resetProtectedState("repository_set_changed"); } catch (_) {}
+          }
+          cloudAdapter = null;
+        }
       }
 
       var unifiedStage = hasUnifiedDarkmatterStage();
@@ -7863,6 +8090,7 @@
           return;
         }
       }
+      syncPrepaid24mSelectors();
 
       if (invId && invSecret && flow.UUID_PATTERN.test(invId) && flow.PKCE_HASH_PATTERN.test(invSecret)) {
         storeSet("invitation", { id: invId, secret: invSecret, isAdmin: false });
@@ -8175,6 +8403,15 @@
       if (onboardBackBtn) onboardBackBtn.onclick = function () { setOnboardingStep("verify"); };
       var onboardCadence = byId("dm-onboard-cadence");
       if (onboardCadence) onboardCadence.onchange = function () { quoteOnboardingRepos().catch(function () {}); };
+      var onboardPrepaidConsent = byId("dm-onboard-prepaid24m-consent");
+      if (onboardPrepaidConsent) {
+        onboardPrepaidConsent.onchange = function () {
+          var q = onboardingState.quote;
+          var cadence = selectedPurchaseCadence(byId("dm-onboard-cadence"));
+          var qty = q && q.quantity ? q.quantity : Math.max(1, onboardingState.verifiedRepos.length);
+          syncPrepaid24mConsentUI("dm-onboard", cadence, "contributor", qty, byId("dm-onboard-checkout-btn"), Boolean(q && q.quote_id && !onboardingState.busy));
+        };
+      }
       var onboardCheckoutBtn = byId("dm-onboard-checkout-btn");
       if (onboardCheckoutBtn) onboardCheckoutBtn.onclick = function () { submitOnboardingCheckout().catch(function () {}); };
       var onboardSelfServeBtn = byId("dm-onboard-selfserve-btn");
@@ -8186,9 +8423,68 @@
       var onboardEnterBtn = byId("dm-onboard-enter-btn");
       if (onboardEnterBtn) {
         onboardEnterBtn.onclick = function () {
+          if (onboardingState.organizationId) {
+            requestedOrgLocator = onboardingState.organizationId;
+          }
           closeOnboardingDrawer();
           loadAuthenticatedAccount(sessionEpoch, { forceOrgVerify: true }).catch(function () {});
         };
+      }
+      var settingsDrawerBackdrop = byId("admin-settings-drawer");
+      if (settingsDrawerBackdrop && typeof settingsDrawerBackdrop.addEventListener === "function") {
+        settingsDrawerBackdrop.addEventListener("click", function (event) {
+          if (event && event.target === settingsDrawerBackdrop) closeSettingsDrawer();
+        });
+      }
+      var onboardDrawerBackdrop = byId("dm-onboarding-drawer");
+      if (onboardDrawerBackdrop && typeof onboardDrawerBackdrop.addEventListener === "function") {
+        onboardDrawerBackdrop.addEventListener("click", function (event) {
+          if (event && event.target === onboardDrawerBackdrop) closeOnboardingDrawer();
+        });
+      }
+      var expModalBackdrop = byId("admin-expansion-modal");
+      if (expModalBackdrop && typeof expModalBackdrop.addEventListener === "function") {
+        expModalBackdrop.addEventListener("click", function (event) {
+          if (event && event.target === expModalBackdrop) closeExpansionModal();
+        });
+      }
+      var confirmModalBackdrop = byId("admin-confirm-modal");
+      if (confirmModalBackdrop && typeof confirmModalBackdrop.addEventListener === "function") {
+        confirmModalBackdrop.addEventListener("click", function (event) {
+          if (event && event.target === confirmModalBackdrop) resolveConfirmModal(false);
+        });
+      }
+      if (doc && typeof doc.addEventListener === "function") {
+        doc.addEventListener("keydown", function (event) {
+          if (!event || event.key !== "Escape") return;
+          var cModal = byId("admin-confirm-modal");
+          if (cModal && !cModal.hidden) {
+            if (typeof event.preventDefault === "function") event.preventDefault();
+            if (typeof event.stopPropagation === "function") event.stopPropagation();
+            resolveConfirmModal(false);
+            return;
+          }
+          var eModal = byId("admin-expansion-modal");
+          if (eModal && !eModal.hidden) {
+            if (typeof event.preventDefault === "function") event.preventDefault();
+            if (typeof event.stopPropagation === "function") event.stopPropagation();
+            closeExpansionModal();
+            return;
+          }
+          var oDrawer = byId("dm-onboarding-drawer");
+          if (oDrawer && !oDrawer.hidden) {
+            if (typeof event.preventDefault === "function") event.preventDefault();
+            if (typeof event.stopPropagation === "function") event.stopPropagation();
+            closeOnboardingDrawer();
+            return;
+          }
+          var sDrawer = byId("admin-settings-drawer");
+          if (sDrawer && !sDrawer.hidden) {
+            if (typeof event.preventDefault === "function") event.preventDefault();
+            if (typeof event.stopPropagation === "function") event.stopPropagation();
+            closeSettingsDrawer();
+          }
+        }, true);
       }
       var themeToggleBtn = byId("admin-theme-toggle-btn");
       if (themeToggleBtn) {
@@ -8271,9 +8567,14 @@
       var openThresholdsBtn = byId("admin-open-thresholds-btn");
       if (openThresholdsBtn) {
         openThresholdsBtn.onclick = function () {
-          selectTab("settings");
+          if (activeTab !== "billing") selectTab("billing", true);
           var limDisc = byId("admin-limits-disclosure");
-          if (limDisc) limDisc.open = true;
+          if (limDisc) {
+            limDisc.open = true;
+            if (typeof limDisc.scrollIntoView === "function") {
+              try { limDisc.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
+            }
+          }
         };
       }
 
@@ -8597,7 +8898,14 @@
       if (copyInvBtn) {
         copyInvBtn.onclick = function () {
           if (!createdInvitation || typeof navigator === "undefined" || !navigator.clipboard) return;
-          navigator.clipboard.writeText(createdInvitation.url).catch(function () {});
+          navigator.clipboard.writeText(createdInvitation.url).then(function () {
+            var invStatus = byId("admin-invitations-status");
+            if (invStatus) invStatus.textContent = "Invitation link copied.";
+            copyInvBtn.textContent = "Copied";
+            setTimeout(function () {
+              if (copyInvBtn.textContent === "Copied") copyInvBtn.textContent = "Copy";
+            }, 1800);
+          }).catch(function () {});
         };
       }
 
@@ -9070,6 +9378,16 @@
         expCadenceSel.onchange = function () {
           if (expState.mode === "add_user") recomputeAddUserPlan(true).catch(function () {});
           else if (expState.mode === "add_repo") quoteModalVerifiedRepos().catch(function () {});
+        };
+      }
+      var expPrepaidConsent = byId("admin-exp-prepaid24m-consent");
+      if (expPrepaidConsent) {
+        expPrepaidConsent.onchange = function () {
+          var q = expState.quote;
+          var cadence = selectedPurchaseCadence(byId("admin-exp-cadence"));
+          var role = expState.seatRole === "overseer" ? "overseer" : "contributor";
+          var qty = q && q.quantity ? q.quantity : Math.max(1, expState.neededSeats || 1);
+          syncPrepaid24mConsentUI("admin-exp", cadence, role, qty, byId("admin-exp-submit-btn"), Boolean(q && q.quote_id && !expState.submitBusy));
         };
       }
       var expVerifyBtn = byId("admin-exp-verify-btn");

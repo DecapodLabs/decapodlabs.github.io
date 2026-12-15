@@ -650,7 +650,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
           excluded_binary_files: 0,
           excluded_vendor_files: 0,
           excluded_generated_files: 2,
-          edge_status: 'observed_reference',
+          edge_status: 'recorded',
         },
         components: comps,
         edges,
@@ -670,6 +670,8 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
           revision_sha: commit.sha,
           proof_status: i < 2 ? 'verified' : 'unverified',
           task_count: i === 0 ? 2 : 1,
+          linked_tasks: i === 0 ? ['task_auth_policy', 'task_audit_trail'] : [`task_${c.id.replace(/[^a-z0-9]+/gi, '_')}`],
+          linked_specs: [`specs/${c.layer || 'architecture'}.md`],
           blocker_count: c.in_cycle ? 1 : 0,
         })),
       };
@@ -724,6 +726,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
         files: [
           {
             path: f1,
+            file_path: f1,
             bytes: Math.round(comp.source_bytes * 0.6),
             symbols: [
               { id: `${comp.id}::Engine`, name: 'Engine', kind: 'struct', visibility: 'public', line: 18 },
@@ -732,6 +735,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
           },
           {
             path: f2,
+            file_path: f2,
             bytes: Math.round(comp.source_bytes * 0.4),
             symbols: [
               { id: `${comp.id}::Contract`, name: 'Contract', kind: 'interface', visibility: 'public', line: 12 },

@@ -5595,8 +5595,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     adjustZoom(factor);
   }, { passive: false });
 
-  // Keyboard Shortcuts
+  // Keyboard Shortcuts (disabled while primary v5 workspace owns the viewport)
   addListener(win, 'keydown', (ev) => {
+    if (workspaceHandle && workspaceHost && !workspaceHost.hidden) return;
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
       ev.preventDefault();
       if (!modalBackdrop.hidden) closeModal();
@@ -5700,14 +5701,19 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     }
   }
 
-  initWebGL2Engine();
+  const workspaceActiveAtBoot = Boolean(workspacePrimary && workspaceHandle && workspaceHost && !workspaceHost.hidden);
+  if (!workspaceActiveAtBoot) {
+    initWebGL2Engine();
+  }
   applyTheme(app.theme);
   applyReducedMotion(prefersReducedMotion, { fromSystem: true });
-  performResize();
-  syncControlsUI();
-  setMode(app.activeMode);
-  if (opts.autoBoot) {
-    bootCurrentAdapter({ refitCamera: true });
+  if (!workspaceActiveAtBoot) {
+    performResize();
+    syncControlsUI();
+    setMode(app.activeMode);
+    if (opts.autoBoot) {
+      bootCurrentAdapter({ refitCamera: true });
+    }
   }
 
   // --- Public Handle Lifecycle API ---
@@ -6052,6 +6058,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     if (Array.isArray(nextOpts.hostMenuActions)) {
       opts.hostMenuActions = nextOpts.hostMenuActions;
       renderEnvironmentSection();
+      if (workspaceHandle && typeof workspaceHandle.setHostMenuActions === 'function') {
+        workspaceHandle.setHostMenuActions(getActiveHostMenuActions());
+      }
     }
   }
 

@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261214-darkmatter-source-auth-fix";
+  var ASSET_RELEASE = "20261214-darkmatter-ux-pass2";
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([
@@ -1342,6 +1342,7 @@
       publishableKey: data.publishable_key,
       authProviders: providers,
       liveSaleEnabled: data.live_sale_enabled === true && data.billing_enabled === true,
+      prepaid24mEnabled: data.prepaid_24m_enabled === true,
       selfServeActivationEnabled: data.self_serve_activation_enabled === true && data.billing_enabled !== true,
       pricingVersion: typeof data.pricing_version === "string" && data.pricing_version ? data.pricing_version : null
     };

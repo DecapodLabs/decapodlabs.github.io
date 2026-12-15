@@ -1,5 +1,11 @@
 # Security
 
+## Immutable `20261214-darkmatter-ux-pass2` Bundle Provenance & Ephemeral Browser Commit Boundary
+
+- All 64 portal assets (including the 18 revision-addressed `ba255ec5edc39a167e94035bf3df4e3a8cafdce0` shared Morphogenesis files) and `cloud-app-manifest.json` are copied byte-for-byte verbatim from clean upstream revision `cb58dcab564bd5546c8296be474fe74fb0901708` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` across all portal HTML entrypoints.
+- Browser-direct GitHub source and recent commit history hydration execute strictly browser to `https://api.github.com` (`credentials: "omit"`, `redirect: "error"`, 512 KiB bound, bounded ephemeral `githubCommitCache` cleared on `resetProtectedState()` and `purgeRepo()`). Organization switches and repository set mutations reset the cloud adapter cleanly so prior-tenant observations never bleed across views; HTTP `403` rate-limit responses (`X-RateLimit-Remaining: 0`) surface explicit `github_rate_limited` errors rather than triggering re-authentication prompts.
+- `tests/publication_provenance_test.ts` pins all 64 SHA-256 digests, verifies the `ba255ec5` sub-manifest hashes, and confirms zero commercial confidentiality or private renderer-locator violations.
+
 ## Immutable `20261214-darkmatter-source-auth-fix` Bundle Provenance & Tab-Scoped Browser Source Boundary
 
 - All 64 portal assets (including the 18 revision-addressed `5f34c03101c571db3ca97d9f59b79dd382b17fdd` shared Morphogenesis files) and `cloud-app-manifest.json` are copied byte-for-byte verbatim from clean upstream revision `e45646eb796779a6514a406f555533c811e6eb9e` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` across all portal HTML entrypoints.
@@ -225,8 +231,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a1a14640eafacb2a036f7f62770ff4488d304d222cd67531de36610332e211e0`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (90 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bbd5b152c3bc28034ba4575e8b8125dfb2482b58ed14f6672cb17c333a6471ff`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (105 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

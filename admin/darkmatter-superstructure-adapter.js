@@ -191,6 +191,21 @@ function componentIdForGitHubPath(filePath, knownCompIds) {
       }
     }
     if (best) return best;
+    // External repositories may expose root-relative or stripped-prefix component IDs.
+    const strippedTop = parts.length >= 2 && (top === 'src' || top === 'lib' || top === 'packages' || top === 'apps')
+      ? parts.slice(1).join('/')
+      : '';
+    if (strippedTop) {
+      let bestStripped = '';
+      for (const cid of knownCompIds) {
+        if (cid === strippedTop || strippedTop.startsWith(`${cid}/`) || cid === parts[1]) {
+          if (cid.length > bestStripped.length) bestStripped = cid;
+        }
+      }
+      if (bestStripped) return bestStripped;
+    }
+    if (knownCompIds.has(top)) return top;
+    if (parts.length <= 2 && knownCompIds.has('repo/root')) return 'repo/root';
   }
   return derived;
 }
@@ -425,6 +440,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
   const githubSourceCache = new Map();
   const githubDiffCache = new Map();
   const githubSymbolCache = new Map();
+  const githubCommitCache = new Map();
   const lastFingerprintByKey = new Map();
   const latestSeqByKey = new Map();
   let lastPushedFingerprint = '';
@@ -1399,7 +1415,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       }
     }
     const repoPrefix = `${target}:`;
-    for (const cache of [githubTreeCache, githubSourceCache, githubDiffCache, githubSymbolCache]) {
+    for (const cache of [githubTreeCache, githubSourceCache, githubDiffCache, githubSymbolCache, githubCommitCache]) {
       for (const k of Array.from(cache.keys())) {
         if (k === target || k.startsWith(repoPrefix)) {
           cache.delete(k);
@@ -1455,6 +1471,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     githubSourceCache.clear();
     githubDiffCache.clear();
     githubSymbolCache.clear();
+    githubCommitCache.clear();
     lastFingerprintByKey.clear();
     latestSeqByKey.clear();
     lastPushedFingerprint = '';
@@ -1557,8 +1574,25 @@ export function createCloudSourceFreeAdapter(options = {}) {
       if (!resp) {
         return { ok: false, result: sourceUnavailable(capability || 'source') };
       }
+      if (resp.status === 403 && String(resp.headers?.get?.('x-ratelimit-remaining') || '').trim() === '0') {
+        return {
+          ok: false,
+          result: {
+            schema_version: 'darkmatter.workspace.capability_unavailable.v1',
+            error: 'github_rate_limited',
+            capability_unavailable: true,
+            rate_limited: true,
+            capability: capability || 'source',
+            source_free: true,
+            browser_source_available: true,
+            surface: 'cloud_hosted',
+            disclosure: 'GitHub API rate limit reached for this browser session. Wait a few minutes and retry.',
+          },
+        };
+      }
       if (resp.status === 401 || resp.status === 403) {
-        return { ok: false, result: sourceAuthRequired(capability || 'source', slug, Boolean(token)) };
+        const ssoHeader = String(resp.headers?.get?.('x-github-sso') || '').trim();
+        return { ok: false, result: sourceAuthRequired(capability || 'source', slug, Boolean(token) || Boolean(ssoHeader)) };
       }
       if (resp.status === 404) {
         const ssoHeader = String(resp.headers?.get?.('x-github-sso') || '').trim();
@@ -2074,6 +2108,210 @@ export function createCloudSourceFreeAdapter(options = {}) {
     };
   }
 
+  async function fetchGitHubRecentHistory(repoId, mf, { signal } = {}) {
+    if (!browserSourceEnabled || !githubFetchFn) return null;
+    const token = String(getProviderToken() || '').trim();
+    if (!token) return null;
+    const slug = resolveGitHubSlug(repoId, mf);
+    if (!slug) return null;
+    const cacheKey = `${String(repoId || '')}:${slug}`;
+    const cached = githubCommitCache.get(cacheKey);
+    if (cached) return cached;
+
+    const listRes = await fetchGitHubBounded(
+      `https://api.github.com/repos/${slug}/commits?per_page=30`,
+      { capability: 'epochs', slug, maxBytes: 512 * 1024, signal },
+    );
+    if (!listRes.ok) return null;
+    let rawCommits;
+    try {
+      rawCommits = JSON.parse(listRes.text);
+    } catch (_) {
+      return null;
+    }
+    if (!Array.isArray(rawCommits) || rawCommits.length === 0) return null;
+
+    const knownCompIds = new Set(
+      (Array.isArray(mf?.components) ? mf.components : [])
+        .map((c) => stripCompPrefixGlobal(c?.id || c?.canonical_id || ''))
+        .filter(Boolean),
+    );
+    const serverRevBySha = new Map();
+    for (const sr of (Array.isArray(mf?.revisions) ? mf.revisions : [])) {
+      if (!sr || typeof sr !== 'object') continue;
+      const full = String(sr.sha || '').trim().toLowerCase();
+      const short = String(sr.short_sha || full.slice(0, 7)).trim().toLowerCase();
+      if (full) serverRevBySha.set(full, sr);
+      if (short) serverRevBySha.set(short, sr);
+    }
+
+    const detailLimit = Math.min(8, rawCommits.length);
+    const detailResults = await Promise.all(
+      rawCommits.slice(0, detailLimit).map(async (item) => {
+        const sha = String(item?.sha || '').trim();
+        if (!sha || !/^[0-9a-f]{7,40}$/i.test(sha)) return null;
+        try {
+          const dRes = await fetchGitHubBounded(
+            `https://api.github.com/repos/${slug}/commits/${encodeURIComponent(sha)}`,
+            { capability: 'commit_diff', slug, maxBytes: 512 * 1024, signal },
+          );
+          if (!dRes.ok) return null;
+          const parsed = JSON.parse(dRes.text);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (_) {
+          return null;
+        }
+      }),
+    );
+
+    const parsedNewestFirst = [];
+    for (let i = 0; i < rawCommits.length; i += 1) {
+      const item = rawCommits[i];
+      const sha = String(item?.sha || '').trim();
+      if (!sha) continue;
+      const shortSha = sha.slice(0, 7);
+      const message = String(item?.commit?.message || '');
+      const headline = message.split('\n')[0].trim() || `Commit ${shortSha}`;
+      const timestamp = String(item?.commit?.author?.date || item?.commit?.committer?.date || '').trim();
+      const author = String(item?.author?.login || item?.commit?.author?.name || 'git').trim();
+      const prMatch = headline.match(/\(#(\d+)\)/) || message.match(/(?:pull request|PR)\s*#(\d+)/i);
+      const prNum = prMatch ? Number(prMatch[1]) : null;
+      const checkpointMatches = message.match(/^Decapod-Checkpoint:/gim);
+      const checkpointCount = checkpointMatches ? checkpointMatches.length : 0;
+      const taskMatch = message.match(/\b(?:todo|feat|bug|bugs|task)_[a-z0-9]+\b/i);
+
+      const detail = i < detailResults.length ? detailResults[i] : null;
+      const detailFiles = Array.isArray(detail?.files) ? detail.files : [];
+      const filesChanged = [];
+      const touchedSet = new Set();
+      let additions = Number(detail?.stats?.additions || 0);
+      let deletions = Number(detail?.stats?.deletions || 0);
+      for (const f of detailFiles.slice(0, 64)) {
+        const fname = String(f?.filename || '').trim();
+        if (!fname) continue;
+        filesChanged.push(fname);
+        const cid = componentIdForGitHubPath(fname, knownCompIds);
+        if (cid && (knownCompIds.size === 0 || knownCompIds.has(cid))) {
+          touchedSet.add(cid);
+        }
+        if (!detail?.stats) {
+          additions += Number(f?.additions || 0);
+          deletions += Number(f?.deletions || 0);
+        }
+      }
+      const serverRev = serverRevBySha.get(sha.toLowerCase()) || serverRevBySha.get(shortSha.toLowerCase()) || null;
+      if (touchedSet.size === 0 && serverRev && Array.isArray(serverRev.touched_components)) {
+        for (const tc of serverRev.touched_components) {
+          const clean = stripCompPrefixGlobal(tc);
+          if (clean) touchedSet.add(clean);
+        }
+      }
+      const componentIds = Array.from(touchedSet);
+      const touchesSpecs = filesChanged.some((p) => p.includes('.decapod/managed/specs')) ||
+        componentIds.some((c) => c === '.decapod/managed/specs' || c.includes('specs'));
+      const epistemicClass = checkpointCount > 0
+        ? 'checkpoint_trailer_observed'
+        : ((prNum || taskMatch) ? 'pr_linked_no_checkpoint' : 'unlinked_observed');
+
+      parsedNewestFirst.push({
+        id: `gh_commit_${shortSha}`,
+        source_rev: sha,
+        source_short: shortSha,
+        source_clock: timestamp,
+        title: headline,
+        author,
+        commit_count: 1,
+        additions: Number.isFinite(additions) ? additions : 0,
+        deletions: Number.isFinite(deletions) ? deletions : 0,
+        files_changed_count: detailFiles.length || filesChanged.length,
+        files_changed: filesChanged,
+        component_ids: componentIds,
+        checkpoint_count: checkpointCount,
+        pr_number: prNum,
+        task_id: taskMatch ? taskMatch[0] : null,
+        touches_specs: touchesSpecs,
+        recorded_checks: Array.isArray(serverRev?.recorded_checks) ? serverRev.recorded_checks.slice(0, 32) : [],
+        epistemic_class: epistemicClass,
+      });
+    }
+
+    if (parsedNewestFirst.length === 0) return null;
+
+    const projSha = String(mf?.commit_sha || '').trim().toLowerCase();
+    let commitsAheadOfProjection = null;
+    if (projSha) {
+      const idx = parsedNewestFirst.findIndex((c) =>
+        c.source_rev.toLowerCase() === projSha ||
+        c.source_rev.toLowerCase().startsWith(projSha) ||
+        projSha.startsWith(c.source_rev.toLowerCase()),
+      );
+      if (idx >= 0) commitsAheadOfProjection = idx;
+    }
+
+    const chronological = parsedNewestFirst.slice().reverse();
+    const bucketTarget = Math.min(10, chronological.length);
+    const epochs = [];
+    for (let b = 0; b < bucketTarget; b += 1) {
+      const start = Math.floor((b * chronological.length) / bucketTarget);
+      const end = Math.floor(((b + 1) * chronological.length) / bucketTarget);
+      const bucket = chronological.slice(start, Math.max(start + 1, end));
+      if (bucket.length === 0) continue;
+      const first = bucket[0];
+      const last = bucket[bucket.length - 1];
+      const compCounts = new Map();
+      let prCount = 0;
+      for (const c of bucket) {
+        if (c.pr_number) prCount += 1;
+        for (const cid of c.component_ids) {
+          compCounts.set(cid, (compCounts.get(cid) || 0) + 1);
+        }
+      }
+      const rankedComps = Array.from(compCounts.entries())
+        .sort((a, z) => (z[1] - a[1]) || a[0].localeCompare(z[0]))
+        .map((pair) => pair[0]);
+      const firstDate = first.source_clock ? first.source_clock.slice(0, 10) : '';
+      const lastDate = last.source_clock ? last.source_clock.slice(0, 10) : '';
+      const idx = epochs.length;
+      epochs.push({
+        epoch_id: `epoch_gh_${String(idx + 1).padStart(2, '0')}_${last.source_short}`,
+        index: idx,
+        label: `E${String(idx + 1).padStart(2, '0')} · ${lastDate || last.source_short}`,
+        date_start: first.source_clock,
+        date_end: last.source_clock,
+        from_sha: first.source_rev,
+        from_short: first.source_short,
+        to_sha: last.source_rev,
+        to_short: last.source_short,
+        commit_count: bucket.length,
+        epistemic_class: 'browser_github_commit_history',
+        headline: last.title,
+        contains_anchor: false,
+        top_components: rankedComps.slice(0, 5),
+        component_ids: rankedComps,
+        pr_linked_count: prCount,
+        source_clock_span: firstDate && lastDate && firstDate !== lastDate ? `${firstDate} .. ${lastDate}` : (lastDate || firstDate),
+        _commits: bucket.slice().reverse(),
+      });
+    }
+
+    const newest = parsedNewestFirst[0];
+    const record = {
+      slug,
+      latest_github_sha: newest.source_rev,
+      latest_github_short: newest.source_short,
+      commits_ahead_of_projection: commitsAheadOfProjection,
+      commits: chronological,
+      contributions: parsedNewestFirst,
+      epochs,
+    };
+    if (githubCommitCache.size >= 24) {
+      const oldestKey = githubCommitCache.keys().next().value;
+      if (oldestKey !== undefined) githubCommitCache.delete(oldestKey);
+    }
+    githubCommitCache.set(cacheKey, record);
+    return record;
+  }
+
   /** @param {{repoId?: string, pinnedHead?: string, signal?: AbortSignal}} [request] */
   async function fetchEpochIndex({ repoId, pinnedHead = '', signal } = {}) {
     const { value: mf, status } = await fetchManifoldObservation(repoId, { rev: pinnedHead, signal });
@@ -2081,8 +2319,76 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const revs = chain?.revisions || [];
     const retained = chain?.retained_observations || [];
     const head = revs[revs.length - 1];
-    const contributions = head ? buildObservedContributions(mf?.revisions) : [];
-    const contributionStatus = contributions.length > 0 ? 'observed' : 'unavailable';
+    const serverContributions = head ? buildObservedContributions(mf?.revisions) : [];
+    const shouldHydrateGitHub = Boolean(
+      browserSourceEnabled &&
+      !pinnedHead &&
+      String(getProviderToken() || '').trim() &&
+      (revs.length < 2 || serverContributions.length === 0),
+    );
+    const ghHistory = shouldHydrateGitHub
+      ? await fetchGitHubRecentHistory(repoId, mf, { signal }).catch(() => null)
+      : null;
+
+    if (ghHistory && ghHistory.epochs.length > 0) {
+      const mergedContributions = serverContributions.length > 0 ? serverContributions : ghHistory.contributions;
+      const retainedBySha = new Map();
+      for (const rev of [...revs, ...retained]) {
+        if (rev && rev.sha && !retainedBySha.has(rev.sha)) {
+          retainedBySha.set(rev.sha, rev);
+        }
+      }
+      const retainedList = Array.from(retainedBySha.values()).map((rev, idx) => ({
+        epoch_id: cloudEpochId(rev),
+        index: idx,
+        label: `Retained · ${rev.short_sha}`,
+        sha: rev.sha,
+        to_sha: rev.sha,
+        short_sha: rev.short_sha,
+        tree_sha: rev.tree_sha,
+        predecessor_sha: rev.predecessor_sha ?? null,
+        date_start: rev.timestamp,
+        date_end: rev.timestamp,
+        epistemic_class: 'cloud_published_structural_projection',
+        headline: rev.subject,
+        top_components: Array.isArray(rev.touched_components) ? rev.touched_components.slice(0, 5) : [],
+        component_ids: Array.isArray(rev.touched_components) ? rev.touched_components : [],
+      }));
+      const aheadNote = ghHistory.commits_ahead_of_projection === 0
+        ? 'Recent commit epochs and file attribution read directly from GitHub in browser memory. Zero source bytes sent to Darkmatter servers.'
+        : (mf?.commit_sha
+          ? `Recent commit epochs read directly from GitHub in browser memory (HEAD ${ghHistory.latest_github_short} is ahead of structural projection ${mf.commit_sha.slice(0, 7)}). Zero source bytes sent to Darkmatter servers.`
+          : 'Recent commit epochs read directly from GitHub in browser memory. Zero source bytes sent to Darkmatter servers.');
+      return {
+        schema_version: 'darkmatter.workspace.epochs.v1',
+        repository: mf?.repository || ghHistory.slug || String(repoId || ''),
+        unavailable: false,
+        source_free: true,
+        head_sha: ghHistory.latest_github_sha,
+        head_short: ghHistory.latest_github_short,
+        anchor_sha: '',
+        anchor_included: false,
+        total_governed_commits_exact: null,
+        total_indexed_commits: ghHistory.commits.length,
+        coverage_ratio: null,
+        epoch_count: ghHistory.epochs.length,
+        epochs: ghHistory.epochs.map(({ _commits, ...publicEpoch }) => publicEpoch),
+        retained_observations: retainedList,
+        contributions: mergedContributions,
+        file_details: {},
+        coverage: {
+          source_free: true,
+          basis: 'browser_github_commit_history',
+          status: 'observed',
+          contribution_status: mergedContributions.length > 0 ? 'observed' : 'unavailable',
+          latest_github_sha: ghHistory.latest_github_sha,
+          commits_ahead_of_projection: ghHistory.commits_ahead_of_projection,
+          disclosure: aheadNote,
+        },
+      };
+    }
+
+    const contributionStatus = serverContributions.length > 0 ? 'observed' : 'unavailable';
     return {
       schema_version: 'darkmatter.workspace.epochs.v1',
       repository: mf?.repository || String(repoId || ''),
@@ -2131,7 +2437,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         top_components: Array.isArray(rev.touched_components) ? rev.touched_components.slice(0, 5) : [],
         component_ids: Array.isArray(rev.touched_components) ? rev.touched_components : [],
       })),
-      contributions,
+      contributions: serverContributions,
       file_details: {},
       coverage: epochCoverage(chain?.status || status, {
         missing_predecessors: chain?.missing_predecessors,
@@ -2143,6 +2449,93 @@ export function createCloudSourceFreeAdapter(options = {}) {
   /** @param {{repoId?: string, epochId?: string, pinnedHead?: string, signal?: AbortSignal}} [request] */
   async function fetchEpochDetail({ repoId, epochId, pinnedHead = '', signal } = {}) {
     const { value: headMf, status } = await fetchManifoldObservation(repoId, { rev: pinnedHead, signal });
+    if (String(epochId || '').startsWith('epoch_gh_') && browserSourceEnabled) {
+      const ghHistory = await fetchGitHubRecentHistory(repoId, headMf, { signal }).catch(() => null);
+      const ghEpoch = ghHistory?.epochs?.find((e) => e.epoch_id === epochId) || null;
+      if (!ghEpoch) {
+        return { error: 'epoch_not_found', epoch_id: String(epochId || ''), source_free: true, coverage: epochCoverage(status) };
+      }
+      const touchedSet = new Set(ghEpoch.component_ids || []);
+      const comps = Array.isArray(headMf?.components) ? headMf.components : [];
+      const summary = {
+        absent_at_epoch: 0,
+        born_in_epoch: 0,
+        transformed_in_epoch: 0,
+        preexisting_unchanged: 0,
+        observed_at_epoch: 0,
+        total_head_components: comps.length,
+      };
+      const componentStates = {};
+      for (const c of comps) {
+        const cid = stripCompPrefixGlobal(c.id || c.canonical_id || '');
+        if (!cid) continue;
+        const touchingUnits = (ghEpoch._commits || []).filter((u) => (u.component_ids || []).includes(cid));
+        const st = touchedSet.has(cid) ? 'transformed_in_epoch' : 'observed_at_epoch';
+        summary[st] += 1;
+        const fCount = Number(c.file_count || 1);
+        const sBytes = Number(c.committed_bytes || c.source_bytes || (Number(c.approx_lines || 0) * 40) || 1000);
+        componentStates[cid] = {
+          canonical_id: `source_component::${cid}`,
+          component_id: cid,
+          status: st,
+          files_at_epoch: fCount,
+          bytes_at_epoch: sBytes,
+          files_at_prev: null,
+          bytes_at_prev: null,
+          files_at_head: fCount,
+          bytes_at_head: sBytes,
+          files_delta_from_prev: null,
+          bytes_delta_from_prev: null,
+          scale_ratio_vs_head: 1,
+          resolved_units_touching: touchingUnits.length,
+          checkpoints_touching: touchingUnits.reduce((sum, u) => sum + Number(u.checkpoint_count || 0), 0),
+          unlinked_touching: touchingUnits.filter((u) => u.epistemic_class === 'unlinked_observed').length,
+          attribution_class: 'browser_github_commit_history',
+        };
+      }
+      const ghDisclosure = 'Epoch commit activity read directly from GitHub in browser memory. Zero source bytes sent to Darkmatter servers.';
+      return {
+        schema_version: 'darkmatter.workspace.epoch_detail.v1',
+        repo_key: (headMf && headMf.repository) || ghHistory.slug || String(repoId || ''),
+        epoch_id: ghEpoch.epoch_id,
+        index: ghEpoch.index,
+        label: ghEpoch.label,
+        from_sha: ghEpoch.from_sha,
+        from_short: ghEpoch.from_short,
+        to_sha: ghEpoch.to_sha,
+        to_short: ghEpoch.to_short,
+        date_start: ghEpoch.date_start,
+        date_end: ghEpoch.date_end,
+        total_commits_in_epoch: ghEpoch.commit_count,
+        resolved_commits_count: ghEpoch._commits.length,
+        bounded_sampled: false,
+        source_free: true,
+        contributions: ghEpoch._commits,
+        coverage: {
+          source_free: true,
+          basis: 'browser_github_commit_history',
+          status: 'observed',
+          contribution_status: ghEpoch._commits.length > 0 ? 'observed' : 'unavailable',
+          disclosure: ghDisclosure,
+        },
+        architecture_transformation: {
+          schema_version: 'darkmatter.workspace.epoch_arch.v1',
+          repo_key: (headMf && headMf.repository) || ghHistory.slug || String(repoId || ''),
+          epoch_id: ghEpoch.epoch_id,
+          revision_sha: ghEpoch.to_sha,
+          revision_short: ghEpoch.to_short,
+          prev_revision_sha: null,
+          prev_revision_short: null,
+          coverage_mode: 'browser_github_commit_history',
+          first_parent_commits_in_epoch: ghEpoch.commit_count,
+          full_dag_commits_in_epoch: ghEpoch.commit_count,
+          summary,
+          component_states: componentStates,
+          epistemic_disclosure: ghDisclosure,
+        },
+        coverage_disclosure: ghDisclosure,
+      };
+    }
     if (!headMf) return { error: 'projection_unavailable', epoch_id: String(epochId || ''),
       source_free: true, coverage: epochCoverage(status) };
     const chain = headMf.published_epoch_chain;
@@ -2480,8 +2873,16 @@ export function createCloudSourceFreeAdapter(options = {}) {
     }
     for (const t of tasks) {
       if (!t || !t.id) continue;
-      const hints = [t.scope, t.dir_path, t.component].map((h) => String(h || '').trim().toLowerCase()).filter(Boolean);
-      for (const hint of hints) {
+      const rawHints = [t.scope, t.dir_path, t.component]
+        .flatMap((h) => String(h || '').split(','))
+        .map((h) => h.trim())
+        .filter(Boolean);
+      for (const rawHint of rawHints) {
+        const mappedComp = componentIdForGitHubPath(rawHint, compIds);
+        if (mappedComp && compIds.has(mappedComp)) {
+          addLink(compToTasks, mappedComp, String(t.id));
+        }
+        const hint = rawHint.toLowerCase();
         for (const c of comps) {
           const cid = stripCompPrefixGlobal(c.id || c.canonical_id || '');
           const slug = String(c.slug || c.name || cid).toLowerCase();

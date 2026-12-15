@@ -1,5 +1,12 @@
 # Architecture
 
+## Darkmatter Pass 2 Cohesive Design System, 3D Craft & Live GitHub Commit History Bundle (`20261214-darkmatter-ux-pass2`)
+
+`cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `cb58dcab564bd5546c8296be474fe74fb0901708` (`asset_release: "20261214-darkmatter-ux-pass2"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "ba255ec5edc39a167e94035bf3df4e3a8cafdce0"`:
+- **Versioned Shared Frontend Continuity (`darkmatter/morphogenesis/ba255ec5edc39a167e94035bf3df4e3a8cafdce0/`):** Publishes the 18 revision-addressed shared files (`darkmatter-superstructure-manifest.json` plus all 17 allowlisted renderer and workspace modules) alongside the matching stable `darkmatter/morphogenesis/` paths while retaining earlier revision directories (`5f34c031...`, `75bb4718...`, `6662c182...`, `61d5647d...`, `189f781a...`) so active browser tabs finish loading without skew.
+- **Unified Obsidian & Gallery Alabaster Settings Design System (`admin/admin.css`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Aligns Settings, Onboarding, Expansion, and Confirmation modals onto Darkmatter's Obsidian (`#070b13`, `#0d1423`, `#45d3c5`) and Gallery Alabaster (`#f5f2ea`, `#faf8f3`, `#0e7c7b`) palette with translucent glass drawers, optical teal glass `.ds-btn-primary`, borderless `.ds-btn-ghost`, restored `#admin-repo-detail-capacity` and `#admin-assign-seat-role` inside Repositories, and inline `#admin-limits-disclosure` inside Billing & Usage.
+- **Single-Engine 3D Craft, Workflow Isolation & Browser-Direct Commit History (`workspace_mesh3d.js`, `workspace_shell.js`, `workspace_planar.js`, `superstructure_controller.js`, `admin/admin.js`, `admin/darkmatter-superstructure-adapter.js`):** Eliminates duplicate legacy WebGL2 startup when the v5 workspace is primary, adds chamfered 3D component geometry and smooth `uVeilClear` hover veil animation, isolates workspace hotkeys behind `hasOpenHostModal()`, resets the cloud adapter cleanly on organization switch and repository add/drop, adds z-ordered `Escape` and backdrop dismissal for host overlays, humanizes Billing & Usage labels, and hydrates live Spacetime epochs and Custody contributions directly from GitHub in browser memory without touching any marketing page, `sitemap.xml`, `robots.txt`, or `llms.txt`.
+
 ## Darkmatter Unified Auth Source Access, Settings Drawer & Spatial UX Overhaul Bundle (`20261214-darkmatter-source-auth-fix`)
 
 `cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `e45646eb796779a6514a406f555533c811e6eb9e` (`asset_release: "20261214-darkmatter-source-auth-fix"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "5f34c03101c571db3ca97d9f59b79dd382b17fdd"`:
@@ -275,8 +282,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a1a14640eafacb2a036f7f62770ff4488d304d222cd67531de36610332e211e0`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (90 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bbd5b152c3bc28034ba4575e8b8125dfb2482b58ed14f6672cb17c333a6471ff`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (105 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

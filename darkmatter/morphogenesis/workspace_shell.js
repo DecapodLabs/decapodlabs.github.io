@@ -96,7 +96,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   app.appendChild(mk('div', { className: 'float-pill pill-bottom-center', role: 'toolbar', 'aria-label': 'View Switcher and Amnion' }, [
     mk('div', { id: 'repr-segment', className: 'repr-segment', role: 'tablist', 'aria-label': 'Active View' }),
     sep(),
-    mk('button', { id: 'btn-amnion', className: 'amnion-trigger', type: 'button', title: 'Ask Amnion (Cmd+K / Space)' }, [
+    mk('button', { id: 'btn-amnion', className: 'amnion-trigger', type: 'button', title: 'Ask Amnion (Cmd+K)' }, [
       mk('span', { className: 'amnion-orb', 'aria-hidden': 'true' }),
       mk('span', { text: 'Ask Amnion' }),
       mk('kbd', { className: 'kbd-hint', text: '\u2318K' }),
@@ -443,46 +443,56 @@ export function mountWorkspace({
   function spotlightCandidates(query) {
     const q = String(query || '').trim().toLowerCase();
     const comps = Array.isArray(store.model?.components) ? store.model.components : [];
+    const commLabelById = new Map((store.model?.communities || []).map((cm) => [cm.id, cm.label]));
     const scored = [];
     for (const c of comps) {
       const shortId = String(c.shortId || c.id || '');
-      const label = String(c.label || shortId);
-      const community = String(c.communityName || c.communityId || '');
-      const hay = `${label} ${shortId} ${community}`.toLowerCase();
+      const label = String(c.name || c.label || shortId);
+      const communityName = String(commLabelById.get(c.communityId) || c.communityName || c.layer || '');
+      const degree = Number.isFinite(c.totalDegree) ? c.totalDegree : (Number.isFinite(c.degree) ? c.degree : 0);
+      const fileCount = Number.isFinite(c.fileCount) ? c.fileCount : 0;
+      const hay = `${label} ${shortId} ${communityName}`.toLowerCase();
+      const item = { comp: c, shortId, label, communityName, degree, fileCount };
       if (!q) {
-        scored.push({ comp: c, score: (c.degree || 0) + (c.symbolCount || 0) * 0.1 });
+        scored.push({ ...item, score: degree * 2 + fileCount * 0.25 });
         continue;
       }
       const idx = hay.indexOf(q);
       if (idx >= 0) {
         const prefixBonus = label.toLowerCase().startsWith(q) || shortId.toLowerCase().startsWith(q) ? 1000 : 0;
-        scored.push({ comp: c, score: prefixBonus + 500 - idx });
+        scored.push({ ...item, score: prefixBonus + 500 - idx + degree });
       }
     }
-    scored.sort((a, b) => b.score - a.score || String(a.comp.shortId).localeCompare(String(b.comp.shortId)));
-    return scored.slice(0, 14).map((x) => x.comp);
+    scored.sort((a, b) => b.score - a.score || a.shortId.localeCompare(b.shortId));
+    return scored.slice(0, 14);
   }
 
-  function selectSpotlightComponent(comp) {
+  function selectSpotlightComponent(item) {
+    const comp = item?.comp || item;
     if (!comp) return;
+    const shortId = String(item?.shortId || comp.shortId || comp.id || '');
+    if (!shortId) return;
     uiState.spotlightOpen = false;
     syncOverlayVisibility();
-    const allRecs = typeof store.registry?.list === 'function' ? store.registry.list() : [];
+    const allRecs = typeof store.registry?.listAll === 'function' ? store.registry.listAll() : [];
     const match = allRecs.find(
       (r) =>
         r.primitive_kind === 'component_node' &&
-        (r.metadata?.componentId === comp.id || r.metadata?.shortId === comp.shortId),
+        r.pane_id === store.activePaneId &&
+        (r.metadata?.shortId === shortId || r.metadata?.componentId === shortId),
+    ) || allRecs.find(
+      (r) =>
+        r.primitive_kind === 'component_node' &&
+        (r.metadata?.shortId === shortId || r.metadata?.componentId === shortId),
     );
-    const rec = match || {
-      canonical_id: `component:${comp.id || comp.shortId}`,
-      primitive_kind: 'component_node',
-      label: comp.label || comp.shortId,
-      metadata: { componentId: comp.id, shortId: comp.shortId },
-    };
-    store.selectRecord(rec);
+    const rec = match || store.selectSubject('component_node', shortId, store.activePaneId);
+    if (match) {
+      store.selectRecord(match);
+    }
+    const targetRec = store.selectedRecord || rec;
     const activeEntry = mountedPanes.get(store.activePaneId);
-    if (activeEntry?.controller?.canFocusComponent?.(rec)) {
-      activeEntry.controller.focusComponent(rec);
+    if (targetRec && activeEntry?.controller?.canFocusComponent?.(targetRec)) {
+      activeEntry.controller.focusComponent(targetRec);
     }
   }
 
@@ -493,8 +503,8 @@ export function mountWorkspace({
     const input = el('input', 'dm-spotlight-input');
     input.type = 'search';
     input.value = uiState.spotlightQuery;
-    input.placeholder = 'Jump to component, module, or domain...';
-    input.setAttribute('aria-label', 'Filter repository components');
+    input.placeholder = 'Jump to module or subsystem...';
+    input.setAttribute('aria-label', 'Filter repository modules');
     header.appendChild(input);
 
     const kbdEsc = el('kbd', 'kbd-hint', 'ESC');
@@ -503,17 +513,17 @@ export function mountWorkspace({
 
     const list = el('div', 'dm-spotlight-list');
     list.setAttribute('role', 'listbox');
-    list.setAttribute('aria-label', 'Matching components');
+    list.setAttribute('aria-label', 'Matching modules');
 
     function populateList() {
       list.replaceChildren();
       const matches = spotlightCandidates(uiState.spotlightQuery);
       if (uiState.spotlightIndex >= matches.length) uiState.spotlightIndex = Math.max(0, matches.length - 1);
       if (matches.length === 0) {
-        list.appendChild(el('div', 'dm-spotlight-empty', 'No matching components in this repository.'));
+        list.appendChild(el('div', 'dm-spotlight-empty', 'No matching modules in this repository.'));
         return matches;
       }
-      matches.forEach((comp, idx) => {
+      matches.forEach((item, idx) => {
         const row = el('button', 'dm-spotlight-row');
         row.type = 'button';
         row.setAttribute('role', 'option');
@@ -521,16 +531,18 @@ export function mountWorkspace({
         if (idx === uiState.spotlightIndex) row.classList.add('is-selected');
 
         const main = el('div', 'dm-spotlight-main');
-        main.appendChild(el('span', 'dm-spotlight-name', comp.label || comp.shortId));
-        main.appendChild(el('span', 'dm-spotlight-path mono', comp.shortId || comp.id));
+        main.appendChild(el('span', 'dm-spotlight-name', item.label));
+        if (item.shortId && item.shortId !== item.label) {
+          main.appendChild(el('span', 'dm-spotlight-path mono', item.shortId));
+        }
         row.appendChild(main);
 
         const meta = el('div', 'dm-spotlight-meta');
-        if (comp.communityName) meta.appendChild(el('span', 'dm-spotlight-chip', comp.communityName));
-        if (Number.isFinite(comp.degree)) meta.appendChild(el('span', 'dm-spotlight-chip mono', `${comp.degree} links`));
+        if (item.communityName) meta.appendChild(el('span', 'dm-spotlight-chip', item.communityName));
+        if (item.degree > 0) meta.appendChild(el('span', 'dm-spotlight-chip mono', `${item.degree} ${item.degree === 1 ? 'link' : 'links'}`));
         row.appendChild(meta);
 
-        row.addEventListener('click', () => selectSpotlightComponent(comp));
+        row.addEventListener('click', () => selectSpotlightComponent(item));
         list.appendChild(row);
       });
       return matches;
@@ -592,7 +604,7 @@ export function mountWorkspace({
 
     const rows = [
       ['/', 'Quick-jump to any module'],
-      ['\u2318K / Space / A', 'Open Amnion'],
+      ['\u2318K / A', 'Open Amnion'],
       ['1 - 6', 'Switch active view'],
       ['C', 'Toggle side-by-side compare'],
       ['R', 'Reset 3D camera framing'],
@@ -1027,10 +1039,14 @@ export function mountWorkspace({
 
     if (model) {
       estateLabel.textContent = model.repository;
-      estateRev.textContent = model.sourceFree ? estateRevisionLabel({ repo_key: model.repoKey }, model) : model.headShort;
+      const revText = model.sourceFree ? estateRevisionLabel({ repo_key: model.repoKey }, model) : model.headShort;
+      const showRev = Boolean(revText && revText !== 'Revision unavailable');
+      estateRev.textContent = showRev ? revText : '';
+      estateRev.classList.toggle('hidden', !showRev);
     } else {
       estateLabel.textContent = 'Loading…';
       estateRev.textContent = '';
+      estateRev.classList.add('hidden');
     }
 
     if (activeSlice) {
@@ -1073,17 +1089,13 @@ export function mountWorkspace({
       pill.appendChild(el('span', 'safety-tag violet', 'Simulation · read-only'));
       const cf = hypoSlice.counterfactual;
       if (cf) {
-        pill.appendChild(
-          el(
-            'span',
-            'mono',
-            hypoSlice.epochId
-              ? `${cf.rev.slice(0, 8)} · Δβ₁=${cf.delta_beta1} · ΔSCC=${cf.delta_scc_count}`
-              : `Δβ₁=${cf.delta_beta1 ?? 0} · ΔSCC=${cf.delta_scc_count ?? 0} · ΔSDP=${cf.delta_sdp_count ?? 0}`,
-          ),
-        );
+        const parts = [];
+        if (hypoSlice.epochId && cf.rev) parts.push(cf.rev.slice(0, 8));
+        parts.push(`cycles ${cf.delta_scc_count > 0 ? '+' : ''}${cf.delta_scc_count ?? 0}`);
+        if (!hypoSlice.epochId) parts.push(`fragile ${cf.delta_sdp_count > 0 ? '+' : ''}${cf.delta_sdp_count ?? 0}`);
+        pill.appendChild(el('span', 'mono', parts.join(' · ')));
       }
-      const disc = el('button', 'safety-action', 'Discard Hypothetical');
+      const disc = el('button', 'safety-action', 'Discard Simulation');
       disc.type = 'button';
       disc.addEventListener('click', () => {
         store.discardCounterfactual(hypoSlice.id);
@@ -1141,18 +1153,20 @@ export function mountWorkspace({
       item.type = 'button';
       const top = el('div', 'item-top');
       top.appendChild(el('span', 'item-name', r.repository || r.repo_key));
-      top.appendChild(el('span', 'crumb-rev mono', estateRevisionLabel(r, store.model)));
+      const revLabel = estateRevisionLabel(r, store.model);
+      if (revLabel && revLabel !== 'Revision unavailable') {
+        top.appendChild(el('span', 'crumb-rev mono', revLabel));
+      }
       item.appendChild(top);
 
       const meta = el('div', 'item-meta');
-      meta.appendChild(el('span', '', `posture: ${r.posture || 'observed'}`));
       if (r.tasks_open !== null && r.tasks_open !== undefined) {
-        meta.appendChild(el('span', '', `open tasks: ${r.tasks_open}`));
+        meta.appendChild(el('span', '', `${r.tasks_open} open`));
       }
       if (r.tasks_done !== null && r.tasks_done !== undefined) {
-        meta.appendChild(el('span', '', `done: ${r.tasks_done}`));
+        meta.appendChild(el('span', '', `${r.tasks_done} done`));
       }
-      item.appendChild(meta);
+      if (meta.childNodes.length > 0) item.appendChild(meta);
 
       item.addEventListener('click', async () => {
         uiState.estateOpen = false;
@@ -1312,7 +1326,7 @@ export function mountWorkspace({
 
       const rightBtns = el('div', 'pane-micro-group');
       if (s.is_hypothetical) {
-        rightBtns.appendChild(el('span', 'insp-badge violet', 'Hypothetical'));
+        rightBtns.appendChild(el('span', 'insp-badge violet', 'Simulation'));
       }
       if (s.id !== 'slice_repo') {
         const del = el('button', 'ghost-btn danger', '×');
@@ -1329,7 +1343,10 @@ export function mountWorkspace({
       row.appendChild(top);
 
       const meta = el('div', 'item-meta mono');
-      meta.appendChild(el('span', '', `${s.componentIds.length} comps · ${s.edgeKeys.length} edges · SCC ${s.sccCount} · SDP ${s.sdpCount}`));
+      const mParts = [`${s.componentIds.length} modules`, `${s.edgeKeys.length} links`];
+      if (s.sccCount > 0) mParts.push(`${s.sccCount} cycles`);
+      if (s.sdpCount > 0) mParts.push(`${s.sdpCount} fragile`);
+      meta.appendChild(el('span', '', mParts.join(' · ')));
       row.appendChild(meta);
       shelf.appendChild(row);
     }
@@ -1346,14 +1363,14 @@ export function mountWorkspace({
         run: () => store.addSlice(SliceEngine.createSccSlice(model), { openInActivePane: true }),
       },
       {
-        label: `Unstable Dependencies (${model.sdpViolations.length})`,
+        label: `Fragile Dependencies (${model.sdpViolations.length})`,
         run: () => store.addSlice(SliceEngine.createSdpSlice(model), { openInActivePane: true }),
       },
       {
         label: `Governed Modules (${model.components.filter((c) => c.isGoverned).length})`,
         run: () => store.addSlice(SliceEngine.createGovernanceSlice(model), { openInActivePane: true }),
       },
-      {
+      ...(model.epochs.length > 0 ? [{
         label: 'First Epoch Changes',
         run: async () => {
           const ep = model.epochs[0];
@@ -1362,7 +1379,7 @@ export function mountWorkspace({
           const s = SliceEngine.createEpochTransformedSlice(model, det);
           store.addSlice(s, { openInActivePane: true });
         },
-      },
+      }] : []),
     ];
     for (const def of smartDefs) {
       const b = el('button', 'smart-chip', def.label);
@@ -1376,9 +1393,9 @@ export function mountWorkspace({
     smartSec.appendChild(grid);
     popoverSlice.appendChild(smartSec);
 
-    // Combine Slices
-    const algSec = el('div', 'pop-section');
-    algSec.appendChild(el('div', 'pop-label', 'Combine Slices'));
+    // Combine Slices (collapsible advanced tool)
+    const algSec = el('details', 'insp-details');
+    algSec.appendChild(el('summary', 'insp-details-summary', 'Combine Slices'));
     const box = el('div', 'algebra-box');
 
     const operands = [
@@ -1536,7 +1553,7 @@ export function mountWorkspace({
         const meta = el('div', 'item-meta mono');
         const pCnt = Array.isArray(inv.state?.panes) ? inv.state.panes.length : 1;
         const sCnt = Array.isArray(inv.state?.slices) ? inv.state.slices.length : 1;
-        meta.appendChild(el('span', '', `${pCnt} pane(s) · ${sCnt} slice(s) · ${(inv.saved_at || '').slice(0, 16).replace('T', ' ')}`));
+        meta.appendChild(el('span', '', `${pCnt} ${pCnt === 1 ? 'pane' : 'panes'} · ${sCnt} ${sCnt === 1 ? 'slice' : 'slices'} · ${(inv.saved_at || '').slice(0, 16).replace('T', ' ')}`));
         card.appendChild(meta);
 
         const act = el('div', 'inv-actions');
@@ -1622,9 +1639,32 @@ export function mountWorkspace({
     const savedScroll = tree.scrollTop;
     if (search.value !== uiState.treeQuery) search.value = uiState.treeQuery;
 
+    const reprTitle = (repr) => REPRESENTATIONS.find((r) => r.id === repr)?.shortLabel || repr;
+    const formatTreeKind = (k) => ({
+      component_node: 'Module',
+      formation_domain: 'Subsystem',
+      dependency_edge: 'Dependency',
+      dependency_bundle: 'Links',
+      scc_cycle: 'Cycle',
+      sdp_violation: 'Fragile',
+      matrix_cell: 'Link',
+      epoch_stratum: 'Epoch',
+      contribution_record: 'Commit',
+      architectural_delta: 'Change',
+      scalar_field_locus: 'Metric',
+      governance_binding: 'Custody',
+      verification_channel: 'Check',
+      hypothetical_cut: 'Simulation',
+      genesis_anchor: 'Origin',
+      file_record: 'File',
+      symbol_record: 'Symbol',
+    })[k] || String(k || '').replace(/_/g, ' ');
+
     const byPane = new Map();
+    const multiPane = store.panes.length > 1;
     for (const rec of workspaceTreeRecords(store)) {
-      const key = `${rec.pane_id} · ${rec.representation}`;
+      const paneNum = String(rec.pane_id || '').replace(/^pane_/, '');
+      const key = multiPane ? `Pane ${paneNum} · ${reprTitle(rec.representation)}` : reprTitle(rec.representation);
       if (!byPane.has(key)) byPane.set(key, []);
       byPane.get(key).push(rec);
     }
@@ -1690,7 +1730,7 @@ export function mountWorkspace({
         if (rec.primitive_id === focused?.dataset.primitiveId) replacement = btn;
         btn.setAttribute('aria-selected', String(store.selectedRecord?.primitive_id === rec.primitive_id));
         btn.appendChild(el('span', 'mono', rec.title));
-        btn.appendChild(el('span', 'tree-node-kind mono', rec.primitive_kind));
+        btn.appendChild(el('span', 'tree-node-kind', formatTreeKind(rec.primitive_kind)));
         btn.addEventListener('click', () => {
           store.setActivePane(rec.pane_id);
           store.selectRecord(rec);
@@ -1738,9 +1778,22 @@ export function mountWorkspace({
       store.setPaneRepresentation(store.activePaneId, 'source');
       const entry = mountedPanes.get(store.activePaneId);
       entry?.controller?.openFileLine?.(val, 1);
-    } else if (prefix === 'channel') {
+    } else if (prefix === 'commit') {
+      store.setPaneRepresentation(store.activePaneId, 'source');
+      requestAnimationFrame(() => {
+        mountedPanes.get(store.activePaneId)?.controller?.openDiff?.(val, val);
+      });
+    } else if (prefix === 'channel' || prefix === 'task' || prefix === 'spec') {
       store.setPaneRepresentation(store.activePaneId, 'governance');
     }
+  }
+
+  function isNavigableCitation(ref) {
+    const s = String(ref || '').trim();
+    const idx = s.indexOf(':');
+    if (idx <= 0) return false;
+    const prefix = s.slice(0, idx).toLowerCase();
+    return ['component', 'edge', 'formation', 'epoch', 'slice', 'file', 'commit', 'channel', 'task', 'spec'].includes(prefix);
   }
 
   function renderInspector() {
@@ -1764,11 +1817,11 @@ export function mountWorkspace({
 
     const formatKindLabel = (k) => ({
       component_node: 'Module',
-      formation_domain: 'Group',
+      formation_domain: 'Subsystem',
       dependency_edge: 'Dependency',
-      dependency_bundle: 'Link Bundle',
+      dependency_bundle: 'Link Group',
       scc_cycle: 'Cycle',
-      sdp_violation: 'Instability',
+      sdp_violation: 'Fragile Link',
       matrix_cell: 'Dependency',
       epoch_stratum: 'Epoch',
       contribution_record: 'Commit',
@@ -1824,18 +1877,25 @@ export function mountWorkspace({
     if (rec.subtitle) titleWrap.appendChild(el('div', 'insp-sub', rec.subtitle));
     inspectorPanel.appendChild(titleWrap);
 
-    // Revision & Custody Metadata
-    const clocks = el('div', 'clock-grid');
+    // Revision & Custody Metadata (omit Custody box when unlinked to avoid noisy empty cards)
+    const hasCustodyClock = Boolean(
+      rec.revision_clock?.governance_rev ||
+      rec.primitive_kind === 'governance_binding' ||
+      rec.primitive_kind === 'verification_channel',
+    );
+    const clocks = el('div', hasCustodyClock ? 'clock-grid' : 'clock-grid is-single');
     const srcBox = el('div', 'clock-box');
     srcBox.appendChild(el('span', 'clock-label', 'Revision'));
     srcBox.appendChild(el('span', 'clock-val mono', String(rec.revision_clock?.source_rev || model.headShort).slice(0, 10)));
     srcBox.appendChild(el('span', 'clock-val mono', (rec.revision_clock?.source_clock || '').slice(0, 10) || 'current'));
-    const govBox = el('div', 'clock-box');
-    govBox.appendChild(el('span', 'clock-label', 'Custody'));
-    govBox.appendChild(el('span', 'clock-val mono', rec.revision_clock?.governance_rev ? String(rec.revision_clock.governance_rev).slice(0, 10) : 'Unlinked'));
-    govBox.appendChild(el('span', 'clock-val mono', rec.revision_clock?.governance_clock ? rec.revision_clock.governance_clock.slice(0, 10) : 'No receipt'));
     clocks.appendChild(srcBox);
-    clocks.appendChild(govBox);
+    if (hasCustodyClock) {
+      const govBox = el('div', 'clock-box');
+      govBox.appendChild(el('span', 'clock-label', 'Custody'));
+      govBox.appendChild(el('span', 'clock-val mono', rec.revision_clock?.governance_rev ? String(rec.revision_clock.governance_rev).slice(0, 10) : 'Not linked'));
+      govBox.appendChild(el('span', 'clock-val mono', rec.revision_clock?.governance_clock ? rec.revision_clock.governance_clock.slice(0, 10) : 'No receipt'));
+      clocks.appendChild(govBox);
+    }
     inspectorPanel.appendChild(clocks);
 
     // Contextual Direct Slice & Representation Actions
@@ -2107,16 +2167,17 @@ export function mountWorkspace({
       inspectorPanel.appendChild(comparison);
     }
 
-    // References
-    if (Array.isArray(rec.subject_refs) && rec.subject_refs.length > 0) {
+    // References (only navigable refs render as interactive buttons)
+    const visibleRefs = (rec.subject_refs || []).filter((ref) => !String(ref).startsWith('repo:') && !String(ref).startsWith('rev:'));
+    if (visibleRefs.length > 0) {
       const refSec = el('div', 'insp-section');
       refSec.appendChild(el('div', 'pop-label', 'References'));
       const chips = el('div', 'ref-chips');
-      for (const ref of rec.subject_refs || []) {
+      for (const ref of visibleRefs) {
         const historicalTarget = ref.startsWith('component:') ? 'component_node'
           : ref.startsWith('edge:') ? 'dependency_edge' : null;
-        if (historical && !historicalTarget) {
-          chips.appendChild(el('span', 'ref-chip mono', ref));
+        if ((historical && !historicalTarget) || (!historical && !isNavigableCitation(ref))) {
+          chips.appendChild(el('span', 'ref-chip is-static mono', ref));
           continue;
         }
         const chip = el('button', 'ref-chip mono', ref);
@@ -2135,7 +2196,7 @@ export function mountWorkspace({
       inspectorPanel.appendChild(refSec);
     }
 
-    // Quiet collapsible Verification & Methodology disclosure
+    // Quiet collapsible Verification & Method disclosure (omit unconfigured stub channels)
     const detailsEl = el('details', 'insp-details');
     detailsEl.appendChild(el('summary', 'insp-details-summary', 'Verification & Method'));
 
@@ -2143,12 +2204,14 @@ export function mountWorkspace({
     const sourceRevision = rec.revision_clock?.source_rev;
     const proofAvailable = !historical && (!sourceRevision || sourceRevision === model.headSha);
     const vs = model.verificationStatus || {};
-    const channels = proofAvailable ? [
-      ['Validation', formatStatusLabel(vs.validation?.status || 'observed')],
-      ['Formal Anneal', formatStatusLabel(vs.formal_anneal?.status || 'provider_not_configured')],
-      ['Anomaly Tear', formatStatusLabel(vs.bounded_anomaly_tear?.status || 'provider_not_configured')],
-    ] : [['Verification', 'Unavailable at this revision']];
-    for (const [label, status] of channels) {
+    const rawChannels = proofAvailable ? [
+      ['Validation', vs.validation?.status || 'observed'],
+      ['Formal Verification', vs.formal_anneal?.status || 'provider_not_configured'],
+      ['Bounded Simulation', vs.bounded_anomaly_tear?.status || 'provider_not_configured'],
+    ].filter(([, st]) => st && st !== 'provider_not_configured')
+      .map(([lbl, st]) => [lbl, formatStatusLabel(st)])
+      : [['Verification', 'Unavailable at this revision']];
+    for (const [label, status] of rawChannels) {
       const row = el('div', 'channel-mini-row');
       row.appendChild(el('span', '', label));
       row.appendChild(el('span', 'mono', status));
@@ -2286,12 +2349,7 @@ export function mountWorkspace({
 
       const rTop = el('div', 'item-top');
       rTop.appendChild(el('span', 'item-name', r.title || 'Result'));
-      rTop.appendChild(el('span', 'insp-badge accent mono', String(r.intent || 'amnion').replace(/_/g, ' ')));
       card.appendChild(rTop);
-
-      if (r.recipe) {
-        card.appendChild(el('div', 'amnion-recipe mono', r.recipe));
-      }
 
       card.appendChild(el('p', 'insp-prose', r.summary || ''));
 
@@ -2329,16 +2387,19 @@ export function mountWorkspace({
         card.appendChild(actSec);
       }
 
-      if (Array.isArray(r.citations) && r.citations.length > 0) {
+      const navigableCits = (Array.isArray(r.citations) ? r.citations : []).filter(
+        (c) => !String(c).startsWith('repo:') && !String(c).startsWith('rev:'),
+      );
+      if (navigableCits.length > 0) {
         const citSec = el('div', 'pop-section');
         citSec.appendChild(el('div', 'pop-label', 'References'));
         const chips = el('div', 'ref-chips');
         const notice = el('p', 'amnion-epistemic');
         notice.setAttribute('role', 'status');
         notice.hidden = true;
-        for (const c of r.citations) {
-          if (r.observedContext && !/^(component|edge|matrix_cell):/.test(c)) {
-            chips.appendChild(el('span', 'ref-chip mono', c));
+        for (const c of navigableCits) {
+          if ((r.observedContext && !/^(component|edge|matrix_cell):/.test(c)) || (!r.observedContext && !isNavigableCitation(c))) {
+            chips.appendChild(el('span', 'ref-chip is-static mono', c));
             continue;
           }
           const btn = el('button', 'ref-chip mono', c);
@@ -2363,8 +2424,12 @@ export function mountWorkspace({
         card.appendChild(citSec);
       }
 
-      if (r.epistemic_note) {
-        card.appendChild(el('div', 'amnion-epistemic', r.epistemic_note));
+      if (r.recipe || r.epistemic_note) {
+        const trace = el('details', 'insp-details');
+        trace.appendChild(el('summary', 'insp-details-summary', 'Details'));
+        if (r.recipe) trace.appendChild(el('div', 'amnion-recipe mono', r.recipe));
+        if (r.epistemic_note) trace.appendChild(el('div', 'amnion-epistemic', r.epistemic_note));
+        card.appendChild(trace);
       }
       amnionHorizon.appendChild(card);
     }
@@ -2455,8 +2520,17 @@ export function mountWorkspace({
     if (e.target === shortcutsBackdrop) openShortcuts(false);
   });
 
+  function hasOpenHostModal() {
+    const dialogs = doc.querySelectorAll?.('[role="dialog"]:not([hidden])');
+    if (!dialogs) return false;
+    for (const d of dialogs) {
+      if (!appRoot.contains(d)) return true;
+    }
+    return false;
+  }
+
   listen(win, 'keydown', (e) => {
-    if (!appRoot.isConnected || appRoot.closest?.('[hidden]')) return;
+    if (!appRoot.isConnected || appRoot.closest?.('[hidden]') || hasOpenHostModal()) return;
     const tag = (doc.activeElement?.tagName || '').toLowerCase();
     const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
 
@@ -2495,8 +2569,6 @@ export function mountWorkspace({
 
     if (inInput) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === ' ' && ([btnBrand, btnEstate, btnTree].includes(doc.activeElement) || drawerTree.contains?.(doc.activeElement) ||
-        doc.activeElement?.classList?.contains('camera-focus-action'))) return;
 
     if (e.key === '/') {
       e.preventDefault();
@@ -2516,7 +2588,7 @@ export function mountWorkspace({
       return;
     }
 
-    if (e.key === ' ' || e.key === 'a' || e.key === 'A') {
+    if (e.key === 'a' || e.key === 'A') {
       e.preventDefault();
       openAmnion(!uiState.amnionOpen);
       return;
@@ -2555,9 +2627,13 @@ export function mountWorkspace({
     }
 
     if (meta.type === 'hover') {
-      // Lightweight brushing & linking update to all mounted panes without rebuilding chrome
+      // Lightweight brushing & linking update to all mounted panes without rebuilding 3D geometry
       for (const entry of mountedPanes.values()) {
-        entry.controller?.update?.();
+        if (typeof entry.controller?.updateHover === 'function') {
+          entry.controller.updateHover();
+        } else {
+          entry.controller?.update?.();
+        }
       }
       return;
     }
