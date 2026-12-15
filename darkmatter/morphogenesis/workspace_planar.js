@@ -357,22 +357,22 @@ function createMatrixView(containerEl, store, paneId) {
   function renderSubbar(slice, order, historical) {
     bar.replaceChildren();
     const left = el('div', 'planar-subbar-group');
-    left.appendChild(el('span', 'planar-stat-pill accent', `Tarjan DSM · ${order.orderedIds.length}x${order.orderedIds.length}`));
-    left.appendChild(el('span', 'planar-stat-pill', `${order.cells.length} cells`));
+    left.appendChild(el('span', 'planar-stat-pill accent', `Dependency Matrix · ${order.orderedIds.length}x${order.orderedIds.length}`));
+    left.appendChild(el('span', 'planar-stat-pill', `${order.cells.length} links`));
     if (historical) {
-      left.appendChild(el('span', 'planar-stat-pill', `${historical.hypothetical ? 'Modeled' : 'Observed'} · ${historical.revision.slice(0, 8)}`));
+      left.appendChild(el('span', 'planar-stat-pill', `${historical.hypothetical ? 'Simulated' : 'Observed'} · ${historical.revision.slice(0, 8)}`));
     }
     if (order.aboveDiagonalCount > 0) {
-      left.appendChild(el('span', 'planar-stat-pill danger', `${order.aboveDiagonalCount} SCC feedback above diag`));
+      left.appendChild(el('span', 'planar-stat-pill danger', `${order.aboveDiagonalCount} feedback cycles`));
     } else if (!historical) {
-      left.appendChild(el('span', 'planar-stat-pill ok', order.cells.some((cell) => cell.isScc) ? 'No above-diagonal cells' : 'No feedback cycles'));
+      left.appendChild(el('span', 'planar-stat-pill ok', order.cells.some((cell) => cell.isScc) ? 'No above-diagonal cycles' : 'Acyclic'));
     }
     const sdpCount = order.cells.filter((c) => c.isSdp).length;
     if (sdpCount > 0) {
-      left.appendChild(el('span', 'planar-stat-pill warn', `${sdpCount} SDP`));
+      left.appendChild(el('span', 'planar-stat-pill warn', `${sdpCount} fragile`));
     }
     if (slice.is_hypothetical) {
-      left.appendChild(el('span', 'planar-stat-pill violet', `HYPOTHETICAL · ${slice.cutEdges.length} cut`));
+      left.appendChild(el('span', 'planar-stat-pill violet', `Simulation · ${slice.cutEdges.length} cut`));
     }
     bar.appendChild(left);
 
@@ -381,7 +381,7 @@ function createMatrixView(containerEl, store, paneId) {
       ['acyclic', 'Dependency'],
       ['scc', 'Cycle'],
     ];
-    if (!historical) items.push(['sdp', 'SDP Violation']);
+    if (!historical) items.push(['sdp', 'Fragile link']);
     for (const [cls, label] of items) {
       const it = el('span', 'planar-legend-item');
       it.appendChild(el('i', `legend-swatch ${cls}`));
@@ -1545,17 +1545,16 @@ function createSpacetimeView(containerEl, store, paneId) {
       }
     }
 
-    // Bottom legend
+    // Quiet bottom legend (clipped to grid width so it never overflows narrow panes)
     ctx.fillStyle = pal.textFaint;
     ctx.font = '500 9.5px ui-monospace, Menlo, monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
     ctx.fillText(
-      model.sourceFree
-        ? 'CLICK ANY EPOCH TO INSPECT PUBLISHED SNAPSHOT · EMERALD DIAMOND: BORN · CYAN: TRANSFORMED / OBSERVED · DASHED: ABSENT'
-        : 'CLICK ANY EPOCH TO RESOLVE EXACT git ls-tree · EMERALD DIAMOND: BORN · CYAN: TRANSFORMED · DASHED: ABSENT AT EPOCH',
+      'Click an epoch to inspect · Green: added · Cyan: changed · Dashed: absent',
       gridX,
       h - 10,
+      Math.max(120, gridW),
     );
   }
 
@@ -1770,10 +1769,8 @@ function createFieldView(containerEl, store, paneId) {
   const bar = el('div', 'planar-subbar');
   const stage = el('div', 'planar-canvas-wrap');
   const canvas = el('canvas', 'planar-canvas');
-  const badge = el('div', 'planar-epistemic-badge', 'COMPUTED STRUCTURAL FIELD · INTERPOLATED POTENTIAL != UNOBSERVED FILES');
   const tip = el('div', 'planar-hover-tip hidden');
   stage.appendChild(canvas);
-  stage.appendChild(badge);
   stage.appendChild(tip);
   root.appendChild(bar);
   root.appendChild(stage);
@@ -1781,6 +1778,8 @@ function createFieldView(containerEl, store, paneId) {
 
   let fieldCacheKey = '';
   let fieldGrid = null;
+  let cachedRasterKey = '';
+  let cachedRasterCanvas = null;
   let screenNodes = [];
   let locusPickMap = new Map();
   let renderedCount = 0;
@@ -1803,7 +1802,7 @@ function createFieldView(containerEl, store, paneId) {
 
     const fMeta = SCALAR_FIELD_BY_ID[pane.fieldId] || SCALAR_FIELDS[0];
     const right = el('div', 'planar-subbar-group');
-    right.appendChild(el('span', 'planar-stat-pill', `${fMeta.title} · 88x58 Harmonic + Marching Squares`));
+    right.appendChild(el('span', 'planar-stat-pill', fMeta.title));
     bar.appendChild(right);
   }
 
@@ -1941,11 +1940,9 @@ function createFieldView(containerEl, store, paneId) {
       contourSegmentsCount = 0;
       localHoverId = null;
       tip.classList.add('hidden');
-      badge.classList.add('hidden');
       displayUnavailableHistoricalProjection(stage, canvas, bar, store.theme, 'Historical dependency field unavailable');
       return;
     }
-    badge.classList.remove('hidden');
     const slice = store.getSlice(pane.sliceId);
     if (!slice) return;
 
@@ -1988,32 +1985,37 @@ function createFieldView(containerEl, store, paneId) {
     const toScreenX = (wx) => ox + (wx - minX) * scale;
     const toScreenY = (wz) => oy + (wz - minZ) * scale;
 
-    // 1. Render smooth offscreen RGBA field raster
-    const off = document.createElement('canvas');
-    off.width = gx;
-    off.height = gz;
-    const octx = off.getContext('2d');
-    const img = octx.createImageData(gx, gz);
-    const d = img.data;
-    const bgRgb = pal.isLight ? [245, 242, 234] : [7, 11, 19];
+    // 1. Render smooth offscreen RGBA field raster (cached per key + theme so hover redraws stay instant)
+    const rasterKey = `${key}:${store.theme}`;
+    if (rasterKey !== cachedRasterKey || !cachedRasterCanvas) {
+      const off = document.createElement('canvas');
+      off.width = gx;
+      off.height = gz;
+      const octx = off.getContext('2d');
+      const img = octx.createImageData(gx, gz);
+      const d = img.data;
+      const bgRgb = pal.isLight ? [245, 242, 234] : [7, 11, 19];
 
-    for (let idx = 0; idx < gx * gz; idx++) {
-      const v = values[idx];
-      const sup = support[idx];
-      const rgb = sampleColorRamp(v, pal.isLight);
-      const a = Math.min(1, sup * 1.15);
-      const p4 = idx * 4;
-      d[p4] = Math.round(bgRgb[0] + (rgb[0] - bgRgb[0]) * a);
-      d[p4 + 1] = Math.round(bgRgb[1] + (rgb[1] - bgRgb[1]) * a);
-      d[p4 + 2] = Math.round(bgRgb[2] + (rgb[2] - bgRgb[2]) * a);
-      d[p4 + 3] = 255;
+      for (let idx = 0; idx < gx * gz; idx++) {
+        const v = values[idx];
+        const sup = support[idx];
+        const rgb = sampleColorRamp(v, pal.isLight);
+        const a = Math.min(1, sup * 1.15);
+        const p4 = idx * 4;
+        d[p4] = Math.round(bgRgb[0] + (rgb[0] - bgRgb[0]) * a);
+        d[p4 + 1] = Math.round(bgRgb[1] + (rgb[1] - bgRgb[1]) * a);
+        d[p4 + 2] = Math.round(bgRgb[2] + (rgb[2] - bgRgb[2]) * a);
+        d[p4 + 3] = 255;
+      }
+      octx.putImageData(img, 0, 0);
+      cachedRasterCanvas = off;
+      cachedRasterKey = rasterKey;
     }
-    octx.putImageData(img, 0, 0);
 
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(off, ox, oy, plotW, plotH);
+    ctx.drawImage(cachedRasterCanvas, ox, oy, plotW, plotH);
     ctx.restore();
 
     // 2. Subtle architectural frame & coordinate hairlines
@@ -2165,8 +2167,15 @@ function createFieldView(containerEl, store, paneId) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
 
+    const humanFieldVal = (val) => ({
+      verified_current: 'Verified',
+      proven_stale: 'Outdated',
+      observed_unproven: 'Unverified',
+      intended_unobserved: 'Planned',
+    })[val] || val;
+
     for (const n of prioritized.slice(0, 18)) {
-      const label = `${truncateText(n.id, 18)} (${n.display})`;
+      const label = `${truncateText(n.id, 18)} (${humanFieldVal(n.display)})`;
       const tw = ctx.measureText(label).width + 10;
       const th = 16;
       const lx = Math.min(w - tw - 10, n.sx + n.r + 6);
@@ -2203,7 +2212,7 @@ function createFieldView(containerEl, store, paneId) {
     ctx.font = '500 9px ui-monospace, Menlo, monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    ctx.fillText('LOW -> HIGH POTENTIAL', rx + rampW, ry - 3);
+    ctx.fillText('Low -> High', rx + rampW, ry - 3);
   }
 
   function findNearestNode(clientX, clientY) {
@@ -2362,16 +2371,13 @@ function createGovernanceView(containerEl, store, paneId) {
     bar.replaceChildren();
     const left = el('div', 'planar-subbar-group');
     left.appendChild(el('span', 'planar-stat-pill accent', 'Custody & Verification'));
-    left.appendChild(el('span', 'planar-stat-pill', overlayAvailable ? `${bindings.length} bindings` : 'Bindings unavailable'));
+    left.appendChild(el('span', 'planar-stat-pill', overlayAvailable ? `${bindings.length} bindings` : 'No overlay bindings'));
     left.appendChild(el('span', 'planar-stat-pill', attributionAvailable
-      ? `${sliceContribs.length} contributions` : 'Attribution unavailable'));
+      ? `${sliceContribs.length} commits` : 'No commits loaded'));
     if (epochDetail) {
       left.appendChild(el('span', 'planar-stat-pill ok', `Epoch: ${epochDetail.label}`));
     }
     bar.appendChild(left);
-    const right = el('div', 'planar-subbar-group');
-    right.appendChild(el('span', 'planar-stat-pill', 'Darkmatter observes · Decapod adjudicates'));
-    bar.appendChild(right);
 
     cols.replaceChildren();
 
@@ -2574,9 +2580,10 @@ function createGovernanceView(containerEl, store, paneId) {
           card.appendChild(clocks);
 
           const foot = el('div', 'gov-card-foot');
+          const compTail = touchedComps.length > 0 ? ` · ${touchedComps.slice(0, 2).join(', ')}` : '';
           foot.textContent = isUnlinked
-            ? `UNLINKED OBSERVED · +${u.additions}/-${u.deletions} · ${touchedComps.slice(0, 2).join(', ')}`
-            : `${u.checkpoint_count} checkpoint trailers · +${u.additions}/-${u.deletions} · ${touchedComps.slice(0, 2).join(', ')}`;
+            ? `Unlinked · +${u.additions}/-${u.deletions}${compTail}`
+            : `${u.checkpoint_count} checkpoint${u.checkpoint_count === 1 ? '' : 's'} · +${u.additions}/-${u.deletions}${compTail}`;
           card.appendChild(foot);
 
           card.addEventListener('click', () => {
@@ -2600,28 +2607,27 @@ function createGovernanceView(containerEl, store, paneId) {
     col2.appendChild(list2);
     cols.appendChild(col2);
 
-    // ---- COLUMN 3: #180 Verification Channels (verification_channel) ----
+    // ---- COLUMN 3: Verification & Posture ----
     const col3 = el('section', 'gov-col');
     const h3 = el('div', 'gov-col-head');
-    h3.appendChild(el('h3', '', 'Verification Channels'));
-    h3.appendChild(el('span', 'gov-col-count', '3'));
+    h3.appendChild(el('h3', '', 'Verification'));
     col3.appendChild(h3);
-    col3.appendChild(el('p', 'gov-col-desc', 'Strictly separated epistemic channels. Absence of receipts is never rendered as proven.'));
+    col3.appendChild(el('p', 'gov-col-desc', 'Module verification posture and active checks for this view.'));
 
-    // Slice Four-Reality distribution bar
+    // Slice verification distribution bar
     const frCounts = { verified_current: 0, proven_stale: 0, observed_unproven: 0, intended_unobserved: 0 };
     for (const cid of slice.componentIds) {
       const c = model.compById.get(cid);
       if (c && frCounts[c.fourRealityPosture] !== undefined) frCounts[c.fourRealityPosture]++;
     }
     const frBox = el('div', 'gov-four-reality');
-    frBox.appendChild(el('div', 'gov-fr-title', `SLICE FOUR-REALITY POSTURE (${slice.componentIds.length} COMPONENTS)`));
+    frBox.appendChild(el('div', 'gov-fr-title', `VERIFICATION POSTURE (${slice.componentIds.length} MODULES)`));
     const frGrid = el('div', 'gov-fr-grid');
     for (const [k, lbl, cls] of [
-      ['verified_current', 'Verified Current', 'ok'],
-      ['proven_stale', 'Proven Stale', 'warn'],
-      ['observed_unproven', 'Observed Unproven', 'cyan'],
-      ['intended_unobserved', 'Intended Unobserved', 'violet'],
+      ['verified_current', 'Verified', 'ok'],
+      ['proven_stale', 'Outdated', 'warn'],
+      ['observed_unproven', 'Unverified', 'cyan'],
+      ['intended_unobserved', 'Planned', 'violet'],
     ]) {
       const cell = el('div', `gov-fr-cell ${cls}`);
       cell.appendChild(el('strong', '', String(frCounts[k])));
@@ -2632,29 +2638,31 @@ function createGovernanceView(containerEl, store, paneId) {
     col3.appendChild(frBox);
 
     const list3 = el('div', 'gov-card-list');
-    const channels = [
+    const allChannels = [
       {
         key: 'validation',
-        title: 'Validation Channel',
+        title: 'Validation',
         subtitle: 'Tests · CI · validation gate',
         data: model.verificationStatus?.validation || { status: 'observed', note: 'Validation telemetry channel.' },
         cls: 'cyan',
       },
       {
         key: 'formal_anneal',
-        title: 'Formal Verification (Anneal)',
+        title: 'Formal Verification',
         subtitle: 'Formal Theorem Proofs',
-        data: model.verificationStatus?.formal_anneal || { status: 'provider_not_configured', note: 'Formal Anneal provider not configured.' },
+        data: model.verificationStatus?.formal_anneal || { status: 'provider_not_configured', note: '' },
         cls: 'slate',
       },
       {
         key: 'bounded_anomaly_tear',
-        title: 'Bounded Simulation (Anomaly Tear)',
+        title: 'Bounded Simulation',
         subtitle: 'Bounded State Exploration',
-        data: model.verificationStatus?.bounded_anomaly_tear || { status: 'provider_not_configured', note: 'Anomaly Tear provider not configured.' },
+        data: model.verificationStatus?.bounded_anomaly_tear || { status: 'provider_not_configured', note: '' },
         cls: 'slate',
       },
     ];
+    const channels = allChannels.filter((ch) => (ch.data?.status || 'provider_not_configured') !== 'provider_not_configured');
+    h3.appendChild(el('span', 'gov-col-count', `${channels.length}`));
 
     for (const ch of channels) {
       const status = ch.data?.status || 'provider_not_configured';
@@ -3279,7 +3287,14 @@ function createSourceView(containerEl, store, paneId) {
     if (!canReadSource()) {
       if (structureChanged) {
         renderNavAndRegistry();
-        renderReaderError('File contents, symbols and patches are available in Desktop.');
+        if (typeof store.canAuthorizeSource === 'function' && store.canAuthorizeSource()) {
+          renderReaderError(
+            'Refresh your GitHub session to read source files directly in your browser.',
+            { auth_required: true },
+          );
+        } else {
+          renderReaderError('File contents, symbols and patches are available in Desktop.');
+        }
       }
       return;
     }

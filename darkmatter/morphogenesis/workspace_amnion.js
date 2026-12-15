@@ -335,7 +335,7 @@ export function getSuggestedDirectives(store) {
   if (model.sccs.length > 0) {
     suggestions.push({
       label: `Find ${model.sccs.length} dependency cycle${model.sccs.length > 1 ? 's' : ''}`,
-      command: 'Isolate SCC cycles and compare in 3D Mesh + Dependency Matrix',
+      command: 'Isolate dependency cycles and compare Mesh with Matrix',
     });
     const bestEdge = currentObservation(store, model) ? recommendCounterfactualEdge(model) : null;
     if (bestEdge) {
@@ -347,29 +347,33 @@ export function getSuggestedDirectives(store) {
   } else {
     suggestions.push({
       label: 'Inspect instability',
-      command: 'Open Scalar Field on SDP instability',
+      command: 'Open heat map on dependency instability',
+    });
+  }
+
+  if (Array.isArray(model.epochs) && model.epochs.length > 0) {
+    suggestions.push({
+      label: 'Compare first epoch vs HEAD',
+      command: 'Compare first epoch evolution against HEAD in Spacetime',
+    });
+  }
+
+  if (model.components.some((c) => c.isGoverned)) {
+    suggestions.push({
+      label: 'Governed & fragile modules',
+      command: 'Show governed modules with fragile dependencies',
     });
   }
 
   suggestions.push({
-    label: 'Compare first epoch vs HEAD',
-    command: 'Compare Genesis E01 evolution against HEAD in Spacetime',
-  });
-
-  suggestions.push({
-    label: 'Governed & unstable modules',
-    command: 'Intersect governance-bound scope with SDP frontier',
-  });
-
-  suggestions.push({
     label: 'Check verification status',
-    command: 'Show proof posture, Anneal, and Anomaly Tear gaps',
+    command: 'Show verification status and coverage',
   });
 
   if (store.panes.length > 1 || (activeSlice && activeSlice.id !== 'slice_repo')) {
     suggestions.push({
       label: 'Reset to full architecture',
-      command: 'Reintegrate back to Full Architecture overview',
+      command: 'Reset back to Full Architecture overview',
     });
   }
 

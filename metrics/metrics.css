@@ -205,6 +205,56 @@ a {
 .outline:hover {
   background: #21253b;
 }
+.danger {
+  border-radius: 8px;
+  padding: .66rem .9rem;
+  white-space: nowrap;
+  font-weight: 650;
+  border: 1px solid #c2415a;
+  background: #6c182a;
+  color: #ffe8ec;
+}
+.danger:hover {
+  background: #891f36;
+}
+.scaling-controls-body {
+  padding: 1rem 1.15rem 1.15rem;
+  display: grid;
+  gap: .9rem;
+}
+.scaling-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+.scaling-reason {
+  flex: 1 1 260px;
+  min-width: 220px;
+  padding: .58rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0f121c;
+  color: var(--text);
+}
+.scaling-feedback {
+  margin: 0;
+  font: 500 12px Geist Mono,monospace;
+  color: var(--muted);
+}
+.scaling-feedback.error {
+  color: #ff98a8;
+}
+.scaling-feedback.ok {
+  color: #8cf0cf;
+}
+.scaling-preview {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  display: grid;
+  gap: .55rem;
+  font-size: 12px;
+}
 .primary span,
 .outline span {
   margin-left: .25rem;

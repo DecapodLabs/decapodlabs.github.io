@@ -302,6 +302,11 @@
   transform: translateX(-50%);
   height: 42px;
   padding: 4px 6px;
+  transition: left 180ms ease;
+}
+
+.workspace-app:has(.stage-grid.inspector-open) .pill-bottom-center {
+  left: calc(50% - 194px);
 }
 
 .brand-mark {
@@ -949,6 +954,10 @@
   gap: 8px;
 }
 
+.clock-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
 .clock-box {
   padding: 9px 10px;
   border-radius: 10px;
@@ -1082,6 +1091,16 @@
 .ref-chip:hover {
   border-color: var(--accent-border);
   color: var(--text);
+}
+
+.ref-chip.is-static {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.ref-chip.is-static:hover {
+  border-color: var(--border);
+  color: var(--text-muted);
 }
 
 /* ============================================================================
@@ -1373,6 +1392,10 @@
 
 /* Governance 3-Column Custody Chamber */
 
+.planar-governance {
+  container-type: inline-size;
+}
+
 .gov-columns {
   flex: 1;
   min-height: 0;
@@ -1381,6 +1404,13 @@
   gap: 16px;
   padding: 16px 20px 20px;
   overflow: hidden;
+}
+
+@container (max-width: 820px) {
+  .gov-columns {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
 }
 
 @media (max-width: 960px) {
@@ -2406,6 +2436,10 @@
   border-color: var(--accent);
   color: #061217;
   font-weight: 600;
+}
+
+.workspace-app[data-theme="light"] .dm-load-error-btn.is-primary {
+  color: #ffffff;
 }
 
 @media (max-width: 960px) {

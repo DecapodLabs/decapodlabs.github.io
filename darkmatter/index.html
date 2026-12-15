@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0b0d11">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261214-darkmatter-source-auth-fix">
-<meta name="darkmatter-shared-source" content="5f34c03101c571db3ca97d9f59b79dd382b17fdd">
+<meta name="decapod-asset-release" content="20261214-darkmatter-ux-pass2">
+<meta name="darkmatter-shared-source" content="ba255ec5edc39a167e94035bf3df4e3a8cafdce0">
 <meta name="darkmatter-public-preview" content="ratelimit-v0.3.1">
 <meta name="description" content="Explore repository architecture, dependencies, and revision history in Darkmatter. Connect a GitHub repository for shared team decisions and commit-bound checks, or install on Apple Silicon.">
 <meta property="og:type" content="website">
@@ -27,16 +27,16 @@
 <meta name="twitter:image:alt" content="Darkmatter v5 spatial architecture graph showing source modules, dependencies, and revision timeline">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261214-darkmatter-source-auth-fix">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/5f34c03101c571db3ca97d9f59b79dd382b17fdd/superstructure.css?v=20261214-darkmatter-source-auth-fix">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/5f34c03101c571db3ca97d9f59b79dd382b17fdd/workspace.css?v=20261214-darkmatter-source-auth-fix">
-<link rel="stylesheet" href="/admin/admin.css?v=20261214-darkmatter-source-auth-fix&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261214-darkmatter-source-auth-fix">
-<script src="/cloud-flow.js?v=20261214-darkmatter-source-auth-fix" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261214-darkmatter-source-auth-fix" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261214-darkmatter-source-auth-fix" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261214-darkmatter-source-auth-fix"></script>
-<script src="/admin/admin.js?v=20261214-darkmatter-source-auth-fix&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261214-darkmatter-ux-pass2">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/ba255ec5edc39a167e94035bf3df4e3a8cafdce0/superstructure.css?v=20261214-darkmatter-ux-pass2">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/ba255ec5edc39a167e94035bf3df4e3a8cafdce0/workspace.css?v=20261214-darkmatter-ux-pass2">
+<link rel="stylesheet" href="/admin/admin.css?v=20261214-darkmatter-ux-pass2&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261214-darkmatter-ux-pass2">
+<script src="/cloud-flow.js?v=20261214-darkmatter-ux-pass2" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261214-darkmatter-ux-pass2" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261214-darkmatter-ux-pass2" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261214-darkmatter-ux-pass2"></script>
+<script src="/admin/admin.js?v=20261214-darkmatter-ux-pass2&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark">
@@ -250,6 +250,14 @@
             </select>
           </div>
 
+          <div class="ds-card-subtle" id="dm-onboard-prepaid24m-summary" hidden style="margin-top:10px">
+            <p class="ds-hint ds-tabular" id="dm-onboard-prepaid24m-terms" style="margin:0 0 8px"></p>
+            <label class="checkbox-row">
+              <input type="checkbox" id="dm-onboard-prepaid24m-consent">
+              <span id="dm-onboard-prepaid24m-consent-label">I understand this is a single upfront 24-month prepaid charge, not monthly installments.</span>
+            </label>
+          </div>
+
           <div class="exp-quote-box" id="dm-onboard-quote-box">
             <div class="exp-quote-row">
               <span id="dm-onboard-quote-label">Total due today</span>
@@ -425,6 +433,8 @@
                       </div>
                     </div>
 
+                    <div class="repo-capacity-strip ds-tabular" id="admin-repo-detail-capacity"></div>
+
                     <section class="repo-init-card" id="admin-repo-init-card" hidden aria-labelledby="admin-repo-init-heading">
                       <div class="repo-init-head">
                         <div>
@@ -501,6 +511,13 @@
                             <div class="ds-field">
                               <label for="admin-assign-member-select">Verified member</label>
                               <select id="admin-assign-member-select" class="ds-select"></select>
+                            </div>
+                            <div class="ds-field">
+                              <label for="admin-assign-seat-role">Seat role</label>
+                              <select id="admin-assign-seat-role" class="ds-select">
+                                <option value="contributor">Contributor ($50/mo)</option>
+                                <option value="overseer">Overseer ($20/mo)</option>
+                              </select>
                             </div>
                           </div>
                           <div class="admin-actions">
@@ -647,6 +664,41 @@
                   <p class="ds-hint" id="admin-alerts-empty" style="margin-top:4px">All clear. No active resource alerts.</p>
                   <ul class="ds-list" id="admin-resource-alerts" style="margin-top:8px"></ul>
                 </div>
+
+                <details class="ds-disclosure" id="admin-limits-disclosure" style="margin-top:16px">
+                  <summary><span>Alert thresholds &amp; operating ceilings</span></summary>
+                  <div class="ds-disclosure-body">
+                    <div class="admin-form-grid">
+                      <div class="ds-field">
+                        <label for="admin-limit-metric">Resource metric</label>
+                        <select id="admin-limit-metric" class="ds-select"></select>
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-limit-cap">Operating ceiling (optional)</label>
+                        <input id="admin-limit-cap" class="ds-input ds-tabular" type="number" min="1" step="1" placeholder="Included default">
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-limit-warn">Warning threshold (%)</label>
+                        <input id="admin-limit-warn" class="ds-input ds-tabular" type="number" min="1" max="99" step="1" value="80">
+                      </div>
+                      <div class="ds-field">
+                        <label for="admin-limit-crit">Critical threshold (%)</label>
+                        <input id="admin-limit-crit" class="ds-input ds-tabular" type="number" min="2" max="100" step="1" value="95">
+                      </div>
+                    </div>
+                    <fieldset class="notify-fieldset" style="margin-top:12px">
+                      <legend>Alert notifications</legend>
+                      <label class="checkbox-row"><input type="checkbox" id="admin-notify-warn" checked> Notify at warning threshold</label>
+                      <label class="checkbox-row"><input type="checkbox" id="admin-notify-crit"> Notify at critical threshold</label>
+                      <label class="checkbox-row"><input type="checkbox" id="admin-notify-limit"> Notify when operating limit throttles requests</label>
+                    </fieldset>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-save-limit-btn">Save thresholds</button>
+                      <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-reset-limit-btn">Reset default</button>
+                    </div>
+                    <p class="ds-hint" id="admin-limit-save-status" role="status"></p>
+                  </div>
+                </details>
               </article>
             </section>
 
@@ -757,13 +809,6 @@
                         <label for="admin-settings-project-name">Display label</label>
                         <input id="admin-settings-project-name" class="ds-input" type="text" maxlength="200" placeholder="Organization / Repository">
                       </div>
-                      <div class="ds-field">
-                        <label for="admin-assign-seat-role">Seat role</label>
-                        <select id="admin-assign-seat-role" class="ds-select">
-                          <option value="contributor">Contributor ($50/mo)</option>
-                          <option value="overseer">Overseer · Explore and investigate</option>
-                        </select>
-                      </div>
                     </div>
                     <div class="admin-actions">
                       <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-save-project-btn">Save display name</button>
@@ -796,41 +841,6 @@
                         <tbody id="admin-repos-list"></tbody>
                       </table>
                     </div>
-                  </div>
-                </details>
-
-                <details class="ds-disclosure" id="admin-limits-disclosure">
-                  <summary><span>Alert thresholds</span></summary>
-                  <div class="ds-disclosure-body">
-                    <div class="admin-form-grid">
-                      <div class="ds-field">
-                        <label for="admin-limit-metric">Resource metric</label>
-                        <select id="admin-limit-metric" class="ds-select"></select>
-                      </div>
-                      <div class="ds-field">
-                        <label for="admin-limit-cap">Operating ceiling (optional)</label>
-                        <input id="admin-limit-cap" class="ds-input ds-tabular" type="number" min="1" step="1" placeholder="Included default">
-                      </div>
-                      <div class="ds-field">
-                        <label for="admin-limit-warn">Warning threshold (%)</label>
-                        <input id="admin-limit-warn" class="ds-input ds-tabular" type="number" min="1" max="99" step="1" value="80">
-                      </div>
-                      <div class="ds-field">
-                        <label for="admin-limit-crit">Critical threshold (%)</label>
-                        <input id="admin-limit-crit" class="ds-input ds-tabular" type="number" min="2" max="100" step="1" value="95">
-                      </div>
-                    </div>
-                    <fieldset class="notify-fieldset" style="margin-top:12px">
-                      <legend>Alert notifications</legend>
-                      <label class="checkbox-row"><input type="checkbox" id="admin-notify-warn" checked> Notify at warning threshold</label>
-                      <label class="checkbox-row"><input type="checkbox" id="admin-notify-crit"> Notify at critical threshold</label>
-                      <label class="checkbox-row"><input type="checkbox" id="admin-notify-limit"> Notify when operating limit throttles requests</label>
-                    </fieldset>
-                    <div class="admin-actions">
-                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-save-limit-btn">Save thresholds</button>
-                      <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-reset-limit-btn">Reset default</button>
-                    </div>
-                    <p class="ds-hint" id="admin-limit-save-status" role="status"></p>
                   </div>
                 </details>
 
@@ -943,6 +953,13 @@
               <option value="month">Monthly</option>
               <option value="year">Annual (Save 8%)</option>
             </select>
+          </div>
+          <div class="ds-card-subtle" id="admin-exp-prepaid24m-summary" hidden style="margin-top:10px">
+            <p class="ds-hint ds-tabular" id="admin-exp-prepaid24m-terms" style="margin:0 0 8px"></p>
+            <label class="checkbox-row">
+              <input type="checkbox" id="admin-exp-prepaid24m-consent">
+              <span id="admin-exp-prepaid24m-consent-label">I understand this is a single upfront 24-month prepaid charge, not monthly installments.</span>
+            </label>
           </div>
         </div>
 

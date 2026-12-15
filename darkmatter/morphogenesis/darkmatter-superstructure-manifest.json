@@ -1,7 +1,7 @@
 {
   "schema_version": "darkmatter.shared_frontend.manifest.v1",
   "darkmatter_version": "5.0.0",
-  "source_commit": "5f34c03101c571db3ca97d9f59b79dd382b17fdd",
+  "source_commit": "ba255ec5edc39a167e94035bf3df4e3a8cafdce0",
   "engine_contract": {
     "schema_version": "darkmatter.superstructure.engine.v1",
     "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
@@ -76,12 +76,12 @@
       "bytes": 527202
     },
     "superstructure_controller.js": {
-      "sha256": "02f723a4001a0844cd08ff6f47d7e33d8633e06eb26c638c7530bf61e8041188",
-      "bytes": 275505
+      "sha256": "81304cd9d2b13e5c118da655c98ae022beda140b74e1baadc7888da164d108b6",
+      "bytes": 276011
     },
     "preview_adapter.js": {
-      "sha256": "3d752c56423525af58485f36bf5e2f5a7696cf8ba8f6b6702aef0b336c04683f",
-      "bytes": 37602
+      "sha256": "bb4b6f7e777965a9c786e2a8028ed5d84970e34f4db57fdbd8c805ef18b64b22",
+      "bytes": 37837
     },
     "superstructure.css": {
       "sha256": "cc929cafc92e48706a5287a97d078d6a59edbe95b7b43e4384e62ea6680c4024",
@@ -92,24 +92,24 @@
       "bytes": 234628
     },
     "workspace_mesh3d.js": {
-      "sha256": "b86e67e2b5dfcbd7c9b5d281528666d1762e78bdaf629512ba7f225b4eeface2",
-      "bytes": 176816
+      "sha256": "521a62d4d09b42cf2d4df9886a3d52ba6bdf23d3c0e79cea52a3c9401159b38a",
+      "bytes": 183927
     },
     "workspace_planar.js": {
-      "sha256": "875d25cae02374ede1be587b6bf350d106c2f4be9f6c3fb2fda6057ee0c4b011",
-      "bytes": 134821
+      "sha256": "66cc6dfc780f579c138a57281ea874dde502d22f52e08b3897ca0de4e5ae3742",
+      "bytes": 135089
     },
     "workspace_amnion.js": {
-      "sha256": "afad9a348ed06b7c791db4c61d3b439dd647a424b1221bdfb9964b61bf17e189",
-      "bytes": 62014
+      "sha256": "53c8e970cc641904c35b52f792bbfc2662389db11b5df1ac3e0055043476abeb",
+      "bytes": 62128
     },
     "workspace_shell.js": {
-      "sha256": "0f7a182269e80e14ee5e964373f57ad825d8f5e908e02ee46bdfe19ebbea1212",
-      "bytes": 113532
+      "sha256": "b7a3f8bc4e1070dc48cb775985a8a88fdf47f1d157d32b869efede2c1e4cd24e",
+      "bytes": 117429
     },
     "workspace.css": {
-      "sha256": "a268962b00b1e2b44f7508ed7865556bec15734e9fc0abbc4b3f3f3e40a09169",
-      "bytes": 50473
+      "sha256": "6e980f3ed32ae898b9360559f5f7658b5fb64be960998e10ce5f1f4044c66f30",
+      "bytes": 51064
     }
   }
 }

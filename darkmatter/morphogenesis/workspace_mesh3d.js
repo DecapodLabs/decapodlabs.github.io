@@ -567,6 +567,7 @@ uniform vec3 uFogColor;
 uniform vec2 uFogRange;
 uniform float uIsLight;
 uniform float uTime;
+uniform float uVeilClear;
 out vec4 fragColor;
 void main() {
   vec3 N = gl_FrontFacing ? normalize(vNormal) : -normalize(vNormal);
@@ -574,32 +575,33 @@ void main() {
   float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
   float fresnelBase = clamp(1.0 - ndv, 0.0, 1.0);
   float veilClear = clamp(vParams.w, 0.0, 1.0);
-  float fresnel = fresnelBase > 0.001 ? pow(fresnelBase, mix(2.35, 3.45, veilClear)) : 0.0;
+  veilClear = max(veilClear, clamp(uVeilClear, 0.0, 1.0));
+  float fresnel = fresnelBase > 0.001 ? pow(fresnelBase, mix(2.35, 3.55, veilClear)) : 0.0;
 
   // Smoothly tapered contour lines that fade cleanly before both poles
-  float poleFade = smoothstep(0.06, 0.24, vParams.x) * smoothstep(0.06, 0.24, 1.0 - vParams.x);
+  float poleFade = smoothstep(0.08, 0.26, vParams.x) * smoothstep(0.08, 0.26, 1.0 - vParams.x);
   float isoPhase = fract(vParams.x * 5.0);
-  float isoLine = (1.0 - smoothstep(0.0, 0.045, min(isoPhase, 1.0 - isoPhase))) * poleFade;
+  float isoLine = (1.0 - smoothstep(0.0, 0.042, min(isoPhase, 1.0 - isoPhase))) * poleFade;
   float merPhase = fract(vParams.y * 12.0);
-  float merLine = (1.0 - smoothstep(0.0, 0.022, min(merPhase, 1.0 - merPhase))) * 0.16 * poleFade;
+  float merLine = (1.0 - smoothstep(0.0, 0.020, min(merPhase, 1.0 - merPhase))) * 0.12 * poleFade;
 
   // Symmetric soft pole sheen (zero harsh chopped base edge)
-  float poleSheen = (smoothstep(0.84, 1.0, vParams.x) + smoothstep(0.84, 1.0, 1.0 - vParams.x)) * 0.14;
-  float pulse = veilClear > 0.01 ? (0.90 + 0.10 * sin(uTime * 2.4)) * veilClear : 0.0;
+  float poleSheen = (smoothstep(0.84, 1.0, vParams.x) + smoothstep(0.84, 1.0, 1.0 - vParams.x)) * 0.12;
+  float pulse = veilClear > 0.01 ? (0.92 + 0.08 * sin(uTime * 2.2)) * veilClear : 0.0;
 
   vec3 rimColor = uIsLight > 0.5
-    ? mix(vColor, vec3(0.14, 0.28, 0.48), 0.36)
-    : mix(vColor, vec3(0.84, 0.95, 1.0), 0.50);
+    ? mix(vColor, vec3(0.08, 0.46, 0.50), 0.30)
+    : mix(vColor, vec3(0.84, 0.96, 1.0), 0.52);
 
-  vec3 col = mix(vColor, rimColor, clamp(fresnel * 0.88 + isoLine * 0.42 + pulse * 0.30, 0.0, 1.0));
-  float contourBoost = (isoLine * 0.18 + merLine * 0.07 + poleSheen) * mix(1.0, 0.14, veilClear);
+  vec3 col = mix(vColor, rimColor, clamp(fresnel * 0.88 + isoLine * 0.36 + pulse * 0.28, 0.0, 1.0));
+  float contourBoost = (isoLine * 0.14 + merLine * 0.06 + poleSheen) * mix(1.0, 0.10, veilClear);
   // When hovered or actively inspected, dissolve the interior veil into crystal-clear glass
   // while preserving a crisp grazing Fresnel rim so enclosed components stay unobstructed.
-  float bodyFill = mix(0.20, 0.014, veilClear);
-  float fresnelWeight = mix(1.08, 0.92, veilClear);
-  float alphaScale = mix(1.0, 0.34, veilClear);
-  float alpha = vParams.z * alphaScale * (bodyFill + fresnel * fresnelWeight + contourBoost) + pulse * fresnel * 0.14;
-  alpha = clamp(alpha, 0.008, mix(uIsLight > 0.5 ? 0.48 : 0.54, 0.26, veilClear));
+  float bodyFill = mix(uIsLight > 0.5 ? 0.14 : 0.19, 0.012, veilClear);
+  float fresnelWeight = mix(1.05, 0.90, veilClear);
+  float alphaScale = mix(1.0, 0.32, veilClear);
+  float alpha = vParams.z * alphaScale * (bodyFill + fresnel * fresnelWeight + contourBoost) + pulse * fresnel * 0.13;
+  alpha = clamp(alpha, 0.008, mix(uIsLight > 0.5 ? 0.36 : 0.50, 0.24, veilClear));
 
   float dist = length(uEyePos - vWorldPos);
   float fog = smoothstep(uFogRange.x, uFogRange.y, dist) * 0.45;
@@ -1237,6 +1239,44 @@ function createSceneGeometryBuilder() {
       }
       return;
     }
+    // Chamfered architectural block: subtle top bevel catches specular light smoothly
+    const bev = Math.min(w, d, h * 0.45) * 0.14;
+    if (bev > 0.004 && h > bev * 2.2) {
+      const bw = Math.max(w * 0.5, w - bev);
+      const bd = Math.max(d * 0.5, d - bev);
+      const by = y + h - bev;
+      const b0 = [x - w, y, z - d];
+      const b1 = [x + w, y, z - d];
+      const b2 = [x + w, y, z + d];
+      const b3 = [x - w, y, z + d];
+      const m0 = [x - w, by, z - d];
+      const m1 = [x + w, by, z - d];
+      const m2 = [x + w, by, z + d];
+      const m3 = [x - w, by, z + d];
+      const t0 = [x - bw, y + h, z - bd];
+      const t1 = [x + bw, y + h, z - bd];
+      const t2 = [x + bw, y + h, z + bd];
+      const t3 = [x - bw, y + h, z + bd];
+      const pushQuad = (q0, q1, q2, q3, qCol = color) => {
+        pushSolidTri(q0, q1, q2, qCol, meta, pickRgb);
+        pushSolidTri(q0, q2, q3, qCol, meta, pickRgb);
+      };
+      const bevelCol = mixRgb(color, [0.92, 0.96, 1.0], 0.14);
+      // Bottom & top faces
+      pushQuad(b0, b1, b2, b3, color);
+      pushQuad(t0, t3, t2, t1, color);
+      // Four vertical walls up to chamfer shoulder
+      pushQuad(b0, m0, m1, b1, color);
+      pushQuad(b3, b2, m2, m3, color);
+      pushQuad(b0, b3, m3, m0, color);
+      pushQuad(b1, m1, m2, b2, color);
+      // Four 45-degree chamfer bevels around crown
+      pushQuad(m0, t0, t1, m1, bevelCol);
+      pushQuad(m3, m2, t2, t3, bevelCol);
+      pushQuad(m0, m3, t3, t0, bevelCol);
+      pushQuad(m1, t1, t2, m2, bevelCol);
+      return;
+    }
     for (const [a, b, c, d] of faces) {
       pushSolidTri(points[a], points[b], points[c], color, meta, pickRgb);
       pushSolidTri(points[a], points[c], points[d], color, meta, pickRgb);
@@ -1245,32 +1285,52 @@ function createSceneGeometryBuilder() {
 
   function addStorageTier(pos, radius, height, color, meta, pickId, wireAlpha) {
     const [x, y, z] = pos;
-    const sides = 10;
+    const sides = 20;
     const pickRgb = pickId ? encodePickRgb(pickId) : null;
+    const bev = Math.min(radius * 0.12, height * 0.22);
+    const rTop = wireAlpha === null && bev > 0.003 ? Math.max(radius * 0.65, radius - bev) : radius;
+    const yShoulder = wireAlpha === null && bev > 0.003 ? y + height - bev : y + height;
     const ring = Array.from({ length: sides }, (_, index) => {
       const angle = 2 * Math.PI * index / sides;
-      return [x + radius * Math.cos(angle), y, z + radius * Math.sin(angle)];
+      const ca = Math.cos(angle);
+      const sa = Math.sin(angle);
+      return {
+        b: [x + radius * ca, y, z + radius * sa],
+        m: [x + radius * ca, yShoulder, z + radius * sa],
+        t: [x + rTop * ca, y + height, z + rTop * sa],
+        n: [ca, 0, sa],
+      };
     });
     const topCenter = [x, y + height, z];
     const bottomCenter = [x, y, z];
+    const bevelCol = mixRgb(color, [0.92, 0.96, 1.0], 0.14);
     for (let i = 0; i < sides; i++) {
       const a = ring[i];
       const b = ring[(i + 1) % sides];
-      const at = [a[0], y + height, a[2]];
-      const bt = [b[0], y + height, b[2]];
       if (wireAlpha !== null) {
-        addLine(a, b, color, wireAlpha);
-        addLine(at, bt, color, wireAlpha);
-        addLine(a, at, color, wireAlpha);
-        pushPickOnlyTri(a, at, bt, pickRgb);
-        pushPickOnlyTri(a, bt, b, pickRgb);
-        pushPickOnlyTri(at, topCenter, bt, pickRgb);
-        pushPickOnlyTri(a, b, bottomCenter, pickRgb);
+        addLine(a.b, b.b, color, wireAlpha);
+        addLine(a.t, b.t, color, wireAlpha);
+        addLine(a.b, a.t, color, wireAlpha);
+        pushPickOnlyTri(a.b, a.t, b.t, pickRgb);
+        pushPickOnlyTri(a.b, b.t, b.b, pickRgb);
+        pushPickOnlyTri(a.t, topCenter, b.t, pickRgb);
+        pushPickOnlyTri(a.b, b.b, bottomCenter, pickRgb);
       } else {
-        pushSolidTri(a, at, bt, color, meta, pickRgb);
-        pushSolidTri(a, bt, b, color, meta, pickRgb);
-        pushSolidTri(at, topCenter, bt, color, meta, pickRgb);
-        pushSolidTri(a, b, bottomCenter, color, meta, pickRgb);
+        // Smooth cylindrical side wall normals
+        const pushVert = (p, n, col) => {
+          solid.push13(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], meta[0], meta[1], meta[2], meta[3]);
+          if (pickRgb) pickSolid.push6(p[0], p[1], p[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+        };
+        pushVert(a.b, a.n, color); pushVert(a.m, a.n, color); pushVert(b.m, b.n, color);
+        pushVert(a.b, a.n, color); pushVert(b.m, b.n, color); pushVert(b.b, b.n, color);
+        if (yShoulder < y + height - 1e-4) {
+          const na = [a.n[0] * 0.707, 0.707, a.n[2] * 0.707];
+          const nb = [b.n[0] * 0.707, 0.707, b.n[2] * 0.707];
+          pushVert(a.m, na, bevelCol); pushVert(a.t, na, bevelCol); pushVert(b.t, nb, bevelCol);
+          pushVert(a.m, na, bevelCol); pushVert(b.t, nb, bevelCol); pushVert(b.m, nb, bevelCol);
+        }
+        pushSolidTri(a.t, topCenter, b.t, color, meta, pickRgb);
+        pushSolidTri(a.b, b.b, bottomCenter, color, meta, pickRgb);
       }
     }
   }
@@ -1292,23 +1352,23 @@ function createSceneGeometryBuilder() {
         block(0, 0.74, 0, 0.91, 0.2, 0.54, edge);
         break;
       case 'storage':
-        addStorageTier(p(0, 0.1, 0), radius * 0.38, height * 0.57,
-          inset, meta, pickId, wireAlpha);
-        for (const level of [0, 0.29, 0.58]) {
-          addStorageTier(p(0, level, 0), radius * 0.86, height * 0.21,
-            level === 0.58 ? edge : color, meta, pickId, wireAlpha);
-        }
+        // Non-interpenetrating stepped platters linked by recessed central collars
+        addStorageTier(p(0, 0, 0), radius * 0.86, height * 0.21, color, meta, pickId, wireAlpha);
+        addStorageTier(p(0, 0.21, 0), radius * 0.42, height * 0.08, inset, meta, pickId, wireAlpha);
+        addStorageTier(p(0, 0.29, 0), radius * 0.86, height * 0.21, color, meta, pickId, wireAlpha);
+        addStorageTier(p(0, 0.50, 0), radius * 0.42, height * 0.08, inset, meta, pickId, wireAlpha);
+        addStorageTier(p(0, 0.58, 0), radius * 0.86, height * 0.21, edge, meta, pickId, wireAlpha);
         break;
       case 'panel':
         block(0, 0, 0, 0.86, 0.12, 0.53, inset);
-        block(0, 0.12, 0, 0.19, 0.19, 0.19);
-        block(0, 0.28, 0, 0.98, 0.63, 0.18, edge);
-        block(0, 0.36, 0.19, 0.78, 0.45, 0.04, inset);
+        block(0, 0.12, 0, 0.19, 0.16, 0.19);
+        block(0, 0.28, 0, 0.98, 0.62, 0.16, edge);
+        block(0, 0.36, 0.195, 0.76, 0.44, 0.03, inset);
         break;
       case 'record':
-        block(0, 0, 0, 0.83, 0.25, 0.60, inset);
-        block(0.13, 0.25, 0.08, 0.70, 0.57, 0.45, edge);
-        block(-0.63, 0.25, 0.08, 0.13, 0.64, 0.47);
+        block(0, 0, 0, 0.84, 0.25, 0.60, inset);
+        block(0.14, 0.25, 0.06, 0.66, 0.57, 0.45, edge);
+        block(-0.68, 0.25, 0.06, 0.14, 0.64, 0.47);
         break;
       case 'folio':
         block(-0.16, 0, 0.15, 0.8, 0.19, 0.55, inset);
@@ -1328,9 +1388,9 @@ function createSceneGeometryBuilder() {
         block(0.37, 0.61, 0, 0.16, 0.23, 0.22, edge);
         break;
       case 'assembly':
-        block(-0.31, 0, 0, 0.62, 0.57, 0.70);
-        block(0.54, 0, 0, 0.33, 0.33, 0.48, inset);
-        block(-0.23, 0.57, -0.13, 0.45, 0.27, 0.49, edge);
+        block(-0.34, 0, 0, 0.54, 0.57, 0.70);
+        block(0.54, 0, 0, 0.30, 0.33, 0.48, inset);
+        block(-0.28, 0.57, -0.10, 0.44, 0.27, 0.49, edge);
         break;
       default:
         block(0, 0, 0, 0.80, 0.64, 0.65);
@@ -1397,13 +1457,12 @@ function createSceneGeometryBuilder() {
     const midY = 0.5 * (baseY + crownY);
     const halfH = Math.max(0.95, 0.5 * (crownY - baseY));
 
-    // Double-layered optical glass: whisper inner shell + crisp closed outer envelope
+    // Single optical-glass superellipsoid envelope (zero double-layer grid moire)
     const layers = [
-      { scale: 0.945, yScale: 0.935, alphaMul: 0.34, emitPick: false },
       { scale: 1.0, yScale: 1.0, alphaMul: 1.0, emitPick: true },
     ];
-    const profileRings = 12;
-    const phiMax = Math.PI * 0.44;
+    const profileRings = 14;
+    const phiMax = Math.PI * 0.465;
     const superExp = 0.80;
 
     for (const layer of layers) {
@@ -1759,6 +1818,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         uFogRange: gl.getUniformLocation(shell, 'uFogRange'),
         uIsLight: gl.getUniformLocation(shell, 'uIsLight'),
         uTime: gl.getUniformLocation(shell, 'uTime'),
+        uVeilClear: gl.getUniformLocation(shell, 'uVeilClear'),
       },
       ribbon: {
         prog: ribbon,
@@ -1953,6 +2013,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   let inspectionSources = null;
   let inspectionDrag = null;
   let labelAnchors = [];       // HUD label candidates
+  let shellSlices = [];        // Per-formation draw slices for back-to-front sorting & smooth hover veil
+  const shellVeilByComm = new Map(); // commId -> smoothed veilClear (0..1)
   let pickWorldPos = new Map(); // pickId -> [x, y, z] for synchronized sibling hover callouts
   let visibleLabelsCount = 0;
   let labelOverlapCount = 0;
@@ -2061,7 +2123,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     cam.tPitch = pose.pitch;
     cam.tDist = pose.dist;
     cam.tTarget = pose.target;
-    snapCamera();
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) snapCamera();
     return true;
   }
 
@@ -2432,6 +2494,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     // ------------------------------------------------------------------------
     const activeCommunities = [];
     const commRenderGeom = new Map();
+    shellSlices = [];
     if (isMacroMode) {
       for (const cm of model.communities) {
         const members = cm.componentIds.filter((id) => compSet.has(id));
@@ -2459,7 +2522,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           if (st === 'born_in_epoch') bornCount++;
           if (st === 'transformed_in_epoch') transCount++;
         }
-        const baseY = minY - 0.68;
+        const baseY = Math.max(floorY + 0.08, minY - 0.58);
         const crownY = Math.max(maxTopY + 0.62, baseY + 2.15);
         const tint = palette.formations[cm.colorIndex % palette.formations.length];
         const isCommHovered = hi.hoveredCommIds.has(cm.id);
@@ -2475,8 +2538,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const formPickId = registerRendered({
           primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:formation_domain:${cm.id}`,
           primitive_kind: 'formation_domain',
-          title: `Formation: ${cm.label}`,
-          subtitle: `${members.length} components | ${cm.totalFiles} files`,
+          title: `Subsystem: ${cm.label}`,
+          subtitle: `${members.length} modules | ${cm.totalFiles} files`,
           subject_refs: [
             `formation:${cm.id}`,
             `repo:${model.repository}`,
@@ -2490,7 +2553,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           },
           derivation: {
             formula_or_method:
-              'Modularity community partition coalesced with architectural layer affinity, rendered as Chaikin-smoothed volumetric topography shell over canonical L_sym + Condensation-DAG member centroids',
+              'Architectural subsystem envelope enclosing grouped repository modules.',
             parameters: {
               member_count: members.length,
               layer: cm.layer,
@@ -2500,13 +2563,13 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           },
           epistemic_class: 'computed_structural_representation',
           coverage_and_limits:
-            'Computed architectural formation envelope enclosing recorded components; translucent shell is a topological aggregate and does not assert unobserved files.',
+            'Computed subsystem envelope enclosing recorded modules.',
           summary_facts: [
-            `Members: ${members.length} components (${cm.totalFiles} files, ${(cm.totalBytes / 1024).toFixed(1)} KB)`,
-            `Governed: ${cm.governedCount} | Tarjan SCC members: ${cm.sccMemberCount} | SDP outgoing: ${cm.sdpCount}`,
+            `Members: ${members.length} modules (${cm.totalFiles} files, ${(cm.totalBytes / 1024).toFixed(1)} KB)`,
+            `Governed: ${cm.governedCount} | Cyclic modules: ${cm.sccMemberCount} | Fragile links: ${cm.sdpCount}`,
             epochStates
-              ? `At ${epochDetail?.label || epochId}: ${existingCount}/${members.length} present (${bornCount} born, ${transCount} transformed)`
-              : `Representative: ${members.slice(0, 4).join(', ')}`,
+              ? `At ${epochDetail?.label || epochId}: ${existingCount}/${members.length} present (${bornCount} added, ${transCount} changed)`
+              : `Includes: ${members.slice(0, 4).join(', ')}`,
           ],
           representation: 'mesh',
           pane_id: paneId,
@@ -2522,6 +2585,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const crownAnchor = [g.centroid[0], crownY + 0.14, g.centroid[2]];
         pickWorldPos.set(formPickId, crownAnchor);
 
+        const shellStartVert = Math.floor(b.shell.len / 13);
         b.addFormationShell(
           g.centroid,
           g.hull2D,
@@ -2529,9 +2593,20 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           crownY,
           shellTint,
           shellAlpha,
-          shellVeilClear,
+          0.0,
           formPickId,
         );
+        const shellVertCount = Math.floor(b.shell.len / 13) - shellStartVert;
+        if (shellVertCount > 0) {
+          shellSlices.push({
+            commId: cm.id,
+            centroid: [g.centroid[0], 0.5 * (baseY + crownY), g.centroid[2]],
+            startVert: shellStartVert,
+            vertCount: shellVertCount,
+            currentVeil: shellVeilByComm.has(cm.id) ? shellVeilByComm.get(cm.id) : shellVeilClear,
+            targetVeil: shellVeilClear,
+          });
+        }
 
         commRenderGeom.set(cm.id, {
           cm,
@@ -2708,9 +2783,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         b.addComponentForm(form, pos, rNode, hNode, finalCol,
           [emissive, 0.72 + hiBoost * 0.55, 0.98, hiBoost], compPickId);
         const sockCol = !epochId && comp.inScc ? palette.sccColor : !epochId && comp.isGoverned ? palette.govBrass : finalCol;
-        b.addRingXZ(pos[0], pos[1] - 0.23, pos[2], rNode * 1.62, 32, sockCol, 0.52 * dim + hiBoost * 0.42);
-        // Delicate plumb stem down to local datum floor
-        b.addLine([pos[0], pos[1] - 0.25, pos[2]], [pos[0], floorY, pos[2]], palette.datumRing, 0.16 * dim);
+        b.addRingXZ(pos[0], pos[1] - 0.02, pos[2], rNode * 1.48, 32, sockCol, 0.52 * dim + hiBoost * 0.42);
+        // Delicate plumb stem seated flush beneath socket down to local datum floor
+        b.addLine([pos[0], pos[1] - 0.03, pos[2]], [pos[0], floorY, pos[2]], palette.datumRing, 0.16 * dim);
         b.addRingXZ(pos[0], floorY + 0.01, pos[2], rNode * 0.55, 16, palette.datumRing, 0.18 * dim);
 
         // Mode B etched optical title plate anchor (every isolated component clearly legible!)
@@ -3417,7 +3492,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     cam.eye[2] = cam.target[2] + cam.dist * cp * cy;
 
     const aspect = cssW / Math.max(1, cssH);
-    const clip = computeAdaptiveClipPlanes(cam.distance, 24);
+    const clip = computeAdaptiveClipPlanes(cam.dist, Math.max(24, (currentBounds?.radius || 12) * 2));
     const proj = mat4Perspective(cam.fov, aspect, clip.near, clip.far);
     const view = mat4LookAt(cam.eye, cam.target, [0, 1, 0]);
     cam.viewProj = mat4Mul(proj, view);
@@ -3457,7 +3532,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.useProgram(programs.pickRibbon.prog);
       gl.uniformMatrix4fv(programs.pickRibbon.uViewProj, false, cam.viewProj);
       gl.uniform3fv(programs.pickRibbon.uEyePos, cam.eye);
-      gl.uniform1f(programs.pickRibbon.uWidthMul, 2.35);
+      gl.uniform1f(programs.pickRibbon.uWidthMul, 1.55);
       gl.bindVertexArray(gpuBuffers.pickRibbon.vao);
       gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.pickRibbon.count);
     }
@@ -3510,7 +3585,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     return 0;
   }
 
-  function renderWebGL(timeSec) {
+  function renderWebGL(timeSec, dt = 0.016) {
     if (!gl || !glContextOk || !programs || !gpuBuffers) return;
     const palette = THEMES[currentTheme];
     const isLight = currentTheme === 'light' ? 1.0 : 0.0;
@@ -3540,21 +3615,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
 
-    // 2. Draw the ground datum, socket rings and outlines without writing depth.
-    if (gpuBuffers.lines.count > 0) {
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.depthMask(false);
-      gl.useProgram(programs.line.prog);
-      gl.uniformMatrix4fv(programs.line.uViewProj, false, cam.viewProj);
-      gl.uniform3fv(programs.line.uEyePos, cam.eye);
-      gl.uniform3fv(programs.line.uFogColor, palette.fogColor);
-      gl.uniform2f(programs.line.uFogRange, fogNear, fogFar);
-      gl.bindVertexArray(gpuBuffers.lines.vao);
-      gl.drawArrays(gl.LINES, 0, gpuBuffers.lines.count);
-    }
-
-    // 3. Solid Faceted Crystals, Architectural Plinths, Delta Gems, Genesis Monolith
+    // 2. Solid Architectural Forms (drawn BEFORE translucent rings/lines so solids never erase their own halos)
     if (gpuBuffers.solid.count > 0) {
       gl.disable(gl.BLEND);
       gl.depthMask(true);
@@ -3570,7 +3631,21 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.solid.count);
     }
 
-    // 4. Geodesic Optical Ribbons (Conduits, Directed Edges, SCC Resonance, SDP, Governance, Hypothetical Cuts)
+    // 3. Ground datum, socket rings, focus/cycle halos, and equatorial outlines (depth-tested, no depth write)
+    if (gpuBuffers.lines.count > 0) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.useProgram(programs.line.prog);
+      gl.uniformMatrix4fv(programs.line.uViewProj, false, cam.viewProj);
+      gl.uniform3fv(programs.line.uEyePos, cam.eye);
+      gl.uniform3fv(programs.line.uFogColor, palette.fogColor);
+      gl.uniform2f(programs.line.uFogRange, fogNear, fogFar);
+      gl.bindVertexArray(gpuBuffers.lines.vao);
+      gl.drawArrays(gl.LINES, 0, gpuBuffers.lines.count);
+    }
+
+    // 4. Geodesic Optical Ribbons (Conduits, Directed Edges, Cycles, Fragile Links, Governance, Simulations)
     if (gpuBuffers.ribbon.count > 0) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -3587,7 +3662,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.ribbon.count);
     }
 
-    // 5. Translucent Volumetric Geodesic Optical-Topography Formation Shells (Back then Front!)
+    // 5. Closed Translucent Subsystem Glass Shells (sorted back-to-front with smooth animated hover veil!)
     if (gpuBuffers.shell.count > 0) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -3602,10 +3677,34 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.uniform1f(programs.shell.uTime, timeSec);
       gl.bindVertexArray(gpuBuffers.shell.vao);
 
-      gl.cullFace(gl.FRONT);
-      gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.shell.count);
-      gl.cullFace(gl.BACK);
-      gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.shell.count);
+      if (shellSlices.length > 0) {
+        const reduceMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+        const veilEase = reduceMotion ? 1.0 : (1 - Math.exp(-13 * Math.max(0.001, dt)));
+        const ex = cam.eye[0];
+        const ey = cam.eye[1];
+        const ez = cam.eye[2];
+        const ordered = shellSlices.slice().sort((a, b) => {
+          const da = (a.centroid[0] - ex) ** 2 + (a.centroid[1] - ey) ** 2 + (a.centroid[2] - ez) ** 2;
+          const db = (b.centroid[0] - ex) ** 2 + (b.centroid[1] - ey) ** 2 + (b.centroid[2] - ez) ** 2;
+          return db - da;
+        });
+        for (const sl of ordered) {
+          sl.currentVeil += (sl.targetVeil - sl.currentVeil) * veilEase;
+          if (Math.abs(sl.targetVeil - sl.currentVeil) < 0.003) sl.currentVeil = sl.targetVeil;
+          shellVeilByComm.set(sl.commId, sl.currentVeil);
+          if (programs.shell.uVeilClear) gl.uniform1f(programs.shell.uVeilClear, sl.currentVeil);
+          gl.cullFace(gl.FRONT);
+          gl.drawArrays(gl.TRIANGLES, sl.startVert, sl.vertCount);
+          gl.cullFace(gl.BACK);
+          gl.drawArrays(gl.TRIANGLES, sl.startVert, sl.vertCount);
+        }
+      } else {
+        if (programs.shell.uVeilClear) gl.uniform1f(programs.shell.uVeilClear, 0.0);
+        gl.cullFace(gl.FRONT);
+        gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.shell.count);
+        gl.cullFace(gl.BACK);
+        gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.shell.count);
+      }
     }
 
     gl.depthMask(true);
@@ -3708,10 +3807,16 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     projected.sort((a, b) => b.priority - a.priority || a.ndcZ - b.ndcZ);
 
     const placedBoxes = [];
-    const safeTop = isHypothetical || epochDetail ? 46 : 28;
+    const isSinglePane = store.panes.length <= 1;
+    const badgeTopOffset = isSinglePane ? 60 : 12;
+    const safeTop = badgeTopOffset + (isHypothetical || epochDetail ? 36 : 26);
 
-    // Reserve subtle top-left badge zone so labels never collide with viewport badges
-    placedBoxes.push({ x: 8, y: 8, w: Math.min(340, cssW * 0.48), h: safeTop });
+    // Reserve floating shell pill zones so 3D labels never collide with top or bottom controls
+    placedBoxes.push({ x: 8, y: 8, w: Math.min(440, cssW * 0.52), h: safeTop });
+    if (isSinglePane) {
+      placedBoxes.push({ x: Math.max(8, cssW - 440), y: 8, w: Math.min(432, cssW * 0.48), h: 52 });
+      placedBoxes.push({ x: Math.max(8, (cssW - 540) * 0.5), y: Math.max(8, cssH - 68), w: Math.min(540, cssW - 16), h: 64 });
+    }
 
     const fontTitle = isMacroMode
       ? '600 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif'
@@ -3864,8 +3969,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       ? `Overview · ${slice.componentIds.length} modules`
       : `Focus · ${slice.componentIds.length} modules`;
 
-    let badgeX = 12;
-    const badgeY = 12;
+    let badgeX = 16;
+    const badgeY = badgeTopOffset;
     const drawChip = (text, accentColor = null) => {
       hudCtx.font = '600 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
       const w = hudCtx.measureText(text).width + 18;
@@ -3932,16 +4037,28 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     if (calloutRec) {
-      const kindLabel = calloutRec.primitive_kind.replace(/_/g, ' ').toUpperCase();
+      const kindMap = {
+        formation_domain: 'SUBSYSTEM',
+        component_node: 'MODULE',
+        dependency_edge: 'DEPENDENCY',
+        dependency_bundle: 'DEPENDENCY GROUP',
+        scc_cycle: 'CYCLE',
+        sdp_violation: 'FRAGILE LINK',
+        governance_binding: 'CUSTODY',
+        hypothetical_cut: 'SIMULATION',
+        architectural_delta: 'CHANGE',
+        genesis_anchor: 'ORIGIN',
+      };
+      const kindLabel = kindMap[calloutRec.primitive_kind] || calloutRec.primitive_kind.replace(/_/g, ' ').toUpperCase();
       const lines = [calloutRec.summary_facts[0] || '', calloutRec.summary_facts[1] || ''].filter(Boolean);
       const hint =
         calloutRec.primitive_kind === 'formation_domain'
-          ? 'Click to inspect · Double-click to isolate formation'
+          ? 'Click to inspect · Double-click to focus subsystem'
           : calloutRec.primitive_kind === 'component_node' && isMacroMode
-            ? 'Click to inspect · Double-click to isolate 1-hop'
+            ? 'Click to inspect · Double-click to focus neighbors'
             : fromSibling
               ? 'Linked hover from sibling pane'
-              : 'Click to inspect in Evidence Drawer';
+              : 'Click to inspect';
 
       hudCtx.font = '600 11.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
       const titleW = hudCtx.measureText(calloutRec.title).width;
@@ -4009,7 +4126,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     updateCameraMatrices(dt);
     const timeSec = (ts - startTs) * 0.001;
-    renderWebGL(timeSec);
+    renderWebGL(timeSec, dt);
     renderHud();
 
     rafId = window.requestAnimationFrame(renderFrame);
@@ -4382,6 +4499,33 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     resizeObserver.observe(containerEl);
   }
 
+  function updateHover() {
+    if (destroyed || !sceneCtx.model || !sceneCtx.slice) return;
+    const hi = computeHighlightState(store.getState(), sceneCtx.model, sceneCtx.slice);
+    for (const sl of shellSlices) {
+      sl.targetVeil = hi.hoveredCommIds.has(sl.commId)
+        ? 1.0
+        : (hi.activeCommIds.has(sl.commId) ? 0.68 : 0.0);
+    }
+    for (const item of labelAnchors) {
+      if (item.kind === 'formation') {
+        const rec = store.registry.resolve(item.pickId);
+        const cid = rec?.metadata?.communityId;
+        if (cid) {
+          item.isActive = hi.activeCommIds.has(cid);
+          item.isMuted = Boolean(hi.hasFocus && !item.isActive);
+        }
+      } else if (item.kind === 'component') {
+        const rec = store.registry.resolve(item.pickId);
+        const sid = rec?.metadata?.shortId;
+        if (sid) {
+          item.isActive = hi.activeCompIds.has(sid);
+          item.isMuted = Boolean(hi.hasFocus && !item.isActive && !hi.neighborCompIds.has(sid));
+        }
+      }
+    }
+  }
+
   function update() {
     if (destroyed) return;
     rebuildScene();
@@ -4392,6 +4536,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const t = meta?.type || '';
     if (t === 'inspection_frames_changed' && meta.paneId === paneId) {
       syncInspectionPoses();
+      return;
+    }
+    if (t === 'hover') {
+      updateHover();
       return;
     }
     if (inspectionDrag && ['repo_loading', 'pane_updated', 'epoch_loaded'].includes(t)) {
@@ -4409,7 +4557,6 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       t === 'epoch_unavailable' ||
       t === 'epoch_loaded' ||
       t === 'theme_changed' ||
-      t === 'hover' ||
       t === 'select' ||
       t === 'counterfactual_evaluated'
     ) {
@@ -4545,6 +4692,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
   return {
     update,
+    updateHover,
     resize,
     snapCamera,
     resetCamera,
