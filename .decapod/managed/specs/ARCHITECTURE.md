@@ -1,5 +1,12 @@
 # Architecture
 
+## Darkmatter Pass 5 Cinema-Grade Spatial Engine & Specular Glass Portal Bundle (`20261215-darkmatter-ux-pass5`)
+
+`cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `791d2965c35910a09072898d1b3ddd4ddfc26d98` (`asset_release: "20261215-darkmatter-ux-pass5"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "1232b116ef8775da7e54714dba4c776fb4dc66c3"`:
+- **Versioned Shared Frontend Continuity (`darkmatter/morphogenesis/1232b116ef8775da7e54714dba4c776fb4dc66c3/`):** Publishes the 18 revision-addressed shared files (`darkmatter-superstructure-manifest.json` plus all 17 allowlisted renderer and workspace modules) alongside the matching stable `darkmatter/morphogenesis/` paths while retaining earlier revision directories (`303d1475...`, `8b311c22...`, `ba255ec5...`, `5f34c031...`, `75bb4718...`, `6662c182...`, `61d5647d...`, `189f781a...`) so active browser tabs finish loading without skew.
+- **Volumetric Optics, Cinema-Grade 3D Lenses & HUD Polish (`workspace_mesh3d.js`, `workspace_shell.js`, `workspace_substrate.js`, `workspace.css`):** Ships the additive volumetric billboard glow shader (`GLOW_VS`/`GLOW_FS` across corona, sonar pulse, 4-point starburst, and spiral star-dust modes), studio dual-lobe clearcoat `SOLID_FS`, kinetic comet pearls & 3D lens-migration ribbon trails (`emitMorphMigrationTrails`), lens-keyed atmospheric nebula/starfield `BG_FS`, All View 3-arm logarithmic spiral galaxy clouds + 24-tick astrolabe rings + dual-gimbal orbital beacons, Metrics 3D extruded beveled cutaway plinth + glass telemetry spires + live peak readout, Matrix 3D milled glass DSM + glowing diagonal spine + pulsing SCC cycle towers, Spacetime luminous crystal strata + interactive `[▶ Play | E01..HEAD]` playback scrubber, Custody four-reality concentric vault astrolabe (`addStorageTier`), machined beveled Mesh monoliths, real fallback `in`/`out` coupling totals, and untruncated single-line HUD pills.
+- **Cohesive Specular Glass Settings & Pre-Sign-In Topbar Optics (`admin/admin.css`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Applies matching 1px optical specular top/left glass hairlines across Obsidian Dark and Gallery Alabaster Light themes, hardware-accelerated Settings drawer open transitions (`@keyframes dmDrawerSlideIn`), glowing active nav accent rail (`.settings-nav-item.is-active::before`), 90-degree hover rotation + cyan glow on `.settings-close-btn`, luminous telemetry meters, and an ambient pulse halo (`@keyframes dmPlayHalo`) on the top-center Play button (all gated by `prefers-reduced-motion: reduce`), without touching any marketing page, `styles.css`, `sitemap.xml`, `robots.txt`, or `llms.txt`.
+
 ## Darkmatter Pass 4 Unified 3D Spatial Mesh Mutations, Polished Orbital Beacons & Settings Audit/Close Bundle (`20261214-darkmatter-ux-pass4`)
 
 `cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `82007fa16eea78c241b74b581bd44e07c0b23d1f` (`asset_release: "20261214-darkmatter-ux-pass4"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "303d14758f21edd2dcd86305f51d799211c82240"`:
@@ -296,8 +303,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `deb6dc7c677e0890f6d5f8e9da9ef3408f4ac1aab9e21948958117a01d7f5059`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (135 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `31b75ddba83d18fa0312fa42a8bf749b58dd76b77ce5cc01266f74bfdbfc8f5b`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (150 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

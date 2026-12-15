@@ -275,9 +275,14 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), var(--shadow-glass);
+}
+
+.workspace-app[data-theme="light"] .float-pill,
+.workspace-app[data-theme="light"] .mesh-lens-bar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-glass);
 }
 
 .pill-top-left {
@@ -319,9 +324,9 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), var(--shadow-glass);
   transition: left 180ms ease;
 }
 
@@ -368,6 +373,36 @@
   color: var(--accent);
   background: var(--accent-soft);
   border-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 rgba(168, 248, 240, 0.24), 0 0 14px rgba(69, 211, 197, 0.18);
+}
+
+.mesh-lens-play {
+  border-color: var(--border);
+  background: rgba(69, 211, 197, 0.08);
+  color: var(--text);
+  padding: 4px 11px;
+}
+
+.mesh-lens-play::before {
+  content: '▶ ';
+  font-size: 9px;
+  opacity: 0.85;
+}
+
+.mesh-lens-play.is-active::before {
+  content: '❚❚ ';
+  font-size: 8.5px;
+}
+
+.mesh-lens-rail {
+  padding-left: 2px;
+  border-left: 1px solid var(--border);
+}
+
+.mesh-lens-step {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 3px 8px;
 }
 
 .mesh-lens-stat {
