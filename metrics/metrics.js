@@ -789,10 +789,15 @@ function renderRenewals(result) {
   }
   const page = result?.available === true && result.data?.version === 1 ? result.data : null;
   const formatDate = value => Number.isFinite(Date.parse(value)) ? stamp.format(new Date(value)) : 'Unavailable';
+  const formatCadence = cadence => cadence === 'year'
+    ? 'Annual'
+    : (cadence === '24_month' || cadence === '2_year')
+      ? '24-Month Prepaid'
+      : 'Monthly';
   const rows = Array.isArray(page?.items) ? page.items.flatMap(event => {
     const columns = (item = {}) => [
       event.organization_id, event.state,
-      item.role ? item.role + ' · ' + (item.cadence === 'year' ? 'Annual' : 'Monthly') + ' · ' + count(item.quantity) : 'Unavailable',
+      item.role ? item.role + ' · ' + formatCadence(item.cadence) + ' · ' + count(item.quantity) : 'Unavailable',
       formatDate(item.renewal_at),
       item.currency === 'usd' ? currencyCents(item.expected_base_cents) : 'Unavailable',
       formatDate(event.last_checked_at),

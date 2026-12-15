@@ -3106,3 +3106,74 @@ body.dm-unified-app[data-theme="light"] .dm-settings-drawer-panel {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.dm-drawer-org-switcher {
+  margin-bottom: 10px;
+}
+
+.dm-drawer-org-switcher .ds-select {
+  width: 100%;
+}
+
+.dm-drawer-connect-btn {
+  width: 100%;
+  margin-bottom: 14px;
+  justify-content: center;
+}
+
+.dm-drawer-signout-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: var(--ds-danger, #f87171);
+  cursor: pointer;
+}
+
+.dm-drawer-signout-btn:hover {
+  text-decoration: underline;
+}
+
+.capacity-plan-box {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.capacity-plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.capacity-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.capacity-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.capacity-plan-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  color: var(--ds-fg-muted);
+}
+
+.capacity-plan-item strong {
+  color: var(--ds-fg);
+  font-size: 12.5px;
+  font-weight: 600;
+}

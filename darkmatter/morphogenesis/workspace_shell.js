@@ -57,10 +57,10 @@ function buildWorkspaceSkeleton(doc, rootEl) {
 
   const app = mk('div', { id: 'workspace-app', className: 'workspace-app', 'data-theme': 'dark' });
 
-  app.appendChild(mk('main', { id: 'stage-grid', className: 'stage-grid panes-1', 'aria-label': 'Spatial Computational Intelligence Stage' }));
+  app.appendChild(mk('main', { id: 'stage-grid', className: 'stage-grid panes-1', 'aria-label': 'Darkmatter Workspace Stage' }));
 
-  app.appendChild(mk('header', { className: 'float-pill pill-top-left', 'aria-label': 'Repository and Slice Controls' }, [
-    mk('button', { id: 'btn-brand', className: 'brand-mark', type: 'button', title: 'Open repository chooser', 'aria-label': 'Darkmatter repositories', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'popover-estate' }, [
+  app.appendChild(mk('header', { className: 'float-pill pill-top-left', 'aria-label': 'Repository and View Controls' }, [
+    mk('button', { id: 'btn-brand', className: 'brand-mark', type: 'button', title: 'Switch repository', 'aria-label': 'Darkmatter repositories', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'popover-estate' }, [
       mk('span', { className: 'brand-glyph', 'aria-hidden': 'true' }),
       mk('span', { className: 'brand-name', text: 'DARKMATTER' }),
     ]),
@@ -81,41 +81,43 @@ function buildWorkspaceSkeleton(doc, rootEl) {
 
   app.appendChild(mk('div', { id: 'context-banner-wrap', className: 'context-banner-wrap hidden', role: 'status', 'aria-live': 'polite' }));
 
-  app.appendChild(mk('nav', { className: 'float-pill pill-top-right', 'aria-label': 'Workspace Utilities' }, [
-    mk('button', { id: 'btn-compare', className: 'util-btn', type: 'button', title: 'Split Compare Multi-View (C)', text: 'Compare' }),
-    mk('button', { id: 'btn-add-pane', className: 'util-btn hidden', type: 'button', title: 'Add Third Coordinated Pane', text: '+ Pane' }),
-    mk('button', { id: 'btn-reintegrate', className: 'util-btn hidden', type: 'button', title: 'Reintegrate to Single Full Architecture Pane', text: 'Reintegrate' }),
+  app.appendChild(mk('nav', { className: 'float-pill pill-top-right', 'aria-label': 'Workspace Controls' }, [
+    mk('button', { id: 'btn-compare', className: 'util-btn', type: 'button', title: 'Compare side by side (C)', text: 'Compare' }),
+    mk('button', { id: 'btn-add-pane', className: 'util-btn hidden', type: 'button', title: 'Add pane', text: '+ Pane' }),
+    mk('button', { id: 'btn-reintegrate', className: 'util-btn hidden', type: 'button', title: 'Reset to full repository view', text: 'Reset View' }),
     sep(),
-    mk('button', { id: 'btn-investigations', className: 'util-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Save or Restore Working Investigations', text: 'Investigations' }),
-    mk('button', { id: 'btn-theme', className: 'util-btn', type: 'button', title: 'Toggle Obsidian Observatory / Gallery Alabaster (T)', text: 'Light' }),
-    mk('button', { id: 'btn-tree', className: 'util-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Accessible Primitive Tree and Conformance Audit', text: 'Tree' }),
-    mk('button', { id: 'btn-shortcuts', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Keyboard shortcuts', title: 'Keyboard Shortcuts and Controls (?)', text: '?' }),
+    mk('button', { id: 'btn-investigations', className: 'util-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Saved views and snapshots', text: 'Saved Views' }),
+    mk('button', { id: 'btn-theme', className: 'util-btn', type: 'button', title: 'Toggle light / dark theme (T)', text: 'Light' }),
+    mk('button', { id: 'btn-tree', className: 'util-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Browse architecture outline', text: 'Outline' }),
+    mk('button', { id: 'btn-host-menu', className: 'util-btn hidden', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'popover-host-menu', title: 'Organization, repositories, users, billing & settings', text: 'Settings' }),
+    mk('button', { id: 'btn-shortcuts', className: 'util-btn util-icon-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Keyboard shortcuts', title: 'Keyboard shortcuts (?)', text: '?' }),
   ]));
 
-  app.appendChild(mk('div', { className: 'float-pill pill-bottom-center', role: 'toolbar', 'aria-label': 'Representation Switcher and Amnion Intelligence' }, [
-    mk('div', { id: 'repr-segment', className: 'repr-segment', role: 'tablist', 'aria-label': 'Active Pane Representation' }),
+  app.appendChild(mk('div', { className: 'float-pill pill-bottom-center', role: 'toolbar', 'aria-label': 'View Switcher and Amnion' }, [
+    mk('div', { id: 'repr-segment', className: 'repr-segment', role: 'tablist', 'aria-label': 'Active View' }),
     sep(),
-    mk('button', { id: 'btn-amnion', className: 'amnion-trigger', type: 'button', title: 'Open Amnion Spatial Directive Horizon (Cmd+K / Space)' }, [
+    mk('button', { id: 'btn-amnion', className: 'amnion-trigger', type: 'button', title: 'Ask Amnion (Cmd+K / Space)' }, [
       mk('span', { className: 'amnion-orb', 'aria-hidden': 'true' }),
       mk('span', { text: 'Ask Amnion' }),
       mk('kbd', { className: 'kbd-hint', text: '\u2318K' }),
     ]),
   ]));
 
-  app.appendChild(mk('div', { id: 'capability-banner', className: 'capability-banner hidden', role: 'note', 'aria-label': 'Host Capability Disclosure' }));
+  app.appendChild(mk('div', { id: 'capability-banner', className: 'capability-banner hidden', role: 'note', 'aria-label': 'Workspace Capability Notes' }));
 
-  app.appendChild(mk('section', { id: 'popover-estate', className: 'glass-popover popover-left hidden', role: 'dialog', 'aria-label': 'Repository Estate' }));
-  app.appendChild(mk('section', { id: 'popover-slice', className: 'glass-popover popover-slice hidden', role: 'dialog', 'aria-label': 'Slice Composer and Set Algebra' }));
-  app.appendChild(mk('section', { id: 'popover-investigations', className: 'glass-popover popover-right hidden', role: 'dialog', 'aria-label': 'Saved Investigations' }));
-  app.appendChild(mk('aside', { id: 'drawer-tree', className: 'glass-drawer drawer-left hidden', role: 'dialog', 'aria-label': 'Primitive Accessibility Tree and Conformance Audit' }));
-  app.appendChild(mk('aside', { id: 'inspector-panel', className: 'glass-inspector hidden', role: 'complementary', 'aria-label': 'Contextual Evidence Inspector' }));
-  app.appendChild(mk('div', { id: 'amnion-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Amnion Spatial Intelligence Horizon' }, [
+  app.appendChild(mk('section', { id: 'popover-estate', className: 'glass-popover popover-left hidden', role: 'dialog', 'aria-label': 'Repositories' }));
+  app.appendChild(mk('section', { id: 'popover-slice', className: 'glass-popover popover-slice hidden', role: 'dialog', 'aria-label': 'Views and Slices' }));
+  app.appendChild(mk('section', { id: 'popover-investigations', className: 'glass-popover popover-right hidden', role: 'dialog', 'aria-label': 'Saved Views' }));
+  app.appendChild(mk('section', { id: 'popover-host-menu', className: 'glass-popover popover-right hidden', role: 'dialog', 'aria-label': 'Settings and Account' }));
+  app.appendChild(mk('aside', { id: 'drawer-tree', className: 'glass-drawer drawer-left hidden', role: 'dialog', 'aria-label': 'Architecture Outline' }));
+  app.appendChild(mk('aside', { id: 'inspector-panel', className: 'glass-inspector hidden', role: 'complementary', 'aria-label': 'Inspector' }));
+  app.appendChild(mk('div', { id: 'amnion-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Amnion' }, [
     mk('div', { id: 'amnion-horizon', className: 'amnion-horizon' }),
   ]));
-  app.appendChild(mk('div', { id: 'spotlight-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Quick Jump to Component' }, [
+  app.appendChild(mk('div', { id: 'spotlight-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Quick Jump' }, [
     mk('div', { id: 'spotlight-card', className: 'dm-spotlight-card' }),
   ]));
-  app.appendChild(mk('div', { id: 'shortcuts-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Keyboard Shortcuts and Observatory Controls' }, [
+  app.appendChild(mk('div', { id: 'shortcuts-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Keyboard Shortcuts' }, [
     mk('div', { id: 'shortcuts-card', className: 'dm-shortcuts-card' }),
   ]));
   app.appendChild(mk('div', { id: 'load-error-veil', className: 'loading-veil hidden', role: 'alert', 'aria-live': 'assertive' }, [
@@ -124,7 +126,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   app.appendChild(mk('div', { id: 'loading-veil', className: 'loading-veil hidden', role: 'status', 'aria-live': 'polite' }, [
     mk('div', { className: 'loading-card' }, [
       mk('span', { className: 'loading-pulse', 'aria-hidden': 'true' }),
-      mk('span', { id: 'loading-text', text: 'Loading repository telemetry\u2026' }),
+      mk('span', { id: 'loading-text', text: 'Loading repository\u2026' }),
     ]),
   ]));
 
@@ -194,6 +196,8 @@ export function mountWorkspace({
   adapter,
   initialRepoId = '',
   theme = 'dark',
+  hostMenuActions = null,
+  onSelectRepo = null,
   exposeDiagnostics = false,
 } = {}) {
   if (!rootEl) throw new Error('mountWorkspace requires a rootEl container');
@@ -229,17 +233,10 @@ export function mountWorkspace({
   const capabilityBanner = $id('capability-banner');
 
   function renderCapabilityBanner() {
-    const disc = store.getCapabilityDisclosure();
-    const missing = disc.capabilities.filter((c) => !c.available);
+    // Keep the stage uncluttered: capability notes are surfaced contextually inside
+    // each view (e.g., Source & Symbols GitHub sign-in) and via store.getCapabilityDisclosure().
     capabilityBanner.replaceChildren();
-    capabilityBanner.classList.toggle('hidden', missing.length === 0);
-    if (missing.length === 0) return;
-    capabilityBanner.appendChild(el('span', 'capability-title', disc.source_free ? 'Source-free surface' : 'Limited host capabilities'));
-    for (const c of missing) {
-      const chip = el('span', 'capability-chip', c.label);
-      chip.title = c.detail;
-      capabilityBanner.appendChild(chip);
-    }
+    capabilityBanner.classList.add('hidden');
   }
 
   const stageGrid = $id('stage-grid');
@@ -258,6 +255,7 @@ export function mountWorkspace({
   const btnInvestigations = $id('btn-investigations');
   const btnTheme = $id('btn-theme');
   const btnTree = $id('btn-tree');
+  const btnHostMenu = $id('btn-host-menu');
   const btnShortcuts = $id('btn-shortcuts');
 
   const reprSegment = $id('repr-segment');
@@ -266,6 +264,7 @@ export function mountWorkspace({
   const popoverEstate = $id('popover-estate');
   const popoverSlice = $id('popover-slice');
   const popoverInvestigations = $id('popover-investigations');
+  const popoverHostMenu = $id('popover-host-menu');
   const drawerTree = $id('drawer-tree');
   const inspectorPanel = $id('inspector-panel');
   const amnionBackdrop = $id('amnion-backdrop');
@@ -287,6 +286,7 @@ export function mountWorkspace({
     estateOpen: false,
     sliceOpen: false,
     investigationsOpen: false,
+    hostMenuOpen: false,
     investigationDraft: '',
     investigationError: '',
     savingInvestigation: false,
@@ -309,10 +309,41 @@ export function mountWorkspace({
 
   const mountedPanes = new Map(); // paneId -> { paneEl, headerEl, viewportEl, representation, controller }
 
+  function normalizeHostActions(rawActions) {
+    const src = Array.isArray(rawActions)
+      ? rawActions
+      : (adapter && typeof adapter.getHostMenuActions === 'function' ? adapter.getHostMenuActions() : []);
+    return Array.isArray(src) ? src.filter((a) => a && typeof a === 'object' && typeof a.label === 'string' && a.label.trim()) : [];
+  }
+
+  let currentHostMenuActions = normalizeHostActions(hostMenuActions);
+
+  function visibleHostMenuActions() {
+    // Keep signed-out preview and local Desktop quiet: show Settings only when real workspace/account actions exist.
+    return currentHostMenuActions.some((a) => a.id !== 'sign_in') ? currentHostMenuActions : [];
+  }
+
+  function syncHostMenuTrigger() {
+    const actions = visibleHostMenuActions();
+    if (btnHostMenu) {
+      btnHostMenu.classList.toggle('hidden', actions.length === 0);
+    }
+    if (actions.length === 0 && uiState.hostMenuOpen) {
+      uiState.hostMenuOpen = false;
+      syncOverlayVisibility();
+    } else if (uiState.hostMenuOpen) {
+      renderHostMenuPopover();
+    }
+    if (uiState.estateOpen) {
+      renderEstatePopover();
+    }
+  }
+
   function closeAllPopovers(except = null) {
     if (except !== 'estate') uiState.estateOpen = false;
     if (except !== 'slice') uiState.sliceOpen = false;
     if (except !== 'investigations') uiState.investigationsOpen = false;
+    if (except !== 'hostMenu') uiState.hostMenuOpen = false;
     if (except !== 'tree') uiState.treeOpen = false;
     if (except !== 'amnion') uiState.amnionOpen = false;
     if (except !== 'spotlight') uiState.spotlightOpen = false;
@@ -323,6 +354,7 @@ export function mountWorkspace({
     popoverEstate.classList.toggle('hidden', !uiState.estateOpen);
     popoverSlice.classList.toggle('hidden', !uiState.sliceOpen);
     popoverInvestigations.classList.toggle('hidden', !uiState.investigationsOpen);
+    if (popoverHostMenu) popoverHostMenu.classList.toggle('hidden', !uiState.hostMenuOpen);
     drawerTree.classList.toggle('hidden', !uiState.treeOpen);
     amnionBackdrop.classList.toggle('hidden', !uiState.amnionOpen);
     spotlightBackdrop.classList.toggle('hidden', !uiState.spotlightOpen);
@@ -335,6 +367,10 @@ export function mountWorkspace({
     btnSlice.setAttribute('aria-expanded', String(uiState.sliceOpen));
     btnInvestigations.classList.toggle('is-open', uiState.investigationsOpen);
     btnInvestigations.setAttribute('aria-expanded', String(uiState.investigationsOpen));
+    if (btnHostMenu) {
+      btnHostMenu.classList.toggle('is-open', uiState.hostMenuOpen);
+      btnHostMenu.setAttribute('aria-expanded', String(uiState.hostMenuOpen));
+    }
     btnTree.classList.toggle('is-open', uiState.treeOpen);
     btnTree.setAttribute('aria-expanded', String(uiState.treeOpen));
     if (btnShortcuts) {
@@ -348,21 +384,21 @@ export function mountWorkspace({
     estatePulse.classList.remove('is-live', 'is-stale', 'is-error', 'is-loading');
     if (uiState.loadError) {
       estatePulse.classList.add('is-error');
-      btnEstate.title = `Telemetry unavailable: ${uiState.loadError}`;
+      btnEstate.title = `Unable to load: ${uiState.loadError}`;
       return;
     }
     if (store.loading || !store.model) {
       estatePulse.classList.add('is-loading');
-      btnEstate.title = 'Loading repository telemetry';
+      btnEstate.title = 'Loading repository';
       return;
     }
     const freshness = String(store.model.freshness || 'live').toLowerCase();
     if (freshness === 'stale' || freshness === 'degraded') {
       estatePulse.classList.add('is-stale');
-      btnEstate.title = `Observation ${freshness} at ${store.model.headShort || 'HEAD'}`;
+      btnEstate.title = `Snapshot ${freshness} at ${store.model.headShort || 'HEAD'}`;
     } else {
       estatePulse.classList.add('is-live');
-      btnEstate.title = `Live observation at ${store.model.headShort || 'HEAD'}`;
+      btnEstate.title = `Current at ${store.model.headShort || 'HEAD'}`;
     }
   }
 
@@ -374,7 +410,7 @@ export function mountWorkspace({
     if (!msg) return;
 
     const head = el('div', 'dm-load-error-head');
-    head.appendChild(el('span', 'dm-load-error-badge', 'OBSERVATION UNAVAILABLE'));
+    head.appendChild(el('span', 'dm-load-error-badge', 'UNAVAILABLE'));
     loadErrorCard.appendChild(head);
     loadErrorCard.appendChild(el('p', 'dm-load-error-msg', msg));
 
@@ -386,7 +422,7 @@ export function mountWorkspace({
       renderLoadErrorOverlay();
       renderTelemetryPulse();
       store.loadRepo(store.repoKey || initialRepo || 'default').catch((err) => {
-        uiState.loadError = err?.message || 'Unable to load repository telemetry.';
+        uiState.loadError = err?.message || 'Unable to load repository.';
         renderLoadErrorOverlay();
         renderTelemetryPulse();
       });
@@ -546,7 +582,7 @@ export function mountWorkspace({
     if (!shortcutsCard) return;
     shortcutsCard.replaceChildren();
     const head = el('div', 'dm-shortcuts-head');
-    head.appendChild(el('h2', 'dm-shortcuts-title', 'Observatory Keyboard Shortcuts'));
+    head.appendChild(el('h2', 'dm-shortcuts-title', 'Keyboard Shortcuts'));
     const closeBtn = el('button', 'pop-close', '\u00d7');
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', 'Close keyboard shortcuts');
@@ -555,15 +591,15 @@ export function mountWorkspace({
     shortcutsCard.appendChild(head);
 
     const rows = [
-      ['/', 'Quick-jump to any component or module'],
-      ['\u2318K / Space / A', 'Open Amnion spatial directive horizon'],
-      ['1 - 6', 'Switch active pane representation'],
-      ['C', 'Toggle split compare / reintegrate'],
-      ['R', 'Reset 3D camera framing on active pane'],
-      ['T', 'Toggle Obsidian Observatory / Gallery Alabaster theme'],
-      ['\u2325 + Arrows', 'Inspect selected component in 3D space'],
-      ['?', 'Toggle this shortcuts reference'],
-      ['Esc', 'Close overlay, exit focus, or clear selection'],
+      ['/', 'Quick-jump to any module'],
+      ['\u2318K / Space / A', 'Open Amnion'],
+      ['1 - 6', 'Switch active view'],
+      ['C', 'Toggle side-by-side compare'],
+      ['R', 'Reset 3D camera framing'],
+      ['T', 'Toggle dark / light theme'],
+      ['\u2325 + Arrows', 'Inspect selected module in 3D'],
+      ['?', 'Show or hide shortcuts'],
+      ['Esc', 'Close overlay or clear selection'],
     ];
     const grid = el('dl', 'dm-shortcuts-grid');
     for (const [keys, desc] of rows) {
@@ -1034,7 +1070,7 @@ export function mountWorkspace({
 
     if (hypoSlice) {
       const pill = el('div', 'safety-pill hypothetical');
-      pill.appendChild(el('span', 'safety-tag violet', 'HYPOTHETICAL · DOES NOT MUTATE REPO'));
+      pill.appendChild(el('span', 'safety-tag violet', 'Simulation · read-only'));
       const cf = hypoSlice.counterfactual;
       if (cf) {
         pill.appendChild(
@@ -1085,7 +1121,7 @@ export function mountWorkspace({
     popoverEstate.replaceChildren();
 
     const head = el('div', 'pop-header');
-    head.appendChild(el('span', 'pop-title', 'Repository Estate'));
+    head.appendChild(el('span', 'pop-title', 'Repositories'));
     const close = el('button', 'pop-close', '×');
     close.type = 'button';
     close.addEventListener('click', () => {
@@ -1122,12 +1158,117 @@ export function mountWorkspace({
         uiState.estateOpen = false;
         syncOverlayVisibility();
         if (r.repo_key !== store.repoKey) {
+          if (typeof onSelectRepo === 'function') onSelectRepo(r.repo_key);
           await store.loadRepo(r.repo_key);
         }
       });
       list.appendChild(item);
     }
     popoverEstate.appendChild(list);
+
+    const hostActions = visibleHostMenuActions();
+    const connectAct = hostActions.find((a) => a.id === 'connect_repositories');
+    const settingsAct = hostActions.find((a) => a.id === 'open_settings');
+    if (connectAct || settingsAct) {
+      const foot = el('div', 'pop-section estate-footer-actions');
+      if (connectAct) {
+        const cBtn = el('button', 'ghost-btn', '+ Connect org / repo');
+        cBtn.type = 'button';
+        cBtn.addEventListener('click', () => {
+          uiState.estateOpen = false;
+          syncOverlayVisibility();
+          if (typeof connectAct.onSelect === 'function') connectAct.onSelect();
+        });
+        foot.appendChild(cBtn);
+      }
+      if (settingsAct) {
+        const sBtn = el('button', 'ghost-btn', 'Settings');
+        sBtn.type = 'button';
+        sBtn.addEventListener('click', () => {
+          uiState.estateOpen = false;
+          syncOverlayVisibility();
+          if (typeof settingsAct.onSelect === 'function') settingsAct.onSelect();
+        });
+        foot.appendChild(sBtn);
+      }
+      popoverEstate.appendChild(foot);
+    }
+  }
+
+  function renderHostMenuPopover() {
+    if (!popoverHostMenu || !uiState.hostMenuOpen) return;
+    popoverHostMenu.replaceChildren();
+
+    const head = el('div', 'pop-header');
+    head.appendChild(el('span', 'pop-title', 'Workspace & Settings'));
+    const close = el('button', 'pop-close', '\u00d7');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close settings menu');
+    close.addEventListener('click', () => {
+      uiState.hostMenuOpen = false;
+      syncOverlayVisibility();
+    });
+    head.appendChild(close);
+    popoverHostMenu.appendChild(head);
+
+    const actions = visibleHostMenuActions();
+    const orgActions = actions.filter((a) => typeof a.id === 'string' && a.id.startsWith('switch_org:'));
+    const signOutAction = actions.find((a) => a.id === 'sign_out');
+    const manageActions = actions.filter((a) => a !== signOutAction && !orgActions.includes(a));
+
+    const makeActionBtn = (act, extraCls = '') => {
+      const btn = el('button', `host-menu-item${extraCls ? ' ' + extraCls : ''}${act.tone === 'danger' ? ' is-danger' : ''}`);
+      btn.type = 'button';
+      if (act.id) btn.setAttribute('data-host-action', String(act.id));
+      btn.disabled = Boolean(act.disabled);
+      const top = el('span', 'host-menu-label', act.label);
+      btn.appendChild(top);
+      if (act.detail) {
+        btn.appendChild(el('span', 'host-menu-detail', act.detail));
+      }
+      btn.addEventListener('click', () => {
+        if (act.disabled) return;
+        uiState.hostMenuOpen = false;
+        syncOverlayVisibility();
+        if (typeof act.onSelect === 'function') act.onSelect();
+      });
+      return btn;
+    };
+
+    if (manageActions.length > 0) {
+      const sec = el('div', 'pop-section');
+      sec.appendChild(el('div', 'pop-label', 'Organization, Repos & Billing'));
+      const listWrap = el('div', 'host-menu-list');
+      const ordered = [
+        ...manageActions.filter((a) => a.id === 'open_settings'),
+        ...manageActions.filter((a) => a.id === 'connect_repositories'),
+        ...manageActions.filter((a) => a.id !== 'open_settings' && a.id !== 'connect_repositories'),
+      ];
+      for (const act of ordered) {
+        listWrap.appendChild(makeActionBtn(act, act.id === 'open_settings' ? 'is-primary' : ''));
+      }
+      sec.appendChild(listWrap);
+      popoverHostMenu.appendChild(sec);
+    }
+
+    if (orgActions.length > 0) {
+      const orgSec = el('div', 'pop-section');
+      orgSec.appendChild(el('div', 'pop-label', 'Organizations'));
+      const orgList = el('div', 'host-menu-list');
+      for (const act of orgActions) {
+        orgList.appendChild(makeActionBtn(act, act.disabled ? 'is-active' : ''));
+      }
+      orgSec.appendChild(orgList);
+      popoverHostMenu.appendChild(orgSec);
+    }
+
+    if (signOutAction) {
+      const acctSec = el('div', 'pop-section');
+      const acctList = el('div', 'host-menu-list');
+      acctList.appendChild(makeActionBtn(signOutAction));
+      acctSec.appendChild(acctList);
+      popoverHostMenu.appendChild(acctSec);
+    }
   }
 
   // ============================================================================
@@ -1141,7 +1282,7 @@ export function mountWorkspace({
     popoverSlice.replaceChildren();
 
     const head = el('div', 'pop-header');
-    head.appendChild(el('span', 'pop-title', 'Slices & Set Algebra'));
+    head.appendChild(el('span', 'pop-title', 'Views & Slices'));
     const close = el('button', 'pop-close', '×');
     close.type = 'button';
     close.addEventListener('click', () => {
@@ -1153,7 +1294,7 @@ export function mountWorkspace({
 
     // Active Slices Shelf
     const shelf = el('div', 'pop-section');
-    shelf.appendChild(el('div', 'pop-label', `Active Slice Shelf (${store.slices.length})`));
+    shelf.appendChild(el('div', 'pop-label', `Active Slices (${store.slices.length})`));
     for (const s of store.slices) {
       const row = el('div', `slice-item${s.id === activePane?.sliceId ? ' active' : ''}`);
       const top = el('div', 'item-top');
@@ -1194,26 +1335,26 @@ export function mountWorkspace({
     }
     popoverSlice.appendChild(shelf);
 
-    // 1-Click Smart Slices
+    // Quick Filters
     const smartSec = el('div', 'pop-section');
-    smartSec.appendChild(el('div', 'pop-label', '1-Click Smart Slices'));
+    smartSec.appendChild(el('div', 'pop-label', 'Quick Filters'));
     const grid = el('div', 'smart-grid');
 
     const smartDefs = [
       {
-        label: `Tarjan SCC Cycles (${model.sccs.length})`,
+        label: `Dependency Cycles (${model.sccs.length})`,
         run: () => store.addSlice(SliceEngine.createSccSlice(model), { openInActivePane: true }),
       },
       {
-        label: `SDP Frontier (${model.sdpViolations.length})`,
+        label: `Unstable Dependencies (${model.sdpViolations.length})`,
         run: () => store.addSlice(SliceEngine.createSdpSlice(model), { openInActivePane: true }),
       },
       {
-        label: `Governance Scope (${model.components.filter((c) => c.isGoverned).length})`,
+        label: `Governed Modules (${model.components.filter((c) => c.isGoverned).length})`,
         run: () => store.addSlice(SliceEngine.createGovernanceSlice(model), { openInActivePane: true }),
       },
       {
-        label: 'Epoch E01 Delta',
+        label: 'First Epoch Changes',
         run: async () => {
           const ep = model.epochs[0];
           if (!ep) return;
@@ -1235,9 +1376,9 @@ export function mountWorkspace({
     smartSec.appendChild(grid);
     popoverSlice.appendChild(smartSec);
 
-    // Interactive Set Algebra Composer (A op B -> Compose Slice)
+    // Combine Slices
     const algSec = el('div', 'pop-section');
-    algSec.appendChild(el('div', 'pop-label', 'Set Algebra Composer'));
+    algSec.appendChild(el('div', 'pop-label', 'Combine Slices'));
     const box = el('div', 'algebra-box');
 
     const operands = [
@@ -1291,7 +1432,7 @@ export function mountWorkspace({
     box.appendChild(row);
 
     const actions = el('div', 'inv-actions');
-    const composeBtn = el('button', 'primary-btn', 'Compose Slice');
+    const composeBtn = el('button', 'primary-btn', 'Create Slice');
     composeBtn.type = 'button';
     composeBtn.addEventListener('click', () => {
       const a = operands.find((o) => o.id === selA.value);
@@ -1304,7 +1445,7 @@ export function mountWorkspace({
     });
     actions.appendChild(composeBtn);
 
-    const reintBtn = el('button', 'ghost-btn', 'Reintegrate Full Repo');
+    const reintBtn = el('button', 'ghost-btn', 'Full Repo');
     reintBtn.type = 'button';
     reintBtn.addEventListener('click', () => {
       store.reintegrate('mesh');
@@ -1330,7 +1471,7 @@ export function mountWorkspace({
     popoverInvestigations.replaceChildren();
 
     const head = el('div', 'pop-header');
-    head.appendChild(el('span', 'pop-title', 'Saved Investigations'));
+    head.appendChild(el('span', 'pop-title', 'Saved Views'));
     const close = el('button', 'pop-close', '×');
     close.type = 'button';
     close.addEventListener('click', () => {
@@ -1341,14 +1482,14 @@ export function mountWorkspace({
     popoverInvestigations.appendChild(head);
 
     const saveSec = el('div', 'pop-section');
-    saveSec.appendChild(el('div', 'pop-label', 'Save Current Working Context'));
+    saveSec.appendChild(el('div', 'pop-label', 'Save Current View'));
     const saveRow = el('div', 'inv-save-row');
     const input = el('input', 'glass-input');
     input.type = 'text';
     input.value = uiState.investigationDraft;
     input.disabled = uiState.savingInvestigation;
-    input.setAttribute('aria-label', 'Investigation name');
-    input.placeholder = `${store.repoKey} · ${store.getActiveSlice()?.name || 'Investigation'}`;
+    input.setAttribute('aria-label', 'View name');
+    input.placeholder = `${store.repoKey} · ${store.getActiveSlice()?.name || 'Snapshot'}`;
     input.addEventListener('input', () => { uiState.investigationDraft = input.value; });
     const saveBtn = el('button', 'primary-btn', 'Save');
     saveBtn.type = 'button';
@@ -1382,9 +1523,9 @@ export function mountWorkspace({
     }
 
     const listSec = el('div', 'pop-section');
-    listSec.appendChild(el('div', 'pop-label', `Persisted Contexts (${store.savedInvestigations.length})`));
+    listSec.appendChild(el('div', 'pop-label', `Saved (${store.savedInvestigations.length})`));
     if (store.savedInvestigations.length === 0) {
-      listSec.appendChild(el('div', 'insp-prose', 'No saved investigations yet. Save the current multi-view slices & epochs above.'));
+      listSec.appendChild(el('div', 'insp-prose', 'No saved views yet. Save your active panes, slices, and camera above.'));
     } else {
       for (const inv of store.savedInvestigations) {
         const card = el('div', 'inv-item');
@@ -1399,7 +1540,7 @@ export function mountWorkspace({
         card.appendChild(meta);
 
         const act = el('div', 'inv-actions');
-        const restoreBtn = el('button', 'primary-btn', 'Restore Working Context');
+        const restoreBtn = el('button', 'primary-btn', 'Restore');
         restoreBtn.type = 'button';
         restoreBtn.addEventListener('click', async () => {
           uiState.investigationError = '';
@@ -1439,17 +1580,17 @@ export function mountWorkspace({
     if (!uiState.treeOpen) return;
     if (!drawerTree.children.length) {
       const head = el('div', 'pop-header');
-      head.appendChild(el('span', 'pop-title', 'Accessible Primitive Tree'));
+      head.appendChild(el('span', 'pop-title', 'Architecture Outline'));
       const close = el('button', 'pop-close', '×');
       close.type = 'button';
-      close.setAttribute('aria-label', 'Close primitive tree');
+      close.setAttribute('aria-label', 'Close outline');
       close.addEventListener('click', () => openTree(false));
       head.appendChild(close);
       const search = el('input', 'glass-input');
       search.type = 'search';
       search.id = 'primitive-tree-search';
-      search.placeholder = 'Find a component or relationship';
-      search.setAttribute('aria-label', 'Find a component or relationship');
+      search.placeholder = 'Filter modules or links...';
+      search.setAttribute('aria-label', 'Filter modules or links');
       search.addEventListener('input', () => {
         uiState.treeQuery = search.value;
         uiState.treePages.clear();
@@ -1458,17 +1599,22 @@ export function mountWorkspace({
       });
       const status = el('div', 'tree-match-status insp-prose');
       status.setAttribute('role', 'status');
-      drawerTree.append(head, el('div', 'audit-pill'), search, status, el('div', 'tree-scroll'));
+      drawerTree.append(head, el('div', 'audit-pill hidden'), search, status, el('div', 'tree-scroll'));
     }
 
     const audit = store.registry.runConformanceAudit();
     const pill = drawerTree.querySelector('.audit-pill');
-    pill.className = `audit-pill ${audit.passed ? 'pass' : 'fail'} mono`;
-    pill.replaceChildren(
-      el('span', '',
-        `${audit.passed ? 'CONFORMANT' : 'AUDIT ISSUES'} · ${audit.unaddressable_primitives} unaddressable · ${audit.unsupported_attributions} unsupported`),
-      el('span', '', `${audit.total_primitives}`),
-    );
+    const showAudit = Boolean(exposeDiagnostics || !audit.passed);
+    pill.className = `audit-pill ${audit.passed ? 'pass' : 'fail'} mono${showAudit ? '' : ' hidden'}`;
+    if (showAudit) {
+      pill.replaceChildren(
+        el('span', '',
+          `${audit.passed ? 'Audit OK' : 'Audit issue'} · ${audit.unaddressable_primitives} unaddressable · ${audit.unsupported_attributions} unsupported`),
+        el('span', '', `${audit.total_primitives}`),
+      );
+    } else {
+      pill.replaceChildren();
+    }
     const tree = drawerTree.querySelector('.tree-scroll');
     const search = drawerTree.querySelector('#primitive-tree-search');
     const status = drawerTree.querySelector('.tree-match-status');
@@ -1616,16 +1762,54 @@ export function mountWorkspace({
     inspectorPanel.replaceChildren();
     const model = store.model;
 
+    const formatKindLabel = (k) => ({
+      component_node: 'Module',
+      formation_domain: 'Group',
+      dependency_edge: 'Dependency',
+      dependency_bundle: 'Link Bundle',
+      scc_cycle: 'Cycle',
+      sdp_violation: 'Instability',
+      matrix_cell: 'Dependency',
+      epoch_stratum: 'Epoch',
+      contribution_record: 'Commit',
+      architectural_delta: 'Change',
+      scalar_field_locus: 'Metric',
+      governance_binding: 'Custody',
+      verification_channel: 'Verification',
+      hypothetical_cut: 'Simulation',
+      genesis_anchor: 'Origin',
+      file_record: 'File',
+      symbol_record: 'Symbol',
+    })[k] || String(k || 'Item').replace(/_/g, ' ');
+
+    const formatStatusLabel = (s) => ({
+      verified_current: 'Verified',
+      observed_unproven: 'Observed',
+      unlinked_observed: 'Unlinked',
+      computed_structural_representation: 'Computed',
+      hypothetical_structural_perturbation_copy: 'Simulation',
+      pre_window_baseline: 'Baseline',
+      absent_at_epoch: 'Not yet created',
+      historical_anchor_boundary: 'Origin',
+      governance_binding_overlay: 'Custody',
+      provider_not_configured: 'Not configured',
+      observed: 'Active',
+    })[s] || String(s || '').replace(/_/g, ' ');
+
     // Header & Badges
     const topRow = el('div', 'pop-header');
     const badges = el('div', 'insp-badges');
-    badges.appendChild(el('span', 'insp-badge accent mono', rec.primitive_kind));
+    const kindBadge = el('span', 'insp-badge accent', formatKindLabel(rec.primitive_kind));
+    kindBadge.setAttribute('data-primitive-kind', String(rec.primitive_kind || ''));
+    badges.appendChild(kindBadge);
     const epCls = rec.epistemic_class === 'hypothetical_structural_perturbation_copy'
       ? 'violet'
       : rec.primitive_kind === 'scc_cycle'
         ? 'danger'
         : '';
-    badges.appendChild(el('span', `insp-badge ${epCls} mono`, rec.epistemic_class));
+    const statusBadge = el('span', `insp-badge ${epCls}`, formatStatusLabel(rec.epistemic_class));
+    statusBadge.setAttribute('data-epistemic-class', String(rec.epistemic_class || ''));
+    badges.appendChild(statusBadge);
     topRow.appendChild(badges);
 
     const closeBtn = el('button', 'pop-close', '×');
@@ -1640,16 +1824,16 @@ export function mountWorkspace({
     if (rec.subtitle) titleWrap.appendChild(el('div', 'insp-sub', rec.subtitle));
     inspectorPanel.appendChild(titleWrap);
 
-    // Dual Source Clock & Governance Clock
+    // Revision & Custody Metadata
     const clocks = el('div', 'clock-grid');
     const srcBox = el('div', 'clock-box');
-    srcBox.appendChild(el('span', 'clock-label', 'Source Clock'));
-    srcBox.appendChild(el('span', 'clock-val mono', String(rec.revision_clock?.source_rev || model.headShort).slice(0, 12)));
-    srcBox.appendChild(el('span', 'clock-val mono', (rec.revision_clock?.source_clock || '').slice(0, 10) || 'observed'));
+    srcBox.appendChild(el('span', 'clock-label', 'Revision'));
+    srcBox.appendChild(el('span', 'clock-val mono', String(rec.revision_clock?.source_rev || model.headShort).slice(0, 10)));
+    srcBox.appendChild(el('span', 'clock-val mono', (rec.revision_clock?.source_clock || '').slice(0, 10) || 'current'));
     const govBox = el('div', 'clock-box');
-    govBox.appendChild(el('span', 'clock-label', 'Governance Clock'));
-    govBox.appendChild(el('span', 'clock-val mono', rec.revision_clock?.governance_rev ? String(rec.revision_clock.governance_rev).slice(0, 12) : 'unlinked'));
-    govBox.appendChild(el('span', 'clock-val mono', rec.revision_clock?.governance_clock ? rec.revision_clock.governance_clock.slice(0, 10) : 'none'));
+    govBox.appendChild(el('span', 'clock-label', 'Custody'));
+    govBox.appendChild(el('span', 'clock-val mono', rec.revision_clock?.governance_rev ? String(rec.revision_clock.governance_rev).slice(0, 10) : 'Unlinked'));
+    govBox.appendChild(el('span', 'clock-val mono', rec.revision_clock?.governance_clock ? rec.revision_clock.governance_clock.slice(0, 10) : 'No receipt'));
     clocks.appendChild(srcBox);
     clocks.appendChild(govBox);
     inspectorPanel.appendChild(clocks);
@@ -1699,7 +1883,7 @@ export function mountWorkspace({
         });
       }
       if (sid && !historical) {
-        addAction('Isolate 1-Hop Slice', 'primary', () => {
+        addAction('Focus Neighbors', 'primary', () => {
           const sl = SliceEngine.createNeighborhoodSlice(model, sid, 1, 'both');
           store.addSlice(sl, { openInActivePane: true, representation: 'mesh' });
         });
@@ -1711,7 +1895,7 @@ export function mountWorkspace({
         const sourceStatus = el('p', 'dim');
         sourceStatus.setAttribute('role', 'status');
         sourceStatus.hidden = true;
-        addAction('Inspect Source & Symbols', '', () => {
+        addAction('View Source', '', () => {
           const result = store.openSourceVisit(rec);
           if (result.error) {
             sourceStatus.textContent = result.error;
@@ -1723,11 +1907,11 @@ export function mountWorkspace({
         actionsWrap.appendChild(sourceStatus);
       }
     } else if (kind === 'formation_domain' && meta.communityId) {
-      addAction('Isolate Formation Slice', 'primary', () => {
+      addAction('Focus Group', 'primary', () => {
         const sl = SliceEngine.createCommunitySlice(model, meta.communityId);
         store.addSlice(sl, { openInActivePane: true, representation: 'mesh' });
       });
-      addAction('Compare Mesh + Matrix', '', () => {
+      addAction('Compare in Matrix', '', () => {
         const sl = SliceEngine.createCommunitySlice(model, meta.communityId);
         store.addSlice(sl, { openInActivePane: true, representation: 'mesh' });
         store.splitCompare({ sliceId: sl.id, representation: 'matrix' });
@@ -1741,7 +1925,7 @@ export function mountWorkspace({
       const experimentStatus = el('p', 'dim', '');
       experimentStatus.setAttribute('role', 'status');
       experimentStatus.hidden = true;
-      addAction('Simulate Hypothetical Sever', 'violet', async () => {
+      addAction('Simulate Removal', 'violet', async () => {
         experimentStatus.hidden = true;
         try {
           await store.runCounterfactual(rec.pane_id || store.activePaneId,
@@ -1750,23 +1934,23 @@ export function mountWorkspace({
               openInComparePane: true,
             });
         } catch (err) {
-          experimentStatus.textContent = err?.message || 'The experiment could not be evaluated.';
+          experimentStatus.textContent = err?.message || 'Unable to run simulation.';
           experimentStatus.hidden = false;
         }
       });
       actionsWrap.appendChild(experimentStatus);
-      if (!historical) addAction('Isolate Endpoints', 'primary', () => {
+      if (!historical) addAction('Focus Endpoints', 'primary', () => {
         const slA = SliceEngine.createNeighborhoodSlice(model, meta.from, 1, 'both');
         const slB = SliceEngine.createNeighborhoodSlice(model, meta.to, 1, 'both');
         const u = SliceEngine.composeSlices(model, 'union', slA, slB, `${meta.from} + ${meta.to}`);
         store.addSlice(u, { openInActivePane: true, representation: 'mesh' });
       });
     } else if ((kind === 'epoch_stratum' || kind === 'architectural_delta') && meta.epochId) {
-      addAction('Morph Mesh to Epoch', 'primary', async () => {
+      addAction('View in Mesh', 'primary', async () => {
         await store.setPaneEpoch('pane_1', meta.epochId);
         store.setPaneRepresentation('pane_1', 'mesh');
       });
-      addAction('Isolate Born & Transformed', '', async () => {
+      addAction('Changed Modules', '', async () => {
         const det = await store.setPaneEpoch(store.activePaneId, meta.epochId);
         if (det) {
           const sl = SliceEngine.createEpochTransformedSlice(model, det);
@@ -1777,7 +1961,7 @@ export function mountWorkspace({
         store.setPaneEpoch(store.activePaneId, null);
       });
     } else if ((kind === 'file_record' || kind === 'symbol_record') && meta.filePath) {
-      addAction('Open Line in Source Chamber', 'primary', () => {
+      addAction('Open Source', 'primary', () => {
         const paneId = rec.pane_id;
         const basis = store.getPaneSourceBasis(paneId);
         if (!basis || rec.revision_clock?.source_rev !== basis.revision) return;
@@ -1786,14 +1970,14 @@ export function mountWorkspace({
         mountedPanes.get(paneId)?.controller?.openFileLine?.(meta.filePath, meta.line || 1);
       });
     } else if (kind === 'contribution_record' && meta.sha) {
-      addAction('Open Unified Diff', 'primary', () => {
+      addAction('View Diff', 'primary', () => {
         store.setPaneRepresentation(store.activePaneId, 'source');
         requestAnimationFrame(() => {
           mountedPanes.get(store.activePaneId)?.controller?.openDiff?.(meta.sha, rec.title);
         });
       });
     } else if (kind === 'hypothetical_cut' && meta.sliceId) {
-      addAction('Discard Hypothetical', 'violet', () => {
+      addAction('Discard Simulation', 'violet', () => {
         store.discardCounterfactual(meta.sliceId);
       });
     }
@@ -1813,9 +1997,9 @@ export function mountWorkspace({
     });
     inspectorPanel.appendChild(actionsWrap);
 
-    // Measured Facts
+    // Summary Facts
     const factsSec = el('div', 'insp-section');
-    factsSec.appendChild(el('div', 'pop-label', 'Measured Facts'));
+    factsSec.appendChild(el('div', 'pop-label', 'Summary'));
     const ul = el('ul', 'insp-facts');
     for (const f of rec.summary_facts || []) {
       ul.appendChild(el('li', '', f));
@@ -1923,67 +2107,61 @@ export function mountWorkspace({
       inspectorPanel.appendChild(comparison);
     }
 
-    // Derivation
-    const derivSec = el('div', 'insp-section');
-    derivSec.appendChild(el('div', 'pop-label', 'Derivation'));
-    derivSec.appendChild(el('p', 'insp-prose', rec.derivation?.formula_or_method || 'Direct observation'));
-    if (rec.derivation?.is_computed_representation) {
-      derivSec.appendChild(el('span', 'insp-badge mono', 'is_computed_representation: true'));
+    // References
+    if (Array.isArray(rec.subject_refs) && rec.subject_refs.length > 0) {
+      const refSec = el('div', 'insp-section');
+      refSec.appendChild(el('div', 'pop-label', 'References'));
+      const chips = el('div', 'ref-chips');
+      for (const ref of rec.subject_refs || []) {
+        const historicalTarget = ref.startsWith('component:') ? 'component_node'
+          : ref.startsWith('edge:') ? 'dependency_edge' : null;
+        if (historical && !historicalTarget) {
+          chips.appendChild(el('span', 'ref-chip mono', ref));
+          continue;
+        }
+        const chip = el('button', 'ref-chip mono', ref);
+        chip.type = 'button';
+        chip.addEventListener('click', () => {
+          if (historical) {
+            store.setActivePane(subjectPane.paneId);
+            store.selectSubject(historicalTarget, ref.slice(ref.indexOf(':') + 1), subjectPane.paneId);
+          } else {
+            handleCitationClick(ref);
+          }
+        });
+        chips.appendChild(chip);
+      }
+      refSec.appendChild(chips);
+      inspectorPanel.appendChild(refSec);
     }
-    inspectorPanel.appendChild(derivSec);
 
-    // Coverage & Epistemic Limits
-    const covSec = el('div', 'insp-section');
-    covSec.appendChild(el('div', 'pop-label', 'Coverage & Epistemic Limits'));
-    covSec.appendChild(el('p', 'insp-prose', rec.coverage_and_limits));
-    inspectorPanel.appendChild(covSec);
+    // Quiet collapsible Verification & Methodology disclosure
+    const detailsEl = el('details', 'insp-details');
+    detailsEl.appendChild(el('summary', 'insp-details-summary', 'Verification & Method'));
 
-    // #180 Verification Channels
-    const chSec = el('div', 'insp-section');
-    chSec.appendChild(el('div', 'pop-label', '#180 Verification Channels'));
     const chList = el('div', 'channel-mini-list');
     const sourceRevision = rec.revision_clock?.source_rev;
     const proofAvailable = !historical && (!sourceRevision || sourceRevision === model.headSha);
     const vs = model.verificationStatus || {};
     const channels = proofAvailable ? [
-      ['Validation (Tests / Validate)', vs.validation?.status || 'observed'],
-      ['Formal Anneal (#2381)', vs.formal_anneal?.status || 'provider_not_configured'],
-      ['Anomaly Tear (#2382)', vs.bounded_anomaly_tear?.status || 'provider_not_configured'],
-    ] : [['Proof applicability', 'Unavailable at this revision']];
+      ['Validation', formatStatusLabel(vs.validation?.status || 'observed')],
+      ['Formal Anneal', formatStatusLabel(vs.formal_anneal?.status || 'provider_not_configured')],
+      ['Anomaly Tear', formatStatusLabel(vs.bounded_anomaly_tear?.status || 'provider_not_configured')],
+    ] : [['Verification', 'Unavailable at this revision']];
     for (const [label, status] of channels) {
       const row = el('div', 'channel-mini-row');
       row.appendChild(el('span', '', label));
       row.appendChild(el('span', 'mono', status));
       chList.appendChild(row);
     }
-    chSec.appendChild(chList);
-    inspectorPanel.appendChild(chSec);
-
-    // Subject Citations
-    const refSec = el('div', 'insp-section');
-    refSec.appendChild(el('div', 'pop-label', 'Grounded Subject Refs'));
-    const chips = el('div', 'ref-chips');
-    for (const ref of rec.subject_refs || []) {
-      const historicalTarget = ref.startsWith('component:') ? 'component_node'
-        : ref.startsWith('edge:') ? 'dependency_edge' : null;
-      if (historical && !historicalTarget) {
-        chips.appendChild(el('span', 'ref-chip mono', ref));
-        continue;
-      }
-      const chip = el('button', 'ref-chip mono', ref);
-      chip.type = 'button';
-      chip.addEventListener('click', () => {
-        if (historical) {
-          store.setActivePane(subjectPane.paneId);
-          store.selectSubject(historicalTarget, ref.slice(ref.indexOf(':') + 1), subjectPane.paneId);
-        } else {
-          handleCitationClick(ref);
-        }
-      });
-      chips.appendChild(chip);
+    detailsEl.appendChild(chList);
+    if (rec.derivation?.formula_or_method) {
+      detailsEl.appendChild(el('p', 'insp-prose', rec.derivation.formula_or_method));
     }
-    refSec.appendChild(chips);
-    inspectorPanel.appendChild(refSec);
+    if (rec.coverage_and_limits) {
+      detailsEl.appendChild(el('p', 'insp-prose dim', rec.coverage_and_limits));
+    }
+    inspectorPanel.appendChild(detailsEl);
   }
 
   // ============================================================================
@@ -2039,7 +2217,7 @@ export function mountWorkspace({
     amnionHorizon.replaceChildren();
 
     const head = el('div', 'pop-header');
-    head.appendChild(el('span', 'pop-title', 'Amnion · Spatial Computational Intelligence Horizon'));
+    head.appendChild(el('span', 'pop-title', 'Amnion'));
     const close = el('button', 'pop-close', '×');
     close.type = 'button';
     close.addEventListener('click', () => openAmnion(false));
@@ -2052,18 +2230,18 @@ export function mountWorkspace({
     const input = el('input', 'amnion-input');
     input.type = 'text';
     input.value = currentVal;
-    input.placeholder = 'Direct the workspace: "Isolate SCC cycles and compare Mesh with Matrix", "Compare Genesis E01"...';
-    input.setAttribute('aria-label', 'Amnion Spatial Directive Input');
-    const submit = el('button', 'primary-btn', uiState.amnionBusy ? 'Running…' : 'Execute');
+    input.placeholder = 'Ask about architecture, dependency cycles, history, or impact...';
+    input.setAttribute('aria-label', 'Ask Amnion');
+    const submit = el('button', 'primary-btn', uiState.amnionBusy ? 'Running\u2026' : 'Run');
     submit.type = 'submit';
     submit.disabled = uiState.amnionBusy;
     form.appendChild(input);
     if (store.canAuthorDecapodTodos?.()) {
-      const todoBtn = el('button', 'ghost-btn amnion-todo-btn', uiState.amnionBusy ? 'Queuing…' : 'Queue as Decapod Todo');
+      const todoBtn = el('button', 'ghost-btn amnion-todo-btn', uiState.amnionBusy ? 'Creating\u2026' : 'Create Todo');
       todoBtn.type = 'button';
       todoBtn.disabled = uiState.amnionBusy;
       todoBtn.setAttribute('data-amnion-action', 'queue-decapod-todo');
-      todoBtn.title = 'Persist this change description directly as a Decapod todo with active spatial selection context';
+      todoBtn.title = 'Save this task as a Decapod todo linked to the current selection';
       todoBtn.addEventListener('click', async () => {
         const val = input.value.trim();
         if (!val) return;
@@ -2085,7 +2263,7 @@ export function mountWorkspace({
     amnionHorizon.appendChild(form);
 
     // Context-sensitive suggestions
-    const sugLabel = el('div', 'pop-label', 'Suggested Spatial Directives');
+    const sugLabel = el('div', 'pop-label', 'Suggested');
     amnionHorizon.appendChild(sugLabel);
     const sugWrap = el('div', 'amnion-suggestions');
     for (const s of getSuggestedDirectives(store)) {
@@ -2107,8 +2285,8 @@ export function mountWorkspace({
       const card = el('div', 'amnion-reply');
 
       const rTop = el('div', 'item-top');
-      rTop.appendChild(el('span', 'item-name', r.title || 'Directive Executed'));
-      rTop.appendChild(el('span', 'insp-badge accent mono', r.intent || 'amnion'));
+      rTop.appendChild(el('span', 'item-name', r.title || 'Result'));
+      rTop.appendChild(el('span', 'insp-badge accent mono', String(r.intent || 'amnion').replace(/_/g, ' ')));
       card.appendChild(rTop);
 
       if (r.recipe) {
@@ -2144,7 +2322,7 @@ export function mountWorkspace({
 
       if (Array.isArray(r.actions_taken) && r.actions_taken.length > 0) {
         const actSec = el('div', 'pop-section');
-        actSec.appendChild(el('div', 'pop-label', 'Action Taken'));
+        actSec.appendChild(el('div', 'pop-label', 'Actions'));
         const ul = el('ul', 'insp-facts');
         for (const a of r.actions_taken) ul.appendChild(el('li', '', a));
         actSec.appendChild(ul);
@@ -2153,7 +2331,7 @@ export function mountWorkspace({
 
       if (Array.isArray(r.citations) && r.citations.length > 0) {
         const citSec = el('div', 'pop-section');
-        citSec.appendChild(el('div', 'pop-label', 'Subject Citations'));
+        citSec.appendChild(el('div', 'pop-label', 'References'));
         const chips = el('div', 'ref-chips');
         const notice = el('p', 'amnion-epistemic');
         notice.setAttribute('role', 'status');
@@ -2222,6 +2400,14 @@ export function mountWorkspace({
     }
   }
 
+  function openHostMenu(open) {
+    const canOpen = Boolean(open) && visibleHostMenuActions().length > 0;
+    closeAllPopovers(canOpen ? 'hostMenu' : null);
+    uiState.hostMenuOpen = canOpen;
+    syncOverlayVisibility();
+    if (uiState.hostMenuOpen) renderHostMenuPopover();
+  }
+
   function openTree(open) {
     const restoreFocus = !open && drawerTree.contains(doc.activeElement);
     closeAllPopovers(open ? 'tree' : null);
@@ -2250,6 +2436,7 @@ export function mountWorkspace({
   btnSlice.addEventListener('click', () => openSliceMenu(!uiState.sliceOpen));
   btnInvestigations.addEventListener('click', () => openInvestigations(!uiState.investigationsOpen));
   btnTree.addEventListener('click', () => openTree(!uiState.treeOpen));
+  if (btnHostMenu) btnHostMenu.addEventListener('click', () => openHostMenu(!uiState.hostMenuOpen));
   if (btnShortcuts) btnShortcuts.addEventListener('click', () => openShortcuts(!uiState.shortcutsOpen));
   btnAmnion.addEventListener('click', () => openAmnion(!uiState.amnionOpen));
 
@@ -2288,7 +2475,8 @@ export function mountWorkspace({
         uiState.shortcutsOpen ||
         uiState.estateOpen ||
         uiState.sliceOpen ||
-        uiState.investigationsOpen
+        uiState.investigationsOpen ||
+        uiState.hostMenuOpen
       ) {
         closeAllPopovers(null);
         syncOverlayVisibility();
@@ -2363,7 +2551,7 @@ export function mountWorkspace({
     loadingVeil.classList.toggle('hidden', !snap.loading);
     if (snap.loading) {
       const repoName = store.estate.find((r) => r.repo_key === snap.repoKey)?.repository || snap.repoKey || 'repository';
-      loadingText.textContent = `Loading ${repoName} corpus & telemetry…`;
+      loadingText.textContent = `Loading ${repoName}\u2026`;
     }
 
     if (meta.type === 'hover') {
@@ -2416,7 +2604,12 @@ export function mountWorkspace({
     openTree: (open) => openTree(Boolean(open)),
     openSliceMenu: (open) => openSliceMenu(Boolean(open)),
     openInvestigations: (open) => openInvestigations(Boolean(open)),
+    openHostMenu: (open) => openHostMenu(Boolean(open)),
     openEstateMenu: (open) => openEstateMenu(Boolean(open)),
+    setHostMenuActions: (nextActions) => {
+      currentHostMenuActions = normalizeHostActions(nextActions);
+      syncHostMenuTrigger();
+    },
     getAudit: () => store.registry.runConformanceAudit(),
     getPaneMetrics: () => {
       const out = {};
@@ -2448,6 +2641,7 @@ export function mountWorkspace({
 
   async function boot() {
     renderChromePills();
+    syncHostMenuTrigger();
     renderTelemetryPulse();
     renderCapabilityBanner();
     await store.loadEstate();

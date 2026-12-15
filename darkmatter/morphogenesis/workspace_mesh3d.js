@@ -573,28 +573,33 @@ void main() {
   vec3 V = normalize(uEyePos - vWorldPos);
   float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
   float fresnelBase = clamp(1.0 - ndv, 0.0, 1.0);
-  float fresnel = fresnelBase > 0.001 ? pow(fresnelBase, 2.35) : 0.0;
+  float veilClear = clamp(vParams.w, 0.0, 1.0);
+  float fresnel = fresnelBase > 0.001 ? pow(fresnelBase, mix(2.35, 3.45, veilClear)) : 0.0;
 
-  // Delicate horizontal topographic iso-contour bands on the sculpted dome
-  float isoPhase = fract(vParams.x * 4.0);
-  float isoLine = 1.0 - smoothstep(0.0, 0.055, min(isoPhase, 1.0 - isoPhase));
-  // Subtle optical meridian lines
+  // Smoothly tapered contour lines that fade cleanly before both poles
+  float poleFade = smoothstep(0.06, 0.24, vParams.x) * smoothstep(0.06, 0.24, 1.0 - vParams.x);
+  float isoPhase = fract(vParams.x * 5.0);
+  float isoLine = (1.0 - smoothstep(0.0, 0.045, min(isoPhase, 1.0 - isoPhase))) * poleFade;
   float merPhase = fract(vParams.y * 12.0);
-  float merLine = (1.0 - smoothstep(0.0, 0.025, min(merPhase, 1.0 - merPhase))) * 0.25;
+  float merLine = (1.0 - smoothstep(0.0, 0.022, min(merPhase, 1.0 - merPhase))) * 0.16 * poleFade;
 
-  float baseEdge = 1.0 - smoothstep(0.0, 0.14, vParams.x);
-  float crownGlow = smoothstep(0.86, 1.0, vParams.x) * 0.28;
-  float hi = vParams.w;
-  float pulse = hi > 0.01 ? (0.88 + 0.12 * sin(uTime * 3.0)) * hi : 0.0;
+  // Symmetric soft pole sheen (zero harsh chopped base edge)
+  float poleSheen = (smoothstep(0.84, 1.0, vParams.x) + smoothstep(0.84, 1.0, 1.0 - vParams.x)) * 0.14;
+  float pulse = veilClear > 0.01 ? (0.90 + 0.10 * sin(uTime * 2.4)) * veilClear : 0.0;
 
   vec3 rimColor = uIsLight > 0.5
-    ? mix(vColor, vec3(0.14, 0.28, 0.48), 0.35)
-    : mix(vColor, vec3(0.82, 0.94, 1.0), 0.48);
+    ? mix(vColor, vec3(0.14, 0.28, 0.48), 0.36)
+    : mix(vColor, vec3(0.84, 0.95, 1.0), 0.50);
 
-  vec3 col = mix(vColor, rimColor, clamp(fresnel * 0.85 + isoLine * 0.55 + pulse * 0.35, 0.0, 1.0));
-  float contourBoost = isoLine * 0.24 + merLine * 0.09 + baseEdge * 0.22 + crownGlow;
-  float alpha = vParams.z * (0.22 + fresnel * 1.15 + contourBoost) + pulse * 0.14;
-  alpha = clamp(alpha, 0.02, uIsLight > 0.5 ? 0.52 : 0.58);
+  vec3 col = mix(vColor, rimColor, clamp(fresnel * 0.88 + isoLine * 0.42 + pulse * 0.30, 0.0, 1.0));
+  float contourBoost = (isoLine * 0.18 + merLine * 0.07 + poleSheen) * mix(1.0, 0.14, veilClear);
+  // When hovered or actively inspected, dissolve the interior veil into crystal-clear glass
+  // while preserving a crisp grazing Fresnel rim so enclosed components stay unobstructed.
+  float bodyFill = mix(0.20, 0.014, veilClear);
+  float fresnelWeight = mix(1.08, 0.92, veilClear);
+  float alphaScale = mix(1.0, 0.34, veilClear);
+  float alpha = vParams.z * alphaScale * (bodyFill + fresnel * fresnelWeight + contourBoost) + pulse * fresnel * 0.14;
+  alpha = clamp(alpha, 0.008, mix(uIsLight > 0.5 ? 0.48 : 0.54, 0.26, veilClear));
 
   float dist = length(uEyePos - vWorldPos);
   float fog = smoothstep(uFogRange.x, uFogRange.y, dist) * 0.45;
@@ -1341,21 +1346,29 @@ function createSceneGeometryBuilder() {
       [radius, height * 0.22, radius * 0.65], color, meta, pickId);
   }
 
-  // Sculpted double-layered translucent geodesic optical-topography dome shell (Mode A formations)
+  // Closed, water-tight translucent 3D superellipsoid formation envelope (Mode A formations).
+  // Smoothly encloses components from bottom nadir to top crown with analytical outward normals
+  // so there are never open-bottom cutoffs or polygonal seams from any orbit angle.
   function addFormationShell(centroid, hull2D, baseY, crownY, color, baseAlpha, highlight, pickId) {
     const [cx, , cz] = centroid;
-    const smoothed = smoothClosedPolygonChaikin(
-      hull2D && hull2D.length >= 3
-        ? hull2D
-        : Array.from({ length: 12 }, (_, i) => {
-            const a = (i / 12) * Math.PI * 2;
-            return [cx + Math.cos(a) * 2.1, cz + Math.sin(a) * 2.1];
-          }),
-      2,
-    );
+    const rawHull = hull2D && hull2D.length >= 3
+      ? hull2D
+      : Array.from({ length: 12 }, (_, i) => {
+          const a = (i / 12) * Math.PI * 2;
+          return [cx + Math.cos(a) * 2.1, cz + Math.sin(a) * 2.1];
+        });
+    // Pad polygon radially outward from centroid so boundary components sit cleanly inside the volume
+    const paddedHull = rawHull.map(([x, z]) => {
+      const dx = x - cx;
+      const dz = z - cz;
+      const d = Math.hypot(dx, dz) || 1;
+      const pad = 0.42;
+      return [cx + dx * ((d + pad) / d), cz + dz * ((d + pad) / d)];
+    });
+    const smoothed = smoothClosedPolygonChaikin(paddedHull, 2);
     const nSeg = smoothed.length;
     if (nSeg < 3) return;
-    // Enforce consistent positive signed area in XZ so dome normals always face outward
+    // Enforce consistent positive signed area in XZ so outward normals always point away from centroid
     let signedArea = 0;
     for (let i = 0; i < nSeg; i++) {
       const a = smoothed[i];
@@ -1365,32 +1378,90 @@ function createSceneGeometryBuilder() {
     if (signedArea < 0) smoothed.reverse();
     const pickRgb = pickId ? encodePickRgb(pickId) : null;
 
-    // 2 layers: inner whisper dome (0.935 scale) + outer crisp optical-topography dome (1.0 scale)
+    // Precompute smooth outward 2D normals and radial offsets for each polygon vertex
+    const polyMeta = smoothed.map((pt, i) => {
+      const prev = smoothed[(i - 1 + nSeg) % nSeg];
+      const next = smoothed[(i + 1) % nSeg];
+      const tx = next[0] - prev[0];
+      const tz = next[1] - prev[1];
+      const tLen = Math.hypot(tx, tz) || 1;
+      // Positive signed area in XZ => (+tz, -tx) points strictly outward
+      const nx = tz / tLen;
+      const nz = -tx / tLen;
+      const dx = pt[0] - cx;
+      const dz = pt[1] - cz;
+      const rad = Math.hypot(dx, dz) || 1;
+      return { dx, dz, nx, nz, rad };
+    });
+
+    const midY = 0.5 * (baseY + crownY);
+    const halfH = Math.max(0.95, 0.5 * (crownY - baseY));
+
+    // Double-layered optical glass: whisper inner shell + crisp closed outer envelope
     const layers = [
-      { scale: 0.935, yScale: 0.92, alphaMul: 0.42, emitPick: false },
+      { scale: 0.945, yScale: 0.935, alphaMul: 0.34, emitPick: false },
       { scale: 1.0, yScale: 1.0, alphaMul: 1.0, emitPick: true },
     ];
-    const profileRings = 7;
+    const profileRings = 12;
+    const phiMax = Math.PI * 0.44;
+    const superExp = 0.80;
 
     for (const layer of layers) {
+      const layerHalfH = halfH * layer.yScale;
       const rings = [];
       for (let r = 0; r <= profileRings; r++) {
-        const t = r / profileRings; // 0 = base apron, 1 = crown terrace
-        // Smooth superellipsoid geodesic dome profile
-        const radialScale = layer.scale * (1.06 - 0.72 * Math.pow(t, 2.35));
-        const y = lerp(baseY, baseY + (crownY - baseY) * layer.yScale, Math.sin(t * Math.PI * 0.5));
+        const v = r / profileRings; // 0 = south pole rim, 0.5 = equator, 1 = north pole rim
+        const phi = (v - 0.5) * 2 * phiMax;
+        const c = Math.max(1e-4, Math.cos(phi));
+        const s = Math.sin(phi);
+        const absS = Math.max(1e-4, Math.abs(s));
+        const radProfile = Math.pow(c, superExp);
+        const yProfile = Math.sign(s) * Math.pow(absS, superExp);
+        const radialScale = layer.scale * 1.04 * radProfile;
+        const y = midY + layerHalfH * yProfile;
+        // Analytical derivatives along meridian for smooth vertex normals
+        const dRadDPhi = -superExp * Math.pow(c, superExp - 1) * s * layer.scale * 1.04;
+        const dYDPhi = superExp * Math.pow(absS, superExp - 1) * c * layerHalfH;
         const pts = [];
+        const norms = [];
         for (let i = 0; i < nSeg; i++) {
-          const dx = smoothed[i][0] - cx;
-          const dz = smoothed[i][1] - cz;
-          pts.push([cx + dx * radialScale, y, cz + dz * radialScale]);
+          const m = polyMeta[i];
+          pts.push([cx + m.dx * radialScale, y, cz + m.dz * radialScale]);
+          const radialSlope = dRadDPhi * m.rad;
+          const nRawX = dYDPhi * m.nx;
+          const nRawY = -radialSlope;
+          const nRawZ = dYDPhi * m.nz;
+          const nLen = Math.hypot(nRawX, nRawY, nRawZ) || 1;
+          norms.push([nRawX / nLen, nRawY / nLen, nRawZ / nLen]);
         }
-        rings.push({ t, y, pts });
+        rings.push({ t: 0.05 + v * 0.90, y, pts, norms });
       }
 
-      const crownCenter = [cx, baseY + (crownY - baseY) * layer.yScale + 0.06, cz];
+      const nadirCenter = [cx, midY - layerHalfH, cz];
+      const crownCenter = [cx, midY + layerHalfH, cz];
       const aVal = baseAlpha * layer.alphaMul;
 
+      // Close bottom nadir pole cap (outward downward -Y normal, CCW winding)
+      const botRing = rings[0];
+      for (let i = 0; i < nSeg; i++) {
+        const j = (i + 1) % nSeg;
+        const p0 = botRing.pts[i];
+        const p1 = botRing.pts[j];
+        const n0 = botRing.norms[i];
+        const n1 = botRing.norms[j];
+        const u0 = i / nSeg;
+        const u1 = (i + 1) / nSeg;
+        shell.push13(p0[0], p0[1], p0[2], n0[0], n0[1], n0[2], color[0], color[1], color[2], botRing.t, u0, aVal * 0.84, highlight);
+        shell.push13(p1[0], p1[1], p1[2], n1[0], n1[1], n1[2], color[0], color[1], color[2], botRing.t, u1, aVal * 0.84, highlight);
+        shell.push13(nadirCenter[0], nadirCenter[1], nadirCenter[2], 0, -1, 0, color[0], color[1], color[2], 0.0, u0, aVal * 0.68, highlight);
+        if (layer.emitPick && pickRgb) {
+          pickShell.push6(p0[0], p0[1], p0[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+          pickShell.push6(p1[0], p1[1], p1[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+          pickShell.push6(nadirCenter[0], nadirCenter[1], nadirCenter[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+        }
+      }
+
+      // Smooth latitude strips from bottom cap rim to top cap rim
       for (let r = 0; r < profileRings; r++) {
         const r0 = rings[r];
         const r1 = rings[r + 1];
@@ -1400,18 +1471,20 @@ function createSceneGeometryBuilder() {
           const p01 = r0.pts[j];
           const p10 = r1.pts[i];
           const p11 = r1.pts[j];
+          const n00 = r0.norms[i];
+          const n01 = r0.norms[j];
+          const n10 = r1.norms[i];
+          const n11 = r1.norms[j];
           const u0 = i / nSeg;
           const u1 = (i + 1) / nSeg;
 
-          const nA = computeTriNormal(p00, p10, p11);
-          const nB = computeTriNormal(p00, p11, p01);
-          shell.push13(p00[0], p00[1], p00[2], nA[0], nA[1], nA[2], color[0], color[1], color[2], r0.t, u0, aVal, highlight);
-          shell.push13(p10[0], p10[1], p10[2], nA[0], nA[1], nA[2], color[0], color[1], color[2], r1.t, u0, aVal, highlight);
-          shell.push13(p11[0], p11[1], p11[2], nA[0], nA[1], nA[2], color[0], color[1], color[2], r1.t, u1, aVal, highlight);
+          shell.push13(p00[0], p00[1], p00[2], n00[0], n00[1], n00[2], color[0], color[1], color[2], r0.t, u0, aVal, highlight);
+          shell.push13(p10[0], p10[1], p10[2], n10[0], n10[1], n10[2], color[0], color[1], color[2], r1.t, u0, aVal, highlight);
+          shell.push13(p11[0], p11[1], p11[2], n11[0], n11[1], n11[2], color[0], color[1], color[2], r1.t, u1, aVal, highlight);
 
-          shell.push13(p00[0], p00[1], p00[2], nB[0], nB[1], nB[2], color[0], color[1], color[2], r0.t, u0, aVal, highlight);
-          shell.push13(p11[0], p11[1], p11[2], nB[0], nB[1], nB[2], color[0], color[1], color[2], r1.t, u1, aVal, highlight);
-          shell.push13(p01[0], p01[1], p01[2], nB[0], nB[1], nB[2], color[0], color[1], color[2], r0.t, u1, aVal, highlight);
+          shell.push13(p00[0], p00[1], p00[2], n00[0], n00[1], n00[2], color[0], color[1], color[2], r0.t, u0, aVal, highlight);
+          shell.push13(p11[0], p11[1], p11[2], n11[0], n11[1], n11[2], color[0], color[1], color[2], r1.t, u1, aVal, highlight);
+          shell.push13(p01[0], p01[1], p01[2], n01[0], n01[1], n01[2], color[0], color[1], color[2], r0.t, u1, aVal, highlight);
 
           if (layer.emitPick && pickRgb) {
             pickShell.push6(p00[0], p00[1], p00[2], pickRgb[0], pickRgb[1], pickRgb[2]);
@@ -1424,18 +1497,19 @@ function createSceneGeometryBuilder() {
         }
       }
 
-      // Close optical crown terrace
+      // Close top crown pole cap (outward upward +Y normal, CCW winding)
       const topRing = rings[profileRings];
       for (let i = 0; i < nSeg; i++) {
         const j = (i + 1) % nSeg;
         const p0 = topRing.pts[i];
         const p1 = topRing.pts[j];
-        const nC = computeTriNormal(p0, crownCenter, p1);
+        const n0 = topRing.norms[i];
+        const n1 = topRing.norms[j];
         const u0 = i / nSeg;
         const u1 = (i + 1) / nSeg;
-        shell.push13(p0[0], p0[1], p0[2], nC[0], nC[1], nC[2], color[0], color[1], color[2], 1.0, u0, aVal * 0.72, highlight);
-        shell.push13(crownCenter[0], crownCenter[1], crownCenter[2], nC[0], nC[1], nC[2], color[0], color[1], color[2], 1.0, u0, aVal * 0.55, highlight);
-        shell.push13(p1[0], p1[1], p1[2], nC[0], nC[1], nC[2], color[0], color[1], color[2], 1.0, u1, aVal * 0.72, highlight);
+        shell.push13(p0[0], p0[1], p0[2], n0[0], n0[1], n0[2], color[0], color[1], color[2], topRing.t, u0, aVal * 0.84, highlight);
+        shell.push13(crownCenter[0], crownCenter[1], crownCenter[2], 0, 1, 0, color[0], color[1], color[2], 1.0, u0, aVal * 0.68, highlight);
+        shell.push13(p1[0], p1[1], p1[2], n1[0], n1[1], n1[2], color[0], color[1], color[2], topRing.t, u1, aVal * 0.84, highlight);
         if (layer.emitPick && pickRgb) {
           pickShell.push6(p0[0], p0[1], p0[2], pickRgb[0], pickRgb[1], pickRgb[2]);
           pickShell.push6(crownCenter[0], crownCenter[1], crownCenter[2], pickRgb[0], pickRgb[1], pickRgb[2]);
@@ -1444,12 +1518,10 @@ function createSceneGeometryBuilder() {
       }
     }
 
-    // Crisp luminous base datum ring + mid-elevation iso-contour perimeter ring
-    const baseOutline = smoothed.map(([x, z]) => [cx + (x - cx) * 1.06, cz + (z - cz) * 1.06]);
-    const midOutline = smoothed.map(([x, z]) => [cx + (x - cx) * 0.90, cz + (z - cz) * 0.90]);
-    const ringAlpha = 0.42 + highlight * 0.46;
-    addPolyRingXZ(baseOutline, baseY, color, ringAlpha);
-    addPolyRingXZ(midOutline, lerp(baseY, crownY, 0.52), color, ringAlpha * 0.52);
+    // Single restrained equatorial contour ring hugging the widest waist of the closed envelope
+    const eqOutline = smoothed.map(([x, z]) => [cx + (x - cx) * 1.045, cz + (z - cz) * 1.045]);
+    const ringAlpha = highlight > 0.5 ? 0.34 : 0.24;
+    addPolyRingXZ(eqOutline, midY, color, ringAlpha);
   }
 
   // Smooth perspective-billboarded Bezier optical ribbon (conduits, edges, cycles, governance arches, cuts)
@@ -2014,11 +2086,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const neighborCompIds = new Set();
     const activeEdgeKeys = new Set();
     const activeCommIds = new Set();
+    const hoveredCommIds = new Set();
     const activeBundleKeys = new Set();
     let activeGenesis = false;
     let activeHypo = false;
 
-    const absorbSubject = (subj, rec = null) => {
+    const absorbSubject = (subj, rec = null, isHover = false) => {
       if (!subj && !rec) return;
       const kind = subj?.kind || rec?.primitive_kind || '';
       const id = String(subj?.id || '');
@@ -2035,6 +2108,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const cid = meta.communityId || (model.communityById.has(id) ? id : '');
         if (cid && model.communityById.has(cid)) {
           activeCommIds.add(cid);
+          if (isHover) hoveredCommIds.add(cid);
           if (kind === 'formation_domain') {
             for (const mId of model.communityById.get(cid).componentIds) {
               activeCompIds.add(mId);
@@ -2052,7 +2126,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         if (model.compById.has(cId)) {
           activeCompIds.add(cId);
           const comp = model.compById.get(cId);
-          if (comp.communityId) activeCommIds.add(comp.communityId);
+          if (comp.communityId) {
+            activeCommIds.add(comp.communityId);
+            if (isHover) hoveredCommIds.add(comp.communityId);
+          }
           for (const nb of comp.inNeighbors) neighborCompIds.add(nb);
           for (const nb of comp.outNeighbors) neighborCompIds.add(nb);
         }
@@ -2099,8 +2176,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const sliceCompSet = new Set(slice?.componentIds || []);
     const sliceCommSet = new Set(slice?.communityIds || []);
     const isSelMode = Boolean(sel || selRec);
-    absorbSubject(hover, hover?.primitiveId ? store.registry.resolveById(hover.primitiveId) : null);
-    absorbSubject(sel, selRec);
+    absorbSubject(hover, hover?.primitiveId ? store.registry.resolveById(hover.primitiveId) : null, true);
+    absorbSubject(sel, selRec, false);
 
     // #185 fix: A stale hover/selection from another slice must NEVER dim the currently visible slice!
     const matchesCurrentSlice =
@@ -2122,6 +2199,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       neighborCompIds,
       activeEdgeKeys,
       activeCommIds,
+      hoveredCommIds,
       activeBundleKeys,
       activeGenesis,
       activeHypo,
@@ -2308,7 +2386,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const gAng = -2.38;
       const gx = bcx + Math.cos(gAng) * (datumR * 1.06);
       const gz = bcz + Math.sin(gAng) * (datumR * 1.06);
-      const gPos = [gx, floorY + 0.55, gz];
+      const gPos = [gx, floorY + 0.03, gz];
       const gPickId = registerRendered({
         primitive_id: `mesh:${paneId}:genesis_anchor:${model.repoKey}:${epochTag}`,
         primitive_kind: 'genesis_anchor',
@@ -2364,29 +2442,35 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           hull2D: cm.hull2D,
         };
         let minY = Infinity;
-        let maxY = -Infinity;
+        let maxTopY = -Infinity;
         let existingCount = 0;
         let bornCount = 0;
         let transCount = 0;
         for (const mid of members) {
           const p = posOf(mid);
+          const mComp = model.compById.get(mid);
+          const estLog = Math.log10(Math.max(120, mComp?.sourceBytes || 120));
+          const estR = 0.26 + Math.min(0.24, (estLog - 2.0) * 0.068);
+          const estH = estR * 2.55;
           if (p[1] < minY) minY = p[1];
-          if (p[1] > maxY) maxY = p[1];
+          if (p[1] + estH > maxTopY) maxTopY = p[1] + estH;
           const st = epochStates?.[mid]?.status;
           if (!st || st !== 'absent_at_epoch') existingCount++;
           if (st === 'born_in_epoch') bornCount++;
           if (st === 'transformed_in_epoch') transCount++;
         }
-        const baseY = minY - 0.56;
-        const crownY = Math.max(maxY + 0.96, baseY + 1.88);
+        const baseY = minY - 0.68;
+        const crownY = Math.max(maxTopY + 0.62, baseY + 2.15);
         const tint = palette.formations[cm.colorIndex % palette.formations.length];
+        const isCommHovered = hi.hoveredCommIds.has(cm.id);
         const isCommActive = hi.activeCommIds.has(cm.id);
         const dimFactor = hi.hasFocus && !isCommActive ? Math.max(0.68, hi.backgroundDimFloor) : 1.0;
 
-        // If every member was absent_at_epoch, make the formation dome a whisper ghost outline
+        // If every member was absent_at_epoch, make the formation shell a whisper ghost outline
         const allAbsent = Boolean(epochStates && existingCount === 0);
-        const shellAlpha = allAbsent ? 0.055 : (isLight ? 0.22 : 0.25) * dimFactor;
+        const shellAlpha = allAbsent ? 0.055 : (isLight ? 0.20 : 0.23) * dimFactor;
         const shellTint = allAbsent ? palette.ghostWire : tint;
+        const shellVeilClear = isCommHovered ? 1.0 : (isCommActive ? 0.68 : 0.0);
 
         const formPickId = registerRendered({
           primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:formation_domain:${cm.id}`,
@@ -2445,7 +2529,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           crownY,
           shellTint,
           shellAlpha,
-          isCommActive ? 1.0 : 0.0,
+          shellVeilClear,
           formPickId,
         );
 
@@ -3774,11 +3858,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2. Unobtrusive Top-Left Optical Instrument Mode / Epoch / Hypothetical Telemetry Strip
+    // 2. Quiet Top-Left Mode / Epoch / Simulation Strip
     const fieldMeta = SCALAR_FIELD_BY_ID[fieldId] || { shortLabel: 'Proof' };
     const modeTag = isMacroMode
-      ? `MACRO FORMATIONS · ${slice.componentIds.length} MODULES`
-      : `SLICE MORPHOLOGY · ${slice.componentIds.length} MODULES`;
+      ? `Overview · ${slice.componentIds.length} modules`
+      : `Focus · ${slice.componentIds.length} modules`;
 
     let badgeX = 12;
     const badgeY = 12;
@@ -3805,17 +3889,17 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       drawChip(status === 'observed' ? `${edges.length} historical links observed`
         : status === 'loading' ? 'Loading historical links' : 'Historical links unavailable');
     }
-    drawChip(`${modeTag} · ${fieldMeta.shortLabel.toUpperCase()}`);
+    drawChip(`${modeTag} · ${fieldMeta.shortLabel}`);
     if (epochDetail?.architecture_transformation) {
       const s = epochDetail.architecture_transformation.summary || {};
       const epShort = String(epochDetail.label || epochDetail.epoch_id).split(' ')[0];
       drawChip(
-        `${epShort} · +${s.born_in_epoch || 0} BORN · ${s.transformed_in_epoch || 0} DELTA · ${s.absent_at_epoch || 0} ABSENT`,
+        `${epShort} · +${s.born_in_epoch || 0} new · ${s.transformed_in_epoch || 0} changed · ${s.absent_at_epoch || 0} absent`,
         palette.hudJade,
       );
     }
     if (isHypothetical) {
-      drawChip('HYPOTHETICAL · DOES NOT MUTATE REPO', palette.hudHypo);
+      drawChip('Simulation · read-only', palette.hudHypo);
     }
 
     // 3. Delicate Instant Hover Callout (for direct 3D hover OR synchronized sibling hover)

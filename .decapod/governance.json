@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9d3cc591f10146a9d0aa7b90d668294dcb9ef867",
+    "accepted_commit": "f2055581efc80bcdbbd3041eba706c981eef6eda",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -29,6 +29,11 @@
           "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts"
         ],
         "statement": "All nine canonical decapodlabs.ai pages use the 20261214-obsidian design system with all 14 Decapod capabilities, films, architecture, and swarms restored, Darkmatter immediately below the hero with title and video only, assets/public-pricing.json and assets/darkmatter-v5.0.0.webp deleted, zero #explore-change or pricing leaks, zero em-dashes, and zero changes to darkmatter/ or cloud-app-manifest.json.",
+        "status": "open"
+      },
+      "claim:claim-site-bundle-20261214": {
+        "falsifier": "Fails if verify-cloud-web-publication.mjs, scripts/check-site.ts, publication_provenance_test.ts Cloud checks, or decapod validate fails",
+        "statement": "Published 64-file portal bundle 20261214-darkmatter-source-spacetime-custody matches propodus@518a3ca974 and darkmatter@75bb4718 with zero em-dashes, confidentiality leaks, or broken local assets",
         "status": "open"
       },
       "claim:claim-site-no-public-pricing": {
@@ -72,54 +77,54 @@
     }
   },
   "change": {
-    "id": "change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
-    "base_commit": "9d3cc591f10146a9d0aa7b90d668294dcb9ef867",
+    "id": "change_01M9VTPTVFCEQRFJN65F7EQ4QD",
+    "base_commit": "f2055581efc80bcdbbd3041eba706c981eef6eda",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-site-bundle-20261214": {
-      "statement": "Published 64-file portal bundle 20261214-darkmatter-source-spacetime-custody matches propodus@518a3ca974 and darkmatter@75bb4718 with zero em-dashes, confidentiality leaks, or broken local assets",
-      "falsifier": "Fails if verify-cloud-web-publication.mjs, scripts/check-site.ts, publication_provenance_test.ts Cloud checks, or decapod validate fails",
+    "claim-site-bundle-20261214-auth-fix": {
+      "statement": "Published 64-file portal bundle 20261214-darkmatter-source-auth-fix matches upstream source_revision e45646eb796779a6514a406f555533c811e6eb9e and shared Morphogenesis commit 5f34c03101c571db3ca97d9f59b79dd382b17fdd with zero em-dashes, confidentiality leaks, or broken local assets.",
+      "falsifier": "Fails if verify-cloud-web-publication.mjs, scripts/check-site.ts, publication_provenance_test.ts Cloud/confidentiality checks, or decapod validate fails.",
       "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "chk-site-bundle-20261214",
-      "summary": "Published 20261214-darkmatter-source-spacetime-custody bundle (propodus 518a3ca9, shared 75bb4718)",
-      "input_digest": "sha256:300529ee0bdd9cac7f6f24c58d424ea0990387d8d7369ba5114508694945ebab"
+      "id": "cp-site-publish-dm-ux-20261214",
+      "summary": "Publish 64-file 20261214-darkmatter-source-auth-fix portal bundle (upstream e45646eb7, shared 5f34c031), update publication provenance release tag, refresh Living Specs and governance artifacts.",
+      "input_digest": "sha256:548edd4b76c8429e579e753a704d486028cdca5662555228c965279429a0fecf"
     }
   ],
   "intents": {
-    "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD": {
+    "intent:change_01M9VTPTVFCEQRFJN65F7EQ4QD": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
+        "404.html",
+        "admin/",
         "cloud-app-manifest.json",
         "cloud-flow.js",
-        "darkmatter/",
-        "admin/",
         "cloud/",
-        "pricing/",
+        "darkmatter/",
+        "metrics/",
         "pricing.html",
         "pricing.js",
+        "pricing/",
         "signup/",
-        "metrics/",
-        "404.html",
-        "tests/publication_provenance_test.ts"
+        "tests/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
+      "id": "intent:change_01M9VTPTVFCEQRFJN65F7EQ4QD",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish portal bundle 20261214-darkmatter-source-spacetime-custody (shared 75bb4718, propodus 518a3ca9)",
-      "refined_intent": "Publish portal bundle 20261214-darkmatter-source-spacetime-custody (shared 75bb4718, propodus 518a3ca9)",
+      "raw_intent": "Publish propodus e45646eb7 Darkmatter UX overhaul bundle (20261214-darkmatter-source-auth-fix) to decapodlabs.ai",
+      "refined_intent": "Publish propodus e45646eb7 Darkmatter UX overhaul bundle (20261214-darkmatter-source-auth-fix) to decapodlabs.ai",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -132,7 +137,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish portal bundle 20261214-darkmatter-source-spacetime-custody (shared 75bb4718, propodus 518a3ca9)",
+      "intent": "Publish propodus e45646eb7 Darkmatter UX overhaul bundle (20261214-darkmatter-source-auth-fix) to decapodlabs.ai",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -142,71 +147,88 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 20261214-darkmatter-source-spacetime-custody 64-file portal bundle and 75bb4718 shared frontend pin",
-          "reviewed_code_fingerprint": "841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b",
-          "reviewed_diff_fingerprint": "27010541c872623023ab7fe033fa33a3ec7047c526d69b74c4c2b80d973b1640",
-          "spec_material_hash": "f654b810d4fdab5b15f62974d41b5d0b14ed18d351c8214c44986fa8983d1e86"
+          "reason": "Documented 20261214-darkmatter-source-auth-fix 64-file bundle (propodus e45646eb7, shared 5f34c031)",
+          "reviewed_code_fingerprint": "a1a14640eafacb2a036f7f62770ff4488d304d222cd67531de36610332e211e0",
+          "reviewed_diff_fingerprint": "0fb5f071b603922480754ee192cf8dac5be5cc6666d1563b6b1ba72a7cf0dc1f",
+          "spec_material_hash": "5a625b89f56f0292d93d9878d22cceabddb18d3fa484c805e981bb165ca81143"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated /darkmatter/, /admin/, manifest, and shared-source metadata contracts",
-          "reviewed_code_fingerprint": "841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b",
-          "reviewed_diff_fingerprint": "27010541c872623023ab7fe033fa33a3ec7047c526d69b74c4c2b80d973b1640",
-          "spec_material_hash": "b7977aa3e754993acea538bb2cbbe430d39c5de4f04a43e9bf8076364ceb1777"
+          "reason": "Documented 20261214-darkmatter-source-auth-fix portal routes, manifest digests, Settings drawer, and host menu contracts",
+          "reviewed_code_fingerprint": "a1a14640eafacb2a036f7f62770ff4488d304d222cd67531de36610332e211e0",
+          "reviewed_diff_fingerprint": "0fb5f071b603922480754ee192cf8dac5be5cc6666d1563b6b1ba72a7cf0dc1f",
+          "spec_material_hash": "6fec24370e55eec70c133a05b57022777ac1492513bb1c109d2db15aae2a0474"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented 20261214-darkmatter-source-spacetime-custody release export and verification steps",
-          "reviewed_code_fingerprint": "841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b",
-          "reviewed_diff_fingerprint": "27010541c872623023ab7fe033fa33a3ec7047c526d69b74c4c2b80d973b1640",
-          "spec_material_hash": "834a3c922c1829edb70bb74d65b0f9df2c97e3639f7d87ede96f66161b350434"
+          "reason": "Documented 20261214-darkmatter-source-auth-fix export, digest verification, and live edge readback procedure",
+          "reviewed_code_fingerprint": "a1a14640eafacb2a036f7f62770ff4488d304d222cd67531de36610332e211e0",
+          "reviewed_diff_fingerprint": "0fb5f071b603922480754ee192cf8dac5be5cc6666d1563b6b1ba72a7cf0dc1f",
+          "spec_material_hash": "a69f1f09a294772809648611239968b8cfae1c670761c0668bd8c593bdd82fde"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented immutable 64-file bundle provenance and ephemeral browser-direct GitHub source security boundary",
-          "reviewed_code_fingerprint": "841a00036b500fbe45b104b37241ea43460598cc77875e7502c57c5ed57ca73b",
-          "reviewed_diff_fingerprint": "27010541c872623023ab7fe033fa33a3ec7047c526d69b74c4c2b80d973b1640",
-          "spec_material_hash": "05c3400283dcbae66749c03336416485eacf3dffbefed36a744d263662c6b3e2"
+          "reason": "Documented tab-scoped sessionStorage gh_source_session boundary and immutable 64-file provenance",
+          "reviewed_code_fingerprint": "a1a14640eafacb2a036f7f62770ff4488d304d222cd67531de36610332e211e0",
+          "reviewed_diff_fingerprint": "0fb5f071b603922480754ee192cf8dac5be5cc6666d1563b6b1ba72a7cf0dc1f",
+          "spec_material_hash": "a522c19a72702067b6a21e6a1b3c435135addf8c9d460800b8134346c2598893"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish portal bundle 20261214-darkmatter-source-spacetime-custody (shared 75bb4718, propodus 518a3ca9)",
+      "title": "Publish propodus e45646eb7 Darkmatter UX overhaul bundle (20261214-darkmatter-source-auth-fix) to decapodlabs.ai",
       "todo_ids": [
-        "code_01m9v4y24tx1kq0x"
+        "bugs_01m9vtnw7x604nb9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797281329Z"
+      "updated_at": "1797304084Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:66f23c0aec36d5a06171205174eb7544e6c85fbece73195142a7344dce71d800",
-      "checks": [],
+      "artifact_hash": "sha256:342785337b29ae913c591ab7c85e54debcc85341d4db853abdb2f09f73fc93f5",
+      "checks": [
+        {
+          "name": "deno_check_site",
+          "status": "passed"
+        },
+        {
+          "name": "publication_provenance_cloud_confidentiality",
+          "status": "passed"
+        },
+        {
+          "name": "trust_privacy_contract_test",
+          "status": "passed"
+        },
+        {
+          "name": "verify_cloud_web_publication_64_files",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
+            "intent_id": "intent:change_01M9VTPTVFCEQRFJN65F7EQ4QD",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
+            "intent_id": "intent:change_01M9VTPTVFCEQRFJN65F7EQ4QD",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9V4ZDSBBBSY27WWQVTATDVB",
+            "detail": "trajectory:branch_01M9VTPV08HRWJ15T1KACV9BQ3",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
+            "intent_id": "intent:change_01M9VTPTVFCEQRFJN65F7EQ4QD",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -215,10 +237,10 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9V4ZDSBBBSY27WWQVTATDVB": {
+          "branch_01M9VTPV08HRWJ15T1KACV9BQ3": {
             "evidence_only": true,
-            "id": "branch_01M9V4ZDSBBBSY27WWQVTATDVB",
-            "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
+            "id": "branch_01M9VTPV08HRWJ15T1KACV9BQ3",
+            "intent_id": "intent:change_01M9VTPTVFCEQRFJN65F7EQ4QD",
             "steps": [
               {
                 "action": "trajectory.record",
@@ -227,18 +249,18 @@
                   "cloud-app-manifest.json",
                   "tests/publication_provenance_test.ts",
                   "cloud-app-manifest.json",
-                  "cloud-flow.js",
                   "darkmatter/index.html",
                   "admin/admin.js",
-                  "admin/darkmatter-superstructure-adapter.js",
-                  "tests/publication_provenance_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md"
+                  "darkmatter/morphogenesis/workspace_mesh3d.js",
+                  "darkmatter/morphogenesis/workspace_shell.js",
+                  "tests/publication_provenance_test.ts"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "verify_cloud_web_publication_64_files",
+                  "deno_check_site",
+                  "publication_provenance_cloud_confidentiality",
+                  "trust_privacy_contract_test"
+                ],
                 "scope": [
                   "404.html",
                   "admin/",
@@ -251,7 +273,7 @@
                   "pricing.js",
                   "pricing/",
                   "signup/",
-                  "tests/publication_provenance_test.ts"
+                  "tests/"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -267,18 +289,13 @@
         "cloud-app-manifest.json",
         "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01M9V4ZDNC99ZG5M6HFHRRCVJD",
+      "intent_id": "intent:change_01M9VTPTVFCEQRFJN65F7EQ4QD",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
         "admin/admin.js",
-        "admin/darkmatter-superstructure-adapter.js",
         "cloud-app-manifest.json",
-        "cloud-flow.js",
         "darkmatter/index.html",
+        "darkmatter/morphogenesis/workspace_mesh3d.js",
+        "darkmatter/morphogenesis/workspace_shell.js",
         "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
@@ -296,12 +313,12 @@
         "pricing.js",
         "pricing/",
         "signup/",
-        "tests/publication_provenance_test.ts"
+        "tests/"
       ],
-      "run_id": "branch_01M9V4ZDSBBBSY27WWQVTATDVB",
+      "run_id": "branch_01M9VTPV08HRWJ15T1KACV9BQ3",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9v4y24tx1kq0x",
+      "task_id": "bugs_01m9vtnw7x604nb9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

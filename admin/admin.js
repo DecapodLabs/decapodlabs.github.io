@@ -452,7 +452,45 @@
     var accountSnapshot = null;
     var accountSnapshotBootEpoch = 0;
     var inMemoryProviderToken = null;
+    var inMemoryProviderTokenHasRepoScope = false;
     var pendingStepupProvider = null;
+
+    function setProviderToken(token, hasRepoScope, expiresAt) {
+      if (typeof token !== "string" || !token) return;
+      inMemoryProviderToken = token;
+      inMemoryProviderTokenHasRepoScope = Boolean(hasRepoScope);
+      if (profile && profile.projectOrigin) {
+        storeSet("gh_source_session", {
+          version: 1,
+          origin: profile.projectOrigin,
+          token: token,
+          has_repo_scope: inMemoryProviderTokenHasRepoScope,
+          expires_at: Number.isSafeInteger(expiresAt) ? expiresAt : ((session && session.expires_at) || (nowSec() + 3600))
+        });
+      }
+    }
+
+    function clearProviderToken() {
+      inMemoryProviderToken = null;
+      inMemoryProviderTokenHasRepoScope = false;
+      storeRemove("gh_source_session");
+    }
+
+    function restoreProviderToken() {
+      if (!session || !profile || !profile.projectOrigin) {
+        clearProviderToken();
+        return;
+      }
+      var saved = storeGet("gh_source_session", 4096);
+      if (!saved || saved.version !== 1 || saved.origin !== profile.projectOrigin ||
+          typeof saved.token !== "string" || !saved.token ||
+          !Number.isSafeInteger(saved.expires_at) || saved.expires_at <= nowSec() + 15) {
+        storeRemove("gh_source_session");
+        return;
+      }
+      inMemoryProviderToken = saved.token;
+      inMemoryProviderTokenHasRepoScope = Boolean(saved.has_repo_scope);
+    }
 
     var routeMode = "query";
     var requestedOrgLocator = null;
@@ -1035,12 +1073,13 @@
         actions.push({
           id: "connect_repositories",
           label: "Connect repositories",
+          detail: "Add a GitHub org or repository",
           onSelect: function () { openOnboardingDrawer({ step: "verify" }); }
         });
         actions.push({
           id: "open_settings",
           label: contributorOnlyMode ? "Settings" : "Organization Admin",
-          detail: contributorOnlyMode ? "Preferences" : (activeOrg ? orgDisplayName(activeOrg) : "Settings"),
+          detail: contributorOnlyMode ? "Preferences" : (activeOrg ? orgDisplayName(activeOrg) + " · Repos, users & billing" : "Settings"),
           onSelect: function () { openSettingsDrawer(contributorOnlyMode ? "preferences" : "repositories"); }
         });
         if (pendingGovernanceRequests.length > 0) {
@@ -1109,7 +1148,18 @@
     }
 
     function persistLastAuthorizedContext() {
-      if (!currentUser || !currentUser.id || !activeOrg || !activeOrg.cloud_org_id) return;
+      if (!currentUser || !currentUser.id) return;
+      if (!activeOrg || !activeOrg.cloud_org_id) {
+        if (!selectedRepoProjectId) return;
+        storeSet("last_authorized_context", {
+          user_id: currentUser.id,
+          cloud_org_id: null,
+          org_slug: null,
+          project_id: selectedRepoProjectId,
+          saved_at: nowSec()
+        });
+        return;
+      }
       storeSet("last_authorized_context", {
         user_id: currentUser.id,
         cloud_org_id: activeOrg.cloud_org_id,
@@ -1129,10 +1179,11 @@
           ? st.darkmatter_authorized === true
           : (st.darkmatter_authorized === true || st.backend_authorized === true));
         if (!dmAllowed) continue;
-        var rawSlug = p.github_slug || p.repository || p.slug || p.name || "";
+        var rawSlug = p.github_slug || p.scm_slug || p.repository || (st && (st.github_slug || st.scm_slug || st.repository)) || p.slug || p.name || "";
         var slugStr = String(rawSlug).replace(/^github:/i, "").trim();
-        if (slugStr.indexOf("/") === -1 && activeOrg && activeOrg.scm_owner_slug && slugStr) {
-          slugStr = String(activeOrg.scm_owner_slug).trim() + "/" + slugStr;
+        var ownerSlug = (activeOrg && activeOrg.scm_owner_slug) || p.scm_owner_slug || (st && st.scm_owner_slug) || "";
+        if (slugStr.indexOf("/") === -1 && ownerSlug && slugStr) {
+          slugStr = String(ownerSlug).trim() + "/" + slugStr;
         }
         var githubSlug = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(slugStr) ? slugStr : "";
         list.push({
@@ -1341,8 +1392,14 @@
             resolveOrganizationId: resolveDarkmatterOrganizationId,
             enableBrowserGitHubSource: true,
             getProviderToken: function () { return inMemoryProviderToken; },
-            requestSourceAuthorization: function () {
-              return startSignIn("github", { repoVerification: true });
+            hasRepoScope: function () { return inMemoryProviderTokenHasRepoScope; },
+            requestSourceAuthorization: function (ctx) {
+              if (ctx && typeof ctx.repoId === "string" && ctx.repoId) {
+                selectedRepoProjectId = ctx.repoId;
+              }
+              persistLastAuthorizedContext();
+              var authKind = (currentUser && flow.hasVerifiedProvider(currentUser, "github")) ? "sign_in" : "link";
+              return beginAuth("github", authKind, true);
             }
           });
         }
@@ -1407,6 +1464,7 @@
             },
             onSelectRepo: function (repoId) {
               selectedRepoProjectId = repoId || null;
+              persistLastAuthorizedContext();
             }
           }
         });
@@ -2247,7 +2305,7 @@
       storeRemove("last_authorized_context");
       busy = false;
       pendingActions.clear();
-      inMemoryProviderToken = null;
+      clearProviderToken();
       pendingStepupProvider = null;
       currentUser = null;
       accountSnapshot = null;
@@ -2266,6 +2324,10 @@
       if (heading) heading.textContent = "";
       var orgSelect = byId("admin-org-select");
       if (orgSelect && typeof orgSelect.replaceChildren === "function") orgSelect.replaceChildren();
+      var drawerOrgSelect = byId("admin-drawer-org-select");
+      if (drawerOrgSelect && typeof drawerOrgSelect.replaceChildren === "function") drawerOrgSelect.replaceChildren();
+      var drawerOrgWrap = byId("admin-drawer-org-switcher");
+      if (drawerOrgWrap) drawerOrgWrap.hidden = true;
       var onboardAllocList = byId("dm-onboard-allocations-list");
       if (onboardAllocList && typeof onboardAllocList.replaceChildren === "function") onboardAllocList.replaceChildren();
       var onboardReady = byId("dm-onboard-ready-summary");
@@ -2528,6 +2590,7 @@
           post_auth_path: canonicalCallbackPath,
           requested_org: requestedOrgLocator,
           route_mode: routeMode,
+          requested_repo_scope: Boolean(provider === "github"),
           onboarding_intent: incomingOnboardingIntent ? Object.assign({}, incomingOnboardingIntent) : null
         };
 
@@ -2599,6 +2662,7 @@
           provider: provider,
           returnTo: returnTarget.href,
           codeChallenge: challenge,
+          scopes: provider === "github" ? "repo" : undefined,
           expectedOrigin: origin
         });
         navigateFn(authUrl);
@@ -2721,6 +2785,28 @@
       }
       if (switcherWrap) {
         switcherWrap.hidden = adminOrgs.length <= 1;
+      }
+      var drawerOrgWrap = byId("admin-drawer-org-switcher");
+      var drawerOrgSelect = byId("admin-drawer-org-select");
+      if (drawerOrgSelect) {
+        drawerOrgSelect.replaceChildren();
+        for (var di = 0; di < adminOrgs.length; di++) {
+          var dOrg = adminOrgs[di];
+          var dOpt = doc.createElement("option");
+          dOpt.value = dOrg.cloud_org_id;
+          dOpt.textContent = orgDisplayName(dOrg);
+          drawerOrgSelect.appendChild(dOpt);
+        }
+        if (activeOrg && adminOrgs.some(function (o) { return o.cloud_org_id === activeOrg.cloud_org_id; })) {
+          drawerOrgSelect.value = activeOrg.cloud_org_id;
+        }
+      }
+      if (drawerOrgWrap) {
+        drawerOrgWrap.hidden = adminOrgs.length <= 1;
+      }
+      var drawerConnectBtn = byId("admin-drawer-connect-org-btn");
+      if (drawerConnectBtn) {
+        drawerConnectBtn.hidden = Boolean(contributorOnlyMode);
       }
       var topbar = byId("admin-topbar");
       if (topbar) topbar.hidden = shouldHideLegacyTopbar();
@@ -3748,6 +3834,35 @@
       }
     }
 
+    function renderCapacityPlanBox(state) {
+      var summaryEl = byId("admin-capacity-pool-summary");
+      if (!summaryEl) return;
+      var s = state || billingStateSnapshot;
+      var contribSeats = s && Number.isSafeInteger(s.purchased_contributor_capacity)
+        ? s.purchased_contributor_capacity
+        : (s && Number.isFinite(Number(s.quantity)) ? Math.max(0, Number(s.quantity)) : 0);
+      var overseerSeats = s && Number.isFinite(Number(s.overseer_quantity)) ? Math.max(0, Number(s.overseer_quantity)) : 0;
+      var orgName = activeOrg ? orgDisplayName(activeOrg) : "your organization";
+      if (contribSeats > 0) {
+        var storageMiB = contribSeats * 400;
+        var storageLabel = storageMiB >= 1024 ? (storageMiB / 1024).toFixed(1) + " GiB" : storageMiB + " MiB";
+        var transferGiB = contribSeats * 4;
+        var writesK = contribSeats * 400;
+        var writesLabel = writesK >= 1000 ? (writesK / 1000).toFixed(1) + "M" : writesK + "k";
+        var writeVolMiB = contribSeats * 800;
+        var writeVolLabel = writeVolMiB >= 1024 ? (writeVolMiB / 1024).toFixed(1) + " GiB" : writeVolMiB + " MiB";
+        summaryEl.textContent =
+          contribSeats + " Contributor " + (contribSeats === 1 ? "seat" : "seats") +
+          (overseerSeats > 0 ? (" + " + overseerSeats + " Overseer " + (overseerSeats === 1 ? "seat" : "seats")) : "") +
+          " active -> " + storageLabel + " storage · " + transferGiB + " GiB/mo transfer · " +
+          writesLabel + " writes/mo · " + writeVolLabel + "/mo write volume pooled across " + orgName + ".";
+      } else {
+        summaryEl.textContent =
+          "Each Contributor seat ($50/mo) adds 400 MiB storage · 4 GiB/mo transfer · 400k writes/mo · 800 MiB/mo write volume pooled across " +
+          orgName + ". Overseer seats ($20/mo) share your pool.";
+      }
+    }
+
     function renderResourceLimits(ctx, snap, obsOverride) {
       if (!isActiveContext(ctx)) return;
       var obs = obsOverride || deriveUsageObservation(ctx, snap, null, nowSec());
@@ -4594,7 +4709,9 @@
 
       for (var item of inventory.items) {
         var role = item?.role === "contributor" ? "Contributor" : item?.role === "overseer" ? "Overseer" : null;
-        var cadence = item?.cadence === "month" ? "Monthly" : item?.cadence === "year" ? "Annual" : null;
+        var cadence = item?.cadence === "month" ? "Monthly"
+          : item?.cadence === "year" ? "Annual"
+          : (item?.cadence === "24_month" || item?.cadence === "2_year") ? "24-Month Prepaid" : null;
         if (!role || !cadence || !Number.isSafeInteger(item.quantity) || item.quantity < 1) {
           itemsEl.replaceChildren();
           statusEl.textContent = "Renewal information unavailable.";
@@ -4608,11 +4725,23 @@
           lifecycle = renewsAt && renewsAt > observedAt
             ? "Renews " + renewsAt.slice(0, 10) + " (UTC)" : "Renewal date unavailable";
           break;
+        case "renewal_due":
+          var dueAt = renewalTime(item.renewal_at);
+          lifecycle = dueAt && dueAt > observedAt
+            ? "Renewal due " + dueAt.slice(0, 10) + " (UTC)" : "Renewal due (date unavailable)";
+          break;
+        case "upcoming_invoice_estimate":
+          var estAt = renewalTime(item.renewal_at);
+          lifecycle = estAt && estAt > observedAt
+            ? "Upcoming invoice estimate " + estAt.slice(0, 10) + " (UTC)" : "Upcoming invoice estimate";
+          break;
+        case "paid": lifecycle = "Paid"; break;
         case "auto_renew_off": lifecycle = "Auto-renew off"; break;
         case "past_due": lifecycle = "Payment past due"; break;
         case "paused": lifecycle = "Renewal paused"; break;
         case "canceled": lifecycle = "Canceled"; break;
         case "changed": lifecycle = "Upcoming change"; break;
+        case "unknown": lifecycle = "Renewal status unknown"; break;
         default: lifecycle = "Renewal date unavailable";
         }
         var row = doc.createElement("li");
@@ -4620,11 +4749,45 @@
           + " · " + cadence + " · " + lifecycle;
         itemsEl.appendChild(row);
       }
+
+      var pendingUpgrades = inventory.pending_upgrade_amendments;
+      var hasPendingUpgrades = false;
+      if (pendingUpgrades !== undefined && pendingUpgrades !== null) {
+        if (!Array.isArray(pendingUpgrades) || pendingUpgrades.length > 10) {
+          itemsEl.replaceChildren();
+          statusEl.textContent = "Renewal information unavailable.";
+          return;
+        }
+        for (var amend of pendingUpgrades) {
+          var amendStateLabel = amend?.state === "payment_pending" ? "Payment pending"
+            : amend?.state === "payment_verified" ? "Payment verified"
+            : amend?.state === "recurring_pending" ? "Recurring update pending"
+            : amend?.state === "review_required" ? "Review required" : null;
+          if (!amendStateLabel || amend?.from_role !== "overseer" || amend?.to_role !== "contributor"
+              || !Number.isSafeInteger(amend.quantity) || amend.quantity < 1
+              || amend.one_time_amount_cents !== 3000 || amend.currency !== "usd") {
+            itemsEl.replaceChildren();
+            statusEl.textContent = "Renewal information unavailable.";
+            return;
+          }
+          var amendRow = doc.createElement("li");
+          var amendDate = renewalTime(amend.effective_renewal_at);
+          var amendSuffix = amendDate && amendDate > observedAt
+            ? " · Effective renewal " + amendDate.slice(0, 10) + " (UTC)" : "";
+          amendRow.textContent = "Pending upgrade · Overseer to Contributor (" + amend.quantity
+            + (amend.quantity === 1 ? " seat" : " seats") + ") · " + formatCents(amend.one_time_amount_cents)
+            + " one-time · " + amendStateLabel + amendSuffix;
+          itemsEl.appendChild(amendRow);
+          hasPendingUpgrades = true;
+        }
+      }
       itemsEl.hidden = false;
 
       var invoice = inventory.next_invoice;
-      var invoiceLabel = "Next invoice amount unavailable.";
-      if (invoice?.currency === "usd" && Number.isSafeInteger(invoice.amount_cents) && invoice.amount_cents >= 0) {
+      var invoiceLabel = hasPendingUpgrades
+        ? "Next invoice estimate pending upgrade completion."
+        : "Next invoice amount unavailable.";
+      if (!hasPendingUpgrades && invoice?.currency === "usd" && Number.isSafeInteger(invoice.amount_cents) && invoice.amount_cents >= 0) {
         if (invoice.amount_basis === "estimate_before_tax") {
           invoiceLabel = "Estimated next invoice " + formatCents(invoice.amount_cents) + " before applicable tax.";
         } else if (invoice.amount_basis === "verified_total") {
@@ -4659,7 +4822,8 @@
         lastCapacities = Array.isArray(state.capacities) ? state.capacities : [];
         pendingBillingOrder = state.pending_order || null;
 
-        var cadenceLabel = state.cadence === "year" ? "Annual" : state.cadence === "month" ? "Monthly" : "None";
+        var cadenceLabel = (state.cadence === "24_month" || state.cadence === "2_year") ? "24-Month Prepaid"
+          : state.cadence === "year" ? "Annual" : state.cadence === "month" ? "Monthly" : "None";
         var untilLabel = typeof state.paid_until === "string" && Number.isFinite(Date.parse(state.paid_until))
           ? new Date(state.paid_until).toISOString().slice(0, 10)
           : "Not set";
@@ -4676,6 +4840,7 @@
         if (cadenceEl) cadenceEl.textContent = cadenceLabel;
         if (seatsEl) seatsEl.textContent = (state.quantity || 0) + " Contributor · " + (state.overseer_quantity || 0) + " Overseer";
         if (renewalEl) renewalEl.textContent = untilLabel;
+        renderCapacityPlanBox(state);
         renderRenewalInventory(state.renewal_inventory);
 
         var capWrap = byId("admin-billing-capacities-wrap");
@@ -5823,9 +5988,19 @@
         return {
           project_id: p.project_id,
           name: p.name || p.project_name || p.project_id,
+          github_slug: p.github_slug || null,
+          scm_slug: p.scm_slug || null,
+          repository: p.repository || null,
+          scm_owner_slug: p.scm_owner_slug || null,
           organization_id: p.organization_id || null
         };
       });
+      var savedContributorCtx = storeGet("last_authorized_context", 2048);
+      if (savedContributorCtx && currentUser && savedContributorCtx.user_id === currentUser.id &&
+          typeof savedContributorCtx.project_id === "string" &&
+          orgProjects.some(function (p) { return p && p.project_id === savedContributorCtx.project_id; })) {
+        selectedRepoProjectId = savedContributorCtx.project_id;
+      }
       projectStates.clear();
       for (var i = 0; i < rawProjects.length; i++) {
         var rp = rawProjects[i];
@@ -6451,7 +6626,7 @@
       } catch (err) {
         if (!expState.open || !activeOrg || (err && err.name === "AbortError")) return;
         if (repositoryConsentIsStale(err)) {
-          inMemoryProviderToken = null;
+          clearProviderToken();
           requestRepoConsent();
           return;
         }
@@ -6898,13 +7073,30 @@
         return;
       }
 
+      var ownerSet = new Set();
+      for (var oi = 0; oi < parsed.slugs.length; oi++) {
+        ownerSet.add(String(parsed.slugs[oi].owner || "").toLowerCase());
+      }
+      if (ownerSet.size > 1) {
+        setOnboardingStatus("Enter repositories from one GitHub organization or account at a time.", true);
+        return;
+      }
+      var targetOwnerLower = parsed.slugs[0] ? String(parsed.slugs[0].owner || "").toLowerCase() : "";
+      var matchedExistingOrg = adminOrgs.find(function (o) {
+        return o && typeof o.scm_owner_slug === "string" && o.scm_owner_slug.toLowerCase() === targetOwnerLower;
+      }) || null;
+
       onboardingState.busy = true;
       if (verifyBtn) verifyBtn.disabled = true;
       if (ghAuthBtn) ghAuthBtn.hidden = true;
       setOnboardingStatus("Verifying repositories…", false);
       try {
         var verified = [];
-        var resolvedOrgId = activeOrg ? activeOrg.id : onboardingState.organizationId;
+        var resolvedOrgId = matchedExistingOrg
+          ? matchedExistingOrg.id
+          : (activeOrg && activeOrg.scm_owner_slug && activeOrg.scm_owner_slug.toLowerCase() === targetOwnerLower
+            ? activeOrg.id
+            : (activeOrg && !activeOrg.scm_owner_slug ? activeOrg.id : null));
         var initialSeats = (incomingOnboardingIntent && incomingOnboardingIntent.seats) || 1;
         for (var i = 0; i < parsed.slugs.length; i++) {
           var slugItem = parsed.slugs[i];
@@ -6940,7 +7132,7 @@
       } catch (err) {
         if (!onboardingDrawerOpen || (err && err.name === "AbortError")) return;
         if (repositoryConsentIsStale(err)) {
-          inMemoryProviderToken = null;
+          clearProviderToken();
           requestRepoConsent();
           return;
         }
@@ -7227,6 +7419,12 @@
       if (deniedPanel) deniedPanel.hidden = true;
       var workspace = byId("admin-workspace");
 
+      if (preservedRepoId) {
+        selectedRepoProjectId = preservedRepoId;
+      } else if (opts.preferredProjectId) {
+        selectedRepoProjectId = opts.preferredProjectId;
+      }
+
       await loadOrganizationProjects(ctx);
       if (!isActiveContext(ctx)) return;
 
@@ -7451,7 +7649,16 @@
           setStatus(isObsolete ? "Obsolete bootstrap workspace is unavailable." : "Access denied for requested organization.", true);
           return;
         }
-        await activateOrganization(resolved.org, mySessionEpoch, opts);
+        var savedRequestedCtx = storeGet("last_authorized_context", 2048);
+        var requestedPreferredProjectId = (
+          savedRequestedCtx &&
+          savedRequestedCtx.user_id === currentUser.id &&
+          savedRequestedCtx.cloud_org_id === resolved.org.cloud_org_id &&
+          typeof savedRequestedCtx.project_id === "string"
+        ) ? savedRequestedCtx.project_id : null;
+        await activateOrganization(resolved.org, mySessionEpoch, requestedPreferredProjectId
+          ? Object.assign({}, opts, { preferredProjectId: requestedPreferredProjectId })
+          : opts);
         return;
       }
 
@@ -7666,10 +7873,12 @@
       var storedSession = storeGet("session");
       session = flow.validateSessionRecord(storedSession, profile.projectOrigin, nowSec()) ? storedSession : null;
       if (!session && storedSession) storeRemove("session");
+      restoreProviderToken();
 
       if (hostileFragment) {
         session = null;
         storeRemove("session");
+        clearProviderToken();
         transitionBootState("unauthenticated_preview");
         syncAuthGateUi();
         setStatus("Please sign in using the GitHub button below.", true);
@@ -7796,7 +8005,11 @@
         storeRemove("flow");
         prefetchedUser = confirmed;
         if (typeof exchanged.provider_token === "string" && exchanged.provider_token) {
-          inMemoryProviderToken = exchanged.provider_token;
+          var grantedRepoScope = Boolean(
+            pendingFlow.requested_repo_scope !== false &&
+            (pendingFlow.provider === "github" || pendingFlow.kind === "link" || pendingFlow.verification_account_id)
+          );
+          setProviderToken(exchanged.provider_token, grantedRepoScope, session.expires_at);
         }
         var preparation = pendingFlow.governance_preparation;
         if (pendingFlow.verification_account_id && preparation && pendingGovernanceDeepLink &&
@@ -8027,6 +8240,42 @@
           activateOrganization(chosen, sessionEpoch, { forceOrgVerify: true }).catch(function () { setStatus("Could not switch organization.", true); });
         };
       }
+      var drawerOrgSelect = byId("admin-drawer-org-select");
+      if (drawerOrgSelect) {
+        drawerOrgSelect.onchange = function () {
+          var chosen = adminOrgs.find(function (o) { return o.cloud_org_id === drawerOrgSelect.value; });
+          if (!chosen) return;
+          requestedOrgLocator = chosen.scm_owner_slug || chosen.cloud_org_id;
+          activateOrganization(chosen, sessionEpoch, { forceOrgVerify: true }).catch(function () { setStatus("Could not switch organization.", true); });
+        };
+      }
+      var drawerConnectBtn = byId("admin-drawer-connect-org-btn");
+      if (drawerConnectBtn) {
+        drawerConnectBtn.onclick = function () {
+          closeSettingsDrawer();
+          openOnboardingDrawer({ step: "verify" });
+        };
+      }
+      var drawerSignOutBtn = byId("admin-drawer-signout-btn");
+      if (drawerSignOutBtn) {
+        drawerSignOutBtn.onclick = function () {
+          performSignOut();
+        };
+      }
+      var capScaleBtn = byId("admin-capacity-scale-btn");
+      if (capScaleBtn) {
+        capScaleBtn.onclick = function () {
+          openAddRepoModal();
+        };
+      }
+      var openThresholdsBtn = byId("admin-open-thresholds-btn");
+      if (openThresholdsBtn) {
+        openThresholdsBtn.onclick = function () {
+          selectTab("settings");
+          var limDisc = byId("admin-limits-disclosure");
+          if (limDisc) limDisc.open = true;
+        };
+      }
 
       var openAuthorizedBtn = byId("admin-open-authorized-org-btn");
       if (openAuthorizedBtn) {
@@ -8105,7 +8354,7 @@
           } catch (err) {
             if (!repositoryConsentIsStale(err)) throw err;
             if (isActiveContext(ctx)) {
-              inMemoryProviderToken = null;
+              clearProviderToken();
               requestRepoConsent();
             }
             return;

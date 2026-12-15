@@ -382,6 +382,9 @@ export function createCloudSourceFreeAdapter(options = {}) {
   const getProviderToken = typeof options.getProviderToken === 'function'
     ? options.getProviderToken
     : () => null;
+  const hasRepoScopeFn = typeof options.hasRepoScope === 'function'
+    ? options.hasRepoScope
+    : null;
   const requestSourceAuthorizationFn = typeof options.requestSourceAuthorization === 'function'
     ? options.requestSourceAuthorization
     : null;
@@ -1497,8 +1500,8 @@ export function createCloudSourceFreeAdapter(options = {}) {
       surface: 'cloud_hosted',
       github_repository: slug || '',
       disclosure: expired
-        ? 'GitHub authorization expired or lacks repository read access. Reconnect GitHub to read source directly in your browser without sending code to Darkmatter servers.'
-        : 'Connect GitHub to read private repository source directly in your browser. Source bytes stay in browser memory and are never sent to Darkmatter servers.',
+        ? 'Your GitHub session needs a quick refresh to read this private repository.'
+        : 'Refresh your GitHub session to read source for this private repository.',
     };
   }
 
@@ -1558,8 +1561,17 @@ export function createCloudSourceFreeAdapter(options = {}) {
         return { ok: false, result: sourceAuthRequired(capability || 'source', slug, Boolean(token)) };
       }
       if (resp.status === 404) {
-        if (!token) {
-          return { ok: false, result: sourceAuthRequired(capability || 'source', slug, false) };
+        const ssoHeader = String(resp.headers?.get?.('x-github-sso') || '').trim();
+        const rawOAuthScopes = resp.headers?.get?.('x-oauth-scopes');
+        const oauthScopes = typeof rawOAuthScopes === 'string'
+          ? rawOAuthScopes.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+          : null;
+        const missingRepoScope = Boolean(
+          (oauthScopes !== null && !oauthScopes.includes('repo')) ||
+          (oauthScopes === null && hasRepoScopeFn && !hasRepoScopeFn()),
+        );
+        if (!token || ssoHeader || missingRepoScope) {
+          return { ok: false, result: sourceAuthRequired(capability || 'source', slug, Boolean(ssoHeader)) };
         }
         return {
           ok: false,

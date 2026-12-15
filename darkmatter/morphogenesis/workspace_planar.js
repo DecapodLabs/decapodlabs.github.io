@@ -4,7 +4,7 @@
 //   1. matrix     - Tarjan-Ordered Design Structure Matrix (DSM) [HiDPI Canvas2D]
 //   2. spacetime  - Architectural Spacetime & 14-Epoch Evolution River [HiDPI Canvas2D]
 //   3. field      - Continuous Mathematical Scalar Field & Marching-Squares Iso-Contours [HiDPI Canvas2D]
-//   4. governance - Independent Custody & #180 Verification Flow [Safe DOM]
+//   4. governance - Custody & Verification [Safe DOM]
 //   5. source     - Recursive File, Line-Indexed Symbol & Live Unified Diff Chamber [Safe DOM]
 // Pure ES module. Zero external dependencies. Strictly safe DOM & HiDPI Canvas2D.
 
@@ -2296,7 +2296,7 @@ function createFieldView(containerEl, store, paneId) {
 }
 
 // ============================================================================
-// 4. GOVERNANCE - Independent Custody & #180 Verification Flow
+// 4. GOVERNANCE - Custody & Verification
 // ============================================================================
 
 function createGovernanceView(containerEl, store, paneId) {
@@ -2361,7 +2361,7 @@ function createGovernanceView(containerEl, store, paneId) {
     // Subbar summary
     bar.replaceChildren();
     const left = el('div', 'planar-subbar-group');
-    left.appendChild(el('span', 'planar-stat-pill accent', 'Custody & #180 Verification Flow'));
+    left.appendChild(el('span', 'planar-stat-pill accent', 'Custody & Verification'));
     left.appendChild(el('span', 'planar-stat-pill', overlayAvailable ? `${bindings.length} bindings` : 'Bindings unavailable'));
     left.appendChild(el('span', 'planar-stat-pill', attributionAvailable
       ? `${sliceContribs.length} contributions` : 'Attribution unavailable'));
@@ -2603,7 +2603,7 @@ function createGovernanceView(containerEl, store, paneId) {
     // ---- COLUMN 3: #180 Verification Channels (verification_channel) ----
     const col3 = el('section', 'gov-col');
     const h3 = el('div', 'gov-col-head');
-    h3.appendChild(el('h3', '', '#180 Verification Channels'));
+    h3.appendChild(el('h3', '', 'Verification Channels'));
     h3.appendChild(el('span', 'gov-col-count', '3'));
     col3.appendChild(h3);
     col3.appendChild(el('p', 'gov-col-desc', 'Strictly separated epistemic channels. Absence of receipts is never rendered as proven.'));
@@ -2642,16 +2642,16 @@ function createGovernanceView(containerEl, store, paneId) {
       },
       {
         key: 'formal_anneal',
-        title: 'Formal Verification (Google Anneal)',
-        subtitle: 'Issue #2381 · Formal Theorem Receipts',
-        data: model.verificationStatus?.formal_anneal || { status: 'provider_not_configured', note: 'Google Anneal (#2381) provider not configured.' },
+        title: 'Formal Verification (Anneal)',
+        subtitle: 'Formal Theorem Proofs',
+        data: model.verificationStatus?.formal_anneal || { status: 'provider_not_configured', note: 'Formal Anneal provider not configured.' },
         cls: 'slate',
       },
       {
         key: 'bounded_anomaly_tear',
-        title: 'Bounded Execution (Anomaly Tear)',
-        subtitle: 'Issue #2382 · Bounded Simulation Exploration',
-        data: model.verificationStatus?.bounded_anomaly_tear || { status: 'provider_not_configured', note: 'Anomaly Tear (#2382) provider not configured.' },
+        title: 'Bounded Simulation (Anomaly Tear)',
+        subtitle: 'Bounded State Exploration',
+        data: model.verificationStatus?.bounded_anomaly_tear || { status: 'provider_not_configured', note: 'Anomaly Tear provider not configured.' },
         cls: 'slate',
       },
     ];
@@ -2671,7 +2671,7 @@ function createGovernanceView(containerEl, store, paneId) {
           governance_clock: model.extractedAt,
         },
         derivation: {
-          formula_or_method: 'Direct #180 channel telemetry from the host-adapter corpus verification_status',
+          formula_or_method: 'Direct verification channel status from the repository verification_status',
           parameters: { channel: ch.key, status },
           is_computed_representation: false,
         },
@@ -2895,7 +2895,7 @@ function createSourceView(containerEl, store, paneId) {
     const box = el('div', 'source-reader-empty error');
     box.appendChild(el('p', '', msg));
     if (detail?.auth_required && typeof store.canAuthorizeSource === 'function' && store.canAuthorizeSource()) {
-      const authBtn = el('button', 'planar-pill-btn active', 'Connect GitHub to Read Source');
+      const authBtn = el('button', 'planar-pill-btn active', 'Refresh GitHub Access');
       authBtn.type = 'button';
       authBtn.style.marginTop = '12px';
       authBtn.addEventListener('click', () => {
@@ -2915,7 +2915,7 @@ function createSourceView(containerEl, store, paneId) {
 
     const head = el('div', 'source-reader-head');
     const headLeft = el('div', 'source-reader-title-wrap');
-    headLeft.appendChild(el('span', 'source-mode-pill', data.source_origin === 'browser_github' ? 'GITHUB · READ-ONLY' : 'GIT SHOW · READ-ONLY'));
+    headLeft.appendChild(el('span', 'source-mode-pill', data.source_origin === 'browser_github' ? 'GitHub' : 'Local Git'));
     headLeft.appendChild(el('span', 'source-file-path mono', data.path));
     head.appendChild(headLeft);
     head.appendChild(
@@ -2978,7 +2978,7 @@ function createSourceView(containerEl, store, paneId) {
 
     const head = el('div', 'source-reader-head');
     const headLeft = el('div', 'source-reader-title-wrap');
-    headLeft.appendChild(el('span', 'source-mode-pill diff', 'UNIFIED DIFF'));
+    headLeft.appendChild(el('span', 'source-mode-pill diff', 'Diff'));
     headLeft.appendChild(el('span', 'source-file-path mono', `${String(data.sha || '').slice(0, 8)} · ${truncateText(title, 54)}`));
     head.appendChild(headLeft);
     head.appendChild(el('span', 'source-reader-meta mono', `${data.total_lines || 0} lines${data.truncated ? ' (bounded 200)' : ''}`));
@@ -3035,7 +3035,7 @@ function createSourceView(containerEl, store, paneId) {
       renderNavAndRegistry();
       if (activeFile) loadFileIntoReader(activeFile, activeLine);
     });
-    const diffsBtn = el('button', `planar-pill-btn${navMode === 'diffs' ? ' active' : ''}`, 'Slice Commits (Diff)');
+    const diffsBtn = el('button', `planar-pill-btn${navMode === 'diffs' ? ' active' : ''}`, 'Commits & Diffs');
     diffsBtn.type = 'button';
     diffsBtn.addEventListener('click', () => {
       navMode = 'diffs';
@@ -3065,21 +3065,18 @@ function createSourceView(containerEl, store, paneId) {
     });
     left.appendChild(filesToggle);
     if (!readable) {
-      left.appendChild(el('span', 'planar-stat-pill', 'Source-free workspace'));
+      left.appendChild(el('span', 'planar-stat-pill', 'Metadata view'));
     } else {
       left.appendChild(filesBtn);
       left.appendChild(diffsBtn);
-      if (model.sourceFree) {
-        left.appendChild(el('span', 'planar-stat-pill', 'Browser-direct source'));
-      }
     }
     bar.appendChild(left);
 
     const right = el('div', 'planar-subbar-group');
     const comps = visibleComponents(basis);
     right.appendChild(el('span', 'planar-stat-pill', epoch
-      ? `${comps.length} observed components · ${revision.slice(0, 8)}`
-      : `${comps.length} comps · ${slice.fileCount} files`));
+      ? `${comps.length} modules · ${revision.slice(0, 8)}`
+      : `${comps.length} modules · ${slice.fileCount} files`));
     bar.appendChild(right);
 
     nav.replaceChildren();
