@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decapodlabs.ai/specs/schemas/decapod.intent.intake.v1.schema.json",
+  "title": "Decapod Ticket-Agnostic Intent Intake Contract (decapod.intent.intake.v1)",
+  "description": "Open schema binding human intent prompts from any issue tracker or direct CLI prompt into Decapod todos, plans, and commit-bound custody without vendor lock-in. Specification status: Horizon 1 open contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "external_intent_uri",
+    "origin_kind",
+    "intent_prompt_sha256",
+    "submitted_by_principal",
+    "prompt_safety_verdict",
+    "sync_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "decapod.intent.intake.v1"
+    },
+    "external_intent_uri": {
+      "type": "string",
+      "pattern": "^(?:github|gitlab|jira|linear|shortcut|servicenow|prompt):[^\\s]{3,240}$",
+      "description": "Canonical external intent reference (for example github:owner/repo#123, jira:ENG-421, linear:DEC-88, or prompt:<sha256>)."
+    },
+    "origin_kind": {
+      "type": "string",
+      "enum": [
+        "github_issue",
+        "gitlab_issue",
+        "jira_issue",
+        "linear_issue",
+        "shortcut_story",
+        "servicenow_change",
+        "direct_prompt"
+      ]
+    },
+    "intent_prompt_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "submitted_by_principal": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 160
+    },
+    "prompt_safety_verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluator", "status", "prompt_sha256"],
+      "properties": {
+        "evaluator": {
+          "const": "decapod eval"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["allow", "block", "invalid_input", "error"]
+        },
+        "prompt_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "sync_policy": {
+      "type": "string",
+      "enum": ["intake_only", "mirror_verified_status"]
+    },
+    "verified_projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Read-only outward projection populated only after decapod validate passes on the exact candidate revision.",
+      "required": ["commit_sha", "hash_alg", "branch", "validation_epoch"],
+      "properties": {
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "hash_alg": {
+          "type": "string",
+          "enum": ["sha1", "sha256"]
+        },
+        "branch": {
+          "type": "string"
+        },
+        "tag": {
+          "type": ["string", "null"]
+        },
+        "validation_epoch": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pr_url": {
+          "type": ["string", "null"],
+          "format": "uri"
+        }
+      }
+    }
+  }
+}

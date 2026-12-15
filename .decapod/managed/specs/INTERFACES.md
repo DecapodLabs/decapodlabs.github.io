@@ -2,6 +2,15 @@
 
 Settings shows repository role, available seats and purchase terms from the hosted Darkmatter service. Pending payment leaves the current access state in place.
 
+## Open Specifications & Schema Public Routes (`#235`)
+
+- **`GET /specs/` (`specs/index.html`)**: Canonical Open Specifications Hub (`https://decapodlabs.ai/specs/`, `CollectionPage` JSON-LD) linking all three deep-dive specifications, five non-negotiable kernel invariants, the Shipped Today vs. Horizon 1-4 maturity table, and the Draft 2020-12 JSON Schema registry.
+- **`GET /specs/extension-sdk/` (`specs/extension-sdk/index.html`)**: Canonical Universal Extension SDK & Target Infrastructure Specification (`https://decapodlabs.ai/specs/extension-sdk/`, `TechArticle` JSON-LD) covering `decapod.extension-manifest.v1`, `decapod.infra.provider.v1`, `wasm32-wasip2` and `decapod.plugin.rpc.v1` carriers, default-deny egress, `decapod.secret.ref.v1` ephemeral leases, `decapod.infra.graph.v1`, tri-mode delivery governance, deterministic `ObservationCoverage` receipts, and `decapod ext verify`.
+- **`GET /specs/causal-inquisition/` (`specs/causal-inquisition/index.html`)**: Canonical Causal Inquisition & Commit-Throughline Specification (`https://decapodlabs.ai/specs/causal-inquisition/`, `TechArticle` JSON-LD) covering dual SHA-1/SHA-256 `(repo_id, commit_sha, hash_alg, branch, tag)` identity, 22-entity 6-stratum `decapod.causal-graph.v1`, the 5 native zero-write Inquisitions (`impact`, `coverage`, `root_cause`, `delivery_chain`, `handoff`), zero-fabrication abstention semantics, `decapod.intent.intake.v1`, and `decapod.federation.group.v1`.
+- **`GET /specs/crypto-agility/` (`specs/crypto-agility/index.html`)**: Canonical Post-Quantum Crypto-Agility, CBOM & Merkle Compliance Packs Specification (`https://decapodlabs.ai/specs/crypto-agility/`, `TechArticle` JSON-LD) covering `decapod.crypto-agility.v1`, NIST FIPS 203/204/205 hybrid custody, dual Git hash anchors, `decapod.cbom.v1`, and offline-verifiable `decapod.compliance_pack.v1`.
+- **`GET /specs/specs.css?v=32dd863ab662e752ff85199127215c7991d12e14ea69b231ba1632ac16c62002` & `GET /specs/schemas/*.schema.json`**: SHA-256-versioned static stylesheet and five machine-readable Draft 2020-12 JSON Schemas.
+- **Discovery & Hub Continuity (`sitemap.xml`, `llms.txt`, `index.html`, `decapod.html`, `products.html`, `trust/index.html`)**: All four canonical `/specs/` URLs are registered in `sitemap.xml` (`lastmod: 2026-12-15`) and `llms.txt` (alongside all five schema URLs) and linked from site footers and `decapod.html` while keeping `docs/index.html` (`noindex,follow` -> `/decapod/`) and all 64 `cloud-app-manifest.json` assets unchanged.
+
 ## Darkmatter `20261215-darkmatter-ux-pass6` Portal & Manifest Contract
 
 - **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass6">` and `<meta name="darkmatter-shared-source" content="d6bf7433d51476fb77bf27fcb1c231de5927cd90">`, load versioned `/darkmatter/morphogenesis/d6bf7433d51476fb77bf27fcb1c231de5927cd90/{superstructure,workspace}.css?v=20261215-darkmatter-ux-pass6` and `/admin/admin.css?v=20261215-darkmatter-ux-pass6&amp;preview=film-dock`, expose `#admin-repo-search-wrap` / `#admin-repo-filter-input` for organizations with `> 6` repos, hide floating preview pills beneath active Darkmatter modals, and preserve Open Graph/Twitter metadata before `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, `<meta name="referrer" content="no-referrer">`, and zero inline `<script>` tags.
@@ -345,8 +354,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decapodlabs.ai/specs/schemas/decapod.extension-manifest.v1.schema.json",
+  "title": "Decapod Universal Extension Manifest (decapod.extension-manifest.v1)",
+  "description": "Open, vendor-neutral manifest schema for Decapod WASM Component (wasm32-wasip2) and scrubbed stdio JSON-RPC 2.0 (decapod.plugin.rpc.v1) extensions. Specification status: Horizon 1-2 open contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "extension_id",
+    "name",
+    "version",
+    "carrier",
+    "artifact",
+    "grants_readiness",
+    "execution_mode",
+    "egress_policy",
+    "resource_limits",
+    "receipt_contract",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "decapod.extension-manifest.v1",
+        "decapod.infra.provider.v1"
+      ]
+    },
+    "extension_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$",
+      "description": "Stable lowercase identifier used with subject_key to namespace ingested observations."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "carrier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["wasm32_wasip2", "stdio_json_rpc_v1"],
+          "description": "Confinement-safe execution carrier: WASI Preview 2 component with WIT egress broker, or scrubbed stdio JSON-RPC 2.0 under OS/OCI confinement."
+        },
+        "wit_world": {
+          "type": "string",
+          "description": "Declared WIT world when kind is wasm32_wasip2 (for example decapod:provider/observer@0.1.0)."
+        },
+        "rpc_protocol": {
+          "type": "string",
+          "const": "decapod.plugin.rpc.v1"
+        },
+        "ambient_env_scrubbed": {
+          "type": "boolean",
+          "const": true
+        },
+        "raw_sockets_denied": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash_alg", "digest_hex", "byte_length"],
+      "properties": {
+        "hash_alg": {
+          "type": "string",
+          "enum": ["sha256", "sha3-256"]
+        },
+        "digest_hex": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_commit": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        }
+      }
+    },
+    "grants_readiness": {
+      "const": false,
+      "description": "Non-negotiable invariant: extension outputs never confer Decapod validation or publication readiness."
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": [
+        "read_only_observation",
+        "operator_governed_execute",
+        "autonomous_hook_delivery"
+      ],
+      "default": "read_only_observation"
+    },
+    "governed_action_classes": {
+      "type": "array",
+      "description": "Only permitted when execution_mode is operator_governed_execute or autonomous_hook_delivery and repository policy enables Enforced mode.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "DeliveryRollback",
+          "FeatureFlagKillSwitch",
+          "SecretRotationTrigger",
+          "ReleaseTrainPromote"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "egress_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_deny",
+        "allowed_origins",
+        "allow_redirects",
+        "allow_ip_literals",
+        "allow_imds"
+      ],
+      "properties": {
+        "default_deny": {
+          "const": true
+        },
+        "allowed_origins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^https://[a-z0-9.-]+(?::[0-9]{1,5})?$"
+          },
+          "uniqueItems": true
+        },
+        "allow_redirects": {
+          "const": false
+        },
+        "allow_ip_literals": {
+          "const": false
+        },
+        "allow_imds": {
+          "const": false
+        },
+        "zero_secret_browser_boundary": {
+          "const": true
+        }
+      }
+    },
+    "secret_refs": {
+      "type": "array",
+      "description": "Opaque decapod.secret.ref.v1 locators only; plaintext secret values are forbidden.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["secret_ref_id", "purpose", "lease_delivery"],
+        "properties": {
+          "secret_ref_id": {
+            "type": "string",
+            "pattern": "^sec_[a-z0-9_.-]{4,64}$"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 160
+          },
+          "lease_delivery": {
+            "type": "string",
+            "enum": ["oci_tmpfs_0400", "inherited_private_fd"]
+          }
+        }
+      }
+    },
+    "resource_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timeout_ms", "max_memory_bytes"],
+      "properties": {
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 300000
+        },
+        "max_memory_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 1073741824
+        },
+        "max_fuel": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 16777216
+        }
+      }
+    },
+    "infra_primitives_emitted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "ProviderAccount",
+          "Environment",
+          "Workload",
+          "DataStore",
+          "EdgeRoute",
+          "DeploymentRevision",
+          "SecretBinding",
+          "OperationalSignal"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "receipt_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deterministic_canonical_json", "coverage_states", "canary_redaction_required"],
+      "properties": {
+        "deterministic_canonical_json": {
+          "const": true
+        },
+        "coverage_states": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "partial",
+              "degraded",
+              "auth_expired",
+              "permission_denied",
+              "unconfigured"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "canary_redaction_required": {
+          "const": true
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sig_alg", "hash_alg", "key_id", "signature_b64"],
+      "properties": {
+        "sig_alg": {
+          "type": "string",
+          "enum": ["ed25519", "ed25519+ml-dsa-65", "ml-dsa-65", "slh-dsa-sha2-128s"]
+        },
+        "hash_alg": {
+          "type": "string",
+          "enum": ["sha256", "sha3-256"]
+        },
+        "kem_alg": {
+          "type": "string",
+          "enum": ["none", "x25519+ml-kem-768", "ml-kem-1024"]
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "signature_b64": {
+          "type": "string",
+          "minLength": 32
+        }
+      }
+    }
+  }
+}

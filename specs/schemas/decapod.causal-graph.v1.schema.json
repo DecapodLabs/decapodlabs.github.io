@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decapodlabs.ai/specs/schemas/decapod.causal-graph.v1.schema.json",
+  "title": "Decapod Causal SDLC Evidence Graph & Inquisition Receipt (decapod.causal-graph.v1)",
+  "description": "Open specification schema for commit/branch/tag-anchored SDLC evidence graphs, non-authoritative external observation ingestion, and deterministic zero-write Inquisition Receipts. Specification status: Horizon 1-2 open contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "anchor",
+    "grants_readiness",
+    "entities",
+    "edges",
+    "completeness"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "decapod.causal-graph.v1"
+    },
+    "anchor": {
+      "$ref": "#/$defs/CommitThroughlineAnchor"
+    },
+    "grants_readiness": {
+      "const": false,
+      "description": "Enforced in types and SQLite DDL CHECK(grants_readiness = 0): causal observations and inquisition readbacks never grant publication readiness."
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CausalEntity"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CausalEdge"
+      }
+    },
+    "completeness": {
+      "$ref": "#/$defs/BoundedCoverage"
+    },
+    "inquisition_receipt": {
+      "$ref": "#/$defs/InquisitionReceipt"
+    }
+  },
+  "$defs": {
+    "CommitThroughlineAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo_id", "hash_alg", "anchor_status"],
+      "properties": {
+        "repo_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "commit_sha": {
+          "type": ["string", "null"],
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+          "description": "40-hex SHA-1 or 64-hex SHA-256 Git commit object ID; null only when anchor_status is unanchored_sha or sha_unavailable."
+        },
+        "hash_alg": {
+          "type": "string",
+          "enum": ["sha1", "sha256"]
+        },
+        "branch": {
+          "type": ["string", "null"]
+        },
+        "tag": {
+          "type": ["string", "null"]
+        },
+        "anchor_status": {
+          "type": "string",
+          "enum": ["anchored", "unanchored_sha", "sha_unavailable"]
+        }
+      }
+    },
+    "TemporalFacets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observed_at"],
+      "properties": {
+        "valid_from": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "valid_to": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "CausalEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity_id", "stratum", "kind", "anchor", "temporal"],
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 256
+        },
+        "stratum": {
+          "type": "string",
+          "enum": [
+            "intent_and_governance",
+            "work_and_custody",
+            "code_and_structure",
+            "epistemic_and_proof",
+            "build_provenance_and_infra",
+            "delivery_runtime_and_feedback"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "Intent",
+            "Requirement",
+            "Decision",
+            "SpecDocument",
+            "Invariant",
+            "Task",
+            "WorkUnit",
+            "Obligation",
+            "Handoff",
+            "Commit",
+            "SourceFile",
+            "Component",
+            "HealthClaim",
+            "ProofEvent",
+            "Counterexample",
+            "KnowledgeEntry",
+            "CiRun",
+            "BuildArtifact",
+            "IacUnit",
+            "Environment",
+            "Rollout",
+            "RuntimeSignal",
+            "Incident",
+            "InstitutionalLesson"
+          ]
+        },
+        "anchor": {
+          "$ref": "#/$defs/CommitThroughlineAnchor"
+        },
+        "temporal": {
+          "$ref": "#/$defs/TemporalFacets"
+        },
+        "provenance_ref": {
+          "type": "string",
+          "description": "Optional cross-repo ref matching xrepo:<canonical_repo_id>:<kind>:<id>[@<sha256>]."
+        }
+      }
+    },
+    "CausalEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from_id", "to_id", "relation", "basis", "temporal"],
+      "properties": {
+        "from_id": { "type": "string" },
+        "to_id": { "type": "string" },
+        "relation": { "type": "string" },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "explicit_fk",
+            "validated_ref",
+            "witnessed_effect",
+            "advisory_link",
+            "recorded_assertion",
+            "cryptographic_binding",
+            "external_observation"
+          ]
+        },
+        "temporal": {
+          "$ref": "#/$defs/TemporalFacets"
+        }
+      }
+    },
+    "BoundedCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "blind_spots", "freshness_seconds"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "complete_within_bounds",
+            "partial_truncated",
+            "degraded_stale",
+            "abstained_insufficient_evidence"
+          ]
+        },
+        "blind_spots": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "freshness_seconds": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "unmapped_changed_paths": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "InquisitionReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query_kind",
+        "query_digest",
+        "snapshot_revision",
+        "result_digest",
+        "read_only",
+        "grants_current_readiness",
+        "bounded_coverage"
+      ],
+      "properties": {
+        "query_kind": {
+          "type": "string",
+          "enum": ["impact", "coverage", "root_cause", "delivery_chain", "handoff"]
+        },
+        "query_digest": {
+          "type": "string",
+          "pattern": "^sha(?:256|3-256):[a-f0-9]{64}$"
+        },
+        "snapshot_revision": {
+          "type": "string",
+          "minLength": 4
+        },
+        "result_digest": {
+          "type": "string",
+          "pattern": "^sha(?:256|3-256):[a-f0-9]{64}$"
+        },
+        "read_only": {
+          "const": true
+        },
+        "grants_current_readiness": {
+          "const": false
+        },
+        "bounded_coverage": {
+          "$ref": "#/$defs/BoundedCoverage"
+        }
+      }
+    }
+  }
+}

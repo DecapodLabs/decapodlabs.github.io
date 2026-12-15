@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Post-Quantum Crypto-Agility, CBOM &amp; Merkle Compliance Packs Specification | Decapod Labs</title>
+<meta name="description" content="Open specification for Decapod Post-Quantum Crypto-Agility (decapod.crypto-agility.v1): NIST FIPS 203 ML-KEM, FIPS 204 ML-DSA, and FIPS 205 SLH-DSA hybrid custody, dual SHA-1/SHA-256 Git anchors, repo-local CBOM (decapod.cbom.v1), and offline-verifiable Merkle compliance packs.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Post-Quantum Crypto-Agility, CBOM &amp; Merkle Compliance Packs Specification | Decapod Labs">
+<meta property="og:description" content="Algorithm-agile cryptographic envelopes, NIST FIPS 203/204/205 hybrid custody, Cryptographic Bill of Materials discovery, and offline-verifiable Merkle compliance packs.">
+<meta property="og:url" content="https://decapodlabs.ai/specs/crypto-agility/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Post-Quantum Crypto-Agility, CBOM, and Merkle Compliance Packs Specification.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Post-Quantum Crypto-Agility &amp; CBOM Specification | Decapod Labs">
+<meta name="twitter:description" content="FIPS 203/204/205 hybrid post-quantum custody, hash-algorithm agility, CBOM discovery, and offline Merkle compliance packs.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Post-Quantum Crypto-Agility, CBOM, and Merkle Compliance Packs Specification.">
+<link rel="canonical" href="https://decapodlabs.ai/specs/crypto-agility/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/specs/specs.css?v=32dd863ab662e752ff85199127215c7991d12e14ea69b231ba1632ac16c62002">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://decapodlabs.ai/specs/crypto-agility/#spec",
+  "headline": "Decapod Post-Quantum Crypto-Agility, CBOM & Offline-Verifiable Merkle Compliance Packs Specification",
+  "description": "Open specification for decapod.crypto-agility.v1 envelopes using NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), and FIPS 205 (SLH-DSA) hybrid custody, dual SHA-1/SHA-256 Git revision anchors, decapod.cbom.v1 discovery, and offline-verifiable decapod.compliance_pack.v1 Merkle bundles.",
+  "url": "https://decapodlabs.ai/specs/crypto-agility/",
+  "inLanguage": "en-US",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "image": "https://decapodlabs.ai/assets/social-preview.png",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
+</head>
+<body class="specs-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="specs-cover" aria-labelledby="pqcSpecHeading">
+    <div class="wrap specs-cover-grid">
+      <div>
+        <nav class="specs-breadcrumb" aria-label="Breadcrumb">
+          <a href="/specs/">Open Specs</a>
+          <span aria-hidden="true">/</span>
+          <span>03 · Post-Quantum Crypto-Agility &amp; CBOM</span>
+        </nav>
+        <p class="specs-eyebrow">OPEN SPECIFICATION 03 · HORIZON 2-4 CONTRACT</p>
+        <h1 id="pqcSpecHeading">Post-Quantum <span>Crypto-Agility &amp; CBOM.</span></h1>
+        <p class="specs-lead">Software custody chains and compliance evidence packs must remain tamper-evident and Harvest-Now-Decrypt-Later (HNDL) resistant decades after a release ships. Decapod specifies explicit algorithm agility across NIST FIPS 203, 204, and 205 hybrid primitives, dual SHA-1/SHA-256 Git anchors, repo-local CBOM discovery, and offline-verifiable Merkle compliance packs.</p>
+        <div class="specs-cover-actions">
+          <a class="btn btn-primary" href="/specs/schemas/decapod.crypto-agility.v1.schema.json">Envelope JSON Schema →</a>
+          <a class="btn btn-ghost-dark" href="/specs/schemas/decapod.cbom.v1.schema.json">CBOM JSON Schema</a>
+          <a class="btn btn-ghost-dark" href="#merkle-compliance">Merkle Compliance Packs</a>
+        </div>
+      </div>
+      <aside class="specs-meta-ledger" aria-label="Post-Quantum specification metadata">
+        <h2>Contract Identifiers</h2>
+        <ul class="specs-meta-list">
+          <li><strong>Schemas</strong><span><code>decapod.crypto-agility.v1</code> · <code>decapod.cbom.v1</code> · <code>decapod.compliance_pack.v1</code></span></li>
+          <li><strong>NIST Standards</strong><span>FIPS 203 (<code>ML-KEM</code>) · FIPS 204 (<code>ML-DSA</code>) · FIPS 205 (<code>SLH-DSA</code>)</span></li>
+          <li><strong>Git Hash Agility</strong><span>Native dual-hash bindings: 40-hex <code>sha1</code> &amp; 64-hex <code>sha256</code></span></li>
+          <li><strong>Tracking Issues</strong><span><a href="https://github.com/DecapodLabs/decapod/issues/2454" target="_blank" rel="noopener noreferrer">decapod#2454 ↗</a> · <a href="https://github.com/DecapodLabs/decapod/issues/2463" target="_blank" rel="noopener noreferrer">decapod#2463 ↗</a> · <a href="https://github.com/DecapodLabs/dactyl/issues/202" target="_blank" rel="noopener noreferrer">dactyl#202 ↗</a></span></li>
+        </ul>
+        <p class="specs-meta-note"><strong>Status Disclosure:</strong> Released <code>decapod</code> binaries today enforce classical <code>SHA-256</code> integrity checks, <code>Ed25519</code> signatures, and RFC 9449 DPoP proofs. Hybrid FIPS 203/204/205 envelopes, <code>decapod crypto cbom</code>, and <code>decapod compliance compile-pack|verify-pack</code> are open Horizon 2-4 specifications under active development.</p>
+      </aside>
+    </div>
+  </section>
+
+  <nav class="specs-rail" aria-label="Post-Quantum sections">
+    <div class="wrap specs-rail-inner">
+      <a class="specs-rail-link" href="/specs/">← Hub</a>
+      <a class="specs-rail-link" href="#envelope">01 · Agile Envelope</a>
+      <a class="specs-rail-link" href="#fips-hybrid">02 · FIPS 203/204/205</a>
+      <a class="specs-rail-link" href="#cbom">03 · CBOM Inventory</a>
+      <a class="specs-rail-link" href="#merkle-compliance">04 · Compliance Packs</a>
+      <a class="specs-rail-link" href="#migration">05 · Migration Posture</a>
+    </div>
+  </nav>
+
+  <section class="specs-section" id="envelope" aria-labelledby="envelopeHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">01 · EXPLICIT ALGORITHM-AGILE ENVELOPES</p>
+        <h2 id="envelopeHeading">Zero hardcoded Ed25519 or SHA-1 assumptions across signed custody records.</h2>
+        <p>Under <code>decapod.crypto-agility.v1</code>, every cryptographic envelope across validation receipts, approval records, organization overlays (<code>org_overlay.rs</code>), proof carriers (<code>proof_carrier.rs</code>), DPoP proofs (<code>cloud_dpop.rs</code>), extension manifests, and compliance packs declares an explicit <code>(sig_alg, hash_alg, kem_alg)</code> descriptor tuple alongside dual-hash Git revision bindings.</p>
+      </div>
+
+      <div class="specs-code-block">
+        <div class="specs-code-head">
+          <span>EXAMPLE · HYBRID CLASSICAL + FIPS 204 VALIDATION RECEIPT ENVELOPE</span>
+          <a href="/specs/schemas/decapod.crypto-agility.v1.schema.json">Inspect Crypto-Agility Schema ↗</a>
+        </div>
+        <pre><code>{
+  "schema_version": "decapod.crypto-agility.v1",
+  "envelope_kind": "validation_receipt",
+  "algorithms": {
+    "sig_alg": "ed25519+ml-dsa-65",
+    "hash_alg": "sha3-256",
+    "kem_alg": "x25519+ml-kem-768"
+  },
+  "revision_anchor": {
+    "repo_id": "github:DecapodLabs/decapod",
+    "commit_sha": "cf8a1c575227deb1d4fb721e9695c63045bf66fa",
+    "git_hash_alg": "sha1",
+    "branch": "main",
+    "tag": "v0.193.0"
+  },
+  "payload_digest": "sha3-256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+  "signatures": [
+    {
+      "component_alg": "ed25519",
+      "fips_standard": null,
+      "key_id": "did:key:z6MkClassicalCustodyKey",
+      "signature_b64": "BASE64_ED25519_SIGNATURE_COMPONENT_MIN_32_BYTES"
+    },
+    {
+      "component_alg": "ml-dsa-65",
+      "fips_standard": "FIPS 204",
+      "key_id": "did:key:zPQExampleMlDsa65CustodyKey",
+      "signature_b64": "BASE64_ML_DSA_65_SIGNATURE_COMPONENT_MIN_32_BYTES"
+    }
+  ]
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-alt" id="fips-hybrid" aria-labelledby="fipsHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">02 · NIST FIPS 203, 204 &amp; 205 HYBRID CUSTODY</p>
+        <h2 id="fipsHeading">Classical and post-quantum primitives composed so neither breaks custody alone.</h2>
+        <p>Hybrid custody requires BOTH the classical component and the NIST-standardized post-quantum component to verify cleanly before an envelope is accepted. If a classical curve is weakened by future quantum cryptanalysis, the lattice or hash-based seal still preserves custody; if an implementation flaw emerges in a newer PQ scheme, classical guarantees remain intact during transition.</p>
+      </div>
+      <div class="specs-table-wrap">
+        <table class="specs-table">
+          <thead>
+            <tr>
+              <th scope="col">Standard &amp; Primitive</th>
+              <th scope="col">Hybrid Profile</th>
+              <th scope="col">Target Custody Surface</th>
+              <th scope="col">Threat Mitigated</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>NIST FIPS 203 · <code>ML-KEM</code></strong></td>
+              <td><code>x25519+ml-kem-768</code> (optional <code>ml-kem-1024</code>)</td>
+              <td>Encrypted delta sync bundles, confined credential lease transport, and protected backup archives.</td>
+              <td>Harvest-Now-Decrypt-Later (HNDL) confidentiality capture against classical Diffie-Hellman key exchange.</td>
+            </tr>
+            <tr>
+              <td><strong>NIST FIPS 204 · <code>ML-DSA</code></strong></td>
+              <td><code>ed25519+ml-dsa-65</code></td>
+              <td>Daily validation receipts, operator approvals, extension manifests, org overlays, and proof carriers.</td>
+              <td>Retroactive forgery of historical signatures once classical elliptic-curve discrete log breaks.</td>
+            </tr>
+            <tr>
+              <td><strong>NIST FIPS 205 · <code>SLH-DSA</code></strong></td>
+              <td><code>ed25519+slh-dsa-sha2-128s</code> / <code>slh-dsa-shake-256f</code></td>
+              <td>Optional archival root seals for compliance packs and 30-year non-repudiation checkpoints.</td>
+              <td>Long-horizon conservatism relying strictly on stateless cryptographic hash security assumptions.</td>
+            </tr>
+            <tr>
+              <td><strong>Hash Agility (FIPS 180-4 / 202)</strong></td>
+              <td><code>sha256</code> &amp; <code>sha3-256</code> envelopes + dual <code>sha1</code>/<code>sha256</code> Git anchors</td>
+              <td>Payload digests, Merkle leaf/root hashing, artifact pinning, and Git object revision references.</td>
+              <td>Eliminates hardcoded SHA-1 assumptions across Git object format transitions and long-lived digests.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-dark" id="cbom" aria-labelledby="cbomHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">03 · CRYPTOGRAPHIC BILL OF MATERIALS (CBOM)</p>
+        <h2 id="cbomHeading">Deterministic repo-local cryptographic discovery with <code>decapod.cbom.v1</code>.</h2>
+        <p>You cannot migrate what you cannot inventory. The planned <code>decapod crypto cbom</code> command scans source code, dependency manifests, IaC templates, TLS profiles, and Decapod envelope policies to emit a deterministic, commit-anchored Cryptographic Bill of Materials classifying every discovered primitive's quantum migration state.</p>
+      </div>
+
+      <div class="specs-grid-2">
+        <article class="specs-card">
+          <span class="specs-card-tag">MIGRATION TAXONOMY</span>
+          <h3>Four explicit readiness states</h3>
+          <ul>
+            <li><code>quantum_vulnerable</code>: Classical public-key or weak hash algorithm (RSA, ECDSA, classical X25519/Ed25519 alone, SHA-1 non-Git use) exposed to quantum breaks.</li>
+            <li><code>hybrid_transition</code>: Dual classical + FIPS 203/204/205 composition active during ecosystem transition.</li>
+            <li><code>pq_ready</code>: Pure NIST post-quantum or symmetric/hash primitive with >= 256-bit security margin (AES-256-GCM, SHA-256, SHA-3-256, ML-DSA, ML-KEM, SLH-DSA).</li>
+            <li><code>unknown_manual_review</code>: Dynamic cipher negotiation, opaque binary dependency, or unparsed config requiring explicit engineering review.</li>
+          </ul>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">HNDL PRIORITIZATION</span>
+          <h3>Coverage honesty &amp; exposure tags</h3>
+          <ul>
+            <li>Each CBOM entry pairs <code>migration_state</code> with <code>hndl_exposure</code> (<code>high_long_lived_confidentiality</code>, <code>medium_session_only</code>, <code>integrity_only</code>, <code>unknown</code>) so teams upgrade long-lived encrypted data channels first.</li>
+            <li><code>coverage.unscanned_paths</code> enumerates vendored binaries or skipped surfaces explicitly instead of silently omitting them.</li>
+            <li>Like all read-only observations, CBOM outputs carry <code>grants_readiness: false</code>.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="specs-code-block">
+        <div class="specs-code-head">
+          <span>EXAMPLE · decapod.cbom.v1 INVENTORY SNAPSHOT</span>
+          <a href="/specs/schemas/decapod.cbom.v1.schema.json">Inspect CBOM JSON Schema ↗</a>
+        </div>
+        <pre><code>{
+  "schema_version": "decapod.cbom.v1",
+  "generated_at": "2026-12-15T19:00:00Z",
+  "anchor": {
+    "repo_id": "github:DecapodLabs/decapod",
+    "commit_sha": "cf8a1c575227deb1d4fb721e9695c63045bf66fa",
+    "hash_alg": "sha1",
+    "branch": "main",
+    "tag": null
+  },
+  "grants_readiness": false,
+  "coverage": {
+    "status": "observed",
+    "scanned_surfaces": ["source", "dependencies", "iac", "tls_config", "envelope_policy"],
+    "unscanned_paths": []
+  },
+  "assets": [
+    {
+      "asset_id": "cbom:envelope:receipt-signer",
+      "primitive_kind": "signature",
+      "algorithm": "ed25519+ml-dsa-65",
+      "key_bits": 256,
+      "nist_fips_ref": "FIPS 204",
+      "surface": "envelope_policy",
+      "location": ".decapod/config.toml#crypto",
+      "migration_state": "hybrid_transition",
+      "hndl_exposure": "integrity_only"
+    },
+    {
+      "asset_id": "cbom:iac:ingress-tls",
+      "primitive_kind": "kem",
+      "algorithm": "x25519",
+      "key_bits": 256,
+      "nist_fips_ref": null,
+      "surface": "tls_config",
+      "location": "infra/gateway/tls.tf:18",
+      "migration_state": "quantum_vulnerable",
+      "hndl_exposure": "high_long_lived_confidentiality"
+    }
+  ]
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section" id="merkle-compliance" aria-labelledby="complianceHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">04 · CONTINUOUS OFFLINE-VERIFIABLE MERKLE COMPLIANCE PACKS</p>
+        <h2 id="complianceHeading">Replace manual compliance spreadsheets with deterministic <code>decapod.compliance_pack.v1</code> bundles.</h2>
+        <p>Open declarative control mappings (<code>soc2.v1</code>, <code>iso27001.v1</code>, <code>hipaa.v1</code>, <code>dora.v1</code>, <code>eu_ai_act.v1</code>) query the commit-anchored causal graph to compile a deterministic Merkle-rooted evidence bundle via planned <code>decapod compliance check|compile-pack|verify-pack</code>. External auditors verify the entire Merkle inclusion tree and hybrid PQ signature completely offline with zero network egress (<a href="https://github.com/DecapodLabs/dactyl/issues/202" target="_blank" rel="noopener noreferrer">DecapodLabs/dactyl#202 ↗</a>).</p>
+      </div>
+      <div class="specs-table-wrap">
+        <table class="specs-table">
+          <thead>
+            <tr>
+              <th scope="col">Control Verdict</th>
+              <th scope="col">Epistemic Meaning</th>
+              <th scope="col">Auditor Verification Guarantee</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>satisfied_independently_observed</code></td>
+              <td>Backed by independently executed verification receipts or witnessed confinement proofs bound to the exact commit SHA.</td>
+              <td>Merkle leaf hashes match signed receipts and reproducible check outputs offline.</td>
+            </tr>
+            <tr>
+              <td><code>satisfied_asserted_only</code></td>
+              <td>Backed solely by recorded human or agent assertions without independent runtime or CI witness proof.</td>
+              <td>Explicitly distinguished from observed proof so auditors never confuse declarations with measurements.</td>
+            </tr>
+            <tr>
+              <td><code>degraded_stale</code></td>
+              <td>Prior evidence exists but predates the current revision, expired past control TTL, or lacked fresh external observation.</td>
+              <td>Fails closed for fresh-period sign-off until re-verified on the current commit.</td>
+            </tr>
+            <tr>
+              <td><code>failed_gap</code></td>
+              <td>Required proof gate failed, counterexample exists, or mandatory policy invariant is violated.</td>
+              <td>Preserves exact failing leaf digest and linked remediation task rather than hiding defects.</td>
+            </tr>
+            <tr>
+              <td><code>out_of_scope_human_process</code></td>
+              <td>Control governs off-repository organizational or physical processes outside Decapod's repository kernel boundary.</td>
+              <td>Explicitly marked out of technical scope so software tooling never claims authority over human HR/physical controls.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-alt" id="migration" aria-labelledby="migrationHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">05 · PHASED POST-QUANTUM MIGRATION POSTURE</p>
+        <h2 id="migrationHeading">Shipped classical baseline vs Horizon 2-4 post-quantum roadmap.</h2>
+        <p>Teams adopting Decapod today benefit immediately from deterministic SHA-256 commit-bound verification and strict boundary enforcement while preparing cleanly for algorithm-agile post-quantum custody.</p>
+      </div>
+      <div class="specs-grid-3">
+        <article class="specs-card">
+          <span class="spec-badge is-shipped">Shipped today</span>
+          <h3>Classical Custody Baseline</h3>
+          <p>Released <code>decapod</code> enforces SHA-256 content digests, Ed25519 signing, AES-256-GCM verified backups, RFC 9449 DPoP proof-of-possession, and fail-closed validation receipts bound to exact Git commits.</p>
+        </article>
+        <article class="specs-card">
+          <span class="spec-badge is-horizon2">Horizon 2 · 6-12m</span>
+          <h3>Hybrid FIPS 203/204 + CBOM</h3>
+          <p><code>decapod.crypto-agility.v1</code> versioned envelopes across all kernel surfaces, dual SHA-1/SHA-256 Git commit anchors, <code>Ed25519+ML-DSA-65</code>, <code>X25519+ML-KEM-768</code>, <code>decapod crypto cbom</code>, and offline Merkle compliance packs (<a href="https://github.com/DecapodLabs/decapod/issues/2454" target="_blank" rel="noopener noreferrer">#2454 ↗</a>).</p>
+        </article>
+        <article class="specs-card">
+          <span class="spec-badge is-horizon2">Horizon 4 · 24-36m</span>
+          <h3>30-Year Archival PQ Sealing</h3>
+          <p>Stateless hash-based <code>SLH-DSA</code> (FIPS 205) archival root seals and cross-organization post-quantum attestation exchange for multi-decade software provenance (<a href="https://github.com/DecapodLabs/decapod/issues/2463" target="_blank" rel="noopener noreferrer">#2463 ↗</a>).</p>
+        </article>
+      </div>
+
+      <div class="specs-next-band" aria-label="Continue reading open specifications">
+        <a class="specs-next-link" href="/specs/causal-inquisition/">
+          <span>PREV · SPEC 02</span>
+          <strong>← Causal Inquisition &amp; Throughline</strong>
+          <small>Review the 22-entity causal graph, 5 zero-write inquisitions, intent intake, and repo-group federation.</small>
+        </a>
+        <a class="specs-next-link" href="/specs/extension-sdk/">
+          <span>SPEC 01</span>
+          <strong>Universal Extension SDK</strong>
+          <small>Inspect signed extension manifests, WASI/stdio carriers, default-deny egress, and secret leases.</small>
+        </a>
+        <a class="specs-next-link" href="/specs/">
+          <span>SPEC HUB</span>
+          <strong>Back to Open Specifications Hub →</strong>
+          <small>Browse the complete JSON Schema registry and implementation maturity ledger.</small>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Capabilities</a></li>
+          <li><a href="/specs/">Open Specifications →</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+          <li><a href="/decapod.html#proof">Proof &amp; Evaluation</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/decapod.html#research">Papers &amp; Studies</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
