@@ -1,5 +1,10 @@
 # Security
 
+## Public-Only Open Specifications & Zero-Leakage Boundary (`#235`)
+
+- **Strict Public Confidentiality & Zero-Script Posture (`specs/*`, `tests/open_specs_235_test.ts`):** All four `/specs/` HTML documents, `specs/specs.css`, and five JSON Schemas under `specs/schemas/` publish strictly open-source, vendor-neutral contracts for `DecapodLabs/decapod` and `DecapodLabs/dactyl` with zero executable JavaScript (JSON-LD metadata only), `<meta name="referrer" content="no-referrer">`, zero third-party analytics or external script origins, zero U+2014 em-dashes, and automated negative-control tests rejecting internal commercial terms, private backend identifiers, or private repository locators.
+- **Integrity & Untouched Portal Boundary:** `specs/specs.css` is pinned by exact SHA-256 hex digest in every `/specs/` page, `scripts/check-site.ts` and `.decapod/config.toml` proof contracts remain untouched, and all 64 compiled portal assets in `cloud-app-manifest.json` remain byte-identical.
+
 ## Immutable `20261214-darkmatter-ux-pass2` Bundle Provenance & Ephemeral Browser Commit Boundary
 
 - All 64 portal assets (including the 18 revision-addressed `ba255ec5edc39a167e94035bf3df4e3a8cafdce0` shared Morphogenesis files) and `cloud-app-manifest.json` are copied byte-for-byte verbatim from clean upstream revision `cb58dcab564bd5546c8296be474fe74fb0901708` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` across all portal HTML entrypoints.
@@ -231,8 +236,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -2,6 +2,15 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
 
+## Open Universal Extension SDK, Causal Inquisition & Post-Quantum Crypto-Agility Specifications (`#235`)
+
+Publish vendor-neutral, strictly public open specification documentation and machine-readable Draft 2020-12 JSON Schemas under `/specs/` so external engineers, security reviewers, and extension authors can build against Decapod's open contracts while preserving every existing marketing page, compiled portal bundle (`cloud-app-manifest.json`), and proof contract (`scripts/check-site.ts`):
+- **Open Specifications Hub (`specs/index.html`, `specs/specs.css`):** Present the five non-negotiable kernel invariants (`grants_readiness: false`, epistemic honesty, local-first/daemonless/zero-plaintext secrets, policy-controlled BYO delivery, and post-quantum algorithm agility), an explicit **Shipped Today vs. Open Horizon 1-4 Specifications** maturity matrix, and the Draft 2020-12 schema registry (`specs/schemas/*.schema.json`) styled in the site's Obsidian & Gallery Paper visual system with exact SHA-256 CSS cache-busting.
+- **Universal Extension SDK & Target Infrastructure (`specs/extension-sdk/index.html`, `specs/schemas/decapod.extension-manifest.v1.schema.json`):** Document `decapod.extension-manifest.v1`, `decapod.infra.provider.v1`, `wasm32-wasip2` WIT (`decapod:http-egress`) and scrubbed stdio JSON-RPC 2.0 (`decapod.plugin.rpc.v1`) carriers, default-deny egress, `INV-ZERO-PLAINTEXT-SECRETS` ephemeral leases (`decapod.secret.ref.v1`, `SecretStorePlugin`, `oci_tmpfs_0400`, `CanaryRedactor`), `decapod.infra.graph.v1` eight primitives, tri-mode execution governance (`read_only_observation`, `operator_governed_execute`, `autonomous_hook_delivery`), deterministic `ObservationCoverage` receipts, and `decapod ext verify` adversarial conformance vectors.
+- **Causal Inquisition, Commit-Throughline & Repo-Group Federation (`specs/causal-inquisition/index.html`, `specs/schemas/decapod.causal-graph.v1.schema.json`, `specs/schemas/decapod.intent.intake.v1.schema.json`):** Document the dual SHA-1/SHA-256 commit throughline `(repo_id, commit_sha, hash_alg, branch, tag)`, 22-entity 6-stratum `decapod.causal-graph.v1` with DDL `CHECK(grants_readiness = 0)`, the 5 native zero-write Inquisitions (`impact`, `coverage`, `root_cause`, `delivery_chain`, `handoff`) and `InquisitionReceipt`, zero-fabrication completeness/freshness/abstention semantics (`CauseUnknown`, `unanchored_sha`), ticket-agnostic intent intake (`decapod.intent.intake.v1`), and local-first repo-group federation (`decapod.federation.group.v1`, `CrossRepoReceiptRef` non-spoofing).
+- **Post-Quantum Crypto-Agility, CBOM & Merkle Compliance Packs (`specs/crypto-agility/index.html`, `specs/schemas/decapod.crypto-agility.v1.schema.json`, `specs/schemas/decapod.cbom.v1.schema.json`):** Document algorithm-agile `(sig_alg, hash_alg, kem_alg)` envelopes, NIST FIPS 203 (`ML-KEM`), FIPS 204 (`ML-DSA`), and FIPS 205 (`SLH-DSA`) hybrid custody, dual SHA-1/SHA-256 Git commit anchors, repo-local `decapod.cbom.v1` migration tracking, and offline-verifiable `decapod.compliance_pack.v1` bundles with 5-state control verdicts.
+- **Public Discovery & Zero-Leakage Hygiene (`sitemap.xml`, `llms.txt`, `index.html`, `decapod.html`, `products.html`, `trust/index.html`):** Index all four `/specs/` canonical pages and five schemas across `sitemap.xml`, `llms.txt`, and public footers/hubs while enforcing zero U+2014 em-dashes, zero proprietary hosted/commercial/internal disclosures, and honest separation between currently shipped `decapod` capabilities and Horizon 1-4 roadmap contracts.
+
 ## Darkmatter Pass 3 Cohesive Settings, Icon Chrome, Zero-Black-Flash UI & 500-Repo Constellation Bundle (`20261214-darkmatter-ux-pass3`)
 
 Publish the clean 64-file `20261214-darkmatter-ux-pass3` Cloud web bundle (`source_revision: eaa714d918e7ed49ef5fab2a29c449b17c0f9f9c`, `darkmatter-shared-source: 8b311c22dc2876d937d279cbd92cc1daef722d16`, `source_clean: true`, `64/64` SHA-256 verified) while preserving all marketing pages, SEO/OG/Twitter metadata, `sitemap.xml`, `robots.txt`, and public/private boundaries:
@@ -291,7 +300,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 205 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (165), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (8), `whole-system/` (2)
+- Tracked significant codebase files: 206 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (165), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (9), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -299,8 +308,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

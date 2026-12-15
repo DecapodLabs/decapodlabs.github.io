@@ -1,5 +1,12 @@
 # Architecture
 
+## Open Specifications Static Documentation & Schema Architecture (`#235`)
+
+Static specification pages and Draft 2020-12 JSON Schemas under `specs/` extend `decapodlabs.ai` purely as zero-script static documentation without altering any compiled portal asset in `cloud-app-manifest.json`, `docs/index.html`, or the reviewed `scripts/check-site.ts` contract:
+- **Four Canonical Static Specification Pages (`specs/index.html`, `specs/extension-sdk/index.html`, `specs/causal-inquisition/index.html`, `specs/crypto-agility/index.html`):** Share the site's Obsidian & Gallery Paper visual system (`/styles.css?v=20261214-metacog`) paired with a dedicated specification stylesheet (`specs/specs.css`) referenced exclusively by its exact SHA-256 digest (`/specs/specs.css?v=32dd863ab662e752ff85199127215c7991d12e14ea69b231ba1632ac16c62002`). Each document ships zero executable scripts (JSON-LD metadata only), `<meta name="referrer" content="no-referrer">`, sticky sub-section navigation rails (`.specs-rail`), seamless 1px hairline matrices (`.specs-grid-2`, `.specs-grid-3`), specification tables (`.specs-table`), and responsive mobile/reduced-motion rules.
+- **Machine-Readable Schema Registry (`specs/schemas/*.schema.json`):** Publishes five standalone Draft 2020-12 JSON Schema files (`decapod.extension-manifest.v1`, `decapod.causal-graph.v1`, `decapod.intent.intake.v1`, `decapod.crypto-agility.v1`, `decapod.cbom.v1`) encoding `additionalProperties: false` and normative kernel invariants (`grants_readiness: { const: false }`, explicit FIPS 203/204/205 enums, dual 40-hex SHA-1 / 64-hex SHA-256 Git commit patterns).
+- **Discovery & Verification Topology (`sitemap.xml`, `llms.txt`, `index.html`, `decapod.html`, `products.html`, `trust/index.html`, `tests/open_specs_235_test.ts`):** `sitemap.xml` registers all four canonical `/specs/` URLs (automatically checked by unchanged `scripts/check-site.ts`); `llms.txt` indexes all four pages and all five JSON Schema URLs; canonical site footers and `decapod.html` link cleanly to `/specs/`; and `tests/open_specs_235_test.ts` verifies SHA-256 stylesheet parity, local link/anchor resolution, JSON Schema integrity, zero em-dashes, and strict public-only confidentiality.
+
 ## Darkmatter Pass 6 Craft, View Guide (`i`) & Beacon, Module-to-Module Mesh & 500-Repo Cloud Scale Bundle (`20261215-darkmatter-ux-pass6`)
 
 `cloud-app-manifest.json` pins 64 compiled static portal assets exported verbatim from clean upstream revision `c8c95b5bf3e7587a4817e7326d63873335051282` (`asset_release: "20261215-darkmatter-ux-pass6"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "d6bf7433d51476fb77bf27fcb1c231de5927cd90"`:
@@ -310,8 +317,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

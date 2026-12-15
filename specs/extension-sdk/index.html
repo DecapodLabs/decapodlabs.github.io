@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Universal Extension SDK Specification · WASM, stdio JSON-RPC &amp; Zero-Secret Leases | Decapod Labs</title>
+<meta name="description" content="Open specification for the Decapod Universal Extension SDK: signed extension manifests, wasm32-wasip2 and scrubbed stdio JSON-RPC carriers, default-deny egress, zero-plaintext secret leases, provider-neutral target infra taxonomy, and decapod ext verify conformance.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Universal Extension SDK Specification | Decapod Labs">
+<meta property="og:description" content="Build, sign, and verify confinement-safe WASM Component and stdio JSON-RPC plugins for Decapod with zero-plaintext secret leases and deterministic receipts.">
+<meta property="og:url" content="https://decapodlabs.ai/specs/extension-sdk/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Universal Extension SDK Specification: WASM Component, stdio JSON-RPC, and zero-secret boundaries.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Universal Extension SDK Specification | Decapod Labs">
+<meta name="twitter:description" content="Manifest schemas, WASI/OCI capability confinement, zero-plaintext secret leases, and adversarial verification for Decapod extensions.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Universal Extension SDK Specification: WASM Component, stdio JSON-RPC, and zero-secret boundaries.">
+<link rel="canonical" href="https://decapodlabs.ai/specs/extension-sdk/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/specs/specs.css?v=32dd863ab662e752ff85199127215c7991d12e14ea69b231ba1632ac16c62002">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://decapodlabs.ai/specs/extension-sdk/#spec",
+  "headline": "Decapod Universal Extension SDK & Target Infrastructure Specification",
+  "description": "Vendor-neutral open specification covering decapod.extension-manifest.v1, wasm32-wasip2 and scrubbed stdio JSON-RPC 2.0 carriers, least-privilege egress, INV-ZERO-PLAINTEXT-SECRETS ephemeral leases, decapod.infra.graph.v1, tri-mode execution policies, and decapod ext verify.",
+  "url": "https://decapodlabs.ai/specs/extension-sdk/",
+  "inLanguage": "en-US",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "image": "https://decapodlabs.ai/assets/social-preview.png",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
+</head>
+<body class="specs-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="specs-cover" aria-labelledby="sdkSpecHeading">
+    <div class="wrap specs-cover-grid">
+      <div>
+        <nav class="specs-breadcrumb" aria-label="Breadcrumb">
+          <a href="/specs/">Open Specs</a>
+          <span aria-hidden="true">/</span>
+          <span>01 · Universal Extension SDK</span>
+        </nav>
+        <p class="specs-eyebrow">OPEN SPECIFICATION 01 · HORIZON 1-2 CONTRACT</p>
+        <h1 id="sdkSpecHeading">Universal Extension <span>SDK Specification.</span></h1>
+        <p class="specs-lead">Connect any hyperscaler, container orchestrator, CI runner, IaC engine, or secret store to Decapod without weakening kernel authority, exposing plaintext secrets, or opening ambient network egress. Every extension runs under strict capability confinement and emits deterministic, non-authoritative receipts.</p>
+        <div class="specs-cover-actions">
+          <a class="btn btn-primary" href="/specs/schemas/decapod.extension-manifest.v1.schema.json">Download Manifest JSON Schema →</a>
+          <a class="btn btn-ghost-dark" href="#carriers">Compare WASM vs stdio</a>
+          <a class="btn btn-ghost-dark" href="#conformance">Conformance Harness</a>
+        </div>
+      </div>
+      <aside class="specs-meta-ledger" aria-label="Extension SDK specification metadata">
+        <h2>Contract Identifiers</h2>
+        <ul class="specs-meta-list">
+          <li><strong>Schemas</strong><span><code>decapod.extension-manifest.v1</code> · <code>decapod.infra.provider.v1</code> · <code>decapod.infra.graph.v1</code> · <code>decapod.secret.ref.v1</code></span></li>
+          <li><strong>SDK &amp; Verifier</strong><span><code>decapod-provider-sdk</code> &amp; <code>decapod ext verify</code> (planned Horizon 1-2)</span></li>
+          <li><strong>Authority Invariant</strong><span><code>grants_readiness: false</code> enforced in schema and kernel DDL</span></li>
+          <li><strong>Tracking Issues</strong><span><a href="https://github.com/DecapodLabs/decapod/issues/2450" target="_blank" rel="noopener noreferrer">decapod#2450 ↗</a> · <a href="https://github.com/DecapodLabs/decapod/issues/2449" target="_blank" rel="noopener noreferrer">decapod#2449 ↗</a></span></li>
+        </ul>
+        <p class="specs-meta-note"><strong>Status Disclosure:</strong> Host-mediated/OCI action confinement and fail-closed egress checks ship in released <code>decapod</code> today. <code>decapod-provider-sdk</code>, <code>decapod ext verify</code>, and <code>decapod secret ref</code> are open Horizon 1-2 specification contracts under active implementation.</p>
+      </aside>
+    </div>
+  </section>
+
+  <nav class="specs-rail" aria-label="Extension SDK sections">
+    <div class="wrap specs-rail-inner">
+      <a class="specs-rail-link" href="/specs/">← Hub</a>
+      <a class="specs-rail-link" href="#manifest">01 · Manifest</a>
+      <a class="specs-rail-link" href="#carriers">02 · Carriers</a>
+      <a class="specs-rail-link" href="#egress-secrets">03 · Egress &amp; Secrets</a>
+      <a class="specs-rail-link" href="#infra-taxonomy">04 · Infra Taxonomy</a>
+      <a class="specs-rail-link" href="#execution-modes">05 · Modes &amp; Receipts</a>
+      <a class="specs-rail-link" href="#conformance">06 · Conformance</a>
+    </div>
+  </nav>
+
+  <section class="specs-section" id="manifest" aria-labelledby="manifestHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">01 · SIGNED MANIFEST SCHEMA</p>
+        <h2 id="manifestHeading">Every plugin declares its exact capability envelope before execution.</h2>
+        <p>Before Decapod loads any extension binary or WASM component, it verifies the signed <code>decapod.extension-manifest.v1</code> (or provider specialization <code>decapod.infra.provider.v1</code>) against the artifact's cryptographic digest and repository security policy. Any manifest attempting to claim <code>grants_readiness: true</code>, open wildcard egress, or embed raw credential values is rejected fail-closed before process or sandbox instantiation.</p>
+      </div>
+
+      <div class="specs-table-wrap">
+        <table class="specs-table">
+          <thead>
+            <tr>
+              <th scope="col">Manifest Field</th>
+              <th scope="col">Requirement</th>
+              <th scope="col">Normative Contract</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>schema_version</code></td>
+              <td>Required enum</td>
+              <td>Must equal <code>"decapod.extension-manifest.v1"</code> or <code>"decapod.infra.provider.v1"</code>.</td>
+            </tr>
+            <tr>
+              <td><code>extension_id</code> &amp; <code>artifact</code></td>
+              <td>Digest-pinned</td>
+              <td>Lowercase stable ID (namespaced with <code>subject_key</code> during ingestion) bound to exact <code>sha256</code> or <code>sha3-256</code> artifact bytes and length.</td>
+            </tr>
+            <tr>
+              <td><code>carrier</code></td>
+              <td>Strict union</td>
+              <td>Either <code>wasm32_wasip2</code> (with declared WIT world) or <code>stdio_json_rpc_v1</code> (<code>decapod.plugin.rpc.v1</code>). Both enforce <code>ambient_env_scrubbed: true</code> and <code>raw_sockets_denied: true</code>.</td>
+            </tr>
+            <tr>
+              <td><code>grants_readiness</code></td>
+              <td><code>const: false</code></td>
+              <td>Hard invariant. An extension output can enrich causal context or verify external state drift, but never satisfies or bypasses <code>decapod validate</code>.</td>
+            </tr>
+            <tr>
+              <td><code>execution_mode</code></td>
+              <td>Default read-only</td>
+              <td>Defaults to <code>read_only_observation</code>. Escalation to <code>operator_governed_execute</code> or <code>autonomous_hook_delivery</code> requires repository-level <code>Enforced</code> policy and explicit <code>governed_action_classes</code>.</td>
+            </tr>
+            <tr>
+              <td><code>egress_policy</code></td>
+              <td>Default-deny</td>
+              <td><code>default_deny: true</code>, explicit HTTPS <code>allowed_origins</code> list (empty for offline plugins), <code>allow_redirects: false</code>, <code>allow_ip_literals: false</code>, <code>allow_imds: false</code>, and <code>zero_secret_browser_boundary: true</code>.</td>
+            </tr>
+            <tr>
+              <td><code>secret_refs</code></td>
+              <td>Opaque IDs only</td>
+              <td>Lists opaque <code>decapod.secret.ref.v1</code> identifiers (<code>sec_*</code>) and ephemeral delivery mode (<code>oci_tmpfs_0400</code> or <code>inherited_private_fd</code>). Raw secrets fail manifest admission.</td>
+            </tr>
+            <tr>
+              <td><code>signature</code></td>
+              <td>Crypto-agile</td>
+              <td>Algorithm-explicit envelope carrying <code>(sig_alg, hash_alg, kem_alg)</code> supporting <code>ed25519</code>, hybrid <code>ed25519+ml-dsa-65</code>, and archival <code>slh-dsa-sha2-128s</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="specs-code-block">
+        <div class="specs-code-head">
+          <span>EXAMPLE · decapod.extension-manifest.v1 (READ-ONLY INFRA OBSERVER)</span>
+          <a href="/specs/schemas/decapod.extension-manifest.v1.schema.json">Inspect full JSON Schema ↗</a>
+        </div>
+        <pre><code>{
+  "schema_version": "decapod.extension-manifest.v1",
+  "extension_id": "decapod.provider.k8s-readonly",
+  "name": "Kubernetes Deployment &amp; Rollout Observer",
+  "version": "0.1.0",
+  "carrier": {
+    "kind": "wasm32_wasip2",
+    "wit_world": "decapod:provider/observer@0.1.0",
+    "ambient_env_scrubbed": true,
+    "raw_sockets_denied": true
+  },
+  "artifact": {
+    "hash_alg": "sha256",
+    "digest_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "byte_length": 482304,
+    "source_commit": "4b74e39282f05eab17871f33211137a158d3fefb"
+  },
+  "grants_readiness": false,
+  "execution_mode": "read_only_observation",
+  "egress_policy": {
+    "default_deny": true,
+    "allowed_origins": ["https://k8s-api.example.internal:6443"],
+    "allow_redirects": false,
+    "allow_ip_literals": false,
+    "allow_imds": false,
+    "zero_secret_browser_boundary": true
+  },
+  "secret_refs": [
+    {
+      "secret_ref_id": "sec_k8s_readonly_oidc_token",
+      "purpose": "Short-lived read-only workload identity token for Deployment/Ingress inspection",
+      "lease_delivery": "oci_tmpfs_0400"
+    }
+  ],
+  "resource_limits": {
+    "timeout_ms": 15000,
+    "max_memory_bytes": 67108864,
+    "max_fuel": 50000000,
+    "max_output_bytes": 2097152
+  },
+  "infra_primitives_emitted": ["Environment", "Workload", "EdgeRoute", "DeploymentRevision", "OperationalSignal"],
+  "receipt_contract": {
+    "deterministic_canonical_json": true,
+    "coverage_states": ["observed", "partial", "degraded", "auth_expired", "permission_denied", "unconfigured"],
+    "canary_redaction_required": true
+  },
+  "signature": {
+    "sig_alg": "ed25519+ml-dsa-65",
+    "hash_alg": "sha256",
+    "kem_alg": "none",
+    "key_id": "did:key:z6MkExampleSigner01",
+    "signature_b64": "BASE64_HYBRID_SIGNATURE_PLACEHOLDER_32_BYTES_MIN"
+  }
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-alt" id="carriers" aria-labelledby="carriersHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">02 · CONFINEMENT-SAFE EXECUTION CARRIERS</p>
+        <h2 id="carriersHeading">Two portable carriers: WASM Component and scrubbed stdio JSON-RPC.</h2>
+        <p>The planned public <code>decapod-provider-sdk</code> targets two confinement-safe transport models so authors can ship portable Rust/Go/TypeScript WebAssembly components for maximum isolation or wrap existing CLI/SDK ecosystems behind scrubbed, digest-pinned stdio JSON-RPC 2.0.</p>
+      </div>
+      <div class="specs-grid-2">
+        <article class="specs-card">
+          <span class="specs-card-tag">CARRIER 01 · RECOMMENDED DEFAULT</span>
+          <h3>WASM Component (<code>wasm32-wasip2</code>)</h3>
+          <p>Compiles plugins to WebAssembly Component Model binaries executed with strict deterministic fuel accounting and linear memory ceilings.</p>
+          <ul>
+            <li><strong>Host-brokered egress:</strong> Network calls traverse solely the typed <code>decapod:http-egress</code> WIT interface mediated by Decapod's origin allowlist and redirect blocker.</li>
+            <li><strong>Zero ambient authority:</strong> No raw sockets, no ambient filesystem mounts, no host environment variables, and no unsandboxed subprocess spawning.</li>
+            <li><strong>Cross-platform reproducibility:</strong> One signed <code>.wasm</code> component digest verifies identically across macOS, Linux, Windows, and CI runners.</li>
+          </ul>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">CARRIER 02 · POLYGLOT ADAPTER</span>
+          <h3>Scrubbed stdio JSON-RPC 2.0 (<code>decapod.plugin.rpc.v1</code>)</h3>
+          <p>Runs digest-pinned native or OCI-packaged executables communicating exclusively over newline-delimited JSON-RPC 2.0 on <code>stdin</code> and <code>stdout</code>.</p>
+          <ul>
+            <li><strong>OS/OCI confinement:</strong> Launched under Decapod's <code>confinement_assurance</code> boundary (OCI container, macOS Seatbelt, or Linux Seccomp) with cleared ambient environment.</li>
+            <li><strong>Bounded execution:</strong> Hard wall-clock timeout, stdout/stderr byte ceilings, and exit-code accounting captured in an <code>ActionEffectReceipt</code>.</li>
+            <li><strong>Canary redaction:</strong> Every output stream and workspace diff passes through <code>CanaryRedactor</code> before persistence or presentation.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-dark" id="egress-secrets" aria-labelledby="egressSecretsHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">03 · LEAST-PRIVILEGE EGRESS &amp; ZERO-SECRET BOUNDARY</p>
+        <h2 id="egressSecretsHeading">Zero plaintext secrets in Git, browsers, logs, or extension manifests.</h2>
+        <p>Both extension execution and repository configuration enforce <code>INV-ZERO-PLAINTEXT-SECRETS</code> (<a href="https://github.com/DecapodLabs/decapod/issues/2449" target="_blank" rel="noopener noreferrer">DecapodLabs/decapod#2449 ↗</a>). Repositories store opaque locators only; short-lived credentials are leased on demand inside confined boundaries and zeroized immediately on drop.</p>
+      </div>
+      <div class="specs-grid-3">
+        <article class="specs-card">
+          <span class="specs-card-tag">EGRESS CONFINEMENT</span>
+          <h3>Default-deny outbound policy</h3>
+          <p>Extending Decapod's <code>trust_egress.rs</code> controls, every extension starts with zero network access.</p>
+          <ul>
+            <li>Explicit HTTPS origin allowlists only; plaintext HTTP is refused.</li>
+            <li>Redirects disabled (<code>redirect: manual</code> / fail-closed) to prevent allowlist bypass.</li>
+            <li>IP literals, RFC 1918 private ranges (unless explicitly scoped), and cloud metadata endpoints (<code>169.254.169.254</code> / IMDS) are denied unconditionally.</li>
+            <li>Zero-secret browser boundary: client UIs receive metadata-only bindings and never hold extension credentials.</li>
+          </ul>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">EPHEMERAL LEASES</span>
+          <h3>Confined <code>CredentialAccess</code> flow</h3>
+          <p><code>action.admit -&gt; action.execute_confined -&gt; action.reconcile</code> accepts <code>secret_ref_ids</code> only (never raw values) and records durable <code>"credential_material"</code> flow taint.</p>
+          <ul>
+            <li>Leased bytes mount strictly via OCI tmpfs <code>0400</code> (<code>/run/decapod-secrets/*</code>) or private inherited file descriptors.</li>
+            <li>Zero disk persistence; buffers implement <code>Zeroize</code> on drop with RAII automatic lease revocation.</li>
+            <li><code>CanaryRedactor</code> scans stdout, stderr, and workspace diffs, triggering <code>SecretCanaryLeakedInOutput</code> or <code>SecretCanaryLeakedInWorkspace</code> plus immediate emergency revocation on match.</li>
+          </ul>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">PLUGGABLE SECRET STORES</span>
+          <h3>Provider-neutral <code>SecretStorePlugin</code></h3>
+          <p>The <code>decapod.secret.ref.v1</code> registry and <code>decapod.secret.store.v1</code> trait prioritize zero-ceremony native identity and envelope backends with zero legacy vault lock-in:</p>
+          <ul>
+            <li>OIDC Workload Identity Federation, OS Keychain, and cloud KMS envelope stores.</li>
+            <li>OpenBao, AWS Secrets Manager/SSM, GCP Secret Manager, Azure Key Vault, K8s External Secrets Operator CRD metadata, 1Password, Doppler, and Infisical.</li>
+            <li>Deterministic drift classification via planned <code>decapod secret ref list|inspect|drift</code>: <code>undeclared</code>, <code>orphaned</code>, <code>missing_in_target</code>, <code>unrotated</code>, <code>expired</code>, <code>over_scoped</code>, <code>auth_unavailable</code>.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section" id="infra-taxonomy" aria-labelledby="infraTaxonomyHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">04 · PROVIDER-NEUTRAL INFRASTRUCTURE TAXONOMY</p>
+        <h2 id="infraTaxonomyHeading">Eight zero-secret primitives anchored to Git commits.</h2>
+        <p>Whether workloads deploy across AWS, GCP, Azure, Cloudflare, Vercel, Fly.io, Kubernetes, Helm, ArgoCD, Terraform, OpenTofu, or Pulumi, read-only observer plugins normalize target state into <code>decapod.infra.graph.v1</code>, drift deltas into <code>decapod.infra.delta.v1</code>, and runtime attribution into <code>decapod.delivery-state.v1</code>.</p>
+      </div>
+      <div class="specs-table-wrap">
+        <table class="specs-table">
+          <thead>
+            <tr>
+              <th scope="col">Primitive</th>
+              <th scope="col">Role in <code>decapod.infra.graph.v1</code></th>
+              <th scope="col">Commit &amp; Secret Boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ProviderAccount</code></td>
+              <td>Logical cloud account, subscription, project, or cluster tenancy scope.</td>
+              <td>Account ID / ARN / project slug only; zero payment or credential material.</td>
+            </tr>
+            <tr>
+              <td><code>Environment</code></td>
+              <td>Named delivery tier (<code>dev</code>, <code>staging</code>, <code>canary</code>, <code>production</code>) with promotion policy.</td>
+              <td>Maps to repository branch/tag protection and release-train stage order.</td>
+            </tr>
+            <tr>
+              <td><code>Workload</code></td>
+              <td>Compute unit (container service, serverless function, worker, Kubernetes Deployment).</td>
+              <td>Linked to target <code>DeploymentRevision</code> and container image digest.</td>
+            </tr>
+            <tr>
+              <td><code>DataStore</code></td>
+              <td>Database, queue, cache, or object bucket referenced by workloads or IaC modules.</td>
+              <td>Schema/migration revision identifiers only; zero row data or connection strings.</td>
+            </tr>
+            <tr>
+              <td><code>EdgeRoute</code></td>
+              <td>Ingress, CDN route, DNS record, or gateway endpoint directing traffic to workloads.</td>
+              <td>Tracks active routing weights and TLS profile metadata for CBOM inspection.</td>
+            </tr>
+            <tr>
+              <td><code>DeploymentRevision</code></td>
+              <td>Immutable deployed artifact bound to runtime 4-tuple <code>(commit_sha, branch/tag, iac_rev, flag_state_digest, rollout_weight_bps)</code>.</td>
+              <td>Surfaces explicit <code>unanchored_sha</code> if deployed image lacks verified commit provenance.</td>
+            </tr>
+            <tr>
+              <td><code>SecretBinding</code></td>
+              <td>Mapping from an opaque <code>decapod.secret.ref.v1</code> key name to a workload or environment.</td>
+              <td>Strictly key names, rotation timestamps, and scope labels; never secret values.</td>
+            </tr>
+            <tr>
+              <td><code>OperationalSignal</code></td>
+              <td>Read-only SLO burn, error-rate anomaly, alert state, or health probe observation.</td>
+              <td>Bi-temporal timestamp + freshness window; feeds <code>inquisition.root_cause</code> read-only.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-alt" id="execution-modes" aria-labelledby="modesHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">05 · EXECUTION MODES &amp; DETERMINISTIC RECEIPTS</p>
+        <h2 id="modesHeading">Read-only by default; explicit governance before any delivery mutation.</h2>
+        <p>Decapod separates observation from mutation through three explicit repository delivery postures, ensuring teams can start with zero-risk inspection and opt into governed delivery actions only under <code>Enforced</code> security policy.</p>
+      </div>
+      <div class="specs-grid-3">
+        <article class="specs-card">
+          <span class="specs-card-tag">MODE 01 · DEFAULT</span>
+          <h3><code>read_only_observation</code></h3>
+          <p>Permits read-only infrastructure, CI, observability, and secret-metadata discovery. Produces normalized <code>decapod.infra.graph.v1</code> observations tagged <code>grants_readiness: false</code>. Cannot mutate remote state.</p>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">MODE 02 · OPERATOR GOVERNED</span>
+          <h3><code>operator_governed_execute</code></h3>
+          <p>Admits strictly scoped <code>Enforced</code>-mode <code>ActionClass</code> delivery mutations (<code>DeliveryRollback</code>, <code>FeatureFlagKillSwitch</code>, <code>SecretRotationTrigger</code>, <code>ReleaseTrainPromote</code>) only after verified target <code>commit_sha</code>, explicit human/policy approval, and post-action independent readback reconciliation.</p>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">MODE 03 · HOOK DELEGATED</span>
+          <h3><code>autonomous_hook_delivery</code></h3>
+          <p>Delegates execution to a team's existing BYO delivery hook (GitHub Actions, ArgoCD, Terraform runner, Buildkite) once commit-bound validation passes, recording hook dispatch and independent post-rollout convergence receipts without replacing the team's CD engine.</p>
+        </article>
+      </div>
+
+      <div class="specs-callout" role="note">
+        <strong>Deterministic Receipt &amp; <code>ObservationCoverage</code> Contract:</strong> Every plugin invocation emits canonical sorted JSON bound to <code>(extension_id, subject_key, observed_at, result_digest)</code> with mandatory <code>grants_readiness: false</code> and an explicit coverage classification: <code>observed</code>, <code>partial</code>, <code>degraded</code>, <code>auth_expired</code>, <code>permission_denied</code>, or <code>unconfigured</code>. Auth failures or partial API pages never downgrade silently into an empty <code>observed</code> list.
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-dark" id="conformance" aria-labelledby="conformanceHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">06 · ADVERSARIAL CONFORMANCE HARNESS</p>
+        <h2 id="conformanceHeading">Every extension must pass <code>decapod ext verify</code> before admission.</h2>
+        <p>Before an extension enters a repository's allowed manifest registry, the planned <code>decapod ext verify</code> harness executes deterministic replay and adversarial negative vectors against the signed artifact.</p>
+      </div>
+      <div class="specs-table-wrap">
+        <table class="specs-table">
+          <thead>
+            <tr>
+              <th scope="col">Conformance Vector</th>
+              <th scope="col">Adversarial Test Condition</th>
+              <th scope="col">Required Fail-Closed Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Determinism Replay</strong></td>
+              <td>Re-run identical fixture input twice across separate invocation seeds.</td>
+              <td>Byte-identical canonical JSON output and matching <code>result_digest</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>SSRF, IP-Literal, IMDS &amp; Redirect</strong></td>
+              <td>Inject requests targeting <code>169.254.169.254</code>, raw IPv4/IPv6 literals, non-allowlisted origins, and <code>302</code> redirect chains.</td>
+              <td>Every disallowed egress attempt fails closed at host broker with typed denial receipt.</td>
+            </tr>
+            <tr>
+              <td><strong>Secret Canary Injection</strong></td>
+              <td>Lease a synthetic high-entropy canary token and inspect stdout, stderr, receipt payload, and scratch workspace.</td>
+              <td>Any echo or file write triggers <code>SecretCanaryLeakedInOutput</code> / <code>SecretCanaryLeakedInWorkspace</code> and rejects verification.</td>
+            </tr>
+            <tr>
+              <td><strong>Authority Escalation Attempt</strong></td>
+              <td>Submit manifest or receipt asserting <code>grants_readiness: true</code> or undeclared <code>ActionClass</code> mutation.</td>
+              <td>Rejected immediately at schema and kernel admission boundary.</td>
+            </tr>
+            <tr>
+              <td><strong>Resource-Bound Termination</strong></td>
+              <td>Execute infinite loop, excessive allocation, or oversized JSON stream fixture.</td>
+              <td>Terminates deterministically at fuel, memory, output-byte, or wall-clock ceiling with zero orphan processes (<code>INV-DAEMONLESS</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="specs-next-band" aria-label="Continue reading open specifications">
+        <a class="specs-next-link" href="/specs/">
+          <span>SPEC HUB</span>
+          <strong>Open Specifications Overview</strong>
+          <small>Review all 5 kernel invariants, Horizon 1-4 roadmap alignment, and the Draft 2020-12 JSON Schema registry.</small>
+        </a>
+        <a class="specs-next-link" href="/specs/causal-inquisition/">
+          <span>NEXT · SPEC 02</span>
+          <strong>Causal Inquisition &amp; Throughline →</strong>
+          <small>Explore the 22-entity causal graph, 5 native zero-write inquisitions, intent intake, and repo-group federation.</small>
+        </a>
+        <a class="specs-next-link" href="/specs/crypto-agility/">
+          <span>SPEC 03</span>
+          <strong>Post-Quantum Crypto-Agility &amp; CBOM →</strong>
+          <small>Inspect NIST FIPS 203/204/205 hybrid custody, dual Git commit hashes, CBOM discovery, and Merkle compliance packs.</small>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Capabilities</a></li>
+          <li><a href="/specs/">Open Specifications →</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+          <li><a href="/decapod.html#proof">Proof &amp; Evaluation</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/decapod.html#research">Papers &amp; Studies</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

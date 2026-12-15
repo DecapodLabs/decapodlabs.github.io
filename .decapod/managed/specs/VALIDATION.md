@@ -1,5 +1,11 @@
 # Validation
 
+## Open Specifications & Schema Verification (`#235`)
+
+- **Static Source & Sitemap Contract (`scripts/check-site.ts`):** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` unchanged (preserving `.decapod/config.toml` reviewed command/source digests), verifying all 12 core checked documents, local asset links (including `/specs/`), fragment links, JSON-LD blocks, and all 15 `sitemap.xml` canonical URLs (including the 4 new `/specs/` pages).
+- **Dedicated Specification, Schema, Privacy & Confidentiality Suite (`tests/open_specs_235_test.ts` + site regression tests):** Run `deno test --no-remote --no-npm --allow-read=. tests/open_specs_235_test.ts tests/trust_privacy_contract_test.ts tests/seo_discovery_201_test.ts tests/provenance_projection_72_test.ts tests/website_delivered_privacy_test.ts` plus `tests/publication_provenance_test.ts` confidentiality/em-dash/manifest gates, verifying exact SHA-256 parity between `specs/specs.css` and all four `?v=<sha256>` links, zero duplicate IDs, zero inline/external executable scripts, valid Draft 2020-12 JSON Schemas enforcing normative invariants, zero U+2014 em-dashes across every added/modified asset, strict public-only confidentiality with negative controls, and untouched 64/64 `cloud-app-manifest.json` provenance.
+- **Governed Qualification:** Refresh projections via `decapod rpc --op specs.refresh --params '{}'`, record canonical `decapod govern plan review-spec` dispositions, record trajectory and checkpoint, commit the exact candidate, and pass plain `decapod validate` against `origin/main` before PR creation.
+
 ## Darkmatter on YouTube
 
 Check the title, embed ID, metadata, responsive frame and absence of any subtext with media/twelve/player_test.py. Exercise playback in the actual YouTube iframe with keyboard and touch and verify both local films.
@@ -245,8 +251,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5afc1877451a32603b3faa53a327cbf28d07362e87480b5027b00f6696e01072`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

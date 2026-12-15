@@ -21,6 +21,16 @@ This index covers public product information, research, and documentation. Authe
 - [CLI reference](https://decapodlabs.ai/decapod/reference/cli.html): Public command reference; consult the installed binary for version-matched contracts.
 - [Errors and recovery](https://decapodlabs.ai/decapod/reference/errors.html): Interpret failures and supported recovery paths.
 
+## Open specifications
+
+Public, vendor-neutral open specifications for `DecapodLabs/decapod` and `DecapodLabs/dactyl` (clearly distinguishing shipped runtime primitives from active Horizon 1-4 roadmap contracts):
+
+- [Open Specifications Hub](https://decapodlabs.ai/specs/): Overview of the five non-negotiable kernel invariants (`grants_readiness: false`, epistemic honesty, local-first/zero-plaintext secrets, policy-controlled delivery, post-quantum agility), shipped-vs-planned Horizon 1-4 matrix, and Draft 2020-12 JSON Schema registry.
+- [Universal Extension SDK Specification](https://decapodlabs.ai/specs/extension-sdk/): Signed plugin manifests (`decapod.extension-manifest.v1`, `decapod.infra.provider.v1`), `wasm32-wasip2` WIT and scrubbed stdio JSON-RPC 2.0 (`decapod.plugin.rpc.v1`) carriers, default-deny egress, `INV-ZERO-PLAINTEXT-SECRETS` ephemeral leases (`decapod.secret.ref.v1`, `SecretStorePlugin`), provider-neutral target infra taxonomy (`decapod.infra.graph.v1`), tri-mode delivery governance, deterministic `ObservationCoverage` receipts, and `decapod ext verify` conformance vectors.
+- [Causal Inquisition & Commit-Throughline Specification](https://decapodlabs.ai/specs/causal-inquisition/): Dual SHA-1/SHA-256 commit throughline `(repo_id, commit_sha, hash_alg, branch, tag)`, 22-entity 6-stratum `decapod.causal-graph.v1`, the 5 native zero-write Inquisitions (`impact`, `coverage`, `root_cause`, `delivery_chain`, `handoff`), zero-fabrication completeness/freshness/abstention semantics, ticket-agnostic intent intake (`decapod.intent.intake.v1`), and zero-egress repo-group federation (`decapod.federation.group.v1`) with `CrossRepoReceiptRef` non-spoofing.
+- [Post-Quantum Crypto-Agility & CBOM Specification](https://decapodlabs.ai/specs/crypto-agility/): Algorithm-agile envelopes (`decapod.crypto-agility.v1`) with explicit `(sig_alg, hash_alg, kem_alg)` descriptors, hybrid classical + NIST FIPS 203 (`ML-KEM`), FIPS 204 (`ML-DSA`), and FIPS 205 (`SLH-DSA`) custody, dual SHA-1/SHA-256 Git anchors, repo-local Cryptographic Bill of Materials (`decapod.cbom.v1`), and offline-verifiable Merkle compliance packs (`decapod.compliance_pack.v1`).
+- [Extension Manifest JSON Schema](https://decapodlabs.ai/specs/schemas/decapod.extension-manifest.v1.schema.json) · [Causal Graph JSON Schema](https://decapodlabs.ai/specs/schemas/decapod.causal-graph.v1.schema.json) · [Intent Intake JSON Schema](https://decapodlabs.ai/specs/schemas/decapod.intent.intake.v1.schema.json) · [Crypto-Agility JSON Schema](https://decapodlabs.ai/specs/schemas/decapod.crypto-agility.v1.schema.json) · [CBOM JSON Schema](https://decapodlabs.ai/specs/schemas/decapod.cbom.v1.schema.json): Machine-readable Draft 2020-12 JSON Schemas.
+
 ## Research and applications
 
 - [Features & capabilities](https://decapodlabs.ai/#features) explains how intent, the Constitution, living specs, context, durable memory, and work ownership fit together.

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decapodlabs.ai/specs/schemas/decapod.cbom.v1.schema.json",
+  "title": "Decapod Cryptographic Bill of Materials (decapod.cbom.v1)",
+  "description": "Open repository-local Cryptographic Bill of Materials schema for discovering cryptographic primitives, TLS configurations, key lengths, and NIST post-quantum migration posture. Specification status: Horizon 2 open contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "anchor",
+    "grants_readiness",
+    "coverage",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "decapod.cbom.v1"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo_id", "commit_sha", "hash_alg"],
+      "properties": {
+        "repo_id": { "type": "string" },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "hash_alg": {
+          "type": "string",
+          "enum": ["sha1", "sha256"]
+        },
+        "branch": { "type": ["string", "null"] },
+        "tag": { "type": ["string", "null"] }
+      }
+    },
+    "grants_readiness": {
+      "const": false
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "scanned_surfaces", "unscanned_paths"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["observed", "partial", "degraded"]
+        },
+        "scanned_surfaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["source", "dependencies", "iac", "tls_config", "envelope_policy"]
+          },
+          "uniqueItems": true
+        },
+        "unscanned_paths": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "primitive_kind",
+          "algorithm",
+          "surface",
+          "location",
+          "migration_state"
+        ],
+        "properties": {
+          "asset_id": { "type": "string" },
+          "primitive_kind": {
+            "type": "string",
+            "enum": ["signature", "kem", "hash", "symmetric_cipher", "tls_profile", "kdf", "git_object_hash"]
+          },
+          "algorithm": { "type": "string" },
+          "key_bits": {
+            "type": ["integer", "null"],
+            "minimum": 64
+          },
+          "nist_fips_ref": {
+            "type": ["string", "null"],
+            "enum": [null, "FIPS 180-4", "FIPS 202", "FIPS 203", "FIPS 204", "FIPS 205"]
+          },
+          "surface": {
+            "type": "string",
+            "enum": ["source", "dependencies", "iac", "tls_config", "envelope_policy"]
+          },
+          "location": { "type": "string" },
+          "migration_state": {
+            "type": "string",
+            "enum": [
+              "quantum_vulnerable",
+              "hybrid_transition",
+              "pq_ready",
+              "unknown_manual_review"
+            ]
+          },
+          "hndl_exposure": {
+            "type": "string",
+            "enum": ["high_long_lived_confidentiality", "medium_session_only", "integrity_only", "unknown"]
+          }
+        }
+      }
+    }
+  }
+}

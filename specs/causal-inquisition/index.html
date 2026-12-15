@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Causal Inquisition &amp; Commit-Throughline Specification · Graph, Intent Intake &amp; Federation | Decapod Labs</title>
+<meta name="description" content="Open specification for Decapod's commit/branch/tag-anchored Causal SDLC Evidence Graph (decapod.causal-graph.v1), the 5 native zero-write Inquisitions, zero-fabrication abstention semantics, ticket-agnostic decapod.intent.intake.v1, and repo-group federation.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Causal Inquisition &amp; Commit-Throughline Specification | Decapod Labs">
+<meta property="og:description" content="Deterministic, zero-write SDLC causal queries anchored to SHA-1 and SHA-256 Git commits, with explicit blind-spot honesty, ticket-agnostic intent intake, and non-spoofable repo-group federation.">
+<meta property="og:url" content="https://decapodlabs.ai/specs/causal-inquisition/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Causal Inquisition and Commit-Throughline Specification.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Causal Inquisition &amp; Commit-Throughline Specification | Decapod Labs">
+<meta name="twitter:description" content="Commit-anchored 22-entity causal graph, 5 native inquisitions, zero-fabrication completeness semantics, and repo-group federation.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Causal Inquisition and Commit-Throughline Specification.">
+<link rel="canonical" href="https://decapodlabs.ai/specs/causal-inquisition/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/specs/specs.css?v=32dd863ab662e752ff85199127215c7991d12e14ea69b231ba1632ac16c62002">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://decapodlabs.ai/specs/causal-inquisition/#spec",
+  "headline": "Decapod Causal Inquisition, Commit-Throughline & Repo-Group Federation Specification",
+  "description": "Open specification for the dual SHA-1/SHA-256 commit throughline, decapod.causal-graph.v1 22-entity 6-stratum taxonomy, the 5 native zero-write Inquisitions (impact, coverage, root_cause, delivery_chain, handoff), zero-fabrication abstention semantics, decapod.intent.intake.v1, and decapod.federation.group.v1.",
+  "url": "https://decapodlabs.ai/specs/causal-inquisition/",
+  "inLanguage": "en-US",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "image": "https://decapodlabs.ai/assets/social-preview.png",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
+</head>
+<body class="specs-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="specs-cover" aria-labelledby="inquisitionSpecHeading">
+    <div class="wrap specs-cover-grid">
+      <div>
+        <nav class="specs-breadcrumb" aria-label="Breadcrumb">
+          <a href="/specs/">Open Specs</a>
+          <span aria-hidden="true">/</span>
+          <span>02 · Causal Inquisition &amp; Throughline</span>
+        </nav>
+        <p class="specs-eyebrow">OPEN SPECIFICATION 02 · HORIZON 1-2 CONTRACT</p>
+        <h1 id="inquisitionSpecHeading">Causal Inquisition &amp; <span>Commit Throughline.</span></h1>
+        <p class="specs-lead">Anchor every engineering intent, decision, living spec, build artifact, deployment rollout, and runtime signal to one verifiable Git throughline. Interrogate the graph through five physically zero-write native inquisitions that surface blind spots honestly instead of fabricating green summaries.</p>
+        <div class="specs-cover-actions">
+          <a class="btn btn-primary" href="/specs/schemas/decapod.causal-graph.v1.schema.json">Causal Graph JSON Schema →</a>
+          <a class="btn btn-ghost-dark" href="/specs/schemas/decapod.intent.intake.v1.schema.json">Intent Intake Schema</a>
+          <a class="btn btn-ghost-dark" href="#five-inquisitions">5 Native Inquisitions</a>
+        </div>
+      </div>
+      <aside class="specs-meta-ledger" aria-label="Causal Inquisition specification metadata">
+        <h2>Contract Identifiers</h2>
+        <ul class="specs-meta-list">
+          <li><strong>Schemas</strong><span><code>decapod.causal-graph.v1</code> · <code>decapod.intent.intake.v1</code> · <code>decapod.federation.group.v1</code></span></li>
+          <li><strong>Canonical Anchor</strong><span><code>(repo_id, commit_sha, hash_alg, branch, tag)</code> (40-hex SHA-1 &amp; 64-hex SHA-256)</span></li>
+          <li><strong>Read-Only Guarantee</strong><span>Physically zero-write WAL snapshots; <code>grants_current_readiness: false</code></span></li>
+          <li><strong>Tracking Issues</strong><span><a href="https://github.com/DecapodLabs/decapod/issues/2446" target="_blank" rel="noopener noreferrer">#2446 ↗</a> · <a href="https://github.com/DecapodLabs/decapod/issues/2447" target="_blank" rel="noopener noreferrer">#2447 ↗</a> · <a href="https://github.com/DecapodLabs/decapod/issues/2448" target="_blank" rel="noopener noreferrer">#2448 ↗</a> · <a href="https://github.com/DecapodLabs/decapod/issues/2464" target="_blank" rel="noopener noreferrer">#2464 ↗</a></span></li>
+        </ul>
+        <p class="specs-meta-note"><strong>Status Disclosure:</strong> Read-only <code>decapod observe timeline|context-provenance|validation-plan</code> and 10-entity evidence queries ship in released <code>decapod</code> today. The 22-entity causal graph, <code>decapod observe ingest</code>, the 5 native inquisitions, <code>decapod.intent.intake.v1</code>, and <code>decapod group</code> are open Horizon 1-2 specifications under active development.</p>
+      </aside>
+    </div>
+  </section>
+
+  <nav class="specs-rail" aria-label="Causal Inquisition sections">
+    <div class="wrap specs-rail-inner">
+      <a class="specs-rail-link" href="/specs/">← Hub</a>
+      <a class="specs-rail-link" href="#throughline">01 · Commit Throughline</a>
+      <a class="specs-rail-link" href="#causal-graph">02 · Causal Graph</a>
+      <a class="specs-rail-link" href="#five-inquisitions">03 · 5 Inquisitions</a>
+      <a class="specs-rail-link" href="#abstention">04 · Zero Fabrication</a>
+      <a class="specs-rail-link" href="#intent-intake">05 · Intent Intake</a>
+      <a class="specs-rail-link" href="#federation">06 · Repo Groups</a>
+    </div>
+  </nav>
+
+  <section class="specs-section" id="throughline" aria-labelledby="throughlineHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">01 · CANONICAL REVISION IDENTITY</p>
+        <h2 id="throughlineHeading">The 5-tuple Git throughline across SHA-1 and SHA-256 repositories.</h2>
+        <p>Every governed artifact and external observation binds to the canonical throughline <code>(repo_id, commit_sha, hash_alg, branch, tag)</code>. Decapod treats Git object hash format as an explicit typed field rather than hardcoding 40-character SHA-1 assumptions, ensuring forward compatibility with SHA-256 Git repositories.</p>
+      </div>
+      <div class="specs-grid-3">
+        <article class="specs-card">
+          <span class="specs-card-tag">DUAL HASH IDENTITY</span>
+          <h3><code>sha1</code> (40-hex) &amp; <code>sha256</code> (64-hex)</h3>
+          <p><code>commit_sha</code> is validated strictly against <code>hash_alg</code>: 40 lowercase hex characters for <code>sha1</code> and 64 lowercase hex characters for <code>sha256</code>. Short prefixes are rejected at canonical storage boundaries to eliminate ambiguity across multi-repo histories.</p>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">REF CONTEXT</span>
+          <h3>Immutable commit + mutable refs</h3>
+          <p><code>branch</code> and <code>tag</code> preserve release-train and environment context beside the immutable <code>commit_sha</code>. A branch tip advancing never transfers prior proof onto a newer commit: readiness stays bound strictly to exact candidate and accepted-base hashes.</p>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">ANCHOR HONESTY</span>
+          <h3>Explicit <code>unanchored_sha</code></h3>
+          <p>When an external runtime alert, deployment record, or CI webhook lacks verifiable Git commit provenance, ingestion sets <code>anchor_status</code> to <code>unanchored_sha</code> or <code>sha_unavailable</code>. Decapod never guesses a commit SHA by timestamp proximity.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-alt" id="causal-graph" aria-labelledby="causalGraphHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">02 · UNIFIED CAUSAL SDLC EVIDENCE GRAPH</p>
+        <h2 id="causalGraphHeading">22 entity kinds across 6 closed-loop strata in <code>decapod.causal-graph.v1</code>.</h2>
+        <p>Rather than introducing a separate graph database or competing source of truth, <code>decapod.causal-graph.v1</code> projects governed local SQLite records, Git-owned governance documents, and sanitized read-only external observations into one rebuildable, bi-temporal causal graph with SQLite DDL <code>CHECK(grants_readiness = 0)</code> on the <code>external_observations</code> table.</p>
+      </div>
+      <div class="specs-table-wrap">
+        <table class="specs-table">
+          <thead>
+            <tr>
+              <th scope="col">Stratum</th>
+              <th scope="col">Entity Kinds</th>
+              <th scope="col">Authority &amp; Linkage Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>01 · Intent &amp; Governance</strong></td>
+              <td><code>Intent</code>, <code>Requirement</code>, <code>Decision</code> (with <code>rejected_alternatives</code> and assumptions), <code>SpecDocument</code>, <code>Invariant</code></td>
+              <td>Preserves human objectives, settled architectural tradeoffs, living specifications, and binding constraints.</td>
+            </tr>
+            <tr>
+              <td><strong>02 · Work &amp; Custody</strong></td>
+              <td><code>Task</code>, <code>WorkUnit</code>, <code>Obligation</code>, <code>Handoff</code></td>
+              <td>Tracks active agent leases, worktree isolation, deliverable obligations, and structured session handoffs.</td>
+            </tr>
+            <tr>
+              <td><strong>03 · Code &amp; Structure</strong></td>
+              <td><code>Commit</code> (SHA-1/SHA-256 + branch/tag), <code>SourceFile</code>, <code>Component</code> / <code>Symbol</code></td>
+              <td>Anchors structural topology and changed source bytes directly to immutable Git revisions.</td>
+            </tr>
+            <tr>
+              <td><strong>04 · Epistemic &amp; Proof</strong></td>
+              <td><code>HealthClaim</code>, <code>ProofEvent</code> / <code>EvalRun</code>, <code>Counterexample</code>, <code>KnowledgeEntry</code> / <code>FederationNode</code></td>
+              <td>Separates falsifiable claims, passed checks, refuting counterexamples, and advisory knowledge with supersession.</td>
+            </tr>
+            <tr>
+              <td><strong>05 · Build, Provenance &amp; Infra</strong></td>
+              <td><code>CiRun</code>, <code>BuildArtifact</code> (SLSA/SBOM/digest), <code>IacUnit</code> (stack/module/plan/drift)</td>
+              <td>Connects reproducible build digests and infrastructure-as-code plans back to verified commits.</td>
+            </tr>
+            <tr>
+              <td><strong>06 · Delivery, Runtime &amp; Feedback</strong></td>
+              <td><code>Environment</code>, <code>Rollout</code> (deployment/canary/flag), <code>RuntimeSignal</code> (alert/SLO/telemetry), <code>Incident</code> / <code>Postmortem</code>, <code>InstitutionalLesson</code></td>
+              <td>Closes the loop from live runtime behavior and incidents back into regression tasks and institutional memory.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="specs-callout" role="note">
+        <strong>Relationship Basis &amp; Local-First Ingest Seam:</strong> Every edge carries bi-temporal <code>TemporalFacets</code> (<code>valid_from</code>, <code>valid_to</code>, <code>observed_at</code>) and one explicit <code>RelationshipBasis</code>: <code>explicit_fk</code>, <code>validated_ref</code>, <code>witnessed_effect</code>, <code>advisory_link</code>, <code>recorded_assertion</code>, <code>cryptographic_binding</code>, or <code>external_observation</code>. Local zero-egress observation ingestion uses planned <code>decapod observe ingest --file|--stdin</code> (or <code>observe.ingest</code> RPC), keyed by composite <code>(extension_id, subject_key)</code> with mandatory secret-redaction validation and bounded TTL externalization.
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-dark" id="five-inquisitions" aria-labelledby="inquisitionsHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">03 · THE DECAPOD INQUISITION ENGINE</p>
+        <h2 id="inquisitionsHeading">Five deterministic, zero-write native inquisitions.</h2>
+        <p>The planned Inquisition Engine (<a href="https://github.com/DecapodLabs/decapod/issues/2447" target="_blank" rel="noopener noreferrer">DecapodLabs/decapod#2447 ↗</a>) executes solely over physically read-only WAL snapshots with bounded query budgets, exposing one uniform contract across planned CLI (<code>decapod observe inquisition ...</code>), allowlisted read-only RPC (<code>inquisition.*</code>), MCP read-only tools, and bounded <code>inquisition_queries</code> inside <code>context.resolve</code>.</p>
+      </div>
+
+      <div class="specs-table-wrap">
+        <table class="specs-table">
+          <thead>
+            <tr>
+              <th scope="col">Inquisition</th>
+              <th scope="col">Engineering Question Answered</th>
+              <th scope="col">Deterministic Output &amp; Blind-Spot Guarantees</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. <code>inquisition.impact</code></strong></td>
+              <td>What is the bounded multi-hop blast radius of changed files, symbols, components, IaC modules, dependencies, or a <code>base..head</code> diff?</td>
+              <td>Traces specs, requirements, health claims, proof gates, IaC stacks, environments, and SLOs while explicitly returning <code>unmapped_changed_paths</code> and <code>STRUCTURAL_OBSERVATION_ABSENT</code> blind spots.</td>
+            </tr>
+            <tr>
+              <td><strong>2. <code>inquisition.coverage</code></strong></td>
+              <td>Which targets actually hold fresh, verified proof versus assertions, drift, contradictions, or zero evidence?</td>
+              <td>Partitions targets into six disjoint buckets: <code>verified_current</code>, <code>asserted_unproven</code>, <code>stale_or_drifted</code>, <code>contradicted_or_counterexampled</code>, <code>abstained_or_inaccessible</code>, and <code>zero_evidence_blind_spots</code>. Never emits a synthetic % score that hides missing coverage.</td>
+            </tr>
+            <tr>
+              <td><strong>3. <code>inquisition.root_cause</code></strong></td>
+              <td>What verifiable change candidates plausibly caused failure, alert, or incident <code>B</code> relative to baseline <code>A</code>?</td>
+              <td>Generalizes causal attribution across commits, SBOM/dependency diffs, IaC diffs, rollouts, feature flags, and broken assumptions while enforcing four invariants: temporal feasibility, scope/metric separation, traceable warrants, and counterfactual humility (<code>CauseUnknown</code> + retraction).</td>
+            </tr>
+            <tr>
+              <td><strong>4. <code>inquisition.delivery_chain</code></strong></td>
+              <td>Does an intact 8-link custody chain connect human intent all the way to the running environment?</td>
+              <td>Grades every link independently (<code>Intent -&gt; Decision/Approval -&gt; Living Spec -&gt; Commit/Branch/Tag -&gt; Validation/Proof -&gt; CI/SLSA/SBOM -&gt; IaC Plan/Drift -&gt; Deployed Env/Rollout/SLO</code>) and pins <code>first_broken_link</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>5. <code>inquisition.handoff</code></strong></td>
+              <td>How does a successor agent or human resume seamlessly without replaying raw chat transcripts?</td>
+              <td>Composes converged intent, active task custody, structured ADR <code>rejected_alternatives</code>, epistemic frontier, live delivery state, <code>lesson -&gt; regression_task</code> loop closures, and LCM summary handles into a zero-transcript <code>PortableContextBundle</code> v2.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="specs-code-block">
+        <div class="specs-code-head">
+          <span>EXAMPLE · DETERMINISTIC InquisitionReceipt (ZERO-WRITE WAL SNAPSHOT)</span>
+          <a href="/specs/schemas/decapod.causal-graph.v1.schema.json">Inspect Causal Graph Schema ↗</a>
+        </div>
+        <pre><code>{
+  "query_kind": "delivery_chain",
+  "query_digest": "sha256:9c4d1f2a7b8e6c5d4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f",
+  "snapshot_revision": "wal_epoch:4182@cf8a1c575227deb1d4fb721e9695c63045bf66fa",
+  "result_digest": "sha256:2557175728e5234e9b76537a6530059d92de184e4cc99e248729e39633cfa0bb",
+  "read_only": true,
+  "grants_current_readiness": false,
+  "bounded_coverage": {
+    "status": "partial_truncated",
+    "freshness_seconds": 42,
+    "blind_spots": [
+      "iac_plan_observation:unconfigured",
+      "production_rollout_signal:unanchored_sha"
+    ],
+    "unmapped_changed_paths": []
+  }
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section" id="abstention" aria-labelledby="abstentionHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">04 · ZERO-FABRICATION COMPLETENESS &amp; ABSTENTION SEMANTICS</p>
+        <h2 id="abstentionHeading">Absence of evidence is surfaced as an explicit defect or abstention, never silence.</h2>
+        <p>Every inquisition and observation consumer MUST preserve four independent epistemic dimensions: completeness, freshness, anchor integrity, and abstention. Collapsing an unknown or degraded result into a clean empty array or optimistic score is a specification violation.</p>
+      </div>
+      <div class="specs-grid-2">
+        <article class="specs-card">
+          <span class="specs-card-tag">COMPLETENESS &amp; FRESHNESS</span>
+          <h3>Bounded coverage with explicit truncation</h3>
+          <ul>
+            <li><code>complete_within_bounds</code>: All graph strata within declared hop and budget limits were inspected and fresh.</li>
+            <li><code>partial_truncated</code>: Hop limit, snapshot budget, or unmapped paths left part of the search space unvisited; every blind spot is enumerated explicitly.</li>
+            <li><code>degraded_stale</code>: One or more external observations exceeded freshness TTL or returned <code>auth_expired</code> / <code>permission_denied</code>.</li>
+            <li><code>abstained_insufficient_evidence</code>: Necessary anchors or baseline pairs are missing; the engine abstains rather than fabricating an answer.</li>
+          </ul>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">COUNTERFACTUAL HUMILITY</span>
+          <h3><code>CauseUnknown</code> and warrant retraction</h3>
+          <ul>
+            <li><code>inquisition.root_cause</code> never ranks an unsupported guess as a confirmed root cause: when temporal ordering or metric warrants fail, it returns <code>CauseUnknown</code>.</li>
+            <li>Every causal hypothesis links explicit traceable warrants (commit diff, dependency delta, IaC diff, rollout shift, or violated assumption).</li>
+            <li>When subsequent observations refute a warrant, prior attributions transition to retracted history rather than silently vanishing.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-alt" id="intent-intake" aria-labelledby="intakeHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">05 · TICKET-MANAGER-AGNOSTIC INTENT INTAKE</p>
+        <h2 id="intakeHeading">Human-in-a-pipeline intake with <code>decapod.intent.intake.v1</code>.</h2>
+        <p>Decapod sits beneath whatever ticket or prompt surface a team already uses (<a href="https://github.com/DecapodLabs/decapod/issues/2464" target="_blank" rel="noopener noreferrer">DecapodLabs/decapod#2464 ↗</a>). Humans offer intent as a prompt from GitHub Issues, Jira, Linear, GitLab Issues, Shortcut, ServiceNow, or a direct terminal prompt; agents execute through Decapod custody and project verified commit-bound receipts outward without requiring humans to drag Kanban cards.</p>
+      </div>
+      <div class="specs-grid-2">
+        <article class="specs-card">
+          <span class="specs-card-tag">FAIL-CLOSED ADMISSION</span>
+          <h3>Inbound binding &amp; prompt safety gate</h3>
+          <ul>
+            <li><code>external_intent_uri</code> binds any tracker format (<code>github:owner/repo#123</code>, <code>jira:ENG-421</code>, <code>linear:DEC-88</code>, <code>gitlab:...</code>, or <code>prompt:&lt;sha256&gt;</code>) without hardcoding any vendor API inside the core kernel.</li>
+            <li><code>intent_prompt_sha256</code> pins the exact prompt bytes evaluated by mandatory fail-closed <code>decapod eval</code> (<code>status: allow</code> required before admission).</li>
+            <li><code>submitted_by_principal</code> records caller provenance distinctly from kernel authority.</li>
+          </ul>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">ZERO-INTERACTABILITY PROJECTION</span>
+          <h3>Read-only outward proof mirroring</h3>
+          <ul>
+            <li><code>sync_policy: intake_only</code> records the external URI locally with zero outbound tracker writes.</li>
+            <li><code>sync_policy: mirror_verified_status</code> projects verified receipts (<code>commit_sha</code>, <code>hash_alg</code>, <code>branch</code>, <code>tag</code>, <code>validation_epoch</code>, <code>pr_url</code>) outward strictly after <code>decapod validate</code> passes.</li>
+            <li>External tracker status edits never override or bypass Decapod's commit-bound validation gates.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="specs-code-block">
+        <div class="specs-code-head">
+          <span>EXAMPLE · decapod.intent.intake.v1 PAYLOAD</span>
+          <a href="/specs/schemas/decapod.intent.intake.v1.schema.json">Inspect Intent Intake Schema ↗</a>
+        </div>
+        <pre><code>{
+  "schema_version": "decapod.intent.intake.v1",
+  "external_intent_uri": "github:DecapodLabs/decapodlabs.github.io#235",
+  "origin_kind": "github_issue",
+  "intent_prompt_sha256": "a6f73cffaebe300994bbdc22a89516aedb977550b6fe5c84e1dfc70440e1d649",
+  "submitted_by_principal": "human:maintainer",
+  "prompt_safety_verdict": {
+    "evaluator": "decapod eval",
+    "status": "allow",
+    "prompt_sha256": "a6f73cffaebe300994bbdc22a89516aedb977550b6fe5c84e1dfc70440e1d649"
+  },
+  "sync_policy": "mirror_verified_status",
+  "verified_projection": {
+    "commit_sha": "cf8a1c575227deb1d4fb721e9695c63045bf66fa",
+    "hash_alg": "sha1",
+    "branch": "agent/docs/open-specs",
+    "tag": null,
+    "validation_epoch": "2026-12-15T19:30:00Z",
+    "pr_url": "https://github.com/DecapodLabs/decapodlabs.github.io/pull/236"
+  }
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section specs-section-dark" id="federation" aria-labelledby="federationHeading">
+    <div class="wrap">
+      <div class="specs-heading">
+        <p class="specs-eyebrow">06 · REPO-GROUP FEDERATION &amp; CROSS-REPO INQUISITION</p>
+        <h2 id="federationHeading">Local-first multi-repository topology with hard non-spoofing custody.</h2>
+        <p>Engineering organizations coordinate core libraries, storage crates, backend services, client applications, and IaC repositories together. <code>decapod.federation.group.v1</code> (<a href="https://github.com/DecapodLabs/decapod/issues/2448" target="_blank" rel="noopener noreferrer">DecapodLabs/decapod#2448 ↗</a>) models repository groups cleanly without collapsing independent per-repository validation boundaries.</p>
+      </div>
+      <div class="specs-grid-3">
+        <article class="specs-card">
+          <span class="specs-card-tag">MANIFEST &amp; DISCOVERY</span>
+          <h3><code>decapod-group.toml</code></h3>
+          <p>Declares member repos (<code>canonical_repo</code>, <code>role</code>, <code>default_branch</code>, optional relative path), typed contract/artifact/IaC edges, and multi-stage <code>release_trains</code>. Planned zero-egress <code>decapod group init|discover|status</code> scans local directories with independent per-repo <code>(commit_sha, branch, tag, tree_sha)</code> watermarks and explicit <code>atomic_global_snapshot: false</code>.</p>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">BOUNDED PROJECTIONS</span>
+          <h3>Up to 4-hop cross-repo queries</h3>
+          <p>Read-only projections <code>observe.group.convergence</code>, <code>observe.group.blast_radius</code>, and <code>observe.group.lineage</code> evaluate cross-repo version drift, release-train stage readiness, and transitive impact up to 4 hops while preserving per-repo freshness and blind spots.</p>
+        </article>
+        <article class="specs-card">
+          <span class="specs-card-tag">NON-SPOOFING INVARIANT</span>
+          <h3><code>xrepo:</code> &amp; <code>CrossRepoReceiptRef</code></h3>
+          <p>Canonical references follow <code>xrepo:&lt;canonical_repo_id&gt;:&lt;kind&gt;:&lt;id&gt;[@&lt;sha256&gt;]</code>. An upstream repository's verified receipt acts strictly as an input precondition and NEVER satisfies, substitutes for, or weakens downstream <code>decapod validate</code> or compositional authority.</p>
+        </article>
+      </div>
+
+      <div class="specs-next-band" aria-label="Continue reading open specifications">
+        <a class="specs-next-link" href="/specs/extension-sdk/">
+          <span>PREV · SPEC 01</span>
+          <strong>← Universal Extension SDK</strong>
+          <small>Review signed plugin manifests, WASI/stdio carriers, default-deny egress, and zero-plaintext secret leases.</small>
+        </a>
+        <a class="specs-next-link" href="/specs/">
+          <span>SPEC HUB</span>
+          <strong>Open Specifications Overview</strong>
+          <small>Compare shipped capabilities vs Horizon 1-4 specifications and inspect the Draft 2020-12 schema registry.</small>
+        </a>
+        <a class="specs-next-link" href="/specs/crypto-agility/">
+          <span>NEXT · SPEC 03</span>
+          <strong>Post-Quantum Crypto-Agility &amp; CBOM →</strong>
+          <small>Read NIST FIPS 203/204/205 hybrid custody, CBOM migration tracking, and offline Merkle compliance packs.</small>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Capabilities</a></li>
+          <li><a href="/specs/">Open Specifications →</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+          <li><a href="/decapod.html#proof">Proof &amp; Evaluation</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/decapod.html#research">Papers &amp; Studies</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
