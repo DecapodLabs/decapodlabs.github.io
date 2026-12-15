@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261214-darkmatter-ux-pass2";
+  var ASSET_RELEASE = "20261214-darkmatter-ux-pass3";
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([

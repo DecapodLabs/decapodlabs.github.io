@@ -1648,6 +1648,87 @@ function createSceneGeometryBuilder() {
     }
   }
 
+  // Lightweight 8-face sculpted octahedral star gem for 500+ repo Galaxy Constellation (24 verts/repo)
+  function addStarGem(pos, radius, color, meta, pickId) {
+    const [x, y, z] = pos;
+    const r = radius;
+    const h = radius * 1.28;
+    const pickRgb = pickId ? encodePickRgb(pickId) : null;
+    const top = [x, y + h, z];
+    const bot = [x, y - h, z];
+    const e0 = [x + r, y, z];
+    const e1 = [x, y, z + r];
+    const e2 = [x - r, y, z];
+    const e3 = [x, y, z - r];
+    const crownCol = mixRgb(color, [0.95, 0.99, 1.0], 0.22);
+    const keelCol = mixRgb(color, [0.10, 0.16, 0.28], 0.22);
+    pushSolidTri(top, e1, e0, crownCol, meta, pickRgb);
+    pushSolidTri(top, e2, e1, crownCol, meta, pickRgb);
+    pushSolidTri(top, e3, e2, crownCol, meta, pickRgb);
+    pushSolidTri(top, e0, e3, crownCol, meta, pickRgb);
+    pushSolidTri(bot, e0, e1, keelCol, meta, pickRgb);
+    pushSolidTri(bot, e1, e2, keelCol, meta, pickRgb);
+    pushSolidTri(bot, e2, e3, keelCol, meta, pickRgb);
+    pushSolidTri(bot, e3, e0, keelCol, meta, pickRgb);
+  }
+
+  // Soft oblate translucent galaxy nebula envelope (12 segs x 4 rings = 96 tris per org)
+  function addGalaxyHalo(center, radius, color, baseAlpha, highlight, pickId) {
+    const [cx, cy, cz] = center;
+    const segs = 16;
+    const rings = 4;
+    const halfH = Math.max(1.1, radius * 0.26);
+    const pickRgb = pickId ? encodePickRgb(pickId) : null;
+    const latRings = [];
+    for (let r = 0; r <= rings; r++) {
+      const v = r / rings;
+      const phi = (v - 0.5) * Math.PI * 0.88;
+      const cp = Math.cos(phi);
+      const sp = Math.sin(phi);
+      const rad = radius * 1.08 * cp;
+      const y = cy + halfH * sp;
+      const pts = [];
+      const norms = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        pts.push([cx + ca * rad, y, cz + sa * rad]);
+        const nx = ca * cp;
+        const ny = sp * (radius / halfH);
+        const nz = sa * cp;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        norms.push([nx / nl, ny / nl, nz / nl]);
+      }
+      latRings.push({ t: 0.08 + v * 0.84, pts, norms });
+    }
+    for (let r = 0; r < rings; r++) {
+      const r0 = latRings[r];
+      const r1 = latRings[r + 1];
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        const u0 = i / segs;
+        const u1 = (i + 1) / segs;
+        const p00 = r0.pts[i], p01 = r0.pts[j], p10 = r1.pts[i], p11 = r1.pts[j];
+        const n00 = r0.norms[i], n01 = r0.norms[j], n10 = r1.norms[i], n11 = r1.norms[j];
+        shell.push13(p00[0], p00[1], p00[2], n00[0], n00[1], n00[2], color[0], color[1], color[2], r0.t, u0, baseAlpha, highlight);
+        shell.push13(p10[0], p10[1], p10[2], n10[0], n10[1], n10[2], color[0], color[1], color[2], r1.t, u0, baseAlpha, highlight);
+        shell.push13(p11[0], p11[1], p11[2], n11[0], n11[1], n11[2], color[0], color[1], color[2], r1.t, u1, baseAlpha, highlight);
+        shell.push13(p00[0], p00[1], p00[2], n00[0], n00[1], n00[2], color[0], color[1], color[2], r0.t, u0, baseAlpha, highlight);
+        shell.push13(p11[0], p11[1], p11[2], n11[0], n11[1], n11[2], color[0], color[1], color[2], r1.t, u1, baseAlpha, highlight);
+        shell.push13(p01[0], p01[1], p01[2], n01[0], n01[1], n01[2], color[0], color[1], color[2], r0.t, u1, baseAlpha, highlight);
+        if (pickRgb) {
+          pickShell.push6(p00[0], p00[1], p00[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+          pickShell.push6(p10[0], p10[1], p10[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+          pickShell.push6(p11[0], p11[1], p11[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+          pickShell.push6(p00[0], p00[1], p00[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+          pickShell.push6(p11[0], p11[1], p11[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+          pickShell.push6(p01[0], p01[1], p01[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+        }
+      }
+    }
+  }
+
   return {
     solid,
     shell,
@@ -1663,6 +1744,233 @@ function createSceneGeometryBuilder() {
     addRevisionPair,
     addFormationShell,
     addBezierRibbon,
+    addStarGem,
+    addGalaxyHalo,
+  };
+}
+
+// ============================================================================
+// 4B. Deterministic Multi-Org Galaxy Constellation Layout (500+ Repos / Dozens of Orgs)
+// ============================================================================
+
+function fnv1a32(str) {
+  let h = 2166136261 >>> 0;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function hashUnit(seed) {
+  return (fnv1a32(seed) % 100000) / 100000;
+}
+
+export function computeGalaxyConstellationLayout(repositories = [], options = {}) {
+  const list = Array.isArray(repositories) ? repositories : [];
+  const livePulses = options.livePulses instanceof Map ? options.livePulses : null;
+  const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
+  const activeRepoKey = String(options.activeRepoKey || '');
+
+  const orgMap = new Map();
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object') continue;
+    const repoName = String(raw.repository || raw.name || raw.full_name || raw.repo_key || raw.id || 'repository').trim();
+    const slash = repoName.indexOf('/');
+    const inferredOrg = slash > 0 ? repoName.slice(0, slash).trim() : '';
+    const shortName = slash > 0 ? repoName.slice(slash + 1).trim() : repoName;
+    const orgSlug = String(raw.organization_slug || raw.org_slug || raw.scm_owner_slug || inferredOrg || 'workspace').trim();
+    const orgLabel = String(raw.organization_name || raw.org_name || orgSlug || 'Workspace').trim();
+    const orgId = String(raw.organization_id || raw.org_id || orgSlug).trim();
+    const repoKey = String(raw.repo_key || raw.id || raw.repo_id || repoName).trim();
+    if (!orgMap.has(orgId)) {
+      orgMap.set(orgId, {
+        id: orgId,
+        slug: orgSlug,
+        label: orgLabel,
+        repos: [],
+      });
+    }
+    const pulseInfo = livePulses ? livePulses.get(repoKey) : null;
+    const updatedMs = raw.updated_at ? Date.parse(raw.updated_at) : NaN;
+    const recentByClock = Number.isFinite(updatedMs) && nowMs - updatedMs >= 0 && nowMs - updatedMs <= 15 * 60 * 1000;
+    const recentlyUpdated = Boolean(pulseInfo || recentByClock || Number(raw.active_agent_count || 0) > 0);
+    orgMap.get(orgId).repos.push({
+      repoKey,
+      repoId: String(raw.repo_id || raw.id || repoKey),
+      repository: repoName,
+      shortName: shortName || repoName,
+      orgId,
+      orgSlug,
+      orgLabel,
+      posture: String(raw.posture || 'observed'),
+      freshness: String(raw.freshness || 'live'),
+      headShort: String(raw.head_short || ''),
+      branch: String(raw.branch || 'main'),
+      moduleCount: Number.isFinite(Number(raw.module_count)) ? Number(raw.module_count) : null,
+      gravityMass: Number.isFinite(Number(raw.gravity_mass)) ? Number(raw.gravity_mass) : null,
+      tasksOpen: raw.tasks_open ?? null,
+      tasksDone: raw.tasks_done ?? null,
+      updatedAt: String(raw.updated_at || ''),
+      activeAgentCount: Number.isFinite(Number(raw.active_agent_count)) ? Number(raw.active_agent_count) : 0,
+      hasProjection: raw.has_projection !== false,
+      recentlyUpdated,
+      pulseAt: pulseInfo?.at || (recentByClock ? updatedMs : 0),
+      isActive: Boolean(activeRepoKey && repoKey === activeRepoKey),
+    });
+  }
+
+  const orgList = [...orgMap.values()].sort(
+    (a, b) => b.repos.length - a.repos.length || a.slug.localeCompare(b.slug),
+  );
+
+  const GOLDEN_ANGLE = 2.399963229728653;
+  const galaxies = [];
+  const stars = [];
+  const starByKey = new Map();
+
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  const absorbBound = (x, y, z, pad = 0) => {
+    if (x - pad < minX) minX = x - pad;
+    if (y - pad < minY) minY = y - pad;
+    if (z - pad < minZ) minZ = z - pad;
+    if (x + pad > maxX) maxX = x + pad;
+    if (y + pad > maxY) maxY = y + pad;
+    if (z + pad > maxZ) maxZ = z + pad;
+  };
+
+  for (let gi = 0; gi < orgList.length; gi++) {
+    const org = orgList[gi];
+    const n = org.repos.length;
+    const galaxyRadius = clamp(2.8 + Math.sqrt(n) * 1.48, 3.0, 17.5);
+    const colorIndex = gi % 8;
+
+    let gx = 0;
+    let gy = 0;
+    let gz = 0;
+    if (orgList.length === 2) {
+      const sep = Math.max(8.5, galaxyRadius * 1.55 + 4.0);
+      gx = gi === 0 ? -sep * 0.55 : sep * 0.55;
+      gz = gi === 0 ? -1.2 : 1.2;
+      gy = gi === 0 ? 0.5 : -0.5;
+    } else if (gi > 0) {
+      const baseAngle = gi * GOLDEN_ANGLE;
+      let radial = (galaxies[0]?.radius || 4.0) + galaxyRadius + 5.8 + Math.sqrt(gi) * 4.4;
+      const yWave = Math.sin(gi * 1.618) * clamp(1.4 + Math.sqrt(gi) * 0.65, 1.4, 5.8);
+      for (let attempt = 0; attempt < 28; attempt++) {
+        gx = Math.cos(baseAngle) * radial;
+        gz = Math.sin(baseAngle) * radial;
+        gy = yWave;
+        let collides = false;
+        for (const prev of galaxies) {
+          const dx = gx - prev.center[0];
+          const dz = gz - prev.center[2];
+          const minSep = galaxyRadius + prev.radius + 5.2;
+          if (dx * dx + dz * dz < minSep * minSep) {
+            collides = true;
+            break;
+          }
+        }
+        if (!collides) break;
+        radial += 3.2;
+      }
+    }
+
+    // Sort repos so active / recently updated / largest repos anchor luminous inner arms
+    org.repos.sort((a, b) => {
+      if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+      if (a.recentlyUpdated !== b.recentlyUpdated) return a.recentlyUpdated ? -1 : 1;
+      const massA = (a.moduleCount || a.gravityMass || 0) + (a.tasksOpen || 0) * 3;
+      const massB = (b.moduleCount || b.gravityMass || 0) + (b.tasksOpen || 0) * 3;
+      if (massB !== massA) return massB - massA;
+      return a.shortName.localeCompare(b.shortName);
+    });
+
+    const armCount = n <= 4 ? 1 : (n <= 18 ? 2 : (n <= 64 ? 3 : 4));
+    const spiralTwist = 2.0 + Math.min(2.8, Math.log1p(n) * 0.52);
+    const armStars = Array.from({ length: armCount }, () => []);
+    let activeCount = 0;
+    let totalOpenTasks = 0;
+    let totalDoneTasks = 0;
+    let latestUpdatedAt = '';
+    const repoKeys = [];
+
+    for (let k = 0; k < n; k++) {
+      const r = org.repos[k];
+      const arm = k % armCount;
+      const t = n === 1 ? 0 : (k + 0.65) / (n + 0.65);
+      const jitterR = (hashUnit(`${org.id}:${r.repoKey}:r`) - 0.5) * Math.min(0.68, galaxyRadius * 0.08);
+      const jitterA = (hashUnit(`${org.id}:${r.repoKey}:a`) - 0.5) * 0.28;
+      const jitterY = (hashUnit(`${org.id}:${r.repoKey}:y`) - 0.5) * Math.min(1.8, 0.45 + (1 - t) * 1.15);
+      const dist = n === 1 ? 0 : clamp(0.95 + Math.pow(t, 0.64) * (galaxyRadius - 0.75) + jitterR, 0.65, galaxyRadius + 0.5);
+      const theta = (arm / armCount) * Math.PI * 2 + t * spiralTwist + jitterA + gi * 0.7;
+
+      const sx = gx + Math.cos(theta) * dist;
+      const sy = gy + jitterY;
+      const sz = gz + Math.sin(theta) * dist;
+      const starMass = Math.max(1, r.moduleCount || r.gravityMass || 6);
+      const starRadius = clamp(0.19 + Math.log1p(starMass) * 0.052, 0.19, 0.48);
+
+      const star = {
+        ...r,
+        pos: [sx, sy, sz],
+        radius: starRadius,
+        armIndex: arm,
+        colorIndex,
+        galaxyId: org.id,
+        galaxyCenter: [gx, gy, gz],
+        galaxyRadius,
+      };
+      stars.push(star);
+      starByKey.set(star.repoKey, star);
+      armStars[arm].push(star);
+      repoKeys.push(star.repoKey);
+      if (star.recentlyUpdated) activeCount++;
+      if (Number.isFinite(star.tasksOpen)) totalOpenTasks += star.tasksOpen;
+      if (Number.isFinite(star.tasksDone)) totalDoneTasks += star.tasksDone;
+      if (star.updatedAt && star.updatedAt > latestUpdatedAt) latestUpdatedAt = star.updatedAt;
+      absorbBound(sx, sy, sz, starRadius + 0.5);
+    }
+
+    absorbBound(gx, gy, gz, galaxyRadius + 0.6);
+    galaxies.push({
+      id: org.id,
+      slug: org.slug,
+      label: org.label,
+      center: [gx, gy, gz],
+      radius: galaxyRadius,
+      colorIndex,
+      repoCount: n,
+      activeCount,
+      totalOpenTasks,
+      totalDoneTasks,
+      latestUpdatedAt,
+      repoKeys,
+      armStars,
+    });
+  }
+
+  if (!Number.isFinite(minX)) {
+    minX = -8; minY = -2; minZ = -8;
+    maxX = 8; maxY = 2; maxZ = 8;
+  }
+  const cx = 0.5 * (minX + maxX);
+  const cy = 0.5 * (minY + maxY);
+  const cz = 0.5 * (minZ + maxZ);
+  const rad = Math.max(6, Math.hypot(maxX - cx, maxY - cy, maxZ - cz));
+
+  return {
+    galaxies,
+    stars,
+    starByKey,
+    bounds: {
+      min: [minX, minY, minZ],
+      max: [maxX, maxY, maxZ],
+      center: [cx, cy, cz],
+      radius: rad,
+    },
   };
 }
 
@@ -1715,6 +2023,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   }
   const onRenderStateChange =
     typeof options?.onRenderStateChange === 'function' ? options.onRenderStateChange : null;
+  const onSelectConstellationRepo =
+    typeof options?.onSelectConstellationRepo === 'function' ? options.onSelectConstellationRepo : null;
 
   // Ensure container establishes positioning context for stacked full-bleed canvases
   const computedPos = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
@@ -2012,10 +2322,16 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   const appliedInspectionPoses = new Map();
   let inspectionSources = null;
   let inspectionDrag = null;
-  let labelAnchors = [];       // HUD label candidates
+  let labelAnchors = [];       // HUD label candidates (formations in Mode A, components in Mode B)
+  let macroComponentAnchors = []; // Deep-zoom component plates surfaced dynamically as camera zooms into Mode A formations
   let shellSlices = [];        // Per-formation draw slices for back-to-front sorting & smooth hover veil
   const shellVeilByComm = new Map(); // commId -> smoothed veilClear (0..1)
   let pickWorldPos = new Map(); // pickId -> [x, y, z] for synchronized sibling hover callouts
+  let galaxyLayout = null;
+  let galaxyStarByPickId = new Map();
+  let galaxyOrgByPickId = new Map();
+  let galaxyHoverPickId = 0;
+  let galaxyDiving = false;
   let visibleLabelsCount = 0;
   let labelOverlapCount = 0;
   let localHoverPickId = 0;
@@ -2047,11 +2363,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const center = bounds?.center || [0, 0, 0];
     const aspect = Math.max(0.5, cssW / Math.max(1, cssH));
     const aspectBoost = aspect < 1.0 ? 1.0 / Math.max(0.65, aspect) : 1.0;
-    const fillFactor = isMacro ? 1.36 : 1.42;
-    const idealDist = clamp((rad * fillFactor * aspectBoost) / Math.tan(cam.fov * 0.5), 6.2, 76);
+    const isGalaxy = currentMode === 'galaxy_constellation';
+    const fillFactor = isGalaxy ? 1.18 : (isMacro ? 1.36 : 1.42);
+    const maxDist = isGalaxy ? Math.max(180, rad * 3.8) : 76;
+    const minDist = isGalaxy ? 11.0 : 6.2;
+    const idealDist = clamp((rad * fillFactor * aspectBoost) / Math.tan(cam.fov * 0.5), minDist, maxDist);
     return {
-      yaw: 0.62,
-      pitch: isMacro ? 0.48 : 0.44,
+      yaw: isGalaxy ? 0.42 : 0.62,
+      pitch: isGalaxy ? 0.56 : (isMacro ? 0.48 : 0.44),
       dist: idealDist,
       target: [center[0], center[1], center[2]],
     };
@@ -2109,7 +2428,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     cam.vPitch = 0;
     cam.vDist = 0;
     cam.vTarget = [0, 0, 0];
-    cam.tDist = Math.min(cam.dist, clamp(cam.dist * 0.62, 6.2, 18));
+    cam.tDist = Math.min(cam.dist, clamp(cam.dist * 0.50, 2.6, 12.0));
     cam.tTarget = [...anchor];
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) snapCamera();
     return true;
@@ -2312,6 +2631,208 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     for (const frame of frames) setDisplayedInspectionPose(frame.componentId, frame);
   }
 
+  function formatRelativeAge(iso) {
+    if (!iso) return '';
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) return '';
+    const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (sec < 60) return 'just now';
+    if (sec < 3600) return `${Math.floor(sec / 60)}m ago`;
+    if (sec < 86400) return `${Math.floor(sec / 3600)}h ago`;
+    return `${Math.floor(sec / 86400)}d ago`;
+  }
+
+  function buildPointedComponentDetails(comp, model, epState, epStatus) {
+    const kb = ((comp.sourceBytes || 0) / 1024).toFixed(1);
+    const inst = comp.instability === null || comp.instability === undefined ? 'n/a' : comp.instability.toFixed(2);
+    let subtitle = `${comp.fileCount}f · ${kb}KB · in ${comp.ca ?? 0} -> out ${comp.ce ?? 0} · I ${inst}`;
+    if (epState) {
+      const df = epState.files_delta_from_prev;
+      const sign = df > 0 ? '+' : '';
+      subtitle = `${epStatus === 'born_in_epoch' ? 'BORN' : epStatus === 'transformed_in_epoch' ? 'DELTA' : 'BASE'} · ${sign}${df}f · ${(epState.bytes_at_epoch / 1024).toFixed(1)}KB`;
+    }
+    let detailLine = '';
+    if (!epState) {
+      if (comp.inScc && Array.isArray(comp.sccMembers) && comp.sccMembers.length > 1) {
+        const peers = comp.sccMembers.filter((m) => m !== comp.shortId);
+        detailLine = `Cycle: ${peers.slice(0, 2).join(', ')}${peers.length > 2 ? ` +${peers.length - 2}` : ''}`;
+      } else {
+        const sdpOut = (model?.edges || []).filter((e) => e.from === comp.shortId && e.isSdpViolation);
+        if (sdpOut.length > 0) {
+          detailLine = `Fragile -> ${sdpOut.slice(0, 2).map((e) => e.to).join(', ')}`;
+        } else if (comp.isGoverned && (comp.linkedTasks?.length || comp.linkedSpecs?.length)) {
+          const parts = [];
+          if (comp.linkedTasks?.length) parts.push(`${comp.linkedTasks.length} task${comp.linkedTasks.length === 1 ? '' : 's'}`);
+          if (comp.linkedSpecs?.length) parts.push(`${comp.linkedSpecs.length} spec${comp.linkedSpecs.length === 1 ? '' : 's'}`);
+          detailLine = `Custody: ${parts.join(' · ')}`;
+        } else {
+          const topSym = comp.topSymbols?.[0]?.name || '';
+          const firstFile = Array.isArray(comp.files) && comp.files.length > 0
+            ? String(comp.files[0]).split('/').pop()
+            : '';
+          if (firstFile && topSym) detailLine = `${firstFile} · ${topSym.slice(0, 20)}`;
+          else if (firstFile) detailLine = `${firstFile}${comp.fileCount > 1 ? ` +${comp.fileCount - 1}` : ''}`;
+          else if (topSym) detailLine = `${comp.layer || 'module'} · ${topSym.slice(0, 22)}`;
+          else if (comp.layer) detailLine = `${comp.layer}${comp.language ? ` · ${comp.language}` : ''}`;
+        }
+      }
+    }
+    return { subtitle, detailLine };
+  }
+
+  function diveIntoStar(star) {
+    if (!star || galaxyDiving) return;
+    galaxyDiving = true;
+    cam.tTarget = [...star.pos];
+    cam.tDist = 2.6;
+    const finish = () => { galaxyDiving = false; };
+    if (onSelectConstellationRepo) {
+      Promise.resolve(onSelectConstellationRepo(star.repoKey, star)).finally(finish);
+    } else {
+      Promise.resolve(store.loadRepo(star.repoKey)).finally(finish);
+    }
+  }
+
+  function rebuildGalaxyScene(state, palette, isLight) {
+    const repos = typeof store.getFilteredConstellationRepos === 'function'
+      ? store.getFilteredConstellationRepos()
+      : store.getConstellationRepos();
+    const filterSig = typeof store.getConstellationFilterSignature === 'function'
+      ? store.getConstellationFilterSignature()
+      : '';
+    const layout = computeGalaxyConstellationLayout(repos, {
+      activeRepoKey: state.repoKey,
+      livePulses: state.constellation?.livePulses || null,
+    });
+    galaxyLayout = layout;
+    galaxyStarByPickId.clear();
+    galaxyOrgByPickId.clear();
+    shellSlices = [];
+    macroComponentAnchors = [];
+    currentMode = 'galaxy_constellation';
+    currentBounds = layout.bounds;
+    cameraFocusOrigin = null;
+
+    sceneCtx = {
+      model: state.model,
+      pane: store.getPane(paneId) || state.activePane,
+      slice: null,
+      epochDetail: null,
+      historicalDependencies: null,
+      fieldId: 'four_reality',
+      isMacroMode: true,
+      isHypothetical: false,
+      cutEdges: [],
+    };
+
+    const frameKey = `galaxy:constellation:${filterSig}:${layout.galaxies.length}`;
+    const prevSameFilter = lastFrameKey === frameKey && layout.galaxies.length > 0;
+    if (!prevSameFilter) {
+      const prevWasGalaxy = lastFrameKey.startsWith('galaxy:constellation:');
+      lastFrameKey = frameKey;
+      // If pulling out from a specific repo, start near that repo's org galaxy then glide smoothly to full constellation
+      const activeStar = state.repoKey ? layout.starByKey.get(state.repoKey) : null;
+      if (hasInitialFrame && !prevWasGalaxy && activeStar) {
+        cam.target = [...activeStar.pos];
+        cam.dist = Math.max(12, activeStar.galaxyRadius * 2.2);
+        applyAutoFrame(false);
+      } else {
+        // Smooth glide when changing Isolator filter; immediate settle on initial mount
+        applyAutoFrame(!hasInitialFrame);
+      }
+      if (layout.galaxies.length > 0) hasInitialFrame = true;
+    }
+
+    const b = createSceneGeometryBuilder();
+    const [bcx, bcy, bcz] = layout.bounds.center;
+    const constRad = Math.max(12, layout.bounds.radius * 1.06);
+    const datumY = (layout.bounds.min?.[1] ?? -4) - 2.6;
+
+    // Subtle deep-space constellation datum rings
+    b.addRingXZ(bcx, datumY, bcz, constRad * 0.45, 72, palette.datumRing, palette.datumAlpha * 0.55);
+    b.addRingXZ(bcx, datumY, bcz, constRad * 0.92, 96, palette.datumRing, palette.datumAlpha * 0.85);
+    b.addRingXZ(bcx, datumY, bcz, constRad * 1.18, 108, palette.datumRing, palette.datumAlpha * 0.45);
+
+    let nextPickId = 1;
+
+    // 1. Organization Galaxies (nebula halos, orbital rings, logarithmic spiral arm guides)
+    for (const gal of layout.galaxies) {
+      const orgPickId = nextPickId++;
+      galaxyOrgByPickId.set(orgPickId, gal);
+      pickWorldPos.set(orgPickId, gal.center);
+
+      const tint = palette.formations[gal.colorIndex % palette.formations.length];
+      const haloStartVert = Math.floor(b.shell.len / 13);
+      const haloAlpha = (isLight ? 0.14 : 0.17) + (gal.activeCount > 0 ? 0.04 : 0);
+      b.addGalaxyHalo(gal.center, gal.radius, tint, haloAlpha, 0.0, orgPickId);
+      const haloVertCount = Math.floor(b.shell.len / 13) - haloStartVert;
+      if (haloVertCount > 0) {
+        shellSlices.push({
+          commId: `galaxy:${gal.id}`,
+          centroid: [...gal.center],
+          radius: gal.radius,
+          startVert: haloStartVert,
+          vertCount: haloVertCount,
+          currentVeil: shellVeilByComm.get(`galaxy:${gal.id}`) ?? 0.0,
+          targetVeil: 0.0,
+        });
+      }
+
+      // Delicate concentric orbital rings around each Org Galaxy
+      b.addRingXZ(gal.center[0], gal.center[1] - 0.18, gal.center[2], gal.radius * 0.48, 36, tint, isLight ? 0.20 : 0.22);
+      b.addRingXZ(gal.center[0], gal.center[1] - 0.18, gal.center[2], gal.radius * 1.02, 48, tint, isLight ? 0.28 : 0.30);
+
+      // Luminous spiral arm guide filaments linking stars smoothly along each arm
+      for (const arm of gal.armStars) {
+        if (arm.length === 0) continue;
+        b.addLine(gal.center, arm[0].pos, tint, isLight ? 0.20 : 0.22);
+        for (let i = 0; i < arm.length - 1; i++) {
+          b.addLine(arm[i].pos, arm[i + 1].pos, tint, isLight ? 0.16 : 0.18);
+        }
+      }
+    }
+
+    // 2. Repository Star Systems (single batched solid VBO + 24-bit pick VBO, 60 FPS for 500+ repos)
+    for (const star of layout.stars) {
+      const starPickId = nextPickId++;
+      galaxyStarByPickId.set(starPickId, star);
+      pickWorldPos.set(starPickId, star.pos);
+
+      const galTint = palette.formations[star.colorIndex % palette.formations.length];
+      let col = mixRgb(galTint, palette.posture.observed_unproven, 0.35);
+      if (star.recentlyUpdated) {
+        col = palette.bornJade;
+      } else if (star.posture === 'blocked' || star.posture === 'failed') {
+        col = palette.sccColor;
+      } else if (star.posture === 'attention_needed' || (Number(star.tasksOpen || 0) > 0 && star.freshness === 'stale')) {
+        col = palette.sdpColor;
+      } else if (star.posture === 'verified_current' || star.posture === 'quiet_verified') {
+        col = mixRgb(palette.posture.verified_current, galTint, 0.35);
+      } else if (!star.hasProjection) {
+        col = palette.baselineSlate;
+      }
+
+      const hiBoost = star.isActive ? 1.0 : (star.recentlyUpdated ? 0.55 : 0.0);
+      const emissive = star.isActive ? 0.36 : (star.recentlyUpdated ? 0.28 : 0.12);
+      b.addStarGem(star.pos, star.radius, col, [emissive, 0.85 + hiBoost * 0.4, 1.0, hiBoost], starPickId);
+
+      if (star.isActive) {
+        b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], star.radius * 2.4, 24, palette.highlightGlow, 0.82);
+      } else if (star.recentlyUpdated) {
+        b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], star.radius * 2.1, 20, palette.bornJade, 0.65);
+      }
+    }
+
+    uploadSlot(gpuBuffers.solid, b.solid);
+    uploadSlot(gpuBuffers.shell, b.shell);
+    uploadSlot(gpuBuffers.ribbon, b.ribbon);
+    uploadSlot(gpuBuffers.lines, b.lines);
+    uploadSlot(gpuBuffers.pickShell, b.pickShell);
+    uploadSlot(gpuBuffers.pickSolid, b.pickSolid);
+    uploadSlot(gpuBuffers.pickRibbon, b.pickRibbon);
+    pickDirty = true;
+  }
+
   function rebuildScene() {
     if (destroyed || !gl || !glContextOk) return;
 
@@ -2324,10 +2845,21 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     renderedPickIdSet.clear();
     labelAnchors = [];
+    macroComponentAnchors = [];
     pickWorldPos.clear();
     inspectionGeometry.clear();
     appliedInspectionPoses.clear();
     inspectionSources = null;
+
+    if (state.scaleMode === 'galaxy') {
+      rebuildGalaxyScene(state, palette, isLight);
+      return;
+    }
+
+    galaxyLayout = null;
+    galaxyStarByPickId.clear();
+    galaxyOrgByPickId.clear();
+    galaxyHoverPickId = 0;
 
     if (!model || !pane) {
       cameraFocusOrigin = null;
@@ -2601,6 +3133,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           shellSlices.push({
             commId: cm.id,
             centroid: [g.centroid[0], 0.5 * (baseY + crownY), g.centroid[2]],
+            radius: Math.max(2.2, g.radius || 3.2),
             startVert: shellStartVert,
             vertCount: shellVertCount,
             currentVeil: shellVeilByComm.has(cm.id) ? shellVeilByComm.get(cm.id) : shellVeilClear,
@@ -2779,6 +3312,25 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         if (!epochId && comp.isGoverned) {
           b.addRingXZ(pos[0], pos[1] + hNode * 0.08, pos[2], rNode * 1.28, 24, palette.govBrass, 0.54 * dim + hiBoost * 0.35);
         }
+        // Store close-zoom semantic label candidate so zooming into a formation seamlessly reveals pointed component details
+        const macroDetails = buildPointedComponentDetails(comp, model, epState, epStatus);
+        const macroTags = [];
+        if (!epochId && comp.inScc) macroTags.push({ text: 'SCC', color: palette.hudScc });
+        if (!epochId && comp.isGoverned) macroTags.push({ text: 'GOV', color: palette.hudGov });
+        if (isAffected) macroTags.push({ text: 'CF', color: palette.hudHypo });
+        macroComponentAnchors.push({
+          kind: 'component',
+          pickId: compPickId,
+          worldPos: [pos[0], pos[1] + hNode + 0.24, pos[2]],
+          title: comp.shortId,
+          subtitle: macroDetails.subtitle,
+          detailLine: macroDetails.detailLine,
+          dotColor: rgbToCss(finalCol),
+          tags: macroTags,
+          priority: (isActive ? 1000 : 0) + (isNbr ? 250 : 0) + comp.totalDegree * 6 + comp.fileCount,
+          isActive,
+          isMuted: hi.hasFocus && !isActive && !isNbr,
+        });
       } else {
         b.addComponentForm(form, pos, rNode, hNode, finalCol,
           [emissive, 0.72 + hiBoost * 0.55, 0.98, hiBoost], compPickId);
@@ -2788,16 +3340,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         b.addLine([pos[0], pos[1] - 0.03, pos[2]], [pos[0], floorY, pos[2]], palette.datumRing, 0.16 * dim);
         b.addRingXZ(pos[0], floorY + 0.01, pos[2], rNode * 0.55, 16, palette.datumRing, 0.18 * dim);
 
-        // Mode B etched optical title plate anchor (every isolated component clearly legible!)
-        const topSym = comp.topSymbols?.[0]?.name || '';
-        let subLine = `${comp.fileCount}f · I ${comp.instability === null ? 'n/a' : comp.instability.toFixed(2)}`;
-        if (epState) {
-          const df = epState.files_delta_from_prev;
-          const sign = df > 0 ? '+' : '';
-          subLine = `${epStatus === 'born_in_epoch' ? 'BORN' : epStatus === 'transformed_in_epoch' ? 'DELTA' : 'BASE'} · ${sign}${df}f · ${(epState.bytes_at_epoch / 1024).toFixed(1)}KB`;
-        } else if (topSym) {
-          subLine += ` · ${topSym.slice(0, 18)}`;
-        }
+        // Mode B etched optical title plate anchor with pointed close-zoom engineering details
+        const details = buildPointedComponentDetails(comp, model, epState, epStatus);
         const tags = [];
         if (!epochId && comp.inScc) tags.push({ text: 'SCC', color: palette.hudScc });
         if (!epochId && comp.isGoverned) tags.push({ text: 'GOV', color: palette.hudGov });
@@ -2808,7 +3352,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           pickId: compPickId,
           worldPos: [pos[0], pos[1] + hNode + (isBorn || isTransformed ? 0.85 : 0.28), pos[2]],
           title: comp.shortId,
-          subtitle: subLine,
+          subtitle: details.subtitle,
+          detailLine: details.detailLine,
           dotColor: rgbToCss(finalCol),
           tags,
           priority: (isActive ? 1000 : 0) + (isNbr ? 250 : 0) + comp.totalDegree * 6 + comp.fileCount,
@@ -3689,8 +4234,16 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           return db - da;
         });
         for (const sl of ordered) {
-          sl.currentVeil += (sl.targetVeil - sl.currentVeil) * veilEase;
-          if (Math.abs(sl.targetVeil - sl.currentVeil) < 0.003) sl.currentVeil = sl.targetVeil;
+          // Dissolve glass veil smoothly both on hover/focus AND when camera flies inside or close to the formation
+          const distEye = Math.hypot(sl.centroid[0] - ex, sl.centroid[1] - ey, sl.centroid[2] - ez);
+          const distTgt = Math.hypot(sl.centroid[0] - cam.target[0], sl.centroid[1] - cam.target[1], sl.centroid[2] - cam.target[2]);
+          const rad = sl.radius || 3.2;
+          const proximityClear = currentMode === 'galaxy_constellation'
+            ? clamp(1.0 - (distEye - rad * 1.1) / Math.max(1.5, rad * 1.6), 0, 0.88)
+            : clamp(1.0 - (Math.min(distEye, distTgt + cam.dist * 0.45) - rad * 1.1) / Math.max(1.5, rad * 1.9), 0, 0.92);
+          const effectiveTarget = Math.max(sl.targetVeil, proximityClear);
+          sl.currentVeil += (effectiveTarget - sl.currentVeil) * veilEase;
+          if (Math.abs(effectiveTarget - sl.currentVeil) < 0.003) sl.currentVeil = effectiveTarget;
           shellVeilByComm.set(sl.commId, sl.currentVeil);
           if (programs.shell.uVeilClear) gl.uniform1f(programs.shell.uVeilClear, sl.currentVeil);
           gl.cullFace(gl.FRONT);
@@ -3736,17 +4289,316 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     );
   }
 
-  function renderHud() {
+  function renderGalaxyHud(palette, timeSec) {
+    if (!galaxyLayout) return;
+    if (galaxyLayout.stars.length === 0) {
+      const isFiltered = Boolean(store.isConstellationFiltered?.());
+      const msg = isFiltered
+        ? 'No repositories match current filter · Clear Isolate to view all'
+        : 'No repositories connected yet';
+      hudCtx.font = '600 12px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+      const tw = hudCtx.measureText(msg).width;
+      const bw = tw + 28;
+      const bh = 32;
+      drawRoundedRect(hudCtx, (cssW - bw) * 0.5, (cssH - bh) * 0.5, bw, bh, 9);
+      hudCtx.fillStyle = palette.hudPillBg;
+      hudCtx.fill();
+      hudCtx.strokeStyle = palette.hudPillBorder;
+      hudCtx.lineWidth = 1;
+      hudCtx.stroke();
+      hudCtx.fillStyle = palette.hudTextSecondary;
+      hudCtx.textAlign = 'center';
+      hudCtx.textBaseline = 'middle';
+      hudCtx.fillText(msg, cssW * 0.5, cssH * 0.5);
+      return;
+    }
+    const isSinglePane = store.panes.length <= 1;
+    const placedBoxes = [];
+    // Reserve floating top/bottom pills so galaxy headers & star labels never collide with chrome
+    placedBoxes.push({ x: 8, y: 8, w: Math.min(440, cssW * 0.52), h: isSinglePane ? 58 : 24 });
+    if (isSinglePane) {
+      placedBoxes.push({ x: Math.max(8, cssW - 440), y: 8, w: Math.min(432, cssW * 0.48), h: 52 });
+      placedBoxes.push({ x: Math.max(8, (cssW - 540) * 0.5), y: Math.max(8, cssH - 68), w: Math.min(540, cssW - 16), h: 64 });
+    }
+
+    const hoveredStar = galaxyHoverPickId > 0 ? galaxyStarByPickId.get(galaxyHoverPickId) || null : null;
+    const hoveredOrg = galaxyHoverPickId > 0 ? galaxyOrgByPickId.get(galaxyHoverPickId) || null : null;
+    const livePulses = store.constellation?.livePulses || null;
+
+    // 1. Live Agent Update Expanding Pulse Ripples (animated 60 FPS with zero VBO rebuild)
+    for (const star of galaxyLayout.stars) {
+      if (!star.recentlyUpdated && !(livePulses && livePulses.has(star.repoKey))) continue;
+      const p = projectPoint(star.pos, cam.viewProj, cssW, cssH);
+      if (!p.visible || p.x < 10 || p.x > cssW - 10 || p.y < 10 || p.y > cssH - 10) continue;
+      const phase = ((timeSec * 0.65) + hashUnit(star.repoKey)) % 1.0;
+      const ringR = 5 + phase * 16;
+      const alpha = (1.0 - phase) * 0.65;
+      hudCtx.save();
+      hudCtx.beginPath();
+      hudCtx.arc(p.x, p.y, ringR, 0, Math.PI * 2);
+      hudCtx.strokeStyle = palette.hudJade;
+      hudCtx.globalAlpha = alpha;
+      hudCtx.lineWidth = 1.4;
+      hudCtx.stroke();
+      hudCtx.restore();
+    }
+
+    // 2. Project Org Galaxy Headers & Close-Zoom Star Labels (bounded budget, 0 overlaps!)
+    const candidates = [];
+    for (const gal of galaxyLayout.galaxies) {
+      const p = projectPoint([gal.center[0], gal.center[1] + Math.max(1.2, gal.radius * 0.28), gal.center[2]], cam.viewProj, cssW, cssH);
+      if (!p.visible || p.x < 16 || p.x > cssW - 16 || p.y < 44 || p.y > cssH - 28) continue;
+      const isFocusedOrg = hoveredOrg?.id === gal.id || hoveredStar?.galaxyId === gal.id;
+      const distToEye = Math.hypot(gal.center[0] - cam.eye[0], gal.center[1] - cam.eye[1], gal.center[2] - cam.eye[2]);
+      const tint = palette.formations[gal.colorIndex % palette.formations.length];
+      const tags = [];
+      if (gal.activeCount > 0) tags.push({ text: `${gal.activeCount} LIVE`, color: palette.hudJade });
+      candidates.push({
+        kind: 'galaxy',
+        sx: p.x,
+        sy: p.y,
+        ndcZ: p.z,
+        title: `${gal.label.toUpperCase()} · ${gal.repoCount}`,
+        subtitle: gal.totalOpenTasks > 0 ? `${gal.totalOpenTasks} open tasks` : '',
+        dotColor: rgbToCss(tint),
+        tags,
+        priority: (isFocusedOrg ? 1200 : 500) + gal.repoCount * 4 + gal.activeCount * 40 - distToEye * 1.2,
+        isActive: isFocusedOrg,
+        isMuted: false,
+      });
+    }
+
+    // Reveal individual repo star labels when zoomed near a galaxy OR for active / recently-updated stars
+    const showStarsByProximity = galaxyLayout.galaxies.length <= 2 || cam.dist < Math.max(36, galaxyLayout.bounds.radius * 1.35);
+    if (showStarsByProximity) {
+      const starScored = [];
+      for (const star of galaxyLayout.stars) {
+        const dTarget = Math.hypot(
+          star.pos[0] - cam.target[0],
+          star.pos[1] - cam.target[1],
+          star.pos[2] - cam.target[2],
+        );
+        const isHot = star.isActive || star.recentlyUpdated || hoveredStar?.repoKey === star.repoKey;
+        if (!isHot && dTarget > Math.max(14, star.galaxyRadius * 1.65)) continue;
+        const p = projectPoint([star.pos[0], star.pos[1] + star.radius * 1.35, star.pos[2]], cam.viewProj, cssW, cssH);
+        if (!p.visible || p.x < 16 || p.x > cssW - 16 || p.y < 44 || p.y > cssH - 28) continue;
+        starScored.push({ star, p, dTarget, isHot });
+      }
+      starScored.sort((a, b) => (b.isHot ? 1 : 0) - (a.isHot ? 1 : 0) || a.dTarget - b.dTarget);
+      for (const entry of starScored.slice(0, 28)) {
+        const { star, p } = entry;
+        const tint = star.recentlyUpdated
+          ? palette.bornJade
+          : palette.formations[star.colorIndex % palette.formations.length];
+        const subParts = [];
+        if (star.moduleCount) subParts.push(`${star.moduleCount}m`);
+        if (star.headShort) subParts.push(star.headShort);
+        const age = formatRelativeAge(star.updatedAt);
+        if (age) subParts.push(age);
+        const tags = [];
+        if (star.recentlyUpdated) tags.push({ text: 'LIVE', color: palette.hudJade });
+        else if (star.isActive) tags.push({ text: 'OPEN', color: palette.hudCyan });
+        candidates.push({
+          kind: 'star',
+          sx: p.x,
+          sy: p.y,
+          ndcZ: p.z,
+          title: star.shortName,
+          subtitle: subParts.join(' · '),
+          dotColor: rgbToCss(tint),
+          tags,
+          priority: (hoveredStar?.repoKey === star.repoKey ? 1500 : 0) + (star.isActive ? 900 : 0) + (star.recentlyUpdated ? 420 : 120) - entry.dTarget * 6,
+          isActive: hoveredStar?.repoKey === star.repoKey || star.isActive,
+          isMuted: false,
+        });
+      }
+    }
+
+    candidates.sort((a, b) => b.priority - a.priority || a.ndcZ - b.ndcZ);
+    const fontTitle = '600 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+    const fontMono = '500 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+    const maxConstellationLabels = 22;
+
+    for (const item of candidates) {
+      if (visibleLabelsCount >= maxConstellationLabels) break;
+      hudCtx.font = fontTitle;
+      const titleW = hudCtx.measureText(item.title).width;
+      hudCtx.font = fontMono;
+      const subW = item.subtitle ? hudCtx.measureText(item.subtitle).width : 0;
+      let tagsW = 0;
+      for (const tg of item.tags || []) tagsW += hudCtx.measureText(tg.text).width + 14;
+
+      const padX = 10;
+      const dotSpace = 12;
+      const topRowW = dotSpace + titleW + (tagsW > 0 ? 6 + tagsW : 0);
+      const boxW = Math.min(248, Math.max(topRowW, subW + dotSpace) + padX * 2);
+      const boxH = item.subtitle ? 35 : 23;
+
+      const offsets = [[0, -22], [0, -38], [32, -22], [-32, -22], [0, 14]];
+      let chosen = null;
+      for (const [ox, oy] of offsets) {
+        const bx = clamp(item.sx - boxW * 0.5 + ox, 10, cssW - boxW - 10);
+        const by = clamp(item.sy - boxH + oy, 64, cssH - boxH - 16);
+        const cand = { x: bx, y: by, w: boxW, h: boxH };
+        if (!placedBoxes.some((ex) => boxesOverlap(cand, ex, 6))) {
+          chosen = cand;
+          break;
+        }
+      }
+      if (!chosen) continue;
+      placedBoxes.push(chosen);
+      visibleLabelsCount++;
+
+      const stemX = clamp(item.sx, chosen.x + 10, chosen.x + chosen.w - 10);
+      const stemY = chosen.y + chosen.h < item.sy ? chosen.y + chosen.h : chosen.y;
+      hudCtx.save();
+      hudCtx.beginPath();
+      hudCtx.moveTo(item.sx, item.sy);
+      hudCtx.lineTo(stemX, stemY);
+      hudCtx.strokeStyle = item.isActive ? palette.hudPillBorderActive : palette.hudStem;
+      hudCtx.lineWidth = item.isActive ? 1.2 : 0.9;
+      hudCtx.stroke();
+
+      drawRoundedRect(hudCtx, chosen.x, chosen.y, chosen.w, chosen.h, item.kind === 'galaxy' ? 8 : 6);
+      hudCtx.fillStyle = item.isActive ? palette.hudPillBgHover : palette.hudPillBg;
+      hudCtx.fill();
+      hudCtx.strokeStyle = item.isActive ? palette.hudPillBorderActive : palette.hudPillBorder;
+      hudCtx.lineWidth = item.isActive ? 1.2 : 0.85;
+      hudCtx.stroke();
+
+      const cyTop = chosen.y + (item.subtitle ? 12 : chosen.h * 0.5);
+      hudCtx.beginPath();
+      hudCtx.arc(chosen.x + padX + 3, cyTop, item.kind === 'galaxy' ? 3.4 : 2.6, 0, Math.PI * 2);
+      hudCtx.fillStyle = item.dotColor;
+      hudCtx.fill();
+
+      hudCtx.font = fontTitle;
+      hudCtx.fillStyle = palette.hudTextPrimary;
+      hudCtx.textAlign = 'left';
+      hudCtx.textBaseline = 'middle';
+      const maxTitleW = chosen.w - padX * 2 - dotSpace - tagsW - 2;
+      let displayTitle = item.title;
+      while (displayTitle.length > 6 && hudCtx.measureText(displayTitle).width > maxTitleW) {
+        displayTitle = displayTitle.slice(0, -2) + '…';
+      }
+      hudCtx.fillText(displayTitle, chosen.x + padX + dotSpace, cyTop);
+
+      let tx = chosen.x + chosen.w - padX;
+      hudCtx.font = fontMono;
+      for (let k = (item.tags || []).length - 1; k >= 0; k--) {
+        const tg = item.tags[k];
+        const tw = hudCtx.measureText(tg.text).width + 8;
+        tx -= tw;
+        drawRoundedRect(hudCtx, tx, cyTop - 7, tw, 14, 4);
+        hudCtx.fillStyle = tg.color;
+        hudCtx.globalAlpha = 0.16;
+        hudCtx.fill();
+        hudCtx.globalAlpha = 1.0;
+        hudCtx.strokeStyle = tg.color;
+        hudCtx.lineWidth = 0.8;
+        hudCtx.stroke();
+        hudCtx.fillStyle = tg.color;
+        hudCtx.textAlign = 'center';
+        hudCtx.fillText(tg.text, tx + tw * 0.5, cyTop + 0.5);
+        tx -= 4;
+      }
+
+      if (item.subtitle) {
+        hudCtx.font = fontMono;
+        hudCtx.fillStyle = palette.hudTextSecondary;
+        hudCtx.textAlign = 'left';
+        hudCtx.textBaseline = 'middle';
+        hudCtx.fillText(item.subtitle, chosen.x + padX + dotSpace, chosen.y + 25.5, chosen.w - padX * 2 - dotSpace);
+      }
+      hudCtx.restore();
+    }
+
+    // 3. Pointed Hover Callout for Star or Org Galaxy
+    if (pointerInside && (hoveredStar || hoveredOrg)) {
+      const kindLabel = hoveredStar ? `${hoveredStar.orgLabel.toUpperCase()} · REPOSITORY` : 'ORGANIZATION GALAXY';
+      const title = hoveredStar ? hoveredStar.repository : hoveredOrg.label;
+      const lines = hoveredStar
+        ? [
+            [
+              hoveredStar.headShort ? `HEAD ${hoveredStar.headShort}` : hoveredStar.branch,
+              hoveredStar.moduleCount ? `${hoveredStar.moduleCount} modules` : (hoveredStar.hasProjection ? 'projected' : 'awaiting projection'),
+              formatRelativeAge(hoveredStar.updatedAt) ? `updated ${formatRelativeAge(hoveredStar.updatedAt)}` : '',
+            ].filter(Boolean).join(' · '),
+            [
+              Number.isFinite(hoveredStar.tasksOpen) ? `${hoveredStar.tasksOpen} open` : '',
+              Number.isFinite(hoveredStar.tasksDone) ? `${hoveredStar.tasksDone} done` : '',
+              hoveredStar.recentlyUpdated ? 'live Decapod update' : '',
+            ].filter(Boolean).join(' · '),
+          ].filter(Boolean)
+        : [
+            `${hoveredOrg.repoCount} repositories · ${hoveredOrg.activeCount} recently active`,
+            hoveredOrg.totalOpenTasks || hoveredOrg.totalDoneTasks
+              ? `${hoveredOrg.totalOpenTasks} open · ${hoveredOrg.totalDoneTasks} done tasks`
+              : 'All accessible repositories in this organization',
+          ];
+      const hint = hoveredStar
+        ? 'Click to open · Shift+click to isolate'
+        : 'Click to focus · Shift+click to isolate org';
+
+      hudCtx.font = '600 11.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+      const titleW = hudCtx.measureText(title).width;
+      hudCtx.font = '500 10px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+      let maxW = Math.max(titleW, hudCtx.measureText(hint).width);
+      for (const ln of lines) maxW = Math.max(maxW, hudCtx.measureText(ln).width);
+
+      const cw = Math.min(350, Math.max(210, maxW + 24));
+      const ch = 46 + lines.length * 15 + 16;
+      const cx = clamp(pointerCssX + 16, 12, cssW - cw - 12);
+      const cy = clamp(pointerCssY - 14, 62, cssH - ch - 14);
+
+      drawRoundedRect(hudCtx, cx, cy, cw, ch, 8);
+      hudCtx.fillStyle = palette.hudCalloutBg;
+      hudCtx.fill();
+      hudCtx.strokeStyle = palette.hudCalloutBorder;
+      hudCtx.lineWidth = 1.1;
+      hudCtx.stroke();
+
+      hudCtx.font = '600 9px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+      hudCtx.fillStyle = hoveredStar?.recentlyUpdated ? palette.hudJade : palette.hudCyan;
+      hudCtx.textAlign = 'left';
+      hudCtx.textBaseline = 'top';
+      hudCtx.fillText(kindLabel, cx + 12, cy + 9, cw - 24);
+
+      hudCtx.font = '600 11.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+      hudCtx.fillStyle = palette.hudTextPrimary;
+      hudCtx.fillText(title, cx + 12, cy + 23, cw - 24);
+
+      hudCtx.font = '500 9.8px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+      hudCtx.fillStyle = palette.hudTextSecondary;
+      let ly = cy + 42;
+      for (const ln of lines) {
+        hudCtx.fillText(ln, cx + 12, ly, cw - 24);
+        ly += 15;
+      }
+
+      hudCtx.font = '500 9px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+      hudCtx.fillStyle = palette.hudTextMuted;
+      hudCtx.fillText(hint, cx + 12, ly + 2, cw - 24);
+    }
+  }
+
+  function renderHud(timeSec = 0) {
     if (!hudCtx) return;
     hudCtx.save();
     hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     hudCtx.clearRect(0, 0, cssW, cssH);
 
     const palette = THEMES[currentTheme];
-    const { model, slice, epochDetail, historicalDependencies, fieldId, isMacroMode, isHypothetical } = sceneCtx;
+    const { model, slice, epochDetail, historicalDependencies, isMacroMode, isHypothetical } = sceneCtx;
 
     visibleLabelsCount = 0;
     labelOverlapCount = 0;
+
+    if (currentMode === 'galaxy_constellation') {
+      renderGalaxyHud(palette, timeSec);
+      hudCtx.restore();
+      return;
+    }
 
     if (!model || !slice) {
       hudCtx.restore();
@@ -3791,8 +4643,25 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.stroke();
     }
     hudCtx.restore();
+
+    const closeDetailZoom = cam.dist <= 10.5;
+    const macroRevealComponents = isMacroMode && cam.dist <= 14.5 && macroComponentAnchors.length > 0;
+    const activeAnchors = macroRevealComponents
+      ? [
+          ...macroComponentAnchors.map((item) => {
+            const dTgt = Math.hypot(
+              item.worldPos[0] - cam.target[0],
+              item.worldPos[1] - cam.target[1],
+              item.worldPos[2] - cam.target[2],
+            );
+            return { ...item, priority: item.priority + Math.max(0, 650 - dTgt * 48) };
+          }),
+          ...labelAnchors.map((item) => ({ ...item, priority: item.priority - 180 })),
+        ]
+      : labelAnchors;
+
     const projected = [];
-    for (const item of labelAnchors) {
+    for (const item of activeAnchors) {
       const current = item.pickId && pickWorldPos.get(item.pickId);
       const original = current && store.registry.resolve(item.pickId)?.metadata?.componentId;
       const pose = original ? appliedInspectionPoses.get(original) : null;
@@ -3808,8 +4677,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     const placedBoxes = [];
     const isSinglePane = store.panes.length <= 1;
-    const badgeTopOffset = isSinglePane ? 60 : 12;
-    const safeTop = badgeTopOffset + (isHypothetical || epochDetail ? 36 : 26);
+    const safeTop = isSinglePane ? 62 : 18;
 
     // Reserve floating shell pill zones so 3D labels never collide with top or bottom controls
     placedBoxes.push({ x: 8, y: 8, w: Math.min(440, cssW * 0.52), h: safeTop });
@@ -3818,17 +4686,19 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       placedBoxes.push({ x: Math.max(8, (cssW - 540) * 0.5), y: Math.max(8, cssH - 68), w: Math.min(540, cssW - 16), h: 64 });
     }
 
-    const fontTitle = isMacroMode
+    const fontTitle = isMacroMode && !macroRevealComponents
       ? '600 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif'
       : '600 11px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
     const fontMono = '500 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
 
     for (const item of projected) {
+      const showDetailLine = Boolean(item.detailLine && item.kind === 'component' && (closeDetailZoom || item.isActive));
       hudCtx.font = fontTitle;
       const titleText = item.kind === 'formation' ? `${item.title} · ${item.countText}` : item.title;
       const titleW = hudCtx.measureText(titleText).width;
       hudCtx.font = fontMono;
       const subW = item.subtitle ? hudCtx.measureText(item.subtitle).width : 0;
+      const detW = showDetailLine ? hudCtx.measureText(item.detailLine).width : 0;
 
       let tagsW = 0;
       for (const tg of item.tags || []) {
@@ -3838,8 +4708,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const padX = 10;
       const dotSpace = 12;
       const topRowW = dotSpace + titleW + (tagsW > 0 ? 6 + tagsW : 0);
-      const boxW = Math.min(256, Math.max(topRowW, subW + dotSpace) + padX * 2);
-      const boxH = item.subtitle ? 36 : 24;
+      const boxW = Math.min(286, Math.max(topRowW, subW + dotSpace, detW + dotSpace) + padX * 2);
+      const boxH = showDetailLine ? 50 : (item.subtitle ? 36 : 24);
 
       // Prefer a position above the object, then try nearby offsets.
       const offsets = [
@@ -3943,13 +4813,22 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         tx -= 4;
       }
 
-      // Subtitle (Mode B metrics or Epoch absent status)
+      // Subtitle (metrics or epoch status)
       if (item.subtitle) {
         hudCtx.font = fontMono;
         hudCtx.fillStyle = palette.hudTextSecondary;
         hudCtx.textAlign = 'left';
         hudCtx.textBaseline = 'middle';
         hudCtx.fillText(item.subtitle, chosen.x + padX + dotSpace, chosen.y + 26.5, chosen.w - padX * 2 - dotSpace);
+      }
+
+      // Close-zoom pointed engineering detail line (cycles, fragile deps, custody, files/symbols)
+      if (showDetailLine) {
+        hudCtx.font = fontMono;
+        hudCtx.fillStyle = palette.hudCyan;
+        hudCtx.textAlign = 'left';
+        hudCtx.textBaseline = 'middle';
+        hudCtx.fillText(item.detailLine, chosen.x + padX + dotSpace, chosen.y + 40.5, chosen.w - padX * 2 - dotSpace);
       }
       hudCtx.restore();
     }
@@ -3963,48 +4842,46 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2. Quiet Top-Left Mode / Epoch / Simulation Strip
-    const fieldMeta = SCALAR_FIELD_BY_ID[fieldId] || { shortLabel: 'Proof' };
-    const modeTag = isMacroMode
-      ? `Overview · ${slice.componentIds.length} modules`
-      : `Focus · ${slice.componentIds.length} modules`;
+    // 2. Contextual Status Chips ONLY when non-default state is active (historical epoch / simulation),
+    //    positioned cleanly at bottom-left in single-pane mode so top-left stays completely clear.
+    const hasContextualChips = Boolean(historicalDependencies || epochDetail?.architecture_transformation || isHypothetical);
+    if (hasContextualChips) {
+      let badgeX = 16;
+      const badgeY = isSinglePane ? Math.max(68, cssH - 36) : 12;
+      const drawChip = (text, accentColor = null) => {
+        hudCtx.font = '600 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+        const w = hudCtx.measureText(text).width + 18;
+        const h = 21;
+        if (badgeX + w > cssW - 12) return;
+        drawRoundedRect(hudCtx, badgeX, badgeY, w, h, 5);
+        hudCtx.fillStyle = palette.hudPillBg;
+        hudCtx.fill();
+        hudCtx.strokeStyle = accentColor || palette.hudPillBorder;
+        hudCtx.lineWidth = accentColor ? 1.15 : 0.85;
+        hudCtx.stroke();
+        hudCtx.fillStyle = accentColor || palette.hudTextSecondary;
+        hudCtx.textAlign = 'left';
+        hudCtx.textBaseline = 'middle';
+        hudCtx.fillText(text, badgeX + 9, badgeY + h * 0.5 + 0.5);
+        badgeX += w + 6;
+      };
 
-    let badgeX = 16;
-    const badgeY = badgeTopOffset;
-    const drawChip = (text, accentColor = null) => {
-      hudCtx.font = '600 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
-      const w = hudCtx.measureText(text).width + 18;
-      const h = 21;
-      if (badgeX + w > cssW - 12) return;
-      drawRoundedRect(hudCtx, badgeX, badgeY, w, h, 5);
-      hudCtx.fillStyle = palette.hudPillBg;
-      hudCtx.fill();
-      hudCtx.strokeStyle = accentColor || palette.hudPillBorder;
-      hudCtx.lineWidth = accentColor ? 1.15 : 0.85;
-      hudCtx.stroke();
-      hudCtx.fillStyle = accentColor || palette.hudTextSecondary;
-      hudCtx.textAlign = 'left';
-      hudCtx.textBaseline = 'middle';
-      hudCtx.fillText(text, badgeX + 9, badgeY + h * 0.5 + 0.5);
-      badgeX += w + 6;
-    };
-
-    if (historicalDependencies) {
-      const { status, edges } = historicalDependencies;
-      drawChip(status === 'observed' ? `${edges.length} historical links observed`
-        : status === 'loading' ? 'Loading historical links' : 'Historical links unavailable');
-    }
-    drawChip(`${modeTag} · ${fieldMeta.shortLabel}`);
-    if (epochDetail?.architecture_transformation) {
-      const s = epochDetail.architecture_transformation.summary || {};
-      const epShort = String(epochDetail.label || epochDetail.epoch_id).split(' ')[0];
-      drawChip(
-        `${epShort} · +${s.born_in_epoch || 0} new · ${s.transformed_in_epoch || 0} changed · ${s.absent_at_epoch || 0} absent`,
-        palette.hudJade,
-      );
-    }
-    if (isHypothetical) {
-      drawChip('Simulation · read-only', palette.hudHypo);
+      if (historicalDependencies) {
+        const { status, edges } = historicalDependencies;
+        drawChip(status === 'observed' ? `${edges.length} historical links observed`
+          : status === 'loading' ? 'Loading historical links' : 'Historical links unavailable');
+      }
+      if (epochDetail?.architecture_transformation) {
+        const s = epochDetail.architecture_transformation.summary || {};
+        const epShort = String(epochDetail.label || epochDetail.epoch_id).split(' ')[0];
+        drawChip(
+          `${epShort} · +${s.born_in_epoch || 0} new · ${s.transformed_in_epoch || 0} changed · ${s.absent_at_epoch || 0} absent`,
+          palette.hudJade,
+        );
+      }
+      if (isHypothetical) {
+        drawChip('Simulation · read-only', palette.hudHypo);
+      }
     }
 
     // 3. Delicate Instant Hover Callout (for direct 3D hover OR synchronized sibling hover)
@@ -4127,7 +5004,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     updateCameraMatrices(dt);
     const timeSec = (ts - startTs) * 0.001;
     renderWebGL(timeSec, dt);
-    renderHud();
+    renderHud(timeSec);
 
     rafId = window.requestAnimationFrame(renderFrame);
   }
@@ -4288,6 +5165,22 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     lastPickMs = now;
 
     const pickId = readPickIdAtCss(x, y);
+    if (currentMode === 'galaxy_constellation') {
+      if (pickId === galaxyHoverPickId) return;
+      galaxyHoverPickId = pickId;
+      const hoveredOrg = galaxyOrgByPickId.get(pickId) || null;
+      const hoveredStar = galaxyStarByPickId.get(pickId) || null;
+      glCanvas.style.cursor = (hoveredStar || hoveredOrg) ? 'pointer' : 'grab';
+      for (const sl of shellSlices) {
+        const isHit = Boolean(
+          (hoveredOrg && sl.commId === `galaxy:${hoveredOrg.id}`) ||
+          (hoveredStar && sl.commId === `galaxy:${hoveredStar.galaxyId}`),
+        );
+        sl.targetVeil = isHit ? 0.92 : 0.0;
+      }
+      return;
+    }
+
     if (pickId === localHoverPickId) return;
     localHoverPickId = pickId;
 
@@ -4317,7 +5210,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const wasOrbitOrPan = Boolean(dragMode) && !inspection;
     inspectionDrag = null;
     dragMode = null;
-    glCanvas.style.cursor = localHoverPickId > 0 ? 'pointer' : 'grab';
+    glCanvas.style.cursor = (localHoverPickId > 0 || galaxyHoverPickId > 0) ? 'pointer' : 'grab';
     try {
       glCanvas.releasePointerCapture(ev.pointerId);
     } catch {}
@@ -4331,6 +5224,27 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const x = ev.clientX - rect.left;
       const y = ev.clientY - rect.top;
       const pickId = readPickIdAtCss(x, y);
+      if (currentMode === 'galaxy_constellation') {
+        const star = galaxyStarByPickId.get(pickId);
+        if (star) {
+          if (ev.shiftKey && typeof store.toggleConstellationRepoFilter === 'function') {
+            store.toggleConstellationRepoFilter(star.repoKey);
+            return;
+          }
+          diveIntoStar(star);
+          return;
+        }
+        const org = galaxyOrgByPickId.get(pickId);
+        if (org) {
+          if (ev.shiftKey && typeof store.toggleConstellationOrgFilter === 'function') {
+            store.toggleConstellationOrgFilter(org.id);
+            return;
+          }
+          cam.tTarget = [...org.center];
+          cam.tDist = clamp(org.radius * 2.85, 8.5, 36.0);
+        }
+        return;
+      }
       if (pickId > 0) {
         const rec = store.registry.resolve(pickId);
         if (rec) store.selectRecord(rec);
@@ -4352,13 +5266,26 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   function onPointerLeave() {
     pointerInside = false;
     localHoverPickId = 0;
+    galaxyHoverPickId = 0;
     if (store.hoveredSubject?.fromPaneId === paneId) {
       store.setHover(null);
     }
   }
 
   function onDoubleClick(ev) {
-    if (destroyed || !sceneCtx.model) return;
+    if (destroyed) return;
+    if (currentMode === 'galaxy_constellation') {
+      const rect = glCanvas.getBoundingClientRect();
+      const pickId = readPickIdAtCss(ev.clientX - rect.left, ev.clientY - rect.top);
+      const star = galaxyStarByPickId.get(pickId);
+      if (star) {
+        diveIntoStar(star);
+      } else {
+        applyAutoFrame(false);
+      }
+      return;
+    }
+    if (!sceneCtx.model) return;
     store.setActivePane(paneId);
     const rect = glCanvas.getBoundingClientRect();
     const x = ev.clientX - rect.left;
@@ -4387,7 +5314,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const pos = pickWorldPos.get(pickId);
         if (pos) {
           cam.tTarget = [pos[0], pos[1], pos[2]];
-          cam.tDist = clamp(cam.tDist * 0.72, 6.0, 22.0);
+          cam.tDist = clamp(cam.tDist * 0.56, 2.4, 11.5);
         }
         store.selectRecord(rec);
       }
@@ -4397,7 +5324,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   function onWheel(ev) {
     if (destroyed) return;
     ev.preventDefault();
-    if (ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+    if (currentMode !== 'galaxy_constellation' && ev.altKey && !ev.ctrlKey && !ev.metaKey) {
       const record = store.selectedRecord;
       const componentId = record?.metadata?.componentId;
       const basis = store.getInspectionBasis(paneId);
@@ -4409,7 +5336,40 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
     const factor = Math.exp(ev.deltaY * 0.00125);
-    cam.tDist = clamp(cam.tDist * factor, 3.6, 135.0);
+    if (currentMode === 'galaxy_constellation') {
+      const maxGalaxyDist = Math.max(190, (galaxyLayout?.bounds?.radius || 40) * 4.4);
+      cam.tDist = clamp(cam.tDist * factor, 2.0, maxGalaxyDist);
+      // Continuous semantic zoom-in: diving closely into a hovered or centered star enters that repo
+      if (ev.deltaY < 0 && cam.tDist < 3.6 && !galaxyDiving && galaxyLayout) {
+        const hoveredStar = galaxyHoverPickId > 0 ? galaxyStarByPickId.get(galaxyHoverPickId) : null;
+        if (hoveredStar) {
+          diveIntoStar(hoveredStar);
+          return;
+        }
+        let nearest = null;
+        let bestD = 3.2;
+        for (const s of galaxyLayout.stars) {
+          const d = Math.hypot(s.pos[0] - cam.tTarget[0], s.pos[1] - cam.tTarget[1], s.pos[2] - cam.tTarget[2]);
+          if (d < bestD) { bestD = d; nearest = s; }
+        }
+        if (nearest) diveIntoStar(nearest);
+      }
+      return;
+    }
+
+    const canZoomOutToGalaxy = Boolean(
+      store.canEnterGalaxyView?.() &&
+      store.panes.length <= 1 &&
+      !sceneCtx.isHypothetical &&
+      !currentEpochId,
+    );
+    const galaxyEnterDist = clamp((currentBounds?.radius || 8) * 5.2, 46, 86);
+    const nextDist = cam.tDist * factor;
+    if (canZoomOutToGalaxy && ev.deltaY > 0 && nextDist > galaxyEnterDist) {
+      store.setScaleMode('galaxy');
+      return;
+    }
+    cam.tDist = clamp(nextDist, 1.5, 135.0);
   }
 
   function onContextMenu(ev) {
@@ -4456,11 +5416,20 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
   }
 
+  function onWindowInspectionKey(ev) {
+    if (destroyed || store.activePaneId !== paneId) return;
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (ev.target === glCanvas) return;
+    onInspectionKey(ev);
+  }
+
   glCanvas.addEventListener('pointerdown', onPointerDown);
   glCanvas.addEventListener('pointermove', onPointerMove);
   glCanvas.addEventListener('pointerup', onPointerUp);
   glCanvas.addEventListener('pointercancel', onPointerCancel);
   glCanvas.addEventListener('keydown', onInspectionKey);
+  window.addEventListener('keydown', onWindowInspectionKey);
   glCanvas.addEventListener('pointerleave', onPointerLeave);
   glCanvas.addEventListener('dblclick', onDoubleClick);
   glCanvas.addEventListener('wheel', onWheel, { passive: false });
@@ -4481,16 +5450,27 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     const backingW = Math.max(1, Math.round(cssW * dpr));
     const backingH = Math.max(1, Math.round(cssH * dpr));
-    if (glCanvas.width !== backingW || glCanvas.height !== backingH) {
+    const glResized = glCanvas.width !== backingW || glCanvas.height !== backingH;
+    if (glResized) {
       glCanvas.width = backingW;
       glCanvas.height = backingH;
     }
-    if (hudCanvas.width !== backingW || hudCanvas.height !== backingH) {
+    const hudResized = hudCanvas.width !== backingW || hudCanvas.height !== backingH;
+    if (hudResized) {
       hudCanvas.width = backingW;
       hudCanvas.height = backingH;
     }
-    allocatePickFbo(cssW, cssH);
+    if (glResized || !pickFbo) {
+      allocatePickFbo(cssW, cssH);
+    }
     pickDirty = true;
+    // Repaint synchronously right after backing-store reallocation so WebGL2 never flashes black between resize and rAF.
+    if ((glResized || hudResized) && glContextOk && gl && !gl.isContextLost() && (sceneCtx.model || currentMode === 'galaxy_constellation')) {
+      updateCameraMatrices(0.001);
+      const timeSec = (performance.now() - startTs) * 0.001;
+      renderWebGL(timeSec);
+      renderHud();
+    }
   }
 
   let resizeObserver = null;
@@ -4547,6 +5527,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
     if (
       t === 'repo_loaded' ||
+      t === 'scale_mode_changed' ||
+      t === 'constellation_updated' ||
+      t === 'constellation_filter_changed' ||
       t === 'slice_added' ||
       t === 'slice_removed' ||
       t === 'reintegrated' ||
@@ -4560,6 +5543,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       t === 'select' ||
       t === 'counterfactual_evaluated'
     ) {
+      if ((t === 'constellation_updated' || t === 'constellation_filter_changed') && store.scaleMode !== 'galaxy') return;
       rebuildScene();
     }
   });
@@ -4604,8 +5588,17 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     if (destroyed) return;
     if (Number.isFinite(yaw)) cam.tYaw = yaw;
     if (Number.isFinite(pitch)) cam.tPitch = clamp(pitch, -0.10, 1.44);
-    if (Number.isFinite(dist)) cam.tDist = clamp(dist, 3.6, 135.0);
+    if (Number.isFinite(dist)) cam.tDist = clamp(dist, 1.5, 260.0);
     pickDirty = true;
+  }
+
+  function focusGalaxyOrg(orgId) {
+    if (destroyed || currentMode !== 'galaxy_constellation' || !galaxyLayout) return false;
+    const gal = galaxyLayout.galaxies.find((g) => g.id === orgId || g.slug === orgId);
+    if (!gal) return false;
+    cam.tTarget = [...gal.center];
+    cam.tDist = clamp(gal.radius * 2.85, 8.5, 36.0);
+    return true;
   }
 
   function getCameraPose() {
@@ -4652,6 +5645,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     glCanvas.removeEventListener('pointerup', onPointerUp);
     glCanvas.removeEventListener('pointercancel', onPointerCancel);
     glCanvas.removeEventListener('keydown', onInspectionKey);
+    window.removeEventListener('keydown', onWindowInspectionKey);
     glCanvas.removeEventListener('pointerleave', onPointerLeave);
     glCanvas.removeEventListener('dblclick', onDoubleClick);
     glCanvas.removeEventListener('wheel', onWheel);
@@ -4697,6 +5691,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     snapCamera,
     resetCamera,
     setCameraAngles,
+    focusGalaxyOrg,
     getCameraPose,
     restoreCameraPose,
     canFocusComponent: (record) => Boolean(componentFocusAnchor(record)),

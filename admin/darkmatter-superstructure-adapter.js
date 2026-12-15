@@ -3087,6 +3087,66 @@ export function createCloudSourceFreeAdapter(options = {}) {
   }
 
   async function fetchEcosystem(opts = {}) {
+    const ctx = getAuthContext() || {};
+    const allRepos = Array.isArray(ctx.allRepositories) && ctx.allRepositories.length > 0
+      ? ctx.allRepositories
+      : (Array.isArray(ctx.repositories) ? ctx.repositories : []);
+    const allOrgs = Array.isArray(ctx.allOrganizations) ? ctx.allOrganizations : [];
+    const activeOrgId = String(ctx.organizationId || '');
+    const activeOrgLabel = String(ctx.organizationLabel || '');
+
+    // Scalable O(N) multi-org constellation path for large workspaces (> 12 repos or catalog-only refresh):
+    // avoids an N+1 RPC storm across 500+ repositories while enriching every repo from live cached telemetry.
+    if (opts.catalogOnly === true || allRepos.length > 12) {
+      const repositories = allRepos.map((r) => {
+        const repoId = String(r.id || r.repo_id || r.project_id || '');
+        const orgId = String(r.cloud_org_id || r.organization_id || activeOrgId || '');
+        const key = scopeKey(orgId, repoId);
+        const cachedMf = manifoldCache.get(key) || null;
+        const cachedSnap = snapshotCache.get(key) || null;
+        const meta = structuralProjectionMeta.get(key) || null;
+        const headSha = String(
+          (cachedMf && (cachedMf.commit_sha || cachedMf.selected_rev))
+          || (meta && meta.head_sha)
+          || r.head_sha
+          || ''
+        );
+        const comps = cachedMf && Array.isArray(cachedMf.components) ? cachedMf.components : [];
+        const mfEdges = cachedMf && Array.isArray(cachedMf.edges) ? cachedMf.edges : [];
+        const snapSummary = cachedSnap && cachedSnap.summary ? cachedSnap.summary : null;
+        return {
+          id: repoId,
+          repo_id: repoId,
+          name: r.name || r.label || repoId,
+          label: r.label || r.name || repoId,
+          github_slug: r.github_slug || '',
+          organization_id: String(r.organization_id || r.cloud_org_id || activeOrgId || 'org'),
+          cloud_org_id: String(r.cloud_org_id || r.organization_id || activeOrgId || ''),
+          organization_slug: String(r.organization_slug || r.org_slug || activeOrgLabel || 'workspace'),
+          organization_name: String(r.organization_name || r.org_name || r.organization_slug || activeOrgLabel || 'Workspace'),
+          branch: String((cachedMf && cachedMf.default_branch) || r.branch || 'main'),
+          head_sha: headSha,
+          head_short_sha: headSha ? headSha.slice(0, 8) : (r.head_short_sha || ''),
+          module_count: comps.length || Number(r.module_count || 0),
+          edge_count: mfEdges.length || Number(r.edge_count || 0),
+          tasks_open: snapSummary ? Number(snapSummary.tasks_open || 0) : Number(r.tasks_open || 0),
+          active_agent_count: snapSummary ? Number(snapSummary.active_agents || 0) : Number(r.active_agent_count || 0),
+          event_count: snapSummary ? Number(snapSummary.event_count || 0) : Number(r.event_count || 0),
+          updated_at: String((cachedSnap && cachedSnap.generated_at) || r.updated_at || ''),
+          governance_posture: r.governance_posture || r.posture || 'quiet_verified',
+          projection_status: cachedMf ? 'observed_projection' : (r.projection_status || 'catalog_ready'),
+          region_silhouettes: [],
+        };
+      });
+      return {
+        generated_at: new Date().toISOString(),
+        organizations: allOrgs,
+        repositories,
+        edges: [],
+        cross_repo_edges: [],
+      };
+    }
+
     const [hz, projections] = await Promise.all([
       fetchHorizon(opts),
       loadAuthorizedMultiRepoProjections(null, opts.signal),
@@ -3095,30 +3155,80 @@ export function createCloudSourceFreeAdapter(options = {}) {
     for (const p of projections) {
       if (p && p.repoId) projById.set(p.repoId, p.manifold);
     }
+    const catalogById = new Map();
+    for (const r of allRepos) {
+      const id = String(r && (r.id || r.repo_id || r.project_id) || '');
+      if (id) catalogById.set(id, r);
+    }
     const crossEdges = extractRecordedCrossRepoEdges(projections);
+    const seenIds = new Set();
+    const repositories = (hz.repositories || []).map((r) => {
+      seenIds.add(r.id);
+      const mf = projById.get(r.id) || null;
+      const cat = catalogById.get(r.id) || null;
+      const headSha = String((mf && (mf.commit_sha || mf.selected_rev)) || (cat && cat.head_sha) || '');
+      const comps = mf && Array.isArray(mf.components) ? mf.components : [];
+      const mfEdges = mf && Array.isArray(mf.edges) ? mf.edges : [];
+      const revs = mf && Array.isArray(mf.revisions) ? mf.revisions : [];
+      return {
+        id: r.id,
+        repo_id: r.id,
+        name: r.name || r.label || r.id,
+        label: r.label || r.name || r.id,
+        github_slug: (cat && cat.github_slug) || '',
+        organization_id: String((cat && (cat.organization_id || cat.cloud_org_id)) || activeOrgId || 'org'),
+        cloud_org_id: String((cat && (cat.cloud_org_id || cat.organization_id)) || activeOrgId || ''),
+        organization_slug: String((cat && cat.organization_slug) || activeOrgLabel || 'workspace'),
+        organization_name: String((cat && cat.organization_name) || activeOrgLabel || 'Workspace'),
+        branch: String((mf && mf.default_branch) || (cat && cat.branch) || 'main'),
+        head_sha: headSha,
+        head_short_sha: headSha ? headSha.slice(0, 8) : 'unpub',
+        module_count: comps.length || Number(r.gravity_mass || (cat && cat.module_count) || 0),
+        edge_count: mfEdges.length || Number((cat && cat.edge_count) || 0),
+        tasks_open: Number(r.tasks_open || (cat && cat.tasks_open) || 0),
+        active_agent_count: Number(r.active_agents || (cat && cat.active_agent_count) || 0),
+        event_count: Number(r.event_count || (cat && cat.event_count) || 0),
+        updated_at: String((cat && cat.updated_at) || ''),
+        governed_commit_count: revs.length,
+        governance_posture: r.posture || (cat && cat.governance_posture) || 'quiet_verified',
+        projection_status: mf ? 'observed_projection' : 'projection_unpublished',
+        region_silhouettes: [],
+      };
+    });
+    // Include accessible repos from other organizations so the Constellation always spans every org the user belongs to.
+    for (const r of allRepos) {
+      const repoId = String(r && (r.id || r.repo_id || r.project_id) || '');
+      if (!repoId || seenIds.has(repoId)) continue;
+      seenIds.add(repoId);
+      repositories.push({
+        id: repoId,
+        repo_id: repoId,
+        name: r.name || r.label || repoId,
+        label: r.label || r.name || repoId,
+        github_slug: r.github_slug || '',
+        organization_id: String(r.organization_id || r.cloud_org_id || 'org'),
+        cloud_org_id: String(r.cloud_org_id || r.organization_id || ''),
+        organization_slug: String(r.organization_slug || 'workspace'),
+        organization_name: String(r.organization_name || r.organization_slug || 'Workspace'),
+        branch: String(r.branch || 'main'),
+        head_sha: String(r.head_sha || ''),
+        head_short_sha: r.head_sha ? String(r.head_sha).slice(0, 8) : '',
+        module_count: Number(r.module_count || 0),
+        edge_count: Number(r.edge_count || 0),
+        tasks_open: Number(r.tasks_open || 0),
+        active_agent_count: Number(r.active_agent_count || 0),
+        event_count: Number(r.event_count || 0),
+        updated_at: String(r.updated_at || ''),
+        governed_commit_count: 0,
+        governance_posture: r.governance_posture || 'quiet_verified',
+        projection_status: 'catalog_ready',
+        region_silhouettes: [],
+      });
+    }
     return {
       generated_at: new Date().toISOString(),
-      repositories: (hz.repositories || []).map((r) => {
-        const mf = projById.get(r.id) || null;
-        const headSha = String((mf && (mf.commit_sha || mf.selected_rev)) || '');
-        const comps = mf && Array.isArray(mf.components) ? mf.components : [];
-        const mfEdges = mf && Array.isArray(mf.edges) ? mf.edges : [];
-        const revs = mf && Array.isArray(mf.revisions) ? mf.revisions : [];
-        return {
-          id: r.id,
-          repo_id: r.id,
-          name: r.name || r.label || r.id,
-          branch: String((mf && mf.default_branch) || 'main'),
-          head_sha: headSha,
-          head_short_sha: headSha ? headSha.slice(0, 8) : 'unpub',
-          module_count: comps.length || Number(r.gravity_mass || 0),
-          edge_count: mfEdges.length,
-          governed_commit_count: revs.length,
-          governance_posture: r.posture || 'quiet_verified',
-          projection_status: mf ? 'observed_projection' : 'projection_unpublished',
-          region_silhouettes: [],
-        };
-      }),
+      organizations: allOrgs,
+      repositories,
       edges: crossEdges,
       cross_repo_edges: crossEdges,
     };

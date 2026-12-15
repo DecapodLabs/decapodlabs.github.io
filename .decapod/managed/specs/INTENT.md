@@ -1,6 +1,12 @@
 # Intent
 
-Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film as deliberate actions and keep the logo within the v5 workspace.
+Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
+
+## Darkmatter Pass 3 Cohesive Settings, Icon Chrome, Zero-Black-Flash UI & 500-Repo Constellation Bundle (`20261214-darkmatter-ux-pass3`)
+
+Publish the clean 64-file `20261214-darkmatter-ux-pass3` Cloud web bundle (`source_revision: eaa714d918e7ed49ef5fab2a29c449b17c0f9f9c`, `darkmatter-shared-source: 8b311c22dc2876d937d279cbd92cc1daef722d16`, `source_clean: true`, `64/64` SHA-256 verified) while preserving all marketing pages, SEO/OG/Twitter metadata, `sitemap.xml`, `robots.txt`, and public/private boundaries:
+- **Zero-Noise Spatial Chrome & Reliable Interactions (`darkmatter/morphogenesis/{workspace_mesh3d,workspace_shell,workspace_substrate,superstructure_controller}.js`, `workspace.css`, `admin/admin.{css,js}`):** Deliver top-center Play + Sign in controls with hover-to-thumbnail film preview, themed `Cancel sign-in`, icon-only top-right controls (cog, sun/moon, outline, bookmark, compare, help), right-aligned Outline drawer, working keyboard shortcuts, bidirectional Light/Dark sync, zero black canvas flashes on overlay/pane toggles, and unified copy-snippet boxes.
+- **Cohesive Embedded Settings & 500-Repo Multi-Org Constellation (`admin/admin.{css,js}`, `admin/darkmatter-superstructure-adapter.js`, `darkmatter/index.html`, `admin/index.html`):** Embed Connect org/repo, Add repository, and Add Contributor/Overseer directly inside the single Settings pane, and scale multi-org workspaces to 500+ repositories with continuous zoom into the 3D Galaxy Constellation, sleek Isolator filtering, sign-in constellation landing, and live update pulses.
 
 ## Darkmatter Browser-Direct Source, Spacetime & Custody Parity Bundle (`20261214-darkmatter-source-spacetime-custody`)
 
@@ -285,7 +291,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 145 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (105), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (8), `whole-system/` (2)
+- Tracked significant codebase files: 160 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (120), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (8), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -293,8 +299,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bbd5b152c3bc28034ba4575e8b8125dfb2482b58ed14f6672cb17c333a6471ff`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (105 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `254d9297e14b0427c4c7dd1a29897464d0cea3c01406fb86a2b5313981999dbf`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (120 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (8 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

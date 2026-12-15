@@ -1406,7 +1406,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   // Tenant isolation: the workspace is bound to exactly one adapter. Any adapter
   // identity change (sign-in, org switch, sign-out revocation) destroys the previous
   // workspace (DOM, caches, session investigations) before remounting on the new one.
-  function mountWorkspaceSurface(nextAdapter, repoId) {
+  function mountWorkspaceSurface(nextAdapter, repoId, extraOpts = {}) {
     if (!workspaceHost) return;
     if (workspaceHandle) {
       try { workspaceHandle.destroy(); } catch (_) {}
@@ -1418,14 +1418,24 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       return;
     }
     const wasVisible = !workspaceHost.hidden;
+    const desiredInitialView = typeof extraOpts.initialView === 'string'
+      ? extraOpts.initialView
+      : (typeof initialOptions.initialView === 'string' ? initialOptions.initialView : '');
     try {
       workspaceHandle = mountWorkspace({
         rootEl: workspaceHost,
         adapter: nextAdapter,
         initialRepoId: repoId || '',
+        initialView: desiredInitialView,
         theme: (opts.theme || urlParams.get('theme')) === 'light' ? 'light' : 'dark',
         hostMenuActions: getActiveHostMenuActions(),
         onSelectRepo: typeof initialOptions.onSelectRepo === 'function' ? initialOptions.onSelectRepo : null,
+        onThemeChange: (nextTheme) => {
+          opts.theme = nextTheme === 'light' ? 'light' : 'dark';
+          if (typeof initialOptions.onThemeChange === 'function') {
+            try { initialOptions.onThemeChange(opts.theme); } catch (_) {}
+          }
+        },
       });
       workspaceHandle.setVisible(wasVisible);
     } catch (err) {
@@ -1695,9 +1705,13 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
 
   function applyTheme(nextTheme) {
     app.theme = nextTheme === 'light' ? 'light' : 'dark';
+    opts.theme = app.theme;
     rootContainer.setAttribute('data-theme', app.theme);
     if (opts.syncDocumentTheme && doc.documentElement) {
       doc.documentElement.setAttribute('data-theme', app.theme);
+    }
+    if (workspaceHandle && typeof workspaceHandle.setTheme === 'function') {
+      workspaceHandle.setTheme(app.theme);
     }
     if (app.gpuEngine) app.gpuEngine.updateState({ theme: app.theme });
     syncControlsUI();
@@ -5727,11 +5741,16 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       app.capabilities = normalizeCapabilities(activeAdapter);
       if (workspaceHost && activeAdapter !== workspaceBoundAdapter) {
         const repoForWorkspace = typeof patch.selectedRepoId === 'string' ? patch.selectedRepoId : '';
-        mountWorkspaceSurface(activeAdapter, repoForWorkspace);
+        mountWorkspaceSurface(activeAdapter, repoForWorkspace, {
+          initialView: typeof patch.initialView === 'string' ? patch.initialView : '',
+        });
       }
     }
     if (workspaceHandle && typeof workspaceHandle.setHostMenuActions === 'function') {
       workspaceHandle.setHostMenuActions(getActiveHostMenuActions());
+    }
+    if (workspaceHandle && (patch.constellation || patch.ecosystem) && typeof workspaceHandle.updateConstellation === 'function') {
+      workspaceHandle.updateConstellation(patch.constellation || patch.ecosystem);
     }
     if (patch.health !== undefined) app.health = patch.health;
     if (Array.isArray(patch.repositories)) {
