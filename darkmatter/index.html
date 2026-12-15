@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#070b13">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261214-darkmatter-ux-pass3">
-<meta name="darkmatter-shared-source" content="8b311c22dc2876d937d279cbd92cc1daef722d16">
+<meta name="decapod-asset-release" content="20261214-darkmatter-ux-pass4">
+<meta name="darkmatter-shared-source" content="303d14758f21edd2dcd86305f51d799211c82240">
 <meta name="darkmatter-public-preview" content="ratelimit-v0.3.1">
 <meta name="description" content="Explore repository architecture, dependencies, and revision history in Darkmatter. Connect a GitHub repository for shared team decisions and commit-bound checks, or install on Apple Silicon.">
 <meta property="og:type" content="website">
@@ -27,16 +27,16 @@
 <meta name="twitter:image:alt" content="Darkmatter v5 spatial architecture graph showing source modules, dependencies, and revision timeline">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261214-darkmatter-ux-pass3">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/8b311c22dc2876d937d279cbd92cc1daef722d16/superstructure.css?v=20261214-darkmatter-ux-pass3">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/8b311c22dc2876d937d279cbd92cc1daef722d16/workspace.css?v=20261214-darkmatter-ux-pass3">
-<link rel="stylesheet" href="/admin/admin.css?v=20261214-darkmatter-ux-pass3&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261214-darkmatter-ux-pass3">
-<script src="/cloud-flow.js?v=20261214-darkmatter-ux-pass3" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261214-darkmatter-ux-pass3" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261214-darkmatter-ux-pass3" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261214-darkmatter-ux-pass3"></script>
-<script src="/admin/admin.js?v=20261214-darkmatter-ux-pass3&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261214-darkmatter-ux-pass4">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/303d14758f21edd2dcd86305f51d799211c82240/superstructure.css?v=20261214-darkmatter-ux-pass4">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/303d14758f21edd2dcd86305f51d799211c82240/workspace.css?v=20261214-darkmatter-ux-pass4">
+<link rel="stylesheet" href="/admin/admin.css?v=20261214-darkmatter-ux-pass4&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261214-darkmatter-ux-pass4">
+<script src="/cloud-flow.js?v=20261214-darkmatter-ux-pass4" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261214-darkmatter-ux-pass4" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261214-darkmatter-ux-pass4" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261214-darkmatter-ux-pass4"></script>
+<script src="/admin/admin.js?v=20261214-darkmatter-ux-pass4&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark">
@@ -334,8 +334,8 @@
       <!-- ROLE-AWARE SETTINGS SLIDE-OVER DRAWER (NEVER replaces or unmounts #dm-stage-host!) -->
       <div class="dm-settings-drawer-backdrop" id="admin-settings-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="admin-heading">
         <div class="settings-shell dm-settings-drawer-panel" id="admin-settings-view" hidden>
+          <button type="button" class="settings-close-btn" id="admin-back-to-darkmatter-btn" aria-label="Close settings" title="Close">✕</button>
           <aside class="settings-sidebar" aria-label="Settings navigation">
-            <button type="button" class="settings-back-btn" id="admin-back-to-darkmatter-btn">← Back to Darkmatter</button>
             <h1 class="settings-org-title" id="admin-heading">Organization</h1>
 
             <div class="dm-drawer-org-switcher" id="admin-drawer-org-switcher" hidden>
@@ -361,6 +361,9 @@
                 </button>
                 <button type="button" role="tab" class="settings-nav-item" id="tab-btn-settings" aria-selected="false" aria-controls="tab-panel-settings" data-tab="settings">
                   <span>Organization</span>
+                </button>
+                <button type="button" role="tab" class="settings-nav-item" id="tab-btn-audit" aria-selected="false" aria-controls="tab-panel-audit" data-tab="audit">
+                  <span>Audit</span>
                 </button>
               </div>
             </nav>
@@ -920,6 +923,21 @@
                   </div>
                 </details>
               </div>
+            </section>
+
+            <!-- TAB 4: AUDIT & REVOCATION HISTORY -->
+            <section role="tabpanel" class="admin-panel" id="tab-panel-audit" aria-labelledby="tab-btn-audit" hidden>
+              <article class="ds-card">
+                <h2 class="ds-section-title">Revoked repository access</h2>
+                <p class="ds-subtitle" id="admin-audit-revoked-approvals-status">Historical contributor and overseer seat revocations across your repositories.</p>
+                <ul class="admin-list" id="admin-audit-revoked-approvals-list" aria-label="Revoked repository access history" style="margin-top:12px"></ul>
+              </article>
+
+              <article class="ds-card">
+                <h2 class="ds-section-title">Revoked administrators</h2>
+                <p class="ds-subtitle" id="admin-audit-revoked-admins-status">Historical organization administrator role revocations.</p>
+                <ul class="admin-list" id="admin-audit-revoked-admins-list" aria-label="Revoked administrators history" style="margin-top:12px"></ul>
+              </article>
             </section>
           </div>
         </div>

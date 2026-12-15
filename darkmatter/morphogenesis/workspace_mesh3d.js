@@ -12,6 +12,14 @@ import {
   stripCanonicalPrefix,
 } from './workspace_substrate.js';
 
+export const SPATIAL_MESH_REPRESENTATIONS = Object.freeze([
+  'mesh',
+  'matrix',
+  'spacetime',
+  'field',
+  'governance',
+]);
+
 // ============================================================================
 // 1. Optical Palette & Perceptual Color Science (Obsidian Dark & Gallery Light)
 // ============================================================================
@@ -193,6 +201,74 @@ function scalarColorForComponent(comp, fieldId, model, palette, isLight) {
   }
   // Default: four_reality
   return palette.posture[comp.fourRealityPosture] || palette.posture.observed_unproven;
+}
+
+function sampleFieldColorRgb(t, isLight) {
+  const v = clamp(t, 0, 1);
+  const stops = isLight
+    ? [
+        [0.0, [0.91, 0.90, 0.87]],
+        [0.24, [0.74, 0.84, 0.90]],
+        [0.52, [0.16, 0.54, 0.64]],
+        [0.78, [0.80, 0.49, 0.16]],
+        [1.0, [0.76, 0.19, 0.25]],
+      ]
+    : [
+        [0.0, [0.055, 0.086, 0.145]],
+        [0.24, [0.075, 0.245, 0.340]],
+        [0.52, [0.145, 0.635, 0.610]],
+        [0.78, [0.895, 0.665, 0.295]],
+        [1.0, [0.945, 0.345, 0.385]],
+      ];
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [t0, c0] = stops[i];
+    const [t1, c1] = stops[i + 1];
+    if (v <= t1) {
+      const u = (v - t0) / Math.max(1e-6, t1 - t0);
+      return mixRgb(c0, c1, u);
+    }
+  }
+  return stops[stops.length - 1][1];
+}
+
+function humanPostureLabel(posture) {
+  if (posture === 'verified_current') return 'Verified';
+  if (posture === 'proven_stale') return 'Outdated';
+  if (posture === 'intended_unobserved') return 'Planned';
+  if (posture === 'observed_unproven') return 'Unverified';
+  return String(posture || 'Unverified');
+}
+
+function evalFieldMetric(comp, fieldId, model) {
+  if (fieldId === 'betweenness_cb') {
+    const maxV = Math.max(1e-6, model?.scalarRanges?.betweenness_cb?.max || 0.25);
+    const raw = comp.cb_dir || 0;
+    return { val: clamp(raw / maxV, 0, 1), raw, isNull: false, display: raw.toFixed(4) };
+  }
+  if (fieldId === 'sdp_instability') {
+    if (comp.instability === null || comp.instability === undefined) {
+      return { val: 0.0, raw: null, isNull: true, display: 'n/a' };
+    }
+    return { val: clamp(comp.instability, 0, 1), raw: comp.instability, isNull: false, display: comp.instability.toFixed(2) };
+  }
+  if (fieldId === 'observed_churn') {
+    const maxC = Math.max(1, model?.scalarRanges?.observed_churn?.max || 1);
+    const raw = comp.churnCount || 0;
+    return { val: clamp(raw / maxC, 0, 1), raw, isNull: false, display: `${raw} units` };
+  }
+  const map = {
+    verified_current: 0.92,
+    proven_stale: 0.62,
+    intended_unobserved: 0.45,
+    observed_unproven: 0.24,
+  };
+  const posture = comp.fourRealityPosture || 'observed_unproven';
+  return {
+    val: map[posture] ?? 0.24,
+    raw: posture,
+    isNull: false,
+    display: humanPostureLabel(posture),
+  };
 }
 
 function encodePickRgb(pickId) {
@@ -1181,6 +1257,78 @@ function createSceneGeometryBuilder() {
     }
   }
 
+  function pushSmoothSolidTri(a, b, c, na, nb, nc, ca, cb, cc, metaA, metaB, metaC, pickRgb = null, pickTarget = pickSolid) {
+    solid.push13(a[0], a[1], a[2], na[0], na[1], na[2], ca[0], ca[1], ca[2], metaA[0], metaA[1], metaA[2], metaA[3]);
+    solid.push13(b[0], b[1], b[2], nb[0], nb[1], nb[2], cb[0], cb[1], cb[2], metaB[0], metaB[1], metaB[2], metaB[3]);
+    solid.push13(c[0], c[1], c[2], nc[0], nc[1], nc[2], cc[0], cc[1], cc[2], metaC[0], metaC[1], metaC[2], metaC[3]);
+    if (pickRgb) {
+      pickTarget.push6(a[0], a[1], a[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+      pickTarget.push6(b[0], b[1], b[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+      pickTarget.push6(c[0], c[1], c[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+    }
+  }
+
+  function addGlassPlaneXZ(minX, maxX, minZ, maxZ, y, color, alpha, highlight = 0, pickId = 0) {
+    const p00 = [minX, y, minZ];
+    const p10 = [maxX, y, minZ];
+    const p11 = [maxX, y, maxZ];
+    const p01 = [minX, y, maxZ];
+    const pushV = (p) => {
+      shell.push13(p[0], p[1], p[2], 0, 1, 0, color[0], color[1], color[2], 0.02, 0.0, alpha, highlight);
+    };
+    pushV(p00); pushV(p01); pushV(p11);
+    pushV(p00); pushV(p11); pushV(p10);
+    if (pickId) {
+      const pickRgb = encodePickRgb(pickId);
+      pickShell.push6(p00[0], p00[1], p00[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+      pickShell.push6(p01[0], p01[1], p01[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+      pickShell.push6(p11[0], p11[1], p11[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+      pickShell.push6(p00[0], p00[1], p00[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+      pickShell.push6(p11[0], p11[1], p11[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+      pickShell.push6(p10[0], p10[1], p10[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+    }
+  }
+
+  function addGlassDiscXZ(cx, cy, cz, radius, segments, color, alpha, highlight = 0, pickId = 0) {
+    const pickRgb = pickId ? encodePickRgb(pickId) : null;
+    const center = [cx, cy, cz];
+    for (let i = 0; i < segments; i++) {
+      const a0 = (i / segments) * Math.PI * 2;
+      const a1 = ((i + 1) / segments) * Math.PI * 2;
+      const p0 = [cx + Math.cos(a0) * radius, cy, cz + Math.sin(a0) * radius];
+      const p1 = [cx + Math.cos(a1) * radius, cy, cz + Math.sin(a1) * radius];
+      shell.push13(center[0], center[1], center[2], 0, 1, 0, color[0], color[1], color[2], 0.02, 0.0, alpha, highlight);
+      shell.push13(p1[0], p1[1], p1[2], 0, 1, 0, color[0], color[1], color[2], 0.02, 0.0, alpha, highlight);
+      shell.push13(p0[0], p0[1], p0[2], 0, 1, 0, color[0], color[1], color[2], 0.02, 0.0, alpha, highlight);
+      if (pickRgb) {
+        pickShell.push6(center[0], center[1], center[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+        pickShell.push6(p1[0], p1[1], p1[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+        pickShell.push6(p0[0], p0[1], p0[2], pickRgb[0], pickRgb[1], pickRgb[2]);
+      }
+    }
+  }
+
+  function addCylinderSpire(pos, rBot, rTop, height, color, meta, pickId = 0) {
+    const [x, y, z] = pos;
+    const sides = 12;
+    const pickRgb = pickId ? encodePickRgb(pickId) : null;
+    const topCenter = [x, y + height, z];
+    const crownCol = mixRgb(color, [0.95, 0.98, 1.0], 0.16);
+    for (let i = 0; i < sides; i++) {
+      const a0 = (i / sides) * Math.PI * 2;
+      const a1 = ((i + 1) / sides) * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0);
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const b0 = [x + rBot * c0, y, z + rBot * s0];
+      const b1 = [x + rBot * c1, y, z + rBot * s1];
+      const t0 = [x + rTop * c0, y + height, z + rTop * s0];
+      const t1 = [x + rTop * c1, y + height, z + rTop * s1];
+      pushSolidTri(b0, b1, t1, color, meta, pickRgb);
+      pushSolidTri(b0, t1, t0, color, meta, pickRgb);
+      pushSolidTri(topCenter, t0, t1, crownCol, meta, pickRgb);
+    }
+  }
+
   function pushPickOnlyTri(a, b, c, pickRgb, pickTarget = pickSolid) {
     if (!pickRgb) return;
     pickTarget.push6(a[0], a[1], a[2], pickRgb[0], pickRgb[1], pickRgb[2]);
@@ -1648,28 +1796,67 @@ function createSceneGeometryBuilder() {
     }
   }
 
-  // Lightweight 8-face sculpted octahedral star gem for 500+ repo Galaxy Constellation (24 verts/repo)
-  function addStarGem(pos, radius, color, meta, pickId) {
+  // Polished aerospace precision orbital telemetry sphere + calibrated reticle ring for 500+ repo All View
+  function addOrbitalBeacon(pos, radius, color, meta, pickId, ringAlpha = 0.42) {
     const [x, y, z] = pos;
-    const r = radius;
-    const h = radius * 1.28;
+    const r = radius * 0.92;
+    const segs = 12;
+    const rings = 5;
     const pickRgb = pickId ? encodePickRgb(pickId) : null;
-    const top = [x, y + h, z];
-    const bot = [x, y - h, z];
-    const e0 = [x + r, y, z];
-    const e1 = [x, y, z + r];
-    const e2 = [x - r, y, z];
-    const e3 = [x, y, z - r];
-    const crownCol = mixRgb(color, [0.95, 0.99, 1.0], 0.22);
-    const keelCol = mixRgb(color, [0.10, 0.16, 0.28], 0.22);
-    pushSolidTri(top, e1, e0, crownCol, meta, pickRgb);
-    pushSolidTri(top, e2, e1, crownCol, meta, pickRgb);
-    pushSolidTri(top, e3, e2, crownCol, meta, pickRgb);
-    pushSolidTri(top, e0, e3, crownCol, meta, pickRgb);
-    pushSolidTri(bot, e0, e1, keelCol, meta, pickRgb);
-    pushSolidTri(bot, e1, e2, keelCol, meta, pickRgb);
-    pushSolidTri(bot, e2, e3, keelCol, meta, pickRgb);
-    pushSolidTri(bot, e3, e0, keelCol, meta, pickRgb);
+
+    const topCol = mixRgb(color, [0.96, 0.99, 1.0], 0.24);
+    const midCol = color;
+    const botCol = mixRgb(color, [0.06, 0.11, 0.19], 0.34);
+
+    // Precompute smooth lat/lon sphere points + analytical unit normals
+    const grid = [];
+    for (let j = 0; j <= rings; j++) {
+      const v = j / rings;
+      const phi = (0.5 - v) * Math.PI; // +pi/2 (north pole) -> -pi/2 (south pole)
+      const cp = Math.cos(phi);
+      const sp = Math.sin(phi);
+      const rowCol = v < 0.5 ? mixRgb(topCol, midCol, v * 2) : mixRgb(midCol, botCol, (v - 0.5) * 2);
+      const row = [];
+      for (let i = 0; i < segs; i++) {
+        const theta = (i / segs) * Math.PI * 2;
+        const nx = cp * Math.cos(theta);
+        const ny = sp;
+        const nz = cp * Math.sin(theta);
+        row.push({
+          p: [x + nx * r, y + ny * r, z + nz * r],
+          n: [nx, ny, nz],
+          c: rowCol,
+        });
+      }
+      grid.push(row);
+    }
+
+    for (let j = 0; j < rings; j++) {
+      const r0 = grid[j];
+      const r1 = grid[j + 1];
+      for (let i = 0; i < segs; i++) {
+        const ni = (i + 1) % segs;
+        const a = r0[i], bV = r0[ni], c = r1[ni], d = r1[i];
+        if (j > 0) {
+          pushSmoothSolidTri(a.p, d.p, bV.p, a.n, d.n, bV.n, a.c, d.c, bV.c, meta, meta, meta, pickRgb);
+        }
+        if (j < rings - 1) {
+          pushSmoothSolidTri(bV.p, d.p, c.p, bV.n, d.n, c.n, bV.c, d.c, c.c, meta, meta, meta, pickRgb);
+        }
+      }
+    }
+
+    // Calibrated precision equatorial reticle ring + 4 cardinal micro-caliper ticks
+    const reticleR = radius * 1.56;
+    const reticleCol = mixRgb(color, [0.90, 0.97, 1.0], 0.32);
+    addRingXZ(x, y, z, reticleR, 24, reticleCol, ringAlpha);
+    const tickIn = reticleR * 0.84;
+    const tickOut = reticleR * 1.16;
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI * 0.5;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      addLine([x + ca * tickIn, y, z + sa * tickIn], [x + ca * tickOut, y, z + sa * tickOut], reticleCol, ringAlpha * 1.25);
+    }
   }
 
   // Soft oblate translucent galaxy nebula envelope (12 segs x 4 rings = 96 tris per org)
@@ -1737,14 +1924,20 @@ function createSceneGeometryBuilder() {
     pickShell,
     pickSolid,
     pickRibbon,
+    pushSolidTri,
+    pushSmoothSolidTri,
     addLine,
+    addBox,
     addRingXZ,
     addPolyRingXZ,
+    addGlassPlaneXZ,
+    addGlassDiscXZ,
+    addCylinderSpire,
     addComponentForm,
     addRevisionPair,
     addFormationShell,
     addBezierRibbon,
-    addStarGem,
+    addOrbitalBeacon,
     addGalaxyHalo,
   };
 }
@@ -2332,6 +2525,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   let galaxyOrgByPickId = new Map();
   let galaxyHoverPickId = 0;
   let galaxyDiving = false;
+  let activeFieldMeta = null;
+  let matrixPlaneMeta = null;
+  let mutationNotice = null;
+  let lastRenderedRepr = null;
   let visibleLabelsCount = 0;
   let labelOverlapCount = 0;
   let localHoverPickId = 0;
@@ -2364,13 +2561,22 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const aspect = Math.max(0.5, cssW / Math.max(1, cssH));
     const aspectBoost = aspect < 1.0 ? 1.0 / Math.max(0.65, aspect) : 1.0;
     const isGalaxy = currentMode === 'galaxy_constellation';
-    const fillFactor = isGalaxy ? 1.18 : (isMacro ? 1.36 : 1.42);
-    const maxDist = isGalaxy ? Math.max(180, rad * 3.8) : 76;
+    const isMetrics = currentMode === 'metrics_plane';
+    const isMatrix = currentMode === 'matrix_plane';
+    const isSpacetime = currentMode === 'spacetime_strata';
+    const isCustody = currentMode === 'custody_plane';
+    const fillFactor = isGalaxy ? 1.18
+      : isMatrix ? 1.04
+      : isMetrics ? 1.22
+      : isSpacetime ? 1.24
+      : isCustody ? 1.22
+      : (isMacro ? 1.36 : 1.42);
+    const maxDist = isGalaxy ? Math.max(180, rad * 3.8) : 92;
     const minDist = isGalaxy ? 11.0 : 6.2;
     const idealDist = clamp((rad * fillFactor * aspectBoost) / Math.tan(cam.fov * 0.5), minDist, maxDist);
     return {
-      yaw: isGalaxy ? 0.42 : 0.62,
-      pitch: isGalaxy ? 0.56 : (isMacro ? 0.48 : 0.44),
+      yaw: isGalaxy ? 0.42 : isMatrix ? 0.40 : isMetrics ? 0.66 : isSpacetime ? 0.56 : 0.62,
+      pitch: isGalaxy ? 0.56 : isMatrix ? 0.86 : isMetrics ? 0.54 : isSpacetime ? 0.34 : isCustody ? 0.48 : (isMacro ? 0.48 : 0.44),
       dist: idealDist,
       target: [center[0], center[1], center[2]],
     };
@@ -2813,13 +3019,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
 
       const hiBoost = star.isActive ? 1.0 : (star.recentlyUpdated ? 0.55 : 0.0);
-      const emissive = star.isActive ? 0.36 : (star.recentlyUpdated ? 0.28 : 0.12);
-      b.addStarGem(star.pos, star.radius, col, [emissive, 0.85 + hiBoost * 0.4, 1.0, hiBoost], starPickId);
+      const emissive = star.isActive ? 0.34 : (star.recentlyUpdated ? 0.26 : 0.10);
+      const baseRingAlpha = star.isActive ? 0.85 : (star.recentlyUpdated ? 0.68 : (isLight ? 0.34 : 0.38));
+      b.addOrbitalBeacon(star.pos, star.radius, col, [emissive, 0.72 + hiBoost * 0.4, 1.0, hiBoost], starPickId, baseRingAlpha);
 
       if (star.isActive) {
-        b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], star.radius * 2.4, 24, palette.highlightGlow, 0.82);
+        b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], star.radius * 2.35, 28, palette.highlightGlow, 0.78);
       } else if (star.recentlyUpdated) {
-        b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], star.radius * 2.1, 20, palette.bornJade, 0.65);
+        b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], star.radius * 2.25, 24, palette.bornJade, 0.62);
       }
     }
 
@@ -2831,6 +3038,1237 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     uploadSlot(gpuBuffers.pickSolid, b.pickSolid);
     uploadSlot(gpuBuffers.pickRibbon, b.pickRibbon);
     pickDirty = true;
+  }
+
+  // ==========================================================================
+  // 4C. Unified 3D Spatial Mesh Mutations (Metrics, Matrix, Spacetime, Custody)
+  // ==========================================================================
+
+  function buildFieldPlaneMutation(b, model, pane, slice, layout, bounds, hi, palette, isLight, fieldId, epochId) {
+    const fMeta = SCALAR_FIELD_BY_ID[fieldId] || SCALAR_FIELD_BY_ID.four_reality;
+    activeFieldMeta = {
+      fieldId,
+      shortLabel: fMeta?.shortLabel || 'Metrics',
+      title: fMeta?.title || 'Architectural Metric Field',
+    };
+
+    const posOf = (id) => layout?.positions?.get(id) || model.compById.get(id)?.pos || [0, 0, 0];
+    const [bcx, , bcz] = bounds.center || [0, 0, 0];
+    const planeY = -1.1;
+
+    if (epochId) {
+      mutationNotice = 'Historical metric field unavailable at this epoch · Return to HEAD for live scalar relief';
+      const r = Math.max(5.5, bounds.radius || 7);
+      b.addGlassPlaneXZ(bcx - r, bcx + r, bcz - r, bcz + r, planeY, palette.datumRing, isLight ? 0.14 : 0.16, 0, 0);
+      b.addRingXZ(bcx, planeY + 0.02, bcz, r * 0.85, 64, palette.datumRing, palette.datumAlpha * 1.4);
+      return { min: [bcx - r, planeY - 1, bcz - r], max: [bcx + r, planeY + 2, bcz + r], center: [bcx, planeY + 0.4, bcz], radius: r };
+    }
+
+    const pts = [];
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const cid of slice?.componentIds || []) {
+      const comp = model.compById.get(cid);
+      if (!comp) continue;
+      const pos = posOf(cid);
+      const m = evalFieldMetric(comp, fieldId, model);
+      pts.push({ id: cid, comp, x: pos[0], z: pos[2], m });
+      if (pos[0] < minX) minX = pos[0];
+      if (pos[0] > maxX) maxX = pos[0];
+      if (pos[2] < minZ) minZ = pos[2];
+      if (pos[2] > maxZ) maxZ = pos[2];
+    }
+
+    if (pts.length === 0) {
+      return bounds;
+    }
+
+    const rawSpanX = Math.max(4.4, maxX - minX);
+    const rawSpanZ = Math.max(4.4, maxZ - minZ);
+    const padX = rawSpanX * 0.28 + 2.2;
+    const padZ = rawSpanZ * 0.28 + 2.2;
+    minX -= padX;
+    maxX += padX;
+    minZ -= padZ;
+    maxZ += padZ;
+    const spanX = maxX - minX;
+    const spanZ = maxZ - minZ;
+    const cx = (minX + maxX) * 0.5;
+    const cz = (minZ + maxZ) * 0.5;
+    const maxRelief = clamp(Math.hypot(spanX, spanZ) * 0.21, 1.9, 4.8);
+
+    // 1. Evaluate continuous harmonic Gaussian topographic heightfield on XZ plane
+    const gx = 56;
+    const gz = 44;
+    const vals = new Float32Array(gx * gz);
+    const heights = new Float32Array(gx * gz);
+    const support = new Float32Array(gx * gz);
+    const sigma = Math.max(1.35, Math.hypot(spanX, spanZ) * 0.125);
+    const twoSigma2 = 2 * sigma * sigma;
+    const r02 = (sigma * 0.26) * (sigma * 0.26);
+    const dxStep = spanX / (gx - 1);
+    const dzStep = spanZ / (gz - 1);
+    const activePts = pts.filter((p) => !p.m.isNull);
+
+    for (let j = 0; j < gz; j++) {
+      const z = minZ + j * dzStep;
+      const edgeZ = Math.min(j / 3, (gz - 1 - j) / 3, 1);
+      for (let i = 0; i < gx; i++) {
+        const x = minX + i * dxStep;
+        const edgeX = Math.min(i / 3, (gx - 1 - i) / 3, 1);
+        const bezelFade = Math.min(edgeX, edgeZ);
+        let num = 0, den = 0, supSum = 0;
+        for (let k = 0; k < activePts.length; k++) {
+          const p = activePts[k];
+          const dx = x - p.x;
+          const dz = z - p.z;
+          const d2 = dx * dx + dz * dz;
+          const g = Math.exp(-d2 / twoSigma2);
+          const w = g / (d2 + r02);
+          num += w * p.m.val;
+          den += w;
+          supSum += g;
+        }
+        const env = (1 - Math.exp(-supSum * 1.48)) * bezelFade;
+        const idx = j * gx + i;
+        const v = den > 1e-9 ? clamp((num / den) * env, 0, 1) : 0;
+        vals[idx] = v;
+        support[idx] = env;
+        heights[idx] = planeY + v * maxRelief;
+      }
+    }
+
+    // Compute smooth analytical vertex normals for specular 3D terrain shading
+    const normals = new Array(gx * gz);
+    const vColors = new Array(gx * gz);
+    const vMetas = new Array(gx * gz);
+    const basePlaneCol = isLight ? [0.91, 0.90, 0.86] : [0.055, 0.082, 0.132];
+    for (let j = 0; j < gz; j++) {
+      const j0 = Math.max(0, j - 1);
+      const j1 = Math.min(gz - 1, j + 1);
+      const dzSpan = Math.max(1e-4, (j1 - j0) * dzStep);
+      for (let i = 0; i < gx; i++) {
+        const i0 = Math.max(0, i - 1);
+        const i1 = Math.min(gx - 1, i + 1);
+        const dxSpan = Math.max(1e-4, (i1 - i0) * dxStep);
+        const idx = j * gx + i;
+        const dhx = (heights[j * gx + i1] - heights[j * gx + i0]) / dxSpan;
+        const dhz = (heights[j1 * gx + i] - heights[j0 * gx + i]) / dzSpan;
+        const nl = Math.hypot(-dhx, 1, -dhz) || 1;
+        normals[idx] = [-dhx / nl, 1 / nl, -dhz / nl];
+        const v = vals[idx];
+        const sup = support[idx];
+        const ramp = sampleFieldColorRgb(v, isLight);
+        vColors[idx] = mixRgb(basePlaneCol, ramp, clamp(sup * 1.18, 0.14, 1.0));
+        vMetas[idx] = [v > 0.55 ? (v - 0.55) * 0.28 : 0.02, 0.36 + v * 0.45, 1.0, 0.0];
+      }
+    }
+
+    for (let j = 0; j < gz - 1; j++) {
+      const z0 = minZ + j * dzStep;
+      const z1 = minZ + (j + 1) * dzStep;
+      for (let i = 0; i < gx - 1; i++) {
+        const x0 = minX + i * dxStep;
+        const x1 = minX + (i + 1) * dxStep;
+        const i00 = j * gx + i;
+        const i10 = i00 + 1;
+        const i01 = i00 + gx;
+        const i11 = i01 + 1;
+        const p00 = [x0, heights[i00], z0];
+        const p10 = [x1, heights[i10], z0];
+        const p01 = [x0, heights[i01], z1];
+        const p11 = [x1, heights[i11], z1];
+        b.pushSmoothSolidTri(p00, p01, p11, normals[i00], normals[i01], normals[i11], vColors[i00], vColors[i01], vColors[i11], vMetas[i00], vMetas[i01], vMetas[i11]);
+        b.pushSmoothSolidTri(p00, p11, p10, normals[i00], normals[i11], normals[i10], vColors[i00], vColors[i11], vColors[i10], vMetas[i00], vMetas[i11], vMetas[i10]);
+      }
+    }
+
+    // 2. Calibrated Reference Plane Bezel & Draped Surface Coordinate Hairlines
+    b.addGlassPlaneXZ(minX - 0.18, maxX + 0.18, minZ - 0.18, maxZ + 0.18, planeY - 0.04, palette.datumRing, isLight ? 0.10 : 0.14, 0, 0);
+    const frameY = planeY + 0.015;
+    const frameAlpha = isLight ? 0.32 : 0.36;
+    b.addLine([minX, frameY, minZ], [maxX, frameY, minZ], palette.datumRing, frameAlpha);
+    b.addLine([maxX, frameY, minZ], [maxX, frameY, maxZ], palette.datumRing, frameAlpha);
+    b.addLine([maxX, frameY, maxZ], [minX, frameY, maxZ], palette.datumRing, frameAlpha);
+    b.addLine([minX, frameY, maxZ], [minX, frameY, minZ], palette.datumRing, frameAlpha);
+
+    // Terrain-draped coordinate mesh hairlines (subtle sculptural topography grid)
+    const gridAlpha = isLight ? 0.12 : 0.14;
+    for (let j = 4; j < gz - 2; j += 4) {
+      const z = minZ + j * dzStep;
+      for (let i = 0; i < gx - 1; i++) {
+        b.addLine(
+          [minX + i * dxStep, heights[j * gx + i] + 0.014, z],
+          [minX + (i + 1) * dxStep, heights[j * gx + i + 1] + 0.014, z],
+          palette.datumRing,
+          gridAlpha,
+        );
+      }
+    }
+    for (let i = 4; i < gx - 2; i += 4) {
+      const x = minX + i * dxStep;
+      for (let j = 0; j < gz - 1; j++) {
+        b.addLine(
+          [x, heights[j * gx + i] + 0.014, minZ + j * dzStep],
+          [x, heights[(j + 1) * gx + i] + 0.014, minZ + (j + 1) * dzStep],
+          palette.datumRing,
+          gridAlpha,
+        );
+      }
+    }
+
+    // 3. True 3D Marching-Squares Iso-Contour Lines Draped Directly on the 3D Surface
+    const levels = [0.16, 0.30, 0.44, 0.58, 0.72, 0.86];
+    const MS_TABLE = {
+      1: [[3, 2]], 2: [[2, 1]], 3: [[3, 1]], 4: [[0, 1]],
+      5: [[0, 3], [1, 2]], 6: [[0, 2]], 7: [[0, 3]], 8: [[0, 3]],
+      9: [[0, 2]], 10: [[0, 1], [2, 3]], 11: [[0, 1]], 12: [[3, 1]],
+      13: [[2, 1]], 14: [[3, 2]],
+    };
+    const contourEdgePt = (eIdx, i, j, v00, v10, v11, v01, thr, yLevel) => {
+      const interp = (a, bVal) => {
+        const d = bVal - a;
+        if (Math.abs(d) < 1e-6) return 0.5;
+        return clamp((thr - a) / d, 0, 1);
+      };
+      if (eIdx === 0) return [minX + (i + interp(v00, v10)) * dxStep, yLevel, minZ + j * dzStep];
+      if (eIdx === 1) return [minX + (i + 1) * dxStep, yLevel, minZ + (j + interp(v10, v11)) * dzStep];
+      if (eIdx === 2) return [minX + (i + interp(v01, v11)) * dxStep, yLevel, minZ + (j + 1) * dzStep];
+      return [minX + i * dxStep, yLevel, minZ + (j + interp(v00, v01)) * dzStep];
+    };
+
+    for (let li = 0; li < levels.length; li++) {
+      const thr = levels[li];
+      const isMajor = li % 2 === 1;
+      const yLevel = planeY + thr * maxRelief + 0.032;
+      const cRgb = isMajor
+        ? mixRgb(sampleFieldColorRgb(thr, isLight), isLight ? [0.12, 0.16, 0.24] : [0.94, 0.98, 1.0], isLight ? 0.52 : 0.65)
+        : mixRgb(sampleFieldColorRgb(thr, isLight), palette.datumRing, 0.35);
+      const cAlpha = isMajor ? (isLight ? 0.64 : 0.72) : (isLight ? 0.30 : 0.34);
+      for (let j = 0; j < gz - 1; j++) {
+        for (let i = 0; i < gx - 1; i++) {
+          const i00 = j * gx + i;
+          const v00 = vals[i00], v10 = vals[i00 + 1], v11 = vals[i00 + gx + 1], v01 = vals[i00 + gx];
+          const mask = (v00 >= thr ? 8 : 0) | (v10 >= thr ? 4 : 0) | (v11 >= thr ? 2 : 0) | (v01 >= thr ? 1 : 0);
+          const segs = MS_TABLE[mask];
+          if (!segs) continue;
+          for (const [eA, eB] of segs) {
+            b.addLine(
+              contourEdgePt(eA, i, j, v00, v10, v11, v01, thr, yLevel),
+              contourEdgePt(eB, i, j, v00, v10, v11, v01, thr, yLevel),
+              cRgb,
+              cAlpha,
+            );
+          }
+        }
+      }
+    }
+
+    // 4. Component Spires Perched on Measured Peaks + GPU Picking + Projected Labels
+    const peakPosById = new Map();
+    for (const p of pts) {
+      const comp = p.comp;
+      const m = p.m;
+      const isActive = hi.activeCompIds.has(p.id);
+      const isNeighbor = hi.neighborCompIds.has(p.id);
+      const dim = hi.hasFocus && !isActive && !isNeighbor ? 0.55 : 1.0;
+
+      const gxF = clamp((p.x - minX) / dxStep, 0, gx - 1);
+      const gzF = clamp((p.z - minZ) / dzStep, 0, gz - 1);
+      const surfaceY = heights[Math.round(gzF) * gx + Math.round(gxF)];
+      const measuredY = planeY + (m.isNull ? 0.04 : m.val * maxRelief);
+      const peakY = Math.max(surfaceY, measuredY);
+      const spireH = m.isNull ? 0.16 : clamp(0.24 + m.val * 0.42, 0.22, 0.68);
+      const basePos = [p.x, peakY + 0.02, p.z];
+      const topPos = [p.x, peakY + spireH + 0.12, p.z];
+      peakPosById.set(p.id, topPos);
+
+      const pickId = registerRendered({
+        primitive_id: `scalar_field_locus:${paneId}:${fieldId}:${p.id}`,
+        primitive_kind: 'scalar_field_locus',
+        title: `${p.id} · ${fMeta?.shortLabel || fieldId}`,
+        subtitle: `${fMeta?.title || fieldId}: ${m.display}`,
+        subject_refs: [`component:${p.id}`, `repo:${model.repository}`, `rev:${model.headShort}`],
+        revision_clock: {
+          source_rev: model.headSha,
+          governance_rev: comp.binding?.revision_sha || null,
+          source_clock: comp.lastTouchedClock || model.extractedAt,
+          governance_clock: comp.binding ? model.extractedAt : null,
+        },
+        derivation: {
+          formula_or_method: `3D harmonic topographic relief & iso-contour surface over architectural (X,Z) for ${fMeta?.title || fieldId}`,
+          parameters: {
+            field_id: fieldId,
+            normalized_potential: m.isNull ? null : Number(m.val.toFixed(4)),
+            raw_value: m.raw,
+            laplacian_xz: [Number(p.x.toFixed(3)), Number(p.z.toFixed(3))],
+          },
+          is_computed_representation: true,
+        },
+        epistemic_class: 'computed_structural_representation',
+        coverage_and_limits:
+          `COMPUTED 3D METRIC SURFACE: Interpolated terrain between discrete module loci does NOT represent unobserved files. ${fMeta?.limits || ''}`,
+        summary_facts: [
+          `Module: ${p.id} (${comp.fileCount} files, layer=${comp.layer})`,
+          `Measured ${fMeta?.label || fieldId}: ${m.display}${m.isNull ? ' (isolated, null_never_zero)' : ` (norm=${m.val.toFixed(3)})`}`,
+          `Coupling: Ca=${comp.ca}, Ce=${comp.ce}, I=${comp.instability === null ? 'n/a' : comp.instability.toFixed(2)}, C_B=${(comp.cb_dir || 0).toFixed(4)}`,
+        ],
+        representation: 'field',
+        pane_id: paneId,
+        drilldown_available: { isolate_neighborhood: true, open_source: true, amnion: true },
+        metadata: { shortId: p.id, componentId: p.id, fieldId, value: m.isNull ? null : m.val, display: m.display },
+      });
+      pickWorldPos.set(pickId, topPos);
+
+      const peakCol = m.isNull
+        ? palette.baselineSlate
+        : (comp.inScc && fieldId === 'sdp_instability' ? palette.sccColor : sampleFieldColorRgb(m.val, isLight));
+      const beaconCol = mixRgb(peakCol, isActive ? palette.highlightGlow : [0.92, 0.97, 1.0], isActive ? 0.42 : 0.16);
+      const hiVal = isActive ? 1.0 : (isNeighbor ? 0.35 : 0.0);
+
+      // Vertical calibrated drop-plumb stem from peak down to datum plane
+      b.addLine([p.x, planeY + 0.02, p.z], [p.x, peakY + 0.02, p.z], beaconCol, (isActive ? 0.85 : 0.34) * dim);
+      b.addRingXZ(p.x, planeY + 0.02, p.z, 0.24 + (isActive ? 0.12 : 0), 20, beaconCol, (isActive ? 0.80 : 0.36) * dim);
+      b.addRingXZ(p.x, peakY + 0.03, p.z, 0.28 + (isActive ? 0.14 : 0), 20, beaconCol, (isActive ? 0.90 : 0.46) * dim);
+
+      if (m.isNull) {
+        b.addBox(basePos, [0.22, 0.14, 0.22], palette.baselineSlate, [0.05, 0.4, 0.7, hiVal], pickId, 0.65);
+      } else {
+        b.addComponentForm(
+          comp.form || 'default',
+          basePos,
+          clamp(0.20 + m.val * 0.14, 0.20, 0.35),
+          spireH,
+          beaconCol,
+          [0.14 + hiVal * 0.30, 0.55 + hiVal * 0.4, 1.0, hiVal],
+          pickId,
+        );
+      }
+
+      const tags = [];
+      if (comp.inScc) tags.push({ text: 'SCC', color: palette.hudScc });
+      if (m.isNull) tags.push({ text: 'N/A', color: palette.hudTextMuted });
+      labelAnchors.push({
+        kind: 'component',
+        pickId,
+        worldPos: [p.x, peakY + spireH + 0.28, p.z],
+        title: p.id,
+        subtitle: `${fMeta?.shortLabel || fieldId}: ${m.display} · Ca ${comp.ca} / Ce ${comp.ce}`,
+        detailLine: buildPointedComponentDetails(comp, model, null, null),
+        dotColor: rgbToCss(beaconCol),
+        tags,
+        priority: (isActive ? 950 : isNeighbor ? 520 : 120) + m.val * 220 + (comp.inScc ? 45 : 0),
+        isActive,
+        isMuted: Boolean(hi.hasFocus && !isActive && !isNeighbor),
+      });
+    }
+
+    // 5. Subtle 3D Dependency Threads Draped Across the Metric Surface
+    for (const ek of slice?.edgeKeys || []) {
+      const e = model.edgeByKey.get(ek);
+      if (!e) continue;
+      const a = peakPosById.get(e.from);
+      const bPos = peakPosById.get(e.to);
+      if (!a || !bPos) continue;
+      const hot = hi.activeCompIds.has(e.from) || hi.activeCompIds.has(e.to) || hi.activeEdgeKeys.has(e.key);
+      const lift = clamp(Math.hypot(bPos[0] - a[0], bPos[2] - a[2]) * 0.16, 0.35, 1.8);
+      const midY = Math.max(a[1], bPos[1]) + lift;
+      const p1 = [a[0] + (bPos[0] - a[0]) * 0.32, midY, a[2] + (bPos[2] - a[2]) * 0.32];
+      const p2 = [a[0] + (bPos[0] - a[0]) * 0.68, midY, a[2] + (bPos[2] - a[2]) * 0.68];
+      const eCol = e.isSccEdge ? palette.sccColor : e.isSdpViolation ? palette.sdpColor : palette.edgeBase;
+      if (hot) {
+        b.addBezierRibbon({
+          p0: a, p1, p2, p3: bPos,
+          segments: 18,
+          width: 0.052,
+          colorStart: eCol,
+          colorEnd: mixRgb(eCol, palette.highlightGlow, 0.35),
+          alpha: 0.88,
+          flowSpeed: 0.55,
+          dashMode: e.isSccEdge ? 2.5 : 0,
+          highlight: 0.85,
+        });
+      } else {
+        for (let s = 0; s < 10; s++) {
+          b.addLine(
+            evalCubicBezier(a, p1, p2, bPos, s / 10),
+            evalCubicBezier(a, p1, p2, bPos, (s + 1) / 10),
+            eCol,
+            hi.hasFocus ? 0.08 : (isLight ? 0.18 : 0.22),
+          );
+        }
+      }
+    }
+
+    const r = Math.hypot(spanX * 0.5, spanZ * 0.5);
+    return {
+      min: [minX, planeY, minZ],
+      max: [maxX, planeY + maxRelief + 1.0, maxZ],
+      center: [cx, planeY + maxRelief * 0.36, cz],
+      radius: Math.max(4.5, r),
+    };
+  }
+
+  function buildMatrixPlaneMutation(b, model, pane, slice, hi, palette, isLight) {
+    const historical = pane.epochId ? store.getPaneHistoricalMatrix(paneId) : null;
+    if (pane.epochId && historical?.status !== 'observed') {
+      mutationNotice = historical?.status === 'loading'
+        ? 'Loading historical dependency matrix…'
+        : 'Historical dependency matrix unavailable at this epoch';
+      b.addGlassPlaneXZ(-5, 5, -5, 5, -0.6, palette.datumRing, isLight ? 0.14 : 0.16, 0, 0);
+      return { min: [-5, -1, -5], max: [5, 1, 5], center: [0, 0, 0], radius: 7.2 };
+    }
+    const order = historical?.order || (slice ? store.getTarjanOrder(slice.id) : null);
+    if (!order || order.orderedIds.length === 0) {
+      return { min: [-5, -1, -5], max: [5, 1, 5], center: [0, 0, 0], radius: 7.0 };
+    }
+
+    const n = order.orderedIds.length;
+    const planeY = -0.6;
+    const side = clamp(n * 0.78, 6.8, 17.5);
+    const half = side * 0.5;
+    const cell = side / n;
+    const x0 = -half;
+    const z0 = -half;
+
+    // 1. Sleek Calibrated 3D Matrix Plane Deck
+    b.addGlassPlaneXZ(x0 - 0.32, x0 + side + 0.32, z0 - 0.32, z0 + side + 0.32, planeY - 0.03, palette.datumRing, isLight ? 0.13 : 0.17, 0, 0);
+
+    // Outer bezel frame
+    const fy = planeY + 0.015;
+    b.addLine([x0, fy, z0], [x0 + side, fy, z0], palette.datumRing, isLight ? 0.42 : 0.48);
+    b.addLine([x0 + side, fy, z0], [x0 + side, fy, z0 + side], palette.datumRing, isLight ? 0.42 : 0.48);
+    b.addLine([x0 + side, fy, z0 + side], [x0, fy, z0 + side], palette.datumRing, isLight ? 0.42 : 0.48);
+    b.addLine([x0, fy, z0 + side], [x0, fy, z0], palette.datumRing, isLight ? 0.42 : 0.48);
+
+    // Grid lines (subtle inside, stronger every 4)
+    for (let i = 1; i < n; i++) {
+      const isMaj = i % 4 === 0;
+      const ga = isMaj ? (isLight ? 0.24 : 0.26) : (isLight ? 0.10 : 0.12);
+      const gxPos = x0 + i * cell;
+      const gzPos = z0 + i * cell;
+      b.addLine([gxPos, fy, z0], [gxPos, fy, z0 + side], palette.datumRing, ga);
+      b.addLine([x0, fy, gzPos], [x0 + side, fy, gzPos], palette.datumRing, ga);
+    }
+
+    // Diagonal identity spine dividing Lower (acyclic) vs Upper (feedback cycle)
+    b.addLine([x0, fy + 0.01, z0], [x0 + side, fy + 0.01, z0 + side], palette.transformedCyan, isLight ? 0.42 : 0.48);
+    for (let i = 0; i < n; i++) {
+      const cxCell = x0 + (i + 0.5) * cell;
+      const czCell = z0 + (i + 0.5) * cell;
+      const dHalf = cell * 0.34;
+      b.addBox(
+        [cxCell, planeY, czCell],
+        [dHalf, 0.04, dHalf],
+        isLight ? [0.80, 0.82, 0.85] : [0.14, 0.20, 0.30],
+        [0.04, 0.3, 1.0, 0.0],
+        0,
+      );
+    }
+
+    // Highlight Tarjan SCC square blocks directly on the 3D matrix plane
+    if (Array.isArray(order.sccBlocks)) {
+      for (const blk of order.sccBlocks) {
+        const bx0 = x0 + blk.start * cell;
+        const bx1 = x0 + (blk.end + 1) * cell;
+        const bz0 = z0 + blk.start * cell;
+        const bz1 = z0 + (blk.end + 1) * cell;
+        const by = fy + 0.025;
+        b.addLine([bx0, by, bz0], [bx1, by, bz0], palette.sccColor, 0.82);
+        b.addLine([bx1, by, bz0], [bx1, by, bz1], palette.sccColor, 0.82);
+        b.addLine([bx1, by, bz1], [bx0, by, bz1], palette.sccColor, 0.82);
+        b.addLine([bx0, by, bz1], [bx0, by, bz0], palette.sccColor, 0.82);
+      }
+    }
+
+    // 2. Axis Edge Beacons (Consumers on -X, Providers on -Z)
+    const maxLabels = n <= 16 ? n : 14;
+    const labelStride = Math.max(1, Math.ceil(n / maxLabels));
+    const selRec = store.selectedRecord;
+    const selMeta = selRec?.metadata || null;
+
+    for (let i = 0; i < n; i++) {
+      const cid = order.orderedIds[i];
+      const comp = model.compById.get(cid);
+      const isHot = hi.activeCompIds.has(cid);
+      const record = historical
+        ? store.historicalMatrixRecord(paneId, 'component_node', cid, historical)
+        : comp && {
+            primitive_id: `component_node:${paneId}:${cid}`,
+            primitive_kind: 'component_node',
+            title: cid,
+            subtitle: `Matrix Row/Col ${i + 1} · Layer ${order.layerOfId?.get(cid) ?? comp.dagLayer} · ${comp.fileCount} files`,
+            subject_refs: [`component:${cid}`, `repo:${model.repository}`, `rev:${model.headShort}`],
+            revision_clock: {
+              source_rev: model.headSha,
+              governance_rev: comp.binding?.revision_sha || null,
+              source_clock: comp.lastTouchedClock || model.extractedAt,
+              governance_clock: comp.binding ? model.extractedAt : null,
+            },
+            derivation: {
+              formula_or_method: 'Tarjan Condensation-DAG topological ordering on 3D Dependency Matrix Plane',
+              parameters: { dsm_index: i, dag_layer: order.layerOfId?.get(cid) ?? comp.dagLayer, in_scc: comp.inScc },
+              is_computed_representation: false,
+            },
+            epistemic_class: comp.fourRealityPosture,
+            coverage_and_limits: 'Static committed module boundary at HEAD; static dependency metrics do not imply runtime call frequencies.',
+            summary_facts: [
+              `Module: ${cid} (${comp.fileCount} files, ${(comp.sourceBytes / 1024).toFixed(1)} KB)`,
+              `Coupling: Ca=${comp.ca}, Ce=${comp.ce}, I=${comp.instability === null ? 'n/a' : comp.instability.toFixed(2)}`,
+            ],
+            representation: 'matrix',
+            pane_id: paneId,
+            drilldown_available: { isolate_neighborhood: true, open_source: true, amnion: true },
+            metadata: { shortId: cid, componentId: cid, dsmIndex: i },
+          };
+      const rowPickId = record ? registerRendered(record) : 0;
+      const rowPos = [x0 - 0.34, planeY, z0 + (i + 0.5) * cell];
+      const colPos = [x0 + (i + 0.5) * cell, planeY, z0 - 0.34];
+      if (rowPickId) pickWorldPos.set(rowPickId, [rowPos[0], planeY + 0.2, rowPos[2]]);
+      const axisCol = comp?.inScc ? palette.sccColor : (isHot ? palette.highlightGlow : palette.edgeBase);
+      const markerHalf = Math.min(0.20, cell * 0.30);
+      b.addBox(rowPos, [markerHalf, isHot ? 0.26 : 0.12, markerHalf], axisCol, [isHot ? 0.35 : 0.08, 0.5, 1.0, isHot ? 0.9 : 0], rowPickId);
+      b.addBox(colPos, [markerHalf, isHot ? 0.26 : 0.12, markerHalf], axisCol, [isHot ? 0.35 : 0.08, 0.5, 1.0, isHot ? 0.9 : 0], rowPickId);
+
+      if (i % labelStride === 0 || isHot) {
+        labelAnchors.push({
+          kind: 'component',
+          pickId: rowPickId,
+          worldPos: [x0 - 0.56, planeY + 0.22, z0 + (i + 0.5) * cell],
+          title: cid,
+          subtitle: isHot ? `Row ${i + 1} · Ca ${comp?.ca ?? 0} / Ce ${comp?.ce ?? 0}` : '',
+          dotColor: rgbToCss(axisCol),
+          tags: comp?.inScc ? [{ text: 'SCC', color: palette.hudScc }] : [],
+          priority: (isHot ? 900 : 180) - i,
+          isActive: isHot,
+          isMuted: Boolean(hi.hasFocus && !isHot && !hi.neighborCompIds.has(cid)),
+        });
+      }
+    }
+
+    // 3. 3D Prismatic Dependency Cell Columns
+    let maxH = 0.6;
+    for (const c of order.cells) {
+      const isFeedback = c.isAboveDiagonal;
+      const primaryKey = c.edgeKeys?.[0] || `${c.from}->${c.to}:import`;
+      const edgeObj = model.edgeByKey.get(primaryKey);
+      const cellRecord = historical
+        ? store.historicalMatrixRecord(paneId, 'matrix_cell', c.historicalId, historical)
+        : {
+            primitive_id: `matrix_cell:${paneId}:${c.from}->${c.to}`,
+            primitive_kind: 'matrix_cell',
+            title: `${c.from} -> ${c.to}`,
+            subtitle: isFeedback
+              ? `Feedback Cycle Cell (SCC=${c.isScc ? 'YES' : 'no'}, w=${c.weight})`
+              : c.isSdp
+                ? `Fragile SDP Cell (+${(c.deltaI || 0).toFixed(3)}, w=${c.weight})`
+                : `Acyclic Dependency (${(c.edgeKinds || ['import']).join(', ')}, w=${c.weight})`,
+            subject_refs: [`edge:${primaryKey}`, `component:${c.from}`, `component:${c.to}`, `rev:${model.headShort}`],
+            revision_clock: {
+              source_rev: model.headSha,
+              governance_rev: null,
+              source_clock: model.extractedAt,
+              governance_clock: null,
+            },
+            derivation: {
+              formula_or_method: isFeedback
+                ? '3D Tarjan-ordered DSM upper-triangle feedback edge inside strongly connected component'
+                : c.isSdp
+                  ? '3D Tarjan-ordered DSM cell with Stable Dependencies Principle violation (I_to - I_from > 0)'
+                  : '3D Tarjan-ordered DSM lower-triangle acyclic dependency cell',
+              parameters: {
+                row: c.row, col: c.col, weight: c.weight,
+                is_above_diagonal: isFeedback, is_scc: c.isScc, is_sdp: c.isSdp, delta_i: c.deltaI,
+              },
+              is_computed_representation: false,
+            },
+            epistemic_class: 'observed_unproven',
+            coverage_and_limits: 'Static dependency matrix cell derived from committed code_graph edges. Counterfactual severing is strictly read-only.',
+            summary_facts: [
+              `Consumer (row ${c.row + 1}): ${c.from} -> Provider (col ${c.col + 1}): ${c.to}`,
+              `Weight: ${c.weight} · Triangle: ${isFeedback ? 'UPPER (feedback cycle)' : 'LOWER (acyclic)'}`,
+              `SCC: ${c.isScc ? 'YES' : 'no'} · SDP violation: ${c.isSdp ? `YES (+${(c.deltaI || 0).toFixed(3)})` : 'no'}`,
+              ...(edgeObj?.evidenceRefs?.length ? [`Evidence: ${edgeObj.evidenceRefs.slice(0, 2).join('; ')}`] : []),
+            ],
+            representation: 'matrix',
+            pane_id: paneId,
+            drilldown_available: { simulate_sever: true, isolate_endpoints: true, amnion: true },
+            metadata: {
+              edgeKey: primaryKey, from: c.from, to: c.to,
+              row: c.row, col: c.col, weight: c.weight,
+              isScc: c.isScc, isSdp: c.isSdp, isAboveDiagonal: isFeedback, deltaI: c.deltaI,
+            },
+          };
+      const cellPickId = cellRecord ? registerRendered(cellRecord) : 0;
+      const cxCell = x0 + (c.col + 0.5) * cell;
+      const czCell = z0 + (c.row + 0.5) * cell;
+      const prismH = clamp(0.24 + Math.log2(1 + (c.weight || 1)) * 0.34 + (isFeedback ? 0.28 : 0), 0.24, 2.35);
+      if (prismH > maxH) maxH = prismH;
+      const prismHalf = cell * 0.36;
+
+      const isCellHot = hi.activeEdgeKeys.has(primaryKey) ||
+        (selRec?.primitive_kind === 'matrix_cell' && selMeta?.row === c.row && selMeta?.col === c.col) ||
+        (hi.activeCompIds.has(c.from) && hi.activeCompIds.has(c.to));
+      const baseCol = isFeedback || c.isScc
+        ? palette.sccColor
+        : c.isSdp
+          ? palette.sdpColor
+          : palette.edgeBase;
+      const cellCol = isCellHot ? mixRgb(baseCol, palette.highlightGlow, 0.34) : baseCol;
+      const dim = hi.hasFocus && !isCellHot && !hi.activeCompIds.has(c.from) && !hi.activeCompIds.has(c.to) ? 0.5 : 1.0;
+
+      b.addBox(
+        [cxCell, planeY + 0.01, czCell],
+        [prismHalf, prismH, prismHalf],
+        mixRgb(cellCol, isLight ? [0.85, 0.85, 0.85] : [0.08, 0.12, 0.20], 1 - dim),
+        [(isCellHot ? 0.42 : (isFeedback ? 0.24 : 0.10)), 0.65, 1.0, isCellHot ? 1.0 : 0.0],
+        cellPickId,
+      );
+      if (cellPickId) pickWorldPos.set(cellPickId, [cxCell, planeY + prismH + 0.12, czCell]);
+
+      // Sweeping 3D Bezier optical arc over the matrix deck for selected cell
+      if (selRec?.primitive_kind === 'matrix_cell' && selMeta?.row === c.row && selMeta?.col === c.col) {
+        const pRow = [x0 - 0.34, planeY + 0.24, czCell];
+        const pCol = [cxCell, planeY + 0.24, z0 - 0.34];
+        const arcY = planeY + prismH + 1.85;
+        b.addBezierRibbon({
+          p0: pRow,
+          p1: [x0 + (cxCell - x0) * 0.35, arcY, czCell],
+          p2: [cxCell, arcY, z0 + (czCell - z0) * 0.35],
+          p3: pCol,
+          segments: 24,
+          width: 0.072,
+          colorStart: cellCol,
+          colorEnd: palette.highlightGlow,
+          alpha: 0.94,
+          flowSpeed: 0.65,
+          dashMode: isFeedback ? 2.5 : 0,
+          highlight: 1.0,
+        });
+      }
+    }
+
+    matrixPlaneMeta = { x0, z0, side, cell, n, planeY, order };
+    return {
+      min: [x0 - 0.8, planeY, z0 - 0.8],
+      max: [x0 + side + 0.8, planeY + maxH + 1.2, z0 + side + 0.8],
+      center: [0, planeY + maxH * 0.25, 0],
+      radius: Math.max(5.2, half * 1.48),
+    };
+  }
+
+  function buildSpacetimeStrataMutation(b, model, pane, slice, layout, bounds, hi, palette, isLight) {
+    const posOf = (id) => layout?.positions?.get(id) || model.compById.get(id)?.pos || [0, 0, 0];
+    const [bcx, , bcz] = bounds.center || [0, 0, 0];
+    const rawEpochs = Array.isArray(model.epochs) ? model.epochs : [];
+    const epochs = rawEpochs.length > 0
+      ? rawEpochs.slice(-14)
+      : [{
+          epoch_id: 'head',
+          index: 0,
+          label: `HEAD (${model.headShort || 'current'})`,
+          from_short: model.headShort || 'HEAD',
+          to_short: model.headShort || 'HEAD',
+          to_sha: model.headSha || '',
+          date_end: model.extractedAt || '',
+          commit_count: model.contributions?.length || 0,
+          checkpoint_count: 0,
+          pr_linked_count: 0,
+          unlinked_count: 0,
+          headline: 'Current architectural snapshot',
+          epistemic_class: 'historical_epoch_stratum',
+        }];
+
+    if (model.sourceFree && rawEpochs.length <= 1) {
+      mutationNotice = 'Published structural snapshot · Connect local Git history for multi-epoch strata';
+    }
+
+    const strataR = clamp((bounds.radius || 7) * 0.92, 4.6, 11.5);
+    const scaleXZ = bounds.radius > 0.1 ? (strataR * 0.78) / bounds.radius : 1.0;
+    const epCount = epochs.length;
+    const totalH = epCount <= 1 ? 0.5 : clamp((epCount - 1) * 1.15, 2.4, 9.6);
+    const stepY = epCount > 1 ? totalH / (epCount - 1) : 0;
+    const baseY = -totalH * 0.48;
+
+    // 1. Genesis Anchor Monolith below the bottom stratum
+    if (model.anchor) {
+      const gPos = [bcx - strataR * 1.12, baseY - 0.12, bcz + strataR * 0.26];
+      const gPickId = registerRendered({
+        primitive_id: `genesis_anchor:${paneId}:${model.repoKey}`,
+        primitive_kind: 'genesis_anchor',
+        title: `Genesis Anchor (${model.anchor.anchor_short_sha || 'init'})`,
+        subtitle: model.anchor.anchor_date ? model.anchor.anchor_date.slice(0, 10) : 'Historical origin',
+        subject_refs: [`repo:${model.repository}`, `commit:${model.anchor.anchor_short_sha || model.headShort}`],
+        revision_clock: {
+          source_rev: model.anchor.anchor_sha || model.headSha,
+          governance_rev: null,
+          source_clock: model.anchor.anchor_date || null,
+          governance_clock: null,
+        },
+        derivation: {
+          formula_or_method: `Earliest verifiable Decapod commit via ${model.anchor.basis || 'decapod_config_toml'}`,
+          parameters: { pre_decapod_commit_count: model.anchor.pre_decapod_commit_count ?? 0 },
+          is_computed_representation: false,
+        },
+        epistemic_class: 'historical_anchor_boundary',
+        coverage_and_limits: model.anchor.disclosure || 'Marks earliest verifiable Decapod commit.',
+        summary_facts: [
+          `Anchor: ${model.anchor.anchor_short_sha || 'unknown'} (${model.anchor.anchor_subject || 'init'})`,
+          `Governed commits: ${model.anchor.governed_commit_count ?? model.historyEpochs?.total_governed_commits_exact ?? 0}`,
+        ],
+        representation: 'spacetime',
+        pane_id: paneId,
+        metadata: { anchor: model.anchor },
+      });
+      pickWorldPos.set(gPickId, gPos);
+      b.addComponentForm('folio', gPos, 0.34, 0.84, palette.genesisGold, [0.22, 0.7, 1.0, 0.2], gPickId);
+      b.addRingXZ(gPos[0], gPos[1], gPos[2], 0.56, 24, palette.genesisGold, 0.62);
+    }
+
+    // Choose tracked worldline tracks (all slice components if <= 18, otherwise formation centroids)
+    const sliceIds = slice?.componentIds || [];
+    const tracks = [];
+    if (sliceIds.length <= 18) {
+      for (const cid of sliceIds) {
+        const comp = model.compById.get(cid);
+        if (!comp) continue;
+        const p = posOf(cid);
+        tracks.push({
+          id: cid,
+          label: cid,
+          x: bcx + (p[0] - bcx) * scaleXZ,
+          z: bcz + (p[2] - bcz) * scaleXZ,
+          memberIds: [cid],
+          comp,
+          color: palette.formations[(comp.communityIndex || 0) % palette.formations.length],
+        });
+      }
+    } else {
+      const compSet = new Set(sliceIds);
+      for (const cm of model.communities || []) {
+        const members = cm.componentIds.filter((id) => compSet.has(id));
+        if (members.length === 0) continue;
+        const g = layout?.communities?.get(cm.id) || { centroid: cm.centroid };
+        const cent = g.centroid || [bcx, 0, bcz];
+        tracks.push({
+          id: cm.id,
+          label: `${cm.label} (${members.length})`,
+          x: bcx + (cent[0] - bcx) * scaleXZ,
+          z: bcz + (cent[2] - bcz) * scaleXZ,
+          memberIds: members,
+          comp: null,
+          color: palette.formations[cm.colorIndex % palette.formations.length],
+        });
+      }
+    }
+
+    // Vertical west Chronology Spine rail
+    const spineX = bcx - strataR - 0.55;
+    if (epCount > 1) {
+      b.addLine([spineX, baseY, bcz], [spineX, baseY + totalH, bcz], palette.transformedCyan, isLight ? 0.38 : 0.45);
+    }
+
+    // 2. Stacked 3D Translucent Glass Epoch Strata Discs
+    const labelStride = Math.max(1, Math.ceil(epCount / 8));
+    for (let ei = 0; ei < epCount; ei++) {
+      const ep = epochs[ei];
+      const ey = baseY + ei * stepY;
+      const isHead = ei === epCount - 1;
+      const isFocused = pane.epochId === ep.epoch_id || (!pane.epochId && isHead);
+      const detail = ep.epoch_id !== 'head' ? store.getEpochDetail(ep.epoch_id) : null;
+      const arch = detail?.architecture_transformation || null;
+      const sum = arch?.summary || null;
+
+      const facts = model.sourceFree
+        ? ['Published structural projection', `Revision: ${ep.to_sha || model.headSha || ''}`]
+        : [
+            `Span: ${ep.source_clock_span || ep.date_end?.slice(0, 10) || 'HEAD'} (${ep.from_short}..${ep.to_short})`,
+            `Commits: ${ep.commit_count || 0} (checkpoints=${ep.checkpoint_count || 0}, pr=${ep.pr_linked_count || 0})`,
+            ...(sum ? [`git ls-tree: +${sum.born_in_epoch} born · ${sum.transformed_in_epoch} changed · ${sum.absent_at_epoch} absent`] : [ep.headline || 'Click to resolve git ls-tree']),
+          ];
+
+      const epPickId = registerRendered({
+        primitive_id: `epoch_stratum:${paneId}:${ep.epoch_id}`,
+        primitive_kind: 'epoch_stratum',
+        title: ep.label || `Epoch ${ei}`,
+        subtitle: model.sourceFree ? `Published revision · ${ep.to_short}` : `${ep.from_short}..${ep.to_short} · ${ep.commit_count} commits`,
+        subject_refs: [`epoch:${ep.epoch_id}`, `commit:${ep.to_short || model.headShort}`],
+        revision_clock: {
+          source_rev: ep.to_sha || model.headSha,
+          governance_rev: null,
+          source_clock: ep.date_end || model.extractedAt,
+          governance_clock: null,
+        },
+        derivation: {
+          formula_or_method: detail
+            ? '3D stacked git ls-tree epoch stratum with architectural delta resolution'
+            : '3D chronological architectural stratum from Genesis Anchor to HEAD',
+          parameters: { index: ep.index ?? ei, commit_count: ep.commit_count || 0, resolved: Boolean(detail) },
+          is_computed_representation: false,
+        },
+        epistemic_class: ep.epistemic_class === 'unlinked_observed' ? 'unlinked_observed' : 'historical_epoch_stratum',
+        coverage_and_limits: arch?.epistemic_disclosure || 'Click epoch stratum to resolve exact git ls-tree transformation on demand.',
+        summary_facts: facts,
+        representation: 'spacetime',
+        pane_id: paneId,
+        drilldown_available: { resolve_epoch: true, morph_mesh: true, amnion: true },
+        metadata: { epochId: ep.epoch_id, index: ep.index ?? ei },
+      });
+
+      const discCol = isFocused ? palette.transformedCyan : (ep.checkpoint_count > 0 ? palette.govBrass : palette.datumRing);
+      const discAlpha = isFocused ? (isLight ? 0.16 : 0.20) : (isLight ? 0.08 : 0.10);
+      b.addGlassDiscXZ(bcx, ey, bcz, strataR, 48, discCol, discAlpha, isFocused ? 0.35 : 0.0, 0);
+      b.addRingXZ(bcx, ey + 0.01, bcz, strataR, 64, discCol, isFocused ? 0.72 : (isLight ? 0.24 : 0.28));
+
+      // Clickable West Stratum Index Tab
+      const tabPos = [spineX, ey - 0.08, bcz];
+      b.addBox(tabPos, [0.34, 0.18, 0.28], discCol, [isFocused ? 0.42 : 0.12, 0.65, 1.0, isFocused ? 0.85 : 0], epPickId);
+      b.addLine([spineX + 0.34, ey, bcz], [bcx - strataR, ey, bcz], discCol, isFocused ? 0.75 : 0.34);
+      pickWorldPos.set(epPickId, [spineX, ey + 0.12, bcz]);
+
+      if (isFocused || isHead || ei === 0 || ei % labelStride === 0) {
+        const epShort = String(ep.label || `E${ei}`).split(' ')[0];
+        labelAnchors.push({
+          kind: 'formation',
+          pickId: epPickId,
+          worldPos: [spineX - 0.32, ey + 0.12, bcz],
+          title: isHead ? `HEAD · ${ep.to_short || model.headShort}` : epShort,
+          countText: `${ep.commit_count || 0}c`,
+          subtitle: ep.date_end ? ep.date_end.slice(0, 10) : '',
+          dotColor: rgbToCss(discCol),
+          tags: isFocused ? [{ text: 'ACTIVE', color: palette.hudCyan }] : (ep.checkpoint_count > 0 ? [{ text: 'GOV', color: palette.hudGov }] : []),
+          priority: (isFocused ? 920 : isHead ? 780 : 280) + ei,
+          isActive: isFocused,
+          isMuted: false,
+        });
+      }
+
+      // Per-track architectural change nodes on this stratum
+      for (const tr of tracks) {
+        const states = arch?.component_states
+          ? tr.memberIds.map((mid) => arch.component_states[mid]).filter(Boolean)
+          : [];
+        const hasBorn = states.some((s) => s.status === 'born_in_epoch');
+        const hasChanged = states.some((s) => s.status === 'transformed_in_epoch');
+        const allAbsent = states.length > 0 && states.every((s) => s.status === 'absent_at_epoch');
+        if (allAbsent) continue;
+
+        let nodeCol = tr.color;
+        let nodeH = 0.16;
+        let nodePickId = epPickId;
+        if (hasBorn) {
+          nodeCol = palette.bornJade;
+          nodeH = 0.42;
+        } else if (hasChanged) {
+          nodeCol = palette.transformedCyan;
+          nodeH = 0.34;
+        } else if (isHead) {
+          nodeH = 0.30;
+        }
+
+        if (hasBorn || hasChanged) {
+          const dominant = hasBorn ? 'born_in_epoch' : 'transformed_in_epoch';
+          const filesDelta = states.reduce((acc, s) => acc + (s.files_delta_from_prev || 0), 0);
+          nodePickId = registerRendered({
+            primitive_id: `architectural_delta:${paneId}:${ep.epoch_id}:${tr.id}`,
+            primitive_kind: 'architectural_delta',
+            title: `${tr.label} @ ${String(ep.label || ep.epoch_id).split(' ')[0]}`,
+            subtitle: `${dominant.replace(/_/g, ' ')} · ${filesDelta >= 0 ? '+' : ''}${filesDelta} files`,
+            subject_refs: [`epoch:${ep.epoch_id}`, `commit:${ep.to_short}`, ...tr.memberIds.slice(0, 4).map((m) => `component:${m}`)],
+            revision_clock: { source_rev: ep.to_sha, governance_rev: null, source_clock: ep.date_end, governance_clock: null },
+            derivation: { formula_or_method: 'Exact git ls-tree diff between epoch boundaries', parameters: { status: dominant }, is_computed_representation: false },
+            epistemic_class: 'historical_epoch_stratum',
+            coverage_and_limits: 'Observed Git tree delta across epoch boundary.',
+            summary_facts: [
+              `Track: ${tr.label} (${dominant.replace(/_/g, ' ')})`,
+              `Files delta: ${filesDelta >= 0 ? '+' : ''}${filesDelta}`,
+            ],
+            representation: 'spacetime',
+            pane_id: paneId,
+            metadata: { epochId: ep.epoch_id, shortId: tr.memberIds[0] },
+          });
+          pickWorldPos.set(nodePickId, [tr.x, ey + nodeH, tr.z]);
+        } else if (isHead && tr.comp) {
+          nodePickId = registerRendered({
+            primitive_id: `component_node:${paneId}:${tr.id}`,
+            primitive_kind: 'component_node',
+            title: tr.label,
+            subtitle: `HEAD · ${tr.comp.fileCount} files · churn ${tr.comp.churnCount || 0}`,
+            subject_refs: [`component:${tr.id}`, `repo:${model.repository}`, `rev:${model.headShort}`],
+            revision_clock: { source_rev: model.headSha, governance_rev: null, source_clock: model.extractedAt, governance_clock: null },
+            derivation: { formula_or_method: 'HEAD component worldline anchor on 3D Spacetime top stratum', parameters: {}, is_computed_representation: false },
+            epistemic_class: tr.comp.fourRealityPosture,
+            coverage_and_limits: 'Observed committed HEAD module boundary.',
+            summary_facts: [
+              `Module: ${tr.id} (${tr.comp.fileCount} files)`,
+              `Observed churn: ${tr.comp.churnCount || 0} units`,
+            ],
+            representation: 'spacetime',
+            pane_id: paneId,
+            drilldown_available: { isolate_neighborhood: true, open_source: true, amnion: true },
+            metadata: { shortId: tr.id, componentId: tr.id },
+          });
+          pickWorldPos.set(nodePickId, [tr.x, ey + nodeH + 0.1, tr.z]);
+          labelAnchors.push({
+            kind: 'component',
+            pickId: nodePickId,
+            worldPos: [tr.x, ey + nodeH + 0.24, tr.z],
+            title: tr.label,
+            subtitle: tr.comp.churnCount ? `${tr.comp.churnCount} changes` : '',
+            dotColor: rgbToCss(nodeCol),
+            tags: [],
+            priority: 220 + (tr.comp.churnCount || 0) * 15,
+            isActive: hi.activeCompIds.has(tr.id),
+            isMuted: false,
+          });
+        }
+
+        const rNode = hasBorn || hasChanged ? 0.22 : (isHead ? 0.20 : 0.12);
+        b.addCylinderSpire(
+          [tr.x, ey + 0.01, tr.z],
+          rNode,
+          rNode * 0.72,
+          nodeH,
+          nodeCol,
+          [hasBorn || hasChanged ? 0.34 : (isHead ? 0.18 : 0.06), 0.6, 1.0, hasBorn ? 0.65 : 0],
+          nodePickId,
+        );
+      }
+    }
+
+    // 3. Vertical Luminous Worldline Filaments Threading Through All Strata
+    const topY = baseY + totalH;
+    if (epCount > 1) {
+      for (const tr of tracks) {
+        const isHot = tr.memberIds.some((mid) => hi.activeCompIds.has(mid));
+        b.addLine(
+          [tr.x, baseY, tr.z],
+          [tr.x, topY, tr.z],
+          isHot ? palette.highlightGlow : tr.color,
+          isHot ? 0.82 : (isLight ? 0.28 : 0.34),
+        );
+      }
+    }
+
+    // 4. Live Mesh Dependency Arcs Shimmering on the Top HEAD Stratum
+    if (sliceIds.length <= 18) {
+      const trackById = new Map(tracks.map((t) => [t.id, t]));
+      for (const ek of slice?.edgeKeys || []) {
+        const e = model.edgeByKey.get(ek);
+        if (!e) continue;
+        const ta = trackById.get(e.from);
+        const tb = trackById.get(e.to);
+        if (!ta || !tb) continue;
+        const p0 = [ta.x, topY + 0.22, ta.z];
+        const p3 = [tb.x, topY + 0.22, tb.z];
+        const lift = clamp(Math.hypot(tb.x - ta.x, tb.z - ta.z) * 0.20, 0.35, 1.5);
+        const p1 = [ta.x + (tb.x - ta.x) * 0.32, topY + 0.22 + lift, ta.z + (tb.z - ta.z) * 0.32];
+        const p2 = [ta.x + (tb.x - ta.x) * 0.68, topY + 0.22 + lift, ta.z + (tb.z - ta.z) * 0.68];
+        const eCol = e.isSccEdge ? palette.sccColor : e.isSdpViolation ? palette.sdpColor : palette.edgeBase;
+        b.addBezierRibbon({
+          p0, p1, p2, p3,
+          segments: 16,
+          width: 0.044,
+          colorStart: eCol,
+          colorEnd: mixRgb(eCol, palette.transformedCyan, 0.3),
+          alpha: 0.56,
+          flowSpeed: 0.38,
+          dashMode: e.isSccEdge ? 2.5 : 0,
+        });
+      }
+    }
+
+    const r = Math.hypot(strataR + 1.0, totalH * 0.55);
+    return {
+      min: [bcx - strataR - 1.2, baseY - 0.5, bcz - strataR - 1.0],
+      max: [bcx + strataR + 1.0, topY + 1.4, bcz + strataR + 1.0],
+      center: [bcx, baseY + totalH * 0.5, bcz],
+      radius: Math.max(5.5, r),
+    };
+  }
+
+  function buildCustodyPlaneMutation(b, model, pane, slice, layout, bounds, hi, palette, isLight, epochDetail) {
+    const posOf = (id) => layout?.positions?.get(id) || model.compById.get(id)?.pos || [0, 0, 0];
+    const [bcx, , bcz] = bounds.center || [0, 0, 0];
+    const compIds = slice?.componentIds || [];
+    const compSet = new Set(compIds);
+    const planeY = -1.0;
+    const planeR = Math.max(5.6, (bounds.radius || 7) * 1.18);
+
+    // 1. Sleek Calibrated Custody Plane & Verification Aura Rings
+    b.addGlassDiscXZ(bcx, planeY - 0.03, bcz, planeR * 0.96, 64, palette.datumRing, isLight ? 0.11 : 0.14, 0, 0);
+    b.addRingXZ(bcx, planeY + 0.01, bcz, planeR * 0.52, 64, palette.posture.verified_current, isLight ? 0.24 : 0.28);
+    b.addRingXZ(bcx, planeY + 0.01, bcz, planeR * 0.96, 80, palette.datumRing, isLight ? 0.32 : 0.36);
+    b.addRingXZ(bcx, planeY + 0.01, bcz, planeR * 1.18, 96, palette.govBrass, isLight ? 0.24 : 0.28);
+
+    // 2. Stratify All Slice Components Honestly by Four-Reality Epistemic State
+    const compAnchor = new Map();
+    const frCounts = { verified_current: 0, proven_stale: 0, observed_unproven: 0, intended_unobserved: 0 };
+
+    for (const cid of compIds) {
+      const comp = model.compById.get(cid);
+      if (!comp) continue;
+      const posture = comp.fourRealityPosture || 'observed_unproven';
+      if (frCounts[posture] !== undefined) frCounts[posture]++;
+      const p = posOf(cid);
+      const isHot = hi.activeCompIds.has(cid);
+      const isNeighbor = hi.neighborCompIds.has(cid);
+      const dim = hi.hasFocus && !isHot && !isNeighbor ? 0.56 : 1.0;
+
+      const lift = posture === 'verified_current' ? 1.18
+        : posture === 'proven_stale' ? 0.62
+        : posture === 'intended_unobserved' ? 0.38
+        : 0.04;
+      const basePos = [p[0], planeY + lift, p[2]];
+      const h = posture === 'verified_current' ? 0.72 : (posture === 'proven_stale' ? 0.54 : 0.40);
+      const col = palette.posture[posture] || palette.posture.observed_unproven;
+      const renderCol = isHot ? mixRgb(col, palette.highlightGlow, 0.35) : col;
+      const hiVal = isHot ? 1.0 : 0.0;
+
+      const pickId = registerRendered({
+        primitive_id: `component_node:${paneId}:${cid}`,
+        primitive_kind: 'component_node',
+        title: cid,
+        subtitle: `${humanPostureLabel(posture)} · ${comp.fileCount} files`,
+        subject_refs: [`component:${cid}`, `repo:${model.repository}`, `rev:${model.headShort}`],
+        revision_clock: {
+          source_rev: model.headSha,
+          governance_rev: comp.binding?.revision_sha || null,
+          source_clock: comp.lastTouchedClock || model.extractedAt,
+          governance_clock: comp.binding ? model.extractedAt : null,
+        },
+        derivation: {
+          formula_or_method: 'Direct Four-Reality epistemic posture stratification on 3D Custody Plane',
+          parameters: { posture, has_binding: Boolean(comp.binding) },
+          is_computed_representation: false,
+        },
+        epistemic_class: posture,
+        coverage_and_limits: 'Observed repository module posture; absence of verified receipts is never rendered as proven.',
+        summary_facts: [
+          `Posture: ${humanPostureLabel(posture)} (${posture})`,
+          `Files: ${comp.fileCount} · Governance binding: ${comp.binding ? 'recorded' : 'none'}`,
+        ],
+        representation: 'governance',
+        pane_id: paneId,
+        drilldown_available: { isolate_neighborhood: true, open_source: true, amnion: true },
+        metadata: { shortId: cid, componentId: cid, posture },
+      });
+
+      const topPos = [p[0], planeY + lift + h + 0.1, p[2]];
+      compAnchor.set(cid, topPos);
+      pickWorldPos.set(pickId, topPos);
+
+      // Vertical elevation stem & posture ring on Custody Plane
+      if (lift > 0.1) {
+        b.addLine([p[0], planeY + 0.02, p[2]], [p[0], planeY + lift, p[2]], renderCol, 0.52 * dim);
+      }
+      b.addRingXZ(p[0], planeY + 0.02, p[2], 0.34, 20, renderCol, (posture === 'verified_current' ? 0.72 : 0.34) * dim);
+      if (posture === 'verified_current') {
+        b.addRingXZ(p[0], planeY + 0.02, p[2], 0.50, 24, palette.posture.verified_current, 0.44 * dim);
+      }
+
+      b.addComponentForm(
+        comp.form || 'default',
+        basePos,
+        0.28,
+        h,
+        renderCol,
+        [(posture === 'verified_current' ? 0.28 : 0.08) + hiVal * 0.28, 0.65, 1.0, hiVal],
+        pickId,
+        posture === 'intended_unobserved' ? 0.72 : null,
+      );
+
+      if (compIds.length <= 20 || isHot || posture === 'verified_current' || posture === 'proven_stale') {
+        labelAnchors.push({
+          kind: 'component',
+          pickId,
+          worldPos: [p[0], planeY + lift + h + 0.24, p[2]],
+          title: cid,
+          subtitle: humanPostureLabel(posture),
+          dotColor: rgbToCss(renderCol),
+          tags: posture === 'verified_current'
+            ? [{ text: 'VERIFIED', color: palette.hudJade }]
+            : posture === 'proven_stale'
+              ? [{ text: 'STALE', color: palette.hudSdp }]
+              : [],
+          priority: (isHot ? 940 : posture === 'verified_current' ? 420 : posture === 'proven_stale' ? 360 : 140),
+          isActive: isHot,
+          isMuted: Boolean(hi.hasFocus && !isHot && !isNeighbor),
+        });
+      }
+    }
+
+    // 3. Outer Custody Ring: Recorded Decapod Intent Bindings (West Arc, Gold Plinths)
+    const overlayAvailable = model.overlay?.status !== 'unavailable' &&
+      (!model.sourceFree || (!pane.epochId && model.overlay?.coverage?.binding_status === 'observed'));
+    const bindings = overlayAvailable
+      ? (model.overlay?.bindings || []).filter((bind) => compSet.has(stripCanonicalPrefix(bind.component_id)))
+      : [];
+    const ringR = planeR * 1.18;
+
+    for (let i = 0; i < bindings.length; i++) {
+      const bind = bindings[i];
+      const cid = stripCanonicalPrefix(bind.component_id);
+      const tasks = Array.isArray(bind.linked_tasks) ? bind.linked_tasks : [];
+      const specs = Array.isArray(bind.linked_specs) ? bind.linked_specs : [];
+      const ang = Math.PI * 0.78 + ((i + 0.5) / Math.max(1, bindings.length)) * (Math.PI * 0.44);
+      const bx = bcx + Math.cos(ang) * ringR;
+      const bz = bcz + Math.sin(ang) * ringR;
+      const bPos = [bx, planeY + 0.02, bz];
+
+      const pid = registerRendered({
+        primitive_id: `governance_binding:${paneId}:${cid}`,
+        primitive_kind: 'governance_binding',
+        title: `Binding: ${cid}`,
+        subtitle: `${tasks.length} tasks · ${specs.length} specs`,
+        subject_refs: [`component:${cid}`, `repo:${model.repository}`, `rev:${model.headShort}`, ...tasks.slice(0, 6).map((t) => `task:${t}`)],
+        revision_clock: {
+          source_rev: model.headSha,
+          governance_rev: bind.revision_sha || model.headShort,
+          source_clock: model.extractedAt,
+          governance_clock: model.extractedAt,
+        },
+        derivation: {
+          formula_or_method: 'Direct co-located Decapod overlay binding on 3D Custody Ring',
+          parameters: { task_count: tasks.length, spec_count: specs.length, status: bind.status || 'observed' },
+          is_computed_representation: false,
+        },
+        epistemic_class: 'governance_binding_overlay',
+        coverage_and_limits: 'Reflects recorded Decapod overlay links only; binding does not imply formal verification.',
+        summary_facts: [
+          `Bound component: ${cid}`,
+          `Linked tasks: ${tasks.length > 0 ? tasks.join(', ') : 'none'} · Specs: ${specs.length}`,
+        ],
+        representation: 'governance',
+        pane_id: paneId,
+        metadata: { shortId: cid, componentId: cid, tasks, specs },
+      });
+      pickWorldPos.set(pid, [bx, planeY + 0.9, bz]);
+      b.addComponentForm('folio', bPos, 0.34, 0.86, palette.govBrass, [0.24, 0.72, 1.0, 0.25], pid);
+      b.addRingXZ(bx, planeY + 0.02, bz, 0.50, 20, palette.govBrass, 0.62);
+
+      const targetPos = compAnchor.get(cid);
+      if (targetPos) {
+        const p0 = [bx, planeY + 0.82, bz];
+        const midY = Math.max(p0[1], targetPos[1]) + 1.85;
+        b.addBezierRibbon({
+          p0,
+          p1: [bx + (targetPos[0] - bx) * 0.32, midY, bz + (targetPos[2] - bz) * 0.32],
+          p2: [bx + (targetPos[0] - bx) * 0.68, midY, bz + (targetPos[2] - bz) * 0.68],
+          p3: targetPos,
+          segments: 20,
+          width: 0.062,
+          colorStart: palette.govBrass,
+          colorEnd: palette.posture.verified_current,
+          alpha: 0.84,
+          flowSpeed: 0.42,
+          pickId: pid,
+        });
+      }
+    }
+
+    // 4. Outer Custody Ring: Observed Contributions (North-East Arc)
+    const contributionCoverage = pane.epochId ? epochDetail?.coverage : model.historyEpochs?.coverage;
+    const sourceContribs = pane.epochId ? epochDetail?.contributions : model.contributions;
+    const attributionAvailable = Array.isArray(sourceContribs) && (model.sourceFree
+      ? contributionCoverage?.contribution_status === 'observed'
+      : contributionCoverage?.contribution_status !== 'unavailable');
+    const sliceContribs = attributionAvailable
+      ? sourceContribs.filter((u) => (u.component_ids || []).some((cid) => compSet.has(stripCanonicalPrefix(cid)))).slice(0, 10)
+      : [];
+
+    for (let i = 0; i < sliceContribs.length; i++) {
+      const u = sliceContribs[i];
+      const touched = (u.component_ids || []).map((id) => stripCanonicalPrefix(id)).filter((id) => compAnchor.has(id));
+      const ang = -Math.PI * 0.42 + ((i + 0.5) / Math.max(1, sliceContribs.length)) * (Math.PI * 0.48);
+      const cxPos = bcx + Math.cos(ang) * ringR;
+      const czPos = bcz + Math.sin(ang) * ringR;
+      const isCkpt = (u.checkpoint_count || 0) > 0;
+      const col = isCkpt ? palette.sdpColor : palette.transformedCyan;
+
+      const pid = registerRendered({
+        primitive_id: `contribution_record:${paneId}:${u.id}`,
+        primitive_kind: 'contribution_record',
+        title: `${u.source_short || 'commit'} · ${u.title}`,
+        subtitle: `${u.author || 'author'} · +${u.additions || 0}/-${u.deletions || 0}`,
+        subject_refs: [`commit:${u.source_short || u.source_rev}`, `repo:${model.repository}`, ...touched.slice(0, 5).map((c) => `component:${c}`)],
+        revision_clock: { source_rev: u.source_rev, governance_rev: null, source_clock: u.source_clock || null, governance_clock: null },
+        derivation: { formula_or_method: 'Direct Git commit log + Decapod-Checkpoint extraction on 3D Custody Ring', parameters: { checkpoint_count: u.checkpoint_count || 0 }, is_computed_representation: false },
+        epistemic_class: isCkpt ? 'checkpoint_trailer_observed' : 'unlinked_observed',
+        coverage_and_limits: 'Commit-message observation of Git history; custody and verification require separate evidence.',
+        summary_facts: [
+          `Commit: ${u.source_short || 'n/a'} @ ${(u.source_clock || '').slice(0, 10) || 'unknown'}`,
+          `Touches ${touched.length} modules (+${u.additions || 0}/-${u.deletions || 0})`,
+        ],
+        representation: 'governance',
+        pane_id: paneId,
+        drilldown_available: { open_diff: true, amnion: true },
+        metadata: { sha: u.source_rev, shortSha: u.source_short, contributionId: u.id, shortId: touched[0] || null },
+      });
+      pickWorldPos.set(pid, [cxPos, planeY + 0.72, czPos]);
+      b.addCylinderSpire([cxPos, planeY + 0.02, czPos], 0.22, 0.14, 0.64, col, [0.18, 0.6, 1.0, 0.1], pid);
+
+      if (touched[0]) {
+        const tp = compAnchor.get(touched[0]);
+        const p0 = [cxPos, planeY + 0.60, czPos];
+        const midY = Math.max(p0[1], tp[1]) + 1.25;
+        b.addLine(p0, [cxPos + (tp[0] - cxPos) * 0.5, midY, czPos + (tp[2] - czPos) * 0.5], col, 0.34);
+        b.addLine([cxPos + (tp[0] - cxPos) * 0.5, midY, czPos + (tp[2] - czPos) * 0.5], tp, col, 0.34);
+      }
+    }
+
+    // 5. Outer Custody Ring: Active Verification Channel Monoliths (South-East Arc)
+    const allChannels = [
+      { key: 'validation', title: 'Validation', subtitle: 'Tests · CI · validation gate', data: model.verificationStatus?.validation || { status: 'observed', note: 'Validation telemetry channel.' } },
+      { key: 'formal_anneal', title: 'Formal Verification', subtitle: 'Formal Theorem Proofs', data: model.verificationStatus?.formal_anneal || { status: 'provider_not_configured', note: '' } },
+      { key: 'bounded_anomaly_tear', title: 'Bounded Simulation', subtitle: 'Bounded State Exploration', data: model.verificationStatus?.bounded_anomaly_tear || { status: 'provider_not_configured', note: '' } },
+    ].filter((ch) => (ch.data?.status || 'provider_not_configured') !== 'provider_not_configured');
+
+    for (let i = 0; i < allChannels.length; i++) {
+      const ch = allChannels[i];
+      const status = ch.data?.status || 'observed';
+      const ang = Math.PI * 0.18 + ((i + 0.5) / Math.max(1, allChannels.length)) * (Math.PI * 0.34);
+      const vx = bcx + Math.cos(ang) * ringR;
+      const vz = bcz + Math.sin(ang) * ringR;
+      const vCol = status === 'verified' || status === 'passed' ? palette.posture.verified_current : palette.transformedCyan;
+      const pid = registerRendered({
+        primitive_id: `verification_channel:${paneId}:${ch.key}`,
+        primitive_kind: 'verification_channel',
+        title: ch.title,
+        subtitle: `${ch.subtitle} · ${status}`,
+        subject_refs: [`repo:${model.repository}`, `rev:${model.headShort}`, `channel:${ch.key}`],
+        revision_clock: { source_rev: model.headSha, governance_rev: model.headShort, source_clock: model.extractedAt, governance_clock: model.extractedAt },
+        derivation: { formula_or_method: 'Direct verification channel monolith on 3D Custody Ring', parameters: { channel: ch.key, status }, is_computed_representation: false },
+        epistemic_class: 'governance_binding_overlay',
+        coverage_and_limits: ch.data?.note || 'Independent verification channel; never conflated with checkpoint custody.',
+        summary_facts: [`Channel: ${ch.title} (${status})`, `Verified modules: ${frCounts.verified_current}/${compIds.length}`],
+        representation: 'governance',
+        pane_id: paneId,
+        metadata: { channel: ch.key, status },
+      });
+      pickWorldPos.set(pid, [vx, planeY + 1.05, vz]);
+      b.addBox([vx, planeY + 0.02, vz], [0.28, 0.96, 0.28], vCol, [0.24, 0.72, 1.0, 0.2], pid);
+      b.addRingXZ(vx, planeY + 0.02, vz, 0.48, 24, vCol, 0.62);
+      labelAnchors.push({
+        kind: 'formation',
+        pickId: pid,
+        worldPos: [vx, planeY + 1.18, vz],
+        title: ch.title,
+        countText: status.toUpperCase(),
+        subtitle: '',
+        dotColor: rgbToCss(vCol),
+        tags: [],
+        priority: 480,
+        isActive: false,
+        isMuted: false,
+      });
+    }
+
+    return {
+      min: [bcx - ringR - 0.8, planeY - 0.2, bcz - ringR - 0.8],
+      max: [bcx + ringR + 0.8, planeY + 2.4, bcz + ringR + 0.8],
+      center: [bcx, planeY + 0.6, bcz],
+      radius: Math.max(6.2, ringR * 1.1),
+    };
   }
 
   function rebuildScene() {
@@ -2860,6 +4298,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     galaxyStarByPickId.clear();
     galaxyOrgByPickId.clear();
     galaxyHoverPickId = 0;
+    activeFieldMeta = null;
+    matrixPlaneMeta = null;
+    mutationNotice = null;
 
     if (!model || !pane) {
       cameraFocusOrigin = null;
@@ -2885,6 +4326,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return;
     }
 
+    const activeRepr = pane.representation || 'mesh';
+    if (lastRenderedRepr !== null && lastRenderedRepr !== activeRepr) {
+      store.registry.clearPane(paneId);
+      localHoverPickId = 0;
+      cameraFocusOrigin = null;
+    }
+    lastRenderedRepr = activeRepr;
+
     const slice = store.getSlice(pane.sliceId) || state.activeSlice;
     const fieldId = pane.fieldId || 'four_reality';
     const epochId = pane.epochId || null;
@@ -2907,11 +4356,63 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       (slice?.counterfactual?.affected_modules || []).map((id) => stripCanonicalPrefix(id)),
     );
 
-    currentMode = isMacroMode ? 'macro_formations' : 'slice_morphology';
-    currentEpochId = epochId;
-
     const layout = slice ? store.getSliceLayout(slice.id) : null;
     const bounds = layout?.bounds || model.bounds || { min: [-6, -2, -6], max: [6, 2, 6], center: [0, 0, 0], radius: 8 };
+    currentEpochId = epochId;
+
+    // ------------------------------------------------------------------------
+    // Unified Spatial Mesh Mutations: Metrics, Matrix, Spacetime, Custody
+    // All stay inside the exact same living WebGL2 canvas & smooth 3D orbit!
+    // ------------------------------------------------------------------------
+    if (activeRepr === 'field' || activeRepr === 'matrix' || activeRepr === 'spacetime' || activeRepr === 'governance') {
+      const hiMut = computeHighlightState(state, model, slice);
+      const bMut = createSceneGeometryBuilder();
+      shellSlices = [];
+      let mutBounds = bounds;
+      if (activeRepr === 'field') {
+        currentMode = 'metrics_plane';
+        mutBounds = buildFieldPlaneMutation(bMut, model, pane, slice, layout, bounds, hiMut, palette, isLight, fieldId, epochId);
+      } else if (activeRepr === 'matrix') {
+        currentMode = 'matrix_plane';
+        mutBounds = buildMatrixPlaneMutation(bMut, model, pane, slice, hiMut, palette, isLight);
+      } else if (activeRepr === 'spacetime') {
+        currentMode = 'spacetime_strata';
+        mutBounds = buildSpacetimeStrataMutation(bMut, model, pane, slice, layout, bounds, hiMut, palette, isLight);
+      } else {
+        currentMode = 'custody_plane';
+        mutBounds = buildCustodyPlaneMutation(bMut, model, pane, slice, layout, bounds, hiMut, palette, isLight, epochDetail);
+      }
+      currentBounds = mutBounds || bounds;
+      sceneCtx = {
+        model,
+        pane,
+        slice,
+        epochDetail,
+        historicalDependencies,
+        fieldId,
+        isMacroMode: false,
+        isHypothetical,
+        cutEdges,
+      };
+      const mutFrameKey = `${model.repoKey}:${model.headShort}:${slice?.id || 'none'}:${currentMode}`;
+      if (mutFrameKey !== lastFrameKey) {
+        lastFrameKey = mutFrameKey;
+        const reduceMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+        applyAutoFrame(!hasInitialFrame || reduceMotion);
+        hasInitialFrame = true;
+      }
+      uploadSlot(gpuBuffers.solid, bMut.solid);
+      uploadSlot(gpuBuffers.shell, bMut.shell);
+      uploadSlot(gpuBuffers.ribbon, bMut.ribbon);
+      uploadSlot(gpuBuffers.lines, bMut.lines);
+      uploadSlot(gpuBuffers.pickShell, bMut.pickShell);
+      uploadSlot(gpuBuffers.pickSolid, bMut.pickSolid);
+      uploadSlot(gpuBuffers.pickRibbon, bMut.pickRibbon);
+      pickDirty = true;
+      return;
+    }
+
+    currentMode = isMacroMode ? 'macro_formations' : 'slice_morphology';
     currentBounds = bounds;
 
     sceneCtx = {
@@ -4682,8 +6183,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     // Reserve floating shell pill zones so 3D labels never collide with top or bottom controls
     placedBoxes.push({ x: 8, y: 8, w: Math.min(440, cssW * 0.52), h: safeTop });
     if (isSinglePane) {
+      const hasLensBar = currentMode === 'metrics_plane' || currentMode === 'matrix_plane' || currentMode === 'spacetime_strata' || currentMode === 'custody_plane';
+      const bottomReserve = hasLensBar ? 112 : 64;
       placedBoxes.push({ x: Math.max(8, cssW - 440), y: 8, w: Math.min(432, cssW * 0.48), h: 52 });
-      placedBoxes.push({ x: Math.max(8, (cssW - 540) * 0.5), y: Math.max(8, cssH - 68), w: Math.min(540, cssW - 16), h: 64 });
+      placedBoxes.push({ x: Math.max(8, (cssW - 540) * 0.5), y: Math.max(8, cssH - bottomReserve - 4), w: Math.min(540, cssW - 16), h: bottomReserve });
     }
 
     const fontTitle = isMacroMode && !macroRevealComponents
@@ -4842,17 +6345,18 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2. Contextual Status Chips ONLY when non-default state is active (historical epoch / simulation),
+    // 2. Contextual Status Chips ONLY when non-default state is active (historical epoch / simulation / mutation notice),
     //    positioned cleanly at bottom-left in single-pane mode so top-left stays completely clear.
-    const hasContextualChips = Boolean(historicalDependencies || epochDetail?.architecture_transformation || isHypothetical);
+    const hasContextualChips = Boolean(historicalDependencies || epochDetail?.architecture_transformation || isHypothetical || mutationNotice);
     if (hasContextualChips) {
       let badgeX = 16;
       const badgeY = isSinglePane ? Math.max(68, cssH - 36) : 12;
+      const maxBadgeRight = isSinglePane ? Math.max(180, (cssW - 560) * 0.5 - 12) : cssW - 12;
       const drawChip = (text, accentColor = null) => {
         hudCtx.font = '600 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
         const w = hudCtx.measureText(text).width + 18;
         const h = 21;
-        if (badgeX + w > cssW - 12) return;
+        if (badgeX + w > maxBadgeRight) return;
         drawRoundedRect(hudCtx, badgeX, badgeY, w, h, 5);
         hudCtx.fillStyle = palette.hudPillBg;
         hudCtx.fill();
@@ -4866,6 +6370,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         badgeX += w + 6;
       };
 
+      if (mutationNotice) {
+        drawChip(mutationNotice, palette.hudCyan);
+      }
       if (historicalDependencies) {
         const { status, edges } = historicalDependencies;
         drawChip(status === 'observed' ? `${edges.length} historical links observed`
@@ -4881,6 +6388,79 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
       if (isHypothetical) {
         drawChip('Simulation · read-only', palette.hudHypo);
+      }
+    }
+
+    // 2B. Sleek Bottom-Right Color Scale Pill for 3D Metrics Topographic Plane
+    if (currentMode === 'metrics_plane' && activeFieldMeta && cssW > 460) {
+      const rampW = 152;
+      const rampH = 6;
+      const cardW = rampW + 24;
+      const cardH = 38;
+      const rx = cssW - cardW - 16;
+      const ry = cssH - cardH - 18;
+      drawRoundedRect(hudCtx, rx, ry, cardW, cardH, 8);
+      hudCtx.fillStyle = palette.hudPillBg;
+      hudCtx.fill();
+      hudCtx.strokeStyle = palette.hudPillBorder;
+      hudCtx.lineWidth = 0.9;
+      hudCtx.stroke();
+
+      hudCtx.font = '600 9px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+      hudCtx.fillStyle = palette.hudTextSecondary;
+      hudCtx.textAlign = 'left';
+      hudCtx.textBaseline = 'top';
+      hudCtx.fillText(activeFieldMeta.shortLabel.toUpperCase(), rx + 12, ry + 7);
+      hudCtx.textAlign = 'right';
+      hudCtx.fillStyle = palette.hudTextMuted;
+      hudCtx.fillText('LOW → HIGH', rx + cardW - 12, ry + 7);
+
+      const barX = rx + 12;
+      const barY = ry + 23;
+      const isLightHud = currentTheme === 'light';
+      for (let k = 0; k < rampW; k += 2) {
+        const c = sampleFieldColorRgb(k / Math.max(1, rampW - 1), isLightHud);
+        hudCtx.fillStyle = rgbToCss(c);
+        hudCtx.fillRect(barX + k, barY, 2.5, rampH);
+      }
+      hudCtx.strokeStyle = palette.hudPillBorder;
+      hudCtx.lineWidth = 0.8;
+      hudCtx.strokeRect(barX + 0.5, barY + 0.5, rampW - 1, rampH - 1);
+    }
+
+    // 2C. 60 FPS 3D-Projected Hover Crosshair & Sweeping Arc for Matrix Plane
+    if (currentMode === 'matrix_plane' && matrixPlaneMeta && pointerInside && localHoverPickId > 0) {
+      const hRec = store.registry.resolve(localHoverPickId);
+      if (hRec?.primitive_kind === 'matrix_cell' && Number.isInteger(hRec.metadata?.row) && Number.isInteger(hRec.metadata?.col)) {
+        const { x0, z0, side, cell, planeY } = matrixPlaneMeta;
+        const rz = z0 + (hRec.metadata.row + 0.5) * cell;
+        const cxM = x0 + (hRec.metadata.col + 0.5) * cell;
+        const rA = projectPoint([x0, planeY + 0.04, rz], cam.viewProj, cssW, cssH);
+        const rB = projectPoint([x0 + side, planeY + 0.04, rz], cam.viewProj, cssW, cssH);
+        const cA = projectPoint([cxM, planeY + 0.04, z0], cam.viewProj, cssW, cssH);
+        const cB = projectPoint([cxM, planeY + 0.04, z0 + side], cam.viewProj, cssW, cssH);
+        const accent = hRec.metadata.isAboveDiagonal || hRec.metadata.isScc
+          ? palette.hudScc
+          : hRec.metadata.isSdp
+            ? palette.hudSdp
+            : palette.hudCyan;
+        hudCtx.save();
+        hudCtx.strokeStyle = accent;
+        hudCtx.globalAlpha = 0.55;
+        hudCtx.lineWidth = 1.4;
+        if (rA.visible && rB.visible) {
+          hudCtx.beginPath();
+          hudCtx.moveTo(rA.x, rA.y);
+          hudCtx.lineTo(rB.x, rB.y);
+          hudCtx.stroke();
+        }
+        if (cA.visible && cB.visible) {
+          hudCtx.beginPath();
+          hudCtx.moveTo(cA.x, cA.y);
+          hudCtx.lineTo(cB.x, cB.y);
+          hudCtx.stroke();
+        }
+        hudCtx.restore();
       }
     }
 
@@ -4925,17 +6505,24 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         hypothetical_cut: 'SIMULATION',
         architectural_delta: 'CHANGE',
         genesis_anchor: 'ORIGIN',
+        scalar_field_locus: 'METRIC PEAK',
+        matrix_cell: 'MATRIX CELL',
+        epoch_stratum: 'EPOCH STRATUM',
+        contribution_record: 'CONTRIBUTION',
+        verification_channel: 'VERIFICATION',
       };
       const kindLabel = kindMap[calloutRec.primitive_kind] || calloutRec.primitive_kind.replace(/_/g, ' ').toUpperCase();
       const lines = [calloutRec.summary_facts[0] || '', calloutRec.summary_facts[1] || ''].filter(Boolean);
       const hint =
         calloutRec.primitive_kind === 'formation_domain'
           ? 'Click to inspect · Double-click to focus subsystem'
-          : calloutRec.primitive_kind === 'component_node' && isMacroMode
-            ? 'Click to inspect · Double-click to focus neighbors'
-            : fromSibling
-              ? 'Linked hover from sibling pane'
-              : 'Click to inspect';
+          : calloutRec.primitive_kind === 'epoch_stratum'
+            ? 'Click to resolve · Double-click to pin epoch'
+            : calloutRec.primitive_kind === 'component_node' && isMacroMode
+              ? 'Click to inspect · Double-click to focus neighbors'
+              : fromSibling
+                ? 'Linked hover from sibling pane'
+                : 'Click to inspect';
 
       hudCtx.font = '600 11.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
       const titleW = hudCtx.measureText(calloutRec.title).width;
@@ -5247,7 +6834,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
       if (pickId > 0) {
         const rec = store.registry.resolve(pickId);
-        if (rec) store.selectRecord(rec);
+        if (rec) {
+          store.selectRecord(rec);
+          if (rec.primitive_kind === 'epoch_stratum' && rec.metadata?.epochId && rec.metadata.epochId !== 'head') {
+            store.resolveEpoch?.(rec.metadata.epochId);
+          }
+        }
       }
     }
   }
@@ -5306,6 +6898,21 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return;
     }
 
+    if (rec.primitive_kind === 'epoch_stratum' && rec.metadata?.epochId && rec.metadata.epochId !== 'head') {
+      const nextEpoch = store.getPane(paneId)?.epochId === rec.metadata.epochId ? null : rec.metadata.epochId;
+      store.setPaneEpoch(paneId, nextEpoch);
+      if (nextEpoch) store.resolveEpoch?.(nextEpoch);
+      return;
+    }
+
+    if ((rec.primitive_kind === 'scalar_field_locus' || rec.primitive_kind === 'matrix_cell') && pickWorldPos.has(pickId)) {
+      const pos = pickWorldPos.get(pickId);
+      cam.tTarget = [pos[0], pos[1], pos[2]];
+      cam.tDist = clamp(cam.tDist * 0.56, 2.8, 12.5);
+      store.selectRecord(rec);
+      return;
+    }
+
     if (rec.primitive_kind === 'component_node' && rec.metadata?.shortId) {
       if (sceneCtx.isMacroMode) {
         const nbSlice = SliceEngine.createNeighborhoodSlice(sceneCtx.model, rec.metadata.shortId, 1, 'both');
@@ -5357,7 +6964,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return;
     }
 
+    const isMeshTopologyMode = currentMode === 'macro_formations' || currentMode === 'slice_morphology';
     const canZoomOutToGalaxy = Boolean(
+      isMeshTopologyMode &&
       store.canEnterGalaxyView?.() &&
       store.panes.length <= 1 &&
       !sceneCtx.isHypothetical &&
@@ -5623,6 +7232,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       cameraPose: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, target: [...cam.target] },
       cameraFocusActive: Boolean(cameraFocusOrigin),
       mode: currentMode,
+      representation: sceneCtx.pane?.representation || 'mesh',
       visibleLabels: visibleLabelsCount,
       labelOverlapCount,
       glContextOk: Boolean(glContextOk && gl && !gl.isContextLost()),
