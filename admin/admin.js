@@ -9450,14 +9450,18 @@
       }
 
       var previewAccess = byId("dm-preview-access-popover");
+      var previewDemoPop = byId("dm-preview-demo-popover");
       if (stageHost && typeof doc.addEventListener === "function") {
         doc.addEventListener("keydown", function (event) {
           var control = event.target.closest && event.target.closest(
-            "#btn-brand, #btn-estate, .dm-preview-film, #dm-preview-film-popover, #admin-auth-gate"
+            "#btn-brand, #btn-estate, #btn-role-perspective, #btn-cockpits-menu, .dm-preview-film, #dm-preview-film-popover, #dm-preview-demo-dock, #dm-preview-demo-popover, #admin-auth-gate"
           );
           if (event.key === " " && control) event.stopPropagation();
-          if (event.key === "Escape" && previewAccess && typeof previewAccess.hidePopover === "function" &&
-              (previewAccess.matches(":popover-open") || (filmPlayer && filmPlayer.matches(":popover-open")))) {
+          if (event.key === "Escape" && (
+              (previewAccess && typeof previewAccess.matches === "function" && previewAccess.matches(":popover-open")) ||
+              (filmPlayer && typeof filmPlayer.matches === "function" && filmPlayer.matches(":popover-open")) ||
+              (previewDemoPop && typeof previewDemoPop.matches === "function" && previewDemoPop.matches(":popover-open"))
+          )) {
             event.stopPropagation();
           }
         }, true);

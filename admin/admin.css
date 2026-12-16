@@ -3740,19 +3740,9 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   font-size: 0.85rem;
 }
 
-.dm-preview-film-bar :is(a, button) {
+.dm-preview-film-bar a {
   color: inherit;
   font-size: 0.8rem;
-}
-
-.dm-preview-film-bar button {
-  min-inline-size: 2.5rem;
-  min-block-size: 2.5rem;
-  border: 0;
-  border-radius: 0.55rem;
-  background: transparent;
-  font-size: 1.2rem;
-  cursor: pointer;
 }
 
 .dm-preview-film-player iframe {
@@ -3773,9 +3763,9 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
     top: calc(var(--dm-preview-film-top) + 3.2rem);
   }
 
-  .dm-landing:has(:is(#popover-estate, #popover-isolate, #drawer-tree):not(.hidden)) .dm-preview-film,
-  .dm-landing:has(:is(#popover-estate, #popover-isolate, #drawer-tree):not(.hidden)) .dm-preview-demo-dock,
-  .dm-landing:has(:is(#popover-estate, #popover-isolate, #drawer-tree):not(.hidden)) .dm-access-shelf {
+  .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-preview-film,
+  .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-preview-demo-dock,
+  .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-access-shelf {
     visibility: hidden;
   }
 }
@@ -4254,12 +4244,33 @@ body.dm-unified-app[data-theme="light"] .dm-settings-drawer-panel {
   display: none;
 }
 
-/* Hide pre-signin Play & Sign-in floating pills while Darkmatter fullscreen modals (Amnion / Shortcuts / Spotlight) are open */
+/* Ensure signed-out top-left workspace pill keeps generous air before the centered Play + Sign-in dock */
+@media (min-width: 84.01rem) {
+  .dm-landing:has(#dm-preview-access-popover) .workspace-app .pill-top-left {
+    max-width: calc(50% - 86px);
+  }
+
+  .dm-landing:has(#dm-preview-access-popover) .workspace-app #btn-estate .crumb-primary {
+    max-width: clamp(92px, 11vw, 152px);
+  }
+
+  .dm-landing:has(#dm-preview-access-popover) .workspace-app #btn-slice .crumb-primary {
+    max-width: clamp(72px, 8vw, 114px);
+  }
+}
+
+/* Hide pre-signin Play, Demo, Banner & Sign-in floating pills while Darkmatter fullscreen modals (Amnion / Shortcuts / Spotlight) are open */
 body:has(#amnion-backdrop:not(.hidden)) .dm-preview-film,
+body:has(#amnion-backdrop:not(.hidden)) .dm-preview-demo-dock,
+body:has(#amnion-backdrop:not(.hidden)) .dm-floating-banner,
 body:has(#amnion-backdrop:not(.hidden)) .dm-access-shelf,
 body:has(#shortcuts-backdrop:not(.hidden)) .dm-preview-film,
+body:has(#shortcuts-backdrop:not(.hidden)) .dm-preview-demo-dock,
+body:has(#shortcuts-backdrop:not(.hidden)) .dm-floating-banner,
 body:has(#shortcuts-backdrop:not(.hidden)) .dm-access-shelf,
 body:has(#spotlight-backdrop:not(.hidden)) .dm-preview-film,
+body:has(#spotlight-backdrop:not(.hidden)) .dm-preview-demo-dock,
+body:has(#spotlight-backdrop:not(.hidden)) .dm-floating-banner,
 body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   opacity: 0;
   pointer-events: none;

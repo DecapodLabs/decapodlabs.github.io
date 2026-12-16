@@ -1339,3 +1339,184 @@ export function buildAmnionInvestigationEnvelope({
   });
 }
 
+// ============================================================================
+// Wave 3B #256: Evidence-Anchored Task & Cross-Repo Initiative Loop
+// ============================================================================
+
+export const FLEET_INITIATIVE_DRAFT_SCHEMA = 'darkmatter.fleet_initiative_draft.v1';
+
+export function buildEvidenceAnchoredTodoDraft(finding, store) {
+  const f = finding && typeof finding === 'object' ? finding : {};
+  const repoId = String(f.repo_id || store?.repoKey || store?.model?.repoKey || '').trim();
+  const commitSha = String(f.commit_sha || store?.model?.headSha || '').trim();
+  const kind = String(f.finding_kind || f.kind || 'governance_gap').trim();
+  const title = String(f.title || `Investigate ${kind}`).trim().slice(0, 240);
+  const scope = String(f.scope || f.component_id || repoId).trim();
+  const ref = String(f.ref || f.evidence_ref || `${kind}:${f.id || 'finding'}`).trim();
+  const tags = Array.isArray(f.tags) ? f.tags.map((t) => String(t || '').trim()).filter(Boolean) : [kind];
+  const priority = ALLOWED_TODO_PRIORITIES.has(String(f.priority || '').toLowerCase())
+    ? String(f.priority).toLowerCase()
+    : 'medium';
+  const remoteReadOnly = Boolean(store?.isRemoteReadOnly?.());
+  const canAuthor = !remoteReadOnly && Boolean(store?.canAuthorDecapodTodos?.());
+  return Object.freeze({
+    finding_kind: kind,
+    title,
+    priority,
+    scope,
+    ref,
+    tags: Object.freeze([...new Set(tags)]),
+    repo_id: repoId,
+    commit_sha: commitSha,
+    zero_transcript: true,
+    handoff_prompt: String(f.handoff_prompt || `Investigate ${title} (${ref}) in ${scope || repoId} at ${commitSha.slice(0, 12) || 'HEAD'} and establish fresh governance validation evidence.`),
+    selection_context: Object.freeze({
+      finding_kind: kind,
+      finding_id: String(f.draft_id || f.id || ref),
+      evidence_ref: ref,
+      component_id: scope,
+      accepted_rev: commitSha,
+    }),
+    can_queue_local: canAuthor,
+    remote_read_only: remoteReadOnly,
+  });
+}
+
+export function buildFleetInitiativeDraft(findings = [], store = null, title = '') {
+  const list = Array.isArray(findings) ? findings.map((f) => buildEvidenceAnchoredTodoDraft(f, store)) : [];
+  const targetRepos = [...new Set(list.map((d) => d.repo_id).filter(Boolean))].sort();
+  const remoteReadOnly = Boolean(store?.isRemoteReadOnly?.());
+  const canDispatch = !remoteReadOnly && Boolean(store?.canAuthorDecapodTodos?.());
+  return Object.freeze({
+    schema_version: FLEET_INITIATIVE_DRAFT_SCHEMA,
+    title: String(title || 'Cross-Repo Governed Remediation Initiative').trim(),
+    target_repos: Object.freeze(targetRepos),
+    todo_drafts: Object.freeze(list),
+    zero_transcript: true,
+    can_dispatch_local: canDispatch,
+    mutating_action_executed: false,
+    selection_is_context_only: true,
+    grants_readiness: false,
+    overseer_read_only_notice: 'Strictly read-only disclosure for remote viewers and Overseers; local queueing routes exclusively via loopback Amnion.',
+  });
+}
+
+export async function queueEvidenceFindingAsTask(store, finding) {
+  const draft = buildEvidenceAnchoredTodoDraft(finding, store);
+  if (draft.remote_read_only || !draft.can_queue_local) {
+    return Object.freeze({
+      ok: false,
+      error: 'remote_read_only',
+      draft,
+      message: 'Remote or read-only preview surfaces cannot queue tasks; inspect in local Darkmatter to dispatch.',
+    });
+  }
+  const res = await store.createDecapodTodo({
+    title: draft.title,
+    priority: draft.priority,
+    scope: draft.scope,
+    ref: draft.ref,
+    tags: [...draft.tags],
+    description: `${draft.handoff_prompt}\n\n[finding_kind=${draft.finding_kind} ref=${draft.ref}]`,
+    selection_context: { ...draft.selection_context },
+  });
+  return Object.freeze({
+    ok: Boolean(res && res.ok !== false && res.id),
+    id: res?.id || '',
+    draft,
+    result: res,
+  });
+}
+
+// ============================================================================
+// Wave 4A #264/#265: Zero-Transcript Postmortem & Scorecard Remediation Handoffs
+// ============================================================================
+
+export const POSTMORTEM_HANDOFF_SCHEMA = 'decapod.postmortem.v1';
+
+export function buildPostmortemTodoDrafts(bundle, store = null) {
+  const b = bundle && typeof bundle === 'object' ? bundle : {};
+  const rawDrafts = Array.isArray(b.amnion_todo_drafts) ? b.amnion_todo_drafts : [];
+  return Object.freeze(rawDrafts.map((d) => buildEvidenceAnchoredTodoDraft({
+    finding_kind: 'postmortem_followup',
+    draft_id: d.draft_id,
+    title: d.title,
+    priority: d.priority || 'high',
+    scope: d.scope || b.repo_id,
+    ref: d.ref || `postmortem:${b.session_id || 'session'}:${d.draft_id || 'item'}`,
+    repo_id: b.repo_id || d.anchor?.repo_id,
+    commit_sha: d.anchor?.commit_sha || b.anchor?.commit_sha,
+    handoff_prompt: d.handoff_prompt,
+    tags: ['postmortem', String(b.severity || 'incident').toLowerCase()],
+  }, store)));
+}
+
+export function buildScorecardRemediationDrafts(scorecard, store = null) {
+  const sc = scorecard && typeof scorecard === 'object' ? scorecard : {};
+  const repos = Array.isArray(sc.repos) ? sc.repos : [];
+  const drafts = [];
+  for (const r of repos) {
+    for (const rem of Array.isArray(r.remediation_drafts) ? r.remediation_drafts : []) {
+      drafts.push(buildEvidenceAnchoredTodoDraft({
+        finding_kind: `scorecard_${rem.dimension_id || 'gap'}`,
+        draft_id: rem.draft_id,
+        title: rem.title,
+        priority: rem.priority || 'medium',
+        scope: rem.scope || r.repo_id,
+        ref: rem.ref,
+        repo_id: rem.repo_id || r.repo_id,
+        commit_sha: rem.anchor?.commit_sha || r.anchor?.commit_sha,
+        handoff_prompt: rem.handoff_prompt,
+        tags: ['scorecard', String(rem.dimension_id || 'maturity')],
+      }, store));
+    }
+  }
+  return Object.freeze(drafts);
+}
+
+// ============================================================================
+// Wave 4B #267/#269: Counterfactual Sandbox & Formal Counterexample Handoffs
+// ============================================================================
+
+export const SANDBOX_REPORT_SCHEMA = 'decapod.simulation-report.v1';
+export const FORMAL_PROOF_SCHEMA = 'decapod.formal-proof.v1';
+
+export function buildSandboxRemediationDrafts(report, store = null) {
+  const rep = report && typeof report === 'object' ? report : {};
+  const raw = Array.isArray(rep.remediation_drafts) ? rep.remediation_drafts : [];
+  return Object.freeze(raw.map((d) => buildEvidenceAnchoredTodoDraft({
+    finding_kind: 'sandbox_counterfactual',
+    draft_id: d.draft_id,
+    title: d.title,
+    priority: d.priority || 'high',
+    scope: d.scope || rep.repo_id,
+    ref: d.ref || `sandbox:${rep.simulation_id || 'sim'}`,
+    repo_id: rep.repo_id || d.anchor?.repo_id,
+    commit_sha: d.anchor?.commit_sha || rep.anchor?.commit_sha,
+    handoff_prompt: d.handoff_prompt,
+    tags: ['sandbox', 'counterfactual'],
+  }, store)));
+}
+
+export function buildFormalCounterexampleTodoDrafts(strata, store = null) {
+  const st = strata && typeof strata === 'object' ? strata : {};
+  const obs = Array.isArray(st.obligations) ? st.obligations : [];
+  const drafts = [];
+  for (const ob of obs) {
+    if (ob?.effective_verdict !== 'CounterexampleFound') continue;
+    drafts.push(buildEvidenceAnchoredTodoDraft({
+      finding_kind: 'formal_counterexample',
+      draft_id: `formal_${ob.obligation_id || 'ce'}`,
+      title: `[${ob.prover || 'Formal'}] Fix counterexample: ${ob.title || ob.obligation_id}`,
+      priority: 'critical',
+      scope: ob.component_id || st.repo_id,
+      ref: `formal:${ob.obligation_id}:${ob.counterexample?.path || ob.spec_path || ''}`,
+      repo_id: st.repo_id || ob.anchor?.repo_id,
+      commit_sha: ob.anchor?.commit_sha || st.anchor?.commit_sha,
+      handoff_prompt: ob.amnion_remediation_prompt || `Resolve formal counterexample ${ob.obligation_id}.`,
+      tags: ['formal', String(ob.prover || 'proof').toLowerCase()],
+    }, store));
+  }
+  return Object.freeze(drafts);
+}
+

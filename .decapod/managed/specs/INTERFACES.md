@@ -331,6 +331,7 @@ The proof ledger binds visible terminal states to ordered byte offsets and the s
   - Never calls repository governance-data query/batch endpoints (`/decapod/<org>/<repo>/{query,batch}`, `cloud-query`, `cloud-batch`).
 - **Failure & Isolation Semantics**:
   - Unaffiliated, non-admin, ambiguous, and malformed `<org>` routes render no organization data and dispatch zero org-scoped API requests; switching organizations increments `renderGeneration`, wipes prior-org DOM state before loading, and drops stale out-of-order responses; `401` clears session state to the auth gate and `403 admin_required` immediately closes the active admin workspace. Stripe Billing Portal redirects are accepted only on HTTPS `billing.stripe.com`, `checkout.stripe.com`, or `invoice.stripe.com`.
+- **Cloud Bundle Manifest Pin (`cloud-app-manifest.json`)**: `asset_release = "20261215-darkmatter-ux-pass10"`, `source_revision = "35d5340a2e89af0a5fcfd55894516293cf8ca2e5"`, `darkmatter-shared-source = "5710d105aa431cea12a74ffbff55cdf61188234b"`, `file_count = 79`.
 
 <!-- decapod:capability-overlay:public-api:start -->
 
@@ -367,7 +368,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e3700b3266c6667ee2d5baefb3c1a80db352c96e22e8144b3893ffd6401e664c`
+- Repository signal fingerprint: `cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

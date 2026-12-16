@@ -3886,9 +3886,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
 
   async function fetchDeliveryPolicy(repoId, opts = {}) {
     if (frozen) throw makeAbortError();
-    const targetRepoId = String(repoId || '').trim();
+    const argObj = repoId && typeof repoId === 'object' ? repoId : null;
+    const effectiveOpts = argObj ? Object.assign({}, argObj, opts) : opts;
+    const targetRepoId = String(argObj ? (argObj.repoId || argObj.project_id || '') : (repoId || '')).trim();
     const ctx = getAuthContext() || {};
-    const orgId = String(opts.organizationId || ctx.organizationId || '').trim();
+    const orgId = String(effectiveOpts.organizationId || ctx.organizationId || '').trim();
     if (!orgId || !targetRepoId) {
       return {
         status: 'default_observe_only',
@@ -3899,7 +3901,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       };
     }
     const myEpoch = requestEpoch;
-    const combined = combineSignals(activeAbortController ? activeAbortController.signal : null, opts.signal || null);
+    const combined = combineSignals(activeAbortController ? activeAbortController.signal : null, effectiveOpts.signal || null);
     const reqOpts = combined.signal ? { signal: combined.signal } : {};
     try {
       const res = await edgePost('delivery-control', {
@@ -3907,7 +3909,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         action: 'get_policy',
         organization_id: orgId,
         project_id: targetRepoId,
-        environment: String(opts.environment || 'production').trim() || 'production',
+        environment: String(effectiveOpts.environment || 'production').trim() || 'production',
       }, reqOpts);
       if (frozen || myEpoch !== requestEpoch) throw makeAbortError();
       return Object.assign({}, res || {}, { grants_readiness: false });
