@@ -9,7 +9,7 @@
 // Pure ES module. Zero external dependencies. Strictly safe DOM & HiDPI Canvas2D.
 
 import {
-  SCALAR_FIELDS, SCALAR_FIELD_BY_ID, matchesWorkspaceSourceRead, stripCanonicalPrefix, workspaceSourceRecord,
+  SCALAR_FIELDS, SCALAR_FIELD_BY_ID, DEFAULT_VIEW_FILTERS, isTestModuleId, matchesWorkspaceSourceRead, stripCanonicalPrefix, workspaceSourceRecord,
 } from './workspace_substrate.js';
 
 // ============================================================================
@@ -2848,6 +2848,11 @@ function createSourceView(containerEl, store, paneId) {
   }
   const componentFiles = new Map();
   const symbolsByFile = new Map();
+  let lastFilterSig = '';
+
+  function getSourceFilters() {
+    return store.getViewFilters?.('source') || DEFAULT_VIEW_FILTERS.source;
+  }
 
   function structureKey(basis) {
     return basis && JSON.stringify([basis.repoKey, basis.revision, basis.epochId, basis.slice.id]);
@@ -2859,9 +2864,11 @@ function createSourceView(containerEl, store, paneId) {
   }
 
   function visibleComponents(basis) {
+    const vf = getSourceFilters();
     const states = basis.epoch?.architecture_transformation?.component_states;
     return basis.slice.componentIds.map((id) => store.model.compById.get(id)).filter((comp) => {
       if (!comp) return false;
+      if (vf.hideTests && isTestModuleId(comp.shortId)) return false;
       if (!basis.epoch) return true;
       const state = states?.[comp.shortId];
       return state?.status !== 'absent_at_epoch' && state?.files_at_epoch > 0 &&
@@ -2874,10 +2881,11 @@ function createSourceView(containerEl, store, paneId) {
   }
 
   function filesForComponent(basis, componentId) {
-    if (componentFiles.has(componentId)) return componentFiles.get(componentId);
-    if (basis?.epoch) return [];
-    const staticFiles = store.model?.compById?.get(componentId)?.files;
-    return Array.isArray(staticFiles) ? staticFiles : [];
+    const vf = getSourceFilters();
+    const raw = componentFiles.has(componentId)
+      ? componentFiles.get(componentId)
+      : (basis?.epoch ? [] : (Array.isArray(store.model?.compById?.get(componentId)?.files) ? store.model.compById.get(componentId).files : []));
+    return vf.hideTests ? raw.filter((fp) => !isTestModuleId(fp)) : raw;
   }
 
   async function openComponent(componentId) {
@@ -3077,7 +3085,10 @@ function createSourceView(containerEl, store, paneId) {
     reader.appendChild(head);
 
     // Quick inline symbol jump strip for active file
-    const syms = Array.isArray(symData?.symbols) ? symData.symbols : [];
+    const vf = getSourceFilters();
+    root.classList.toggle('hide-line-numbers', vf.showLineNumbers === false);
+    reader.classList.toggle('hide-line-numbers', vf.showLineNumbers === false);
+    const syms = vf.showSymbols !== false && Array.isArray(symData?.symbols) ? symData.symbols : [];
     if (syms.length > 0) {
       const symStrip = el('div', 'source-sym-strip');
       for (const s of syms.slice(0, 24)) {
@@ -3101,6 +3112,7 @@ function createSourceView(containerEl, store, paneId) {
     const startLine = Number(data.start_line || 1);
     const focusLine = Number(data.focus_line || 1);
     const lang = detectCodeLang(data.path);
+    const useHighlight = vf.syntaxHighlight !== false;
     let focusEl = null;
 
     for (let i = 0; i < lines.length; i++) {
@@ -3111,7 +3123,8 @@ function createSourceView(containerEl, store, paneId) {
       gutter.addEventListener('click', () => jumpFocusLineInReader(ln));
       row.appendChild(gutter);
       const codeCell = el('span', 'code-text mono');
-      appendHighlightedCodeLine(codeCell, lines[i], lang);
+      if (useHighlight) appendHighlightedCodeLine(codeCell, lines[i], lang);
+      else codeCell.textContent = lines[i] || ' ';
       row.appendChild(codeCell);
       if (ln === focusLine) focusEl = row;
       codeScroll.appendChild(row);
@@ -3340,9 +3353,10 @@ function createSourceView(containerEl, store, paneId) {
             ? allFiles.filter((fp) => fp.toLowerCase().includes(q) || comp.shortId.toLowerCase().includes(q))
             : allFiles;
           const fileCap = expandedFileLimits.has(comp.shortId) ? filteredFiles.length : 48;
+          const showSymsInTree = getSourceFilters().showSymbols !== false;
           for (const fp of filteredFiles.slice(0, fileCap)) {
             const fd = symbolsByFile.get(fp);
-            const syms = Array.isArray(fd?.symbols) ? fd.symbols : [];
+            const syms = showSymsInTree && Array.isArray(fd?.symbols) ? fd.symbols : [];
             const fPick = store.registry.register(workspaceSourceRecord({
               paneId, basis, componentId: comp.shortId, path: fp, sourceClock,
             }));
@@ -3472,6 +3486,9 @@ function createSourceView(containerEl, store, paneId) {
   function update() {
     const basis = store.getPaneSourceBasis(paneId);
     const key = structureKey(basis);
+    const filterSig = store.getViewFilterSignature?.('source') || '';
+    const filterChanged = filterSig !== lastFilterSig;
+    lastFilterSig = filterSig;
     const structureChanged = key !== lastStructureKey || store.model !== modelAtStructure;
     if (structureChanged) {
       ++loadingToken;
@@ -3483,6 +3500,9 @@ function createSourceView(containerEl, store, paneId) {
       lastStructureKey = key;
       modelAtStructure = store.model;
     }
+    const vf = getSourceFilters();
+    root.classList.toggle('hide-line-numbers', vf.showLineNumbers === false);
+    reader.classList.toggle('hide-line-numbers', vf.showLineNumbers === false);
     if (!basis) {
       if (structureChanged) {
         store.registry.clearPane(paneId);
@@ -3496,16 +3516,42 @@ function createSourceView(containerEl, store, paneId) {
     }
 
     if (!canReadSource()) {
-      if (structureChanged) {
+      if (structureChanged || filterChanged) {
         renderNavAndRegistry();
-        if (typeof store.canAuthorizeSource === 'function' && store.canAuthorizeSource()) {
-          renderReaderError(
-            'Refresh your GitHub session to read source files directly in your browser.',
-            { auth_required: true },
-          );
-        } else {
-          renderReaderError('File contents, symbols and patches are available in Desktop.');
+        if (structureChanged) {
+          if (typeof store.canAuthorizeSource === 'function' && store.canAuthorizeSource()) {
+            renderReaderError(
+              'Refresh your GitHub session to read source files directly in your browser.',
+              { auth_required: true },
+            );
+          } else {
+            renderReaderError('File contents, symbols and patches are available in Desktop.');
+          }
         }
+      }
+      return;
+    }
+
+    if (filterChanged && !structureChanged) {
+      const comps = visibleComponents(basis);
+      const activeHidden = Boolean(
+        (expandedCompId && !comps.some((c) => c.shortId === expandedCompId)) ||
+        (activeFile && vf.hideTests && isTestModuleId(activeFile)),
+      );
+      if (activeHidden) {
+        if (comps[0]) {
+          openComponent(comps[0].shortId);
+          return;
+        }
+        expandedCompId = null;
+        activeFile = null;
+        renderNavAndRegistry();
+        renderReaderError('Filtered · 0 matching non-test modules (adjust View Layers).');
+        return;
+      }
+      renderNavAndRegistry();
+      if (lastLoadedSource?.data && !activeDiffSha && lastLoadedSource.path === activeFile) {
+        renderSourceContent(lastLoadedSource.data, symbolsByFile.get(activeFile));
       }
       return;
     }

@@ -1,0 +1,1042 @@
+{
+  "commit": "9983bc1da460becd3a0f08c513d610411e84dd43",
+  "commit_url": "https://github.com/tokio-rs/axum/commit/9983bc1da460becd3a0f08c513d610411e84dd43",
+  "coverage": {
+    "analyzed_files": 14,
+    "total_repo_files_in_scope": 68,
+    "limits": "Pinned upstream axum-v0.7.9 release (Mid complexity specimen). Static imports/references across curated subsystems; runtime call paths and Decapod custody are outside this public preview.",
+    "relationship_basis": "Static rust import and symbol reference analysis",
+    "source_level": "module"
+  },
+  "files": {
+    "axum/src/routing/mod.rs": {
+      "content": "//! Routing between [`Service`]s and handlers.\n\nuse self::{future::RouteFuture, not_found::NotFound, path_router::PathRouter};\n#[cfg(feature = \"tokio\")]\nuse crate::extract::connect_info::IntoMakeServiceWithConnectInfo;\nuse crate::{\n    body::{Body, HttpBody},\n    boxed::BoxedIntoRoute,\n    handler::Handler,\n    util::try_downcast,\n};\nuse axum_core::{\n    extract::Request,\n    response::{IntoResponse, Response},\n};\nuse std::{\n    convert::Infallible,\n    fmt,\n    marker::PhantomData,\n    sync::Arc,\n    task::{Context, Poll},\n};\nuse tower_layer::Layer;\nuse tower_service::Service;\n\npub mod future;\npub mod method_routing;\n\nmod into_make_service;\nmod method_filter;\nmod not_found;\npub(crate) mod path_router;\nmod route;\nmod strip_prefix;\npub(crate) mod url_params;\n\n#[cfg(test)]\nmod tests;\n\npub use self::{into_make_service::IntoMakeService, method_filter::MethodFilter, route::Route};\n\npub use self::method_routing::{\n    any, any_service, connect, connect_service, delete, delete_service, get, get_service, head,\n    head_service, on, on_service, options, options_service, patch, patch_service, post,\n    post_service, put, put_service, trace, trace_service, MethodRouter,\n};\n\nmacro_rules! panic_on_err {\n    ($expr:expr) => {\n        match $expr {\n            Ok(x) => x,\n            Err(err) => panic!(\"{err}\"),\n        }\n    };\n}\n\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub(crate) struct RouteId(u32);\n\n/// The router type for composing handlers and services.\n#[must_use]\npub struct Router<S = ()> {\n    inner: Arc<RouterInner<S>>,\n}\n\nimpl<S> Clone for Router<S> {\n    fn clone(&self) -> Self {\n        Self {\n            inner: Arc::clone(&self.inner),\n        }\n    }\n}\n\nstruct RouterInner<S> {\n    path_router: PathRouter<S, false>,\n    fallback_router: PathRouter<S, true>,\n    default_fallback: bool,\n    catch_all_fallback: Fallback<S>,\n}\n\nimpl<S> Default for Router<S>\nwhere\n    S: Clone + Send + Sync + 'static,\n{\n    fn default() -> Self {\n        Self::new()\n    }\n}\n\nimpl<S> fmt::Debug for Router<S> {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        f.debug_struct(\"Router\")\n            .field(\"path_router\", &self.inner.path_router)\n            .field(\"fallback_router\", &self.inner.fallback_router)\n            .field(\"default_fallback\", &self.inner.default_fallback)\n            .field(\"catch_all_fallback\", &self.inner.catch_all_fallback)\n            .finish()\n    }\n}\n\npub(crate) const NEST_TAIL_PARAM: &str = \"__private__axum_nest_tail_param\";\npub(crate) const NEST_TAIL_PARAM_CAPTURE: &str = \"/*__private__axum_nest_tail_param\";\npub(crate) const FALLBACK_PARAM: &str = \"__private__axum_fallback\";\npub(crate) const FALLBACK_PARAM_PATH: &str = \"/*__private__axum_fallback\";\n\nmacro_rules! map_inner {\n    ( $self_:ident, $inner:pat_param => $expr:expr) => {\n        #[allow(redundant_semicolons)]\n        {\n            let $inner = $self_.into_inner();\n            Router {\n                inner: Arc::new($expr),\n            }\n        }\n    };\n}\n\nmacro_rules! tap_inner {\n    ( $self_:ident, mut $inner:ident => { $($stmt:stmt)* } ) => {\n        #[allow(redundant_semicolons)]\n        {\n            let mut $inner = $self_.into_inner();\n            $($stmt)*\n            Router {\n                inner: Arc::new($inner),\n            }\n        }\n    };\n}\n\nimpl<S> Router<S>\nwhere\n    S: Clone + Send + Sync + 'static,\n{\n    /// Create a new `Router`.\n    ///\n    /// Unless you add additional routes this will respond with `404 Not Found` to\n    /// all requests.\n    pub fn new() -> Self {\n        Self {\n            inner: Arc::new(RouterInner {\n                path_router: Default::default(),\n                fallback_router: PathRouter::new_fallback(),\n                default_fallback: true,\n                catch_all_fallback: Fallback::Default(Route::new(NotFound)),\n            }),\n        }\n    }\n\n    fn into_inner(self) -> RouterInner<S> {\n        match Arc::try_unwrap(self.inner) {\n            Ok(inner) => inner,\n            Err(arc) => RouterInner {\n                path_router: arc.path_router.clone(),\n                fallback_router: arc.fallback_router.clone(),\n                default_fallback: arc.default_fallback,\n                catch_all_fallback: arc.catch_all_fallback.clone(),\n            },\n        }\n    }\n\n    #[doc = include_str!(\"../docs/routing/route.md\")]\n    #[track_caller]\n    pub fn route(self, path: &str, method_router: MethodRouter<S>) -> Self {\n        tap_inner!(self, mut this => {\n            panic_on_err!(this.path_router.route(path, method_router));\n        })\n    }\n\n    #[doc = include_str!(\"../docs/routing/route_service.md\")]\n    pub fn route_service<T>(self, path: &str, service: T) -> Self\n    where\n        T: Service<Request, Error = Infallible> + Clone + Send + 'static,\n        T::Response: IntoResponse,\n        T::Future: Send + 'static,\n    {\n        let service = match try_downcast::<Router<S>, _>(service) {\n            Ok(_) => {\n                panic!(\n                    \"Invalid route: `Router::route_service` cannot be used with `Router`s. \\\n                     Use `Router::nest` instead\"\n                );\n            }\n            Err(service) => service,\n        };\n\n        tap_inner!(self, mut this => {\n            panic_on_err!(this.path_router.route_service(path, service));\n        })\n    }\n\n    #[doc = include_str!(\"../docs/routing/nest.md\")]\n    #[doc(alias = \"scope\")] // Some web frameworks like actix-web use this term\n    #[track_call\n// ... truncated preview (24292 total bytes on GitHub)\n",
+      "language": "rust",
+      "loc": 762,
+      "sha256": "b79b10d6b5aa29bca2f4ea71d060a23d7ae48f16dd2424b5d63321009357f761",
+      "symbols": [
+        {
+          "name": "RouteId",
+          "kind": "struct",
+          "line": 58,
+          "signature": "pub(crate) struct RouteId(u32);"
+        },
+        {
+          "name": "Router",
+          "kind": "struct",
+          "line": 62,
+          "signature": "pub struct Router<S = ()> {"
+        },
+        {
+          "name": "RouterAsService",
+          "kind": "struct",
+          "line": 549,
+          "signature": "pub struct RouterAsService<'a, B, S = ()> {"
+        },
+        {
+          "name": "RouterIntoService",
+          "kind": "struct",
+          "line": 588,
+          "signature": "pub struct RouterIntoService<B, S = ()> {"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/routing/mod.rs"
+    },
+    "axum/src/extract/mod.rs": {
+      "content": "#![doc = include_str!(\"../docs/extract.md\")]\n\nuse http::header::{self, HeaderMap};\n\n#[cfg(feature = \"tokio\")]\npub mod connect_info;\npub mod path;\npub mod rejection;\n\n#[cfg(feature = \"ws\")]\npub mod ws;\n\nmod host;\npub(crate) mod nested_path;\nmod raw_form;\nmod raw_query;\nmod request_parts;\nmod state;\n\n#[doc(inline)]\npub use axum_core::extract::{DefaultBodyLimit, FromRef, FromRequest, FromRequestParts, Request};\n\n#[cfg(feature = \"macros\")]\npub use axum_macros::{FromRef, FromRequest, FromRequestParts};\n\n#[doc(inline)]\n#[allow(deprecated)]\npub use self::{\n    host::Host,\n    nested_path::NestedPath,\n    path::{Path, RawPathParams},\n    raw_form::RawForm,\n    raw_query::RawQuery,\n    state::State,\n};\n\n#[doc(inline)]\n#[cfg(feature = \"tokio\")]\npub use self::connect_info::ConnectInfo;\n\n#[doc(no_inline)]\n#[cfg(feature = \"json\")]\npub use crate::Json;\n\n#[doc(no_inline)]\npub use crate::Extension;\n\n#[cfg(feature = \"form\")]\n#[doc(no_inline)]\npub use crate::form::Form;\n\n#[cfg(feature = \"matched-path\")]\npub(crate) mod matched_path;\n\n#[cfg(feature = \"matched-path\")]\n#[doc(inline)]\npub use self::matched_path::MatchedPath;\n\n#[cfg(feature = \"multipart\")]\npub mod multipart;\n\n#[cfg(feature = \"multipart\")]\n#[doc(inline)]\npub use self::multipart::Multipart;\n\n#[cfg(feature = \"query\")]\nmod query;\n\n#[cfg(feature = \"query\")]\n#[doc(inline)]\npub use self::query::Query;\n\n#[cfg(feature = \"original-uri\")]\n#[doc(inline)]\npub use self::request_parts::OriginalUri;\n\n#[cfg(feature = \"ws\")]\n#[doc(inline)]\npub use self::ws::WebSocketUpgrade;\n\n// this is duplicated in `axum-extra/src/extract/form.rs`\npub(super) fn has_content_type(headers: &HeaderMap, expected_content_type: &mime::Mime) -> bool {\n    let content_type = if let Some(content_type) = headers.get(header::CONTENT_TYPE) {\n        content_type\n    } else {\n        return false;\n    };\n\n    let content_type = if let Ok(content_type) = content_type.to_str() {\n        content_type\n    } else {\n        return false;\n    };\n\n    content_type.starts_with(expected_content_type.as_ref())\n}\n\n#[cfg(test)]\nmod tests {\n    use crate::{routing::get, test_helpers::*, Router};\n\n    #[crate::test]\n    async fn consume_body() {\n        let app = Router::new().route(\"/\", get(|body: String| async { body }));\n\n        let client = TestClient::new(app);\n        let res = client.get(\"/\").body(\"foo\").await;\n        let body = res.text().await;\n\n        assert_eq!(body, \"foo\");\n    }\n}\n",
+      "language": "rust",
+      "loc": 113,
+      "sha256": "823011dfd523dab18f36e86172325b0c31ec6fa2a997e564151dc646e98580fb",
+      "symbols": [
+        {
+          "name": "has_content_type",
+          "kind": "function",
+          "line": 82,
+          "signature": "pub(super) fn has_content_type(headers: &HeaderMap, expected_content_type: &mime::Mime) -> bool {"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/extract/mod.rs"
+    },
+    "axum/src/handler/mod.rs": {
+      "content": "//! Async functions that can be used to handle requests.\n//!\n#![doc = include_str!(\"../docs/handlers_intro.md\")]\n//!\n//! Some examples of handlers:\n//!\n//! ```rust\n//! use axum::{body::Bytes, http::StatusCode};\n//!\n//! // Handler that immediately returns an empty `200 OK` response.\n//! async fn unit_handler() {}\n//!\n//! // Handler that immediately returns a `200 OK` response with a plain text\n//! // body.\n//! async fn string_handler() -> String {\n//!     \"Hello, World!\".to_string()\n//! }\n//!\n//! // Handler that buffers the request body and returns it.\n//! //\n//! // This works because `Bytes` implements `FromRequest`\n//! // and therefore can be used as an extractor.\n//! //\n//! // `String` and `StatusCode` both implement `IntoResponse` and\n//! // therefore `Result<String, StatusCode>` also implements `IntoResponse`\n//! async fn echo(body: Bytes) -> Result<String, StatusCode> {\n//!     if let Ok(string) = String::from_utf8(body.to_vec()) {\n//!         Ok(string)\n//!     } else {\n//!         Err(StatusCode::BAD_REQUEST)\n//!     }\n//! }\n//! ```\n//!\n//! Instead of a direct `StatusCode`, it makes sense to use intermediate error type\n//! that can ultimately be converted to `Response`. This allows using `?` operator\n//! in handlers. See those examples:\n//!\n//! * [`anyhow-error-response`][anyhow] for generic boxed errors\n//! * [`error-handling`][error-handling] for application-specific detailed errors\n//!\n//! [anyhow]: https://github.com/tokio-rs/axum/blob/main/examples/anyhow-error-response/src/main.rs\n//! [error-handling]: https://github.com/tokio-rs/axum/blob/main/examples/error-handling/src/main.rs\n//!\n#![doc = include_str!(\"../docs/debugging_handler_type_errors.md\")]\n\n#[cfg(feature = \"tokio\")]\nuse crate::extract::connect_info::IntoMakeServiceWithConnectInfo;\nuse crate::{\n    extract::{FromRequest, FromRequestParts, Request},\n    response::{IntoResponse, Response},\n    routing::IntoMakeService,\n};\nuse std::{convert::Infallible, fmt, future::Future, marker::PhantomData, pin::Pin};\nuse tower::ServiceExt;\nuse tower_layer::Layer;\nuse tower_service::Service;\n\npub mod future;\nmod service;\n\npub use self::service::HandlerService;\n\n/// Trait for async functions that can be used to handle requests.\n///\n/// You shouldn't need to depend on this trait directly. It is automatically\n/// implemented to closures of the right types.\n///\n/// See the [module docs](crate::handler) for more details.\n///\n/// # Converting `Handler`s into [`Service`]s\n///\n/// To convert `Handler`s into [`Service`]s you have to call either\n/// [`HandlerWithoutStateExt::into_service`] or [`Handler::with_state`]:\n///\n/// ```\n/// use tower::Service;\n/// use axum::{\n///     extract::{State, Request},\n///     body::Body,\n///     handler::{HandlerWithoutStateExt, Handler},\n/// };\n///\n/// // this handler doesn't require any state\n/// async fn one() {}\n/// // so it can be converted to a service with `HandlerWithoutStateExt::into_service`\n/// assert_service(one.into_service());\n///\n/// // this handler requires state\n/// async fn two(_: State<String>) {}\n/// // so we have to provide it\n/// let handler_with_state = two.with_state(String::new());\n/// // which gives us a `Service`\n/// assert_service(handler_with_state);\n///\n/// // helper to check that a value implements `Service`\n/// fn assert_service<S>(service: S)\n/// where\n///     S: Service<Request>,\n/// {}\n/// ```\n#[doc = include_str!(\"../docs/debugging_handler_type_errors.md\")]\n///\n/// # Handlers that aren't functions\n///\n/// The `Handler` trait is also implemented for `T: IntoResponse`. That allows easily returning\n/// fixed data for routes:\n///\n/// ```\n/// use axum::{\n///     Router,\n///     routing::{get, post},\n///     Json,\n///     http::StatusCode,\n/// };\n/// use serde_json::json;\n///\n/// let app = Router::new()\n///     // respond with a fixed string\n///     .route(\"/\", get(\"Hello, World!\"))\n///     // or return some mock data\n///     .route(\"/users\", post((\n///         StatusCode::CREATED,\n///         Json(json!({ \"id\": 1, \"username\": \"alice\" })),\n///     )));\n/// # let _: Router = app;\n/// ```\n#[rustversion::attr(\n    since(1.78),\n    diagnostic::on_unimplemented(\n        note = \"Consider using `#[axum::debug_handler]` to improve the error message\"\n    )\n)]\npub trait Handler<T, S>: Clone + Send + Sized + 'static {\n    /// The type of future calling this handler returns.\n    type Future: Future<Output = Response> + Send + 'static;\n\n    /// Call the handler with the given request.\n    fn call(self, req: Request, state: S) -> Self::Future;\n\n    /// Apply a [`tower::Layer`] to the handler.\n    ///\n    /// All requests to the handler will be processed by the layer's\n    /// corresponding middleware.\n    ///\n    /// This can be used to add additional processing to a request for a single\n    /// handler.\n    ///\n    /// Note this differs from [`routing::Router::layer`](crate::routing::Router::layer)\n    /// which adds a middleware to a group of routes.\n    ///\n    /// If you're applying middleware that produces errors you have to handle the errors\n    /// so they're converted into responses. You can learn more about doing that\n    /// [here](crate::error_handling).\n    ///\n    /// # Example\n    ///\n    /// Adding the [`tower::limit::ConcurrencyLimit`] middleware to a handler\n    /// can be done like so:\n    ///\n    /// ```rust\n    /// use axum::{\n    ///     routing::get,\n    ///     handler::Handler,\n    ///     Router,\n    /// };\n    /// use tower::limit::{ConcurrencyLimitLayer, ConcurrencyLimit};\n \n// ... truncated preview (13508 total bytes on GitHub)\n",
+      "language": "rust",
+      "loc": 431,
+      "sha256": "92d2c8cbe786eb11ad17c0ac46fee36d140b94dc4ae90b16181d4992af944118",
+      "symbols": [
+        {
+          "name": "Handler",
+          "kind": "trait",
+          "line": 134,
+          "signature": "pub trait Handler<T, S>: Clone + Send + Sized + 'static {"
+        },
+        {
+          "name": "Layered",
+          "kind": "struct",
+          "line": 272,
+          "signature": "pub struct Layered<L, H, T, S> {"
+        },
+        {
+          "name": "HandlerWithoutStateExt",
+          "kind": "trait",
+          "line": 343,
+          "signature": "pub trait HandlerWithoutStateExt<T>: Handler<T, ()> {"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/handler/mod.rs"
+    },
+    "axum/src/response/mod.rs": {
+      "content": "#![doc = include_str!(\"../docs/response.md\")]\n\nuse axum_core::body::Body;\nuse http::{header, HeaderValue, StatusCode};\n\nmod redirect;\n\n#[cfg(feature = \"tokio\")]\npub mod sse;\n\n#[doc(no_inline)]\n#[cfg(feature = \"json\")]\npub use crate::Json;\n\n#[cfg(feature = \"form\")]\n#[doc(no_inline)]\npub use crate::form::Form;\n\n#[doc(no_inline)]\npub use crate::Extension;\n\n#[doc(inline)]\npub use axum_core::response::{\n    AppendHeaders, ErrorResponse, IntoResponse, IntoResponseParts, Response, ResponseParts, Result,\n};\n\n#[doc(inline)]\npub use self::redirect::Redirect;\n\n#[doc(inline)]\n#[cfg(feature = \"tokio\")]\npub use sse::Sse;\n\n/// An HTML response.\n///\n/// Will automatically get `Content-Type: text/html`.\n#[derive(Clone, Copy, Debug)]\n#[must_use]\npub struct Html<T>(pub T);\n\nimpl<T> IntoResponse for Html<T>\nwhere\n    T: Into<Body>,\n{\n    fn into_response(self) -> Response {\n        (\n            [(\n                header::CONTENT_TYPE,\n                HeaderValue::from_static(mime::TEXT_HTML_UTF_8.as_ref()),\n            )],\n            self.0.into(),\n        )\n            .into_response()\n    }\n}\n\nimpl<T> From<T> for Html<T> {\n    fn from(inner: T) -> Self {\n        Self(inner)\n    }\n}\n\n/// An empty response with 204 No Content status.\n///\n/// Due to historical and implementation reasons, the `IntoResponse` implementation of `()`\n/// (unit type) returns an empty response with 200 [`StatusCode::OK`] status.\n/// If you specifically want a 204 [`StatusCode::NO_CONTENT`] status, you can use either `StatusCode` type\n/// directly, or this shortcut struct for self-documentation.\n///\n/// ```\n/// use axum::{extract::Path, response::NoContent};\n///\n/// async fn delete_user(Path(user): Path<String>) -> Result<NoContent, String> {\n///     // ...access database...\n/// # drop(user);\n///     Ok(NoContent)\n/// }\n/// ```\n#[derive(Debug, Clone, Copy)]\npub struct NoContent;\n\nimpl IntoResponse for NoContent {\n    fn into_response(self) -> Response {\n        StatusCode::NO_CONTENT.into_response()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use crate::extract::Extension;\n    use crate::{routing::get, Router};\n    use axum_core::response::IntoResponse;\n    use http::HeaderMap;\n    use http::{StatusCode, Uri};\n\n    // just needs to compile\n    #[allow(dead_code)]\n    fn impl_trait_result_works() {\n        async fn impl_trait_ok() -> Result<impl IntoResponse, ()> {\n            Ok(())\n        }\n\n        async fn impl_trait_err() -> Result<(), impl IntoResponse> {\n            Err(())\n        }\n\n        async fn impl_trait_both(uri: Uri) -> Result<impl IntoResponse, impl IntoResponse> {\n            if uri.path() == \"/\" {\n                Ok(())\n            } else {\n                Err(())\n            }\n        }\n\n        async fn impl_trait(uri: Uri) -> impl IntoResponse {\n            if uri.path() == \"/\" {\n                Ok(())\n            } else {\n                Err(())\n            }\n        }\n\n        _ = Router::<()>::new()\n            .route(\"/\", get(impl_trait_ok))\n            .route(\"/\", get(impl_trait_err))\n            .route(\"/\", get(impl_trait_both))\n            .route(\"/\", get(impl_trait));\n    }\n\n    // just needs to compile\n    #[allow(dead_code)]\n    fn tuple_responses() {\n        async fn status() -> impl IntoResponse {\n            StatusCode::OK\n        }\n\n        async fn status_headermap() -> impl IntoResponse {\n            (StatusCode::OK, HeaderMap::new())\n        }\n\n        async fn status_header_array() -> impl IntoResponse {\n            (StatusCode::OK, [(\"content-type\", \"text/plain\")])\n        }\n\n        async fn status_headermap_body() -> impl IntoResponse {\n            (StatusCode::OK, HeaderMap::new(), String::new())\n        }\n\n        async fn status_header_array_body() -> impl IntoResponse {\n            (\n                StatusCode::OK,\n                [(\"content-type\", \"text/plain\")],\n                String::new(),\n            )\n        }\n\n        async fn status_headermap_impl_into_response() -> impl IntoResponse {\n            (StatusCode::OK, HeaderMap::new(), impl_into_response())\n        }\n\n        async fn status_header_array_impl_into_response() -> impl IntoResponse {\n            (\n                StatusCode::OK,\n                [(\"content-type\", \"text/plain\")],\n                impl_into_response(),\n            )\n        }\n\n        fn impl_into_response() -> impl IntoResponse {}\n\n        async fn status_header_array_extension_body() -> impl IntoResponse {\n            (\n                StatusCode::OK,\n                [(\"content-type\", \"text/plain\")],\n                Extension(1),\n                String::new(),\n            )\n        }\n\n        async fn status_header_array_extension_mixed_body() -> impl IntoResponse {\n            (\n                StatusCode::OK,\n                [(\"content-type\", \"text/plain\")],\n                Extension(1),\n                HeaderMap::new(),\n                String::new(),\n            )\n        }\n\n        //\n\n        async fn headermap() -> impl IntoResponse {\n            HeaderMap::new()\n        }\n\n        async fn header_array() -> impl IntoResponse {\n            [(\"content-type\", \"text/plain\")]\n        }\n\n        async fn headermap_body() -> impl IntoResponse {\n            (HeaderMap::new(), String::new())\n        }\n\n        async fn header_array_body() -> impl IntoResponse {\n            ([(\"content-type\", \"text/plain\")], String::new())\n        }\n\n        async fn headermap_impl_into_response() -> impl IntoResponse {\n            (HeaderMap::new(), impl_into_response())\n        }\n\n \n// ... truncated preview (7267 total bytes on GitHub)\n",
+      "language": "rust",
+      "loc": 261,
+      "sha256": "811542e5ef39b00a4d92890dd8bb5da9408e60daffe5a7000f64c4b9ee0d4235",
+      "symbols": [
+        {
+          "name": "Html",
+          "kind": "struct",
+          "line": 39,
+          "signature": "pub struct Html<T>(pub T);"
+        },
+        {
+          "name": "NoContent",
+          "kind": "struct",
+          "line": 80,
+          "signature": "pub struct NoContent;"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs"
+    },
+    "axum/src/middleware/mod.rs": {
+      "content": "//! Utilities for writing middleware\n//!\n#![doc = include_str!(\"../docs/middleware.md\")]\n\nmod from_extractor;\nmod from_fn;\nmod map_request;\nmod map_response;\n\npub use self::from_extractor::{\n    from_extractor, from_extractor_with_state, FromExtractor, FromExtractorLayer,\n};\npub use self::from_fn::{from_fn, from_fn_with_state, FromFn, FromFnLayer, Next};\npub use self::map_request::{\n    map_request, map_request_with_state, IntoMapRequestResult, MapRequest, MapRequestLayer,\n};\npub use self::map_response::{\n    map_response, map_response_with_state, MapResponse, MapResponseLayer,\n};\npub use crate::extension::AddExtension;\n\npub mod future {\n    //! Future types.\n\n    pub use super::from_extractor::ResponseFuture as FromExtractorResponseFuture;\n    pub use super::from_fn::ResponseFuture as FromFnResponseFuture;\n    pub use super::map_request::ResponseFuture as MapRequestResponseFuture;\n    pub use super::map_response::ResponseFuture as MapResponseResponseFuture;\n}\n",
+      "language": "rust",
+      "loc": 30,
+      "sha256": "5b7fccd72e7dc87e321516f9656995f701efc9eacffc322861d931c4de21629e",
+      "symbols": [],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/middleware/mod.rs"
+    },
+    "axum/src/boxed.rs": {
+      "content": "use std::{convert::Infallible, fmt};\n\nuse crate::extract::Request;\nuse crate::util::AxumMutex;\nuse tower::Service;\n\nuse crate::{\n    handler::Handler,\n    routing::{future::RouteFuture, Route},\n    Router,\n};\n\npub(crate) struct BoxedIntoRoute<S, E>(AxumMutex<Box<dyn ErasedIntoRoute<S, E>>>);\n\nimpl<S> BoxedIntoRoute<S, Infallible>\nwhere\n    S: Clone + Send + Sync + 'static,\n{\n    pub(crate) fn from_handler<H, T>(handler: H) -> Self\n    where\n        H: Handler<T, S>,\n        T: 'static,\n    {\n        Self(AxumMutex::new(Box::new(MakeErasedHandler {\n            handler,\n            into_route: |handler, state| Route::new(Handler::with_state(handler, state)),\n        })))\n    }\n}\n\nimpl<S, E> BoxedIntoRoute<S, E> {\n    pub(crate) fn map<F, E2>(self, f: F) -> BoxedIntoRoute<S, E2>\n    where\n        S: 'static,\n        E: 'static,\n        F: FnOnce(Route<E>) -> Route<E2> + Clone + Send + 'static,\n        E2: 'static,\n    {\n        BoxedIntoRoute(AxumMutex::new(Box::new(Map {\n            inner: self.0.into_inner().unwrap(),\n            layer: Box::new(f),\n        })))\n    }\n\n    pub(crate) fn into_route(self, state: S) -> Route<E> {\n        self.0.into_inner().unwrap().into_route(state)\n    }\n}\n\nimpl<S, E> Clone for BoxedIntoRoute<S, E> {\n    fn clone(&self) -> Self {\n        Self(AxumMutex::new(self.0.lock().unwrap().clone_box()))\n    }\n}\n\nimpl<S, E> fmt::Debug for BoxedIntoRoute<S, E> {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        f.debug_tuple(\"BoxedIntoRoute\").finish()\n    }\n}\n\npub(crate) trait ErasedIntoRoute<S, E>: Send {\n    fn clone_box(&self) -> Box<dyn ErasedIntoRoute<S, E>>;\n\n    fn into_route(self: Box<Self>, state: S) -> Route<E>;\n\n    #[allow(dead_code)]\n    fn call_with_state(self: Box<Self>, request: Request, state: S) -> RouteFuture<E>;\n}\n\npub(crate) struct MakeErasedHandler<H, S> {\n    pub(crate) handler: H,\n    pub(crate) into_route: fn(H, S) -> Route,\n}\n\nimpl<H, S> ErasedIntoRoute<S, Infallible> for MakeErasedHandler<H, S>\nwhere\n    H: Clone + Send + 'static,\n    S: 'static,\n{\n    fn clone_box(&self) -> Box<dyn ErasedIntoRoute<S, Infallible>> {\n        Box::new(self.clone())\n    }\n\n    fn into_route(self: Box<Self>, state: S) -> Route {\n        (self.into_route)(self.handler, state)\n    }\n\n    fn call_with_state(self: Box<Self>, request: Request, state: S) -> RouteFuture<Infallible> {\n        self.into_route(state).call(request)\n    }\n}\n\nimpl<H, S> Clone for MakeErasedHandler<H, S>\nwhere\n    H: Clone,\n{\n    fn clone(&self) -> Self {\n        Self {\n            handler: self.handler.clone(),\n            into_route: self.into_route,\n        }\n    }\n}\n\n#[allow(dead_code)]\npub(crate) struct MakeErasedRouter<S> {\n    pub(crate) router: Router<S>,\n    pub(crate) into_route: fn(Router<S>, S) -> Route,\n}\n\nimpl<S> ErasedIntoRoute<S, Infallible> for MakeErasedRouter<S>\nwhere\n    S: Clone + Send + Sync + 'static,\n{\n    fn clone_box(&self) -> Box<dyn ErasedIntoRoute<S, Infallible>> {\n        Box::new(self.clone())\n    }\n\n    fn into_route(self: Box<Self>, state: S) -> Route {\n        (self.into_route)(self.router, state)\n    }\n\n    fn call_with_state(self: Box<Self>, request: Request, state: S) -> RouteFuture<Infallible> {\n        self.router.call_with_state(request, state)\n    }\n}\n\nimpl<S> Clone for MakeErasedRouter<S>\nwhere\n    S: Clone,\n{\n    fn clone(&self) -> Self {\n        Self {\n            router: self.router.clone(),\n            into_route: self.into_route,\n        }\n    }\n}\n\npub(crate) struct Map<S, E, E2> {\n    pub(crate) inner: Box<dyn ErasedIntoRoute<S, E>>,\n    pub(crate) layer: Box<dyn LayerFn<E, E2>>,\n}\n\nimpl<S, E, E2> ErasedIntoRoute<S, E2> for Map<S, E, E2>\nwhere\n    S: 'static,\n    E: 'static,\n    E2: 'static,\n{\n    fn clone_box(&self) -> Box<dyn ErasedIntoRoute<S, E2>> {\n        Box::new(Self {\n            inner: self.inner.clone_box(),\n            layer: self.layer.clone_box(),\n        })\n    }\n\n    fn into_route(self: Box<Self>, state: S) -> Route<E2> {\n        (self.layer)(self.inner.into_route(state))\n    }\n\n    fn call_with_state(self: Box<Self>, request: Request, state: S) -> RouteFuture<E2> {\n        (self.layer)(self.inner.into_route(state)).call(request)\n    }\n}\n\npub(crate) trait LayerFn<E, E2>: FnOnce(Route<E>) -> Route<E2> + Send {\n    fn clone_box(&self) -> Box<dyn LayerFn<E, E2>>;\n}\n\nimpl<F, E, E2> LayerFn<E, E2> for F\nwhere\n    F: FnOnce(Route<E>) -> Route<E2> + Clone + Send + 'static,\n{\n    fn clone_box(&self) -> Box<dyn LayerFn<E, E2>> {\n        Box::new(self.clone())\n    }\n}\n",
+      "language": "rust",
+      "loc": 180,
+      "sha256": "a12d75fd7baf0e8bbf3c469ac536328aea181bd24b99e5839c6f356b83982219",
+      "symbols": [
+        {
+          "name": "BoxedIntoRoute",
+          "kind": "struct",
+          "line": 13,
+          "signature": "pub(crate) struct BoxedIntoRoute<S, E>(AxumMutex<Box<dyn ErasedIntoRoute<S, E>>>);"
+        },
+        {
+          "name": "ErasedIntoRoute",
+          "kind": "trait",
+          "line": 62,
+          "signature": "pub(crate) trait ErasedIntoRoute<S, E>: Send {"
+        },
+        {
+          "name": "MakeErasedHandler",
+          "kind": "struct",
+          "line": 71,
+          "signature": "pub(crate) struct MakeErasedHandler<H, S> {"
+        },
+        {
+          "name": "MakeErasedRouter",
+          "kind": "struct",
+          "line": 107,
+          "signature": "pub(crate) struct MakeErasedRouter<S> {"
+        },
+        {
+          "name": "Map",
+          "kind": "struct",
+          "line": 141,
+          "signature": "pub(crate) struct Map<S, E, E2> {"
+        },
+        {
+          "name": "LayerFn",
+          "kind": "trait",
+          "line": 168,
+          "signature": "pub(crate) trait LayerFn<E, E2>: FnOnce(Route<E>) -> Route<E2> + Send {"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/boxed.rs"
+    },
+    "axum/src/error_handling/mod.rs": {
+      "content": "#![doc = include_str!(\"../docs/error_handling.md\")]\n\nuse crate::{\n    extract::FromRequestParts,\n    http::Request,\n    response::{IntoResponse, Response},\n};\nuse std::{\n    convert::Infallible,\n    fmt,\n    future::Future,\n    marker::PhantomData,\n    task::{Context, Poll},\n};\nuse tower::ServiceExt;\nuse tower_layer::Layer;\nuse tower_service::Service;\n\n/// [`Layer`] that applies [`HandleError`] which is a [`Service`] adapter\n/// that handles errors by converting them into responses.\n///\n/// See [module docs](self) for more details on axum's error handling model.\npub struct HandleErrorLayer<F, T> {\n    f: F,\n    _extractor: PhantomData<fn() -> T>,\n}\n\nimpl<F, T> HandleErrorLayer<F, T> {\n    /// Create a new `HandleErrorLayer`.\n    pub fn new(f: F) -> Self {\n        Self {\n            f,\n            _extractor: PhantomData,\n        }\n    }\n}\n\nimpl<F, T> Clone for HandleErrorLayer<F, T>\nwhere\n    F: Clone,\n{\n    fn clone(&self) -> Self {\n        Self {\n            f: self.f.clone(),\n            _extractor: PhantomData,\n        }\n    }\n}\n\nimpl<F, E> fmt::Debug for HandleErrorLayer<F, E> {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        f.debug_struct(\"HandleErrorLayer\")\n            .field(\"f\", &format_args!(\"{}\", std::any::type_name::<F>()))\n            .finish()\n    }\n}\n\nimpl<S, F, T> Layer<S> for HandleErrorLayer<F, T>\nwhere\n    F: Clone,\n{\n    type Service = HandleError<S, F, T>;\n\n    fn layer(&self, inner: S) -> Self::Service {\n        HandleError::new(inner, self.f.clone())\n    }\n}\n\n/// A [`Service`] adapter that handles errors by converting them into responses.\n///\n/// See [module docs](self) for more details on axum's error handling model.\npub struct HandleError<S, F, T> {\n    inner: S,\n    f: F,\n    _extractor: PhantomData<fn() -> T>,\n}\n\nimpl<S, F, T> HandleError<S, F, T> {\n    /// Create a new `HandleError`.\n    pub fn new(inner: S, f: F) -> Self {\n        Self {\n            inner,\n            f,\n            _extractor: PhantomData,\n        }\n    }\n}\n\nimpl<S, F, T> Clone for HandleError<S, F, T>\nwhere\n    S: Clone,\n    F: Clone,\n{\n    fn clone(&self) -> Self {\n        Self {\n            inner: self.inner.clone(),\n            f: self.f.clone(),\n            _extractor: PhantomData,\n        }\n    }\n}\n\nimpl<S, F, E> fmt::Debug for HandleError<S, F, E>\nwhere\n    S: fmt::Debug,\n{\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        f.debug_struct(\"HandleError\")\n            .field(\"inner\", &self.inner)\n            .field(\"f\", &format_args!(\"{}\", std::any::type_name::<F>()))\n            .finish()\n    }\n}\n\nimpl<S, F, B, Fut, Res> Service<Request<B>> for HandleError<S, F, ()>\nwhere\n    S: Service<Request<B>> + Clone + Send + 'static,\n    S::Response: IntoResponse + Send,\n    S::Error: Send,\n    S::Future: Send,\n    F: FnOnce(S::Error) -> Fut + Clone + Send + 'static,\n    Fut: Future<Output = Res> + Send,\n    Res: IntoResponse,\n    B: Send + 'static,\n{\n    type Response = Response;\n    type Error = Infallible;\n    type Future = future::HandleErrorFuture;\n\n    fn poll_ready(&mut self, _: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {\n        Poll::Ready(Ok(()))\n    }\n\n    fn call(&mut self, req: Request<B>) -> Self::Future {\n        let f = self.f.clone();\n\n        let clone = self.inner.clone();\n        let inner = std::mem::replace(&mut self.inner, clone);\n\n        let future = Box::pin(async move {\n            match inner.oneshot(req).await {\n                Ok(res) => Ok(res.into_response()),\n                Err(err) => Ok(f(err).await.into_response()),\n            }\n        });\n\n        future::HandleErrorFuture { future }\n    }\n}\n\n#[allow(unused_macros)]\nmacro_rules! impl_service {\n    ( $($ty:ident),* $(,)? ) => {\n        impl<S, F, B, Res, Fut, $($ty,)*> Service<Request<B>>\n            for HandleError<S, F, ($($ty,)*)>\n        where\n            S: Service<Request<B>> + Clone + Send + 'static,\n            S::Response: IntoResponse + Send,\n            S::Error: Send,\n            S::Future: Send,\n            F: FnOnce($($ty),*, S::Error) -> Fut + Clone + Send + 'static,\n            Fut: Future<Output = Res> + Send,\n            Res: IntoResponse,\n            $( $ty: FromRequestParts<()> + Send,)*\n            B: Send + 'static,\n        {\n            type Response = Response;\n            type Error = Infallible;\n\n            type Future = future::HandleErrorFuture;\n\n            fn poll_ready(&mut self, _: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {\n                Poll::Ready(Ok(()))\n            }\n\n            #[allow(non_snake_case)]\n            fn call(&mut self, req: Request<B>) -> Self::Future {\n                let f = self.f.clone();\n\n                let clone = self.inner.clone();\n                let inner = std::mem::replace(&mut self.inner, clone);\n\n                let future = Box::pin(async move {\n                    let (mut parts, body) = req.into_parts();\n\n                    $(\n                        let $ty = match $ty::from_request_parts(&mut parts, &()).await {\n                            Ok(value) => value,\n                            Err(rejection) => return Ok(rejection.into_response()),\n                        };\n                    )*\n\n                    let req = Request::from_parts(parts, body);\n\n                    match inner.oneshot(req).await {\n                        Ok(res) => Ok(res.into_response()),\n                        Err(err) => Ok(f($($ty),*, err).await.into_response()),\n                    }\n               \n// ... truncated preview (7347 total bytes on GitHub)\n",
+      "language": "rust",
+      "loc": 263,
+      "sha256": "cada6274f59087113e40856d9e1ff7ff323ca2b2eaafe37f95eb12ac3b0d081a",
+      "symbols": [
+        {
+          "name": "HandleErrorLayer",
+          "kind": "struct",
+          "line": 23,
+          "signature": "pub struct HandleErrorLayer<F, T> {"
+        },
+        {
+          "name": "HandleError",
+          "kind": "struct",
+          "line": 72,
+          "signature": "pub struct HandleError<S, F, T> {"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/error_handling/mod.rs"
+    },
+    "axum/src/extension.rs": {
+      "content": "use crate::{extract::rejection::*, response::IntoResponseParts};\nuse async_trait::async_trait;\nuse axum_core::{\n    extract::FromRequestParts,\n    response::{IntoResponse, Response, ResponseParts},\n};\nuse http::{request::Parts, Request};\nuse std::{\n    convert::Infallible,\n    task::{Context, Poll},\n};\nuse tower_service::Service;\n\n/// Extractor and response for extensions.\n///\n/// # As extractor\n///\n/// This is commonly used to share state across handlers.\n///\n/// ```rust,no_run\n/// use axum::{\n///     Router,\n///     Extension,\n///     routing::get,\n/// };\n/// use std::sync::Arc;\n///\n/// // Some shared state used throughout our application\n/// struct State {\n///     // ...\n/// }\n///\n/// async fn handler(state: Extension<Arc<State>>) {\n///     // ...\n/// }\n///\n/// let state = Arc::new(State { /* ... */ });\n///\n/// let app = Router::new().route(\"/\", get(handler))\n///     // Add middleware that inserts the state into all incoming request's\n///     // extensions.\n///     .layer(Extension(state));\n/// # let _: Router = app;\n/// ```\n///\n/// If the extension is missing it will reject the request with a `500 Internal\n/// Server Error` response.\n///\n/// # As response\n///\n/// Response extensions can be used to share state with middleware.\n///\n/// ```rust\n/// use axum::{\n///     Extension,\n///     response::IntoResponse,\n/// };\n///\n/// async fn handler() -> (Extension<Foo>, &'static str) {\n///     (\n///         Extension(Foo(\"foo\")),\n///         \"Hello, World!\"\n///     )\n/// }\n///\n/// #[derive(Clone)]\n/// struct Foo(&'static str);\n/// ```\n#[derive(Debug, Clone, Copy, Default)]\n#[must_use]\npub struct Extension<T>(pub T);\n\n#[async_trait]\nimpl<T, S> FromRequestParts<S> for Extension<T>\nwhere\n    T: Clone + Send + Sync + 'static,\n    S: Send + Sync,\n{\n    type Rejection = ExtensionRejection;\n\n    async fn from_request_parts(req: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {\n        let value = req\n            .extensions\n            .get::<T>()\n            .ok_or_else(|| {\n                MissingExtension::from_err(format!(\n                    \"Extension of type `{}` was not found. Perhaps you forgot to add it? See `axum::Extension`.\",\n                    std::any::type_name::<T>()\n                ))\n            }).cloned()?;\n\n        Ok(Extension(value))\n    }\n}\n\naxum_core::__impl_deref!(Extension);\n\nimpl<T> IntoResponseParts for Extension<T>\nwhere\n    T: Clone + Send + Sync + 'static,\n{\n    type Error = Infallible;\n\n    fn into_response_parts(self, mut res: ResponseParts) -> Result<ResponseParts, Self::Error> {\n        res.extensions_mut().insert(self.0);\n        Ok(res)\n    }\n}\n\nimpl<T> IntoResponse for Extension<T>\nwhere\n    T: Clone + Send + Sync + 'static,\n{\n    fn into_response(self) -> Response {\n        let mut res = ().into_response();\n        res.extensions_mut().insert(self.0);\n        res\n    }\n}\n\nimpl<S, T> tower_layer::Layer<S> for Extension<T>\nwhere\n    T: Clone + Send + Sync + 'static,\n{\n    type Service = AddExtension<S, T>;\n\n    fn layer(&self, inner: S) -> Self::Service {\n        AddExtension {\n            inner,\n            value: self.0.clone(),\n        }\n    }\n}\n\n/// Middleware for adding some shareable value to [request extensions].\n///\n/// See [Sharing state with handlers](index.html#sharing-state-with-handlers)\n/// for more details.\n///\n/// [request extensions]: https://docs.rs/http/latest/http/struct.Extensions.html\n#[derive(Clone, Copy, Debug)]\npub struct AddExtension<S, T> {\n    pub(crate) inner: S,\n    pub(crate) value: T,\n}\n\nimpl<ResBody, S, T> Service<Request<ResBody>> for AddExtension<S, T>\nwhere\n    S: Service<Request<ResBody>>,\n    T: Clone + Send + Sync + 'static,\n{\n    type Response = S::Response;\n    type Error = S::Error;\n    type Future = S::Future;\n\n    #[inline]\n    fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {\n        self.inner.poll_ready(cx)\n    }\n\n    fn call(&mut self, mut req: Request<ResBody>) -> Self::Future {\n        req.extensions_mut().insert(self.value.clone());\n        self.inner.call(req)\n    }\n}\n",
+      "language": "rust",
+      "loc": 166,
+      "sha256": "c8ca308a93db4cf1effdc0960ef9496ed08b4c52dd1b522b0814882b64cd0b4f",
+      "symbols": [
+        {
+          "name": "Extension",
+          "kind": "struct",
+          "line": 71,
+          "signature": "pub struct Extension<T>(pub T);"
+        },
+        {
+          "name": "AddExtension",
+          "kind": "struct",
+          "line": 142,
+          "signature": "pub struct AddExtension<S, T> {"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/extension.rs"
+    },
+    "axum/src/form.rs": {
+      "content": "use crate::extract::Request;\nuse crate::extract::{rejection::*, FromRequest, RawForm};\nuse async_trait::async_trait;\nuse axum_core::response::{IntoResponse, Response};\nuse axum_core::RequestExt;\nuse http::header::CONTENT_TYPE;\nuse http::StatusCode;\nuse serde::de::DeserializeOwned;\nuse serde::Serialize;\n\n/// URL encoded extractor and response.\n///\n/// # As extractor\n///\n/// If used as an extractor, `Form` will deserialize form data from the request,\n/// specifically:\n///\n/// - If the request has a method of `GET` or `HEAD`, the form data will be read\n///   from the query string (same as with [`Query`])\n/// - If the request has a different method, the form will be read from the body\n///   of the request. It must have a `content-type` of\n///   `application/x-www-form-urlencoded` for this to work. If you want to parse\n///   `multipart/form-data` request bodies, use [`Multipart`] instead.\n///\n/// This matches how HTML forms are sent by browsers by default.\n/// In both cases, the inner type `T` must implement [`serde::Deserialize`].\n///\n/// ⚠️ Since parsing form data might require consuming the request body, the `Form` extractor must be\n/// *last* if there are multiple extractors in a handler. See [\"the order of\n/// extractors\"][order-of-extractors]\n///\n/// [order-of-extractors]: crate::extract#the-order-of-extractors\n///\n/// ```rust\n/// use axum::Form;\n/// use serde::Deserialize;\n///\n/// #[derive(Deserialize)]\n/// struct SignUp {\n///     username: String,\n///     password: String,\n/// }\n///\n/// async fn accept_form(Form(sign_up): Form<SignUp>) {\n///     // ...\n/// }\n/// ```\n///\n/// # As response\n///\n/// `Form` can also be used to encode any type that implements\n/// [`serde::Serialize`] as `application/x-www-form-urlencoded`\n///\n/// ```rust\n/// use axum::Form;\n/// use serde::Serialize;\n///\n/// #[derive(Serialize)]\n/// struct Payload {\n///     value: String,\n/// }\n///\n/// async fn handler() -> Form<Payload> {\n///     Form(Payload { value: \"foo\".to_owned() })\n/// }\n/// ```\n///\n/// [`Query`]: crate::extract::Query\n/// [`Multipart`]: crate::extract::Multipart\n#[cfg_attr(docsrs, doc(cfg(feature = \"form\")))]\n#[derive(Debug, Clone, Copy, Default)]\n#[must_use]\npub struct Form<T>(pub T);\n\n#[async_trait]\nimpl<T, S> FromRequest<S> for Form<T>\nwhere\n    T: DeserializeOwned,\n    S: Send + Sync,\n{\n    type Rejection = FormRejection;\n\n    async fn from_request(req: Request, _state: &S) -> Result<Self, Self::Rejection> {\n        let is_get_or_head =\n            req.method() == http::Method::GET || req.method() == http::Method::HEAD;\n\n        match req.extract().await {\n            Ok(RawForm(bytes)) => {\n                let value =\n                    serde_urlencoded::from_bytes(&bytes).map_err(|err| -> FormRejection {\n                        if is_get_or_head {\n                            FailedToDeserializeForm::from_err(err).into()\n                        } else {\n                            FailedToDeserializeFormBody::from_err(err).into()\n                        }\n                    })?;\n                Ok(Form(value))\n            }\n            Err(RawFormRejection::BytesRejection(r)) => Err(FormRejection::BytesRejection(r)),\n            Err(RawFormRejection::InvalidFormContentType(r)) => {\n                Err(FormRejection::InvalidFormContentType(r))\n            }\n        }\n    }\n}\n\nimpl<T> IntoResponse for Form<T>\nwhere\n    T: Serialize,\n{\n    fn into_response(self) -> Response {\n        match serde_urlencoded::to_string(&self.0) {\n            Ok(body) => (\n                [(CONTENT_TYPE, mime::APPLICATION_WWW_FORM_URLENCODED.as_ref())],\n                body,\n            )\n                .into_response(),\n            Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response(),\n        }\n    }\n}\n\naxum_core::__impl_deref!(Form);\n\n#[cfg(test)]\nmod tests {\n    use crate::{\n        routing::{on, MethodFilter},\n        test_helpers::TestClient,\n        Router,\n    };\n\n    use super::*;\n    use axum_core::body::Body;\n    use http::{Method, Request};\n    use mime::APPLICATION_WWW_FORM_URLENCODED;\n    use serde::{Deserialize, Serialize};\n    use std::fmt::Debug;\n\n    #[derive(Debug, PartialEq, Serialize, Deserialize)]\n    struct Pagination {\n        size: Option<u64>,\n        page: Option<u64>,\n    }\n\n    async fn check_query<T: DeserializeOwned + PartialEq + Debug>(uri: impl AsRef<str>, value: T) {\n        let req = Request::builder()\n            .uri(uri.as_ref())\n            .body(Body::empty())\n            .unwrap();\n        assert_eq!(Form::<T>::from_request(req, &()).await.unwrap().0, value);\n    }\n\n    async fn check_body<T: Serialize + DeserializeOwned + PartialEq + Debug>(value: T) {\n        let req = Request::builder()\n            .uri(\"http://example.com/test\")\n            .method(Method::POST)\n            .header(CONTENT_TYPE, APPLICATION_WWW_FORM_URLENCODED.as_ref())\n            .body(Body::from(serde_urlencoded::to_string(&value).unwrap()))\n            .unwrap();\n        assert_eq!(Form::<T>::from_request(req, &()).await.unwrap().0, value);\n    }\n\n    #[crate::test]\n    async fn test_form_query() {\n        check_query(\n            \"http://example.com/test\",\n            Pagination {\n                size: None,\n                page: None,\n            },\n        )\n        .await;\n\n        check_query(\n            \"http://example.com/test?size=10\",\n            Pagination {\n                size: Some(10),\n                page: None,\n            },\n        )\n        .await;\n\n        check_\n// ... truncated preview (7592 total bytes on GitHub)\n",
+      "language": "rust",
+      "loc": 266,
+      "sha256": "742b884e27e30cd28a1f182efa243246c46b283b64039fe9ee7870247e6ce762",
+      "symbols": [
+        {
+          "name": "Form",
+          "kind": "struct",
+          "line": 73,
+          "signature": "pub struct Form<T>(pub T);"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/form.rs"
+    },
+    "axum/src/json.rs": {
+      "content": "use crate::extract::Request;\nuse crate::extract::{rejection::*, FromRequest};\nuse async_trait::async_trait;\nuse axum_core::response::{IntoResponse, Response};\nuse bytes::{BufMut, Bytes, BytesMut};\nuse http::{\n    header::{self, HeaderMap, HeaderValue},\n    StatusCode,\n};\nuse serde::{de::DeserializeOwned, Serialize};\n\n/// JSON Extractor / Response.\n///\n/// When used as an extractor, it can deserialize request bodies into some type that\n/// implements [`serde::de::DeserializeOwned`]. The request will be rejected (and a [`JsonRejection`] will\n/// be returned) if:\n///\n/// - The request doesn't have a `Content-Type: application/json` (or similar) header.\n/// - The body doesn't contain syntactically valid JSON.\n/// - The body contains syntactically valid JSON, but it couldn't be deserialized into the target type.\n/// - Buffering the request body fails.\n///\n/// ⚠️ Since parsing JSON requires consuming the request body, the `Json` extractor must be\n/// *last* if there are multiple extractors in a handler.\n/// See [\"the order of extractors\"][order-of-extractors]\n///\n/// [order-of-extractors]: crate::extract#the-order-of-extractors\n///\n/// See [`JsonRejection`] for more details.\n///\n/// # Extractor example\n///\n/// ```rust,no_run\n/// use axum::{\n///     extract,\n///     routing::post,\n///     Router,\n/// };\n/// use serde::Deserialize;\n///\n/// #[derive(Deserialize)]\n/// struct CreateUser {\n///     email: String,\n///     password: String,\n/// }\n///\n/// async fn create_user(extract::Json(payload): extract::Json<CreateUser>) {\n///     // payload is a `CreateUser`\n/// }\n///\n/// let app = Router::new().route(\"/users\", post(create_user));\n/// # let _: Router = app;\n/// ```\n///\n/// When used as a response, it can serialize any type that implements [`serde::Serialize`] to\n/// `JSON`, and will automatically set `Content-Type: application/json` header.\n///\n/// If the [`Serialize`] implementation decides to fail\n/// or if a map with non-string keys is used,\n/// a 500 response will be issued\n/// whose body is the error message in UTF-8.\n///\n/// # Response example\n///\n/// ```\n/// use axum::{\n///     extract::Path,\n///     routing::get,\n///     Router,\n///     Json,\n/// };\n/// use serde::Serialize;\n/// use uuid::Uuid;\n///\n/// #[derive(Serialize)]\n/// struct User {\n///     id: Uuid,\n///     username: String,\n/// }\n///\n/// async fn get_user(Path(user_id) : Path<Uuid>) -> Json<User> {\n///     let user = find_user(user_id).await;\n///     Json(user)\n/// }\n///\n/// async fn find_user(user_id: Uuid) -> User {\n///     // ...\n///     # unimplemented!()\n/// }\n///\n/// let app = Router::new().route(\"/users/:id\", get(get_user));\n/// # let _: Router = app;\n/// ```\n#[derive(Debug, Clone, Copy, Default)]\n#[cfg_attr(docsrs, doc(cfg(feature = \"json\")))]\n#[must_use]\npub struct Json<T>(pub T);\n\n#[async_trait]\nimpl<T, S> FromRequest<S> for Json<T>\nwhere\n    T: DeserializeOwned,\n    S: Send + Sync,\n{\n    type Rejection = JsonRejection;\n\n    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {\n        if json_content_type(req.headers()) {\n            let bytes = Bytes::from_request(req, state).await?;\n            Self::from_bytes(&bytes)\n        } else {\n            Err(MissingJsonContentType.into())\n        }\n    }\n}\n\nfn json_content_type(headers: &HeaderMap) -> bool {\n    let content_type = if let Some(content_type) = headers.get(header::CONTENT_TYPE) {\n        content_type\n    } else {\n        return false;\n    };\n\n    let content_type = if let Ok(content_type) = content_type.to_str() {\n        content_type\n    } else {\n        return false;\n    };\n\n    let mime = if let Ok(mime) = content_type.parse::<mime::Mime>() {\n        mime\n    } else {\n        return false;\n    };\n\n    let is_json_content_type = mime.type_() == \"application\"\n        && (mime.subtype() == \"json\" || mime.suffix().map_or(false, |name| name == \"json\"));\n\n    is_json_content_type\n}\n\naxum_core::__impl_deref!(Json);\n\nimpl<T> From<T> for Json<T> {\n    fn from(inner: T) -> Self {\n        Self(inner)\n    }\n}\n\nimpl<T> Json<T>\nwhere\n    T: DeserializeOwned,\n{\n    /// Construct a `Json<T>` from a byte slice. Most users should prefer to use the `FromRequest` impl\n    /// but special cases may require first extracting a `Request` into `Bytes` then optionally\n    /// constructing a `Json<T>`.\n    pub fn from_bytes(bytes: &[u8]) -> Result<Self, JsonRejection> {\n        let deserializer = &mut serde_json::Deserializer::from_slice(bytes);\n\n        let value = match serde_path_to_error::deserialize(deserializer) {\n            Ok(value) => value,\n            Err(err) => {\n                let rejection = match err.inner().classify() {\n                    serde_json::error::Category::Data => JsonDataError::from_err(err).into(),\n                    serde_json::error::Category::Syntax | serde_json::error::Category::Eof => {\n                        JsonSyntaxError::from_err(err).into()\n                    }\n                    serde_json::error::Category::Io => {\n                        if cfg!(debug_assertions) {\n                            // we don't use `serde_json::from_reader` and instead always buffer\n                            // bodies first, so we shouldn't encounter any IO errors\n                            unreachable!()\n                        } else {\n                            JsonSyntaxError::from_err(err).into()\n                        }\n                    }\n                };\n                return Err(rejection);\n            }\n        };\n\n     \n// ... truncated preview (9815 total bytes on GitHub)\n",
+      "language": "rust",
+      "loc": 328,
+      "sha256": "00af9769dd35065409923d98090856b63dbcea340f926ce01b4e76a0f69d9a43",
+      "symbols": [
+        {
+          "name": "Json",
+          "kind": "struct",
+          "line": 97,
+          "signature": "pub struct Json<T>(pub T);"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/json.rs"
+    },
+    "axum-core/src/extract/mod.rs": {
+      "content": "//! Types and traits for extracting data from requests.\n//!\n//! See [`axum::extract`] for more details.\n//!\n//! [`axum::extract`]: https://docs.rs/axum/0.7/axum/extract/index.html\n\nuse crate::{body::Body, response::IntoResponse};\nuse async_trait::async_trait;\nuse http::request::Parts;\nuse std::convert::Infallible;\n\npub mod rejection;\n\nmod default_body_limit;\nmod from_ref;\nmod request_parts;\nmod tuple;\n\npub(crate) use self::default_body_limit::DefaultBodyLimitKind;\npub use self::{default_body_limit::DefaultBodyLimit, from_ref::FromRef};\n\n/// Type alias for [`http::Request`] whose body type defaults to [`Body`], the most common body\n/// type used with axum.\npub type Request<T = Body> = http::Request<T>;\n\nmod private {\n    #[derive(Debug, Clone, Copy)]\n    pub enum ViaParts {}\n\n    #[derive(Debug, Clone, Copy)]\n    pub enum ViaRequest {}\n}\n\n/// Types that can be created from request parts.\n///\n/// Extractors that implement `FromRequestParts` cannot consume the request body and can thus be\n/// run in any order for handlers.\n///\n/// If your extractor needs to consume the request body then you should implement [`FromRequest`]\n/// and not [`FromRequestParts`].\n///\n/// See [`axum::extract`] for more general docs about extractors.\n///\n/// [`axum::extract`]: https://docs.rs/axum/0.7/axum/extract/index.html\n#[async_trait]\n#[rustversion::attr(\n    since(1.78),\n    diagnostic::on_unimplemented(\n        note = \"Function argument is not a valid axum extractor. \\nSee `https://docs.rs/axum/0.7/axum/extract/index.html` for details\",\n    )\n)]\npub trait FromRequestParts<S>: Sized {\n    /// If the extractor fails it'll use this \"rejection\" type. A rejection is\n    /// a kind of error that can be converted into a response.\n    type Rejection: IntoResponse;\n\n    /// Perform the extraction.\n    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection>;\n}\n\n/// Types that can be created from requests.\n///\n/// Extractors that implement `FromRequest` can consume the request body and can thus only be run\n/// once for handlers.\n///\n/// If your extractor doesn't need to consume the request body then you should implement\n/// [`FromRequestParts`] and not [`FromRequest`].\n///\n/// See [`axum::extract`] for more general docs about extractors.\n///\n/// [`axum::extract`]: https://docs.rs/axum/0.7/axum/extract/index.html\n#[async_trait]\n#[rustversion::attr(\n    since(1.78),\n    diagnostic::on_unimplemented(\n        note = \"Function argument is not a valid axum extractor. \\nSee `https://docs.rs/axum/0.7/axum/extract/index.html` for details\",\n    )\n)]\npub trait FromRequest<S, M = private::ViaRequest>: Sized {\n    /// If the extractor fails it'll use this \"rejection\" type. A rejection is\n    /// a kind of error that can be converted into a response.\n    type Rejection: IntoResponse;\n\n    /// Perform the extraction.\n    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection>;\n}\n\n#[async_trait]\nimpl<S, T> FromRequest<S, private::ViaParts> for T\nwhere\n    S: Send + Sync,\n    T: FromRequestParts<S>,\n{\n    type Rejection = <Self as FromRequestParts<S>>::Rejection;\n\n    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {\n        let (mut parts, _) = req.into_parts();\n        Self::from_request_parts(&mut parts, state).await\n    }\n}\n\n#[async_trait]\nimpl<S, T> FromRequestParts<S> for Option<T>\nwhere\n    T: FromRequestParts<S>,\n    S: Send + Sync,\n{\n    type Rejection = Infallible;\n\n    async fn from_request_parts(\n        parts: &mut Parts,\n        state: &S,\n    ) -> Result<Option<T>, Self::Rejection> {\n        Ok(T::from_request_parts(parts, state).await.ok())\n    }\n}\n\n#[async_trait]\nimpl<S, T> FromRequest<S> for Option<T>\nwhere\n    T: FromRequest<S>,\n    S: Send + Sync,\n{\n    type Rejection = Infallible;\n\n    async fn from_request(req: Request, state: &S) -> Result<Option<T>, Self::Rejection> {\n        Ok(T::from_request(req, state).await.ok())\n    }\n}\n\n#[async_trait]\nimpl<S, T> FromRequestParts<S> for Result<T, T::Rejection>\nwhere\n    T: FromRequestParts<S>,\n    S: Send + Sync,\n{\n    type Rejection = Infallible;\n\n    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {\n        Ok(T::from_request_parts(parts, state).await)\n    }\n}\n\n#[async_trait]\nimpl<S, T> FromRequest<S> for Result<T, T::Rejection>\nwhere\n    T: FromRequest<S>,\n    S: Send + Sync,\n{\n    type Rejection = Infallible;\n\n    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {\n        Ok(T::from_request(req, state).await)\n    }\n}\n",
+      "language": "rust",
+      "loc": 156,
+      "sha256": "33fddc1809050c4c5a268ac9c377f426b77b52dfbceb80eafd9a8469de914781",
+      "symbols": [
+        {
+          "name": "FromRequestParts",
+          "kind": "trait",
+          "line": 52,
+          "signature": "pub trait FromRequestParts<S>: Sized {"
+        },
+        {
+          "name": "FromRequest",
+          "kind": "trait",
+          "line": 79,
+          "signature": "pub trait FromRequest<S, M = private::ViaRequest>: Sized {"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum-core/src/extract/mod.rs"
+    },
+    "axum-core/src/response/mod.rs": {
+      "content": "//! Types and traits for generating responses.\n//!\n//! See [`axum::response`] for more details.\n//!\n//! [`axum::response`]: https://docs.rs/axum/0.7/axum/response/index.html\n\nuse crate::body::Body;\n\nmod append_headers;\nmod into_response;\nmod into_response_parts;\n\npub use self::{\n    append_headers::AppendHeaders,\n    into_response::IntoResponse,\n    into_response_parts::{IntoResponseParts, ResponseParts, TryIntoHeaderError},\n};\n\n/// Type alias for [`http::Response`] whose body type defaults to [`Body`], the most common body\n/// type used with axum.\npub type Response<T = Body> = http::Response<T>;\n\n/// An [`IntoResponse`]-based result type that uses [`ErrorResponse`] as the error type.\n///\n/// All types which implement [`IntoResponse`] can be converted to an [`ErrorResponse`]. This makes\n/// it useful as a general purpose error type for functions which combine multiple distinct error\n/// types that all implement [`IntoResponse`].\n///\n/// # Example\n///\n/// ```\n/// use axum::{\n///     response::{IntoResponse, Response},\n///     http::StatusCode,\n/// };\n///\n/// // two fallible functions with different error types\n/// fn try_something() -> Result<(), ErrorA> {\n///     // ...\n///     # unimplemented!()\n/// }\n///\n/// fn try_something_else() -> Result<(), ErrorB> {\n///     // ...\n///     # unimplemented!()\n/// }\n///\n/// // each error type implements `IntoResponse`\n/// struct ErrorA;\n///\n/// impl IntoResponse for ErrorA {\n///     fn into_response(self) -> Response {\n///         // ...\n///         # unimplemented!()\n///     }\n/// }\n///\n/// enum ErrorB {\n///     SomethingWentWrong,\n/// }\n///\n/// impl IntoResponse for ErrorB {\n///     fn into_response(self) -> Response {\n///         // ...\n///         # unimplemented!()\n///     }\n/// }\n///\n/// // we can combine them using `axum::response::Result` and still use `?`\n/// async fn handler() -> axum::response::Result<&'static str> {\n///     // the errors are automatically converted to `ErrorResponse`\n///     try_something()?;\n///     try_something_else()?;\n///\n///     Ok(\"it worked!\")\n/// }\n/// ```\n///\n/// # As a replacement for `std::result::Result`\n///\n/// Since `axum::response::Result` has a default error type you only have to specify the `Ok` type:\n///\n/// ```\n/// use axum::{\n///     response::{IntoResponse, Response, Result},\n///     http::StatusCode,\n/// };\n///\n/// // `Result<T>` automatically uses `ErrorResponse` as the error type.\n/// async fn handler() -> Result<&'static str> {\n///     try_something()?;\n///\n///     Ok(\"it worked!\")\n/// }\n///\n/// // You can still specify the error even if you've imported `axum::response::Result`\n/// fn try_something() -> Result<(), StatusCode> {\n///     // ...\n///     # unimplemented!()\n/// }\n/// ```\npub type Result<T, E = ErrorResponse> = std::result::Result<T, E>;\n\nimpl<T> IntoResponse for Result<T>\nwhere\n    T: IntoResponse,\n{\n    fn into_response(self) -> Response {\n        match self {\n            Ok(ok) => ok.into_response(),\n            Err(err) => err.0,\n        }\n    }\n}\n\n/// An [`IntoResponse`]-based error type\n///\n/// See [`Result`] for more details.\n#[derive(Debug)]\n#[must_use]\npub struct ErrorResponse(Response);\n\nimpl<T> From<T> for ErrorResponse\nwhere\n    T: IntoResponse,\n{\n    fn from(value: T) -> Self {\n        Self(value.into_response())\n    }\n}\n",
+      "language": "rust",
+      "loc": 131,
+      "sha256": "d0eb859ad82e63107771dd4cf917cd618fc7348f67da6988227795fe91af6aa9",
+      "symbols": [
+        {
+          "name": "ErrorResponse",
+          "kind": "struct",
+          "line": 121,
+          "signature": "pub struct ErrorResponse(Response);"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum-core/src/response/mod.rs"
+    },
+    "axum-core/src/body.rs": {
+      "content": "//! HTTP body utilities.\n\nuse crate::{BoxError, Error};\nuse bytes::Bytes;\nuse futures_util::stream::Stream;\nuse futures_util::TryStream;\nuse http_body::{Body as _, Frame};\nuse http_body_util::BodyExt;\nuse pin_project_lite::pin_project;\nuse std::pin::Pin;\nuse std::task::{Context, Poll};\nuse sync_wrapper::SyncWrapper;\n\ntype BoxBody = http_body_util::combinators::UnsyncBoxBody<Bytes, Error>;\n\nfn boxed<B>(body: B) -> BoxBody\nwhere\n    B: http_body::Body<Data = Bytes> + Send + 'static,\n    B::Error: Into<BoxError>,\n{\n    try_downcast(body).unwrap_or_else(|body| body.map_err(Error::new).boxed_unsync())\n}\n\npub(crate) fn try_downcast<T, K>(k: K) -> Result<T, K>\nwhere\n    T: 'static,\n    K: Send + 'static,\n{\n    let mut k = Some(k);\n    if let Some(k) = <dyn std::any::Any>::downcast_mut::<Option<T>>(&mut k) {\n        Ok(k.take().unwrap())\n    } else {\n        Err(k.unwrap())\n    }\n}\n\n/// The body type used in axum requests and responses.\n#[derive(Debug)]\npub struct Body(BoxBody);\n\nimpl Body {\n    /// Create a new `Body` that wraps another [`http_body::Body`].\n    pub fn new<B>(body: B) -> Self\n    where\n        B: http_body::Body<Data = Bytes> + Send + 'static,\n        B::Error: Into<BoxError>,\n    {\n        try_downcast(body).unwrap_or_else(|body| Self(boxed(body)))\n    }\n\n    /// Create an empty body.\n    pub fn empty() -> Self {\n        Self::new(http_body_util::Empty::new())\n    }\n\n    /// Create a new `Body` from a [`Stream`].\n    ///\n    /// [`Stream`]: https://docs.rs/futures-core/latest/futures_core/stream/trait.Stream.html\n    pub fn from_stream<S>(stream: S) -> Self\n    where\n        S: TryStream + Send + 'static,\n        S::Ok: Into<Bytes>,\n        S::Error: Into<BoxError>,\n    {\n        Self::new(StreamBody {\n            stream: SyncWrapper::new(stream),\n        })\n    }\n\n    /// Convert the body into a [`Stream`] of data frames.\n    ///\n    /// Non-data frames (such as trailers) will be discarded. Use [`http_body_util::BodyStream`] if\n    /// you need a [`Stream`] of all frame types.\n    ///\n    /// [`http_body_util::BodyStream`]: https://docs.rs/http-body-util/latest/http_body_util/struct.BodyStream.html\n    pub fn into_data_stream(self) -> BodyDataStream {\n        BodyDataStream { inner: self }\n    }\n}\n\nimpl Default for Body {\n    fn default() -> Self {\n        Self::empty()\n    }\n}\n\nimpl From<()> for Body {\n    fn from(_: ()) -> Self {\n        Self::empty()\n    }\n}\n\nmacro_rules! body_from_impl {\n    ($ty:ty) => {\n        impl From<$ty> for Body {\n            fn from(buf: $ty) -> Self {\n                Self::new(http_body_util::Full::from(buf))\n            }\n        }\n    };\n}\n\nbody_from_impl!(&'static [u8]);\nbody_from_impl!(std::borrow::Cow<'static, [u8]>);\nbody_from_impl!(Vec<u8>);\n\nbody_from_impl!(&'static str);\nbody_from_impl!(std::borrow::Cow<'static, str>);\nbody_from_impl!(String);\n\nbody_from_impl!(Bytes);\n\nimpl http_body::Body for Body {\n    type Data = Bytes;\n    type Error = Error;\n\n    #[inline]\n    fn poll_frame(\n        mut self: Pin<&mut Self>,\n        cx: &mut Context<'_>,\n    ) -> Poll<Option<Result<Frame<Self::Data>, Self::Error>>> {\n        Pin::new(&mut self.0).poll_frame(cx)\n    }\n\n    #[inline]\n    fn size_hint(&self) -> http_body::SizeHint {\n        self.0.size_hint()\n    }\n\n    #[inline]\n    fn is_end_stream(&self) -> bool {\n        self.0.is_end_stream()\n    }\n}\n\n/// A stream of data frames.\n///\n/// Created with [`Body::into_data_stream`].\n#[derive(Debug)]\npub struct BodyDataStream {\n    inner: Body,\n}\n\nimpl Stream for BodyDataStream {\n    type Item = Result<Bytes, Error>;\n\n    #[inline]\n    fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {\n        loop {\n            match futures_util::ready!(Pin::new(&mut self.inner).poll_frame(cx)?) {\n                Some(frame) => match frame.into_data() {\n                    Ok(data) => return Poll::Ready(Some(Ok(data))),\n                    Err(_frame) => {}\n                },\n                None => return Poll::Ready(None),\n            }\n        }\n    }\n}\n\nimpl http_body::Body for BodyDataStream {\n    type Data = Bytes;\n    type Error = Error;\n\n    #[inline]\n    fn poll_frame(\n        mut self: Pin<&mut Self>,\n        cx: &mut Context<'_>,\n    ) -> Poll<Option<Result<Frame<Self::Data>, Self::Error>>> {\n        Pin::new(&mut self.inner).poll_frame(cx)\n    }\n\n    #[inline]\n    fn is_end_stream(&self) -> bool {\n        self.inner.is_end_stream()\n    }\n\n    #[inline]\n    fn size_hint(&self) -> http_body::SizeHint {\n        self.inner.size_hint()\n    }\n}\n\npin_project! {\n    struct StreamBody<S> {\n        #[pin]\n        stream: SyncWrapper<S>,\n    }\n}\n\nimpl<S> http_body::Body for StreamBody<S>\nwhere\n    S: TryStream,\n    S::Ok: Into<Bytes>,\n    S::Error: Into<BoxError>,\n{\n    type Data = Bytes;\n    type Error = Error;\n\n    fn poll_frame(\n        self: Pin<&mut Self>,\n        cx: &mut Context<'_>,\n    ) -> Poll<Option<Result<Frame<Self::Data>, Self::Error>>> {\n        let stream = self.project().stream.get_pin_mut();\n        match futures_util::ready!(stream.try_poll_next(cx)) {\n            Some(Ok(chunk)) => Poll::Ready(Some(Ok(Frame::data(chunk.into())))),\n            Some(Err(err)) => Poll::Ready(Some(Err(Error::new(err)))),\n            None => Poll::Ready(None),\n        }\n    }\n}\n\n#[test]\nfn test_try_downcast() {\n    assert_eq!(try_downcast::<i32, _>(5_u32), Err(5_u32));\n    assert_eq!(try_downcast::<i32, _>(5_i32), Ok(5_i32));\n}\n",
+      "language": "rust",
+      "loc": 218,
+      "sha256": "ecb48d340535bad20c7cca4c7114e8689ac43173480a208c8216da1236b36b9e",
+      "symbols": [
+        {
+          "name": "try_downcast",
+          "kind": "function",
+          "line": 24,
+          "signature": "pub(crate) fn try_downcast<T, K>(k: K) -> Result<T, K>"
+        },
+        {
+          "name": "Body",
+          "kind": "struct",
+          "line": 39,
+          "signature": "pub struct Body(BoxBody);"
+        },
+        {
+          "name": "BodyDataStream",
+          "kind": "struct",
+          "line": 140,
+          "signature": "pub struct BodyDataStream {"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum-core/src/body.rs"
+    },
+    "axum-macros/src/lib.rs": {
+      "content": "//! Macros for [`axum`].\n//!\n//! [`axum`]: https://crates.io/crates/axum\n\n#![warn(\n    clippy::all,\n    clippy::dbg_macro,\n    clippy::todo,\n    clippy::empty_enum,\n    clippy::enum_glob_use,\n    clippy::mem_forget,\n    clippy::unused_self,\n    clippy::filter_map_next,\n    clippy::needless_continue,\n    clippy::needless_borrow,\n    clippy::match_wildcard_for_single_variants,\n    clippy::if_let_mutex,\n    clippy::await_holding_lock,\n    clippy::match_on_vec_items,\n    clippy::imprecise_flops,\n    clippy::suboptimal_flops,\n    clippy::lossy_float_literal,\n    clippy::rest_pat_in_fully_bound_structs,\n    clippy::fn_params_excessive_bools,\n    clippy::exit,\n    clippy::inefficient_to_string,\n    clippy::linkedlist,\n    clippy::macro_use_imports,\n    clippy::option_option,\n    clippy::verbose_file_reads,\n    clippy::unnested_or_patterns,\n    clippy::str_to_string,\n    rust_2018_idioms,\n    future_incompatible,\n    nonstandard_style,\n    missing_debug_implementations,\n    missing_docs\n)]\n#![deny(unreachable_pub)]\n#![allow(elided_lifetimes_in_paths, clippy::type_complexity)]\n#![forbid(unsafe_code)]\n#![cfg_attr(docsrs, feature(doc_cfg))]\n#![cfg_attr(test, allow(clippy::float_cmp))]\n#![cfg_attr(not(test), warn(clippy::print_stdout, clippy::dbg_macro))]\n\nuse debug_handler::FunctionKind;\nuse proc_macro::TokenStream;\nuse quote::{quote, ToTokens};\nuse syn::{parse::Parse, Type};\n\nmod attr_parsing;\n#[cfg(feature = \"__private\")]\nmod axum_test;\nmod debug_handler;\nmod from_ref;\nmod from_request;\nmod typed_path;\nmod with_position;\n\nuse from_request::Trait::{FromRequest, FromRequestParts};\n\n/// Derive an implementation of [`FromRequest`].\n///\n/// Supports generating two kinds of implementations:\n/// 1. One that extracts each field individually.\n/// 2. Another that extracts the whole type at once via another extractor.\n///\n/// # Each field individually\n///\n/// By default `#[derive(FromRequest)]` will call `FromRequest::from_request` for each field:\n///\n/// ```\n/// use axum_macros::FromRequest;\n/// use axum::{\n///     extract::Extension,\n///     body::Bytes,\n/// };\n/// use axum_extra::{\n///     TypedHeader,\n///     headers::ContentType,\n/// };\n///\n/// #[derive(FromRequest)]\n/// struct MyExtractor {\n///     state: Extension<State>,\n///     content_type: TypedHeader<ContentType>,\n///     request_body: Bytes,\n/// }\n///\n/// #[derive(Clone)]\n/// struct State {\n///     // ...\n/// }\n///\n/// async fn handler(extractor: MyExtractor) {}\n/// ```\n///\n/// This requires that each field is an extractor (i.e. implements [`FromRequest`]).\n///\n/// Note that only the last field can consume the request body. Therefore this doesn't compile:\n///\n/// ```compile_fail\n/// use axum_macros::FromRequest;\n/// use axum::body::Bytes;\n///\n/// #[derive(FromRequest)]\n/// struct MyExtractor {\n///     // only the last field can implement `FromRequest`\n///     // other fields must only implement `FromRequestParts`\n///     bytes: Bytes,\n///     string: String,\n/// }\n/// ```\n///\n/// ## Extracting via another extractor\n///\n/// You can use `#[from_request(via(...))]` to extract a field via another extractor, meaning the\n/// field itself doesn't need to implement `FromRequest`:\n///\n/// ```\n/// use axum_macros::FromRequest;\n/// use axum::{\n///     extract::Extension,\n///     body::Bytes,\n/// };\n/// use axum_extra::{\n///     TypedHeader,\n///     headers::ContentType,\n/// };\n///\n/// #[derive(FromRequest)]\n/// struct MyExtractor {\n///     // This will extracted via `Extension::<State>::from_request`\n///     #[from_request(via(Extension))]\n///     state: State,\n///     // and this via `TypedHeader::<ContentType>::from_request`\n///     #[from_request(via(TypedHeader))]\n///     content_type: ContentType,\n///     // Can still be combined with other extractors\n///     request_body: Bytes,\n/// }\n///\n/// #[derive(Clone)]\n/// struct State {\n///     // ...\n/// }\n///\n/// async fn handler(extractor: MyExtractor) {}\n/// ```\n///\n/// Note this requires the via extractor to be a generic newtype struct (a tuple struct with\n/// exactly one public field) that implements `FromRequest`:\n///\n/// ```\n/// pub struct ViaExtractor<T>(pub T);\n///\n/// // impl<T, S> FromRequest<S> for ViaExtractor<T> { ... }\n/// ```\n///\n/// More complex via extractors are not supported and require writing a manual implementation.\n///\n/// ## Optional fields\n///\n/// `#[from_request(via(...))]` supports `Option<_>` and `Result<_, _>` to make fields optional:\n///\n/// ```\n/// use axum_macros::FromRequest;\n/// use axum_extra::{\n///     TypedHeader,\n///     headers::{ContentType, UserAgent},\n///     typed_header::TypedHeaderRejection,\n/// };\n///\n/// #[derive(FromRequest)]\n/// struct MyExtractor {\n///     // This will extracted via `Option::<TypedHeader<ContentType>>::from_request`\n///     #[from_request(via(TypedHeader))]\n///     content_type: Option<ContentType>,\n///     // This will extracted via\n///     // `Result::<TypedHeader<UserAgent>, TypedHeaderRejection>::from_request`\n///     #[from_request(via(TypedHeader))]\n///     user_agent: Result<UserAgent, TypedHeaderRejection>,\n/// }\n///\n/// async fn handler(extractor: MyExtractor) {}\n/// ```\n///\n/// ## The rejection\n///\n/// By default [`axum::response::Response`] will be used as the rejection. You can also use your own\n/// rejection type with `#[from_request(rejection(YourType))]`:\n///\n/// ```\n/// use axum::{\n///     extract::{\n///         rejection::{ExtensionRejection, StringRejection},\n///         FromRequest,\n///     },\n///     Extension,\n///     response::{\n// ... truncated preview (24070 total bytes on GitHub)\n",
+      "language": "rust",
+      "loc": 867,
+      "sha256": "62cc508e00f65ba7de6bd2a5a9ea40d568e07e5f009723c383537e2c22f1ba87",
+      "symbols": [
+        {
+          "name": "derive_from_request",
+          "kind": "function",
+          "line": 414,
+          "signature": "pub fn derive_from_request(item: TokenStream) -> TokenStream {"
+        },
+        {
+          "name": "derive_from_request_parts",
+          "kind": "function",
+          "line": 463,
+          "signature": "pub fn derive_from_request_parts(item: TokenStream) -> TokenStream {"
+        },
+        {
+          "name": "debug_handler",
+          "kind": "function",
+          "line": 614,
+          "signature": "pub fn debug_handler(_attr: TokenStream, input: TokenStream) -> TokenStream {"
+        },
+        {
+          "name": "debug_middleware",
+          "kind": "function",
+          "line": 670,
+          "signature": "pub fn debug_middleware(_attr: TokenStream, input: TokenStream) -> TokenStream {"
+        },
+        {
+          "name": "__private_axum_test",
+          "kind": "function",
+          "line": 692,
+          "signature": "pub fn __private_axum_test(_attr: TokenStream, input: TokenStream) -> TokenStream {"
+        },
+        {
+          "name": "derive_typed_path",
+          "kind": "function",
+          "line": 702,
+          "signature": "pub fn derive_typed_path(input: TokenStream) -> TokenStream {"
+        },
+        {
+          "name": "derive_from_ref",
+          "kind": "function",
+          "line": 752,
+          "signature": "pub fn derive_from_ref(item: TokenStream) -> TokenStream {"
+        }
+      ],
+      "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum-macros/src/lib.rs"
+    }
+  },
+  "license": {
+    "name": "MIT License",
+    "spdx": "MIT",
+    "path": "LICENSE",
+    "sha256": "9debbe9c5bcf5c2e9da11e83f4caa296567fa305",
+    "url": "https://github.com/tokio-rs/axum/blob/main/LICENSE"
+  },
+  "mesh": {
+    "components": [
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/routing",
+        "change_kind": "baseline",
+        "file_count": 16,
+        "files": [
+          "axum/src/routing/mod.rs"
+        ],
+        "id": "axum/src/routing",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "interface",
+        "name": "axum/src/routing",
+        "path": "axum/src/routing",
+        "source_bytes": 192634
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/extract",
+        "change_kind": "baseline",
+        "file_count": 15,
+        "files": [
+          "axum/src/extract/mod.rs"
+        ],
+        "id": "axum/src/extract",
+        "in_cycle": true,
+        "language": "rust",
+        "layer": "interface",
+        "name": "axum/src/extract",
+        "path": "axum/src/extract",
+        "source_bytes": 163588
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/handler",
+        "change_kind": "baseline",
+        "file_count": 4,
+        "files": [
+          "axum/src/handler/mod.rs"
+        ],
+        "id": "axum/src/handler",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "interface",
+        "name": "axum/src/handler",
+        "path": "axum/src/handler",
+        "source_bytes": 22959
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/response",
+        "change_kind": "baseline",
+        "file_count": 3,
+        "files": [
+          "axum/src/response/mod.rs"
+        ],
+        "id": "axum/src/response",
+        "in_cycle": true,
+        "language": "rust",
+        "layer": "interface",
+        "name": "axum/src/response",
+        "path": "axum/src/response",
+        "source_bytes": 32440
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/middleware",
+        "change_kind": "baseline",
+        "file_count": 5,
+        "files": [
+          "axum/src/middleware/mod.rs"
+        ],
+        "id": "axum/src/middleware",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "interface",
+        "name": "axum/src/middleware",
+        "path": "axum/src/middleware",
+        "source_bytes": 45277
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/boxed.rs",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "axum/src/boxed.rs"
+        ],
+        "id": "axum/src/boxed.rs",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "domain",
+        "name": "axum/src/boxed.rs",
+        "path": "axum/src/boxed.rs",
+        "source_bytes": 4521
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/error_handling",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "axum/src/error_handling/mod.rs"
+        ],
+        "id": "axum/src/error_handling",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "domain",
+        "name": "axum/src/error_handling",
+        "path": "axum/src/error_handling",
+        "source_bytes": 7347
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/extension.rs",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "axum/src/extension.rs"
+        ],
+        "id": "axum/src/extension.rs",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "domain",
+        "name": "axum/src/extension.rs",
+        "path": "axum/src/extension.rs",
+        "source_bytes": 4061
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/form.rs",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "axum/src/form.rs"
+        ],
+        "id": "axum/src/form.rs",
+        "in_cycle": true,
+        "language": "rust",
+        "layer": "domain",
+        "name": "axum/src/form.rs",
+        "path": "axum/src/form.rs",
+        "source_bytes": 7596
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum/src/json.rs",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "axum/src/json.rs"
+        ],
+        "id": "axum/src/json.rs",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "domain",
+        "name": "axum/src/json.rs",
+        "path": "axum/src/json.rs",
+        "source_bytes": 9819
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum-core/src/extract",
+        "change_kind": "baseline",
+        "file_count": 6,
+        "files": [
+          "axum-core/src/extract/mod.rs"
+        ],
+        "id": "axum-core/src/extract",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "interface",
+        "name": "axum-core/src/extract",
+        "path": "axum-core/src/extract",
+        "source_bytes": 22074
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum-core/src/response",
+        "change_kind": "baseline",
+        "file_count": 4,
+        "files": [
+          "axum-core/src/response/mod.rs"
+        ],
+        "id": "axum-core/src/response",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "interface",
+        "name": "axum-core/src/response",
+        "path": "axum-core/src/response",
+        "source_bytes": 25733
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum-core/src/body.rs",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "axum-core/src/body.rs"
+        ],
+        "id": "axum-core/src/body.rs",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "domain",
+        "name": "axum-core/src/body.rs",
+        "path": "axum-core/src/body.rs",
+        "source_bytes": 5439
+      },
+      {
+        "canonical_id": "tokio-rs/axum::axum-macros/src",
+        "change_kind": "baseline",
+        "file_count": 9,
+        "files": [
+          "axum-macros/src/lib.rs"
+        ],
+        "id": "axum-macros/src",
+        "in_cycle": false,
+        "language": "rust",
+        "layer": "domain",
+        "name": "axum-macros/src",
+        "path": "axum-macros/src",
+        "source_bytes": 111359
+      }
+    ],
+    "edges": [
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/routing->axum/src/extract",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/routing/mod.rs#L5"
+        ],
+        "from": "axum/src/routing",
+        "from_canonical_id": "tokio-rs/axum::axum/src/routing",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/routing/mod.rs",
+            "line": 5,
+            "target": "axum/src/extract",
+            "symbol": "extract::connect_info::IntoMakeServiceWithConnectInfo",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/routing/mod.rs#L5"
+          }
+        ],
+        "to": "axum/src/extract",
+        "to_canonical_id": "tokio-rs/axum::axum/src/extract",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/extract->axum-core/src/extract",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/extract/mod.rs#L21"
+        ],
+        "from": "axum/src/extract",
+        "from_canonical_id": "tokio-rs/axum::axum/src/extract",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/extract/mod.rs",
+            "line": 21,
+            "target": "axum-core/src/extract",
+            "symbol": "extract::",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/extract/mod.rs#L21"
+          }
+        ],
+        "to": "axum-core/src/extract",
+        "to_canonical_id": "tokio-rs/axum::axum-core/src/extract",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/extract->axum/src/form.rs",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/extract/mod.rs#L50"
+        ],
+        "from": "axum/src/extract",
+        "from_canonical_id": "tokio-rs/axum::axum/src/extract",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "axum/src/extract/mod.rs",
+            "line": 50,
+            "target": "axum/src/form.rs",
+            "symbol": "form::Form",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/extract/mod.rs#L50"
+          }
+        ],
+        "to": "axum/src/form.rs",
+        "to_canonical_id": "tokio-rs/axum::axum/src/form.rs",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/handler->axum/src/extract",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/handler/mod.rs#L48"
+        ],
+        "from": "axum/src/handler",
+        "from_canonical_id": "tokio-rs/axum::axum/src/handler",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/handler/mod.rs",
+            "line": 48,
+            "target": "axum/src/extract",
+            "symbol": "extract::connect_info::IntoMakeServiceWithConnectInfo",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/handler/mod.rs#L48"
+          }
+        ],
+        "to": "axum/src/extract",
+        "to_canonical_id": "tokio-rs/axum::axum/src/extract",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/handler->axum-core/src/body.rs",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/handler/mod.rs#L390"
+        ],
+        "from": "axum/src/handler",
+        "from_canonical_id": "tokio-rs/axum::axum/src/handler",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/handler/mod.rs",
+            "line": 390,
+            "target": "axum-core/src/body.rs",
+            "symbol": "body::Body",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/handler/mod.rs#L390"
+          }
+        ],
+        "to": "axum-core/src/body.rs",
+        "to_canonical_id": "tokio-rs/axum::axum-core/src/body.rs",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/response->axum-core/src/body.rs",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L3"
+        ],
+        "from": "axum/src/response",
+        "from_canonical_id": "tokio-rs/axum::axum/src/response",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/response/mod.rs",
+            "line": 3,
+            "target": "axum-core/src/body.rs",
+            "symbol": "body::Body",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L3"
+          }
+        ],
+        "to": "axum-core/src/body.rs",
+        "to_canonical_id": "tokio-rs/axum::axum-core/src/body.rs",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/response->axum/src/form.rs",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L17"
+        ],
+        "from": "axum/src/response",
+        "from_canonical_id": "tokio-rs/axum::axum/src/response",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "axum/src/response/mod.rs",
+            "line": 17,
+            "target": "axum/src/form.rs",
+            "symbol": "form::Form",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L17"
+          }
+        ],
+        "to": "axum/src/form.rs",
+        "to_canonical_id": "tokio-rs/axum::axum/src/form.rs",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/response->axum-core/src/response",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L23",
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L92"
+        ],
+        "from": "axum/src/response",
+        "from_canonical_id": "tokio-rs/axum::axum/src/response",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/response/mod.rs",
+            "line": 23,
+            "target": "axum-core/src/response",
+            "symbol": "response::",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L23"
+          },
+          {
+            "path": "axum/src/response/mod.rs",
+            "line": 92,
+            "target": "axum-core/src/response",
+            "symbol": "response::IntoResponse",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L92"
+          }
+        ],
+        "to": "axum-core/src/response",
+        "to_canonical_id": "tokio-rs/axum::axum-core/src/response",
+        "weight": 2
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/response->axum/src/extract",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L90"
+        ],
+        "from": "axum/src/response",
+        "from_canonical_id": "tokio-rs/axum::axum/src/response",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/response/mod.rs",
+            "line": 90,
+            "target": "axum/src/extract",
+            "symbol": "extract::Extension",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/response/mod.rs#L90"
+          }
+        ],
+        "to": "axum/src/extract",
+        "to_canonical_id": "tokio-rs/axum::axum/src/extract",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/middleware->axum/src/extension.rs",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/middleware/mod.rs#L20"
+        ],
+        "from": "axum/src/middleware",
+        "from_canonical_id": "tokio-rs/axum::axum/src/middleware",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/middleware/mod.rs",
+            "line": 20,
+            "target": "axum/src/extension.rs",
+            "symbol": "extension::AddExtension",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/middleware/mod.rs#L20"
+          }
+        ],
+        "to": "axum/src/extension.rs",
+        "to_canonical_id": "tokio-rs/axum::axum/src/extension.rs",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/boxed.rs->axum/src/extract",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/boxed.rs#L3"
+        ],
+        "from": "axum/src/boxed.rs",
+        "from_canonical_id": "tokio-rs/axum::axum/src/boxed.rs",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/boxed.rs",
+            "line": 3,
+            "target": "axum/src/extract",
+            "symbol": "extract::Request",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/boxed.rs#L3"
+          }
+        ],
+        "to": "axum/src/extract",
+        "to_canonical_id": "tokio-rs/axum::axum/src/extract",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/error_handling->axum/src/response",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/error_handling/mod.rs#L227"
+        ],
+        "from": "axum/src/error_handling",
+        "from_canonical_id": "tokio-rs/axum::axum/src/error_handling",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/error_handling/mod.rs",
+            "line": 227,
+            "target": "axum/src/response",
+            "symbol": "response::Response",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/error_handling/mod.rs#L227"
+          }
+        ],
+        "to": "axum/src/response",
+        "to_canonical_id": "tokio-rs/axum::axum/src/response",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/form.rs->axum/src/extract",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/form.rs#L1",
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/form.rs#L2"
+        ],
+        "from": "axum/src/form.rs",
+        "from_canonical_id": "tokio-rs/axum::axum/src/form.rs",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "axum/src/form.rs",
+            "line": 1,
+            "target": "axum/src/extract",
+            "symbol": "extract::Request",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/form.rs#L1"
+          },
+          {
+            "path": "axum/src/form.rs",
+            "line": 2,
+            "target": "axum/src/extract",
+            "symbol": "extract::",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/form.rs#L2"
+          }
+        ],
+        "to": "axum/src/extract",
+        "to_canonical_id": "tokio-rs/axum::axum/src/extract",
+        "weight": 2
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/form.rs->axum/src/response",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/form.rs#L4"
+        ],
+        "from": "axum/src/form.rs",
+        "from_canonical_id": "tokio-rs/axum::axum/src/form.rs",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "axum/src/form.rs",
+            "line": 4,
+            "target": "axum/src/response",
+            "symbol": "response::",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/form.rs#L4"
+          }
+        ],
+        "to": "axum/src/response",
+        "to_canonical_id": "tokio-rs/axum::axum/src/response",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/form.rs->axum-core/src/body.rs",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/form.rs#L134"
+        ],
+        "from": "axum/src/form.rs",
+        "from_canonical_id": "tokio-rs/axum::axum/src/form.rs",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/form.rs",
+            "line": 134,
+            "target": "axum-core/src/body.rs",
+            "symbol": "body::Body",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/form.rs#L134"
+          }
+        ],
+        "to": "axum-core/src/body.rs",
+        "to_canonical_id": "tokio-rs/axum::axum-core/src/body.rs",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/json.rs->axum/src/extract",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/json.rs#L1",
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/json.rs#L2"
+        ],
+        "from": "axum/src/json.rs",
+        "from_canonical_id": "tokio-rs/axum::axum/src/json.rs",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/json.rs",
+            "line": 1,
+            "target": "axum/src/extract",
+            "symbol": "extract::Request",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/json.rs#L1"
+          },
+          {
+            "path": "axum/src/json.rs",
+            "line": 2,
+            "target": "axum/src/extract",
+            "symbol": "extract::",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/json.rs#L2"
+          }
+        ],
+        "to": "axum/src/extract",
+        "to_canonical_id": "tokio-rs/axum::axum/src/extract",
+        "weight": 2
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum/src/json.rs->axum/src/response",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/json.rs#L4"
+        ],
+        "from": "axum/src/json.rs",
+        "from_canonical_id": "tokio-rs/axum::axum/src/json.rs",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum/src/json.rs",
+            "line": 4,
+            "target": "axum/src/response",
+            "symbol": "response::",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum/src/json.rs#L4"
+          }
+        ],
+        "to": "axum/src/response",
+        "to_canonical_id": "tokio-rs/axum::axum/src/response",
+        "weight": 1
+      },
+      {
+        "basis": "static_rust_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "axum-core/src/response->axum-core/src/body.rs",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum-core/src/response/mod.rs#L7"
+        ],
+        "from": "axum-core/src/response",
+        "from_canonical_id": "tokio-rs/axum::axum-core/src/response",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "axum-core/src/response/mod.rs",
+            "line": 7,
+            "target": "axum-core/src/body.rs",
+            "symbol": "body::Body",
+            "url": "https://github.com/tokio-rs/axum/blob/9983bc1da460becd3a0f08c513d610411e84dd43/axum-core/src/response/mod.rs#L7"
+          }
+        ],
+        "to": "axum-core/src/body.rs",
+        "to_canonical_id": "tokio-rs/axum::axum-core/src/body.rs",
+        "weight": 1
+      }
+    ]
+  },
+  "repository": "tokio-rs/axum",
+  "repository_url": "https://github.com/tokio-rs/axum",
+  "revision": {
+    "parent_sha": "a8ce6fa0302385c366dbb44cc6a3d64560475124",
+    "sha": "9983bc1da460becd3a0f08c513d610411e84dd43",
+    "short_sha": "9983bc1d",
+    "subject": "Bump versions",
+    "timestamp": "2024-11-16T16:10:03Z",
+    "tree_sha": "81bf1523d557ad0c2af0f42c4a8071325c12cc92"
+  },
+  "tag": "axum-v0.7.9",
+  "tag_url": "https://github.com/tokio-rs/axum/tree/axum-v0.7.9",
+  "tier": "Mid",
+  "tagline": "Modular Rust async web framework built on Tokio & Tower",
+  "tree": "81bf1523d557ad0c2af0f42c4a8071325c12cc92"
+}

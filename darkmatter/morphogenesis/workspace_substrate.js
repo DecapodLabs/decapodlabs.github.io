@@ -827,6 +827,106 @@ export function stripCanonicalPrefix(id) {
   return idx >= 0 ? s.slice(idx + marker.length) : s;
 }
 
+export function isTestModuleId(id) {
+  const raw = String(id || '').trim().toLowerCase();
+  if (!raw) return false;
+  return (
+    /(^|\/)(tests?|__tests__|test_utils|fixtures?|mocks?|benches?)(\/|$)/.test(raw) ||
+    /(^|\/)test_[^/]+$/.test(raw) ||
+    /_test(\.[^/]+)?$/.test(raw) ||
+    /\.test\.[^/]+$/.test(raw) ||
+    /\.spec\.[^/]+$/.test(raw)
+  );
+}
+
+export const LABEL_MODES = Object.freeze(['full', 'compact', 'hover', 'hidden']);
+
+export function normalizeLabelMode(mode, fallback = 'full') {
+  const m = String(mode || '').trim().toLowerCase();
+  return LABEL_MODES.includes(m) ? m : fallback;
+}
+
+export const DEFAULT_VIEW_FILTERS = Object.freeze({
+  mesh: Object.freeze({
+    showShells: true,
+    showLabels: true,
+    labelMode: 'full',
+    showCycleHalos: true,
+    showGovArches: true,
+    showEdges: true,
+    showIntraGroupEdges: true,
+    showCrossGroupEdges: true,
+    showHealthyEdges: true,
+    showRiskEdges: true,
+    edgesHoverOnly: false,
+    hideTests: false,
+    hideIsolated: false,
+    onlyCycles: false,
+    onlyTracked: false,
+  }),
+  matrix: Object.freeze({
+    showDiagonal: true,
+    showHealthyCells: true,
+    showCycleCells: true,
+    showFragileCells: true,
+    showLabels: true,
+    labelMode: 'full',
+    showHoverArcs: true,
+    hideTests: false,
+  }),
+  spacetime: Object.freeze({
+    showStrataDiscs: true,
+    showWorldlines: true,
+    showChangeBursts: true,
+    showHeadArcs: true,
+    showLabels: true,
+    labelMode: 'full',
+    onlyChanged: false,
+  }),
+  field: Object.freeze({
+    showSurface: true,
+    showContours: true,
+    showSpires: true,
+    showEdges: true,
+    showLabels: true,
+    labelMode: 'full',
+    hideTests: false,
+    onlyHotspots: false,
+  }),
+  governance: Object.freeze({
+    showVaultRings: true,
+    showVerified: true,
+    showObserved: true,
+    showAttention: true,
+    showGovMarkers: true,
+    showBindings: true,
+    showLabels: true,
+    labelMode: 'full',
+  }),
+  galaxy: Object.freeze({
+    showSpiralDust: true,
+    showOrbitalRings: true,
+    showLivePulses: true,
+    showLabels: true,
+    labelMode: 'full',
+    onlyLive: false,
+  }),
+  source: Object.freeze({
+    hideTests: false,
+    syntaxHighlight: true,
+    showSymbols: true,
+    showLineNumbers: true,
+  }),
+});
+
+export function normalizeViewFilterKey(viewKey) {
+  const k = String(viewKey || '').trim().toLowerCase();
+  if (k === 'metrics') return 'field';
+  if (k === 'custody') return 'governance';
+  if (Object.prototype.hasOwnProperty.call(DEFAULT_VIEW_FILTERS, k)) return k;
+  return 'mesh';
+}
+
 function slugify(str) {
   return String(str || '')
     .toLowerCase()
@@ -3624,12 +3724,126 @@ export class WorkspaceStore {
     this._layoutCache = new Map();
     this._tarjanCache = new Map();
     this.viewUpdates = new Map();
+    this.viewFilters = Object.fromEntries(
+      Object.entries(DEFAULT_VIEW_FILTERS).map(([k, defaults]) => [k, { ...defaults }]),
+    );
     this._listeners = new Set();
   }
 
   getActiveViewKey() {
     if (this.scaleMode === 'galaxy') return 'galaxy';
     return this.getActivePane()?.representation || 'mesh';
+  }
+
+  getViewFilters(viewKey = null) {
+    const key = normalizeViewFilterKey(viewKey || this.getActiveViewKey());
+    const defaults = DEFAULT_VIEW_FILTERS[key] || DEFAULT_VIEW_FILTERS.mesh;
+    return { ...defaults, ...(this.viewFilters[key] || {}) };
+  }
+
+  setViewFilter(viewKey, patch = {}) {
+    const key = normalizeViewFilterKey(viewKey || this.getActiveViewKey());
+    const defaults = DEFAULT_VIEW_FILTERS[key];
+    if (!defaults || !patch || typeof patch !== 'object') return this.getViewFilters(key);
+    const current = this.viewFilters[key] || { ...defaults };
+    const next = { ...current };
+    let changed = false;
+    const hasLabelMode = Object.prototype.hasOwnProperty.call(defaults, 'labelMode');
+    const explicitLabelMode = hasLabelMode && Object.prototype.hasOwnProperty.call(patch, 'labelMode');
+    const explicitShowLabels = hasLabelMode && Object.prototype.hasOwnProperty.call(patch, 'showLabels');
+
+    for (const [field, val] of Object.entries(patch)) {
+      if (!Object.prototype.hasOwnProperty.call(defaults, field)) continue;
+      if (field === 'labelMode') {
+        const modeVal = normalizeLabelMode(val, defaults.labelMode);
+        if (next.labelMode !== modeVal) {
+          next.labelMode = modeVal;
+          changed = true;
+        }
+        continue;
+      }
+      const boolVal = Boolean(val);
+      if (next[field] !== boolVal) {
+        next[field] = boolVal;
+        changed = true;
+      }
+    }
+
+    if (hasLabelMode) {
+      if (explicitLabelMode) {
+        const syncedShow = next.labelMode !== 'hidden';
+        if (next.showLabels !== syncedShow) {
+          next.showLabels = syncedShow;
+          changed = true;
+        }
+      } else if (explicitShowLabels) {
+        const syncedMode = next.showLabels
+          ? (next.labelMode === 'hidden' ? 'full' : next.labelMode)
+          : 'hidden';
+        if (next.labelMode !== syncedMode) {
+          next.labelMode = syncedMode;
+          changed = true;
+        }
+      }
+    }
+
+    if (!changed) return { ...next };
+    this.viewFilters[key] = next;
+    this._emit('view_filters_changed', { viewKey: key, filters: { ...next } });
+    return { ...next };
+  }
+
+  cycleLabelMode(viewKey = null) {
+    const key = normalizeViewFilterKey(viewKey || this.getActiveViewKey());
+    const defaults = DEFAULT_VIEW_FILTERS[key];
+    if (!defaults || !Object.prototype.hasOwnProperty.call(defaults, 'labelMode')) return null;
+    const cur = this.getViewFilters(key);
+    const curMode = normalizeLabelMode(cur.labelMode, cur.showLabels === false ? 'hidden' : 'full');
+    const idx = LABEL_MODES.indexOf(curMode);
+    const nextMode = LABEL_MODES[(idx + 1) % LABEL_MODES.length];
+    this.setViewFilter(key, { labelMode: nextMode });
+    return nextMode;
+  }
+
+  resetViewFilters(viewKey = null) {
+    const key = normalizeViewFilterKey(viewKey || this.getActiveViewKey());
+    const defaults = DEFAULT_VIEW_FILTERS[key];
+    if (!defaults) return this.getViewFilters(key);
+    const current = this.viewFilters[key] || {};
+    let changed = false;
+    for (const [field, defVal] of Object.entries(defaults)) {
+      if (current[field] !== defVal) {
+        changed = true;
+        break;
+      }
+    }
+    this.viewFilters[key] = { ...defaults };
+    if (changed) {
+      this._emit('view_filters_changed', { viewKey: key, filters: { ...defaults }, reset: true });
+    }
+    return { ...defaults };
+  }
+
+  getActiveFilterCount(viewKey = null) {
+    const key = normalizeViewFilterKey(viewKey || this.getActiveViewKey());
+    const defaults = DEFAULT_VIEW_FILTERS[key];
+    if (!defaults) return 0;
+    const current = this.viewFilters[key] || defaults;
+    const hasLabelMode = Object.prototype.hasOwnProperty.call(defaults, 'labelMode');
+    let count = 0;
+    for (const [field, defVal] of Object.entries(defaults)) {
+      if (hasLabelMode && field === 'showLabels') continue;
+      if (current[field] !== defVal) count++;
+    }
+    return count;
+  }
+
+  getViewFilterSignature(viewKey = null) {
+    const key = normalizeViewFilterKey(viewKey || this.getActiveViewKey());
+    const defaults = DEFAULT_VIEW_FILTERS[key];
+    if (!defaults) return '';
+    const current = this.viewFilters[key] || defaults;
+    return `${key}:${Object.keys(defaults).map((f) => (typeof defaults[f] === 'string' ? String(current[f] ?? defaults[f]) : (current[f] ? '1' : '0'))).join('')}`;
   }
 
   recordViewUpdate(viewKey, summary, { kind = 'update', beacon = true, silent = false } = {}) {
@@ -3970,6 +4184,7 @@ export class WorkspaceStore {
       symbolCache: this.symbolCache,
       savedInvestigations: this.savedInvestigations,
       amnionHistory: this.amnionHistory,
+      viewFilters: this.viewFilters,
       registry: this.registry,
     };
   }

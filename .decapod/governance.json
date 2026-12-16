@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7e0a4763306f7a0d6921562c6c86c6613c27ff24",
+    "accepted_commit": "4a8ae655e1f9870a7f67177abfccd398b09096e8",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -90,45 +90,30 @@
     }
   },
   "change": {
-    "id": "change_01M9XHA210VDDX56D1SEX8NVBX",
-    "base_commit": "7e0a4763306f7a0d6921562c6c86c6613c27ff24",
+    "id": "change_01M9Y66B4B5WP1MCCS2ZWA8M1Z",
+    "base_commit": "4a8ae655e1f9870a7f67177abfccd398b09096e8",
     "target_base": "origin/main"
   },
   "claims": {
-    "open-specs-confidentiality-and-hygiene-235": {
-      "statement": "All added and modified public specification HTML, CSS, JSON Schema, Markdown, and index assets contain zero U+2014 em-dashes, zero proprietary hosted/commercial/internal disclosures, zero third-party analytics or external scripts, and explicitly distinguish shipped Decapod CLI/RPC runtime behavior from planned Horizon 1-3 specification contracts.",
-      "falsifier": "Any U+2014 em-dash, forbidden commercial/private keyword or private issue URL, external script or tracker, or unlabelled planned CLI command claimed as shipped runtime in any new or modified public asset.",
+    "claim-pass8-73-file-publication": {
+      "statement": "Published 73-file 20261215-darkmatter-ux-pass8 bundle matches Propodus main b45797ac and Darkmatter 4e6f58d8 digests verbatim, preserves historical morphogenesis directories, and passes verify-cloud-web-publication, check-site.ts, and bundle provenance tests.",
+      "falsifier": "Any SHA-256 mismatch in cloud-app-manifest.json, missing historical morphogenesis/<sha>/ directory, or failure in verify-cloud-web-publication.mjs or check-site.ts.",
       "status": "supported",
       "proof_refs": [
-        "tests/open_specs_235_test.ts (public-only leakage & negative controls passed)",
-        "tests/publication_provenance_test.ts (zero em-dashes & commercial confidentiality gate passed)",
-        "tests/trust_privacy_contract_test.ts (3/3 passed)"
-      ]
-    },
-    "open-specs-suite-235": {
-      "statement": "Canonical open specification pages (/specs/, /specs/extension-sdk/, /specs/causal-inquisition/, /specs/crypto-agility/), SHA-256-versioned specs/specs.css, and five Draft 2020-12 JSON Schemas under specs/schemas/ publish Universal Extension SDK, Causal Inquisition + Commit-Throughline + Repo-Group Federation + Intent Intake, and Post-Quantum Crypto-Agility + CBOM + Merkle Compliance Pack specifications, aligned with sitemap.xml, llms.txt, decapod.html, and index.html while leaving all 64 cloud-app-manifest.json assets and scripts/check-site.ts untouched.",
-      "falsifier": "Any failure in scripts/check-site.ts, tests/open_specs_235_test.ts, tests/publication_provenance_test.ts, tests/trust_privacy_contract_test.ts, tests/seo_discovery_201_test.ts, SHA-256 cache-buster parity, JSON Schema parsing, or decapod validate.",
-      "status": "supported",
-      "proof_refs": [
-        "scripts/check-site.ts (12 docs, 15 sitemap URLs passed)",
-        "tests/open_specs_235_test.ts (3/3 passed)",
-        "tests/seo_discovery_201_test.ts (3/3 passed)"
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-open-specs-235",
-      "summary": "Publish open Universal Extension SDK, Causal Inquisition, and Post-Quantum Crypto-Agility specification docs, SHA-256 specs.css, Draft 2020-12 JSON Schemas, discovery links, tests, and refreshed living specs (#235)",
-      "input_digest": "sha256:d2fcdd59b8a12953b5b020919ef304553c0bcd5307b8961c87798068c2c88bba",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/open_specs_235_test.ts"
-      ]
+      "id": "chk-gio-pass8",
+      "summary": "Publish verified 73-file Pass 7+8 Darkmatter bundle (20261215-darkmatter-ux-pass8) with 10 real open-source showcase repos from Propodus main b45797ac",
+      "input_digest": "sha256:6fa70fe9d8b0f695e18d422cb5b6e2cf4acc14dcb002cd0290f654b94fdc1ec5"
     }
   ],
   "intents": {
-    "intent:change_01M9XHA210VDDX56D1SEX8NVBX": {
+    "intent:change_01M9Y66B4B5WP1MCCS2ZWA8M1Z": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -138,14 +123,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9XHA210VDDX56D1SEX8NVBX",
+      "id": "intent:change_01M9Y66B4B5WP1MCCS2ZWA8M1Z",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish open Universal Extension SDK, Causal Inquisition, and Post-Quantum Crypto-Agility specification docs (#235)",
-      "refined_intent": "Publish open Universal Extension SDK, Causal Inquisition, and Post-Quantum Crypto-Agility specification docs (#235)",
+      "raw_intent": "Publish Darkmatter Pass 7+8 holodeck controls, 10 real open-source showcase repos & rotating close buttons (20261215-darkmatter-ux-pass8)",
+      "refined_intent": "Publish Darkmatter Pass 7+8 holodeck controls, 10 real open-source showcase repos & rotating close buttons (20261215-darkmatter-ux-pass8)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -158,199 +143,123 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish public-only, vendor-neutral open specifications under /specs/ (hub, /specs/extension-sdk/, /specs/causal-inquisition/, /specs/crypto-agility/) with SHA-256 cache-busted specs/specs.css and Draft 2020-12 JSON Schemas under /specs/schemas/, integrated into sitemap.xml, llms.txt, decapod.html, and index.html while keeping cloud-app-manifest.json and scripts/check-site.ts untouched, zero U+2014 em-dashes, zero proprietary leakage, and honest shipped-vs-planned qualification (#235).",
+      "intent": "Publish Darkmatter Pass 7+8 holodeck spatial controls, 10 real SHA-256-pinned open-source showcase repos, and unified rotating close buttons (20261215-darkmatter-ux-pass8) from clean Propodus main b45797ac.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "deno test --no-remote --no-npm --allow-read=. tests/open_specs_235_test.ts tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts tests/seo_discovery_201_test.ts"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented static /specs/ architecture, SHA-256-versioned specs/specs.css, five Draft 2020-12 JSON Schemas under specs/schemas/, and discovery alignment (#235).",
-          "reviewed_code_fingerprint": "db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92",
-          "reviewed_diff_fingerprint": "e84b790f3e2b1f8efe308fcef1fc0a4c26c239065117d91aa3f9d48db3dfc4a8",
-          "spec_material_hash": "1ce2fbbeb80ca5a1efb5b4b82a81f2db9653f5cae82913265be4e9d3b76c21cb"
+          "reason": "Documented Pass 7+8 73-file bundle (b45797ac / 4e6f58d8), 10 real open-source showcase repos, and preserved historical morphogenesis revision directories.",
+          "reviewed_code_fingerprint": "c596416f08cc85b74ff6318f8289efbc78f5b32bdd82c6cd5757d5af6bbefc56",
+          "reviewed_diff_fingerprint": "397a4daf2ee29ba10402a9c5538c1597f5ca31a973f5eb9a11a083731288e3cc",
+          "spec_material_hash": "6a016e3060f8b7505ab8ad4eb57840da065c679eea6c90d8ad0f045c8fae000f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented public GET /specs/, /specs/extension-sdk/, /specs/causal-inquisition/, /specs/crypto-agility/, SHA-256 CSS, JSON Schemas, sitemap.xml, and llms.txt routes (#235).",
-          "reviewed_code_fingerprint": "db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92",
-          "reviewed_diff_fingerprint": "e84b790f3e2b1f8efe308fcef1fc0a4c26c239065117d91aa3f9d48db3dfc4a8",
-          "spec_material_hash": "375758ed4c42cfca71a051d0714d8d845138dd361a59794a45cad92bcca593e0"
+          "reason": "Documented 20261215-darkmatter-ux-pass8 HTML/manifest contract, 10 SHA-256 preview JSON endpoints, Pass 7+8 controls, and rotating close buttons.",
+          "reviewed_code_fingerprint": "c596416f08cc85b74ff6318f8289efbc78f5b32bdd82c6cd5757d5af6bbefc56",
+          "reviewed_diff_fingerprint": "397a4daf2ee29ba10402a9c5538c1597f5ca31a973f5eb9a11a083731288e3cc",
+          "spec_material_hash": "7200bf9347425a79501076533cba69aa7715373b105d34717efbda21b5ce3848"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages documentation and JSON Schema addition introduces no new runtime service, deployment workflow, secret, or operational procedure.",
-          "reviewed_code_fingerprint": "db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92",
-          "reviewed_diff_fingerprint": "e84b790f3e2b1f8efe308fcef1fc0a4c26c239065117d91aa3f9d48db3dfc4a8",
+          "reason": "GitHub Pages publication and post-deploy verification flow remain identical with expanded 73-file manifest coverage.",
+          "reviewed_code_fingerprint": "c596416f08cc85b74ff6318f8289efbc78f5b32bdd82c6cd5757d5af6bbefc56",
+          "reviewed_diff_fingerprint": "397a4daf2ee29ba10402a9c5538c1597f5ca31a973f5eb9a11a083731288e3cc",
           "spec_material_hash": "2508e10f3934ea097639a2e756669c4e173b31128f9559bac92a887673ae7b9f"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented zero-script public-only confidentiality boundary, zero U+2014 em-dash enforcement, no-referrer hygiene, and untouched cloud-app-manifest.json invariants (#235).",
-          "reviewed_code_fingerprint": "db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92",
-          "reviewed_diff_fingerprint": "e84b790f3e2b1f8efe308fcef1fc0a4c26c239065117d91aa3f9d48db3dfc4a8",
+          "reason": "All 73 bundle files are browser-safe static assets with SHA-256 verification, credentials-omitted preview fetches, and zero inline scripts or auth boundary changes.",
+          "reviewed_code_fingerprint": "c596416f08cc85b74ff6318f8289efbc78f5b32bdd82c6cd5757d5af6bbefc56",
+          "reviewed_diff_fingerprint": "397a4daf2ee29ba10402a9c5538c1597f5ca31a973f5eb9a11a083731288e3cc",
           "spec_material_hash": "c225379eacdab4e067656ddeb2848cf6393c03b2966f59d89fd0e356b873e974"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish open Universal Extension SDK, Causal Inquisition, and Post-Quantum Crypto-Agility specification docs (#235)",
+      "title": "Publish Darkmatter Pass 7+8 holodeck controls, 10 real open-source showcase repos & rotating close buttons (20261215-darkmatter-ux-pass8)",
       "todo_ids": [
-        "bugs_01m9xh8nrptbmpp6"
+        "code_01m9y65d1jmypreg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797362004Z"
+      "updated_at": "1797383340Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Preserve all 64 cloud-app-manifest.json files, docs/index.html noindex redirect, and scripts/check-site.ts untouched",
-        "Public-only zero-leakage boundary (#400/#434): strictly open-source vendor-neutral specifications",
-        "Zero U+2014 em-dashes across all web, schema, and spec assets"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6c2088b709d6f296245961519a4e9097aff43f313dcd6c26f2109de7f44ed14e",
+      "artifact_hash": "sha256:e0f42a771a06a460bdd98864af0030d2b5bab0d0213db658ff58d15e7c89f1b3",
       "checks": [
         {
-          "name": "scripts/check-site.ts",
+          "name": "check-site",
           "status": "passed"
         },
         {
-          "name": "tests/open_specs_235_test.ts",
-          "status": "passed"
-        },
-        {
-          "name": "tests/provenance_projection_72_test.ts",
-          "status": "passed"
-        },
-        {
-          "name": "tests/publication_provenance_test.ts:confidentiality_emdash_manifest",
-          "status": "passed"
-        },
-        {
-          "name": "tests/seo_discovery_201_test.ts",
-          "status": "passed"
-        },
-        {
-          "name": "tests/trust_privacy_contract_test.ts",
-          "status": "passed"
-        },
-        {
-          "name": "tests/website_delivered_privacy_test.ts",
+          "name": "verify-cloud-web-publication",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9XHA210VDDX56D1SEX8NVBX",
+            "intent_id": "intent:change_01M9Y66B4B5WP1MCCS2ZWA8M1Z",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9XHA210VDDX56D1SEX8NVBX",
+            "intent_id": "intent:change_01M9Y66B4B5WP1MCCS2ZWA8M1Z",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9XHA24QSF1NNARKK1FR4W3Y",
+            "detail": "trajectory:branch_01M9Y66B7NSJM0YG5JV04XW413",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9XHA210VDDX56D1SEX8NVBX",
+            "intent_id": "intent:change_01M9Y66B4B5WP1MCCS2ZWA8M1Z",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M9XHA24QSF1NNARKK1FR4W3Y",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M9XHA210VDDX56D1SEX8NVBX",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9XHA24QSF1NNARKK1FR4W3Y": {
+          "branch_01M9Y66B7NSJM0YG5JV04XW413": {
             "evidence_only": true,
-            "id": "branch_01M9XHA24QSF1NNARKK1FR4W3Y",
-            "intent_id": "intent:change_01M9XHA210VDDX56D1SEX8NVBX",
+            "id": "branch_01M9Y66B7NSJM0YG5JV04XW413",
+            "intent_id": "intent:change_01M9Y66B4B5WP1MCCS2ZWA8M1Z",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".decapod/config.toml",
-                  "scripts/check-site.ts",
-                  "sitemap.xml",
-                  "llms.txt",
-                  "decapod.html",
-                  "index.html",
-                  "trust/index.html",
-                  "trust/trust.css",
-                  "tests/seo_discovery_201_test.ts",
+                  "cloud-app-manifest.json",
                   "tests/publication_provenance_test.ts",
-                  "tests/trust_privacy_contract_test.ts"
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "73/73 files verified against cloud-app-manifest.json (b45797ac / 4e6f58d8); check-site.ts and Cloud bundle/em-dash/confidentiality tests passed."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "verify-cloud-web-publication",
+                  "check-site"
+                ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "specs/index.html",
-                  "specs/extension-sdk/index.html",
-                  "specs/causal-inquisition/index.html",
-                  "specs/crypto-agility/index.html",
-                  "specs/specs.css",
-                  "specs/schemas/decapod.extension-manifest.v1.schema.json",
-                  "specs/schemas/decapod.causal-graph.v1.schema.json",
-                  "specs/schemas/decapod.intent.intake.v1.schema.json",
-                  "specs/schemas/decapod.crypto-agility.v1.schema.json",
-                  "specs/schemas/decapod.cbom.v1.schema.json",
-                  "sitemap.xml",
-                  "llms.txt",
-                  "index.html",
-                  "decapod.html",
-                  "products.html",
-                  "trust/index.html",
-                  "tests/open_specs_235_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "specs/specs.css sha256=32dd863ab662e752ff85199127215c7991d12e14ea69b231ba1632ac16c62002 pinned across all 4 /specs/ HTML documents; 19/19 targeted Deno tests passed; 0 U+2014 em-dashes; 64/64 cloud-app-manifest.json untouched"
-                ],
-                "proof_refs": [
-                  "scripts/check-site.ts",
-                  "tests/open_specs_235_test.ts",
-                  "tests/trust_privacy_contract_test.ts",
-                  "tests/seo_discovery_201_test.ts",
-                  "tests/provenance_projection_72_test.ts",
-                  "tests/website_delivered_privacy_test.ts",
-                  "tests/publication_provenance_test.ts:confidentiality_emdash_manifest"
-                ],
-                "scope": [
-                  "root",
-                  "specs/,sitemap.xml,llms.txt,decapod.html,index.html,tests/open_specs_235_test.ts,.decapod/managed/specs/"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -360,59 +269,29 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "specs/specs.css sha256=32dd863ab662e752ff85199127215c7991d12e14ea69b231ba1632ac16c62002 pinned across all 4 /specs/ HTML documents; 19/19 targeted Deno tests passed; 0 U+2014 em-dashes; 64/64 cloud-app-manifest.json untouched"
+        "73/73 files verified against cloud-app-manifest.json (b45797ac / 4e6f58d8); check-site.ts and Cloud bundle/em-dash/confidentiality tests passed."
       ],
       "inspected_files": [
-        ".decapod/config.toml",
-        "decapod.html",
-        "index.html",
-        "llms.txt",
-        "scripts/check-site.ts",
-        "sitemap.xml",
-        "tests/publication_provenance_test.ts",
-        "tests/seo_discovery_201_test.ts",
-        "tests/trust_privacy_contract_test.ts",
-        "trust/index.html",
-        "trust/trust.css"
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01M9XHA210VDDX56D1SEX8NVBX",
+      "intent_id": "intent:change_01M9Y66B4B5WP1MCCS2ZWA8M1Z",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "decapod.html",
-        "index.html",
-        "llms.txt",
-        "products.html",
-        "sitemap.xml",
-        "specs/causal-inquisition/index.html",
-        "specs/crypto-agility/index.html",
-        "specs/extension-sdk/index.html",
-        "specs/index.html",
-        "specs/schemas/decapod.causal-graph.v1.schema.json",
-        "specs/schemas/decapod.cbom.v1.schema.json",
-        "specs/schemas/decapod.crypto-agility.v1.schema.json",
-        "specs/schemas/decapod.extension-manifest.v1.schema.json",
-        "specs/schemas/decapod.intent.intake.v1.schema.json",
-        "specs/specs.css",
-        "tests/open_specs_235_test.ts",
-        "trust/index.html"
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
-        "Author open specification JSON schemas, specs/specs.css, four /specs/ HTML pages, site navigation/sitemap/llms.txt updates, and tests/open_specs_235_test.ts",
-        "Checkpoint staged changes, commit candidate, and run plain decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root",
-        "specs/,sitemap.xml,llms.txt,decapod.html,index.html,tests/open_specs_235_test.ts,.decapod/managed/specs/"
+        "root"
       ],
-      "run_id": "branch_01M9XHA24QSF1NNARKK1FR4W3Y",
+      "run_id": "branch_01M9Y66B7NSJM0YG5JV04XW413",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9xh8nrptbmpp6",
+      "task_id": "code_01m9y65d1jmypreg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

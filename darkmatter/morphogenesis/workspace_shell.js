@@ -10,10 +10,12 @@ import {
   SliceEngine,
   REPRESENTATIONS,
   SCALAR_FIELDS,
+  DEFAULT_VIEW_FILTERS,
+  normalizeLabelMode,
   stripCanonicalPrefix,
 } from './workspace_substrate.js';
 import { executeAmnionDirective, followHistoricalAmnionCitation, getSuggestedDirectives, submitDecapodTodoFromAmnion } from './workspace_amnion.js';
-import { mountMesh3DView, SPATIAL_MESH_REPRESENTATIONS } from './workspace_mesh3d.js';
+import { mountMesh3DView, SPATIAL_MESH_REPRESENTATIONS, getCameraPresetsForView } from './workspace_mesh3d.js';
 import { mountPlanarView } from './workspace_planar.js';
 
 const SPATIAL_REPR_SET = new Set(SPATIAL_MESH_REPRESENTATIONS);
@@ -87,6 +89,8 @@ function buildWorkspaceSkeleton(doc, rootEl) {
     outline: [['path', { d: 'M3 4h10M6 8h7M6 12h7' }], ['circle', { cx: '3.4', cy: '8', r: '0.85', fill: 'currentColor', stroke: 'none' }], ['circle', { cx: '3.4', cy: '12', r: '0.85', fill: 'currentColor', stroke: 'none' }]],
     cog: [['circle', { cx: '8', cy: '8', r: '2.2' }], ['path', { d: 'M13.2 8c0-.3 0-.6-.1-.9l1.2-1-1.2-2-1.5.5a5 5 0 0 0-1.5-.9L9.7 2H6.3l-.4 1.7a5 5 0 0 0-1.5.9l-1.5-.5-1.2 2 1.2 1a4.7 4.7 0 0 0 0 1.8l-1.2 1 1.2 2 1.5-.5c.4.4 1 .7 1.5.9L6.3 14h3.4l.4-1.7a5 5 0 0 0 1.5-.9l1.5.5 1.2-2-1.2-1c.1-.3.1-.6.1-.9z' }]],
     help: [['circle', { cx: '8', cy: '8', r: '5.6' }], ['path', { d: 'M6.4 6.4a1.65 1.65 0 0 1 3.1.8c0 1.1-1.5 1.3-1.5 2.3' }], ['circle', { cx: '8', cy: '11.5', r: '0.7', fill: 'currentColor', stroke: 'none' }]],
+    layers: [['polygon', { points: '8,2.2 13.8,5.4 8,8.6 2.2,5.4' }], ['polyline', { points: '2.2,8.4 8,11.6 13.8,8.4' }], ['polyline', { points: '2.2,11.2 8,14.2 13.8,11.2' }]],
+    camera: [['rect', { x: '2', y: '4.4', width: '8.6', height: '7.2', rx: '1.6' }], ['polygon', { points: '10.6,6.8 14.2,5.1 14.2,10.9 10.6,9.2' }]],
     info: [['circle', { cx: '8', cy: '4.6', r: '0.85', fill: 'currentColor', stroke: 'none' }], ['path', { d: 'M8 7.2v4.6' }]],
   };
   const sep = () => mk('span', { className: 'pill-sep', 'aria-hidden': 'true' });
@@ -147,20 +151,52 @@ function buildWorkspaceSkeleton(doc, rootEl) {
     ]),
   ]));
 
+  app.appendChild(mk('section', { id: 'popover-lens-explorer', className: 'lens-explorer-popover hidden', role: 'dialog', 'aria-label': 'Lens Telemetry Explorer' }));
+
   app.appendChild(mk('div', { id: 'view-guide-dock', className: 'view-guide-dock' }, [
+    mk('section', { id: 'popover-camera-presets', className: 'camera-presets-popover hidden', role: 'dialog', 'aria-label': 'Camera Angles' }),
+    mk('section', { id: 'popover-view-layers', className: 'view-layers-popover hidden', role: 'dialog', 'aria-label': 'View Layers and Filters' }),
     mk('section', { id: 'popover-view-guide', className: 'view-guide-popover hidden', role: 'dialog', 'aria-label': 'View Guide and Legend' }),
-    mk('button', {
-      id: 'btn-view-guide',
-      className: 'view-guide-btn',
-      type: 'button',
-      'aria-label': 'View guide and legend',
-      'aria-haspopup': 'dialog',
-      'aria-expanded': 'false',
-      'aria-controls': 'popover-view-guide',
-    }, [
-      mk('span', { className: 'view-guide-beacon-ring', 'aria-hidden': 'true' }),
-      mkSvg(ICONS.info),
-      mk('span', { id: 'view-guide-dot', className: 'view-guide-beacon-dot hidden', 'aria-hidden': 'true' }),
+    mk('div', { className: 'view-dock-actions' }, [
+      mk('div', { id: 'camera-preset-pill', className: 'camera-preset-pill', role: 'group', 'aria-label': 'Camera angles' }, [
+        mk('button', {
+          id: 'btn-camera-presets',
+          className: 'camera-pill-toggle',
+          type: 'button',
+          title: 'Camera angles (Shift+1 to Shift+5)',
+          'aria-label': 'Camera angles',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': 'false',
+          'aria-controls': 'popover-camera-presets',
+        }, [mkSvg(ICONS.camera)]),
+        mk('div', { id: 'camera-preset-slots', className: 'camera-preset-slots' }),
+      ]),
+      mk('button', {
+        id: 'btn-view-layers',
+        className: 'view-layers-btn',
+        type: 'button',
+        title: 'View layers & label presence (V / L)',
+        'aria-label': 'View layers and filters',
+        'aria-haspopup': 'dialog',
+        'aria-expanded': 'false',
+        'aria-controls': 'popover-view-layers',
+      }, [
+        mkSvg(ICONS.layers),
+        mk('span', { id: 'view-layers-badge', className: 'vl-badge mono hidden' }),
+      ]),
+      mk('button', {
+        id: 'btn-view-guide',
+        className: 'view-guide-btn',
+        type: 'button',
+        'aria-label': 'View guide and legend',
+        'aria-haspopup': 'dialog',
+        'aria-expanded': 'false',
+        'aria-controls': 'popover-view-guide',
+      }, [
+        mk('span', { className: 'view-guide-beacon-ring', 'aria-hidden': 'true' }),
+        mkSvg(ICONS.info),
+        mk('span', { id: 'view-guide-dot', className: 'view-guide-beacon-dot hidden', 'aria-hidden': 'true' }),
+      ]),
     ]),
   ]));
 
@@ -331,6 +367,14 @@ export function mountWorkspace({
   const reprSegment = $id('repr-segment');
   const btnAmnion = $id('btn-amnion');
   const viewGuideDock = $id('view-guide-dock');
+  const popoverLensExplorer = $id('popover-lens-explorer');
+  const cameraPresetPill = $id('camera-preset-pill');
+  const btnCameraPresets = $id('btn-camera-presets');
+  const cameraPresetSlots = $id('camera-preset-slots');
+  const popoverCameraPresets = $id('popover-camera-presets');
+  const btnViewLayers = $id('btn-view-layers');
+  const viewLayersBadge = $id('view-layers-badge');
+  const popoverViewLayers = $id('popover-view-layers');
   const btnViewGuide = $id('btn-view-guide');
   const viewGuideDot = $id('view-guide-dot');
   const popoverViewGuide = $id('popover-view-guide');
@@ -377,6 +421,11 @@ export function mountWorkspace({
     shortcutsOpen: false,
     viewGuideOpen: false,
     viewGuidePinned: false,
+    viewLayersOpen: false,
+    cameraPresetsOpen: false,
+    lensExplorerOpen: false,
+    lensExplorerSpec: null,
+    lensExplorerQuery: '',
     loadError: '',
     amnionBusy: false,
     lastAmnionReply: null,
@@ -432,6 +481,13 @@ export function mountWorkspace({
       uiState.viewGuideOpen = false;
       uiState.viewGuidePinned = false;
     }
+    if (except !== 'viewLayers') uiState.viewLayersOpen = false;
+    if (except !== 'cameraPresets') uiState.cameraPresetsOpen = false;
+    if (except !== 'lensExplorer') {
+      uiState.lensExplorerOpen = false;
+      uiState.lensExplorerSpec = null;
+      uiState.lensExplorerQuery = '';
+    }
   }
 
   function syncOverlayVisibility() {
@@ -445,6 +501,13 @@ export function mountWorkspace({
     spotlightBackdrop.classList.toggle('hidden', !uiState.spotlightOpen);
     shortcutsBackdrop.classList.toggle('hidden', !uiState.shortcutsOpen);
     if (popoverViewGuide) popoverViewGuide.classList.toggle('hidden', !uiState.viewGuideOpen);
+    if (popoverViewLayers) popoverViewLayers.classList.toggle('hidden', !uiState.viewLayersOpen);
+    if (popoverCameraPresets) popoverCameraPresets.classList.toggle('hidden', !uiState.cameraPresetsOpen);
+    if (popoverLensExplorer) {
+      popoverLensExplorer.classList.toggle('hidden', !uiState.lensExplorerOpen);
+      const inspOpen = Boolean(store.selectedRecord && store.model && store.scaleMode !== 'galaxy');
+      popoverLensExplorer.classList.toggle('inspector-shifted', inspOpen);
+    }
 
     btnEstate.classList.toggle('is-open', uiState.estateOpen);
     btnEstate.setAttribute('aria-expanded', String(uiState.estateOpen));
@@ -470,6 +533,14 @@ export function mountWorkspace({
     if (btnViewGuide) {
       btnViewGuide.classList.toggle('is-open', uiState.viewGuideOpen);
       btnViewGuide.setAttribute('aria-expanded', String(uiState.viewGuideOpen));
+    }
+    if (btnViewLayers) {
+      btnViewLayers.classList.toggle('is-open', uiState.viewLayersOpen);
+      btnViewLayers.setAttribute('aria-expanded', String(uiState.viewLayersOpen));
+    }
+    if (btnCameraPresets) {
+      btnCameraPresets.classList.toggle('is-open', uiState.cameraPresetsOpen);
+      btnCameraPresets.setAttribute('aria-expanded', String(uiState.cameraPresetsOpen));
     }
   }
 
@@ -768,9 +839,14 @@ export function mountWorkspace({
       ['/', 'Quick-jump to any module or workspace'],
       ['\u2318K / A', 'Open Amnion'],
       ['1 - 6', 'Switch active view'],
+      ['Shift + 1 - 5', 'Jump to curated 3D camera angles'],
+      ['Drag / Shift+Drag', 'Orbit 3D view / Pan camera plane'],
+      ['Shift + Scroll', 'Fine precision zoom'],
+      ['L', 'Cycle label presence (Full / Compact / Hover / Off)'],
       ['C', 'Toggle side-by-side compare'],
       ['O', 'Toggle architecture outline'],
       ['F', 'Isolate orgs / repos (constellation)'],
+      ['V', 'Filter layers & visibility for active view'],
       ['I', 'Show view guide & legend'],
       ['R', 'Reset 3D camera framing'],
       ['T', 'Toggle dark / light theme'],
@@ -1054,6 +1130,7 @@ export function mountWorkspace({
   function openViewGuide(open, { pinned = false } = {}) {
     if (viewGuideHoverTimer) { clearTimeout(viewGuideHoverTimer); viewGuideHoverTimer = null; }
     if (viewGuideAckTimer) { clearTimeout(viewGuideAckTimer); viewGuideAckTimer = null; }
+    if (open) uiState.viewLayersOpen = false;
     uiState.viewGuideOpen = Boolean(open);
     uiState.viewGuidePinned = open ? Boolean(pinned) : false;
     if (uiState.viewGuideOpen) {
@@ -1062,6 +1139,505 @@ export function mountWorkspace({
       viewGuideAckTimer = setTimeout(() => {
         store.acknowledgeViewUpdates?.(key);
       }, 450);
+    }
+    syncOverlayVisibility();
+  }
+
+  // ============================================================================
+  // Bottom-Right View Layers & Filter Selector (Per-View Presets & Switches)
+  // ============================================================================
+
+  const VIEW_LAYER_SCHEMAS = Object.freeze({
+    mesh: Object.freeze({
+      title: 'Mesh Layers',
+      presets: Object.freeze([
+        Object.freeze({ id: 'default', label: 'Default', patch: {} }),
+        Object.freeze({ id: 'clean', label: 'Clean Nodes', patch: { showShells: false, edgesHoverOnly: true } }),
+        Object.freeze({ id: 'cycles', label: 'Cycles Only', patch: { onlyCycles: true, showHealthyEdges: false, showShells: false } }),
+        Object.freeze({ id: 'structure', label: 'Structure', patch: { showEdges: false, showShells: true } }),
+      ]),
+      groups: Object.freeze([
+        Object.freeze({
+          label: 'Geometry',
+          items: Object.freeze([
+            Object.freeze({ key: 'showShells', label: 'Subsystem group fields', desc: 'Translucent enclosures around module groups' }),
+            Object.freeze({ key: 'showCycleHalos', label: 'Cycle halos', desc: 'Red rings on circular dependency modules' }),
+            Object.freeze({ key: 'showGovArches', label: 'Tracked arches', desc: 'Gold arcs over Decapod-tracked modules' }),
+          ]),
+        }),
+        Object.freeze({
+          label: 'Connection Lines',
+          items: Object.freeze([
+            Object.freeze({ key: 'showEdges', label: 'Dependency lines', desc: 'Master switch for module-to-module links' }),
+            Object.freeze({ key: 'edgesHoverOnly', label: 'Show lines on hover only', desc: 'Hide static lines until hovering a module', dependsOn: 'showEdges' }),
+            Object.freeze({ key: 'showIntraGroupEdges', label: 'Within-group lines', desc: 'Links between modules inside the same group', dependsOn: 'showEdges' }),
+            Object.freeze({ key: 'showCrossGroupEdges', label: 'Cross-group lines', desc: 'Links crossing between subsystem groups', dependsOn: 'showEdges' }),
+            Object.freeze({ key: 'showHealthyEdges', label: 'Normal links', desc: 'Standard acyclic dependency ribbons', dependsOn: 'showEdges' }),
+            Object.freeze({ key: 'showRiskEdges', label: 'Cycle & fragile links', desc: 'Circular imports and stability drift', dependsOn: 'showEdges' }),
+          ]),
+        }),
+        Object.freeze({
+          label: 'Module Scope',
+          items: Object.freeze([
+            Object.freeze({ key: 'hideTests', label: 'Hide test modules', desc: 'Exclude tests, fixtures, mocks, and benches' }),
+            Object.freeze({ key: 'hideIsolated', label: 'Hide unconnected modules', desc: 'Remove modules with zero dependency lines' }),
+            Object.freeze({ key: 'onlyCycles', label: 'Cycles only', desc: 'Focus exclusively on circular dependency rings' }),
+            Object.freeze({ key: 'onlyTracked', label: 'Tracked only', desc: 'Show only Decapod-governed modules' }),
+          ]),
+        }),
+      ]),
+    }),
+    matrix: Object.freeze({
+      title: 'Matrix Layers',
+      presets: Object.freeze([
+        Object.freeze({ id: 'default', label: 'Default', patch: {} }),
+        Object.freeze({ id: 'cycles', label: 'Cycles Only', patch: { showHealthyCells: false, showFragileCells: false } }),
+        Object.freeze({ id: 'fragile', label: 'Fragile Only', patch: { showHealthyCells: false, showCycleCells: false } }),
+        Object.freeze({ id: 'clean', label: 'Clean Deck', patch: { showLabels: false, showDiagonal: false } }),
+      ]),
+      groups: Object.freeze([
+        Object.freeze({
+          label: 'Dependency Cells',
+          items: Object.freeze([
+            Object.freeze({ key: 'showHealthyCells', label: 'Normal dependencies', desc: 'Lower-triangle acyclic cells' }),
+            Object.freeze({ key: 'showCycleCells', label: 'Cycle cells & blocks', desc: 'Upper-triangle loops and red block borders' }),
+            Object.freeze({ key: 'showFragileCells', label: 'Fragile cells', desc: 'Amber stability-drift dependencies' }),
+          ]),
+        }),
+        Object.freeze({
+          label: 'Deck & Guides',
+          items: Object.freeze([
+            Object.freeze({ key: 'showDiagonal', label: 'Identity diagonal', desc: 'Spine dividing normal and feedback cells' }),
+            Object.freeze({ key: 'showHoverArcs', label: 'Hover & selection arcs', desc: 'Crosshair rails and sweeping Bezier arcs' }),
+            Object.freeze({ key: 'hideTests', label: 'Hide test modules', desc: 'Exclude tests from matrix rows and columns' }),
+          ]),
+        }),
+      ]),
+    }),
+    spacetime: Object.freeze({
+      title: 'Spacetime Layers',
+      presets: Object.freeze([
+        Object.freeze({ id: 'default', label: 'Default', patch: {} }),
+        Object.freeze({ id: 'worldlines', label: 'Worldlines', patch: { showStrataDiscs: false, showHeadArcs: false } }),
+        Object.freeze({ id: 'changes', label: 'Changes Only', patch: { onlyChanged: true, showHeadArcs: false } }),
+        Object.freeze({ id: 'clean', label: 'Clean Strata', patch: { showLabels: false, showHeadArcs: false } }),
+      ]),
+      groups: Object.freeze([
+        Object.freeze({
+          label: 'Timeline Structure',
+          items: Object.freeze([
+            Object.freeze({ key: 'showStrataDiscs', label: 'Epoch discs', desc: 'Translucent glass timeline platforms' }),
+            Object.freeze({ key: 'showWorldlines', label: 'Worldline conduits', desc: 'Vertical ribbons threading across epochs' }),
+            Object.freeze({ key: 'showChangeBursts', label: 'Change bursts', desc: 'Glow rings on newly born or changed nodes' }),
+            Object.freeze({ key: 'showHeadArcs', label: 'HEAD dependency arcs', desc: 'Live dependency lines on the top stratum' }),
+          ]),
+        }),
+        Object.freeze({
+          label: 'Display & Scope',
+          items: Object.freeze([
+            Object.freeze({ key: 'onlyChanged', label: 'Changed modules only', desc: 'Hide untouched modules across epochs' }),
+          ]),
+        }),
+      ]),
+    }),
+    field: Object.freeze({
+      title: 'Metrics Layers',
+      presets: Object.freeze([
+        Object.freeze({ id: 'default', label: 'Default', patch: {} }),
+        Object.freeze({ id: 'hotspots', label: 'Hotspots', patch: { onlyHotspots: true, showEdges: false } }),
+        Object.freeze({ id: 'surface', label: 'Pure Surface', patch: { showSpires: false, showEdges: false, showLabels: false } }),
+        Object.freeze({ id: 'clean', label: 'Clean Terrain', patch: { showEdges: false, showContours: true } }),
+      ]),
+      groups: Object.freeze([
+        Object.freeze({
+          label: 'Topography',
+          items: Object.freeze([
+            Object.freeze({ key: 'showSurface', label: 'Elevation surface', desc: '3D heat-mapped terrain slab and grid' }),
+            Object.freeze({ key: 'showContours', label: 'Contour lines', desc: 'Iso-elevation topographic contour rings' }),
+            Object.freeze({ key: 'showSpires', label: 'Module spires', desc: 'Telemetry needles and beacons on peaks' }),
+            Object.freeze({ key: 'showEdges', label: 'Dependency threads', desc: '3D links draped across the terrain' }),
+          ]),
+        }),
+        Object.freeze({
+          label: 'Display & Scope',
+          items: Object.freeze([
+            Object.freeze({ key: 'onlyHotspots', label: 'Hotspots only', desc: 'Show only highest-elevation spires' }),
+            Object.freeze({ key: 'hideTests', label: 'Hide test modules', desc: 'Exclude tests from relief and spires' }),
+          ]),
+        }),
+      ]),
+    }),
+    governance: Object.freeze({
+      title: 'Custody Layers',
+      presets: Object.freeze([
+        Object.freeze({ id: 'default', label: 'Default', patch: {} }),
+        Object.freeze({ id: 'gaps', label: 'Gaps Only', patch: { showVerified: false, showGovMarkers: false } }),
+        Object.freeze({ id: 'verified', label: 'Verified Only', patch: { showObserved: false, showAttention: false } }),
+        Object.freeze({ id: 'clean', label: 'Clean Vault', patch: { showBindings: false, showLabels: false } }),
+      ]),
+      groups: Object.freeze([
+        Object.freeze({
+          label: 'Module Posture',
+          items: Object.freeze([
+            Object.freeze({ key: 'showVerified', label: 'Verified modules', desc: 'Green elevated modules with current proofs' }),
+            Object.freeze({ key: 'showObserved', label: 'Observed modules', desc: 'Modules without verified proof receipts' }),
+            Object.freeze({ key: 'showAttention', label: 'Stale & planned', desc: 'Amber stale proofs and unobserved targets' }),
+          ]),
+        }),
+        Object.freeze({
+          label: 'Vault & Custody',
+          items: Object.freeze([
+            Object.freeze({ key: 'showVaultRings', label: 'Vault astrolabe rings', desc: 'Concentric custody tiers and radial spokes' }),
+            Object.freeze({ key: 'showGovMarkers', label: 'Outer custody ring', desc: 'Intent bindings, commits, and proof channels' }),
+            Object.freeze({ key: 'showBindings', label: 'Binding arcs', desc: 'Gold ribbons linking records to modules' }),
+          ]),
+        }),
+      ]),
+    }),
+    galaxy: Object.freeze({
+      title: 'Galaxy Layers',
+      presets: Object.freeze([
+        Object.freeze({ id: 'default', label: 'Default', patch: {} }),
+        Object.freeze({ id: 'live', label: 'Active Orbs', patch: { onlyLive: true } }),
+        Object.freeze({ id: 'clean', label: 'Clean Stars', patch: { showSpiralDust: false, showOrbitalRings: false } }),
+      ]),
+      groups: Object.freeze([
+        Object.freeze({
+          label: 'Constellation',
+          items: Object.freeze([
+            Object.freeze({ key: 'showSpiralDust', label: 'Spiral dust & halos', desc: 'Volumetric 3-arm star-dust per org' }),
+            Object.freeze({ key: 'showOrbitalRings', label: 'Astrolabe rings & arms', desc: 'Orbital tracks and spiral conduits' }),
+            Object.freeze({ key: 'showLivePulses', label: 'Live update ripples', desc: 'Expanding pulses on active repositories' }),
+          ]),
+        }),
+        Object.freeze({
+          label: 'Display & Scope',
+          items: Object.freeze([
+            Object.freeze({ key: 'onlyLive', label: 'Live repos only', desc: 'Focus on recently updated repositories' }),
+          ]),
+        }),
+      ]),
+    }),
+    source: Object.freeze({
+      title: 'Source Layers',
+      presets: Object.freeze([
+        Object.freeze({ id: 'default', label: 'Default', patch: {} }),
+        Object.freeze({ id: 'prod', label: 'Prod Code', patch: { hideTests: true } }),
+        Object.freeze({ id: 'minimal', label: 'Minimal', patch: { showSymbols: false, showLineNumbers: false } }),
+      ]),
+      groups: Object.freeze([
+        Object.freeze({
+          label: 'Reader & Tree',
+          items: Object.freeze([
+            Object.freeze({ key: 'hideTests', label: 'Hide test files', desc: 'Exclude test modules and files from tree' }),
+            Object.freeze({ key: 'syntaxHighlight', label: 'Syntax highlighting', desc: 'Colorize keywords, strings, and symbols' }),
+            Object.freeze({ key: 'showSymbols', label: 'Symbol navigation', desc: 'Inline symbol jump strip and tree counts' }),
+            Object.freeze({ key: 'showLineNumbers', label: 'Line numbers', desc: 'Clickable line gutter in the code reader' }),
+          ]),
+        }),
+      ]),
+    }),
+  });
+
+  const LABEL_MODE_OPTIONS = Object.freeze([
+    Object.freeze({ id: 'full', label: 'Full', desc: 'Full cards with metrics & tags' }),
+    Object.freeze({ id: 'compact', label: 'Compact', desc: 'Single-line micro title pills' }),
+    Object.freeze({ id: 'hover', label: 'Hover', desc: 'Only show labels on hover or selection' }),
+    Object.freeze({ id: 'hidden', label: 'Off', desc: 'Pure 3D geometry without text cards' }),
+  ]);
+
+  function isPresetActive(viewKey, presetPatch, currentFilters) {
+    const defaults = DEFAULT_VIEW_FILTERS[viewKey] || {};
+    const target = { ...defaults, ...presetPatch };
+    if (Object.prototype.hasOwnProperty.call(defaults, 'labelMode')) {
+      if (Object.prototype.hasOwnProperty.call(presetPatch || {}, 'labelMode')) {
+        target.showLabels = target.labelMode !== 'hidden';
+      } else if (Object.prototype.hasOwnProperty.call(presetPatch || {}, 'showLabels')) {
+        target.labelMode = target.showLabels ? 'full' : 'hidden';
+      }
+    }
+    for (const [k, v] of Object.entries(target)) {
+      if (typeof v === 'string') {
+        if (String(currentFilters[k] ?? defaults[k]) !== v) return false;
+      } else if (Boolean(currentFilters[k]) !== Boolean(v)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function renderViewLayers() {
+    if (!btnViewLayers || !popoverViewLayers) return;
+    const viewKey = store.getActiveViewKey?.() || 'mesh';
+    const schema = VIEW_LAYER_SCHEMAS[viewKey] || VIEW_LAYER_SCHEMAS.mesh;
+    const vf = store.getViewFilters?.(viewKey) || DEFAULT_VIEW_FILTERS[viewKey] || {};
+    const activeCount = store.getActiveFilterCount?.(viewKey) || 0;
+
+    btnViewLayers.dataset.viewKey = viewKey;
+    btnViewLayers.classList.toggle('has-filters', activeCount > 0);
+    if (viewLayersBadge) {
+      viewLayersBadge.textContent = activeCount > 0 ? String(activeCount) : '';
+      viewLayersBadge.classList.toggle('hidden', activeCount === 0);
+    }
+    btnViewLayers.setAttribute(
+      'aria-label',
+      activeCount > 0
+        ? `${schema.title} (${activeCount} active ${activeCount === 1 ? 'filter' : 'filters'})`
+        : `${schema.title} and visibility filters`,
+    );
+
+    if (!uiState.viewLayersOpen) return;
+
+    popoverViewLayers.replaceChildren();
+
+    const head = el('div', 'vl-head');
+    const titleWrap = el('div', 'vl-title-wrap');
+    titleWrap.appendChild(el('span', 'vl-title', schema.title));
+    if (activeCount > 0) {
+      titleWrap.appendChild(el('span', 'vl-active-pill mono', `${activeCount} active`));
+    }
+    head.appendChild(titleWrap);
+
+    const headRight = el('div', 'vl-head-actions');
+    if (activeCount > 0) {
+      const resetBtn = el('button', 'vl-reset-btn', 'Reset');
+      resetBtn.type = 'button';
+      resetBtn.addEventListener('click', () => {
+        store.resetViewFilters?.(viewKey);
+      });
+      headRight.appendChild(resetBtn);
+    }
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close view layers');
+    closeBtn.addEventListener('click', () => openViewLayers(false));
+    headRight.appendChild(closeBtn);
+    head.appendChild(headRight);
+    popoverViewLayers.appendChild(head);
+
+    if (schema.presets?.length) {
+      const presetsWrap = el('div', 'vl-presets');
+      for (const preset of schema.presets) {
+        const active = isPresetActive(viewKey, preset.patch, vf);
+        const btn = el('button', `vl-preset-btn${active ? ' is-active' : ''}`, preset.label);
+        btn.type = 'button';
+        btn.dataset.presetId = preset.id;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.addEventListener('click', () => {
+          const defaults = DEFAULT_VIEW_FILTERS[viewKey] || {};
+          store.setViewFilter?.(viewKey, { ...defaults, ...preset.patch });
+        });
+        presetsWrap.appendChild(btn);
+      }
+      popoverViewLayers.appendChild(presetsWrap);
+    }
+
+    const body = el('div', 'vl-body');
+    const defaultsForView = DEFAULT_VIEW_FILTERS[viewKey] || {};
+    if (Object.prototype.hasOwnProperty.call(defaultsForView, 'labelMode')) {
+      const curLabelMode = normalizeLabelMode(vf.labelMode, vf.showLabels === false ? 'hidden' : 'full');
+      const lblGrp = el('div', 'vl-group');
+      const lblHead = el('div', 'vl-group-label-row');
+      lblHead.appendChild(el('span', 'vl-group-label', 'Label Presence'));
+      lblHead.appendChild(el('kbd', 'kbd-hint', 'L'));
+      lblGrp.appendChild(lblHead);
+      const seg = el('div', 'vl-label-seg');
+      seg.setAttribute('role', 'radiogroup');
+      seg.setAttribute('aria-label', 'Label presence');
+      for (const opt of LABEL_MODE_OPTIONS) {
+        const isSel = curLabelMode === opt.id;
+        const btn = el('button', `vl-seg-btn${isSel ? ' is-active' : ''}`, opt.label);
+        btn.type = 'button';
+        btn.dataset.labelMode = opt.id;
+        btn.title = opt.desc;
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(isSel));
+        btn.addEventListener('click', () => {
+          store.setViewFilter?.(viewKey, { labelMode: opt.id });
+        });
+        seg.appendChild(btn);
+      }
+      lblGrp.appendChild(seg);
+      body.appendChild(lblGrp);
+    }
+
+    for (const group of schema.groups || []) {
+      const grpEl = el('div', 'vl-group');
+      grpEl.appendChild(el('div', 'vl-group-label', group.label));
+      for (const item of group.items) {
+        const checked = Boolean(vf[item.key]);
+        const dimmed = Boolean(item.dependsOn && !vf[item.dependsOn]);
+        const row = el('button', `vl-row${checked ? ' is-on' : ''}${dimmed ? ' is-dimmed' : ''}`);
+        row.type = 'button';
+        row.setAttribute('role', 'switch');
+        row.setAttribute('aria-checked', String(checked));
+        row.dataset.filterKey = item.key;
+
+        const txt = el('span', 'vl-row-text');
+        txt.appendChild(el('span', 'vl-row-label', item.label));
+        if (item.desc) txt.appendChild(el('span', 'vl-row-desc', item.desc));
+        row.appendChild(txt);
+
+        const sw = el('span', 'vl-switch');
+        sw.setAttribute('aria-hidden', 'true');
+        sw.appendChild(el('span', 'vl-thumb'));
+        row.appendChild(sw);
+
+        row.addEventListener('click', () => {
+          const nextVal = !Boolean(vf[item.key]);
+          const patch = { [item.key]: nextVal };
+          if (nextVal && item.dependsOn && !vf[item.dependsOn]) {
+            patch[item.dependsOn] = true;
+          }
+          store.setViewFilter?.(viewKey, patch);
+        });
+        grpEl.appendChild(row);
+      }
+      body.appendChild(grpEl);
+    }
+    popoverViewLayers.appendChild(body);
+    popoverViewLayers.appendChild(el('div', 'vl-foot', 'V layers · L cycle labels · Shift+1-5 camera angles'));
+  }
+
+  function openViewLayers(open) {
+    const next = Boolean(open);
+    if (next) {
+      closeAllPopovers('viewLayers');
+    }
+    uiState.viewLayersOpen = next;
+    if (uiState.viewLayersOpen) {
+      renderViewLayers();
+    }
+    syncOverlayVisibility();
+  }
+
+  // ============================================================================
+  // Bottom-Right Camera Presets Selector (5 Curated Angles per Spatial View)
+  // ============================================================================
+
+  function activeCameraViewKey() {
+    if (store.scaleMode === 'galaxy') return 'galaxy';
+    return store.getActivePane()?.representation || 'mesh';
+  }
+
+  function getActiveSpatialController() {
+    const entry = mountedPanes.get(store.activePaneId) || [...mountedPanes.values()][0] || null;
+    if (!entry) return null;
+    if (entry.controller?.getMetrics?.()?.fallbackActive) return null;
+    return typeof entry.controller?.applyCameraPreset === 'function' ? entry.controller : null;
+  }
+
+  function applyActiveCameraPreset(presetIdOrIndex, opts = {}) {
+    const ctrl = getActiveSpatialController();
+    if (!ctrl) return null;
+    const chosen = ctrl.applyCameraPreset(presetIdOrIndex, opts);
+    renderCameraPresets();
+    return chosen;
+  }
+
+  function renderCameraPresets() {
+    if (!cameraPresetPill || !cameraPresetSlots) return;
+    const viewKey = activeCameraViewKey();
+    const isSpatial = viewKey === 'galaxy' || SPATIAL_REPR_SET.has(viewKey);
+    const ctrl = getActiveSpatialController();
+    const showPill = Boolean(isSpatial && (ctrl || store.model || store.scaleMode === 'galaxy'));
+    cameraPresetPill.classList.toggle('hidden', !showPill);
+    if (!showPill) {
+      if (uiState.cameraPresetsOpen) {
+        uiState.cameraPresetsOpen = false;
+        syncOverlayVisibility();
+      }
+      return;
+    }
+
+    const presets = getCameraPresetsForView(viewKey);
+    const activeId = ctrl?.getActiveCameraPresetId?.() ?? null;
+
+    cameraPresetSlots.replaceChildren();
+    presets.forEach((preset, idx) => {
+      const isAct = activeId === preset.id;
+      const slotBtn = el('button', `cam-slot-btn mono${isAct ? ' is-active' : ''}`, String(idx + 1));
+      slotBtn.type = 'button';
+      slotBtn.dataset.cameraPreset = preset.id;
+      slotBtn.dataset.cameraIndex = String(idx);
+      slotBtn.title = `${preset.label} (Shift+${idx + 1}) - ${preset.desc}`;
+      slotBtn.setAttribute('aria-label', `Camera angle ${idx + 1}: ${preset.label}`);
+      slotBtn.setAttribute('aria-pressed', String(isAct));
+      slotBtn.addEventListener('click', (ev) => {
+        ev?.stopPropagation?.();
+        applyActiveCameraPreset(idx);
+      });
+      cameraPresetSlots.appendChild(slotBtn);
+    });
+
+    if (!uiState.cameraPresetsOpen || !popoverCameraPresets) return;
+
+    popoverCameraPresets.replaceChildren();
+    const head = el('div', 'cam-pop-head');
+    const titleWrap = el('div', 'vl-title-wrap');
+    const viewTitle = viewKey === 'galaxy' ? 'Galaxy'
+      : viewKey === 'field' ? 'Metrics'
+      : viewKey === 'governance' ? 'Custody'
+      : viewKey.charAt(0).toUpperCase() + viewKey.slice(1);
+    titleWrap.appendChild(el('span', 'vl-title', `${viewTitle} Camera Angles`));
+    head.appendChild(titleWrap);
+
+    const headRight = el('div', 'vl-head-actions');
+    const resetBtn = el('button', 'vl-reset-btn', 'Reset');
+    resetBtn.type = 'button';
+    resetBtn.title = 'Reset camera to default angle (R)';
+    resetBtn.addEventListener('click', () => {
+      applyActiveCameraPreset(0);
+    });
+    headRight.appendChild(resetBtn);
+
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close camera angles');
+    closeBtn.addEventListener('click', () => openCameraPresets(false));
+    headRight.appendChild(closeBtn);
+    head.appendChild(headRight);
+    popoverCameraPresets.appendChild(head);
+
+    const list = el('div', 'cam-pop-list');
+    presets.forEach((preset, idx) => {
+      const isAct = activeId === preset.id;
+      const row = el('button', `cam-pop-row${isAct ? ' is-active' : ''}`);
+      row.type = 'button';
+      row.dataset.cameraPreset = preset.id;
+      row.setAttribute('aria-pressed', String(isAct));
+
+      const numBadge = el('span', 'cam-pop-num mono', String(idx + 1));
+      row.appendChild(numBadge);
+
+      const txt = el('span', 'cam-pop-text');
+      const nameRow = el('span', 'cam-pop-label', preset.label);
+      if (idx === 0) {
+        const defTag = el('span', 'cam-pop-default', 'Default');
+        nameRow.appendChild(defTag);
+      }
+      txt.appendChild(nameRow);
+      txt.appendChild(el('span', 'cam-pop-desc', preset.desc));
+      row.appendChild(txt);
+
+      row.appendChild(el('kbd', 'kbd-hint', `Shift+${idx + 1}`));
+      row.addEventListener('click', () => {
+        applyActiveCameraPreset(idx);
+      });
+      list.appendChild(row);
+    });
+    popoverCameraPresets.appendChild(list);
+    popoverCameraPresets.appendChild(el('div', 'vl-foot', 'Drag: Orbit · Shift+Drag: Pan · Shift+Scroll: Fine zoom'));
+  }
+
+  function openCameraPresets(open) {
+    const next = Boolean(open);
+    if (next) {
+      closeAllPopovers('cameraPresets');
+    }
+    uiState.cameraPresetsOpen = next;
+    if (uiState.cameraPresetsOpen) {
+      renderCameraPresets();
     }
     syncOverlayVisibility();
   }
@@ -1199,7 +1775,7 @@ export function mountWorkspace({
     right.appendChild(expandBtn);
 
     if (store.panes.length > 1) {
-      const closeBtn = el('button', 'pane-micro-btn', '×');
+      const closeBtn = el('button', 'pop-close pane-micro-close', '\u00d7');
       closeBtn.type = 'button';
       closeBtn.title = `Close ${pane.paneId}`;
       closeBtn.addEventListener('click', (e) => {
@@ -1334,6 +1910,9 @@ export function mountWorkspace({
 
     meshCtrl = mountMesh3DView(meshHost, store, pane.paneId, {
       onRenderStateChange,
+      onCameraPresetChange: () => {
+        if (!destroyed) renderCameraPresets();
+      },
       onSelectConstellationRepo: (repoKey, star) => {
         return activateRepositorySelection(repoKey, star).catch((err) => {
           uiState.loadError = err?.message || 'Unable to load repository.';
@@ -1367,7 +1946,12 @@ export function mountWorkspace({
       snapCamera: () => meshCtrl?.snapCamera?.(),
       resetCamera: () => (fallbackCtrl ? fallbackCtrl.resetCamera?.() : meshCtrl?.resetCamera?.()),
       setCameraAngles: (...args) => meshCtrl?.setCameraAngles?.(...args),
+      applyCameraPreset: (...args) => meshCtrl?.applyCameraPreset?.(...args),
+      getCameraPresets: () => meshCtrl?.getCameraPresets?.() || [],
+      getActiveCameraPresetId: () => meshCtrl?.getActiveCameraPresetId?.() ?? null,
       focusGalaxyOrg: (orgId) => meshCtrl?.focusGalaxyOrg?.(orgId),
+      focusGalaxyStar: (repoKey) => meshCtrl?.focusGalaxyStar?.(repoKey),
+      focusPrimitiveById: (...args) => meshCtrl?.focusPrimitiveById?.(...args),
       getCameraPose: () => meshCtrl?.getCameraPose?.() || null,
       restoreCameraPose: (pose) => meshCtrl?.restoreCameraPose?.(pose),
       canFocusComponent: (record) => Boolean(meshCtrl?.canFocusComponent?.(record)),
@@ -1417,6 +2001,184 @@ export function mountWorkspace({
     spacetimePlayingPaneId = null;
   }
 
+  // ============================================================================
+  // Interactive Explorable Lens-Bar Telemetry & Popover (All 6 Spatial Views)
+  // ============================================================================
+
+  function findRenderedRecord(paneId, predicate) {
+    const all = store.registry.listAll();
+    const exact = all.find((r) => r.pane_id === paneId && predicate(r));
+    return exact || all.find(predicate) || null;
+  }
+
+  function focusAndSelectRecord(paneId, rec, controller) {
+    if (!rec) return false;
+    store.setActivePane(paneId);
+    store.selectRecord(rec);
+    const ctrl = controller || mountedPanes.get(paneId)?.controller;
+    if (ctrl?.focusPrimitiveById?.(rec.primitive_id)) return true;
+    if (ctrl?.focusComponent?.(rec)) return true;
+    return true;
+  }
+
+  function openLensExplorer(spec) {
+    if (!spec) {
+      closeAllPopovers(null);
+      syncOverlayVisibility();
+      return;
+    }
+    const sameKey = uiState.lensExplorerOpen &&
+      uiState.lensExplorerSpec?.key === spec.key &&
+      uiState.lensExplorerSpec?.paneId === spec.paneId;
+    if (sameKey) {
+      uiState.lensExplorerOpen = false;
+      uiState.lensExplorerSpec = null;
+      uiState.lensExplorerQuery = '';
+      syncOverlayVisibility();
+      for (const entry of mountedPanes.values()) {
+        const p = store.getPane(entry.paneEl?.dataset?.paneId);
+        if (p) renderPaneLensBar(entry.lensBarEl, p, entry.controller);
+      }
+      return;
+    }
+    closeAllPopovers('lensExplorer');
+    uiState.lensExplorerOpen = true;
+    uiState.lensExplorerSpec = spec;
+    uiState.lensExplorerQuery = '';
+    renderLensExplorer();
+    syncOverlayVisibility();
+    for (const entry of mountedPanes.values()) {
+      const p = store.getPane(entry.paneEl?.dataset?.paneId);
+      if (p) renderPaneLensBar(entry.lensBarEl, p, entry.controller);
+    }
+  }
+
+  function renderLensExplorer() {
+    if (!popoverLensExplorer) return;
+    const spec = uiState.lensExplorerSpec;
+    if (!uiState.lensExplorerOpen || !spec) return;
+
+    popoverLensExplorer.replaceChildren();
+    const head = el('div', 'le-head');
+    const titleWrap = el('div', 'vl-title-wrap');
+    titleWrap.appendChild(el('span', 'vl-title', spec.title));
+    titleWrap.appendChild(el('span', `le-count mono${spec.tone ? ` is-${spec.tone}` : ''}`, String(spec.items.length)));
+    head.appendChild(titleWrap);
+
+    const actions = el('div', 'vl-head-actions');
+    if (spec.quickFilter) {
+      const qf = spec.quickFilter;
+      const curVf = store.getViewFilters?.(qf.viewKey) || {};
+      const isApplied = qf.isActive ? qf.isActive(curVf) : false;
+      const qBtn = el('button', `le-filter-btn${isApplied ? ' is-active' : ''}`, isApplied ? (qf.resetLabel || 'Show All') : qf.label);
+      qBtn.type = 'button';
+      qBtn.setAttribute('aria-pressed', String(isApplied));
+      qBtn.addEventListener('click', () => {
+        if (isApplied) {
+          store.resetViewFilters?.(qf.viewKey);
+        } else {
+          const defaults = DEFAULT_VIEW_FILTERS[qf.viewKey] || {};
+          store.setViewFilter?.(qf.viewKey, { ...defaults, ...qf.patch });
+        }
+        renderLensExplorer();
+      });
+      actions.appendChild(qBtn);
+    }
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close telemetry explorer');
+    closeBtn.addEventListener('click', () => openLensExplorer(null));
+    actions.appendChild(closeBtn);
+    head.appendChild(actions);
+    popoverLensExplorer.appendChild(head);
+
+    if (spec.summary) {
+      popoverLensExplorer.appendChild(el('div', 'le-summary', spec.summary));
+    }
+
+    const q = uiState.lensExplorerQuery.trim().toLowerCase();
+    if (spec.items.length > 7) {
+      const searchWrap = el('div', 'le-search-wrap');
+      const input = el('input', 'le-search-input');
+      input.type = 'search';
+      input.placeholder = `Filter ${spec.items.length} items\u2026`;
+      input.value = uiState.lensExplorerQuery;
+      input.setAttribute('aria-label', `Filter ${spec.title}`);
+      input.addEventListener('input', () => {
+        uiState.lensExplorerQuery = input.value;
+        renderLensExplorer();
+        const refocused = popoverLensExplorer.querySelector('.le-search-input');
+        if (refocused) {
+          refocused.focus({ preventScroll: true });
+          refocused.setSelectionRange?.(refocused.value.length, refocused.value.length);
+        }
+      });
+      searchWrap.appendChild(input);
+      popoverLensExplorer.appendChild(searchWrap);
+    }
+
+    const filtered = q
+      ? spec.items.filter((it) => `${it.title} ${it.subtitle || ''} ${it.badge || ''}`.toLowerCase().includes(q))
+      : spec.items;
+
+    const list = el('div', 'le-list');
+    if (filtered.length === 0) {
+      list.appendChild(el('div', 'le-empty', spec.emptyText || 'No matching items in this view.'));
+    } else {
+      for (const item of filtered.slice(0, 60)) {
+        const row = el('button', `le-row${item.isActive ? ' is-active' : ''}`);
+        row.type = 'button';
+        const main = el('span', 'le-row-main');
+        const dot = el('span', `le-dot${item.tone ? ` is-${item.tone}` : ''}`);
+        dot.setAttribute('aria-hidden', 'true');
+        main.appendChild(dot);
+        const textWrap = el('span', 'le-row-text');
+        textWrap.appendChild(el('span', 'le-row-title', item.title));
+        if (item.subtitle) textWrap.appendChild(el('span', 'le-row-sub mono', item.subtitle));
+        main.appendChild(textWrap);
+        row.appendChild(main);
+        if (item.badge) {
+          row.appendChild(el('span', `le-row-badge mono${item.tone ? ` is-${item.tone}` : ''}`, item.badge));
+        }
+        if (typeof item.onHover === 'function') {
+          row.addEventListener('pointerenter', () => item.onHover(true));
+          row.addEventListener('pointerleave', () => item.onHover(false));
+        }
+        row.addEventListener('click', () => {
+          item.onSelect?.();
+          if (item.keepOpen !== true) {
+            openLensExplorer(null);
+          }
+        });
+        list.appendChild(row);
+      }
+      if (filtered.length > 60) {
+        list.appendChild(el('div', 'le-more mono', `Showing 60 of ${filtered.length} · type above to narrow`));
+      }
+    }
+    popoverLensExplorer.appendChild(list);
+  }
+
+  function makeLensStatBtn(lensBarEl, { key, label, tone = '', paneId, title, onOpen }) {
+    const isOpen = Boolean(
+      uiState.lensExplorerOpen &&
+      uiState.lensExplorerSpec?.key === key &&
+      uiState.lensExplorerSpec?.paneId === paneId,
+    );
+    const btn = el('button', `mesh-lens-stat is-explorable${tone ? ` ${tone}` : ''}${isOpen ? ' is-open' : ''}`, label);
+    btn.type = 'button';
+    btn.dataset.lensStat = key;
+    btn.title = title || `Explore ${label}`;
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.setAttribute('aria-expanded', String(isOpen));
+    btn.addEventListener('click', (ev) => {
+      ev?.stopPropagation?.();
+      onOpen();
+    });
+    lensBarEl.appendChild(btn);
+    return btn;
+  }
+
   function renderPaneLensBar(lensBarEl, pane, controller) {
     if (!lensBarEl) return;
     const model = store.model;
@@ -1425,15 +2187,344 @@ export function mountWorkspace({
     if (spacetimePlayingPaneId === pane?.paneId && repr !== 'spacetime') {
       stopSpacetimePlayback();
     }
-    if (!model || store.scaleMode === 'galaxy' || isFallback || repr === 'mesh' || repr === 'source') {
+    if (isFallback || repr === 'source') {
+      lensBarEl.hidden = true;
+      lensBarEl.replaceChildren();
+      return;
+    }
+
+    // Galaxy Constellation explorable bar (Orgs, Repos, Live)
+    if (store.scaleMode === 'galaxy') {
+      const repos = store.getConstellationRepos();
+      const orgs = store.constellation.organizations || [];
+      const liveSet = store.constellation.livePulses || new Set();
+      if (repos.length === 0 && orgs.length === 0) {
+        lensBarEl.hidden = true;
+        lensBarEl.replaceChildren();
+        return;
+      }
+      lensBarEl.replaceChildren();
+      lensBarEl.dataset.lens = 'galaxy';
+
+      makeLensStatBtn(lensBarEl, {
+        key: 'galaxy_orgs',
+        label: `${orgs.length} ${orgs.length === 1 ? 'org' : 'orgs'}`,
+        tone: 'accent',
+        paneId: pane.paneId,
+        title: 'Explore organizations and fly to any galaxy cluster',
+        onOpen: () => openLensExplorer({
+          key: 'galaxy_orgs',
+          paneId: pane.paneId,
+          title: 'Organizations',
+          tone: 'accent',
+          summary: 'Click any organization to fly the camera to its galaxy cluster.',
+          items: orgs.map((org) => {
+            const count = repos.filter((r) => (r.organization_slug || r.org_slug || r.org || '').toLowerCase() === String(org.slug || org.id || '').toLowerCase()).length;
+            return {
+              title: org.label || org.slug || org.id,
+              subtitle: `${count || org.repo_count || 0} repositories`,
+              badge: 'Focus',
+              tone: 'accent',
+              onSelect: () => controller?.focusGalaxyOrg?.(org.id || org.slug),
+            };
+          }),
+        }),
+      });
+
+      makeLensStatBtn(lensBarEl, {
+        key: 'galaxy_repos',
+        label: `${repos.length} ${repos.length === 1 ? 'repo' : 'repos'}`,
+        paneId: pane.paneId,
+        title: 'Browse and dive into any repository in this constellation',
+        onOpen: () => openLensExplorer({
+          key: 'galaxy_repos',
+          paneId: pane.paneId,
+          title: 'Repositories',
+          summary: 'Click any repository to open its architecture workspace.',
+          items: repos.map((r) => ({
+            title: r.repository || r.repo_key,
+            subtitle: r.head_short ? `HEAD ${r.head_short}` : 'Ready',
+            badge: liveSet.has(r.repo_key) ? 'Live' : 'Open',
+            tone: liveSet.has(r.repo_key) ? 'ok' : '',
+            onHover: (entering) => {
+              if (entering) controller?.focusGalaxyStar?.(r.repo_key);
+            },
+            onSelect: () => activateRepositorySelection(r.repo_key, r),
+          })),
+        }),
+      });
+
+      const activeRepos = repos.filter((r) => liveSet.has(r.repo_key) || r.recently_updated);
+      if (activeRepos.length > 0) {
+        makeLensStatBtn(lensBarEl, {
+          key: 'galaxy_live',
+          label: `${activeRepos.length} live`,
+          tone: 'ok',
+          paneId: pane.paneId,
+          title: 'Explore repositories with recent agent activity',
+          onOpen: () => openLensExplorer({
+            key: 'galaxy_live',
+            paneId: pane.paneId,
+            title: 'Active Repositories',
+            tone: 'ok',
+            summary: 'Repositories with recent Decapod updates.',
+            quickFilter: {
+              viewKey: 'galaxy',
+              label: 'Live only',
+              patch: { onlyLive: true },
+              isActive: (vf) => Boolean(vf.onlyLive),
+            },
+            items: activeRepos.map((r) => ({
+              title: r.repository || r.repo_key,
+              subtitle: r.head_short ? `HEAD ${r.head_short}` : 'Updated recently',
+              badge: 'Live',
+              tone: 'ok',
+              onSelect: () => activateRepositorySelection(r.repo_key, r),
+            })),
+          }),
+        });
+      }
+
+      lensBarEl.hidden = false;
+      return;
+    }
+
+    if (!model) {
       lensBarEl.hidden = true;
       lensBarEl.replaceChildren();
       return;
     }
 
     const slice = store.getSlice(pane.sliceId) || store.activeSlice;
+    const compSet = new Set(slice?.componentIds || []);
+    const sliceComps = (slice?.componentIds || []).map((id) => model.compById.get(id)).filter(Boolean);
+    const sliceEdgeSet = new Set(slice?.edgeKeys || []);
+    const sliceEdges = model.edges.filter((e) => sliceEdgeSet.has(e.key) && compSet.has(e.from) && compSet.has(e.to));
+
+    const hoverComponent = (compId, entering) => {
+      if (!entering) {
+        if (store.hoveredSubject?.fromPaneId === pane.paneId) store.setHover(null);
+        return;
+      }
+      store.setHover({ kind: 'component_node', id: compId, label: compId, fromPaneId: pane.paneId });
+    };
+    const selectComponent = (compId) => {
+      const rec = findRenderedRecord(
+        pane.paneId,
+        (r) => (r.primitive_kind === 'component_node' || r.primitive_kind === 'scalar_field_locus') &&
+          (r.metadata?.shortId === compId || r.metadata?.componentId === compId),
+      );
+      if (rec) focusAndSelectRecord(pane.paneId, rec, controller);
+    };
+    const selectEdgeRecord = (edgeKey, fallbackCompId) => {
+      const rec = findRenderedRecord(
+        pane.paneId,
+        (r) => (r.metadata?.edgeKey === edgeKey) ||
+          (r.primitive_kind === 'matrix_cell' && `${r.metadata?.from}->${r.metadata?.to}` === edgeKey),
+      );
+      if (rec) {
+        focusAndSelectRecord(pane.paneId, rec, controller);
+      } else if (fallbackCompId) {
+        selectComponent(fallbackCompId);
+      }
+    };
+
     lensBarEl.replaceChildren();
     lensBarEl.dataset.lens = repr;
+
+    if (repr === 'mesh') {
+      const commMap = new Map();
+      for (const c of sliceComps) {
+        const cid = c.communityId || 'ungrouped';
+        if (!commMap.has(cid)) commMap.set(cid, []);
+        commMap.get(cid).push(c);
+      }
+      const cycleComps = sliceComps.filter((c) => c.inScc);
+      const fragileEdges = sliceEdges.filter((e) => e.isSdpViolation);
+      const trackedComps = sliceComps.filter((c) => c.isGoverned);
+
+      if (commMap.size > 1) {
+        makeLensStatBtn(lensBarEl, {
+          key: 'mesh_groups',
+          label: `${commMap.size} groups`,
+          tone: 'accent',
+          paneId: pane.paneId,
+          title: 'Explore subsystem groups and focus or drill in',
+          onOpen: () => openLensExplorer({
+            key: 'mesh_groups',
+            paneId: pane.paneId,
+            title: 'Subsystem Groups',
+            tone: 'accent',
+            summary: 'Click a subsystem group to inspect or isolate it.',
+            items: [...commMap.entries()]
+              .sort((a, b) => b[1].length - a[1].length)
+              .map(([commId, members]) => {
+                const comm = model.communityById.get(commId);
+                const cyc = members.filter((m) => m.inScc).length;
+                return {
+                  title: comm?.label || commId,
+                  subtitle: `${members.length} modules${cyc > 0 ? ` · ${cyc} in cycle` : ''}`,
+                  badge: `${members.length}m`,
+                  tone: cyc > 0 ? 'danger' : 'accent',
+                  onHover: (entering) => {
+                    if (!entering) {
+                      if (store.hoveredSubject?.fromPaneId === pane.paneId) store.setHover(null);
+                      return;
+                    }
+                    store.setHover({ kind: 'formation_domain', id: commId, label: comm?.label || commId, fromPaneId: pane.paneId });
+                  },
+                  onSelect: () => {
+                    const rec = findRenderedRecord(pane.paneId, (r) => r.primitive_kind === 'formation_domain' && r.metadata?.communityId === commId);
+                    if (rec) focusAndSelectRecord(pane.paneId, rec, controller);
+                    else if (members[0]) selectComponent(members[0].shortId);
+                  },
+                };
+              }),
+          }),
+        });
+      }
+
+      makeLensStatBtn(lensBarEl, {
+        key: 'mesh_modules',
+        label: `${sliceComps.length} modules`,
+        tone: commMap.size <= 1 ? 'accent' : '',
+        paneId: pane.paneId,
+        title: 'Explore modules sorted by coupling gravity',
+        onOpen: () => openLensExplorer({
+          key: 'mesh_modules',
+          paneId: pane.paneId,
+          title: 'Architecture Modules',
+          summary: 'Ranked by architectural mass and coupling. Hover to spotlight; click to focus.',
+          items: [...sliceComps]
+            .sort((a, b) => (b.inDegree + b.outDegree) - (a.inDegree + a.outDegree) || b.fileCount - a.fileCount)
+            .map((c) => ({
+              title: c.shortId,
+              subtitle: `${c.fileCount}f · ${c.inDegree} in / ${c.outDegree} out · I=${c.instability.toFixed(2)}`,
+              badge: c.inScc ? 'Cycle' : (c.isGoverned ? 'Tracked' : `${c.inDegree + c.outDegree} links`),
+              tone: c.inScc ? 'danger' : (c.isGoverned ? 'ok' : ''),
+              onHover: (entering) => hoverComponent(c.shortId, entering),
+              onSelect: () => selectComponent(c.shortId),
+            })),
+        }),
+      });
+
+      if (cycleComps.length > 0) {
+        makeLensStatBtn(lensBarEl, {
+          key: 'mesh_cycles',
+          label: `${cycleComps.length} in cycles`,
+          tone: 'danger',
+          paneId: pane.paneId,
+          title: 'Explore modules trapped in circular dependency cycles',
+          onOpen: () => openLensExplorer({
+            key: 'mesh_cycles',
+            paneId: pane.paneId,
+            title: 'Circular Dependencies',
+            tone: 'danger',
+            summary: 'Modules participating in Tarjan strongly connected cycles.',
+            quickFilter: {
+              viewKey: 'mesh',
+              label: 'Cycles only',
+              patch: { onlyCycles: true, showHealthyEdges: false, showShells: false },
+              isActive: (vf) => Boolean(vf.onlyCycles),
+            },
+            items: cycleComps
+              .sort((a, b) => (b.inDegree + b.outDegree) - (a.inDegree + a.outDegree))
+              .map((c) => ({
+                title: c.shortId,
+                subtitle: `${c.fileCount}f · ${c.inDegree} in / ${c.outDegree} out`,
+                badge: 'Cycle',
+                tone: 'danger',
+                onHover: (entering) => hoverComponent(c.shortId, entering),
+                onSelect: () => selectComponent(c.shortId),
+              })),
+          }),
+        });
+      } else {
+        makeLensStatBtn(lensBarEl, {
+          key: 'mesh_acyclic',
+          label: 'Acyclic',
+          tone: 'ok',
+          paneId: pane.paneId,
+          title: 'Zero circular dependency rings in this slice',
+          onOpen: () => openLensExplorer({
+            key: 'mesh_acyclic',
+            paneId: pane.paneId,
+            title: 'Acyclic Architecture',
+            tone: 'ok',
+            summary: `All ${sliceComps.length} modules in this slice form a clean directed acyclic graph with 0 Tarjan import cycles.`,
+            emptyText: 'No dependency cycles detected.',
+            items: [],
+          }),
+        });
+      }
+
+      if (fragileEdges.length > 0) {
+        makeLensStatBtn(lensBarEl, {
+          key: 'mesh_fragile',
+          label: `${fragileEdges.length} fragile`,
+          tone: 'warn',
+          paneId: pane.paneId,
+          title: 'Explore stability-drift dependencies (SDP violations)',
+          onOpen: () => openLensExplorer({
+            key: 'mesh_fragile',
+            paneId: pane.paneId,
+            title: 'Fragile Dependencies',
+            tone: 'warn',
+            summary: 'Stable modules depending on more volatile modules (Delta-I > 0).',
+            quickFilter: {
+              viewKey: 'mesh',
+              label: 'Risk links only',
+              patch: { showHealthyEdges: false, showRiskEdges: true },
+              isActive: (vf) => !vf.showHealthyEdges && vf.showRiskEdges,
+            },
+            items: [...fragileEdges]
+              .sort((a, b) => (b.deltaI || 0) - (a.deltaI || 0))
+              .map((e) => ({
+                title: `${e.from} -> ${e.to}`,
+                subtitle: `Weight ${e.weight} · Stability drift +${(e.deltaI || 0).toFixed(2)}`,
+                badge: `+${(e.deltaI || 0).toFixed(2)}`,
+                tone: 'warn',
+                onHover: (entering) => hoverComponent(e.from, entering),
+                onSelect: () => selectEdgeRecord(e.key, e.from),
+              })),
+          }),
+        });
+      }
+
+      if (trackedComps.length > 0) {
+        makeLensStatBtn(lensBarEl, {
+          key: 'mesh_tracked',
+          label: `${trackedComps.length} tracked`,
+          tone: 'ok',
+          paneId: pane.paneId,
+          title: 'Explore Decapod-governed modules',
+          onOpen: () => openLensExplorer({
+            key: 'mesh_tracked',
+            paneId: pane.paneId,
+            title: 'Decapod-Tracked Modules',
+            tone: 'ok',
+            summary: 'Modules bound to Decapod governance specs, tasks, or proof receipts.',
+            quickFilter: {
+              viewKey: 'mesh',
+              label: 'Tracked only',
+              patch: { onlyTracked: true },
+              isActive: (vf) => Boolean(vf.onlyTracked),
+            },
+            items: trackedComps.map((c) => ({
+              title: c.shortId,
+              subtitle: `${c.linkedTasks.length} tasks · ${c.linkedSpecs.length} specs`,
+              badge: c.fourRealityPosture === 'verified_current' ? 'Verified' : 'Tracked',
+              tone: c.fourRealityPosture === 'verified_current' ? 'ok' : 'accent',
+              onHover: (entering) => hoverComponent(c.shortId, entering),
+              onSelect: () => selectComponent(c.shortId),
+            })),
+          }),
+        });
+      }
+
+      lensBarEl.hidden = false;
+      return;
+    }
 
     if (repr === 'field') {
       const grp = el('div', 'mesh-lens-group');
@@ -1450,6 +2541,67 @@ export function mountWorkspace({
         grp.appendChild(btn);
       }
       lensBarEl.appendChild(grp);
+
+      const fieldDef = SCALAR_FIELDS.find((f) => f.id === pane.fieldId) || SCALAR_FIELDS[0];
+      const ranked = sliceComps
+        .map((c) => ({ comp: c, val: Number(c.fieldValues?.[fieldDef.id] ?? 0) }))
+        .sort((a, b) => b.val - a.val);
+      const hotspots = ranked.filter((r) => r.val >= 0.62);
+      const sepDot = el('span', 'pill-sep');
+      sepDot.setAttribute('aria-hidden', 'true');
+      lensBarEl.appendChild(sepDot);
+
+      makeLensStatBtn(lensBarEl, {
+        key: 'field_hotspots',
+        label: `${hotspots.length} ${hotspots.length === 1 ? 'hotspot' : 'hotspots'}`,
+        tone: hotspots.length > 0 ? 'warn' : 'ok',
+        paneId: pane.paneId,
+        title: `Explore highest ${fieldDef.shortLabel} terrain peaks`,
+        onOpen: () => openLensExplorer({
+          key: 'field_hotspots',
+          paneId: pane.paneId,
+          title: `${fieldDef.shortLabel} Hotspots`,
+          tone: hotspots.length > 0 ? 'warn' : 'ok',
+          summary: `Modules scoring >= 0.62 on ${fieldDef.label}. Click to focus peak on the terrain.`,
+          quickFilter: {
+            viewKey: 'field',
+            label: 'Hotspots only',
+            patch: { onlyHotspots: true, showEdges: false },
+            isActive: (vf) => Boolean(vf.onlyHotspots),
+          },
+          emptyText: 'No elevated hotspots for this metric.',
+          items: hotspots.map(({ comp, val }) => ({
+            title: comp.shortId,
+            subtitle: `${comp.fileCount}f · ${comp.inDegree} in / ${comp.outDegree} out`,
+            badge: val.toFixed(2),
+            tone: val >= 0.8 ? 'danger' : 'warn',
+            onHover: (entering) => hoverComponent(comp.shortId, entering),
+            onSelect: () => selectComponent(comp.shortId),
+          })),
+        }),
+      });
+
+      makeLensStatBtn(lensBarEl, {
+        key: 'field_all',
+        label: `${ranked.length} ranked`,
+        paneId: pane.paneId,
+        title: `Explore all modules ranked by ${fieldDef.shortLabel}`,
+        onOpen: () => openLensExplorer({
+          key: 'field_all',
+          paneId: pane.paneId,
+          title: `${fieldDef.shortLabel} Ranking`,
+          summary: `Every module ordered from highest to lowest ${fieldDef.label}.`,
+          items: ranked.map(({ comp, val }) => ({
+            title: comp.shortId,
+            subtitle: `${comp.fileCount}f · I=${comp.instability.toFixed(2)}`,
+            badge: val.toFixed(2),
+            tone: val >= 0.8 ? 'danger' : (val >= 0.62 ? 'warn' : 'accent'),
+            onHover: (entering) => hoverComponent(comp.shortId, entering),
+            onSelect: () => selectComponent(comp.shortId),
+          })),
+        }),
+      });
+
       lensBarEl.hidden = false;
       return;
     }
@@ -1459,17 +2611,139 @@ export function mountWorkspace({
       const order = historical?.status === 'observed' ? historical.order : (slice ? store.getTarjanOrder(slice.id) : null);
       if (order) {
         const n = order.orderedIds.length;
-        lensBarEl.appendChild(el('span', 'mesh-lens-stat accent', `${n}×${n}`));
-        lensBarEl.appendChild(el('span', 'mesh-lens-stat', `${order.cells.length} links`));
+        const cycleCells = order.cells.filter((c) => c.isAboveDiagonal || c.isScc);
+        const sdpCells = order.cells.filter((c) => c.isSdp);
+
+        makeLensStatBtn(lensBarEl, {
+          key: 'matrix_modules',
+          label: `${n}\u00d7${n}`,
+          tone: 'accent',
+          paneId: pane.paneId,
+          title: 'Explore all modules in Tarjan topological matrix order',
+          onOpen: () => openLensExplorer({
+            key: 'matrix_modules',
+            paneId: pane.paneId,
+            title: `Matrix Modules (${n}\u00d7${n})`,
+            tone: 'accent',
+            summary: 'Ordered by Tarjan topological strata (rows = consumers, columns = providers). Click to focus.',
+            items: order.orderedIds.map((cid, idx) => {
+              const c = model.compById.get(cid);
+              const outC = order.cells.filter((cell) => cell.from === cid).length;
+              const inC = order.cells.filter((cell) => cell.to === cid).length;
+              return {
+                title: `${idx + 1}. ${cid}`,
+                subtitle: `${outC} imports · ${inC} dependents${c ? ` · ${c.fileCount}f` : ''}`,
+                badge: c?.inScc ? 'Cycle' : `Row ${idx + 1}`,
+                tone: c?.inScc ? 'danger' : 'accent',
+                onHover: (entering) => hoverComponent(cid, entering),
+                onSelect: () => selectComponent(cid),
+              };
+            }),
+          }),
+        });
+
+        makeLensStatBtn(lensBarEl, {
+          key: 'matrix_links',
+          label: `${order.cells.length} links`,
+          paneId: pane.paneId,
+          title: 'Explore all matrix dependency cells sorted by risk and weight',
+          onOpen: () => openLensExplorer({
+            key: 'matrix_links',
+            paneId: pane.paneId,
+            title: 'Matrix Dependency Links',
+            summary: 'Every non-zero cell in the matrix sorted by cycle risk, fragility, and link weight.',
+            items: [...order.cells]
+              .sort((a, b) => (b.isAboveDiagonal ? 2 : 0) - (a.isAboveDiagonal ? 2 : 0) || (b.isSdp ? 1 : 0) - (a.isSdp ? 1 : 0) || (b.weight || 1) - (a.weight || 1))
+              .map((cell) => ({
+                title: `${cell.from} -> ${cell.to}`,
+                subtitle: `Row ${cell.row + 1}, Col ${cell.col + 1} · weight ${cell.weight || 1}`,
+                badge: cell.isAboveDiagonal || cell.isScc ? 'Cycle' : (cell.isSdp ? 'Fragile' : `w=${cell.weight || 1}`),
+                tone: cell.isAboveDiagonal || cell.isScc ? 'danger' : (cell.isSdp ? 'warn' : ''),
+                onHover: (entering) => hoverComponent(cell.from, entering),
+                onSelect: () => selectEdgeRecord(`${cell.from}->${cell.to}`, cell.from),
+              })),
+          }),
+        });
+
         if (order.aboveDiagonalCount > 0) {
-          lensBarEl.appendChild(el('span', 'mesh-lens-stat danger', `${order.aboveDiagonalCount} ${order.aboveDiagonalCount === 1 ? 'cycle' : 'cycles'}`));
+          makeLensStatBtn(lensBarEl, {
+            key: 'matrix_cycles',
+            label: `${order.aboveDiagonalCount} ${order.aboveDiagonalCount === 1 ? 'cycle' : 'cycles'}`,
+            tone: 'danger',
+            paneId: pane.paneId,
+            title: 'Explore upper-triangle feedback cycles and isolate them',
+            onOpen: () => openLensExplorer({
+              key: 'matrix_cycles',
+              paneId: pane.paneId,
+              title: 'Matrix Feedback Cycles',
+              tone: 'danger',
+              summary: 'Upper-triangle dependencies creating strongly connected cycles. Click any cell to inspect or simulate severing.',
+              quickFilter: {
+                viewKey: 'matrix',
+                label: 'Isolate cycles',
+                patch: { showHealthyCells: false, showFragileCells: false, showCycleCells: true },
+                isActive: (vf) => !vf.showHealthyCells && !vf.showFragileCells && vf.showCycleCells,
+              },
+              items: cycleCells.map((cell) => ({
+                title: `${cell.from} -> ${cell.to}`,
+                subtitle: `${cell.isAboveDiagonal ? 'Upper triangle' : 'Cycle return'} · Row ${cell.row + 1}, Col ${cell.col + 1} · w=${cell.weight || 1}`,
+                badge: 'Cycle',
+                tone: 'danger',
+                onHover: (entering) => hoverComponent(cell.from, entering),
+                onSelect: () => selectEdgeRecord(`${cell.from}->${cell.to}`, cell.from),
+              })),
+            }),
+          });
         } else {
-          lensBarEl.appendChild(el('span', 'mesh-lens-stat ok', 'Acyclic'));
+          makeLensStatBtn(lensBarEl, {
+            key: 'matrix_acyclic',
+            label: 'Acyclic',
+            tone: 'ok',
+            paneId: pane.paneId,
+            title: 'Zero upper-triangle feedback cycles',
+            onOpen: () => openLensExplorer({
+              key: 'matrix_acyclic',
+              paneId: pane.paneId,
+              title: 'Acyclic Dependency Matrix',
+              tone: 'ok',
+              summary: `Zero cells appear above the identity diagonal across ${n} modules (${order.cells.length} strictly layered dependencies).`,
+              emptyText: 'No feedback cycles detected.',
+              items: [],
+            }),
+          });
         }
-        const sdpCount = order.cells.filter((c) => c.isSdp).length;
-        if (sdpCount > 0) {
-          lensBarEl.appendChild(el('span', 'mesh-lens-stat warn', `${sdpCount} fragile`));
+
+        if (sdpCells.length > 0) {
+          makeLensStatBtn(lensBarEl, {
+            key: 'matrix_fragile',
+            label: `${sdpCells.length} fragile`,
+            tone: 'warn',
+            paneId: pane.paneId,
+            title: 'Explore fragile stability-drift cells',
+            onOpen: () => openLensExplorer({
+              key: 'matrix_fragile',
+              paneId: pane.paneId,
+              title: 'Fragile Matrix Links',
+              tone: 'warn',
+              summary: 'Stable modules importing more volatile modules (SDP violations).',
+              quickFilter: {
+                viewKey: 'matrix',
+                label: 'Isolate fragile',
+                patch: { showHealthyCells: false, showCycleCells: false, showFragileCells: true },
+                isActive: (vf) => !vf.showHealthyCells && !vf.showCycleCells && vf.showFragileCells,
+              },
+              items: sdpCells.map((cell) => ({
+                title: `${cell.from} -> ${cell.to}`,
+                subtitle: `Row ${cell.row + 1}, Col ${cell.col + 1} · w=${cell.weight || 1}`,
+                badge: 'Fragile',
+                tone: 'warn',
+                onHover: (entering) => hoverComponent(cell.from, entering),
+                onSelect: () => selectEdgeRecord(`${cell.from}->${cell.to}`, cell.from),
+              })),
+            }),
+          });
         }
+
         lensBarEl.hidden = false;
         return;
       }
@@ -1523,7 +2797,6 @@ export function mountWorkspace({
         const rail = el('div', 'mesh-lens-group mesh-lens-rail');
         rail.setAttribute('role', 'group');
         rail.setAttribute('aria-label', 'Epoch timeline');
-        // Show up to 6 evenly sampled epochs + HEAD for crisp interactive scrubbing
         const sampled = [];
         if (epochs.length <= 6) {
           for (let i = 0; i < epochs.length; i++) sampled.push({ ep: epochs[i], idx: i });
@@ -1549,38 +2822,191 @@ export function mountWorkspace({
           rail.appendChild(stepBtn);
         }
         lensBarEl.appendChild(rail);
-      } else {
-        lensBarEl.appendChild(el('span', 'mesh-lens-stat accent', `${epCount} ${epCount === 1 ? 'stratum' : 'strata'}`));
       }
 
+      const openEpochsExplorer = (key, title) => openLensExplorer({
+        key,
+        paneId: pane.paneId,
+        title,
+        tone: 'accent',
+        summary: 'Click any historical stratum to inspect the repository state at that exact epoch.',
+        items: (rawEpochs.length > 0 ? [...rawEpochs].reverse() : []).map((ep, revIdx) => {
+          const isHead = revIdx === 0;
+          const active = isHead ? !pane.epochId : pane.epochId === ep.epoch_id;
+          return {
+            title: isHead ? `HEAD (${ep.label || model.headShort})` : (ep.label || ep.epoch_id),
+            subtitle: [ep.date_end || ep.date_start, ep.commit_count ? `${ep.commit_count} commits` : ''].filter(Boolean).join(' · ') || 'Architectural epoch',
+            badge: isHead ? 'HEAD' : (active ? 'Active' : 'Inspect'),
+            tone: active ? 'accent' : '',
+            isActive: active,
+            onSelect: () => {
+              stopSpacetimePlayback();
+              store.setActivePane(pane.paneId);
+              store.setPaneEpoch(pane.paneId, isHead ? null : ep.epoch_id);
+              if (!isHead) store.resolveEpoch?.(ep.epoch_id);
+            },
+          };
+        }),
+        emptyText: `Single HEAD stratum (${model.headShort || 'current revision'}).`,
+      });
+
+      makeLensStatBtn(lensBarEl, {
+        key: 'spacetime_strata',
+        label: `${epCount} ${epCount === 1 ? 'stratum' : 'strata'}`,
+        tone: 'accent',
+        paneId: pane.paneId,
+        title: 'Explore all spacetime strata and jump to any epoch',
+        onOpen: () => openEpochsExplorer('spacetime_strata', 'Spacetime Strata'),
+      });
+
       if (commits > 0) {
-        lensBarEl.appendChild(el('span', 'mesh-lens-stat', `${commits} commits`));
+        makeLensStatBtn(lensBarEl, {
+          key: 'spacetime_commits',
+          label: `${commits} commits`,
+          paneId: pane.paneId,
+          title: 'Browse commit chronicle across strata',
+          onOpen: () => openEpochsExplorer('spacetime_commits', `Commit Chronicle (${commits})`),
+        });
       }
       lensBarEl.hidden = false;
       return;
     }
 
     if (repr === 'governance') {
-      const compSet = new Set(slice?.componentIds || []);
       const overlayAvailable = model.overlay?.status !== 'unavailable' &&
         (!model.sourceFree || (!pane.epochId && model.overlay?.coverage?.binding_status === 'observed'));
       const bindings = overlayAvailable
         ? (model.overlay?.bindings || []).filter((b) => compSet.has(stripCanonicalPrefix(b.component_id)))
         : [];
-      let verified = 0;
-      let stale = 0;
-      let unproven = 0;
-      for (const cid of compSet) {
-        const c = model.compById.get(cid);
-        if (!c) continue;
-        if (c.fourRealityPosture === 'verified_current') verified++;
-        else if (c.fourRealityPosture === 'proven_stale') stale++;
-        else unproven++;
+      const verifiedComps = [];
+      const staleComps = [];
+      const unprovenComps = [];
+      for (const c of sliceComps) {
+        if (c.fourRealityPosture === 'verified_current') verifiedComps.push(c);
+        else if (c.fourRealityPosture === 'proven_stale') staleComps.push(c);
+        else unprovenComps.push(c);
       }
-      lensBarEl.appendChild(el('span', 'mesh-lens-stat accent', `${bindings.length} bindings`));
-      if (verified > 0) lensBarEl.appendChild(el('span', 'mesh-lens-stat ok', `${verified} verified`));
-      if (stale > 0) lensBarEl.appendChild(el('span', 'mesh-lens-stat warn', `${stale} stale`));
-      lensBarEl.appendChild(el('span', 'mesh-lens-stat', `${unproven} unverified`));
+
+      makeLensStatBtn(lensBarEl, {
+        key: 'custody_bindings',
+        label: `${bindings.length} bindings`,
+        tone: 'accent',
+        paneId: pane.paneId,
+        title: 'Explore Decapod governance bindings in this slice',
+        onOpen: () => openLensExplorer({
+          key: 'custody_bindings',
+          paneId: pane.paneId,
+          title: 'Governance Bindings',
+          tone: 'accent',
+          summary: 'Direct Decapod custody links between modules, tasks, and living specs.',
+          emptyText: 'No active governance bindings in this slice.',
+          items: bindings.map((b) => {
+            const cid = stripCanonicalPrefix(b.component_id);
+            const tLen = Array.isArray(b.task_ids) ? b.task_ids.length : 0;
+            const sLen = Array.isArray(b.spec_refs) ? b.spec_refs.length : 0;
+            return {
+              title: cid,
+              subtitle: `${tLen} tasks · ${sLen} specs`,
+              badge: 'Bound',
+              tone: 'accent',
+              onHover: (entering) => hoverComponent(cid, entering),
+              onSelect: () => selectComponent(cid),
+            };
+          }),
+        }),
+      });
+
+      if (verifiedComps.length > 0) {
+        makeLensStatBtn(lensBarEl, {
+          key: 'custody_verified',
+          label: `${verifiedComps.length} verified`,
+          tone: 'ok',
+          paneId: pane.paneId,
+          title: 'Explore modules with current verified proofs',
+          onOpen: () => openLensExplorer({
+            key: 'custody_verified',
+            paneId: pane.paneId,
+            title: 'Verified Modules',
+            tone: 'ok',
+            summary: 'Modules with passing current proof receipts at HEAD.',
+            quickFilter: {
+              viewKey: 'governance',
+              label: 'Verified only',
+              patch: { showObserved: false, showAttention: false, showVerified: true },
+              isActive: (vf) => !vf.showObserved && !vf.showAttention && vf.showVerified,
+            },
+            items: verifiedComps.map((c) => ({
+              title: c.shortId,
+              subtitle: `${c.fileCount}f · ${c.linkedTasks.length} tasks · ${c.linkedSpecs.length} specs`,
+              badge: 'Verified',
+              tone: 'ok',
+              onHover: (entering) => hoverComponent(c.shortId, entering),
+              onSelect: () => selectComponent(c.shortId),
+            })),
+          }),
+        });
+      }
+
+      if (staleComps.length > 0) {
+        makeLensStatBtn(lensBarEl, {
+          key: 'custody_stale',
+          label: `${staleComps.length} stale`,
+          tone: 'warn',
+          paneId: pane.paneId,
+          title: 'Explore modules whose proof receipts predate HEAD',
+          onOpen: () => openLensExplorer({
+            key: 'custody_stale',
+            paneId: pane.paneId,
+            title: 'Stale Proof Modules',
+            tone: 'warn',
+            summary: 'Modules previously verified that need fresh validation at current HEAD.',
+            quickFilter: {
+              viewKey: 'governance',
+              label: 'Attention only',
+              patch: { showVerified: false, showObserved: false, showAttention: true },
+              isActive: (vf) => !vf.showVerified && !vf.showObserved && vf.showAttention,
+            },
+            items: staleComps.map((c) => ({
+              title: c.shortId,
+              subtitle: `${c.fileCount}f · ${c.inDegree} in / ${c.outDegree} out`,
+              badge: 'Stale',
+              tone: 'warn',
+              onHover: (entering) => hoverComponent(c.shortId, entering),
+              onSelect: () => selectComponent(c.shortId),
+            })),
+          }),
+        });
+      }
+
+      makeLensStatBtn(lensBarEl, {
+        key: 'custody_unverified',
+        label: `${unprovenComps.length} unverified`,
+        paneId: pane.paneId,
+        title: 'Explore unverified modules ranked by architectural blast radius',
+        onOpen: () => openLensExplorer({
+          key: 'custody_unverified',
+          paneId: pane.paneId,
+          title: 'Unverified Modules',
+          summary: 'Sorted by fan-in blast radius so highest-impact proof gaps surface first.',
+          quickFilter: {
+            viewKey: 'governance',
+            label: 'Gaps only',
+            patch: { showVerified: false, showGovMarkers: false },
+            isActive: (vf) => !vf.showVerified,
+          },
+          items: [...unprovenComps]
+            .sort((a, b) => b.inDegree - a.inDegree || b.fileCount - a.fileCount)
+            .map((c) => ({
+              title: c.shortId,
+              subtitle: `${c.inDegree} dependents · ${c.fileCount}f${c.inScc ? ' · in cycle' : ''}`,
+              badge: c.inDegree > 0 ? `${c.inDegree} blast` : 'Unverified',
+              tone: c.inScc ? 'danger' : (c.inDegree >= 3 ? 'warn' : ''),
+              onHover: (entering) => hoverComponent(c.shortId, entering),
+              onSelect: () => selectComponent(c.shortId),
+            })),
+        }),
+      });
+
       lensBarEl.hidden = false;
       return;
     }
@@ -3629,6 +5055,20 @@ export function mountWorkspace({
   if (btnShortcuts) btnShortcuts.addEventListener('click', () => openShortcuts(!uiState.shortcutsOpen));
   btnAmnion.addEventListener('click', () => openAmnion(!uiState.amnionOpen));
 
+  if (btnCameraPresets) {
+    listen(btnCameraPresets, 'click', (ev) => {
+      ev?.stopPropagation?.();
+      openCameraPresets(!uiState.cameraPresetsOpen);
+    });
+  }
+
+  if (btnViewLayers) {
+    listen(btnViewLayers, 'click', (ev) => {
+      ev?.stopPropagation?.();
+      openViewLayers(!uiState.viewLayersOpen);
+    });
+  }
+
   if (viewGuideDock && btnViewGuide && popoverViewGuide) {
     const scheduleCloseGuide = () => {
       if (uiState.viewGuidePinned) return;
@@ -3673,10 +5113,17 @@ export function mountWorkspace({
       uiState.investigationsOpen ||
       uiState.hostMenuOpen ||
       uiState.treeOpen ||
-      uiState.viewGuideOpen
+      uiState.viewGuideOpen ||
+      uiState.viewLayersOpen ||
+      uiState.cameraPresetsOpen ||
+      uiState.lensExplorerOpen
     ) {
       closeAllPopovers(null);
       syncOverlayVisibility();
+      for (const entry of mountedPanes.values()) {
+        const p = store.getPane(entry.paneEl?.dataset?.paneId);
+        if (p) renderPaneLensBar(entry.lensBarEl, p, entry.controller);
+      }
     }
   });
 
@@ -3735,10 +5182,17 @@ export function mountWorkspace({
         uiState.isolateOpen ||
         uiState.investigationsOpen ||
         uiState.hostMenuOpen ||
-        uiState.viewGuideOpen
+        uiState.viewGuideOpen ||
+        uiState.viewLayersOpen ||
+        uiState.cameraPresetsOpen ||
+        uiState.lensExplorerOpen
       ) {
         closeAllPopovers(null);
         syncOverlayVisibility();
+        for (const entry of mountedPanes.values()) {
+          const p = store.getPane(entry.paneEl?.dataset?.paneId);
+          if (p) renderPaneLensBar(entry.lensBarEl, p, entry.controller);
+        }
       } else if (mountedPanes.get(store.activePaneId)?.controller?.returnFromComponentFocus?.()) {
         const restoreFocus = doc.activeElement?.classList.contains('camera-focus-action');
         renderInspector();
@@ -3771,6 +5225,31 @@ export function mountWorkspace({
       e.preventDefault();
       openShortcuts(!uiState.shortcutsOpen);
       return;
+    }
+
+    if (e.key === 'v' || e.key === 'V') {
+      e.preventDefault();
+      openViewLayers(!uiState.viewLayersOpen);
+      return;
+    }
+
+    if (e.key === 'l' || e.key === 'L') {
+      const activeKey = store.getActiveViewKey?.() || 'mesh';
+      if (activeKey !== 'source') {
+        e.preventDefault();
+        store.cycleLabelMode?.(activeKey);
+      }
+      return;
+    }
+
+    if (e.shiftKey) {
+      const shiftDigitMap = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, '!': 0, '@': 1, '#': 2, '$': 3, '%': 4, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
+      const camIdx = shiftDigitMap[e.code] ?? shiftDigitMap[e.key];
+      if (Number.isInteger(camIdx)) {
+        e.preventDefault();
+        applyActiveCameraPreset(camIdx);
+        return;
+      }
     }
 
     if (e.key === 'i' || e.key === 'I') {
@@ -3858,6 +5337,18 @@ export function mountWorkspace({
       return;
     }
 
+    if (meta.type === 'view_filters_changed') {
+      renderViewLayers();
+      renderViewGuide();
+      if (uiState.lensExplorerOpen) renderLensExplorer();
+      for (const entry of mountedPanes.values()) {
+        if (!SPATIAL_REPR_SET.has(entry.representation)) {
+          entry.controller?.update?.();
+        }
+      }
+      return;
+    }
+
     if (meta.type === 'repo_loaded') {
       uiState.loadError = '';
       renderLoadErrorOverlay();
@@ -3876,6 +5367,20 @@ export function mountWorkspace({
     }
     renderInspector();
     renderViewGuide();
+    renderViewLayers();
+    renderCameraPresets();
+    if (uiState.lensExplorerOpen) {
+      const specPane = store.getPane(uiState.lensExplorerSpec?.paneId);
+      const specRepr = uiState.lensExplorerSpec?.key?.split('_')[0];
+      const curRepr = store.scaleMode === 'galaxy' ? 'galaxy' : (specPane?.representation === 'governance' ? 'custody' : specPane?.representation);
+      if (specRepr && curRepr && specRepr !== curRepr) {
+        uiState.lensExplorerOpen = false;
+        uiState.lensExplorerSpec = null;
+        syncOverlayVisibility();
+      } else {
+        renderLensExplorer();
+      }
+    }
 
     if (uiState.estateOpen) renderEstatePopover();
     if (uiState.sliceOpen) renderSlicePopover();
@@ -3911,6 +5416,14 @@ export function mountWorkspace({
     setTheme: (nextTheme) => store.setTheme(nextTheme),
     updateConstellation: (payload) => store.updateConstellation(payload),
     triggerViewUpdateBeacon: (viewKey, summary, opts) => store.triggerViewUpdateBeacon(viewKey, summary, opts),
+    getViewFilters: (viewKey) => store.getViewFilters(viewKey),
+    setViewFilter: (viewKey, patch) => store.setViewFilter(viewKey, patch),
+    cycleLabelMode: (viewKey) => store.cycleLabelMode(viewKey),
+    resetViewFilters: (viewKey) => store.resetViewFilters(viewKey),
+    openViewLayers: (open) => openViewLayers(Boolean(open)),
+    openCameraPresets: (open) => openCameraPresets(Boolean(open)),
+    applyCameraPreset: (presetIdOrIndex, opts) => applyActiveCameraPreset(presetIdOrIndex, opts),
+    getCameraPresets: (viewKey) => getCameraPresetsForView(viewKey || activeCameraViewKey()),
     enterGalaxyView: () => store.setScaleMode('galaxy'),
     getAudit: () => store.registry.runConformanceAudit(),
     getPaneMetrics: () => {
@@ -3946,6 +5459,9 @@ export function mountWorkspace({
     syncHostMenuTrigger();
     renderTelemetryPulse();
     renderCapabilityBanner();
+    renderViewGuide();
+    renderViewLayers();
+    renderCameraPresets();
     await store.loadEstate();
     if (lifecycle.signal.aborted) return;
     await store.loadConstellation();
@@ -3954,12 +5470,18 @@ export function mountWorkspace({
       renderChromePills();
       renderTelemetryPulse();
       syncStagePanes({ type: 'scale_mode_changed' });
+      renderViewGuide();
+      renderViewLayers();
+      renderCameraPresets();
       return;
     }
     if (store.scaleMode === 'galaxy' && !initialRepo && store.getConstellationRepos().length === 0) {
       renderChromePills();
       renderTelemetryPulse();
       syncStagePanes({ type: 'scale_mode_changed' });
+      renderViewGuide();
+      renderViewLayers();
+      renderCameraPresets();
       return;
     }
     await store.loadRepo(initialRepo || store.repoKey || 'default');

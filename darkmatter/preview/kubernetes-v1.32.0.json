@@ -1,0 +1,3061 @@
+{
+  "commit": "70d3cc986aa8221cd1dfb1121852688902d3bf53",
+  "commit_url": "https://github.com/kubernetes/kubernetes/commit/70d3cc986aa8221cd1dfb1121852688902d3bf53",
+  "coverage": {
+    "analyzed_files": 24,
+    "total_repo_files_in_scope": 1090,
+    "limits": "Pinned upstream v1.32.0 release (Mega complexity specimen). Static imports/references across curated subsystems; runtime call paths and Decapod custody are outside this public preview.",
+    "relationship_basis": "Go static import analysis across curated packages",
+    "source_level": "module"
+  },
+  "files": {
+    "cmd/kube-apiserver/app/server.go": {
+      "content": "/*\nCopyright 2014 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// Package app does all of the work necessary to create a Kubernetes\n// APIServer by binding together the API, master and APIServer infrastructure.\n// It can be configured and called directly or via the hyperkube framework.\npackage app\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"os\"\n\n\t\"github.com/spf13/cobra\"\n\tapiextensionsv1 \"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1\"\n\tutilerrors \"k8s.io/apimachinery/pkg/util/errors\"\n\tutilruntime \"k8s.io/apimachinery/pkg/util/runtime\"\n\t\"k8s.io/apiserver/pkg/admission\"\n\tgenericapifilters \"k8s.io/apiserver/pkg/endpoints/filters\"\n\tgenericapiserver \"k8s.io/apiserver/pkg/server\"\n\t\"k8s.io/apiserver/pkg/server/egressselector\"\n\tserverstorage \"k8s.io/apiserver/pkg/server/storage\"\n\tutilfeature \"k8s.io/apiserver/pkg/util/feature\"\n\t\"k8s.io/apiserver/pkg/util/notfoundhandler\"\n\t\"k8s.io/apiserver/pkg/util/webhook\"\n\tclientgoinformers \"k8s.io/client-go/informers\"\n\t\"k8s.io/client-go/rest\"\n\tcliflag \"k8s.io/component-base/cli/flag\"\n\t\"k8s.io/component-base/cli/globalflag\"\n\t\"k8s.io/component-base/featuregate\"\n\t\"k8s.io/component-base/logs\"\n\tlogsapi \"k8s.io/component-base/logs/api/v1\"\n\t_ \"k8s.io/component-base/metrics/prometheus/workqueue\"\n\t\"k8s.io/component-base/term\"\n\tutilversion \"k8s.io/component-base/version\"\n\t\"k8s.io/component-base/version/verflag\"\n\t\"k8s.io/klog/v2\"\n\taggregatorapiserver \"k8s.io/kube-aggregator/pkg/apiserver\"\n\t\"k8s.io/kubernetes/cmd/kube-apiserver/app/options\"\n\t\"k8s.io/kubernetes/pkg/capabilities\"\n\t\"k8s.io/kubernetes/pkg/controlplane\"\n\tcontrolplaneapiserver \"k8s.io/kubernetes/pkg/controlplane/apiserver\"\n\t\"k8s.io/kubernetes/pkg/controlplane/reconcilers\"\n\tkubeapiserveradmission \"k8s.io/kubernetes/pkg/kubeapiserver/admission\"\n)\n\nfunc init() {\n\tutilruntime.Must(logsapi.AddFeatureGates(utilfeature.DefaultMutableFeatureGate))\n}\n\n// NewAPIServerCommand creates a *cobra.Command object with default parameters\nfunc NewAPIServerCommand() *cobra.Command {\n\t_, featureGate := featuregate.DefaultComponentGlobalsRegistry.ComponentGlobalsOrRegister(\n\t\tfeaturegate.DefaultKubeComponent, utilversion.DefaultBuildEffectiveVersion(), utilfeature.DefaultMutableFeatureGate)\n\ts := options.NewServerRunOptions()\n\tctx := genericapiserver.SetupSignalContext()\n\n\tcmd := &cobra.Command{\n\t\tUse: \"kube-apiserver\",\n\t\tLong: `The Kubernetes API server validates and configures data\nfor the api objects which include pods, services, replicationcontrollers, and\nothers. The API Server services REST operations and provides the frontend to the\ncluster's shared state through which all other components interact.`,\n\n\t\t// stop printing usage when the command errors\n\t\tSilenceUsage: true,\n\t\tPersistentPreRunE: func(*cobra.Command, []string) error {\n\t\t\tif err := featuregate.DefaultComponentGlobalsRegistry.Set(); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\t// silence client-go warnings.\n\t\t\t// kube-apiserver loopback clients should not log self-issued warnings.\n\t\t\trest.SetDefaultWarningHandler(rest.NoWarnings{})\n\t\t\treturn nil\n\t\t},\n\t\tRunE: func(cmd *cobra.Command, args []string) error {\n\t\t\tverflag.PrintAndExitIfRequested()\n\t\t\tfs := cmd.Flags()\n\t\t\t// Activate logging as soon as possible, after that\n\t\t\t// show flags with the final logging configuration.\n\t\t\tif err := logsapi.ValidateAndApply(s.Logs, featureGate); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tcliflag.PrintFlags(fs)\n\n\t\t\t// set default options\n\t\t\tcompletedOptions, err := s.Complete(ctx)\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\n\t\t\t// validate options\n\t\t\tif errs := completedOptions.Validate(); len(errs) != 0 {\n\t\t\t\treturn utilerrors.NewAggregate(errs)\n\t\t\t}\n\t\t\t// add feature enablement metrics\n\t\t\tfeatureGate.AddMetrics()\n\t\t\treturn Run(ctx, completedOptions)\n\t\t},\n\t\tArgs: func(cmd *cobra.Command, args []string) error {\n\t\t\tfor _, arg := range args {\n\t\t\t\tif len(arg) > 0 {\n\t\t\t\t\treturn fmt.Errorf(\"%q does not take any arguments, got %q\", cmd.CommandPath(), args)\n\t\t\t\t}\n\t\t\t}\n\t\t\treturn nil\n\t\t},\n\t}\n\tcmd.SetContext(ctx)\n\n\tfs := cmd.Flags()\n\tn\n// ... truncated preview (10794 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 298,
+      "sha256": "37b6a8a7a669900931f2d8542d30eb46baf13e003805c0cdce39ee9a48fd06bd",
+      "symbols": [
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 61,
+          "signature": "func init() {"
+        },
+        {
+          "name": "NewAPIServerCommand",
+          "kind": "function",
+          "line": 66,
+          "signature": "func NewAPIServerCommand() *cobra.Command {"
+        },
+        {
+          "name": "Run",
+          "kind": "function",
+          "line": 141,
+          "signature": "func Run(ctx context.Context, opts options.CompletedOptions) error {"
+        },
+        {
+          "name": "CreateServerChain",
+          "kind": "function",
+          "line": 169,
+          "signature": "func CreateServerChain(config CompletedConfig) (*aggregatorapiserver.APIAggregator, error) {"
+        },
+        {
+          "name": "CreateKubeAPIServerConfig",
+          "kind": "function",
+          "line": 193,
+          "signature": "func CreateKubeAPIServerConfig("
+        },
+        {
+          "name": "SetServiceResolverForTests",
+          "kind": "function",
+          "line": 263,
+          "signature": "func SetServiceResolverForTests(resolver webhook.ServiceResolver) func() {"
+        },
+        {
+          "name": "buildServiceResolver",
+          "kind": "function",
+          "line": 275,
+          "signature": "func buildServiceResolver(enabledAggregatorRouting bool, hostname string, informer clientgoinformers.SharedInformerFactory) webhook.ServiceR"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/server.go"
+    },
+    "cmd/kube-scheduler/app/server.go": {
+      "content": "/*\nCopyright 2014 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// Package app implements a Server object for running the scheduler.\npackage app\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"os\"\n\tgoruntime \"runtime\"\n\n\t\"github.com/blang/semver/v4\"\n\t\"github.com/spf13/cobra\"\n\tcoordinationv1 \"k8s.io/api/coordination/v1\"\n\tmetav1 \"k8s.io/apimachinery/pkg/apis/meta/v1\"\n\tutilerrors \"k8s.io/apimachinery/pkg/util/errors\"\n\tutilruntime \"k8s.io/apimachinery/pkg/util/runtime\"\n\t\"k8s.io/apiserver/pkg/authentication/authenticator\"\n\t\"k8s.io/apiserver/pkg/authorization/authorizer\"\n\tgenericapifilters \"k8s.io/apiserver/pkg/endpoints/filters\"\n\tapirequest \"k8s.io/apiserver/pkg/endpoints/request\"\n\t\"k8s.io/apiserver/pkg/server\"\n\tgenericfilters \"k8s.io/apiserver/pkg/server/filters\"\n\t\"k8s.io/apiserver/pkg/server/healthz\"\n\t\"k8s.io/apiserver/pkg/server/mux\"\n\t\"k8s.io/apiserver/pkg/server/routes\"\n\tutilfeature \"k8s.io/apiserver/pkg/util/feature\"\n\t\"k8s.io/client-go/informers\"\n\t\"k8s.io/client-go/kubernetes/scheme\"\n\t\"k8s.io/client-go/tools/events\"\n\t\"k8s.io/client-go/tools/leaderelection\"\n\tcliflag \"k8s.io/component-base/cli/flag\"\n\t\"k8s.io/component-base/cli/globalflag\"\n\t\"k8s.io/component-base/configz\"\n\t\"k8s.io/component-base/featuregate\"\n\t\"k8s.io/component-base/logs\"\n\tlogsapi \"k8s.io/component-base/logs/api/v1\"\n\t\"k8s.io/component-base/metrics/features\"\n\t\"k8s.io/component-base/metrics/legacyregistry\"\n\t\"k8s.io/component-base/metrics/prometheus/slis\"\n\t\"k8s.io/component-base/term\"\n\tutilversion \"k8s.io/component-base/version\"\n\t\"k8s.io/component-base/version/verflag\"\n\t\"k8s.io/klog/v2\"\n\tschedulerserverconfig \"k8s.io/kubernetes/cmd/kube-scheduler/app/config\"\n\t\"k8s.io/kubernetes/cmd/kube-scheduler/app/options\"\n\tkubefeatures \"k8s.io/kubernetes/pkg/features\"\n\t\"k8s.io/kubernetes/pkg/scheduler\"\n\tkubeschedulerconfig \"k8s.io/kubernetes/pkg/scheduler/apis/config\"\n\t\"k8s.io/kubernetes/pkg/scheduler/apis/config/latest\"\n\t\"k8s.io/kubernetes/pkg/scheduler/framework/runtime\"\n\t\"k8s.io/kubernetes/pkg/scheduler/metrics/resources\"\n\t\"k8s.io/kubernetes/pkg/scheduler/profile\"\n)\n\nfunc init() {\n\tutilruntime.Must(logsapi.AddFeatureGates(utilfeature.DefaultMutableFeatureGate))\n\tutilruntime.Must(features.AddFeatureGates(utilfeature.DefaultMutableFeatureGate))\n}\n\n// Option configures a framework.Registry.\ntype Option func(runtime.Registry) error\n\n// NewSchedulerCommand creates a *cobra.Command object with default parameters and registryOptions\nfunc NewSchedulerCommand(registryOptions ...Option) *cobra.Command {\n\t// explicitly register (if not already registered) the kube effective version and feature gate in DefaultComponentGlobalsRegistry,\n\t// which will be used in NewOptions.\n\t_, _ = featuregate.DefaultComponentGlobalsRegistry.ComponentGlobalsOrRegister(\n\t\tfeaturegate.DefaultKubeComponent, utilversion.DefaultBuildEffectiveVersion(), utilfeature.DefaultMutableFeatureGate)\n\topts := options.NewOptions()\n\n\tcmd := &cobra.Command{\n\t\tUse: \"kube-scheduler\",\n\t\tLong: `The Kubernetes scheduler is a control plane process which assigns\nPods to Nodes. The scheduler determines which Nodes are valid placements for\neach Pod in the scheduling queue according to constraints and available\nresources. The scheduler then ranks each valid Node and binds the Pod to a\nsuitable Node. Multiple different schedulers may be used within a cluster;\nkube-scheduler is the reference implementation.\nSee [scheduling](https://kubernetes.io/docs/concepts/scheduling-eviction/)\nfor more information about scheduling and the kube-scheduler component.`,\n\t\tPersistentPreRunE: func(*cobra.Command, []string) error {\n\t\t\t// makes sure feature gates are set before RunE.\n\t\t\treturn opts.ComponentGlobalsRegistry.Set()\n\t\t},\n\t\tRunE: func(cmd *cobra.Command, args []string) error {\n\t\t\treturn runCommand(cmd, opts, registryOptions...)\n\t\t},\n\t\tArgs: func(cmd *cobra.Command, args []string) error {\n\t\t\tfor _, arg := range args {\n\t\t\t\tif len(arg) > 0 {\n\t\t\t\t\treturn fmt.Errorf(\"%q does not take any arguments, got %q\", cmd.CommandPath(), args)\n\t\t\t\t}\n\t\t\t}\n\t\t\tretu\n// ... truncated preview (16646 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 441,
+      "sha256": "5a523c97312984ccf66b9c57a6234b71cf59d6d59d531577b3213c6b32cc865a",
+      "symbols": [
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 71,
+          "signature": "func init() {"
+        },
+        {
+          "name": "NewSchedulerCommand",
+          "kind": "function",
+          "line": 80,
+          "signature": "func NewSchedulerCommand(registryOptions ...Option) *cobra.Command {"
+        },
+        {
+          "name": "runCommand",
+          "kind": "function",
+          "line": 133,
+          "signature": "func runCommand(cmd *cobra.Command, opts *options.Options, registryOptions ...Option) error {"
+        },
+        {
+          "name": "Run",
+          "kind": "function",
+          "line": 162,
+          "signature": "func Run(ctx context.Context, cc *schedulerserverconfig.CompletedConfig, sched *scheduler.Scheduler) error {"
+        },
+        {
+          "name": "buildHandlerChain",
+          "kind": "function",
+          "line": 320,
+          "signature": "func buildHandlerChain(handler http.Handler, authn authenticator.Request, authz authorizer.Authorizer) http.Handler {"
+        },
+        {
+          "name": "installMetricHandler",
+          "kind": "function",
+          "line": 334,
+          "signature": "func installMetricHandler(pathRecorderMux *mux.PathRecorderMux, informers informers.SharedInformerFactory, isLeader func() bool) {"
+        },
+        {
+          "name": "newHealthEndpointsAndMetricsHandler",
+          "kind": "function",
+          "line": 350,
+          "signature": "func newHealthEndpointsAndMetricsHandler(config *kubeschedulerconfig.KubeSchedulerConfiguration, informers informers.SharedInformerFactory, "
+        },
+        {
+          "name": "getRecorderFactory",
+          "kind": "function",
+          "line": 368,
+          "signature": "func getRecorderFactory(cc *schedulerserverconfig.CompletedConfig) profile.RecorderFactory {"
+        },
+        {
+          "name": "WithPlugin",
+          "kind": "function",
+          "line": 376,
+          "signature": "func WithPlugin(name string, factory runtime.PluginFactory) Option {"
+        },
+        {
+          "name": "Setup",
+          "kind": "function",
+          "line": 383,
+          "signature": "func Setup(ctx context.Context, opts *options.Options, outOfTreeRegistryOptions ...Option) (*schedulerserverconfig.CompletedConfig, *schedul"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go"
+    },
+    "cmd/kube-controller-manager/controller-manager.go": {
+      "content": "/*\nCopyright 2014 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// The controller manager is responsible for monitoring replication\n// controllers, and creating corresponding pods to achieve the desired\n// state.  It uses the API to listen for new controllers and to create/delete\n// pods.\npackage main\n\nimport (\n\t\"os\"\n\t_ \"time/tzdata\" // for CronJob Time Zone support\n\n\t\"k8s.io/component-base/cli\"\n\t_ \"k8s.io/component-base/logs/json/register\"          // for JSON log format registration\n\t_ \"k8s.io/component-base/metrics/prometheus/clientgo\" // load all the prometheus client-go plugin\n\t_ \"k8s.io/component-base/metrics/prometheus/version\"  // for version metric registration\n\t\"k8s.io/kubernetes/cmd/kube-controller-manager/app\"\n)\n\nfunc main() {\n\tcommand := app.NewControllerManagerCommand()\n\tcode := cli.Run(command)\n\tos.Exit(code)\n}\n",
+      "language": "go",
+      "loc": 39,
+      "sha256": "5b2dbb514b15d5eb88669d7b65d09ce0f3250f952940b3d41ec713d6b90cda05",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "function",
+          "line": 34,
+          "signature": "func main() {"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/controller-manager.go"
+    },
+    "cmd/kubelet/app/server.go": {
+      "content": "/*\nCopyright 2021 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// Package app makes it easy to create a kubelet server for various contexts.\npackage app\n\nimport (\n\t\"context\"\n\t\"crypto/tls\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"io/fs\"\n\t\"math\"\n\t\"net\"\n\t\"net/http\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"strconv\"\n\t\"strings\"\n\t\"time\"\n\n\t\"github.com/coreos/go-systemd/v22/daemon\"\n\t\"github.com/spf13/cobra\"\n\t\"github.com/spf13/pflag\"\n\t\"go.opentelemetry.io/otel\"\n\t\"go.opentelemetry.io/otel/metric/noop\"\n\t\"google.golang.org/grpc/codes\"\n\t\"google.golang.org/grpc/status\"\n\tjsonpatch \"gopkg.in/evanphx/json-patch.v4\"\n\n\t\"k8s.io/klog/v2\"\n\t\"k8s.io/mount-utils\"\n\n\tcadvisorapi \"github.com/google/cadvisor/info/v1\"\n\t\"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc\"\n\totelsdkresource \"go.opentelemetry.io/otel/sdk/resource\"\n\tsemconv \"go.opentelemetry.io/otel/semconv/v1.12.0\"\n\toteltrace \"go.opentelemetry.io/otel/trace\"\n\tnoopoteltrace \"go.opentelemetry.io/otel/trace/noop\"\n\n\tv1 \"k8s.io/api/core/v1\"\n\t\"k8s.io/apimachinery/pkg/api/resource\"\n\t\"k8s.io/apimachinery/pkg/runtime\"\n\t\"k8s.io/apimachinery/pkg/runtime/schema\"\n\t\"k8s.io/apimachinery/pkg/types\"\n\tutilnet \"k8s.io/apimachinery/pkg/util/net\"\n\tutilruntime \"k8s.io/apimachinery/pkg/util/runtime\"\n\t\"k8s.io/apimachinery/pkg/util/sets\"\n\t\"k8s.io/apimachinery/pkg/util/validation/field\"\n\t\"k8s.io/apimachinery/pkg/util/wait\"\n\tgenericapiserver \"k8s.io/apiserver/pkg/server\"\n\t\"k8s.io/apiserver/pkg/server/healthz\"\n\tutilfeature \"k8s.io/apiserver/pkg/util/feature\"\n\tclientset \"k8s.io/client-go/kubernetes\"\n\tv1core \"k8s.io/client-go/kubernetes/typed/core/v1\"\n\trestclient \"k8s.io/client-go/rest\"\n\t\"k8s.io/client-go/tools/clientcmd\"\n\t\"k8s.io/client-go/tools/record\"\n\tcertutil \"k8s.io/client-go/util/cert\"\n\t\"k8s.io/client-go/util/certificate\"\n\t\"k8s.io/client-go/util/connrotation\"\n\t\"k8s.io/client-go/util/keyutil\"\n\tcloudprovider \"k8s.io/cloud-provider\"\n\tcliflag \"k8s.io/component-base/cli/flag\"\n\t\"k8s.io/component-base/configz\"\n\t\"k8s.io/component-base/featuregate\"\n\t\"k8s.io/component-base/logs\"\n\tlogsapi \"k8s.io/component-base/logs/api/v1\"\n\t\"k8s.io/component-base/metrics\"\n\t\"k8s.io/component-base/metrics/legacyregistry\"\n\t\"k8s.io/component-base/tracing\"\n\t\"k8s.io/component-base/version\"\n\t\"k8s.io/component-base/version/verflag\"\n\tnodeutil \"k8s.io/component-helpers/node/util\"\n\truntimeapi \"k8s.io/cri-api/pkg/apis/runtime/v1\"\n\tkubeletconfigv1beta1 \"k8s.io/kubelet/config/v1beta1\"\n\t\"k8s.io/kubernetes/cmd/kubelet/app/options\"\n\t\"k8s.io/kubernetes/pkg/api/legacyscheme\"\n\t\"k8s.io/kubernetes/pkg/capabilities\"\n\t\"k8s.io/kubernetes/pkg/credentialprovider\"\n\t\"k8s.io/kubernetes/pkg/features\"\n\t\"k8s.io/kubernetes/pkg/kubelet\"\n\tkubeletconfiginternal \"k8s.io/kubernetes/pkg/kubelet/apis/config\"\n\tkubeletscheme \"k8s.io/kubernetes/pkg/kubelet/apis/config/scheme\"\n\tkubeletconfigv1beta1conversion \"k8s.io/kubernetes/pkg/kubelet/apis/config/v1beta1\"\n\tkubeletconfigvalidation \"k8s.io/kubernetes/pkg/kubelet/apis/config/validation\"\n\t\"k8s.io/kubernetes/pkg/kubelet/cadvisor\"\n\tkubeletcertificate \"k8s.io/kubernetes/pkg/kubelet/certificate\"\n\t\"k8s.io/kubernetes/pkg/kubelet/certificate/bootstrap\"\n\t\"k8s.io/kubernetes/pkg/kubelet/cm\"\n\t\"k8s.io/kubernetes/pkg/kubelet/cm/cpumanager/topology\"\n\t\"k8s.io/kubernetes/pkg/kubelet/config\"\n\tkubecontainer \"k8s.io/kubernetes/pkg/kubelet/container\"\n\t\"k8s.io/kubernetes/pkg/kubelet/eviction\"\n\tevictionapi \"k8s.io/kubernetes/pkg/kubelet/eviction/api\"\n\t\"k8s.io/kubernetes/pkg/kubelet/kubeletconfig/configfiles\"\n\tkubeletmetrics \"k8s.io/kubernetes/pkg/kubelet/metrics\"\n\t\"k8s.io/kubernetes/pkg/kubelet/server\"\n\t\"k8s.io/kubernetes/pkg/kubelet/stats/pidlimit\"\n\tkubelettypes \"k8s.io/kubernetes/pkg/kubelet/types\"\n\tkubeletutil \"k8s.io/kubernetes/pkg/kubelet/util\"\n\tutilfs \"k8s.io/kubernetes/pkg/util/filesystem\"\n\t\"k8s.io/kubernetes/pkg/util/flock\"\n\t\"k8s.io/kubernetes/pkg/util/oom\"\n\t\"k8s.io/kubernetes/pkg/util/rlimit\"\n\t\"k8s.io/kubernetes/pkg/volume/util/hostutil\"\n\t\"k8s.io/kubernetes/pkg/volume/util/subpath\"\n\t\"k8s.io/utils/cpuset\"\n\t\"k8s.io/utils/exec\"\n\tnetutils \"k8s.io/u\n// ... truncated preview (56610 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 1447,
+      "sha256": "00b8a291e456d72beb5b1ef313730ae197acd451efd33f1d46630e9d91f09e85",
+      "symbols": [
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 128,
+          "signature": "func init() {"
+        },
+        {
+          "name": "NewKubeletCommand",
+          "kind": "function",
+          "line": 141,
+          "signature": "func NewKubeletCommand() *cobra.Command {"
+        },
+        {
+          "name": "mergeKubeletConfigurations",
+          "kind": "function",
+          "line": 321,
+          "signature": "func mergeKubeletConfigurations(kubeletConfig *kubeletconfiginternal.KubeletConfiguration, kubeletDropInConfigDir string) error {"
+        },
+        {
+          "name": "newFlagSetWithGlobals",
+          "kind": "function",
+          "line": 381,
+          "signature": "func newFlagSetWithGlobals() *pflag.FlagSet {"
+        },
+        {
+          "name": "newFakeFlagSet",
+          "kind": "function",
+          "line": 392,
+          "signature": "func newFakeFlagSet(fs *pflag.FlagSet) *pflag.FlagSet {"
+        },
+        {
+          "name": "kubeletConfigFlagPrecedence",
+          "kind": "function",
+          "line": 405,
+          "signature": "func kubeletConfigFlagPrecedence(kc *kubeletconfiginternal.KubeletConfiguration, args []string) error {"
+        },
+        {
+          "name": "loadConfigFile",
+          "kind": "function",
+          "line": 430,
+          "signature": "func loadConfigFile(name string) (*kubeletconfiginternal.KubeletConfiguration, error) {"
+        },
+        {
+          "name": "loadDropinConfigFileIntoJSON",
+          "kind": "function",
+          "line": 455,
+          "signature": "func loadDropinConfigFileIntoJSON(name string) ([]byte, *schema.GroupVersionKind, error) {"
+        },
+        {
+          "name": "UnsecuredDependencies",
+          "kind": "function",
+          "line": 471,
+          "signature": "func UnsecuredDependencies(s *options.KubeletServer, featureGate featuregate.FeatureGate) (*kubelet.Dependencies, error) {"
+        },
+        {
+          "name": "Run",
+          "kind": "function",
+          "line": 518,
+          "signature": "func Run(ctx context.Context, s *options.KubeletServer, kubeDeps *kubelet.Dependencies, featureGate featuregate.FeatureGate) error {"
+        },
+        {
+          "name": "setConfigz",
+          "kind": "function",
+          "line": 533,
+          "signature": "func setConfigz(cz *configz.Config, kc *kubeletconfiginternal.KubeletConfiguration) error {"
+        },
+        {
+          "name": "initConfigz",
+          "kind": "function",
+          "line": 546,
+          "signature": "func initConfigz(kc *kubeletconfiginternal.KubeletConfiguration) error {"
+        },
+        {
+          "name": "makeEventRecorder",
+          "kind": "function",
+          "line": 560,
+          "signature": "func makeEventRecorder(ctx context.Context, kubeDeps *kubelet.Dependencies, nodeName types.NodeName) {"
+        },
+        {
+          "name": "getReservedCPUs",
+          "kind": "function",
+          "line": 575,
+          "signature": "func getReservedCPUs(machineInfo *cadvisorapi.MachineInfo, cpus string) (cpuset.CPUSet, error) {"
+        },
+        {
+          "name": "run",
+          "kind": "function",
+          "line": 597,
+          "signature": "func run(ctx context.Context, s *options.KubeletServer, kubeDeps *kubelet.Dependencies, featureGate featuregate.FeatureGate) (err error) {"
+        },
+        {
+          "name": "buildKubeletClientConfig",
+          "kind": "function",
+          "line": 935,
+          "signature": "func buildKubeletClientConfig(ctx context.Context, s *options.KubeletServer, tp oteltrace.TracerProvider, nodeName types.NodeName) (*restcli"
+        },
+        {
+          "name": "updateDialer",
+          "kind": "function",
+          "line": 1057,
+          "signature": "func updateDialer(clientConfig *restclient.Config) (func(), error) {"
+        },
+        {
+          "name": "buildClientCertificateManager",
+          "kind": "function",
+          "line": 1069,
+          "signature": "func buildClientCertificateManager(certConfig, clientConfig *restclient.Config, certDir string, nodeName types.NodeName) (certificate.Manage"
+        },
+        {
+          "name": "kubeClientConfigOverrides",
+          "kind": "function",
+          "line": 1098,
+          "signature": "func kubeClientConfigOverrides(s *options.KubeletServer, clientConfig *restclient.Config) {"
+        },
+        {
+          "name": "getNodeName",
+          "kind": "function",
+          "line": 1107,
+          "signature": "func getNodeName(cloud cloudprovider.Interface, hostname string) (types.NodeName, error) {"
+        },
+        {
+          "name": "InitializeTLS",
+          "kind": "function",
+          "line": 1129,
+          "signature": "func InitializeTLS(kf *options.KubeletFlags, kc *kubeletconfiginternal.KubeletConfiguration) (*server.TLSOptions, error) {"
+        },
+        {
+          "name": "setContentTypeForClient",
+          "kind": "function",
+          "line": 1212,
+          "signature": "func setContentTypeForClient(cfg *restclient.Config, contentType string) {"
+        },
+        {
+          "name": "RunKubelet",
+          "kind": "function",
+          "line": 1232,
+          "signature": "func RunKubelet(ctx context.Context, kubeServer *options.KubeletServer, kubeDeps *kubelet.Dependencies) error {"
+        },
+        {
+          "name": "startKubelet",
+          "kind": "function",
+          "line": 1292,
+          "signature": "func startKubelet(k kubelet.Bootstrap, podCfg *config.PodConfig, kubeCfg *kubeletconfiginternal.KubeletConfiguration, kubeDeps *kubelet.Depe"
+        },
+        {
+          "name": "createAndInitKubelet",
+          "kind": "function",
+          "line": 1306,
+          "signature": "func createAndInitKubelet(kubeServer *options.KubeletServer,"
+        },
+        {
+          "name": "parseResourceList",
+          "kind": "function",
+          "line": 1355,
+          "signature": "func parseResourceList(m map[string]string) (v1.ResourceList, error) {"
+        },
+        {
+          "name": "newTracerProvider",
+          "kind": "function",
+          "line": 1379,
+          "signature": "func newTracerProvider(s *options.KubeletServer) (oteltrace.TracerProvider, error) {"
+        },
+        {
+          "name": "getCgroupDriverFromCRI",
+          "kind": "function",
+          "line": 1400,
+          "signature": "func getCgroupDriverFromCRI(ctx context.Context, s *options.KubeletServer, kubeDeps *kubelet.Dependencies) error {"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go"
+    },
+    "cmd/kube-proxy/app/server.go": {
+      "content": "/*\nCopyright 2014 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// Package app does all of the work necessary to configure and run a\n// Kubernetes app process.\npackage app\n\nimport (\n\t\"context\"\n\tgoflag \"flag\"\n\t\"fmt\"\n\t\"net\"\n\t\"net/http\"\n\t\"os\"\n\t\"time\"\n\n\t\"github.com/spf13/cobra\"\n\n\tv1 \"k8s.io/api/core/v1\"\n\tmetav1 \"k8s.io/apimachinery/pkg/apis/meta/v1\"\n\t\"k8s.io/apimachinery/pkg/fields\"\n\t\"k8s.io/apimachinery/pkg/labels\"\n\t\"k8s.io/apimachinery/pkg/selection\"\n\t\"k8s.io/apimachinery/pkg/types\"\n\tutilerrors \"k8s.io/apimachinery/pkg/util/errors\"\n\tutilruntime \"k8s.io/apimachinery/pkg/util/runtime\"\n\t\"k8s.io/apimachinery/pkg/util/validation/field\"\n\t\"k8s.io/apimachinery/pkg/util/wait\"\n\t\"k8s.io/apiserver/pkg/server/healthz\"\n\t\"k8s.io/apiserver/pkg/server/mux\"\n\t\"k8s.io/apiserver/pkg/server/routes\"\n\tutilfeature \"k8s.io/apiserver/pkg/util/feature\"\n\t\"k8s.io/client-go/informers\"\n\tclientset \"k8s.io/client-go/kubernetes\"\n\t\"k8s.io/client-go/rest\"\n\t\"k8s.io/client-go/tools/clientcmd\"\n\tclientcmdapi \"k8s.io/client-go/tools/clientcmd/api\"\n\t\"k8s.io/client-go/tools/events\"\n\tcliflag \"k8s.io/component-base/cli/flag\"\n\tcomponentbaseconfig \"k8s.io/component-base/config\"\n\t\"k8s.io/component-base/configz\"\n\t\"k8s.io/component-base/logs\"\n\tlogsapi \"k8s.io/component-base/logs/api/v1\"\n\t\"k8s.io/component-base/metrics\"\n\tmetricsfeatures \"k8s.io/component-base/metrics/features\"\n\t\"k8s.io/component-base/metrics/legacyregistry\"\n\t\"k8s.io/component-base/metrics/prometheus/slis\"\n\t\"k8s.io/component-base/version\"\n\t\"k8s.io/component-base/version/verflag\"\n\tnodeutil \"k8s.io/component-helpers/node/util\"\n\t\"k8s.io/klog/v2\"\n\tapi \"k8s.io/kubernetes/pkg/apis/core\"\n\t\"k8s.io/kubernetes/pkg/features\"\n\t\"k8s.io/kubernetes/pkg/proxy\"\n\t\"k8s.io/kubernetes/pkg/proxy/apis\"\n\tkubeproxyconfig \"k8s.io/kubernetes/pkg/proxy/apis/config\"\n\tproxyconfigscheme \"k8s.io/kubernetes/pkg/proxy/apis/config/scheme\"\n\t\"k8s.io/kubernetes/pkg/proxy/config\"\n\t\"k8s.io/kubernetes/pkg/proxy/healthcheck\"\n\tproxymetrics \"k8s.io/kubernetes/pkg/proxy/metrics\"\n\tproxyutil \"k8s.io/kubernetes/pkg/proxy/util\"\n\tutilnode \"k8s.io/kubernetes/pkg/util/node\"\n\t\"k8s.io/kubernetes/pkg/util/oom\"\n\tnetutils \"k8s.io/utils/net\"\n)\n\nfunc init() {\n\tutilruntime.Must(metricsfeatures.AddFeatureGates(utilfeature.DefaultMutableFeatureGate))\n\tutilruntime.Must(logsapi.AddFeatureGates(utilfeature.DefaultMutableFeatureGate))\n}\n\n// proxyRun defines the interface to run a specified ProxyServer\ntype proxyRun interface {\n\tRun(ctx context.Context) error\n}\n\n// NewProxyCommand creates a *cobra.Command object with default parameters\nfunc NewProxyCommand() *cobra.Command {\n\topts := NewOptions()\n\n\tcmd := &cobra.Command{\n\t\tUse: \"kube-proxy\",\n\t\tLong: `The Kubernetes network proxy runs on each node. This\nreflects services as defined in the Kubernetes API on each node and can do simple\nTCP, UDP, and SCTP stream forwarding or round robin TCP, UDP, and SCTP forwarding across a set of backends.\nService cluster IPs and ports are currently found through Docker-links-compatible\nenvironment variables specifying ports opened by the service proxy. There is an optional\naddon that provides cluster DNS for these cluster IPs. The user must create a service\nwith the apiserver API to configure the proxy.`,\n\t\tRunE: func(cmd *cobra.Command, args []string) error {\n\t\t\tverflag.PrintAndExitIfRequested()\n\n\t\t\tif err := initForOS(opts.config.Windows.RunAsService); err != nil {\n\t\t\t\treturn fmt.Errorf(\"failed os init: %w\", err)\n\t\t\t}\n\n\t\t\tif err := opts.Complete(cmd.Flags()); err != nil {\n\t\t\t\treturn fmt.Errorf(\"failed complete: %w\", err)\n\t\t\t}\n\n\t\t\tlogs.InitLogs()\n\t\t\tif err := logsapi.ValidateAndApplyAsField(&opts.config.Logging, utilfeature.DefaultFeatureGate, field.NewPath(\"logging\")); err != nil {\n\t\t\t\treturn fmt.Errorf(\"initialize logging: %w\", err)\n\t\t\t}\n\n\t\t\tcliflag.PrintFlags(cmd.Flags())\n\n\t\t\tif err := opts.Validate(); err != nil {\n\t\t\t\treturn fmt.Errorf(\"failed validate: %w\", err)\n\t\t\t}\n\t\t\t// add feature enablement metrics\n\t\t\tutilfeature.DefaultMutableFeatureGate.AddMetrics()\n\t\t\tif err := opts.Run(conte\n// ... truncated preview (25305 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 702,
+      "sha256": "818d843186392c0efd6ed0262004671f32ba7c8bb7bce3f0267c7502eed59bf3",
+      "symbols": [
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 80,
+          "signature": "func init() {"
+        },
+        {
+          "name": "proxyRun",
+          "kind": "interface",
+          "line": 86,
+          "signature": "type proxyRun interface {"
+        },
+        {
+          "name": "NewProxyCommand",
+          "kind": "function",
+          "line": 91,
+          "signature": "func NewProxyCommand() *cobra.Command {"
+        },
+        {
+          "name": "ProxyServer",
+          "kind": "struct",
+          "line": 154,
+          "signature": "type ProxyServer struct {"
+        },
+        {
+          "name": "newProxyServer",
+          "kind": "function",
+          "line": 172,
+          "signature": "func newProxyServer(ctx context.Context, config *kubeproxyconfig.KubeProxyConfiguration, master string, initOnly bool) (*ProxyServer, error)"
+        },
+        {
+          "name": "checkBadConfig",
+          "kind": "function",
+          "line": 265,
+          "signature": "func checkBadConfig(s *ProxyServer) error {"
+        },
+        {
+          "name": "checkBadIPConfig",
+          "kind": "function",
+          "line": 298,
+          "signature": "func checkBadIPConfig(s *ProxyServer, dualStackSupported bool) (err error, fatal bool) {"
+        },
+        {
+          "name": "badCIDRs",
+          "kind": "function",
+          "line": 357,
+          "signature": "func badCIDRs(cidrs []string, wrongFamily netutils.IPFamily) bool {"
+        },
+        {
+          "name": "badBindAddress",
+          "kind": "function",
+          "line": 371,
+          "signature": "func badBindAddress(bindAddress string, wrongFamily netutils.IPFamily) bool {"
+        },
+        {
+          "name": "createClient",
+          "kind": "function",
+          "line": 383,
+          "signature": "func createClient(ctx context.Context, config componentbaseconfig.ClientConnectionConfiguration, masterOverride string) (clientset.Interface"
+        },
+        {
+          "name": "serveHealthz",
+          "kind": "function",
+          "line": 415,
+          "signature": "func serveHealthz(ctx context.Context, hz *healthcheck.ProxierHealthServer, errCh chan error) {"
+        },
+        {
+          "name": "serveMetrics",
+          "kind": "function",
+          "line": 438,
+          "signature": "func serveMetrics(ctx context.Context, bindAddress string, proxyMode kubeproxyconfig.ProxyMode, enableProfiling bool, errCh chan error) {"
+        },
+        {
+          "name": "Run",
+          "kind": "function",
+          "line": 494,
+          "signature": "func (s *ProxyServer) Run(ctx context.Context) error {"
+        },
+        {
+          "name": "birthCry",
+          "kind": "function",
+          "line": 615,
+          "signature": "func (s *ProxyServer) birthCry() {"
+        },
+        {
+          "name": "detectNodeIPs",
+          "kind": "function",
+          "line": 632,
+          "signature": "func detectNodeIPs(ctx context.Context, rawNodeIPs []net.IP, bindAddress string) (v1.IPFamily, map[v1.IPFamily]net.IP) {"
+        },
+        {
+          "name": "getNodeIPs",
+          "kind": "function",
+          "line": 674,
+          "signature": "func getNodeIPs(ctx context.Context, client clientset.Interface, name string) []net.IP {"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go"
+    },
+    "cmd/kubectl/kubectl.go": {
+      "content": "/*\nCopyright 2014 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\npackage main\n\nimport (\n\t\"k8s.io/component-base/cli\"\n\t\"k8s.io/kubectl/pkg/cmd\"\n\t\"k8s.io/kubectl/pkg/cmd/util\"\n\n\t// Import to initialize client auth plugins.\n\t_ \"k8s.io/client-go/plugin/pkg/client/auth\"\n)\n\nfunc main() {\n\tcommand := cmd.NewDefaultKubectlCommand()\n\tif err := cli.RunNoErrOutput(command); err != nil {\n\t\t// Pretty-print the error and exit with an error.\n\t\tutil.CheckErr(err)\n\t}\n}\n",
+      "language": "go",
+      "loc": 35,
+      "sha256": "727602ee7c4cfc4d6ace04a45633e07d6efc3e5138f1c9fe67c0493bc7ee2e97",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "function",
+          "line": 28,
+          "signature": "func main() {"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubectl/kubectl.go"
+    },
+    "pkg/controlplane/apiserver/samples/doc.go": {
+      "content": "/*\nCopyright 2024 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// Package samples contains two kube-like generic control plane apiserver, one\n// with CRDs (generic) and one without (minimum).\n//\n// They are here mainly to preserve the feasibility to construct these kind of\n// control planes. Eventually, we might promote them to be example for 3rd parties\n// to follow.\npackage samples\n",
+      "language": "go",
+      "loc": 24,
+      "sha256": "37de538ae65266ba5998fde4c8582612dad10de7734299d736729011c61d1368",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/apiserver/samples/doc.go"
+    },
+    "pkg/registry/core/pod/doc.go": {
+      "content": "/*\nCopyright 2014 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// Package pod provides Registry interface and it's RESTStorage\n// implementation for storing Pod api objects.\npackage pod // import \"k8s.io/kubernetes/pkg/registry/core/pod\"\n",
+      "language": "go",
+      "loc": 20,
+      "sha256": "50e94d0be501c197a86c9a3673d8d377c9721fc2b16b5b6dee0803fa5100fe86",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/doc.go"
+    },
+    "pkg/scheduler/apis/config/doc.go": {
+      "content": "/*\nCopyright 2018 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// +k8s:deepcopy-gen=package\n// +groupName=kubescheduler.config.k8s.io\n\npackage config // import \"k8s.io/kubernetes/pkg/scheduler/apis/config\"\n",
+      "language": "go",
+      "loc": 21,
+      "sha256": "cfbb91d8113f4767e1a572c96f56db672b5e7655166369acb10bfc00726fd832",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/apis/config/doc.go"
+    },
+    "pkg/scheduler/framework/runtime/framework.go": {
+      "content": "/*\nCopyright 2019 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\npackage runtime\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"reflect\"\n\t\"sort\"\n\t\"time\"\n\n\tv1 \"k8s.io/api/core/v1\"\n\t\"k8s.io/apimachinery/pkg/runtime\"\n\t\"k8s.io/apimachinery/pkg/types\"\n\t\"k8s.io/apimachinery/pkg/util/sets\"\n\t\"k8s.io/client-go/informers\"\n\tclientset \"k8s.io/client-go/kubernetes\"\n\trestclient \"k8s.io/client-go/rest\"\n\t\"k8s.io/client-go/tools/events\"\n\t\"k8s.io/component-helpers/scheduling/corev1\"\n\t\"k8s.io/klog/v2\"\n\t\"k8s.io/kubernetes/pkg/scheduler/apis/config\"\n\t\"k8s.io/kubernetes/pkg/scheduler/framework\"\n\t\"k8s.io/kubernetes/pkg/scheduler/framework/parallelize\"\n\t\"k8s.io/kubernetes/pkg/scheduler/metrics\"\n\t\"k8s.io/kubernetes/pkg/util/slice\"\n)\n\nconst (\n\t// Specifies the maximum timeout a permit plugin can return.\n\tmaxTimeout = 15 * time.Minute\n)\n\n// frameworkImpl is the component responsible for initializing and running scheduler\n// plugins.\ntype frameworkImpl struct {\n\tregistry             Registry\n\tsnapshotSharedLister framework.SharedLister\n\twaitingPods          *waitingPodsMap\n\tscorePluginWeight    map[string]int\n\tpreEnqueuePlugins    []framework.PreEnqueuePlugin\n\tenqueueExtensions    []framework.EnqueueExtensions\n\tqueueSortPlugins     []framework.QueueSortPlugin\n\tpreFilterPlugins     []framework.PreFilterPlugin\n\tfilterPlugins        []framework.FilterPlugin\n\tpostFilterPlugins    []framework.PostFilterPlugin\n\tpreScorePlugins      []framework.PreScorePlugin\n\tscorePlugins         []framework.ScorePlugin\n\treservePlugins       []framework.ReservePlugin\n\tpreBindPlugins       []framework.PreBindPlugin\n\tbindPlugins          []framework.BindPlugin\n\tpostBindPlugins      []framework.PostBindPlugin\n\tpermitPlugins        []framework.PermitPlugin\n\n\t// pluginsMap contains all plugins, by name.\n\tpluginsMap map[string]framework.Plugin\n\n\tclientSet        clientset.Interface\n\tkubeConfig       *restclient.Config\n\teventRecorder    events.EventRecorder\n\tinformerFactory  informers.SharedInformerFactory\n\tsharedDRAManager framework.SharedDRAManager\n\tlogger           klog.Logger\n\n\tmetricsRecorder          *metrics.MetricAsyncRecorder\n\tprofileName              string\n\tpercentageOfNodesToScore *int32\n\n\textenders []framework.Extender\n\tframework.PodNominator\n\tframework.PodActivator\n\n\tparallelizer parallelize.Parallelizer\n}\n\n// extensionPoint encapsulates desired and applied set of plugins at a specific extension\n// point. This is used to simplify iterating over all extension points supported by the\n// frameworkImpl.\ntype extensionPoint struct {\n\t// the set of plugins to be configured at this extension point.\n\tplugins *config.PluginSet\n\t// a pointer to the slice storing plugins implementations that will run at this\n\t// extension point.\n\tslicePtr interface{}\n}\n\nfunc (f *frameworkImpl) getExtensionPoints(plugins *config.Plugins) []extensionPoint {\n\treturn []extensionPoint{\n\t\t{&plugins.PreFilter, &f.preFilterPlugins},\n\t\t{&plugins.Filter, &f.filterPlugins},\n\t\t{&plugins.PostFilter, &f.postFilterPlugins},\n\t\t{&plugins.Reserve, &f.reservePlugins},\n\t\t{&plugins.PreScore, &f.preScorePlugins},\n\t\t{&plugins.Score, &f.scorePlugins},\n\t\t{&plugins.PreBind, &f.preBindPlugins},\n\t\t{&plugins.Bind, &f.bindPlugins},\n\t\t{&plugins.PostBind, &f.postBindPlugins},\n\t\t{&plugins.Permit, &f.permitPlugins},\n\t\t{&plugins.PreEnqueue, &f.preEnqueuePlugins},\n\t\t{&plugins.QueueSort, &f.queueSortPlugins},\n\t}\n}\n\n// Extenders returns the registered extenders.\nfunc (f *frameworkImpl) Extenders() []framework.Extender {\n\treturn f.extenders\n}\n\ntype frameworkOptions struct {\n\tcomponentConfigVersion string\n\tclientSet              clientset.Interface\n\tkubeConfig             *restclient.Config\n\teventRecorder          events.EventRecorder\n\tinformerFactory        informers.SharedInformerFactory\n\tsharedDRAManager       framework.SharedDRAManager\n\tsnapshotSharedLister   framework.SharedLister\n\tmetricsRecorder        *metrics.MetricAsyncRecorder\n\tpodNominator           framework.PodNominator\n\tpodActivator           framework.PodActivator\n\t\n// ... truncated preview (63388 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 1672,
+      "sha256": "c8014d1d8048a85071315d64f889d6a109189d529a251bffff439de0e7858191",
+      "symbols": [
+        {
+          "name": "frameworkImpl",
+          "kind": "struct",
+          "line": 52,
+          "signature": "type frameworkImpl struct {"
+        },
+        {
+          "name": "extensionPoint",
+          "kind": "struct",
+          "line": 95,
+          "signature": "type extensionPoint struct {"
+        },
+        {
+          "name": "getExtensionPoints",
+          "kind": "function",
+          "line": 103,
+          "signature": "func (f *frameworkImpl) getExtensionPoints(plugins *config.Plugins) []extensionPoint {"
+        },
+        {
+          "name": "Extenders",
+          "kind": "function",
+          "line": 121,
+          "signature": "func (f *frameworkImpl) Extenders() []framework.Extender {"
+        },
+        {
+          "name": "frameworkOptions",
+          "kind": "struct",
+          "line": 125,
+          "signature": "type frameworkOptions struct {"
+        },
+        {
+          "name": "WithComponentConfigVersion",
+          "kind": "function",
+          "line": 150,
+          "signature": "func WithComponentConfigVersion(componentConfigVersion string) Option {"
+        },
+        {
+          "name": "WithClientSet",
+          "kind": "function",
+          "line": 157,
+          "signature": "func WithClientSet(clientSet clientset.Interface) Option {"
+        },
+        {
+          "name": "WithKubeConfig",
+          "kind": "function",
+          "line": 164,
+          "signature": "func WithKubeConfig(kubeConfig *restclient.Config) Option {"
+        },
+        {
+          "name": "WithEventRecorder",
+          "kind": "function",
+          "line": 171,
+          "signature": "func WithEventRecorder(recorder events.EventRecorder) Option {"
+        },
+        {
+          "name": "WithInformerFactory",
+          "kind": "function",
+          "line": 178,
+          "signature": "func WithInformerFactory(informerFactory informers.SharedInformerFactory) Option {"
+        },
+        {
+          "name": "WithSharedDRAManager",
+          "kind": "function",
+          "line": 185,
+          "signature": "func WithSharedDRAManager(sharedDRAManager framework.SharedDRAManager) Option {"
+        },
+        {
+          "name": "WithSnapshotSharedLister",
+          "kind": "function",
+          "line": 192,
+          "signature": "func WithSnapshotSharedLister(snapshotSharedLister framework.SharedLister) Option {"
+        },
+        {
+          "name": "WithPodNominator",
+          "kind": "function",
+          "line": 199,
+          "signature": "func WithPodNominator(nominator framework.PodNominator) Option {"
+        },
+        {
+          "name": "WithPodActivator",
+          "kind": "function",
+          "line": 205,
+          "signature": "func WithPodActivator(activator framework.PodActivator) Option {"
+        },
+        {
+          "name": "WithExtenders",
+          "kind": "function",
+          "line": 212,
+          "signature": "func WithExtenders(extenders []framework.Extender) Option {"
+        },
+        {
+          "name": "WithParallelism",
+          "kind": "function",
+          "line": 219,
+          "signature": "func WithParallelism(parallelism int) Option {"
+        },
+        {
+          "name": "WithCaptureProfile",
+          "kind": "function",
+          "line": 229,
+          "signature": "func WithCaptureProfile(c CaptureProfile) Option {"
+        },
+        {
+          "name": "WithMetricsRecorder",
+          "kind": "function",
+          "line": 236,
+          "signature": "func WithMetricsRecorder(r *metrics.MetricAsyncRecorder) Option {"
+        },
+        {
+          "name": "WithWaitingPods",
+          "kind": "function",
+          "line": 243,
+          "signature": "func WithWaitingPods(wp *waitingPodsMap) Option {"
+        },
+        {
+          "name": "WithLogger",
+          "kind": "function",
+          "line": 250,
+          "signature": "func WithLogger(logger klog.Logger) Option {"
+        },
+        {
+          "name": "defaultFrameworkOptions",
+          "kind": "function",
+          "line": 257,
+          "signature": "func defaultFrameworkOptions(stopCh <-chan struct{}) frameworkOptions {"
+        },
+        {
+          "name": "NewFramework",
+          "kind": "function",
+          "line": 267,
+          "signature": "func NewFramework(ctx context.Context, r Registry, profile *config.KubeSchedulerProfile, opts ...Option) (framework.Framework, error) {"
+        },
+        {
+          "name": "setInstrumentedPlugins",
+          "kind": "function",
+          "line": 405,
+          "signature": "func (f *frameworkImpl) setInstrumentedPlugins() {"
+        },
+        {
+          "name": "SetPodNominator",
+          "kind": "function",
+          "line": 435,
+          "signature": "func (f *frameworkImpl) SetPodNominator(n framework.PodNominator) {"
+        },
+        {
+          "name": "SetPodActivator",
+          "kind": "function",
+          "line": 439,
+          "signature": "func (f *frameworkImpl) SetPodActivator(a framework.PodActivator) {"
+        },
+        {
+          "name": "Close",
+          "kind": "function",
+          "line": 444,
+          "signature": "func (f *frameworkImpl) Close() error {"
+        },
+        {
+          "name": "getScoreWeights",
+          "kind": "function",
+          "line": 460,
+          "signature": "func getScoreWeights(f *frameworkImpl, plugins []config.Plugin) error {"
+        },
+        {
+          "name": "orderedSet",
+          "kind": "struct",
+          "line": 491,
+          "signature": "type orderedSet struct {"
+        },
+        {
+          "name": "newOrderedSet",
+          "kind": "function",
+          "line": 497,
+          "signature": "func newOrderedSet() *orderedSet {"
+        },
+        {
+          "name": "insert",
+          "kind": "function",
+          "line": 501,
+          "signature": "func (os *orderedSet) insert(s string) {"
+        },
+        {
+          "name": "has",
+          "kind": "function",
+          "line": 509,
+          "signature": "func (os *orderedSet) has(s string) bool {"
+        },
+        {
+          "name": "delete",
+          "kind": "function",
+          "line": 514,
+          "signature": "func (os *orderedSet) delete(s string) {"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/runtime/framework.go"
+    },
+    "pkg/controller/deployment/config/doc.go": {
+      "content": "/*\nCopyright 2019 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// +k8s:deepcopy-gen=package\n\npackage config // import \"k8s.io/kubernetes/pkg/controller/deployment/config\"\n",
+      "language": "go",
+      "loc": 20,
+      "sha256": "480d37468573301dcc21060731c2d203d14d2cc21742749ff4faaa7e8761f741",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controller/deployment/config/doc.go"
+    },
+    "pkg/controller/replicaset/config/doc.go": {
+      "content": "/*\nCopyright 2019 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// +k8s:deepcopy-gen=package\n\npackage config // import \"k8s.io/kubernetes/pkg/controller/replicaset/config\"\n",
+      "language": "go",
+      "loc": 20,
+      "sha256": "583ab231ee4b0752f454127921891f8a7eb76000a11e77cc08e6f556d4c47c2f",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controller/replicaset/config/doc.go"
+    },
+    "pkg/controller/nodeipam/config/doc.go": {
+      "content": "/*\nCopyright 2019 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// +k8s:deepcopy-gen=package\n\npackage config // import \"k8s.io/kubernetes/pkg/controller/nodeipam/config\"\n",
+      "language": "go",
+      "loc": 20,
+      "sha256": "bbf41c0eefb6b54677629c7eae38e1f716b8d34ca1866a8cfc0287fb10d46092",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controller/nodeipam/config/doc.go"
+    },
+    "pkg/controller/serviceaccount/config/doc.go": {
+      "content": "/*\nCopyright 2019 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// +k8s:deepcopy-gen=package\n\npackage config // import \"k8s.io/kubernetes/pkg/controller/serviceaccount/config\"\n",
+      "language": "go",
+      "loc": 20,
+      "sha256": "0af5db1a0619e3ed196a289e1db00704371e12229afdb3fbf81d47c434dec60f",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controller/serviceaccount/config/doc.go"
+    },
+    "pkg/kubelet/apis/config/doc.go": {
+      "content": "/*\nCopyright 2017 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// +k8s:deepcopy-gen=package\n// +groupName=kubelet.config.k8s.io\n\npackage config // import \"k8s.io/kubernetes/pkg/kubelet/apis/config\"\n",
+      "language": "go",
+      "loc": 21,
+      "sha256": "b9345f5ed2655268fac247f37391931325c54d501280584e73f98c7459233ff2",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/apis/config/doc.go"
+    },
+    "pkg/kubelet/kuberuntime/doc.go": {
+      "content": "/*\nCopyright 2016 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// Package kuberuntime contains an implementation of kubecontainer.Runtime using\n// the interface in pkg/kubelet/v1.\npackage kuberuntime\n",
+      "language": "go",
+      "loc": 20,
+      "sha256": "616955f1859dac60ad7ff0f3bb7dfef9ce1b8569d4457082de9e5c8fca06c8bb",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/doc.go"
+    },
+    "pkg/kubelet/status/status_manager.go": {
+      "content": "/*\nCopyright 2014 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n//go:generate mockery\npackage status\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"sort\"\n\t\"strings\"\n\t\"sync\"\n\t\"time\"\n\n\t\"github.com/google/go-cmp/cmp\"\n\tclientset \"k8s.io/client-go/kubernetes\"\n\n\tv1 \"k8s.io/api/core/v1\"\n\tapiequality \"k8s.io/apimachinery/pkg/api/equality\"\n\t\"k8s.io/apimachinery/pkg/api/errors\"\n\tmetav1 \"k8s.io/apimachinery/pkg/apis/meta/v1\"\n\t\"k8s.io/apimachinery/pkg/types\"\n\t\"k8s.io/apimachinery/pkg/util/wait\"\n\tutilfeature \"k8s.io/apiserver/pkg/util/feature\"\n\t\"k8s.io/klog/v2\"\n\tpodutil \"k8s.io/kubernetes/pkg/api/v1/pod\"\n\t\"k8s.io/kubernetes/pkg/features\"\n\tkubecontainer \"k8s.io/kubernetes/pkg/kubelet/container\"\n\t\"k8s.io/kubernetes/pkg/kubelet/metrics\"\n\t\"k8s.io/kubernetes/pkg/kubelet/status/state\"\n\tkubetypes \"k8s.io/kubernetes/pkg/kubelet/types\"\n\tkubeutil \"k8s.io/kubernetes/pkg/kubelet/util\"\n\tstatusutil \"k8s.io/kubernetes/pkg/util/pod\"\n)\n\n// podStatusManagerStateFile is the file name where status manager stores its state\nconst podStatusManagerStateFile = \"pod_status_manager_state\"\n\n// A wrapper around v1.PodStatus that includes a version to enforce that stale pod statuses are\n// not sent to the API server.\ntype versionedPodStatus struct {\n\t// version is a monotonically increasing version number (per pod).\n\tversion uint64\n\t// Pod name & namespace, for sending updates to API server.\n\tpodName      string\n\tpodNamespace string\n\t// at is the time at which the most recent status update was detected\n\tat time.Time\n\n\t// True if the status is generated at the end of SyncTerminatedPod, or after it is completed.\n\tpodIsFinished bool\n\n\tstatus v1.PodStatus\n}\n\n// Updates pod statuses in apiserver. Writes only when new status has changed.\n// All methods are thread-safe.\ntype manager struct {\n\tkubeClient clientset.Interface\n\tpodManager PodManager\n\t// Map from pod UID to sync status of the corresponding pod.\n\tpodStatuses      map[types.UID]versionedPodStatus\n\tpodStatusesLock  sync.RWMutex\n\tpodStatusChannel chan struct{}\n\t// Map from (mirror) pod UID to latest status version successfully sent to the API server.\n\t// apiStatusVersions must only be accessed from the sync thread.\n\tapiStatusVersions map[kubetypes.MirrorPodUID]uint64\n\tpodDeletionSafety PodDeletionSafetyProvider\n\n\tpodStartupLatencyHelper PodStartupLatencyStateHelper\n\t// state allows to save/restore pod resource allocation and tolerate kubelet restarts.\n\tstate state.State\n\t// stateFileDirectory holds the directory where the state file for checkpoints is held.\n\tstateFileDirectory string\n}\n\n// PodManager is the subset of methods the manager needs to observe the actual state of the kubelet.\n// See pkg/k8s.io/kubernetes/pkg/kubelet/pod.Manager for method godoc.\ntype PodManager interface {\n\tGetPodByUID(types.UID) (*v1.Pod, bool)\n\tGetMirrorPodByPod(*v1.Pod) (*v1.Pod, bool)\n\tTranslatePodUID(uid types.UID) kubetypes.ResolvedPodUID\n\tGetUIDTranslations() (podToMirror map[kubetypes.ResolvedPodUID]kubetypes.MirrorPodUID, mirrorToPod map[kubetypes.MirrorPodUID]kubetypes.ResolvedPodUID)\n}\n\n// PodStatusProvider knows how to provide status for a pod. It is intended to be used by other components\n// that need to introspect the authoritative status of a pod.  The PodStatusProvider represents the actual\n// status of a running pod as the kubelet sees it.\ntype PodStatusProvider interface {\n\t// GetPodStatus returns the cached status for the provided pod UID, as well as whether it\n\t// was a cache hit.\n\tGetPodStatus(uid types.UID) (v1.PodStatus, bool)\n}\n\n// PodDeletionSafetyProvider provides guarantees that a pod can be safely deleted.\ntype PodDeletionSafetyProvider interface {\n\t// PodCouldHaveRunningContainers returns true if the pod could have running containers.\n\tPodCouldHaveRunningContainers(pod *v1.Pod) bool\n}\n\ntype PodStartupLatencyStateHelper interface {\n\tRecordStatusUpdated(pod *v1.Pod)\n\tDeletePodStartupState(podUID types.UID)\n}\n\n// Manager is the Source of truth for kubelet pod status, and should be kept up-to-date with\n// the latest v1.PodStat\n// ... truncated preview (46399 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 1172,
+      "sha256": "a00ca1cf8e516eece0958fc47bbba9f312f2ce6b352692362d7902fb1edd2041",
+      "symbols": [
+        {
+          "name": "versionedPodStatus",
+          "kind": "struct",
+          "line": 54,
+          "signature": "type versionedPodStatus struct {"
+        },
+        {
+          "name": "manager",
+          "kind": "struct",
+          "line": 71,
+          "signature": "type manager struct {"
+        },
+        {
+          "name": "PodManager",
+          "kind": "interface",
+          "line": 92,
+          "signature": "type PodManager interface {"
+        },
+        {
+          "name": "PodStatusProvider",
+          "kind": "interface",
+          "line": 102,
+          "signature": "type PodStatusProvider interface {"
+        },
+        {
+          "name": "PodDeletionSafetyProvider",
+          "kind": "interface",
+          "line": 109,
+          "signature": "type PodDeletionSafetyProvider interface {"
+        },
+        {
+          "name": "PodStartupLatencyStateHelper",
+          "kind": "interface",
+          "line": 114,
+          "signature": "type PodStartupLatencyStateHelper interface {"
+        },
+        {
+          "name": "Manager",
+          "kind": "interface",
+          "line": 121,
+          "signature": "type Manager interface {"
+        },
+        {
+          "name": "allocationManager",
+          "kind": "interface",
+          "line": 156,
+          "signature": "type allocationManager interface {"
+        },
+        {
+          "name": "NewManager",
+          "kind": "function",
+          "line": 172,
+          "signature": "func NewManager(kubeClient clientset.Interface, podManager PodManager, podDeletionSafety PodDeletionSafetyProvider, podStartupLatencyHelper "
+        },
+        {
+          "name": "isPodStatusByKubeletEqual",
+          "kind": "function",
+          "line": 189,
+          "signature": "func isPodStatusByKubeletEqual(oldStatus, status *v1.PodStatus) bool {"
+        },
+        {
+          "name": "Start",
+          "kind": "function",
+          "line": 204,
+          "signature": "func (m *manager) Start() {"
+        },
+        {
+          "name": "GetContainerResourceAllocation",
+          "kind": "function",
+          "line": 249,
+          "signature": "func (m *manager) GetContainerResourceAllocation(podUID string, containerName string) (v1.ResourceRequirements, bool) {"
+        },
+        {
+          "name": "UpdatePodFromAllocation",
+          "kind": "function",
+          "line": 257,
+          "signature": "func (m *manager) UpdatePodFromAllocation(pod *v1.Pod) (*v1.Pod, bool) {"
+        },
+        {
+          "name": "updatePodFromAllocation",
+          "kind": "function",
+          "line": 265,
+          "signature": "func updatePodFromAllocation(pod *v1.Pod, allocs state.PodResourceAllocation) (*v1.Pod, bool) {"
+        },
+        {
+          "name": "GetPodResizeStatus",
+          "kind": "function",
+          "line": 289,
+          "signature": "func (m *manager) GetPodResizeStatus(podUID types.UID) v1.PodResizeStatus {"
+        },
+        {
+          "name": "SetPodAllocation",
+          "kind": "function",
+          "line": 296,
+          "signature": "func (m *manager) SetPodAllocation(pod *v1.Pod) error {"
+        },
+        {
+          "name": "SetPodResizeStatus",
+          "kind": "function",
+          "line": 309,
+          "signature": "func (m *manager) SetPodResizeStatus(podUID types.UID, resizeStatus v1.PodResizeStatus) {"
+        },
+        {
+          "name": "GetPodStatus",
+          "kind": "function",
+          "line": 315,
+          "signature": "func (m *manager) GetPodStatus(uid types.UID) (v1.PodStatus, bool) {"
+        },
+        {
+          "name": "SetPodStatus",
+          "kind": "function",
+          "line": 322,
+          "signature": "func (m *manager) SetPodStatus(pod *v1.Pod, status v1.PodStatus) {"
+        },
+        {
+          "name": "SetContainerReadiness",
+          "kind": "function",
+          "line": 335,
+          "signature": "func (m *manager) SetContainerReadiness(podUID types.UID, containerID kubecontainer.ContainerID, ready bool) {"
+        },
+        {
+          "name": "SetContainerStartup",
+          "kind": "function",
+          "line": 397,
+          "signature": "func (m *manager) SetContainerStartup(podUID types.UID, containerID kubecontainer.ContainerID, started bool) {"
+        },
+        {
+          "name": "findContainerStatus",
+          "kind": "function",
+          "line": 439,
+          "signature": "func findContainerStatus(status *v1.PodStatus, containerID string) (containerStatus *v1.ContainerStatus, init bool, ok bool) {"
+        },
+        {
+          "name": "TerminatePod",
+          "kind": "function",
+          "line": 467,
+          "signature": "func (m *manager) TerminatePod(pod *v1.Pod) {"
+        },
+        {
+          "name": "hasPodInitialized",
+          "kind": "function",
+          "line": 535,
+          "signature": "func hasPodInitialized(pod *v1.Pod) bool {"
+        },
+        {
+          "name": "initializedContainers",
+          "kind": "function",
+          "line": 576,
+          "signature": "func initializedContainers(containers []v1.ContainerStatus) []v1.ContainerStatus {"
+        },
+        {
+          "name": "checkContainerStateTransition",
+          "kind": "function",
+          "line": 592,
+          "signature": "func checkContainerStateTransition(oldStatuses, newStatuses *v1.PodStatus, podSpec *v1.PodSpec) error {"
+        },
+        {
+          "name": "updateStatusInternal",
+          "kind": "function",
+          "line": 642,
+          "signature": "func (m *manager) updateStatusInternal(pod *v1.Pod, status v1.PodStatus, forceUpdate, podIsFinished bool) {"
+        },
+        {
+          "name": "updateLastTransitionTime",
+          "kind": "function",
+          "line": 761,
+          "signature": "func updateLastTransitionTime(status, oldStatus *v1.PodStatus, conditionType v1.PodConditionType) {"
+        },
+        {
+          "name": "deletePodStatus",
+          "kind": "function",
+          "line": 776,
+          "signature": "func (m *manager) deletePodStatus(uid types.UID) {"
+        },
+        {
+          "name": "RemoveOrphanedStatuses",
+          "kind": "function",
+          "line": 787,
+          "signature": "func (m *manager) RemoveOrphanedStatuses(podUIDs map[types.UID]bool) {"
+        },
+        {
+          "name": "syncBatch",
+          "kind": "function",
+          "line": 803,
+          "signature": "func (m *manager) syncBatch(all bool) int {"
+        },
+        {
+          "name": "syncPod",
+          "kind": "function",
+          "line": 878,
+          "signature": "func (m *manager) syncPod(uid types.UID, status versionedPodStatus) {"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go"
+    },
+    "pkg/proxy/apis/config/doc.go": {
+      "content": "/*\nCopyright 2017 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// +k8s:deepcopy-gen=package\n// +groupName=kubeproxy.config.k8s.io\n\npackage config // import \"k8s.io/kubernetes/pkg/proxy/apis/config\"\n",
+      "language": "go",
+      "loc": 21,
+      "sha256": "c9f4c8cac1aa986fd75236ef4a3c3671d9b123e6677d3ccf02ba154f1e2d5016",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/proxy/apis/config/doc.go"
+    },
+    "pkg/volume/configmap/doc.go": {
+      "content": "/*\nCopyright 2015 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// Package configmap contains the internal representation of configMap volumes.\npackage configmap // import \"k8s.io/kubernetes/pkg/volume/configmap\"\n",
+      "language": "go",
+      "loc": 19,
+      "sha256": "86d68f3d06a84a656b40f48540da317c3ec009b9bb2e038b251baddbab95542a",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/volume/configmap/doc.go"
+    },
+    "pkg/auth/authorizer/abac/abac.go": {
+      "content": "/*\nCopyright 2014 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// Package abac authorizes Kubernetes API actions using an Attribute-based access control scheme.\npackage abac\n\nimport (\n\t\"bufio\"\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n\n\t\"k8s.io/klog/v2\"\n\n\t\"k8s.io/apimachinery/pkg/runtime\"\n\t\"k8s.io/apiserver/pkg/authentication/user\"\n\t\"k8s.io/apiserver/pkg/authorization/authorizer\"\n\t\"k8s.io/kubernetes/pkg/apis/abac\"\n\n\t// Import latest API for init/side-effects\n\t_ \"k8s.io/kubernetes/pkg/apis/abac/latest\"\n\t\"k8s.io/kubernetes/pkg/apis/abac/v0\"\n)\n\ntype policyLoadError struct {\n\tpath string\n\tline int\n\tdata []byte\n\terr  error\n}\n\nfunc (p policyLoadError) Error() string {\n\tif p.line >= 0 {\n\t\treturn fmt.Sprintf(\"error reading policy file %s, line %d: %s: %v\", p.path, p.line, string(p.data), p.err)\n\t}\n\treturn fmt.Sprintf(\"error reading policy file %s: %v\", p.path, p.err)\n}\n\n// PolicyList is simply a slice of Policy structs.\ntype PolicyList []*abac.Policy\n\n// NewFromFile attempts to create a policy list from the given file.\n//\n// TODO: Have policies be created via an API call and stored in REST storage.\nfunc NewFromFile(path string) (PolicyList, error) {\n\t// File format is one map per line.  This allows easy concatenation of files,\n\t// comments in files, and identification of errors by line number.\n\tfile, err := os.Open(path)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tdefer file.Close()\n\n\tscanner := bufio.NewScanner(file)\n\tpl := make(PolicyList, 0)\n\n\tdecoder := abac.Codecs.UniversalDecoder()\n\n\ti := 0\n\tunversionedLines := 0\n\tfor scanner.Scan() {\n\t\ti++\n\t\tp := &abac.Policy{}\n\t\tb := scanner.Bytes()\n\n\t\t// skip comment lines and blank lines\n\t\ttrimmed := strings.TrimSpace(string(b))\n\t\tif len(trimmed) == 0 || strings.HasPrefix(trimmed, \"#\") {\n\t\t\tcontinue\n\t\t}\n\n\t\tdecodedObj, _, err := decoder.Decode(b, nil, nil)\n\t\tif err != nil {\n\t\t\tif !(runtime.IsMissingVersion(err) || runtime.IsMissingKind(err) || runtime.IsNotRegisteredError(err)) {\n\t\t\t\treturn nil, policyLoadError{path, i, b, err}\n\t\t\t}\n\t\t\tunversionedLines++\n\t\t\t// Migrate unversioned policy object\n\t\t\toldPolicy := &v0.Policy{}\n\t\t\tif err := runtime.DecodeInto(decoder, b, oldPolicy); err != nil {\n\t\t\t\treturn nil, policyLoadError{path, i, b, err}\n\t\t\t}\n\t\t\tif err := abac.Scheme.Convert(oldPolicy, p, nil); err != nil {\n\t\t\t\treturn nil, policyLoadError{path, i, b, err}\n\t\t\t}\n\t\t\tpl = append(pl, p)\n\t\t\tcontinue\n\t\t}\n\n\t\tdecodedPolicy, ok := decodedObj.(*abac.Policy)\n\t\tif !ok {\n\t\t\treturn nil, policyLoadError{path, i, b, fmt.Errorf(\"unrecognized object: %#v\", decodedObj)}\n\t\t}\n\t\tpl = append(pl, decodedPolicy)\n\t}\n\n\tif unversionedLines > 0 {\n\t\tklog.Warningf(\"Policy file %s contained unversioned rules. See docs/admin/authorization.md#abac-mode for ABAC file format details.\", path)\n\t}\n\n\tif err := scanner.Err(); err != nil {\n\t\treturn nil, policyLoadError{path, -1, nil, err}\n\t}\n\treturn pl, nil\n}\n\nfunc matches(p abac.Policy, a authorizer.Attributes) bool {\n\tif subjectMatches(p, a.GetUser()) {\n\t\tif verbMatches(p, a) {\n\t\t\t// Resource and non-resource requests are mutually exclusive, at most one will match a policy\n\t\t\tif resourceMatches(p, a) {\n\t\t\t\treturn true\n\t\t\t}\n\t\t\tif nonResourceMatches(p, a) {\n\t\t\t\treturn true\n\t\t\t}\n\t\t}\n\t}\n\treturn false\n}\n\n// subjectMatches returns true if specified user and group properties in the policy match the attributes\nfunc subjectMatches(p abac.Policy, user user.Info) bool {\n\tmatched := false\n\n\tif user == nil {\n\t\treturn false\n\t}\n\tusername := user.GetName()\n\tgroups := user.GetGroups()\n\n\t// If the policy specified a user, ensure it matches\n\tif len(p.Spec.User) > 0 {\n\t\tif p.Spec.User == \"*\" {\n\t\t\tmatched = true\n\t\t} else {\n\t\t\tmatched = p.Spec.User == username\n\t\t\tif !matched {\n\t\t\t\treturn false\n\t\t\t}\n\t\t}\n\t}\n\n\t// If the policy specified a group, ensure it matches\n\tif len(p.Spec.Group) > 0 {\n\t\tif p.Spec.Group == \"*\" {\n\t\t\tmatched = true\n\t\t} else {\n\t\t\tmatched = false\n\t\t\tfor _, group := range groups {\n\t\t\t\tif p.Spec.Group == group {\n\t\t\t\t\tmatched = true\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t}\n\t\t\tif !matched {\n\t\t\t\treturn false\n\t\t\t}\n\t\t}\n// ... truncated preview (7578 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 280,
+      "sha256": "7b90f9cfca2bd2fb903d4740e28a7cd1076a089c46d8b5ecad72da435f4dfd99",
+      "symbols": [
+        {
+          "name": "policyLoadError",
+          "kind": "struct",
+          "line": 39,
+          "signature": "type policyLoadError struct {"
+        },
+        {
+          "name": "Error",
+          "kind": "function",
+          "line": 46,
+          "signature": "func (p policyLoadError) Error() string {"
+        },
+        {
+          "name": "NewFromFile",
+          "kind": "function",
+          "line": 59,
+          "signature": "func NewFromFile(path string) (PolicyList, error) {"
+        },
+        {
+          "name": "matches",
+          "kind": "function",
+          "line": 121,
+          "signature": "func matches(p abac.Policy, a authorizer.Attributes) bool {"
+        },
+        {
+          "name": "subjectMatches",
+          "kind": "function",
+          "line": 137,
+          "signature": "func subjectMatches(p abac.Policy, user user.Info) bool {"
+        },
+        {
+          "name": "verbMatches",
+          "kind": "function",
+          "line": 179,
+          "signature": "func verbMatches(p abac.Policy, a authorizer.Attributes) bool {"
+        },
+        {
+          "name": "nonResourceMatches",
+          "kind": "function",
+          "line": 195,
+          "signature": "func nonResourceMatches(p abac.Policy, a authorizer.Attributes) bool {"
+        },
+        {
+          "name": "resourceMatches",
+          "kind": "function",
+          "line": 214,
+          "signature": "func resourceMatches(p abac.Policy, a authorizer.Attributes) bool {"
+        },
+        {
+          "name": "Authorize",
+          "kind": "function",
+          "line": 229,
+          "signature": "func (pl PolicyList) Authorize(ctx context.Context, a authorizer.Attributes) (authorizer.Decision, string, error) {"
+        },
+        {
+          "name": "RulesFor",
+          "kind": "function",
+          "line": 242,
+          "signature": "func (pl PolicyList) RulesFor(ctx context.Context, user user.Info, namespace string) ([]authorizer.ResourceRuleInfo, []authorizer.NonResourc"
+        },
+        {
+          "name": "getVerbs",
+          "kind": "function",
+          "line": 274,
+          "signature": "func getVerbs(isReadOnly bool) []string {"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/auth/authorizer/abac/abac.go"
+    },
+    "pkg/apis/core/doc.go": {
+      "content": "/*\nCopyright 2014 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// +k8s:deepcopy-gen=package\n// +groupName=\n\n// Package core contains the latest (or \"internal\") version of the\n// Kubernetes API objects. This is the API objects as represented in memory.\n// The contract presented to clients is located in the versioned packages,\n// which are sub-directories. The first one is \"v1\". Those packages\n// describe how a particular version is serialized to storage/network.\npackage core // import \"k8s.io/kubernetes/pkg/apis/core\"\n",
+      "language": "go",
+      "loc": 26,
+      "sha256": "b86ec352c60dada26c980557ea9c1fb94eaacae6d553b4bb7d0b513a7246a16d",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/apis/core/doc.go"
+    },
+    "pkg/apis/apps/doc.go": {
+      "content": "/*\nCopyright 2016 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\n// +k8s:deepcopy-gen=package\n\npackage apps // import \"k8s.io/kubernetes/pkg/apis/apps\"\n",
+      "language": "go",
+      "loc": 20,
+      "sha256": "1667f03c821aa10c80b183e7002d6bbd8b9a2a03fa2022acbde1a7587006318e",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/apis/apps/doc.go"
+    },
+    "pkg/features/versioned_kube_features.go": {
+      "content": "/*\nCopyright 2024 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\npackage features\n\nimport (\n\tapiextensionsfeatures \"k8s.io/apiextensions-apiserver/pkg/features\"\n\t\"k8s.io/apimachinery/pkg/util/version\"\n\tgenericfeatures \"k8s.io/apiserver/pkg/features\"\n\t\"k8s.io/component-base/featuregate\"\n\tzpagesfeatures \"k8s.io/component-base/zpages/features\"\n\tkcmfeatures \"k8s.io/controller-manager/pkg/features\"\n)\n\n// defaultVersionedKubernetesFeatureGates consists of all known Kubernetes-specific feature keys with VersionedSpecs.\n// To add a new feature, define a key for it in pkg/features/kube_features.go and add it here. The features will be\n// available throughout Kubernetes binaries.\n// For features available via specific kubernetes components like apiserver,\n// cloud-controller-manager, etc find the respective kube_features.go file\n// (eg:staging/src/apiserver/pkg/features/kube_features.go), define the versioned\n// feature gate there, and reference it in this file.\n// To support n-3 compatibility version, features may only be removed 3 releases after graduation.\n//\n// Entries are alphabetized.\nvar defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate.VersionedSpecs{\n\tAllowDNSOnlyNodeCSR: {\n\t\t{Version: version.MustParse(\"1.31\"), Default: false, PreRelease: featuregate.Deprecated},\n\t},\n\n\tAllowInsecureKubeletCertificateSigningRequests: {\n\t\t{Version: version.MustParse(\"1.31\"), Default: false, PreRelease: featuregate.Deprecated},\n\t},\n\n\tAllowOverwriteTerminationGracePeriodSeconds: {\n\t\t{Version: version.MustParse(\"1.32\"), Default: false, PreRelease: featuregate.Deprecated},\n\t},\n\n\tAllowServiceLBStatusOnNonLB: {\n\t\t{Version: version.MustParse(\"1.29\"), Default: false, PreRelease: featuregate.Deprecated},\n\t\t{Version: version.MustParse(\"1.32\"), Default: false, PreRelease: featuregate.Deprecated, LockToDefault: true}, // remove in 1.35\n\t},\n\n\tAnyVolumeDataSource: {\n\t\t{Version: version.MustParse(\"1.18\"), Default: false, PreRelease: featuregate.Alpha},\n\t\t{Version: version.MustParse(\"1.24\"), Default: true, PreRelease: featuregate.Beta},\n\t},\n\n\tAppArmor: {\n\t\t{Version: version.MustParse(\"1.4\"), Default: true, PreRelease: featuregate.Beta},\n\t\t{Version: version.MustParse(\"1.31\"), Default: true, PreRelease: featuregate.GA, LockToDefault: true}, // remove in 1.33\n\t},\n\n\tAppArmorFields: {\n\t\t{Version: version.MustParse(\"1.30\"), Default: true, PreRelease: featuregate.Beta},\n\t\t{Version: version.MustParse(\"1.31\"), Default: true, PreRelease: featuregate.GA, LockToDefault: true}, // remove in 1.33\n\t},\n\n\tAuthorizeNodeWithSelectors: {\n\t\t{Version: version.MustParse(\"1.31\"), Default: false, PreRelease: featuregate.Alpha},\n\t\t{Version: version.MustParse(\"1.32\"), Default: true, PreRelease: featuregate.Beta},\n\t},\n\n\tkcmfeatures.CloudControllerManagerWebhook: {\n\t\t{Version: version.MustParse(\"1.27\"), Default: false, PreRelease: featuregate.Alpha},\n\t},\n\n\tClusterTrustBundle: {\n\t\t{Version: version.MustParse(\"1.27\"), Default: false, PreRelease: featuregate.Alpha},\n\t},\n\n\tClusterTrustBundleProjection: {\n\t\t{Version: version.MustParse(\"1.29\"), Default: false, PreRelease: featuregate.Alpha},\n\t},\n\n\tContainerCheckpoint: {\n\t\t{Version: version.MustParse(\"1.25\"), Default: false, PreRelease: featuregate.Alpha},\n\t\t{Version: version.MustParse(\"1.30\"), Default: true, PreRelease: featuregate.Beta},\n\t},\n\n\tCPUCFSQuotaPeriod: {\n\t\t{Version: version.MustParse(\"1.12\"), Default: false, PreRelease: featuregate.Alpha},\n\t},\n\n\tCPUManager: {\n\t\t{Version: version.MustParse(\"1.8\"), Default: false, PreRelease: featuregate.Alpha},\n\t\t{Version: version.MustParse(\"1.10\"), Default: true, PreRelease: featuregate.Beta},\n\t\t{Version: version.MustParse(\"1.26\"), Default: true, PreRelease: featuregate.GA, LockToDefault: true}, // GA in 1.26\n\t},\n\n\tCPUManagerPolicyAlphaOptions: {\n\t\t{Version: version.MustParse(\"1.23\"), Default: false, PreRelease: featuregate.Alpha},\n\t},\n\n\tCPUManagerPolicyBetaOptions: {\n\t\t{Version: version.MustParse(\"1.23\"), Default: true, PreRelease: featuregate.Beta},\n\t},\n\n\tCPUManagerP\n// ... truncated preview (35130 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 838,
+      "sha256": "913f09cf0a1be511a5906e94c33906ca7318405a181a6ea27203e807ea8af6be",
+      "symbols": [],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/features/versioned_kube_features.go"
+    },
+    "pkg/util/node/node.go": {
+      "content": "/*\nCopyright 2015 The Kubernetes Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n*/\n\npackage node\n\nimport (\n\t\"fmt\"\n\t\"net\"\n\n\tv1 \"k8s.io/api/core/v1\"\n\tnetutils \"k8s.io/utils/net\"\n)\n\nconst (\n\t// NodeUnreachablePodReason is the reason on a pod when its state cannot be confirmed as kubelet is unresponsive\n\t// on the node it is (was) running.\n\tNodeUnreachablePodReason = \"NodeLost\"\n\t// NodeUnreachablePodMessage is the message on a pod when its state cannot be confirmed as kubelet is unresponsive\n\t// on the node it is (was) running.\n\tNodeUnreachablePodMessage = \"Node %v which was running pod %v is unresponsive\"\n)\n\n// NoMatchError is a typed implementation of the error interface. It indicates a failure to get a matching Node.\ntype NoMatchError struct {\n\taddresses []v1.NodeAddress\n}\n\n// Error is the implementation of the conventional interface for\n// representing an error condition, with the nil value representing no error.\nfunc (e *NoMatchError) Error() string {\n\treturn fmt.Sprintf(\"no preferred addresses found; known addresses: %v\", e.addresses)\n}\n\n// GetPreferredNodeAddress returns the address of the provided node, using the provided preference order.\n// If none of the preferred address types are found, an error is returned.\nfunc GetPreferredNodeAddress(node *v1.Node, preferredAddressTypes []v1.NodeAddressType) (string, error) {\n\tfor _, addressType := range preferredAddressTypes {\n\t\tfor _, address := range node.Status.Addresses {\n\t\t\tif address.Type == addressType {\n\t\t\t\treturn address.Address, nil\n\t\t\t}\n\t\t}\n\t}\n\treturn \"\", &NoMatchError{addresses: node.Status.Addresses}\n}\n\n// GetNodeHostIPs returns the provided node's IP(s); either a single \"primary IP\" for the\n// node in a single-stack cluster, or a dual-stack pair of IPs in a dual-stack cluster\n// (for nodes that actually have dual-stack IPs). Among other things, the IPs returned\n// from this function are used as the `.status.PodIPs` values for host-network pods on the\n// node, and the first IP is used as the `.status.HostIP` for all pods on the node.\nfunc GetNodeHostIPs(node *v1.Node) ([]net.IP, error) {\n\t// Re-sort the addresses with InternalIPs first and then ExternalIPs\n\tallIPs := make([]net.IP, 0, len(node.Status.Addresses))\n\tfor _, addr := range node.Status.Addresses {\n\t\tif addr.Type == v1.NodeInternalIP {\n\t\t\tip := netutils.ParseIPSloppy(addr.Address)\n\t\t\tif ip != nil {\n\t\t\t\tallIPs = append(allIPs, ip)\n\t\t\t}\n\t\t}\n\t}\n\tfor _, addr := range node.Status.Addresses {\n\t\tif addr.Type == v1.NodeExternalIP {\n\t\t\tip := netutils.ParseIPSloppy(addr.Address)\n\t\t\tif ip != nil {\n\t\t\t\tallIPs = append(allIPs, ip)\n\t\t\t}\n\t\t}\n\t}\n\tif len(allIPs) == 0 {\n\t\treturn nil, fmt.Errorf(\"host IP unknown; known addresses: %v\", node.Status.Addresses)\n\t}\n\n\tnodeIPs := []net.IP{allIPs[0]}\n\tfor _, ip := range allIPs {\n\t\tif netutils.IsIPv6(ip) != netutils.IsIPv6(nodeIPs[0]) {\n\t\t\tnodeIPs = append(nodeIPs, ip)\n\t\t\tbreak\n\t\t}\n\t}\n\n\treturn nodeIPs, nil\n}\n\n// IsNodeReady returns true if a node is ready; false otherwise.\nfunc IsNodeReady(node *v1.Node) bool {\n\tfor _, c := range node.Status.Conditions {\n\t\tif c.Type == v1.NodeReady {\n\t\t\treturn c.Status == v1.ConditionTrue\n\t\t}\n\t}\n\treturn false\n}\n",
+      "language": "go",
+      "loc": 108,
+      "sha256": "ac56d9d3110a6f1c991096e9199b7db9e498bfa76a146d1a42710e74a319da77",
+      "symbols": [
+        {
+          "name": "NoMatchError",
+          "kind": "struct",
+          "line": 37,
+          "signature": "type NoMatchError struct {"
+        },
+        {
+          "name": "Error",
+          "kind": "function",
+          "line": 43,
+          "signature": "func (e *NoMatchError) Error() string {"
+        },
+        {
+          "name": "GetPreferredNodeAddress",
+          "kind": "function",
+          "line": 49,
+          "signature": "func GetPreferredNodeAddress(node *v1.Node, preferredAddressTypes []v1.NodeAddressType) (string, error) {"
+        },
+        {
+          "name": "GetNodeHostIPs",
+          "kind": "function",
+          "line": 65,
+          "signature": "func GetNodeHostIPs(node *v1.Node) ([]net.IP, error) {"
+        },
+        {
+          "name": "IsNodeReady",
+          "kind": "function",
+          "line": 100,
+          "signature": "func IsNodeReady(node *v1.Node) bool {"
+        }
+      ],
+      "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/util/node/node.go"
+    }
+  },
+  "license": {
+    "name": "Apache License 2.0",
+    "spdx": "Apache-2.0",
+    "path": "LICENSE",
+    "sha256": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "url": "https://github.com/kubernetes/kubernetes/blob/master/LICENSE"
+  },
+  "mesh": {
+    "components": [
+      {
+        "canonical_id": "kubernetes/kubernetes::cmd/kube-apiserver",
+        "change_kind": "baseline",
+        "file_count": 9,
+        "files": [
+          "cmd/kube-apiserver/app/server.go"
+        ],
+        "id": "cmd/kube-apiserver",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "cmd/kube-apiserver",
+        "path": "cmd/kube-apiserver",
+        "source_bytes": 59957
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::cmd/kube-scheduler",
+        "change_kind": "baseline",
+        "file_count": 7,
+        "files": [
+          "cmd/kube-scheduler/app/server.go"
+        ],
+        "id": "cmd/kube-scheduler",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "cmd/kube-scheduler",
+        "path": "cmd/kube-scheduler",
+        "source_bytes": 47631
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::cmd/kube-controller-manager",
+        "change_kind": "baseline",
+        "file_count": 47,
+        "files": [
+          "cmd/kube-controller-manager/controller-manager.go"
+        ],
+        "id": "cmd/kube-controller-manager",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "cmd/kube-controller-manager",
+        "path": "cmd/kube-controller-manager",
+        "source_bytes": 240428
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::cmd/kubelet",
+        "change_kind": "baseline",
+        "file_count": 18,
+        "files": [
+          "cmd/kubelet/app/server.go"
+        ],
+        "id": "cmd/kubelet",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "cmd/kubelet",
+        "path": "cmd/kubelet",
+        "source_bytes": 130178
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::cmd/kube-proxy",
+        "change_kind": "baseline",
+        "file_count": 10,
+        "files": [
+          "cmd/kube-proxy/app/server.go"
+        ],
+        "id": "cmd/kube-proxy",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "cmd/kube-proxy",
+        "path": "cmd/kube-proxy",
+        "source_bytes": 85111
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::cmd/kubectl",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "cmd/kubectl/kubectl.go"
+        ],
+        "id": "cmd/kubectl",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "cmd/kubectl",
+        "path": "cmd/kubectl",
+        "source_bytes": 963
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/controlplane",
+        "change_kind": "baseline",
+        "file_count": 40,
+        "files": [
+          "pkg/controlplane/apiserver/samples/doc.go"
+        ],
+        "id": "pkg/controlplane",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/controlplane",
+        "path": "pkg/controlplane",
+        "source_bytes": 263859
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/registry/core/pod",
+        "change_kind": "baseline",
+        "file_count": 7,
+        "files": [
+          "pkg/registry/core/pod/doc.go"
+        ],
+        "id": "pkg/registry/core/pod",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/registry/core/pod",
+        "path": "pkg/registry/core/pod",
+        "source_bytes": 85660
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/scheduler",
+        "change_kind": "baseline",
+        "file_count": 115,
+        "files": [
+          "pkg/scheduler/apis/config/doc.go"
+        ],
+        "id": "pkg/scheduler",
+        "in_cycle": true,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/scheduler",
+        "path": "pkg/scheduler",
+        "source_bytes": 1179128
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/scheduler/framework",
+        "change_kind": "baseline",
+        "file_count": 62,
+        "files": [
+          "pkg/scheduler/framework/runtime/framework.go"
+        ],
+        "id": "pkg/scheduler/framework",
+        "in_cycle": true,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/scheduler/framework",
+        "path": "pkg/scheduler/framework",
+        "source_bytes": 629836
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/controller/deployment",
+        "change_kind": "baseline",
+        "file_count": 16,
+        "files": [
+          "pkg/controller/deployment/config/doc.go"
+        ],
+        "id": "pkg/controller/deployment",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/controller/deployment",
+        "path": "pkg/controller/deployment",
+        "source_bytes": 135282
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/controller/replicaset",
+        "change_kind": "baseline",
+        "file_count": 13,
+        "files": [
+          "pkg/controller/replicaset/config/doc.go"
+        ],
+        "id": "pkg/controller/replicaset",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/controller/replicaset",
+        "path": "pkg/controller/replicaset",
+        "source_bytes": 57194
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/controller/nodeipam",
+        "change_kind": "baseline",
+        "file_count": 20,
+        "files": [
+          "pkg/controller/nodeipam/config/doc.go"
+        ],
+        "id": "pkg/controller/nodeipam",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/controller/nodeipam",
+        "path": "pkg/controller/nodeipam",
+        "source_bytes": 74597
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/controller/serviceaccount",
+        "change_kind": "baseline",
+        "file_count": 14,
+        "files": [
+          "pkg/controller/serviceaccount/config/doc.go"
+        ],
+        "id": "pkg/controller/serviceaccount",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/controller/serviceaccount",
+        "path": "pkg/controller/serviceaccount",
+        "source_bytes": 60258
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "change_kind": "baseline",
+        "file_count": 419,
+        "files": [
+          "pkg/kubelet/apis/config/doc.go"
+        ],
+        "id": "pkg/kubelet",
+        "in_cycle": true,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/kubelet",
+        "path": "pkg/kubelet",
+        "source_bytes": 3272173
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/kubelet/kuberuntime",
+        "change_kind": "baseline",
+        "file_count": 26,
+        "files": [
+          "pkg/kubelet/kuberuntime/doc.go"
+        ],
+        "id": "pkg/kubelet/kuberuntime",
+        "in_cycle": true,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/kubelet/kuberuntime",
+        "path": "pkg/kubelet/kuberuntime",
+        "source_bytes": 271418
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/kubelet/status",
+        "change_kind": "baseline",
+        "file_count": 9,
+        "files": [
+          "pkg/kubelet/status/status_manager.go"
+        ],
+        "id": "pkg/kubelet/status",
+        "in_cycle": true,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/kubelet/status",
+        "path": "pkg/kubelet/status",
+        "source_bytes": 77669
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/proxy",
+        "change_kind": "baseline",
+        "file_count": 76,
+        "files": [
+          "pkg/proxy/apis/config/doc.go"
+        ],
+        "id": "pkg/proxy",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/proxy",
+        "path": "pkg/proxy",
+        "source_bytes": 639206
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/volume",
+        "change_kind": "baseline",
+        "file_count": 123,
+        "files": [
+          "pkg/volume/configmap/doc.go"
+        ],
+        "id": "pkg/volume",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "data",
+        "name": "pkg/volume",
+        "path": "pkg/volume",
+        "source_bytes": 1092709
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/auth/authorizer/abac",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "pkg/auth/authorizer/abac/abac.go"
+        ],
+        "id": "pkg/auth/authorizer/abac",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "governance",
+        "name": "pkg/auth/authorizer/abac",
+        "path": "pkg/auth/authorizer/abac",
+        "source_bytes": 7578
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/apis/core",
+        "change_kind": "baseline",
+        "file_count": 28,
+        "files": [
+          "pkg/apis/core/doc.go"
+        ],
+        "id": "pkg/apis/core",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "interface",
+        "name": "pkg/apis/core",
+        "path": "pkg/apis/core",
+        "source_bytes": 1544975
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/apis/apps",
+        "change_kind": "baseline",
+        "file_count": 25,
+        "files": [
+          "pkg/apis/apps/doc.go"
+        ],
+        "id": "pkg/apis/apps",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "interface",
+        "name": "pkg/apis/apps",
+        "path": "pkg/apis/apps",
+        "source_bytes": 474972
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/features",
+        "change_kind": "baseline",
+        "file_count": 3,
+        "files": [
+          "pkg/features/versioned_kube_features.go"
+        ],
+        "id": "pkg/features",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/features",
+        "path": "pkg/features",
+        "source_bytes": 72654
+      },
+      {
+        "canonical_id": "kubernetes/kubernetes::pkg/util/node",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "pkg/util/node/node.go"
+        ],
+        "id": "pkg/util/node",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "pkg/util/node",
+        "path": "pkg/util/node",
+        "source_bytes": 3629
+      }
+    ],
+    "edges": [
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-apiserver->pkg/controlplane",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/server.go#L55",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/server.go#L56",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/server.go#L57",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/aggregator.go#L24",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/config.go#L28",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/config.go#L29"
+        ],
+        "from": "cmd/kube-apiserver",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-apiserver",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-apiserver/app/server.go",
+            "line": 55,
+            "target": "pkg/controlplane",
+            "symbol": "k8s.io/kubernetes/pkg/controlplane",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/server.go#L55"
+          },
+          {
+            "path": "cmd/kube-apiserver/app/server.go",
+            "line": 56,
+            "target": "pkg/controlplane",
+            "symbol": "k8s.io/kubernetes/pkg/controlplane/apiserver",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/server.go#L56"
+          },
+          {
+            "path": "cmd/kube-apiserver/app/server.go",
+            "line": 57,
+            "target": "pkg/controlplane",
+            "symbol": "k8s.io/kubernetes/pkg/controlplane/reconcilers",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/server.go#L57"
+          },
+          {
+            "path": "cmd/kube-apiserver/app/aggregator.go",
+            "line": 24,
+            "target": "pkg/controlplane",
+            "symbol": "k8s.io/kubernetes/pkg/controlplane/apiserver",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/aggregator.go#L24"
+          },
+          {
+            "path": "cmd/kube-apiserver/app/config.go",
+            "line": 28,
+            "target": "pkg/controlplane",
+            "symbol": "k8s.io/kubernetes/pkg/controlplane",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/config.go#L28"
+          },
+          {
+            "path": "cmd/kube-apiserver/app/config.go",
+            "line": 29,
+            "target": "pkg/controlplane",
+            "symbol": "k8s.io/kubernetes/pkg/controlplane/apiserver",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-apiserver/app/config.go#L29"
+          }
+        ],
+        "to": "pkg/controlplane",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/controlplane",
+        "weight": 6
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-scheduler->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L62"
+        ],
+        "from": "cmd/kube-scheduler",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-scheduler",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-scheduler/app/server.go",
+            "line": 62,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L62"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-scheduler->pkg/scheduler",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L63",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L64",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L65",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L67",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L68",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/options/options.go#L51"
+        ],
+        "from": "cmd/kube-scheduler",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-scheduler",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-scheduler/app/server.go",
+            "line": 63,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L63"
+          },
+          {
+            "path": "cmd/kube-scheduler/app/server.go",
+            "line": 64,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/apis/config",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L64"
+          },
+          {
+            "path": "cmd/kube-scheduler/app/server.go",
+            "line": 65,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/apis/config/latest",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L65"
+          },
+          {
+            "path": "cmd/kube-scheduler/app/server.go",
+            "line": 67,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/metrics/resources",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L67"
+          },
+          {
+            "path": "cmd/kube-scheduler/app/server.go",
+            "line": 68,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/profile",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L68"
+          },
+          {
+            "path": "cmd/kube-scheduler/app/options/options.go",
+            "line": 51,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/options/options.go#L51"
+          }
+        ],
+        "to": "pkg/scheduler",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/scheduler",
+        "weight": 8
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-scheduler->pkg/scheduler/framework",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L66"
+        ],
+        "from": "cmd/kube-scheduler",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-scheduler",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-scheduler/app/server.go",
+            "line": 66,
+            "target": "pkg/scheduler/framework",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/framework/runtime",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-scheduler/app/server.go#L66"
+          }
+        ],
+        "to": "pkg/scheduler/framework",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/scheduler/framework",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-controller-manager->pkg/controller/nodeipam",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L47",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L48",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L49"
+        ],
+        "from": "cmd/kube-controller-manager",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-controller-manager",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-controller-manager/app/core.go",
+            "line": 47,
+            "target": "pkg/controller/nodeipam",
+            "symbol": "k8s.io/kubernetes/pkg/controller/nodeipam",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L47"
+          },
+          {
+            "path": "cmd/kube-controller-manager/app/core.go",
+            "line": 48,
+            "target": "pkg/controller/nodeipam",
+            "symbol": "k8s.io/kubernetes/pkg/controller/nodeipam/config",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L48"
+          },
+          {
+            "path": "cmd/kube-controller-manager/app/core.go",
+            "line": 49,
+            "target": "pkg/controller/nodeipam",
+            "symbol": "k8s.io/kubernetes/pkg/controller/nodeipam/ipam",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L49"
+          }
+        ],
+        "to": "pkg/controller/nodeipam",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/controller/nodeipam",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-controller-manager->pkg/controller/serviceaccount",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L55",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/controllermanager.go#L79"
+        ],
+        "from": "cmd/kube-controller-manager",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-controller-manager",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-controller-manager/app/core.go",
+            "line": 55,
+            "target": "pkg/controller/serviceaccount",
+            "symbol": "k8s.io/kubernetes/pkg/controller/serviceaccount",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L55"
+          },
+          {
+            "path": "cmd/kube-controller-manager/app/controllermanager.go",
+            "line": 79,
+            "target": "pkg/controller/serviceaccount",
+            "symbol": "k8s.io/kubernetes/pkg/controller/serviceaccount",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/controllermanager.go#L79"
+          }
+        ],
+        "to": "pkg/controller/serviceaccount",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/controller/serviceaccount",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-controller-manager->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L68",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/controllermanager.go#L80",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/certificates.go#L40"
+        ],
+        "from": "cmd/kube-controller-manager",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-controller-manager",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-controller-manager/app/core.go",
+            "line": 68,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L68"
+          },
+          {
+            "path": "cmd/kube-controller-manager/app/controllermanager.go",
+            "line": 80,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/controllermanager.go#L80"
+          },
+          {
+            "path": "cmd/kube-controller-manager/app/certificates.go",
+            "line": 40,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/certificates.go#L40"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-controller-manager->pkg/volume",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L70"
+        ],
+        "from": "cmd/kube-controller-manager",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-controller-manager",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-controller-manager/app/core.go",
+            "line": 70,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume/csimigration",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-controller-manager/app/core.go#L70"
+          }
+        ],
+        "to": "pkg/volume",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/volume",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kubelet->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L96"
+        ],
+        "from": "cmd/kubelet",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kubelet",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kubelet/app/server.go",
+            "line": 96,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L96"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kubelet->pkg/kubelet",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L97",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L98",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L99",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L100",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L101",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L102"
+        ],
+        "from": "cmd/kubelet",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kubelet",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kubelet/app/server.go",
+            "line": 97,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L97"
+          },
+          {
+            "path": "cmd/kubelet/app/server.go",
+            "line": 98,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/apis/config",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L98"
+          },
+          {
+            "path": "cmd/kubelet/app/server.go",
+            "line": 99,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/apis/config/scheme",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L99"
+          },
+          {
+            "path": "cmd/kubelet/app/server.go",
+            "line": 100,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/apis/config/v1beta1",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L100"
+          },
+          {
+            "path": "cmd/kubelet/app/server.go",
+            "line": 101,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/apis/config/validation",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L101"
+          },
+          {
+            "path": "cmd/kubelet/app/server.go",
+            "line": 102,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/cadvisor",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L102"
+          }
+        ],
+        "to": "pkg/kubelet",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "weight": 22
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kubelet->pkg/volume",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L121",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L122"
+        ],
+        "from": "cmd/kubelet",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kubelet",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kubelet/app/server.go",
+            "line": 121,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume/util/hostutil",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L121"
+          },
+          {
+            "path": "cmd/kubelet/app/server.go",
+            "line": 122,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume/util/subpath",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kubelet/app/server.go#L122"
+          }
+        ],
+        "to": "pkg/volume",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/volume",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-proxy->pkg/apis/core",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L65"
+        ],
+        "from": "cmd/kube-proxy",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-proxy",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-proxy/app/server.go",
+            "line": 65,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L65"
+          }
+        ],
+        "to": "pkg/apis/core",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/apis/core",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-proxy->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L66",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server_linux.go#L45"
+        ],
+        "from": "cmd/kube-proxy",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-proxy",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-proxy/app/server.go",
+            "line": 66,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L66"
+          },
+          {
+            "path": "cmd/kube-proxy/app/server_linux.go",
+            "line": 45,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server_linux.go#L45"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-proxy->pkg/proxy",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L67",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L68",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L69",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L70",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L71",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L72"
+        ],
+        "from": "cmd/kube-proxy",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-proxy",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-proxy/app/server.go",
+            "line": 67,
+            "target": "pkg/proxy",
+            "symbol": "k8s.io/kubernetes/pkg/proxy",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L67"
+          },
+          {
+            "path": "cmd/kube-proxy/app/server.go",
+            "line": 68,
+            "target": "pkg/proxy",
+            "symbol": "k8s.io/kubernetes/pkg/proxy/apis",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L68"
+          },
+          {
+            "path": "cmd/kube-proxy/app/server.go",
+            "line": 69,
+            "target": "pkg/proxy",
+            "symbol": "k8s.io/kubernetes/pkg/proxy/apis/config",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L69"
+          },
+          {
+            "path": "cmd/kube-proxy/app/server.go",
+            "line": 70,
+            "target": "pkg/proxy",
+            "symbol": "k8s.io/kubernetes/pkg/proxy/apis/config/scheme",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L70"
+          },
+          {
+            "path": "cmd/kube-proxy/app/server.go",
+            "line": 71,
+            "target": "pkg/proxy",
+            "symbol": "k8s.io/kubernetes/pkg/proxy/config",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L71"
+          },
+          {
+            "path": "cmd/kube-proxy/app/server.go",
+            "line": 72,
+            "target": "pkg/proxy",
+            "symbol": "k8s.io/kubernetes/pkg/proxy/healthcheck",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L72"
+          }
+        ],
+        "to": "pkg/proxy",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/proxy",
+        "weight": 21
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-proxy->pkg/util/node",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L75"
+        ],
+        "from": "cmd/kube-proxy",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-proxy",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-proxy/app/server.go",
+            "line": 75,
+            "target": "pkg/util/node",
+            "symbol": "k8s.io/kubernetes/pkg/util/node",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/server.go#L75"
+          }
+        ],
+        "to": "pkg/util/node",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/util/node",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/kube-proxy->pkg/kubelet",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/options.go#L37"
+        ],
+        "from": "cmd/kube-proxy",
+        "from_canonical_id": "kubernetes/kubernetes::cmd/kube-proxy",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/kube-proxy/app/options.go",
+            "line": 37,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/qos",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/cmd/kube-proxy/app/options.go#L37"
+          }
+        ],
+        "to": "pkg/kubelet",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/controlplane->pkg/apis/core",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/instance.go#L69",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/import_known_versions.go#L31"
+        ],
+        "from": "pkg/controlplane",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/controlplane",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/controlplane/instance.go",
+            "line": 69,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/instance.go#L69"
+          },
+          {
+            "path": "pkg/controlplane/import_known_versions.go",
+            "line": 31,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/install",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/import_known_versions.go#L31"
+          }
+        ],
+        "to": "pkg/apis/core",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/apis/core",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/controlplane->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/instance.go#L79"
+        ],
+        "from": "pkg/controlplane",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/controlplane",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/controlplane/instance.go",
+            "line": 79,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/instance.go#L79"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/controlplane->pkg/kubelet",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/instance.go#L81"
+        ],
+        "from": "pkg/controlplane",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/controlplane",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/controlplane/instance.go",
+            "line": 81,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/client",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/instance.go#L81"
+          }
+        ],
+        "to": "pkg/kubelet",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/controlplane->pkg/apis/apps",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/import_known_versions.go#L24"
+        ],
+        "from": "pkg/controlplane",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/controlplane",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/controlplane/import_known_versions.go",
+            "line": 24,
+            "target": "pkg/apis/apps",
+            "symbol": "k8s.io/kubernetes/pkg/apis/apps/install",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controlplane/import_known_versions.go#L24"
+          }
+        ],
+        "to": "pkg/apis/apps",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/apis/apps",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/registry/core/pod->pkg/apis/core",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L51",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L52",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L53",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/storage/eviction.go#L41",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/storage/storage.go#L38",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/storage/storage.go#L39"
+        ],
+        "from": "pkg/registry/core/pod",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/registry/core/pod",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/registry/core/pod/strategy.go",
+            "line": 51,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L51"
+          },
+          {
+            "path": "pkg/registry/core/pod/strategy.go",
+            "line": 52,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/helper/qos",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L52"
+          },
+          {
+            "path": "pkg/registry/core/pod/strategy.go",
+            "line": 53,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/validation",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L53"
+          },
+          {
+            "path": "pkg/registry/core/pod/storage/eviction.go",
+            "line": 41,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/storage/eviction.go#L41"
+          },
+          {
+            "path": "pkg/registry/core/pod/storage/storage.go",
+            "line": 38,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/storage/storage.go#L38"
+          },
+          {
+            "path": "pkg/registry/core/pod/storage/storage.go",
+            "line": 39,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/validation",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/storage/storage.go#L39"
+          }
+        ],
+        "to": "pkg/apis/core",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/apis/core",
+        "weight": 6
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/registry/core/pod->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L54"
+        ],
+        "from": "pkg/registry/core/pod",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/registry/core/pod",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/registry/core/pod/strategy.go",
+            "line": 54,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L54"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/registry/core/pod->pkg/kubelet",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L55",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/storage/storage.go#L40"
+        ],
+        "from": "pkg/registry/core/pod",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/registry/core/pod",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/registry/core/pod/strategy.go",
+            "line": 55,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/client",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/strategy.go#L55"
+          },
+          {
+            "path": "pkg/registry/core/pod/storage/storage.go",
+            "line": 40,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/client",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/registry/core/pod/storage/storage.go#L40"
+          }
+        ],
+        "to": "pkg/kubelet",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/scheduler->pkg/apis/core",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/schedule_one.go#L38"
+        ],
+        "from": "pkg/scheduler",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/scheduler",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/scheduler/schedule_one.go",
+            "line": 38,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/validation",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/schedule_one.go#L38"
+          }
+        ],
+        "to": "pkg/apis/core",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/apis/core",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/scheduler->pkg/scheduler/framework",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/schedule_one.go#L39",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/schedule_one.go#L40",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L39",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L40",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L41",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L42"
+        ],
+        "from": "pkg/scheduler",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/scheduler",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "pkg/scheduler/schedule_one.go",
+            "line": 39,
+            "target": "pkg/scheduler/framework",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/framework",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/schedule_one.go#L39"
+          },
+          {
+            "path": "pkg/scheduler/schedule_one.go",
+            "line": 40,
+            "target": "pkg/scheduler/framework",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/framework/parallelize",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/schedule_one.go#L40"
+          },
+          {
+            "path": "pkg/scheduler/eventhandlers.go",
+            "line": 39,
+            "target": "pkg/scheduler/framework",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/framework",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L39"
+          },
+          {
+            "path": "pkg/scheduler/eventhandlers.go",
+            "line": 40,
+            "target": "pkg/scheduler/framework",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/framework/plugins/nodeaffinity",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L40"
+          },
+          {
+            "path": "pkg/scheduler/eventhandlers.go",
+            "line": 41,
+            "target": "pkg/scheduler/framework",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/framework/plugins/nodename",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L41"
+          },
+          {
+            "path": "pkg/scheduler/eventhandlers.go",
+            "line": 42,
+            "target": "pkg/scheduler/framework",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/framework/plugins/nodeports",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L42"
+          }
+        ],
+        "to": "pkg/scheduler/framework",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/scheduler/framework",
+        "weight": 13
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/scheduler->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L37",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/scheduler.go#L38"
+        ],
+        "from": "pkg/scheduler",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/scheduler",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/scheduler/eventhandlers.go",
+            "line": 37,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/eventhandlers.go#L37"
+          },
+          {
+            "path": "pkg/scheduler/scheduler.go",
+            "line": 38,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/scheduler.go#L38"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/scheduler/framework->pkg/scheduler",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/runtime/framework.go#L38",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/runtime/framework.go#L41",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/types.go#L38",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/interface.go#L40"
+        ],
+        "from": "pkg/scheduler/framework",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/scheduler/framework",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "pkg/scheduler/framework/runtime/framework.go",
+            "line": 38,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/apis/config",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/runtime/framework.go#L38"
+          },
+          {
+            "path": "pkg/scheduler/framework/runtime/framework.go",
+            "line": 41,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/metrics",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/runtime/framework.go#L41"
+          },
+          {
+            "path": "pkg/scheduler/framework/types.go",
+            "line": 38,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/util",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/types.go#L38"
+          },
+          {
+            "path": "pkg/scheduler/framework/interface.go",
+            "line": 40,
+            "target": "pkg/scheduler",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/apis/config",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/interface.go#L40"
+          }
+        ],
+        "to": "pkg/scheduler",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/scheduler",
+        "weight": 4
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/scheduler/framework->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/types.go#L37",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/events.go#L25"
+        ],
+        "from": "pkg/scheduler/framework",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/scheduler/framework",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/scheduler/framework/types.go",
+            "line": 37,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/types.go#L37"
+          },
+          {
+            "path": "pkg/scheduler/framework/events.go",
+            "line": 25,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/scheduler/framework/events.go#L25"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/controller/serviceaccount->pkg/controlplane",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controller/serviceaccount/legacy_serviceaccount_token_cleaner.go#L40"
+        ],
+        "from": "pkg/controller/serviceaccount",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/controller/serviceaccount",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/controller/serviceaccount/legacy_serviceaccount_token_cleaner.go",
+            "line": 40,
+            "target": "pkg/controlplane",
+            "symbol": "k8s.io/kubernetes/pkg/controlplane/controller/legacytokentracking",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/controller/serviceaccount/legacy_serviceaccount_token_cleaner.go#L40"
+          }
+        ],
+        "to": "pkg/controlplane",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/controlplane",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet->pkg/apis/core",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L47",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L51",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L52",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L53"
+        ],
+        "from": "pkg/kubelet",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 47,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/v1/helper/qos",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L47"
+          },
+          {
+            "path": "pkg/kubelet/kubelet_pods.go",
+            "line": 51,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/pods",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L51"
+          },
+          {
+            "path": "pkg/kubelet/kubelet_pods.go",
+            "line": 52,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/v1/helper",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L52"
+          },
+          {
+            "path": "pkg/kubelet/kubelet_pods.go",
+            "line": 53,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/v1/helper/qos",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L53"
+          }
+        ],
+        "to": "pkg/apis/core",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/apis/core",
+        "weight": 4
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L79",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L54"
+        ],
+        "from": "pkg/kubelet",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 79,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L79"
+          },
+          {
+            "path": "pkg/kubelet/kubelet_pods.go",
+            "line": 54,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L54"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet->pkg/kubelet/kuberuntime",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L95"
+        ],
+        "from": "pkg/kubelet",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 95,
+            "target": "pkg/kubelet/kuberuntime",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/kuberuntime",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L95"
+          }
+        ],
+        "to": "pkg/kubelet/kuberuntime",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/kubelet/kuberuntime",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet->pkg/kubelet/status",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L116",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L61"
+        ],
+        "from": "pkg/kubelet",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 116,
+            "target": "pkg/kubelet/status",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/status",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L116"
+          },
+          {
+            "path": "pkg/kubelet/kubelet_pods.go",
+            "line": 61,
+            "target": "pkg/kubelet/status",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/status",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L61"
+          }
+        ],
+        "to": "pkg/kubelet/status",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/kubelet/status",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet->pkg/scheduler/framework",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L129"
+        ],
+        "from": "pkg/kubelet",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 129,
+            "target": "pkg/scheduler/framework",
+            "symbol": "k8s.io/kubernetes/pkg/scheduler/framework/plugins/tainttoleration",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L129"
+          }
+        ],
+        "to": "pkg/scheduler/framework",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/scheduler/framework",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet->pkg/volume",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L132",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L133",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L134",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L135",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L136",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L67"
+        ],
+        "from": "pkg/kubelet",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 132,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L132"
+          },
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 133,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume/csi",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L133"
+          },
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 134,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume/util/hostutil",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L134"
+          },
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 135,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume/util/subpath",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L135"
+          },
+          {
+            "path": "pkg/kubelet/kubelet.go",
+            "line": 136,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume/util/volumepathhandler",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet.go#L136"
+          },
+          {
+            "path": "pkg/kubelet/kubelet_pods.go",
+            "line": 67,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume/util",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kubelet_pods.go#L67"
+          }
+        ],
+        "to": "pkg/volume",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/volume",
+        "weight": 10
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet/kuberuntime->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L52",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container.go#L54",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container_linux.go#L44"
+        ],
+        "from": "pkg/kubelet/kuberuntime",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet/kuberuntime",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_manager.go",
+            "line": 52,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L52"
+          },
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_container.go",
+            "line": 54,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container.go#L54"
+          },
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_container_linux.go",
+            "line": 44,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container_linux.go#L44"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet/kuberuntime->pkg/kubelet",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L53",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L54",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L55",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L56",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L58",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L59"
+        ],
+        "from": "pkg/kubelet/kuberuntime",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet/kuberuntime",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_manager.go",
+            "line": 53,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/cm",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L53"
+          },
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_manager.go",
+            "line": 54,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/container",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L54"
+          },
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_manager.go",
+            "line": 55,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/events",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L55"
+          },
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_manager.go",
+            "line": 56,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/images",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L56"
+          },
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_manager.go",
+            "line": 58,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/lifecycle",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L58"
+          },
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_manager.go",
+            "line": 59,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/logs",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L59"
+          }
+        ],
+        "to": "pkg/kubelet",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "weight": 23
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet/kuberuntime->pkg/volume",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container.go#L61"
+        ],
+        "from": "pkg/kubelet/kuberuntime",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet/kuberuntime",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_container.go",
+            "line": 61,
+            "target": "pkg/volume",
+            "symbol": "k8s.io/kubernetes/pkg/volume/util",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container.go#L61"
+          }
+        ],
+        "to": "pkg/volume",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/volume",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet/kuberuntime->pkg/apis/core",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container_linux.go#L42",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container_linux.go#L43"
+        ],
+        "from": "pkg/kubelet/kuberuntime",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet/kuberuntime",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_container_linux.go",
+            "line": 42,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/v1/helper",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container_linux.go#L42"
+          },
+          {
+            "path": "pkg/kubelet/kuberuntime/kuberuntime_container_linux.go",
+            "line": 43,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core/v1/helper/qos",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/kuberuntime/kuberuntime_container_linux.go#L43"
+          }
+        ],
+        "to": "pkg/apis/core",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/apis/core",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet/status->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L40"
+        ],
+        "from": "pkg/kubelet/status",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet/status",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/status/status_manager.go",
+            "line": 40,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L40"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet/status->pkg/kubelet",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L41",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L42",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L44",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L45",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/generate.go#L25",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/fake_status_manager.go#L23"
+        ],
+        "from": "pkg/kubelet/status",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet/status",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/status/status_manager.go",
+            "line": 41,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/container",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L41"
+          },
+          {
+            "path": "pkg/kubelet/status/status_manager.go",
+            "line": 42,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/metrics",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L42"
+          },
+          {
+            "path": "pkg/kubelet/status/status_manager.go",
+            "line": 44,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/types",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L44"
+          },
+          {
+            "path": "pkg/kubelet/status/status_manager.go",
+            "line": 45,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/util",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/status_manager.go#L45"
+          },
+          {
+            "path": "pkg/kubelet/status/generate.go",
+            "line": 25,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/container",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/generate.go#L25"
+          },
+          {
+            "path": "pkg/kubelet/status/fake_status_manager.go",
+            "line": 23,
+            "target": "pkg/kubelet",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/container",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/fake_status_manager.go#L23"
+          }
+        ],
+        "to": "pkg/kubelet",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/kubelet",
+        "weight": 8
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/kubelet/status->pkg/kubelet/kuberuntime",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/generate.go#L26"
+        ],
+        "from": "pkg/kubelet/status",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/kubelet/status",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/kubelet/status/generate.go",
+            "line": 26,
+            "target": "pkg/kubelet/kuberuntime",
+            "symbol": "k8s.io/kubernetes/pkg/kubelet/kuberuntime/util",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/kubelet/status/generate.go#L26"
+          }
+        ],
+        "to": "pkg/kubelet/kuberuntime",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/kubelet/kuberuntime",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/proxy->pkg/features",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/proxy/endpointslicecache.go#L32"
+        ],
+        "from": "pkg/proxy",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/proxy",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/proxy/endpointslicecache.go",
+            "line": 32,
+            "target": "pkg/features",
+            "symbol": "k8s.io/kubernetes/pkg/features",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/proxy/endpointslicecache.go#L32"
+          }
+        ],
+        "to": "pkg/features",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/features",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "pkg/apis/apps->pkg/apis/core",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/apis/apps/types.go#L23",
+          "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/apis/apps/zz_generated.deepcopy.go#L28"
+        ],
+        "from": "pkg/apis/apps",
+        "from_canonical_id": "kubernetes/kubernetes::pkg/apis/apps",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pkg/apis/apps/types.go",
+            "line": 23,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/apis/apps/types.go#L23"
+          },
+          {
+            "path": "pkg/apis/apps/zz_generated.deepcopy.go",
+            "line": 28,
+            "target": "pkg/apis/core",
+            "symbol": "k8s.io/kubernetes/pkg/apis/core",
+            "url": "https://github.com/kubernetes/kubernetes/blob/70d3cc986aa8221cd1dfb1121852688902d3bf53/pkg/apis/apps/zz_generated.deepcopy.go#L28"
+          }
+        ],
+        "to": "pkg/apis/core",
+        "to_canonical_id": "kubernetes/kubernetes::pkg/apis/core",
+        "weight": 2
+      }
+    ]
+  },
+  "repository": "kubernetes/kubernetes",
+  "repository_url": "https://github.com/kubernetes/kubernetes",
+  "revision": {
+    "parent_sha": "ac328864408e1d1ddcaacd4c5ae3df0f4b4c83b2",
+    "sha": "70d3cc986aa8221cd1dfb1121852688902d3bf53",
+    "short_sha": "70d3cc98",
+    "subject": "Release commit for Kubernetes v1.32.0",
+    "timestamp": "2024-12-11T17:59:15Z",
+    "tree_sha": "195abcc8a74b362b88fc76b0ee676a3354e4937e"
+  },
+  "tag": "v1.32.0",
+  "tag_url": "https://github.com/kubernetes/kubernetes/tree/v1.32.0",
+  "tier": "Mega",
+  "tagline": "Production container orchestration control plane & node runtime",
+  "tree": "195abcc8a74b362b88fc76b0ee676a3354e4937e"
+}
