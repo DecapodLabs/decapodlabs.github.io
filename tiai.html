@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080a">
-<meta name="description" content="If I change the model I use to develop software, which of my engineering decisions should that invalidate? Alex H. Raber on intent and fleet coherence.">
+<meta name="description" content="I can put a hundred agents to work on an application. I still have one application to ship. Alex H. Raber on intent and fleet coherence.">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Decapod Labs">
 <meta property="og:title" content="Layer 3: The Infrastructure of Accountable Intelligence. | Decapod Labs">
-<meta property="og:description" content="If I change the model I use to develop software, which of my engineering decisions should that invalidate? Alex H. Raber on intent and fleet coherence.">
+<meta property="og:description" content="I can put a hundred agents to work on an application. I still have one application to ship. Alex H. Raber on intent and fleet coherence.">
 <meta property="og:url" content="https://decapodlabs.ai/tiai.html">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta property="og:image:secure_url" content="https://decapodlabs.ai/assets/social-preview.png">
@@ -27,7 +27,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Decapod Labs. Metacognition for coding agents.">
 <meta name="twitter:title" content="Layer 3: The Infrastructure of Accountable Intelligence. | Decapod Labs">
-<meta name="twitter:description" content="If I change the model I use to develop software, which of my engineering decisions should that invalidate? Alex H. Raber on intent and fleet coherence.">
+<meta name="twitter:description" content="I can put a hundred agents to work on an application. I still have one application to ship. Alex H. Raber on intent and fleet coherence.">
 <meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Decapod Labs. Metacognition for coding agents.">
 <script type="application/ld+json">
@@ -36,7 +36,7 @@
   "@type": "TechArticle",
   "@id": "https://decapodlabs.ai/tiai.html#article",
   "headline": "Layer 3: The Infrastructure of Accountable Intelligence.",
-  "description": "If I change the model I use to develop software, which of my engineering decisions should that invalidate? Alex H. Raber on intent and fleet coherence.",
+  "description": "I can put a hundred agents to work on an application. I still have one application to ship. Alex H. Raber on intent and fleet coherence.",
   "datePublished": "2026-12-16",
   "inLanguage": "en-US",
   "url": "https://decapodlabs.ai/tiai.html",
@@ -95,23 +95,16 @@
       <header class="letter-header">
         <p class="letter-kicker">Decapod Labs Thesis · Essay</p>
         <h1 id="letter-title">Layer 3: The Infrastructure of Accountable Intelligence.</h1>
-        <p class="letter-date"><time datetime="2026-12-16">December 16, 2026</time> · Alex H. Raber · 2 min read</p>
+        <p class="letter-date"><time datetime="2026-12-16">December 16, 2026</time> · Alex H. Raber · 1 min read</p>
       </header>
       </div>
     </div>
     <div class="letter-inner">
       <div class="letter-body">
-        <p>If I change the model I use to develop software, which of my engineering decisions should that invalidate?</p>
-        <p>I can't think of one.</p>
-        <p>I routinely start engineering work with one agent and finish it with another, without transferring the original conversation. The agent finishing the work can be running a model that didn't exist when I made the decisions governing it.</p>
-        <p>I think of the model as Layer 1. At Layer 2, an agent harness provides the model with context, tools and the means to act. I call the infrastructure that allows me to govern the work independently of either one <strong>Layer 3</strong>.</p>
-        <p>Consider the life expectancy of an engineering decision. I may spend all of thirty seconds making one that governs thousands of changes to an application over the next ten years. How many times should I have to make it?</p>
-        <p>When I talk about <strong>intent</strong>, I'm accounting for what I've asked the agent to accomplish and everything we've already decided that still has to hold true when it's finished. I can give an agent considerable latitude in how it solves a problem and reserve for myself the authority to change the requirement.</p>
-        <p>Now give two agents work to do concurrently. Each can satisfy its assignment and invalidate an assumption the other relied on. Both can give me perfectly legitimate test results for versions of my application I'll never ship.</p>
-        <p>I use the term <strong>fleet coherence</strong> to describe the ability of those agents to preserve our intent in the software they deliver together. You can't establish that by evaluating each agent in isolation.</p>
-        <p>That's why I built Decapod. The repository retains the decisions, who made them and under what authority. Before an agent acts, it can determine which decisions govern its work and what it's authorized to change. Before it can claim completion, it has to establish that the evidence applies to the exact revision it proposes to ship.</p>
-        <p>A decision I made two years ago may still govern the work. A test an agent ran five minutes ago may already be irrelevant.</p>
-        <p>I expect my infrastructure to know the difference.</p>
+        <p>I routinely start engineering work with one agent and finish it with another, without transferring the original conversation. I expect both agents to honor engineering decisions I made before either model existed.</p>
+        <p>I think of the model as Layer 1 and the agent harness as Layer 2. <strong>Layer 3</strong> is the infrastructure that preserves my <strong>intent</strong>, governs what the agent is authorized to do and verifies what it actually delivered. I want to own that infrastructure regardless of whose models I use.</p>
+        <p>I can put a hundred agents to work on an application. I still have one application to ship. I use the term <strong>fleet coherence</strong> to describe their ability to preserve that intent in the software they deliver together.</p>
+        <p>I built Decapod because I intend to delegate as much of the engineering as I possibly can. I'm still accountable for what ships.</p>
       </div>
       <footer class="letter-closing">
         <p class="letter-signoff">Very Best,<br>
