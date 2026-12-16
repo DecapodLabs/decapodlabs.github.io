@@ -38,6 +38,7 @@ Public, vendor-neutral open specifications for `DecapodLabs/decapod` and `Decapo
 - [Accountable Agentic Execution](https://github.com/DecapodLabs/accountable-agentic-execution) is a public technical report and reproducible evaluation suite in pre-results status. Study F (`DecapodLabs/accountable-agentic-execution#20`; protocol CI `#22`) remains hypothesis/protocol until real matched runs exist; transport microbenchmarks are transport-only and scoped retrieval byte reduction is not model token savings.
 - [Research & writings](https://decapodlabs.ai/decapod.html#research): Papers, foundational essays, and empirical studies from Decapod Labs on agentic metacognition and accountable execution.
 
+- [Layer 3: The Infrastructure of Accountable Intelligence (TIAI)](https://decapodlabs.ai/tiai.html): Founder essay on preserving intent and verifying the combined work of a fleet of coding agents.
 - [The Right to Walk Away (TRWA)](https://decapodlabs.ai/trwa.html): Founder essay on maintaining authorized progress without requiring continuous human presence.
 - [The Economics of Engineering Attention (TEEA)](https://decapodlabs.ai/teea.html): Founder essay on verified engineering outcomes per unit of human attention.
 
