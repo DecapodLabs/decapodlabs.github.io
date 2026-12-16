@@ -1,5 +1,12 @@
 # Architecture
 
+## Darkmatter Pass 7+8 Holodeck Spatial Controls, 10 Real Open-Source Showcase Repos & Rotating Close Buttons (`20261215-darkmatter-ux-pass8`)
+
+`cloud-app-manifest.json` pins 73 compiled static portal assets exported verbatim from clean upstream revision `b45797ac7683767e775ba87260e5c575c265de5a` (`asset_release: "20261215-darkmatter-ux-pass8"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "4e6f58d80071bb91003220ba7074de68556387eb"`:
+- **Versioned Shared Frontend Continuity (`darkmatter/morphogenesis/4e6f58d80071bb91003220ba7074de68556387eb/`):** Publishes the 18 revision-addressed shared files (`darkmatter-superstructure-manifest.json` plus all 17 allowlisted renderer and workspace modules) alongside the matching stable `darkmatter/morphogenesis/` paths while retaining all earlier revision directories (`d6bf7433...`, `1232b116...`, `303d1475...`, `8b311c22...`, `ba255ec5...`, `5f34c031...`, `75bb4718...`, `6662c182...`, `61d5647d...`, `189f781a...`) so active browser tabs finish loading without skew.
+- **Per-View Layers, Holodeck Camera Presets, Explorable Lens Bar, Label Presence & Unified Rotating Close Buttons (`workspace_mesh3d.js`, `workspace_shell.js`, `workspace_substrate.js`, `workspace_planar.js`, `workspace.css`, `admin/admin.css`):** Ships bottom-right per-view layer/visibility filtering (`#btn-view-layers` / `#popover-view-layers`, `V`), 5 curated camera locations per spatial view (`VIEW_CAMERA_PRESETS`, `#camera-preset-pill`, `Shift+1..5`) with `Matrix` defaulting to zero-skew top-down and fluid `Shift`-drag/scroll navigation, configurable label presence (`Full | Compact | Hover | Off`, `L`), interactive explorable bottom lens-bar metrics across all 6 spatial views (`#popover-lens-explorer`), and the unified encircled 90-degree rotating `×` close button across every Darkmatter and hosted overlay.
+- **10 Real Pinned Open-Source Showcase Repositories (`darkmatter/preview/*.json`, `admin/darkmatter-superstructure-adapter.js`):** Expands the signed-out `/darkmatter/` showcase from 1 to 10 SHA-256-verified upstream open-source releases spanning Micro to Mega complexity (`uber-go/ratelimit`, `julienschmidt/httprouter`, `expressjs/express`, `hashicorp/raft`, `fastapi/fastapi`, `tokio-rs/axum`, `redis/redis`, `prometheus/prometheus`, `golang/go`, `kubernetes/kubernetes`), keeping initial boot strictly to `ratelimit-v0.3.1.json`, lazily fetching selected repositories with integrity checks, and exposing all 10 organizations in the Galaxy Constellation (`fetchEcosystem`) without touching any marketing page, `styles.css`, `sitemap.xml`, `robots.txt`, or `llms.txt`.
+
 ## Open Specifications Static Documentation & Schema Architecture (`#235`)
 
 Static specification pages and Draft 2020-12 JSON Schemas under `specs/` extend `decapodlabs.ai` purely as zero-script static documentation without altering any compiled portal asset in `cloud-app-manifest.json`, `docs/index.html`, or the reviewed `scripts/check-site.ts` contract:
@@ -317,8 +324,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `c596416f08cc85b74ff6318f8289efbc78f5b32bdd82c6cd5757d5af6bbefc56`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

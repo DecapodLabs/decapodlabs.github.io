@@ -3538,54 +3538,201 @@ const RATELIMIT_PREVIEW = Object.freeze({
   marker: 'ratelimit-v0.3.1',
   repository: 'uber-go/ratelimit',
   tag: 'v0.3.1',
+  tier: 'Micro',
+  language: 'go',
+  tagline: 'Leaky-bucket rate limiter',
   commit: '61eed72d6bdef7c5f51be1c7ae7c824750f53efe',
   tree: '3c7110a11bb58aecd7f8e103075269b406b0e8be',
   artifactSha256: '9d5408b24689c59d418e9b7ede815ad042dc12eb3931fa82dcca3b0e96bb628a',
+  maxBytes: 128 * 1024,
+  components: 7,
+  spdx: 'MIT',
   files: Object.freeze([
     'ratelimit.go', 'limiter_atomic.go', 'limiter_atomic_int64.go', 'limiter_mutexbased.go',
     'ratelimit_test.go', 'ratelimit_bench_test.go', 'example_test.go',
   ]),
 });
 
-function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuffix) {
-  const { marker, repository, tag, commit, tree, artifactSha256, files } = RATELIMIT_PREVIEW;
-  const label = `${repository} ${tag}`;
-  const sourceURL = `https://github.com/${repository}/blob/${commit}/`;
-  const url = new URL(`../darkmatter/preview/${marker}.json${versionSuffix}`, import.meta.url);
-  const contentLimit = 128 * 1024;
-  const disclosure = 'Pinned MIT-licensed public Go source. File links reflect static symbol references; build variants may differ. History, custody, and execution are unavailable in this preview.';
-  const unavailable = () => ({ error: 'Only the pinned public ratelimit snapshot is available in this preview.' });
-  const isPinned = (rev) => !rev || rev === 'HEAD' || rev === commit || rev === commit.slice(0, 8);
-  const hasScope = ({ repoId, rev, pinnedHead, compare }) =>
-    (!repoId || repoId === 'default' || repoId === repository) && isPinned(rev) && isPinned(pinnedHead) && !compare;
-  let pendingCorpus;
+const PUBLIC_PREVIEW_CATALOG = Object.freeze([
+  RATELIMIT_PREVIEW,
+  Object.freeze({
+    marker: 'httprouter-v1.3.0',
+    repository: 'julienschmidt/httprouter',
+    tag: 'v1.3.0',
+    tier: 'Small',
+    language: 'go',
+    tagline: 'Zero-allocation radix-tree HTTP request router',
+    commit: '4eec211fa4e8df74ed978dc5681612131854144f',
+    tree: 'c8950c7056b5534ef5f54832bdecaa179ac3099b',
+    artifactSha256: 'dc3ca8e7fcab81a38f01c6c0a184fb0c99d17b7f41ce85591f464791d408f3da',
+    maxBytes: 131072,
+    components: 6,
+    spdx: 'BSD-3-Clause',
+  }),
+  Object.freeze({
+    marker: 'express-4.21.2',
+    repository: 'expressjs/express',
+    tag: '4.21.2',
+    tier: 'Compact',
+    language: 'javascript',
+    tagline: 'Minimalist Node.js HTTP middleware & routing framework',
+    commit: '1faf228935aa0a13111f92c28ee795be64ce3f0f',
+    tree: 'd713ae63b79490e083adf66e5bc434e249ddeece',
+    artifactSha256: '47453a2f8ad6835951d55e651cbe3ed60e15e85aa7d7bd6b5a640efd51c7ebef',
+    maxBytes: 131072,
+    components: 12,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'raft-v1.7.1',
+    repository: 'hashicorp/raft',
+    tag: 'v1.7.1',
+    tier: 'Mid',
+    language: 'go',
+    tagline: 'Distributed Raft consensus state machine & log replication',
+    commit: '42d34464b2d203e389e11ed6d43db698792c0604',
+    tree: '90cd95b83653eb6f7a74933905d3bb7f1548f606',
+    artifactSha256: '6821635362b8ef6e0b19791acec62936b5a54ee9ae72f8dbe0e8dc3796e6d235',
+    maxBytes: 458752,
+    components: 18,
+    spdx: 'MPL-2.0',
+  }),
+  Object.freeze({
+    marker: 'fastapi-0.115.6',
+    repository: 'fastapi/fastapi',
+    tag: '0.115.6',
+    tier: 'Mid',
+    language: 'python',
+    tagline: 'Modern async Python API framework, DI & OpenAPI schema engine',
+    commit: 'bb8c2a64981d3e806575a445115f29eddf014c77',
+    tree: '1bc16b08e75cf61a8617fe76314cb12e786c6dfd',
+    artifactSha256: 'fe6c01c577ddc311585e78cf5ad1b27924d25c47b87eb117c2e9786b820bd706',
+    maxBytes: 131072,
+    components: 17,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'axum-v0.7.9',
+    repository: 'tokio-rs/axum',
+    tag: 'axum-v0.7.9',
+    tier: 'Mid',
+    language: 'rust',
+    tagline: 'Modular Rust async web framework built on Tokio & Tower',
+    commit: '9983bc1da460becd3a0f08c513d610411e84dd43',
+    tree: '81bf1523d557ad0c2af0f42c4a8071325c12cc92',
+    artifactSha256: '2a0847f1ce761cf539413cf185914a4498d6451541715494cba4f9e9bf8e6d11',
+    maxBytes: 131072,
+    components: 14,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'redis-7.4.2',
+    repository: 'redis/redis',
+    tag: '7.4.2',
+    tier: 'Large',
+    language: 'c',
+    tagline: 'High-performance C in-memory data engine, persistence & cluster',
+    commit: 'a0a6f23d997b024689ba157916837f493a593a34',
+    tree: '9b5488d436d4a4a0f127ff6e80f7c2e45343b4d8',
+    artifactSha256: 'cf326468f530256e4dbfd906dea4968aef3bf20e6bd84aaafb48f4e9f6f61e3c',
+    maxBytes: 720896,
+    components: 24,
+    spdx: 'NOASSERTION',
+  }),
+  Object.freeze({
+    marker: 'prometheus-v3.1.0',
+    repository: 'prometheus/prometheus',
+    tag: 'v3.1.0',
+    tier: 'Large',
+    language: 'go',
+    tagline: 'Cloud-native TSDB, PromQL query engine, scraper & alert rules',
+    commit: '7086161a93b262aa0949dbf2aba15a5a7b13e0a3',
+    tree: '4de8a35982358c25c068dd67dc3b38b886fb9ce9',
+    artifactSha256: 'c220dbfad53f891f72ed2a10f6c12942e3b1a93ddb555186eba884ee05870e80',
+    maxBytes: 393216,
+    components: 22,
+    spdx: 'Apache-2.0',
+  }),
+  Object.freeze({
+    marker: 'go-1.23.4',
+    repository: 'golang/go',
+    tag: 'go1.23.4',
+    tier: 'Mega',
+    language: 'go',
+    tagline: 'Go language runtime, compiler, toolchain & core standard library',
+    commit: '194de8fbfaf4c3ed54e1a3c1b14fc67a830b8d95',
+    tree: 'cde752c9cafd6314b74dbd489bc038bdedf674cb',
+    artifactSha256: 'f42821825bb3b585b37d205b823ac96e60926252d01069dc0d5c4d35623b423e',
+    maxBytes: 393216,
+    components: 24,
+    spdx: 'BSD-3-Clause',
+  }),
+  Object.freeze({
+    marker: 'kubernetes-v1.32.0',
+    repository: 'kubernetes/kubernetes',
+    tag: 'v1.32.0',
+    tier: 'Mega',
+    language: 'go',
+    tagline: 'Production container orchestration control plane & node runtime',
+    commit: '70d3cc986aa8221cd1dfb1121852688902d3bf53',
+    tree: '195abcc8a74b362b88fc76b0ee676a3354e4937e',
+    artifactSha256: '8c0c25c475c59e34bb69802449beed556e851827e3eb96c5bacd3684d15813d0',
+    maxBytes: 262144,
+    components: 24,
+    spdx: 'Apache-2.0',
+  }),
+]);
 
-  function loadCorpus() {
-    if (!pendingCorpus) {
-      pendingCorpus = (async () => {
+const PUBLIC_PREVIEW_BY_REPO = new Map(PUBLIC_PREVIEW_CATALOG.map((item) => [item.repository, item]));
+
+function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuffix) {
+  const disclosure = 'Pinned public open-source releases across Micro to Mega complexity. Static imports and symbol links reflect committed upstream source; history, custody, and execution are unavailable in this preview.';
+  const unavailable = () => ({ error: 'Only pinned public showcase snapshots are available in this preview.' });
+  const resolveEntry = (scope = {}) => {
+    const rawId = scope?.repoId;
+    if (!rawId || rawId === 'default') return RATELIMIT_PREVIEW;
+    return PUBLIC_PREVIEW_BY_REPO.get(rawId) || null;
+  };
+  const isPinnedFor = (entry, rev) => !rev || rev === 'HEAD' || rev === entry.commit || rev === entry.commit.slice(0, 8);
+  const validateScope = (scope = {}) => {
+    const entry = resolveEntry(scope);
+    if (!entry) return null;
+    if (!isPinnedFor(entry, scope.rev) || !isPinnedFor(entry, scope.pinnedHead) || scope.compare) return null;
+    return entry;
+  };
+  const corpusPromises = new Map();
+
+  function loadCorpus(entry) {
+    if (!corpusPromises.has(entry.marker)) {
+      const url = new URL(`../darkmatter/preview/${entry.marker}.json${versionSuffix}`, import.meta.url);
+      const limit = entry.maxBytes || 512 * 1024;
+      const pending = (async () => {
         const response = await fetch(url, { credentials: 'omit', redirect: 'error' });
-        if (!response.ok || Number(response.headers.get('content-length')) > contentLimit) {
+        if (!response.ok || Number(response.headers.get('content-length')) > limit) {
           throw new Error('Public preview snapshot unavailable.');
         }
         const bytes = await response.arrayBuffer();
-        if (bytes.byteLength > contentLimit) throw new Error('Public preview snapshot exceeds the size limit.');
+        if (bytes.byteLength > limit) throw new Error('Public preview snapshot exceeds the size limit.');
         const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
         const digestHex = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
-        if (digestHex !== artifactSha256) throw new Error('Public preview snapshot integrity check failed.');
+        if (digestHex !== entry.artifactSha256) throw new Error('Public preview snapshot integrity check failed.');
         const corpus = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-        if (corpus.repository !== repository || corpus.tag !== tag || corpus.commit !== commit || corpus.tree !== tree ||
+        const expectedFiles = Array.isArray(entry.files) ? entry.files : null;
+        if (corpus.repository !== entry.repository || corpus.tag !== entry.tag || corpus.commit !== entry.commit || corpus.tree !== entry.tree ||
             !Array.isArray(corpus.mesh?.components) || !Array.isArray(corpus.mesh?.edges) ||
-            Object.keys(corpus.files || {}).length !== files.length ||
-            files.some((path) => typeof corpus.files[path]?.content !== 'string' || !Array.isArray(corpus.files[path].symbols))) {
+            !corpus.files || typeof corpus.files !== 'object' ||
+            (expectedFiles && (Object.keys(corpus.files).length !== expectedFiles.length ||
+              expectedFiles.some((path) => typeof corpus.files[path]?.content !== 'string' || !Array.isArray(corpus.files[path].symbols))))) {
           throw new Error('Public preview snapshot identity mismatch.');
         }
         return corpus;
       })().catch((error) => {
-        pendingCorpus = null;
+        corpusPromises.delete(entry.marker);
         throw error;
       });
+      corpusPromises.set(entry.marker, pending);
     }
-    return pendingCorpus;
+    return corpusPromises.get(entry.marker);
   }
 
   return Object.freeze({
@@ -3604,23 +3751,103 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
     getHostMenuActions: () => Array.isArray(hostMenuActions) ? [...hostMenuActions] : [],
     fetchHealth: async () => ({ status: 'ok', version: EXPECTED_SUPERSTRUCTURE_VERSION, mode: 'preview', disclosure }),
     fetchRepositories: async () => ({
-      repositories: [{ id: repository, name: label, head_short: commit.slice(0, 8), freshness: 'pinned' }],
+      repositories: PUBLIC_PREVIEW_CATALOG.map((entry) => ({
+        id: entry.repository,
+        repo_key: entry.repository,
+        repository: entry.repository,
+        name: `${entry.repository} ${entry.tag}`,
+        full_name: entry.repository,
+        label: `${entry.repository} ${entry.tag}`,
+        head_short: entry.commit.slice(0, 8),
+        freshness: 'pinned',
+        tier: entry.tier,
+        language: entry.language,
+        description: entry.tagline,
+        module_count: entry.components,
+      })),
     }),
+    fetchEcosystem: async () => {
+      const orgMap = new Map();
+      const repos = PUBLIC_PREVIEW_CATALOG.map((entry) => {
+        const orgSlug = entry.repository.split('/')[0];
+        if (!orgMap.has(orgSlug)) {
+          orgMap.set(orgSlug, { id: orgSlug, slug: orgSlug, name: orgSlug, label: orgSlug, repo_count: 0 });
+        }
+        orgMap.get(orgSlug).repo_count += 1;
+        return {
+          id: entry.repository,
+          repo_key: entry.repository,
+          repository: entry.repository,
+          name: `${entry.repository} ${entry.tag}`,
+          full_name: entry.repository,
+          label: `${entry.repository} ${entry.tag}`,
+          organization_id: orgSlug,
+          organization_slug: orgSlug,
+          organization_name: orgSlug,
+          head_short: entry.commit.slice(0, 8),
+          module_count: entry.components,
+          tier: entry.tier,
+          language: entry.language,
+          freshness: 'pinned',
+        };
+      });
+      return {
+        organizations: [...orgMap.values()],
+        repositories: repos,
+      };
+    },
+    fetchConstellation: async () => {
+      const orgMap = new Map();
+      const repos = PUBLIC_PREVIEW_CATALOG.map((entry) => {
+        const orgSlug = entry.repository.split('/')[0];
+        if (!orgMap.has(orgSlug)) {
+          orgMap.set(orgSlug, { id: orgSlug, slug: orgSlug, name: orgSlug, label: orgSlug, repo_count: 0 });
+        }
+        orgMap.get(orgSlug).repo_count += 1;
+        return {
+          id: entry.repository,
+          repo_key: entry.repository,
+          repository: entry.repository,
+          name: `${entry.repository} ${entry.tag}`,
+          full_name: entry.repository,
+          label: `${entry.repository} ${entry.tag}`,
+          organization_id: orgSlug,
+          organization_slug: orgSlug,
+          organization_name: orgSlug,
+          head_short: entry.commit.slice(0, 8),
+          module_count: entry.components,
+          tier: entry.tier,
+          language: entry.language,
+          freshness: 'pinned',
+        };
+      });
+      return {
+        organizations: [...orgMap.values()],
+        repositories: repos,
+      };
+    },
     async fetchCodebaseMesh(scope = {}) {
-      if (!hasScope(scope)) return unavailable();
-      const corpus = await loadCorpus();
+      const entry = validateScope(scope);
+      if (!entry) return unavailable();
+      const corpus = await loadCorpus(entry);
+      const label = `${entry.repository} ${entry.tag}`;
       return {
         ...corpus.mesh,
         schema_version: 'darkmatter.codebase_mesh.v1',
         repository: label,
-        repo_scope: repository,
-        revision: { ...corpus.revision, sha: commit, short_sha: commit.slice(0, 8) },
+        repo_scope: entry.repository,
+        revision: { ...corpus.revision, sha: entry.commit, short_sha: entry.commit.slice(0, 8) },
         coverage: { ...corpus.coverage, disclosure },
       };
     },
     async fetchFileSource(scope = {}) {
-      if (!hasScope(scope) || !files.includes(scope.path)) return unavailable();
-      const file = (await loadCorpus()).files[scope.path];
+      const entry = validateScope(scope);
+      if (!entry || !scope.path) return unavailable();
+      const corpus = await loadCorpus(entry);
+      const file = corpus.files?.[scope.path];
+      if (!file || typeof file.content !== 'string') return unavailable();
+      const label = `${entry.repository} ${entry.tag}`;
+      const sourceURL = `https://github.com/${entry.repository}/blob/${entry.commit}/`;
       const lines = file.content.replace(/\n$/, '').split('\n');
       const requested = Number(scope.line);
       const focus = Number.isSafeInteger(requested) ? Math.max(1, Math.min(lines.length, requested)) : 1;
@@ -3630,8 +3857,8 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
         schema_version: 'darkmatter.workspace.source.v1',
         repository: label,
         path: scope.path,
-        revision: commit,
-        url: sourceURL + scope.path,
+        revision: entry.commit,
+        url: file.url || (sourceURL + scope.path),
         content: lines.slice(start - 1, end).join('\n'),
         start_line: start,
         focus_line: focus,
@@ -3640,14 +3867,19 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
       };
     },
     async fetchFileSymbols(scope = {}) {
-      if (!hasScope(scope) || !files.includes(scope.path)) return unavailable();
-      const file = (await loadCorpus()).files[scope.path];
+      const entry = validateScope(scope);
+      if (!entry || !scope.path) return unavailable();
+      const corpus = await loadCorpus(entry);
+      const file = corpus.files?.[scope.path];
+      if (!file || !Array.isArray(file.symbols)) return unavailable();
+      const label = `${entry.repository} ${entry.tag}`;
+      const sourceURL = `https://github.com/${entry.repository}/blob/${entry.commit}/`;
       return {
         schema_version: 'darkmatter.workspace.symbols.v1',
         repository: label,
         path: scope.path,
-        revision: commit,
-        url: sourceURL + scope.path,
+        revision: entry.commit,
+        url: file.url || (sourceURL + scope.path),
         loc: file.loc,
         symbols: file.symbols.slice(0, 32),
       };

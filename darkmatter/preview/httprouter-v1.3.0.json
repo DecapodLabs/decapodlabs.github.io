@@ -1,0 +1,1183 @@
+{
+  "commit": "4eec211fa4e8df74ed978dc5681612131854144f",
+  "commit_url": "https://github.com/julienschmidt/httprouter/commit/4eec211fa4e8df74ed978dc5681612131854144f",
+  "coverage": {
+    "analyzed_files": 6,
+    "total_repo_files_in_scope": 6,
+    "limits": "Pinned upstream v1.3.0 release (Small complexity specimen). Static imports/references across curated subsystems; runtime call paths and Decapod custody are outside this public preview.",
+    "relationship_basis": "Static go import and symbol reference analysis",
+    "source_level": "file"
+  },
+  "files": {
+    "router.go": {
+      "content": "// Copyright 2013 Julien Schmidt. All rights reserved.\n// Use of this source code is governed by a BSD-style license that can be found\n// in the LICENSE file.\n\n// Package httprouter is a trie based high performance HTTP request router.\n//\n// A trivial example is:\n//\n//  package main\n//\n//  import (\n//      \"fmt\"\n//      \"github.com/julienschmidt/httprouter\"\n//      \"net/http\"\n//      \"log\"\n//  )\n//\n//  func Index(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {\n//      fmt.Fprint(w, \"Welcome!\\n\")\n//  }\n//\n//  func Hello(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {\n//      fmt.Fprintf(w, \"hello, %s!\\n\", ps.ByName(\"name\"))\n//  }\n//\n//  func main() {\n//      router := httprouter.New()\n//      router.GET(\"/\", Index)\n//      router.GET(\"/hello/:name\", Hello)\n//\n//      log.Fatal(http.ListenAndServe(\":8080\", router))\n//  }\n//\n// The router matches incoming requests by the request method and the path.\n// If a handle is registered for this path and method, the router delegates the\n// request to that function.\n// For the methods GET, POST, PUT, PATCH and DELETE shortcut functions exist to\n// register handles, for all other methods router.Handle can be used.\n//\n// The registered path, against which the router matches incoming requests, can\n// contain two types of parameters:\n//  Syntax    Type\n//  :name     named parameter\n//  *name     catch-all parameter\n//\n// Named parameters are dynamic path segments. They match anything until the\n// next '/' or the path end:\n//  Path: /blog/:category/:post\n//\n//  Requests:\n//   /blog/go/request-routers            match: category=\"go\", post=\"request-routers\"\n//   /blog/go/request-routers/           no match, but the router would redirect\n//   /blog/go/                           no match\n//   /blog/go/request-routers/comments   no match\n//\n// Catch-all parameters match anything until the path end, including the\n// directory index (the '/' before the catch-all). Since they match anything\n// until the end, catch-all parameters must always be the final path element.\n//  Path: /files/*filepath\n//\n//  Requests:\n//   /files/                             match: filepath=\"/\"\n//   /files/LICENSE                      match: filepath=\"/LICENSE\"\n//   /files/templates/article.html       match: filepath=\"/templates/article.html\"\n//   /files                              no match, but the router would redirect\n//\n// The value of parameters is saved as a slice of the Param struct, consisting\n// each of a key and a value. The slice is passed to the Handle func as a third\n// parameter.\n// There are two ways to retrieve the value of a parameter:\n//  // by the name of the parameter\n//  user := ps.ByName(\"user\") // defined by :user or *user\n//\n//  // by the index of the parameter. This way you can also get the name (key)\n//  thirdKey   := ps[2].Key   // the name of the 3rd parameter\n//  thirdValue := ps[2].Value // the value of the 3rd parameter\npackage httprouter\n\nimport (\n\t\"context\"\n\t\"net/http\"\n\t\"strings\"\n)\n\n// Handle is a function that can be registered to a route to handle HTTP\n// requests. Like http.HandlerFunc, but has a third parameter for the values of\n// wildcards (variables).\ntype Handle func(http.ResponseWriter, *http.Request, Params)\n\n// Param is a single URL parameter, consisting of a key and a value.\ntype Param struct {\n\tKey   string\n\tValue string\n}\n\n// Params is a Param-slice, as returned by the router.\n// The slice is ordered, the first URL parameter is also the first slice value.\n// It is therefore safe to read values by the index.\ntype Params []Param\n\n// ByName returns the value of the first Param which key matches the given name.\n// If no matching Param is found, an empty string is returned.\nfunc (ps Params) ByName(name string) string {\n\tfor i := range ps {\n\t\tif ps[i].Key == name {\n\t\t\treturn ps[i].Value\n\t\t}\n\t}\n\treturn \"\"\n}\n\ntype paramsKey struct{}\n\n// ParamsKey is the request context key under which URL params are stored.\nvar ParamsKey = paramsKey{}\n\n// ParamsFromContext pulls the URL parameters from a request context,\n// or returns nil if none are present.\nfunc ParamsFromContext(ctx context.Context) Params {\n\tp, _ := ctx.Value(ParamsKey).(Params)\n\treturn p\n}\n\n// Router is a http.Handler which can be used to dispatch requests to different\n// handler functions via configurable routes\ntype Router struct {\n\ttrees map[string]*node\n\n\t// Enables automatic redirection if the current route can't be matched but a\n\t// handler for the path with (without) the trailing slash exists.\n\t// For example if /foo/ is requested but a route only exists for /foo, the\n\t// client is redirected to /foo with http status code 301 for GET requests\n\t// and 307 for all other request methods.\n\tRedirectTrailingSlash bool\n\n\t// If enabled, the router tries to fix the current request path, if no\n\t// handle is registered for it.\n\t// First superfluous path elements like ../ or // are removed.\n\t// Afterwards the router does a case-insensitive lookup of the cleaned path.\n\t// If a handle can be found for this route, the router makes a redirection\n\t// to the corrected path with status code 301 for GET requests and 307 for\n\t// all other request methods.\n\t// For example /FOO and /..//Foo could be redirected to /foo.\n\t// RedirectTrailingSlash is independent of this option.\n\tRedirectFixedPath bool\n\n\t// If enabled, the router checks if another method is allowed for the\n\t// current route, if the current request can not be routed.\n\t// If this is the case, the request is answered with 'Method Not Allowed'\n\t// and HTTP status code 405.\n\t// If no other Method is allowed, the request is delegated to the NotFound\n\t// handler.\n\tHandleMethodNotAllowed bool\n\n\t// If enabled, the router automatically replies to OPTIONS requests.\n\t// Custom OPTIONS handlers take priority over automatic replies.\n\tHandleOPTIONS bool\n\n\t// An optional http.Handler that is called on automatic OPTIONS requests.\n\t// The handler is only called if HandleOPTIONS is true and no OPTIONS\n\t// handler for the specific path was set.\n\t// The \"Allowed\" header is set before calling the handler.\n\tGlobalOPTIONS http.Handler\n\n\t// Cached value of global (*) allowed methods\n\tglobalAllowed string\n\n\t// Configurable http.Handler which is called when no matching route is\n\t// found. If it is not set, http.NotFound is used.\n\tNotFound http.Handler\n\n\t// Configurable http.Handler which is called when a request\n\t// cannot be routed and HandleMethodNotAllowed is true.\n\t// If it is not set, http.Error with http.StatusMethodNotAllowed is used.\n\t// The \"Allow\" header with allowed request methods is set before the handler\n\t// is called.\n\tMethodNotAllowed http.Handler\n\n\t// Function to handle panics recovered from http handlers.\n\t// It should be used to generate a error page and return the http error code\n\t// 500 (Internal Server Error).\n\t// The handler can be used to keep your server from crashing because of\n\t// unrecovered panics.\n\tPanicHandler func(http.ResponseWriter, *http.Request, interface{})\n}\n\n// Make sure the Router conforms with the http.Handler interface\nvar _ http.Handler = New()\n\n// New returns a new initialized Router.\n// Path auto-correction, including trailing slashes, is enabled by default.\nfunc New() *Router {\n\treturn &Router{\n\t\tRedirectTrailingSlash:  true,\n\t\tRedirectFixedPath:      true,\n\t\tHandleMethodNotAllowed: true,\n\t\tHandleOPTIONS:          true,\n\t}\n}\n\n// GET is a shortcut for router.Handle(http.MethodGet, path, handle)\nfunc (r *Router) GET(path string, handle Handle) {\n\tr.Handle(http.MethodGet, path, handle)\n}\n\n// HEAD is a shortcut for router.Handle(http.MethodHead, path, handle)\nfunc (r *Router) HEAD(path string, handle Handle) {\n\tr.Handle(http.MethodHead, path, handle)\n}\n\n// OPTIONS is a shortcut for router.Handle(http.MethodOptions, path, handle)\nfunc (r *Router) OPTIONS(path string, handle Handle) {\n\tr.Handle(http.MethodOptions, path, handle)\n}\n\n// POST is a shortcut for router.Handle(http.MethodPost, path, handle)\nfunc (r *Router) POST(path string, handle Handle) {\n\tr.Handle(http.MethodPost, path, handle)\n}\n\n// PUT is a shortcut for router.Handle(http.MethodPut, path, handle)\nfunc (r *Router) PUT(path string, handle Handle) {\n\tr.Handle(http.MethodPut, path, handle)\n}\n\n// PATCH is a shortcut for router.Handle(http.MethodPatch, path, handle)\nfunc (r *Router) PATCH(path string, handle Handle) {\n\tr.Handle(http.MethodPatch, path, handle)\n}\n\n// DELETE is a shortcut for router.Handle(http.MethodDelete, path, handle)\nfunc (r *Router) DELETE(path string, handle Handle) {\n\tr.Handle(http.MethodDelete, path, handle)\n}\n\n// Handle registers a new request handle with the given path and method.\n//\n// For GET, POST, PUT, PATCH and DELETE requests the respective shortcut\n// functions can be used.\n//\n// This function is intended for bulk loading and to allow the usage of less\n// frequently used, non-standardized or custom methods (e.g. for internal\n// communication with a proxy).\nfunc (r *Router) Handle(method, path string, handle Handle) {\n\tif len(path) < 1 || path[0] != '/' {\n\t\tpanic(\"path must begin with '/' in path '\" + path + \"'\")\n\t}\n\n\tif r.trees == nil {\n\t\tr.trees = make(map[string]*node)\n\t}\n\n\troot := r.trees[method]\n\tif root == nil {\n\t\troot = new(node)\n\t\tr.trees[method] = root\n\n\t\tr.globalAllowed = r.allowed(\"*\", \"\")\n\t}\n\n\troot.addRoute(path, handle)\n}\n\n// Handler is an adapter which allows the usage of an http.Handler as a\n// request handle.\n// The Params are available in the request context under ParamsKey.\nfunc (r *Router) Handler(method, path string, handler http.Handler) {\n\tr.Handle(method, path,\n\t\tfunc(w http.ResponseWriter, req *http.Request, p Params) {\n\t\t\tif len(p) > 0 {\n\t\t\t\tctx := req.Context()\n\t\t\t\tctx = context.WithValue(ctx, ParamsKey, p)\n\t\t\t\treq = req.WithContext(ctx)\n\t\t\t}\n\t\t\thandler.ServeHTTP(w, req)\n\t\t},\n\t)\n}\n\n// HandlerFunc is an adapter which allows the usage of an http.HandlerFunc as a\n// request handle.\nfunc (r *Router) HandlerFunc(method, path string, handler http.HandlerFunc) {\n\tr.Handler(method, path, handler)\n}\n\n// ServeFiles serves files from the given file system root.\n// The path must end with \"/*filepath\", files are then served from the local\n// path /defined/root/dir/*filepath.\n// For example if root is \"/etc\" and *filepath is \"passwd\", the local file\n// \"/etc/passwd\" would be served.\n// Internally a http.FileServer is used, therefore http.NotFound is used instead\n// of the Router's NotFound handler.\n// To use the operating system's file system implementation,\n// use http.Dir:\n//     router.ServeFiles(\"/src/*filepath\", http.Dir(\"/var/www\"))\nfunc (r *Router) ServeFiles(path string, root http.FileSystem) {\n\tif len(path) < 10 || path[len(path)-10:] != \"/*filepath\" {\n\t\tpanic(\"path must end with /*filepath in path '\" + path + \"'\")\n\t}\n\n\tfileServer := http.FileServer(root)\n\n\tr.GET(path, func(w http.ResponseWriter, req *http.Request, ps Params) {\n\t\treq.URL.Path = ps.ByName(\"filepath\")\n\t\tfileServer.ServeHTTP(w, req)\n\t})\n}\n\nfunc (r *Router) recv(w http.ResponseWriter, req *http.Request) {\n\tif rcv := recover(); rcv != nil {\n\t\tr.PanicHandler(w, req, rcv)\n\t}\n}\n\n// Lookup allows the manual lookup of a method + path combo.\n// This is e.g. useful to build a framework around this router.\n// If the path was found, it returns the handle function and the path parameter\n// values. Otherwise the third return value indicates whether a redirection to\n// the same path with an extra / without the trailing slash should be performed.\nfunc (r *Router) Lookup(method, path string) (Handle, Params, bool) {\n\tif root := r.trees[method]; root != nil {\n\t\treturn root.getValue(path)\n\t}\n\treturn nil, nil, false\n}\n\nfunc (r *Router) allowed(path, reqMethod string) (allow string) {\n\tallowed := make([]string, 0, 9)\n\n\tif path == \"*\" { // server-wide\n\t\t// empty method is used for internal calls to refresh the cache\n\t\tif reqMethod == \"\" {\n\t\t\tfor method := range r.trees {\n\t\t\t\tif method == http.MethodOptions {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\t// Add request method to list of allowed methods\n\t\t\t\tallowed = append(allowed, method)\n\t\t\t}\n\t\t} else \n// ... truncated preview (14900 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 453,
+      "sha256": "ea5c4a40af0a9054431ac6d6418fc6d3482e951b3e2a9c35ce93def15f38e626",
+      "symbols": [
+        {
+          "name": "Param",
+          "kind": "struct",
+          "line": 91,
+          "signature": "type Param struct {"
+        },
+        {
+          "name": "ByName",
+          "kind": "function",
+          "line": 103,
+          "signature": "func (ps Params) ByName(name string) string {"
+        },
+        {
+          "name": "paramsKey",
+          "kind": "struct",
+          "line": 112,
+          "signature": "type paramsKey struct{}"
+        },
+        {
+          "name": "ParamsFromContext",
+          "kind": "function",
+          "line": 119,
+          "signature": "func ParamsFromContext(ctx context.Context) Params {"
+        },
+        {
+          "name": "Router",
+          "kind": "struct",
+          "line": 126,
+          "signature": "type Router struct {"
+        },
+        {
+          "name": "New",
+          "kind": "function",
+          "line": 192,
+          "signature": "func New() *Router {"
+        },
+        {
+          "name": "GET",
+          "kind": "function",
+          "line": 202,
+          "signature": "func (r *Router) GET(path string, handle Handle) {"
+        },
+        {
+          "name": "HEAD",
+          "kind": "function",
+          "line": 207,
+          "signature": "func (r *Router) HEAD(path string, handle Handle) {"
+        },
+        {
+          "name": "OPTIONS",
+          "kind": "function",
+          "line": 212,
+          "signature": "func (r *Router) OPTIONS(path string, handle Handle) {"
+        },
+        {
+          "name": "POST",
+          "kind": "function",
+          "line": 217,
+          "signature": "func (r *Router) POST(path string, handle Handle) {"
+        },
+        {
+          "name": "PUT",
+          "kind": "function",
+          "line": 222,
+          "signature": "func (r *Router) PUT(path string, handle Handle) {"
+        },
+        {
+          "name": "PATCH",
+          "kind": "function",
+          "line": 227,
+          "signature": "func (r *Router) PATCH(path string, handle Handle) {"
+        },
+        {
+          "name": "DELETE",
+          "kind": "function",
+          "line": 232,
+          "signature": "func (r *Router) DELETE(path string, handle Handle) {"
+        },
+        {
+          "name": "Handle",
+          "kind": "function",
+          "line": 244,
+          "signature": "func (r *Router) Handle(method, path string, handle Handle) {"
+        },
+        {
+          "name": "Handler",
+          "kind": "function",
+          "line": 267,
+          "signature": "func (r *Router) Handler(method, path string, handler http.Handler) {"
+        },
+        {
+          "name": "HandlerFunc",
+          "kind": "function",
+          "line": 282,
+          "signature": "func (r *Router) HandlerFunc(method, path string, handler http.HandlerFunc) {"
+        },
+        {
+          "name": "ServeFiles",
+          "kind": "function",
+          "line": 296,
+          "signature": "func (r *Router) ServeFiles(path string, root http.FileSystem) {"
+        },
+        {
+          "name": "recv",
+          "kind": "function",
+          "line": 309,
+          "signature": "func (r *Router) recv(w http.ResponseWriter, req *http.Request) {"
+        },
+        {
+          "name": "Lookup",
+          "kind": "function",
+          "line": 320,
+          "signature": "func (r *Router) Lookup(method, path string) (Handle, Params, bool) {"
+        },
+        {
+          "name": "allowed",
+          "kind": "function",
+          "line": 327,
+          "signature": "func (r *Router) allowed(path, reqMethod string) (allow string) {"
+        },
+        {
+          "name": "ServeHTTP",
+          "kind": "function",
+          "line": 378,
+          "signature": "func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {"
+        }
+      ],
+      "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go"
+    },
+    "tree.go": {
+      "content": "// Copyright 2013 Julien Schmidt. All rights reserved.\n// Use of this source code is governed by a BSD-style license that can be found\n// in the LICENSE file.\n\npackage httprouter\n\nimport (\n\t\"strings\"\n\t\"unicode\"\n\t\"unicode/utf8\"\n)\n\nfunc min(a, b int) int {\n\tif a <= b {\n\t\treturn a\n\t}\n\treturn b\n}\n\nconst maxParamCount uint8 = ^uint8(0)\n\nfunc countParams(path string) uint8 {\n\tvar n uint\n\tfor i := 0; i < len(path); i++ {\n\t\tif path[i] != ':' && path[i] != '*' {\n\t\t\tcontinue\n\t\t}\n\t\tn++\n\t}\n\tif n >= uint(maxParamCount) {\n\t\treturn maxParamCount\n\t}\n\n\treturn uint8(n)\n}\n\ntype nodeType uint8\n\nconst (\n\tstatic nodeType = iota // default\n\troot\n\tparam\n\tcatchAll\n)\n\ntype node struct {\n\tpath      string\n\twildChild bool\n\tnType     nodeType\n\tmaxParams uint8\n\tpriority  uint32\n\tindices   string\n\tchildren  []*node\n\thandle    Handle\n}\n\n// increments priority of the given child and reorders if necessary\nfunc (n *node) incrementChildPrio(pos int) int {\n\tn.children[pos].priority++\n\tprio := n.children[pos].priority\n\n\t// adjust position (move to front)\n\tnewPos := pos\n\tfor newPos > 0 && n.children[newPos-1].priority < prio {\n\t\t// swap node positions\n\t\tn.children[newPos-1], n.children[newPos] = n.children[newPos], n.children[newPos-1]\n\n\t\tnewPos--\n\t}\n\n\t// build new index char string\n\tif newPos != pos {\n\t\tn.indices = n.indices[:newPos] + // unchanged prefix, might be empty\n\t\t\tn.indices[pos:pos+1] + // the index char we move\n\t\t\tn.indices[newPos:pos] + n.indices[pos+1:] // rest without char at 'pos'\n\t}\n\n\treturn newPos\n}\n\n// addRoute adds a node with the given handle to the path.\n// Not concurrency-safe!\nfunc (n *node) addRoute(path string, handle Handle) {\n\tfullPath := path\n\tn.priority++\n\tnumParams := countParams(path)\n\n\t// non-empty tree\n\tif len(n.path) > 0 || len(n.children) > 0 {\n\twalk:\n\t\tfor {\n\t\t\t// Update maxParams of the current node\n\t\t\tif numParams > n.maxParams {\n\t\t\t\tn.maxParams = numParams\n\t\t\t}\n\n\t\t\t// Find the longest common prefix.\n\t\t\t// This also implies that the common prefix contains no ':' or '*'\n\t\t\t// since the existing key can't contain those chars.\n\t\t\ti := 0\n\t\t\tmax := min(len(path), len(n.path))\n\t\t\tfor i < max && path[i] == n.path[i] {\n\t\t\t\ti++\n\t\t\t}\n\n\t\t\t// Split edge\n\t\t\tif i < len(n.path) {\n\t\t\t\tchild := node{\n\t\t\t\t\tpath:      n.path[i:],\n\t\t\t\t\twildChild: n.wildChild,\n\t\t\t\t\tnType:     static,\n\t\t\t\t\tindices:   n.indices,\n\t\t\t\t\tchildren:  n.children,\n\t\t\t\t\thandle:    n.handle,\n\t\t\t\t\tpriority:  n.priority - 1,\n\t\t\t\t}\n\n\t\t\t\t// Update maxParams (max of all children)\n\t\t\t\tfor i := range child.children {\n\t\t\t\t\tif child.children[i].maxParams > child.maxParams {\n\t\t\t\t\t\tchild.maxParams = child.children[i].maxParams\n\t\t\t\t\t}\n\t\t\t\t}\n\n\t\t\t\tn.children = []*node{&child}\n\t\t\t\t// []byte for proper unicode char conversion, see #65\n\t\t\t\tn.indices = string([]byte{n.path[i]})\n\t\t\t\tn.path = path[:i]\n\t\t\t\tn.handle = nil\n\t\t\t\tn.wildChild = false\n\t\t\t}\n\n\t\t\t// Make new node a child of this node\n\t\t\tif i < len(path) {\n\t\t\t\tpath = path[i:]\n\n\t\t\t\tif n.wildChild {\n\t\t\t\t\tn = n.children[0]\n\t\t\t\t\tn.priority++\n\n\t\t\t\t\t// Update maxParams of the child node\n\t\t\t\t\tif numParams > n.maxParams {\n\t\t\t\t\t\tn.maxParams = numParams\n\t\t\t\t\t}\n\t\t\t\t\tnumParams--\n\n\t\t\t\t\t// Check if the wildcard matches\n\t\t\t\t\tif len(path) >= len(n.path) && n.path == path[:len(n.path)] &&\n\t\t\t\t\t\t// Adding a child to a catchAll is not possible\n\t\t\t\t\t\tn.nType != catchAll &&\n\t\t\t\t\t\t// Check for longer wildcard, e.g. :name and :names\n\t\t\t\t\t\t(len(n.path) >= len(path) || path[len(n.path)] == '/') {\n\t\t\t\t\t\tcontinue walk\n\t\t\t\t\t} else {\n\t\t\t\t\t\t// Wildcard conflict\n\t\t\t\t\t\tvar pathSeg string\n\t\t\t\t\t\tif n.nType == catchAll {\n\t\t\t\t\t\t\tpathSeg = path\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tpathSeg = strings.SplitN(path, \"/\", 2)[0]\n\t\t\t\t\t\t}\n\t\t\t\t\t\tprefix := fullPath[:strings.Index(fullPath, pathSeg)] + n.path\n\t\t\t\t\t\tpanic(\"'\" + pathSeg +\n\t\t\t\t\t\t\t\"' in new path '\" + fullPath +\n\t\t\t\t\t\t\t\"' conflicts with existing wildcard '\" + n.path +\n\t\t\t\t\t\t\t\"' in existing prefix '\" + prefix +\n\t\t\t\t\t\t\t\"'\")\n\t\t\t\t\t}\n\t\t\t\t}\n\n\t\t\t\tc := path[0]\n\n\t\t\t\t// slash after param\n\t\t\t\tif n.nType == param && c == '/' && len(n.children) == 1 {\n\t\t\t\t\tn = n.children[0]\n\t\t\t\t\tn.priority++\n\t\t\t\t\tcontinue walk\n\t\t\t\t}\n\n\t\t\t\t// Check if a child with the next path byte exists\n\t\t\t\tfor i := 0; i < len(n.indices); i++ {\n\t\t\t\t\tif c == n.indices[i] {\n\t\t\t\t\t\ti = n.incrementChildPrio(i)\n\t\t\t\t\t\tn = n.children[i]\n\t\t\t\t\t\tcontinue walk\n\t\t\t\t\t}\n\t\t\t\t}\n\n\t\t\t\t// Otherwise insert it\n\t\t\t\tif c != ':' && c != '*' {\n\t\t\t\t\t// []byte for proper unicode char conversion, see #65\n\t\t\t\t\tn.indices += string([]byte{c})\n\t\t\t\t\tchild := &node{\n\t\t\t\t\t\tmaxParams: numParams,\n\t\t\t\t\t}\n\t\t\t\t\tn.children = append(n.children, child)\n\t\t\t\t\tn.incrementChildPrio(len(n.indices) - 1)\n\t\t\t\t\tn = child\n\t\t\t\t}\n\t\t\t\tn.insertChild(numParams, path, fullPath, handle)\n\t\t\t\treturn\n\n\t\t\t} else if i == len(path) { // Make node a (in-path) leaf\n\t\t\t\tif n.handle != nil {\n\t\t\t\t\tpanic(\"a handle is already registered for path '\" + fullPath + \"'\")\n\t\t\t\t}\n\t\t\t\tn.handle = handle\n\t\t\t}\n\t\t\treturn\n\t\t}\n\t} else { // Empty tree\n\t\tn.insertChild(numParams, path, fullPath, handle)\n\t\tn.nType = root\n\t}\n}\n\nfunc (n *node) insertChild(numParams uint8, path, fullPath string, handle Handle) {\n\tvar offset int // already handled bytes of the path\n\n\t// find prefix until first wildcard (beginning with ':'' or '*'')\n\tfor i, max := 0, len(path); numParams > 0; i++ {\n\t\tc := path[i]\n\t\tif c != ':' && c != '*' {\n\t\t\tcontinue\n\t\t}\n\n\t\t// find wildcard end (either '/' or path end)\n\t\tend := i + 1\n\t\tfor end < max && path[end] != '/' {\n\t\t\tswitch path[end] {\n\t\t\t// the wildcard name must not contain ':' and '*'\n\t\t\tcase ':', '*':\n\t\t\t\tpanic(\"only one wildcard per path segment is allowed, has: '\" +\n\t\t\t\t\tpath[i:] + \"' in path '\" + fullPath + \"'\")\n\t\t\tdefault:\n\t\t\t\tend++\n\t\t\t}\n\t\t}\n\n\t\t// check if this Node existing children which would be\n\t\t// unreachable if we insert the wildcard here\n\t\tif len(n.children) > 0 {\n\t\t\tpanic(\"wildcard route '\" + path[i:end] +\n\t\t\t\t\"' conflicts with existing children in path '\" + fullPath + \"'\")\n\t\t}\n\n\t\t// check if the wildcard has a name\n\t\tif end-i < 2 {\n\t\t\tpanic(\"wildcards must be named with a non-empty name in path '\" + fullPath + \"'\")\n\t\t}\n\n\t\tif c == ':' { // param\n\t\t\t// split path at the beginning of the wildcard\n\t\t\tif i > 0 {\n\t\t\t\tn.path = path[offset:i]\n\t\t\t\toffset = i\n\t\t\t}\n\n\t\t\tchild := &node{\n\t\t\t\tnType:     param,\n\t\t\t\tmaxParams: numParams,\n\t\t\t}\n\t\t\tn.children = []*node{child}\n\t\t\tn.wildChild = true\n\t\t\tn = child\n\t\t\tn.priority++\n\t\t\tnumParams--\n\n\t\t\t// if the path doesn't end with the wildcard, then there\n\t\t\t// will be another non-wildcard subpath starting with '/'\n\t\t\tif end < max {\n\t\t\t\tn.path = path[offset:end]\n\t\t\t\toffset = end\n\n\t\t\t\tchild := &node{\n\t\t\t\t\tmaxParams: numParams,\n\t\t\t\t\tpriority:  1,\n\t\t\t\t}\n\t\t\t\tn.children = []*node{child}\n\t\t\t\tn = child\n\t\t\t}\n\n\t\t} else { // catchAll\n\t\t\tif end != max || numParams > 1 {\n\t\t\t\tpanic(\"catch-all routes are only allowed at the end of the path in path '\" + fullPath + \"'\")\n\t\t\t}\n\n\t\t\tif len(n.path) > 0 && n.path[len(n.path)-1] == '/' {\n\t\t\t\tpanic(\"catch-all conflicts with existing handle for the path segment root in path '\" + fullPath + \"'\")\n\t\t\t}\n\n\t\t\t// currently fixed width 1 for '/'\n\t\t\ti--\n\t\t\tif path[i] != '/' {\n\t\t\t\tpanic(\"no / before catch-all in path '\" + fullPath + \"'\")\n\t\t\t}\n\n\t\t\tn.path = path[offset:i]\n\n\t\t\t// first node: catchAll node with empty path\n\t\t\tchild := &node{\n\t\t\t\twildChild: true,\n\t\t\t\tnType:     catchAll,\n\t\t\t\tmaxParams: 1,\n\t\t\t}\n\t\t\t// update maxParams of the parent node\n\t\t\tif n.maxParams < 1 {\n\t\t\t\tn.maxParams = 1\n\t\t\t}\n\t\t\tn.children = []*node{child}\n\t\t\tn.indices = string(path[i])\n\t\t\tn = child\n\t\t\tn.priority++\n\n\t\t\t// second node: node holding the variable\n\t\t\tchild = &node{\n\t\t\t\tpath:      path[i:],\n\t\t\t\tnType:     catchAll,\n\t\t\t\tmaxParams: 1,\n\t\t\t\thandle:    handle,\n\t\t\t\tpriority:  1,\n\t\t\t}\n\t\t\tn.children = []*node{child}\n\n\t\t\treturn\n\t\t}\n\t}\n\n\t// insert remaining path part and handle to the leaf\n\tn.path = path[offset:]\n\tn.handle = handle\n}\n\n// Returns the handle registered with the given path (key). The values of\n// wildcards are saved to a map.\n// If no handle can be found, a TSR (trailing slash redirect) recommendation is\n// made if a handle exists with an extra (without the) trailing slash for the\n// given path.\nfunc (n *node) getValue(path string) (handle Handle, p Params, tsr bool) {\nwalk: // outer loop for walking the tree\n\tfor {\n\t\tif len(path) > len(n.path) {\n\t\t\tif path[:len(n.path)] == n.path {\n\t\t\t\tpath = path[len(n.path):]\n\t\t\t\t// If this node does not have a wildcard (param or catchAll)\n\t\t\t\t// child,  we can just look up the next child node and continue\n\t\t\t\t// to walk down the tree\n\t\t\t\tif !n.wildChild {\n\t\t\t\t\tc := path[0]\n\t\t\t\t\tfor i := 0; i < len(n.indices); i++ {\n\t\t\t\t\t\tif c == n.indices[i] {\n\t\t\t\t\t\t\tn = n.children[i]\n\t\t\t\t\t\t\tcontinue walk\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\n\t\t\t\t\t// Nothing found.\n\t\t\t\t\t// We can recommend to redirect to the same URL without a\n\t\t\t\t\t// trailing slash if a leaf exists for that path.\n\t\t\t\t\ttsr = (path == \"/\" && n.handle != nil)\n\t\t\t\t\treturn\n\n\t\t\t\t}\n\n\t\t\t\t// handle wildcard child\n\t\t\t\tn = n.children[0]\n\t\t\t\tswitch n.nType {\n\t\t\t\tcase param:\n\t\t\t\t\t// find param end (either '/' or path end)\n\t\t\t\t\tend := 0\n\t\t\t\t\tfor end < len(path) && path[end] != '/' {\n\t\t\t\t\t\tend++\n\t\t\t\t\t}\n\n\t\t\t\t\t// save param value\n\t\t\t\t\tif p == nil {\n\t\t\t\t\t\t// lazy allocation\n\t\t\t\t\t\tp = make(Params, 0, n.maxParams)\n\t\t\t\t\t}\n\t\t\t\t\ti := len(p)\n\t\t\t\t\tp = p[:i+1] // expand slice within preallocated capacity\n\t\t\t\t\tp[i].Key = n.path[1:]\n\t\t\t\t\tp[i].Value = path[:end]\n\n\t\t\t\t\t// we need to go deeper!\n\t\t\t\t\tif end < len(path) {\n\t\t\t\t\t\tif len(n.children) > 0 {\n\t\t\t\t\t\t\tpath = path[end:]\n\t\t\t\t\t\t\tn = n.children[0]\n\t\t\t\t\t\t\tcontinue walk\n\t\t\t\t\t\t}\n\n\t\t\t\t\t\t// ... but we can't\n\t\t\t\t\t\ttsr = (len(path) == end+1)\n\t\t\t\t\t\treturn\n\t\t\t\t\t}\n\n\t\t\t\t\tif handle = n.handle; handle != nil {\n\t\t\t\t\t\treturn\n\t\t\t\t\t} else if len(n.children) == 1 {\n\t\t\t\t\t\t// No handle found. Check if a handle for this path + a\n\t\t\t\t\t\t// trailing slash exists for TSR recommendation\n\t\t\t\t\t\tn = n.children[0]\n\t\t\t\t\t\ttsr = (n.path == \"/\" && n.handle != nil)\n\t\t\t\t\t}\n\n\t\t\t\t\treturn\n\n\t\t\t\tcase catchAll:\n\t\t\t\t\t// save param value\n\t\t\t\t\tif p == nil {\n\t\t\t\t\t\t// lazy allocation\n\t\t\t\t\t\tp = make(Params, 0, n.maxParams)\n\t\t\t\t\t}\n\t\t\t\t\ti := len(p)\n\t\t\t\t\tp = p[:i+1] // expand slice within preallocated capacity\n\t\t\t\t\tp[i].Key = n.path[2:]\n\t\t\t\t\tp[i].Value = path\n\n\t\t\t\t\thandle = n.handle\n\t\t\t\t\treturn\n\n\t\t\t\tdefault:\n\t\t\t\t\tpanic(\"invalid node type\")\n\t\t\t\t}\n\t\t\t}\n\t\t} else if path == n.path {\n\t\t\t// We should have reached the node containing the handle.\n\t\t\t// Check if this node has a handle registered.\n\t\t\tif handle = n.handle; handle != nil {\n\t\t\t\treturn\n\t\t\t}\n\n\t\t\tif path == \"/\" && n.wildChild && n.nType != root {\n\t\t\t\ttsr = true\n\t\t\t\treturn\n\t\t\t}\n\n\t\t\t// No handle found. Check if a handle for this path + a\n\t\t\t// trailing slash exists for trailing slash recommendation\n\t\t\tfor i := 0; i < len(n.indices); i++ {\n\t\t\t\tif n.indices[i] == '/' {\n\t\t\t\t\tn = n.children[i]\n\t\t\t\t\ttsr = (len(n.path) == 1 && n.handle != nil) ||\n\t\t\t\t\t\t(n.nType == catchAll && n.children[0].handle != nil)\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t}\n\n\t\t\treturn\n\t\t}\n\n\t\t// Nothing found. We can recommend to redirect to the same URL with an\n\t\t// extra trailing slash if a leaf exists for that path\n\t\ttsr = (path == \"/\") ||\n\t\t\t(len(n.path) == len(path)+1 && n.path[len(path)] == '/' &&\n\t\t\t\tpath == n.path[:len(n.path)-1] && n.handle != nil)\n\t\treturn\n\t}\n}\n\n// Makes a case-insensitive lookup of the given path and tries to find a handler.\n// It can optionally also fix trailing slashes.\n// It returns the case-corrected path and a bool indicating whether the lookup\n// was successful.\nfunc (n *node) findCaseInsensitivePath(path string, fixTrailingSlash bool) (ciPath []byte, found bool) {\n\treturn n.findCaseInsensitivePathRec(\n\t\tpath,\n\t\tmake([]byte, 0, len(path)+1), // preallocate enough memory for new path\n\t\t[4]byte{},                    // empty rune buffer\n\t\tfixTrailingSlash,\n\t)\n}\n\n// shift bytes in array by n bytes left\nfunc shiftNRuneBytes(rb [4]byte, n int) [4]byte {\n\tswitch n {\n\tcase 0:\n\t\treturn rb\n\tcase 1:\n\t\treturn [4]byte{rb[1], rb[2], rb[3], 0}\n\tcase 2:\n\t\treturn [4]byte{rb[2], rb[3]}\n\tcase 3:\n\t\treturn [4]byte{rb[3]}\n\tdefault:\n\t\treturn [4]byte{}\n\t}\n}\n\n// recursive case-insensitive lookup function used by n.\n// ... truncated preview (16649 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 667,
+      "sha256": "a8308a46d3e27400848f4e23b34268f9ca42b95d697311352e1e5f3d18312b97",
+      "symbols": [
+        {
+          "name": "min",
+          "kind": "function",
+          "line": 13,
+          "signature": "func min(a, b int) int {"
+        },
+        {
+          "name": "countParams",
+          "kind": "function",
+          "line": 22,
+          "signature": "func countParams(path string) uint8 {"
+        },
+        {
+          "name": "node",
+          "kind": "struct",
+          "line": 46,
+          "signature": "type node struct {"
+        },
+        {
+          "name": "incrementChildPrio",
+          "kind": "function",
+          "line": 58,
+          "signature": "func (n *node) incrementChildPrio(pos int) int {"
+        },
+        {
+          "name": "addRoute",
+          "kind": "function",
+          "line": 83,
+          "signature": "func (n *node) addRoute(path string, handle Handle) {"
+        },
+        {
+          "name": "insertChild",
+          "kind": "function",
+          "line": 217,
+          "signature": "func (n *node) insertChild(numParams uint8, path, fullPath string, handle Handle) {"
+        },
+        {
+          "name": "getValue",
+          "kind": "function",
+          "line": 339,
+          "signature": "func (n *node) getValue(path string) (handle Handle, p Params, tsr bool) {"
+        },
+        {
+          "name": "findCaseInsensitivePath",
+          "kind": "function",
+          "line": 466,
+          "signature": "func (n *node) findCaseInsensitivePath(path string, fixTrailingSlash bool) (ciPath []byte, found bool) {"
+        },
+        {
+          "name": "shiftNRuneBytes",
+          "kind": "function",
+          "line": 476,
+          "signature": "func shiftNRuneBytes(rb [4]byte, n int) [4]byte {"
+        },
+        {
+          "name": "findCaseInsensitivePathRec",
+          "kind": "function",
+          "line": 492,
+          "signature": "func (n *node) findCaseInsensitivePathRec(path string, ciPath []byte, rb [4]byte, fixTrailingSlash bool) ([]byte, bool) {"
+        }
+      ],
+      "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go"
+    },
+    "path.go": {
+      "content": "// Copyright 2013 Julien Schmidt. All rights reserved.\n// Based on the path package, Copyright 2009 The Go Authors.\n// Use of this source code is governed by a BSD-style license that can be found\n// in the LICENSE file.\n\npackage httprouter\n\n// CleanPath is the URL version of path.Clean, it returns a canonical URL path\n// for p, eliminating . and .. elements.\n//\n// The following rules are applied iteratively until no further processing can\n// be done:\n//\t1. Replace multiple slashes with a single slash.\n//\t2. Eliminate each . path name element (the current directory).\n//\t3. Eliminate each inner .. path name element (the parent directory)\n//\t   along with the non-.. element that precedes it.\n//\t4. Eliminate .. elements that begin a rooted path:\n//\t   that is, replace \"/..\" by \"/\" at the beginning of a path.\n//\n// If the result of this process is an empty string, \"/\" is returned\nfunc CleanPath(p string) string {\n\t// Turn empty string into \"/\"\n\tif p == \"\" {\n\t\treturn \"/\"\n\t}\n\n\tn := len(p)\n\tvar buf []byte\n\n\t// Invariants:\n\t//      reading from path; r is index of next byte to process.\n\t//      writing to buf; w is index of next byte to write.\n\n\t// path must start with '/'\n\tr := 1\n\tw := 1\n\n\tif p[0] != '/' {\n\t\tr = 0\n\t\tbuf = make([]byte, n+1)\n\t\tbuf[0] = '/'\n\t}\n\n\ttrailing := n > 1 && p[n-1] == '/'\n\n\t// A bit more clunky without a 'lazybuf' like the path package, but the loop\n\t// gets completely inlined (bufApp). So in contrast to the path package this\n\t// loop has no expensive function calls (except 1x make)\n\n\tfor r < n {\n\t\tswitch {\n\t\tcase p[r] == '/':\n\t\t\t// empty path element, trailing slash is added after the end\n\t\t\tr++\n\n\t\tcase p[r] == '.' && r+1 == n:\n\t\t\ttrailing = true\n\t\t\tr++\n\n\t\tcase p[r] == '.' && p[r+1] == '/':\n\t\t\t// . element\n\t\t\tr += 2\n\n\t\tcase p[r] == '.' && p[r+1] == '.' && (r+2 == n || p[r+2] == '/'):\n\t\t\t// .. element: remove to last /\n\t\t\tr += 3\n\n\t\t\tif w > 1 {\n\t\t\t\t// can backtrack\n\t\t\t\tw--\n\n\t\t\t\tif buf == nil {\n\t\t\t\t\tfor w > 1 && p[w] != '/' {\n\t\t\t\t\t\tw--\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\tfor w > 1 && buf[w] != '/' {\n\t\t\t\t\t\tw--\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\n\t\tdefault:\n\t\t\t// real path element.\n\t\t\t// add slash if needed\n\t\t\tif w > 1 {\n\t\t\t\tbufApp(&buf, p, w, '/')\n\t\t\t\tw++\n\t\t\t}\n\n\t\t\t// copy element\n\t\t\tfor r < n && p[r] != '/' {\n\t\t\t\tbufApp(&buf, p, w, p[r])\n\t\t\t\tw++\n\t\t\t\tr++\n\t\t\t}\n\t\t}\n\t}\n\n\t// re-append trailing slash\n\tif trailing && w > 1 {\n\t\tbufApp(&buf, p, w, '/')\n\t\tw++\n\t}\n\n\tif buf == nil {\n\t\treturn p[:w]\n\t}\n\treturn string(buf[:w])\n}\n\n// internal helper to lazily create a buffer if necessary\nfunc bufApp(buf *[]byte, s string, w int, c byte) {\n\tif *buf == nil {\n\t\tif s[w] == c {\n\t\t\treturn\n\t\t}\n\n\t\t*buf = make([]byte, len(s))\n\t\tcopy(*buf, s[:w])\n\t}\n\t(*buf)[w] = c\n}\n",
+      "language": "go",
+      "loc": 124,
+      "sha256": "e6d51657e878104cafb4ad3e7a434b1dacb0833e478a3e52ddcce4bc1bf8bac8",
+      "symbols": [
+        {
+          "name": "CleanPath",
+          "kind": "function",
+          "line": 21,
+          "signature": "func CleanPath(p string) string {"
+        },
+        {
+          "name": "bufApp",
+          "kind": "function",
+          "line": 113,
+          "signature": "func bufApp(buf *[]byte, s string, w int, c byte) {"
+        }
+      ],
+      "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path.go"
+    },
+    "router_test.go": {
+      "content": "// Copyright 2013 Julien Schmidt. All rights reserved.\n// Use of this source code is governed by a BSD-style license that can be found\n// in the LICENSE file.\n\npackage httprouter\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"reflect\"\n\t\"testing\"\n)\n\ntype mockResponseWriter struct{}\n\nfunc (m *mockResponseWriter) Header() (h http.Header) {\n\treturn http.Header{}\n}\n\nfunc (m *mockResponseWriter) Write(p []byte) (n int, err error) {\n\treturn len(p), nil\n}\n\nfunc (m *mockResponseWriter) WriteString(s string) (n int, err error) {\n\treturn len(s), nil\n}\n\nfunc (m *mockResponseWriter) WriteHeader(int) {}\n\nfunc TestParams(t *testing.T) {\n\tps := Params{\n\t\tParam{\"param1\", \"value1\"},\n\t\tParam{\"param2\", \"value2\"},\n\t\tParam{\"param3\", \"value3\"},\n\t}\n\tfor i := range ps {\n\t\tif val := ps.ByName(ps[i].Key); val != ps[i].Value {\n\t\t\tt.Errorf(\"Wrong value for %s: Got %s; Want %s\", ps[i].Key, val, ps[i].Value)\n\t\t}\n\t}\n\tif val := ps.ByName(\"noKey\"); val != \"\" {\n\t\tt.Errorf(\"Expected empty string for not found key; got: %s\", val)\n\t}\n}\n\nfunc TestRouter(t *testing.T) {\n\trouter := New()\n\n\trouted := false\n\trouter.Handle(http.MethodGet, \"/user/:name\", func(w http.ResponseWriter, r *http.Request, ps Params) {\n\t\trouted = true\n\t\twant := Params{Param{\"name\", \"gopher\"}}\n\t\tif !reflect.DeepEqual(ps, want) {\n\t\t\tt.Fatalf(\"wrong wildcard values: want %v, got %v\", want, ps)\n\t\t}\n\t})\n\n\tw := new(mockResponseWriter)\n\n\treq, _ := http.NewRequest(http.MethodGet, \"/user/gopher\", nil)\n\trouter.ServeHTTP(w, req)\n\n\tif !routed {\n\t\tt.Fatal(\"routing failed\")\n\t}\n}\n\ntype handlerStruct struct {\n\thandled *bool\n}\n\nfunc (h handlerStruct) ServeHTTP(w http.ResponseWriter, r *http.Request) {\n\t*h.handled = true\n}\n\nfunc TestRouterAPI(t *testing.T) {\n\tvar get, head, options, post, put, patch, delete, handler, handlerFunc bool\n\n\thttpHandler := handlerStruct{&handler}\n\n\trouter := New()\n\trouter.GET(\"/GET\", func(w http.ResponseWriter, r *http.Request, _ Params) {\n\t\tget = true\n\t})\n\trouter.HEAD(\"/GET\", func(w http.ResponseWriter, r *http.Request, _ Params) {\n\t\thead = true\n\t})\n\trouter.OPTIONS(\"/GET\", func(w http.ResponseWriter, r *http.Request, _ Params) {\n\t\toptions = true\n\t})\n\trouter.POST(\"/POST\", func(w http.ResponseWriter, r *http.Request, _ Params) {\n\t\tpost = true\n\t})\n\trouter.PUT(\"/PUT\", func(w http.ResponseWriter, r *http.Request, _ Params) {\n\t\tput = true\n\t})\n\trouter.PATCH(\"/PATCH\", func(w http.ResponseWriter, r *http.Request, _ Params) {\n\t\tpatch = true\n\t})\n\trouter.DELETE(\"/DELETE\", func(w http.ResponseWriter, r *http.Request, _ Params) {\n\t\tdelete = true\n\t})\n\trouter.Handler(http.MethodGet, \"/Handler\", httpHandler)\n\trouter.HandlerFunc(http.MethodGet, \"/HandlerFunc\", func(w http.ResponseWriter, r *http.Request) {\n\t\thandlerFunc = true\n\t})\n\n\tw := new(mockResponseWriter)\n\n\tr, _ := http.NewRequest(http.MethodGet, \"/GET\", nil)\n\trouter.ServeHTTP(w, r)\n\tif !get {\n\t\tt.Error(\"routing GET failed\")\n\t}\n\n\tr, _ = http.NewRequest(http.MethodHead, \"/GET\", nil)\n\trouter.ServeHTTP(w, r)\n\tif !head {\n\t\tt.Error(\"routing HEAD failed\")\n\t}\n\n\tr, _ = http.NewRequest(http.MethodOptions, \"/GET\", nil)\n\trouter.ServeHTTP(w, r)\n\tif !options {\n\t\tt.Error(\"routing OPTIONS failed\")\n\t}\n\n\tr, _ = http.NewRequest(http.MethodPost, \"/POST\", nil)\n\trouter.ServeHTTP(w, r)\n\tif !post {\n\t\tt.Error(\"routing POST failed\")\n\t}\n\n\tr, _ = http.NewRequest(http.MethodPut, \"/PUT\", nil)\n\trouter.ServeHTTP(w, r)\n\tif !put {\n\t\tt.Error(\"routing PUT failed\")\n\t}\n\n\tr, _ = http.NewRequest(http.MethodPatch, \"/PATCH\", nil)\n\trouter.ServeHTTP(w, r)\n\tif !patch {\n\t\tt.Error(\"routing PATCH failed\")\n\t}\n\n\tr, _ = http.NewRequest(http.MethodDelete, \"/DELETE\", nil)\n\trouter.ServeHTTP(w, r)\n\tif !delete {\n\t\tt.Error(\"routing DELETE failed\")\n\t}\n\n\tr, _ = http.NewRequest(http.MethodGet, \"/Handler\", nil)\n\trouter.ServeHTTP(w, r)\n\tif !handler {\n\t\tt.Error(\"routing Handler failed\")\n\t}\n\n\tr, _ = http.NewRequest(http.MethodGet, \"/HandlerFunc\", nil)\n\trouter.ServeHTTP(w, r)\n\tif !handlerFunc {\n\t\tt.Error(\"routing HandlerFunc failed\")\n\t}\n}\n\nfunc TestRouterRoot(t *testing.T) {\n\trouter := New()\n\trecv := catchPanic(func() {\n\t\trouter.GET(\"noSlashRoot\", nil)\n\t})\n\tif recv == nil {\n\t\tt.Fatal(\"registering path not beginning with '/' did not panic\")\n\t}\n}\n\nfunc TestRouterChaining(t *testing.T) {\n\trouter1 := New()\n\trouter2 := New()\n\trouter1.NotFound = router2\n\n\tfooHit := false\n\trouter1.POST(\"/foo\", func(w http.ResponseWriter, req *http.Request, _ Params) {\n\t\tfooHit = true\n\t\tw.WriteHeader(http.StatusOK)\n\t})\n\n\tbarHit := false\n\trouter2.POST(\"/bar\", func(w http.ResponseWriter, req *http.Request, _ Params) {\n\t\tbarHit = true\n\t\tw.WriteHeader(http.StatusOK)\n\t})\n\n\tr, _ := http.NewRequest(http.MethodPost, \"/foo\", nil)\n\tw := httptest.NewRecorder()\n\trouter1.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusOK && fooHit) {\n\t\tt.Errorf(\"Regular routing failed with router chaining.\")\n\t\tt.FailNow()\n\t}\n\n\tr, _ = http.NewRequest(http.MethodPost, \"/bar\", nil)\n\tw = httptest.NewRecorder()\n\trouter1.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusOK && barHit) {\n\t\tt.Errorf(\"Chained routing failed with router chaining.\")\n\t\tt.FailNow()\n\t}\n\n\tr, _ = http.NewRequest(http.MethodPost, \"/qax\", nil)\n\tw = httptest.NewRecorder()\n\trouter1.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusNotFound) {\n\t\tt.Errorf(\"NotFound behavior failed with router chaining.\")\n\t\tt.FailNow()\n\t}\n}\n\nfunc BenchmarkAllowed(b *testing.B) {\n\thandlerFunc := func(_ http.ResponseWriter, _ *http.Request, _ Params) {}\n\n\trouter := New()\n\trouter.POST(\"/path\", handlerFunc)\n\trouter.GET(\"/path\", handlerFunc)\n\n\tb.Run(\"Global\", func(b *testing.B) {\n\t\tb.ReportAllocs()\n\t\tfor i := 0; i < b.N; i++ {\n\t\t\t_ = router.allowed(\"*\", http.MethodOptions)\n\t\t}\n\t})\n\tb.Run(\"Path\", func(b *testing.B) {\n\t\tb.ReportAllocs()\n\t\tfor i := 0; i < b.N; i++ {\n\t\t\t_ = router.allowed(\"/path\", http.MethodOptions)\n\t\t}\n\t})\n}\n\nfunc TestRouterOPTIONS(t *testing.T) {\n\thandlerFunc := func(_ http.ResponseWriter, _ *http.Request, _ Params) {}\n\n\trouter := New()\n\trouter.POST(\"/path\", handlerFunc)\n\n\t// test not allowed\n\t// * (server)\n\tr, _ := http.NewRequest(http.MethodOptions, \"*\", nil)\n\tw := httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusOK) {\n\t\tt.Errorf(\"OPTIONS handling failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t} else if allow := w.Header().Get(\"Allow\"); allow != \"OPTIONS, POST\" {\n\t\tt.Error(\"unexpected Allow header value: \" + allow)\n\t}\n\n\t// path\n\tr, _ = http.NewRequest(http.MethodOptions, \"/path\", nil)\n\tw = httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusOK) {\n\t\tt.Errorf(\"OPTIONS handling failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t} else if allow := w.Header().Get(\"Allow\"); allow != \"OPTIONS, POST\" {\n\t\tt.Error(\"unexpected Allow header value: \" + allow)\n\t}\n\n\tr, _ = http.NewRequest(http.MethodOptions, \"/doesnotexist\", nil)\n\tw = httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusNotFound) {\n\t\tt.Errorf(\"OPTIONS handling failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t}\n\n\t// add another method\n\trouter.GET(\"/path\", handlerFunc)\n\n\t// set a global OPTIONS handler\n\trouter.GlobalOPTIONS = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\t// Adjust status code to 204\n\t\tw.WriteHeader(http.StatusNoContent)\n\t})\n\n\t// test again\n\t// * (server)\n\tr, _ = http.NewRequest(http.MethodOptions, \"*\", nil)\n\tw = httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusNoContent) {\n\t\tt.Errorf(\"OPTIONS handling failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t} else if allow := w.Header().Get(\"Allow\"); allow != \"GET, OPTIONS, POST\" {\n\t\tt.Error(\"unexpected Allow header value: \" + allow)\n\t}\n\n\t// path\n\tr, _ = http.NewRequest(http.MethodOptions, \"/path\", nil)\n\tw = httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusNoContent) {\n\t\tt.Errorf(\"OPTIONS handling failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t} else if allow := w.Header().Get(\"Allow\"); allow != \"GET, OPTIONS, POST\" {\n\t\tt.Error(\"unexpected Allow header value: \" + allow)\n\t}\n\n\t// custom handler\n\tvar custom bool\n\trouter.OPTIONS(\"/path\", func(w http.ResponseWriter, r *http.Request, _ Params) {\n\t\tcustom = true\n\t})\n\n\t// test again\n\t// * (server)\n\tr, _ = http.NewRequest(http.MethodOptions, \"*\", nil)\n\tw = httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusNoContent) {\n\t\tt.Errorf(\"OPTIONS handling failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t} else if allow := w.Header().Get(\"Allow\"); allow != \"GET, OPTIONS, POST\" {\n\t\tt.Error(\"unexpected Allow header value: \" + allow)\n\t}\n\tif custom {\n\t\tt.Error(\"custom handler called on *\")\n\t}\n\n\t// path\n\tr, _ = http.NewRequest(http.MethodOptions, \"/path\", nil)\n\tw = httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusOK) {\n\t\tt.Errorf(\"OPTIONS handling failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t}\n\tif !custom {\n\t\tt.Error(\"custom handler not called\")\n\t}\n}\n\nfunc TestRouterNotAllowed(t *testing.T) {\n\thandlerFunc := func(_ http.ResponseWriter, _ *http.Request, _ Params) {}\n\n\trouter := New()\n\trouter.POST(\"/path\", handlerFunc)\n\n\t// test not allowed\n\tr, _ := http.NewRequest(http.MethodGet, \"/path\", nil)\n\tw := httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusMethodNotAllowed) {\n\t\tt.Errorf(\"NotAllowed handling failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t} else if allow := w.Header().Get(\"Allow\"); allow != \"OPTIONS, POST\" {\n\t\tt.Error(\"unexpected Allow header value: \" + allow)\n\t}\n\n\t// add another method\n\trouter.DELETE(\"/path\", handlerFunc)\n\trouter.OPTIONS(\"/path\", handlerFunc) // must be ignored\n\n\t// test again\n\tr, _ = http.NewRequest(http.MethodGet, \"/path\", nil)\n\tw = httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == http.StatusMethodNotAllowed) {\n\t\tt.Errorf(\"NotAllowed handling failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t} else if allow := w.Header().Get(\"Allow\"); allow != \"DELETE, OPTIONS, POST\" {\n\t\tt.Error(\"unexpected Allow header value: \" + allow)\n\t}\n\n\t// test custom handler\n\tw = httptest.NewRecorder()\n\tresponseText := \"custom method\"\n\trouter.MethodNotAllowed = http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {\n\t\tw.WriteHeader(http.StatusTeapot)\n\t\tw.Write([]byte(responseText))\n\t})\n\trouter.ServeHTTP(w, r)\n\tif got := w.Body.String(); !(got == responseText) {\n\t\tt.Errorf(\"unexpected response got %q want %q\", got, responseText)\n\t}\n\tif w.Code != http.StatusTeapot {\n\t\tt.Errorf(\"unexpected response code %d want %d\", w.Code, http.StatusTeapot)\n\t}\n\tif allow := w.Header().Get(\"Allow\"); allow != \"DELETE, OPTIONS, POST\" {\n\t\tt.Error(\"unexpected Allow header value: \" + allow)\n\t}\n}\n\nfunc TestRouterNotFound(t *testing.T) {\n\thandlerFunc := func(_ http.ResponseWriter, _ *http.Request, _ Params) {}\n\n\trouter := New()\n\trouter.GET(\"/path\", handlerFunc)\n\trouter.GET(\"/dir/\", handlerFunc)\n\trouter.GET(\"/\", handlerFunc)\n\n\ttestRoutes := []struct {\n\t\troute    string\n\t\tcode     int\n\t\tlocation string\n\t}{\n\t\t{\"/path/\", 301, \"/path\"},   // TSR -/\n\t\t{\"/dir\", 301, \"/dir/\"},     // TSR +/\n\t\t{\"\", 301, \"/\"},             // TSR +/\n\t\t{\"/PATH\", 301, \"/path\"},    // Fixed Case\n\t\t{\"/DIR/\", 301, \"/dir/\"},    // Fixed Case\n\t\t{\"/PATH/\", 301, \"/path\"},   // Fixed Case -/\n\t\t{\"/DIR\", 301, \"/dir/\"},     // Fixed Case +/\n\t\t{\"/../path\", 301, \"/path\"}, // CleanPath\n\t\t{\"/nope\", 404, \"\"},         // NotFound\n\t}\n\tfor _, tr := range testRoutes {\n\t\tr, _ := http.NewRequest(http.MethodGet, tr.route, nil)\n\t\tw := httptest.NewRecorder()\n\t\trouter.ServeHTTP(w, r)\n\t\tif !(w.Code == tr.code && (w.Code == 404 || fmt.Sprint(w.Header().Get(\"Location\")) == tr.location)) {\n\t\t\tt.Errorf(\"NotFound handling route %s failed: Code=%d, Header=%v\", tr.route, w.Code, w.Header().Get(\"Location\"))\n\t\t}\n\t}\n\n\t// Test custom not found handler\n\tvar notFound bool\n\trouter.NotFound = http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {\n\t\trw.WriteHeader(404)\n\t\tnotFound = true\n\t})\n\tr, _ := http.NewRequest(http.MethodGet, \"/nope\", nil)\n\tw := httptest.NewRecorder()\n\trouter.ServeHTTP(w, r)\n\tif !(w.Code == 404 && notFound == true) {\n\t\tt.Errorf(\"Custom NotFound handler failed: Code=%d, Header=%v\", w.Code, w.Header())\n\t}\n\n\t// Test other method than GET (want\n// ... truncated preview (16292 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 603,
+      "sha256": "6011b5ad1f83aaa220c81df6b1375ab6f0d11bc507310ceb674ba3fe81c83544",
+      "symbols": [
+        {
+          "name": "mockResponseWriter",
+          "kind": "struct",
+          "line": 16,
+          "signature": "type mockResponseWriter struct{}"
+        },
+        {
+          "name": "Header",
+          "kind": "function",
+          "line": 18,
+          "signature": "func (m *mockResponseWriter) Header() (h http.Header) {"
+        },
+        {
+          "name": "Write",
+          "kind": "function",
+          "line": 22,
+          "signature": "func (m *mockResponseWriter) Write(p []byte) (n int, err error) {"
+        },
+        {
+          "name": "WriteString",
+          "kind": "function",
+          "line": 26,
+          "signature": "func (m *mockResponseWriter) WriteString(s string) (n int, err error) {"
+        },
+        {
+          "name": "WriteHeader",
+          "kind": "function",
+          "line": 30,
+          "signature": "func (m *mockResponseWriter) WriteHeader(int) {}"
+        },
+        {
+          "name": "TestParams",
+          "kind": "function",
+          "line": 32,
+          "signature": "func TestParams(t *testing.T) {"
+        },
+        {
+          "name": "TestRouter",
+          "kind": "function",
+          "line": 48,
+          "signature": "func TestRouter(t *testing.T) {"
+        },
+        {
+          "name": "handlerStruct",
+          "kind": "struct",
+          "line": 70,
+          "signature": "type handlerStruct struct {"
+        },
+        {
+          "name": "ServeHTTP",
+          "kind": "function",
+          "line": 74,
+          "signature": "func (h handlerStruct) ServeHTTP(w http.ResponseWriter, r *http.Request) {"
+        },
+        {
+          "name": "TestRouterAPI",
+          "kind": "function",
+          "line": 78,
+          "signature": "func TestRouterAPI(t *testing.T) {"
+        },
+        {
+          "name": "TestRouterRoot",
+          "kind": "function",
+          "line": 167,
+          "signature": "func TestRouterRoot(t *testing.T) {"
+        },
+        {
+          "name": "TestRouterChaining",
+          "kind": "function",
+          "line": 177,
+          "signature": "func TestRouterChaining(t *testing.T) {"
+        },
+        {
+          "name": "BenchmarkAllowed",
+          "kind": "function",
+          "line": 219,
+          "signature": "func BenchmarkAllowed(b *testing.B) {"
+        },
+        {
+          "name": "TestRouterOPTIONS",
+          "kind": "function",
+          "line": 240,
+          "signature": "func TestRouterOPTIONS(t *testing.T) {"
+        },
+        {
+          "name": "TestRouterNotAllowed",
+          "kind": "function",
+          "line": 336,
+          "signature": "func TestRouterNotAllowed(t *testing.T) {"
+        },
+        {
+          "name": "TestRouterNotFound",
+          "kind": "function",
+          "line": 385,
+          "signature": "func TestRouterNotFound(t *testing.T) {"
+        },
+        {
+          "name": "TestRouterPanicHandler",
+          "kind": "function",
+          "line": 450,
+          "signature": "func TestRouterPanicHandler(t *testing.T) {"
+        },
+        {
+          "name": "TestRouterLookup",
+          "kind": "function",
+          "line": 478,
+          "signature": "func TestRouterLookup(t *testing.T) {"
+        },
+        {
+          "name": "TestRouterParamsFromContext",
+          "kind": "function",
+          "line": 530,
+          "signature": "func TestRouterParamsFromContext(t *testing.T) {"
+        },
+        {
+          "name": "mockFileSystem",
+          "kind": "struct",
+          "line": 575,
+          "signature": "type mockFileSystem struct {"
+        },
+        {
+          "name": "Open",
+          "kind": "function",
+          "line": 579,
+          "signature": "func (mfs *mockFileSystem) Open(name string) (http.File, error) {"
+        },
+        {
+          "name": "TestRouterServeFiles",
+          "kind": "function",
+          "line": 584,
+          "signature": "func TestRouterServeFiles(t *testing.T) {"
+        }
+      ],
+      "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go"
+    },
+    "tree_test.go": {
+      "content": "// Copyright 2013 Julien Schmidt. All rights reserved.\n// Use of this source code is governed by a BSD-style license that can be found\n// in the LICENSE file.\n\npackage httprouter\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"reflect\"\n\t\"regexp\"\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc printChildren(n *node, prefix string) {\n\tfmt.Printf(\" %02d:%02d %s%s[%d] %v %t %d \\r\\n\", n.priority, n.maxParams, prefix, n.path, len(n.children), n.handle, n.wildChild, n.nType)\n\tfor l := len(n.path); l > 0; l-- {\n\t\tprefix += \" \"\n\t}\n\tfor _, child := range n.children {\n\t\tprintChildren(child, prefix)\n\t}\n}\n\n// Used as a workaround since we can't compare functions or their addresses\nvar fakeHandlerValue string\n\nfunc fakeHandler(val string) Handle {\n\treturn func(http.ResponseWriter, *http.Request, Params) {\n\t\tfakeHandlerValue = val\n\t}\n}\n\ntype testRequests []struct {\n\tpath       string\n\tnilHandler bool\n\troute      string\n\tps         Params\n}\n\nfunc checkRequests(t *testing.T, tree *node, requests testRequests) {\n\tfor _, request := range requests {\n\t\thandler, ps, _ := tree.getValue(request.path)\n\n\t\tif handler == nil {\n\t\t\tif !request.nilHandler {\n\t\t\t\tt.Errorf(\"handle mismatch for route '%s': Expected non-nil handle\", request.path)\n\t\t\t}\n\t\t} else if request.nilHandler {\n\t\t\tt.Errorf(\"handle mismatch for route '%s': Expected nil handle\", request.path)\n\t\t} else {\n\t\t\thandler(nil, nil, nil)\n\t\t\tif fakeHandlerValue != request.route {\n\t\t\t\tt.Errorf(\"handle mismatch for route '%s': Wrong handle (%s != %s)\", request.path, fakeHandlerValue, request.route)\n\t\t\t}\n\t\t}\n\n\t\tif !reflect.DeepEqual(ps, request.ps) {\n\t\t\tt.Errorf(\"Params mismatch for route '%s'\", request.path)\n\t\t}\n\t}\n}\n\nfunc checkPriorities(t *testing.T, n *node) uint32 {\n\tvar prio uint32\n\tfor i := range n.children {\n\t\tprio += checkPriorities(t, n.children[i])\n\t}\n\n\tif n.handle != nil {\n\t\tprio++\n\t}\n\n\tif n.priority != prio {\n\t\tt.Errorf(\n\t\t\t\"priority mismatch for node '%s': is %d, should be %d\",\n\t\t\tn.path, n.priority, prio,\n\t\t)\n\t}\n\n\treturn prio\n}\n\nfunc checkMaxParams(t *testing.T, n *node) uint8 {\n\tvar maxParams uint8\n\tfor i := range n.children {\n\t\tparams := checkMaxParams(t, n.children[i])\n\t\tif params > maxParams {\n\t\t\tmaxParams = params\n\t\t}\n\t}\n\tif n.nType > root && !n.wildChild {\n\t\tmaxParams++\n\t}\n\n\tif n.maxParams != maxParams {\n\t\tt.Errorf(\n\t\t\t\"maxParams mismatch for node '%s': is %d, should be %d\",\n\t\t\tn.path, n.maxParams, maxParams,\n\t\t)\n\t}\n\n\treturn maxParams\n}\n\nfunc TestCountParams(t *testing.T) {\n\tif countParams(\"/path/:param1/static/*catch-all\") != 2 {\n\t\tt.Fail()\n\t}\n\tif countParams(strings.Repeat(\"/:param\", 256)) != 255 {\n\t\tt.Fail()\n\t}\n}\n\nfunc TestTreeAddAndGet(t *testing.T) {\n\ttree := &node{}\n\n\troutes := [...]string{\n\t\t\"/hi\",\n\t\t\"/contact\",\n\t\t\"/co\",\n\t\t\"/c\",\n\t\t\"/a\",\n\t\t\"/ab\",\n\t\t\"/doc/\",\n\t\t\"/doc/go_faq.html\",\n\t\t\"/doc/go1.html\",\n\t\t\"/α\",\n\t\t\"/β\",\n\t}\n\tfor _, route := range routes {\n\t\ttree.addRoute(route, fakeHandler(route))\n\t}\n\n\t//printChildren(tree, \"\")\n\n\tcheckRequests(t, tree, testRequests{\n\t\t{\"/a\", false, \"/a\", nil},\n\t\t{\"/\", true, \"\", nil},\n\t\t{\"/hi\", false, \"/hi\", nil},\n\t\t{\"/contact\", false, \"/contact\", nil},\n\t\t{\"/co\", false, \"/co\", nil},\n\t\t{\"/con\", true, \"\", nil},  // key mismatch\n\t\t{\"/cona\", true, \"\", nil}, // key mismatch\n\t\t{\"/no\", true, \"\", nil},   // no matching child\n\t\t{\"/ab\", false, \"/ab\", nil},\n\t\t{\"/α\", false, \"/α\", nil},\n\t\t{\"/β\", false, \"/β\", nil},\n\t})\n\n\tcheckPriorities(t, tree)\n\tcheckMaxParams(t, tree)\n}\n\nfunc TestTreeWildcard(t *testing.T) {\n\ttree := &node{}\n\n\troutes := [...]string{\n\t\t\"/\",\n\t\t\"/cmd/:tool/:sub\",\n\t\t\"/cmd/:tool/\",\n\t\t\"/src/*filepath\",\n\t\t\"/search/\",\n\t\t\"/search/:query\",\n\t\t\"/user_:name\",\n\t\t\"/user_:name/about\",\n\t\t\"/files/:dir/*filepath\",\n\t\t\"/doc/\",\n\t\t\"/doc/go_faq.html\",\n\t\t\"/doc/go1.html\",\n\t\t\"/info/:user/public\",\n\t\t\"/info/:user/project/:project\",\n\t}\n\tfor _, route := range routes {\n\t\ttree.addRoute(route, fakeHandler(route))\n\t}\n\n\t//printChildren(tree, \"\")\n\n\tcheckRequests(t, tree, testRequests{\n\t\t{\"/\", false, \"/\", nil},\n\t\t{\"/cmd/test/\", false, \"/cmd/:tool/\", Params{Param{\"tool\", \"test\"}}},\n\t\t{\"/cmd/test\", true, \"\", Params{Param{\"tool\", \"test\"}}},\n\t\t{\"/cmd/test/3\", false, \"/cmd/:tool/:sub\", Params{Param{\"tool\", \"test\"}, Param{\"sub\", \"3\"}}},\n\t\t{\"/src/\", false, \"/src/*filepath\", Params{Param{\"filepath\", \"/\"}}},\n\t\t{\"/src/some/file.png\", false, \"/src/*filepath\", Params{Param{\"filepath\", \"/some/file.png\"}}},\n\t\t{\"/search/\", false, \"/search/\", nil},\n\t\t{\"/search/someth!ng+in+ünìcodé\", false, \"/search/:query\", Params{Param{\"query\", \"someth!ng+in+ünìcodé\"}}},\n\t\t{\"/search/someth!ng+in+ünìcodé/\", true, \"\", Params{Param{\"query\", \"someth!ng+in+ünìcodé\"}}},\n\t\t{\"/user_gopher\", false, \"/user_:name\", Params{Param{\"name\", \"gopher\"}}},\n\t\t{\"/user_gopher/about\", false, \"/user_:name/about\", Params{Param{\"name\", \"gopher\"}}},\n\t\t{\"/files/js/inc/framework.js\", false, \"/files/:dir/*filepath\", Params{Param{\"dir\", \"js\"}, Param{\"filepath\", \"/inc/framework.js\"}}},\n\t\t{\"/info/gordon/public\", false, \"/info/:user/public\", Params{Param{\"user\", \"gordon\"}}},\n\t\t{\"/info/gordon/project/go\", false, \"/info/:user/project/:project\", Params{Param{\"user\", \"gordon\"}, Param{\"project\", \"go\"}}},\n\t})\n\n\tcheckPriorities(t, tree)\n\tcheckMaxParams(t, tree)\n}\n\nfunc catchPanic(testFunc func()) (recv interface{}) {\n\tdefer func() {\n\t\trecv = recover()\n\t}()\n\n\ttestFunc()\n\treturn\n}\n\ntype testRoute struct {\n\tpath     string\n\tconflict bool\n}\n\nfunc testRoutes(t *testing.T, routes []testRoute) {\n\ttree := &node{}\n\n\tfor _, route := range routes {\n\t\trecv := catchPanic(func() {\n\t\t\ttree.addRoute(route.path, nil)\n\t\t})\n\n\t\tif route.conflict {\n\t\t\tif recv == nil {\n\t\t\t\tt.Errorf(\"no panic for conflicting route '%s'\", route.path)\n\t\t\t}\n\t\t} else if recv != nil {\n\t\t\tt.Errorf(\"unexpected panic for route '%s': %v\", route.path, recv)\n\t\t}\n\t}\n\n\t//printChildren(tree, \"\")\n}\n\nfunc TestTreeWildcardConflict(t *testing.T) {\n\troutes := []testRoute{\n\t\t{\"/cmd/:tool/:sub\", false},\n\t\t{\"/cmd/vet\", true},\n\t\t{\"/src/*filepath\", false},\n\t\t{\"/src/*filepathx\", true},\n\t\t{\"/src/\", true},\n\t\t{\"/src1/\", false},\n\t\t{\"/src1/*filepath\", true},\n\t\t{\"/src2*filepath\", true},\n\t\t{\"/search/:query\", false},\n\t\t{\"/search/invalid\", true},\n\t\t{\"/user_:name\", false},\n\t\t{\"/user_x\", true},\n\t\t{\"/user_:name\", false},\n\t\t{\"/id:id\", false},\n\t\t{\"/id/:id\", true},\n\t}\n\ttestRoutes(t, routes)\n}\n\nfunc TestTreeChildConflict(t *testing.T) {\n\troutes := []testRoute{\n\t\t{\"/cmd/vet\", false},\n\t\t{\"/cmd/:tool/:sub\", true},\n\t\t{\"/src/AUTHORS\", false},\n\t\t{\"/src/*filepath\", true},\n\t\t{\"/user_x\", false},\n\t\t{\"/user_:name\", true},\n\t\t{\"/id/:id\", false},\n\t\t{\"/id:id\", true},\n\t\t{\"/:id\", true},\n\t\t{\"/*filepath\", true},\n\t}\n\ttestRoutes(t, routes)\n}\n\nfunc TestTreeDupliatePath(t *testing.T) {\n\ttree := &node{}\n\n\troutes := [...]string{\n\t\t\"/\",\n\t\t\"/doc/\",\n\t\t\"/src/*filepath\",\n\t\t\"/search/:query\",\n\t\t\"/user_:name\",\n\t}\n\tfor _, route := range routes {\n\t\trecv := catchPanic(func() {\n\t\t\ttree.addRoute(route, fakeHandler(route))\n\t\t})\n\t\tif recv != nil {\n\t\t\tt.Fatalf(\"panic inserting route '%s': %v\", route, recv)\n\t\t}\n\n\t\t// Add again\n\t\trecv = catchPanic(func() {\n\t\t\ttree.addRoute(route, nil)\n\t\t})\n\t\tif recv == nil {\n\t\t\tt.Fatalf(\"no panic while inserting duplicate route '%s\", route)\n\t\t}\n\t}\n\n\t//printChildren(tree, \"\")\n\n\tcheckRequests(t, tree, testRequests{\n\t\t{\"/\", false, \"/\", nil},\n\t\t{\"/doc/\", false, \"/doc/\", nil},\n\t\t{\"/src/some/file.png\", false, \"/src/*filepath\", Params{Param{\"filepath\", \"/some/file.png\"}}},\n\t\t{\"/search/someth!ng+in+ünìcodé\", false, \"/search/:query\", Params{Param{\"query\", \"someth!ng+in+ünìcodé\"}}},\n\t\t{\"/user_gopher\", false, \"/user_:name\", Params{Param{\"name\", \"gopher\"}}},\n\t})\n}\n\nfunc TestEmptyWildcardName(t *testing.T) {\n\ttree := &node{}\n\n\troutes := [...]string{\n\t\t\"/user:\",\n\t\t\"/user:/\",\n\t\t\"/cmd/:/\",\n\t\t\"/src/*\",\n\t}\n\tfor _, route := range routes {\n\t\trecv := catchPanic(func() {\n\t\t\ttree.addRoute(route, nil)\n\t\t})\n\t\tif recv == nil {\n\t\t\tt.Fatalf(\"no panic while inserting route with empty wildcard name '%s\", route)\n\t\t}\n\t}\n}\n\nfunc TestTreeCatchAllConflict(t *testing.T) {\n\troutes := []testRoute{\n\t\t{\"/src/*filepath/x\", true},\n\t\t{\"/src2/\", false},\n\t\t{\"/src2/*filepath/x\", true},\n\t\t{\"/src3/*filepath\", false},\n\t\t{\"/src3/*filepath/x\", true},\n\t}\n\ttestRoutes(t, routes)\n}\n\nfunc TestTreeCatchAllConflictRoot(t *testing.T) {\n\troutes := []testRoute{\n\t\t{\"/\", false},\n\t\t{\"/*filepath\", true},\n\t}\n\ttestRoutes(t, routes)\n}\n\nfunc TestTreeCatchMaxParams(t *testing.T) {\n\ttree := &node{}\n\tvar route = \"/cmd/*filepath\"\n\ttree.addRoute(route, fakeHandler(route))\n\tcheckMaxParams(t, tree)\n}\n\nfunc TestTreeDoubleWildcard(t *testing.T) {\n\tconst panicMsg = \"only one wildcard per path segment is allowed\"\n\n\troutes := [...]string{\n\t\t\"/:foo:bar\",\n\t\t\"/:foo:bar/\",\n\t\t\"/:foo*bar\",\n\t}\n\n\tfor _, route := range routes {\n\t\ttree := &node{}\n\t\trecv := catchPanic(func() {\n\t\t\ttree.addRoute(route, nil)\n\t\t})\n\n\t\tif rs, ok := recv.(string); !ok || !strings.HasPrefix(rs, panicMsg) {\n\t\t\tt.Fatalf(`\"Expected panic \"%s\" for route '%s', got \"%v\"`, panicMsg, route, recv)\n\t\t}\n\t}\n}\n\n/*func TestTreeDuplicateWildcard(t *testing.T) {\n\ttree := &node{}\n\n\troutes := [...]string{\n\t\t\"/:id/:name/:id\",\n\t}\n\tfor _, route := range routes {\n\t\t...\n\t}\n}*/\n\nfunc TestTreeTrailingSlashRedirect(t *testing.T) {\n\ttree := &node{}\n\n\troutes := [...]string{\n\t\t\"/hi\",\n\t\t\"/b/\",\n\t\t\"/search/:query\",\n\t\t\"/cmd/:tool/\",\n\t\t\"/src/*filepath\",\n\t\t\"/x\",\n\t\t\"/x/y\",\n\t\t\"/y/\",\n\t\t\"/y/z\",\n\t\t\"/0/:id\",\n\t\t\"/0/:id/1\",\n\t\t\"/1/:id/\",\n\t\t\"/1/:id/2\",\n\t\t\"/aa\",\n\t\t\"/a/\",\n\t\t\"/admin\",\n\t\t\"/admin/:category\",\n\t\t\"/admin/:category/:page\",\n\t\t\"/doc\",\n\t\t\"/doc/go_faq.html\",\n\t\t\"/doc/go1.html\",\n\t\t\"/no/a\",\n\t\t\"/no/b\",\n\t\t\"/api/hello/:name\",\n\t}\n\tfor _, route := range routes {\n\t\trecv := catchPanic(func() {\n\t\t\ttree.addRoute(route, fakeHandler(route))\n\t\t})\n\t\tif recv != nil {\n\t\t\tt.Fatalf(\"panic inserting route '%s': %v\", route, recv)\n\t\t}\n\t}\n\n\t//printChildren(tree, \"\")\n\n\ttsrRoutes := [...]string{\n\t\t\"/hi/\",\n\t\t\"/b\",\n\t\t\"/search/gopher/\",\n\t\t\"/cmd/vet\",\n\t\t\"/src\",\n\t\t\"/x/\",\n\t\t\"/y\",\n\t\t\"/0/go/\",\n\t\t\"/1/go\",\n\t\t\"/a\",\n\t\t\"/admin/\",\n\t\t\"/admin/config/\",\n\t\t\"/admin/config/permissions/\",\n\t\t\"/doc/\",\n\t}\n\tfor _, route := range tsrRoutes {\n\t\thandler, _, tsr := tree.getValue(route)\n\t\tif handler != nil {\n\t\t\tt.Fatalf(\"non-nil handler for TSR route '%s\", route)\n\t\t} else if !tsr {\n\t\t\tt.Errorf(\"expected TSR recommendation for route '%s'\", route)\n\t\t}\n\t}\n\n\tnoTsrRoutes := [...]string{\n\t\t\"/\",\n\t\t\"/no\",\n\t\t\"/no/\",\n\t\t\"/_\",\n\t\t\"/_/\",\n\t\t\"/api/world/abc\",\n\t}\n\tfor _, route := range noTsrRoutes {\n\t\thandler, _, tsr := tree.getValue(route)\n\t\tif handler != nil {\n\t\t\tt.Fatalf(\"non-nil handler for No-TSR route '%s\", route)\n\t\t} else if tsr {\n\t\t\tt.Errorf(\"expected no TSR recommendation for route '%s'\", route)\n\t\t}\n\t}\n}\n\nfunc TestTreeRootTrailingSlashRedirect(t *testing.T) {\n\ttree := &node{}\n\n\trecv := catchPanic(func() {\n\t\ttree.addRoute(\"/:test\", fakeHandler(\"/:test\"))\n\t})\n\tif recv != nil {\n\t\tt.Fatalf(\"panic inserting test route: %v\", recv)\n\t}\n\n\thandler, _, tsr := tree.getValue(\"/\")\n\tif handler != nil {\n\t\tt.Fatalf(\"non-nil handler\")\n\t} else if tsr {\n\t\tt.Errorf(\"expected no TSR recommendation\")\n\t}\n}\n\nfunc TestTreeFindCaseInsensitivePath(t *testing.T) {\n\ttree := &node{}\n\n\troutes := [...]string{\n\t\t\"/hi\",\n\t\t\"/b/\",\n\t\t\"/ABC/\",\n\t\t\"/search/:query\",\n\t\t\"/cmd/:tool/\",\n\t\t\"/src/*filepath\",\n\t\t\"/x\",\n\t\t\"/x/y\",\n\t\t\"/y/\",\n\t\t\"/y/z\",\n\t\t\"/0/:id\",\n\t\t\"/0/:id/1\",\n\t\t\"/1/:id/\",\n\t\t\"/1/:id/2\",\n\t\t\"/aa\",\n\t\t\"/a/\",\n\t\t\"/doc\",\n\t\t\"/doc/go_faq.html\",\n\t\t\"/doc/go1.html\",\n\t\t\"/doc/go/away\",\n\t\t\"/no/a\",\n\t\t\"/no/b\",\n\t\t\"/Π\",\n\t\t\"/u/apfêl/\",\n\t\t\"/u/äpfêl/\",\n\t\t\"/u/öpfêl\",\n\t\t\"/v/Äpfêl/\",\n\t\t\"/v/Öpfêl\",\n\t\t\"/w/♬\",  // 3 byte\n\t\t\"/w/♭/\", // 3 byte, last byte differs\n\t\t\"/w/𠜎\",  // 4 byte\n\t\t\"/w/𠜏/\", // 4 byte\n\t}\n\n\tfor _, route := range routes {\n\t\trecv := catchPanic(func() {\n\t\t\ttree.addRoute(route, fakeHandler(route))\n\t\t})\n\t\tif recv != nil {\n\t\t\tt.Fatalf(\"panic inserting route '%s': %v\", route, recv)\n\t\t}\n\t}\n\n\t// Check out == in for all registered routes\n\t// With fixTrailingSlash = true\n\tfor _, route := range routes {\n\t\tout, found := tree.findCaseInsensitivePath(route, true)\n\t\tif !found {\n\t\t\tt.Errorf(\"Route '%s' not found!\", route)\n\t\t} else if string(out) != route {\n\t\t\tt.Errorf(\"Wrong result for route '%s': %s\", route, string(out))\n\t\t}\n\t}\n\t// With fixTrailingSlash = false\n\tfor _, route := range routes {\n\t\tout, fou\n// ... truncated preview (16953 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 709,
+      "sha256": "1291b1c9e18f24154b4c10d89014b804a89c40411fb8e948b88c0bef5606f004",
+      "symbols": [
+        {
+          "name": "printChildren",
+          "kind": "function",
+          "line": 16,
+          "signature": "func printChildren(n *node, prefix string) {"
+        },
+        {
+          "name": "fakeHandler",
+          "kind": "function",
+          "line": 29,
+          "signature": "func fakeHandler(val string) Handle {"
+        },
+        {
+          "name": "checkRequests",
+          "kind": "function",
+          "line": 42,
+          "signature": "func checkRequests(t *testing.T, tree *node, requests testRequests) {"
+        },
+        {
+          "name": "checkPriorities",
+          "kind": "function",
+          "line": 65,
+          "signature": "func checkPriorities(t *testing.T, n *node) uint32 {"
+        },
+        {
+          "name": "checkMaxParams",
+          "kind": "function",
+          "line": 85,
+          "signature": "func checkMaxParams(t *testing.T, n *node) uint8 {"
+        },
+        {
+          "name": "TestCountParams",
+          "kind": "function",
+          "line": 107,
+          "signature": "func TestCountParams(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeAddAndGet",
+          "kind": "function",
+          "line": 116,
+          "signature": "func TestTreeAddAndGet(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeWildcard",
+          "kind": "function",
+          "line": 156,
+          "signature": "func TestTreeWildcard(t *testing.T) {"
+        },
+        {
+          "name": "catchPanic",
+          "kind": "function",
+          "line": 202,
+          "signature": "func catchPanic(testFunc func()) (recv interface{}) {"
+        },
+        {
+          "name": "testRoute",
+          "kind": "struct",
+          "line": 211,
+          "signature": "type testRoute struct {"
+        },
+        {
+          "name": "testRoutes",
+          "kind": "function",
+          "line": 216,
+          "signature": "func testRoutes(t *testing.T, routes []testRoute) {"
+        },
+        {
+          "name": "TestTreeWildcardConflict",
+          "kind": "function",
+          "line": 236,
+          "signature": "func TestTreeWildcardConflict(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeChildConflict",
+          "kind": "function",
+          "line": 257,
+          "signature": "func TestTreeChildConflict(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeDupliatePath",
+          "kind": "function",
+          "line": 273,
+          "signature": "func TestTreeDupliatePath(t *testing.T) {"
+        },
+        {
+          "name": "TestEmptyWildcardName",
+          "kind": "function",
+          "line": 311,
+          "signature": "func TestEmptyWildcardName(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeCatchAllConflict",
+          "kind": "function",
+          "line": 330,
+          "signature": "func TestTreeCatchAllConflict(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeCatchAllConflictRoot",
+          "kind": "function",
+          "line": 341,
+          "signature": "func TestTreeCatchAllConflictRoot(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeCatchMaxParams",
+          "kind": "function",
+          "line": 349,
+          "signature": "func TestTreeCatchMaxParams(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeDoubleWildcard",
+          "kind": "function",
+          "line": 356,
+          "signature": "func TestTreeDoubleWildcard(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeTrailingSlashRedirect",
+          "kind": "function",
+          "line": 388,
+          "signature": "func TestTreeTrailingSlashRedirect(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeRootTrailingSlashRedirect",
+          "kind": "function",
+          "line": 471,
+          "signature": "func TestTreeRootTrailingSlashRedirect(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeFindCaseInsensitivePath",
+          "kind": "function",
+          "line": 489,
+          "signature": "func TestTreeFindCaseInsensitivePath(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeInvalidNodeType",
+          "kind": "function",
+          "line": 644,
+          "signature": "func TestTreeInvalidNodeType(t *testing.T) {"
+        },
+        {
+          "name": "TestTreeWildcardConflictEx",
+          "kind": "function",
+          "line": 671,
+          "signature": "func TestTreeWildcardConflictEx(t *testing.T) {"
+        }
+      ],
+      "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go"
+    },
+    "path_test.go": {
+      "content": "// Copyright 2013 Julien Schmidt. All rights reserved.\n// Based on the path package, Copyright 2009 The Go Authors.\n// Use of this source code is governed by a BSD-style license that can be found\n// in the LICENSE file.\n\npackage httprouter\n\nimport (\n\t\"runtime\"\n\t\"testing\"\n)\n\nvar cleanTests = []struct {\n\tpath, result string\n}{\n\t// Already clean\n\t{\"/\", \"/\"},\n\t{\"/abc\", \"/abc\"},\n\t{\"/a/b/c\", \"/a/b/c\"},\n\t{\"/abc/\", \"/abc/\"},\n\t{\"/a/b/c/\", \"/a/b/c/\"},\n\n\t// missing root\n\t{\"\", \"/\"},\n\t{\"a/\", \"/a/\"},\n\t{\"abc\", \"/abc\"},\n\t{\"abc/def\", \"/abc/def\"},\n\t{\"a/b/c\", \"/a/b/c\"},\n\n\t// Remove doubled slash\n\t{\"//\", \"/\"},\n\t{\"/abc//\", \"/abc/\"},\n\t{\"/abc/def//\", \"/abc/def/\"},\n\t{\"/a/b/c//\", \"/a/b/c/\"},\n\t{\"/abc//def//ghi\", \"/abc/def/ghi\"},\n\t{\"//abc\", \"/abc\"},\n\t{\"///abc\", \"/abc\"},\n\t{\"//abc//\", \"/abc/\"},\n\n\t// Remove . elements\n\t{\".\", \"/\"},\n\t{\"./\", \"/\"},\n\t{\"/abc/./def\", \"/abc/def\"},\n\t{\"/./abc/def\", \"/abc/def\"},\n\t{\"/abc/.\", \"/abc/\"},\n\n\t// Remove .. elements\n\t{\"..\", \"/\"},\n\t{\"../\", \"/\"},\n\t{\"../../\", \"/\"},\n\t{\"../..\", \"/\"},\n\t{\"../../abc\", \"/abc\"},\n\t{\"/abc/def/ghi/../jkl\", \"/abc/def/jkl\"},\n\t{\"/abc/def/../ghi/../jkl\", \"/abc/jkl\"},\n\t{\"/abc/def/..\", \"/abc\"},\n\t{\"/abc/def/../..\", \"/\"},\n\t{\"/abc/def/../../..\", \"/\"},\n\t{\"/abc/def/../../..\", \"/\"},\n\t{\"/abc/def/../../../ghi/jkl/../../../mno\", \"/mno\"},\n\n\t// Combinations\n\t{\"abc/./../def\", \"/def\"},\n\t{\"abc//./../def\", \"/def\"},\n\t{\"abc/../../././../def\", \"/def\"},\n}\n\nfunc TestPathClean(t *testing.T) {\n\tfor _, test := range cleanTests {\n\t\tif s := CleanPath(test.path); s != test.result {\n\t\t\tt.Errorf(\"CleanPath(%q) = %q, want %q\", test.path, s, test.result)\n\t\t}\n\t\tif s := CleanPath(test.result); s != test.result {\n\t\t\tt.Errorf(\"CleanPath(%q) = %q, want %q\", test.result, s, test.result)\n\t\t}\n\t}\n}\n\nfunc TestPathCleanMallocs(t *testing.T) {\n\tif testing.Short() {\n\t\tt.Skip(\"skipping malloc count in short mode\")\n\t}\n\tif runtime.GOMAXPROCS(0) > 1 {\n\t\tt.Log(\"skipping AllocsPerRun checks; GOMAXPROCS>1\")\n\t\treturn\n\t}\n\n\tfor _, test := range cleanTests {\n\t\tallocs := testing.AllocsPerRun(100, func() { CleanPath(test.result) })\n\t\tif allocs > 0 {\n\t\t\tt.Errorf(\"CleanPath(%q): %v allocs, want zero\", test.result, allocs)\n\t\t}\n\t}\n}\n",
+      "language": "go",
+      "loc": 94,
+      "sha256": "d94c2fc432e4df7bf8b12df856f39f813b7327da10b42bc143d61fdc08e46125",
+      "symbols": [
+        {
+          "name": "TestPathClean",
+          "kind": "function",
+          "line": 67,
+          "signature": "func TestPathClean(t *testing.T) {"
+        },
+        {
+          "name": "TestPathCleanMallocs",
+          "kind": "function",
+          "line": 78,
+          "signature": "func TestPathCleanMallocs(t *testing.T) {"
+        }
+      ],
+      "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go"
+    }
+  },
+  "license": {
+    "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+    "spdx": "BSD-3-Clause",
+    "path": "LICENSE",
+    "sha256": "875308f5235f5b8f91a7b6513c82ed171c9b3af2",
+    "url": "https://github.com/julienschmidt/httprouter/blob/master/LICENSE"
+  },
+  "mesh": {
+    "components": [
+      {
+        "canonical_id": "julienschmidt/httprouter::router.go",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "router.go"
+        ],
+        "id": "router.go",
+        "in_cycle": true,
+        "language": "go",
+        "layer": "interface",
+        "name": "router.go",
+        "path": "router.go",
+        "source_bytes": 14900
+      },
+      {
+        "canonical_id": "julienschmidt/httprouter::tree.go",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "tree.go"
+        ],
+        "id": "tree.go",
+        "in_cycle": true,
+        "language": "go",
+        "layer": "domain",
+        "name": "tree.go",
+        "path": "tree.go",
+        "source_bytes": 16649
+      },
+      {
+        "canonical_id": "julienschmidt/httprouter::path.go",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "path.go"
+        ],
+        "id": "path.go",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "path.go",
+        "path": "path.go",
+        "source_bytes": 2671
+      },
+      {
+        "canonical_id": "julienschmidt/httprouter::router_test.go",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "router_test.go"
+        ],
+        "id": "router_test.go",
+        "in_cycle": true,
+        "language": "go",
+        "layer": "verification",
+        "name": "router_test.go",
+        "path": "router_test.go",
+        "source_bytes": 16292
+      },
+      {
+        "canonical_id": "julienschmidt/httprouter::tree_test.go",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "tree_test.go"
+        ],
+        "id": "tree_test.go",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "tree_test.go",
+        "path": "tree_test.go",
+        "source_bytes": 17047
+      },
+      {
+        "canonical_id": "julienschmidt/httprouter::path_test.go",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "path_test.go"
+        ],
+        "id": "path_test.go",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "path_test.go",
+        "path": "path_test.go",
+        "source_bytes": 2127
+      }
+    ],
+    "edges": [
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "router.go->tree.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L127",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L250",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L255",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L261",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L322",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L350"
+        ],
+        "from": "router.go",
+        "from_canonical_id": "julienschmidt/httprouter::router.go",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "router.go",
+            "line": 127,
+            "target": "tree.go",
+            "symbol": "node",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L127"
+          },
+          {
+            "path": "router.go",
+            "line": 250,
+            "target": "tree.go",
+            "symbol": "node",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L250"
+          },
+          {
+            "path": "router.go",
+            "line": 255,
+            "target": "tree.go",
+            "symbol": "node",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L255"
+          },
+          {
+            "path": "router.go",
+            "line": 261,
+            "target": "tree.go",
+            "symbol": "addRoute",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L261"
+          },
+          {
+            "path": "router.go",
+            "line": 322,
+            "target": "tree.go",
+            "symbol": "getValue",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L322"
+          },
+          {
+            "path": "router.go",
+            "line": 350,
+            "target": "tree.go",
+            "symbol": "getValue",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L350"
+          }
+        ],
+        "to": "tree.go",
+        "to_canonical_id": "julienschmidt/httprouter::tree.go",
+        "weight": 8
+      },
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "router.go->path.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L410"
+        ],
+        "from": "router.go",
+        "from_canonical_id": "julienschmidt/httprouter::router.go",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "router.go",
+            "line": 410,
+            "target": "path.go",
+            "symbol": "CleanPath",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L410"
+          }
+        ],
+        "to": "path.go",
+        "to_canonical_id": "julienschmidt/httprouter::path.go",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "router.go->router_test.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L425",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L433"
+        ],
+        "from": "router.go",
+        "from_canonical_id": "julienschmidt/httprouter::router.go",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "router.go",
+            "line": 425,
+            "target": "router_test.go",
+            "symbol": "Header",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L425"
+          },
+          {
+            "path": "router.go",
+            "line": 433,
+            "target": "router_test.go",
+            "symbol": "Header",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router.go#L433"
+          }
+        ],
+        "to": "router_test.go",
+        "to_canonical_id": "julienschmidt/httprouter::router_test.go",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "tree.go->router.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L54",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L83",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L217",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L233",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L285",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L339"
+        ],
+        "from": "tree.go",
+        "from_canonical_id": "julienschmidt/httprouter::tree.go",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "tree.go",
+            "line": 54,
+            "target": "router.go",
+            "symbol": "Handle",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L54"
+          },
+          {
+            "path": "tree.go",
+            "line": 83,
+            "target": "router.go",
+            "symbol": "Handle",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L83"
+          },
+          {
+            "path": "tree.go",
+            "line": 217,
+            "target": "router.go",
+            "symbol": "Handle",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L217"
+          },
+          {
+            "path": "tree.go",
+            "line": 233,
+            "target": "router.go",
+            "symbol": "allowed",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L233"
+          },
+          {
+            "path": "tree.go",
+            "line": 285,
+            "target": "router.go",
+            "symbol": "allowed",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L285"
+          },
+          {
+            "path": "tree.go",
+            "line": 339,
+            "target": "router.go",
+            "symbol": "Handle",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree.go#L339"
+          }
+        ],
+        "to": "router.go",
+        "to_canonical_id": "julienschmidt/httprouter::router.go",
+        "weight": 6
+      },
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "router_test.go->router.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L34",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L35",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L36",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L39",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L43",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L49"
+        ],
+        "from": "router_test.go",
+        "from_canonical_id": "julienschmidt/httprouter::router_test.go",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "router_test.go",
+            "line": 34,
+            "target": "router.go",
+            "symbol": "Param",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L34"
+          },
+          {
+            "path": "router_test.go",
+            "line": 35,
+            "target": "router.go",
+            "symbol": "Param",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L35"
+          },
+          {
+            "path": "router_test.go",
+            "line": 36,
+            "target": "router.go",
+            "symbol": "Param",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L36"
+          },
+          {
+            "path": "router_test.go",
+            "line": 39,
+            "target": "router.go",
+            "symbol": "ByName",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L39"
+          },
+          {
+            "path": "router_test.go",
+            "line": 43,
+            "target": "router.go",
+            "symbol": "ByName",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L43"
+          },
+          {
+            "path": "router_test.go",
+            "line": 49,
+            "target": "router.go",
+            "symbol": "New",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L49"
+          }
+        ],
+        "to": "router.go",
+        "to_canonical_id": "julienschmidt/httprouter::router.go",
+        "weight": 150
+      },
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "router_test.go->tree_test.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L169",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L393",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L408",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L588"
+        ],
+        "from": "router_test.go",
+        "from_canonical_id": "julienschmidt/httprouter::router_test.go",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "router_test.go",
+            "line": 169,
+            "target": "tree_test.go",
+            "symbol": "catchPanic",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L169"
+          },
+          {
+            "path": "router_test.go",
+            "line": 393,
+            "target": "tree_test.go",
+            "symbol": "testRoutes",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L393"
+          },
+          {
+            "path": "router_test.go",
+            "line": 408,
+            "target": "tree_test.go",
+            "symbol": "testRoutes",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L408"
+          },
+          {
+            "path": "router_test.go",
+            "line": 588,
+            "target": "tree_test.go",
+            "symbol": "catchPanic",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L588"
+          }
+        ],
+        "to": "tree_test.go",
+        "to_canonical_id": "julienschmidt/httprouter::tree_test.go",
+        "weight": 4
+      },
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "router_test.go->path.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L405"
+        ],
+        "from": "router_test.go",
+        "from_canonical_id": "julienschmidt/httprouter::router_test.go",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "router_test.go",
+            "line": 405,
+            "target": "path.go",
+            "symbol": "CleanPath",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/router_test.go#L405"
+          }
+        ],
+        "to": "path.go",
+        "to_canonical_id": "julienschmidt/httprouter::path.go",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "tree_test.go->tree.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L16",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L42",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L44",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L65",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L77",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L85"
+        ],
+        "from": "tree_test.go",
+        "from_canonical_id": "julienschmidt/httprouter::tree_test.go",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "tree_test.go",
+            "line": 16,
+            "target": "tree.go",
+            "symbol": "node",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L16"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 42,
+            "target": "tree.go",
+            "symbol": "node",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L42"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 44,
+            "target": "tree.go",
+            "symbol": "getValue",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L44"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 65,
+            "target": "tree.go",
+            "symbol": "node",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L65"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 77,
+            "target": "tree.go",
+            "symbol": "node",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L77"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 85,
+            "target": "tree.go",
+            "symbol": "node",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L85"
+          }
+        ],
+        "to": "tree.go",
+        "to_canonical_id": "julienschmidt/httprouter::tree.go",
+        "weight": 47
+      },
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "tree_test.go->router.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L29",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L183",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L184",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L185",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L186",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L187"
+        ],
+        "from": "tree_test.go",
+        "from_canonical_id": "julienschmidt/httprouter::tree_test.go",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "tree_test.go",
+            "line": 29,
+            "target": "router.go",
+            "symbol": "Handle",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L29"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 183,
+            "target": "router.go",
+            "symbol": "Param",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L183"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 184,
+            "target": "router.go",
+            "symbol": "Param",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L184"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 185,
+            "target": "router.go",
+            "symbol": "Param",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L185"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 186,
+            "target": "router.go",
+            "symbol": "Param",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L186"
+          },
+          {
+            "path": "tree_test.go",
+            "line": 187,
+            "target": "router.go",
+            "symbol": "Param",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/tree_test.go#L187"
+          }
+        ],
+        "to": "router.go",
+        "to_canonical_id": "julienschmidt/httprouter::router.go",
+        "weight": 51
+      },
+      {
+        "basis": "static_go_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "path_test.go->path.go",
+        "edge_kind": "symbol_reference",
+        "evidence_refs": [
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L69",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L70",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L72",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L73",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L88",
+          "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L90"
+        ],
+        "from": "path_test.go",
+        "from_canonical_id": "julienschmidt/httprouter::path_test.go",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "path_test.go",
+            "line": 69,
+            "target": "path.go",
+            "symbol": "CleanPath",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L69"
+          },
+          {
+            "path": "path_test.go",
+            "line": 70,
+            "target": "path.go",
+            "symbol": "CleanPath",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L70"
+          },
+          {
+            "path": "path_test.go",
+            "line": 72,
+            "target": "path.go",
+            "symbol": "CleanPath",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L72"
+          },
+          {
+            "path": "path_test.go",
+            "line": 73,
+            "target": "path.go",
+            "symbol": "CleanPath",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L73"
+          },
+          {
+            "path": "path_test.go",
+            "line": 88,
+            "target": "path.go",
+            "symbol": "CleanPath",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L88"
+          },
+          {
+            "path": "path_test.go",
+            "line": 90,
+            "target": "path.go",
+            "symbol": "CleanPath",
+            "url": "https://github.com/julienschmidt/httprouter/blob/4eec211fa4e8df74ed978dc5681612131854144f/path_test.go#L90"
+          }
+        ],
+        "to": "path.go",
+        "to_canonical_id": "julienschmidt/httprouter::path.go",
+        "weight": 6
+      }
+    ]
+  },
+  "repository": "julienschmidt/httprouter",
+  "repository_url": "https://github.com/julienschmidt/httprouter",
+  "revision": {
+    "parent_sha": "8e1132c0c4f38ecd8ba7d9f96149e4b52566d9e6",
+    "sha": "4eec211fa4e8df74ed978dc5681612131854144f",
+    "short_sha": "4eec211f",
+    "subject": "tree: fix node struct packing",
+    "timestamp": "2019-09-29T23:21:22Z",
+    "tree_sha": "c8950c7056b5534ef5f54832bdecaa179ac3099b"
+  },
+  "tag": "v1.3.0",
+  "tag_url": "https://github.com/julienschmidt/httprouter/tree/v1.3.0",
+  "tier": "Small",
+  "tagline": "Zero-allocation radix-tree HTTP request router",
+  "tree": "c8950c7056b5534ef5f54832bdecaa179ac3099b"
+}

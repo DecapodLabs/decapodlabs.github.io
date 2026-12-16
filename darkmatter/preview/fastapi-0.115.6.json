@@ -1,0 +1,1519 @@
+{
+  "commit": "bb8c2a64981d3e806575a445115f29eddf014c77",
+  "commit_url": "https://github.com/fastapi/fastapi/commit/bb8c2a64981d3e806575a445115f29eddf014c77",
+  "coverage": {
+    "analyzed_files": 17,
+    "total_repo_files_in_scope": 34,
+    "limits": "Pinned upstream 0.115.6 release (Mid complexity specimen). Static imports/references across curated subsystems; runtime call paths and Decapod custody are outside this public preview.",
+    "relationship_basis": "Static python import and symbol reference analysis",
+    "source_level": "module"
+  },
+  "files": {
+    "fastapi/applications.py": {
+      "content": "from enum import Enum\nfrom typing import (\n    Any,\n    Awaitable,\n    Callable,\n    Coroutine,\n    Dict,\n    List,\n    Optional,\n    Sequence,\n    Type,\n    TypeVar,\n    Union,\n)\n\nfrom fastapi import routing\nfrom fastapi.datastructures import Default, DefaultPlaceholder\nfrom fastapi.exception_handlers import (\n    http_exception_handler,\n    request_validation_exception_handler,\n    websocket_request_validation_exception_handler,\n)\nfrom fastapi.exceptions import RequestValidationError, WebSocketRequestValidationError\nfrom fastapi.logger import logger\nfrom fastapi.openapi.docs import (\n    get_redoc_html,\n    get_swagger_ui_html,\n    get_swagger_ui_oauth2_redirect_html,\n)\nfrom fastapi.openapi.utils import get_openapi\nfrom fastapi.params import Depends\nfrom fastapi.types import DecoratedCallable, IncEx\nfrom fastapi.utils import generate_unique_id\nfrom starlette.applications import Starlette\nfrom starlette.datastructures import State\nfrom starlette.exceptions import HTTPException\nfrom starlette.middleware import Middleware\nfrom starlette.middleware.base import BaseHTTPMiddleware\nfrom starlette.requests import Request\nfrom starlette.responses import HTMLResponse, JSONResponse, Response\nfrom starlette.routing import BaseRoute\nfrom starlette.types import ASGIApp, Lifespan, Receive, Scope, Send\nfrom typing_extensions import Annotated, Doc, deprecated\n\nAppType = TypeVar(\"AppType\", bound=\"FastAPI\")\n\n\nclass FastAPI(Starlette):\n    \"\"\"\n    `FastAPI` app class, the main entrypoint to use FastAPI.\n\n    Read more in the\n    [FastAPI docs for First Steps](https://fastapi.tiangolo.com/tutorial/first-steps/).\n\n    ## Example\n\n    ```python\n    from fastapi import FastAPI\n\n    app = FastAPI()\n    ```\n    \"\"\"\n\n    def __init__(\n        self: AppType,\n        *,\n        debug: Annotated[\n            bool,\n            Doc(\n                \"\"\"\n                Boolean indicating if debug tracebacks should be returned on server\n                errors.\n\n                Read more in the\n                [Starlette docs for Applications](https://www.starlette.io/applications/#instantiating-the-application).\n                \"\"\"\n            ),\n        ] = False,\n        routes: Annotated[\n            Optional[List[BaseRoute]],\n            Doc(\n                \"\"\"\n                **Note**: you probably shouldn't use this parameter, it is inherited\n                from Starlette and supported for compatibility.\n\n                ---\n\n                A list of routes to serve incoming HTTP and WebSocket requests.\n                \"\"\"\n            ),\n            deprecated(\n                \"\"\"\n                You normally wouldn't use this parameter with FastAPI, it is inherited\n                from Starlette and supported for compatibility.\n\n                In FastAPI, you normally would use the *path operation methods*,\n                like `app.get()`, `app.post()`, etc.\n                \"\"\"\n            ),\n        ] = None,\n        title: Annotated[\n            str,\n            Doc(\n                \"\"\"\n                The title of the API.\n\n                It will be added to the generated OpenAPI (e.g. visible at `/docs`).\n\n                Read more in the\n                [FastAPI docs for Metadata and Docs URLs](https://fastapi.tiangolo.com/tutorial/metadata/#metadata-for-api).\n\n                **Example**\n\n                ```python\n                from fastapi import FastAPI\n\n                app = FastAPI(title=\"ChimichangApp\")\n                ```\n                \"\"\"\n            ),\n        ] = \"FastAPI\",\n        summary: Annotated[\n            Optional[str],\n            Doc(\n                \"\"\"\n                A short summary of the API.\n\n                It will be added to the generated OpenAPI (e.g. visible at `/docs`).\n\n                Read more in the\n                [FastAPI docs for Metadata and Docs URLs](https://fastapi.tiangolo.com/tutorial/metadata/#metadata-for-api).\n\n                **Example**\n\n                ```python\n                from fastapi import FastAPI\n\n                app = FastAPI(summary=\"Deadpond's favorite app. Nuff said.\")\n                ```\n                \"\"\"\n            ),\n        ] = None,\n        description: Annotated[\n            str,\n            Doc(\n                '''\n                A description of the API. Supports Markdown (using\n                [CommonMark syntax](https://commonmark.org/)).\n\n                It will be added to the generated OpenAPI (e.g. visible at `/docs`).\n\n                Read more in the\n                [FastAPI docs for Metadata and Docs URLs](https://fastapi.tiangolo.com/tutorial/metadata/#metadata-for-api).\n\n                **Example**\n\n                ```python\n                from fastapi import FastAPI\n\n                app = FastAPI(\n                    description=\"\"\"\n                                ChimichangApp API helps you do awesome stuff. 🚀\n\n                                ## Items\n\n                                You can **read items**.\n\n                                ## Users\n\n                                You will be able to:\n\n                                * **Create users** (_not implemented_).\n                                * **Read users** (_not implemented_).\n\n                                \"\"\"\n                )\n                ```\n                '''\n            ),\n        ] = \"\",\n        version: Annotated[\n            str,\n            Doc(\n                \"\"\"\n                The version of the API.\n\n                **Note** This is\n// ... truncated preview (176314 total bytes on GitHub)\n",
+      "language": "python",
+      "loc": 4586,
+      "sha256": "231fa8f694005a11037fd274435859d27041d6e3fbd9cf98de8898cefaf0aa23",
+      "symbols": [
+        {
+          "name": "FastAPI",
+          "kind": "class",
+          "line": 48,
+          "signature": "class FastAPI(Starlette):"
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py"
+    },
+    "fastapi/routing.py": {
+      "content": "import asyncio\nimport dataclasses\nimport email.message\nimport inspect\nimport json\nfrom contextlib import AsyncExitStack, asynccontextmanager\nfrom enum import Enum, IntEnum\nfrom typing import (\n    Any,\n    AsyncIterator,\n    Callable,\n    Coroutine,\n    Dict,\n    List,\n    Mapping,\n    Optional,\n    Sequence,\n    Set,\n    Tuple,\n    Type,\n    Union,\n)\n\nfrom fastapi import params\nfrom fastapi._compat import (\n    ModelField,\n    Undefined,\n    _get_model_config,\n    _model_dump,\n    _normalize_errors,\n    lenient_issubclass,\n)\nfrom fastapi.datastructures import Default, DefaultPlaceholder\nfrom fastapi.dependencies.models import Dependant\nfrom fastapi.dependencies.utils import (\n    _should_embed_body_fields,\n    get_body_field,\n    get_dependant,\n    get_flat_dependant,\n    get_parameterless_sub_dependant,\n    get_typed_return_annotation,\n    solve_dependencies,\n)\nfrom fastapi.encoders import jsonable_encoder\nfrom fastapi.exceptions import (\n    FastAPIError,\n    RequestValidationError,\n    ResponseValidationError,\n    WebSocketRequestValidationError,\n)\nfrom fastapi.types import DecoratedCallable, IncEx\nfrom fastapi.utils import (\n    create_cloned_field,\n    create_model_field,\n    generate_unique_id,\n    get_value_or_default,\n    is_body_allowed_for_status_code,\n)\nfrom pydantic import BaseModel\nfrom starlette import routing\nfrom starlette.concurrency import run_in_threadpool\nfrom starlette.exceptions import HTTPException\nfrom starlette.requests import Request\nfrom starlette.responses import JSONResponse, Response\nfrom starlette.routing import (\n    BaseRoute,\n    Match,\n    compile_path,\n    get_name,\n    request_response,\n    websocket_session,\n)\nfrom starlette.routing import Mount as Mount  # noqa\nfrom starlette.types import AppType, ASGIApp, Lifespan, Scope\nfrom starlette.websockets import WebSocket\nfrom typing_extensions import Annotated, Doc, deprecated\n\n\ndef _prepare_response_content(\n    res: Any,\n    *,\n    exclude_unset: bool,\n    exclude_defaults: bool = False,\n    exclude_none: bool = False,\n) -> Any:\n    if isinstance(res, BaseModel):\n        read_with_orm_mode = getattr(_get_model_config(res), \"read_with_orm_mode\", None)\n        if read_with_orm_mode:\n            # Let from_orm extract the data from this model instead of converting\n            # it now to a dict.\n            # Otherwise, there's no way to extract lazy data that requires attribute\n            # access instead of dict iteration, e.g. lazy relationships.\n            return res\n        return _model_dump(\n            res,\n            by_alias=True,\n            exclude_unset=exclude_unset,\n            exclude_defaults=exclude_defaults,\n            exclude_none=exclude_none,\n        )\n    elif isinstance(res, list):\n        return [\n            _prepare_response_content(\n                item,\n                exclude_unset=exclude_unset,\n                exclude_defaults=exclude_defaults,\n                exclude_none=exclude_none,\n            )\n            for item in res\n        ]\n    elif isinstance(res, dict):\n        return {\n            k: _prepare_response_content(\n                v,\n                exclude_unset=exclude_unset,\n                exclude_defaults=exclude_defaults,\n                exclude_none=exclude_none,\n            )\n            for k, v in res.items()\n        }\n    elif dataclasses.is_dataclass(res):\n        return dataclasses.asdict(res)\n    return res\n\n\ndef _merge_lifespan_context(\n    original_context: Lifespan[Any], nested_context: Lifespan[Any]\n) -> Lifespan[Any]:\n    @asynccontextmanager\n    async def merged_lifespan(\n        app: AppType,\n    ) -> AsyncIterator[Optional[Mapping[str, Any]]]:\n        async with original_context(app) as maybe_original_state:\n            async with nested_context(app) as maybe_nested_state:\n                if maybe_nested_state is None and maybe_original_state is None:\n                    yield None  # old ASGI compatibility\n                else:\n                    yield {**(maybe_nested_state or {}), **(maybe_original_state or {})}\n\n    return merged_lifespan  # type: ignore[return-value]\n\n\nasync def serialize_response(\n    *,\n    field: Optional[ModelField] = None,\n    response_content: Any,\n    include: Optional[IncEx] = None,\n    exclude: Optional[IncEx] = None,\n    by_alias: bool = True,\n    exclude_unset: bool = False,\n    exclude_defaults: bool = False,\n    exclude_none: bool = False,\n    is_coroutine: bool = True,\n) -> Any:\n    if field:\n        errors = []\n        if not hasattr(field, \"serialize\"):\n            # pydantic v1\n            response_content = _prepare_response_content(\n                response_content,\n                exclude_unset=exclude_unset,\n                exclude_defaults=exclude_defaults,\n                exclude_none=exclude_none,\n            )\n        if is_coroutine:\n            value, errors_ = field.validate(response_content, {}, loc=(\"response\",))\n        else:\n            value, errors_ = await run_in_threadpool(\n                field.validate, response_content, {}, loc=(\"response\",)\n            )\n        if isinstance(errors_, list):\n            errors.extend(errors_)\n        elif errors_:\n            errors.append(errors_)\n        if errors:\n            raise ResponseValidationError(\n                errors=_normalize_errors(errors), body=response_content\n            )\n\n        if hasattr(field, \"serialize\"):\n            return field.serialize(\n                value,\n                include=include,\n                exclude=excl\n// ... truncated preview (176208 total bytes on GitHub)\n",
+      "language": "python",
+      "loc": 4440,
+      "sha256": "58ad3a23065ec91c3191d078b8767b2578a7c6d54ec4cf0a7b4b6a1da0cebd80",
+      "symbols": [
+        {
+          "name": "_prepare_response_content",
+          "kind": "function",
+          "line": 79,
+          "signature": "def _prepare_response_content("
+        },
+        {
+          "name": "_merge_lifespan_context",
+          "kind": "function",
+          "line": 126,
+          "signature": "def _merge_lifespan_context("
+        },
+        {
+          "name": "serialize_response",
+          "kind": "function",
+          "line": 143,
+          "signature": "async def serialize_response("
+        },
+        {
+          "name": "run_endpoint_function",
+          "kind": "function",
+          "line": 204,
+          "signature": "async def run_endpoint_function("
+        },
+        {
+          "name": "get_request_handler",
+          "kind": "function",
+          "line": 217,
+          "signature": "def get_request_handler("
+        },
+        {
+          "name": "get_websocket_app",
+          "kind": "function",
+          "line": 360,
+          "signature": "def get_websocket_app("
+        },
+        {
+          "name": "APIWebSocketRoute",
+          "kind": "class",
+          "line": 388,
+          "signature": "class APIWebSocketRoute(routing.WebSocketRoute):"
+        },
+        {
+          "name": "APIRoute",
+          "kind": "class",
+          "line": 428,
+          "signature": "class APIRoute(routing.Route):"
+        },
+        {
+          "name": "APIRouter",
+          "kind": "class",
+          "line": 595,
+          "signature": "class APIRouter(routing.Router):"
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py"
+    },
+    "fastapi/params.py": {
+      "content": "import warnings\nfrom enum import Enum\nfrom typing import Any, Callable, Dict, List, Optional, Sequence, Union\n\nfrom fastapi.openapi.models import Example\nfrom pydantic.fields import FieldInfo\nfrom typing_extensions import Annotated, deprecated\n\nfrom ._compat import (\n    PYDANTIC_V2,\n    PYDANTIC_VERSION_MINOR_TUPLE,\n    Undefined,\n)\n\n_Unset: Any = Undefined\n\n\nclass ParamTypes(Enum):\n    query = \"query\"\n    header = \"header\"\n    path = \"path\"\n    cookie = \"cookie\"\n\n\nclass Param(FieldInfo):\n    in_: ParamTypes\n\n    def __init__(\n        self,\n        default: Any = Undefined,\n        *,\n        default_factory: Union[Callable[[], Any], None] = _Unset,\n        annotation: Optional[Any] = None,\n        alias: Optional[str] = None,\n        alias_priority: Union[int, None] = _Unset,\n        # TODO: update when deprecating Pydantic v1, import these types\n        # validation_alias: str | AliasPath | AliasChoices | None\n        validation_alias: Union[str, None] = None,\n        serialization_alias: Union[str, None] = None,\n        title: Optional[str] = None,\n        description: Optional[str] = None,\n        gt: Optional[float] = None,\n        ge: Optional[float] = None,\n        lt: Optional[float] = None,\n        le: Optional[float] = None,\n        min_length: Optional[int] = None,\n        max_length: Optional[int] = None,\n        pattern: Optional[str] = None,\n        regex: Annotated[\n            Optional[str],\n            deprecated(\n                \"Deprecated in FastAPI 0.100.0 and Pydantic v2, use `pattern` instead.\"\n            ),\n        ] = None,\n        discriminator: Union[str, None] = None,\n        strict: Union[bool, None] = _Unset,\n        multiple_of: Union[float, None] = _Unset,\n        allow_inf_nan: Union[bool, None] = _Unset,\n        max_digits: Union[int, None] = _Unset,\n        decimal_places: Union[int, None] = _Unset,\n        examples: Optional[List[Any]] = None,\n        example: Annotated[\n            Optional[Any],\n            deprecated(\n                \"Deprecated in OpenAPI 3.1.0 that now uses JSON Schema 2020-12, \"\n                \"although still supported. Use examples instead.\"\n            ),\n        ] = _Unset,\n        openapi_examples: Optional[Dict[str, Example]] = None,\n        deprecated: Union[deprecated, str, bool, None] = None,\n        include_in_schema: bool = True,\n        json_schema_extra: Union[Dict[str, Any], None] = None,\n        **extra: Any,\n    ):\n        if example is not _Unset:\n            warnings.warn(\n                \"`example` has been deprecated, please use `examples` instead\",\n                category=DeprecationWarning,\n                stacklevel=4,\n            )\n        self.example = example\n        self.include_in_schema = include_in_schema\n        self.openapi_examples = openapi_examples\n        kwargs = dict(\n            default=default,\n            default_factory=default_factory,\n            alias=alias,\n            title=title,\n            description=description,\n            gt=gt,\n            ge=ge,\n            lt=lt,\n            le=le,\n            min_length=min_length,\n            max_length=max_length,\n            discriminator=discriminator,\n            multiple_of=multiple_of,\n            allow_inf_nan=allow_inf_nan,\n            max_digits=max_digits,\n            decimal_places=decimal_places,\n            **extra,\n        )\n        if examples is not None:\n            kwargs[\"examples\"] = examples\n        if regex is not None:\n            warnings.warn(\n                \"`regex` has been deprecated, please use `pattern` instead\",\n                category=DeprecationWarning,\n                stacklevel=4,\n            )\n        current_json_schema_extra = json_schema_extra or extra\n        if PYDANTIC_VERSION_MINOR_TUPLE < (2, 7):\n            self.deprecated = deprecated\n        else:\n            kwargs[\"deprecated\"] = deprecated\n        if PYDANTIC_V2:\n            kwargs.update(\n                {\n                    \"annotation\": annotation,\n                    \"alias_priority\": alias_priority,\n                    \"validation_alias\": validation_alias,\n                    \"serialization_alias\": serialization_alias,\n                    \"strict\": strict,\n                    \"json_schema_extra\": current_json_schema_extra,\n                }\n            )\n            kwargs[\"pattern\"] = pattern or regex\n        else:\n            kwargs[\"regex\"] = pattern or regex\n            kwargs.update(**current_json_schema_extra)\n        use_kwargs = {k: v for k, v in kwargs.items() if v is not _Unset}\n\n        super().__init__(**use_kwargs)\n\n    def __repr__(self) -> str:\n        return f\"{self.__class__.__name__}({self.default})\"\n\n\nclass Path(Param):\n    in_ = ParamTypes.path\n\n    def __init__(\n        self,\n        default: Any = ...,\n        *,\n        default_factory: Union[Callable[[], Any], None] = _Unset,\n        annotation: Optional[Any] = None,\n        alias: Optional[str] = None,\n        alias_priority: Union[int, None] = _Unset,\n        # TODO: update when deprecating Pydantic v1, import these types\n        # validation_alias: str | AliasPath | AliasChoices | None\n        validation_alias: Union[str, None] = None,\n        serialization_alias: Union[str, None] = None,\n        title: Optional[str] = None,\n        description: Optional[str] = None,\n        gt: Optional[float] = None,\n        ge: Optional[float] = None,\n        lt: Optional[float] = None,\n        le: Optional[float] = None,\n        min_length: Optional[int] = None,\n        max\n// ... truncated preview (28237 total bytes on GitHub)\n",
+      "language": "python",
+      "loc": 787,
+      "sha256": "838e746b150142040938376d33b581c596d08fd67ae229c5bda76b8078a405b5",
+      "symbols": [
+        {
+          "name": "ParamTypes",
+          "kind": "class",
+          "line": 18,
+          "signature": "class ParamTypes(Enum):"
+        },
+        {
+          "name": "Param",
+          "kind": "class",
+          "line": 25,
+          "signature": "class Param(FieldInfo):"
+        },
+        {
+          "name": "Path",
+          "kind": "class",
+          "line": 139,
+          "signature": "class Path(Param):"
+        },
+        {
+          "name": "Query",
+          "kind": "class",
+          "line": 225,
+          "signature": "class Query(Param):"
+        },
+        {
+          "name": "Header",
+          "kind": "class",
+          "line": 309,
+          "signature": "class Header(Param):"
+        },
+        {
+          "name": "Cookie",
+          "kind": "class",
+          "line": 395,
+          "signature": "class Cookie(Param):"
+        },
+        {
+          "name": "Body",
+          "kind": "class",
+          "line": 479,
+          "signature": "class Body(FieldInfo):"
+        },
+        {
+          "name": "Form",
+          "kind": "class",
+          "line": 596,
+          "signature": "class Form(Body):"
+        },
+        {
+          "name": "File",
+          "kind": "class",
+          "line": 680,
+          "signature": "class File(Form):"
+        },
+        {
+          "name": "Depends",
+          "kind": "class",
+          "line": 764,
+          "signature": "class Depends:"
+        },
+        {
+          "name": "Security",
+          "kind": "class",
+          "line": 777,
+          "signature": "class Security(Depends):"
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/params.py"
+    },
+    "fastapi/param_functions.py": {
+      "content": "from typing import Any, Callable, Dict, List, Optional, Sequence, Union\n\nfrom fastapi import params\nfrom fastapi._compat import Undefined\nfrom fastapi.openapi.models import Example\nfrom typing_extensions import Annotated, Doc, deprecated\n\n_Unset: Any = Undefined\n\n\ndef Path(  # noqa: N802\n    default: Annotated[\n        Any,\n        Doc(\n            \"\"\"\n            Default value if the parameter field is not set.\n\n            This doesn't affect `Path` parameters as the value is always required.\n            The parameter is available only for compatibility.\n            \"\"\"\n        ),\n    ] = ...,\n    *,\n    default_factory: Annotated[\n        Union[Callable[[], Any], None],\n        Doc(\n            \"\"\"\n            A callable to generate the default value.\n\n            This doesn't affect `Path` parameters as the value is always required.\n            The parameter is available only for compatibility.\n            \"\"\"\n        ),\n    ] = _Unset,\n    alias: Annotated[\n        Optional[str],\n        Doc(\n            \"\"\"\n            An alternative name for the parameter field.\n\n            This will be used to extract the data and for the generated OpenAPI.\n            It is particularly useful when you can't use the name you want because it\n            is a Python reserved keyword or similar.\n            \"\"\"\n        ),\n    ] = None,\n    alias_priority: Annotated[\n        Union[int, None],\n        Doc(\n            \"\"\"\n            Priority of the alias. This affects whether an alias generator is used.\n            \"\"\"\n        ),\n    ] = _Unset,\n    # TODO: update when deprecating Pydantic v1, import these types\n    # validation_alias: str | AliasPath | AliasChoices | None\n    validation_alias: Annotated[\n        Union[str, None],\n        Doc(\n            \"\"\"\n            'Whitelist' validation step. The parameter field will be the single one\n            allowed by the alias or set of aliases defined.\n            \"\"\"\n        ),\n    ] = None,\n    serialization_alias: Annotated[\n        Union[str, None],\n        Doc(\n            \"\"\"\n            'Blacklist' validation step. The vanilla parameter field will be the\n            single one of the alias' or set of aliases' fields and all the other\n            fields will be ignored at serialization time.\n            \"\"\"\n        ),\n    ] = None,\n    title: Annotated[\n        Optional[str],\n        Doc(\n            \"\"\"\n            Human-readable title.\n            \"\"\"\n        ),\n    ] = None,\n    description: Annotated[\n        Optional[str],\n        Doc(\n            \"\"\"\n            Human-readable description.\n            \"\"\"\n        ),\n    ] = None,\n    gt: Annotated[\n        Optional[float],\n        Doc(\n            \"\"\"\n            Greater than. If set, value must be greater than this. Only applicable to\n            numbers.\n            \"\"\"\n        ),\n    ] = None,\n    ge: Annotated[\n        Optional[float],\n        Doc(\n            \"\"\"\n            Greater than or equal. If set, value must be greater than or equal to\n            this. Only applicable to numbers.\n            \"\"\"\n        ),\n    ] = None,\n    lt: Annotated[\n        Optional[float],\n        Doc(\n            \"\"\"\n            Less than. If set, value must be less than this. Only applicable to numbers.\n            \"\"\"\n        ),\n    ] = None,\n    le: Annotated[\n        Optional[float],\n        Doc(\n            \"\"\"\n            Less than or equal. If set, value must be less than or equal to this.\n            Only applicable to numbers.\n            \"\"\"\n        ),\n    ] = None,\n    min_length: Annotated[\n        Optional[int],\n        Doc(\n            \"\"\"\n            Minimum length for strings.\n            \"\"\"\n        ),\n    ] = None,\n    max_length: Annotated[\n        Optional[int],\n        Doc(\n            \"\"\"\n            Maximum length for strings.\n            \"\"\"\n        ),\n    ] = None,\n    pattern: Annotated[\n        Optional[str],\n        Doc(\n            \"\"\"\n            RegEx pattern for strings.\n            \"\"\"\n        ),\n    ] = None,\n    regex: Annotated[\n        Optional[str],\n        Doc(\n            \"\"\"\n            RegEx pattern for strings.\n            \"\"\"\n        ),\n        deprecated(\n            \"Deprecated in FastAPI 0.100.0 and Pydantic v2, use `pattern` instead.\"\n        ),\n    ] = None,\n    discriminator: Annotated[\n        Union[str, None],\n        Doc(\n            \"\"\"\n            Parameter field name for discriminating the type in a tagged union.\n            \"\"\"\n        ),\n    ] = None,\n    strict: Annotated[\n        Union[bool, None],\n        Doc(\n            \"\"\"\n            If `True`, strict validation is applied to the field.\n            \"\"\"\n        ),\n    ] = _Unset,\n    multiple_of: Annotated[\n        Union[float, None],\n        Doc(\n            \"\"\"\n            Value must be a multiple of this. Only applicable to numbers.\n            \"\"\"\n        ),\n    ] = _Unset,\n    allow_inf_nan: Annotated[\n        Union[bool, None],\n        Doc(\n            \"\"\"\n            Allow `inf`, `-inf`, `nan`. Only applicable to numbers.\n            \"\"\"\n        ),\n    ] = _Unset,\n    max_digits: Annotated[\n        Union[int, None],\n        Doc(\n            \"\"\"\n            Maximum number of allow digits for strings.\n            \"\"\"\n        ),\n    ] = _Unset,\n    decimal_places: Annotated[\n        Union[int, None],\n        Doc(\n            \"\"\"\n            Maximum number of decimal places allowed for numbers.\n            \"\"\"\n        ),\n    ] = _Unset,\n    examples: Annotated[\n        Optional[List[Any]],\n    \n// ... truncated preview (64019 total bytes on GitHub)\n",
+      "language": "python",
+      "loc": 2361,
+      "sha256": "24734f2c862fa00c1d9d965abc856cc4e6adf31db77d7fca977deb7a1ec72a5f",
+      "symbols": [
+        {
+          "name": "Path",
+          "kind": "function",
+          "line": 11,
+          "signature": "def Path(  # noqa: N802"
+        },
+        {
+          "name": "Query",
+          "kind": "function",
+          "line": 339,
+          "signature": "def Query(  # noqa: N802"
+        },
+        {
+          "name": "Header",
+          "kind": "function",
+          "line": 643,
+          "signature": "def Header(  # noqa: N802"
+        },
+        {
+          "name": "Cookie",
+          "kind": "function",
+          "line": 959,
+          "signature": "def Cookie(  # noqa: N802"
+        },
+        {
+          "name": "Body",
+          "kind": "function",
+          "line": 1263,
+          "signature": "def Body(  # noqa: N802"
+        },
+        {
+          "name": "Form",
+          "kind": "function",
+          "line": 1592,
+          "signature": "def Form(  # noqa: N802"
+        },
+        {
+          "name": "File",
+          "kind": "function",
+          "line": 1906,
+          "signature": "def File(  # noqa: N802"
+        },
+        {
+          "name": "Depends",
+          "kind": "function",
+          "line": 2220,
+          "signature": "def Depends(  # noqa: N802"
+        },
+        {
+          "name": "Security",
+          "kind": "function",
+          "line": 2280,
+          "signature": "def Security(  # noqa: N802"
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py"
+    },
+    "fastapi/encoders.py": {
+      "content": "import dataclasses\nimport datetime\nfrom collections import defaultdict, deque\nfrom decimal import Decimal\nfrom enum import Enum\nfrom ipaddress import (\n    IPv4Address,\n    IPv4Interface,\n    IPv4Network,\n    IPv6Address,\n    IPv6Interface,\n    IPv6Network,\n)\nfrom pathlib import Path, PurePath\nfrom re import Pattern\nfrom types import GeneratorType\nfrom typing import Any, Callable, Dict, List, Optional, Tuple, Type, Union\nfrom uuid import UUID\n\nfrom fastapi.types import IncEx\nfrom pydantic import BaseModel\nfrom pydantic.color import Color\nfrom pydantic.networks import AnyUrl, NameEmail\nfrom pydantic.types import SecretBytes, SecretStr\nfrom typing_extensions import Annotated, Doc\n\nfrom ._compat import PYDANTIC_V2, UndefinedType, Url, _model_dump\n\n\n# Taken from Pydantic v1 as is\ndef isoformat(o: Union[datetime.date, datetime.time]) -> str:\n    return o.isoformat()\n\n\n# Taken from Pydantic v1 as is\n# TODO: pv2 should this return strings instead?\ndef decimal_encoder(dec_value: Decimal) -> Union[int, float]:\n    \"\"\"\n    Encodes a Decimal as int of there's no exponent, otherwise float\n\n    This is useful when we use ConstrainedDecimal to represent Numeric(x,0)\n    where a integer (but not int typed) is used. Encoding this as a float\n    results in failed round-tripping between encode and parse.\n    Our Id type is a prime example of this.\n\n    >>> decimal_encoder(Decimal(\"1.0\"))\n    1.0\n\n    >>> decimal_encoder(Decimal(\"1\"))\n    1\n    \"\"\"\n    if dec_value.as_tuple().exponent >= 0:  # type: ignore[operator]\n        return int(dec_value)\n    else:\n        return float(dec_value)\n\n\nENCODERS_BY_TYPE: Dict[Type[Any], Callable[[Any], Any]] = {\n    bytes: lambda o: o.decode(),\n    Color: str,\n    datetime.date: isoformat,\n    datetime.datetime: isoformat,\n    datetime.time: isoformat,\n    datetime.timedelta: lambda td: td.total_seconds(),\n    Decimal: decimal_encoder,\n    Enum: lambda o: o.value,\n    frozenset: list,\n    deque: list,\n    GeneratorType: list,\n    IPv4Address: str,\n    IPv4Interface: str,\n    IPv4Network: str,\n    IPv6Address: str,\n    IPv6Interface: str,\n    IPv6Network: str,\n    NameEmail: str,\n    Path: str,\n    Pattern: lambda o: o.pattern,\n    SecretBytes: str,\n    SecretStr: str,\n    set: list,\n    UUID: str,\n    Url: str,\n    AnyUrl: str,\n}\n\n\ndef generate_encoders_by_class_tuples(\n    type_encoder_map: Dict[Any, Callable[[Any], Any]],\n) -> Dict[Callable[[Any], Any], Tuple[Any, ...]]:\n    encoders_by_class_tuples: Dict[Callable[[Any], Any], Tuple[Any, ...]] = defaultdict(\n        tuple\n    )\n    for type_, encoder in type_encoder_map.items():\n        encoders_by_class_tuples[encoder] += (type_,)\n    return encoders_by_class_tuples\n\n\nencoders_by_class_tuples = generate_encoders_by_class_tuples(ENCODERS_BY_TYPE)\n\n\ndef jsonable_encoder(\n    obj: Annotated[\n        Any,\n        Doc(\n            \"\"\"\n            The input object to convert to JSON.\n            \"\"\"\n        ),\n    ],\n    include: Annotated[\n        Optional[IncEx],\n        Doc(\n            \"\"\"\n            Pydantic's `include` parameter, passed to Pydantic models to set the\n            fields to include.\n            \"\"\"\n        ),\n    ] = None,\n    exclude: Annotated[\n        Optional[IncEx],\n        Doc(\n            \"\"\"\n            Pydantic's `exclude` parameter, passed to Pydantic models to set the\n            fields to exclude.\n            \"\"\"\n        ),\n    ] = None,\n    by_alias: Annotated[\n        bool,\n        Doc(\n            \"\"\"\n            Pydantic's `by_alias` parameter, passed to Pydantic models to define if\n            the output should use the alias names (when provided) or the Python\n            attribute names. In an API, if you set an alias, it's probably because you\n            want to use it in the result, so you probably want to leave this set to\n            `True`.\n            \"\"\"\n        ),\n    ] = True,\n    exclude_unset: Annotated[\n        bool,\n        Doc(\n            \"\"\"\n            Pydantic's `exclude_unset` parameter, passed to Pydantic models to define\n            if it should exclude from the output the fields that were not explicitly\n            set (and that only had their default values).\n            \"\"\"\n        ),\n    ] = False,\n    exclude_defaults: Annotated[\n        bool,\n        Doc(\n            \"\"\"\n            Pydantic's `exclude_defaults` parameter, passed to Pydantic models to define\n            if it should exclude from the output the fields that had the same default\n            value, even when they were explicitly set.\n            \"\"\"\n        ),\n    ] = False,\n    exclude_none: Annotated[\n        bool,\n        Doc(\n            \"\"\"\n            Pydantic's `exclude_none` parameter, passed to Pydantic models to define\n            if it should exclude from the output any fields that have a `None` value.\n            \"\"\"\n        ),\n    ] = False,\n    custom_encoder: Annotated[\n        Optional[Dict[Any, Callable[[Any], Any]]],\n        Doc(\n            \"\"\"\n            Pydantic's `custom_encoder` parameter, passed to Pydantic models to define\n            a custom encoder.\n            \"\"\"\n        ),\n    ] = None,\n    sqlalchemy_safe: Annotated[\n        bool,\n        Doc(\n            \"\"\"\n            Exclude from the output any fields that start with the name `_sa`.\n\n            This is mainly a hack for compatibility with SQLAlchemy objects, they\n            store internal SQLAlchemy-specific state in attributes named with `_sa`,\n            and those objects can't (and shouldn't be) serialized to JSO\n// ... truncated preview (11068 total bytes on GitHub)\n",
+      "language": "python",
+      "loc": 344,
+      "sha256": "2efc1898578ecf8b55c2f801a02e6bbd99dbafb859afbdca1ab53c3bbcd2a6d5",
+      "symbols": [
+        {
+          "name": "isoformat",
+          "kind": "function",
+          "line": 31,
+          "signature": "def isoformat(o: Union[datetime.date, datetime.time]) -> str:"
+        },
+        {
+          "name": "decimal_encoder",
+          "kind": "function",
+          "line": 37,
+          "signature": "def decimal_encoder(dec_value: Decimal) -> Union[int, float]:"
+        },
+        {
+          "name": "generate_encoders_by_class_tuples",
+          "kind": "function",
+          "line": 88,
+          "signature": "def generate_encoders_by_class_tuples("
+        },
+        {
+          "name": "jsonable_encoder",
+          "kind": "function",
+          "line": 102,
+          "signature": "def jsonable_encoder("
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/encoders.py"
+    },
+    "fastapi/exceptions.py": {
+      "content": "from typing import Any, Dict, Optional, Sequence, Type, Union\n\nfrom pydantic import BaseModel, create_model\nfrom starlette.exceptions import HTTPException as StarletteHTTPException\nfrom starlette.exceptions import WebSocketException as StarletteWebSocketException\nfrom typing_extensions import Annotated, Doc\n\n\nclass HTTPException(StarletteHTTPException):\n    \"\"\"\n    An HTTP exception you can raise in your own code to show errors to the client.\n\n    This is for client errors, invalid authentication, invalid data, etc. Not for server\n    errors in your code.\n\n    Read more about it in the\n    [FastAPI docs for Handling Errors](https://fastapi.tiangolo.com/tutorial/handling-errors/).\n\n    ## Example\n\n    ```python\n    from fastapi import FastAPI, HTTPException\n\n    app = FastAPI()\n\n    items = {\"foo\": \"The Foo Wrestlers\"}\n\n\n    @app.get(\"/items/{item_id}\")\n    async def read_item(item_id: str):\n        if item_id not in items:\n            raise HTTPException(status_code=404, detail=\"Item not found\")\n        return {\"item\": items[item_id]}\n    ```\n    \"\"\"\n\n    def __init__(\n        self,\n        status_code: Annotated[\n            int,\n            Doc(\n                \"\"\"\n                HTTP status code to send to the client.\n                \"\"\"\n            ),\n        ],\n        detail: Annotated[\n            Any,\n            Doc(\n                \"\"\"\n                Any data to be sent to the client in the `detail` key of the JSON\n                response.\n                \"\"\"\n            ),\n        ] = None,\n        headers: Annotated[\n            Optional[Dict[str, str]],\n            Doc(\n                \"\"\"\n                Any headers to send to the client in the response.\n                \"\"\"\n            ),\n        ] = None,\n    ) -> None:\n        super().__init__(status_code=status_code, detail=detail, headers=headers)\n\n\nclass WebSocketException(StarletteWebSocketException):\n    \"\"\"\n    A WebSocket exception you can raise in your own code to show errors to the client.\n\n    This is for client errors, invalid authentication, invalid data, etc. Not for server\n    errors in your code.\n\n    Read more about it in the\n    [FastAPI docs for WebSockets](https://fastapi.tiangolo.com/advanced/websockets/).\n\n    ## Example\n\n    ```python\n    from typing import Annotated\n\n    from fastapi import (\n        Cookie,\n        FastAPI,\n        WebSocket,\n        WebSocketException,\n        status,\n    )\n\n    app = FastAPI()\n\n    @app.websocket(\"/items/{item_id}/ws\")\n    async def websocket_endpoint(\n        *,\n        websocket: WebSocket,\n        session: Annotated[str | None, Cookie()] = None,\n        item_id: str,\n    ):\n        if session is None:\n            raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)\n        await websocket.accept()\n        while True:\n            data = await websocket.receive_text()\n            await websocket.send_text(f\"Session cookie is: {session}\")\n            await websocket.send_text(f\"Message text was: {data}, for item ID: {item_id}\")\n    ```\n    \"\"\"\n\n    def __init__(\n        self,\n        code: Annotated[\n            int,\n            Doc(\n                \"\"\"\n                A closing code from the\n                [valid codes defined in the specification](https://datatracker.ietf.org/doc/html/rfc6455#section-7.4.1).\n                \"\"\"\n            ),\n        ],\n        reason: Annotated[\n            Union[str, None],\n            Doc(\n                \"\"\"\n                The reason to close the WebSocket connection.\n\n                It is UTF-8-encoded data. The interpretation of the reason is up to the\n                application, it is not specified by the WebSocket specification.\n\n                It could contain text that could be human-readable or interpretable\n                by the client code, etc.\n                \"\"\"\n            ),\n        ] = None,\n    ) -> None:\n        super().__init__(code=code, reason=reason)\n\n\nRequestErrorModel: Type[BaseModel] = create_model(\"Request\")\nWebSocketErrorModel: Type[BaseModel] = create_model(\"WebSocket\")\n\n\nclass FastAPIError(RuntimeError):\n    \"\"\"\n    A generic, FastAPI-specific error.\n    \"\"\"\n\n\nclass ValidationException(Exception):\n    def __init__(self, errors: Sequence[Any]) -> None:\n        self._errors = errors\n\n    def errors(self) -> Sequence[Any]:\n        return self._errors\n\n\nclass RequestValidationError(ValidationException):\n    def __init__(self, errors: Sequence[Any], *, body: Any = None) -> None:\n        super().__init__(errors)\n        self.body = body\n\n\nclass WebSocketRequestValidationError(ValidationException):\n    pass\n\n\nclass ResponseValidationError(ValidationException):\n    def __init__(self, errors: Sequence[Any], *, body: Any = None) -> None:\n        super().__init__(errors)\n        self.body = body\n\n    def __str__(self) -> str:\n        message = f\"{len(self._errors)} validation errors:\\n\"\n        for err in self._errors:\n            message += f\"  {err}\\n\"\n        return message\n",
+      "language": "python",
+      "loc": 177,
+      "sha256": "b5a362c6e1445dbebb948d5b9d7d6e6eaf32f13b1e278ca83e55a3c8fd1f4f39",
+      "symbols": [
+        {
+          "name": "HTTPException",
+          "kind": "class",
+          "line": 9,
+          "signature": "class HTTPException(StarletteHTTPException):"
+        },
+        {
+          "name": "WebSocketException",
+          "kind": "class",
+          "line": 68,
+          "signature": "class WebSocketException(StarletteWebSocketException):"
+        },
+        {
+          "name": "FastAPIError",
+          "kind": "class",
+          "line": 143,
+          "signature": "class FastAPIError(RuntimeError):"
+        },
+        {
+          "name": "ValidationException",
+          "kind": "class",
+          "line": 149,
+          "signature": "class ValidationException(Exception):"
+        },
+        {
+          "name": "RequestValidationError",
+          "kind": "class",
+          "line": 157,
+          "signature": "class RequestValidationError(ValidationException):"
+        },
+        {
+          "name": "WebSocketRequestValidationError",
+          "kind": "class",
+          "line": 163,
+          "signature": "class WebSocketRequestValidationError(ValidationException):"
+        },
+        {
+          "name": "ResponseValidationError",
+          "kind": "class",
+          "line": 167,
+          "signature": "class ResponseValidationError(ValidationException):"
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exceptions.py"
+    },
+    "fastapi/exception_handlers.py": {
+      "content": "from fastapi.encoders import jsonable_encoder\nfrom fastapi.exceptions import RequestValidationError, WebSocketRequestValidationError\nfrom fastapi.utils import is_body_allowed_for_status_code\nfrom fastapi.websockets import WebSocket\nfrom starlette.exceptions import HTTPException\nfrom starlette.requests import Request\nfrom starlette.responses import JSONResponse, Response\nfrom starlette.status import HTTP_422_UNPROCESSABLE_ENTITY, WS_1008_POLICY_VIOLATION\n\n\nasync def http_exception_handler(request: Request, exc: HTTPException) -> Response:\n    headers = getattr(exc, \"headers\", None)\n    if not is_body_allowed_for_status_code(exc.status_code):\n        return Response(status_code=exc.status_code, headers=headers)\n    return JSONResponse(\n        {\"detail\": exc.detail}, status_code=exc.status_code, headers=headers\n    )\n\n\nasync def request_validation_exception_handler(\n    request: Request, exc: RequestValidationError\n) -> JSONResponse:\n    return JSONResponse(\n        status_code=HTTP_422_UNPROCESSABLE_ENTITY,\n        content={\"detail\": jsonable_encoder(exc.errors())},\n    )\n\n\nasync def websocket_request_validation_exception_handler(\n    websocket: WebSocket, exc: WebSocketRequestValidationError\n) -> None:\n    await websocket.close(\n        code=WS_1008_POLICY_VIOLATION, reason=jsonable_encoder(exc.errors())\n    )\n",
+      "language": "python",
+      "loc": 35,
+      "sha256": "301ac8380fae8232438af222e2b4ac50905d4ec8eeccdefaab8ca1d2ad4238ac",
+      "symbols": [
+        {
+          "name": "http_exception_handler",
+          "kind": "function",
+          "line": 11,
+          "signature": "async def http_exception_handler(request: Request, exc: HTTPException) -> Response:"
+        },
+        {
+          "name": "request_validation_exception_handler",
+          "kind": "function",
+          "line": 20,
+          "signature": "async def request_validation_exception_handler("
+        },
+        {
+          "name": "websocket_request_validation_exception_handler",
+          "kind": "function",
+          "line": 29,
+          "signature": "async def websocket_request_validation_exception_handler("
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exception_handlers.py"
+    },
+    "fastapi/responses.py": {
+      "content": "from typing import Any\n\nfrom starlette.responses import FileResponse as FileResponse  # noqa\nfrom starlette.responses import HTMLResponse as HTMLResponse  # noqa\nfrom starlette.responses import JSONResponse as JSONResponse  # noqa\nfrom starlette.responses import PlainTextResponse as PlainTextResponse  # noqa\nfrom starlette.responses import RedirectResponse as RedirectResponse  # noqa\nfrom starlette.responses import Response as Response  # noqa\nfrom starlette.responses import StreamingResponse as StreamingResponse  # noqa\n\ntry:\n    import ujson\nexcept ImportError:  # pragma: nocover\n    ujson = None  # type: ignore\n\n\ntry:\n    import orjson\nexcept ImportError:  # pragma: nocover\n    orjson = None  # type: ignore\n\n\nclass UJSONResponse(JSONResponse):\n    \"\"\"\n    JSON response using the high-performance ujson library to serialize data to JSON.\n\n    Read more about it in the\n    [FastAPI docs for Custom Response - HTML, Stream, File, others](https://fastapi.tiangolo.com/advanced/custom-response/).\n    \"\"\"\n\n    def render(self, content: Any) -> bytes:\n        assert ujson is not None, \"ujson must be installed to use UJSONResponse\"\n        return ujson.dumps(content, ensure_ascii=False).encode(\"utf-8\")\n\n\nclass ORJSONResponse(JSONResponse):\n    \"\"\"\n    JSON response using the high-performance orjson library to serialize data to JSON.\n\n    Read more about it in the\n    [FastAPI docs for Custom Response - HTML, Stream, File, others](https://fastapi.tiangolo.com/advanced/custom-response/).\n    \"\"\"\n\n    def render(self, content: Any) -> bytes:\n        assert orjson is not None, \"orjson must be installed to use ORJSONResponse\"\n        return orjson.dumps(\n            content, option=orjson.OPT_NON_STR_KEYS | orjson.OPT_SERIALIZE_NUMPY\n        )\n",
+      "language": "python",
+      "loc": 49,
+      "sha256": "40d410970a4a850a083d94d35a4a5cf5dfd019e199fda5503da0d5de743c9bb7",
+      "symbols": [
+        {
+          "name": "UJSONResponse",
+          "kind": "class",
+          "line": 23,
+          "signature": "class UJSONResponse(JSONResponse):"
+        },
+        {
+          "name": "ORJSONResponse",
+          "kind": "class",
+          "line": 36,
+          "signature": "class ORJSONResponse(JSONResponse):"
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/responses.py"
+    },
+    "fastapi/requests.py": {
+      "content": "from starlette.requests import HTTPConnection as HTTPConnection  # noqa: F401\nfrom starlette.requests import Request as Request  # noqa: F401\n",
+      "language": "python",
+      "loc": 3,
+      "sha256": "cdac9ea4a15c89e9c1965bf7b27996236d06934a073552d4e030e1a9705be0b5",
+      "symbols": [],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/requests.py"
+    },
+    "fastapi/websockets.py": {
+      "content": "from starlette.websockets import WebSocket as WebSocket  # noqa\nfrom starlette.websockets import WebSocketDisconnect as WebSocketDisconnect  # noqa\nfrom starlette.websockets import WebSocketState as WebSocketState  # noqa\n",
+      "language": "python",
+      "loc": 4,
+      "sha256": "e35f6e9dc60e6c42991b461cad7b1c7d04182d25a8135d23ab154c7ad19d47df",
+      "symbols": [],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/websockets.py"
+    },
+    "fastapi/background.py": {
+      "content": "from typing import Any, Callable\n\nfrom starlette.background import BackgroundTasks as StarletteBackgroundTasks\nfrom typing_extensions import Annotated, Doc, ParamSpec\n\nP = ParamSpec(\"P\")\n\n\nclass BackgroundTasks(StarletteBackgroundTasks):\n    \"\"\"\n    A collection of background tasks that will be called after a response has been\n    sent to the client.\n\n    Read more about it in the\n    [FastAPI docs for Background Tasks](https://fastapi.tiangolo.com/tutorial/background-tasks/).\n\n    ## Example\n\n    ```python\n    from fastapi import BackgroundTasks, FastAPI\n\n    app = FastAPI()\n\n\n    def write_notification(email: str, message=\"\"):\n        with open(\"log.txt\", mode=\"w\") as email_file:\n            content = f\"notification for {email}: {message}\"\n            email_file.write(content)\n\n\n    @app.post(\"/send-notification/{email}\")\n    async def send_notification(email: str, background_tasks: BackgroundTasks):\n        background_tasks.add_task(write_notification, email, message=\"some notification\")\n        return {\"message\": \"Notification sent in the background\"}\n    ```\n    \"\"\"\n\n    def add_task(\n        self,\n        func: Annotated[\n            Callable[P, Any],\n            Doc(\n                \"\"\"\n                The function to call after the response is sent.\n\n                It can be a regular `def` function or an `async def` function.\n                \"\"\"\n            ),\n        ],\n        *args: P.args,\n        **kwargs: P.kwargs,\n    ) -> None:\n        \"\"\"\n        Add a function to be called in the background after the response is sent.\n\n        Read more about it in the\n        [FastAPI docs for Background Tasks](https://fastapi.tiangolo.com/tutorial/background-tasks/).\n        \"\"\"\n        return super().add_task(func, *args, **kwargs)\n",
+      "language": "python",
+      "loc": 60,
+      "sha256": "ae8b8b8abc5400dadc602f36e0c48cca95cbfd06f61d8836619a9a884a9b10a2",
+      "symbols": [
+        {
+          "name": "BackgroundTasks",
+          "kind": "class",
+          "line": 9,
+          "signature": "class BackgroundTasks(StarletteBackgroundTasks):"
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/background.py"
+    },
+    "fastapi/datastructures.py": {
+      "content": "from typing import (\n    Any,\n    BinaryIO,\n    Callable,\n    Dict,\n    Iterable,\n    Optional,\n    Type,\n    TypeVar,\n    cast,\n)\n\nfrom fastapi._compat import (\n    PYDANTIC_V2,\n    CoreSchema,\n    GetJsonSchemaHandler,\n    JsonSchemaValue,\n    with_info_plain_validator_function,\n)\nfrom starlette.datastructures import URL as URL  # noqa: F401\nfrom starlette.datastructures import Address as Address  # noqa: F401\nfrom starlette.datastructures import FormData as FormData  # noqa: F401\nfrom starlette.datastructures import Headers as Headers  # noqa: F401\nfrom starlette.datastructures import QueryParams as QueryParams  # noqa: F401\nfrom starlette.datastructures import State as State  # noqa: F401\nfrom starlette.datastructures import UploadFile as StarletteUploadFile\nfrom typing_extensions import Annotated, Doc\n\n\nclass UploadFile(StarletteUploadFile):\n    \"\"\"\n    A file uploaded in a request.\n\n    Define it as a *path operation function* (or dependency) parameter.\n\n    If you are using a regular `def` function, you can use the `upload_file.file`\n    attribute to access the raw standard Python file (blocking, not async), useful and\n    needed for non-async code.\n\n    Read more about it in the\n    [FastAPI docs for Request Files](https://fastapi.tiangolo.com/tutorial/request-files/).\n\n    ## Example\n\n    ```python\n    from typing import Annotated\n\n    from fastapi import FastAPI, File, UploadFile\n\n    app = FastAPI()\n\n\n    @app.post(\"/files/\")\n    async def create_file(file: Annotated[bytes, File()]):\n        return {\"file_size\": len(file)}\n\n\n    @app.post(\"/uploadfile/\")\n    async def create_upload_file(file: UploadFile):\n        return {\"filename\": file.filename}\n    ```\n    \"\"\"\n\n    file: Annotated[\n        BinaryIO,\n        Doc(\"The standard Python file object (non-async).\"),\n    ]\n    filename: Annotated[Optional[str], Doc(\"The original file name.\")]\n    size: Annotated[Optional[int], Doc(\"The size of the file in bytes.\")]\n    headers: Annotated[Headers, Doc(\"The headers of the request.\")]\n    content_type: Annotated[\n        Optional[str], Doc(\"The content type of the request, from the headers.\")\n    ]\n\n    async def write(\n        self,\n        data: Annotated[\n            bytes,\n            Doc(\n                \"\"\"\n                The bytes to write to the file.\n                \"\"\"\n            ),\n        ],\n    ) -> None:\n        \"\"\"\n        Write some bytes to the file.\n\n        You normally wouldn't use this from a file you read in a request.\n\n        To be awaitable, compatible with async, this is run in threadpool.\n        \"\"\"\n        return await super().write(data)\n\n    async def read(\n        self,\n        size: Annotated[\n            int,\n            Doc(\n                \"\"\"\n                The number of bytes to read from the file.\n                \"\"\"\n            ),\n        ] = -1,\n    ) -> bytes:\n        \"\"\"\n        Read some bytes from the file.\n\n        To be awaitable, compatible with async, this is run in threadpool.\n        \"\"\"\n        return await super().read(size)\n\n    async def seek(\n        self,\n        offset: Annotated[\n            int,\n            Doc(\n                \"\"\"\n                The position in bytes to seek to in the file.\n                \"\"\"\n            ),\n        ],\n    ) -> None:\n        \"\"\"\n        Move to a position in the file.\n\n        Any next read or write will be done from that position.\n\n        To be awaitable, compatible with async, this is run in threadpool.\n        \"\"\"\n        return await super().seek(offset)\n\n    async def close(self) -> None:\n        \"\"\"\n        Close the file.\n\n        To be awaitable, compatible with async, this is run in threadpool.\n        \"\"\"\n        return await super().close()\n\n    @classmethod\n    def __get_validators__(cls: Type[\"UploadFile\"]) -> Iterable[Callable[..., Any]]:\n        yield cls.validate\n\n    @classmethod\n    def validate(cls: Type[\"UploadFile\"], v: Any) -> Any:\n        if not isinstance(v, StarletteUploadFile):\n            raise ValueError(f\"Expected UploadFile, received: {type(v)}\")\n        return v\n\n    @classmethod\n    def _validate(cls, __input_value: Any, _: Any) -> \"UploadFile\":\n        if not isinstance(__input_value, StarletteUploadFile):\n            raise ValueError(f\"Expected UploadFile, received: {type(__input_value)}\")\n        return cast(UploadFile, __input_value)\n\n    if not PYDANTIC_V2:\n\n        @classmethod\n        def __modify_schema__(cls, field_schema: Dict[str, Any]) -> None:\n            field_schema.update({\"type\": \"string\", \"format\": \"binary\"})\n\n    @classmethod\n    def __get_pydantic_json_schema__(\n        cls, core_schema: CoreSchema, handler: GetJsonSchemaHandler\n    ) -> JsonSchemaValue:\n        return {\"type\": \"string\", \"format\": \"binary\"}\n\n    @classmethod\n    def __get_pydantic_core_schema__(\n        cls, source: Type[Any], handler: Callable[[Any], CoreSchema]\n    ) -> CoreSchema:\n        return with_info_plain_validator_function(cls._validate)\n\n\nclass DefaultPlaceholder:\n    \"\"\"\n    You shouldn't use this class directly.\n\n    It's used internally to recognize when a default value has been overwritten, even\n    if the overridden default value was truthy.\n    \"\"\"\n\n    def __init__(self, value: Any):\n        self.value = value\n\n    def __bool__(self) -> bool:\n        return bool(self.value)\n\n    def __eq__(self, o: object) -> bool:\n        return isinstance(o, DefaultPlaceholder) and o.value == self.value\n\n\nDefaultType = TypeVar(\"DefaultType\")\n\n\ndef Default(value: DefaultType) \n// ... truncated preview (5766 total bytes on GitHub)\n",
+      "language": "python",
+      "loc": 205,
+      "sha256": "6f63c4cfbed71aafaedd4af5227c24d001a33ac4193b8f7217d0bb20f275e5c6",
+      "symbols": [
+        {
+          "name": "UploadFile",
+          "kind": "class",
+          "line": 30,
+          "signature": "class UploadFile(StarletteUploadFile):"
+        },
+        {
+          "name": "DefaultPlaceholder",
+          "kind": "class",
+          "line": 176,
+          "signature": "class DefaultPlaceholder:"
+        },
+        {
+          "name": "Default",
+          "kind": "function",
+          "line": 197,
+          "signature": "def Default(value: DefaultType) -> DefaultType:"
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/datastructures.py"
+    },
+    "fastapi/utils.py": {
+      "content": "import re\nimport warnings\nfrom dataclasses import is_dataclass\nfrom typing import (\n    TYPE_CHECKING,\n    Any,\n    Dict,\n    MutableMapping,\n    Optional,\n    Set,\n    Type,\n    Union,\n    cast,\n)\nfrom weakref import WeakKeyDictionary\n\nimport fastapi\nfrom fastapi._compat import (\n    PYDANTIC_V2,\n    BaseConfig,\n    ModelField,\n    PydanticSchemaGenerationError,\n    Undefined,\n    UndefinedType,\n    Validator,\n    lenient_issubclass,\n)\nfrom fastapi.datastructures import DefaultPlaceholder, DefaultType\nfrom pydantic import BaseModel, create_model\nfrom pydantic.fields import FieldInfo\nfrom typing_extensions import Literal\n\nif TYPE_CHECKING:  # pragma: nocover\n    from .routing import APIRoute\n\n# Cache for `create_cloned_field`\n_CLONED_TYPES_CACHE: MutableMapping[Type[BaseModel], Type[BaseModel]] = (\n    WeakKeyDictionary()\n)\n\n\ndef is_body_allowed_for_status_code(status_code: Union[int, str, None]) -> bool:\n    if status_code is None:\n        return True\n    # Ref: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#patterned-fields-1\n    if status_code in {\n        \"default\",\n        \"1XX\",\n        \"2XX\",\n        \"3XX\",\n        \"4XX\",\n        \"5XX\",\n    }:\n        return True\n    current_status_code = int(status_code)\n    return not (current_status_code < 200 or current_status_code in {204, 205, 304})\n\n\ndef get_path_param_names(path: str) -> Set[str]:\n    return set(re.findall(\"{(.*?)}\", path))\n\n\ndef create_model_field(\n    name: str,\n    type_: Any,\n    class_validators: Optional[Dict[str, Validator]] = None,\n    default: Optional[Any] = Undefined,\n    required: Union[bool, UndefinedType] = Undefined,\n    model_config: Type[BaseConfig] = BaseConfig,\n    field_info: Optional[FieldInfo] = None,\n    alias: Optional[str] = None,\n    mode: Literal[\"validation\", \"serialization\"] = \"validation\",\n) -> ModelField:\n    class_validators = class_validators or {}\n    if PYDANTIC_V2:\n        field_info = field_info or FieldInfo(\n            annotation=type_, default=default, alias=alias\n        )\n    else:\n        field_info = field_info or FieldInfo()\n    kwargs = {\"name\": name, \"field_info\": field_info}\n    if PYDANTIC_V2:\n        kwargs.update({\"mode\": mode})\n    else:\n        kwargs.update(\n            {\n                \"type_\": type_,\n                \"class_validators\": class_validators,\n                \"default\": default,\n                \"required\": required,\n                \"model_config\": model_config,\n                \"alias\": alias,\n            }\n        )\n    try:\n        return ModelField(**kwargs)  # type: ignore[arg-type]\n    except (RuntimeError, PydanticSchemaGenerationError):\n        raise fastapi.exceptions.FastAPIError(\n            \"Invalid args for response field! Hint: \"\n            f\"check that {type_} is a valid Pydantic field type. \"\n            \"If you are using a return type annotation that is not a valid Pydantic \"\n            \"field (e.g. Union[Response, dict, None]) you can disable generating the \"\n            \"response model from the type annotation with the path operation decorator \"\n            \"parameter response_model=None. Read more: \"\n            \"https://fastapi.tiangolo.com/tutorial/response-model/\"\n        ) from None\n\n\ndef create_cloned_field(\n    field: ModelField,\n    *,\n    cloned_types: Optional[MutableMapping[Type[BaseModel], Type[BaseModel]]] = None,\n) -> ModelField:\n    if PYDANTIC_V2:\n        return field\n    # cloned_types caches already cloned types to support recursive models and improve\n    # performance by avoiding unnecessary cloning\n    if cloned_types is None:\n        cloned_types = _CLONED_TYPES_CACHE\n\n    original_type = field.type_\n    if is_dataclass(original_type) and hasattr(original_type, \"__pydantic_model__\"):\n        original_type = original_type.__pydantic_model__\n    use_type = original_type\n    if lenient_issubclass(original_type, BaseModel):\n        original_type = cast(Type[BaseModel], original_type)\n        use_type = cloned_types.get(original_type)\n        if use_type is None:\n            use_type = create_model(original_type.__name__, __base__=original_type)\n            cloned_types[original_type] = use_type\n            for f in original_type.__fields__.values():\n                use_type.__fields__[f.name] = create_cloned_field(\n                    f, cloned_types=cloned_types\n                )\n    new_field = create_model_field(name=field.name, type_=use_type)\n    new_field.has_alias = field.has_alias  # type: ignore[attr-defined]\n    new_field.alias = field.alias  # type: ignore[misc]\n    new_field.class_validators = field.class_validators  # type: ignore[attr-defined]\n    new_field.default = field.default  # type: ignore[misc]\n    new_field.required = field.required  # type: ignore[misc]\n    new_field.model_config = field.model_config  # type: ignore[attr-defined]\n    new_field.field_info = field.field_info\n    new_field.allow_none = field.allow_none  # type: ignore[attr-defined]\n    new_field.validate_always = field.validate_always  # type: ignore[attr-defined]\n    if field.sub_fields:  # type: ignore[attr-defined]\n        new_field.sub_fields = [  # type: ignore[attr-defined]\n            create_cloned_field(sub_field, cloned_types=cloned_types)\n            for sub_field in field.sub_fields  # type: ignore[attr-defined]\n        ]\n    if field.key_field:  # type: ignore[attr-defined]\n        new_field.key_field = create_cloned_field(  # type: ignore[attr-defined]\n            field.key_field,  # type: ignore[attr-defi\n// ... truncated preview (7948 total bytes on GitHub)\n",
+      "language": "python",
+      "loc": 221,
+      "sha256": "cbc063e6db4c688f6d4b80fad0e5205ea2a792d06bf7d35d6149c71d5f4b8286",
+      "symbols": [
+        {
+          "name": "is_body_allowed_for_status_code",
+          "kind": "function",
+          "line": 42,
+          "signature": "def is_body_allowed_for_status_code(status_code: Union[int, str, None]) -> bool:"
+        },
+        {
+          "name": "get_path_param_names",
+          "kind": "function",
+          "line": 59,
+          "signature": "def get_path_param_names(path: str) -> Set[str]:"
+        },
+        {
+          "name": "create_model_field",
+          "kind": "function",
+          "line": 63,
+          "signature": "def create_model_field("
+        },
+        {
+          "name": "create_cloned_field",
+          "kind": "function",
+          "line": 109,
+          "signature": "def create_cloned_field("
+        },
+        {
+          "name": "generate_operation_id_for_path",
+          "kind": "function",
+          "line": 164,
+          "signature": "def generate_operation_id_for_path("
+        },
+        {
+          "name": "generate_unique_id",
+          "kind": "function",
+          "line": 179,
+          "signature": "def generate_unique_id(route: \"APIRoute\") -> str:"
+        },
+        {
+          "name": "deep_dict_update",
+          "kind": "function",
+          "line": 187,
+          "signature": "def deep_dict_update(main_dict: Dict[Any, Any], update_dict: Dict[Any, Any]) -> None:"
+        },
+        {
+          "name": "get_value_or_default",
+          "kind": "function",
+          "line": 205,
+          "signature": "def get_value_or_default("
+        }
+      ],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/utils.py"
+    },
+    "fastapi/dependencies/__init__.py": {
+      "content": "",
+      "language": "python",
+      "loc": 1,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "symbols": [],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/dependencies/__init__.py"
+    },
+    "fastapi/openapi/__init__.py": {
+      "content": "",
+      "language": "python",
+      "loc": 1,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "symbols": [],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/openapi/__init__.py"
+    },
+    "fastapi/security/__init__.py": {
+      "content": "from .api_key import APIKeyCookie as APIKeyCookie\nfrom .api_key import APIKeyHeader as APIKeyHeader\nfrom .api_key import APIKeyQuery as APIKeyQuery\nfrom .http import HTTPAuthorizationCredentials as HTTPAuthorizationCredentials\nfrom .http import HTTPBasic as HTTPBasic\nfrom .http import HTTPBasicCredentials as HTTPBasicCredentials\nfrom .http import HTTPBearer as HTTPBearer\nfrom .http import HTTPDigest as HTTPDigest\nfrom .oauth2 import OAuth2 as OAuth2\nfrom .oauth2 import OAuth2AuthorizationCodeBearer as OAuth2AuthorizationCodeBearer\nfrom .oauth2 import OAuth2PasswordBearer as OAuth2PasswordBearer\nfrom .oauth2 import OAuth2PasswordRequestForm as OAuth2PasswordRequestForm\nfrom .oauth2 import OAuth2PasswordRequestFormStrict as OAuth2PasswordRequestFormStrict\nfrom .oauth2 import SecurityScopes as SecurityScopes\nfrom .open_id_connect_url import OpenIdConnect as OpenIdConnect\n",
+      "language": "python",
+      "loc": 16,
+      "sha256": "6cef29366c6a5515d48df97698e2a25592e7d05a4143ad555185639a9a676c9c",
+      "symbols": [],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/security/__init__.py"
+    },
+    "fastapi/middleware/__init__.py": {
+      "content": "from starlette.middleware import Middleware as Middleware\n",
+      "language": "python",
+      "loc": 2,
+      "sha256": "a100f188555c7357d825438816fa619caee94d3e6492d99f2f7d905e9045befa",
+      "symbols": [],
+      "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/middleware/__init__.py"
+    }
+  },
+  "license": {
+    "name": "MIT License",
+    "spdx": "MIT",
+    "path": "LICENSE",
+    "sha256": "3e92463e6bd522a2a21e5f0a80d8089d6c4be20d",
+    "url": "https://github.com/fastapi/fastapi/blob/master/LICENSE"
+  },
+  "mesh": {
+    "components": [
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/applications.py"
+        ],
+        "id": "fastapi/applications.py",
+        "in_cycle": true,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/applications.py",
+        "path": "fastapi/applications.py",
+        "source_bytes": 176316
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/routing.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/routing.py"
+        ],
+        "id": "fastapi/routing.py",
+        "in_cycle": true,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/routing.py",
+        "path": "fastapi/routing.py",
+        "source_bytes": 176208
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/params.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/params.py"
+        ],
+        "id": "fastapi/params.py",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/params.py",
+        "path": "fastapi/params.py",
+        "source_bytes": 28237
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/param_functions.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/param_functions.py"
+        ],
+        "id": "fastapi/param_functions.py",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/param_functions.py",
+        "path": "fastapi/param_functions.py",
+        "source_bytes": 64019
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/encoders.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/encoders.py"
+        ],
+        "id": "fastapi/encoders.py",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/encoders.py",
+        "path": "fastapi/encoders.py",
+        "source_bytes": 11068
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/exceptions.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/exceptions.py"
+        ],
+        "id": "fastapi/exceptions.py",
+        "in_cycle": true,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/exceptions.py",
+        "path": "fastapi/exceptions.py",
+        "source_bytes": 4969
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/exception_handlers.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/exception_handlers.py"
+        ],
+        "id": "fastapi/exception_handlers.py",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/exception_handlers.py",
+        "path": "fastapi/exception_handlers.py",
+        "source_bytes": 1332
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/responses.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/responses.py"
+        ],
+        "id": "fastapi/responses.py",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/responses.py",
+        "path": "fastapi/responses.py",
+        "source_bytes": 1761
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/requests.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/requests.py"
+        ],
+        "id": "fastapi/requests.py",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/requests.py",
+        "path": "fastapi/requests.py",
+        "source_bytes": 142
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/websockets.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/websockets.py"
+        ],
+        "id": "fastapi/websockets.py",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "surface",
+        "name": "fastapi/websockets.py",
+        "path": "fastapi/websockets.py",
+        "source_bytes": 222
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/background.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/background.py"
+        ],
+        "id": "fastapi/background.py",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/background.py",
+        "path": "fastapi/background.py",
+        "source_bytes": 1768
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/datastructures.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/datastructures.py"
+        ],
+        "id": "fastapi/datastructures.py",
+        "in_cycle": true,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/datastructures.py",
+        "path": "fastapi/datastructures.py",
+        "source_bytes": 5766
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/utils.py",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "fastapi/utils.py"
+        ],
+        "id": "fastapi/utils.py",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/utils.py",
+        "path": "fastapi/utils.py",
+        "source_bytes": 7948
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/dependencies",
+        "change_kind": "baseline",
+        "file_count": 3,
+        "files": [
+          "fastapi/dependencies/__init__.py"
+        ],
+        "id": "fastapi/dependencies",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/dependencies",
+        "path": "fastapi/dependencies",
+        "source_bytes": 37086
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/openapi",
+        "change_kind": "baseline",
+        "file_count": 5,
+        "files": [
+          "fastapi/openapi/__init__.py"
+        ],
+        "id": "fastapi/openapi",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/openapi",
+        "path": "fastapi/openapi",
+        "source_bytes": 49075
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/security",
+        "change_kind": "baseline",
+        "file_count": 7,
+        "files": [
+          "fastapi/security/__init__.py"
+        ],
+        "id": "fastapi/security",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/security",
+        "path": "fastapi/security",
+        "source_bytes": 48502
+      },
+      {
+        "canonical_id": "fastapi/fastapi::fastapi/middleware",
+        "change_kind": "baseline",
+        "file_count": 6,
+        "files": [
+          "fastapi/middleware/__init__.py"
+        ],
+        "id": "fastapi/middleware",
+        "in_cycle": false,
+        "language": "python",
+        "layer": "interface",
+        "name": "fastapi/middleware",
+        "path": "fastapi/middleware",
+        "source_bytes": 519
+      }
+    ],
+    "edges": [
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/applications.py->fastapi/routing.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L16",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L58",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L115",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L136",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L158",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L198"
+        ],
+        "from": "fastapi/applications.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "fastapi/applications.py",
+            "line": 16,
+            "target": "fastapi/routing.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L16"
+          },
+          {
+            "path": "fastapi/applications.py",
+            "line": 58,
+            "target": "fastapi/routing.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L58"
+          },
+          {
+            "path": "fastapi/applications.py",
+            "line": 115,
+            "target": "fastapi/routing.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L115"
+          },
+          {
+            "path": "fastapi/applications.py",
+            "line": 136,
+            "target": "fastapi/routing.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L136"
+          },
+          {
+            "path": "fastapi/applications.py",
+            "line": 158,
+            "target": "fastapi/routing.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L158"
+          },
+          {
+            "path": "fastapi/applications.py",
+            "line": 198,
+            "target": "fastapi/routing.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L198"
+          }
+        ],
+        "to": "fastapi/routing.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/routing.py",
+        "weight": 33
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/applications.py->fastapi/datastructures.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L17"
+        ],
+        "from": "fastapi/applications.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "fastapi/applications.py",
+            "line": 17,
+            "target": "fastapi/datastructures.py",
+            "symbol": "fastapi.datastructures",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L17"
+          }
+        ],
+        "to": "fastapi/datastructures.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/datastructures.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/applications.py->fastapi/exceptions.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L23"
+        ],
+        "from": "fastapi/applications.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "fastapi/applications.py",
+            "line": 23,
+            "target": "fastapi/exceptions.py",
+            "symbol": "fastapi.exceptions",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L23"
+          }
+        ],
+        "to": "fastapi/exceptions.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/exceptions.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/applications.py->fastapi/openapi",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L30"
+        ],
+        "from": "fastapi/applications.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/applications.py",
+            "line": 30,
+            "target": "fastapi/openapi",
+            "symbol": "fastapi.openapi.utils",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L30"
+          }
+        ],
+        "to": "fastapi/openapi",
+        "to_canonical_id": "fastapi/fastapi::fastapi/openapi",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/applications.py->fastapi/params.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L31"
+        ],
+        "from": "fastapi/applications.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/applications.py",
+            "line": 31,
+            "target": "fastapi/params.py",
+            "symbol": "fastapi.params",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L31"
+          }
+        ],
+        "to": "fastapi/params.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/params.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/applications.py->fastapi/utils.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L33"
+        ],
+        "from": "fastapi/applications.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/applications.py",
+            "line": 33,
+            "target": "fastapi/utils.py",
+            "symbol": "fastapi.utils",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L33"
+          }
+        ],
+        "to": "fastapi/utils.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/utils.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/applications.py->fastapi/dependencies",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L347",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L1289"
+        ],
+        "from": "fastapi/applications.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/applications.py",
+            "line": 347,
+            "target": "fastapi/dependencies",
+            "symbol": ".dependencies",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L347"
+          },
+          {
+            "path": "fastapi/applications.py",
+            "line": 1289,
+            "target": "fastapi/dependencies",
+            "symbol": ".dependencies",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L1289"
+          }
+        ],
+        "to": "fastapi/dependencies",
+        "to_canonical_id": "fastapi/fastapi::fastapi/dependencies",
+        "weight": 2
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/applications.py->fastapi/responses.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L367",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L1383",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L4561"
+        ],
+        "from": "fastapi/applications.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/applications.py",
+            "line": 367,
+            "target": "fastapi/responses.py",
+            "symbol": "fastapi.responses",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L367"
+          },
+          {
+            "path": "fastapi/applications.py",
+            "line": 1383,
+            "target": "fastapi/responses.py",
+            "symbol": "fastapi.responses",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L1383"
+          },
+          {
+            "path": "fastapi/applications.py",
+            "line": 4561,
+            "target": "fastapi/responses.py",
+            "symbol": "fastapi.responses",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/applications.py#L4561"
+          }
+        ],
+        "to": "fastapi/responses.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/responses.py",
+        "weight": 3
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/routing.py->fastapi/applications.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L24",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L607",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L1089",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L1243",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L1704",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L2081"
+        ],
+        "from": "fastapi/routing.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/routing.py",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "fastapi/routing.py",
+            "line": 24,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L24"
+          },
+          {
+            "path": "fastapi/routing.py",
+            "line": 607,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L607"
+          },
+          {
+            "path": "fastapi/routing.py",
+            "line": 1089,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L1089"
+          },
+          {
+            "path": "fastapi/routing.py",
+            "line": 1243,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L1243"
+          },
+          {
+            "path": "fastapi/routing.py",
+            "line": 1704,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L1704"
+          },
+          {
+            "path": "fastapi/routing.py",
+            "line": 2081,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L2081"
+          }
+        ],
+        "to": "fastapi/applications.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "weight": 12
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/routing.py->fastapi/datastructures.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L33"
+        ],
+        "from": "fastapi/routing.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/routing.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/routing.py",
+            "line": 33,
+            "target": "fastapi/datastructures.py",
+            "symbol": "fastapi.datastructures",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L33"
+          }
+        ],
+        "to": "fastapi/datastructures.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/datastructures.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/routing.py->fastapi/dependencies",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L34"
+        ],
+        "from": "fastapi/routing.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/routing.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/routing.py",
+            "line": 34,
+            "target": "fastapi/dependencies",
+            "symbol": "fastapi.dependencies.models",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L34"
+          }
+        ],
+        "to": "fastapi/dependencies",
+        "to_canonical_id": "fastapi/fastapi::fastapi/dependencies",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/routing.py->fastapi/encoders.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L44"
+        ],
+        "from": "fastapi/routing.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/routing.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/routing.py",
+            "line": 44,
+            "target": "fastapi/encoders.py",
+            "symbol": "fastapi.encoders",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/routing.py#L44"
+          }
+        ],
+        "to": "fastapi/encoders.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/encoders.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/params.py->fastapi/openapi",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/params.py#L5"
+        ],
+        "from": "fastapi/params.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/params.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/params.py",
+            "line": 5,
+            "target": "fastapi/openapi",
+            "symbol": "fastapi.openapi.models",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/params.py#L5"
+          }
+        ],
+        "to": "fastapi/openapi",
+        "to_canonical_id": "fastapi/fastapi::fastapi/openapi",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/param_functions.py->fastapi/applications.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L3",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L294",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L2263",
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L2346"
+        ],
+        "from": "fastapi/param_functions.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/param_functions.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/param_functions.py",
+            "line": 3,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L3"
+          },
+          {
+            "path": "fastapi/param_functions.py",
+            "line": 294,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L294"
+          },
+          {
+            "path": "fastapi/param_functions.py",
+            "line": 2263,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L2263"
+          },
+          {
+            "path": "fastapi/param_functions.py",
+            "line": 2346,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L2346"
+          }
+        ],
+        "to": "fastapi/applications.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "weight": 4
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/param_functions.py->fastapi/openapi",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L5"
+        ],
+        "from": "fastapi/param_functions.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/param_functions.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/param_functions.py",
+            "line": 5,
+            "target": "fastapi/openapi",
+            "symbol": "fastapi.openapi.models",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L5"
+          }
+        ],
+        "to": "fastapi/openapi",
+        "to_canonical_id": "fastapi/fastapi::fastapi/openapi",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/param_functions.py->fastapi/security",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L2349"
+        ],
+        "from": "fastapi/param_functions.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/param_functions.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/param_functions.py",
+            "line": 2349,
+            "target": "fastapi/security",
+            "symbol": ".security",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/param_functions.py#L2349"
+          }
+        ],
+        "to": "fastapi/security",
+        "to_canonical_id": "fastapi/fastapi::fastapi/security",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/exceptions.py->fastapi/applications.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exceptions.py#L22"
+        ],
+        "from": "fastapi/exceptions.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/exceptions.py",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "fastapi/exceptions.py",
+            "line": 22,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exceptions.py#L22"
+          }
+        ],
+        "to": "fastapi/applications.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/exception_handlers.py->fastapi/encoders.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exception_handlers.py#L1"
+        ],
+        "from": "fastapi/exception_handlers.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/exception_handlers.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/exception_handlers.py",
+            "line": 1,
+            "target": "fastapi/encoders.py",
+            "symbol": "fastapi.encoders",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exception_handlers.py#L1"
+          }
+        ],
+        "to": "fastapi/encoders.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/encoders.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/exception_handlers.py->fastapi/exceptions.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exception_handlers.py#L2"
+        ],
+        "from": "fastapi/exception_handlers.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/exception_handlers.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/exception_handlers.py",
+            "line": 2,
+            "target": "fastapi/exceptions.py",
+            "symbol": "fastapi.exceptions",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exception_handlers.py#L2"
+          }
+        ],
+        "to": "fastapi/exceptions.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/exceptions.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/exception_handlers.py->fastapi/utils.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exception_handlers.py#L3"
+        ],
+        "from": "fastapi/exception_handlers.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/exception_handlers.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/exception_handlers.py",
+            "line": 3,
+            "target": "fastapi/utils.py",
+            "symbol": "fastapi.utils",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exception_handlers.py#L3"
+          }
+        ],
+        "to": "fastapi/utils.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/utils.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/exception_handlers.py->fastapi/websockets.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exception_handlers.py#L4"
+        ],
+        "from": "fastapi/exception_handlers.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/exception_handlers.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/exception_handlers.py",
+            "line": 4,
+            "target": "fastapi/websockets.py",
+            "symbol": "fastapi.websockets",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/exception_handlers.py#L4"
+          }
+        ],
+        "to": "fastapi/websockets.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/websockets.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/background.py->fastapi/applications.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/background.py#L20"
+        ],
+        "from": "fastapi/background.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/background.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/background.py",
+            "line": 20,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/background.py#L20"
+          }
+        ],
+        "to": "fastapi/applications.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/datastructures.py->fastapi/applications.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/datastructures.py#L48"
+        ],
+        "from": "fastapi/datastructures.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/datastructures.py",
+        "in_cycle": true,
+        "reference_sites": [
+          {
+            "path": "fastapi/datastructures.py",
+            "line": 48,
+            "target": "fastapi/applications.py",
+            "symbol": "fastapi",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/datastructures.py#L48"
+          }
+        ],
+        "to": "fastapi/applications.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/applications.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/utils.py->fastapi/datastructures.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/utils.py#L28"
+        ],
+        "from": "fastapi/utils.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/utils.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/utils.py",
+            "line": 28,
+            "target": "fastapi/datastructures.py",
+            "symbol": "fastapi.datastructures",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/utils.py#L28"
+          }
+        ],
+        "to": "fastapi/datastructures.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/datastructures.py",
+        "weight": 1
+      },
+      {
+        "basis": "static_python_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "fastapi/utils.py->fastapi/routing.py",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/utils.py#L34"
+        ],
+        "from": "fastapi/utils.py",
+        "from_canonical_id": "fastapi/fastapi::fastapi/utils.py",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fastapi/utils.py",
+            "line": 34,
+            "target": "fastapi/routing.py",
+            "symbol": ".routing",
+            "url": "https://github.com/fastapi/fastapi/blob/bb8c2a64981d3e806575a445115f29eddf014c77/fastapi/utils.py#L34"
+          }
+        ],
+        "to": "fastapi/routing.py",
+        "to_canonical_id": "fastapi/fastapi::fastapi/routing.py",
+        "weight": 1
+      }
+    ]
+  },
+  "repository": "fastapi/fastapi",
+  "repository_url": "https://github.com/fastapi/fastapi",
+  "revision": {
+    "parent_sha": "905ec1eddefe311365ef02b3dcd8a8a0d4b7a75a",
+    "sha": "bb8c2a64981d3e806575a445115f29eddf014c77",
+    "short_sha": "bb8c2a64",
+    "subject": "🔖 Release version 0.115.6",
+    "timestamp": "2024-12-03T22:40:01Z",
+    "tree_sha": "1bc16b08e75cf61a8617fe76314cb12e786c6dfd"
+  },
+  "tag": "0.115.6",
+  "tag_url": "https://github.com/fastapi/fastapi/tree/0.115.6",
+  "tier": "Mid",
+  "tagline": "Modern async Python API framework, DI & OpenAPI schema engine",
+  "tree": "1bc16b08e75cf61a8617fe76314cb12e786c6dfd"
+}

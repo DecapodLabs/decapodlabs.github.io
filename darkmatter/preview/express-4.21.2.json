@@ -1,0 +1,1249 @@
+{
+  "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+  "commit_url": "https://github.com/expressjs/express/commit/1faf228935aa0a13111f92c28ee795be64ce3f0f",
+  "coverage": {
+    "analyzed_files": 12,
+    "total_repo_files_in_scope": 12,
+    "limits": "Pinned upstream 4.21.2 release (Compact complexity specimen). Static imports/references across curated subsystems; runtime call paths and Decapod custody are outside this public preview.",
+    "relationship_basis": "Static javascript import and symbol reference analysis",
+    "source_level": "file"
+  },
+  "files": {
+    "index.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\nmodule.exports = require('./lib/express');\n",
+      "language": "javascript",
+      "loc": 12,
+      "sha256": "4d2f5afc192178c5b0dc418d2da5826d52a8b6998771b011aede7fdba9118140",
+      "symbols": [],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/index.js"
+    },
+    "lib/express.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n */\n\nvar bodyParser = require('body-parser')\nvar EventEmitter = require('events').EventEmitter;\nvar mixin = require('merge-descriptors');\nvar proto = require('./application');\nvar Route = require('./router/route');\nvar Router = require('./router');\nvar req = require('./request');\nvar res = require('./response');\n\n/**\n * Expose `createApplication()`.\n */\n\nexports = module.exports = createApplication;\n\n/**\n * Create an express application.\n *\n * @return {Function}\n * @api public\n */\n\nfunction createApplication() {\n  var app = function(req, res, next) {\n    app.handle(req, res, next);\n  };\n\n  mixin(app, EventEmitter.prototype, false);\n  mixin(app, proto, false);\n\n  // expose the prototype that will get set on requests\n  app.request = Object.create(req, {\n    app: { configurable: true, enumerable: true, writable: true, value: app }\n  })\n\n  // expose the prototype that will get set on responses\n  app.response = Object.create(res, {\n    app: { configurable: true, enumerable: true, writable: true, value: app }\n  })\n\n  app.init();\n  return app;\n}\n\n/**\n * Expose the prototypes.\n */\n\nexports.application = proto;\nexports.request = req;\nexports.response = res;\n\n/**\n * Expose constructors.\n */\n\nexports.Route = Route;\nexports.Router = Router;\n\n/**\n * Expose middleware\n */\n\nexports.json = bodyParser.json\nexports.query = require('./middleware/query');\nexports.raw = bodyParser.raw\nexports.static = require('serve-static');\nexports.text = bodyParser.text\nexports.urlencoded = bodyParser.urlencoded\n\n/**\n * Replace removed middleware with an appropriate error message.\n */\n\nvar removedMiddlewares = [\n  'bodyParser',\n  'compress',\n  'cookieSession',\n  'session',\n  'logger',\n  'cookieParser',\n  'favicon',\n  'responseTime',\n  'errorHandler',\n  'timeout',\n  'methodOverride',\n  'vhost',\n  'csrf',\n  'directory',\n  'limit',\n  'multipart',\n  'staticCache'\n]\n\nremovedMiddlewares.forEach(function (name) {\n  Object.defineProperty(exports, name, {\n    get: function () {\n      throw new Error('Most middleware (like ' + name + ') is no longer bundled with Express and must be installed separately. Please see https://github.com/senchalabs/connect#middleware.');\n    },\n    configurable: true\n  });\n});\n",
+      "language": "javascript",
+      "loc": 117,
+      "sha256": "2f25585c03c3050779c8f5f00597f8653f4fb8a97448ef8ef8cb21e65ba4d15d",
+      "symbols": [
+        {
+          "name": "createApplication",
+          "kind": "function",
+          "line": 37,
+          "signature": "function createApplication() {"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js"
+    },
+    "lib/application.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n * @private\n */\n\nvar finalhandler = require('finalhandler');\nvar Router = require('./router');\nvar methods = require('methods');\nvar middleware = require('./middleware/init');\nvar query = require('./middleware/query');\nvar debug = require('debug')('express:application');\nvar View = require('./view');\nvar http = require('http');\nvar compileETag = require('./utils').compileETag;\nvar compileQueryParser = require('./utils').compileQueryParser;\nvar compileTrust = require('./utils').compileTrust;\nvar deprecate = require('depd')('express');\nvar flatten = require('array-flatten');\nvar merge = require('utils-merge');\nvar resolve = require('path').resolve;\nvar setPrototypeOf = require('setprototypeof')\n\n/**\n * Module variables.\n * @private\n */\n\nvar hasOwnProperty = Object.prototype.hasOwnProperty\nvar slice = Array.prototype.slice;\n\n/**\n * Application prototype.\n */\n\nvar app = exports = module.exports = {};\n\n/**\n * Variable for trust proxy inheritance back-compat\n * @private\n */\n\nvar trustProxyDefaultSymbol = '@@symbol:trust_proxy_default';\n\n/**\n * Initialize the server.\n *\n *   - setup default configuration\n *   - setup default middleware\n *   - setup route reflection methods\n *\n * @private\n */\n\napp.init = function init() {\n  this.cache = {};\n  this.engines = {};\n  this.settings = {};\n\n  this.defaultConfiguration();\n};\n\n/**\n * Initialize application configuration.\n * @private\n */\n\napp.defaultConfiguration = function defaultConfiguration() {\n  var env = process.env.NODE_ENV || 'development';\n\n  // default settings\n  this.enable('x-powered-by');\n  this.set('etag', 'weak');\n  this.set('env', env);\n  this.set('query parser', 'extended');\n  this.set('subdomain offset', 2);\n  this.set('trust proxy', false);\n\n  // trust proxy inherit back-compat\n  Object.defineProperty(this.settings, trustProxyDefaultSymbol, {\n    configurable: true,\n    value: true\n  });\n\n  debug('booting in %s mode', env);\n\n  this.on('mount', function onmount(parent) {\n    // inherit trust proxy\n    if (this.settings[trustProxyDefaultSymbol] === true\n      && typeof parent.settings['trust proxy fn'] === 'function') {\n      delete this.settings['trust proxy'];\n      delete this.settings['trust proxy fn'];\n    }\n\n    // inherit protos\n    setPrototypeOf(this.request, parent.request)\n    setPrototypeOf(this.response, parent.response)\n    setPrototypeOf(this.engines, parent.engines)\n    setPrototypeOf(this.settings, parent.settings)\n  });\n\n  // setup locals\n  this.locals = Object.create(null);\n\n  // top-most app is mounted at /\n  this.mountpath = '/';\n\n  // default locals\n  this.locals.settings = this.settings;\n\n  // default configuration\n  this.set('view', View);\n  this.set('views', resolve('views'));\n  this.set('jsonp callback name', 'callback');\n\n  if (env === 'production') {\n    this.enable('view cache');\n  }\n\n  Object.defineProperty(this, 'router', {\n    get: function() {\n      throw new Error('\\'app.router\\' is deprecated!\\nPlease see the 3.x to 4.x migration guide for details on how to update your app.');\n    }\n  });\n};\n\n/**\n * lazily adds the base router if it has not yet been added.\n *\n * We cannot add the base router in the defaultConfiguration because\n * it reads app settings which might be set after that has run.\n *\n * @private\n */\napp.lazyrouter = function lazyrouter() {\n  if (!this._router) {\n    this._router = new Router({\n      caseSensitive: this.enabled('case sensitive routing'),\n      strict: this.enabled('strict routing')\n    });\n\n    this._router.use(query(this.get('query parser fn')));\n    this._router.use(middleware.init(this));\n  }\n};\n\n/**\n * Dispatch a req, res pair into the application. Starts pipeline processing.\n *\n * If no callback is provided, then default error handlers will respond\n * in the event of an error bubbling through the stack.\n *\n * @private\n */\n\napp.handle = function handle(req, res, callback) {\n  var router = this._router;\n\n  // final handler\n  var done = callback || finalhandler(req, res, {\n    env: this.get('env'),\n    onerror: logerror.bind(this)\n  });\n\n  // no routes\n  if (!router) {\n    debug('no routes defined on app');\n    done();\n    return;\n  }\n\n  router.handle(req, res, done);\n};\n\n/**\n * Proxy `Router#use()` to add middleware to the app router.\n * See Router#use() documentation for details.\n *\n * If the _fn_ parameter is an express app, then it will be\n * mounted at the _route_ specified.\n *\n * @public\n */\n\napp.use = function use(fn) {\n  var offset = 0;\n  var path = '/';\n\n  // default path to '/'\n  // disambiguate app.use([fn])\n  if (typeof fn !== 'function') {\n    var arg = fn;\n\n    while (Array.isArray(arg) && arg.length !== 0) {\n      arg = arg[0];\n    }\n\n    // first arg is the path\n    if (typeof arg !== 'function') {\n      offset = 1;\n      path = fn;\n    }\n  }\n\n  var fns = flatten(slice.call(arguments, offset));\n\n  if (fns.length === 0) {\n    throw new TypeError('app.use() requires a middleware function')\n  }\n\n  // setup router\n  this.lazyrouter();\n  var router = this._router;\n\n  fns.forEach(function (fn) {\n    // non-express app\n    if (!fn || !fn.handle || !fn.set) {\n      return router.use(path, fn);\n    }\n\n    debug('.use app under %s', path);\n    fn.mountpath = path;\n    fn.parent = this;\n\n    // restore .app property on req and res\n    router.use(path, function mounted_app(req, res, next) {\n      var orig = req.app;\n      fn.handle(req, res, function (err) {\n        setPrototypeOf(req, orig.request)\n        setPrototypeOf(res, orig.response)\n        next(err);\n      });\n    });\n\n    // mounted an app\n    fn.emit('mount', this);\n  }, this);\n\n  return this;\n};\n\n/**\n * Proxy to the app `Router#route()`\n * Returns a new `Route` instance for the _path_.\n *\n * Routes are isolated middleware stacks for specific paths.\n * See the Route api docs for details.\n *\n * @public\n */\n\napp.route = function route(path) {\n  this.lazyrouter();\n  return this._router.route(path);\n};\n\n/**\n * Register the given template engine callback `fn`\n * as `ext`.\n *\n * By default will `require()` the engine based on the\n * file extension. For example if you try to render\n * a \"foo.ejs\" file Express will invoke the following internally:\n *\n *     app.engine('ejs', require('ejs').__express);\n *\n * For engines that do not provide `.__express` out of the box,\n * or if you wish to \"map\" a different extension to the template engine\n * you may use this method. For example mapping the EJS template engine to\n * \".html\" files:\n *\n *     app.engine('html', require('ejs').renderFile);\n *\n * In this case EJS provides a `.renderFile()` method with\n * the same signature that Express expects: `(path, options, callback)`,\n * though note that it aliases this method as `ejs.__express` internally\n * so if you're using \".ejs\" extensions you don't need to do anything.\n *\n * Some template engines do not follow this convention, the\n * [Consolidate.js](https://github.com/tj/consolidate.js)\n * library was created to map all of node's popular template\n * engines to follow this convention, thus allowing them to\n * work seamlessly within Express.\n *\n * @param {String} ext\n * @param {Function} fn\n * @return {app} for chaining\n * @public\n */\n\napp.engine = function engine(ext, fn) {\n  if (typeof fn !== 'function') {\n    throw new Error('callback function required');\n  }\n\n  // get file extension\n  var extension = ext[0] !== '.'\n    ? '.' + ext\n    : ext;\n\n  // store engine\n  this.engines[extension] = fn;\n\n  return this;\n};\n\n/**\n * Proxy to `Router#param()` with one added api feature. The _name_ parameter\n * can be an array of names.\n *\n * See the Router#param() docs for more details.\n *\n * @param {String|Array} name\n * @param {Function} fn\n * @return {app} for chaining\n * @public\n */\n\napp.param = function param(name, fn) {\n  this.lazyrouter();\n\n  if (Array.isArray(name)) {\n    for (var i = 0; i < name.length; i++) {\n      this.param(name[i], fn);\n    }\n\n    return this;\n  }\n\n  this._router.param(name, fn);\n\n  return this;\n};\n\n/**\n * Assign `setting` to `val`, or return `setting`'s value.\n *\n *    app.set('foo', 'bar');\n *    app.set('foo');\n *    // => \"bar\"\n *\n * Mounted servers inherit their parent server's settings.\n *\n * @param {String} setting\n * @param {*} [val]\n * @return {Server} for chaining\n * @public\n */\n\napp.set = function set(setting, val) {\n  if (arguments.length === 1) {\n\n// ... truncated preview (14593 total bytes on GitHub)\n",
+      "language": "javascript",
+      "loc": 662,
+      "sha256": "5901b32f609ba349351bf7406dbdc0c4c57b77ce6f7215ea67ccca5ac2a28e88",
+      "symbols": [
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 64,
+          "signature": "app.init = function init() {"
+        },
+        {
+          "name": "defaultConfiguration",
+          "kind": "function",
+          "line": 77,
+          "signature": "app.defaultConfiguration = function defaultConfiguration() {"
+        },
+        {
+          "name": "lazyrouter",
+          "kind": "function",
+          "line": 144,
+          "signature": "app.lazyrouter = function lazyrouter() {"
+        },
+        {
+          "name": "handle",
+          "kind": "function",
+          "line": 165,
+          "signature": "app.handle = function handle(req, res, callback) {"
+        },
+        {
+          "name": "use",
+          "kind": "function",
+          "line": 194,
+          "signature": "app.use = function use(fn) {"
+        },
+        {
+          "name": "route",
+          "kind": "function",
+          "line": 261,
+          "signature": "app.route = function route(path) {"
+        },
+        {
+          "name": "engine",
+          "kind": "function",
+          "line": 300,
+          "signature": "app.engine = function engine(ext, fn) {"
+        },
+        {
+          "name": "param",
+          "kind": "function",
+          "line": 328,
+          "signature": "app.param = function param(name, fn) {"
+        },
+        {
+          "name": "set",
+          "kind": "function",
+          "line": 359,
+          "signature": "app.set = function set(setting, val) {"
+        },
+        {
+          "name": "path",
+          "kind": "function",
+          "line": 417,
+          "signature": "app.path = function path() {"
+        },
+        {
+          "name": "enabled",
+          "kind": "function",
+          "line": 438,
+          "signature": "app.enabled = function enabled(setting) {"
+        },
+        {
+          "name": "disabled",
+          "kind": "function",
+          "line": 457,
+          "signature": "app.disabled = function disabled(setting) {"
+        },
+        {
+          "name": "enable",
+          "kind": "function",
+          "line": 469,
+          "signature": "app.enable = function enable(setting) {"
+        },
+        {
+          "name": "disable",
+          "kind": "function",
+          "line": 481,
+          "signature": "app.disable = function disable(setting) {"
+        },
+        {
+          "name": "all",
+          "kind": "function",
+          "line": 514,
+          "signature": "app.all = function all(path) {"
+        },
+        {
+          "name": "render",
+          "kind": "function",
+          "line": 548,
+          "signature": "app.render = function render(name, options, callback) {"
+        },
+        {
+          "name": "listen",
+          "kind": "function",
+          "line": 633,
+          "signature": "app.listen = function listen() {"
+        },
+        {
+          "name": "logerror",
+          "kind": "function",
+          "line": 645,
+          "signature": "function logerror(err) {"
+        },
+        {
+          "name": "tryRender",
+          "kind": "function",
+          "line": 655,
+          "signature": "function tryRender(view, options, callback) {"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js"
+    },
+    "lib/request.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n * @private\n */\n\nvar accepts = require('accepts');\nvar deprecate = require('depd')('express');\nvar isIP = require('net').isIP;\nvar typeis = require('type-is');\nvar http = require('http');\nvar fresh = require('fresh');\nvar parseRange = require('range-parser');\nvar parse = require('parseurl');\nvar proxyaddr = require('proxy-addr');\n\n/**\n * Request prototype.\n * @public\n */\n\nvar req = Object.create(http.IncomingMessage.prototype)\n\n/**\n * Module exports.\n * @public\n */\n\nmodule.exports = req\n\n/**\n * Return request header.\n *\n * The `Referrer` header field is special-cased,\n * both `Referrer` and `Referer` are interchangeable.\n *\n * Examples:\n *\n *     req.get('Content-Type');\n *     // => \"text/plain\"\n *\n *     req.get('content-type');\n *     // => \"text/plain\"\n *\n *     req.get('Something');\n *     // => undefined\n *\n * Aliased as `req.header()`.\n *\n * @param {String} name\n * @return {String}\n * @public\n */\n\nreq.get =\nreq.header = function header(name) {\n  if (!name) {\n    throw new TypeError('name argument is required to req.get');\n  }\n\n  if (typeof name !== 'string') {\n    throw new TypeError('name must be a string to req.get');\n  }\n\n  var lc = name.toLowerCase();\n\n  switch (lc) {\n    case 'referer':\n    case 'referrer':\n      return this.headers.referrer\n        || this.headers.referer;\n    default:\n      return this.headers[lc];\n  }\n};\n\n/**\n * To do: update docs.\n *\n * Check if the given `type(s)` is acceptable, returning\n * the best match when true, otherwise `undefined`, in which\n * case you should respond with 406 \"Not Acceptable\".\n *\n * The `type` value may be a single MIME type string\n * such as \"application/json\", an extension name\n * such as \"json\", a comma-delimited list such as \"json, html, text/plain\",\n * an argument list such as `\"json\", \"html\", \"text/plain\"`,\n * or an array `[\"json\", \"html\", \"text/plain\"]`. When a list\n * or array is given, the _best_ match, if any is returned.\n *\n * Examples:\n *\n *     // Accept: text/html\n *     req.accepts('html');\n *     // => \"html\"\n *\n *     // Accept: text/*, application/json\n *     req.accepts('html');\n *     // => \"html\"\n *     req.accepts('text/html');\n *     // => \"text/html\"\n *     req.accepts('json, text');\n *     // => \"json\"\n *     req.accepts('application/json');\n *     // => \"application/json\"\n *\n *     // Accept: text/*, application/json\n *     req.accepts('image/png');\n *     req.accepts('png');\n *     // => undefined\n *\n *     // Accept: text/*;q=.5, application/json\n *     req.accepts(['html', 'json']);\n *     req.accepts('html', 'json');\n *     req.accepts('html, json');\n *     // => \"json\"\n *\n * @param {String|Array} type(s)\n * @return {String|Array|Boolean}\n * @public\n */\n\nreq.accepts = function(){\n  var accept = accepts(this);\n  return accept.types.apply(accept, arguments);\n};\n\n/**\n * Check if the given `encoding`s are accepted.\n *\n * @param {String} ...encoding\n * @return {String|Array}\n * @public\n */\n\nreq.acceptsEncodings = function(){\n  var accept = accepts(this);\n  return accept.encodings.apply(accept, arguments);\n};\n\nreq.acceptsEncoding = deprecate.function(req.acceptsEncodings,\n  'req.acceptsEncoding: Use acceptsEncodings instead');\n\n/**\n * Check if the given `charset`s are acceptable,\n * otherwise you should respond with 406 \"Not Acceptable\".\n *\n * @param {String} ...charset\n * @return {String|Array}\n * @public\n */\n\nreq.acceptsCharsets = function(){\n  var accept = accepts(this);\n  return accept.charsets.apply(accept, arguments);\n};\n\nreq.acceptsCharset = deprecate.function(req.acceptsCharsets,\n  'req.acceptsCharset: Use acceptsCharsets instead');\n\n/**\n * Check if the given `lang`s are acceptable,\n * otherwise you should respond with 406 \"Not Acceptable\".\n *\n * @param {String} ...lang\n * @return {String|Array}\n * @public\n */\n\nreq.acceptsLanguages = function(){\n  var accept = accepts(this);\n  return accept.languages.apply(accept, arguments);\n};\n\nreq.acceptsLanguage = deprecate.function(req.acceptsLanguages,\n  'req.acceptsLanguage: Use acceptsLanguages instead');\n\n/**\n * Parse Range header field, capping to the given `size`.\n *\n * Unspecified ranges such as \"0-\" require knowledge of your resource length. In\n * the case of a byte range this is of course the total number of bytes. If the\n * Range header field is not given `undefined` is returned, `-1` when unsatisfiable,\n * and `-2` when syntactically invalid.\n *\n * When ranges are returned, the array has a \"type\" property which is the type of\n * range that is required (most commonly, \"bytes\"). Each array element is an object\n * with a \"start\" and \"end\" property for the portion of the range.\n *\n * The \"combine\" option can be set to `true` and overlapping & adjacent ranges\n * will be combined into a single range.\n *\n * NOTE: remember that ranges are inclusive, so for example \"Range: users=0-3\"\n * should respond with 4 users when available, not 3.\n *\n * @param {number} size\n * @param {object} [options]\n * @param {boolean} [options.combine=false]\n * @return {number|array}\n * @public\n */\n\nreq.range = function range(size, options) {\n  var range = this.get('Range');\n  if (!range) return;\n  return parseRange(size, range, options);\n};\n\n/**\n * Return the value of param `name` when present or `defaultValue`.\n *\n *  - Checks route placeholders, ex: _/user/:id_\n *  - Checks body params, ex: id=12, {\"id\":12}\n *  - Checks query string params, ex: ?id=12\n *\n * To utilize request bodies, `req.body`\n * should be an object. This can be done by using\n * the `bodyParser()` middleware.\n *\n * @param {String} name\n * @param {Mixed} [defaultValue]\n * @return {String}\n * @public\n */\n\nreq.param = function param(name, defaultValue) {\n  var params = this.params || {};\n  var body = this.body || {};\n  var query = this.query || {};\n\n  var args = arguments.length === 1\n    ? 'name'\n    : 'name, default';\n  deprecate('req.param(' + args + '): Use req.params, req.body, or req.query instead');\n\n  if (null != params[name] && params.hasOwnProperty(name)) return params[name];\n  if (null != body[name]) return body[name];\n  if (null != query[name]) return query[name];\n\n  return defaultValue;\n};\n\n/**\n * Check if the incoming request contains the \"Content-Type\"\n * header field, and it contains the given mime `type`.\n *\n * Examples:\n *\n *      // With Content-Type: text/html; charset=utf-8\n *      req.is('html');\n *      req.is('text/html');\n *      req.is('text/*');\n *      // => true\n *\n *      // When Content-Type is application/json\n *      req.is('json');\n *      req.is('application/json');\n *      req.is('application/*');\n *      // => true\n *\n *      req.is('html');\n *      // => false\n *\n * @param {String|Array} types...\n * @return {String|false|null}\n * @public\n */\n\nreq.is = function is(types) {\n  var arr = types;\n\n  // support flattened arguments\n  if (!Array.isArray(types)) {\n    arr = new Array(arguments.length);\n    for (var i = 0; i < arr.length; i++) {\n      arr[i] = arguments[i];\n    }\n  }\n\n  return typeis(this, arr);\n};\n\n/**\n * Return the protocol string \"http\" or \"https\"\n * when requested with TLS. When the \"trust proxy\"\n * setting trusts the socket address, the\n * \"X-Forwarded-Proto\" header field will be trusted\n * and used if present.\n *\n * If you're running behind a reverse proxy that\n * supplies https for you this may be enabled.\n *\n * @return {String}\n * @public\n */\n\ndefineGetter(req, 'protocol', function protocol(){\n  var proto = this.connection.encrypted\n    ? 'https'\n    : 'http';\n  var trust = this.app.get('trust proxy fn');\n\n  if (!trust(this.connection.remoteAddress, 0)) {\n    return proto;\n  }\n\n  // Note: X-Forwarded-Proto is normally only ever a\n  //       single value, but this is to be safe.\n  var header = this.get('X-Forwarded-Proto') || proto\n  var index = header.indexOf(',')\n\n  return index !== -1\n    ? header.substring(0, index).trim()\n    : header.trim()\n});\n\n/**\n * Short-hand for:\n *\n *    req.protocol === 'https'\n *\n * @return {Boolean}\n * @public\n */\n\ndefineGetter(req, 'secure', function secure(){\n  return this.protocol === 'https';\n});\n\n/**\n * Return the remote address from the trusted proxy.\n *\n * The is the remote address on the socket unless\n * \"trust proxy\" is set.\n *\n * @return {String}\n * @public\n */\n\ndefineGetter(req, 'ip', function ip(){\n  var trust = this.app.get('trust proxy fn');\n  return proxyaddr(this\n// ... truncated preview (12505 total bytes on GitHub)\n",
+      "language": "javascript",
+      "loc": 526,
+      "sha256": "64ac10752c0516d789cb0698bb433586d4ce3b46f7f06ee3cb2880762b8bda40",
+      "symbols": [
+        {
+          "name": "header",
+          "kind": "function",
+          "line": 65,
+          "signature": "req.header = function header(name) {"
+        },
+        {
+          "name": "accepts",
+          "kind": "function",
+          "line": 132,
+          "signature": "req.accepts = function(){"
+        },
+        {
+          "name": "acceptsEncodings",
+          "kind": "function",
+          "line": 145,
+          "signature": "req.acceptsEncodings = function(){"
+        },
+        {
+          "name": "acceptsCharsets",
+          "kind": "function",
+          "line": 162,
+          "signature": "req.acceptsCharsets = function(){"
+        },
+        {
+          "name": "acceptsLanguages",
+          "kind": "function",
+          "line": 179,
+          "signature": "req.acceptsLanguages = function(){"
+        },
+        {
+          "name": "range",
+          "kind": "function",
+          "line": 212,
+          "signature": "req.range = function range(size, options) {"
+        },
+        {
+          "name": "param",
+          "kind": "function",
+          "line": 235,
+          "signature": "req.param = function param(name, defaultValue) {"
+        },
+        {
+          "name": "is",
+          "kind": "function",
+          "line": 278,
+          "signature": "req.is = function is(types) {"
+        },
+        {
+          "name": "defineGetter",
+          "kind": "function",
+          "line": 519,
+          "signature": "function defineGetter(obj, name, getter) {"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/request.js"
+    },
+    "lib/response.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n * @private\n */\n\nvar Buffer = require('safe-buffer').Buffer\nvar contentDisposition = require('content-disposition');\nvar createError = require('http-errors')\nvar deprecate = require('depd')('express');\nvar encodeUrl = require('encodeurl');\nvar escapeHtml = require('escape-html');\nvar http = require('http');\nvar isAbsolute = require('./utils').isAbsolute;\nvar onFinished = require('on-finished');\nvar path = require('path');\nvar statuses = require('statuses')\nvar merge = require('utils-merge');\nvar sign = require('cookie-signature').sign;\nvar normalizeType = require('./utils').normalizeType;\nvar normalizeTypes = require('./utils').normalizeTypes;\nvar setCharset = require('./utils').setCharset;\nvar cookie = require('cookie');\nvar send = require('send');\nvar extname = path.extname;\nvar mime = send.mime;\nvar resolve = path.resolve;\nvar vary = require('vary');\n\n/**\n * Response prototype.\n * @public\n */\n\nvar res = Object.create(http.ServerResponse.prototype)\n\n/**\n * Module exports.\n * @public\n */\n\nmodule.exports = res\n\n/**\n * Module variables.\n * @private\n */\n\nvar charsetRegExp = /;\\s*charset\\s*=/;\n\n/**\n * Set status `code`.\n *\n * @param {Number} code\n * @return {ServerResponse}\n * @public\n */\n\nres.status = function status(code) {\n  if ((typeof code === 'string' || Math.floor(code) !== code) && code > 99 && code < 1000) {\n    deprecate('res.status(' + JSON.stringify(code) + '): use res.status(' + Math.floor(code) + ') instead')\n  }\n  this.statusCode = code;\n  return this;\n};\n\n/**\n * Set Link header field with the given `links`.\n *\n * Examples:\n *\n *    res.links({\n *      next: 'http://api.example.com/users?page=2',\n *      last: 'http://api.example.com/users?page=5'\n *    });\n *\n * @param {Object} links\n * @return {ServerResponse}\n * @public\n */\n\nres.links = function(links){\n  var link = this.get('Link') || '';\n  if (link) link += ', ';\n  return this.set('Link', link + Object.keys(links).map(function(rel){\n    return '<' + links[rel] + '>; rel=\"' + rel + '\"';\n  }).join(', '));\n};\n\n/**\n * Send a response.\n *\n * Examples:\n *\n *     res.send(Buffer.from('wahoo'));\n *     res.send({ some: 'json' });\n *     res.send('<p>some html</p>');\n *\n * @param {string|number|boolean|object|Buffer} body\n * @public\n */\n\nres.send = function send(body) {\n  var chunk = body;\n  var encoding;\n  var req = this.req;\n  var type;\n\n  // settings\n  var app = this.app;\n\n  // allow status / body\n  if (arguments.length === 2) {\n    // res.send(body, status) backwards compat\n    if (typeof arguments[0] !== 'number' && typeof arguments[1] === 'number') {\n      deprecate('res.send(body, status): Use res.status(status).send(body) instead');\n      this.statusCode = arguments[1];\n    } else {\n      deprecate('res.send(status, body): Use res.status(status).send(body) instead');\n      this.statusCode = arguments[0];\n      chunk = arguments[1];\n    }\n  }\n\n  // disambiguate res.send(status) and res.send(status, num)\n  if (typeof chunk === 'number' && arguments.length === 1) {\n    // res.send(status) will set status message as text string\n    if (!this.get('Content-Type')) {\n      this.type('txt');\n    }\n\n    deprecate('res.send(status): Use res.sendStatus(status) instead');\n    this.statusCode = chunk;\n    chunk = statuses.message[chunk]\n  }\n\n  switch (typeof chunk) {\n    // string defaulting to html\n    case 'string':\n      if (!this.get('Content-Type')) {\n        this.type('html');\n      }\n      break;\n    case 'boolean':\n    case 'number':\n    case 'object':\n      if (chunk === null) {\n        chunk = '';\n      } else if (Buffer.isBuffer(chunk)) {\n        if (!this.get('Content-Type')) {\n          this.type('bin');\n        }\n      } else {\n        return this.json(chunk);\n      }\n      break;\n  }\n\n  // write strings in utf-8\n  if (typeof chunk === 'string') {\n    encoding = 'utf8';\n    type = this.get('Content-Type');\n\n    // reflect this in content-type\n    if (typeof type === 'string') {\n      this.set('Content-Type', setCharset(type, 'utf-8'));\n    }\n  }\n\n  // determine if ETag should be generated\n  var etagFn = app.get('etag fn')\n  var generateETag = !this.get('ETag') && typeof etagFn === 'function'\n\n  // populate Content-Length\n  var len\n  if (chunk !== undefined) {\n    if (Buffer.isBuffer(chunk)) {\n      // get length of Buffer\n      len = chunk.length\n    } else if (!generateETag && chunk.length < 1000) {\n      // just calculate length when no ETag + small chunk\n      len = Buffer.byteLength(chunk, encoding)\n    } else {\n      // convert chunk to Buffer and calculate\n      chunk = Buffer.from(chunk, encoding)\n      encoding = undefined;\n      len = chunk.length\n    }\n\n    this.set('Content-Length', len);\n  }\n\n  // populate ETag\n  var etag;\n  if (generateETag && len !== undefined) {\n    if ((etag = etagFn(chunk, encoding))) {\n      this.set('ETag', etag);\n    }\n  }\n\n  // freshness\n  if (req.fresh) this.statusCode = 304;\n\n  // strip irrelevant headers\n  if (204 === this.statusCode || 304 === this.statusCode) {\n    this.removeHeader('Content-Type');\n    this.removeHeader('Content-Length');\n    this.removeHeader('Transfer-Encoding');\n    chunk = '';\n  }\n\n  // alter headers for 205\n  if (this.statusCode === 205) {\n    this.set('Content-Length', '0')\n    this.removeHeader('Transfer-Encoding')\n    chunk = ''\n  }\n\n  if (req.method === 'HEAD') {\n    // skip body for HEAD\n    this.end();\n  } else {\n    // respond\n    this.end(chunk, encoding);\n  }\n\n  return this;\n};\n\n/**\n * Send JSON response.\n *\n * Examples:\n *\n *     res.json(null);\n *     res.json({ user: 'tj' });\n *\n * @param {string|number|boolean|object} obj\n * @public\n */\n\nres.json = function json(obj) {\n  var val = obj;\n\n  // allow status / body\n  if (arguments.length === 2) {\n    // res.json(body, status) backwards compat\n    if (typeof arguments[1] === 'number') {\n      deprecate('res.json(obj, status): Use res.status(status).json(obj) instead');\n      this.statusCode = arguments[1];\n    } else {\n      deprecate('res.json(status, obj): Use res.status(status).json(obj) instead');\n      this.statusCode = arguments[0];\n      val = arguments[1];\n    }\n  }\n\n  // settings\n  var app = this.app;\n  var escape = app.get('json escape')\n  var replacer = app.get('json replacer');\n  var spaces = app.get('json spaces');\n  var body = stringify(val, replacer, spaces, escape)\n\n  // content-type\n  if (!this.get('Content-Type')) {\n    this.set('Content-Type', 'application/json');\n  }\n\n  return this.send(body);\n};\n\n/**\n * Send JSON response with JSONP callback support.\n *\n * Examples:\n *\n *     res.jsonp(null);\n *     res.jsonp({ user: 'tj' });\n *\n * @param {string|number|boolean|object} obj\n * @public\n */\n\nres.jsonp = function jsonp(obj) {\n  var val = obj;\n\n  // allow status / body\n  if (arguments.length === 2) {\n    // res.jsonp(body, status) backwards compat\n    if (typeof arguments[1] === 'number') {\n      deprecate('res.jsonp(obj, status): Use res.status(status).jsonp(obj) instead');\n      this.statusCode = arguments[1];\n    } else {\n      deprecate('res.jsonp(status, obj): Use res.status(status).jsonp(obj) instead');\n      this.statusCode = arguments[0];\n      val = arguments[1];\n    }\n  }\n\n  // settings\n  var app = this.app;\n  var escape = app.get('json escape')\n  var replacer = app.get('json replacer');\n  var spaces = app.get('json spaces');\n  var body = stringify(val, replacer, spaces, escape)\n  var callback = this.req.query[app.get('jsonp callback name')];\n\n  // content-type\n  if (!this.get('Content-Type')) {\n    this.set('X-Content-Type-Options', 'nosniff');\n    this.set('Content-Type', 'application/json');\n  }\n\n  // fixup callback\n  if (Array.isArray(callback)) {\n    callback = callback[0];\n  }\n\n  // jsonp\n  if (typeof callback === 'string' && callback.length !== 0) {\n    this.set('X-Content-Type-Options', 'nosniff');\n    this.set('Content-Type', 'text/javascript');\n\n    // restrict callback charset\n    callback = callback.replace(/[^\\[\\]\\w$.]/g, '');\n\n    if (body === undefined) {\n      // empty argument\n      body = ''\n    } else if (typeof body === 'string') {\n      // replace chars not allowed in JavaScript that are in JSON\n      body = body\n        .replace(/\\u2028/g, '\\\\u2028')\n        .replace(/\\u2029/g, '\\\\u2029')\n    }\n\n    // the /**/ is a specific security mitigation for \"Rosetta Flash JSONP abuse\"\n    // the typeof check is just to reduce client error no\n// ... truncated preview (28729 total bytes on GitHub)\n",
+      "language": "javascript",
+      "loc": 1180,
+      "sha256": "4b5c338cb66eb53b07ef900bacf4cd520f057ae53996402286f4334e02806d56",
+      "symbols": [
+        {
+          "name": "status",
+          "kind": "function",
+          "line": 67,
+          "signature": "res.status = function status(code) {"
+        },
+        {
+          "name": "links",
+          "kind": "function",
+          "line": 90,
+          "signature": "res.links = function(links){"
+        },
+        {
+          "name": "send",
+          "kind": "function",
+          "line": 111,
+          "signature": "res.send = function send(body) {"
+        },
+        {
+          "name": "json",
+          "kind": "function",
+          "line": 250,
+          "signature": "res.json = function json(obj) {"
+        },
+        {
+          "name": "jsonp",
+          "kind": "function",
+          "line": 293,
+          "signature": "res.jsonp = function jsonp(obj) {"
+        },
+        {
+          "name": "sendStatus",
+          "kind": "function",
+          "line": 369,
+          "signature": "res.sendStatus = function sendStatus(statusCode) {"
+        },
+        {
+          "name": "sendFile",
+          "kind": "function",
+          "line": 419,
+          "signature": "res.sendFile = function sendFile(path, options, callback) {"
+        },
+        {
+          "name": "sendfile",
+          "kind": "function",
+          "line": 501,
+          "signature": "res.sendfile = function (path, options, callback) {"
+        },
+        {
+          "name": "download",
+          "kind": "function",
+          "line": 550,
+          "signature": "res.download = function download (path, filename, options, callback) {"
+        },
+        {
+          "name": "type",
+          "kind": "function",
+          "line": 619,
+          "signature": "res.type = function contentType(type) {"
+        },
+        {
+          "name": "format",
+          "kind": "function",
+          "line": 684,
+          "signature": "res.format = function(obj){"
+        },
+        {
+          "name": "attachment",
+          "kind": "function",
+          "line": 719,
+          "signature": "res.attachment = function attachment(filename) {"
+        },
+        {
+          "name": "append",
+          "kind": "function",
+          "line": 744,
+          "signature": "res.append = function append(field, val) {"
+        },
+        {
+          "name": "header",
+          "kind": "function",
+          "line": 777,
+          "signature": "res.header = function header(field, val) {"
+        },
+        {
+          "name": "get",
+          "kind": "function",
+          "line": 811,
+          "signature": "res.get = function(field){"
+        },
+        {
+          "name": "clearCookie",
+          "kind": "function",
+          "line": 824,
+          "signature": "res.clearCookie = function clearCookie(name, options) {"
+        },
+        {
+          "name": "cookie",
+          "kind": "function",
+          "line": 862,
+          "signature": "res.cookie = function (name, value, options) {"
+        },
+        {
+          "name": "location",
+          "kind": "function",
+          "line": 914,
+          "signature": "res.location = function location(url) {"
+        },
+        {
+          "name": "redirect",
+          "kind": "function",
+          "line": 946,
+          "signature": "res.redirect = function redirect(url) {"
+        },
+        {
+          "name": "vary",
+          "kind": "function",
+          "line": 1001,
+          "signature": "res.vary = function(field){"
+        },
+        {
+          "name": "render",
+          "kind": "function",
+          "line": 1026,
+          "signature": "res.render = function render(view, options, callback) {"
+        },
+        {
+          "name": "sendfile",
+          "kind": "function",
+          "line": 1053,
+          "signature": "function sendfile(res, file, options, callback) {"
+        },
+        {
+          "name": "stringify",
+          "kind": "function",
+          "line": 1155,
+          "signature": "function stringify (value, replacer, spaces, escape) {"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js"
+    },
+    "lib/utils.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n * @api private\n */\n\nvar Buffer = require('safe-buffer').Buffer\nvar contentDisposition = require('content-disposition');\nvar contentType = require('content-type');\nvar deprecate = require('depd')('express');\nvar flatten = require('array-flatten');\nvar mime = require('send').mime;\nvar etag = require('etag');\nvar proxyaddr = require('proxy-addr');\nvar qs = require('qs');\nvar querystring = require('querystring');\n\n/**\n * Return strong ETag for `body`.\n *\n * @param {String|Buffer} body\n * @param {String} [encoding]\n * @return {String}\n * @api private\n */\n\nexports.etag = createETagGenerator({ weak: false })\n\n/**\n * Return weak ETag for `body`.\n *\n * @param {String|Buffer} body\n * @param {String} [encoding]\n * @return {String}\n * @api private\n */\n\nexports.wetag = createETagGenerator({ weak: true })\n\n/**\n * Check if `path` looks absolute.\n *\n * @param {String} path\n * @return {Boolean}\n * @api private\n */\n\nexports.isAbsolute = function(path){\n  if ('/' === path[0]) return true;\n  if (':' === path[1] && ('\\\\' === path[2] || '/' === path[2])) return true; // Windows device path\n  if ('\\\\\\\\' === path.substring(0, 2)) return true; // Microsoft Azure absolute path\n};\n\n/**\n * Flatten the given `arr`.\n *\n * @param {Array} arr\n * @return {Array}\n * @api private\n */\n\nexports.flatten = deprecate.function(flatten,\n  'utils.flatten: use array-flatten npm module instead');\n\n/**\n * Normalize the given `type`, for example \"html\" becomes \"text/html\".\n *\n * @param {String} type\n * @return {Object}\n * @api private\n */\n\nexports.normalizeType = function(type){\n  return ~type.indexOf('/')\n    ? acceptParams(type)\n    : { value: mime.lookup(type), params: {} };\n};\n\n/**\n * Normalize `types`, for example \"html\" becomes \"text/html\".\n *\n * @param {Array} types\n * @return {Array}\n * @api private\n */\n\nexports.normalizeTypes = function(types){\n  var ret = [];\n\n  for (var i = 0; i < types.length; ++i) {\n    ret.push(exports.normalizeType(types[i]));\n  }\n\n  return ret;\n};\n\n/**\n * Generate Content-Disposition header appropriate for the filename.\n * non-ascii filenames are urlencoded and a filename* parameter is added\n *\n * @param {String} filename\n * @return {String}\n * @api private\n */\n\nexports.contentDisposition = deprecate.function(contentDisposition,\n  'utils.contentDisposition: use content-disposition npm module instead');\n\n/**\n * Parse accept params `str` returning an\n * object with `.value`, `.quality` and `.params`.\n *\n * @param {String} str\n * @return {Object}\n * @api private\n */\n\nfunction acceptParams (str) {\n  var parts = str.split(/ *; */);\n  var ret = { value: parts[0], quality: 1, params: {} }\n\n  for (var i = 1; i < parts.length; ++i) {\n    var pms = parts[i].split(/ *= */);\n    if ('q' === pms[0]) {\n      ret.quality = parseFloat(pms[1]);\n    } else {\n      ret.params[pms[0]] = pms[1];\n    }\n  }\n\n  return ret;\n}\n\n/**\n * Compile \"etag\" value to function.\n *\n * @param  {Boolean|String|Function} val\n * @return {Function}\n * @api private\n */\n\nexports.compileETag = function(val) {\n  var fn;\n\n  if (typeof val === 'function') {\n    return val;\n  }\n\n  switch (val) {\n    case true:\n    case 'weak':\n      fn = exports.wetag;\n      break;\n    case false:\n      break;\n    case 'strong':\n      fn = exports.etag;\n      break;\n    default:\n      throw new TypeError('unknown value for etag function: ' + val);\n  }\n\n  return fn;\n}\n\n/**\n * Compile \"query parser\" value to function.\n *\n * @param  {String|Function} val\n * @return {Function}\n * @api private\n */\n\nexports.compileQueryParser = function compileQueryParser(val) {\n  var fn;\n\n  if (typeof val === 'function') {\n    return val;\n  }\n\n  switch (val) {\n    case true:\n    case 'simple':\n      fn = querystring.parse;\n      break;\n    case false:\n      fn = newObject;\n      break;\n    case 'extended':\n      fn = parseExtendedQueryString;\n      break;\n    default:\n      throw new TypeError('unknown value for query parser function: ' + val);\n  }\n\n  return fn;\n}\n\n/**\n * Compile \"proxy trust\" value to function.\n *\n * @param  {Boolean|String|Number|Array|Function} val\n * @return {Function}\n * @api private\n */\n\nexports.compileTrust = function(val) {\n  if (typeof val === 'function') return val;\n\n  if (val === true) {\n    // Support plain true/false\n    return function(){ return true };\n  }\n\n  if (typeof val === 'number') {\n    // Support trusting hop count\n    return function(a, i){ return i < val };\n  }\n\n  if (typeof val === 'string') {\n    // Support comma-separated values\n    val = val.split(',')\n      .map(function (v) { return v.trim() })\n  }\n\n  return proxyaddr.compile(val || []);\n}\n\n/**\n * Set the charset in a given Content-Type string.\n *\n * @param {String} type\n * @param {String} charset\n * @return {String}\n * @api private\n */\n\nexports.setCharset = function setCharset(type, charset) {\n  if (!type || !charset) {\n    return type;\n  }\n\n  // parse type\n  var parsed = contentType.parse(type);\n\n  // set charset\n  parsed.parameters.charset = charset;\n\n  // format type\n  return contentType.format(parsed);\n};\n\n/**\n * Create an ETag generator function, generating ETags with\n * the given options.\n *\n * @param {object} options\n * @return {function}\n * @private\n */\n\nfunction createETagGenerator (options) {\n  return function generateETag (body, encoding) {\n    var buf = !Buffer.isBuffer(body)\n      ? Buffer.from(body, encoding)\n      : body\n\n    return etag(buf, options)\n  }\n}\n\n/**\n * Parse an extended query string with qs.\n *\n * @param {String} str\n * @return {Object}\n * @private\n */\n\nfunction parseExtendedQueryString(str) {\n  return qs.parse(str, {\n    allowPrototypes: true\n  });\n}\n\n/**\n * Return new empty object.\n *\n * @return {Object}\n * @api private\n */\n\nfunction newObject() {\n  return {};\n}\n",
+      "language": "javascript",
+      "loc": 304,
+      "sha256": "9035c6d946ece511e749043cc823e32d3efe6727b8a9d52aac89649e99584f09",
+      "symbols": [
+        {
+          "name": "isAbsolute",
+          "kind": "function",
+          "line": 56,
+          "signature": "exports.isAbsolute = function(path){"
+        },
+        {
+          "name": "normalizeType",
+          "kind": "function",
+          "line": 81,
+          "signature": "exports.normalizeType = function(type){"
+        },
+        {
+          "name": "normalizeTypes",
+          "kind": "function",
+          "line": 95,
+          "signature": "exports.normalizeTypes = function(types){"
+        },
+        {
+          "name": "acceptParams",
+          "kind": "function",
+          "line": 126,
+          "signature": "function acceptParams (str) {"
+        },
+        {
+          "name": "compileETag",
+          "kind": "function",
+          "line": 150,
+          "signature": "exports.compileETag = function(val) {"
+        },
+        {
+          "name": "compileQueryParser",
+          "kind": "function",
+          "line": 182,
+          "signature": "exports.compileQueryParser = function compileQueryParser(val) {"
+        },
+        {
+          "name": "compileTrust",
+          "kind": "function",
+          "line": 215,
+          "signature": "exports.compileTrust = function(val) {"
+        },
+        {
+          "name": "setCharset",
+          "kind": "function",
+          "line": 246,
+          "signature": "exports.setCharset = function setCharset(type, charset) {"
+        },
+        {
+          "name": "createETagGenerator",
+          "kind": "function",
+          "line": 270,
+          "signature": "function createETagGenerator (options) {"
+        },
+        {
+          "name": "parseExtendedQueryString",
+          "kind": "function",
+          "line": 288,
+          "signature": "function parseExtendedQueryString(str) {"
+        },
+        {
+          "name": "newObject",
+          "kind": "function",
+          "line": 301,
+          "signature": "function newObject() {"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/utils.js"
+    },
+    "lib/view.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n * @private\n */\n\nvar debug = require('debug')('express:view');\nvar path = require('path');\nvar fs = require('fs');\n\n/**\n * Module variables.\n * @private\n */\n\nvar dirname = path.dirname;\nvar basename = path.basename;\nvar extname = path.extname;\nvar join = path.join;\nvar resolve = path.resolve;\n\n/**\n * Module exports.\n * @public\n */\n\nmodule.exports = View;\n\n/**\n * Initialize a new `View` with the given `name`.\n *\n * Options:\n *\n *   - `defaultEngine` the default template engine name\n *   - `engines` template engine require() cache\n *   - `root` root path for view lookup\n *\n * @param {string} name\n * @param {object} options\n * @public\n */\n\nfunction View(name, options) {\n  var opts = options || {};\n\n  this.defaultEngine = opts.defaultEngine;\n  this.ext = extname(name);\n  this.name = name;\n  this.root = opts.root;\n\n  if (!this.ext && !this.defaultEngine) {\n    throw new Error('No default engine was specified and no extension was provided.');\n  }\n\n  var fileName = name;\n\n  if (!this.ext) {\n    // get extension from default engine name\n    this.ext = this.defaultEngine[0] !== '.'\n      ? '.' + this.defaultEngine\n      : this.defaultEngine;\n\n    fileName += this.ext;\n  }\n\n  if (!opts.engines[this.ext]) {\n    // load engine\n    var mod = this.ext.slice(1)\n    debug('require \"%s\"', mod)\n\n    // default engine export\n    var fn = require(mod).__express\n\n    if (typeof fn !== 'function') {\n      throw new Error('Module \"' + mod + '\" does not provide a view engine.')\n    }\n\n    opts.engines[this.ext] = fn\n  }\n\n  // store loaded engine\n  this.engine = opts.engines[this.ext];\n\n  // lookup path\n  this.path = this.lookup(fileName);\n}\n\n/**\n * Lookup view by the given `name`\n *\n * @param {string} name\n * @private\n */\n\nView.prototype.lookup = function lookup(name) {\n  var path;\n  var roots = [].concat(this.root);\n\n  debug('lookup \"%s\"', name);\n\n  for (var i = 0; i < roots.length && !path; i++) {\n    var root = roots[i];\n\n    // resolve the path\n    var loc = resolve(root, name);\n    var dir = dirname(loc);\n    var file = basename(loc);\n\n    // resolve the file\n    path = this.resolve(dir, file);\n  }\n\n  return path;\n};\n\n/**\n * Render with the given options.\n *\n * @param {object} options\n * @param {function} callback\n * @private\n */\n\nView.prototype.render = function render(options, callback) {\n  debug('render \"%s\"', this.path);\n  this.engine(this.path, options, callback);\n};\n\n/**\n * Resolve the file within the given directory.\n *\n * @param {string} dir\n * @param {string} file\n * @private\n */\n\nView.prototype.resolve = function resolve(dir, file) {\n  var ext = this.ext;\n\n  // <path>.<ext>\n  var path = join(dir, file);\n  var stat = tryStat(path);\n\n  if (stat && stat.isFile()) {\n    return path;\n  }\n\n  // <path>/index.<ext>\n  path = join(dir, basename(file, ext), 'index' + ext);\n  stat = tryStat(path);\n\n  if (stat && stat.isFile()) {\n    return path;\n  }\n};\n\n/**\n * Return a stat, maybe.\n *\n * @param {string} path\n * @return {fs.Stats}\n * @private\n */\n\nfunction tryStat(path) {\n  debug('stat \"%s\"', path);\n\n  try {\n    return fs.statSync(path);\n  } catch (e) {\n    return undefined;\n  }\n}\n",
+      "language": "javascript",
+      "loc": 183,
+      "sha256": "ec627880c1b43aee5887164ac2e9c58f01e4ee8086e23a829eddf1af3858c021",
+      "symbols": [
+        {
+          "name": "View",
+          "kind": "function",
+          "line": 52,
+          "signature": "function View(name, options) {"
+        },
+        {
+          "name": "tryStat",
+          "kind": "function",
+          "line": 174,
+          "signature": "function tryStat(path) {"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/view.js"
+    },
+    "lib/router/index.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n * @private\n */\n\nvar Route = require('./route');\nvar Layer = require('./layer');\nvar methods = require('methods');\nvar mixin = require('utils-merge');\nvar debug = require('debug')('express:router');\nvar deprecate = require('depd')('express');\nvar flatten = require('array-flatten');\nvar parseUrl = require('parseurl');\nvar setPrototypeOf = require('setprototypeof')\n\n/**\n * Module variables.\n * @private\n */\n\nvar objectRegExp = /^\\[object (\\S+)\\]$/;\nvar slice = Array.prototype.slice;\nvar toString = Object.prototype.toString;\n\n/**\n * Initialize a new `Router` with the given `options`.\n *\n * @param {Object} [options]\n * @return {Router} which is a callable function\n * @public\n */\n\nvar proto = module.exports = function(options) {\n  var opts = options || {};\n\n  function router(req, res, next) {\n    router.handle(req, res, next);\n  }\n\n  // mixin Router class functions\n  setPrototypeOf(router, proto)\n\n  router.params = {};\n  router._params = [];\n  router.caseSensitive = opts.caseSensitive;\n  router.mergeParams = opts.mergeParams;\n  router.strict = opts.strict;\n  router.stack = [];\n\n  return router;\n};\n\n/**\n * Map the given param placeholder `name`(s) to the given callback.\n *\n * Parameter mapping is used to provide pre-conditions to routes\n * which use normalized placeholders. For example a _:user_id_ parameter\n * could automatically load a user's information from the database without\n * any additional code,\n *\n * The callback uses the same signature as middleware, the only difference\n * being that the value of the placeholder is passed, in this case the _id_\n * of the user. Once the `next()` function is invoked, just like middleware\n * it will continue on to execute the route, or subsequent parameter functions.\n *\n * Just like in middleware, you must either respond to the request or call next\n * to avoid stalling the request.\n *\n *  app.param('user_id', function(req, res, next, id){\n *    User.find(id, function(err, user){\n *      if (err) {\n *        return next(err);\n *      } else if (!user) {\n *        return next(new Error('failed to load user'));\n *      }\n *      req.user = user;\n *      next();\n *    });\n *  });\n *\n * @param {String} name\n * @param {Function} fn\n * @return {app} for chaining\n * @public\n */\n\nproto.param = function param(name, fn) {\n  // param logic\n  if (typeof name === 'function') {\n    deprecate('router.param(fn): Refactor to use path params');\n    this._params.push(name);\n    return;\n  }\n\n  // apply param functions\n  var params = this._params;\n  var len = params.length;\n  var ret;\n\n  if (name[0] === ':') {\n    deprecate('router.param(' + JSON.stringify(name) + ', fn): Use router.param(' + JSON.stringify(name.slice(1)) + ', fn) instead')\n    name = name.slice(1)\n  }\n\n  for (var i = 0; i < len; ++i) {\n    if (ret = params[i](name, fn)) {\n      fn = ret;\n    }\n  }\n\n  // ensure we end up with a\n  // middleware function\n  if ('function' !== typeof fn) {\n    throw new Error('invalid param() call for ' + name + ', got ' + fn);\n  }\n\n  (this.params[name] = this.params[name] || []).push(fn);\n  return this;\n};\n\n/**\n * Dispatch a req, res into the router.\n * @private\n */\n\nproto.handle = function handle(req, res, out) {\n  var self = this;\n\n  debug('dispatching %s %s', req.method, req.url);\n\n  var idx = 0;\n  var protohost = getProtohost(req.url) || ''\n  var removed = '';\n  var slashAdded = false;\n  var sync = 0\n  var paramcalled = {};\n\n  // store options for OPTIONS request\n  // only used if OPTIONS request\n  var options = [];\n\n  // middleware and routes\n  var stack = self.stack;\n\n  // manage inter-router variables\n  var parentParams = req.params;\n  var parentUrl = req.baseUrl || '';\n  var done = restore(out, req, 'baseUrl', 'next', 'params');\n\n  // setup next layer\n  req.next = next;\n\n  // for options requests, respond with a default if nothing else responds\n  if (req.method === 'OPTIONS') {\n    done = wrap(done, function(old, err) {\n      if (err || options.length === 0) return old(err);\n      sendOptionsResponse(res, options, old);\n    });\n  }\n\n  // setup basic req values\n  req.baseUrl = parentUrl;\n  req.originalUrl = req.originalUrl || req.url;\n\n  next();\n\n  function next(err) {\n    var layerError = err === 'route'\n      ? null\n      : err;\n\n    // remove added slash\n    if (slashAdded) {\n      req.url = req.url.slice(1)\n      slashAdded = false;\n    }\n\n    // restore altered req.url\n    if (removed.length !== 0) {\n      req.baseUrl = parentUrl;\n      req.url = protohost + removed + req.url.slice(protohost.length)\n      removed = '';\n    }\n\n    // signal to exit router\n    if (layerError === 'router') {\n      setImmediate(done, null)\n      return\n    }\n\n    // no more matching layers\n    if (idx >= stack.length) {\n      setImmediate(done, layerError);\n      return;\n    }\n\n    // max sync stack\n    if (++sync > 100) {\n      return setImmediate(next, err)\n    }\n\n    // get pathname of request\n    var path = getPathname(req);\n\n    if (path == null) {\n      return done(layerError);\n    }\n\n    // find next matching layer\n    var layer;\n    var match;\n    var route;\n\n    while (match !== true && idx < stack.length) {\n      layer = stack[idx++];\n      match = matchLayer(layer, path);\n      route = layer.route;\n\n      if (typeof match !== 'boolean') {\n        // hold on to layerError\n        layerError = layerError || match;\n      }\n\n      if (match !== true) {\n        continue;\n      }\n\n      if (!route) {\n        // process non-route handlers normally\n        continue;\n      }\n\n      if (layerError) {\n        // routes do not match with a pending error\n        match = false;\n        continue;\n      }\n\n      var method = req.method;\n      var has_method = route._handles_method(method);\n\n      // build up automatic options response\n      if (!has_method && method === 'OPTIONS') {\n        appendMethods(options, route._options());\n      }\n\n      // don't even bother matching route\n      if (!has_method && method !== 'HEAD') {\n        match = false;\n      }\n    }\n\n    // no match\n    if (match !== true) {\n      return done(layerError);\n    }\n\n    // store route for dispatch on change\n    if (route) {\n      req.route = route;\n    }\n\n    // Capture one-time layer values\n    req.params = self.mergeParams\n      ? mergeParams(layer.params, parentParams)\n      : layer.params;\n    var layerPath = layer.path;\n\n    // this should be done for the layer\n    self.process_params(layer, paramcalled, req, res, function (err) {\n      if (err) {\n        next(layerError || err)\n      } else if (route) {\n        layer.handle_request(req, res, next)\n      } else {\n        trim_prefix(layer, layerError, layerPath, path)\n      }\n\n      sync = 0\n    });\n  }\n\n  function trim_prefix(layer, layerError, layerPath, path) {\n    if (layerPath.length !== 0) {\n      // Validate path is a prefix match\n      if (layerPath !== path.slice(0, layerPath.length)) {\n        next(layerError)\n        return\n      }\n\n      // Validate path breaks on a path separator\n      var c = path[layerPath.length]\n      if (c && c !== '/' && c !== '.') return next(layerError)\n\n      // Trim off the part of the url that matches the route\n      // middleware (.use stuff) needs to have the path stripped\n      debug('trim prefix (%s) from url %s', layerPath, req.url);\n      removed = layerPath;\n      req.url = protohost + req.url.slice(protohost.length + removed.length)\n\n      // Ensure leading slash\n      if (!protohost && req.url[0] !== '/') {\n        req.url = '/' + req.url;\n        slashAdded = true;\n      }\n\n      // Setup base URL (no trailing slash)\n      req.baseUrl = parentUrl + (removed[removed.length - 1] === '/'\n        ? removed.substring(0, removed.length - 1)\n        : removed);\n    }\n\n    debug('%s %s : %s', layer.name, layerPath, req.originalUrl);\n\n    if (layerError) {\n      layer.handle_error(layerError, req, res, next);\n    } else {\n      layer.handle_request(req, res, next);\n    }\n  }\n};\n\n/**\n * Process any parameters for the layer.\n * @private\n */\n\nproto.process_params = function process_params(layer, called, req, res, done) {\n  var params = this.params;\n\n  // captured parameters from the layer, keys and values\n  var keys = layer.keys;\n\n  // fast track\n  if (!keys || keys.length === 0) {\n    return done();\n  }\n\n  var i = 0;\n  var name;\n  var paramIndex = 0;\n  var key;\n  va\n// ... truncated preview (15123 total bytes on GitHub)\n",
+      "language": "javascript",
+      "loc": 674,
+      "sha256": "19c5ca9b025396612dbe464d07fbe7104ff9170c4d6a1c7e5507df4dbbf4d5cb",
+      "symbols": [
+        {
+          "name": "param",
+          "kind": "function",
+          "line": 97,
+          "signature": "proto.param = function param(name, fn) {"
+        },
+        {
+          "name": "handle",
+          "kind": "function",
+          "line": 136,
+          "signature": "proto.handle = function handle(req, res, out) {"
+        },
+        {
+          "name": "process_params",
+          "kind": "function",
+          "line": 338,
+          "signature": "proto.process_params = function process_params(layer, called, req, res, done) {"
+        },
+        {
+          "name": "use",
+          "kind": "function",
+          "line": 439,
+          "signature": "proto.use = function use(fn) {"
+        },
+        {
+          "name": "route",
+          "kind": "function",
+          "line": 502,
+          "signature": "proto.route = function route(path) {"
+        },
+        {
+          "name": "appendMethods",
+          "kind": "function",
+          "line": 527,
+          "signature": "function appendMethods(list, addition) {"
+        },
+        {
+          "name": "getPathname",
+          "kind": "function",
+          "line": 537,
+          "signature": "function getPathname(req) {"
+        },
+        {
+          "name": "getProtohost",
+          "kind": "function",
+          "line": 546,
+          "signature": "function getProtohost(url) {"
+        },
+        {
+          "name": "gettype",
+          "kind": "function",
+          "line": 563,
+          "signature": "function gettype(obj) {"
+        },
+        {
+          "name": "matchLayer",
+          "kind": "function",
+          "line": 583,
+          "signature": "function matchLayer(layer, path) {"
+        },
+        {
+          "name": "mergeParams",
+          "kind": "function",
+          "line": 592,
+          "signature": "function mergeParams(params, parent) {"
+        },
+        {
+          "name": "restore",
+          "kind": "function",
+          "line": 631,
+          "signature": "function restore(fn, obj) {"
+        },
+        {
+          "name": "sendOptionsResponse",
+          "kind": "function",
+          "line": 651,
+          "signature": "function sendOptionsResponse(res, options, next) {"
+        },
+        {
+          "name": "wrap",
+          "kind": "function",
+          "line": 662,
+          "signature": "function wrap(old, fn) {"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/router/index.js"
+    },
+    "lib/router/route.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n * @private\n */\n\nvar debug = require('debug')('express:router:route');\nvar flatten = require('array-flatten');\nvar Layer = require('./layer');\nvar methods = require('methods');\n\n/**\n * Module variables.\n * @private\n */\n\nvar slice = Array.prototype.slice;\nvar toString = Object.prototype.toString;\n\n/**\n * Module exports.\n * @public\n */\n\nmodule.exports = Route;\n\n/**\n * Initialize `Route` with the given `path`,\n *\n * @param {String} path\n * @public\n */\n\nfunction Route(path) {\n  this.path = path;\n  this.stack = [];\n\n  debug('new %o', path)\n\n  // route handlers for various http methods\n  this.methods = {};\n}\n\n/**\n * Determine if the route handles a given method.\n * @private\n */\n\nRoute.prototype._handles_method = function _handles_method(method) {\n  if (this.methods._all) {\n    return true;\n  }\n\n  // normalize name\n  var name = typeof method === 'string'\n    ? method.toLowerCase()\n    : method\n\n  if (name === 'head' && !this.methods['head']) {\n    name = 'get';\n  }\n\n  return Boolean(this.methods[name]);\n};\n\n/**\n * @return {Array} supported HTTP methods\n * @private\n */\n\nRoute.prototype._options = function _options() {\n  var methods = Object.keys(this.methods);\n\n  // append automatic head\n  if (this.methods.get && !this.methods.head) {\n    methods.push('head');\n  }\n\n  for (var i = 0; i < methods.length; i++) {\n    // make upper case\n    methods[i] = methods[i].toUpperCase();\n  }\n\n  return methods;\n};\n\n/**\n * dispatch req, res into this route\n * @private\n */\n\nRoute.prototype.dispatch = function dispatch(req, res, done) {\n  var idx = 0;\n  var stack = this.stack;\n  var sync = 0\n\n  if (stack.length === 0) {\n    return done();\n  }\n  var method = typeof req.method === 'string'\n    ? req.method.toLowerCase()\n    : req.method\n\n  if (method === 'head' && !this.methods['head']) {\n    method = 'get';\n  }\n\n  req.route = this;\n\n  next();\n\n  function next(err) {\n    // signal to exit route\n    if (err && err === 'route') {\n      return done();\n    }\n\n    // signal to exit router\n    if (err && err === 'router') {\n      return done(err)\n    }\n\n    // max sync stack\n    if (++sync > 100) {\n      return setImmediate(next, err)\n    }\n\n    var layer = stack[idx++]\n\n    // end of layers\n    if (!layer) {\n      return done(err)\n    }\n\n    if (layer.method && layer.method !== method) {\n      next(err)\n    } else if (err) {\n      layer.handle_error(err, req, res, next);\n    } else {\n      layer.handle_request(req, res, next);\n    }\n\n    sync = 0\n  }\n};\n\n/**\n * Add a handler for all HTTP verbs to this route.\n *\n * Behaves just like middleware and can respond or call `next`\n * to continue processing.\n *\n * You can use multiple `.all` call to add multiple handlers.\n *\n *   function check_something(req, res, next){\n *     next();\n *   };\n *\n *   function validate_user(req, res, next){\n *     next();\n *   };\n *\n *   route\n *   .all(validate_user)\n *   .all(check_something)\n *   .get(function(req, res, next){\n *     res.send('hello world');\n *   });\n *\n * @param {function} handler\n * @return {Route} for chaining\n * @api public\n */\n\nRoute.prototype.all = function all() {\n  var handles = flatten(slice.call(arguments));\n\n  for (var i = 0; i < handles.length; i++) {\n    var handle = handles[i];\n\n    if (typeof handle !== 'function') {\n      var type = toString.call(handle);\n      var msg = 'Route.all() requires a callback function but got a ' + type\n      throw new TypeError(msg);\n    }\n\n    var layer = Layer('/', {}, handle);\n    layer.method = undefined;\n\n    this.methods._all = true;\n    this.stack.push(layer);\n  }\n\n  return this;\n};\n\nmethods.forEach(function(method){\n  Route.prototype[method] = function(){\n    var handles = flatten(slice.call(arguments));\n\n    for (var i = 0; i < handles.length; i++) {\n      var handle = handles[i];\n\n      if (typeof handle !== 'function') {\n        var type = toString.call(handle);\n        var msg = 'Route.' + method + '() requires a callback function but got a ' + type\n        throw new Error(msg);\n      }\n\n      debug('%s %o', method, this.path)\n\n      var layer = Layer('/', {}, handle);\n      layer.method = method;\n\n      this.methods[method] = true;\n      this.stack.push(layer);\n    }\n\n    return this;\n  };\n});\n",
+      "language": "javascript",
+      "loc": 231,
+      "sha256": "86db123570815a63dc23aa88d73e1b3dce908692ac2e3cf20fa350d69de63337",
+      "symbols": [
+        {
+          "name": "Route",
+          "kind": "function",
+          "line": 43,
+          "signature": "function Route(path) {"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/router/route.js"
+    },
+    "lib/router/layer.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n * @private\n */\n\nvar pathRegexp = require('path-to-regexp');\nvar debug = require('debug')('express:router:layer');\n\n/**\n * Module variables.\n * @private\n */\n\nvar hasOwnProperty = Object.prototype.hasOwnProperty;\n\n/**\n * Module exports.\n * @public\n */\n\nmodule.exports = Layer;\n\nfunction Layer(path, options, fn) {\n  if (!(this instanceof Layer)) {\n    return new Layer(path, options, fn);\n  }\n\n  debug('new %o', path)\n  var opts = options || {};\n\n  this.handle = fn;\n  this.name = fn.name || '<anonymous>';\n  this.params = undefined;\n  this.path = undefined;\n  this.regexp = pathRegexp(path, this.keys = [], opts);\n\n  // set fast path flags\n  this.regexp.fast_star = path === '*'\n  this.regexp.fast_slash = path === '/' && opts.end === false\n}\n\n/**\n * Handle the error for the layer.\n *\n * @param {Error} error\n * @param {Request} req\n * @param {Response} res\n * @param {function} next\n * @api private\n */\n\nLayer.prototype.handle_error = function handle_error(error, req, res, next) {\n  var fn = this.handle;\n\n  if (fn.length !== 4) {\n    // not a standard error handler\n    return next(error);\n  }\n\n  try {\n    fn(error, req, res, next);\n  } catch (err) {\n    next(err);\n  }\n};\n\n/**\n * Handle the request for the layer.\n *\n * @param {Request} req\n * @param {Response} res\n * @param {function} next\n * @api private\n */\n\nLayer.prototype.handle_request = function handle(req, res, next) {\n  var fn = this.handle;\n\n  if (fn.length > 3) {\n    // not a standard request handler\n    return next();\n  }\n\n  try {\n    fn(req, res, next);\n  } catch (err) {\n    next(err);\n  }\n};\n\n/**\n * Check if this route matches `path`, if so\n * populate `.params`.\n *\n * @param {String} path\n * @return {Boolean}\n * @api private\n */\n\nLayer.prototype.match = function match(path) {\n  var match\n\n  if (path != null) {\n    // fast path non-ending match for / (any path matches)\n    if (this.regexp.fast_slash) {\n      this.params = {}\n      this.path = ''\n      return true\n    }\n\n    // fast path for * (everything matched in a param)\n    if (this.regexp.fast_star) {\n      this.params = {'0': decode_param(path)}\n      this.path = path\n      return true\n    }\n\n    // match the path\n    match = this.regexp.exec(path)\n  }\n\n  if (!match) {\n    this.params = undefined;\n    this.path = undefined;\n    return false;\n  }\n\n  // store values\n  this.params = {};\n  this.path = match[0]\n\n  var keys = this.keys;\n  var params = this.params;\n\n  for (var i = 1; i < match.length; i++) {\n    var key = keys[i - 1];\n    var prop = key.name;\n    var val = decode_param(match[i])\n\n    if (val !== undefined || !(hasOwnProperty.call(params, prop))) {\n      params[prop] = val;\n    }\n  }\n\n  return true;\n};\n\n/**\n * Decode param value.\n *\n * @param {string} val\n * @return {string}\n * @private\n */\n\nfunction decode_param(val) {\n  if (typeof val !== 'string' || val.length === 0) {\n    return val;\n  }\n\n  try {\n    return decodeURIComponent(val);\n  } catch (err) {\n    if (err instanceof URIError) {\n      err.message = 'Failed to decode param \\'' + val + '\\'';\n      err.status = err.statusCode = 400;\n    }\n\n    throw err;\n  }\n}\n",
+      "language": "javascript",
+      "loc": 182,
+      "sha256": "c90709dcba8d9a6cfd1f2b4ef6d7a22d833e317f0c876d884342cee5a96f8a02",
+      "symbols": [
+        {
+          "name": "Layer",
+          "kind": "function",
+          "line": 33,
+          "signature": "function Layer(path, options, fn) {"
+        },
+        {
+          "name": "decode_param",
+          "kind": "function",
+          "line": 166,
+          "signature": "function decode_param(val) {"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/router/layer.js"
+    },
+    "lib/middleware/init.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n * @private\n */\n\nvar setPrototypeOf = require('setprototypeof')\n\n/**\n * Initialization middleware, exposing the\n * request and response to each other, as well\n * as defaulting the X-Powered-By header field.\n *\n * @param {Function} app\n * @return {Function}\n * @api private\n */\n\nexports.init = function(app){\n  return function expressInit(req, res, next){\n    if (app.enabled('x-powered-by')) res.setHeader('X-Powered-By', 'Express');\n    req.res = res;\n    res.req = req;\n    req.next = next;\n\n    setPrototypeOf(req, app.request)\n    setPrototypeOf(res, app.response)\n\n    res.locals = res.locals || Object.create(null);\n\n    next();\n  };\n};\n\n",
+      "language": "javascript",
+      "loc": 44,
+      "sha256": "48c1d12f1494b20377fcdeec9056272eff84ed8c081e1e56dc2aea395f77d19c",
+      "symbols": [
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 28,
+          "signature": "exports.init = function(app){"
+        }
+      ],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/middleware/init.js"
+    },
+    "lib/middleware/query.js": {
+      "content": "/*!\n * express\n * Copyright(c) 2009-2013 TJ Holowaychuk\n * Copyright(c) 2013 Roman Shtylman\n * Copyright(c) 2014-2015 Douglas Christopher Wilson\n * MIT Licensed\n */\n\n'use strict';\n\n/**\n * Module dependencies.\n */\n\nvar merge = require('utils-merge')\nvar parseUrl = require('parseurl');\nvar qs = require('qs');\n\n/**\n * @param {Object} options\n * @return {Function}\n * @api public\n */\n\nmodule.exports = function query(options) {\n  var opts = merge({}, options)\n  var queryparse = qs.parse;\n\n  if (typeof options === 'function') {\n    queryparse = options;\n    opts = undefined;\n  }\n\n  if (opts !== undefined && opts.allowPrototypes === undefined) {\n    // back-compat for qs module\n    opts.allowPrototypes = true;\n  }\n\n  return function query(req, res, next){\n    if (!req.query) {\n      var val = parseUrl(req).query;\n      req.query = queryparse(val, opts);\n    }\n\n    next();\n  };\n};\n",
+      "language": "javascript",
+      "loc": 48,
+      "sha256": "6edce3963588b42e41942900b24218e665b97df0c0b1c74090b2b934fa68ca08",
+      "symbols": [],
+      "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/middleware/query.js"
+    }
+  },
+  "license": {
+    "name": "MIT License",
+    "spdx": "MIT",
+    "path": "LICENSE",
+    "sha256": "aa927e44e31d486f807634887662efa39256bf84",
+    "url": "https://github.com/expressjs/express/blob/master/LICENSE"
+  },
+  "mesh": {
+    "components": [
+      {
+        "canonical_id": "expressjs/express::index.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "index.js"
+        ],
+        "id": "index.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "domain",
+        "name": "index.js",
+        "path": "index.js",
+        "source_bytes": 224
+      },
+      {
+        "canonical_id": "expressjs/express::lib/express.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/express.js"
+        ],
+        "id": "lib/express.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "domain",
+        "name": "lib/express.js",
+        "path": "lib/express.js",
+        "source_bytes": 2409
+      },
+      {
+        "canonical_id": "expressjs/express::lib/application.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/application.js"
+        ],
+        "id": "lib/application.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "domain",
+        "name": "lib/application.js",
+        "path": "lib/application.js",
+        "source_bytes": 14593
+      },
+      {
+        "canonical_id": "expressjs/express::lib/request.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/request.js"
+        ],
+        "id": "lib/request.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "interface",
+        "name": "lib/request.js",
+        "path": "lib/request.js",
+        "source_bytes": 12505
+      },
+      {
+        "canonical_id": "expressjs/express::lib/response.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/response.js"
+        ],
+        "id": "lib/response.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "interface",
+        "name": "lib/response.js",
+        "path": "lib/response.js",
+        "source_bytes": 28729
+      },
+      {
+        "canonical_id": "expressjs/express::lib/utils.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/utils.js"
+        ],
+        "id": "lib/utils.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "domain",
+        "name": "lib/utils.js",
+        "path": "lib/utils.js",
+        "source_bytes": 5871
+      },
+      {
+        "canonical_id": "expressjs/express::lib/view.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/view.js"
+        ],
+        "id": "lib/view.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "domain",
+        "name": "lib/view.js",
+        "path": "lib/view.js",
+        "source_bytes": 3325
+      },
+      {
+        "canonical_id": "expressjs/express::lib/router/index.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/router/index.js"
+        ],
+        "id": "lib/router/index.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "interface",
+        "name": "lib/router/index.js",
+        "path": "lib/router/index.js",
+        "source_bytes": 15123
+      },
+      {
+        "canonical_id": "expressjs/express::lib/router/route.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/router/route.js"
+        ],
+        "id": "lib/router/route.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "interface",
+        "name": "lib/router/route.js",
+        "path": "lib/router/route.js",
+        "source_bytes": 4399
+      },
+      {
+        "canonical_id": "expressjs/express::lib/router/layer.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/router/layer.js"
+        ],
+        "id": "lib/router/layer.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "interface",
+        "name": "lib/router/layer.js",
+        "path": "lib/router/layer.js",
+        "source_bytes": 3296
+      },
+      {
+        "canonical_id": "expressjs/express::lib/middleware/init.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/middleware/init.js"
+        ],
+        "id": "lib/middleware/init.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "interface",
+        "name": "lib/middleware/init.js",
+        "path": "lib/middleware/init.js",
+        "source_bytes": 853
+      },
+      {
+        "canonical_id": "expressjs/express::lib/middleware/query.js",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "lib/middleware/query.js"
+        ],
+        "id": "lib/middleware/query.js",
+        "in_cycle": false,
+        "language": "javascript",
+        "layer": "interface",
+        "name": "lib/middleware/query.js",
+        "path": "lib/middleware/query.js",
+        "source_bytes": 885
+      }
+    ],
+    "edges": [
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "index.js->lib/express.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/index.js#L11"
+        ],
+        "from": "index.js",
+        "from_canonical_id": "expressjs/express::index.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "index.js",
+            "line": 11,
+            "target": "lib/express.js",
+            "symbol": "./lib/express",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/index.js#L11"
+          }
+        ],
+        "to": "lib/express.js",
+        "to_canonical_id": "expressjs/express::lib/express.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/express.js->lib/application.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L18"
+        ],
+        "from": "lib/express.js",
+        "from_canonical_id": "expressjs/express::lib/express.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/express.js",
+            "line": 18,
+            "target": "lib/application.js",
+            "symbol": "./application",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L18"
+          }
+        ],
+        "to": "lib/application.js",
+        "to_canonical_id": "expressjs/express::lib/application.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/express.js->lib/router/route.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L19"
+        ],
+        "from": "lib/express.js",
+        "from_canonical_id": "expressjs/express::lib/express.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/express.js",
+            "line": 19,
+            "target": "lib/router/route.js",
+            "symbol": "./router/route",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L19"
+          }
+        ],
+        "to": "lib/router/route.js",
+        "to_canonical_id": "expressjs/express::lib/router/route.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/express.js->lib/router/index.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L20"
+        ],
+        "from": "lib/express.js",
+        "from_canonical_id": "expressjs/express::lib/express.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/express.js",
+            "line": 20,
+            "target": "lib/router/index.js",
+            "symbol": "./router",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L20"
+          }
+        ],
+        "to": "lib/router/index.js",
+        "to_canonical_id": "expressjs/express::lib/router/index.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/express.js->lib/request.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L21"
+        ],
+        "from": "lib/express.js",
+        "from_canonical_id": "expressjs/express::lib/express.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/express.js",
+            "line": 21,
+            "target": "lib/request.js",
+            "symbol": "./request",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L21"
+          }
+        ],
+        "to": "lib/request.js",
+        "to_canonical_id": "expressjs/express::lib/request.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/express.js->lib/response.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L22"
+        ],
+        "from": "lib/express.js",
+        "from_canonical_id": "expressjs/express::lib/express.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/express.js",
+            "line": 22,
+            "target": "lib/response.js",
+            "symbol": "./response",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L22"
+          }
+        ],
+        "to": "lib/response.js",
+        "to_canonical_id": "expressjs/express::lib/response.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/express.js->lib/middleware/query.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L79"
+        ],
+        "from": "lib/express.js",
+        "from_canonical_id": "expressjs/express::lib/express.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/express.js",
+            "line": 79,
+            "target": "lib/middleware/query.js",
+            "symbol": "./middleware/query",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/express.js#L79"
+          }
+        ],
+        "to": "lib/middleware/query.js",
+        "to_canonical_id": "expressjs/express::lib/middleware/query.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/application.js->lib/router/index.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L17"
+        ],
+        "from": "lib/application.js",
+        "from_canonical_id": "expressjs/express::lib/application.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/application.js",
+            "line": 17,
+            "target": "lib/router/index.js",
+            "symbol": "./router",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L17"
+          }
+        ],
+        "to": "lib/router/index.js",
+        "to_canonical_id": "expressjs/express::lib/router/index.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/application.js->lib/middleware/init.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L19"
+        ],
+        "from": "lib/application.js",
+        "from_canonical_id": "expressjs/express::lib/application.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/application.js",
+            "line": 19,
+            "target": "lib/middleware/init.js",
+            "symbol": "./middleware/init",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L19"
+          }
+        ],
+        "to": "lib/middleware/init.js",
+        "to_canonical_id": "expressjs/express::lib/middleware/init.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/application.js->lib/middleware/query.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L20"
+        ],
+        "from": "lib/application.js",
+        "from_canonical_id": "expressjs/express::lib/application.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/application.js",
+            "line": 20,
+            "target": "lib/middleware/query.js",
+            "symbol": "./middleware/query",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L20"
+          }
+        ],
+        "to": "lib/middleware/query.js",
+        "to_canonical_id": "expressjs/express::lib/middleware/query.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/application.js->lib/view.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L22"
+        ],
+        "from": "lib/application.js",
+        "from_canonical_id": "expressjs/express::lib/application.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/application.js",
+            "line": 22,
+            "target": "lib/view.js",
+            "symbol": "./view",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L22"
+          }
+        ],
+        "to": "lib/view.js",
+        "to_canonical_id": "expressjs/express::lib/view.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/application.js->lib/utils.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L24",
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L25",
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L26"
+        ],
+        "from": "lib/application.js",
+        "from_canonical_id": "expressjs/express::lib/application.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/application.js",
+            "line": 24,
+            "target": "lib/utils.js",
+            "symbol": "./utils",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L24"
+          },
+          {
+            "path": "lib/application.js",
+            "line": 25,
+            "target": "lib/utils.js",
+            "symbol": "./utils",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L25"
+          },
+          {
+            "path": "lib/application.js",
+            "line": 26,
+            "target": "lib/utils.js",
+            "symbol": "./utils",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/application.js#L26"
+          }
+        ],
+        "to": "lib/utils.js",
+        "to_canonical_id": "expressjs/express::lib/utils.js",
+        "weight": 3
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/response.js->lib/utils.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js#L22",
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js#L28",
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js#L29",
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js#L30"
+        ],
+        "from": "lib/response.js",
+        "from_canonical_id": "expressjs/express::lib/response.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/response.js",
+            "line": 22,
+            "target": "lib/utils.js",
+            "symbol": "./utils",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js#L22"
+          },
+          {
+            "path": "lib/response.js",
+            "line": 28,
+            "target": "lib/utils.js",
+            "symbol": "./utils",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js#L28"
+          },
+          {
+            "path": "lib/response.js",
+            "line": 29,
+            "target": "lib/utils.js",
+            "symbol": "./utils",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js#L29"
+          },
+          {
+            "path": "lib/response.js",
+            "line": 30,
+            "target": "lib/utils.js",
+            "symbol": "./utils",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js#L30"
+          }
+        ],
+        "to": "lib/utils.js",
+        "to_canonical_id": "expressjs/express::lib/utils.js",
+        "weight": 4
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/router/index.js->lib/router/route.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/router/index.js#L16"
+        ],
+        "from": "lib/router/index.js",
+        "from_canonical_id": "expressjs/express::lib/router/index.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/router/index.js",
+            "line": 16,
+            "target": "lib/router/route.js",
+            "symbol": "./route",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/router/index.js#L16"
+          }
+        ],
+        "to": "lib/router/route.js",
+        "to_canonical_id": "expressjs/express::lib/router/route.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/router/index.js->lib/router/layer.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/router/index.js#L17"
+        ],
+        "from": "lib/router/index.js",
+        "from_canonical_id": "expressjs/express::lib/router/index.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/router/index.js",
+            "line": 17,
+            "target": "lib/router/layer.js",
+            "symbol": "./layer",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/router/index.js#L17"
+          }
+        ],
+        "to": "lib/router/layer.js",
+        "to_canonical_id": "expressjs/express::lib/router/layer.js",
+        "weight": 1
+      },
+      {
+        "basis": "static_javascript_reference_scan",
+        "change_kind": "baseline",
+        "edge_id": "lib/router/route.js->lib/router/layer.js",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/router/route.js#L18"
+        ],
+        "from": "lib/router/route.js",
+        "from_canonical_id": "expressjs/express::lib/router/route.js",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "lib/router/route.js",
+            "line": 18,
+            "target": "lib/router/layer.js",
+            "symbol": "./layer",
+            "url": "https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/router/route.js#L18"
+          }
+        ],
+        "to": "lib/router/layer.js",
+        "to_canonical_id": "expressjs/express::lib/router/layer.js",
+        "weight": 1
+      }
+    ]
+  },
+  "repository": "expressjs/express",
+  "repository_url": "https://github.com/expressjs/express",
+  "revision": {
+    "parent_sha": "2e0fb646d03184dd9a5285813460210c0e7ae654",
+    "sha": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+    "short_sha": "1faf2289",
+    "subject": "4.21.2",
+    "timestamp": "2024-12-05T22:27:56Z",
+    "tree_sha": "d713ae63b79490e083adf66e5bc434e249ddeece"
+  },
+  "tag": "4.21.2",
+  "tag_url": "https://github.com/expressjs/express/tree/4.21.2",
+  "tier": "Compact",
+  "tagline": "Minimalist Node.js HTTP middleware & routing framework",
+  "tree": "d713ae63b79490e083adf66e5bc434e249ddeece"
+}

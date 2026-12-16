@@ -2,6 +2,13 @@
 
 Settings shows repository role, available seats and purchase terms from the hosted Darkmatter service. Pending payment leaves the current access state in place.
 
+## Darkmatter `20261215-darkmatter-ux-pass8` Portal, Showcase & Manifest Contract
+
+- **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass8">` and `<meta name="darkmatter-shared-source" content="4e6f58d80071bb91003220ba7074de68556387eb">`, load versioned `/darkmatter/morphogenesis/4e6f58d80071bb91003220ba7074de68556387eb/{superstructure,workspace}.css?v=20261215-darkmatter-ux-pass8` and `/admin/admin.css?v=20261215-darkmatter-ux-pass8&amp;preview=film-dock`, unify encircled rotating `×` close controls across `.settings-close-btn`, `#dm-onboard-close-btn`, `#admin-exp-close-btn`, and `.dm-preview-film-bar button`, and preserve Open Graph/Twitter metadata before `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, `<meta name="referrer" content="no-referrer">`, and zero inline `<script>` tags.
+- **`GET /darkmatter/preview/*.json` (10 SHA-256-Pinned Open-Source Snapshots)**: Serves `ratelimit-v0.3.1.json` (default boot) plus 9 lazily fetched snapshots (`httprouter-v1.3.0.json`, `express-4.21.2.json`, `raft-v1.7.1.json`, `fastapi-0.115.6.json`, `axum-v0.7.9.json`, `redis-7.4.2.json`, `prometheus-v3.1.0.json`, `go-1.23.4.json`, `kubernetes-v1.32.0.json`), exposed via `fetchRepositories()` and `fetchEcosystem()` in `admin/darkmatter-superstructure-adapter.js` with `credentials: "omit"` and SHA-256 verification.
+- **`GET /darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` & `/darkmatter/morphogenesis/4e6f58d80071bb91003220ba7074de68556387eb/darkmatter-superstructure-manifest.json`**: Pin `darkmatter_version: "5.0.0"`, `source_commit: "4e6f58d80071bb91003220ba7074de68556387eb"`, and SHA-256 digests/byte counts for all 17 shared renderer and workspace files including Pass 7 view layers (`#popover-view-layers`) and Pass 8 camera presets (`#camera-preset-pill`), label presence (`Full | Compact | Hover | Off`), explorable lens-bar popover (`#popover-lens-explorer`), and unified rotating close buttons.
+- **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261215-darkmatter-ux-pass8"`, `source_revision: "b45797ac7683767e775ba87260e5c575c265de5a"`, `source_clean: true`, and exact SHA-256 digests across all 73 files verified by `tests/publication_provenance_test.ts` and `verify-cloud-web-publication.mjs`.
+
 ## Open Specifications & Schema Public Routes (`#235`)
 
 - **`GET /specs/` (`specs/index.html`)**: Canonical Open Specifications Hub (`https://decapodlabs.ai/specs/`, `CollectionPage` JSON-LD) linking all three deep-dive specifications, five non-negotiable kernel invariants, the Shipped Today vs. Horizon 1-4 maturity table, and the Draft 2020-12 JSON Schema registry.
@@ -354,8 +361,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `db25c3a33bec5301d132d91fe07e33c21b12ca5bc56428cd83ae5c6ea49e5e92`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (165 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `c596416f08cc85b74ff6318f8289efbc78f5b32bdd82c6cd5757d5af6bbefc56`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

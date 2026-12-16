@@ -9,6 +9,9 @@
 import {
   SliceEngine,
   SCALAR_FIELD_BY_ID,
+  DEFAULT_VIEW_FILTERS,
+  normalizeLabelMode,
+  isTestModuleId,
   stripCanonicalPrefix,
 } from './workspace_substrate.js';
 
@@ -19,6 +22,58 @@ export const SPATIAL_MESH_REPRESENTATIONS = Object.freeze([
   'field',
   'governance',
 ]);
+
+export const VIEW_CAMERA_PRESETS = Object.freeze({
+  mesh: Object.freeze([
+    Object.freeze({ id: 'overview', label: 'Overview', desc: 'Balanced 3/4 architectural vista', yaw: 0.62, pitch: 0.46, distScale: 1.0 }),
+    Object.freeze({ id: 'top_down', label: 'Top-Down', desc: 'Zero-skew zenith blueprint plan', yaw: 0.0, pitch: 1.545, distScale: 0.90 }),
+    Object.freeze({ id: 'isometric', label: 'Isometric', desc: 'Precision 45-degree CAD angle', yaw: Math.PI / 4, pitch: 0.615, distScale: 0.96 }),
+    Object.freeze({ id: 'horizon', label: 'Low Horizon', desc: 'Skyline elevation of monoliths and arcs', yaw: 0.36, pitch: 0.14, distScale: 0.92, yOffset: 0.35 }),
+    Object.freeze({ id: 'reverse', label: 'Reverse', desc: 'Opposite 180-degree rear perspective', yaw: 0.62 + Math.PI, pitch: 0.48, distScale: 1.0 }),
+  ]),
+  matrix: Object.freeze([
+    Object.freeze({ id: 'top_down', label: 'Top-Down', desc: 'Perfectly rotated zenith grid: consumers left, providers top', yaw: 0.0, pitch: 1.545, distScale: 1.04 }),
+    Object.freeze({ id: 'isometric', label: 'Isometric', desc: '3D plinth showing link towers and cycle lasers', yaw: 0.46, pitch: 0.74, distScale: 0.96 }),
+    Object.freeze({ id: 'cycle_zone', label: 'Cycle Triangle', desc: 'Focused angle on upper-right feedback loops', yaw: -0.34, pitch: 0.72, distScale: 0.76, offsetFrac: [0.16, 0, -0.16] }),
+    Object.freeze({ id: 'diagonal', label: 'Diagonal Spine', desc: 'Sightline down the topological order axis', yaw: -Math.PI * 0.25, pitch: 0.54, distScale: 0.94 }),
+    Object.freeze({ id: 'low_skyline', label: 'Low Elevation', desc: 'Edge-on silhouette of heaviest coupling spires', yaw: 0.0, pitch: 0.20, distScale: 0.92 }),
+  ]),
+  spacetime: Object.freeze([
+    Object.freeze({ id: 'chronicle', label: 'Chronicle', desc: '3/4 view across epoch strata and worldlines', yaw: 0.54, pitch: 0.30, distScale: 1.0 }),
+    Object.freeze({ id: 'elevation', label: 'Side Elevation', desc: 'Horizontal cross-section of every epoch plate', yaw: 0.0, pitch: 0.06, distScale: 1.02 }),
+    Object.freeze({ id: 'top_down', label: 'Top-Down', desc: 'Zenith alignment of module worldlines', yaw: 0.0, pitch: 1.545, distScale: 0.92 }),
+    Object.freeze({ id: 'quarter', label: 'Quarter Orbit', desc: '90-degree sweep separating depth lanes', yaw: Math.PI * 0.5, pitch: 0.34, distScale: 1.0 }),
+    Object.freeze({ id: 'ascent', label: 'Genesis Ascent', desc: 'Low vantage rising from early strata to HEAD', yaw: 0.76, pitch: 0.10, distScale: 0.90, yOffset: 0.25 }),
+  ]),
+  field: Object.freeze([
+    Object.freeze({ id: 'terrain', label: 'Terrain', desc: '3/4 sculptural topography and spires', yaw: 0.68, pitch: 0.48, distScale: 1.0 }),
+    Object.freeze({ id: 'top_down', label: 'Top-Down', desc: 'Flat topographic heat-map plan', yaw: 0.0, pitch: 1.545, distScale: 0.90 }),
+    Object.freeze({ id: 'ridge', label: 'Ridge Profile', desc: 'Low skyline dramatizing elevation peaks', yaw: 0.22, pitch: 0.14, distScale: 0.94, yOffset: 0.3 }),
+    Object.freeze({ id: 'isometric', label: 'Isometric', desc: 'Precision 45-degree CAD terrain angle', yaw: Math.PI / 4, pitch: 0.615, distScale: 0.96 }),
+    Object.freeze({ id: 'reverse', label: 'Reverse Ridge', desc: 'Opposite vantage revealing back-slope peaks', yaw: 0.68 + Math.PI, pitch: 0.44, distScale: 1.0 }),
+  ]),
+  governance: Object.freeze([
+    Object.freeze({ id: 'vault', label: 'Vault', desc: '3/4 Decapod custody rings and binding arcs', yaw: 0.58, pitch: 0.50, distScale: 1.0 }),
+    Object.freeze({ id: 'top_down', label: 'Top-Down', desc: 'Zenith concentric astrolabe blueprint', yaw: 0.0, pitch: 1.545, distScale: 0.90 }),
+    Object.freeze({ id: 'ring_level', label: 'Ring Level', desc: 'Low elevation comparing proof posture spires', yaw: 0.18, pitch: 0.16, distScale: 0.92, yOffset: 0.25 }),
+    Object.freeze({ id: 'isometric', label: 'Isometric', desc: '45-degree precision custody vault view', yaw: Math.PI / 4, pitch: 0.615, distScale: 0.96 }),
+    Object.freeze({ id: 'reverse', label: 'Opposite', desc: '180-degree rear custody vantage', yaw: 0.58 + Math.PI, pitch: 0.48, distScale: 1.0 }),
+  ]),
+  galaxy: Object.freeze([
+    Object.freeze({ id: 'constellation', label: 'Constellation', desc: 'Sweeping 3/4 view across all orgs and repos', yaw: 0.44, pitch: 0.52, distScale: 1.0 }),
+    Object.freeze({ id: 'zenith', label: 'Zenith Chart', desc: 'Level top-down star chart of every org', yaw: 0.0, pitch: 1.545, distScale: 0.92 }),
+    Object.freeze({ id: 'ecliptic', label: 'Ecliptic', desc: 'Low orbital plane highlighting live pulses', yaw: 0.28, pitch: 0.14, distScale: 0.96 }),
+    Object.freeze({ id: 'deep_field', label: 'Deep Field', desc: 'Closer sweeping inspection pass', yaw: -0.62, pitch: 0.40, distScale: 0.72 }),
+    Object.freeze({ id: 'horizon', label: 'Far Horizon', desc: 'Wide panoramic pull-back across the fleet', yaw: 0.44 + Math.PI, pitch: 0.64, distScale: 1.24 }),
+  ]),
+});
+
+export function getCameraPresetsForView(viewKey) {
+  const k = String(viewKey || '').trim().toLowerCase();
+  if (k === 'metrics') return VIEW_CAMERA_PRESETS.field;
+  if (k === 'custody') return VIEW_CAMERA_PRESETS.governance;
+  return VIEW_CAMERA_PRESETS[k] || VIEW_CAMERA_PRESETS.mesh;
+}
 
 // ============================================================================
 // 1. Optical Palette & Perceptual Color Science (Obsidian Dark & Gallery Light)
@@ -2879,6 +2934,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   let lastFrameKey = '';
   let hasInitialFrame = false;
   let cameraFocusOrigin = null;
+  let activeCameraPresetId = null;
+  const onCameraPresetChange = typeof options?.onCameraPresetChange === 'function' ? options.onCameraPresetChange : null;
   let currentMode = 'macro_formations';
   let currentEpochId = null;
   let currentTheme = 'dark';
@@ -2933,7 +2990,33 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     cutEdges: [],
   };
 
-  function computeIdealCamera(bounds, isMacro) {
+  function activeCameraViewKey() {
+    if (currentMode === 'galaxy_constellation') return 'galaxy';
+    if (currentMode === 'matrix_plane') return 'matrix';
+    if (currentMode === 'metrics_plane') return 'field';
+    if (currentMode === 'spacetime_strata') return 'spacetime';
+    if (currentMode === 'custody_plane') return 'governance';
+    return 'mesh';
+  }
+
+  function shortestAngleTarget(current, target) {
+    const twoPi = Math.PI * 2;
+    const delta = ((((target - current + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
+    return current + delta;
+  }
+
+  function notifyCameraPreset(presetId) {
+    const next = presetId || null;
+    if (activeCameraPresetId === next) return;
+    activeCameraPresetId = next;
+    if (onCameraPresetChange) {
+      try {
+        onCameraPresetChange({ paneId, viewKey: activeCameraViewKey(), presetId: activeCameraPresetId });
+      } catch {}
+    }
+  }
+
+  function computeCameraForPreset(bounds, isMacro, preset) {
     const rad = Math.max(2.6, bounds?.radius || 6);
     const center = bounds?.center || [0, 0, 0];
     const aspect = Math.max(0.42, cssW / Math.max(1, cssH));
@@ -2944,30 +3027,59 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const isSpacetime = currentMode === 'spacetime_strata';
     const isCustody = currentMode === 'custody_plane';
     const fillFactor = isGalaxy ? 1.24
-      : isMatrix ? 0.84
+      : isMatrix ? 0.94
       : isMetrics ? 1.04
       : isSpacetime ? 1.08
       : isCustody ? 1.06
       : (isMacro ? 1.28 : 1.32);
     const maxDist = isGalaxy ? Math.max(180, rad * 3.8) : 92;
     const minDist = isGalaxy ? 9.5 : 5.8;
-    const idealDist = clamp((rad * fillFactor * aspectBoost) / Math.tan(cam.fov * 0.5), minDist, maxDist);
+    const baseDist = clamp((rad * fillFactor * aspectBoost) / Math.tan(cam.fov * 0.5), minDist, maxDist);
+    const presets = getCameraPresetsForView(activeCameraViewKey());
+    const p = preset || presets[0];
+    const distScale = Number.isFinite(p?.distScale) ? p.distScale : 1.0;
+    const targetDist = clamp(baseDist * distScale, minDist * 0.65, maxDist * 1.35);
+    const off = Array.isArray(p?.offsetFrac) ? p.offsetFrac : [0, 0, 0];
+    const yOff = Number.isFinite(p?.yOffset) ? p.yOffset : 0;
+    const target = [
+      center[0] + (off[0] || 0) * rad,
+      center[1] + (off[1] || 0) * rad + yOff,
+      center[2] + (off[2] || 0) * rad,
+    ];
+    const defaultPitch = (currentMode === 'slice_morphology' && p?.id === 'overview') ? 0.42 : (p?.pitch ?? 0.46);
     return {
-      yaw: isGalaxy ? 0.44 : isMatrix ? 0.44 : isMetrics ? 0.68 : isSpacetime ? 0.54 : isCustody ? 0.58 : 0.62,
-      pitch: isGalaxy ? 0.52 : isMatrix ? 0.78 : isMetrics ? 0.48 : isSpacetime ? 0.30 : isCustody ? 0.50 : (isMacro ? 0.46 : 0.42),
-      dist: idealDist,
-      target: [center[0], center[1], center[2]],
+      id: p?.id || presets[0].id,
+      yaw: Number.isFinite(p?.yaw) ? p.yaw : 0.62,
+      pitch: clamp(defaultPitch, -0.10, 1.555),
+      dist: targetDist,
+      target,
     };
   }
 
-  function applyAutoFrame(immediate = false) {
-    const ideal = computeIdealCamera(currentBounds, currentMode === 'macro_formations');
-    cam.tYaw = ideal.yaw;
-    cam.tPitch = ideal.pitch;
-    cam.tDist = ideal.dist;
-    cam.tTarget = [...ideal.target];
-    if (immediate) {
-      cam.yaw = cam.tYaw;
+  function computeIdealCamera(bounds, isMacro) {
+    return computeCameraForPreset(bounds, isMacro, getCameraPresetsForView(activeCameraViewKey())[0]);
+  }
+
+  function applyCameraPreset(presetIdOrIndex, { immediate = false } = {}) {
+    if (destroyed) return null;
+    const presets = getCameraPresetsForView(activeCameraViewKey());
+    let chosen = null;
+    if (typeof presetIdOrIndex === 'number' && Number.isInteger(presetIdOrIndex)) {
+      chosen = presets[presetIdOrIndex] || null;
+    } else if (typeof presetIdOrIndex === 'string') {
+      chosen = presets.find((p) => p.id === presetIdOrIndex) || null;
+    }
+    if (!chosen) chosen = presets[0];
+    cameraFocusOrigin = null;
+    const pose = computeCameraForPreset(currentBounds, currentMode === 'macro_formations', chosen);
+    cam.tYaw = immediate ? pose.yaw : shortestAngleTarget(cam.yaw, pose.yaw);
+    cam.tPitch = pose.pitch;
+    cam.tDist = pose.dist;
+    cam.tTarget = [...pose.target];
+    notifyCameraPreset(chosen.id);
+    if (immediate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      cam.yaw = pose.yaw;
+      cam.tYaw = pose.yaw;
       cam.pitch = cam.tPitch;
       cam.dist = cam.tDist;
       cam.target = [...cam.tTarget];
@@ -2977,6 +3089,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       cam.vTarget = [0, 0, 0];
       pickDirty = true;
     }
+    return chosen;
+  }
+
+  function applyAutoFrame(immediate = false) {
+    applyCameraPreset(0, { immediate });
   }
 
   function focusScope() {
@@ -3373,10 +3490,13 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const constRad = Math.max(12, layout.bounds.radius * 1.06);
     const datumY = (layout.bounds.min?.[1] ?? -4) - 2.6;
 
+    const vf = store.getViewFilters?.('galaxy') || DEFAULT_VIEW_FILTERS.galaxy;
     // Subtle deep-space constellation datum rings
-    b.addRingXZ(bcx, datumY, bcz, constRad * 0.45, 72, palette.datumRing, palette.datumAlpha * 0.55);
-    b.addRingXZ(bcx, datumY, bcz, constRad * 0.92, 96, palette.datumRing, palette.datumAlpha * 0.85);
-    b.addRingXZ(bcx, datumY, bcz, constRad * 1.18, 108, palette.datumRing, palette.datumAlpha * 0.45);
+    if (vf.showOrbitalRings) {
+      b.addRingXZ(bcx, datumY, bcz, constRad * 0.45, 72, palette.datumRing, palette.datumAlpha * 0.55);
+      b.addRingXZ(bcx, datumY, bcz, constRad * 0.92, 96, palette.datumRing, palette.datumAlpha * 0.85);
+      b.addRingXZ(bcx, datumY, bcz, constRad * 1.18, 108, palette.datumRing, palette.datumAlpha * 0.45);
+    }
 
     let nextPickId = 1;
 
@@ -3392,20 +3512,22 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const warmCore = mixRgb(tint, [0.98, 0.95, 0.88], 0.55);
 
       // Whisper-clear smooth pickable cosmic envelope (zero muddy pancake or polygonal edges)
-      const haloStartVert = Math.floor(b.shell.len / 13);
-      const haloAlpha = (isLight ? 0.032 : 0.038) + (gal.activeCount > 0 ? 0.014 : 0);
-      b.addGalaxyHalo(gal.center, gal.radius, tint, haloAlpha, 0.0, orgPickId);
-      const haloVertCount = Math.floor(b.shell.len / 13) - haloStartVert;
-      if (haloVertCount > 0) {
-        shellSlices.push({
-          commId: `galaxy:${gal.id}`,
-          centroid: [...gal.center],
-          radius: gal.radius,
-          startVert: haloStartVert,
-          vertCount: haloVertCount,
-          currentVeil: shellVeilByComm.get(`galaxy:${gal.id}`) ?? 0.0,
-          targetVeil: 0.0,
-        });
+      if (vf.showSpiralDust) {
+        const haloStartVert = Math.floor(b.shell.len / 13);
+        const haloAlpha = (isLight ? 0.032 : 0.038) + (gal.activeCount > 0 ? 0.014 : 0);
+        b.addGalaxyHalo(gal.center, gal.radius, tint, haloAlpha, 0.0, orgPickId);
+        const haloVertCount = Math.floor(b.shell.len / 13) - haloStartVert;
+        if (haloVertCount > 0) {
+          shellSlices.push({
+            commId: `galaxy:${gal.id}`,
+            centroid: [...gal.center],
+            radius: gal.radius,
+            startVert: haloStartVert,
+            vertCount: haloVertCount,
+            currentVeil: shellVeilByComm.get(`galaxy:${gal.id}`) ?? 0.0,
+            targetVeil: 0.0,
+          });
+        }
       }
 
       // Radiant Galactic Nucleus (smooth 24x12 satin star core + volumetric corona + 4-point optical starburst)
@@ -3416,71 +3538,76 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         warmCore,
         [0.52, 0.94, 1.0, gal.activeCount > 0 ? 0.85 : 0.38],
         orgPickId,
-        isLight ? 0.34 : 0.48,
+        vf.showOrbitalRings ? (isLight ? 0.34 : 0.48) : 0.0,
         { lowPoly: false, noTiltGimbal: true, glowScale: 5.4, glowAlpha: isLight ? 0.34 : 0.68, starburst: true, phase: gi * 0.37 },
       );
-      b.addGlowSprite(gal.center, gal.radius * 1.15, tint, 0, isLight ? 0.22 : 0.34, gi * 0.51);
+      if (vf.showSpiralDust) {
+        b.addGlowSprite(gal.center, gal.radius * 1.15, tint, 0, isLight ? 0.22 : 0.34, gi * 0.51);
 
-      // 3-Arm Logarithmic Spiral Star-Dust Field (pure batched GPU glow motes, 60 FPS for dozens of orgs)
-      const dustPerGal = layout.galaxies.length > 16 ? 64 : (layout.galaxies.length > 8 ? 105 : 156);
-      const galSeed = fnv1a32(gal.id || gal.label || `gal_${gi}`);
-      const arms = 3;
-      for (let d = 0; d < dustPerGal; d++) {
-        const armIdx = d % arms;
-        const u = Math.pow((d + 0.5) / dustPerGal, 0.78);
-        const rDust = gal.radius * (0.12 + u * 0.94);
-        const spiralAngle = (armIdx * Math.PI * 2) / arms + u * 2.55 + gi * 0.7;
-        const spread = (hashUnit(galSeed + d * 17) - 0.5) * (0.58 + u * 0.72);
-        const radJitter = (hashUnit(galSeed + d * 31) - 0.5) * gal.radius * 0.14;
-        const ang = spiralAngle + spread;
-        const rr = Math.max(0.25, rDust + radJitter);
-        const dy = (hashUnit(galSeed + d * 43) - 0.5) * Math.max(0.24, gal.radius * 0.12) * (1 - u * 0.45);
-        const motePos = [gal.center[0] + Math.cos(ang) * rr, gal.center[1] + dy, gal.center[2] + Math.sin(ang) * rr];
-        const moteCol = mixRgb(warmCore, brightTint, clamp(u * 1.15, 0, 1));
-        const moteSize = (0.14 + hashUnit(galSeed + d * 59) * 0.24) * (1.15 - u * 0.45);
-        const moteAlpha = (0.34 + hashUnit(galSeed + d * 71) * 0.46) * (1.0 - u * 0.42);
-        b.addGlowSprite(motePos, moteSize, moteCol, 3, moteAlpha, hashUnit(galSeed + d * 89));
+        // 3-Arm Logarithmic Spiral Star-Dust Field (pure batched GPU glow motes, 60 FPS for dozens of orgs)
+        const dustPerGal = layout.galaxies.length > 16 ? 64 : (layout.galaxies.length > 8 ? 105 : 156);
+        const galSeed = fnv1a32(gal.id || gal.label || `gal_${gi}`);
+        const arms = 3;
+        for (let d = 0; d < dustPerGal; d++) {
+          const armIdx = d % arms;
+          const u = Math.pow((d + 0.5) / dustPerGal, 0.78);
+          const rDust = gal.radius * (0.12 + u * 0.94);
+          const spiralAngle = (armIdx * Math.PI * 2) / arms + u * 2.55 + gi * 0.7;
+          const spread = (hashUnit(galSeed + d * 17) - 0.5) * (0.58 + u * 0.72);
+          const radJitter = (hashUnit(galSeed + d * 31) - 0.5) * gal.radius * 0.14;
+          const ang = spiralAngle + spread;
+          const rr = Math.max(0.25, rDust + radJitter);
+          const dy = (hashUnit(galSeed + d * 43) - 0.5) * Math.max(0.24, gal.radius * 0.12) * (1 - u * 0.45);
+          const motePos = [gal.center[0] + Math.cos(ang) * rr, gal.center[1] + dy, gal.center[2] + Math.sin(ang) * rr];
+          const moteCol = mixRgb(warmCore, brightTint, clamp(u * 1.15, 0, 1));
+          const moteSize = (0.14 + hashUnit(galSeed + d * 59) * 0.24) * (1.15 - u * 0.45);
+          const moteAlpha = (0.34 + hashUnit(galSeed + d * 71) * 0.46) * (1.0 - u * 0.42);
+          b.addGlowSprite(motePos, moteSize, moteCol, 3, moteAlpha, hashUnit(galSeed + d * 89));
+        }
       }
 
       // Precision calibrated astrolabe perimeter ring with 24 degree ticks + tilted inner orbital track
-      const outerR = gal.radius * 1.06;
-      const ringY = gal.center[1] - 0.12;
-      b.addRingXZ(gal.center[0], ringY, gal.center[2], gal.radius * 0.52, 40, tint, isLight ? 0.22 : 0.26);
-      b.addRingXZ(gal.center[0], ringY, gal.center[2], outerR, 64, brightTint, isLight ? 0.34 : 0.42);
-      b.addTiltedRing(gal.center[0], gal.center[1], gal.center[2], gal.radius * 0.76, 0.22, gi * 0.9, 48, tint, isLight ? 0.14 : 0.18);
-      for (let t = 0; t < 24; t++) {
-        const ta = (t / 24) * Math.PI * 2;
-        const isCardinal = t % 6 === 0;
-        const rIn = outerR * (isCardinal ? 0.93 : 0.965);
-        const rOut = outerR * (isCardinal ? 1.07 : 1.03);
-        b.addLine(
-          [gal.center[0] + Math.cos(ta) * rIn, ringY, gal.center[2] + Math.sin(ta) * rIn],
-          [gal.center[0] + Math.cos(ta) * rOut, ringY, gal.center[2] + Math.sin(ta) * rOut],
-          brightTint,
-          isCardinal ? (isLight ? 0.52 : 0.65) : (isLight ? 0.24 : 0.30),
-        );
-      }
+      if (vf.showOrbitalRings) {
+        const outerR = gal.radius * 1.06;
+        const ringY = gal.center[1] - 0.12;
+        b.addRingXZ(gal.center[0], ringY, gal.center[2], gal.radius * 0.52, 40, tint, isLight ? 0.22 : 0.26);
+        b.addRingXZ(gal.center[0], ringY, gal.center[2], outerR, 64, brightTint, isLight ? 0.34 : 0.42);
+        b.addTiltedRing(gal.center[0], gal.center[1], gal.center[2], gal.radius * 0.76, 0.22, gi * 0.9, 48, tint, isLight ? 0.14 : 0.18);
+        for (let t = 0; t < 24; t++) {
+          const ta = (t / 24) * Math.PI * 2;
+          const isCardinal = t % 6 === 0;
+          const rIn = outerR * (isCardinal ? 0.93 : 0.965);
+          const rOut = outerR * (isCardinal ? 1.07 : 1.03);
+          b.addLine(
+            [gal.center[0] + Math.cos(ta) * rIn, ringY, gal.center[2] + Math.sin(ta) * rIn],
+            [gal.center[0] + Math.cos(ta) * rOut, ringY, gal.center[2] + Math.sin(ta) * rOut],
+            brightTint,
+            isCardinal ? (isLight ? 0.52 : 0.65) : (isLight ? 0.24 : 0.30),
+          );
+        }
 
-      // Luminous smooth Bezier spiral conduits threading repo stars gracefully along each arm
-      for (const arm of gal.armStars) {
-        if (arm.length === 0) continue;
-        const chain = [gal.center, ...arm.map((st) => st.pos)];
-        for (let i = 0; i < chain.length - 1; i++) {
-          const a = chain[i];
-          const c = chain[i + 1];
-          const midY = (a[1] + c[1]) * 0.5 + 0.18;
-          b.addBezierRibbon({
-            p0: a,
-            p1: [lerp(a[0], c[0], 0.35), midY, lerp(a[2], c[2], 0.35)],
-            p2: [lerp(a[0], c[0], 0.65), midY, lerp(a[2], c[2], 0.65)],
-            p3: c,
-            segments: 12,
-            width: 0.036,
-            colorStart: tint,
-            colorEnd: brightTint,
-            alpha: isLight ? 0.34 : 0.44,
-            flowSpeed: 0.26,
-          });
+        // Luminous smooth Bezier spiral conduits threading repo stars gracefully along each arm
+        for (const arm of gal.armStars) {
+          const filteredArm = vf.onlyLive ? arm.filter((st) => st.recentlyUpdated || st.isActive) : arm;
+          if (filteredArm.length === 0) continue;
+          const chain = [gal.center, ...filteredArm.map((st) => st.pos)];
+          for (let i = 0; i < chain.length - 1; i++) {
+            const a = chain[i];
+            const c = chain[i + 1];
+            const midY = (a[1] + c[1]) * 0.5 + 0.18;
+            b.addBezierRibbon({
+              p0: a,
+              p1: [lerp(a[0], c[0], 0.35), midY, lerp(a[2], c[2], 0.35)],
+              p2: [lerp(a[0], c[0], 0.65), midY, lerp(a[2], c[2], 0.65)],
+              p3: c,
+              segments: 12,
+              width: 0.036,
+              colorStart: tint,
+              colorEnd: brightTint,
+              alpha: isLight ? 0.34 : 0.44,
+              flowSpeed: 0.26,
+            });
+          }
         }
       }
     }
@@ -3489,6 +3616,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const denseEstate = layout.stars.length > 140;
     for (let si = 0; si < layout.stars.length; si++) {
       const star = layout.stars[si];
+      if (vf.onlyLive && !star.recentlyUpdated && !star.isActive) continue;
       const starPickId = nextPickId++;
       galaxyStarByPickId.set(starPickId, star);
       pickWorldPos.set(starPickId, star.pos);
@@ -3509,7 +3637,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
       const hiBoost = star.isActive ? 1.0 : (star.recentlyUpdated ? 0.65 : 0.0);
       const emissive = star.isActive ? 0.46 : (star.recentlyUpdated ? 0.36 : 0.16);
-      const baseRingAlpha = star.isActive ? 0.92 : (star.recentlyUpdated ? 0.78 : (isLight ? 0.42 : 0.50));
+      const baseRingAlpha = vf.showOrbitalRings
+        ? (star.isActive ? 0.92 : (star.recentlyUpdated ? 0.78 : (isLight ? 0.42 : 0.50)))
+        : 0.0;
       const beaconR = star.radius * (star.isActive ? 1.24 : 1.14);
       b.addOrbitalBeacon(
         star.pos,
@@ -3520,16 +3650,16 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         baseRingAlpha,
         {
           lowPoly: denseEstate && !star.isActive && !star.recentlyUpdated,
-          noTiltGimbal: denseEstate && !star.isActive && !star.recentlyUpdated,
+          noTiltGimbal: !vf.showOrbitalRings || (denseEstate && !star.isActive && !star.recentlyUpdated),
           phase: (si * 0.19) % 1.0,
           glowScale: star.isActive ? 4.4 : (star.recentlyUpdated ? 3.8 : 3.0),
           glowAlpha: star.isActive ? 0.84 : (star.recentlyUpdated ? 0.72 : 0.48),
           starburst: star.isActive || star.recentlyUpdated,
-          sonar: star.recentlyUpdated || star.isActive,
+          sonar: vf.showLivePulses && (star.recentlyUpdated || star.isActive),
         },
       );
 
-      if (star.isActive) {
+      if (star.isActive && vf.showOrbitalRings) {
         b.addRingXZ(star.pos[0], star.pos[1], star.pos[2], beaconR * 2.35, 32, palette.highlightGlow, 0.84);
       }
     }
@@ -3550,6 +3680,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   // ==========================================================================
 
   function buildFieldPlaneMutation(b, model, pane, slice, layout, bounds, hi, palette, isLight, fieldId, epochId) {
+    const vf = store.getViewFilters?.('field') || DEFAULT_VIEW_FILTERS.field;
     const fMeta = SCALAR_FIELD_BY_ID[fieldId] || SCALAR_FIELD_BY_ID.four_reality;
     activeFieldMeta = {
       fieldId,
@@ -3572,6 +3703,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const pts = [];
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (const cid of slice?.componentIds || []) {
+      if (vf.hideTests && isTestModuleId(cid)) continue;
       const comp = model.compById.get(cid);
       if (!comp) continue;
       const pos = posOf(cid);
@@ -3584,6 +3716,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     if (pts.length === 0) {
+      if ((slice?.componentIds?.length || 0) > 0) {
+        mutationNotice = 'Filtered · 0 matching modules (adjust View Layers)';
+      }
       return bounds;
     }
 
@@ -3679,50 +3814,54 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    for (let j = 0; j < gz - 1; j++) {
-      const z0 = minZ + j * dzStep;
-      const z1 = minZ + (j + 1) * dzStep;
+    if (vf.showSurface) {
+      for (let j = 0; j < gz - 1; j++) {
+        const z0 = minZ + j * dzStep;
+        const z1 = minZ + (j + 1) * dzStep;
+        for (let i = 0; i < gx - 1; i++) {
+          const x0 = minX + i * dxStep;
+          const x1 = minX + (i + 1) * dxStep;
+          const i00 = j * gx + i;
+          const i10 = i00 + 1;
+          const i01 = i00 + gx;
+          const i11 = i01 + 1;
+          const p00 = [x0, heights[i00], z0];
+          const p10 = [x1, heights[i10], z0];
+          const p01 = [x0, heights[i01], z1];
+          const p11 = [x1, heights[i11], z1];
+          b.pushSmoothSolidTri(p00, p01, p11, normals[i00], normals[i01], normals[i11], vColors[i00], vColors[i01], vColors[i11], vMetas[i00], vMetas[i01], vMetas[i11]);
+          b.pushSmoothSolidTri(p00, p11, p10, normals[i00], normals[i11], normals[i10], vColors[i00], vColors[i11], vColors[i10], vMetas[i00], vMetas[i11], vMetas[i10]);
+        }
+      }
+
+      // 2. Sculpted Milled Architectural Cutaway Slab Walls, Datum Plinth & Corner Calibration Posts
+      const wallTopCol = isLight ? [0.80, 0.79, 0.75] : [0.09, 0.14, 0.22];
+      const wallBotCol = isLight ? [0.72, 0.71, 0.67] : [0.04, 0.065, 0.115];
+      const wallMeta = [0.02, 0.35, 1.0, 0.0];
+      const pushSkirtSeg = (pTopA, pTopB, nOut) => {
+        const pBotA = [pTopA[0], slabBottomY, pTopA[2]];
+        const pBotB = [pTopB[0], slabBottomY, pTopB[2]];
+        b.pushSmoothSolidTri(pTopA, pBotA, pBotB, nOut, nOut, nOut, wallTopCol, wallBotCol, wallBotCol, wallMeta, wallMeta, wallMeta);
+        b.pushSmoothSolidTri(pTopA, pBotB, pTopB, nOut, nOut, nOut, wallTopCol, wallBotCol, wallTopCol, wallMeta, wallMeta, wallMeta);
+      };
       for (let i = 0; i < gx - 1; i++) {
         const x0 = minX + i * dxStep;
         const x1 = minX + (i + 1) * dxStep;
-        const i00 = j * gx + i;
-        const i10 = i00 + 1;
-        const i01 = i00 + gx;
-        const i11 = i01 + 1;
-        const p00 = [x0, heights[i00], z0];
-        const p10 = [x1, heights[i10], z0];
-        const p01 = [x0, heights[i01], z1];
-        const p11 = [x1, heights[i11], z1];
-        b.pushSmoothSolidTri(p00, p01, p11, normals[i00], normals[i01], normals[i11], vColors[i00], vColors[i01], vColors[i11], vMetas[i00], vMetas[i01], vMetas[i11]);
-        b.pushSmoothSolidTri(p00, p11, p10, normals[i00], normals[i11], normals[i10], vColors[i00], vColors[i11], vColors[i10], vMetas[i00], vMetas[i11], vMetas[i10]);
+        pushSkirtSeg([x0, heights[i], minZ], [x1, heights[i + 1], minZ], [0, 0, -1]);
+        const jLast = (gz - 1) * gx;
+        pushSkirtSeg([x1, heights[jLast + i + 1], maxZ], [x0, heights[jLast + i], maxZ], [0, 0, 1]);
       }
+      for (let j = 0; j < gz - 1; j++) {
+        const z0 = minZ + j * dzStep;
+        const z1 = minZ + (j + 1) * dzStep;
+        pushSkirtSeg([minX, heights[(j + 1) * gx], z1], [minX, heights[j * gx], z0], [-1, 0, 0]);
+        pushSkirtSeg([maxX, heights[j * gx + gx - 1], z0], [maxX, heights[(j + 1) * gx + gx - 1], z1], [1, 0, 0]);
+      }
+      // Solid underside datum plate
+      b.addGlassPlaneXZ(minX - 0.24, maxX + 0.24, minZ - 0.24, maxZ + 0.24, slabBottomY - 0.01, palette.datumRing, isLight ? 0.14 : 0.20, 0, 0);
     }
 
-    // 2. Sculpted Milled Architectural Cutaway Slab Walls, Datum Plinth & Corner Calibration Posts
-    const wallTopCol = isLight ? [0.80, 0.79, 0.75] : [0.09, 0.14, 0.22];
-    const wallBotCol = isLight ? [0.72, 0.71, 0.67] : [0.04, 0.065, 0.115];
-    const wallMeta = [0.02, 0.35, 1.0, 0.0];
-    const pushSkirtSeg = (pTopA, pTopB, nOut) => {
-      const pBotA = [pTopA[0], slabBottomY, pTopA[2]];
-      const pBotB = [pTopB[0], slabBottomY, pTopB[2]];
-      b.pushSmoothSolidTri(pTopA, pBotA, pBotB, nOut, nOut, nOut, wallTopCol, wallBotCol, wallBotCol, wallMeta, wallMeta, wallMeta);
-      b.pushSmoothSolidTri(pTopA, pBotB, pTopB, nOut, nOut, nOut, wallTopCol, wallBotCol, wallTopCol, wallMeta, wallMeta, wallMeta);
-    };
-    for (let i = 0; i < gx - 1; i++) {
-      const x0 = minX + i * dxStep;
-      const x1 = minX + (i + 1) * dxStep;
-      pushSkirtSeg([x0, heights[i], minZ], [x1, heights[i + 1], minZ], [0, 0, -1]);
-      const jLast = (gz - 1) * gx;
-      pushSkirtSeg([x1, heights[jLast + i + 1], maxZ], [x0, heights[jLast + i], maxZ], [0, 0, 1]);
-    }
-    for (let j = 0; j < gz - 1; j++) {
-      const z0 = minZ + j * dzStep;
-      const z1 = minZ + (j + 1) * dzStep;
-      pushSkirtSeg([minX, heights[(j + 1) * gx], z1], [minX, heights[j * gx], z0], [-1, 0, 0]);
-      pushSkirtSeg([maxX, heights[j * gx + gx - 1], z0], [maxX, heights[(j + 1) * gx + gx - 1], z1], [1, 0, 0]);
-    }
-    // Solid underside datum plate + illuminated outer bezel + corner calibration columns
-    b.addGlassPlaneXZ(minX - 0.24, maxX + 0.24, minZ - 0.24, maxZ + 0.24, slabBottomY - 0.01, palette.datumRing, isLight ? 0.14 : 0.20, 0, 0);
+    // Illuminated outer bezel + corner calibration columns keep the metric frame grounded
     const frameY = planeY + 0.015;
     const frameAlpha = isLight ? 0.44 : 0.56;
     const baseFrameAlpha = isLight ? 0.34 : 0.42;
@@ -3733,40 +3872,42 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addLine([maxX, yLine, maxZ], [minX, yLine, maxZ], bezelCol, aLine);
       b.addLine([minX, yLine, maxZ], [minX, yLine, minZ], bezelCol, aLine);
     }
-    // Illuminated elevation graduation rails at 33% and 66% along the cutaway perimeter
-    for (const frac of [0.33, 0.66]) {
-      const gy = lerp(slabBottomY, planeY, frac);
-      b.addLine([minX - 0.01, gy, minZ - 0.01], [maxX + 0.01, gy, minZ - 0.01], palette.datumRing, 0.20);
-      b.addLine([maxX + 0.01, gy, minZ - 0.01], [maxX + 0.01, gy, maxZ + 0.01], palette.datumRing, 0.20);
-      b.addLine([maxX + 0.01, gy, maxZ + 0.01], [minX - 0.01, gy, maxZ + 0.01], palette.datumRing, 0.20);
-      b.addLine([minX - 0.01, gy, maxZ + 0.01], [minX - 0.01, gy, minZ - 0.01], palette.datumRing, 0.20);
-    }
-    for (const [cxC, czC] of [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]]) {
-      b.addCylinderSpire([cxC, slabBottomY, czC], 0.065, 0.045, planeY - slabBottomY + 0.14, bezelCol, [0.22, 0.7, 1.0, 0.2], 0);
-    }
-
-    // Terrain-draped coordinate mesh hairlines (subtle sculptural topography grid)
-    const gridAlpha = isLight ? 0.12 : 0.14;
-    for (let j = 4; j < gz - 2; j += 4) {
-      const z = minZ + j * dzStep;
-      for (let i = 0; i < gx - 1; i++) {
-        b.addLine(
-          [minX + i * dxStep, heights[j * gx + i] + 0.014, z],
-          [minX + (i + 1) * dxStep, heights[j * gx + i + 1] + 0.014, z],
-          palette.datumRing,
-          gridAlpha,
-        );
+    if (vf.showSurface) {
+      // Illuminated elevation graduation rails at 33% and 66% along the cutaway perimeter
+      for (const frac of [0.33, 0.66]) {
+        const gy = lerp(slabBottomY, planeY, frac);
+        b.addLine([minX - 0.01, gy, minZ - 0.01], [maxX + 0.01, gy, minZ - 0.01], palette.datumRing, 0.20);
+        b.addLine([maxX + 0.01, gy, minZ - 0.01], [maxX + 0.01, gy, maxZ + 0.01], palette.datumRing, 0.20);
+        b.addLine([maxX + 0.01, gy, maxZ + 0.01], [minX - 0.01, gy, maxZ + 0.01], palette.datumRing, 0.20);
+        b.addLine([minX - 0.01, gy, maxZ + 0.01], [minX - 0.01, gy, minZ - 0.01], palette.datumRing, 0.20);
       }
-    }
-    for (let i = 4; i < gx - 2; i += 4) {
-      const x = minX + i * dxStep;
-      for (let j = 0; j < gz - 1; j++) {
-        b.addLine(
-          [x, heights[j * gx + i] + 0.014, minZ + j * dzStep],
-          [x, heights[(j + 1) * gx + i] + 0.014, minZ + (j + 1) * dzStep],
-          palette.datumRing,
-          gridAlpha,
-        );
+      for (const [cxC, czC] of [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]]) {
+        b.addCylinderSpire([cxC, slabBottomY, czC], 0.065, 0.045, planeY - slabBottomY + 0.14, bezelCol, [0.22, 0.7, 1.0, 0.2], 0);
+      }
+
+      // Terrain-draped coordinate mesh hairlines (subtle sculptural topography grid)
+      const gridAlpha = isLight ? 0.12 : 0.14;
+      for (let j = 4; j < gz - 2; j += 4) {
+        const z = minZ + j * dzStep;
+        for (let i = 0; i < gx - 1; i++) {
+          b.addLine(
+            [minX + i * dxStep, heights[j * gx + i] + 0.014, z],
+            [minX + (i + 1) * dxStep, heights[j * gx + i + 1] + 0.014, z],
+            palette.datumRing,
+            gridAlpha,
+          );
+        }
+      }
+      for (let i = 4; i < gx - 2; i += 4) {
+        const x = minX + i * dxStep;
+        for (let j = 0; j < gz - 1; j++) {
+          b.addLine(
+            [x, heights[j * gx + i] + 0.014, minZ + j * dzStep],
+            [x, heights[(j + 1) * gx + i] + 0.014, minZ + (j + 1) * dzStep],
+            palette.datumRing,
+            gridAlpha,
+          );
+        }
       }
     }
 
@@ -3790,38 +3931,46 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return [minX + i * dxStep, yLevel, minZ + (j + interp(v00, v01)) * dzStep];
     };
 
-    for (let li = 0; li < levels.length; li++) {
-      const thr = levels[li];
-      const isMajor = li % 2 === 1;
-      const yLevel = planeY + thr * maxRelief + 0.032;
-      const cRgb = isMajor
-        ? mixRgb(sampleFieldColorRgb(thr, isLight), isLight ? [0.12, 0.16, 0.24] : [0.94, 0.98, 1.0], isLight ? 0.52 : 0.65)
-        : mixRgb(sampleFieldColorRgb(thr, isLight), palette.datumRing, 0.35);
-      const cAlpha = isMajor ? (isLight ? 0.64 : 0.72) : (isLight ? 0.30 : 0.34);
-      for (let j = 0; j < gz - 1; j++) {
-        for (let i = 0; i < gx - 1; i++) {
-          const i00 = j * gx + i;
-          const v00 = vals[i00], v10 = vals[i00 + 1], v11 = vals[i00 + gx + 1], v01 = vals[i00 + gx];
-          const mask = (v00 >= thr ? 8 : 0) | (v10 >= thr ? 4 : 0) | (v11 >= thr ? 2 : 0) | (v01 >= thr ? 1 : 0);
-          const segs = MS_TABLE[mask];
-          if (!segs) continue;
-          for (const [eA, eB] of segs) {
-            b.addLine(
-              contourEdgePt(eA, i, j, v00, v10, v11, v01, thr, yLevel),
-              contourEdgePt(eB, i, j, v00, v10, v11, v01, thr, yLevel),
-              cRgb,
-              cAlpha,
-            );
+    if (vf.showContours) {
+      for (let li = 0; li < levels.length; li++) {
+        const thr = levels[li];
+        const isMajor = li % 2 === 1;
+        const yLevel = planeY + thr * maxRelief + 0.032;
+        const cRgb = isMajor
+          ? mixRgb(sampleFieldColorRgb(thr, isLight), isLight ? [0.12, 0.16, 0.24] : [0.94, 0.98, 1.0], isLight ? 0.52 : 0.65)
+          : mixRgb(sampleFieldColorRgb(thr, isLight), palette.datumRing, 0.35);
+        const cAlpha = isMajor ? (isLight ? 0.64 : 0.72) : (isLight ? 0.30 : 0.34);
+        for (let j = 0; j < gz - 1; j++) {
+          for (let i = 0; i < gx - 1; i++) {
+            const i00 = j * gx + i;
+            const v00 = vals[i00], v10 = vals[i00 + 1], v11 = vals[i00 + gx + 1], v01 = vals[i00 + gx];
+            const mask = (v00 >= thr ? 8 : 0) | (v10 >= thr ? 4 : 0) | (v11 >= thr ? 2 : 0) | (v01 >= thr ? 1 : 0);
+            const segs = MS_TABLE[mask];
+            if (!segs) continue;
+            for (const [eA, eB] of segs) {
+              b.addLine(
+                contourEdgePt(eA, i, j, v00, v10, v11, v01, thr, yLevel),
+                contourEdgePt(eB, i, j, v00, v10, v11, v01, thr, yLevel),
+                cRgb,
+                cAlpha,
+              );
+            }
           }
         }
       }
     }
 
     // 4. Component Spires Perched on Measured Peaks + GPU Picking + Projected Labels
+    const sortedActiveVals = activePts.map((p) => p.m.val).sort((a, bVal) => a - bVal);
+    const hotspotCut = sortedActiveVals.length > 0
+      ? Math.min(peakEntry?.m.val ?? 0.45, Math.max(0.40, sortedActiveVals[Math.floor(sortedActiveVals.length * 0.65)] ?? 0.45))
+      : 0.45;
     const peakPosById = new Map();
     for (const p of pts) {
       const comp = p.comp;
       const m = p.m;
+      const isHotspot = !m.isNull && (m.val >= hotspotCut || p.id === peakEntry?.id);
+      if (vf.onlyHotspots && !isHotspot && !hi.activeCompIds.has(p.id)) continue;
       const isActive = hi.activeCompIds.has(p.id);
       const isNeighbor = hi.neighborCompIds.has(p.id);
       const dim = hi.hasFocus && !isActive && !isNeighbor ? 0.55 : 1.0;
@@ -3834,7 +3983,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const spireH = m.isNull ? 0.16 : clamp(0.24 + m.val * 0.42, 0.22, 0.68);
       const basePos = [p.x, peakY + 0.02, p.z];
       const topPos = [p.x, peakY + spireH + 0.12, p.z];
-      peakPosById.set(p.id, topPos);
+      peakPosById.set(p.id, vf.showSpires ? topPos : [p.x, peakY + 0.08, p.z]);
+
+      if (!vf.showSpires) continue;
 
       const pickId = registerRendered({
         primitive_id: `scalar_field_locus:${paneId}:${fieldId}:${p.id}`,
@@ -3940,38 +4091,40 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     // 5. Subtle 3D Dependency Threads Draped Across the Metric Surface
-    for (const ek of slice?.edgeKeys || []) {
-      const e = model.edgeByKey.get(ek);
-      if (!e) continue;
-      const a = peakPosById.get(e.from);
-      const bPos = peakPosById.get(e.to);
-      if (!a || !bPos) continue;
-      const hot = hi.activeCompIds.has(e.from) || hi.activeCompIds.has(e.to) || hi.activeEdgeKeys.has(e.key);
-      const lift = clamp(Math.hypot(bPos[0] - a[0], bPos[2] - a[2]) * 0.16, 0.35, 1.8);
-      const midY = Math.max(a[1], bPos[1]) + lift;
-      const p1 = [a[0] + (bPos[0] - a[0]) * 0.32, midY, a[2] + (bPos[2] - a[2]) * 0.32];
-      const p2 = [a[0] + (bPos[0] - a[0]) * 0.68, midY, a[2] + (bPos[2] - a[2]) * 0.68];
-      const eCol = e.isSccEdge ? palette.sccColor : e.isSdpViolation ? palette.sdpColor : palette.edgeBase;
-      if (hot) {
-        b.addBezierRibbon({
-          p0: a, p1, p2, p3: bPos,
-          segments: 18,
-          width: 0.052,
-          colorStart: eCol,
-          colorEnd: mixRgb(eCol, palette.highlightGlow, 0.35),
-          alpha: 0.88,
-          flowSpeed: 0.55,
-          dashMode: e.isSccEdge ? 2.5 : 0,
-          highlight: 0.85,
-        });
-      } else {
-        for (let s = 0; s < 10; s++) {
-          b.addLine(
-            evalCubicBezier(a, p1, p2, bPos, s / 10),
-            evalCubicBezier(a, p1, p2, bPos, (s + 1) / 10),
-            eCol,
-            hi.hasFocus ? 0.08 : (isLight ? 0.18 : 0.22),
-          );
+    if (vf.showEdges) {
+      for (const ek of slice?.edgeKeys || []) {
+        const e = model.edgeByKey.get(ek);
+        if (!e) continue;
+        const a = peakPosById.get(e.from);
+        const bPos = peakPosById.get(e.to);
+        if (!a || !bPos) continue;
+        const hot = hi.activeCompIds.has(e.from) || hi.activeCompIds.has(e.to) || hi.activeEdgeKeys.has(e.key);
+        const lift = clamp(Math.hypot(bPos[0] - a[0], bPos[2] - a[2]) * 0.16, 0.35, 1.8);
+        const midY = Math.max(a[1], bPos[1]) + lift;
+        const p1 = [a[0] + (bPos[0] - a[0]) * 0.32, midY, a[2] + (bPos[2] - a[2]) * 0.32];
+        const p2 = [a[0] + (bPos[0] - a[0]) * 0.68, midY, a[2] + (bPos[2] - a[2]) * 0.68];
+        const eCol = e.isSccEdge ? palette.sccColor : e.isSdpViolation ? palette.sdpColor : palette.edgeBase;
+        if (hot) {
+          b.addBezierRibbon({
+            p0: a, p1, p2, p3: bPos,
+            segments: 18,
+            width: 0.052,
+            colorStart: eCol,
+            colorEnd: mixRgb(eCol, palette.highlightGlow, 0.35),
+            alpha: 0.88,
+            flowSpeed: 0.55,
+            dashMode: e.isSccEdge ? 2.5 : 0,
+            highlight: 0.85,
+          });
+        } else {
+          for (let s = 0; s < 10; s++) {
+            b.addLine(
+              evalCubicBezier(a, p1, p2, bPos, s / 10),
+              evalCubicBezier(a, p1, p2, bPos, (s + 1) / 10),
+              eCol,
+              hi.hasFocus ? 0.08 : (isLight ? 0.18 : 0.22),
+            );
+          }
         }
       }
     }
@@ -3986,6 +4139,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   }
 
   function buildMatrixPlaneMutation(b, model, pane, slice, hi, palette, isLight) {
+    const vf = store.getViewFilters?.('matrix') || DEFAULT_VIEW_FILTERS.matrix;
     const historical = pane.epochId ? store.getPaneHistoricalMatrix(paneId) : null;
     if (pane.epochId && historical?.status !== 'observed') {
       mutationNotice = historical?.status === 'loading'
@@ -3994,9 +4148,34 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addGlassPlaneXZ(-5, 5, -5, 5, -0.6, palette.datumRing, isLight ? 0.14 : 0.16, 0, 0);
       return { min: [-5, -1, -5], max: [5, 1, 5], center: [0, 0, 0], radius: 7.2 };
     }
-    const order = historical?.order || (slice ? store.getTarjanOrder(slice.id) : null);
-    if (!order || order.orderedIds.length === 0) {
+    const rawOrder = historical?.order || (slice ? store.getTarjanOrder(slice.id) : null);
+    if (!rawOrder || rawOrder.orderedIds.length === 0) {
       return { min: [-5, -1, -5], max: [5, 1, 5], center: [0, 0, 0], radius: 7.0 };
+    }
+    let order = rawOrder;
+    if (vf.hideTests) {
+      const keptIds = rawOrder.orderedIds.filter((id) => !isTestModuleId(id));
+      if (keptIds.length === 0) {
+        mutationNotice = 'Filtered · 0 matching modules (adjust View Layers)';
+        b.addGlassPlaneXZ(-5, 5, -5, 5, -0.6, palette.datumRing, isLight ? 0.14 : 0.16, 0, 0);
+        return { min: [-5, -1, -5], max: [5, 1, 5], center: [0, 0, 0], radius: 7.0 };
+      }
+      const idxMap = new Map(keptIds.map((id, idx) => [id, idx]));
+      const filteredCells = [];
+      for (const c of rawOrder.cells || []) {
+        if (!idxMap.has(c.from) || !idxMap.has(c.to)) continue;
+        const row = idxMap.get(c.from);
+        const col = idxMap.get(c.to);
+        filteredCells.push({ ...c, row, col, isAboveDiagonal: col > row });
+      }
+      const filteredBlocks = [];
+      for (const blk of rawOrder.sccBlocks || []) {
+        const blockMembers = rawOrder.orderedIds.slice(blk.start, blk.end + 1).filter((id) => idxMap.has(id));
+        if (blockMembers.length < 2) continue;
+        const indices = blockMembers.map((id) => idxMap.get(id));
+        filteredBlocks.push({ ...blk, start: Math.min(...indices), end: Math.max(...indices) });
+      }
+      order = { ...rawOrder, orderedIds: keptIds, cells: filteredCells, sccBlocks: filteredBlocks };
     }
 
     const n = order.orderedIds.length;
@@ -4036,33 +4215,35 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     // Luminous diagonal identity spine dividing Lower (acyclic) vs Upper (feedback cycle)
-    b.addBezierRibbon({
-      p0: [x0, fy + 0.02, z0],
-      p1: [x0 + side * 0.33, fy + 0.02, z0 + side * 0.33],
-      p2: [x0 + side * 0.66, fy + 0.02, z0 + side * 0.66],
-      p3: [x0 + side, fy + 0.02, z0 + side],
-      segments: 16,
-      width: 0.042,
-      colorStart: palette.transformedCyan,
-      colorEnd: mixRgb(palette.transformedCyan, palette.highlightGlow, 0.45),
-      alpha: isLight ? 0.55 : 0.68,
-      flowSpeed: 0.22,
-    });
-    for (let i = 0; i < n; i++) {
-      const cxCell = x0 + (i + 0.5) * cell;
-      const czCell = z0 + (i + 0.5) * cell;
-      const dHalf = cell * 0.28;
-      b.addBox(
-        [cxCell, planeY + 0.01, czCell],
-        [dHalf, 0.06, dHalf],
-        isLight ? [0.76, 0.80, 0.86] : [0.14, 0.24, 0.36],
-        [0.14, 0.55, 1.0, 0.0],
-        0,
-      );
+    if (vf.showDiagonal) {
+      b.addBezierRibbon({
+        p0: [x0, fy + 0.02, z0],
+        p1: [x0 + side * 0.33, fy + 0.02, z0 + side * 0.33],
+        p2: [x0 + side * 0.66, fy + 0.02, z0 + side * 0.66],
+        p3: [x0 + side, fy + 0.02, z0 + side],
+        segments: 16,
+        width: 0.042,
+        colorStart: palette.transformedCyan,
+        colorEnd: mixRgb(palette.transformedCyan, palette.highlightGlow, 0.45),
+        alpha: isLight ? 0.55 : 0.68,
+        flowSpeed: 0.22,
+      });
+      for (let i = 0; i < n; i++) {
+        const cxCell = x0 + (i + 0.5) * cell;
+        const czCell = z0 + (i + 0.5) * cell;
+        const dHalf = cell * 0.28;
+        b.addBox(
+          [cxCell, planeY + 0.01, czCell],
+          [dHalf, 0.06, dHalf],
+          isLight ? [0.76, 0.80, 0.86] : [0.14, 0.24, 0.36],
+          [0.14, 0.55, 1.0, 0.0],
+          0,
+        );
+      }
     }
 
     // Highlight Tarjan SCC square blocks with luminous crimson 3D corner laser posts
-    if (Array.isArray(order.sccBlocks)) {
+    if (vf.showCycleCells && Array.isArray(order.sccBlocks)) {
       for (const blk of order.sccBlocks) {
         const bx0 = x0 + blk.start * cell;
         const bx1 = x0 + (blk.end + 1) * cell;
@@ -4164,6 +4345,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     let maxH = 0.6;
     for (const c of order.cells) {
       const isFeedback = c.isAboveDiagonal;
+      const isCycleCell = Boolean(isFeedback || c.isScc);
+      const isFragileCell = Boolean(!isCycleCell && c.isSdp);
+      const isHealthyCell = !isCycleCell && !isFragileCell;
+      if (isCycleCell && !vf.showCycleCells) continue;
+      if (isFragileCell && !vf.showFragileCells) continue;
+      if (isHealthyCell && !vf.showHealthyCells) continue;
       const primaryKey = c.edgeKeys?.[0] || `${c.from}->${c.to}:import`;
       const edgeObj = model.edgeByKey.get(primaryKey);
       const cellRecord = historical
@@ -4271,7 +4458,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       if (cellPickId) pickWorldPos.set(cellPickId, [cxCell, planeY + prismH + 0.12, czCell]);
 
       // Sweeping 3D Bezier optical arc over the matrix deck for selected cell
-      if (selRec?.primitive_kind === 'matrix_cell' && selMeta?.row === c.row && selMeta?.col === c.col) {
+      if (vf.showHoverArcs && selRec?.primitive_kind === 'matrix_cell' && selMeta?.row === c.row && selMeta?.col === c.col) {
         const pRow = [x0 - 0.34, planeY + 0.24, czCell];
         const pCol = [cxCell, planeY + 0.24, z0 - 0.34];
         const arcY = planeY + prismH + 1.85;
@@ -4302,6 +4489,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   }
 
   function buildSpacetimeStrataMutation(b, model, pane, slice, layout, bounds, hi, palette, isLight) {
+    const vf = store.getViewFilters?.('spacetime') || DEFAULT_VIEW_FILTERS.spacetime;
     const posOf = (id) => layout?.positions?.get(id) || model.compById.get(id)?.pos || [0, 0, 0];
     const [bcx, , bcz] = bounds.center || [0, 0, 0];
     const rawEpochs = Array.isArray(model.epochs) ? model.epochs : [];
@@ -4461,24 +4649,26 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
       const discCol = isFocused ? palette.transformedCyan : (ep.checkpoint_count > 0 ? palette.govBrass : palette.datumRing);
       const discAlpha = isFocused ? (isLight ? 0.18 : 0.22) : (isLight ? 0.065 : 0.085);
-      b.addGlassDiscXZ(bcx, ey, bcz, strataR, 56, discCol, discAlpha, isFocused ? 0.42 : 0.0, 0);
-      b.addRingXZ(bcx, ey + 0.015, bcz, strataR, 72, discCol, isFocused ? 0.88 : (isLight ? 0.28 : 0.34));
-      if (isFocused) {
-        b.addRingXZ(bcx, ey + 0.015, bcz, strataR * 1.045, 72, mixRgb(discCol, [0.95, 0.99, 1.0], 0.45), 0.56);
-        b.addRingXZ(bcx, ey + 0.015, bcz, strataR * 0.52, 48, discCol, 0.32);
-        b.addGlowSprite([bcx, ey + 0.12, bcz], strataR * 0.65, discCol, 0, isLight ? 0.18 : 0.28, ei * 0.3);
-      }
-      // 12 calibrated radial compass ticks along each astrolabe stratum rim
-      for (let t = 0; t < 12; t++) {
-        const ta = (t / 12) * Math.PI * 2;
-        const rIn = strataR * (isFocused ? 0.91 : 0.95);
-        const rOut = strataR * (isFocused ? 1.045 : 1.015);
-        b.addLine(
-          [bcx + Math.cos(ta) * rIn, ey + 0.016, bcz + Math.sin(ta) * rIn],
-          [bcx + Math.cos(ta) * rOut, ey + 0.016, bcz + Math.sin(ta) * rOut],
-          discCol,
-          isFocused ? 0.72 : 0.24,
-        );
+      if (vf.showStrataDiscs) {
+        b.addGlassDiscXZ(bcx, ey, bcz, strataR, 56, discCol, discAlpha, isFocused ? 0.42 : 0.0, 0);
+        b.addRingXZ(bcx, ey + 0.015, bcz, strataR, 72, discCol, isFocused ? 0.88 : (isLight ? 0.28 : 0.34));
+        if (isFocused) {
+          b.addRingXZ(bcx, ey + 0.015, bcz, strataR * 1.045, 72, mixRgb(discCol, [0.95, 0.99, 1.0], 0.45), 0.56);
+          b.addRingXZ(bcx, ey + 0.015, bcz, strataR * 0.52, 48, discCol, 0.32);
+          b.addGlowSprite([bcx, ey + 0.12, bcz], strataR * 0.65, discCol, 0, isLight ? 0.18 : 0.28, ei * 0.3);
+        }
+        // 12 calibrated radial compass ticks along each astrolabe stratum rim
+        for (let t = 0; t < 12; t++) {
+          const ta = (t / 12) * Math.PI * 2;
+          const rIn = strataR * (isFocused ? 0.91 : 0.95);
+          const rOut = strataR * (isFocused ? 1.045 : 1.015);
+          b.addLine(
+            [bcx + Math.cos(ta) * rIn, ey + 0.016, bcz + Math.sin(ta) * rIn],
+            [bcx + Math.cos(ta) * rOut, ey + 0.016, bcz + Math.sin(ta) * rOut],
+            discCol,
+            isFocused ? 0.72 : 0.24,
+          );
+        }
       }
 
       // Clickable West Stratum Index Tab
@@ -4516,6 +4706,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const hasChanged = states.some((s) => s.status === 'transformed_in_epoch');
         const allAbsent = states.length > 0 && states.every((s) => s.status === 'absent_at_epoch');
         if (allAbsent) continue;
+        if (vf.onlyChanged && !hasBorn && !hasChanged && !(isHead && (tr.comp?.churnCount || 0) > 0)) continue;
 
         let nodeCol = tr.color;
         let nodeH = 0.16;
@@ -4598,8 +4789,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           nodePickId,
         );
         if (hasBorn || hasChanged) {
-          b.addRingXZ(tr.x, ey + 0.03, tr.z, rNode * 2.1, 24, nodeCol, 0.85);
-          b.addGlowSprite([tr.x, ey + nodeH + 0.06, tr.z], 0.82, nodeCol, hasBorn ? 1 : 0, 0.68, ei * 0.31);
+          if (vf.showChangeBursts) {
+            b.addRingXZ(tr.x, ey + 0.03, tr.z, rNode * 2.1, 24, nodeCol, 0.85);
+            b.addGlowSprite([tr.x, ey + nodeH + 0.06, tr.z], 0.82, nodeCol, hasBorn ? 1 : 0, 0.68, ei * 0.31);
+          }
         } else if (isHead) {
           b.addOrbitalBeacon(
             [tr.x, ey + nodeH + 0.10, tr.z],
@@ -4616,8 +4809,17 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     // 3. Vertical Luminous Worldline Conduits Threading Through All Strata
     const topY = baseY + totalH;
-    if (epCount > 1) {
+    if (vf.showWorldlines && epCount > 1) {
       for (const tr of tracks) {
+        if (vf.onlyChanged && (tr.comp?.churnCount || 0) <= 0 && !tr.memberIds.some((mid) => hi.activeCompIds.has(mid))) {
+          const anyDelta = epochs.some((ep) => {
+            const det = ep.epoch_id !== 'head' ? store.getEpochDetail(ep.epoch_id) : null;
+            const cs = det?.architecture_transformation?.component_states;
+            if (!cs) return false;
+            return tr.memberIds.some((mid) => cs[mid]?.status === 'born_in_epoch' || cs[mid]?.status === 'transformed_in_epoch');
+          });
+          if (!anyDelta) continue;
+        }
         const isHot = tr.memberIds.some((mid) => hi.activeCompIds.has(mid));
         b.addBezierRibbon({
           p0: [tr.x, baseY, tr.z],
@@ -4636,7 +4838,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     // 4. Live Mesh Dependency Arcs Shimmering on the Top HEAD Stratum
-    if (sliceIds.length <= 18) {
+    if (vf.showHeadArcs && sliceIds.length <= 18) {
       const trackById = new Map(tracks.map((t) => [t.id, t]));
       for (const ek of slice?.edgeKeys || []) {
         const e = model.edgeByKey.get(ek);
@@ -4673,6 +4875,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   }
 
   function buildCustodyPlaneMutation(b, model, pane, slice, layout, bounds, hi, palette, isLight, epochDetail) {
+    const vf = store.getViewFilters?.('governance') || DEFAULT_VIEW_FILTERS.governance;
     const posOf = (id) => layout?.positions?.get(id) || model.compById.get(id)?.pos || [0, 0, 0];
     const [bcx, , bcz] = bounds.center || [0, 0, 0];
     const compIds = slice?.componentIds || [];
@@ -4681,26 +4884,28 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const planeR = Math.max(5.6, (bounds.radius || 7) * 1.18);
 
     // 1. Four-Reality Concentric Stepped Obsidian Vault Astrolabe
-    const vaultBaseCol = isLight ? [0.87, 0.86, 0.82] : [0.055, 0.082, 0.135];
-    b.addStorageTier([bcx, planeY - 0.18, bcz], planeR * 0.34, 0.14, vaultBaseCol, [0.04, 0.45, 1.0, 0.0], 0, null);
-    b.addGlassDiscXZ(bcx, planeY - 0.02, bcz, planeR * 1.18, 72, palette.datumRing, isLight ? 0.09 : 0.12, 0, 0);
-    b.addGlassDiscXZ(bcx, planeY + 0.005, bcz, planeR * 0.84, 64, palette.transformedCyan, isLight ? 0.07 : 0.09, 0, 0);
-    b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 0.34, 56, palette.posture.verified_current, isLight ? 0.46 : 0.58);
-    b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 0.84, 72, palette.transformedCyan, isLight ? 0.36 : 0.44);
-    b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 1.06, 84, palette.datumRing, isLight ? 0.32 : 0.38);
-    b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 1.22, 96, palette.govBrass, isLight ? 0.42 : 0.52);
-    // 12 calibrated radial astrolabe spokes dividing the vault rings
-    for (let s = 0; s < 12; s++) {
-      const a = (s / 12) * Math.PI * 2;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      b.addLine(
-        [bcx + ca * planeR * 0.34, planeY + 0.018, bcz + sa * planeR * 0.34],
-        [bcx + ca * planeR * 1.22, planeY + 0.018, bcz + sa * planeR * 1.22],
-        s % 3 === 0 ? palette.govBrass : palette.datumRing,
-        s % 3 === 0 ? 0.34 : 0.16,
-      );
+    if (vf.showVaultRings) {
+      const vaultBaseCol = isLight ? [0.87, 0.86, 0.82] : [0.055, 0.082, 0.135];
+      b.addStorageTier([bcx, planeY - 0.18, bcz], planeR * 0.34, 0.14, vaultBaseCol, [0.04, 0.45, 1.0, 0.0], 0, null);
+      b.addGlassDiscXZ(bcx, planeY - 0.02, bcz, planeR * 1.18, 72, palette.datumRing, isLight ? 0.09 : 0.12, 0, 0);
+      b.addGlassDiscXZ(bcx, planeY + 0.005, bcz, planeR * 0.84, 64, palette.transformedCyan, isLight ? 0.07 : 0.09, 0, 0);
+      b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 0.34, 56, palette.posture.verified_current, isLight ? 0.46 : 0.58);
+      b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 0.84, 72, palette.transformedCyan, isLight ? 0.36 : 0.44);
+      b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 1.06, 84, palette.datumRing, isLight ? 0.32 : 0.38);
+      b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 1.22, 96, palette.govBrass, isLight ? 0.42 : 0.52);
+      // 12 calibrated radial astrolabe spokes dividing the vault rings
+      for (let s = 0; s < 12; s++) {
+        const a = (s / 12) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        b.addLine(
+          [bcx + ca * planeR * 0.34, planeY + 0.018, bcz + sa * planeR * 0.34],
+          [bcx + ca * planeR * 1.22, planeY + 0.018, bcz + sa * planeR * 1.22],
+          s % 3 === 0 ? palette.govBrass : palette.datumRing,
+          s % 3 === 0 ? 0.34 : 0.16,
+        );
+      }
+      b.addGlowSprite([bcx, planeY + 0.25, bcz], planeR * 0.58, palette.posture.verified_current, 0, isLight ? 0.16 : 0.26, 0.2);
     }
-    b.addGlowSprite([bcx, planeY + 0.25, bcz], planeR * 0.58, palette.posture.verified_current, 0, isLight ? 0.16 : 0.26, 0.2);
 
     // 2. Stratify All Slice Components Honestly by Four-Reality Epistemic State
     const compAnchor = new Map();
@@ -4711,6 +4916,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       if (!comp) continue;
       const posture = comp.fourRealityPosture || 'observed_unproven';
       if (frCounts[posture] !== undefined) frCounts[posture]++;
+      if (posture === 'verified_current' && !vf.showVerified) continue;
+      if (posture === 'observed_unproven' && !vf.showObserved) continue;
+      if ((posture === 'proven_stale' || posture === 'intended_unobserved') && !vf.showAttention) continue;
       const p = posOf(cid);
       const isHot = hi.activeCompIds.has(cid);
       const isNeighbor = hi.neighborCompIds.has(cid);
@@ -4810,7 +5018,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     // 3. Outer Custody Ring: Recorded Decapod Intent Bindings (West Arc, Gold Plinths)
-    const overlayAvailable = model.overlay?.status !== 'unavailable' &&
+    const overlayAvailable = vf.showGovMarkers && model.overlay?.status !== 'unavailable' &&
       (!model.sourceFree || (!pane.epochId && model.overlay?.coverage?.binding_status === 'observed'));
     const bindings = overlayAvailable
       ? (model.overlay?.bindings || []).filter((bind) => compSet.has(stripCanonicalPrefix(bind.component_id)))
@@ -4860,7 +5068,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addGlowSprite([bx, planeY + 0.95, bz], 1.15, palette.govBrass, 0, 0.58, i * 0.23);
 
       const targetPos = compAnchor.get(cid);
-      if (targetPos) {
+      if (vf.showBindings && targetPos) {
         const p0 = [bx, planeY + 0.82, bz];
         const midY = Math.max(p0[1], targetPos[1]) + 1.85;
         b.addBezierRibbon({
@@ -4882,7 +5090,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     // 4. Outer Custody Ring: Observed Contributions (North-East Arc)
     const contributionCoverage = pane.epochId ? epochDetail?.coverage : model.historyEpochs?.coverage;
     const sourceContribs = pane.epochId ? epochDetail?.contributions : model.contributions;
-    const attributionAvailable = Array.isArray(sourceContribs) && (model.sourceFree
+    const attributionAvailable = vf.showGovMarkers && Array.isArray(sourceContribs) && (model.sourceFree
       ? contributionCoverage?.contribution_status === 'observed'
       : contributionCoverage?.contribution_status !== 'unavailable');
     const sliceContribs = attributionAvailable
@@ -4920,7 +5128,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       pickWorldPos.set(pid, [cxPos, planeY + 0.72, czPos]);
       b.addCylinderSpire([cxPos, planeY + 0.02, czPos], 0.22, 0.14, 0.64, col, [0.18, 0.6, 1.0, 0.1], pid);
 
-      if (touched[0]) {
+      if (vf.showBindings && touched[0]) {
         const tp = compAnchor.get(touched[0]);
         const p0 = [cxPos, planeY + 0.60, czPos];
         const midY = Math.max(p0[1], tp[1]) + 1.25;
@@ -4930,11 +5138,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     // 5. Outer Custody Ring: Active Verification Channel Monoliths (South-East Arc)
-    const allChannels = [
+    const allChannels = vf.showGovMarkers ? [
       { key: 'validation', title: 'Validation', subtitle: 'Tests · CI · validation gate', data: model.verificationStatus?.validation || { status: 'observed', note: 'Validation telemetry channel.' } },
       { key: 'formal_anneal', title: 'Formal Verification', subtitle: 'Formal Theorem Proofs', data: model.verificationStatus?.formal_anneal || { status: 'provider_not_configured', note: '' } },
       { key: 'bounded_anomaly_tear', title: 'Bounded Simulation', subtitle: 'Bounded State Exploration', data: model.verificationStatus?.bounded_anomaly_tear || { status: 'provider_not_configured', note: '' } },
-    ].filter((ch) => (ch.data?.status || 'provider_not_configured') !== 'provider_not_configured');
+    ].filter((ch) => (ch.data?.status || 'provider_not_configured') !== 'provider_not_configured') : [];
 
     for (let i = 0; i < allChannels.length; i++) {
       const ch = allChannels[i];
@@ -5059,9 +5267,38 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const epochStates = epochArch?.component_states || null;
     const epochTag = epochId || 'head';
 
-    const compIds = slice ? [...slice.componentIds] : [];
+    const meshFilters = store.getViewFilters?.('mesh') || DEFAULT_VIEW_FILTERS.mesh;
+    const rawCompIds = slice ? [...slice.componentIds] : [];
+    const rawSliceEdgeSet = new Set(slice?.edgeKeys || []);
+    const allSliceEdges = historicalDependencies?.edges ?? model.edges.filter(
+      (e) => rawSliceEdgeSet.has(e.key),
+    );
+    let connectedCompSet = null;
+    if (meshFilters.hideIsolated) {
+      connectedCompSet = new Set();
+      for (const e of allSliceEdges) {
+        if (e.from !== e.to) {
+          connectedCompSet.add(e.from);
+          connectedCompSet.add(e.to);
+        }
+      }
+    }
+    const compIds = activeRepr === 'mesh'
+      ? rawCompIds.filter((shortId) => {
+          const comp = model.compById.get(shortId);
+          if (!comp) return false;
+          if (meshFilters.hideTests && isTestModuleId(shortId)) return false;
+          if (meshFilters.onlyCycles && !comp.inScc) return false;
+          if (meshFilters.onlyTracked && !comp.isGoverned) return false;
+          if (meshFilters.hideIsolated && connectedCompSet && !connectedCompSet.has(shortId)) return false;
+          return true;
+        })
+      : rawCompIds;
     const compSet = new Set(compIds);
     const isMacroMode = compIds.length > 16;
+    if (activeRepr === 'mesh' && rawCompIds.length > 0 && compIds.length === 0) {
+      mutationNotice = 'Filtered · 0 matching modules (adjust View Layers)';
+    }
     const isHypothetical = Boolean(slice?.is_hypothetical);
     const cutEdges = Array.isArray(slice?.cutEdges)
       ? slice.cutEdges
@@ -5291,6 +5528,20 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const shellAlpha = allAbsent ? 0.055 : (isLight ? 0.20 : 0.23) * dimFactor;
         const shellTint = allAbsent ? palette.ghostWire : tint;
         const shellVeilClear = isCommHovered ? 1.0 : (isCommActive ? 0.68 : 0.0);
+
+        if (!meshFilters.showShells) {
+          commRenderGeom.set(cm.id, {
+            cm,
+            centroid: g.centroid,
+            baseY,
+            crownY,
+            tint: shellTint,
+            allAbsent,
+            pickId: 0,
+          });
+          activeCommunities.push(cm);
+          continue;
+        }
 
         const formPickId = registerRendered({
           primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:formation_domain:${cm.id}`,
@@ -5531,10 +5782,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       } else if (isMacroMode) {
         b.addComponentForm(form, pos, rNode, hNode, finalCol, [emissive, 0.65 + hiBoost * 0.5, 0.96, hiBoost], compPickId);
-        if (!epochId && comp.inScc) {
+        if (!epochId && comp.inScc && meshFilters.showCycleHalos) {
           b.addRingXZ(pos[0], pos[1] - hNode * 0.22, pos[2], rNode * 1.35, 24, palette.sccColor, 0.52 * dim + hiBoost * 0.38);
         }
-        if (!epochId && comp.isGoverned) {
+        if (!epochId && comp.isGoverned && meshFilters.showGovArches) {
           b.addRingXZ(pos[0], pos[1] + hNode * 0.08, pos[2], rNode * 1.28, 24, palette.govBrass, 0.54 * dim + hiBoost * 0.35);
         }
         // Store close-zoom semantic label candidate so zooming into a formation seamlessly reveals pointed component details
@@ -5543,7 +5794,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         if (!epochId && comp.inScc) macroTags.push({ text: 'Cycle', color: palette.hudScc });
         if (!epochId && comp.isGoverned) macroTags.push({ text: 'Tracked', color: palette.hudGov });
         if (isAffected) macroTags.push({ text: 'Sim', color: palette.hudHypo });
-        macroComponentAnchors.push({
+        const macroAnchor = {
           kind: 'component',
           pickId: compPickId,
           worldPos: [pos[0], pos[1] + hNode + 0.24, pos[2]],
@@ -5555,24 +5806,30 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           priority: (isActive ? 1000 : 0) + (isNbr ? 250 : 0) + comp.totalDegree * 6 + comp.fileCount,
           isActive,
           isMuted: hi.hasFocus && !isActive && !isNbr,
-        });
+        };
+        macroComponentAnchors.push(macroAnchor);
+        if (!meshFilters.showShells) {
+          labelAnchors.push(macroAnchor);
+        }
       } else {
         b.addComponentForm(form, pos, rNode, hNode, finalCol,
           [emissive, 0.76 + hiBoost * 0.55, 0.98, hiBoost], compPickId);
-        const sockCol = !epochId && comp.inScc ? palette.sccColor : !epochId && comp.isGoverned ? palette.govBrass : finalCol;
+        const showSccAccent = !epochId && comp.inScc && meshFilters.showCycleHalos;
+        const showGovAccent = !epochId && comp.isGoverned && meshFilters.showGovArches;
+        const sockCol = showSccAccent ? palette.sccColor : showGovAccent ? palette.govBrass : finalCol;
         b.addRingXZ(pos[0], pos[1] - 0.02, pos[2], rNode * 1.52, 32, sockCol, 0.62 * dim + hiBoost * 0.36);
         b.addRingXZ(pos[0], pos[1] - 0.02, pos[2], rNode * 1.92, 36, sockCol, 0.22 * dim + hiBoost * 0.28);
         // Subtle volumetric crown optical glow on every live Mode B component (stronger on active/SCC/governed)
         const crownPos = [pos[0], pos[1] + hNode * 0.85, pos[2]];
         b.addGlowSprite(
           crownPos,
-          rNode * (isActive ? 4.4 : (comp.inScc ? 3.8 : comp.isGoverned ? 3.2 : 2.8)),
+          rNode * (isActive ? 4.4 : (showSccAccent ? 3.8 : showGovAccent ? 3.2 : 2.8)),
           sockCol,
           0,
-          (isActive ? 0.78 : comp.inScc ? 0.56 : comp.isGoverned ? 0.42 : 0.28) * dim,
+          (isActive ? 0.78 : showSccAccent ? 0.56 : showGovAccent ? 0.42 : 0.28) * dim,
           (comp.totalDegree || 0) * 0.19,
         );
-        if (isActive || (!epochId && comp.inScc)) {
+        if (isActive || showSccAccent) {
           b.addGlowSprite(crownPos, rNode * (isActive ? 5.0 : 3.6), sockCol, isActive ? 2 : 1, (isActive ? 0.62 : 0.42) * dim, 0.1);
         }
         // Delicate plumb stem seated flush beneath socket down to local datum floor
@@ -5694,7 +5951,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       // ----------------------------------------------------------------------
       // Independent Dashed Antique-Brass Governance Meridian Arches
       // ----------------------------------------------------------------------
-      if (comp.isGoverned && !isAbsent) {
+      if (meshFilters.showGovArches && comp.isGoverned && !isAbsent) {
         const govPickId = registerRendered({
           primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:governance_binding:${comp.shortId}`,
           primitive_kind: 'governance_binding',
@@ -5772,9 +6029,27 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     // D. Relational Edges & Conduits (Mode A Holten Bundles vs Mode B Geodesics)
     // ------------------------------------------------------------------------
     const sliceEdgeSet = new Set(slice?.edgeKeys || []);
-    const sliceEdges = historicalDependencies?.edges ?? model.edges.filter(
-      (e) => sliceEdgeSet.has(e.key) && compSet.has(e.from) && compSet.has(e.to),
-    );
+    const sliceEdges = meshFilters.showEdges
+      ? (historicalDependencies?.edges ?? model.edges.filter(
+          (e) => sliceEdgeSet.has(e.key) && compSet.has(e.from) && compSet.has(e.to),
+        )).filter((e) => {
+          if (e.from === e.to) return false;
+          if (!compSet.has(e.from) || !compSet.has(e.to)) return false;
+          const compFrom = model.compById.get(e.from);
+          const compTo = model.compById.get(e.to);
+          const sameGroup = Boolean(compFrom?.communityId && compFrom.communityId === compTo?.communityId);
+          if (sameGroup && !meshFilters.showIntraGroupEdges) return false;
+          if (!sameGroup && !meshFilters.showCrossGroupEdges) return false;
+          const isRisk = Boolean(e.isSccEdge || e.isSdpViolation);
+          if (isRisk && !meshFilters.showRiskEdges) return false;
+          if (!isRisk && !meshFilters.showHealthyEdges) return false;
+          if (meshFilters.edgesHoverOnly) {
+            const selectedMatch = hi.activeEdgeKeys.has(e.key) || hi.activeCompIds.has(e.from) || hi.activeCompIds.has(e.to);
+            if (!selectedMatch) return false;
+          }
+          return true;
+        })
+      : [];
 
     // Helper for smooth elevated directed Bezier between two 3D module positions
     const buildEdgeBezier = (pFrom, pTo, liftBoost = 0, lateralOffset = 0, spanLiftScale = 0.20, minLift = 0.42, maxLift = 3.4) => {
@@ -6430,13 +6705,15 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.fillText(msg, cssW * 0.5, cssH * 0.5);
       return;
     }
+    const vf = store.getViewFilters?.('galaxy') || DEFAULT_VIEW_FILTERS.galaxy;
     const isSinglePane = store.panes.length <= 1;
     const placedBoxes = [];
     // Reserve floating top/bottom pills so galaxy headers & star labels never collide with chrome
     placedBoxes.push({ x: 8, y: 8, w: Math.min(440, cssW * 0.52), h: isSinglePane ? 58 : 24 });
     if (isSinglePane) {
       placedBoxes.push({ x: Math.max(8, cssW - 440), y: 8, w: Math.min(432, cssW * 0.48), h: 52 });
-      placedBoxes.push({ x: Math.max(8, (cssW - 540) * 0.5), y: Math.max(8, cssH - 68), w: Math.min(540, cssW - 16), h: 64 });
+      placedBoxes.push({ x: Math.max(8, (cssW - 540) * 0.5), y: Math.max(8, cssH - 116), w: Math.min(540, cssW - 16), h: 112 });
+      placedBoxes.push({ x: Math.max(8, cssW - 280), y: Math.max(8, cssH - 64), w: 272, h: 56 });
     }
 
     const hoveredStar = galaxyHoverPickId > 0 ? galaxyStarByPickId.get(galaxyHoverPickId) || null : null;
@@ -6444,103 +6721,120 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const livePulses = store.constellation?.livePulses || null;
 
     // 1. Live Agent Update Expanding Pulse Ripples (animated 60 FPS with zero VBO rebuild)
-    for (const star of galaxyLayout.stars) {
-      if (!star.recentlyUpdated && !(livePulses && livePulses.has(star.repoKey))) continue;
-      const p = projectPoint(star.pos, cam.viewProj, cssW, cssH);
-      if (!p.visible || p.x < 10 || p.x > cssW - 10 || p.y < 10 || p.y > cssH - 10) continue;
-      const phase = ((timeSec * 0.65) + hashUnit(star.repoKey)) % 1.0;
-      const ringR = 5 + phase * 16;
-      const alpha = (1.0 - phase) * 0.65;
-      hudCtx.save();
-      hudCtx.beginPath();
-      hudCtx.arc(p.x, p.y, ringR, 0, Math.PI * 2);
-      hudCtx.strokeStyle = palette.hudJade;
-      hudCtx.globalAlpha = alpha;
-      hudCtx.lineWidth = 1.4;
-      hudCtx.stroke();
-      hudCtx.restore();
+    if (vf.showLivePulses) {
+      for (const star of galaxyLayout.stars) {
+        if (vf.onlyLive && !star.recentlyUpdated && !star.isActive) continue;
+        if (!star.recentlyUpdated && !(livePulses && livePulses.has(star.repoKey))) continue;
+        const p = projectPoint(star.pos, cam.viewProj, cssW, cssH);
+        if (!p.visible || p.x < 10 || p.x > cssW - 10 || p.y < 10 || p.y > cssH - 10) continue;
+        const phase = ((timeSec * 0.65) + hashUnit(star.repoKey)) % 1.0;
+        const ringR = 5 + phase * 16;
+        const alpha = (1.0 - phase) * 0.65;
+        hudCtx.save();
+        hudCtx.beginPath();
+        hudCtx.arc(p.x, p.y, ringR, 0, Math.PI * 2);
+        hudCtx.strokeStyle = palette.hudJade;
+        hudCtx.globalAlpha = alpha;
+        hudCtx.lineWidth = 1.4;
+        hudCtx.stroke();
+        hudCtx.restore();
+      }
     }
 
     // 2. Project Org Galaxy Headers & Close-Zoom Star Labels (bounded budget, 0 overlaps!)
     hudHitBoxes = [];
+    const galaxyLabelMode = normalizeLabelMode(vf.labelMode, vf.showLabels === false ? 'hidden' : 'full');
+    const isGalaxyCompact = galaxyLabelMode === 'compact';
     const candidates = [];
-    for (const gal of galaxyLayout.galaxies) {
-      const p = projectPoint([gal.center[0], gal.center[1] + Math.max(1.2, gal.radius * 0.28), gal.center[2]], cam.viewProj, cssW, cssH);
-      if (!p.visible || p.x < 16 || p.x > cssW - 16 || p.y < 44 || p.y > cssH - 28) continue;
-      const isFocusedOrg = hoveredOrg?.id === gal.id || hoveredStar?.galaxyId === gal.id;
-      const distToEye = Math.hypot(gal.center[0] - cam.eye[0], gal.center[1] - cam.eye[1], gal.center[2] - cam.eye[2]);
-      const tint = palette.formations[gal.colorIndex % palette.formations.length];
-      const tags = [];
-      if (gal.activeCount > 0) tags.push({ text: `${gal.activeCount} Live`, color: palette.hudJade });
-      candidates.push({
-        kind: 'galaxy',
-        pickId: gal.pickId || 0,
-        gal,
-        sx: p.x,
-        sy: p.y,
-        ndcZ: p.z,
-        title: `${gal.label.toUpperCase()} · ${gal.repoCount}`,
-        subtitle: gal.totalOpenTasks > 0 ? `${gal.totalOpenTasks} open tasks` : '',
-        dotColor: rgbToCss(tint),
-        tags,
-        priority: (isFocusedOrg ? 1200 : 500) + gal.repoCount * 4 + gal.activeCount * 40 - distToEye * 1.2,
-        isActive: isFocusedOrg,
-        isMuted: false,
-      });
-    }
-
-    // Reveal individual repo star labels when zoomed near a galaxy OR for active / recently-updated stars
-    const showStarsByProximity = galaxyLayout.galaxies.length <= 2 || cam.dist < Math.max(36, galaxyLayout.bounds.radius * 1.35);
-    if (showStarsByProximity) {
-      const starScored = [];
-      for (const star of galaxyLayout.stars) {
-        const dTarget = Math.hypot(
-          star.pos[0] - cam.target[0],
-          star.pos[1] - cam.target[1],
-          star.pos[2] - cam.target[2],
-        );
-        const isHot = star.isActive || star.recentlyUpdated || hoveredStar?.repoKey === star.repoKey;
-        if (!isHot && dTarget > Math.max(14, star.galaxyRadius * 1.65)) continue;
-        const p = projectPoint([star.pos[0], star.pos[1] + star.radius * 1.35, star.pos[2]], cam.viewProj, cssW, cssH);
+    if (galaxyLabelMode !== 'hidden') {
+      for (const gal of galaxyLayout.galaxies) {
+        const isFocusedOrg = hoveredOrg?.id === gal.id || hoveredStar?.galaxyId === gal.id;
+        if (galaxyLabelMode === 'hover' && !isFocusedOrg) continue;
+        const p = projectPoint([gal.center[0], gal.center[1] + Math.max(1.2, gal.radius * 0.28), gal.center[2]], cam.viewProj, cssW, cssH);
         if (!p.visible || p.x < 16 || p.x > cssW - 16 || p.y < 44 || p.y > cssH - 28) continue;
-        starScored.push({ star, p, dTarget, isHot });
-      }
-      starScored.sort((a, b) => (b.isHot ? 1 : 0) - (a.isHot ? 1 : 0) || a.dTarget - b.dTarget);
-      for (const entry of starScored.slice(0, 28)) {
-        const { star, p } = entry;
-        const tint = star.recentlyUpdated
-          ? palette.bornJade
-          : palette.formations[star.colorIndex % palette.formations.length];
-        const subParts = [];
-        if (star.moduleCount) subParts.push(`${star.moduleCount}m`);
-        if (star.headShort) subParts.push(star.headShort);
-        const age = formatRelativeAge(star.updatedAt);
-        if (age) subParts.push(age);
+        const distToEye = Math.hypot(gal.center[0] - cam.eye[0], gal.center[1] - cam.eye[1], gal.center[2] - cam.eye[2]);
+        const tint = palette.formations[gal.colorIndex % palette.formations.length];
         const tags = [];
-        if (star.recentlyUpdated) tags.push({ text: 'Live', color: palette.hudJade });
-        else if (star.isActive) tags.push({ text: 'Open', color: palette.hudCyan });
+        if (!isGalaxyCompact && gal.activeCount > 0) tags.push({ text: `${gal.activeCount} Live`, color: palette.hudJade });
         candidates.push({
-          kind: 'star',
-          pickId: star.pickId || 0,
-          star,
+          kind: 'galaxy',
+          pickId: gal.pickId || 0,
+          gal,
           sx: p.x,
           sy: p.y,
           ndcZ: p.z,
-          title: star.shortName,
-          subtitle: subParts.join(' · '),
+          title: isGalaxyCompact ? gal.label.toUpperCase() : `${gal.label.toUpperCase()} · ${gal.repoCount}`,
+          subtitle: isGalaxyCompact ? '' : (gal.totalOpenTasks > 0 ? `${gal.totalOpenTasks} open tasks` : ''),
           dotColor: rgbToCss(tint),
           tags,
-          priority: (hoveredStar?.repoKey === star.repoKey ? 1500 : 0) + (star.isActive ? 900 : 0) + (star.recentlyUpdated ? 420 : 120) - entry.dTarget * 6,
-          isActive: hoveredStar?.repoKey === star.repoKey || star.isActive,
+          priority: (isFocusedOrg ? 1200 : 500) + gal.repoCount * 4 + gal.activeCount * 40 - distToEye * 1.2,
+          isActive: isFocusedOrg,
           isMuted: false,
         });
+      }
+
+      // Reveal individual repo star labels when zoomed near a galaxy OR for active / recently-updated stars
+      const showStarsByProximity = galaxyLabelMode === 'hover' || galaxyLayout.galaxies.length <= 2 || cam.dist < Math.max(36, galaxyLayout.bounds.radius * 1.35);
+      if (showStarsByProximity) {
+        const starScored = [];
+        for (const star of galaxyLayout.stars) {
+          if (vf.onlyLive && !star.recentlyUpdated && !star.isActive) continue;
+          const isHoveredStar = hoveredStar?.repoKey === star.repoKey;
+          if (galaxyLabelMode === 'hover' && !isHoveredStar && !star.isActive) continue;
+          const dTarget = Math.hypot(
+            star.pos[0] - cam.target[0],
+            star.pos[1] - cam.target[1],
+            star.pos[2] - cam.target[2],
+          );
+          const isHot = star.isActive || star.recentlyUpdated || isHoveredStar;
+          if (!isHot && dTarget > Math.max(14, star.galaxyRadius * 1.65)) continue;
+          const p = projectPoint([star.pos[0], star.pos[1] + star.radius * 1.35, star.pos[2]], cam.viewProj, cssW, cssH);
+          if (!p.visible || p.x < 16 || p.x > cssW - 16 || p.y < 44 || p.y > cssH - 28) continue;
+          starScored.push({ star, p, dTarget, isHot });
+        }
+        starScored.sort((a, b) => (b.isHot ? 1 : 0) - (a.isHot ? 1 : 0) || a.dTarget - b.dTarget);
+        for (const entry of starScored.slice(0, isGalaxyCompact ? 40 : 28)) {
+          const { star, p } = entry;
+          const tint = star.recentlyUpdated
+            ? palette.bornJade
+            : palette.formations[star.colorIndex % palette.formations.length];
+          const subParts = [];
+          if (!isGalaxyCompact) {
+            if (star.moduleCount) subParts.push(`${star.moduleCount}m`);
+            if (star.headShort) subParts.push(star.headShort);
+            const age = formatRelativeAge(star.updatedAt);
+            if (age) subParts.push(age);
+          }
+          const tags = [];
+          if (!isGalaxyCompact) {
+            if (star.recentlyUpdated) tags.push({ text: 'Live', color: palette.hudJade });
+            else if (star.isActive) tags.push({ text: 'Open', color: palette.hudCyan });
+          }
+          candidates.push({
+            kind: 'star',
+            pickId: star.pickId || 0,
+            star,
+            sx: p.x,
+            sy: p.y,
+            ndcZ: p.z,
+            title: star.shortName,
+            subtitle: subParts.join(' · '),
+            dotColor: rgbToCss(tint),
+            tags,
+            priority: (hoveredStar?.repoKey === star.repoKey ? 1500 : 0) + (star.isActive ? 900 : 0) + (star.recentlyUpdated ? 420 : 120) - entry.dTarget * 6,
+            isActive: hoveredStar?.repoKey === star.repoKey || star.isActive,
+            isMuted: false,
+          });
+        }
       }
     }
 
     candidates.sort((a, b) => b.priority - a.priority || a.ndcZ - b.ndcZ);
-    const fontTitle = '600 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+    const fontTitle = isGalaxyCompact
+      ? '600 10px "Inter", -apple-system, BlinkMacSystemFont, sans-serif'
+      : '600 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
     const fontMono = '500 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
-    const maxConstellationLabels = 22;
+    const maxConstellationLabels = isGalaxyCompact ? 34 : 22;
 
     for (const item of candidates) {
       if (visibleLabelsCount >= maxConstellationLabels) break;
@@ -6782,21 +7076,31 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
     hudCtx.restore();
 
+    const activeReprKey = sceneCtx.pane?.representation || 'mesh';
+    const activeVf = store.getViewFilters?.(activeReprKey) || DEFAULT_VIEW_FILTERS[activeReprKey] || DEFAULT_VIEW_FILTERS.mesh;
+    const labelMode = normalizeLabelMode(activeVf.labelMode, activeVf.showLabels === false ? 'hidden' : 'full');
+    const isCompactLabels = labelMode === 'compact';
+
     const closeDetailZoom = cam.dist <= 10.5;
     const macroRevealComponents = isMacroMode && cam.dist <= 14.5 && macroComponentAnchors.length > 0;
-    const activeAnchors = macroRevealComponents
-      ? [
-          ...macroComponentAnchors.map((item) => {
-            const dTgt = Math.hypot(
-              item.worldPos[0] - cam.target[0],
-              item.worldPos[1] - cam.target[1],
-              item.worldPos[2] - cam.target[2],
-            );
-            return { ...item, priority: item.priority + Math.max(0, 650 - dTgt * 48) };
-          }),
-          ...labelAnchors.map((item) => ({ ...item, priority: item.priority - 180 })),
-        ]
-      : labelAnchors;
+    const rawAnchors = labelMode === 'hidden'
+      ? []
+      : (macroRevealComponents
+        ? [
+            ...macroComponentAnchors.map((item) => {
+              const dTgt = Math.hypot(
+                item.worldPos[0] - cam.target[0],
+                item.worldPos[1] - cam.target[1],
+                item.worldPos[2] - cam.target[2],
+              );
+              return { ...item, priority: item.priority + Math.max(0, 650 - dTgt * 48) };
+            }),
+            ...labelAnchors.map((item) => ({ ...item, priority: item.priority - 180 })),
+          ]
+        : labelAnchors);
+    const activeAnchors = labelMode === 'hover'
+      ? rawAnchors.filter((item) => Boolean(item.isActive || (localHoverPickId > 0 && item.pickId === localHoverPickId)))
+      : rawAnchors;
 
     const projected = [];
     for (const item of activeAnchors) {
@@ -6820,15 +7124,15 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const inspectorIsOpen = Boolean(store.selectedRecord && store.model && cssW > 760);
     const rightGuard = inspectorIsOpen ? 404 : 12;
 
-    // Reserve floating shell pill zones, open Inspector panel, and bottom-right View Guide (i) button
+    // Reserve floating shell pill zones, open Inspector panel, and bottom-right View Layers + Guide dock
     placedBoxes.push({ x: 8, y: 8, w: Math.min(460, cssW * 0.52), h: safeTop });
     if (isSinglePane) {
-      const hasLensBar = currentMode === 'metrics_plane' || currentMode === 'matrix_plane' || currentMode === 'spacetime_strata' || currentMode === 'custody_plane';
+      const hasLensBar = currentMode === 'macro_formations' || currentMode === 'slice_morphology' || currentMode === 'metrics_plane' || currentMode === 'matrix_plane' || currentMode === 'spacetime_strata' || currentMode === 'custody_plane';
       const bottomReserve = hasLensBar ? 116 : 68;
       placedBoxes.push({ x: Math.max(8, cssW - 440), y: 8, w: Math.min(432, cssW * 0.48), h: 54 });
       placedBoxes.push({ x: Math.max(8, (cssW - 560) * 0.5), y: Math.max(8, cssH - bottomReserve - 4), w: Math.min(560, cssW - 16), h: bottomReserve });
-      // Bottom-right View Guide (i) button reserve
-      placedBoxes.push({ x: Math.max(8, cssW - rightGuard - 56), y: Math.max(8, cssH - 64), w: 56, h: 56 });
+      // Bottom-right Camera Presets + View Layers + View Guide (i) dock reserve
+      placedBoxes.push({ x: Math.max(8, cssW - rightGuard - 272), y: Math.max(8, cssH - 64), w: 272, h: 56 });
     }
     if (inspectorIsOpen) {
       placedBoxes.push({ x: Math.max(8, cssW - 396), y: 58, w: 392, h: Math.max(200, cssH - 72) });
@@ -6836,7 +7140,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const firstLabelIdx = placedBoxes.length;
 
     // 1A. Real-Time 60 FPS 1-Hop Hover Dependency Isolation Arcs (pure HUD projection, zero VBO rebuild!)
+    const hoverArcsAllowed =
+      (activeReprKey === 'mesh' && activeVf.showEdges !== false) ||
+      (activeReprKey === 'field' && activeVf.showEdges !== false) ||
+      (activeReprKey === 'governance' && activeVf.showBindings !== false);
     if (
+      hoverArcsAllowed &&
       pointerInside &&
       localHoverPickId > 0 &&
       (currentMode === 'slice_morphology' || currentMode === 'macro_formations' || currentMode === 'metrics_plane' || currentMode === 'custody_plane') &&
@@ -6848,6 +7157,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         : null;
       const hComp = hSid ? sceneCtx.model.compById.get(hSid) : null;
       const anchorPosBySid = new Map();
+      for (const a of macroComponentAnchors) {
+        if (a.kind === 'component' && a.title && a.worldPos) anchorPosBySid.set(a.title, a.worldPos);
+      }
       for (const a of labelAnchors) {
         if (a.kind === 'component' && a.title && a.worldPos) anchorPosBySid.set(a.title, a.worldPos);
       }
@@ -6859,6 +7171,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           const drawHoverFlowArc = (otherSid, isIncoming) => {
             const otherW = anchorPosBySid.get(otherSid);
             if (!otherW) return;
+            const otherComp = sceneCtx.model.compById.get(otherSid);
+            if (activeReprKey === 'mesh') {
+              const sameGroup = Boolean(hComp.communityId && hComp.communityId === otherComp?.communityId);
+              if (sameGroup && activeVf.showIntraGroupEdges === false) return;
+              if (!sameGroup && activeVf.showCrossGroupEdges === false) return;
+            }
             const other2d = projectPoint(otherW, cam.viewProj, cssW, cssH);
             if (!other2d) return;
             const sxA = isIncoming ? other2d.x : origin2d.x;
@@ -6868,7 +7186,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
             const mx = (sxA + sxB) * 0.5;
             const dist2d = Math.hypot(sxB - sxA, syB - syA);
             const my = Math.min(syA, syB) - clamp(dist2d * 0.24, 24, 96);
-            const isCycle = Boolean(hComp.inScc && sceneCtx.model.compById.get(otherSid)?.inScc && hComp.sccId === sceneCtx.model.compById.get(otherSid)?.sccId);
+            const isCycle = Boolean(hComp.inScc && otherComp?.inScc && hComp.sccId === otherComp?.sccId);
+            if (activeReprKey === 'mesh') {
+              if (isCycle && activeVf.showRiskEdges === false) return;
+              if (!isCycle && activeVf.showHealthyEdges === false) return;
+            }
             const strokeCol = isCycle
               ? palette.hudScc
               : (isIncoming ? palette.hudCyan : (currentTheme === 'light' ? '#b4690e' : '#f4b860'));
@@ -6899,30 +7221,36 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    const fontTitle = isMacroMode && !macroRevealComponents
-      ? '600 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif'
-      : '600 11px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+    const fontTitle = isCompactLabels
+      ? '600 10px "Inter", -apple-system, BlinkMacSystemFont, sans-serif'
+      : (isMacroMode && !macroRevealComponents
+        ? '600 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif'
+        : '600 11px "Inter", -apple-system, BlinkMacSystemFont, sans-serif');
     const fontMono = '500 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
 
     for (const item of projected) {
-      const showDetailLine = Boolean(item.detailLine && item.kind === 'component' && (closeDetailZoom || item.isActive));
+      const renderSubtitle = isCompactLabels ? '' : (item.subtitle || '');
+      const renderTags = isCompactLabels ? [] : (item.tags || []);
+      const showDetailLine = Boolean(!isCompactLabels && item.detailLine && item.kind === 'component' && (closeDetailZoom || item.isActive));
       hudCtx.font = fontTitle;
-      const titleText = item.kind === 'formation' ? `${item.title} · ${item.countText}` : item.title;
+      const titleText = (!isCompactLabels && item.kind === 'formation' && item.countText)
+        ? `${item.title} · ${item.countText}`
+        : item.title;
       const titleW = hudCtx.measureText(titleText).width;
       hudCtx.font = fontMono;
-      const subW = item.subtitle ? hudCtx.measureText(item.subtitle).width : 0;
+      const subW = renderSubtitle ? hudCtx.measureText(renderSubtitle).width : 0;
       const detW = showDetailLine ? hudCtx.measureText(item.detailLine).width : 0;
 
       let tagsW = 0;
-      for (const tg of item.tags || []) {
+      for (const tg of renderTags) {
         tagsW += hudCtx.measureText(tg.text).width + 14;
       }
 
-      const padX = 10;
-      const dotSpace = 12;
+      const padX = isCompactLabels ? 8 : 10;
+      const dotSpace = isCompactLabels ? 10 : 12;
       const topRowW = dotSpace + titleW + (tagsW > 0 ? 6 + tagsW : 0) + 4;
-      const boxW = Math.min(296, Math.max(topRowW, subW + dotSpace + 4, detW + dotSpace + 4) + padX * 2);
-      const boxH = showDetailLine ? 50 : (item.subtitle ? 36 : 24);
+      const boxW = Math.min(isCompactLabels ? 186 : 296, Math.max(topRowW, subW + dotSpace + 4, detW + dotSpace + 4) + padX * 2);
+      const boxH = isCompactLabels ? 21 : (showDetailLine ? 50 : (renderSubtitle ? 36 : 24));
 
       // Prefer a position above the object, then generous spread offsets with temporal stability so labels never overlap or jitter
       const offsets = [
@@ -7021,9 +7349,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.stroke();
 
       // Status pip
-      const cyTop = chosen.y + (item.subtitle ? 12.5 : chosen.h * 0.5);
+      const cyTop = chosen.y + (renderSubtitle ? 12.5 : chosen.h * 0.5);
       hudCtx.beginPath();
-      hudCtx.arc(chosen.x + padX + 3, cyTop, 3.0, 0, Math.PI * 2);
+      hudCtx.arc(chosen.x + padX + 3, cyTop, isCompactLabels ? 2.5 : 3.0, 0, Math.PI * 2);
       hudCtx.fillStyle = item.dotColor;
       hudCtx.fill();
 
@@ -7043,8 +7371,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       let tx = chosen.x + chosen.w - padX;
       const tagRects = [];
       hudCtx.font = fontMono;
-      for (let k = (item.tags || []).length - 1; k >= 0; k--) {
-        const tg = item.tags[k];
+      for (let k = renderTags.length - 1; k >= 0; k--) {
+        const tg = renderTags[k];
         const tw = hudCtx.measureText(tg.text).width + 10;
         tx -= tw;
         const tRect = { x: tx, y: cyTop - 7, w: tw, h: 14, text: tg.text, color: tg.color };
@@ -7076,12 +7404,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
 
       // Subtitle (metrics or epoch status)
-      if (item.subtitle) {
+      if (renderSubtitle) {
         hudCtx.font = fontMono;
         hudCtx.fillStyle = palette.hudTextSecondary;
         hudCtx.textAlign = 'left';
         hudCtx.textBaseline = 'middle';
-        hudCtx.fillText(item.subtitle, chosen.x + padX + dotSpace, chosen.y + 26.5, chosen.w - padX * 2 - dotSpace);
+        hudCtx.fillText(renderSubtitle, chosen.x + padX + dotSpace, chosen.y + 26.5, chosen.w - padX * 2 - dotSpace);
       }
 
       // Close-zoom pointed engineering detail line (cycles, fragile deps, custody, files/symbols)
@@ -7157,7 +7485,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     //     keeping the 3D canvas corner unobstructed at all zoom levels and avoiding popover overlap.
 
     // 2C. 60 FPS 3D-Projected Hover Crosshair Light-Rails & Live Sweeping Bezier Arc for Matrix Plane
-    if (currentMode === 'matrix_plane' && matrixPlaneMeta && pointerInside && localHoverPickId > 0) {
+    if (currentMode === 'matrix_plane' && activeVf.showHoverArcs !== false && matrixPlaneMeta && pointerInside && localHoverPickId > 0) {
       const hRec = store.registry.resolve(localHoverPickId);
       if (hRec?.primitive_kind === 'matrix_cell' && Number.isInteger(hRec.metadata?.row) && Number.isInteger(hRec.metadata?.col)) {
         const { x0, z0, side, cell, planeY } = matrixPlaneMeta;
@@ -7540,19 +7868,28 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           ? { ...pose, yaw: pose.yaw + dx * 0.016 }
           : moveInspectionPose(pose, dx, dy);
         setDisplayedInspectionPose(inspectionDrag.componentId, inspectionDrag.pose);
-      } else if (dragMode === 'orbit') {
-        cam.tYaw -= dx * 0.0068;
-        cam.tPitch = clamp(cam.tPitch + dy * 0.0058, -0.10, 1.44);
-      } else if (dragMode === 'pan') {
-        const panSpeed = cam.dist * 0.0014;
-        const rightX = Math.cos(cam.yaw);
-        const rightZ = -Math.sin(cam.yaw);
-        const fwdX = -Math.sin(cam.yaw) * Math.sin(cam.pitch);
-        const fwdY = Math.cos(cam.pitch);
-        const fwdZ = -Math.cos(cam.yaw) * Math.sin(cam.pitch);
-        cam.tTarget[0] -= (rightX * dx - fwdX * dy) * panSpeed;
-        cam.tTarget[1] += fwdY * dy * panSpeed;
-        cam.tTarget[2] -= (rightZ * dx - fwdZ * dy) * panSpeed;
+      } else if (dragMode === 'orbit' || dragMode === 'pan') {
+        const liveMode = (dragMode === 'orbit' && ev.shiftKey)
+          ? 'pan'
+          : (dragMode === 'pan' && (ev.buttons & 1) && !(ev.buttons & 6) && !ev.shiftKey)
+            ? 'orbit'
+            : dragMode;
+        if (dragMoved) notifyCameraPreset(null);
+        glCanvas.style.cursor = liveMode === 'pan' ? 'move' : 'grabbing';
+        if (liveMode === 'orbit') {
+          cam.tYaw -= dx * 0.0068;
+          cam.tPitch = clamp(cam.tPitch + dy * 0.0058, -0.10, 1.555);
+        } else {
+          const panSpeed = cam.dist * 0.0014;
+          const rightX = Math.cos(cam.yaw);
+          const rightZ = -Math.sin(cam.yaw);
+          const fwdX = -Math.sin(cam.yaw) * Math.sin(cam.pitch);
+          const fwdY = Math.cos(cam.pitch);
+          const fwdZ = -Math.cos(cam.yaw) * Math.sin(cam.pitch);
+          cam.tTarget[0] -= (rightX * dx - fwdX * dy) * panSpeed;
+          cam.tTarget[1] += fwdY * dy * panSpeed;
+          cam.tTarget[2] -= (rightZ * dx - fwdZ * dy) * panSpeed;
+        }
       }
       return;
     }
@@ -7828,7 +8165,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         return;
       }
     }
-    const factor = Math.exp(ev.deltaY * 0.00125);
+    const zoomSens = ev.shiftKey ? 0.00044 : 0.00125;
+    const factor = Math.exp(ev.deltaY * zoomSens);
+    notifyCameraPreset(null);
     if (currentMode === 'galaxy_constellation') {
       const maxGalaxyDist = Math.max(190, (galaxyLayout?.bounds?.radius || 40) * 4.4);
       cam.tDist = clamp(cam.tDist * factor, 2.0, maxGalaxyDist);
@@ -8004,6 +8343,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   let lastRebuildEpochToken = '';
   function rebuildSceneSignature() {
     const p = store.getPane(paneId);
+    const activeViewKey = store.scaleMode === 'galaxy' ? 'galaxy' : (p?.representation || 'mesh');
     return [
       store.scaleMode,
       store.repoKey,
@@ -8021,6 +8361,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       store.constellationFilter?.query || '',
       store.constellationFilter?.onlyLive ? 1 : 0,
       store.constellationFilter?.onlyOpenTasks ? 1 : 0,
+      store.getViewFilterSignature?.(activeViewKey) || '',
     ].join('|');
   }
 
@@ -8062,9 +8403,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       t === 'epoch_loaded' ||
       t === 'theme_changed' ||
       t === 'select' ||
-      t === 'counterfactual_evaluated'
+      t === 'counterfactual_evaluated' ||
+      t === 'view_filters_changed'
     ) {
       if ((t === 'constellation_updated' || t === 'constellation_filter_changed') && store.scaleMode !== 'galaxy') return;
+      if (t === 'view_filters_changed') {
+        const activeViewKey = store.scaleMode === 'galaxy' ? 'galaxy' : (store.getPane(paneId)?.representation || 'mesh');
+        if (meta?.viewKey && meta.viewKey !== activeViewKey) return;
+      }
       lastRebuildEpochToken = rebuildSceneSignature();
       rebuildScene();
     }
@@ -8109,8 +8455,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   function setCameraAngles(yaw, pitch, dist) {
     if (destroyed) return;
     if (Number.isFinite(yaw)) cam.tYaw = yaw;
-    if (Number.isFinite(pitch)) cam.tPitch = clamp(pitch, -0.10, 1.44);
+    if (Number.isFinite(pitch)) cam.tPitch = clamp(pitch, -0.10, 1.555);
     if (Number.isFinite(dist)) cam.tDist = clamp(dist, 1.5, 260.0);
+    notifyCameraPreset(null);
     pickDirty = true;
   }
 
@@ -8120,7 +8467,37 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     if (!gal) return false;
     cam.tTarget = [...gal.center];
     cam.tDist = clamp(gal.radius * 2.85, 8.5, 36.0);
+    notifyCameraPreset(null);
     return true;
+  }
+
+  function focusGalaxyStar(repoKey) {
+    if (destroyed || currentMode !== 'galaxy_constellation' || !galaxyLayout) return false;
+    const star = galaxyLayout.stars.find((s) => s.repoKey === repoKey || s.repository === repoKey);
+    if (!star) return false;
+    cam.tTarget = [...star.pos];
+    cam.tDist = clamp(star.radius * 6.5, 5.2, 16.0);
+    notifyCameraPreset(null);
+    return true;
+  }
+
+  function focusPrimitiveById(primitiveId, { distFactor = 0.56 } = {}) {
+    if (destroyed || !primitiveId) return false;
+    const rec = store.registry.resolveById(primitiveId);
+    if (!rec || !pickWorldPos.has(rec.pickId)) return false;
+    const pos = pickWorldPos.get(rec.pickId);
+    cam.tTarget = [pos[0], pos[1], pos[2]];
+    cam.tDist = clamp(Math.min(cam.tDist, currentBounds.radius * 1.65) * distFactor, 3.0, 18.0);
+    notifyCameraPreset(null);
+    return true;
+  }
+
+  function getCameraPresets() {
+    return getCameraPresetsForView(activeCameraViewKey());
+  }
+
+  function getActiveCameraPresetId() {
+    return activeCameraPresetId;
   }
 
   function getCameraPose() {
@@ -8143,6 +8520,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     return {
       fps: Number(fpsSmoothed.toFixed(1)),
       cameraPose: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, target: [...cam.target] },
+      cameraPresetId: activeCameraPresetId,
       cameraFocusActive: Boolean(cameraFocusOrigin),
       mode: currentMode,
       representation: sceneCtx.pane?.representation || 'mesh',
@@ -8214,7 +8592,12 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     snapCamera,
     resetCamera,
     setCameraAngles,
+    applyCameraPreset,
+    getCameraPresets,
+    getActiveCameraPresetId,
     focusGalaxyOrg,
+    focusGalaxyStar,
+    focusPrimitiveById,
     getCameraPose,
     restoreCameraPose,
     canFocusComponent: (record) => Boolean(componentFocusAnchor(record)),
