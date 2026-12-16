@@ -295,6 +295,10 @@ This is a static presentation change in `index.html` and `styles.css`: hero and 
 
 The Godot game remains the simulation authority; WebGPU/WASM and Electron describe an experimental desktop deployment path, not a proved production renderer. The site adds no JavaScript, API, trackers, new runtime dependencies, or private repository assets. Reordering preserves existing IDs, video sources, chapter seek controls and carousel hooks. Publication requires Decapod validation and public GitHub Pages readback.
 
+## Published Darkmatter Cloud Static Bundle (`20261215-darkmatter-ux-pass10`)
+
+The published `/darkmatter/`, `/admin/`, `/cloud/`, `/pricing/`, `/signup/`, and `/metrics/` static assets are generated deterministically from clean `DecapodLabs/propodus` commit `35d5340a2e89af0a5fcfd55894516293cf8ca2e5` and verified against `cloud-app-manifest.json` (`79/79` SHA-256 digests). Versioned shared Morphogenesis modules moved from `darkmatter/morphogenesis/4e6f58d80071bb91003220ba7074de68556387eb/` (removed) to `darkmatter/morphogenesis/5710d105aa431cea12a74ffbff55cdf61188234b/` alongside `darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` (`ff62d21e045aa4859ff1444f193d1c4b58926f1aee7c823ebe121478e402c78e`).
+
 <!-- decapod:capability-overlay:persistent-state:start -->
 
 Generated capability obligations: `persistent-state` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -330,7 +334,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e3700b3266c6667ee2d5baefb3c1a80db352c96e22e8144b3893ffd6401e664c`
+- Repository signal fingerprint: `cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

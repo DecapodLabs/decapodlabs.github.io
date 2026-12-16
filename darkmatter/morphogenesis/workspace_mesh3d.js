@@ -4865,10 +4865,140 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    const r = Math.hypot(strataR + 1.0, totalH * 0.55);
+    // 5. Spacetime Commit/Branch/Tag Drift Rings & Off-Axis Out-of-Band Beacons
+    const driftRings = Array.isArray(model.sdlc?.driftRings) ? model.sdlc.driftRings : [];
+    const driftOutR = strataR * 1.12;
+    let oobIndex = 0;
+    for (let di = 0; di < driftRings.length; di++) {
+      const dr = driftRings[di];
+      const isShaUnavailable = dr.alignment === 'sha_unavailable';
+      const isAligned = dr.alignment === 'aligned_head';
+      const ringCol = isShaUnavailable
+        ? palette.baselineSlate
+        : isAligned
+          ? palette.posture.verified_current
+          : palette.sdpColor;
+
+      if (isShaUnavailable) {
+        // Off-axis neutral beacon: strictly detached from epoch stack (zero fake alignment!)
+        const oobAngle = -Math.PI * 0.25 + oobIndex * 0.36;
+        oobIndex += 1;
+        const ox = bcx + Math.cos(oobAngle) * (strataR * 1.38);
+        const oz = bcz + Math.sin(oobAngle) * (strataR * 1.38);
+        const oy = baseY + totalH * 0.52;
+        const pid = registerRendered({
+          primitive_id: `sdlc_drift_ring:${paneId}:${dr.id}`,
+          primitive_kind: 'sdlc_drift_ring',
+          title: `${dr.environment} · Out-of-Band Runtime`,
+          subtitle: `${dr.name} · sha_unavailable (zero fake alignment)`,
+          subject_refs: [
+            `repo:${model.repository}`,
+            ...(dr.component_id ? [`component:${dr.component_id}`] : []),
+          ],
+          revision_clock: { source_rev: model.headSha, governance_rev: null, source_clock: model.extractedAt, governance_clock: null },
+          derivation: { formula_or_method: 'External runtime observation with missing deployed commit SHA', parameters: { alignment: 'sha_unavailable' }, is_computed_representation: false },
+          epistemic_class: 'unlinked_observed',
+          coverage_and_limits: 'External observation · Does not establish Decapod proof. Deployed commit SHA was unavailable; rendered off-axis to prevent false revision alignment.',
+          summary_facts: [
+            `Environment: ${dr.environment} (${dr.runtime} · ${dr.state})`,
+            'Deployed SHA: sha_unavailable (rendered off-axis)',
+            'External observation · Does not establish Decapod proof',
+          ],
+          representation: 'spacetime',
+          pane_id: paneId,
+          metadata: { driftRing: dr, componentId: dr.component_id || null, shortId: dr.component_id || null },
+        });
+        pickWorldPos.set(pid, [ox, oy, oz]);
+        b.addOrbitalBeacon([ox, oy, oz], 0.22, ringCol, [0.16, 0.5, 0.9, 0.2], pid, 0.5, { lowPoly: true, noTiltGimbal: true, glowScale: 2.8, glowAlpha: 0.42 });
+        b.addRingXZ(ox, oy, oz, 0.46, 20, ringCol, 0.56);
+        labelAnchors.push({
+          kind: 'formation',
+          pickId: pid,
+          worldPos: [ox, oy + 0.36, oz],
+          title: `${dr.environment.toUpperCase()}`,
+          countText: 'NO SHA',
+          subtitle: 'sha_unavailable',
+          dotColor: rgbToCss(ringCol),
+          tags: [{ text: 'Out-of-Band', color: palette.hudGov }],
+          priority: 620,
+          isActive: false,
+          isMuted: false,
+        });
+        continue;
+      }
+
+      const snappedIdx = dr.epoch_index >= 0 && dr.epoch_index < epCount
+        ? dr.epoch_index
+        : (isAligned ? epCount - 1 : 0);
+      const depY = baseY + snappedIdx * stepY;
+      const datumRadius = driftOutR + di * 0.24;
+      const badgeAngle = Math.PI * 0.14 + di * 0.42;
+      const bx = bcx + Math.cos(badgeAngle) * datumRadius;
+      const bz = bcz + Math.sin(badgeAngle) * datumRadius;
+      const pid = registerRendered({
+        primitive_id: `sdlc_drift_ring:${paneId}:${dr.id}`,
+        primitive_kind: 'sdlc_drift_ring',
+        title: dr.label,
+        subtitle: `${dr.name} · ${dr.short_sha}${dr.hash_alg ? ` (${dr.hash_alg})` : ''}${dr.branch ? ` · ${dr.branch}` : ''}${dr.tag ? ` @ ${dr.tag}` : ''}`,
+        subject_refs: [
+          `repo:${model.repository}`,
+          `commit:${dr.short_sha || model.headShort}`,
+          ...(dr.component_id ? [`component:${dr.component_id}`] : []),
+        ],
+        revision_clock: { source_rev: dr.commit_sha || model.headSha, governance_rev: null, source_clock: model.extractedAt, governance_clock: null },
+        derivation: { formula_or_method: 'Spacetime Deployment Datum Ring snapped to observed deployed_sha stratum', parameters: { alignment: dr.alignment, commits_behind: dr.commits_behind }, is_computed_representation: false },
+        epistemic_class: isAligned ? 'observed_unproven' : 'proven_stale',
+        coverage_and_limits: 'External observation · Does not establish Decapod proof.',
+        summary_facts: [
+          `Environment: ${dr.environment} (${dr.runtime} · ${dr.state})`,
+          `Anchor: repo=${dr.repo_id || model.repoId} sha=${dr.short_sha} (${dr.hash_alg || 'sha'}) branch=${dr.branch || 'n/a'} tag=${dr.tag || 'none'}`,
+          isAligned ? 'Aligned with observed HEAD stratum' : `Drift: ${dr.commits_behind ?? 'unknown'} commits behind observed HEAD`,
+          'External observation · Does not establish Decapod proof',
+        ],
+        representation: 'spacetime',
+        pane_id: paneId,
+        metadata: { driftRing: dr, epochId: dr.epoch_id || null, componentId: dr.component_id || null, shortId: dr.component_id || null },
+      });
+      pickWorldPos.set(pid, [bx, depY + 0.12, bz]);
+      b.addRingXZ(bcx, depY + 0.03, bcz, datumRadius, 72, ringCol, isAligned ? 0.78 : 0.88);
+      b.addOrbitalBeacon([bx, depY + 0.14, bz], 0.18, ringCol, [0.34, 0.8, 1.0, 0.4], pid, 0.56, { lowPoly: true, noTiltGimbal: true, glowScale: 3.4, glowAlpha: 0.62 });
+
+      if (!isAligned && topY > depY + 0.08) {
+        // Clickable vertical Drift Vector Ribbon rising from deployed stratum to HEAD stratum
+        b.addBezierRibbon({
+          p0: [bx, depY + 0.14, bz],
+          p1: [bx * 1.04, lerp(depY, topY, 0.35), bz * 1.04],
+          p2: [bx * 1.04, lerp(depY, topY, 0.70), bz * 1.04],
+          p3: [bcx + Math.cos(badgeAngle) * strataR, topY + 0.08, bcz + Math.sin(badgeAngle) * strataR],
+          segments: 16,
+          width: 0.068,
+          colorStart: palette.sdpColor,
+          colorEnd: palette.transformedCyan,
+          alpha: 0.86,
+          flowSpeed: 0.55,
+          dashMode: 2.0,
+          pickId: pid,
+        });
+      }
+      labelAnchors.push({
+        kind: 'formation',
+        pickId: pid,
+        worldPos: [bx, depY + 0.34, bz],
+        title: dr.label,
+        countText: dr.short_sha,
+        subtitle: dr.tag || dr.branch || '',
+        dotColor: rgbToCss(ringCol),
+        tags: isAligned ? [{ text: 'HEAD', color: palette.hudJade }] : [{ text: 'DRIFT', color: palette.hudSdp }],
+        priority: isAligned ? 640 : 860,
+        isActive: !isAligned,
+        isMuted: false,
+      });
+    }
+
+    const r = Math.hypot(strataR + 1.6, totalH * 0.55);
     return {
-      min: [bcx - strataR - 1.2, baseY - 0.5, bcz - strataR - 1.0],
-      max: [bcx + strataR + 1.0, topY + 1.4, bcz + strataR + 1.0],
+      min: [bcx - strataR - 1.6, baseY - 0.5, bcz - strataR - 1.6],
+      max: [bcx + strataR + 1.8, topY + 1.4, bcz + strataR + 1.8],
       center: [bcx, baseY + totalH * 0.5, bcz],
       radius: Math.max(5.5, r),
     };
@@ -5185,11 +5315,199 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       });
     }
 
+    // 6. Governance Truth Monoliths (South-West Inner Custody Arc: Plans, Claims, Decisions, Leases)
+    const govTruth = model.governanceTruth || null;
+    if (vf.showGovMarkers && govTruth?.available) {
+      const govArtifacts = [];
+      for (const pl of (govTruth.plans || []).slice(0, 2)) {
+        govArtifacts.push({
+          kind: 'governance_plan',
+          id: pl.id,
+          title: `Plan · ${pl.state}`,
+          subtitle: pl.title || pl.intent || 'Governed execution plan',
+          col: palette.govBrass,
+          facts: [
+            `State: ${pl.state}`,
+            `Intent: ${pl.intent || pl.title}`,
+            `Todos: ${(pl.todo_ids || []).length} · Proof hooks: ${(pl.proof_hooks || []).length}`,
+          ],
+          meta: { plan: pl },
+        });
+      }
+      const contradictedClaims = (govTruth.claims || []).filter((c) => c.contradicted);
+      if ((govTruth.claims || []).length > 0) {
+        govArtifacts.push({
+          kind: 'governance_claim',
+          id: 'claims_rollup',
+          title: `Claims (${govTruth.claims.length})`,
+          subtitle: contradictedClaims.length > 0 ? `${contradictedClaims.length} contradicted` : 'Falsifiable repository claims',
+          col: contradictedClaims.length > 0 ? palette.sccColor : palette.transformedCyan,
+          facts: [
+            `Total claims: ${govTruth.claims.length}`,
+            `Contradicted: ${contradictedClaims.length}`,
+            ...govTruth.claims.slice(0, 3).map((c) => `${c.id}: ${c.status}`),
+          ],
+          meta: { claims: govTruth.claims },
+        });
+      }
+      if ((govTruth.decisions || []).length > 0) {
+        govArtifacts.push({
+          kind: 'governance_decision',
+          id: 'decisions_rollup',
+          title: `Decisions (${govTruth.decisions.length})`,
+          subtitle: govTruth.decisions[0].chosen || govTruth.decisions[0].question,
+          col: palette.bornJade,
+          facts: govTruth.decisions.slice(0, 4).map((d) => `${d.question} -> ${d.chosen || d.state}`),
+          meta: { decisions: govTruth.decisions },
+        });
+      }
+      if ((govTruth.leases || []).length > 0) {
+        const activeLeases = govTruth.leases.filter((l) => l.active).length;
+        const expiredLeases = govTruth.leases.filter((l) => l.expired).length;
+        govArtifacts.push({
+          kind: 'governance_lease',
+          id: 'leases_rollup',
+          title: `Leases (${activeLeases} active / ${expiredLeases} expired)`,
+          subtitle: 'Agent & worktree custody leases',
+          col: govTruth.leases.some((l) => l.mismatched_fence) ? palette.sccColor : palette.govBrass,
+          facts: govTruth.leases.slice(0, 4).map((l) => `${l.agent_id || 'agent'} · ${l.task_id || l.branch} (${l.status})`),
+          meta: { leases: govTruth.leases },
+        });
+      }
+
+      for (let gi = 0; gi < govArtifacts.length; gi++) {
+        const ga = govArtifacts[gi];
+        const ang = Math.PI * 0.54 + ((gi + 0.5) / Math.max(1, govArtifacts.length)) * (Math.PI * 0.22);
+        const gx = bcx + Math.cos(ang) * ringR;
+        const gz = bcz + Math.sin(ang) * ringR;
+        const pid = registerRendered({
+          primitive_id: `${ga.kind}:${paneId}:${ga.id}`,
+          primitive_kind: ga.kind,
+          title: ga.title,
+          subtitle: ga.subtitle,
+          subject_refs: [`repo:${model.repository}`, `rev:${model.headShort}`],
+          revision_clock: { source_rev: model.headSha, governance_rev: govTruth.proofSummary?.candidate_sha || model.headShort, source_clock: model.extractedAt, governance_clock: model.extractedAt },
+          derivation: { formula_or_method: 'Direct Decapod governance scene projection on Custody Vault ring', parameters: { kind: ga.kind }, is_computed_representation: false },
+          epistemic_class: 'governance_binding_overlay',
+          coverage_and_limits: 'Observed Decapod governance records; candidate proof requires matching validation receipts.',
+          summary_facts: ga.facts,
+          representation: 'governance',
+          pane_id: paneId,
+          metadata: ga.meta,
+        });
+        pickWorldPos.set(pid, [gx, planeY + 0.9, gz]);
+        b.addComponentForm('folio', [gx, planeY + 0.02, gz], 0.30, 0.82, ga.col, [0.24, 0.72, 1.0, 0.25], pid);
+        b.addRingXZ(gx, planeY + 0.02, gz, 0.48, 22, ga.col, 0.65);
+        labelAnchors.push({
+          kind: 'formation',
+          pickId: pid,
+          worldPos: [gx, planeY + 1.02, gz],
+          title: ga.title,
+          countText: '',
+          subtitle: '',
+          dotColor: rgbToCss(ga.col),
+          tags: [],
+          priority: 440,
+          isActive: false,
+          isMuted: false,
+        });
+      }
+    }
+
+    // 7. Outer Custody North-East Delivery Arc (strictly separated from central Decapod vault!)
+    const deliveryArc = Array.isArray(model.sdlc?.delivery?.custody_arc) ? model.sdlc.delivery.custody_arc : [];
+    const deliveryMode = model.sdlc?.delivery?.effective_mode || 'observe_only';
+    const hasCustodyDeliveryData = Boolean(model.sdlc?.available || govTruth?.available);
+    const outerDeliveryR = ringR * 1.28;
+    if (vf.showGovMarkers && hasCustodyDeliveryData && deliveryArc.length > 0) {
+      b.addRingXZ(bcx, planeY + 0.015, bcz, outerDeliveryR, 96, palette.transformedCyan, isLight ? 0.24 : 0.30);
+      let prevArcPos = null;
+      for (let si = 0; si < deliveryArc.length; si++) {
+        const st = deliveryArc[si];
+        const ang = -Math.PI * 0.46 + (si / Math.max(1, deliveryArc.length - 1)) * (Math.PI * 0.56);
+        const ax = bcx + Math.cos(ang) * outerDeliveryR;
+        const az = bcz + Math.sin(ang) * outerDeliveryR;
+        const isBroken = st.status === 'missing';
+        const isStale = st.status === 'stale';
+        const col = isBroken
+          ? palette.sccColor
+          : isStale
+            ? palette.sdpColor
+            : st.external
+              ? palette.transformedCyan
+              : palette.posture.verified_current;
+        const pid = registerRendered({
+          primitive_id: `delivery_arc_node:${paneId}:${st.stage}`,
+          primitive_kind: 'delivery_arc_node',
+          title: `Custody Arc · ${st.label}`,
+          subtitle: `${st.detail} · mode: ${deliveryMode}`,
+          subject_refs: [`repo:${model.repository}`, `rev:${model.headShort}`],
+          revision_clock: { source_rev: model.headSha, governance_rev: govTruth?.proofSummary?.candidate_sha || null, source_clock: model.extractedAt, governance_clock: model.extractedAt },
+          derivation: { formula_or_method: '7-stage Custody Delivery Arc separating external SDLC observations from Decapod vault', parameters: { stage: st.stage, status: st.status, delivery_mode: deliveryMode }, is_computed_representation: false },
+          epistemic_class: isBroken ? 'intended_unobserved' : isStale ? 'proven_stale' : 'observed_unproven',
+          coverage_and_limits: st.external
+            ? 'External observation · Does not establish Decapod proof.'
+            : 'Observed Decapod custody link; broken or missing links are pinned explicitly.',
+          summary_facts: [
+            `Stage ${si + 1}/7: ${st.label} (${st.status})`,
+            `Detail: ${st.detail}`,
+            `Delivery policy mode: ${deliveryMode}`,
+            ...(st.external ? ['External observation · Does not establish Decapod proof'] : []),
+          ],
+          representation: 'governance',
+          pane_id: paneId,
+          metadata: { stage: st, deliveryMode },
+        });
+        const nodePos = [ax, planeY + 0.02, az];
+        const topArcPos = [ax, planeY + (st.external ? 0.86 : 0.72), az];
+        pickWorldPos.set(pid, topArcPos);
+        if (st.stage === 'artifact') {
+          b.addBox(nodePos, [0.30, 0.88, 0.30], col, [0.24, 0.72, 1.0, isBroken ? 0.6 : 0.2], pid);
+        } else if (st.stage === 'target_env') {
+          b.addCylinderSpire(nodePos, 0.24, 0.14, 0.96, col, [0.28, 0.78, 1.0, isBroken ? 0.6 : 0.25], pid);
+        } else {
+          b.addComponentForm('folio', nodePos, 0.24, 0.64, col, [0.22, 0.68, 1.0, isBroken ? 0.55 : 0.18], pid);
+        }
+        b.addRingXZ(ax, planeY + 0.02, az, 0.42, 20, col, isBroken ? 0.85 : 0.55);
+        if (prevArcPos) {
+          b.addBezierRibbon({
+            p0: prevArcPos,
+            p1: [lerp(prevArcPos[0], topArcPos[0], 0.35), planeY + 1.15, lerp(prevArcPos[2], topArcPos[2], 0.35)],
+            p2: [lerp(prevArcPos[0], topArcPos[0], 0.65), planeY + 1.15, lerp(prevArcPos[2], topArcPos[2], 0.65)],
+            p3: topArcPos,
+            segments: 12,
+            width: isBroken ? 0.045 : 0.036,
+            colorStart: col,
+            colorEnd: col,
+            alpha: isBroken ? 0.82 : 0.62,
+            flowSpeed: isBroken ? 0.0 : 0.36,
+            dashMode: isBroken ? 3.5 : (st.external ? 1.5 : 0.0),
+            pickId: pid,
+          });
+        }
+        prevArcPos = topArcPos;
+        labelAnchors.push({
+          kind: 'formation',
+          pickId: pid,
+          worldPos: [ax, planeY + 1.08, az],
+          title: st.label,
+          countText: isBroken ? 'MISSING' : st.status.toUpperCase(),
+          subtitle: st.stage === 'target_env' ? deliveryMode : '',
+          dotColor: rgbToCss(col),
+          tags: st.external ? [{ text: 'External', color: palette.hudCyan }] : (isBroken ? [{ text: 'Gap', color: palette.hudScc }] : []),
+          priority: isBroken ? 520 : 410,
+          isActive: false,
+          isMuted: false,
+        });
+      }
+    }
+
+    const finalR = deliveryArc.length > 0 ? outerDeliveryR : ringR;
     return {
-      min: [bcx - ringR - 0.8, planeY - 0.2, bcz - ringR - 0.8],
-      max: [bcx + ringR + 0.8, planeY + 2.4, bcz + ringR + 0.8],
+      min: [bcx - finalR - 0.9, planeY - 0.2, bcz - finalR - 0.9],
+      max: [bcx + finalR + 0.9, planeY + 2.4, bcz + finalR + 0.9],
       center: [bcx, planeY + 0.6, bcz],
-      radius: Math.max(6.2, ringR * 1.1),
+      radius: Math.max(6.2, finalR * 1.1),
     };
   }
 
@@ -6226,6 +6544,242 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           highlight: isEdgeHi && hi.hasFocus ? 0.92 : (e.isSccEdge ? 0.24 : 0.0),
           pickId: ePickId,
         });
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // F. Spatial SDLC Plane-of-Perspective Overlays & Uncommitted Worktree Rings
+    //    Toggleable in-place via .mesh-lens-bar chips with ZERO WebGL2 teardown!
+    // ------------------------------------------------------------------------
+    const sdlcOverlays = store.getSDLCOverlays ? store.getSDLCOverlays() : {};
+    const sdlcObs = model.sdlc?.observation || null;
+    const sdlcByComp = model.sdlc?.byComponent || new Map();
+
+    // Uncommitted working tree overlap rings (strictly labeled working_tree_uncommitted!)
+    if (!epochId && Array.isArray(model.governanceTruth?.uncommittedWorktrees)) {
+      for (const wt of model.governanceTruth.uncommittedWorktrees) {
+        for (const cid of wt.overlapping_components || []) {
+          if (!compSet.has(cid)) continue;
+          const p = posOf(cid);
+          const wtPickId = registerRendered({
+            primitive_id: `mesh:${paneId}:governance_worktree:${wt.worktree_id}:${cid}`,
+            primitive_kind: 'governance_worktree',
+            title: `Uncommitted Overlap · ${cid}`,
+            subtitle: `${wt.branch || wt.worktree_id} · working_tree_uncommitted`,
+            subject_refs: [`component:${cid}`, `repo:${model.repository}`],
+            revision_clock: { source_rev: model.headSha, governance_rev: null, source_clock: model.extractedAt, governance_clock: null },
+            derivation: { formula_or_method: 'Live local Git worktree overlap observation (strictly separate from committed HEAD)', parameters: { epistemic_label: 'working_tree_uncommitted' }, is_computed_representation: false },
+            epistemic_class: 'working_tree_uncommitted',
+            coverage_and_limits: 'Live uncommitted working tree modification. Never conflated with accepted HEAD architecture.',
+            summary_facts: [
+              'Status: working_tree_uncommitted (separate from committed HEAD)',
+              `Worktree: ${wt.branch || wt.worktree_id} (${wt.dirty_count} modified files)`,
+            ],
+            representation: 'mesh',
+            pane_id: paneId,
+            metadata: { worktree: wt, shortId: cid, componentId: cid },
+          });
+          pickWorldPos.set(wtPickId, [p[0], p[1] + 0.05, p[2]]);
+          b.addRingXZ(p[0], p[1] - 0.06, p[2], 0.96, 28, palette.sdpColor, 0.72);
+        }
+      }
+    }
+
+    if (!epochId && sdlcObs) {
+      // 1. IaC Overlay: Oxidized-brass collars + infra_provisions Bezier ribbons
+      if (sdlcOverlays.iac) {
+        for (const loc of (sdlcObs.iac_locations || []).slice(0, 64)) {
+          const cid = stripCanonicalPrefix(loc.component_id || '');
+          if (!cid || !compSet.has(cid)) continue;
+          const p = posOf(cid);
+          const iacPick = registerRendered({
+            primitive_id: `mesh:${paneId}:sdlc_iac:${loc.id}`,
+            primitive_kind: 'sdlc_iac',
+            title: `${loc.kind} · ${loc.resource_name || loc.path}`,
+            subtitle: `${loc.path}${loc.line ? `:${loc.line}` : ''} (${loc.provider || loc.kind})`,
+            subject_refs: [`component:${cid}`, `repo:${model.repository}`, `rev:${model.headShort}`],
+            revision_clock: { source_rev: model.headSha, governance_rev: null, source_clock: model.extractedAt, governance_clock: null },
+            derivation: { formula_or_method: 'Committed-tree IaC overlay collar anchored by ComponentIDForPath', parameters: { kind: loc.kind, path: loc.path, line: loc.line || 1 }, is_computed_representation: false },
+            epistemic_class: 'observed_unproven',
+            coverage_and_limits: 'External observation · Does not establish Decapod proof.',
+            summary_facts: [
+              `IaC resource: ${loc.resource_type || loc.kind} (${loc.resource_name || 'resource'})`,
+              `Location: ${loc.path}${loc.line ? `:${loc.line}` : ''}`,
+              'External observation · Does not establish Decapod proof',
+            ],
+            representation: 'mesh',
+            pane_id: paneId,
+            metadata: { iac: loc, filePath: loc.path, line: loc.line || 1, shortId: cid, componentId: cid },
+          });
+          pickWorldPos.set(iacPick, [p[0], p[1] + 0.35, p[2]]);
+          b.addRingXZ(p[0], p[1] + 0.24, p[2], 0.84, 28, palette.govBrass, 0.88);
+          b.addRingXZ(p[0], p[1] + 0.32, p[2], 0.90, 28, palette.govBrass, 0.56);
+          for (const rawTarget of loc.target_components || []) {
+            const tid = stripCanonicalPrefix(rawTarget);
+            if (!tid || tid === cid || !compSet.has(tid)) continue;
+            const tp = posOf(tid);
+            const bz = buildEdgeBezier([p[0], p[1] + 0.35, p[2]], [tp[0], tp[1] + 0.35, tp[2]], 0.72, 0.14);
+            b.addBezierRibbon({
+              p0: bz.p0, p1: bz.p1, p2: bz.p2, p3: bz.p3,
+              segments: 16, width: 0.046,
+              colorStart: palette.govBrass, colorEnd: palette.bornJade,
+              alpha: 0.82, flowSpeed: 0.44, pickId: iacPick,
+            });
+          }
+        }
+      }
+
+      // 2. CI Overlay: Exact-head pass vs stale-behind-head vs failed halos
+      if (sdlcOverlays.ci) {
+        for (const run of (sdlcObs.ci_runs || []).slice(0, 48)) {
+          const cid = stripCanonicalPrefix(run.component_id || '');
+          if (!cid || !compSet.has(cid)) continue;
+          const p = posOf(cid);
+          const isExactPass = run.status === 'passed' && run.binding_status === 'exact_head';
+          const isFail = run.status === 'failed';
+          const ciCol = isExactPass ? palette.posture.verified_current : isFail ? palette.sccColor : palette.sdpColor;
+          const ciPick = registerRendered({
+            primitive_id: `mesh:${paneId}:sdlc_ci:${run.id}`,
+            primitive_kind: 'sdlc_ci',
+            title: `CI · ${run.pipeline}${run.job ? ` / ${run.job}` : ''}`,
+            subtitle: `${run.status} (${run.binding_status || 'unbound'}) · ${run.provider}`,
+            subject_refs: [`component:${cid}`, `repo:${model.repository}`, `rev:${(run.candidate_sha || model.headSha).slice(0, 8)}`],
+            revision_clock: { source_rev: run.candidate_sha || model.headSha, governance_rev: null, source_clock: run.completed_at || model.extractedAt, governance_clock: null },
+            derivation: { formula_or_method: 'Commit-anchored CI run observation overlay', parameters: { status: run.status, binding_status: run.binding_status }, is_computed_representation: false },
+            epistemic_class: isExactPass ? 'observed_unproven' : 'proven_stale',
+            coverage_and_limits: 'External observation · Does not establish Decapod proof.',
+            summary_facts: [
+              `Pipeline: ${run.pipeline} (${run.provider})`,
+              `Status: ${run.status} · Binding: ${run.binding_status}`,
+              'External observation · Does not establish Decapod proof',
+            ],
+            representation: 'mesh',
+            pane_id: paneId,
+            metadata: { ciRun: run, shortId: cid, componentId: cid },
+          });
+          pickWorldPos.set(ciPick, [p[0], p[1] + 0.95, p[2]]);
+          b.addRingXZ(p[0], p[1] + 0.56, p[2], 0.78, 24, ciCol, 0.86);
+          b.addGlowSprite([p[0], p[1] + 0.95, p[2]], 1.25, ciCol, 0, 0.52, 0.3);
+        }
+      }
+
+      // 3. Runtime Overlay: North-East Orbital Environment Beacons + runs_as ribbons + dashed cyan runtime coupling arcs
+      if (sdlcOverlays.runtime) {
+        const deps = (sdlcObs.runtime_deployments || []).slice(0, 12);
+        const orbitR = datumR * 1.18;
+        for (let ri = 0; ri < deps.length; ri++) {
+          const dep = deps[ri];
+          const cid = stripCanonicalPrefix(dep.component_id || '');
+          const ang = -Math.PI * 0.42 + ((ri + 0.5) / Math.max(1, deps.length)) * (Math.PI * 0.46);
+          const bx = bcx + Math.cos(ang) * orbitR;
+          const bz = bcz + Math.sin(ang) * orbitR;
+          const by = floorY + 2.4 + (ri % 3) * 0.75;
+          const rtCol = dep.state === 'running' ? palette.transformedCyan : dep.state === 'degraded' ? palette.sdpColor : palette.baselineSlate;
+          const envLabel = String(dep.namespace || dep.context || dep.name || 'runtime');
+          const rtPick = registerRendered({
+            primitive_id: `mesh:${paneId}:sdlc_runtime:${dep.id}`,
+            primitive_kind: 'sdlc_runtime',
+            title: `${envLabel} · ${dep.name}`,
+            subtitle: `${dep.runtime} (${dep.state}) · ${dep.commit_sha ? dep.commit_sha.slice(0, 8) : 'sha_unavailable'}`,
+            subject_refs: [`repo:${model.repository}`, ...(cid ? [`component:${cid}`] : [])],
+            revision_clock: { source_rev: dep.commit_sha || model.headSha, governance_rev: null, source_clock: dep.observed_at || model.extractedAt, governance_clock: null },
+            derivation: { formula_or_method: 'North-East Orbital Runtime Environment Beacon overlay', parameters: { runtime: dep.runtime, state: dep.state, namespace: envLabel }, is_computed_representation: false },
+            epistemic_class: 'observed_unproven',
+            coverage_and_limits: 'External observation · Does not establish Decapod proof.',
+            summary_facts: [
+              `Environment: ${envLabel} (${dep.runtime} · ${dep.state})`,
+              `Deployed commit: ${dep.commit_sha ? dep.commit_sha.slice(0, 12) : 'sha_unavailable'}`,
+              'External observation · Does not establish Decapod proof',
+            ],
+            representation: 'mesh',
+            pane_id: paneId,
+            metadata: { runtime: dep, shortId: cid || null, componentId: cid || null },
+          });
+          pickWorldPos.set(rtPick, [bx, by, bz]);
+          b.addOrbitalBeacon([bx, by, bz], 0.24, rtCol, [0.36, 0.84, 1.0, 0.42], rtPick, 0.65, { lowPoly: true, noTiltGimbal: true, glowScale: 3.6, glowAlpha: 0.66, starburst: true });
+          labelAnchors.push({
+            kind: 'formation',
+            pickId: rtPick,
+            worldPos: [bx, by + 0.42, bz],
+            title: envLabel.toUpperCase(),
+            countText: dep.state,
+            subtitle: dep.commit_sha ? dep.commit_sha.slice(0, 7) : 'no sha',
+            dotColor: rgbToCss(rtCol),
+            tags: [{ text: 'Runtime', color: palette.hudCyan }],
+            priority: 720,
+            isActive: false,
+            isMuted: false,
+          });
+          if (cid && compSet.has(cid)) {
+            const tp = posOf(cid);
+            const rtArc = buildEdgeBezier([bx, by, bz], [tp[0], tp[1] + 0.45, tp[2]], 0.9, 0.0);
+            b.addBezierRibbon({
+              p0: rtArc.p0, p1: rtArc.p1, p2: rtArc.p2, p3: rtArc.p3,
+              segments: 18, width: 0.048,
+              colorStart: rtCol, colorEnd: palette.bornJade,
+              alpha: 0.78, flowSpeed: 0.48, pickId: rtPick,
+            });
+          }
+        }
+        // Dashed cyan runtime-only OTel / telemetry coupling arcs
+        for (const link of sdlcObs.correlations || []) {
+          if (link.kind !== 'telemetry_observes' && link.kind !== 'runtime_executes') continue;
+          const fa = stripCanonicalPrefix(link.from_component || '');
+          const fb = stripCanonicalPrefix(link.to_component || '');
+          if (!fa || !fb || fa === fb || !compSet.has(fa) || !compSet.has(fb)) continue;
+          const bz = buildEdgeBezier(posOf(fa), posOf(fb), 1.05, 0.18);
+          b.addBezierRibbon({
+            p0: bz.p0, p1: bz.p1, p2: bz.p2, p3: bz.p3,
+            segments: 18, width: 0.044,
+            colorStart: palette.transformedCyan, colorEnd: palette.transformedCyan,
+            alpha: 0.84, flowSpeed: 0.56, dashMode: 2.8,
+          });
+        }
+      }
+
+      // 4. Alerts Overlay: Volumetric alert coronas on components with anomalies/CBOM weaknesses
+      if (sdlcOverlays.alerts) {
+        for (const sig of (sdlcObs.alert_signals || []).slice(0, 32)) {
+          const cid = stripCanonicalPrefix(sig.component_id || '');
+          if (!cid || !compSet.has(cid)) continue;
+          const p = posOf(cid);
+          const isCrit = sig.severity === 'critical' || sig.severity === 'high' || sig.kind === 'crypto_weakness';
+          const aCol = isCrit ? palette.sccColor : palette.sdpColor;
+          const aPick = registerRendered({
+            primitive_id: `mesh:${paneId}:sdlc_alert:${sig.id}`,
+            primitive_kind: 'sdlc_alert',
+            title: sig.title || 'Telemetry Alert',
+            subtitle: `${sig.severity || 'info'} · ${sig.kind}`,
+            subject_refs: [`component:${cid}`, `repo:${model.repository}`],
+            revision_clock: { source_rev: model.headSha, governance_rev: null, source_clock: sig.observed_at || model.extractedAt, governance_clock: null },
+            derivation: { formula_or_method: 'Calibrated volumetric alert corona overlay', parameters: { severity: sig.severity, kind: sig.kind }, is_computed_representation: false },
+            epistemic_class: 'observed_unproven',
+            coverage_and_limits: 'External observation · Does not establish Decapod proof.',
+            summary_facts: [
+              `Signal: ${sig.title}`,
+              `Severity: ${sig.severity} · Kind: ${sig.kind}`,
+              ...(sig.summary ? [sig.summary] : []),
+              'External observation · Does not establish Decapod proof',
+            ],
+            representation: 'mesh',
+            pane_id: paneId,
+            metadata: { alert: sig, shortId: cid, componentId: cid },
+          });
+          pickWorldPos.set(aPick, [p[0], p[1] + 1.15, p[2]]);
+          b.addGlowSprite([p[0], p[1] + 1.15, p[2]], 2.1, aCol, 1, 0.72, 0.25);
+          b.addRingXZ(p[0], p[1] + 0.14, p[2], 1.12, 32, aCol, 0.84);
+        }
+      }
+
+      // 5. Secrets Overlay: Metadata-only CBOM & credential-slot posture rings (ZERO secret values!)
+      if (sdlcOverlays.secrets) {
+        for (const [cid, bucket] of sdlcByComp.entries()) {
+          if (!compSet.has(cid) || (bucket.cbom.length === 0 && bucket.iac.length === 0)) continue;
+          const p = posOf(cid);
+          const hasWeak = bucket.cbom.some((s) => s.kind === 'crypto_weakness' || s.quantum_safe === false);
+          const sCol = hasWeak ? palette.sccColor : palette.posture.verified_current;
+          b.addRingXZ(p[0], p[1] + 0.44, p[2], 0.72, 24, sCol, 0.76);
+        }
       }
     }
 
@@ -8404,7 +8958,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       t === 'theme_changed' ||
       t === 'select' ||
       t === 'counterfactual_evaluated' ||
-      t === 'view_filters_changed'
+      t === 'view_filters_changed' ||
+      t === 'sdlc_overlays_changed' ||
+      t === 'sdlc_refreshed'
     ) {
       if ((t === 'constellation_updated' || t === 'constellation_filter_changed') && store.scaleMode !== 'galaxy') return;
       if (t === 'view_filters_changed') {

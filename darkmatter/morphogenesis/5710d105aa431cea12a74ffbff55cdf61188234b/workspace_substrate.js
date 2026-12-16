@@ -787,6 +787,33 @@ export const PRIMITIVE_KINDS = Object.freeze([
   'verification_channel',
   'hypothetical_cut',
   'genesis_anchor',
+  'governance_plan',
+  'governance_claim',
+  'governance_decision',
+  'governance_lease',
+  'governance_worktree',
+  'sdlc_iac',
+  'sdlc_ci',
+  'sdlc_runtime',
+  'sdlc_alert',
+  'sdlc_drift_ring',
+  'delivery_arc_node',
+]);
+
+export const DEFAULT_SDLC_OVERLAYS = Object.freeze({
+  iac: false,
+  ci: false,
+  runtime: false,
+  alerts: false,
+  secrets: false,
+});
+
+export const SDLC_OVERLAY_DEFS = Object.freeze([
+  Object.freeze({ id: 'iac', label: 'IaC', description: 'Infrastructure-as-code collars and provisioning links' }),
+  Object.freeze({ id: 'ci', label: 'CI', description: 'Pipeline runs and commit-anchored validation receipts' }),
+  Object.freeze({ id: 'runtime', label: 'Runtime', description: 'Orbital environment beacons and runtime coupling arcs' }),
+  Object.freeze({ id: 'alerts', label: 'Alerts', description: 'Telemetry anomalies, CBOM weaknesses, and governance findings' }),
+  Object.freeze({ id: 'secrets', label: 'Secrets', description: 'Metadata-only credential slot and CBOM posture indicators' }),
 ]);
 
 const PRIMITIVE_KIND_SET = new Set(PRIMITIVE_KINDS);
@@ -2143,6 +2170,730 @@ function workspaceEpochCoverage(epochs, sourceFree) {
   };
 }
 
+function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
+  const scene = rawCorpus.governance_scene && typeof rawCorpus.governance_scene === 'object' ? rawCorpus.governance_scene : null;
+  const activity = rawCorpus.live_activity && typeof rawCorpus.live_activity === 'object' ? rawCorpus.live_activity : null;
+  const explorer = rawCorpus.workspace_explorer && typeof rawCorpus.workspace_explorer === 'object' ? rawCorpus.workspace_explorer : null;
+  const reentry = rawCorpus.supervisory_reentry && typeof rawCorpus.supervisory_reentry === 'object' ? rawCorpus.supervisory_reentry : null;
+  const normHead = String(headSha || scene?.source?.observed_head_sha || '').trim().toLowerCase();
+
+  const entities = Array.isArray(scene?.entities) ? scene.entities : [];
+  const findings = Array.isArray(scene?.findings) ? scene.findings : [];
+  const plans = [];
+  const claims = [];
+  const claimIds = new Set();
+  const trajectories = [];
+  const decisions = [];
+  const knowledge = [];
+  const riskZones = [];
+  const actionWitnesses = [];
+  const leases = [];
+  const livingSpecs = [];
+  const tasks = [];
+  const verifications = [];
+  let proofContract = null;
+  let govReceipt = null;
+
+  for (const ent of entities) {
+    const kind = String(ent?.key?.kind || ent?.kind || '').trim().toLowerCase();
+    const id = String(ent?.key?.id || ent?.id || ent?.canonical_id || '');
+    const fields = ent?.fields && typeof ent.fields === 'object' ? ent.fields : {};
+
+    if (kind === 'governance_artifact' && id === 'governance.json') {
+      const candSha = String(ent?.candidate_binding?.candidate_sha || fields.candidate_sha || '').trim().toLowerCase();
+      const valStatus = String(fields.validation_status || ent?.epistemic_state || 'unobserved').trim().toLowerCase();
+      const matchesHead = Boolean(candSha && normHead && candSha === normHead);
+      govReceipt = {
+        receipt_id: String(ent?.candidate_binding?.receipt_id || fields.receipt_id || ''),
+        candidate_sha: candSha,
+        observed_head_sha: normHead,
+        matches_head: matchesHead,
+        status: valStatus,
+        epistemic_state: String(ent?.epistemic_state || 'observed'),
+        flags: Array.isArray(ent?.epistemic_flags) ? [...ent.epistemic_flags] : [],
+      };
+      if (fields.plan && typeof fields.plan === 'object') {
+        plans.push({
+          id: `plan:${id}`,
+          title: String(fields.plan.title || 'Active Governed Plan'),
+          state: String(fields.plan.state || 'DRAFT'),
+          intent: String(fields.plan.intent || ''),
+          todo_ids: Array.isArray(fields.plan.todo_ids) ? [...fields.plan.todo_ids] : [],
+          proof_hooks: Array.isArray(fields.plan.proof_hooks) ? [...fields.plan.proof_hooks] : [],
+          unknowns: Array.isArray(fields.plan.unknowns) ? [...fields.plan.unknowns] : [],
+          contradictions: Array.isArray(fields.plan.contradictions) ? [...fields.plan.contradictions] : [],
+          updated_at: String(fields.plan.updated_at || ''),
+          source: 'governance.json',
+        });
+      }
+      if (Array.isArray(fields.claims)) {
+        for (const c of fields.claims) {
+          const cid = String(c?.id || '');
+          if (!cid || claimIds.has(cid)) continue;
+          claimIds.add(cid);
+          claims.push({
+            id: cid,
+            statement: String(c?.statement || ''),
+            falsifier: String(c?.falsifier || ''),
+            status: String(c?.status || 'open'),
+            proof_refs: Array.isArray(c?.proof_refs) ? [...c.proof_refs] : [],
+            source: String(c?.source || 'governance.json'),
+            contradicted: String(c?.status || '').toLowerCase() === 'contradicted',
+          });
+        }
+      }
+      if (fields.trajectory && typeof fields.trajectory === 'object') {
+        trajectories.push({
+          run_id: String(fields.trajectory.run_id || 'current'),
+          task_id: String(fields.trajectory.task_id || ''),
+          original_intent: String(fields.trajectory.original_intent || ''),
+          derived_intent: String(fields.trajectory.derived_intent || ''),
+          proof_status: String(fields.trajectory.proof_status || 'no_checks_run'),
+          current_phase: String(fields.trajectory.current_phase || ''),
+          inspected_files: Array.isArray(fields.trajectory.inspected_files) ? [...fields.trajectory.inspected_files] : [],
+          modified_files: Array.isArray(fields.trajectory.modified_files) ? [...fields.trajectory.modified_files] : [],
+          checks: Array.isArray(fields.trajectory.checks) ? fields.trajectory.checks.map((ck) => ({
+            name: String(ck?.name || 'check'),
+            status: String(ck?.status || 'no_checks_run'),
+          })) : [],
+          loops: Array.isArray(fields.trajectory.loops) ? [...fields.trajectory.loops] : [],
+          unresolved_assumptions: Array.isArray(fields.trajectory.unresolved_assumptions) ? [...fields.trajectory.unresolved_assumptions] : [],
+          shortcut_risk_signals: Array.isArray(fields.trajectory.shortcut_risk_signals) ? [...fields.trajectory.shortcut_risk_signals] : [],
+        });
+      }
+    } else if (kind === 'governance_artifact' && id === 'config.toml') {
+      proofContract = {
+        required_profile_id: String(fields.proof_contract?.required_profile_id || ''),
+        reviewed_commands_digest: String(fields.proof_contract?.reviewed_commands_digest || ''),
+        source_coverage_count: Number(fields.proof_contract?.source_coverage_count || 0),
+        proof_commands: Array.isArray(fields.proof_commands) ? fields.proof_commands.map((cmd) => ({
+          name: String(cmd?.name || ''),
+          command: String(cmd?.command || ''),
+          description: String(cmd?.description || ''),
+          required: cmd?.required !== false,
+        })) : [],
+      };
+    } else if (kind === 'living_spec') {
+      livingSpecs.push({
+        id,
+        path: String(fields.path || ent?.subtitle || id),
+        spec_material_hash: String(fields.spec_material_hash || ''),
+        manifest_content_hash: String(fields.manifest_content_hash || ''),
+        stale: Boolean(fields.stale || ent?.epistemic_state === 'stale'),
+        staleness_reason: String(fields.staleness_reason || ''),
+      });
+    } else if (kind === 'claim') {
+      if (!claimIds.has(id)) {
+        claimIds.add(id);
+        const flags = Array.isArray(ent?.epistemic_flags) ? ent.epistemic_flags : [];
+        claims.push({
+          id,
+          statement: String(ent?.label || fields.statement || id),
+          falsifier: String(fields.falsifier || fields.disproof || ''),
+          status: String(ent?.epistemic_state || fields.status || 'open'),
+          proof_refs: Array.isArray(fields.proof_refs) ? [...fields.proof_refs] : [],
+          source: String(ent?.provenance?.source_location || 'claims'),
+          contradicted: ent?.epistemic_state === 'contradictory' || flags.includes('contradictory'),
+        });
+      }
+    } else if (kind === 'decision') {
+      const flags = Array.isArray(ent?.epistemic_flags) ? ent.epistemic_flags : [];
+      decisions.push({
+        id,
+        question: String(ent?.label || id),
+        chosen: String(fields.chosen_label || ''),
+        rationale: String(fields.rationale || ''),
+        actor: String(fields.actor || ''),
+        state: String(ent?.epistemic_state || 'recorded'),
+        revoked: ent?.epistemic_state === 'revoked' || flags.includes('revoked'),
+        created_at: String(ent?.created_at || ''),
+      });
+    } else if (kind === 'knowledge' || kind === 'federation_node') {
+      knowledge.push({
+        id,
+        title: String(ent?.label || id),
+        state: String(ent?.epistemic_state || 'active'),
+        authority: String(ent?.authority || 'advisory_knowledge'),
+        source: String(ent?.provenance?.source_location || kind),
+      });
+    } else if (kind === 'risk_zone') {
+      riskZones.push({
+        id,
+        label: String(ent?.label || id),
+        subtitle: String(ent?.subtitle || ''),
+        state: String(ent?.epistemic_state || 'active'),
+      });
+    } else if (kind === 'action_witness' || kind === 'request_dedupe') {
+      actionWitnesses.push({
+        id,
+        label: String(ent?.label || id),
+        action: String(fields.action || 'action'),
+        status: String(fields.status || ent?.epistemic_state || 'observed'),
+        receipt_id: String(fields.receipt_id || ''),
+      });
+    } else if (kind === 'authoring_binding') {
+      const flags = Array.isArray(ent?.epistemic_flags) ? ent.epistemic_flags : [];
+      const st = String(ent?.epistemic_state || 'active').toLowerCase();
+      leases.push({
+        id,
+        kind: 'worktree_binding',
+        branch: String(fields.branch || ent?.label || id),
+        task_id: String(fields.task_id || ''),
+        agent_id: String(fields.agent_id || ''),
+        lease_generation: ent?.lease_generation ?? null,
+        status: st,
+        active: st === 'active',
+        expired: st === 'retired' || st === 'expired',
+        mismatched_fence: flags.includes('lease_fence_mismatch') || flags.includes('mismatched_fence'),
+        primary_custody: String(fields.agent_id || ''),
+        secondary_owners: [],
+        resolved_deps: [],
+        unresolved_deps: [],
+      });
+    } else if (kind === 'task') {
+      const custody = ent?.task_custody || null;
+      const leaseState = String(custody?.lease_lifecycle || ent?.epistemic_state || '').toLowerCase();
+      tasks.push({
+        id,
+        label: String(ent?.label || id),
+        status: String(fields.status || ent?.epistemic_state || 'open'),
+        epistemic_state: String(ent?.epistemic_state || 'observed'),
+        component_id: String(fields.component_id || ''),
+        primary_custody: String(custody?.primary_custody || ''),
+        secondary_owners: Array.isArray(custody?.secondary_owners) ? [...custody.secondary_owners] : [],
+        resolved_deps: Array.isArray(custody?.resolved_dependencies) ? [...custody.resolved_dependencies] : [],
+        unresolved_deps: Array.isArray(custody?.unresolved_authored_dependencies) ? [...custody.unresolved_authored_dependencies] : [],
+        lease_lifecycle: leaseState,
+        lease_expires_at: String(custody?.lease_expires_at || ''),
+      });
+      if (custody && (custody.primary_custody || custody.lease_lifecycle)) {
+        leases.push({
+          id: `task_lease:${id}`,
+          kind: 'task_lease',
+          branch: '',
+          task_id: id,
+          agent_id: String(custody.primary_custody || ''),
+          lease_generation: ent?.lease_generation ?? null,
+          status: leaseState || 'observed',
+          active: leaseState === 'active',
+          expired: leaseState === 'expired' || leaseState === 'retired',
+          mismatched_fence: Array.isArray(ent?.epistemic_flags) && ent.epistemic_flags.includes('lease_fence_mismatch'),
+          primary_custody: String(custody.primary_custody || ''),
+          secondary_owners: Array.isArray(custody.secondary_owners) ? [...custody.secondary_owners] : [],
+          resolved_deps: Array.isArray(custody.resolved_dependencies) ? [...custody.resolved_dependencies] : [],
+          unresolved_deps: Array.isArray(custody.unresolved_authored_dependencies) ? [...custody.unresolved_authored_dependencies] : [],
+          lease_expires_at: String(custody.lease_expires_at || ''),
+        });
+      }
+    } else if (kind === 'task_verification' || kind === 'verification') {
+      const cb = ent?.candidate_binding || null;
+      const candSha = String(cb?.candidate_sha || '').trim().toLowerCase();
+      verifications.push({
+        id,
+        label: String(ent?.label || id),
+        epistemic_state: String(ent?.epistemic_state || 'unobserved'),
+        candidate_sha: candSha,
+        observed_head_sha: normHead,
+        matches_head: cb?.matches_head_sha ?? Boolean(candSha && normHead && candSha === normHead),
+        receipt_id: String(cb?.receipt_id || ''),
+        component_id: String(fields.component_id || ''),
+        flags: Array.isArray(ent?.epistemic_flags) ? [...ent.epistemic_flags] : [],
+      });
+    }
+  }
+
+  // Candidate-bound proof denominator (#55 / #248): exact pass/total, NEVER synthetic green!
+  const vcSum = scene?.validation_constellation?.summary || null;
+  let applicableVerified = null;
+  let applicableTotal = null;
+  let staleCount = 0;
+  let contradictoryCount = 0;
+  let unboundCount = 0;
+  let pendingCount = 0;
+
+  if (vcSum && typeof vcSum === 'object') {
+    applicableVerified = Number(vcSum.applicable_verified ?? vcSum.verified ?? 0);
+    applicableTotal = Number(vcSum.applicable_total ?? vcSum.total ?? 0);
+    staleCount = Number(vcSum.stale_count ?? vcSum.stale ?? 0);
+    contradictoryCount = Number(vcSum.contradictory_count ?? vcSum.contradicted ?? 0);
+    unboundCount = Number(vcSum.unbound_count ?? vcSum.missing_binding ?? 0);
+    pendingCount = Number(vcSum.pending_count ?? vcSum.pending ?? 0);
+  } else if (verifications.length > 0) {
+    applicableTotal = verifications.length;
+    applicableVerified = verifications.filter((v) => v.epistemic_state === 'verified' && v.matches_head === true).length;
+    staleCount = verifications.filter((v) => v.epistemic_state === 'stale' || (v.candidate_sha && !v.matches_head)).length;
+    contradictoryCount = verifications.filter((v) => v.epistemic_state === 'contradictory' || v.flags.includes('contradictory')).length;
+    unboundCount = verifications.filter((v) => !v.candidate_sha).length;
+  }
+
+  let proofPosture = 'unobserved';
+  if (!scene) {
+    proofPosture = 'unobserved';
+  } else if (contradictoryCount > 0) {
+    proofPosture = 'contradictory';
+  } else if (govReceipt?.status === 'failed' || govReceipt?.epistemic_state === 'failed') {
+    proofPosture = 'failed';
+  } else if (staleCount > 0 || (govReceipt?.candidate_sha && !govReceipt.matches_head)) {
+    proofPosture = 'stale_behind_head';
+  } else if (applicableTotal !== null && applicableTotal > 0 && applicableVerified === applicableTotal) {
+    proofPosture = 'exact_head_verified';
+  } else if (govReceipt?.epistemic_state === 'verified' && govReceipt?.matches_head) {
+    proofPosture = 'exact_head_verified';
+  } else if (applicableTotal !== null && applicableTotal > 0) {
+    proofPosture = 'partial_or_unverified';
+  } else {
+    proofPosture = 'missing_receipt';
+  }
+
+  // Strictly separate live uncommitted worktrees from committed HEAD!
+  const uncommittedWorktrees = [];
+  const rawWts = Array.isArray(explorer?.worktrees) ? explorer.worktrees : [];
+  for (const wt of rawWts) {
+    const wtFiles = Array.isArray(wt?.files) ? wt.files : [];
+    const dirtyFiles = wtFiles.filter((f) => String(f?.state || '').toLowerCase() !== 'clean');
+    const overlapping = new Set();
+    for (const f of dirtyFiles) {
+      const cid = stripCanonicalPrefix(f?.component_id || '');
+      if (cid && compById.has(cid)) overlapping.add(cid);
+    }
+    if (dirtyFiles.length > 0 || wt?.clean === false) {
+      uncommittedWorktrees.push({
+        worktree_id: String(wt?.worktree_id || wt?.id || 'worktree'),
+        branch: String(wt?.branch || ''),
+        epistemic_label: 'working_tree_uncommitted',
+        dirty_count: Number(wt?.dirty_count ?? dirtyFiles.length),
+        overlapping_components: [...overlapping].sort(cmpAscii),
+        files: dirtyFiles.slice(0, 24).map((f) => ({
+          path: String(f?.path || ''),
+          component_id: stripCanonicalPrefix(f?.component_id || ''),
+          state: String(f?.state || 'modified'),
+          epistemic_label: 'working_tree_uncommitted',
+        })),
+      });
+    }
+  }
+
+  const blockers = findings
+    .filter((f) => String(f?.severity || '').toLowerCase() === 'critical' || String(f?.kind || '').includes('mismatch') || String(f?.kind || '').includes('contradict'))
+    .map((f) => ({
+      id: String(f?.finding_id || ''),
+      kind: String(f?.kind || 'finding'),
+      severity: String(f?.severity || 'warning'),
+      title: String(f?.title || ''),
+      detail: String(f?.detail || ''),
+    }));
+
+  const recentActivity = Array.isArray(activity?.events)
+    ? activity.events.slice(0, 20)
+    : (Array.isArray(scene?.events) ? scene.events.slice(-12) : []);
+
+  return {
+    available: Boolean(scene),
+    coverage: String(scene?.source?.coverage || (scene ? 'observed' : 'unobserved')),
+    sourceMode: String(scene?.source?.mode || 'unavailable'),
+    observedHeadSha: normHead,
+    isExactHead: proofPosture === 'exact_head_verified',
+    proofSummary: {
+      posture: proofPosture,
+      applicable_verified: applicableVerified,
+      applicable_total: applicableTotal,
+      stale_count: staleCount,
+      contradictory_count: contradictoryCount,
+      unbound_count: unboundCount,
+      pending_count: pendingCount,
+      receipt_id: govReceipt?.receipt_id || '',
+      candidate_sha: govReceipt?.candidate_sha || '',
+      observed_head_sha: normHead,
+      matches_head: govReceipt?.matches_head ?? null,
+      blockers,
+      proof_contract: proofContract,
+    },
+    plans,
+    claims,
+    trajectories,
+    decisions,
+    knowledge,
+    riskZones,
+    actionWitnesses,
+    leases,
+    livingSpecs,
+    tasks,
+    verifications,
+    uncommittedWorktrees,
+    contradictionsAndUnknowns: findings.map((f) => ({
+      id: String(f?.finding_id || ''),
+      kind: String(f?.kind || ''),
+      severity: String(f?.severity || 'info'),
+      title: String(f?.title || ''),
+      detail: String(f?.detail || ''),
+    })),
+    reentryPosture: reentry?.display_posture || null,
+    recentActivity,
+  };
+}
+
+function normalizeSDLCObservation(rawCorpus, headSha, epochs, compById, governanceTruth) {
+  const statusDoc = rawCorpus.sdlc_status && typeof rawCorpus.sdlc_status === 'object' ? rawCorpus.sdlc_status : null;
+  const obsDoc = rawCorpus.sdlc_observation && typeof rawCorpus.sdlc_observation === 'object' ? rawCorpus.sdlc_observation : null;
+  const cbomDoc = rawCorpus.infra_cbom && typeof rawCorpus.infra_cbom === 'object' ? rawCorpus.infra_cbom : null;
+  const secretsDoc = rawCorpus.secrets_status && typeof rawCorpus.secrets_status === 'object' ? rawCorpus.secrets_status : null;
+  const connectorsDoc = rawCorpus.sdlc_connectors && typeof rawCorpus.sdlc_connectors === 'object' ? rawCorpus.sdlc_connectors : null;
+  const policyDoc = rawCorpus.delivery_policy && typeof rawCorpus.delivery_policy === 'object' ? rawCorpus.delivery_policy : null;
+  const adaptersDoc = rawCorpus.delivery_adapters && typeof rawCorpus.delivery_adapters === 'object' ? rawCorpus.delivery_adapters : null;
+  const receiptsDoc = rawCorpus.delivery_receipts && typeof rawCorpus.delivery_receipts === 'object' ? rawCorpus.delivery_receipts : null;
+
+  const normHead = String(headSha || obsDoc?.anchor?.commit_sha || statusDoc?.anchor?.commit_sha || '').trim().toLowerCase();
+  const iacLocations = Array.isArray(obsDoc?.iac_locations) ? obsDoc.iac_locations : [];
+  const ciRuns = Array.isArray(obsDoc?.ci_runs) ? obsDoc.ci_runs : [];
+  const runtimeDeployments = Array.isArray(obsDoc?.runtime_deployments) ? obsDoc.runtime_deployments : [];
+  const telemetrySignals = Array.isArray(obsDoc?.telemetry_signals) ? obsDoc.telemetry_signals : [];
+  const correlations = Array.isArray(obsDoc?.correlations) ? obsDoc.correlations : [];
+
+  const byComponent = new Map();
+  const bucketFor = (cid) => {
+    const clean = stripCanonicalPrefix(cid);
+    if (!clean) return null;
+    if (!byComponent.has(clean)) {
+      byComponent.set(clean, { iac: [], ci: [], runtime: [], alerts: [], cbom: [], correlations: [] });
+    }
+    return byComponent.get(clean);
+  };
+
+  for (const loc of iacLocations) {
+    const b = bucketFor(loc?.component_id);
+    if (b) b.iac.push(loc);
+    if (Array.isArray(loc?.target_components)) {
+      for (const tc of loc.target_components) {
+        const tb = bucketFor(tc);
+        if (tb && tb !== b) tb.iac.push(loc);
+      }
+    }
+  }
+  for (const run of ciRuns) {
+    const b = bucketFor(run?.component_id);
+    if (b) b.ci.push(run);
+  }
+  for (const dep of runtimeDeployments) {
+    const b = bucketFor(dep?.component_id);
+    if (b) b.runtime.push(dep);
+  }
+  for (const sig of telemetrySignals) {
+    const b = bucketFor(sig?.component_id);
+    if (!b) continue;
+    if (sig?.kind === 'cbom_algorithm' || sig?.kind === 'tls_policy' || sig?.kind === 'crypto_weakness') {
+      b.cbom.push(sig);
+      if (sig?.kind === 'crypto_weakness' || sig?.severity === 'critical' || sig?.severity === 'high') {
+        b.alerts.push(sig);
+      }
+    } else {
+      b.alerts.push(sig);
+    }
+  }
+  for (const link of correlations) {
+    const bf = bucketFor(link?.from_component);
+    if (bf) bf.correlations.push(link);
+    const bt = bucketFor(link?.to_component);
+    if (bt && bt !== bf) bt.correlations.push(link);
+  }
+
+  // Spacetime Commit/Branch/Tag Drift Rings (zero fake alignment for sha_unavailable!)
+  const epochList = Array.isArray(epochs) ? epochs : [];
+  const driftRings = [];
+  for (const dep of runtimeDeployments) {
+    const depSha = String(dep?.commit_sha || dep?.anchor?.commit_sha || '').trim().toLowerCase();
+    const envName = String(dep?.namespace || dep?.context || dep?.name || 'runtime').trim();
+    const branch = String(dep?.anchor?.branch || obsDoc?.anchor?.branch || '').trim();
+    const tag = String(dep?.anchor?.tag || '').trim();
+    const hashAlg = String(dep?.anchor?.hash_alg || (depSha.length === 64 ? 'sha256' : depSha.length === 40 ? 'sha1' : '')).trim();
+    let alignment = 'sha_unavailable';
+    let epochIndex = -1;
+    let epochId = '';
+    let commitsBehind = null;
+
+    if (depSha) {
+      if (normHead && depSha === normHead) {
+        alignment = 'aligned_head';
+        epochIndex = Math.max(0, epochList.length - 1);
+        epochId = epochList[epochIndex]?.epoch_id || 'head';
+        commitsBehind = 0;
+      } else {
+        const matchIdx = epochList.findIndex(
+          (e) => String(e?.to_sha || '').toLowerCase() === depSha || String(e?.from_sha || '').toLowerCase() === depSha,
+        );
+        alignment = 'stale_behind_head';
+        if (matchIdx >= 0) {
+          epochIndex = matchIdx;
+          epochId = epochList[matchIdx].epoch_id;
+          let lag = 0;
+          for (let k = matchIdx + 1; k < epochList.length; k++) {
+            lag += Math.max(1, Number(epochList[k]?.commit_count || 1));
+          }
+          commitsBehind = Math.max(1, lag);
+        }
+      }
+    }
+
+    driftRings.push({
+      id: String(dep?.id || `drift:${envName}`),
+      environment: envName,
+      name: String(dep?.name || envName),
+      runtime: String(dep?.runtime || 'runtime'),
+      state: String(dep?.state || 'unknown'),
+      component_id: stripCanonicalPrefix(dep?.component_id || ''),
+      repo_id: String(dep?.anchor?.repo_id || obsDoc?.anchor?.repo_id || rawCorpus.repo_id || ''),
+      commit_sha: depSha,
+      short_sha: depSha ? depSha.slice(0, 8) : '',
+      hash_alg: hashAlg,
+      branch,
+      tag,
+      alignment,
+      epoch_index: epochIndex,
+      epoch_id: epochId,
+      commits_behind: commitsBehind,
+      label: alignment === 'sha_unavailable'
+        ? `${envName} · sha_unavailable`
+        : alignment === 'aligned_head'
+          ? `${envName} · HEAD${tag ? ` @ ${tag}` : ''}`
+          : `${envName} · ${commitsBehind !== null ? `${commitsBehind} behind` : 'stale'}${branch ? ` ${branch}` : ''}${tag ? ` @ ${tag}` : ''}`,
+      grants_readiness: false,
+    });
+  }
+
+  // Custody Delivery Arc (7 stages: intent -> todo -> commit -> checkpoint -> validation -> artifact -> target_env)
+  const effectiveMode = String(policyDoc?.effective_mode || policyDoc?.delivery_mode || 'observe_only');
+  const hasIntent = Boolean(governanceTruth?.plans?.length > 0);
+  const hasTodo = Boolean(governanceTruth?.tasks?.length > 0 || (governanceTruth?.plans?.[0]?.todo_ids?.length > 0));
+  const hasCommit = Boolean(normHead && normHead !== 'unknown');
+  const hasCheckpoint = Boolean((rawCorpus.contributions || []).some((u) => Number(u?.checkpoint_count || 0) > 0) || Boolean(governanceTruth?.proofSummary?.receipt_id));
+  const valPassed = governanceTruth?.proofSummary?.posture === 'exact_head_verified';
+  const valStale = governanceTruth?.proofSummary?.posture === 'stale_behind_head';
+  const hasArtifact = iacLocations.length > 0 || ciRuns.length > 0;
+  const hasTargetEnv = runtimeDeployments.length > 0;
+  const anyDrift = driftRings.some((r) => r.alignment !== 'aligned_head');
+
+  const custodyArc = [
+    { stage: 'intent', label: 'Intent', status: hasIntent ? 'present' : 'missing', detail: hasIntent ? governanceTruth.plans[0].title : 'No active governed plan observed', external: false },
+    { stage: 'todo', label: 'Todo', status: hasTodo ? 'present' : 'missing', detail: hasTodo ? `${Math.max(governanceTruth.tasks.length, governanceTruth.plans?.[0]?.todo_ids?.length || 0)} tracked` : 'No claimed task observed', external: false },
+    { stage: 'commit', label: 'Commit', status: hasCommit ? 'present' : 'missing', detail: hasCommit ? normHead.slice(0, 8) : 'Unobserved HEAD', external: false },
+    { stage: 'checkpoint', label: 'Checkpoint', status: hasCheckpoint ? 'present' : 'missing', detail: hasCheckpoint ? 'Checkpoint recorded' : 'No checkpoint trailer observed', external: false },
+    {
+      stage: 'validation',
+      label: 'Validation',
+      status: valPassed ? 'verified' : valStale ? 'stale' : 'missing',
+      detail: valPassed
+        ? `Verified at ${normHead.slice(0, 8)}`
+        : valStale
+          ? 'Receipt lags observed HEAD'
+          : 'No current HEAD validation proof',
+      external: false,
+    },
+    { stage: 'artifact', label: 'Artifact / CI', status: hasArtifact ? 'observed' : 'missing', detail: hasArtifact ? `${ciRuns.length} CI · ${iacLocations.length} IaC` : 'No CI/IaC artifacts observed', external: true },
+    {
+      stage: 'target_env',
+      label: 'Target Env',
+      status: !hasTargetEnv ? 'missing' : anyDrift ? 'stale' : 'observed',
+      detail: hasTargetEnv ? `${runtimeDeployments.length} env${runtimeDeployments.length === 1 ? '' : 's'} (${effectiveMode})` : `No runtime observed (${effectiveMode})`,
+      external: true,
+    },
+  ];
+
+  // Sanitize connectors & vaultbridge defensively so zero secret values can ever enter store state
+  const rawConnectors = Array.isArray(connectorsDoc?.connectors) ? connectorsDoc.connectors : [];
+  const safeConnectors = rawConnectors.map((c) => ({
+    id: String(c?.id || ''),
+    display_name: String(c?.display_name || c?.id || ''),
+    category: String(c?.category || 'cloud_infra'),
+    credential_slots: Array.isArray(c?.credential_slots) ? c.credential_slots.map(String) : [],
+    enabled: Boolean(c?.enabled),
+    configured: Boolean(c?.configured),
+    read_only: true,
+    grants_readiness: false,
+    zero_secret_values: true,
+    health: String(c?.health || 'disabled'),
+    auth_status: String(c?.auth_status || 'unconfigured'),
+    reason: String(c?.reason || ''),
+  }));
+
+  const rawProviders = Array.isArray(secretsDoc?.providers) ? secretsDoc.providers : [];
+  const safeProviders = rawProviders.map((p) => ({
+    provider: String(p?.provider || ''),
+    display_name: String(p?.display_name || p?.provider || ''),
+    auth_status: String(p?.auth_status || 'unconfigured'),
+    principal: String(p?.principal || ''),
+    account_id: String(p?.account_id || ''),
+    context: String(p?.context || ''),
+    detail: String(p?.detail || ''),
+    in_memory_only: true,
+    secrets_hidden: true,
+  }));
+
+  const cbomSignals = Array.isArray(cbomDoc?.cbom_signals)
+    ? cbomDoc.cbom_signals
+    : telemetrySignals.filter((s) => s?.kind === 'cbom_algorithm' || s?.kind === 'tls_policy' || s?.kind === 'crypto_weakness');
+
+  const alertSignals = telemetrySignals.filter(
+    (s) => s?.kind === 'crypto_weakness' || s?.kind === 'slo_burn' || s?.kind === 'error_rate' || s?.kind === 'latency' || s?.severity === 'critical' || s?.severity === 'high',
+  );
+
+  return {
+    available: Boolean(statusDoc || obsDoc || connectorsDoc || policyDoc),
+    read_only: true,
+    grants_readiness: false,
+    authority_boundary: 'External observation · Does not establish Decapod proof',
+    anchor: {
+      repo_id: String(obsDoc?.anchor?.repo_id || statusDoc?.anchor?.repo_id || rawCorpus.repo_id || ''),
+      commit_sha: normHead,
+      hash_alg: String(obsDoc?.anchor?.hash_alg || (normHead.length === 64 ? 'sha256' : normHead.length === 40 ? 'sha1' : '')),
+      branch: String(obsDoc?.anchor?.branch || statusDoc?.anchor?.branch || rawCorpus.mesh?.default_branch || ''),
+      tag: String(obsDoc?.anchor?.tag || statusDoc?.anchor?.tag || ''),
+    },
+    extensions: Array.isArray(statusDoc?.extensions) ? statusDoc.extensions : (Array.isArray(obsDoc?.extensions) ? obsDoc.extensions : []),
+    observation: {
+      health: String(obsDoc?.health || 'unconfigured'),
+      iac_locations: iacLocations,
+      ci_runs: ciRuns,
+      runtime_deployments: runtimeDeployments,
+      telemetry_signals: telemetrySignals,
+      alert_signals: alertSignals,
+      correlations,
+      summary: obsDoc?.summary || {
+        iac_count: iacLocations.length,
+        ci_run_count: ciRuns.length,
+        runtime_count: runtimeDeployments.length,
+        telemetry_count: telemetrySignals.length,
+        correlation_count: correlations.length,
+      },
+    },
+    cbom: {
+      status: cbomSignals.length > 0 || (cbomDoc?.algorithms?.length > 0) ? 'observed' : 'none_detected',
+      algorithms: Array.isArray(cbomDoc?.algorithms) ? [...cbomDoc.algorithms] : (Array.isArray(obsDoc?.summary?.cbom_algorithms) ? [...obsDoc.summary.cbom_algorithms] : []),
+      weak_findings: Number(cbomDoc?.weak_findings ?? obsDoc?.summary?.weak_crypto_findings ?? 0),
+      quantum_safe_count: Number(cbomDoc?.quantum_safe_count ?? obsDoc?.summary?.quantum_safe_findings ?? 0),
+      signals: cbomSignals,
+    },
+    byComponent,
+    driftRings,
+    connectors: safeConnectors,
+    vaultBridge: {
+      enabled: Boolean(secretsDoc?.enabled),
+      unavailable_in_remote_view: Boolean(secretsDoc?.unavailable_in_remote_view),
+      in_memory_only: true,
+      zero_disk_writes: true,
+      providers: safeProviders,
+    },
+    delivery: {
+      policy: policyDoc?.policy || null,
+      effective_mode: effectiveMode,
+      mutations_allowed: Boolean(policyDoc?.mutations_allowed),
+      hooks_allowed: Boolean(policyDoc?.hooks_allowed),
+      kill_switch_active: Boolean(policyDoc?.policy?.kill_switch_active || policyDoc?.emergency_stop),
+      hooks_paused: Boolean(policyDoc?.policy?.hooks_paused),
+      adapters: Array.isArray(adaptersDoc?.adapters) ? adaptersDoc.adapters : [],
+      receipts: Array.isArray(receiptsDoc?.receipts) ? receiptsDoc.receipts : [],
+      chain_valid: receiptsDoc?.chain_valid ?? true,
+      custody_arc: custodyArc,
+    },
+  };
+}
+
+function normalizeDiscoveryIllumination(rawCorpus, components, governanceTruth, sdlcModel, remoteReadOnly) {
+  const doc = rawCorpus.discovery_illumination && typeof rawCorpus.discovery_illumination === 'object'
+    ? rawCorpus.discovery_illumination
+    : null;
+  if (doc) {
+    return {
+      ...doc,
+      _synthesized: false,
+      read_only: true,
+      grants_readiness: false,
+      zero_yaml_required: true,
+      remote_view_read_only: Boolean(remoteReadOnly || doc.remote_view_read_only),
+      languages: Array.isArray(doc.languages) ? doc.languages : [],
+      iac_stacks: Array.isArray(doc.iac_stacks) ? doc.iac_stacks : [],
+      secret_key_references: Array.isArray(doc.secret_key_references) ? doc.secret_key_references : [],
+      recommended_connectors: Array.isArray(doc.recommended_connectors) ? doc.recommended_connectors : [],
+    };
+  }
+  // Client-side zero-YAML fallback synthesis when host adapter omits fetchDiscoveryIllumination
+  const byLang = new Map();
+  let totalFiles = 0;
+  for (const c of components) {
+    const lang = String(c.language || 'unknown');
+    totalFiles += Number(c.fileCount || 0);
+    if (lang && lang !== 'unknown') {
+      const prev = byLang.get(lang) || { language: lang, file_count: 0, bytes: 0 };
+      prev.file_count += Number(c.fileCount || 0);
+      prev.bytes += Number(c.sourceBytes || 0);
+      byLang.set(lang, prev);
+    }
+  }
+  const languages = [...byLang.values()].sort((a, b) => b.file_count - a.file_count);
+  const byStack = new Map();
+  for (const loc of sdlcModel?.observation?.iac_locations || []) {
+    const k = String(loc?.kind || 'iac');
+    const prev = byStack.get(k) || { kind: k, label: k, category: 'iac', count: 0, sample_paths: [] };
+    prev.count += 1;
+    if (loc?.path && prev.sample_paths.length < 4 && !prev.sample_paths.includes(loc.path)) {
+      prev.sample_paths.push(loc.path);
+    }
+    byStack.set(k, prev);
+  }
+  return {
+    schema_version: 'darkmatter.discovery_illumination.v1',
+    _synthesized: true,
+    read_only: true,
+    grants_readiness: false,
+    zero_egress: true,
+    zero_yaml_required: true,
+    remote_view_read_only: Boolean(remoteReadOnly),
+    authority_boundary: 'Client-side read-only synthesis. Does not establish Decapod proof.',
+    observed_at: new Date().toISOString(),
+    compute_ms: 0,
+    repository: String(rawCorpus.repository || rawCorpus.repo_key || ''),
+    anchor: sdlcModel?.anchor || { repo_id: String(rawCorpus.repo_id || ''), commit_sha: String(rawCorpus.head_sha || '') },
+    total_committed_files: totalFiles,
+    languages,
+    iac_stacks: [...byStack.values()],
+    ci_pipelines: {
+      workflow_count: (sdlcModel?.observation?.iac_locations || []).filter((l) => l.relation_kind === 'ci_validates').length,
+      workflows: [],
+      exact_head_receipts: Number(sdlcModel?.observation?.summary?.exact_head_receipts || 0),
+      stale_behind_head_count: Number(sdlcModel?.observation?.summary?.stale_behind_head_count || 0),
+      status: (sdlcModel?.observation?.ci_runs?.length || 0) > 0 ? 'observed' : 'unconfigured',
+    },
+    migration_count: (sdlcModel?.observation?.iac_locations || []).filter((l) => l.kind === 'sql_migration').length,
+    migration_samples: [],
+    cbom_posture: {
+      status: sdlcModel?.cbom?.status || 'none_detected',
+      algorithms: sdlcModel?.cbom?.algorithms || [],
+      weak_findings: Number(sdlcModel?.cbom?.weak_findings || 0),
+      quantum_safe_count: Number(sdlcModel?.cbom?.quantum_safe_count || 0),
+      total_signals: (sdlcModel?.cbom?.signals || []).length,
+    },
+    secret_key_references: [],
+    decapod_governance: {
+      initialized: Boolean(governanceTruth?.available),
+      has_config_toml: Boolean(governanceTruth?.proofSummary?.proof_contract),
+      has_governance_json: Boolean(governanceTruth?.plans?.length > 0 || governanceTruth?.proofSummary?.receipt_id),
+      has_living_specs: Boolean(governanceTruth?.livingSpecs?.length > 0),
+      spec_count: governanceTruth?.livingSpecs?.length || 0,
+      has_sqlite_store: Boolean(governanceTruth?.available && governanceTruth?.sourceMode === 'local_sqlite'),
+      readiness_status: governanceTruth?.available ? 'initialized' : 'uninitialized',
+      cli_handoff: '',
+      explanation: governanceTruth?.available
+        ? 'Governed repository metadata observed.'
+        : 'Structural preview active without governance metadata.',
+    },
+    recommended_connectors: [],
+    delivery_policy: {
+      effective_mode: sdlcModel?.delivery?.effective_mode || 'observe_only',
+      mutations_allowed: false,
+      hooks_allowed: false,
+      adapter_count: (sdlcModel?.delivery?.adapters || []).length,
+    },
+  };
+}
+
 export function normalizeCorpus(rawCorpus) {
   if (!rawCorpus || typeof rawCorpus !== 'object') {
     throw new Error('normalizeCorpus requires a valid corpus payload');
@@ -2585,6 +3336,23 @@ export function normalizeCorpus(rawCorpus) {
     scalarRanges,
     layout: fullLayout,
     bounds: fullLayout.bounds,
+    ...(() => {
+      const remoteReadOnly = Boolean(
+        rawCorpus.remote_read_only ||
+        rawCorpus.health?.remote_view_enabled ||
+        rawCorpus.discovery_illumination?.remote_view_read_only,
+      );
+      const governanceTruth = normalizeGovernanceTruth(rawCorpus, headSha, compById);
+      const sdlc = normalizeSDLCObservation(rawCorpus, headSha, epochs, compById, governanceTruth);
+      const discovery = normalizeDiscoveryIllumination(rawCorpus, components, governanceTruth, sdlc, remoteReadOnly);
+      return {
+        remoteReadOnly,
+        governanceTruth,
+        sdlc,
+        discovery,
+        tasks: governanceTruth.tasks,
+      };
+    })(),
     raw: rawCorpus,
   };
 }
@@ -3727,7 +4495,836 @@ export class WorkspaceStore {
     this.viewFilters = Object.fromEntries(
       Object.entries(DEFAULT_VIEW_FILTERS).map(([k, defaults]) => [k, { ...defaults }]),
     );
+    this.sdlcOverlays = { ...DEFAULT_SDLC_OVERLAYS };
+    this.illuminationDismissed = false;
+    this.activeRolePerspective = 'engineer';
+    this.savedPerspectives = [];
+    this.prWorkbench = null;
+    this.fleetConstellation = null;
+    this.activeFleetOverlay = 'validation_readiness';
+    this.activeFleetGroup = '';
+    this.securityLens = null;
+    this.inquisitionCockpit = null;
+    this.steeringOverview = null;
+    this.identityCockpit = null;
+    this.warRoomSessions = null;
+    this.warRoomActiveSession = null;
+    this.scorecardsOverview = null;
+    this.scorecardsBriefing = null;
+    this.marketplaceCatalog = null;
+    this.marketplaceWizard = null;
+    this.sandboxOverview = null;
+    this.sandboxReport = null;
+    this.diligenceRoom = null;
+    this.diligenceAirGap = null;
+    this.diligencePartnerView = null;
+    this.formalStrata = null;
+    this.formalPQGraph = null;
+    this.formalOutcomes = null;
     this._listeners = new Set();
+  }
+
+  getActiveRolePerspective() {
+    return ROLE_PERSPECTIVE_BY_ID[this.activeRolePerspective] || ROLE_PERSPECTIVES[0];
+  }
+
+  applyRolePerspective(roleId) {
+    const id = String(roleId || '').trim().toLowerCase();
+    const spec = ROLE_PERSPECTIVE_BY_ID[id];
+    if (!spec) return null;
+    this.activeRolePerspective = spec.id;
+
+    // Configure SDLC overlays cleanly without tearing down WebGL2 or hiding governance truth.
+    const nextOverlays = { ...DEFAULT_SDLC_OVERLAYS, ...(spec.default_sdlc_overlays || {}) };
+    this.sdlcOverlays = nextOverlays;
+
+    if (spec.default_fleet_overlay) {
+      this.activeFleetOverlay = spec.default_fleet_overlay;
+    }
+
+    if (spec.default_scale === 'galaxy') {
+      if (this.canEnterGalaxyView() || this.fleetConstellation?.repos?.length > 0) {
+        this.scaleMode = 'galaxy';
+        this.hoveredSubject = null;
+      }
+    } else {
+      if (this.scaleMode === 'galaxy' && this.model) {
+        this.scaleMode = 'repo';
+      }
+      const ap = this.getActivePane();
+      if (ap && spec.default_representation && REPRESENTATION_BY_ID[spec.default_representation]) {
+        ap.representation = spec.default_representation;
+      }
+    }
+
+    this._emit('role_perspective_changed', {
+      roleId: spec.id,
+      role: spec,
+      overlays: this.getSDLCOverlays(),
+      scaleMode: this.scaleMode,
+    });
+    return spec;
+  }
+
+  getCurrentPerspectiveState() {
+    const pane = this.getActivePane();
+    const overlays = this.getSDLCOverlays();
+    const activeOv = Object.entries(overlays)
+      .filter(([, on]) => Boolean(on))
+      .map(([k]) => k)
+      .sort();
+    if (this.scaleMode === 'galaxy' && this.activeFleetOverlay) {
+      activeOv.push(this.activeFleetOverlay);
+    }
+    const anchor = this.model?.discovery?.anchor || this.model?.sdlc?.observation?.anchor || {};
+    const rev = this.model?.headSha && this.model.headSha !== 'unknown' ? this.model.headSha : '';
+    return {
+      v: '1',
+      role: this.activeRolePerspective || 'engineer',
+      scale: this.scaleMode || 'repo',
+      repr: pane?.representation || 'mesh',
+      slice: pane?.sliceId || 'slice_repo',
+      overlays: activeOv,
+      focus: this.selectedSubject?.id || '',
+      repo: this.repoKey || '',
+      rev,
+      branch: String(anchor.branch || this.model?.raw?.mesh?.default_branch || '').trim(),
+      tag: String(anchor.tag || '').trim(),
+      group: this.activeFleetGroup || '',
+    };
+  }
+
+  buildCurrentPermalink(overrides = {}) {
+    return serializePerspectivePermalink({ ...this.getCurrentPerspectiveState(), ...(overrides || {}) });
+  }
+
+  applyPerspectivePermalink(rawHashOrQuery) {
+    const parsed = deserializePerspectivePermalink(rawHashOrQuery);
+    if (!parsed.ok) return parsed;
+    const st = parsed.state;
+    if (st.role && ROLE_PERSPECTIVE_BY_ID[st.role]) {
+      this.activeRolePerspective = st.role;
+    }
+    if (st.group) {
+      this.activeFleetGroup = st.group;
+    }
+    if (Array.isArray(st.overlays)) {
+      const nextOv = { ...DEFAULT_SDLC_OVERLAYS };
+      for (const ov of st.overlays) {
+        if (Object.prototype.hasOwnProperty.call(DEFAULT_SDLC_OVERLAYS, ov)) {
+          nextOv[ov] = true;
+        } else if (FLEET_OVERLAY_ID_SET.has(ov)) {
+          this.activeFleetOverlay = ov;
+        }
+      }
+      this.sdlcOverlays = nextOv;
+    }
+    if (st.scale === 'galaxy' && (this.canEnterGalaxyView() || this.fleetConstellation?.repos?.length > 0)) {
+      this.scaleMode = 'galaxy';
+    } else if (st.scale === 'repo') {
+      this.scaleMode = 'repo';
+    }
+    const ap = this.getActivePane();
+    if (ap && st.repr && REPRESENTATION_BY_ID[st.repr]) {
+      ap.representation = st.repr;
+    }
+    if (ap && st.slice && this.slices.some((s) => s.id === st.slice)) {
+      ap.sliceId = st.slice;
+    }
+    if (st.focus && this.model?.compById?.has(st.focus)) {
+      this.selectSubject('component_node', st.focus, ap?.paneId || this.activePaneId);
+    }
+    this._emit('perspective_permalink_applied', { state: st, canonical_hash: parsed.canonical_hash });
+    return parsed;
+  }
+
+  saveCustomPerspective(name) {
+    const cleanName = String(name || '').trim().slice(0, 80) || `${this.getActiveRolePerspective().label} Perspective`;
+    const state = this.getCurrentPerspectiveState();
+    const permalink = serializePerspectivePermalink(state);
+    const entry = {
+      id: `persp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      name: cleanName,
+      saved_at: new Date().toISOString(),
+      scope: 'session_memory',
+      permalink: permalink.canonical_hash,
+      state: permalink.state,
+    };
+    this.savedPerspectives = [entry, ...this.savedPerspectives].slice(0, 24);
+    this._emit('perspectives_changed', { savedPerspectives: this.savedPerspectives });
+    return entry;
+  }
+
+  async loadPRWorkbench({ base = '', candidate = '', disposition = '' } = {}) {
+    const fn = this._adapterMethod('fetchPRWorkbench');
+    if (!fn) {
+      this.prWorkbench = null;
+      return null;
+    }
+    try {
+      const data = await fn({
+        repoId: this.repoKey,
+        base,
+        candidate,
+        disposition,
+      });
+      if (data && typeof data === 'object') {
+        this.prWorkbench = data;
+        this._emit('pr_workbench_loaded', { workbench: data });
+        return data;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadSecurityLens({ purl = '', cve = '' } = {}) {
+    const fn = this._adapterMethod('fetchSecurityLens');
+    if (!fn) {
+      this.securityLens = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, purl, cve });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.securityLens = clean;
+        this._emit('security_lens_loaded', { securityLens: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadInquisitionCockpit({ alert = '' } = {}) {
+    const fn = this._adapterMethod('fetchInquisitionCockpit');
+    if (!fn) {
+      this.inquisitionCockpit = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, alert });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.inquisitionCockpit = clean;
+        this._emit('inquisition_cockpit_loaded', { inquisitionCockpit: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadSteeringOverview({ env = '', framework = '' } = {}) {
+    const fn = this._adapterMethod('fetchSteeringOverview');
+    if (!fn) {
+      this.steeringOverview = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, env, framework });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.steeringOverview = clean;
+        this._emit('steering_overview_loaded', { steeringOverview: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadIdentityCockpit({ env = '', principal = '', ou = '' } = {}) {
+    const fn = this._adapterMethod('fetchIdentityCockpit');
+    if (!fn) {
+      this.identityCockpit = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, env, principal, ou });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.identityCockpit = clean;
+        this._emit('identity_cockpit_loaded', { identityCockpit: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  // --- Wave 4A Store Loaders (#264 War-Room, #265 Scorecards & Briefings, #266 Marketplace) ---
+  async loadWarRoomSessions() {
+    const fn = this._adapterMethod('fetchWarRoomSessions');
+    if (!fn) {
+      this.warRoomSessions = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.warRoomSessions = clean;
+        this._emit('warroom_sessions_loaded', { warRoomSessions: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadWarRoomSession({ sessionId = '', sinceSeq = 0 } = {}) {
+    const fn = this._adapterMethod('fetchWarRoomSession');
+    if (!fn) {
+      this.warRoomActiveSession = null;
+      return null;
+    }
+    try {
+      const sid = sessionId || this.warRoomActiveSession?.session_id || this.warRoomSessions?.sessions?.[0]?.session_id || '';
+      const raw = await fn({ sessionId: sid, repoId: this.repoKey, sinceSeq });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.warRoomActiveSession = clean;
+        this._emit('warroom_session_loaded', { warRoomSession: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async appendWarRoomEvent(payload = {}) {
+    if (this.isRemoteReadOnly?.()) {
+      return { ok: false, error: 'remote_read_only', message: 'War-Room mutations are disabled in remote read-only view.' };
+    }
+    for (const v of Object.values(payload || {})) {
+      if (typeof v === 'string' && detectClientPlaintextSecret(v)) {
+        return { ok: false, error: 'secret_input_rejected', message: 'Plaintext secret pattern detected and blocked before leaving browser.' };
+      }
+    }
+    const fn = this._adapterMethod('postWarRoomEvent');
+    if (!fn) {
+      return { ok: false, error: 'capability_unavailable', message: 'War-Room event authoring is unavailable on this host adapter.' };
+    }
+    const res = await fn({
+      sessionId: payload.sessionId || this.warRoomActiveSession?.session_id || '',
+      ...payload,
+    });
+    if (res && res.ok && res.session) {
+      this.warRoomActiveSession = stripForbiddenSecretFields(res.session);
+      this._emit('warroom_session_loaded', { warRoomSession: this.warRoomActiveSession });
+    }
+    return res;
+  }
+
+  async loadScorecardsOverview({ group = '', env = '' } = {}) {
+    const fn = this._adapterMethod('fetchScorecardsOverview');
+    if (!fn) {
+      this.scorecardsOverview = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, group, env });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.scorecardsOverview = clean;
+        this._emit('scorecards_loaded', { scorecardsOverview: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadScorecardsBriefing({ group = '', audience = 'boardroom', title = '' } = {}) {
+    const fn = this._adapterMethod('fetchScorecardsBriefing');
+    if (!fn) {
+      this.scorecardsBriefing = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, group, audience, title });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.scorecardsBriefing = clean;
+        this._emit('scorecards_briefing_loaded', { scorecardsBriefing: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadMarketplaceCatalog({ category = '', posture = '', badge = '', q = '' } = {}) {
+    const fn = this._adapterMethod('fetchMarketplaceCatalog');
+    if (!fn) {
+      this.marketplaceCatalog = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, category, posture, badge, q });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.marketplaceCatalog = clean;
+        this._emit('marketplace_catalog_loaded', { marketplaceCatalog: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadMarketplaceWizard({ extensionId = '', org = '', env = '', trackerProject = '', mirrorStatus = false } = {}) {
+    for (const v of [org, env, trackerProject]) {
+      if (detectClientPlaintextSecret(v)) {
+        return {
+          ok: false,
+          error: 'plaintext_secret_rejected',
+          message: 'Plaintext static secret rejected fail-closed in browser wizard; use decapod.secret.ref.v1 or OIDC instead.',
+        };
+      }
+    }
+    const fn = this._adapterMethod('fetchMarketplaceWizard');
+    if (!fn) {
+      this.marketplaceWizard = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ extensionId, org, repoId: this.repoKey, env, trackerProject, mirrorStatus });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.marketplaceWizard = clean;
+        this._emit('marketplace_wizard_loaded', { marketplaceWizard: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  // --- Wave 4B Store Loaders (#267 Sandbox, #268 Diligence/Air-Gap/Partner, #269 Formal/PQ/Outcomes) ---
+  async loadSandboxOverview() {
+    const fn = this._adapterMethod('fetchSandboxOverview');
+    if (!fn) {
+      this.sandboxOverview = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.sandboxOverview = clean;
+        if (!this.sandboxReport && clean.default_preview_report) {
+          this.sandboxReport = stripForbiddenSecretFields(clean.default_preview_report);
+        }
+        this._emit('sandbox_overview_loaded', { sandboxOverview: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async runSandboxSimulation({ scenarioId = '', title = '', mutations = [], includeScorecard = true } = {}) {
+    if (detectClientPlaintextSecret(title) || detectClientPlaintextSecret(scenarioId)) {
+      return { ok: false, error: 'secret_input_rejected', message: 'Plaintext secret pattern blocked fail-closed before simulation.' };
+    }
+    for (const m of Array.isArray(mutations) ? mutations : []) {
+      for (const v of Object.values(m || {})) {
+        if (typeof v === 'string' && detectClientPlaintextSecret(v)) {
+          return { ok: false, error: 'secret_input_rejected', message: 'Plaintext secret pattern blocked fail-closed in candidate mutation.' };
+        }
+      }
+    }
+    const fn = this._adapterMethod('runSandboxSimulation');
+    if (!fn) {
+      return { ok: false, error: 'capability_unavailable', message: 'Counterfactual simulation adapter is unavailable on this host.' };
+    }
+    try {
+      const res = await fn({ repoId: this.repoKey, scenarioId, title, mutations, includeScorecard });
+      if (res && res.ok && res.report) {
+        const clean = stripForbiddenSecretFields(res.report);
+        this.sandboxReport = clean;
+        this._emit('sandbox_report_loaded', { sandboxReport: clean });
+        return { ...res, report: clean };
+      }
+      return res;
+    } catch {
+      return { ok: false, error: 'simulation_error', message: 'Counterfactual simulation failed.' };
+    }
+  }
+
+  async loadDiligenceRoom() {
+    const fn = this._adapterMethod('fetchDiligenceRoom');
+    if (!fn) {
+      this.diligenceRoom = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.diligenceRoom = clean;
+        this._emit('diligence_room_loaded', { diligenceRoom: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadDiligenceAirGap({ verifyDigest = '' } = {}) {
+    const fn = this._adapterMethod('fetchDiligenceAirGap');
+    if (!fn) {
+      this.diligenceAirGap = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ verifyDigest });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.diligenceAirGap = clean;
+        this._emit('diligence_airgap_loaded', { diligenceAirGap: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadDiligencePartnerView({ partnerId = '', slices = [], viewerOrg = '' } = {}) {
+    for (const s of Array.isArray(slices) ? slices : []) {
+      if (!PARTNER_ALLOWED_SLICES.includes(String(s || ''))) {
+        return { ok: false, error: 'forbidden_partner_slice', message: `Slice "${s}" is outside the fail-closed partner allowlist.` };
+      }
+    }
+    const fn = this._adapterMethod('fetchDiligencePartnerView');
+    if (!fn) {
+      this.diligencePartnerView = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, partnerId, slices, viewerOrg });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.diligencePartnerView = clean;
+        this._emit('diligence_partner_loaded', { diligencePartnerView: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadFormalStrata({ prover = '', verdict = '' } = {}) {
+    const fn = this._adapterMethod('fetchFormalStrata');
+    if (!fn) {
+      this.formalStrata = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, prover, verdict });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.formalStrata = clean;
+        this._emit('formal_strata_loaded', { formalStrata: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadFormalPQGraph({ fips = '', weakOnly = false } = {}) {
+    const fn = this._adapterMethod('fetchFormalPQGraph');
+    if (!fn) {
+      this.formalPQGraph = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, fips, weakOnly });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.formalPQGraph = clean;
+        this._emit('formal_pq_graph_loaded', { formalPQGraph: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadFormalOutcomes({ horizon = '', initiative = '' } = {}) {
+    const fn = this._adapterMethod('fetchFormalOutcomes');
+    if (!fn) {
+      this.formalOutcomes = null;
+      return null;
+    }
+    try {
+      const raw = await fn({ repoId: this.repoKey, horizon, initiative });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.formalOutcomes = clean;
+        this._emit('formal_outcomes_loaded', { formalOutcomes: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  highlightPRBlastRadiusOnMesh() {
+    if (!this.model || !this.prWorkbench?.blast_radius) return null;
+    const br = this.prWorkbench.blast_radius;
+    const ids = new Set();
+    for (const c of [...(br.touched_components || []), ...(br.transitive_callers || []), ...(br.transitive_callees || [])]) {
+      const clean = stripCanonicalPrefix(c);
+      if (this.model.compById.has(clean)) ids.add(clean);
+    }
+    if (ids.size === 0) return null;
+    const compIds = [...ids].sort(cmpAscii);
+    const candShort = String(this.prWorkbench.candidate_anchor?.commit_sha || 'head').slice(0, 8);
+    const slice = finalizeSlice(this.model, {
+      id: `slice_pr_blast_${candShort}`,
+      name: `PR Blast Radius (${compIds.length}m)`,
+      kind: 'pr_blast_radius',
+      expression: `pr_blast_radius(${candShort})`,
+      componentIds: compIds,
+      cutEdges: [],
+      isHypothetical: false,
+      recipe: {
+        op: 'pr_blast_radius',
+        candidate_sha: this.prWorkbench.candidate_anchor?.commit_sha || '',
+        base_sha: this.prWorkbench.base_anchor?.commit_sha || '',
+      },
+    });
+    this.addSlice(slice, { openInActivePane: true, representation: this.getActivePane()?.representation || 'mesh' });
+    return slice;
+  }
+
+  async loadFleetConstellation({ group = '', repos = [] } = {}) {
+    const fn = this._adapterMethod('fetchFleetConstellation');
+    if (!fn) return null;
+    try {
+      const data = await fn({ group: group || this.activeFleetGroup, repos });
+      if (data && typeof data === 'object') {
+        this.fleetConstellation = data;
+        if (Array.isArray(data.repos) && data.repos.length > 0 && this.constellation.repos.length < data.repos.length) {
+          this.updateConstellation({
+            repositories: data.repos.map((r) => ({
+              id: r.repo_id,
+              repo_key: r.repo_id,
+              name: r.name || r.repo_id,
+              organization_id: r.org_id || 'workspace',
+              organization_slug: r.org_id || 'workspace',
+              organization_name: r.org_id || 'Workspace',
+              head_short: String(r.anchor?.commit_sha || '').slice(0, 8),
+              branch: r.anchor?.branch || 'main',
+              posture: r.validation_tier || 'unobserved',
+              freshness: r.freshness || 'unobserved',
+              active_agent_count: Number(r.active_agent_count || 0),
+              tasks_open: Number(r.open_tasks_count || 0),
+            })),
+          }, { silent: true });
+        }
+        this._emit('fleet_constellation_loaded', { fleet: data });
+        return data;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  setActiveFleetOverlay(overlayId) {
+    const id = String(overlayId || '').trim().toLowerCase();
+    if (!FLEET_OVERLAY_ID_SET.has(id)) return this.activeFleetOverlay;
+    if (this.activeFleetOverlay !== id) {
+      this.activeFleetOverlay = id;
+      this._emit('fleet_overlay_changed', { overlayId: id });
+    }
+    return this.activeFleetOverlay;
+  }
+
+  setActiveFleetGroup(groupId) {
+    const id = String(groupId || '').trim();
+    if (this.activeFleetGroup !== id) {
+      this.activeFleetGroup = id;
+      this._emit('fleet_group_changed', { groupId: id });
+    }
+    return this.activeFleetGroup;
+  }
+
+  canSubmitIntentIntake() {
+    return !this.isRemoteReadOnly() && this.canAuthorDecapodTodos();
+  }
+
+  async submitIntentIntake({ title = '', description = '', sourceProvider = 'amnion', externalRef = '', priority = 'medium' } = {}) {
+    if (this.isRemoteReadOnly()) {
+      return {
+        ok: false,
+        error: 'remote_read_only',
+        message: 'Intent intake submission is disabled in remote read-only view mode.',
+      };
+    }
+    const cleanTitle = String(title || '').trim();
+    if (!cleanTitle) {
+      return { ok: false, error: 'missing_title', message: 'Provide a concise engineering intent title.' };
+    }
+    if (!this.canAuthorDecapodTodos()) {
+      return {
+        ok: false,
+        error: 'capability_unavailable',
+        message: 'Local Decapod task submission requires local loopback mode with session token authentication.',
+      };
+    }
+    const providerTag = INTENT_INTAKE_PROVIDER_IDS.has(String(sourceProvider || '').toLowerCase())
+      ? String(sourceProvider).toLowerCase()
+      : 'manual';
+    const refNote = String(externalRef || '').trim();
+    const descParts = [String(description || '').trim()];
+    descParts.push(`intake_schema=decapod.intent.intake.v1 source=${providerTag}${refNote ? ` external_ref=${refNote}` : ''}`);
+    const payload = {
+      title: cleanTitle.slice(0, 240),
+      description: descParts.filter(Boolean).join('\n'),
+      priority: ['critical', 'high', 'medium', 'low'].includes(String(priority || '').toLowerCase()) ? String(priority).toLowerCase() : 'medium',
+      tags: `intent-intake,${providerTag}`,
+    };
+    const res = await this.createDecapodTodo(payload);
+    if (!res || res.error || res.ok === false) {
+      return { ok: false, error: res?.error || 'intent_submission_failed', message: res?.message || res?.error || 'Unable to submit intent.' };
+    }
+    this._emit('intent_submitted', { receipt: res, sourceProvider: providerTag, externalRef: refNote });
+    return { ok: true, receipt: res, source_provider: providerTag, external_ref: refNote };
+  }
+
+  getSDLCOverlays() {
+    return { ...DEFAULT_SDLC_OVERLAYS, ...(this.sdlcOverlays || {}) };
+  }
+
+  toggleSDLCOverlay(key) {
+    const k = String(key || '').trim().toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(DEFAULT_SDLC_OVERLAYS, k)) return this.getSDLCOverlays();
+    this.sdlcOverlays = { ...this.getSDLCOverlays(), [k]: !Boolean(this.sdlcOverlays?.[k]) };
+    this._emit('sdlc_overlays_changed', { overlays: this.getSDLCOverlays(), toggled: k });
+    return this.getSDLCOverlays();
+  }
+
+  setSDLCOverlays(patch = {}) {
+    if (!patch || typeof patch !== 'object') return this.getSDLCOverlays();
+    const cur = this.getSDLCOverlays();
+    let changed = false;
+    for (const [k, v] of Object.entries(patch)) {
+      if (!Object.prototype.hasOwnProperty.call(DEFAULT_SDLC_OVERLAYS, k)) continue;
+      const b = Boolean(v);
+      if (cur[k] !== b) {
+        cur[k] = b;
+        changed = true;
+      }
+    }
+    if (changed) {
+      this.sdlcOverlays = cur;
+      this._emit('sdlc_overlays_changed', { overlays: this.getSDLCOverlays() });
+    }
+    return this.getSDLCOverlays();
+  }
+
+  getActiveSDLCOverlayCount() {
+    const cur = this.getSDLCOverlays();
+    let count = 0;
+    for (const v of Object.values(cur)) if (v) count += 1;
+    return count;
+  }
+
+  isRemoteReadOnly() {
+    const caps = typeof this.adapter?.getCapabilities === 'function' ? this.adapter.getCapabilities() : null;
+    const disc = typeof this.adapter?.getCapabilityDisclosure === 'function' ? this.adapter.getCapabilityDisclosure() : null;
+    if (this.model?.remoteReadOnly) return true;
+    if (caps?.remoteReadOnly || caps?.read_only_remote || caps?.remote_view || caps?.read_only === true) return true;
+    if (disc?.read_only_remote || disc?.remote_view) return true;
+    const surf = String(this.adapter?.surface || caps?.surface || '').toLowerCase();
+    return surf === 'hosted_cloud' || surf === 'cloud_hosted' || surf === 'signed_out_preview' || surf === 'remote_view';
+  }
+
+  canMutateSDLC() {
+    return !this.isRemoteReadOnly() && Boolean(this._adapterMethod('refreshSDLCExtension'));
+  }
+
+  dismissIllumination(dismissed = true) {
+    const next = Boolean(dismissed);
+    if (this.illuminationDismissed !== next) {
+      this.illuminationDismissed = next;
+      this._emit('illumination_changed', { dismissed: next });
+    }
+  }
+
+  async fetchGovernanceTrajectory(subjectId) {
+    const fn = this._adapterMethod('fetchGovernanceTrajectory');
+    if (!fn || !subjectId) return null;
+    try {
+      return await fn({ repoId: this.repoKey, subject: subjectId, canonicalId: subjectId });
+    } catch {
+      return null;
+    }
+  }
+
+  async fetchSDLCComponentDetail(compId) {
+    const fn = this._adapterMethod('fetchSDLCComponentDetail');
+    if (!fn || !compId) return null;
+    try {
+      return await fn({ repoId: this.repoKey, compId });
+    } catch {
+      return null;
+    }
+  }
+
+  async refreshSDLCExtension(extensionId = '') {
+    if (this.isRemoteReadOnly()) {
+      return {
+        ok: false,
+        error: 'remote_read_only',
+        message: 'Read-only remote view disables loopback refresh actions (observe_only).',
+      };
+    }
+    const fn = this._adapterMethod('refreshSDLCExtension');
+    if (!fn) {
+      return {
+        ok: false,
+        error: 'capability_unavailable',
+        message: 'Extension refresh is available only in local Desktop mode.',
+      };
+    }
+    const res = await fn({ repoId: this.repoKey, extension: extensionId });
+    if (res && res.ok !== false && this.model) {
+      const refreshedObs = res.observation || res;
+      if (refreshedObs && typeof refreshedObs === 'object' && Array.isArray(refreshedObs.iac_locations)) {
+        const nextRaw = { ...this.model.raw, sdlc_observation: refreshedObs };
+        const nextSdlc = normalizeSDLCObservation(nextRaw, this.model.headSha, this.model.epochs, this.model.compById, this.model.governanceTruth);
+        this.model.sdlc = nextSdlc;
+        this.model.raw = nextRaw;
+        this._emit('sdlc_refreshed', { extensionId });
+      }
+    }
+    return res;
   }
 
   getActiveViewKey() {
@@ -4323,7 +5920,7 @@ export class WorkspaceStore {
   }
 
   _normalizeEstateEntry(r) {
-    const rawName = String(r?.name || r?.full_name || r?.label || r?.checkout_name || r?.id || 'repository').trim();
+    const rawName = String(r?.repository || r?.name || r?.full_name || r?.label || r?.checkout_name || r?.id || 'repository').trim();
     const slashIdx = rawName.indexOf('/');
     const inferredOrg = slashIdx > 0 ? rawName.slice(0, slashIdx).trim() : '';
     const orgSlug = String(r?.organization_slug || r?.org_slug || r?.scm_owner_slug || inferredOrg || 'workspace').trim();
@@ -4465,7 +6062,7 @@ export class WorkspaceStore {
   }
 
   canEnterGalaxyView() {
-    return this.getConstellationRepos().length >= 2 || this.scaleMode === 'galaxy';
+    return this.getConstellationRepos().length >= 2 || Boolean(this.fleetConstellation?.repos?.length >= 1) || this.scaleMode === 'galaxy';
   }
 
   setScaleMode(mode) {
@@ -4657,12 +6254,46 @@ export class WorkspaceStore {
     const repoId = key;
     const pinnedHead = anchor?.revision || '';
     const rev = pinnedHead || 'HEAD';
-    const [history, mesh, overlay, metrics, epochs] = await Promise.all([
+    const [
+      history,
+      mesh,
+      overlay,
+      metrics,
+      epochs,
+      health,
+      govScene,
+      liveActivity,
+      wsExplorer,
+      reentryDelta,
+      sdlcStatus,
+      sdlcObservation,
+      infraCbom,
+      secretsStatus,
+      sdlcConnectors,
+      deliveryPolicy,
+      deliveryAdapters,
+      deliveryReceipts,
+      discoveryIllum,
+    ] = await Promise.all([
       call('fetchCodebaseHistory', { repoId, limit: 48, pinnedHead }),
       call('fetchCodebaseMesh', { repoId, rev, pinnedHead }),
       call('fetchCodebaseOverlay', { repoId, rev, pinnedHead }),
       call('fetchCodebaseMetrics', { repoId, rev, pinnedHead }),
       call('fetchEpochIndex', { repoId, pinnedHead }),
+      call('fetchHealth', {}),
+      call('fetchGovernanceScene', { repoId }),
+      call('fetchLiveActivity', { repoId, limit: 32 }),
+      call('fetchWorkspaceExplorer', { repoId }),
+      call('fetchSupervisoryReentry', { repoId }),
+      call('fetchSDLCStatus', { repoId }),
+      call('fetchSDLCObservation', { repoId }),
+      call('fetchInfraCBOM', { repoId }),
+      call('fetchSecretsStatus', {}),
+      call('fetchSDLCConnectors', { repoId }),
+      call('fetchDeliveryPolicy', { repoId }),
+      call('fetchDeliveryAdapters', {}),
+      call('fetchDeliveryReceipts', { repoId }),
+      call('fetchDiscoveryIllumination', { repoId }),
     ]);
     if (!mesh || !Array.isArray(mesh.components)) {
       throw new Error(`Host adapter returned no architecture mesh for ${key}`);
@@ -4678,6 +6309,18 @@ export class WorkspaceStore {
     const epochList = !unavailableEpochs && Array.isArray(epochs?.epochs) ? epochs.epochs : [];
     const contributions = Array.isArray(epochs?.contributions) ? epochs.contributions : [];
     const governanceAnchor = epochCoverage.source_free ? null : history?.anchor || epochs?.anchor || null;
+    const caps = typeof this.adapter?.getCapabilities === 'function' ? this.adapter.getCapabilities() : null;
+    const surf = String(this.adapter?.surface || caps?.surface || '').toLowerCase();
+    const remoteReadOnly = Boolean(
+      health?.remote_view_enabled ||
+      discoveryIllum?.remote_view_read_only ||
+      caps?.remoteReadOnly ||
+      caps?.read_only === true ||
+      surf === 'hosted_cloud' ||
+      surf === 'cloud_hosted' ||
+      surf === 'signed_out_preview' ||
+      surf === 'remote_view',
+    );
     return {
       schema_version: 'darkmatter.workspace.corpus.v1',
       repo_key: key,
@@ -4691,6 +6334,21 @@ export class WorkspaceStore {
       mesh,
       overlay: overlay || { status: 'unavailable', bindings: [] },
       source_free: epochCoverage.source_free,
+      remote_read_only: remoteReadOnly,
+      health: health || null,
+      governance_scene: govScene || null,
+      live_activity: liveActivity || null,
+      workspace_explorer: wsExplorer || null,
+      supervisory_reentry: reentryDelta || null,
+      sdlc_status: sdlcStatus || null,
+      sdlc_observation: sdlcObservation || null,
+      infra_cbom: infraCbom || null,
+      secrets_status: secretsStatus || null,
+      sdlc_connectors: sdlcConnectors || null,
+      delivery_policy: deliveryPolicy || null,
+      delivery_adapters: deliveryAdapters || null,
+      delivery_receipts: deliveryReceipts || null,
+      discovery_illumination: discoveryIllum || null,
       metrics: metrics || {},
       contributions,
       history_epochs: {
@@ -4936,6 +6594,25 @@ export class WorkspaceStore {
       this.hoveredSubject = null;
       this.selectedRecord = null;
       this.selectedSubject = null;
+      this.prWorkbench = null;
+      this.securityLens = null;
+      this.inquisitionCockpit = null;
+      this.steeringOverview = null;
+      this.identityCockpit = null;
+      this.warRoomSessions = null;
+      this.warRoomActiveSession = null;
+      this.scorecardsOverview = null;
+      this.scorecardsBriefing = null;
+      this.marketplaceCatalog = null;
+      this.marketplaceWizard = null;
+      this.sandboxOverview = null;
+      this.sandboxReport = null;
+      this.diligenceRoom = null;
+      this.diligenceAirGap = null;
+      this.diligencePartnerView = null;
+      this.formalStrata = null;
+      this.formalPQGraph = null;
+      this.formalOutcomes = null;
       this.slices = slices;
       this.panes = panes;
       this._sourceReplay = sourceReplay;
@@ -6510,5 +8187,1106 @@ export function projectInstitutionalLearningApplicability(entries = [], {
       inferred_from_prominence: false,
     });
   }));
+}
+
+// ============================================================================
+// Wave 3A (#261, #262, #263, #253): Role-Adaptive Perspectives, Secret-Free
+// Permalinks, Universal Search & Natural-Language Inquisition, Pipeline Intent
+// Plane, and Fleet Overlay Contracts.
+// Zero browser storage. Zero plaintext secrets. Strict truthfulness (null_never_zero).
+// ============================================================================
+
+export const ROLE_PERSPECTIVES = Object.freeze([
+  Object.freeze({
+    id: 'engineer',
+    label: 'Engineer',
+    shortLabel: 'Eng',
+    summary: 'Morphogenesis Mesh, active worktrees/leases, Agent-PR Review Workbench, and local/CI proofs.',
+    default_scale: 'repo',
+    default_representation: 'mesh',
+    default_sdlc_overlays: Object.freeze({ iac: false, ci: true, runtime: false, alerts: false, secrets: false }),
+    default_fleet_overlay: 'validation_readiness',
+    recommended_panels: Object.freeze(['pr_workbench', 'intent_plane']),
+    hides_source_code: false,
+    grants_readiness: false,
+  }),
+  Object.freeze({
+    id: 'sre_oncall',
+    label: 'SRE / On-Call',
+    shortLabel: 'SRE',
+    summary: 'Runtime topology, deployment drift rings, active operational alerts, and governed delivery posture.',
+    default_scale: 'repo',
+    default_representation: 'mesh',
+    default_sdlc_overlays: Object.freeze({ iac: true, ci: false, runtime: true, alerts: true, secrets: false }),
+    default_fleet_overlay: 'runtime_alert_heat',
+    recommended_panels: Object.freeze(['extensions', 'intent_plane']),
+    hides_source_code: false,
+    grants_readiness: false,
+  }),
+  Object.freeze({
+    id: 'security',
+    label: 'Security / AppSec',
+    shortLabel: 'Sec',
+    summary: 'Metadata-only secret slots, Post-Quantum CBOM findings, IaC boundaries, and alert posture.',
+    default_scale: 'repo',
+    default_representation: 'mesh',
+    default_sdlc_overlays: Object.freeze({ iac: true, ci: false, runtime: false, alerts: true, secrets: true }),
+    default_fleet_overlay: 'secret_cbom_hygiene',
+    recommended_panels: Object.freeze(['extensions', 'pr_workbench']),
+    hides_source_code: false,
+    grants_readiness: false,
+  }),
+  Object.freeze({
+    id: 'release_manager',
+    label: 'Release Manager',
+    shortLabel: 'Rel',
+    summary: 'Cross-repo Release-Train Convergence Matrix, contract ribbons, and BYO pipeline choreography.',
+    default_scale: 'galaxy',
+    default_representation: 'mesh',
+    default_sdlc_overlays: Object.freeze({ iac: true, ci: true, runtime: false, alerts: false, secrets: false }),
+    default_fleet_overlay: 'iac_deploy_drift',
+    recommended_panels: Object.freeze(['company_matrix', 'extensions']),
+    hides_source_code: false,
+    grants_readiness: false,
+  }),
+  Object.freeze({
+    id: 'executive',
+    label: 'Executive / CTO',
+    shortLabel: 'Exec',
+    summary: 'Company tech-stack constellation, verified delivery denominators, and risk blind spots with zero source clutter.',
+    default_scale: 'galaxy',
+    default_representation: 'governance',
+    default_sdlc_overlays: Object.freeze({ iac: false, ci: false, runtime: false, alerts: false, secrets: false }),
+    default_fleet_overlay: 'blind_spot_null_never_zero',
+    recommended_panels: Object.freeze(['company_matrix', 'intent_plane']),
+    hides_source_code: true,
+    zero_surveillance: true,
+    grants_readiness: false,
+  }),
+]);
+
+export const ROLE_PERSPECTIVE_BY_ID = Object.freeze(
+  Object.fromEntries(ROLE_PERSPECTIVES.map((r) => [r.id, r])),
+);
+
+export const SAVED_PERSPECTIVE_PRESETS = Object.freeze([
+  Object.freeze({
+    id: 'prod_drift',
+    label: 'Prod Drift',
+    description: 'Runtime deployment drift rings against accepted HEAD.',
+    state: Object.freeze({ v: '1', preset: 'prod_drift', role: 'sre_oncall', scale: 'repo', repr: 'mesh', overlays: Object.freeze(['iac', 'runtime']) }),
+  }),
+  Object.freeze({
+    id: 'oncall_triage',
+    label: 'On-Call Triage',
+    description: 'Active alerts, runtime health, and governed delivery posture.',
+    state: Object.freeze({ v: '1', preset: 'oncall_triage', role: 'sre_oncall', scale: 'repo', repr: 'mesh', overlays: Object.freeze(['runtime', 'alerts']) }),
+  }),
+  Object.freeze({
+    id: 'security_blind_spots',
+    label: 'Security Blind Spots',
+    description: 'Weak CBOM crypto posture, key slot inventory, and IaC surfaces.',
+    state: Object.freeze({ v: '1', preset: 'security_blind_spots', role: 'security', scale: 'repo', repr: 'mesh', overlays: Object.freeze(['secrets', 'alerts', 'iac']) }),
+  }),
+  Object.freeze({
+    id: 'release_train',
+    label: 'Release Train',
+    description: 'Cross-repo Release-Train Convergence Matrix and dependency ribbons.',
+    state: Object.freeze({ v: '1', preset: 'release_train', role: 'release_manager', scale: 'galaxy', repr: 'mesh', overlays: Object.freeze(['iac_deploy_drift']) }),
+  }),
+  Object.freeze({
+    id: 'executive_brief',
+    label: 'Executive Brief',
+    description: 'Verified delivery outcomes and blind-spot ceilings across repo groups.',
+    state: Object.freeze({ v: '1', preset: 'executive_brief', role: 'executive', scale: 'galaxy', repr: 'governance', overlays: Object.freeze(['blind_spot_null_never_zero']) }),
+  }),
+]);
+
+export const INTENT_INTAKE_PROVIDERS = Object.freeze([
+  Object.freeze({ id: 'amnion', label: 'Amnion Direct Prompt', schema: 'decapod.intent.intake.v1' }),
+  Object.freeze({ id: 'github_issues', label: 'GitHub Issues', schema: 'decapod.intent.intake.v1' }),
+  Object.freeze({ id: 'jira', label: 'Atlassian Jira', schema: 'decapod.intent.intake.v1' }),
+  Object.freeze({ id: 'linear', label: 'Linear', schema: 'decapod.intent.intake.v1' }),
+  Object.freeze({ id: 'gitlab', label: 'GitLab Issues', schema: 'decapod.intent.intake.v1' }),
+  Object.freeze({ id: 'shortcut', label: 'Shortcut', schema: 'decapod.intent.intake.v1' }),
+  Object.freeze({ id: 'manual', label: 'Manual Operator Intake', schema: 'decapod.intent.intake.v1' }),
+]);
+
+const INTENT_INTAKE_PROVIDER_IDS = new Set(INTENT_INTAKE_PROVIDERS.map((p) => p.id));
+
+const FLEET_OVERLAY_ID_SET = new Set([
+  'validation_readiness',
+  'iac_deploy_drift',
+  'runtime_alert_heat',
+  'secret_cbom_hygiene',
+  'blind_spot_null_never_zero',
+]);
+
+export const PERSPECTIVE_PERMALINK_CONTRACT = 'darkmatter.perspective_permalink.v1';
+
+const PERMALINK_MAX_BYTES = 2048;
+const PERMALINK_MAX_VALUE_LEN = 160;
+const PERMALINK_ALLOWED_KEYS = new Set([
+  'v', 'preset', 'role', 'scale', 'repr', 'slice', 'overlays',
+  'focus', 'repo', 'rev', 'branch', 'tag', 'group', 'workbench',
+]);
+const PERMALINK_ALLOWED_OVERLAYS = new Set([
+  'iac', 'ci', 'runtime', 'alerts', 'secrets',
+  'validation_readiness', 'iac_deploy_drift', 'runtime_alert_heat',
+  'secret_cbom_hygiene', 'blind_spot_null_never_zero',
+]);
+const PERMALINK_FORBIDDEN_KEY_PARTS = [
+  'secret', 'token', 'password', 'passwd', 'api_key', 'apikey',
+  'auth', 'bearer', 'cookie', 'credential', 'dsn', 'key', 'jwt', 'session',
+];
+const PERMALINK_SECRET_VALUE_PATTERNS = [
+  /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/,
+  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b/,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
+  /\b(?:AKIA|ASIA|AIDA|AROA)[0-9A-Z]{16}\b/,
+  /\bsk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{20,}\b/,
+  /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/,
+  /\bAIza[0-9A-Za-z_-]{35}\b/,
+  /\bhvs\.[A-Za-z0-9_-]{20,}\b/,
+  /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/,
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{16,}/i,
+  /DARKMATTER_SECRET_CANARY_[A-Za-z0-9_-]+/,
+];
+const SAFE_PERMALINK_TOKEN_RE = /^[a-zA-Z0-9._:/,@-]{1,160}$/;
+const SAFE_PERMALINK_REV_RE = /^(?:HEAD|[0-9a-fA-F]{7,64})$/;
+
+function hasSecretPattern(text) {
+  const s = String(text || '');
+  return PERMALINK_SECRET_VALUE_PATTERNS.some((re) => re.test(s));
+}
+
+export function serializePerspectivePermalink(rawState = {}) {
+  const src = rawState && typeof rawState === 'object' ? rawState : {};
+  const clean = {
+    v: '1',
+    preset: '',
+    role: '',
+    scale: '',
+    repr: '',
+    slice: '',
+    overlays: [],
+    focus: '',
+    repo: '',
+    rev: '',
+    branch: '',
+    tag: '',
+    group: '',
+    workbench: false,
+  };
+  const role = String(src.role || '').trim().toLowerCase();
+  if (ROLE_PERSPECTIVE_BY_ID[role]) clean.role = role;
+  const scale = String(src.scale || '').trim().toLowerCase();
+  if (scale === 'repo' || scale === 'galaxy') clean.scale = scale;
+  const repr = String(src.repr || '').trim().toLowerCase();
+  if (REPRESENTATION_BY_ID[repr]) clean.repr = repr;
+
+  const copyToken = (val) => {
+    const s = String(val || '').trim();
+    if (!s || s.length > PERMALINK_MAX_VALUE_LEN || s.includes('..') || hasSecretPattern(s)) return '';
+    return SAFE_PERMALINK_TOKEN_RE.test(s) ? s : '';
+  };
+  clean.preset = copyToken(src.preset);
+  clean.slice = copyToken(src.slice);
+  clean.focus = copyToken(src.focus);
+  clean.repo = copyToken(src.repo);
+  clean.branch = copyToken(src.branch);
+  clean.tag = copyToken(src.tag);
+  clean.group = copyToken(src.group);
+  const rev = String(src.rev || '').trim();
+  if (SAFE_PERMALINK_REV_RE.test(rev) && !hasSecretPattern(rev)) clean.rev = rev;
+  clean.workbench = Boolean(src.workbench);
+
+  const ovInput = Array.isArray(src.overlays)
+    ? src.overlays
+    : (typeof src.overlays === 'string' ? src.overlays.split(',') : []);
+  const ovSeen = new Set();
+  for (const item of ovInput) {
+    const k = String(item || '').trim().toLowerCase();
+    if (PERMALINK_ALLOWED_OVERLAYS.has(k) && !ovSeen.has(k)) {
+      ovSeen.add(k);
+      clean.overlays.push(k);
+    }
+  }
+  clean.overlays.sort();
+
+  const qp = new URLSearchParams();
+  qp.set('v', '1');
+  if (clean.preset) qp.set('preset', clean.preset);
+  if (clean.role) qp.set('role', clean.role);
+  if (clean.scale) qp.set('scale', clean.scale);
+  if (clean.repr) qp.set('repr', clean.repr);
+  if (clean.slice) qp.set('slice', clean.slice);
+  if (clean.overlays.length > 0) qp.set('overlays', clean.overlays.join(','));
+  if (clean.focus) qp.set('focus', clean.focus);
+  if (clean.repo) qp.set('repo', clean.repo);
+  if (clean.rev) qp.set('rev', clean.rev);
+  if (clean.branch) qp.set('branch', clean.branch);
+  if (clean.tag) qp.set('tag', clean.tag);
+  if (clean.group) qp.set('group', clean.group);
+  if (clean.workbench) qp.set('workbench', '1');
+
+  const canonicalHash = `#dm=${encodeURIComponent(qp.toString())}`;
+  return Object.freeze({
+    schema_version: PERSPECTIVE_PERMALINK_CONTRACT,
+    ok: true,
+    secret_free: true,
+    canonical_hash: canonicalHash,
+    state: Object.freeze({ ...clean, overlays: Object.freeze([...clean.overlays]) }),
+  });
+}
+
+export function deserializePerspectivePermalink(rawInput) {
+  const reject = (reason) => Object.freeze({
+    schema_version: PERSPECTIVE_PERMALINK_CONTRACT,
+    ok: false,
+    secret_free: false,
+    error: 'invalid_perspective_permalink',
+    reason,
+  });
+
+  if (typeof rawInput !== 'string') return reject('non_string_input');
+  const raw = rawInput.trim();
+  if (!raw || raw.length > PERMALINK_MAX_BYTES) return reject('empty_or_oversized');
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return reject('control_characters');
+  }
+  if (hasSecretPattern(raw)) return reject('secret_pattern_detected');
+
+  let inner = raw.replace(/^[#?]+/, '');
+  if (inner.startsWith('dm=')) {
+    try {
+      inner = decodeURIComponent(inner.slice(3));
+    } catch {
+      return reject('malformed_encoding');
+    }
+    if (!inner || inner.length > PERMALINK_MAX_BYTES || hasSecretPattern(inner)) {
+      return reject('decoded_secret_or_oversized');
+    }
+  }
+
+  let params;
+  try {
+    params = new URLSearchParams(inner);
+  } catch {
+    return reject('malformed_query');
+  }
+
+  const seenKeys = new Set();
+  const entries = [...params.entries()];
+  if (entries.length === 0) return reject('empty_params');
+
+  for (const [k, v] of entries) {
+    const lowK = String(k || '').trim().toLowerCase();
+    if (PERMALINK_FORBIDDEN_KEY_PARTS.some((part) => lowK.includes(part))) {
+      return reject(`forbidden_secret_key:${lowK}`);
+    }
+    if (!PERMALINK_ALLOWED_KEYS.has(lowK)) return reject(`unknown_param:${lowK}`);
+    if (seenKeys.has(lowK)) return reject(`duplicate_param:${lowK}`);
+    seenKeys.add(lowK);
+    const val = String(v || '').trim();
+    if (val.length > PERMALINK_MAX_VALUE_LEN) return reject(`oversized_param:${lowK}`);
+    if (val.includes('..') || hasSecretPattern(val)) return reject(`unsafe_value:${lowK}`);
+  }
+
+  const ver = String(params.get('v') || '1').trim();
+  if (ver !== '1') return reject('unsupported_version');
+
+  const role = String(params.get('role') || '').trim().toLowerCase();
+  if (role && !ROLE_PERSPECTIVE_BY_ID[role]) return reject('invalid_role');
+
+  const scale = String(params.get('scale') || '').trim().toLowerCase();
+  if (scale && scale !== 'repo' && scale !== 'galaxy') return reject('invalid_scale');
+
+  const repr = String(params.get('repr') || '').trim().toLowerCase();
+  if (repr && !REPRESENTATION_BY_ID[repr]) return reject('invalid_repr');
+
+  const rev = String(params.get('rev') || '').trim();
+  if (rev && !SAFE_PERMALINK_REV_RE.test(rev)) return reject('invalid_rev');
+
+  const overlays = [];
+  const rawOv = String(params.get('overlays') || '').trim();
+  if (rawOv) {
+    for (const part of rawOv.split(',')) {
+      const k = part.trim().toLowerCase();
+      if (!k) continue;
+      if (!PERMALINK_ALLOWED_OVERLAYS.has(k)) return reject(`invalid_overlay:${k}`);
+      if (!overlays.includes(k)) overlays.push(k);
+    }
+  }
+
+  const wbRaw = String(params.get('workbench') || '').trim().toLowerCase();
+  if (wbRaw && !['0', '1', 'true', 'false'].includes(wbRaw)) return reject('invalid_workbench_flag');
+
+  for (const field of ['preset', 'slice', 'focus', 'repo', 'branch', 'tag', 'group']) {
+    const val = String(params.get(field) || '').trim();
+    if (val && !SAFE_PERMALINK_TOKEN_RE.test(val)) return reject(`invalid_${field}`);
+  }
+
+  return serializePerspectivePermalink({
+    v: '1',
+    preset: params.get('preset') || '',
+    role,
+    scale,
+    repr,
+    slice: params.get('slice') || '',
+    overlays,
+    focus: params.get('focus') || '',
+    repo: params.get('repo') || '',
+    rev,
+    branch: params.get('branch') || '',
+    tag: params.get('tag') || '',
+    group: params.get('group') || '',
+    workbench: wbRaw === '1' || wbRaw === 'true',
+  });
+}
+
+export function buildPipelineIntentRecords(model) {
+  if (!model) {
+    return Object.freeze({
+      schema_version: 'decapod.intent.intake.v1',
+      status: 'unobserved',
+      grants_readiness: false,
+      items: Object.freeze([]),
+    });
+  }
+  const gt = model.governanceTruth || {};
+  const ps = gt.proofSummary || {};
+  const proofDenom = ps.applicable_total !== null && ps.applicable_total !== undefined
+    ? `${ps.applicable_verified}/${ps.applicable_total}`
+    : 'unobserved';
+  const leases = Array.isArray(gt.leases) ? gt.leases : [];
+  const specs = Array.isArray(gt.livingSpecs) ? gt.livingSpecs : [];
+  const items = [];
+
+  for (const plan of gt.plans || []) {
+    const todoIds = Array.isArray(plan.todo_ids) ? plan.todo_ids : [];
+    const activeLease = leases.find((l) => l.active && (!todoIds.length || todoIds.includes(l.task_id))) || null;
+    items.push(Object.freeze({
+      id: plan.id || 'plan_active',
+      source_provider: plan.external_source || 'amnion',
+      external_ref: plan.external_ref || '',
+      title: plan.title || plan.intent || 'Governed Plan Intent',
+      intent_summary: plan.intent || '',
+      todo_ids: Object.freeze(todoIds),
+      execution_state: activeLease ? `active_lease:${activeLease.branch || activeLease.agent_id}` : 'no_active_lease',
+      spec_state: specs.length > 0 ? `${specs.length} living specs (${specs.filter((s) => s.stale).length} stale)` : 'unobserved',
+      proof_denominator: proofDenom,
+      proof_posture: ps.posture || 'unobserved',
+      stage: ps.posture === 'exact_head_verified' ? 'verified' : (activeLease ? 'executing' : 'planned'),
+      observed: true,
+    }));
+  }
+
+  for (const task of model.tasks || []) {
+    const tid = String(task.id || '').trim();
+    if (!tid || items.some((it) => it.todo_ids.includes(tid))) continue;
+    const activeLease = leases.find((l) => l.active && l.task_id === tid) || null;
+    const rawDesc = String(task.description || '');
+    const srcMatch = rawDesc.match(/source=([a-z_]+)/i);
+    const refMatch = rawDesc.match(/external_ref=([^\s]+)/i);
+    items.push(Object.freeze({
+      id: tid,
+      source_provider: srcMatch ? srcMatch[1].toLowerCase() : 'manual',
+      external_ref: refMatch ? refMatch[1] : '',
+      title: task.title || tid,
+      intent_summary: rawDesc.slice(0, 160),
+      todo_ids: Object.freeze([tid]),
+      execution_state: activeLease ? `active_lease:${activeLease.branch || activeLease.agent_id}` : String(task.status || 'open'),
+      spec_state: specs.length > 0 ? `${specs.length} living specs` : 'unobserved',
+      proof_denominator: proofDenom,
+      proof_posture: ps.posture || 'unobserved',
+      stage: task.status === 'done' ? 'completed' : (activeLease ? 'executing' : 'queued'),
+      observed: true,
+    }));
+  }
+
+  return Object.freeze({
+    schema_version: 'decapod.intent.intake.v1',
+    status: items.length > 0 ? 'observed' : 'unobserved',
+    grants_readiness: false,
+    anchor: Object.freeze({
+      repo_id: model.repoKey || '',
+      commit_sha: model.headSha || '',
+      branch: String(model.discovery?.anchor?.branch || model.raw?.mesh?.default_branch || ''),
+    }),
+    items: Object.freeze(items),
+  });
+}
+
+// Sub-100ms universal fuzzy + structured search across single repo and company constellation (#261).
+export function searchWorkspaceUniverse(store, rawQuery = '') {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  const results = [];
+  const model = store?.model || null;
+  const fleet = store?.fleetConstellation || null;
+
+  const scoreMatch = (haystack, title, base = 0) => {
+    if (!q) return base + 10;
+    const lowHay = String(haystack || '').toLowerCase();
+    const lowTitle = String(title || '').toLowerCase();
+    if (lowTitle === q) return base + 1000;
+    if (lowTitle.startsWith(q)) return base + 700;
+    const idx = lowHay.indexOf(q);
+    if (idx >= 0) return base + 400 - Math.min(idx, 200);
+    // Fuzzy subsequence check for fast Spotlight feel.
+    let qi = 0;
+    for (let i = 0; i < lowHay.length && qi < q.length; i++) {
+      if (lowHay[i] === q[qi]) qi++;
+    }
+    if (qi === q.length && q.length >= 2) return base + 120;
+    return -1;
+  };
+
+  // 1. Role perspectives & Saved perspectives
+  for (const rp of ROLE_PERSPECTIVES) {
+    const s = scoreMatch(`${rp.id} ${rp.label} ${rp.summary} role perspective`, rp.label, 40);
+    if (s >= 0) {
+      results.push({
+        id: `role:${rp.id}`,
+        kind: 'role_perspective',
+        category: 'Role Perspective',
+        title: rp.label,
+        subtitle: rp.summary,
+        badge: rp.shortLabel,
+        score: s,
+        action: { type: 'apply_role', roleId: rp.id },
+      });
+    }
+  }
+  for (const sp of SAVED_PERSPECTIVE_PRESETS) {
+    const s = scoreMatch(`${sp.id} ${sp.label} ${sp.description} saved perspective`, sp.label, 35);
+    if (s >= 0) {
+      results.push({
+        id: `preset:${sp.id}`,
+        kind: 'saved_perspective',
+        category: 'Saved Perspective',
+        title: sp.label,
+        subtitle: sp.description,
+        badge: 'Preset',
+        score: s,
+        action: { type: 'apply_permalink', permalink: serializePerspectivePermalink(sp.state).canonical_hash },
+      });
+    }
+  }
+
+  // 2. Components
+  for (const c of model?.components || []) {
+    const hay = `${c.shortId} ${c.name || ''} ${c.layer || ''} ${c.language || ''} component module`;
+    const s = scoreMatch(hay, c.shortId, 50);
+    if (s >= 0) {
+      results.push({
+        id: `component:${c.shortId}`,
+        kind: 'component',
+        category: 'Component',
+        title: c.shortId,
+        subtitle: `${c.layer || 'module'} · ${c.fileCount || 0} files`,
+        badge: c.inScc ? 'Cycle' : (c.isGoverned ? 'Tracked' : 'Module'),
+        score: s,
+        action: { type: 'select_component', componentId: c.shortId },
+      });
+    }
+  }
+
+  // 3. Commits, branches & tags
+  const anchor = model?.discovery?.anchor || model?.sdlc?.observation?.anchor || {};
+  if (model?.headSha && model.headSha !== 'unknown') {
+    const hay = `${model.headSha} ${model.headShort} ${anchor.branch || ''} ${anchor.tag || ''} head commit branch tag`;
+    const s = scoreMatch(hay, model.headShort, 30);
+    if (s >= 0) {
+      results.push({
+        id: `commit:${model.headSha}`,
+        kind: 'revision',
+        category: 'Commit / Ref',
+        title: `${model.headShort}${anchor.branch ? ` (${anchor.branch})` : ''}`,
+        subtitle: anchor.tag ? `Tag ${anchor.tag} · ${model.headSha}` : model.headSha,
+        badge: anchor.tag || 'HEAD',
+        score: s,
+        action: { type: 'open_pr_workbench' },
+      });
+    }
+  }
+  for (const ep of model?.epochs || []) {
+    const hay = `${ep.epoch_id} ${ep.label} ${ep.to_sha} ${ep.to_short} ${ep.headline || ''} commit epoch`;
+    const s = scoreMatch(hay, ep.label, 20);
+    if (s >= 0) {
+      results.push({
+        id: `epoch:${ep.epoch_id}`,
+        kind: 'epoch',
+        category: 'Commit Epoch',
+        title: `${ep.label} (${ep.to_short || ''})`,
+        subtitle: ep.headline || ep.source_clock_span || '',
+        badge: `${ep.commit_count || 0}c`,
+        score: s,
+        action: { type: 'select_epoch', epochId: ep.epoch_id },
+      });
+    }
+  }
+
+  // 4. Governance plans, claims, decisions, living specs
+  const gt = model?.governanceTruth || {};
+  for (const cl of gt.claims || []) {
+    const hay = `${cl.id} ${cl.statement} ${cl.falsifier || ''} ${cl.status || ''} claim proof`;
+    const s = scoreMatch(hay, cl.statement || cl.id, 30);
+    if (s >= 0) {
+      results.push({
+        id: `claim:${cl.id}`,
+        kind: 'claim',
+        category: 'Governance Claim',
+        title: cl.statement || cl.id,
+        subtitle: `Status: ${cl.status || 'unobserved'}`,
+        badge: cl.status || 'claim',
+        score: s,
+        action: { type: 'open_governance' },
+      });
+    }
+  }
+  for (const sp of gt.livingSpecs || []) {
+    const hay = `${sp.id} ${sp.path || ''} living spec`;
+    const s = scoreMatch(hay, sp.id || sp.path, 25);
+    if (s >= 0) {
+      results.push({
+        id: `spec:${sp.id}`,
+        kind: 'living_spec',
+        category: 'Living Spec',
+        title: sp.path || sp.id,
+        subtitle: sp.stale ? 'Stale living spec' : 'Observed living spec',
+        badge: sp.stale ? 'Stale' : 'Spec',
+        score: s,
+        action: { type: 'open_pr_workbench' },
+      });
+    }
+  }
+
+  // 5. SDLC IaC, CI, Runtime, Alerts, CBOM, Secret Key Slots (NAMES ONLY, NEVER VALUES)
+  const obs = model?.sdlc?.observation || {};
+  for (const iac of obs.iac_locations || []) {
+    const hay = `${iac.kind} ${iac.path} ${iac.component_id || ''} ${iac.resource_name || ''} iac infra`;
+    const s = scoreMatch(hay, iac.path || iac.id, 28);
+    if (s >= 0) {
+      results.push({
+        id: `iac:${iac.id || iac.path}`,
+        kind: 'iac',
+        category: 'IaC Resource',
+        title: iac.path || iac.id,
+        subtitle: `${iac.kind || 'iac'} -> ${iac.component_id || 'repo'}`,
+        badge: iac.kind || 'IaC',
+        score: s,
+        action: { type: 'toggle_overlay_and_focus', overlay: 'iac', componentId: iac.component_id || '' },
+      });
+    }
+  }
+  for (const rt of obs.runtime_deployments || []) {
+    const hay = `${rt.name} ${rt.namespace || ''} ${rt.state || ''} ${rt.component_id || ''} runtime service prod`;
+    const s = scoreMatch(hay, rt.name || rt.id, 30);
+    if (s >= 0) {
+      results.push({
+        id: `runtime:${rt.id || rt.name}`,
+        kind: 'runtime',
+        category: 'Runtime Service',
+        title: rt.name || rt.id,
+        subtitle: `${rt.namespace || 'default'} · ${rt.state || 'unknown'}`,
+        badge: rt.state || 'runtime',
+        score: s,
+        action: { type: 'toggle_overlay_and_focus', overlay: 'runtime', componentId: rt.component_id || '' },
+      });
+    }
+  }
+  for (const sig of [...(obs.alert_signals || []), ...(model?.sdlc?.cbom?.signals || [])]) {
+    const hay = `${sig.title || ''} ${sig.kind || ''} ${sig.algorithm || ''} ${sig.severity || ''} ${sig.component_id || ''} alert cbom crypto cve`;
+    const s = scoreMatch(hay, sig.title || sig.algorithm || sig.id, 32);
+    if (s >= 0) {
+      results.push({
+        id: `signal:${sig.id || sig.title}`,
+        kind: 'signal',
+        category: sig.algorithm ? 'CBOM Finding' : 'Alert Signal',
+        title: sig.title || sig.algorithm || sig.id,
+        subtitle: `${sig.severity || 'info'} · ${sig.component_id || 'repo'}`,
+        badge: sig.severity || 'signal',
+        score: s,
+        action: { type: 'toggle_overlay_and_focus', overlay: sig.algorithm ? 'secrets' : 'alerts', componentId: sig.component_id || '' },
+      });
+    }
+  }
+  for (const slot of model?.discovery?.secret_key_references || []) {
+    const hay = `${slot} secret ref slot key`;
+    const s = scoreMatch(hay, slot, 26);
+    if (s >= 0) {
+      results.push({
+        id: `slot:${slot}`,
+        kind: 'secret_slot',
+        category: 'Secret Key Ref (Name Only)',
+        title: String(slot),
+        subtitle: 'Metadata-only key slot reference (zero secret values)',
+        badge: 'Slot',
+        score: s,
+        action: { type: 'toggle_overlay_and_focus', overlay: 'secrets', componentId: '' },
+      });
+    }
+  }
+
+  // 6. Connectors & Delivery Adapters
+  for (const c of model?.sdlc?.connectors || []) {
+    const hay = `${c.id} ${c.display_name} ${c.category || ''} ${c.health || ''} connector`;
+    const s = scoreMatch(hay, c.display_name || c.id, 22);
+    if (s >= 0) {
+      results.push({
+        id: `connector:${c.id}`,
+        kind: 'connector',
+        category: 'Connector',
+        title: c.display_name || c.id,
+        subtitle: `${c.category || 'connector'} · ${c.health || 'unconfigured'}`,
+        badge: c.health || 'unconfigured',
+        score: s,
+        action: { type: 'open_extensions' },
+      });
+    }
+  }
+  for (const ad of model?.sdlc?.delivery?.adapters || []) {
+    const hay = `${ad.id} ${ad.display_name} ${ad.category || ''} delivery adapter pipeline`;
+    const s = scoreMatch(hay, ad.display_name || ad.id, 20);
+    if (s >= 0) {
+      results.push({
+        id: `adapter:${ad.id}`,
+        kind: 'delivery_adapter',
+        category: 'Delivery Adapter',
+        title: ad.display_name || ad.id,
+        subtitle: `Policy mode: ${model?.sdlc?.delivery?.effective_mode || 'observe_only'}`,
+        badge: 'BYO',
+        score: s,
+        action: { type: 'open_extensions' },
+      });
+    }
+  }
+
+  // 7. Company Constellation repos & ribbons
+  for (const fr of fleet?.repos || []) {
+    const hay = `${fr.repo_id} ${fr.name} ${fr.org_id || ''} ${fr.anchor?.branch || ''} ${fr.anchor?.tag || ''} ${fr.anchor?.commit_sha || ''} constellation repo`;
+    const s = scoreMatch(hay, fr.name || fr.repo_id, 28);
+    if (s >= 0) {
+      results.push({
+        id: `fleet_repo:${fr.repo_id}`,
+        kind: 'fleet_repo',
+        category: 'Constellation Repo',
+        title: fr.name || fr.repo_id,
+        subtitle: `${fr.anchor?.tag || fr.anchor?.branch || 'main'} · ${fr.validation_tier || 'unobserved'}`,
+        badge: fr.convergence_ceiling || 'unobserved',
+        score: s,
+        action: { type: 'enter_constellation', repoId: fr.repo_id },
+      });
+    }
+  }
+
+  results.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
+  return results.slice(0, 24);
+}
+
+// Deterministic Natural-Language-to-Inquisition Query Planner (#261).
+// Never hallucinates: emits explicit query plan, inspected sources, and matched | unobserved | no_match honesty.
+export function parseInquisitionQuery(rawQuery, store) {
+  const query = String(rawQuery || '').trim();
+  const low = query.toLowerCase();
+  const model = store?.model || null;
+  const fleet = store?.fleetConstellation || null;
+  const anchor = {
+    repo_id: model?.repoKey || '',
+    commit_sha: model?.headSha || '',
+    branch: String(model?.discovery?.anchor?.branch || model?.raw?.mesh?.default_branch || ''),
+    tag: String(model?.discovery?.anchor?.tag || ''),
+  };
+
+  const baseDisclosure = 'Deterministic read-only inquisition plan (grants_readiness=false). Missing domains remain explicitly unobserved.';
+
+  if (!query) {
+    return Object.freeze({
+      schema_version: 'darkmatter.inquisition_plan.v1',
+      op: 'inquisition.idle',
+      intent_kind: 'empty',
+      query,
+      query_plan: 'noop()',
+      filters: Object.freeze({}),
+      target_anchor: Object.freeze(anchor),
+      sources_inspected: Object.freeze([]),
+      status: 'no_match',
+      matches: Object.freeze([]),
+      summary: 'Enter a natural-language question or filter token to compile a deterministic inquisition plan.',
+      disclosure: baseDisclosure,
+      grants_readiness: false,
+    });
+  }
+
+  // 1. Prod / deployment drift since tag or ref ("what changed in prod since v0.192.0?")
+  const sinceMatch = low.match(/(?:changed|drift|deployed).*(?:prod|staging|runtime|since)\s*(v?[0-9a-z._-]+)?/i)
+    || low.match(/\bprod\s+drift\b/i);
+  if (sinceMatch) {
+    const sinceRef = (sinceMatch[1] && !['in', 'prod', 'staging', 'runtime', 'since'].includes(sinceMatch[1]))
+      ? sinceMatch[1]
+      : (anchor.tag || 'HEAD');
+    const rings = model?.sdlc?.driftRings || [];
+    const runtimeDeps = model?.sdlc?.observation?.runtime_deployments || [];
+    const observed = rings.length > 0 || runtimeDeps.length > 0;
+    const matches = rings.map((r) => ({
+      id: `drift:${r.environment}`,
+      title: `${r.environment} (${r.alignment})`,
+      detail: r.commits_behind > 0 ? `${r.commits_behind} commits behind HEAD` : (r.commit_sha ? `anchored ${r.commit_sha.slice(0, 8)}` : 'sha_unavailable'),
+    }));
+    const status = !observed ? 'unobserved' : (matches.length > 0 ? 'matched' : 'no_match');
+    return Object.freeze({
+      schema_version: 'darkmatter.inquisition_plan.v1',
+      op: 'inquisition.runtime_drift',
+      intent_kind: 'prod_drift',
+      query,
+      query_plan: `inquisition.runtime_drift(repo="${anchor.repo_id}", since="${sinceRef}", compare_head="${String(anchor.commit_sha).slice(0, 8)}")`,
+      filters: Object.freeze({ since: sinceRef, domain: 'runtime_deployments' }),
+      target_anchor: Object.freeze(anchor),
+      sources_inspected: Object.freeze(['sdlc.observation.runtime_deployments', 'sdlc.driftRings', 'git.epochs']),
+      status,
+      matches: Object.freeze(matches),
+      summary: status === 'unobserved'
+        ? `Runtime deployment telemetry is unobserved for ${anchor.repo_id || 'this repo'} (cannot verify what changed in prod since ${sinceRef}).`
+        : `Observed ${matches.length} deployment environment ring(s) relative to HEAD (${String(anchor.commit_sha).slice(0, 8)}).`,
+      disclosure: baseDisclosure,
+      grants_readiness: false,
+    });
+  }
+
+  // 2. Cryptographic / CBOM / dependency / CVE search ("which services use openssl 0.10?" / "weak crypto")
+  const cryptoMatch = low.match(/\b(?:cbom|crypto|cipher|tls|sha-?1|md5|rsa|openssl|cve|vulnerab|quantum|secret\s+slot)\b/i);
+  if (cryptoMatch) {
+    const term = cryptoMatch[0].toLowerCase();
+    const cbomSignals = model?.sdlc?.cbom?.signals || [];
+    const cbomAlgos = model?.discovery?.cbom_posture?.algorithms || [];
+    const keySlots = model?.discovery?.secret_key_references || [];
+    const observed = cbomSignals.length > 0 || cbomAlgos.length > 0 || keySlots.length > 0 || Boolean(model?.discovery?.cbom_posture);
+    const isCveOrPkg = /\b(cve|openssl|vulnerab)\b/i.test(low);
+    const filtered = cbomSignals.filter((s) =>
+      !isCveOrPkg || `${s.title || ''} ${s.algorithm || ''} ${s.summary || ''}`.toLowerCase().includes(term),
+    );
+    const matches = [
+      ...filtered.map((s) => ({
+        id: `cbom:${s.id || s.algorithm}`,
+        title: s.title || s.algorithm || 'CBOM signal',
+        detail: `${s.severity || 'info'} · ${s.component_id || s.path || 'repo'}`,
+      })),
+      ...(!isCveOrPkg ? keySlots.map((slot) => ({
+        id: `slot:${slot}`,
+        title: String(slot),
+        detail: 'metadata-only key slot (zero values)',
+      })) : []),
+    ];
+    const status = (isCveOrPkg && filtered.length === 0)
+      ? 'unobserved'
+      : (!observed ? 'unobserved' : (matches.length > 0 ? 'matched' : 'no_match'));
+    return Object.freeze({
+      schema_version: 'darkmatter.inquisition_plan.v1',
+      op: 'inquisition.security_cbom',
+      intent_kind: 'security_cbom',
+      query,
+      query_plan: `inquisition.security_cbom(repo="${anchor.repo_id}", filter="${term}", metadata_only=true)`,
+      filters: Object.freeze({ term, metadata_only: true }),
+      target_anchor: Object.freeze(anchor),
+      sources_inspected: Object.freeze(['sdlc.cbom.signals', 'discovery.cbom_posture', 'discovery.secret_key_references']),
+      status,
+      matches: Object.freeze(matches),
+      summary: status === 'unobserved'
+        ? `No external CVE or package SBOM scanner is observed for "${term}" in ${anchor.repo_id || 'this repo'}.`
+        : (matches.length > 0
+          ? `Found ${matches.length} metadata-only cryptographic/key-slot observation(s).`
+          : `Observed CBOM posture reports 0 matching findings for "${term}".`),
+      disclosure: baseDisclosure,
+      grants_readiness: false,
+    });
+  }
+
+  // 3. Latency / SLO / alert triage ("why did checkout p99 spike?")
+  if (/\b(p99|p95|latency|spike|alert|slo|incident|error\s*rate|outage)\b/i.test(low)) {
+    const alerts = model?.sdlc?.observation?.alert_signals || [];
+    const runtime = model?.sdlc?.observation?.runtime_deployments || [];
+    const observed = alerts.length > 0 || runtime.length > 0;
+    const matches = alerts.map((a) => ({
+      id: `alert:${a.id || a.title}`,
+      title: a.title || a.kind || 'Alert',
+      detail: `${a.severity || 'info'} · ${a.component_id || 'repo'}`,
+    }));
+    const status = !observed ? 'unobserved' : (matches.length > 0 ? 'matched' : 'no_match');
+    return Object.freeze({
+      schema_version: 'darkmatter.inquisition_plan.v1',
+      op: 'inquisition.runtime_alerts',
+      intent_kind: 'alert_triage',
+      query,
+      query_plan: `inquisition.runtime_alerts(repo="${anchor.repo_id}", signal_kinds=["latency","error_rate","slo_burn"])`,
+      filters: Object.freeze({ domain: 'alert_signals' }),
+      target_anchor: Object.freeze(anchor),
+      sources_inspected: Object.freeze(['sdlc.observation.alert_signals', 'sdlc.observation.runtime_deployments']),
+      status,
+      matches: Object.freeze(matches),
+      summary: status === 'unobserved'
+        ? 'Runtime latency/alert observability connectors are unobserved in this workspace; cannot attribute latency spikes without telemetry.'
+        : (matches.length > 0
+          ? `Observed ${matches.length} runtime alert signal(s) correlated to components.`
+          : 'Runtime deployment observed with 0 active alert signals.'),
+      disclosure: baseDisclosure,
+      grants_readiness: false,
+    });
+  }
+
+  // 4. Governance proofs / stale checks / claims / blockers
+  if (/\b(proof|stale|blocker|claim|verified|readiness|governance|spec)\b/i.test(low)) {
+    const gt = model?.governanceTruth || {};
+    const ps = gt.proofSummary || {};
+    const hasDenom = ps.applicable_total !== null && ps.applicable_total !== undefined;
+    const matches = [];
+    if (hasDenom) {
+      matches.push({
+        id: 'proof:summary',
+        title: `Proof denominator: ${ps.applicable_verified}/${ps.applicable_total} (${ps.posture || 'unobserved'})`,
+        detail: ps.receipt_id ? `receipt ${ps.receipt_id}` : 'no exact-head receipt',
+      });
+    }
+    for (const cl of gt.claims || []) {
+      matches.push({
+        id: `claim:${cl.id}`,
+        title: cl.statement || cl.id,
+        detail: `status=${cl.status || 'unobserved'}`,
+      });
+    }
+    const status = !hasDenom && matches.length === 0 ? 'unobserved' : (matches.length > 0 ? 'matched' : 'no_match');
+    return Object.freeze({
+      schema_version: 'darkmatter.inquisition_plan.v1',
+      op: 'inquisition.governance_proofs',
+      intent_kind: 'governance_proofs',
+      query,
+      query_plan: `inquisition.governance_proofs(repo="${anchor.repo_id}", candidate_sha="${String(anchor.commit_sha).slice(0, 8)}")`,
+      filters: Object.freeze({ domain: 'governance_truth' }),
+      target_anchor: Object.freeze(anchor),
+      sources_inspected: Object.freeze(['governanceTruth.proofSummary', 'governanceTruth.claims', 'governanceTruth.livingSpecs']),
+      status,
+      matches: Object.freeze(matches),
+      summary: status === 'unobserved'
+        ? 'No candidate-bound governance proof denominators are observed for this repository.'
+        : `Observed ${matches.length} governance proof/claim record(s) (posture: ${ps.posture || 'unobserved'}).`,
+      disclosure: baseDisclosure,
+      grants_readiness: false,
+    });
+  }
+
+  // 5. Release Train / Constellation / Cross-Repo dependencies
+  if (/\b(release\s*train|constellation|cross-?repo|fleet|group|ribbon|convergence|blind\s*spot)\b/i.test(low)) {
+    const repos = fleet?.repos || [];
+    const ribbons = fleet?.ribbons || [];
+    const observed = Boolean(fleet && repos.length > 0);
+    const matches = [
+      ...ribbons.map((r) => ({
+        id: `ribbon:${r.ribbon_id}`,
+        title: `${r.from_repo_id} -> ${r.to_repo_id} (${r.contract_name})`,
+        detail: `${r.convergence_state} · ${r.drift_summary || r.kind}`,
+      })),
+      ...repos.filter((r) => r.blind_spot_count > 0).map((r) => ({
+        id: `blindspot:${r.repo_id}`,
+        title: `${r.name} (${r.blind_spot_count} blind spots)`,
+        detail: (r.blind_spots || []).join(', '),
+      })),
+    ];
+    const status = !observed ? 'unobserved' : (matches.length > 0 ? 'matched' : 'no_match');
+    return Object.freeze({
+      schema_version: 'darkmatter.inquisition_plan.v1',
+      op: 'inquisition.fleet_constellation',
+      intent_kind: 'release_train',
+      query,
+      query_plan: `inquisition.fleet_constellation(group="${fleet?.active_group_id || 'all'}", atomic_global_snapshot=false)`,
+      filters: Object.freeze({ domain: 'fleet_constellation' }),
+      target_anchor: Object.freeze(anchor),
+      sources_inspected: Object.freeze(['fleetConstellation.repos', 'fleetConstellation.ribbons', 'fleetConstellation.release_train_matrix']),
+      status,
+      matches: Object.freeze(matches),
+      summary: status === 'unobserved'
+        ? 'Company constellation snapshot is not loaded yet; enter Constellation mode to observe multi-repo convergence.'
+        : `Observed ${repos.length} repo(s), ${ribbons.length} cross-repo ribbon(s), overall ceiling: ${fleet.summary?.overall_ceiling_state || 'unobserved'}.`,
+      disclosure: baseDisclosure,
+      grants_readiness: false,
+    });
+  }
+
+  // 6. General deterministic structured search fallback across the live universe
+  const hits = searchWorkspaceUniverse(store, query);
+  const status = !model && !fleet ? 'unobserved' : (hits.length > 0 ? 'matched' : 'no_match');
+  return Object.freeze({
+    schema_version: 'darkmatter.inquisition_plan.v1',
+    op: 'inquisition.universe_search',
+    intent_kind: 'structured_search',
+    query,
+    query_plan: `inquisition.universe_search(repo="${anchor.repo_id}", q=${JSON.stringify(query)})`,
+    filters: Object.freeze({ q: query }),
+    target_anchor: Object.freeze(anchor),
+    sources_inspected: Object.freeze(['components', 'epochs', 'governanceTruth', 'sdlc', 'connectors', 'delivery', 'fleetConstellation']),
+    status,
+    matches: Object.freeze(hits.slice(0, 8).map((h) => ({
+      id: h.id,
+      title: h.title,
+      detail: `${h.category} · ${h.subtitle}`,
+      action: h.action,
+    }))),
+    summary: status === 'matched'
+      ? `Matched ${hits.length} observed entity/perspective record(s) for "${query}".`
+      : (status === 'unobserved'
+        ? `Workspace observations are unavailable; cannot evaluate "${query}".`
+        : `No observed components, commits, governance claims, SDLC signals, or perspectives matched "${query}".`),
+    disclosure: baseDisclosure,
+    grants_readiness: false,
+  });
+}
+
+// ============================================================================
+// Wave 3B Constants & Browser Zero-Secret Field Sanitizer (#254-#257)
+// ============================================================================
+
+export const WAVE3B_COCKPIT_IDS = Object.freeze([
+  'security_lens',
+  'inquisition_cockpit',
+  'steering_cockpit',
+  'identity_cockpit',
+]);
+
+export const COMPLIANCE_VERDICT_STATES = Object.freeze([
+  'Satisfied',
+  'Partial',
+  'Unsatisfied',
+  'Unobserved',
+  'NotApplicable',
+]);
+
+const FORBIDDEN_BROWSER_SECRET_KEYS = new Set([
+  'secret',
+  'secret_value',
+  'plaintext',
+  'plaintext_secret',
+  'private_key',
+  'access_token',
+  'refresh_token',
+  'id_token',
+  'api_key',
+  'apikey',
+  'password',
+  'passwd',
+  'dsn',
+  'connection_string',
+  'client_secret',
+  'bearer_token',
+  'raw_token',
+  'vault_token',
+  'bao_token',
+  'credentials',
+]);
+
+export function stripForbiddenSecretFields(value, depth = 0) {
+  if (depth > 16 || value === null || value === undefined || typeof value !== 'object') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => stripForbiddenSecretFields(item, depth + 1));
+  }
+  const out = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (FORBIDDEN_BROWSER_SECRET_KEYS.has(String(k).toLowerCase().trim())) {
+      continue;
+    }
+    out[k] = stripForbiddenSecretFields(v, depth + 1);
+  }
+  return out;
+}
+
+// ============================================================================
+// Wave 4A Constants & Fail-Closed Client Secret Detector (#264-#266)
+// ============================================================================
+
+export const WAVE4A_DRAWER_IDS = Object.freeze([
+  'warroom',
+  'scorecards',
+  'marketplace',
+]);
+
+export const MATURITY_TIERS = Object.freeze([
+  'failing',
+  'unobserved',
+  'bronze',
+  'silver',
+  'gold',
+  'platinum',
+]);
+
+export const MARKETPLACE_TRUST_BADGES = Object.freeze([
+  'VerifiedDigest',
+  'ZeroStaticSecret',
+  'ReadOnlyObserved',
+  'SandboxedWasmOrStdio',
+  'DefaultDenyEgress',
+  'Unverified',
+]);
+
+const CLIENT_PLAINTEXT_SECRET_PATTERNS = Object.freeze([
+  /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/,
+  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b/,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
+  /\b(?:AKIA|ASIA|AIDA|AROA)[0-9A-Z]{16}\b/,
+  /\bsk-ant-[A-Za-z0-9_-]{20,}\b/,
+  /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{24,}\b/,
+  /\bhvs\.[A-Za-z0-9_-]{20,}\b/,
+  /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/,
+  /DARKMATTER_SECRET_CANARY_[A-Za-z0-9_-]+/,
+]);
+
+export function detectClientPlaintextSecret(raw) {
+  const s = String(raw ?? '');
+  if (!s) return false;
+  return CLIENT_PLAINTEXT_SECRET_PATTERNS.some((re) => re.test(s));
+}
+
+// ============================================================================
+// Wave 4B Constants & Formal Proof Honesty Guards (#267-#269)
+// ============================================================================
+
+export const WAVE4B_DRAWER_IDS = Object.freeze([
+  'sandbox',
+  'diligence',
+  'formal',
+]);
+
+export const FORMAL_PROOF_VERDICTS = Object.freeze([
+  'Unproven',
+  'CounterexampleFound',
+  'ProofObligationDischarged',
+  'SolverTimeout',
+  'SolverUnavailable',
+]);
+
+export const FORMAL_PROVER_FAMILIES = Object.freeze([
+  'Kani',
+  'TLA+',
+  'Verus',
+  'Lean',
+  'PropertySymbolic',
+]);
+
+export const PARTNER_ALLOWED_SLICES = Object.freeze([
+  'architecture_summary',
+  'maturity_tier',
+  'compliance_merkle',
+  'pq_cbom_summary',
+  'interface_contracts',
+]);
+
+export function isFormalProofDischarged(obligation) {
+  if (!obligation || typeof obligation !== 'object') return false;
+  if (obligation.invalidated_by_digest_drift === true) return false;
+  const eff = String(obligation.effective_verdict || '');
+  if (eff !== 'ProofObligationDischarged') return false;
+  const files = Array.isArray(obligation.guarded_files) ? obligation.guarded_files : [];
+  if (files.some((f) => f && f.digest_matched === false)) return false;
+  return true;
 }
 

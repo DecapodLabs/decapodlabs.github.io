@@ -12,9 +12,34 @@ import {
   SCALAR_FIELDS,
   DEFAULT_VIEW_FILTERS,
   normalizeLabelMode,
+  SDLC_OVERLAY_DEFS,
+  ROLE_PERSPECTIVES,
+  ROLE_PERSPECTIVE_BY_ID,
+  SAVED_PERSPECTIVE_PRESETS,
+  INTENT_INTAKE_PROVIDERS,
+  buildPipelineIntentRecords,
+  serializePerspectivePermalink,
+  deserializePerspectivePermalink,
+  searchWorkspaceUniverse,
+  parseInquisitionQuery,
   stripCanonicalPrefix,
+  COMPLIANCE_VERDICT_STATES,
+  detectClientPlaintextSecret,
+  PARTNER_ALLOWED_SLICES,
+  isFormalProofDischarged,
 } from './workspace_substrate.js';
-import { executeAmnionDirective, followHistoricalAmnionCitation, getSuggestedDirectives, submitDecapodTodoFromAmnion } from './workspace_amnion.js';
+import {
+  executeAmnionDirective,
+  followHistoricalAmnionCitation,
+  getSuggestedDirectives,
+  submitDecapodTodoFromAmnion,
+  buildFleetInitiativeDraft,
+  queueEvidenceFindingAsTask,
+  buildPostmortemTodoDrafts,
+  buildScorecardRemediationDrafts,
+  buildSandboxRemediationDrafts,
+  buildFormalCounterexampleTodoDrafts,
+} from './workspace_amnion.js';
 import { mountMesh3DView, SPATIAL_MESH_REPRESENTATIONS, getCameraPresetsForView } from './workspace_mesh3d.js';
 import { mountPlanarView } from './workspace_planar.js';
 
@@ -34,6 +59,48 @@ export const WORKSPACE_SHELL_CONTRACT = Object.freeze({
     'fetchFileSource',
     'fetchCommitDiff',
     'fetchFileSymbols',
+    'fetchGovernanceScene',
+    'fetchLiveActivity',
+    'fetchWorkspaceExplorer',
+    'fetchSupervisoryReentry',
+    'fetchGovernanceTrajectory',
+    'fetchSDLCStatus',
+    'fetchSDLCObservation',
+    'fetchSDLCComponentDetail',
+    'fetchInfraSummary',
+    'fetchInfraCBOM',
+    'fetchSecretsStatus',
+    'fetchSDLCConnectors',
+    'fetchDeliveryPolicy',
+    'fetchDeliveryAdapters',
+    'fetchDeliveryReceipts',
+    'fetchDiscoveryIllumination',
+    'fetchPRWorkbench',
+    'fetchFleetConstellation',
+    'fetchConvergenceMatrix',
+    'fetchFleetBlastRadius',
+    'fetchSecurityLens',
+    'fetchInquisitionCockpit',
+    'fetchSteeringOverview',
+    'fetchIdentityCockpit',
+    'fetchWarRoomSessions',
+    'fetchWarRoomSession',
+    'createWarRoomSession',
+    'postWarRoomEvent',
+    'fetchScorecardsOverview',
+    'fetchScorecardsBriefing',
+    'fetchMarketplaceCatalog',
+    'fetchMarketplaceWizard',
+    'fetchSandboxOverview',
+    'runSandboxSimulation',
+    'fetchDiligenceRoom',
+    'fetchDiligenceAirGap',
+    'fetchDiligencePartnerView',
+    'fetchFormalStrata',
+    'fetchFormalPQGraph',
+    'fetchFormalOutcomes',
+    'validatePerspectivePermalink',
+    'refreshSDLCExtension',
     'runCounterfactual',
     'evaluateCounterfactual',
     'listInvestigations',
@@ -125,6 +192,11 @@ function buildWorkspaceSkeleton(doc, rootEl) {
       mk('span', { className: 'crumb-caret', 'aria-hidden': 'true', text: '\u25be' }),
     ]),
     mk('button', { id: 'btn-isolate-clear', className: 'dm-isolate-clear-btn hidden', type: 'button', title: 'Clear constellation filter', 'aria-label': 'Clear constellation filter', text: '\u00d7' }),
+    sep(),
+    mk('button', { id: 'btn-role-perspective', className: 'crumb-btn role-perspective-trigger', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'popover-role-perspective', title: 'Role-adaptive perspective & saved permalinks' }, [
+      mk('span', { id: 'role-perspective-label', className: 'crumb-primary', text: 'Engineer' }),
+      mk('span', { className: 'crumb-caret', 'aria-hidden': 'true', text: '\u25be' }),
+    ]),
   ]));
 
   app.appendChild(mk('div', { id: 'context-banner-wrap', className: 'context-banner-wrap hidden', role: 'status', 'aria-live': 'polite' }));
@@ -152,6 +224,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   ]));
 
   app.appendChild(mk('section', { id: 'popover-lens-explorer', className: 'lens-explorer-popover hidden', role: 'dialog', 'aria-label': 'Lens Telemetry Explorer' }));
+  app.appendChild(mk('section', { id: 'popover-cockpits', className: 'glass-popover cockpits-popover hidden', role: 'dialog', 'aria-label': 'Workspace Cockpits and Planes' }));
 
   app.appendChild(mk('div', { id: 'view-guide-dock', className: 'view-guide-dock' }, [
     mk('section', { id: 'popover-camera-presets', className: 'camera-presets-popover hidden', role: 'dialog', 'aria-label': 'Camera Angles' }),
@@ -208,6 +281,22 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   app.appendChild(mk('section', { id: 'popover-investigations', className: 'glass-popover popover-right hidden', role: 'dialog', 'aria-label': 'Saved Views' }));
   app.appendChild(mk('section', { id: 'popover-host-menu', className: 'glass-popover popover-right hidden', role: 'dialog', 'aria-label': 'Settings and Account' }));
   app.appendChild(mk('aside', { id: 'drawer-tree', className: 'glass-drawer drawer-right hidden', role: 'dialog', 'aria-label': 'Architecture Outline' }));
+  app.appendChild(mk('aside', { id: 'drawer-extensions', className: 'glass-drawer drawer-right drawer-extensions hidden', role: 'dialog', 'aria-label': 'Extensions and Connectors' }));
+  app.appendChild(mk('section', { id: 'popover-role-perspective', className: 'glass-popover popover-left popover-role hidden', role: 'dialog', 'aria-label': 'Role Perspectives and Permalinks' }));
+  app.appendChild(mk('aside', { id: 'drawer-intent-plane', className: 'glass-drawer drawer-right drawer-intent-plane hidden', role: 'dialog', 'aria-label': 'Pipeline-Native Intent Plane' }));
+  app.appendChild(mk('aside', { id: 'drawer-pr-workbench', className: 'glass-drawer drawer-right drawer-pr-workbench hidden', role: 'dialog', 'aria-label': 'Agent-PR Visual Review Workbench' }));
+  app.appendChild(mk('aside', { id: 'drawer-security-lens', className: 'glass-drawer drawer-right drawer-wave3b hidden', role: 'dialog', 'aria-label': 'Security Lenses' }));
+  app.appendChild(mk('aside', { id: 'drawer-inquisition-cockpit', className: 'glass-drawer drawer-right drawer-wave3b hidden', role: 'dialog', 'aria-label': 'Inquisition Cockpit' }));
+  app.appendChild(mk('aside', { id: 'drawer-steering-cockpit', className: 'glass-drawer drawer-right drawer-wave3b hidden', role: 'dialog', 'aria-label': 'Governed Delivery Steering' }));
+  app.appendChild(mk('aside', { id: 'drawer-identity-cockpit', className: 'glass-drawer drawer-right drawer-wave3b hidden', role: 'dialog', 'aria-label': 'Enterprise Identity Cockpit' }));
+  app.appendChild(mk('aside', { id: 'drawer-warroom', className: 'glass-drawer drawer-right drawer-wave4a hidden', role: 'dialog', 'aria-label': 'Live Multiplayer War-Room' }));
+  app.appendChild(mk('aside', { id: 'drawer-scorecards', className: 'glass-drawer drawer-right drawer-wave4a hidden', role: 'dialog', 'aria-label': 'Maturity Scorecards and Executive Briefings' }));
+  app.appendChild(mk('aside', { id: 'drawer-marketplace', className: 'glass-drawer drawer-right drawer-wave4a hidden', role: 'dialog', 'aria-label': 'Curated Extension Marketplace' }));
+  app.appendChild(mk('aside', { id: 'drawer-sandbox', className: 'glass-drawer drawer-right drawer-wave4b hidden', role: 'dialog', 'aria-label': 'Pre-Merge Counterfactual Simulation Sandbox' }));
+  app.appendChild(mk('aside', { id: 'drawer-diligence', className: 'glass-drawer drawer-right drawer-wave4b hidden', role: 'dialog', 'aria-label': 'M&A Technical Due Diligence, Sovereign Air-Gap and Partner Views' }));
+  app.appendChild(mk('aside', { id: 'drawer-formal', className: 'glass-drawer drawer-right drawer-wave4b hidden', role: 'dialog', 'aria-label': 'Formal Verification Proof Strata, Federated PQ Graph and Strategic Outcomes' }));
+  app.appendChild(mk('section', { id: 'company-constellation-panel', className: 'company-constellation-panel hidden', role: 'region', 'aria-label': 'Company Tech-Stack Constellation Plane' }));
+  app.appendChild(mk('section', { id: 'day0-illumination-panel', className: 'day0-illumination-panel hidden', role: 'region', 'aria-label': 'Repository Auto-Illumination' }));
   app.appendChild(mk('aside', { id: 'inspector-panel', className: 'glass-inspector hidden', role: 'complementary', 'aria-label': 'Inspector' }));
   app.appendChild(mk('div', { id: 'amnion-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Amnion' }, [
     mk('div', { id: 'amnion-horizon', className: 'amnion-horizon' }),
@@ -353,6 +442,8 @@ export function mountWorkspace({
   const isolateLabel = $id('isolate-label');
   const isolateBadge = $id('isolate-badge');
   const btnIsolateClear = $id('btn-isolate-clear');
+  const btnRolePerspective = $id('btn-role-perspective');
+  const rolePerspectiveLabel = $id('role-perspective-label');
   const contextBannerWrap = $id('context-banner-wrap');
 
   const btnCompare = $id('btn-compare');
@@ -368,6 +459,7 @@ export function mountWorkspace({
   const btnAmnion = $id('btn-amnion');
   const viewGuideDock = $id('view-guide-dock');
   const popoverLensExplorer = $id('popover-lens-explorer');
+  const popoverCockpits = $id('popover-cockpits');
   const cameraPresetPill = $id('camera-preset-pill');
   const btnCameraPresets = $id('btn-camera-presets');
   const cameraPresetSlots = $id('camera-preset-slots');
@@ -385,6 +477,22 @@ export function mountWorkspace({
   const popoverInvestigations = $id('popover-investigations');
   const popoverHostMenu = $id('popover-host-menu');
   const drawerTree = $id('drawer-tree');
+  const drawerExtensions = $id('drawer-extensions');
+  const popoverRolePerspective = $id('popover-role-perspective');
+  const drawerIntentPlane = $id('drawer-intent-plane');
+  const drawerPRWorkbench = $id('drawer-pr-workbench');
+  const drawerSecurityLens = $id('drawer-security-lens');
+  const drawerInquisitionCockpit = $id('drawer-inquisition-cockpit');
+  const drawerSteeringCockpit = $id('drawer-steering-cockpit');
+  const drawerIdentityCockpit = $id('drawer-identity-cockpit');
+  const drawerWarRoom = $id('drawer-warroom');
+  const drawerScorecards = $id('drawer-scorecards');
+  const drawerMarketplace = $id('drawer-marketplace');
+  const drawerSandbox = $id('drawer-sandbox');
+  const drawerDiligence = $id('drawer-diligence');
+  const drawerFormal = $id('drawer-formal');
+  const companyConstellationPanel = $id('company-constellation-panel');
+  const day0Panel = $id('day0-illumination-panel');
   const inspectorPanel = $id('inspector-panel');
   const amnionBackdrop = $id('amnion-backdrop');
   const amnionHorizon = $id('amnion-horizon');
@@ -414,6 +522,59 @@ export function mountWorkspace({
     treeOpen: false,
     treeQuery: '',
     treePages: new Map(),
+    extensionsOpen: false,
+    extensionsBusy: false,
+    extensionsNotice: '',
+    roleMenuOpen: false,
+    intentPlaneOpen: false,
+    intentBusy: false,
+    intentNotice: '',
+    prWorkbenchOpen: false,
+    prWorkbenchBusy: false,
+    prWorkbenchDisposition: 'Approve',
+    securityLensOpen: false,
+    securityLensBusy: false,
+    securityLensTab: 'secrets',
+    inquisitionCockpitOpen: false,
+    inquisitionCockpitBusy: false,
+    inquisitionTab: 'fleet',
+    steeringCockpitOpen: false,
+    steeringCockpitBusy: false,
+    steeringTab: 'preview',
+    steeringNotice: '',
+    identityCockpitOpen: false,
+    identityCockpitBusy: false,
+    identityTab: 'federation',
+    warRoomOpen: false,
+    warRoomBusy: false,
+    warRoomTab: 'overview',
+    warRoomNotice: '',
+    scorecardsOpen: false,
+    scorecardsBusy: false,
+    scorecardsTab: 'matrix',
+    scorecardsNotice: '',
+    marketplaceOpen: false,
+    marketplaceBusy: false,
+    marketplaceTab: 'catalog',
+    marketplaceCategory: '',
+    marketplaceQuery: '',
+    marketplaceSelectedExt: 'hashicorp-vault',
+    marketplaceNotice: '',
+    sandboxOpen: false,
+    sandboxBusy: false,
+    sandboxTab: 'blast',
+    sandboxNotice: '',
+    diligenceOpen: false,
+    diligenceBusy: false,
+    diligenceTab: 'room',
+    diligenceNotice: '',
+    formalOpen: false,
+    formalBusy: false,
+    formalTab: 'strata',
+    formalNotice: '',
+    companyMatrixOpen: false,
+    permalinkNotice: '',
+    lastInquisition: null,
     amnionOpen: false,
     spotlightOpen: false,
     spotlightQuery: '',
@@ -426,6 +587,8 @@ export function mountWorkspace({
     lensExplorerOpen: false,
     lensExplorerSpec: null,
     lensExplorerQuery: '',
+    cockpitsMenuOpen: false,
+    illuminationManualOpen: false,
     loadError: '',
     amnionBusy: false,
     lastAmnionReply: null,
@@ -474,6 +637,22 @@ export function mountWorkspace({
     if (except !== 'investigations') uiState.investigationsOpen = false;
     if (except !== 'hostMenu') uiState.hostMenuOpen = false;
     if (except !== 'tree') uiState.treeOpen = false;
+    if (except !== 'extensions') uiState.extensionsOpen = false;
+    if (except !== 'roleMenu') uiState.roleMenuOpen = false;
+    if (except !== 'intentPlane') uiState.intentPlaneOpen = false;
+    if (except !== 'prWorkbench') uiState.prWorkbenchOpen = false;
+    if (except !== 'securityLens') uiState.securityLensOpen = false;
+    if (except !== 'inquisitionCockpit') uiState.inquisitionCockpitOpen = false;
+    if (except !== 'steeringCockpit') uiState.steeringCockpitOpen = false;
+    if (except !== 'identityCockpit') uiState.identityCockpitOpen = false;
+    if (except !== 'warRoom') uiState.warRoomOpen = false;
+    if (except !== 'scorecards') uiState.scorecardsOpen = false;
+    if (except !== 'marketplace') uiState.marketplaceOpen = false;
+    if (except !== 'sandbox') uiState.sandboxOpen = false;
+    if (except !== 'diligence') uiState.diligenceOpen = false;
+    if (except !== 'formal') uiState.formalOpen = false;
+    if (except !== 'companyMatrix') uiState.companyMatrixOpen = false;
+    if (except !== 'cockpitsMenu') uiState.cockpitsMenuOpen = false;
     if (except !== 'amnion') uiState.amnionOpen = false;
     if (except !== 'spotlight') uiState.spotlightOpen = false;
     if (except !== 'shortcuts') uiState.shortcutsOpen = false;
@@ -497,12 +676,30 @@ export function mountWorkspace({
     popoverInvestigations.classList.toggle('hidden', !uiState.investigationsOpen);
     if (popoverHostMenu) popoverHostMenu.classList.toggle('hidden', !uiState.hostMenuOpen);
     drawerTree.classList.toggle('hidden', !uiState.treeOpen);
+    if (drawerExtensions) drawerExtensions.classList.toggle('hidden', !uiState.extensionsOpen);
+    if (popoverRolePerspective) popoverRolePerspective.classList.toggle('hidden', !uiState.roleMenuOpen);
+    if (drawerIntentPlane) drawerIntentPlane.classList.toggle('hidden', !uiState.intentPlaneOpen);
+    if (drawerPRWorkbench) drawerPRWorkbench.classList.toggle('hidden', !uiState.prWorkbenchOpen);
+    if (drawerSecurityLens) drawerSecurityLens.classList.toggle('hidden', !uiState.securityLensOpen);
+    if (drawerInquisitionCockpit) drawerInquisitionCockpit.classList.toggle('hidden', !uiState.inquisitionCockpitOpen);
+    if (drawerSteeringCockpit) drawerSteeringCockpit.classList.toggle('hidden', !uiState.steeringCockpitOpen);
+    if (drawerIdentityCockpit) drawerIdentityCockpit.classList.toggle('hidden', !uiState.identityCockpitOpen);
+    if (drawerWarRoom) drawerWarRoom.classList.toggle('hidden', !uiState.warRoomOpen);
+    if (drawerScorecards) drawerScorecards.classList.toggle('hidden', !uiState.scorecardsOpen);
+    if (drawerMarketplace) drawerMarketplace.classList.toggle('hidden', !uiState.marketplaceOpen);
+    if (drawerSandbox) drawerSandbox.classList.toggle('hidden', !uiState.sandboxOpen);
+    if (drawerDiligence) drawerDiligence.classList.toggle('hidden', !uiState.diligenceOpen);
+    if (drawerFormal) drawerFormal.classList.toggle('hidden', !uiState.formalOpen);
+    if (companyConstellationPanel) {
+      companyConstellationPanel.classList.toggle('hidden', !(uiState.companyMatrixOpen && store.scaleMode === 'galaxy'));
+    }
     amnionBackdrop.classList.toggle('hidden', !uiState.amnionOpen);
     spotlightBackdrop.classList.toggle('hidden', !uiState.spotlightOpen);
     shortcutsBackdrop.classList.toggle('hidden', !uiState.shortcutsOpen);
     if (popoverViewGuide) popoverViewGuide.classList.toggle('hidden', !uiState.viewGuideOpen);
     if (popoverViewLayers) popoverViewLayers.classList.toggle('hidden', !uiState.viewLayersOpen);
     if (popoverCameraPresets) popoverCameraPresets.classList.toggle('hidden', !uiState.cameraPresetsOpen);
+    if (popoverCockpits) popoverCockpits.classList.toggle('hidden', !uiState.cockpitsMenuOpen);
     if (popoverLensExplorer) {
       popoverLensExplorer.classList.toggle('hidden', !uiState.lensExplorerOpen);
       const inspOpen = Boolean(store.selectedRecord && store.model && store.scaleMode !== 'galaxy');
@@ -517,6 +714,10 @@ export function mountWorkspace({
     if (btnIsolate) {
       btnIsolate.classList.toggle('is-open', uiState.isolateOpen);
       btnIsolate.setAttribute('aria-expanded', String(uiState.isolateOpen));
+    }
+    if (btnRolePerspective) {
+      btnRolePerspective.classList.toggle('is-open', uiState.roleMenuOpen);
+      btnRolePerspective.setAttribute('aria-expanded', String(uiState.roleMenuOpen));
     }
     btnInvestigations.classList.toggle('is-open', uiState.investigationsOpen);
     btnInvestigations.setAttribute('aria-expanded', String(uiState.investigationsOpen));
@@ -837,7 +1038,7 @@ export function mountWorkspace({
 
     const rows = [
       ['/', 'Quick-jump to any module or workspace'],
-      ['\u2318K / A', 'Open Amnion'],
+      ['\u2318K / A', 'Command palette, Amnion & Inquisition'],
       ['1 - 6', 'Switch active view'],
       ['Shift + 1 - 5', 'Jump to curated 3D camera angles'],
       ['Drag / Shift+Drag', 'Orbit 3D view / Pan camera plane'],
@@ -935,16 +1136,24 @@ export function mountWorkspace({
 
     if (viewKey === 'spacetime') {
       const epochs = (model?.epochs || []).length;
+      const driftRings = model?.sdlc?.driftRings || [];
+      const driftLegend = driftRings.length > 0
+        ? [
+            { swatch: 'amber', label: 'Deployment drift vector', detail: `${driftRings.filter((r) => r.alignment === 'stale_behind_head').length} lagging HEAD` },
+            { swatch: 'slate', label: 'Out-of-band runtime beacon', detail: `${driftRings.filter((r) => r.alignment === 'sha_unavailable').length} sha_unavailable (off-axis)` },
+          ]
+        : [];
       return {
         title: 'Spacetime Strata',
         stat: epochs > 0 ? `${epochs} strata · HEAD ${model?.headShort || ''}` : `HEAD ${model?.headShort || ''}`,
-        summary: 'Chronological crystalline strata rising through commit history up to the glowing cyan HEAD ring. Vertical worldline ribbons connect each module across revisions so you can watch architecture evolve over time.',
+        summary: 'Chronological crystalline strata rising through commit history up to the glowing cyan HEAD ring. Vertical worldline ribbons connect each module across revisions, and deployment datum rings pin environment drift.',
         hint: 'Use Play / scrubber above dock · Double-click any disc to inspect that revision',
         legend: [
           { swatch: 'cyan', label: 'HEAD astrolabe disc', detail: 'Current committed architecture' },
           { swatch: 'slate', label: 'Historical commit stratum', detail: 'Earlier observed snapshot' },
           { swatch: 'teal', label: 'Module worldline ribbon', detail: 'Continuous module trajectory' },
           { swatch: 'emerald', label: 'Change burst ring', detail: 'Module modified in this commit' },
+          ...driftLegend,
         ],
       };
     }
@@ -1006,16 +1215,21 @@ export function mountWorkspace({
     if (viewKey === 'custody') {
       const tasks = (model?.tasks || []).length;
       const contribs = (model?.contributions || []).length;
+      const ps = model?.governanceTruth?.proofSummary || null;
+      const proofLabel = ps && ps.applicable_total !== null
+        ? `Proof ${ps.applicable_verified}/${ps.applicable_total}`
+        : 'Proof unobserved';
+      const delMode = model?.sdlc?.delivery?.effective_mode || 'observe_only';
       return {
         title: 'Custody Vault',
-        stat: `${contribs} commits · ${tasks} tasks`,
-        summary: 'Four concentric verification rings radiating from the central repository vault; tying committed code, recorded contributions, verification checks, and Decapod governance tasks into one auditable plane.',
-        hint: 'Orbit to compare verified vs observed modules · Click any pillar or ring to inspect',
+        stat: `${contribs} commits · ${tasks} tasks · ${proofLabel}`,
+        summary: 'Four concentric verification rings radiating from the central repository vault, separated from the outer North-East Custody Delivery Arc. External CI, IaC, and runtime observations never establish Decapod proof.',
+        hint: 'Orbit to compare verified vs observed modules · Click any pillar, claim, lease, or delivery stage to inspect',
         legend: [
-          { swatch: 'emerald', label: 'Verified & passing pillar', detail: 'Backed by passing validation proof' },
-          { swatch: 'cyan', label: 'Observed module ring', detail: 'Indexed code structure without proof yet' },
-          { swatch: 'amber', label: 'Governance & tasks ring', detail: 'Linked specs and Decapod todos' },
-          { swatch: 'crimson', label: 'Attention / stale proof', detail: 'Needs re-verification or has cycle' },
+          { swatch: 'emerald', label: 'Verified & passing pillar', detail: 'Backed by passing candidate-bound validation proof' },
+          { swatch: 'cyan', label: 'Observed module / external arc', detail: `External observation · mode: ${delMode}` },
+          { swatch: 'amber', label: 'Governance plans, leases & tasks', detail: 'Linked specs, plans, claims, and Decapod todos' },
+          { swatch: 'crimson', label: 'Attention, stale proof, or missing link', detail: 'Broken custody link, cycle, or stale receipt' },
         ],
       };
     }
@@ -1036,16 +1250,24 @@ export function mountWorkspace({
     }
 
     // Default: Mesh
+    const activeOverlays = store.getSDLCOverlays ? store.getSDLCOverlays() : {};
+    const overlayLegend = [];
+    if (activeOverlays.iac) overlayLegend.push({ swatch: 'amber', label: 'IaC brass collar & ribbon', detail: 'Committed infrastructure provisioning link (external observation)' });
+    if (activeOverlays.ci) overlayLegend.push({ swatch: 'emerald', label: 'CI run halo', detail: 'Exact-head pass vs stale-behind-head vs failed receipt' });
+    if (activeOverlays.runtime) overlayLegend.push({ swatch: 'cyan', label: 'Orbital runtime beacon', detail: 'Deployed environments and dashed telemetry coupling arcs' });
+    if (activeOverlays.alerts) overlayLegend.push({ swatch: 'crimson', label: 'Alert / CBOM corona', detail: 'Active operational anomalies or cryptographic findings' });
+    if (activeOverlays.secrets) overlayLegend.push({ swatch: 'teal', label: 'Metadata-only secret posture', detail: 'Credential slot & CBOM posture (zero secret values)' });
     return {
       title: 'Architecture Mesh',
       stat: sccCount > 0 ? `${modCount} modules · ${sccCount} cycle${sccCount === 1 ? '' : 's'}` : `${modCount} modules · ${edgeCount} links`,
-      summary: 'A live 3D map of your codebase. Each machined monolith is a module grouped inside translucent subsystem shells; luminous arcs trace direct module-to-module dependencies both across and within groups.',
+      summary: 'A live 3D map of your codebase. Each machined monolith is a module grouped inside translucent subsystem shells; toggle quiet IaC, CI, Runtime, Alerts, and Secrets chips above the dock to overlay live SDLC perspective.',
       hint: 'Hover to spotlight 1-hop callers & callees · Click to inspect · Drag to orbit · Scroll to zoom',
       legend: [
         { swatch: 'cyan', label: 'Healthy module monolith', detail: 'Height & form reflect role and mass' },
         { swatch: 'crimson', label: 'Dependency cycle', detail: 'Glowing red aura marks circular imports' },
         { swatch: 'teal', label: 'Module-to-module flow arc', detail: 'Pearls stream caller -> callee' },
         { swatch: 'amber', label: 'Outgoing / fragile dependency', detail: 'Highlighted on hover or stability drift' },
+        ...overlayLegend,
       ],
     };
   }
@@ -2285,6 +2507,26 @@ export function mountWorkspace({
         });
       }
 
+      if (hasFleetConstellationBacking()) {
+        const matrixBtn = el('button', `mesh-lens-btn company-matrix-trigger${uiState.companyMatrixOpen ? ' is-active' : ''}`, 'Company Matrix');
+        matrixBtn.type = 'button';
+        matrixBtn.dataset.workspaceAction = 'open_company_matrix';
+        matrixBtn.setAttribute('aria-pressed', String(uiState.companyMatrixOpen));
+        matrixBtn.addEventListener('click', () => openCompanyMatrix(!uiState.companyMatrixOpen));
+        lensBarEl.appendChild(matrixBtn);
+      }
+
+      if (store.model) {
+        const backRepoBtn = el('button', 'mesh-lens-btn', 'Single Repo');
+        backRepoBtn.type = 'button';
+        backRepoBtn.dataset.workspaceAction = 'return_single_repo';
+        backRepoBtn.addEventListener('click', () => {
+          uiState.companyMatrixOpen = false;
+          store.setScaleMode('repo');
+        });
+        lensBarEl.appendChild(backRepoBtn);
+      }
+
       lensBarEl.hidden = false;
       return;
     }
@@ -2522,6 +2764,69 @@ export function mountWorkspace({
         });
       }
 
+      const overlays = store.getSDLCOverlays ? store.getSDLCOverlays() : {};
+      const obs = model.sdlc?.observation || {};
+      const counts = {
+        iac: (obs.iac_locations || []).length,
+        ci: (obs.ci_runs || []).length,
+        runtime: (obs.runtime_deployments || []).length,
+        alerts: (obs.alert_signals || []).length,
+        secrets: (model.sdlc?.cbom?.signals || []).length + (model.discovery?.secret_key_references || []).length,
+      };
+      const showSDLCChips = Boolean(
+        store._adapterMethod?.('fetchSDLCObservation') ||
+        store._adapterMethod?.('fetchSDLCStatus') ||
+        Object.values(counts).some((v) => v > 0),
+      );
+      if (showSDLCChips) {
+        const grp = el('div', 'mesh-lens-group sdlc-overlay-chips');
+        grp.setAttribute('role', 'group');
+        grp.setAttribute('aria-label', 'Spatial SDLC overlays');
+        for (const def of SDLC_OVERLAY_DEFS) {
+          const isOn = Boolean(overlays[def.id]);
+          const c = counts[def.id] || 0;
+          const btn = el('button', `mesh-lens-btn sdlc-chip${isOn ? ' is-active' : ''}`, c > 0 ? `${def.label} ${c}` : def.label);
+          btn.type = 'button';
+          btn.dataset.sdlcOverlay = def.id;
+          btn.title = `${def.description} (external observation; does not establish Decapod proof)`;
+          btn.setAttribute('aria-pressed', String(isOn));
+          btn.addEventListener('click', () => {
+            store.toggleSDLCOverlay(def.id);
+          });
+          grp.appendChild(btn);
+        }
+        lensBarEl.appendChild(grp);
+      }
+
+      const cockpits = availableCockpitItems();
+      if (cockpits.length > 0) {
+        const activeCockpit = activeCockpitEntry(cockpits);
+        const cpBtn = el(
+          'button',
+          `mesh-lens-btn cockpits-launcher-trigger${uiState.cockpitsMenuOpen || activeCockpit ? ' is-active' : ''}`,
+          activeCockpit ? `Cockpits · ${activeCockpit.label} \u25be` : `Cockpits ${cockpits.length} \u25be`,
+        );
+        cpBtn.id = 'btn-cockpits-menu';
+        cpBtn.type = 'button';
+        cpBtn.dataset.workspaceAction = 'open_cockpits_menu';
+        cpBtn.setAttribute('aria-haspopup', 'dialog');
+        cpBtn.setAttribute('aria-expanded', String(uiState.cockpitsMenuOpen));
+        cpBtn.setAttribute('aria-controls', 'popover-cockpits');
+        cpBtn.title = 'Open workspace cockpits and operational planes';
+        cpBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openCockpitsMenu(!uiState.cockpitsMenuOpen);
+        });
+        lensBarEl.appendChild(cpBtn);
+      }
+
+      if (store.illuminationDismissed && model.discovery && !model.discovery._synthesized) {
+        const illumBtn = el('button', 'mesh-lens-btn sdlc-illum-trigger', 'Illuminate');
+        illumBtn.type = 'button';
+        illumBtn.dataset.workspaceAction = 'open_illumination';
+        illumBtn.addEventListener('click', () => openIllumination(true));
+        lensBarEl.appendChild(illumBtn);
+      }
       lensBarEl.hidden = false;
       return;
     }
@@ -2868,6 +3173,13 @@ export function mountWorkspace({
           onOpen: () => openEpochsExplorer('spacetime_commits', `Commit Chronicle (${commits})`),
         });
       }
+      const driftRings = model.sdlc?.driftRings || [];
+      if (driftRings.length > 0) {
+        const lagging = driftRings.filter((r) => r.alignment === 'stale_behind_head').length;
+        const noSha = driftRings.filter((r) => r.alignment === 'sha_unavailable').length;
+        if (lagging > 0) lensBarEl.appendChild(el('span', 'mesh-lens-stat warn', `${lagging} drift`));
+        if (noSha > 0) lensBarEl.appendChild(el('span', 'mesh-lens-stat', `${noSha} no-sha`));
+      }
       lensBarEl.hidden = false;
       return;
     }
@@ -2885,6 +3197,13 @@ export function mountWorkspace({
         if (c.fourRealityPosture === 'verified_current') verifiedComps.push(c);
         else if (c.fourRealityPosture === 'proven_stale') staleComps.push(c);
         else unprovenComps.push(c);
+      }
+      const ps = model.governanceTruth?.proofSummary || null;
+      if (ps && ps.applicable_total !== null) {
+        const isExact = ps.posture === 'exact_head_verified';
+        lensBarEl.appendChild(el('span', `mesh-lens-stat ${isExact ? 'ok' : (ps.contradictory_count > 0 ? 'danger' : 'warn')}`, `Proof ${ps.applicable_verified}/${ps.applicable_total}`));
+      } else {
+        lensBarEl.appendChild(el('span', 'mesh-lens-stat', 'Proof unobserved'));
       }
 
       makeLensStatBtn(lensBarEl, {
@@ -2947,10 +3266,11 @@ export function mountWorkspace({
         });
       }
 
-      if (staleComps.length > 0) {
+      if (staleComps.length > 0 || (ps?.stale_count || 0) > 0) {
+        const staleCount = Math.max(staleComps.length, ps?.stale_count || 0);
         makeLensStatBtn(lensBarEl, {
           key: 'custody_stale',
-          label: `${staleComps.length} stale`,
+          label: `${staleCount} stale`,
           tone: 'warn',
           paneId: pane.paneId,
           title: 'Explore modules whose proof receipts predate HEAD',
@@ -2976,6 +3296,10 @@ export function mountWorkspace({
             })),
           }),
         });
+      }
+
+      if ((ps?.contradictory_count || 0) > 0) {
+        lensBarEl.appendChild(el('span', 'mesh-lens-stat danger', `${ps.contradictory_count} conflict`));
       }
 
       makeLensStatBtn(lensBarEl, {
@@ -3007,6 +3331,13 @@ export function mountWorkspace({
         }),
       });
 
+      const delMode = model.sdlc?.delivery?.effective_mode || 'observe_only';
+      lensBarEl.appendChild(el('span', 'mesh-lens-stat mono', delMode));
+      const govBtn = el('button', 'mesh-lens-btn', 'Inspect Governance');
+      govBtn.type = 'button';
+      govBtn.dataset.workspaceAction = 'open_governance_summary';
+      govBtn.addEventListener('click', () => openGovernanceSummary());
+      lensBarEl.appendChild(govBtn);
       lensBarEl.hidden = false;
       return;
     }
@@ -3177,6 +3508,19 @@ export function mountWorkspace({
     if (!isGalaxy && activeSlice) {
       sliceLabel.textContent = activeSlice.name;
       sliceBadge.textContent = `${activeSlice.componentIds.length}`;
+    }
+
+    const showRoleBtn = hasRolePerspectiveBacking() && (!isGalaxy || hasFleetConstellationBacking());
+    if (rolePerspectiveLabel) {
+      const activeRole = store.getActiveRolePerspective?.();
+      rolePerspectiveLabel.textContent = activeRole?.label || 'Engineer';
+    }
+    if (btnRolePerspective) {
+      btnRolePerspective.classList.toggle('hidden', !showRoleBtn);
+      btnRolePerspective.dataset.activeRole = store.activeRolePerspective || 'engineer';
+      if (btnRolePerspective.previousElementSibling?.classList.contains('pill-sep')) {
+        btnRolePerspective.previousElementSibling.classList.toggle('hidden', !showRoleBtn);
+      }
     }
 
     // Top-right utilities
@@ -3469,6 +3813,27 @@ export function mountWorkspace({
       acctSec.appendChild(acctList);
       popoverHostMenu.appendChild(acctSec);
     }
+
+    // Settings-anchored Extensions & Connectors Drawer trigger
+    const extSec = el('div', 'pop-section');
+    extSec.appendChild(el('div', 'pop-label', 'Extensions & Delivery'));
+    const extList = el('div', 'host-menu-list');
+    extList.appendChild(makeActionBtn({
+      id: 'open_extensions_drawer',
+      label: 'Extensions & Connectors',
+      detail: store.isRemoteReadOnly() ? 'Read-only (observe_only)' : '9-state health, connectors & delivery policy',
+      onSelect: () => openExtensionsDrawer(true),
+    }));
+    if (store.model?.discovery) {
+      extList.appendChild(makeActionBtn({
+        id: 'open_day0_illumination',
+        label: 'Day-0 Auto-Illumination',
+        detail: 'Zero-YAML tech stack & governance posture',
+        onSelect: () => openIllumination(true),
+      }));
+    }
+    extSec.appendChild(extList);
+    popoverHostMenu.appendChild(extSec);
   }
 
   // ============================================================================
@@ -4034,6 +4399,17 @@ export function mountWorkspace({
       genesis_anchor: 'Origin',
       file_record: 'File',
       symbol_record: 'Symbol',
+      governance_plan: 'Plan',
+      governance_claim: 'Claim',
+      governance_decision: 'Decision',
+      governance_lease: 'Lease & Custody',
+      governance_worktree: 'Uncommitted Worktree',
+      sdlc_iac: 'Infrastructure',
+      sdlc_ci: 'CI Receipt',
+      sdlc_runtime: 'Runtime Deployment',
+      sdlc_alert: 'SDLC Signal',
+      sdlc_drift_ring: 'Deployment Drift',
+      delivery_arc_node: 'Delivery Stage',
     })[k] || String(k || 'Item').replace(/_/g, ' ');
 
     const formatStatusLabel = (s) => ({
@@ -4048,6 +4424,12 @@ export function mountWorkspace({
       governance_binding_overlay: 'Custody',
       provider_not_configured: 'Not configured',
       observed: 'Active',
+      proven_stale: 'Stale Proof',
+      contradictory: 'Contradictory',
+      external_observation: 'External Observation',
+      working_tree_uncommitted: 'Uncommitted',
+      stale_behind_head: 'Stale Behind HEAD',
+      sha_unavailable: 'SHA Unavailable',
     })[s] || String(s || '').replace(/_/g, ' ');
 
     // Header & Badges
@@ -4082,7 +4464,12 @@ export function mountWorkspace({
     const hasCustodyClock = Boolean(
       rec.revision_clock?.governance_rev ||
       rec.primitive_kind === 'governance_binding' ||
-      rec.primitive_kind === 'verification_channel',
+      rec.primitive_kind === 'verification_channel' ||
+      rec.primitive_kind === 'governance_plan' ||
+      rec.primitive_kind === 'governance_claim' ||
+      rec.primitive_kind === 'governance_decision' ||
+      rec.primitive_kind === 'governance_lease' ||
+      rec.primitive_kind === 'delivery_arc_node',
     );
     const clocks = el('div', hasCustodyClock ? 'clock-grid' : 'clock-grid is-single');
     const srcBox = el('div', 'clock-box');
@@ -4244,6 +4631,23 @@ export function mountWorkspace({
       addAction('Discard Simulation', 'violet', () => {
         store.discardCounterfactual(meta.sliceId);
       });
+    } else if (kind === 'sdlc_iac' && meta.filePath) {
+      addAction('Jump to IaC Source', 'primary', () => {
+        const paneId = store.activePaneId;
+        store.setPaneRepresentation(paneId, 'source');
+        requestAnimationFrame(() => {
+          mountedPanes.get(paneId)?.controller?.openFileLine?.(meta.filePath, Number(meta.line || 1));
+        });
+      });
+    } else if (kind === 'sdlc_drift_ring' && meta.epochId) {
+      addAction('Inspect Epoch', 'primary', () => {
+        store.setPaneEpoch(store.activePaneId, meta.epochId);
+        store.setPaneRepresentation(store.activePaneId, 'spacetime');
+      });
+    } else if (kind === 'delivery_arc_node') {
+      addAction('Extensions & Delivery', 'primary', () => {
+        openExtensionsDrawer(true);
+      });
     }
 
     const question = uiState.amnionCitationVisit;
@@ -4376,6 +4780,32 @@ export function mountWorkspace({
       }
       factsSec.appendChild(ul);
       inspectorPanel.appendChild(factsSec);
+    }
+
+    // Governance Chasm Truth Section (Plans, Claims, Candidate-Bound Proofs, Trajectories, Decisions, Leases)
+    const isGovKind = (
+      kind === 'governance_binding' ||
+      kind === 'verification_channel' ||
+      kind === 'governance_plan' ||
+      kind === 'governance_claim' ||
+      kind === 'governance_decision' ||
+      kind === 'governance_lease' ||
+      kind === 'governance_worktree' ||
+      kind === 'delivery_arc_node'
+    );
+    const isSDLCKind = (
+      kind === 'sdlc_iac' ||
+      kind === 'sdlc_ci' ||
+      kind === 'sdlc_runtime' ||
+      kind === 'sdlc_alert' ||
+      kind === 'sdlc_drift_ring' ||
+      kind === 'delivery_arc_node'
+    );
+    if (!historical && (isGovKind || (compObj && model.governanceTruth?.available))) {
+      renderGovernanceTruthSection(inspectorPanel, model, compObj, rec, isGovKind);
+    }
+    if (!historical && (isSDLCKind || (compObj && model.sdlc?.byComponent?.has(compObj.shortId)))) {
+      renderSDLCComponentSection(inspectorPanel, model, compObj, rec, isSDLCKind);
     }
 
     if (kind === 'hypothetical_cut' && historical) {
@@ -4543,6 +4973,3415 @@ export function mountWorkspace({
     inspectorPanel.appendChild(detailsEl);
   }
 
+  function jumpToSourceFileLine(filePath, line = 1) {
+    const cleanPath = String(filePath || '').trim();
+    if (!cleanPath) return;
+    const paneId = store.activePaneId;
+    store.setPaneRepresentation(paneId, 'source');
+    requestAnimationFrame(() => {
+      mountedPanes.get(paneId)?.controller?.openFileLine?.(cleanPath, Math.max(1, Number(line || 1)));
+    });
+  }
+
+  function renderGovernanceTruthSection(container, model, compObj, rec, expandedByDefault) {
+    const gt = model.governanceTruth;
+    if (!gt) return;
+
+    const sec = el('section', 'insp-section gov-chasm-section');
+    sec.setAttribute('data-governance-chasm', 'true');
+    sec.setAttribute('aria-label', 'Governed Engineering Truth');
+
+    const head = el('div', 'gov-chasm-head');
+    head.appendChild(el('span', 'pop-label', 'Governed Engineering State'));
+    const ps = gt.proofSummary || {};
+    const postureMeta = {
+      exact_head_verified: { label: 'Verified at HEAD', cls: 'is-ok' },
+      stale_behind_head: { label: 'Stale Behind HEAD', cls: 'is-warn' },
+      contradictory: { label: 'Contradictory', cls: 'is-danger' },
+      failed: { label: 'Validation Failed', cls: 'is-danger' },
+      partial_or_unverified: { label: 'Partial / Unverified', cls: 'is-warn' },
+      missing_receipt: { label: 'No Receipt', cls: 'is-muted' },
+      unobserved: { label: 'Unobserved', cls: 'is-muted' },
+    }[ps.posture || 'unobserved'] || { label: 'Unobserved', cls: 'is-muted' };
+    const posturePill = el('span', `gov-pill ${postureMeta.cls}`, postureMeta.label);
+    posturePill.setAttribute('data-proof-posture', String(ps.posture || 'unobserved'));
+    head.appendChild(posturePill);
+    sec.appendChild(head);
+
+    // 1. Candidate-Bound Proof Denominator (exact pass/total, never fake green)
+    const proofCard = el('div', 'gov-card');
+    const denomText = ps.applicable_total !== null && ps.applicable_total !== undefined
+      ? `${ps.applicable_verified}/${ps.applicable_total} applicable verified`
+      : 'Proof denominator unobserved';
+    const proofRow = el('div', 'gov-card-row');
+    proofRow.appendChild(el('span', 'gov-card-key', 'Validation Proof'));
+    const denomEl = el('span', `gov-card-val mono ${postureMeta.cls}`, denomText);
+    denomEl.setAttribute('data-proof-denominator', ps.applicable_total !== null && ps.applicable_total !== undefined ? `${ps.applicable_verified}/${ps.applicable_total}` : 'unobserved');
+    proofRow.appendChild(denomEl);
+    proofCard.appendChild(proofRow);
+
+    if (ps.candidate_sha || ps.observed_head_sha) {
+      const shaRow = el('div', 'gov-card-row');
+      shaRow.appendChild(el('span', 'gov-card-key', 'Candidate vs HEAD'));
+      const candShort = ps.candidate_sha ? ps.candidate_sha.slice(0, 8) : 'none';
+      const headShort = ps.observed_head_sha ? ps.observed_head_sha.slice(0, 8) : model.headShort;
+      const matchTag = ps.candidate_sha
+        ? (ps.matches_head ? 'exact-head' : 'stale-mismatch')
+        : 'unlinked';
+      shaRow.appendChild(el('span', 'gov-card-val mono', `${candShort} / ${headShort} (${matchTag})`));
+      proofCard.appendChild(shaRow);
+    }
+    if (ps.receipt_id) {
+      const recRow = el('div', 'gov-card-row');
+      recRow.appendChild(el('span', 'gov-card-key', 'Receipt'));
+      recRow.appendChild(el('span', 'gov-card-val mono', ps.receipt_id));
+      proofCard.appendChild(recRow);
+    }
+    const counts = [];
+    if (ps.stale_count > 0) counts.push(`${ps.stale_count} stale`);
+    if (ps.contradictory_count > 0) counts.push(`${ps.contradictory_count} contradictory`);
+    if (ps.unbound_count > 0) counts.push(`${ps.unbound_count} unbound`);
+    if (ps.pending_count > 0) counts.push(`${ps.pending_count} pending`);
+    if (counts.length > 0) {
+      proofCard.appendChild(el('div', 'gov-subline warn', counts.join(' · ')));
+    }
+    if (Array.isArray(ps.blockers) && ps.blockers.length > 0) {
+      for (const blk of ps.blockers.slice(0, 3)) {
+        proofCard.appendChild(el('div', 'gov-blocker-line', `${blk.title || blk.kind}: ${blk.detail || 'blocking readiness'}`));
+      }
+    }
+    if (ps.proof_contract?.proof_commands?.length > 0) {
+      const contractDet = el('details', 'gov-mini-details');
+      contractDet.appendChild(el('summary', 'gov-mini-summary', `Proof Contract (${ps.proof_contract.proof_commands.length} commands)`));
+      for (const cmd of ps.proof_contract.proof_commands.slice(0, 6)) {
+        const crow = el('div', 'gov-cmd-row mono');
+        crow.appendChild(el('span', 'gov-cmd-name', cmd.name || 'gate'));
+        crow.appendChild(el('span', 'gov-cmd-text', cmd.command || ''));
+        contractDet.appendChild(crow);
+      }
+      proofCard.appendChild(contractDet);
+    }
+    sec.appendChild(proofCard);
+
+    // 2. Active & Historical Plans
+    if (gt.plans.length > 0) {
+      const pDet = el('details', 'gov-mini-details');
+      pDet.open = Boolean(expandedByDefault || rec.primitive_kind === 'governance_plan');
+      pDet.appendChild(el('summary', 'gov-mini-summary', `Plans (${gt.plans.length})`));
+      for (const pl of gt.plans.slice(0, 4)) {
+        const card = el('div', 'gov-item-card');
+        card.setAttribute('data-gov-plan', pl.id);
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', pl.title));
+        top.appendChild(el('span', `gov-pill ${pl.state === 'APPROVED' ? 'is-ok' : 'is-warn'}`, pl.state));
+        card.appendChild(top);
+        if (pl.intent) card.appendChild(el('p', 'gov-item-body', pl.intent));
+        if (pl.todo_ids?.length > 0) {
+          card.appendChild(el('div', 'gov-subline mono', `Todos: ${pl.todo_ids.join(', ')}`));
+        }
+        if (pl.unknowns?.length > 0) {
+          card.appendChild(el('div', 'gov-subline warn', `Unknowns: ${pl.unknowns.join(' · ')}`));
+        }
+        if (pl.contradictions?.length > 0) {
+          card.appendChild(el('div', 'gov-blocker-line', `Contradictions: ${pl.contradictions.join(' · ')}`));
+        }
+        pDet.appendChild(card);
+      }
+      sec.appendChild(pDet);
+    }
+
+    // 3. Falsifiable Claims Bound to Proofs
+    if (gt.claims.length > 0) {
+      const cDet = el('details', 'gov-mini-details');
+      cDet.open = Boolean(expandedByDefault || rec.primitive_kind === 'governance_claim');
+      cDet.appendChild(el('summary', 'gov-mini-summary', `Claims (${gt.claims.length})`));
+      for (const cl of gt.claims.slice(0, 8)) {
+        const card = el('div', 'gov-item-card');
+        card.setAttribute('data-gov-claim', cl.id);
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', cl.statement));
+        const stCls = cl.contradicted ? 'is-danger' : (cl.status === 'verified' ? 'is-ok' : 'is-warn');
+        top.appendChild(el('span', `gov-pill ${stCls}`, cl.contradicted ? 'contradicted' : cl.status));
+        card.appendChild(top);
+        if (cl.falsifier) {
+          card.appendChild(el('div', 'gov-subline', `Falsifier: ${cl.falsifier}`));
+        }
+        if (cl.proof_refs?.length > 0) {
+          card.appendChild(el('div', 'gov-subline mono', `Proof refs: ${cl.proof_refs.join(', ')}`));
+        }
+        cDet.appendChild(card);
+      }
+      sec.appendChild(cDet);
+    }
+
+    // 4. Run Trajectories (inspected vs modified, checks, loops, assumptions, shortcut signals)
+    if (gt.trajectories.length > 0) {
+      const tDet = el('details', 'gov-mini-details');
+      tDet.open = Boolean(expandedByDefault);
+      tDet.appendChild(el('summary', 'gov-mini-summary', `Run Trajectories (${gt.trajectories.length})`));
+      for (const tr of gt.trajectories.slice(0, 3)) {
+        const card = el('div', 'gov-item-card');
+        card.setAttribute('data-gov-trajectory', tr.run_id);
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', tr.run_id));
+        const trCls = tr.proof_status === 'passed' ? 'is-ok' : (tr.proof_status === 'failed' ? 'is-danger' : 'is-warn');
+        top.appendChild(el('span', `gov-pill ${trCls}`, tr.proof_status || 'no_checks_run'));
+        card.appendChild(top);
+        if (tr.derived_intent || tr.original_intent) {
+          card.appendChild(el('p', 'gov-item-body', tr.derived_intent || tr.original_intent));
+        }
+        card.appendChild(el(
+          'div',
+          'gov-subline mono',
+          `${tr.inspected_files.length} inspected · ${tr.modified_files.length} modified · ${tr.loops.length} loops`,
+        ));
+        if (tr.checks.length > 0) {
+          const chkRow = el('div', 'ref-chips');
+          for (const ck of tr.checks.slice(0, 6)) {
+            chkRow.appendChild(el('span', 'ref-chip is-static mono', `${ck.name}=${ck.status}`));
+          }
+          card.appendChild(chkRow);
+        }
+        if (tr.modified_files.length > 0) {
+          const modRow = el('div', 'ref-chips');
+          for (const fp of tr.modified_files.slice(0, 4)) {
+            const btn = el('button', 'ref-chip mono', fp);
+            btn.type = 'button';
+            btn.addEventListener('click', () => jumpToSourceFileLine(fp, 1));
+            modRow.appendChild(btn);
+          }
+          card.appendChild(modRow);
+        }
+        if (tr.unresolved_assumptions.length > 0) {
+          card.appendChild(el('div', 'gov-subline warn', `Assumptions: ${tr.unresolved_assumptions.join(' · ')}`));
+        }
+        if (tr.shortcut_risk_signals.length > 0) {
+          card.appendChild(el('div', 'gov-blocker-line', `Shortcut signals: ${tr.shortcut_risk_signals.join(' · ')}`));
+        }
+        tDet.appendChild(card);
+      }
+      sec.appendChild(tDet);
+    }
+
+    // 5. Architectural Decisions, Knowledge, Risk Zones & Action Witnesses
+    if (gt.decisions.length > 0 || gt.knowledge.length > 0 || gt.riskZones.length > 0 || gt.actionWitnesses.length > 0) {
+      const dDet = el('details', 'gov-mini-details');
+      dDet.open = Boolean(rec.primitive_kind === 'governance_decision');
+      dDet.appendChild(el(
+        'summary',
+        'gov-mini-summary',
+        `Decisions & Memory (${gt.decisions.length} decisions · ${gt.knowledge.length} advisory · ${gt.actionWitnesses.length} witnesses)`,
+      ));
+      for (const dec of gt.decisions.slice(0, 5)) {
+        const card = el('div', 'gov-item-card');
+        card.setAttribute('data-gov-decision', dec.id);
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', dec.question));
+        top.appendChild(el('span', `gov-pill ${dec.revoked ? 'is-danger' : 'is-ok'}`, dec.revoked ? 'revoked' : dec.state));
+        card.appendChild(top);
+        if (dec.chosen) card.appendChild(el('div', 'gov-subline', `Chosen: ${dec.chosen}`));
+        if (dec.rationale) card.appendChild(el('p', 'gov-item-body', dec.rationale));
+        dDet.appendChild(card);
+      }
+      for (const kn of gt.knowledge.slice(0, 3)) {
+        dDet.appendChild(el('div', 'gov-subline', `Advisory (${kn.authority}): ${kn.title}`));
+      }
+      for (const rz of gt.riskZones.slice(0, 3)) {
+        dDet.appendChild(el('div', 'gov-subline warn', `Risk Zone: ${rz.label}${rz.subtitle ? ` (${rz.subtitle})` : ''}`));
+      }
+      for (const aw of gt.actionWitnesses.slice(0, 3)) {
+        dDet.appendChild(el('div', 'gov-subline mono', `Action Witness: ${aw.action} · ${aw.status}${aw.receipt_id ? ` · ${aw.receipt_id}` : ''}`));
+      }
+      sec.appendChild(dDet);
+    }
+
+    // 6. Active & Expired Agent Leases & Task Custody
+    if (gt.leases.length > 0) {
+      const lDet = el('details', 'gov-mini-details');
+      lDet.open = Boolean(expandedByDefault || rec.primitive_kind === 'governance_lease');
+      const activeCount = gt.leases.filter((l) => l.active).length;
+      const expiredCount = gt.leases.filter((l) => l.expired).length;
+      lDet.appendChild(el('summary', 'gov-mini-summary', `Leases & Custody (${activeCount} active · ${expiredCount} expired)`));
+      for (const ls of gt.leases.slice(0, 8)) {
+        const card = el('div', 'gov-item-card');
+        card.setAttribute('data-gov-lease', ls.id);
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', ls.branch || ls.task_id || ls.id));
+        const lCls = ls.mismatched_fence ? 'is-danger' : (ls.active ? 'is-ok' : (ls.expired ? 'is-muted' : 'is-warn'));
+        const lLbl = ls.mismatched_fence ? 'fence mismatch' : ls.status;
+        top.appendChild(el('span', `gov-pill ${lCls}`, lLbl));
+        card.appendChild(top);
+        const parts = [];
+        if (ls.primary_custody || ls.agent_id) parts.push(`owner: ${ls.primary_custody || ls.agent_id}`);
+        if (ls.lease_generation !== null && ls.lease_generation !== undefined) parts.push(`gen ${ls.lease_generation}`);
+        if (ls.secondary_owners?.length > 0) parts.push(`secondary: ${ls.secondary_owners.join(', ')}`);
+        if (parts.length > 0) card.appendChild(el('div', 'gov-subline mono', parts.join(' · ')));
+        if (ls.resolved_deps?.length > 0 || ls.unresolved_deps?.length > 0) {
+          card.appendChild(el(
+            'div',
+            `gov-subline ${ls.unresolved_deps?.length > 0 ? 'warn' : ''}`,
+            `Deps: ${ls.resolved_deps?.length || 0} resolved · ${ls.unresolved_deps?.length || 0} unresolved`,
+          ));
+        }
+        lDet.appendChild(card);
+      }
+      sec.appendChild(lDet);
+    }
+
+    // 7. Living Spec Staleness & Uncommitted Worktrees (explicitly separated from committed HEAD)
+    if (gt.livingSpecs.length > 0 || gt.uncommittedWorktrees.length > 0) {
+      const sDet = el('details', 'gov-mini-details');
+      sDet.open = Boolean(rec.primitive_kind === 'governance_worktree' || gt.livingSpecs.some((s) => s.stale));
+      const staleSpecCount = gt.livingSpecs.filter((s) => s.stale).length;
+      sDet.appendChild(el(
+        'summary',
+        'gov-mini-summary',
+        `Living Specs (${gt.livingSpecs.length}${staleSpecCount > 0 ? `, ${staleSpecCount} stale` : ''}) & Worktrees (${gt.uncommittedWorktrees.length})`,
+      ));
+      for (const sp of gt.livingSpecs.slice(0, 6)) {
+        const row = el('div', 'gov-card-row');
+        const pathBtn = el('button', 'insp-file-btn mono', sp.path);
+        pathBtn.type = 'button';
+        pathBtn.addEventListener('click', () => jumpToSourceFileLine(sp.path, 1));
+        row.appendChild(pathBtn);
+        row.appendChild(el('span', `gov-pill ${sp.stale ? 'is-warn' : 'is-ok'}`, sp.stale ? 'stale spec' : 'current'));
+        sDet.appendChild(row);
+      }
+      for (const wt of gt.uncommittedWorktrees.slice(0, 4)) {
+        const card = el('div', 'gov-item-card');
+        card.setAttribute('data-epistemic-label', 'working_tree_uncommitted');
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', wt.branch || wt.worktree_id));
+        top.appendChild(el('span', 'gov-pill is-warn', 'working_tree_uncommitted'));
+        card.appendChild(top);
+        card.appendChild(el(
+          'div',
+          'gov-subline mono',
+          `${wt.dirty_count} uncommitted file${wt.dirty_count === 1 ? '' : 's'}${wt.overlapping_components?.length ? ` · overlaps ${wt.overlapping_components.join(', ')}` : ''}`,
+        ));
+        sDet.appendChild(card);
+      }
+      sec.appendChild(sDet);
+    }
+
+    container.appendChild(sec);
+  }
+
+  function renderSDLCComponentSection(container, model, compObj, rec, isSDLCKind) {
+    const sdlc = model.sdlc;
+    if (!sdlc) return;
+
+    const bucket = compObj ? (sdlc.byComponent?.get(compObj.shortId) || null) : null;
+    const sec = el('section', 'insp-section sdlc-insp-section');
+    sec.setAttribute('data-sdlc-inspector', 'true');
+    sec.setAttribute('aria-label', 'Spatial SDLC Observation');
+
+    const head = el('div', 'gov-chasm-head');
+    head.appendChild(el('span', 'pop-label', 'Spatial SDLC Plane'));
+    const authPill = el('span', 'gov-pill is-muted', 'External · Non-Authoritative');
+    authPill.setAttribute('data-grants-readiness', 'false');
+    head.appendChild(authPill);
+    sec.appendChild(head);
+
+    sec.appendChild(el('div', 'sdlc-authority-note', sdlc.authority_boundary || 'External observation · Does not establish Decapod proof'));
+
+    // IaC locations with clickable file:line Source jump
+    const iacItems = bucket?.iac?.length
+      ? bucket.iac
+      : (rec.primitive_kind === 'sdlc_iac' && rec.metadata?.filePath ? [{
+          kind: rec.metadata.iacKind || 'iac',
+          path: rec.metadata.filePath,
+          line: rec.metadata.line || 1,
+          resource_name: rec.title,
+        }] : []);
+    if (iacItems.length > 0) {
+      const sub = el('div', 'sdlc-sub-block');
+      sub.appendChild(el('div', 'pop-label', `IaC Definitions (${iacItems.length})`));
+      for (const loc of iacItems.slice(0, 6)) {
+        const lineNum = Number(loc.line || 1);
+        const jumpBtn = el('button', 'insp-file-btn sdlc-iac-jump mono', `${loc.path}:${lineNum}`);
+        jumpBtn.type = 'button';
+        jumpBtn.dataset.iacJump = `${loc.path}:${lineNum}`;
+        jumpBtn.title = `${loc.kind || 'iac'} ${loc.resource_name || ''} (jump to Source)`;
+        jumpBtn.addEventListener('click', () => jumpToSourceFileLine(loc.path, lineNum));
+        sub.appendChild(jumpBtn);
+      }
+      sec.appendChild(sub);
+    }
+
+    // CI Runs
+    const ciItems = bucket?.ci || [];
+    if (ciItems.length > 0) {
+      const sub = el('div', 'sdlc-sub-block');
+      sub.appendChild(el('div', 'pop-label', `CI Runs (${ciItems.length})`));
+      for (const run of ciItems.slice(0, 5)) {
+        const row = el('div', 'gov-card-row');
+        row.appendChild(el('span', 'gov-card-key', run.workflow_name || run.name || 'workflow'));
+        const stCls = run.status === 'passed' && run.alignment === 'exact_head'
+          ? 'is-ok'
+          : (run.status === 'failed' ? 'is-danger' : 'is-warn');
+        row.appendChild(el('span', `gov-pill ${stCls}`, `${run.status || 'observed'} · ${run.alignment || 'unbound'}`));
+        sub.appendChild(row);
+      }
+      sec.appendChild(sub);
+    }
+
+    // Runtime deployments & Spacetime Drift Rings
+    const rtItems = bucket?.runtime || [];
+    const showDrift = rec.primitive_kind === 'sdlc_drift_ring' || (isSDLCKind && sdlc.driftRings.length > 0);
+    if (rtItems.length > 0 || showDrift) {
+      const sub = el('div', 'sdlc-sub-block');
+      const list = showDrift ? sdlc.driftRings : rtItems;
+      sub.appendChild(el('div', 'pop-label', showDrift ? `Spacetime Drift Rings (${list.length})` : `Runtime Deployments (${list.length})`));
+      for (const item of list.slice(0, 6)) {
+        const card = el('div', 'gov-item-card');
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', item.environment || item.namespace || item.name || 'runtime'));
+        const align = item.alignment || 'sha_unavailable';
+        const aCls = align === 'aligned_head' ? 'is-ok' : (align === 'stale_behind_head' ? 'is-warn' : 'is-muted');
+        top.appendChild(el('span', `gov-pill ${aCls}`, align));
+        card.appendChild(top);
+        const shaLine = item.commit_sha
+          ? `${item.commit_sha.slice(0, 10)}${item.hash_alg ? ` (${item.hash_alg})` : ''}${item.branch ? ` · ${item.branch}` : ''}${item.tag ? ` @ ${item.tag}` : ''}`
+          : 'sha_unavailable (rendered off-axis; no synthetic epoch alignment)';
+        card.appendChild(el('div', 'gov-subline mono', shaLine));
+        sub.appendChild(card);
+      }
+      sec.appendChild(sub);
+    }
+
+    // CBOM & Telemetry alerts (metadata only, zero secrets)
+    const sigItems = [...(bucket?.alerts || []), ...(bucket?.cbom || [])];
+    if (sigItems.length > 0) {
+      const sub = el('div', 'sdlc-sub-block');
+      sub.appendChild(el('div', 'pop-label', `CBOM & Telemetry Signals (${sigItems.length})`));
+      for (const sig of sigItems.slice(0, 6)) {
+        const row = el('div', 'gov-card-row');
+        row.appendChild(el('span', 'gov-card-key', sig.message || sig.algorithm || sig.kind || 'signal'));
+        const sevCls = sig.severity === 'critical' || sig.severity === 'high' ? 'is-danger' : 'is-warn';
+        row.appendChild(el('span', `gov-pill ${sevCls}`, sig.severity || sig.kind || 'info'));
+        sub.appendChild(row);
+      }
+      sec.appendChild(sub);
+    }
+
+    // Custody Delivery Arc stages
+    if (rec.primitive_kind === 'delivery_arc_node' || rec.primitive_kind === 'governance_binding') {
+      const arc = sdlc.delivery?.custody_arc || [];
+      if (arc.length > 0) {
+        const sub = el('div', 'sdlc-sub-block');
+        const mode = sdlc.delivery?.effective_mode || 'observe_only';
+        sub.appendChild(el('div', 'pop-label', `Custody Delivery Arc (${mode})`));
+        const list = el('div', 'delivery-arc-list');
+        for (const st of arc) {
+          const row = el('div', 'gov-card-row');
+          row.setAttribute('data-delivery-stage', st.stage);
+          row.appendChild(el('span', 'gov-card-key', `${st.label}${st.external ? ' (ext)' : ''}`));
+          const sCls = st.status === 'verified' || st.status === 'present'
+            ? 'is-ok'
+            : (st.status === 'observed' ? 'is-accent' : (st.status === 'stale' ? 'is-warn' : 'is-danger'));
+          row.appendChild(el('span', `gov-pill ${sCls}`, st.status));
+          list.appendChild(row);
+        }
+        sub.appendChild(list);
+        sec.appendChild(sub);
+      }
+    }
+
+    container.appendChild(sec);
+  }
+
+  // ============================================================================
+  // Extensions, First-Party Connectors, VaultBridge & BYO Delivery Drawer
+  // ============================================================================
+
+  function renderExtensionsDrawer() {
+    if (!drawerExtensions || !uiState.extensionsOpen) return;
+    drawerExtensions.replaceChildren();
+    const model = store.model;
+    const sdlc = model?.sdlc || null;
+    const remoteReadOnly = Boolean(store.isRemoteReadOnly?.());
+    const canMutate = Boolean(store.canMutateSDLC?.());
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Extensions & Connectors'));
+    if (remoteReadOnly) {
+      const roBadge = el('span', 'gov-pill is-warn', 'Remote Read-Only · observe_only');
+      roBadge.setAttribute('data-remote-read-only', 'true');
+      titleWrap.appendChild(roBadge);
+    }
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Extensions drawer');
+    closeBtn.addEventListener('click', () => openExtensionsDrawer(false));
+    head.appendChild(closeBtn);
+    drawerExtensions.appendChild(head);
+
+    const boundary = el(
+      'div',
+      'sdlc-authority-note',
+      'External observations are strictly read-only and never establish Decapod proof. Zero secret values are stored or rendered in the browser.',
+    );
+    boundary.setAttribute('data-grants-readiness', 'false');
+    drawerExtensions.appendChild(boundary);
+
+    if (uiState.extensionsNotice) {
+      const note = el('div', 'ext-notice', uiState.extensionsNotice);
+      note.setAttribute('role', 'status');
+      drawerExtensions.appendChild(note);
+    }
+
+    const body = el('div', 'ext-drawer-body');
+    if (!sdlc) {
+      body.appendChild(el('p', 'dim', 'Load a repository to inspect local scanners, connectors, and delivery adapters.'));
+      drawerExtensions.appendChild(body);
+      return;
+    }
+
+    const healthClass = (h) => {
+      const v = String(h || '').toLowerCase();
+      if (v === 'active_fresh' || v === 'healthy' || v === 'authenticated' || v === 'active' || v === 'available') return 'is-ok';
+      if (v === 'configured' || v === 'degraded' || v === 'stale' || v === 'rate_limited' || v === 'auth_expired' || v === 'expired' || v === 'timeout') return 'is-warn';
+      if (v === 'denied' || v === 'incompatible' || v === 'unsupported_in_mode' || v === 'offline' || v === 'error') return 'is-danger';
+      return 'is-muted';
+    };
+
+    // 1. Local Scanners & Sandboxed Extensions (9-state health)
+    const extSec = el('section', 'ext-section');
+    extSec.appendChild(el('div', 'pop-label', `Local Scanners & Extensions (${sdlc.extensions.length})`));
+    if (sdlc.extensions.length === 0) {
+      extSec.appendChild(el('p', 'dim', 'No SDLC extensions reported for this repository.'));
+    } else {
+      for (const ext of sdlc.extensions) {
+        const card = el('div', 'gov-item-card');
+        card.setAttribute('data-extension-id', String(ext.id || ''));
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', ext.display_name || ext.name || ext.id));
+        const hPill = el('span', `gov-pill ${healthClass(ext.health)}`, String(ext.health || 'unconfigured'));
+        hPill.setAttribute('data-extension-health', String(ext.health || 'unconfigured'));
+        top.appendChild(hPill);
+        card.appendChild(top);
+        if (ext.description || ext.reason) {
+          card.appendChild(el('div', 'gov-subline', ext.reason || ext.description));
+        }
+        if (canMutate) {
+          const actRow = el('div', 'ext-card-actions');
+          const refBtn = el('button', 'ghost-btn ext-refresh-btn', uiState.extensionsBusy ? 'Refreshing...' : 'Refresh');
+          refBtn.type = 'button';
+          refBtn.disabled = uiState.extensionsBusy;
+          refBtn.dataset.extAction = 'refresh';
+          refBtn.addEventListener('click', async () => {
+            uiState.extensionsBusy = true;
+            uiState.extensionsNotice = '';
+            renderExtensionsDrawer();
+            try {
+              const res = await store.refreshSDLCExtension(ext.id);
+              uiState.extensionsNotice = res?.ok
+                ? `Refreshed ${ext.display_name || ext.id}.`
+                : (res?.error || 'Refresh unavailable.');
+            } catch (err) {
+              uiState.extensionsNotice = err?.message || 'Refresh failed.';
+            } finally {
+              uiState.extensionsBusy = false;
+              renderExtensionsDrawer();
+            }
+          });
+          actRow.appendChild(refBtn);
+          card.appendChild(actRow);
+        }
+        extSec.appendChild(card);
+      }
+    }
+    if (remoteReadOnly) {
+      const guard = el('div', 'ext-remote-guard', 'Remote read-only mode (observe_only): loopback-only Refresh, Execute, and Rollback actions are disabled.');
+      guard.setAttribute('data-remote-guarded', 'true');
+      extSec.appendChild(guard);
+    }
+    body.appendChild(extSec);
+
+    // 2. First-Party Read-Only Connectors (all 19 in Desktop, slot names ONLY)
+    const connSec = el('section', 'ext-section');
+    connSec.setAttribute('data-connectors-section', 'true');
+    connSec.appendChild(el('div', 'pop-label', `First-Party Read-Only Connectors (${sdlc.connectors.length})`));
+    const catLabels = {
+      cloud_infra: 'Cloud & Infra',
+      ci_cd: 'CI/CD & Artifacts',
+      observability: 'Observability',
+      code_work: 'Code & Work',
+      data_security: 'Data & Security',
+    };
+    const grouped = new Map();
+    for (const c of sdlc.connectors) {
+      const cat = c.category || 'cloud_infra';
+      if (!grouped.has(cat)) grouped.set(cat, []);
+      grouped.get(cat).push(c);
+    }
+    for (const [cat, list] of grouped.entries()) {
+      const det = el('details', 'gov-mini-details');
+      det.open = list.some((c) => c.configured || c.enabled);
+      det.appendChild(el('summary', 'gov-mini-summary', `${catLabels[cat] || cat} (${list.length})`));
+      for (const c of list) {
+        const card = el('div', 'gov-item-card');
+        card.setAttribute('data-connector-id', c.id);
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', c.display_name));
+        top.appendChild(el('span', `gov-pill ${healthClass(c.health)}`, `${c.health} · ${c.auth_status}`));
+        card.appendChild(top);
+        if (c.credential_slots?.length > 0) {
+          card.appendChild(el('div', 'gov-subline mono', `Slots (names only): ${c.credential_slots.join(', ')}`));
+        }
+        det.appendChild(card);
+      }
+      connSec.appendChild(det);
+    }
+    body.appendChild(connSec);
+
+    // 3. VaultBridge SSO Health (5-state metadata only, zero secrets)
+    const vbSec = el('section', 'ext-section');
+    vbSec.setAttribute('data-vaultbridge-section', 'true');
+    vbSec.appendChild(el('div', 'pop-label', `Vault & SSO Bridge (${sdlc.vaultBridge.providers.length})`));
+    if (sdlc.vaultBridge.unavailable_in_remote_view) {
+      vbSec.appendChild(el('div', 'ext-remote-guard', 'Local SSO and vault bridge metadata is loopback-only and unavailable in remote read-only view.'));
+    } else if (sdlc.vaultBridge.providers.length === 0) {
+      vbSec.appendChild(el('p', 'dim', 'No local SSO sessions detected. Credentials remain in-memory only with zero secret values exposed.'));
+    } else {
+      for (const p of sdlc.vaultBridge.providers) {
+        const row = el('div', 'gov-card-row');
+        row.setAttribute('data-sso-provider', p.provider);
+        const left = el('span', 'gov-card-key', p.display_name || p.provider);
+        row.appendChild(left);
+        const badge = el('span', `gov-pill ${healthClass(p.auth_status)}`, p.auth_status);
+        badge.setAttribute('data-sso-state', p.auth_status);
+        row.appendChild(badge);
+        vbSec.appendChild(row);
+        if (p.principal || p.context || p.account_id) {
+          const metaLine = [p.principal, p.account_id, p.context].filter(Boolean).join(' · ');
+          vbSec.appendChild(el('div', 'gov-subline mono', metaLine));
+        }
+      }
+    }
+    body.appendChild(vbSec);
+
+    // 4. BYO Delivery Plane & Tri-Mode Policy (8 adapters)
+    const del = sdlc.delivery;
+    const delSec = el('section', 'ext-section');
+    delSec.setAttribute('data-delivery-section', 'true');
+    const delHead = el('div', 'gov-chasm-head');
+    delHead.appendChild(el('span', 'pop-label', `BYO Delivery Plane (${del.adapters.length} adapters)`));
+    const modePill = el('span', `gov-pill ${del.effective_mode === 'observe_only' ? 'is-muted' : 'is-warn'} mono`, del.effective_mode);
+    modePill.setAttribute('data-delivery-mode', del.effective_mode);
+    delHead.appendChild(modePill);
+    delSec.appendChild(delHead);
+
+    const policyLine = [
+      `mutations: ${del.mutations_allowed && !remoteReadOnly ? 'enabled' : 'blocked'}`,
+      `hooks: ${del.hooks_allowed && !remoteReadOnly ? 'enabled' : 'paused'}`,
+      `receipts: ${del.receipts.length} (${del.chain_valid ? 'chain valid' : 'chain invalid'})`,
+    ].join(' · ');
+    delSec.appendChild(el('div', 'gov-subline mono', policyLine));
+    if (del.kill_switch_active) {
+      delSec.appendChild(el('div', 'gov-blocker-line', 'Delivery kill-switch active: all mutating delivery actions halted.'));
+    }
+
+    for (const ad of del.adapters) {
+      const card = el('div', 'gov-item-card');
+      card.setAttribute('data-delivery-adapter', String(ad.id || ''));
+      const top = el('div', 'gov-item-top');
+      top.appendChild(el('span', 'gov-item-title', ad.display_name || ad.id));
+      top.appendChild(el('span', `gov-pill ${healthClass(ad.status)}`, `${ad.category || 'delivery'} · ${ad.status || 'observe_only'}`));
+      card.appendChild(top);
+      delSec.appendChild(card);
+    }
+    body.appendChild(delSec);
+
+    drawerExtensions.appendChild(body);
+  }
+
+  function openExtensionsDrawer(open) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'extensions' : null);
+    uiState.extensionsOpen = next;
+    if (uiState.extensionsOpen) renderExtensionsDrawer();
+    syncOverlayVisibility();
+  }
+
+  // ============================================================================
+  // Wave 3A #261/#262: Role-Adaptive Perspectives & Secret-Free Permalinks Popover
+  // ============================================================================
+
+  function executeUniverseAction(action) {
+    if (!action || typeof action !== 'object') return;
+    switch (action.type) {
+      case 'apply_role':
+        applyRolePerspectiveUI(action.roleId);
+        break;
+      case 'apply_permalink':
+        store.applyPerspectivePermalink(action.permalink);
+        renderRolePerspectivePopover();
+        break;
+      case 'select_component': {
+        const compId = action.componentId;
+        if (compId) {
+          if (store.scaleMode === 'galaxy' && store.model) store.setScaleMode('repo');
+          store.selectSubject('component_node', compId, store.activePaneId);
+        }
+        break;
+      }
+      case 'select_epoch':
+        if (action.epochId) {
+          if (store.scaleMode === 'galaxy' && store.model) store.setScaleMode('repo');
+          store.setPaneRepresentation(store.activePaneId, 'spacetime');
+          store.setPaneEpoch(store.activePaneId, action.epochId);
+        }
+        break;
+      case 'toggle_overlay_and_focus':
+        if (action.overlay) store.setSDLCOverlays({ [action.overlay]: true });
+        if (action.componentId) {
+          if (store.scaleMode === 'galaxy' && store.model) store.setScaleMode('repo');
+          store.selectSubject('component_node', action.componentId, store.activePaneId);
+        }
+        break;
+      case 'open_governance':
+        openGovernanceSummary();
+        break;
+      case 'open_extensions':
+        openExtensionsDrawer(true);
+        break;
+      case 'open_pr_workbench':
+        openPRWorkbench(true);
+        break;
+      case 'enter_constellation':
+        enterCompanyConstellation({ openMatrix: true });
+        break;
+      default:
+        break;
+    }
+  }
+
+  async function applyRolePerspectiveUI(roleId) {
+    const spec = store.applyRolePerspective(roleId);
+    if (!spec) return null;
+    if (spec.default_scale === 'galaxy') {
+      if (hasFleetConstellationBacking() && !store.fleetConstellation) {
+        await store.loadFleetConstellation();
+      }
+      store.setScaleMode('galaxy');
+      uiState.companyMatrixOpen = Boolean(hasFleetConstellationBacking() && store.fleetConstellation);
+      renderCompanyConstellationPanel();
+    } else {
+      uiState.companyMatrixOpen = false;
+    }
+    renderChromePills();
+    renderRolePerspectivePopover();
+    syncOverlayVisibility();
+    return spec;
+  }
+
+  function renderRolePerspectivePopover() {
+    if (!popoverRolePerspective || !uiState.roleMenuOpen) return;
+    popoverRolePerspective.replaceChildren();
+    const activeRoleId = store.activeRolePerspective || 'engineer';
+    const currentLink = store.buildCurrentPermalink();
+
+    const head = el('div', 'pop-header');
+    head.appendChild(el('span', 'pop-title', 'Role Perspectives & Permalinks'));
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close role perspectives');
+    closeBtn.addEventListener('click', () => openRoleMenu(false));
+    head.appendChild(closeBtn);
+    popoverRolePerspective.appendChild(head);
+
+    const roleSec = el('div', 'pop-section');
+    roleSec.appendChild(el('div', 'pop-label', 'Role-Adaptive Presets (1-Click)'));
+    const roleList = el('div', 'role-preset-list');
+    for (const rp of ROLE_PERSPECTIVES) {
+      const isAct = rp.id === activeRoleId;
+      const btn = el('button', `role-preset-btn${isAct ? ' is-active' : ''}`);
+      btn.type = 'button';
+      btn.dataset.rolePreset = rp.id;
+      btn.setAttribute('aria-pressed', String(isAct));
+      const top = el('div', 'item-top');
+      top.appendChild(el('span', 'item-name', rp.label));
+      top.appendChild(el('span', `gov-pill ${isAct ? 'is-accent' : 'is-muted'} mono`, rp.shortLabel));
+      btn.appendChild(top);
+      btn.appendChild(el('div', 'gov-subline', rp.summary));
+      btn.addEventListener('click', () => {
+        applyRolePerspectiveUI(rp.id);
+        openRoleMenu(false);
+      });
+      roleList.appendChild(btn);
+    }
+    roleSec.appendChild(roleList);
+    popoverRolePerspective.appendChild(roleSec);
+
+    // Saved Perspectives (one-click bookmarkable views)
+    const savedSec = el('div', 'pop-section');
+    savedSec.appendChild(el('div', 'pop-label', 'Saved Perspectives'));
+    const chipWrap = el('div', 'amnion-suggestions');
+    for (const sp of SAVED_PERSPECTIVE_PRESETS) {
+      const chip = el('button', 'amnion-chip', sp.label);
+      chip.type = 'button';
+      chip.dataset.savedPerspective = sp.id;
+      chip.title = sp.description;
+      chip.addEventListener('click', async () => {
+        const link = serializePerspectivePermalink(sp.state);
+        if (sp.state.scale === 'galaxy' && !store.fleetConstellation) {
+          await store.loadFleetConstellation();
+        }
+        store.applyPerspectivePermalink(link.canonical_hash);
+        if (sp.state.scale === 'galaxy') {
+          uiState.companyMatrixOpen = true;
+          renderCompanyConstellationPanel();
+        }
+        openRoleMenu(false);
+      });
+      chipWrap.appendChild(chip);
+    }
+    for (const custom of store.savedPerspectives || []) {
+      const chip = el('button', 'amnion-chip is-custom', custom.name);
+      chip.type = 'button';
+      chip.dataset.customPerspective = custom.id;
+      chip.addEventListener('click', () => {
+        store.applyPerspectivePermalink(custom.permalink);
+        openRoleMenu(false);
+      });
+      chipWrap.appendChild(chip);
+    }
+    savedSec.appendChild(chipWrap);
+
+    // Secret-free permalink bar + Save Bookmark
+    const linkRow = el('div', 'permalink-bar');
+    linkRow.setAttribute('data-secret-free', 'true');
+    linkRow.appendChild(el('code', 'permalink-code mono', currentLink.canonical_hash));
+    const copyBtn = el('button', 'ghost-btn', 'Copy Link');
+    copyBtn.type = 'button';
+    copyBtn.dataset.perspectiveAction = 'copy_permalink';
+    copyBtn.addEventListener('click', async () => {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(currentLink.canonical_hash);
+        }
+        if (win?.history?.replaceState) {
+          try { win.history.replaceState(null, '', currentLink.canonical_hash); } catch {}
+        }
+        uiState.permalinkNotice = 'Copied secret-free perspective permalink.';
+        renderRolePerspectivePopover();
+      } catch {
+        uiState.permalinkNotice = currentLink.canonical_hash;
+        renderRolePerspectivePopover();
+      }
+    });
+    linkRow.appendChild(copyBtn);
+
+    const saveBtn = el('button', 'ghost-btn', 'Bookmark');
+    saveBtn.type = 'button';
+    saveBtn.dataset.perspectiveAction = 'bookmark_perspective';
+    saveBtn.addEventListener('click', () => {
+      store.saveCustomPerspective(`${store.getActiveRolePerspective().label} View`);
+      uiState.permalinkNotice = 'Saved perspective bookmark (session memory, zero local storage).';
+      renderRolePerspectivePopover();
+    });
+    linkRow.appendChild(saveBtn);
+    savedSec.appendChild(linkRow);
+
+    if (uiState.permalinkNotice) {
+      savedSec.appendChild(el('div', 'gov-subline', uiState.permalinkNotice));
+    }
+    popoverRolePerspective.appendChild(savedSec);
+  }
+
+  function openRoleMenu(open) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'roleMenu' : null);
+    uiState.roleMenuOpen = next;
+    if (uiState.roleMenuOpen) renderRolePerspectivePopover();
+    syncOverlayVisibility();
+  }
+
+  // ============================================================================
+  // Wave 3A #262: Pipeline-Native Intent Plane Drawer
+  // ============================================================================
+
+  function renderIntentPlaneDrawer() {
+    if (!drawerIntentPlane || !uiState.intentPlaneOpen) return;
+    drawerIntentPlane.replaceChildren();
+    const model = store.model;
+    const remoteReadOnly = Boolean(store.isRemoteReadOnly?.());
+    const canSubmit = Boolean(store.canSubmitIntentIntake?.());
+    const pipeline = buildPipelineIntentRecords(model);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Pipeline-Native Intent Plane'));
+    if (remoteReadOnly) {
+      const roBadge = el('span', 'gov-pill is-warn', 'Remote Read-Only');
+      roBadge.setAttribute('data-remote-read-only', 'true');
+      titleWrap.appendChild(roBadge);
+    }
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Intent Plane');
+    closeBtn.addEventListener('click', () => openIntentPlane(false));
+    head.appendChild(closeBtn);
+    drawerIntentPlane.appendChild(head);
+
+    const boundary = el(
+      'div',
+      'sdlc-authority-note',
+      'Compatible with decapod.intent.intake.v1 (GitHub Issues, Jira, Linear, GitLab, Shortcut, Manual, Amnion). Read-only observation never establishes proof.',
+    );
+    boundary.setAttribute('data-grants-readiness', 'false');
+    drawerIntentPlane.appendChild(boundary);
+
+    const body = el('div', 'ext-drawer-body');
+
+    // Supported external intake providers strip
+    const provSec = el('section', 'ext-section');
+    provSec.appendChild(el('div', 'pop-label', `Intent Intake Providers (${INTENT_INTAKE_PROVIDERS.length})`));
+    const provRow = el('div', 'day0-chip-row');
+    for (const p of INTENT_INTAKE_PROVIDERS) {
+      const chip = el('span', 'day0-chip mono', p.label);
+      chip.dataset.intakeProvider = p.id;
+      provRow.appendChild(chip);
+    }
+    provSec.appendChild(provRow);
+    body.appendChild(provSec);
+
+    // Local loopback + X-Amnion-Token gated intent intake submission (strictly hidden in remote view)
+    if (canSubmit) {
+      const formSec = el('section', 'ext-section');
+      formSec.appendChild(el('div', 'pop-label', 'Submit New Intent (Loopback Session-Gated)'));
+      const form = el('form', 'intent-intake-form');
+      form.dataset.intentSubmitForm = 'true';
+
+      const provSel = el('select', 'estate-search-input');
+      provSel.setAttribute('aria-label', 'Intent intake source');
+      for (const p of INTENT_INTAKE_PROVIDERS) {
+        const opt = el('option', '', p.label);
+        opt.value = p.id;
+        provSel.appendChild(opt);
+      }
+      form.appendChild(provSel);
+
+      const titleIn = el('input', 'estate-search-input');
+      titleIn.type = 'text';
+      titleIn.placeholder = 'Engineering intent prompt or ticket title...';
+      titleIn.setAttribute('aria-label', 'Intent title');
+      form.appendChild(titleIn);
+
+      const refIn = el('input', 'estate-search-input');
+      refIn.type = 'text';
+      refIn.placeholder = 'Optional external ref (e.g. GH-262, LIN-41, JIRA-18)...';
+      refIn.setAttribute('aria-label', 'External reference');
+      form.appendChild(refIn);
+
+      const submitBtn = el('button', 'primary-btn', uiState.intentBusy ? 'Submitting...' : 'Submit Intent');
+      submitBtn.type = 'submit';
+      submitBtn.disabled = uiState.intentBusy;
+      submitBtn.dataset.intentAction = 'submit';
+      form.appendChild(submitBtn);
+
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!titleIn.value.trim() || uiState.intentBusy) return;
+        uiState.intentBusy = true;
+        uiState.intentNotice = '';
+        renderIntentPlaneDrawer();
+        try {
+          const res = await store.submitIntentIntake({
+            title: titleIn.value,
+            sourceProvider: provSel.value,
+            externalRef: refIn.value,
+          });
+          uiState.intentNotice = res.ok
+            ? `Intent queued (${res.source_provider}${res.external_ref ? ` · ${res.external_ref}` : ''}).`
+            : (res.message || res.error || 'Submission blocked.');
+        } finally {
+          uiState.intentBusy = false;
+          renderIntentPlaneDrawer();
+        }
+      });
+      formSec.appendChild(form);
+      if (uiState.intentNotice) {
+        formSec.appendChild(el('div', 'ext-notice', uiState.intentNotice));
+      }
+      body.appendChild(formSec);
+    } else if (remoteReadOnly) {
+      const guard = el('div', 'ext-remote-guard', 'Remote read-only mode: intent intake submission requires local loopback session authentication.');
+      guard.setAttribute('data-remote-guarded', 'true');
+      body.appendChild(guard);
+    }
+
+    // Pipeline custody flow cards: Intake -> Task -> Agent Lease -> Living Spec -> Proof Denominator
+    const flowSec = el('section', 'ext-section');
+    flowSec.appendChild(el('div', 'pop-label', `Intent-to-Proof Custody Flow (${pipeline.items.length} · ${pipeline.status})`));
+    if (pipeline.items.length === 0) {
+      flowSec.appendChild(el('p', 'dim', 'No active plans or linked tasks observed in this repository yet.'));
+    } else {
+      for (const item of pipeline.items) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.intentItem = item.id;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', item.title));
+        const stCls = item.stage === 'verified' ? 'is-ok' : (item.stage === 'executing' ? 'is-accent' : 'is-warn');
+        top.appendChild(el('span', `gov-pill ${stCls}`, `${item.source_provider} · ${item.stage}`));
+        card.appendChild(top);
+        if (item.external_ref) {
+          card.appendChild(el('div', 'gov-subline mono', `External Ref: ${item.external_ref}`));
+        }
+        card.appendChild(el('div', 'gov-subline mono', `Execution: ${item.execution_state} · Specs: ${item.spec_state}`));
+        card.appendChild(el('div', 'gov-subline mono', `Proof custody: ${item.proof_denominator} (${item.proof_posture})`));
+        flowSec.appendChild(card);
+      }
+    }
+    body.appendChild(flowSec);
+    drawerIntentPlane.appendChild(body);
+  }
+
+  function openIntentPlane(open) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'intentPlane' : null);
+    uiState.intentPlaneOpen = next;
+    if (uiState.intentPlaneOpen) renderIntentPlaneDrawer();
+    syncOverlayVisibility();
+  }
+
+  // ============================================================================
+  // Wave 3A #263: Agent-PR Visual Review Workbench Drawer
+  // ============================================================================
+
+  function renderPRWorkbenchDrawer() {
+    if (!drawerPRWorkbench || !uiState.prWorkbenchOpen) return;
+    drawerPRWorkbench.replaceChildren();
+    const wb = store.prWorkbench;
+    const remoteReadOnly = Boolean(store.isRemoteReadOnly?.() || wb?.remote_view_read_only);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Agent-PR Review Workbench'));
+    if (remoteReadOnly) {
+      const roBadge = el('span', 'gov-pill is-warn', 'Remote Read-Only Preview');
+      roBadge.setAttribute('data-remote-read-only', 'true');
+      titleWrap.appendChild(roBadge);
+    }
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close PR Review Workbench');
+    closeBtn.addEventListener('click', () => openPRWorkbench(false));
+    head.appendChild(closeBtn);
+    drawerPRWorkbench.appendChild(head);
+
+    const boundary = el(
+      'div',
+      'sdlc-authority-note',
+      wb?.authority_boundary || 'Read-only evidence review workbench (grants_readiness=false). Never bypasses Decapod validation gates.',
+    );
+    boundary.setAttribute('data-grants-readiness', 'false');
+    drawerPRWorkbench.appendChild(boundary);
+
+    const body = el('div', 'ext-drawer-body');
+    if (uiState.prWorkbenchBusy && !wb) {
+      body.appendChild(el('p', 'dim', 'Loading candidate blast radius, living-spec diff, and proof denominators...'));
+      drawerPRWorkbench.appendChild(body);
+      return;
+    }
+    if (!wb) {
+      body.appendChild(el('p', 'dim', 'PR Review Workbench telemetry is unavailable for this repository adapter.'));
+      drawerPRWorkbench.appendChild(body);
+      return;
+    }
+
+    // 1. Candidate vs Base Revision Anchors
+    const ancSec = el('section', 'ext-section');
+    ancSec.setAttribute('data-workbench-anchors', 'true');
+    ancSec.appendChild(el('div', 'pop-label', `Revision Anchors (${wb.diff_status || 'observed'})`));
+    const fmtAnc = (a) => [
+      a?.branch || a?.ref_label || 'ref',
+      String(a?.commit_sha || 'unobserved').slice(0, 12),
+      a?.hash_alg || '',
+      a?.tag ? `tag:${a.tag}` : '',
+    ].filter(Boolean).join(' · ');
+    ancSec.appendChild(el('div', 'gov-subline mono', `Candidate: ${fmtAnc(wb.candidate_anchor)}`));
+    ancSec.appendChild(el('div', 'gov-subline mono', `Base:      ${fmtAnc(wb.base_anchor)}`));
+    body.appendChild(ancSec);
+
+    // 2. Structural Blast Radius
+    const br = wb.blast_radius || {};
+    const brSec = el('section', 'ext-section');
+    brSec.setAttribute('data-workbench-blast-radius', 'true');
+    const brHead = el('div', 'gov-chasm-head');
+    brHead.appendChild(el('span', 'pop-label', `Structural Blast Radius (${(br.touched_components || []).length} comps)`));
+    const hlBtn = el('button', 'ghost-btn', 'Highlight on Mesh');
+    hlBtn.type = 'button';
+    hlBtn.dataset.workbenchAction = 'highlight_blast_radius';
+    hlBtn.addEventListener('click', () => {
+      store.highlightPRBlastRadiusOnMesh();
+    });
+    brHead.appendChild(hlBtn);
+    brSec.appendChild(brHead);
+
+    brSec.appendChild(el('div', 'gov-subline mono', `Files: ${(br.touched_files || []).length} (+${br.total_additions || 0} / -${br.total_deletions || 0}) · Callers: ${(br.transitive_callers || []).length} · Callees: ${(br.transitive_callees || []).length}`));
+    if ((br.touched_components || []).length > 0) {
+      const chips = el('div', 'day0-chip-row');
+      for (const comp of br.touched_components) {
+        const btn = el('button', 'day0-chip is-stack mono', comp);
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          store.selectSubject('component_node', comp, store.activePaneId);
+        });
+        chips.appendChild(btn);
+      }
+      brSec.appendChild(chips);
+    }
+    if ((br.affected_migrations || []).length > 0) {
+      for (const mig of br.affected_migrations) {
+        const cls = mig.classification === 'breaking_wire_or_lock' ? 'is-danger' : 'is-ok';
+        const row = el('div', 'gov-card-row');
+        row.appendChild(el('span', 'gov-card-key mono', mig.path));
+        const pill = el('span', `gov-pill ${cls}`, mig.classification);
+        pill.dataset.migrationClass = mig.classification;
+        row.appendChild(pill);
+        brSec.appendChild(row);
+      }
+    }
+    const traj = br.trajectory_coverage || {};
+    if (traj.observed) {
+      const gapCount = (traj.modified_without_inspection || []).length;
+      brSec.appendChild(el(
+        'div',
+        gapCount > 0 ? 'gov-blocker-line mono' : 'gov-subline mono',
+        `Trajectory: ${(traj.inspected_files || []).length} inspected / ${(traj.modified_files || []).length} modified (${gapCount} modified without inspection)`,
+      ));
+    }
+    body.appendChild(brSec);
+
+    // 3. Living-Spec Material Diff
+    const ls = wb.living_specs || {};
+    const lsSec = el('section', 'ext-section');
+    lsSec.setAttribute('data-workbench-specs', 'true');
+    const lsTop = el('div', 'gov-item-top');
+    lsTop.appendChild(el('span', 'pop-label', 'Living-Spec Material Diff'));
+    lsTop.appendChild(el('span', `gov-pill ${ls.material_changed ? 'is-ok' : (ls.fingerprint_only_risk ? 'is-danger' : 'is-warn')}`, ls.material_changed ? 'Material Updated' : (ls.fingerprint_only_risk ? 'Fingerprint Only Risk' : 'Unchanged')));
+    lsSec.appendChild(lsTop);
+    lsSec.appendChild(el('div', 'gov-subline mono', `spec_material_hash: ${String(ls.spec_material_hash || 'unobserved').slice(0, 24)}`));
+    for (const sf of (ls.spec_files || []).filter((x) => x.changed)) {
+      lsSec.appendChild(el('div', 'gov-subline mono', `${sf.path} (+${sf.additions}/-${sf.deletions}) · prose_changed=${sf.material_prose_changed}`));
+    }
+    body.appendChild(lsSec);
+
+    // 4. Candidate-Bound Proof Denominators (NO synthetic % on missing denominators!)
+    const pc = wb.proof_checklist || {};
+    const pcSec = el('section', 'ext-section');
+    pcSec.setAttribute('data-workbench-proofs', 'true');
+    const hasDenom = pc.applicable_total !== null && pc.applicable_total !== undefined;
+    const denomText = hasDenom ? `${pc.applicable_verified}/${pc.applicable_total}` : 'unobserved';
+    const pcTop = el('div', 'gov-item-top');
+    pcTop.appendChild(el('span', 'pop-label', 'Candidate Proof Checklist'));
+    pcTop.appendChild(el('span', `gov-pill ${pc.posture === 'exact_head_verified' ? 'is-ok' : (pc.posture === 'unobserved' ? 'is-muted' : 'is-warn')} mono`, `${denomText} · ${pc.posture || 'unobserved'}`));
+    pcSec.appendChild(pcTop);
+    pcSec.appendChild(el('div', 'gov-subline mono', `stale=${pc.stale_count || 0} · wrong_sha=${pc.wrong_candidate_count || 0} · contradicted=${pc.contradicted_count || 0} · cbom_weak=${pc.cbom_weak_findings || 0}`));
+    for (const blk of pc.blockers || []) {
+      pcSec.appendChild(el('div', 'gov-blocker-line mono', `Blocker: ${blk}`));
+    }
+    for (const assump of traj.unresolved_assumptions || []) {
+      pcSec.appendChild(el('div', 'gov-subline', `Assumption: ${assump}`));
+    }
+    body.appendChild(pcSec);
+
+    // 5. Cryptographic Review Disposition Preview
+    const rd = wb.review_disposition || {};
+    const rdSec = el('section', 'ext-section');
+    rdSec.setAttribute('data-workbench-disposition', 'true');
+    rdSec.appendChild(el('div', 'pop-label', 'Cryptographic Review Disposition Preview'));
+    const dispRow = el('div', 'day0-chip-row');
+    for (const d of rd.supported_dispositions || ['Approve', 'RequestRevision', 'Escalate']) {
+      const active = (rd.selected_disposition || uiState.prWorkbenchDisposition) === d;
+      const btn = el('button', `mesh-lens-btn${active ? ' is-active' : ''}`, d);
+      btn.type = 'button';
+      btn.dataset.dispositionOption = d;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.addEventListener('click', async () => {
+        uiState.prWorkbenchDisposition = d;
+        uiState.prWorkbenchBusy = true;
+        renderPRWorkbenchDrawer();
+        await store.loadPRWorkbench({ disposition: d });
+        uiState.prWorkbenchBusy = false;
+        renderPRWorkbenchDrawer();
+      });
+      dispRow.appendChild(btn);
+    }
+    rdSec.appendChild(dispRow);
+    rdSec.appendChild(el('div', 'gov-subline mono', `Binding SHA-256: ${String(rd.binding_digest_sha256 || '').slice(0, 32)}...`));
+    rdSec.appendChild(el('div', 'gov-subline mono', `Bound commit: ${String(rd.bound_commit_sha || '').slice(0, 12)} · tree: ${String(rd.bound_tree_sha || '').slice(0, 12)}`));
+    rdSec.appendChild(el('div', 'gov-subline mono', `grants_readiness=false · bypasses_decapod_validate=false`));
+    if (remoteReadOnly) {
+      const guard = el('div', 'ext-remote-guard', 'Remote read-only mode: review dispositions are strictly read-only previews.');
+      guard.setAttribute('data-remote-guarded', 'true');
+      rdSec.appendChild(guard);
+    } else if ((rd.approval_blocked_reasons || []).length > 0) {
+      rdSec.appendChild(el('div', 'gov-blocker-line mono', `Blocked: ${rd.approval_blocked_reasons.join(', ')}`));
+    }
+    body.appendChild(rdSec);
+
+    drawerPRWorkbench.appendChild(body);
+  }
+
+  async function openPRWorkbench(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'prWorkbench' : null);
+    uiState.prWorkbenchOpen = next;
+    if (next) {
+      uiState.prWorkbenchBusy = true;
+      renderPRWorkbenchDrawer();
+      syncOverlayVisibility();
+      await store.loadPRWorkbench({ disposition: opts.disposition || uiState.prWorkbenchDisposition, ...opts });
+      uiState.prWorkbenchBusy = false;
+      renderPRWorkbenchDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  // ============================================================================
+  // Wave 3A #253: Company Tech-Stack & Repo-Group Constellation Plane Panel
+  // ============================================================================
+
+  function renderCompanyConstellationPanel() {
+    if (!companyConstellationPanel) return;
+    const visible = Boolean(uiState.companyMatrixOpen && store.scaleMode === 'galaxy');
+    companyConstellationPanel.classList.toggle('hidden', !visible);
+    if (!visible) {
+      companyConstellationPanel.replaceChildren();
+      return;
+    }
+
+    companyConstellationPanel.replaceChildren();
+    companyConstellationPanel.setAttribute('data-atomic-global-snapshot', 'false');
+    companyConstellationPanel.setAttribute('data-grants-readiness', 'false');
+
+    const fleet = store.fleetConstellation;
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Company Tech-Stack & Repo-Group Constellation'));
+    titleWrap.appendChild(el('span', 'gov-pill is-warn mono', 'atomic_global_snapshot: false'));
+    if (fleet?.single_repo_scoped) {
+      const sc = el('span', 'gov-pill is-warn mono', 'Single-Repo Scoped (#13)');
+      sc.setAttribute('data-single-repo-scoped', 'true');
+      titleWrap.appendChild(sc);
+    }
+    head.appendChild(titleWrap);
+
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Company Constellation Panel');
+    closeBtn.addEventListener('click', () => openCompanyMatrix(false));
+    head.appendChild(closeBtn);
+    companyConstellationPanel.appendChild(head);
+
+    if (!fleet) {
+      companyConstellationPanel.appendChild(el(
+        'p',
+        'dim',
+        hasFleetConstellationBacking()
+          ? 'Loading company constellation, cross-repo dependency ribbons, and Release-Train Matrix...'
+          : 'Company Constellation Matrix is unavailable on this host adapter.',
+      ));
+      return;
+    }
+
+    companyConstellationPanel.appendChild(el('div', 'sdlc-authority-note', fleet.non_atomic_disclosure || 'Each repository is independently anchored (atomic_global_snapshot=false).'));
+    if (fleet.scope_disclosure) {
+      companyConstellationPanel.appendChild(el('div', 'ext-remote-guard', fleet.scope_disclosure));
+    }
+
+    const body = el('div', 'company-panel-body');
+
+    // 1. Repo-Group Selector + Fleet Scalar Overlay Selector (5 overlays incl. null_never_zero Blind-Spot)
+    const ctrlRow = el('div', 'company-ctrl-row');
+    if ((fleet.groups || []).length > 0) {
+      const grpWrap = el('div', 'day0-chip-row');
+      for (const g of fleet.groups) {
+        const active = !store.activeFleetGroup || store.activeFleetGroup === g.id;
+        const gBtn = el('button', `mesh-lens-btn${active ? ' is-active' : ''}`, `${g.name} (${g.repo_ids.length}r · ${g.ceiling_state})`);
+        gBtn.type = 'button';
+        gBtn.dataset.constellationGroup = g.id;
+        gBtn.addEventListener('click', async () => {
+          store.setActiveFleetGroup(g.id);
+          await store.loadFleetConstellation({ group: g.id });
+          renderCompanyConstellationPanel();
+        });
+        grpWrap.appendChild(gBtn);
+      }
+      ctrlRow.appendChild(grpWrap);
+    }
+
+    const ovRow = el('div', 'day0-chip-row');
+    for (const ov of fleet.fleet_overlays || []) {
+      const active = store.activeFleetOverlay === ov.overlay_id;
+      const oBtn = el('button', `mesh-lens-btn sdlc-chip${active ? ' is-active' : ''}`, `${ov.label} (${ov.observed_count} obs / ${ov.unobserved_count} unobs)`);
+      oBtn.type = 'button';
+      oBtn.dataset.fleetOverlay = ov.overlay_id;
+      oBtn.addEventListener('click', () => {
+        store.setActiveFleetOverlay(ov.overlay_id);
+        renderCompanyConstellationPanel();
+      });
+      ovRow.appendChild(oBtn);
+    }
+    ctrlRow.appendChild(ovRow);
+    body.appendChild(ctrlRow);
+
+    // 2. Release-Train Convergence Matrix (preserving min-tier/unobserved ceilings without flattening!)
+    const matrix = fleet.release_train_matrix;
+    if (matrix && (matrix.rows || []).length > 0) {
+      const matSec = el('section', 'ext-section');
+      matSec.setAttribute('data-release-train-matrix', 'true');
+      const matHead = el('div', 'gov-item-top');
+      matHead.appendChild(el('span', 'pop-label', `Release-Train Convergence Matrix (${matrix.rows.length} repos)`));
+      matHead.appendChild(el('span', `gov-pill ${convergenceTone(matrix.overall_ceiling_state)} mono`, `Ceiling: ${matrix.overall_ceiling_state}`));
+      matSec.appendChild(matHead);
+
+      const tbl = el('table', 'rt-matrix-table');
+      const thead = el('thead');
+      const hr = el('tr');
+      hr.appendChild(el('th', '', 'Repository (Anchor)'));
+      hr.appendChild(el('th', '', 'Row Ceiling'));
+      for (const col of matrix.columns || []) {
+        const th = el('th', '');
+        th.appendChild(el('div', '', col.label));
+        th.appendChild(el('div', 'rt-col-ceil mono', col.ceiling_state));
+        hr.appendChild(th);
+      }
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+
+      const tbody = el('tbody');
+      for (const row of matrix.rows) {
+        const tr = el('tr');
+        tr.dataset.matrixRepo = row.repo_id;
+        const repoTd = el('td', 'rt-repo-cell');
+        const drillBtn = el('button', 'rt-repo-btn', row.name || row.repo_id);
+        drillBtn.type = 'button';
+        drillBtn.addEventListener('click', () => {
+          uiState.companyMatrixOpen = false;
+          activateRepositorySelection(row.repo_id, { repo_key: row.repo_id, repository: row.name });
+        });
+        repoTd.appendChild(drillBtn);
+        const anc = row.anchor || {};
+        repoTd.appendChild(el('div', 'gov-subline mono', `${anc.branch || 'main'} · ${String(anc.commit_sha || '').slice(0, 8)} ${anc.hash_alg || ''} ${anc.tag ? `· ${anc.tag}` : ''}`.trim()));
+        tr.appendChild(repoTd);
+
+        const ceilTd = el('td');
+        const ceilPill = el('span', `gov-pill ${convergenceTone(row.row_ceiling_state)} mono`, row.row_ceiling_state);
+        ceilPill.dataset.rowCeiling = row.row_ceiling_state;
+        ceilTd.appendChild(ceilPill);
+        tr.appendChild(ceilTd);
+
+        for (const cell of row.cells || []) {
+          const td = el('td', `rt-cell is-${cell.convergence_state}`);
+          td.dataset.cellState = cell.convergence_state;
+          td.appendChild(el('div', 'rt-cell-val mono', cell.unobserved ? 'unobserved' : (cell.version_or_tag || cell.convergence_state)));
+          if (cell.provenance_file) {
+            td.appendChild(el('div', 'rt-cell-prov mono', `${cell.provenance_file}:${cell.provenance_line || 1}`));
+          } else if (cell.detail) {
+            td.appendChild(el('div', 'rt-cell-prov', cell.detail));
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      tbl.appendChild(tbody);
+      matSec.appendChild(tbl);
+      body.appendChild(matSec);
+    }
+
+    // 3. Cross-Repo Dependency Ribbons styled by ConvergenceState
+    const ribSec = el('section', 'ext-section');
+    ribSec.setAttribute('data-constellation-ribbons', 'true');
+    ribSec.appendChild(el('div', 'pop-label', `Cross-Repo Dependency Ribbons (${(fleet.ribbons || []).length})`));
+    if ((fleet.ribbons || []).length === 0) {
+      ribSec.appendChild(el('p', 'dim', 'No cross-repo dependency ribbons observed in current scope.'));
+    } else {
+      for (const rib of fleet.ribbons) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.ribbonState = rib.convergence_state;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', `${rib.from_repo_id} -> ${rib.to_repo_id} · ${rib.contract_name}`));
+        top.appendChild(el('span', `gov-pill ${convergenceTone(rib.convergence_state)} mono`, rib.convergence_state));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline', rib.drift_summary || `${rib.kind} (${rib.provenance_source})`));
+        if (rib.boundary_component) {
+          const portalBtn = el('button', 'ghost-btn', `Inspect Boundary Portal (${rib.boundary_component})`);
+          portalBtn.type = 'button';
+          portalBtn.addEventListener('click', async () => {
+            uiState.companyMatrixOpen = false;
+            await activateRepositorySelection(rib.from_repo_id);
+            store.selectSubject('component_node', rib.boundary_component, store.activePaneId);
+          });
+          card.appendChild(portalBtn);
+        }
+        ribSec.appendChild(card);
+      }
+    }
+    body.appendChild(ribSec);
+
+    // 4. Active Fleet Overlay + Agent Fleet Overlay strip
+    const activeOvSeries = (fleet.fleet_overlays || []).find((o) => o.overlay_id === store.activeFleetOverlay) || (fleet.fleet_overlays || [])[0];
+    if (activeOvSeries) {
+      const ovSec = el('section', 'ext-section');
+      ovSec.appendChild(el('div', 'pop-label', `Active Overlay: ${activeOvSeries.label} (null_never_zero)`));
+      for (const v of activeOvSeries.values || []) {
+        const row = el('div', 'gov-card-row');
+        row.appendChild(el('span', 'gov-card-key mono', v.repo_id));
+        const stCls = v.status === 'observed' ? 'is-ok' : (v.status === 'unobserved' ? 'is-muted' : 'is-warn');
+        row.appendChild(el('span', `gov-pill ${stCls} mono`, v.value === null || v.value === undefined ? 'null (unobserved)' : v.label));
+        ovSec.appendChild(row);
+      }
+      body.appendChild(ovSec);
+    }
+
+    if ((fleet.agent_fleet_overlay || []).length > 0) {
+      const afSec = el('section', 'ext-section');
+      afSec.setAttribute('data-agent-fleet-overlay', 'true');
+      afSec.appendChild(el('div', 'pop-label', `Agent Fleet Overlay (${fleet.summary?.active_agents_total || 0} active agents)`));
+      for (const a of fleet.agent_fleet_overlay) {
+        const row = el('div', 'gov-card-row');
+        row.appendChild(el('span', 'gov-card-key mono', `${a.repo_id} (${String(a.anchor?.commit_sha || '').slice(0, 8)})`));
+        row.appendChild(el('span', 'gov-pill is-accent mono', `${a.active_agent_count} agents · ${a.active_lease_count} leases · ${a.open_tasks_count} open`));
+        afSec.appendChild(row);
+      }
+      body.appendChild(afSec);
+    }
+
+    companyConstellationPanel.appendChild(body);
+  }
+
+  function convergenceTone(state) {
+    if (state === 'aligned') return 'is-ok';
+    if (state === 'incompatible') return 'is-danger';
+    if (state === 'drifted_behind' || state === 'unverified') return 'is-warn';
+    return 'is-muted';
+  }
+
+  async function openCompanyMatrix(open) {
+    const next = Boolean(open);
+    uiState.companyMatrixOpen = next;
+    if (next) {
+      if (!store.fleetConstellation) {
+        await store.loadFleetConstellation();
+      }
+      if (store.scaleMode !== 'galaxy') {
+        store.setScaleMode('galaxy');
+      }
+      renderCompanyConstellationPanel();
+    } else {
+      renderCompanyConstellationPanel();
+    }
+    syncOverlayVisibility();
+  }
+
+  async function enterCompanyConstellation(opts = {}) {
+    if (hasFleetConstellationBacking()) {
+      await store.loadFleetConstellation({ group: opts.group || '', repos: opts.repos || [] });
+    }
+    store.setScaleMode('galaxy');
+    uiState.companyMatrixOpen = Boolean(opts.openMatrix !== false && hasFleetConstellationBacking() && store.fleetConstellation);
+    renderCompanyConstellationPanel();
+    renderChromePills();
+    syncOverlayVisibility();
+    return store.fleetConstellation;
+  }
+
+  // ============================================================================
+  // Wave 3B (#254, #255, #256, #257): Security, Inquisition, Steering & Identity
+  // ============================================================================
+
+  function formatU64OrUnobserved(v) {
+    if (v === null || v === undefined || v === '') return 'unobserved';
+    return String(v);
+  }
+
+  function complianceVerdictTone(verdict) {
+    if (verdict === 'Satisfied') return 'is-ok';
+    if (verdict === 'Partial') return 'is-warn';
+    if (verdict === 'Unsatisfied') return 'is-danger';
+    return 'is-muted';
+  }
+
+  function makeWave3BTabs(tabs, activeId, onSelect) {
+    const bar = el('div', 'wave3b-tabbar');
+    bar.setAttribute('role', 'tablist');
+    for (const t of tabs) {
+      const isAct = activeId === t.id;
+      const btn = el('button', `wave3b-tab-btn${isAct ? ' is-active' : ''}`, t.label);
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.dataset.cockpitTab = t.id;
+      btn.setAttribute('aria-selected', String(isAct));
+      btn.addEventListener('click', () => onSelect(t.id));
+      bar.appendChild(btn);
+    }
+    return bar;
+  }
+
+  // --- #254 Security Lenses Drawer ---
+  function renderSecurityLensDrawer() {
+    if (!drawerSecurityLens) return;
+    drawerSecurityLens.replaceChildren();
+    drawerSecurityLens.setAttribute('data-zero-secret-values', 'true');
+    drawerSecurityLens.setAttribute('data-grants-readiness', 'false');
+    drawerSecurityLens.setAttribute('data-lens-tab', uiState.securityLensTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Security Lenses'));
+    titleWrap.appendChild(el('span', 'gov-pill is-ok mono', 'zero_secret_values=true'));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Security Lenses');
+    closeBtn.addEventListener('click', () => openSecurityLens(false));
+    head.appendChild(closeBtn);
+    drawerSecurityLens.appendChild(head);
+
+    const data = store.securityLens;
+    if (uiState.securityLensBusy && !data) {
+      drawerSecurityLens.appendChild(el('p', 'dim', 'Loading Secret/IAM topology, Post-Quantum CBOM Frontier, 6-Hop Supply Chain, and Data Lineage...'));
+      return;
+    }
+    if (!data) {
+      drawerSecurityLens.appendChild(el('p', 'dim', 'Security Lenses unavailable on this host adapter.'));
+      return;
+    }
+
+    drawerSecurityLens.appendChild(el('div', 'sdlc-authority-note', data.authority_boundary || 'Read-only metadata projection (grants_readiness=false, zero_secret_values=true).'));
+    const anc = data.anchor || {};
+    drawerSecurityLens.appendChild(el('div', 'gov-subline mono', `Anchor: ${anc.repo_id || data.repository || ''} @ ${String(anc.commit_sha || '').slice(0, 12)} (${anc.hash_alg || 'sha1'}) · ${anc.branch || 'main'}`));
+
+    drawerSecurityLens.appendChild(makeWave3BTabs([
+      { id: 'secrets', label: 'Secrets & IAM' },
+      { id: 'cbom', label: 'PQ CBOM' },
+      { id: 'supply_chain', label: '6-Hop CVE' },
+      { id: 'data_lineage', label: 'Data Lineage' },
+    ], uiState.securityLensTab, (nextTab) => {
+      uiState.securityLensTab = nextTab;
+      renderSecurityLensDrawer();
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.securityLensTab;
+
+    if (tab === 'secrets') {
+      const st = data.secret_topology || {};
+      const sum = st.summary || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-security-secrets', 'true');
+      sec.appendChild(el('div', 'pop-label', `Secret & IAM Blast-Radius (${st.schema_version || 'darkmatter.secret_topology.v1'})`));
+      sec.appendChild(el('div', 'gov-subline mono', `slots=${sum.slots_count || 0} · stores=${sum.stores_count || 0} · over_scoped=${sum.over_scoped_count || 0} · missing_target=${sum.missing_in_target_count || 0} · rotation_risk=${sum.rotation_at_risk_count || 0}`));
+      for (const b of st.bindings || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.secretSlot = b.slot_name;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', b.slot_name));
+        const pTone = b.scope_posture === 'over_scoped' || b.scope_posture === 'missing_in_target' ? 'is-danger' : 'is-ok';
+        top.appendChild(el('span', `gov-pill ${pTone} mono`, `${b.scope_posture || 'scoped'} · blast=${b.blast_radius_count || 0}`));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `store=${b.store_provider || 'env'} · rotation=${b.rotation_state || 'unobserved'} · zero_plaintext_held=${String(b.zero_plaintext_held !== false)}`));
+        if (b.source_path) {
+          card.appendChild(el('div', 'gov-subline mono', `${b.component_id || 'repo'} · ${b.source_path}:${b.line || 1}`));
+        }
+        if ((b.principals || []).length > 0) {
+          card.appendChild(el('div', 'gov-subline mono', `Principals: ${b.principals.join(', ')}`));
+        }
+        sec.appendChild(card);
+      }
+      if ((st.bindings || []).length === 0) {
+        sec.appendChild(el('p', 'dim', 'No secret slot references observed in this repository.'));
+      }
+      body.appendChild(sec);
+    } else if (tab === 'cbom') {
+      const cb = data.cbom_frontier || {};
+      const sum = cb.summary || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-security-cbom', 'true');
+      sec.appendChild(el('div', 'pop-label', `Post-Quantum CBOM Frontier (${cb.schema_version || 'decapod.cbom.v1'})`));
+      sec.appendChild(el('div', 'gov-subline mono', `FIPS-203 ML-KEM=${sum.fips_203_mlkem_detected || 0} · FIPS-204 ML-DSA=${sum.fips_204_mldsa_detected || 0} · FIPS-205 SLH-DSA=${sum.fips_205_slhdsa_detected || 0}`));
+      sec.appendChild(el('div', 'gov-subline mono', `pq_ready=${sum.pq_ready_count || 0} · hybrid=${sum.hybrid_pq_count || 0} · hndl_risk=${sum.classical_hndl_risk_count || 0} · weak=${sum.weak_deprecated_count || 0}`));
+      for (const e of cb.entries || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.cbomTier = e.migration_tier;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', `${e.algorithm}${e.fips_standard ? ` (${e.fips_standard})` : ''}`));
+        const tone = e.quantum_safe ? 'is-ok' : (e.migration_tier === 'weak_deprecated' ? 'is-danger' : 'is-warn');
+        top.appendChild(el('span', `gov-pill ${tone} mono`, e.migration_tier));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `${e.component_id || 'repo'} · ${e.path}:${e.line || 1}${e.target_algorithm ? ` -> target ${e.target_algorithm}` : ''}`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'supply_chain') {
+      const sc = data.supply_chain || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-security-supply-chain', 'true');
+      sec.appendChild(el('div', 'pop-label', `6-Hop Supply-Chain Lineage (${sc.observed_hops_count || 0}/${sc.total_hops_count || 6} observed)`));
+      const hopGrid = el('div', 'wave3b-hop-grid');
+      for (const h of sc.six_hop_chain || []) {
+        const chip = el('div', `wave3b-hop-card is-${h.status || 'unobserved'}`);
+        chip.dataset.hopStage = h.stage;
+        chip.dataset.hopStatus = h.status;
+        chip.appendChild(el('div', 'wave3b-hop-head mono', `${h.hop_index}. ${h.stage}`));
+        chip.appendChild(el('div', 'wave3b-hop-status mono', h.status));
+        if (h.detail) chip.appendChild(el('div', 'gov-subline', h.detail));
+        hopGrid.appendChild(chip);
+      }
+      sec.appendChild(hopGrid);
+      if ((sc.unobserved_gap_reasons || []).length > 0) {
+        sec.appendChild(el('div', 'gov-blocker-line mono', `Unobserved gaps: ${sc.unobserved_gap_reasons.join(', ')}`));
+      }
+      const tc = sc.tier_counts || {};
+      sec.appendChild(el('div', 'gov-subline mono', `prod_vuln=${tc.prod_running_vulnerable || 0} · staging_vuln=${tc.staging_running_vulnerable || 0} · built=${tc.built_not_deployed || 0} · dev=${tc.dev_only_transitive || 0} · vex=${tc.vex_not_reachable || 0} · patched=${tc.patched_verified || 0} · unobserved=${tc.stale_unobserved || 0}`));
+      for (const p of (sc.packages || []).slice(0, 20)) {
+        const card = el('div', 'gov-item-card');
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', `${p.name}@${p.version}`));
+        const tone = p.provenance_tier === 'prod_running_vulnerable' ? 'is-danger' : (p.provenance_tier === 'staging_running_vulnerable' ? 'is-warn' : 'is-muted');
+        top.appendChild(el('span', `gov-pill ${tone} mono`, p.provenance_tier));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `${p.purl} · cve=${p.cve_status}${(p.advisory_ids || []).length ? ` (${p.advisory_ids.join(', ')})` : ''}`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'data_lineage') {
+      const dl = data.data_lineage || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-security-data-lineage', 'true');
+      sec.appendChild(el('div', 'pop-label', `Data & Schema Lineage (${dl.total_schemas || 0} assets)`));
+      sec.appendChild(el('div', 'gov-subline mono', `zero_row_data_sampled=${String(dl.zero_row_data_sampled !== false)} · breaking=${dl.breaking_migrations || 0} · rls_missing=${dl.rls_missing_count || 0} · pii_schemas=${dl.pii_schema_count || 0}`));
+      for (const a of dl.assets || []) {
+        const card = el('div', 'gov-item-card');
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', a.path));
+        const tone = a.compatibility === 'breaking' || a.rls_posture === 'rls_missing' ? 'is-danger' : 'is-ok';
+        top.appendChild(el('span', `gov-pill ${tone} mono`, `${a.compatibility} · ${a.rls_posture}`));
+        card.appendChild(top);
+        if (a.compat_reason) card.appendChild(el('div', 'gov-subline', a.compat_reason));
+        card.appendChild(el('div', 'gov-subline mono', `egress=${a.egress_boundary || 'internal_only'}${(a.pii_field_names || []).length ? ` · pii_fields=${a.pii_field_names.join(',')}` : ''}`));
+        sec.appendChild(card);
+      }
+      if ((dl.assets || []).length === 0) {
+        sec.appendChild(el('p', 'dim', 'No SQL, Protobuf, OpenAPI, or GraphQL schemas detected in committed tree.'));
+      }
+      body.appendChild(sec);
+    }
+
+    drawerSecurityLens.appendChild(body);
+  }
+
+  async function openSecurityLens(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'securityLens' : null);
+    uiState.securityLensOpen = next;
+    if (opts.tab) uiState.securityLensTab = String(opts.tab);
+    if (next) {
+      uiState.securityLensBusy = true;
+      renderSecurityLensDrawer();
+      syncOverlayVisibility();
+      await store.loadSecurityLens(opts);
+      uiState.securityLensBusy = false;
+      renderSecurityLensDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  // --- #255 Inquisition Cockpit Drawer ---
+  function renderInquisitionCockpitDrawer() {
+    if (!drawerInquisitionCockpit) return;
+    drawerInquisitionCockpit.replaceChildren();
+    drawerInquisitionCockpit.setAttribute('data-grants-readiness', 'false');
+    drawerInquisitionCockpit.setAttribute('data-cockpit-tab', uiState.inquisitionTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Inquisition Cockpit'));
+    titleWrap.appendChild(el('span', 'gov-pill is-warn mono', 'Read-Only'));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Inquisition Cockpit');
+    closeBtn.addEventListener('click', () => openInquisitionCockpit(false));
+    head.appendChild(closeBtn);
+    drawerInquisitionCockpit.appendChild(head);
+
+    const data = store.inquisitionCockpit;
+    if (uiState.inquisitionCockpitBusy && !data) {
+      drawerInquisitionCockpit.appendChild(el('p', 'dim', 'Loading Agent Fleet Workforce, Causal Incident Backtrace, Worldlines, and AI/ML Pareto Lens...'));
+      return;
+    }
+    if (!data) {
+      drawerInquisitionCockpit.appendChild(el('p', 'dim', 'Inquisition Cockpit unavailable on this host adapter.'));
+      return;
+    }
+
+    drawerInquisitionCockpit.appendChild(el('div', 'sdlc-authority-note', data.authority_boundary || 'Read-only Inquisition Cockpit (grants_readiness=false).'));
+    drawerInquisitionCockpit.appendChild(makeWave3BTabs([
+      { id: 'fleet', label: 'Agent Fleet' },
+      { id: 'backtrace', label: 'Incident Backtrace' },
+      { id: 'worldlines', label: 'Worldlines & FinOps' },
+      { id: 'aiml', label: 'AI/ML Pareto' },
+    ], uiState.inquisitionTab, (nextTab) => {
+      uiState.inquisitionTab = nextTab;
+      renderInquisitionCockpitDrawer();
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.inquisitionTab;
+
+    if (tab === 'fleet') {
+      const af = data.agent_fleet || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-inquisition-fleet', 'true');
+      sec.appendChild(el('div', 'pop-label', `Agent Fleet Workforce (${af.active_agents_count || 0} active / ${af.total_agents_observed || 0} observed)`));
+      sec.appendChild(el('div', 'gov-subline mono', `leases=${af.active_leases_count || 0} · stale_capsules=${af.stale_capsules_count || 0} · zero_transcript_handoff=${String(af.zero_transcript_handoff !== false)}`));
+      for (const b of af.beacons || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.agentRuntime = b.runtime_family;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', `${b.agent_id} (${b.runtime_family})`));
+        const tone = b.capsule_staleness === 'stale_behind_head' ? 'is-warn' : 'is-ok';
+        top.appendChild(el('span', `gov-pill ${tone} mono`, `${b.status} · ${b.capsule_staleness}`));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `task=${b.current_task_id || 'none'} · branch=${b.workspace_branch || 'none'} · lease_gen=${b.lease_generation || 0}`));
+        if (b.handoff_summary) card.appendChild(el('div', 'gov-subline', b.handoff_summary));
+        sec.appendChild(card);
+      }
+      for (const arc of af.contention_arcs || []) {
+        sec.appendChild(el('div', 'gov-blocker-line mono', `Contention: ${arc.from_agent_id} <-> ${arc.to_agent_id} on ${arc.component_id} (${arc.reason})`));
+      }
+      for (const d of af.fleet_disputes || []) {
+        const card = el('div', 'gov-item-card');
+        card.setAttribute('data-fleet-dispute', d.dispute_id);
+        card.appendChild(el('div', 'gov-item-title mono', `FleetDispute · ${d.kind}`));
+        card.appendChild(el('div', 'gov-subline', d.summary));
+        if (d.counterexample) card.appendChild(el('div', 'gov-blocker-line mono', `Counterexample: ${d.counterexample}`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'backtrace') {
+      const ib = data.incident_backtrace || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-inquisition-backtrace', 'true');
+      sec.setAttribute('data-cause-unknown', String(Boolean(ib.cause_unknown)));
+      const top = el('div', 'gov-item-top');
+      top.appendChild(el('span', 'pop-label', `Causal Incident Backtrace (${ib.schema_version || 'decapod.incident-attribution.v1'})`));
+      top.appendChild(el('span', `gov-pill ${ib.cause_unknown ? 'is-warn' : 'is-ok'} mono`, ib.attribution_verdict || 'CauseUnknown'));
+      sec.appendChild(top);
+      if (ib.abstention_reason) {
+        sec.appendChild(el('div', 'ext-remote-guard', ib.abstention_reason));
+      }
+      for (const h of ib.hypotheses || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.hypothesisStatus = h.status;
+        const ht = el('div', 'gov-item-top');
+        ht.appendChild(el('span', 'gov-item-title', `#${h.rank} ${h.title}`));
+        ht.appendChild(el('span', `gov-pill ${h.retracted ? 'is-danger' : 'is-warn'} mono`, h.status));
+        card.appendChild(ht);
+        if ((h.supporting_evidence || []).length > 0) {
+          card.appendChild(el('div', 'gov-subline mono', `Supporting: ${h.supporting_evidence.join(', ')}`));
+        }
+        if ((h.contradicting_evidence || []).length > 0) {
+          card.appendChild(el('div', 'gov-blocker-line mono', `Contradicting: ${h.contradicting_evidence.join(', ')}`));
+        }
+        if ((h.trace_chain || []).length > 0) {
+          card.appendChild(el('div', 'gov-subline mono', h.trace_chain.map((s) => `${s.stage_kind}:${s.status}`).join(' -> ')));
+        }
+        sec.appendChild(card);
+      }
+      if ((ib.retracted_branches || []).length > 0) {
+        sec.appendChild(el('div', 'gov-subline mono', `Retracted branches: ${ib.retracted_branches.join(', ')}`));
+      }
+      body.appendChild(sec);
+    } else if (tab === 'worldlines') {
+      const wl = data.worldlines || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-inquisition-worldlines', 'true');
+      sec.appendChild(el('div', 'pop-label', 'Verification & FinOps Worldlines (Exact u64 Denominators)'));
+      sec.appendChild(el('div', 'gov-subline mono', `null_never_zero=${String(wl.null_never_zero !== false)} · neutral_reporting=${String(wl.neutral_reporting !== false)} · zero_employee_surveillance=${String(wl.zero_employee_surveillance !== false)}`));
+      for (const pt of wl.verification_points || []) {
+        const card = el('div', 'gov-item-card');
+        card.appendChild(el('div', 'gov-item-title mono', `${String(pt.commit_sha || '').slice(0, 12)} (${pt.branch || 'main'})`));
+        card.appendChild(el('div', 'gov-subline mono', `checks=${formatU64OrUnobserved(pt.verified_checks_u64)}/${formatU64OrUnobserved(pt.total_checks_u64)} · flaky=${formatU64OrUnobserved(pt.flaky_retries_u64)} · mutation=${formatU64OrUnobserved(pt.mutation_killed_u64)}/${formatU64OrUnobserved(pt.mutation_total_u64)} · p99_ms=${formatU64OrUnobserved(pt.p99_latency_ms_u64)}`));
+        sec.appendChild(card);
+      }
+      for (const dr of wl.dr_chaos_orbitals || []) {
+        const row = el('div', 'gov-card-row');
+        row.appendChild(el('span', 'gov-card-key mono', `DR · ${dr.target_service} (${dr.environment})`));
+        const tone = dr.freshness_state === 'verified_fresh' ? 'is-ok' : (dr.freshness_state === 'failed_drill' ? 'is-danger' : (dr.freshness_state === 'unobserved' ? 'is-muted' : 'is-warn'));
+        row.appendChild(el('span', `gov-pill ${tone} mono`, dr.freshness_state));
+        sec.appendChild(row);
+      }
+      for (const fp of wl.finops_points || []) {
+        const card = el('div', 'gov-item-card');
+        card.appendChild(el('div', 'gov-item-title mono', `FinOps · ${String(fp.commit_sha || '').slice(0, 12)} (${fp.status || 'unobserved'})`));
+        card.appendChild(el('div', 'gov-subline mono', `tokens=${formatU64OrUnobserved(fp.agent_tokens_u64)} · ci_sec=${formatU64OrUnobserved(fp.ci_compute_seconds_u64)} · spend_micro_usd=${formatU64OrUnobserved(fp.cloud_spend_micro_usd_u64)} · outcomes=${formatU64OrUnobserved(fp.verified_outcomes_u64)}`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'aiml') {
+      const ml = data.aiml_pareto || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-inquisition-aiml', 'true');
+      sec.setAttribute('data-silent-model-routing', String(Boolean(ml.silent_model_routing)));
+      sec.setAttribute('data-auto-promotion-enabled', String(Boolean(ml.auto_promotion_enabled)));
+      sec.appendChild(el('div', 'pop-label', 'AI/ML Systems Lineage & Pareto Frontier'));
+      sec.appendChild(el('div', 'gov-subline mono', `silent_model_routing=${String(Boolean(ml.silent_model_routing))} · auto_promotion_enabled=${String(Boolean(ml.auto_promotion_enabled))} · grants_readiness=false`));
+      if (ml.non_optimality_disclosure) {
+        sec.appendChild(el('div', 'sdlc-authority-note', ml.non_optimality_disclosure));
+      }
+      for (const w of ml.stale_index_warnings || []) {
+        sec.appendChild(el('div', 'gov-blocker-line mono', `Stale index: ${w}`));
+      }
+      for (const p of ml.pareto_points || []) {
+        const card = el('div', 'gov-item-card');
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', `${p.label} (${p.candidate_id})`));
+        top.appendChild(el('span', `gov-pill ${p.pareto_optimal ? 'is-ok' : 'is-muted'} mono`, p.pareto_optimal ? 'pareto_optimal' : 'dominated'));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `quality_bps=${p.quality_score_bps} · latency_ms=${p.latency_ms_u64} · cost_micro_usd=${p.cost_micro_usd_u64} · cohort=${p.eval_cohort || 'n/a'}`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    }
+
+    drawerInquisitionCockpit.appendChild(body);
+  }
+
+  async function openInquisitionCockpit(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'inquisitionCockpit' : null);
+    uiState.inquisitionCockpitOpen = next;
+    if (opts.tab) uiState.inquisitionTab = String(opts.tab);
+    if (next) {
+      uiState.inquisitionCockpitBusy = true;
+      renderInquisitionCockpitDrawer();
+      syncOverlayVisibility();
+      await store.loadInquisitionCockpit(opts);
+      uiState.inquisitionCockpitBusy = false;
+      renderInquisitionCockpitDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  // --- #256 Governed Delivery Steering & Compliance Auditor Room Drawer ---
+  function renderSteeringCockpitDrawer() {
+    if (!drawerSteeringCockpit) return;
+    drawerSteeringCockpit.replaceChildren();
+    drawerSteeringCockpit.setAttribute('data-grants-readiness', 'false');
+    drawerSteeringCockpit.setAttribute('data-bypasses-decapod-validate', 'false');
+    drawerSteeringCockpit.setAttribute('data-selection-is-context-only', 'true');
+    drawerSteeringCockpit.setAttribute('data-mutating-action-executed', 'false');
+    drawerSteeringCockpit.setAttribute('data-cockpit-tab', uiState.steeringTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Governed Delivery Steering'));
+    titleWrap.appendChild(el('span', 'gov-pill is-warn mono', 'grants_readiness=false'));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Governed Delivery Steering');
+    closeBtn.addEventListener('click', () => openSteeringCockpit(false));
+    head.appendChild(closeBtn);
+    drawerSteeringCockpit.appendChild(head);
+
+    const data = store.steeringOverview;
+    if (uiState.steeringCockpitBusy && !data) {
+      drawerSteeringCockpit.appendChild(el('p', 'dim', 'Loading InterventionPreview, Amnion Multi-Repo Loop, Compliance Auditor Room, and Executive Perspective...'));
+      return;
+    }
+    if (!data) {
+      drawerSteeringCockpit.appendChild(el('p', 'dim', 'Governed Delivery Steering unavailable on this host adapter.'));
+      return;
+    }
+
+    drawerSteeringCockpit.appendChild(el('div', 'sdlc-authority-note', data.authority_boundary || 'SelectionIsContextOnly=true · MutatingActionExecuted=false · grants_readiness=false · bypasses_decapod_validate=false.'));
+    drawerSteeringCockpit.appendChild(makeWave3BTabs([
+      { id: 'preview', label: 'Intervention Preview' },
+      { id: 'amnion', label: 'Amnion Loop' },
+      { id: 'compliance', label: 'Compliance Room' },
+      { id: 'executive', label: 'Executive' },
+    ], uiState.steeringTab, (nextTab) => {
+      uiState.steeringTab = nextTab;
+      renderSteeringCockpitDrawer();
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.steeringTab;
+    const remoteReadOnly = Boolean(store.isRemoteReadOnly?.() || data.remote_view_read_only);
+
+    if (tab === 'preview') {
+      const ip = data.intervention_preview || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-steering-preview', 'true');
+      sec.appendChild(el('div', 'pop-label', `InterventionPreview (Policy: ${ip.effective_mode || 'observe_only'})`));
+      sec.appendChild(el('div', 'gov-subline mono', `mutations_allowed=${String(Boolean(ip.mutations_allowed))} · hooks_allowed=${String(Boolean(ip.hooks_allowed))} · kill_switch=${String(Boolean(ip.kill_switch_active))} · adapters=${ip.adapter_count || 0}`));
+      for (const c of ip.candidates || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.interventionKind = c.kind;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', c.title));
+        top.appendChild(el('span', `gov-pill ${c.kind === 'continue_observing' ? 'is-ok' : 'is-warn'} mono`, c.delivery_policy_mode || 'observe_only'));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline', c.counterfactual_summary || ''));
+        card.appendChild(el('div', 'gov-subline mono', `Continue Observing: ${c.continue_observing_option || 'Active baseline'}`));
+        card.appendChild(el('div', 'gov-subline mono', `Routed via: ${c.routed_via || 'fresh_governed_intent'}`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'amnion') {
+      const al = data.amnion_loop || buildFleetInitiativeDraft([], store);
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-steering-amnion', 'true');
+      sec.appendChild(el('div', 'pop-label', `Amnion Multi-Repo Loop (${al.schema_version || 'darkmatter.fleet_initiative_draft.v1'})`));
+      sec.appendChild(el('div', 'gov-subline mono', `zero_transcript=${String(al.zero_transcript !== false)} · target_repos=${(al.target_repos || []).join(', ') || data.repository}`));
+      if (remoteReadOnly || !store.canAuthorDecapodTodos?.()) {
+        const guard = el('div', 'ext-remote-guard', al.overseer_read_only_notice || 'Remote read-only mode: queueing governed tasks is disabled.');
+        guard.setAttribute('data-remote-guarded', 'true');
+        sec.appendChild(guard);
+      }
+      if (uiState.steeringNotice) {
+        sec.appendChild(el('div', 'gov-subline mono', uiState.steeringNotice));
+      }
+      for (const d of al.todo_drafts || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.findingKind = d.finding_kind;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', d.title));
+        top.appendChild(el('span', 'gov-pill is-accent mono', `${d.priority || 'medium'} · ${d.finding_kind}`));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `scope=${d.scope || d.repo_id} · ref=${d.ref || ''}`));
+        card.appendChild(el('div', 'gov-subline', d.handoff_prompt || ''));
+        if (!remoteReadOnly && store.canAuthorDecapodTodos?.()) {
+          const qBtn = el('button', 'ghost-btn', 'Queue as Governed Task');
+          qBtn.type = 'button';
+          qBtn.dataset.queueFindingDraft = d.draft_id || d.ref;
+          qBtn.addEventListener('click', async () => {
+            const res = await queueEvidenceFindingAsTask(store, d);
+            uiState.steeringNotice = res.ok ? `Queued governed task ${res.id}` : (res.message || res.error || 'Unable to queue task.');
+            renderSteeringCockpitDrawer();
+          });
+          card.appendChild(qBtn);
+        }
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'compliance') {
+      const cr = data.compliance_room || {};
+      const vc = cr.verdict_counts || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-steering-compliance', 'true');
+      sec.setAttribute('data-compliance-pack-schema', cr.pack_schema || 'decapod.compliance_pack.v1');
+      sec.setAttribute('data-offline-verifiable', String(Boolean(cr.offline_verifiable)));
+      const top = el('div', 'gov-item-top');
+      top.appendChild(el('span', 'pop-label', `Compliance Auditor Room (${cr.pack_schema || 'decapod.compliance_pack.v1'})`));
+      top.appendChild(el('span', 'gov-pill is-ok mono', cr.offline_verifiable ? 'offline_verifiable=true' : 'unverified'));
+      sec.appendChild(top);
+      sec.appendChild(el('div', 'wave3b-merkle-box mono', `Merkle Root SHA-256: ${cr.merkle_root_sha256 || 'unavailable'}`));
+      sec.appendChild(el('div', 'gov-subline mono', `Satisfied=${vc.satisfied || 0} · Partial=${vc.partial || 0} · Unsatisfied=${vc.unsatisfied || 0} · Unobserved=${vc.unobserved || 0} · NotApplicable=${vc.not_applicable || 0}`));
+      const allowedVerdicts = new Set(COMPLIANCE_VERDICT_STATES);
+      for (const ctrl of cr.controls || []) {
+        const verdict = allowedVerdicts.has(ctrl.verdict) ? ctrl.verdict : 'Unobserved';
+        const card = el('div', 'gov-item-card');
+        card.dataset.controlId = ctrl.control_id;
+        card.dataset.complianceVerdict = verdict;
+        const ct = el('div', 'gov-item-top');
+        ct.appendChild(el('span', 'gov-item-title mono', `${ctrl.control_id} · ${ctrl.framework}`));
+        ct.appendChild(el('span', `gov-pill ${complianceVerdictTone(verdict)} mono`, verdict));
+        card.appendChild(ct);
+        card.appendChild(el('div', 'gov-subline', ctrl.title));
+        if (ctrl.gap_summary) card.appendChild(el('div', 'gov-blocker-line', ctrl.gap_summary));
+        card.appendChild(el('div', 'gov-subline mono', `leaf=${String(ctrl.merkle_leaf_sha256 || '').slice(0, 16)} · refs=${(ctrl.evidence_refs || []).join(', ') || 'none'}`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'executive') {
+      const ex = data.executive_perspective || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-steering-executive', 'true');
+      sec.setAttribute('data-zero-source-code-clutter', String(ex.zero_source_code_clutter !== false));
+      sec.setAttribute('data-zero-employee-surveillance', String(ex.zero_employee_surveillance !== false));
+      sec.appendChild(el('div', 'pop-label', 'Executive Perspective (Outcome-Level Roll-Up)'));
+      sec.appendChild(el('div', 'gov-subline mono', `zero_source_code_clutter=${String(ex.zero_source_code_clutter !== false)} · zero_employee_surveillance=${String(ex.zero_employee_surveillance !== false)} · grants_readiness=false`));
+      if (ex.headline) sec.appendChild(el('div', 'gov-item-card', ex.headline));
+      const kpis = [
+        ['Verified Outcomes', `${formatU64OrUnobserved(ex.verified_outcomes)} / ${formatU64OrUnobserved(ex.total_tracked_outcomes)}`],
+        ['Compliance Satisfied', `${ex.compliance_satisfied_count || 0} / ${ex.compliance_total_count || 0}`],
+        ['PQ CBOM Ready', `${ex.pq_cbom_ready_count || 0} / ${ex.pq_cbom_total_count || 0}`],
+        ['Active Prod Risks', String(ex.active_prod_risk_count || 0)],
+        ['Environment Drift', String(ex.drift_count || 0)],
+        ['Unobserved Blind Spots', String(ex.blind_spot_count || 0)],
+        ['Outcome Cost Posture', ex.unit_economics_status || 'unobserved'],
+      ];
+      for (const [k, v] of kpis) {
+        const row = el('div', 'gov-card-row');
+        row.appendChild(el('span', 'gov-card-key', k));
+        row.appendChild(el('span', 'gov-pill is-accent mono', v));
+        sec.appendChild(row);
+      }
+      body.appendChild(sec);
+    }
+
+    drawerSteeringCockpit.appendChild(body);
+  }
+
+  async function openSteeringCockpit(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'steeringCockpit' : null);
+    uiState.steeringCockpitOpen = next;
+    if (opts.tab) uiState.steeringTab = String(opts.tab);
+    if (next) {
+      uiState.steeringCockpitBusy = true;
+      renderSteeringCockpitDrawer();
+      syncOverlayVisibility();
+      await store.loadSteeringOverview(opts);
+      uiState.steeringCockpitBusy = false;
+      renderSteeringCockpitDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  // --- #257 Enterprise Identity, Directory/OU/RBAC/ReBAC, NHI & JIT Cockpit ---
+  function renderIdentityCockpitDrawer() {
+    if (!drawerIdentityCockpit) return;
+    drawerIdentityCockpit.replaceChildren();
+    drawerIdentityCockpit.setAttribute('data-zero-plaintext-credentials', 'true');
+    drawerIdentityCockpit.setAttribute('data-grants-readiness', 'false');
+    drawerIdentityCockpit.setAttribute('data-cockpit-tab', uiState.identityTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Enterprise Identity Cockpit'));
+    titleWrap.appendChild(el('span', 'gov-pill is-ok mono', 'zero_plaintext_credentials=true'));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Enterprise Identity Cockpit');
+    closeBtn.addEventListener('click', () => openIdentityCockpit(false));
+    head.appendChild(closeBtn);
+    drawerIdentityCockpit.appendChild(head);
+
+    const data = store.identityCockpit;
+    if (uiState.identityCockpitBusy && !data) {
+      drawerIdentityCockpit.appendChild(el('p', 'dim', 'Loading Federated IdPs, Directory/OU RBAC/ABAC/ReBAC Blast Radius, NHI Agents, and JIT Elevation Ledger...'));
+      return;
+    }
+    if (!data) {
+      drawerIdentityCockpit.appendChild(el('p', 'dim', 'Enterprise Identity Cockpit unavailable on this host adapter.'));
+      return;
+    }
+
+    drawerIdentityCockpit.setAttribute('data-per-viewer-scoped', String(Boolean(data.per_viewer_scoped)));
+    drawerIdentityCockpit.appendChild(el('div', 'sdlc-authority-note', data.authority_boundary || 'Strictly read-only identity cockpit (zero_plaintext_credentials=true, grants_readiness=false).'));
+    if (data.scope_disclosure) {
+      drawerIdentityCockpit.appendChild(el('div', 'gov-subline mono', data.scope_disclosure));
+    }
+
+    drawerIdentityCockpit.appendChild(makeWave3BTabs([
+      { id: 'federation', label: 'Federation' },
+      { id: 'directory', label: 'Directory & RBAC' },
+      { id: 'nhi', label: 'NHI Agents' },
+      { id: 'jit', label: 'JIT & Kill-Switch' },
+    ], uiState.identityTab, (nextTab) => {
+      uiState.identityTab = nextTab;
+      renderIdentityCockpitDrawer();
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.identityTab;
+    const remoteReadOnly = Boolean(store.isRemoteReadOnly?.() || data.remote_view_read_only);
+
+    if (tab === 'federation') {
+      const fed = data.federation || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-identity-federation', 'true');
+      sec.appendChild(el('div', 'pop-label', `Bidirectional Identity Federation (zero_static_credentials=${String(fed.zero_static_credentials !== false)})`));
+      for (const idp of fed.inbound_idps || []) {
+        const card = el('div', 'gov-item-card');
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', idp.display_name || idp.provider));
+        top.appendChild(el('span', `gov-pill ${idp.sync_state === 'synced' ? 'is-ok' : 'is-warn'} mono`, `${idp.sync_state} · SCIM=${String(Boolean(idp.scim_enabled))}`));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `protocols=${(idp.protocols || []).join(', ')} · instant_revoke=${String(Boolean(idp.instant_revocation_supported))} · revoked=${idp.revoked_principals_count || 0}`));
+        sec.appendChild(card);
+      }
+      for (const lease of fed.outbound_leases || []) {
+        const card = el('div', 'gov-item-card');
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', `${lease.principal_id} (${lease.protocol})`));
+        top.appendChild(el('span', `gov-pill ${lease.status === 'active' ? 'is-ok' : 'is-danger'} mono`, `${lease.status} · TTL ${lease.ttl_seconds || 0}s`));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `${lease.subject_uri} · token_values_omitted=${String(lease.token_values_omitted !== false)}`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'directory') {
+      const dir = data.directory || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-identity-directory', 'true');
+      sec.appendChild(el('div', 'pop-label', `Directory / OU & RBAC/ABAC/ReBAC Blast Radius`));
+      sec.appendChild(el('div', 'gov-subline mono', `humans=${dir.human_count || 0} · nhi=${dir.non_human_agent_count || 0} · over_privileged=${dir.over_privileged_count || 0} · revoked=${dir.revoked_principal_count || 0}`));
+      for (const n of dir.nodes || []) {
+        const row = el('div', 'gov-card-row');
+        row.appendChild(el('span', 'gov-card-key mono', `${n.kind}: ${n.name}`));
+        row.appendChild(el('span', 'gov-pill is-muted mono', `${n.member_count || 0} members${n.delivery_mode ? ` · ${n.delivery_mode}` : ''}`));
+        sec.appendChild(row);
+      }
+      for (const perm of dir.effective_permissions || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.permissionModel = perm.model;
+        card.dataset.overPrivileged = String(Boolean(perm.over_privileged));
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', `${perm.principal_id} · ${perm.model}:${perm.role_or_relation}`));
+        top.appendChild(el('span', `gov-pill ${perm.over_privileged ? 'is-danger' : 'is-ok'} mono`, perm.over_privileged ? 'over_privileged' : perm.delivery_mode || 'observe_only'));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `target=${perm.target_repo_id}/${perm.target_environment} (${perm.target_resource}) · caps=${(perm.capabilities || []).join(',')}`));
+        if (perm.blast_radius_reason) card.appendChild(el('div', 'gov-blocker-line', perm.blast_radius_reason));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'nhi') {
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-identity-nhi', 'true');
+      sec.appendChild(el('div', 'pop-label', `Non-Human Agent Identities (${(data.nhi_agents || []).length})`));
+      for (const a of data.nhi_agents || []) {
+        const card = el('div', 'gov-item-card');
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', `${a.agent_id} (${a.runtime_family})`));
+        top.appendChild(el('span', `gov-pill ${a.revocation_state === 'active' ? 'is-ok' : 'is-danger'} mono`, a.revocation_state));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `delegated_by=${a.delegating_identity || 'unassigned'} · zero_static_keys=${String(a.zero_static_keys !== false)}`));
+        card.appendChild(el('div', 'gov-subline mono', `uri=${a.subject_uri} · mode=${a.max_delivery_mode || 'observe_only'}`));
+        sec.appendChild(card);
+      }
+      if ((data.nhi_agents || []).length === 0) {
+        sec.appendChild(el('p', 'dim', 'No non-human agent identities observed in current scope.'));
+      }
+      body.appendChild(sec);
+    } else if (tab === 'jit') {
+      const jit = data.jit_ledger || {};
+      const ks = jit.kill_switch || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-identity-jit', 'true');
+      sec.appendChild(el('div', 'pop-label', `JIT Elevation Audit Ledger & Kill-Switch Posture`));
+      if (remoteReadOnly || jit.remote_view_read_only) {
+        const guard = el('div', 'ext-remote-guard', 'Remote read-only mode: JIT approvals and emergency revocations are strictly disabled in browser view.');
+        guard.setAttribute('data-remote-guarded', 'true');
+        sec.appendChild(guard);
+      }
+      sec.appendChild(el('div', 'gov-subline mono', `pending=${jit.pending_count || 0} · active=${jit.active_count || 0} · expired=${jit.expired_count || 0} · revoked=${jit.revoked_count || 0}`));
+      sec.appendChild(el('div', 'gov-subline mono', `kill_switch=${String(Boolean(ks.delivery_kill_switch_active))} · scim_revoke_ready=${String(Boolean(ks.scim_instant_revoke_ready))} · revoked_sessions=${ks.revoked_remote_sessions_count || 0} · custody=${ks.custody_route || 'decapod_custody'}`));
+      for (const rec of jit.records || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.jitStatus = rec.status;
+        card.dataset.canApproveInDarkmatter = String(Boolean(rec.can_approve_in_darkmatter));
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', `${rec.request_id} · ${rec.requester_principal}`));
+        const tone = rec.status === 'active' ? 'is-ok' : (rec.status === 'pending_peer' ? 'is-warn' : 'is-muted');
+        top.appendChild(el('span', `gov-pill ${tone} mono`, rec.status));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `role=${rec.requested_role} · env=${rec.target_environment} · ttl=${rec.ttl_seconds}s · rem=${formatU64OrUnobserved(rec.remaining_seconds)} · aal=${rec.aal_posture || 'AAL2'}`));
+        card.appendChild(el('div', 'gov-subline mono', `routing=${rec.approval_routing || 'decapod_custody_only'} · can_approve_in_darkmatter=false`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    }
+
+    drawerIdentityCockpit.appendChild(body);
+  }
+
+  async function openIdentityCockpit(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'identityCockpit' : null);
+    uiState.identityCockpitOpen = next;
+    if (opts.tab) uiState.identityTab = String(opts.tab);
+    if (next) {
+      uiState.identityCockpitBusy = true;
+      renderIdentityCockpitDrawer();
+      syncOverlayVisibility();
+      await store.loadIdentityCockpit(opts);
+      uiState.identityCockpitBusy = false;
+      renderIdentityCockpitDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  // ============================================================================
+  // Wave 4A 12m Roadmap Drawers: War-Room (#264), Scorecards (#265), Marketplace (#266)
+  // ============================================================================
+
+  function renderWarRoomDrawer() {
+    if (!drawerWarRoom) return;
+    drawerWarRoom.replaceChildren();
+    drawerWarRoom.setAttribute('data-grants-readiness', 'false');
+    drawerWarRoom.setAttribute('data-bypasses-decapod-validate', 'false');
+    drawerWarRoom.setAttribute('data-zero-repo-writes', 'true');
+    drawerWarRoom.setAttribute('data-wave4a-tab', uiState.warRoomTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Multiplayer War-Room'));
+    const ses = store.warRoomActiveSession;
+    titleWrap.appendChild(el('span', `gov-pill ${ses?.cause_unknown ? 'is-warn' : 'is-ok'} mono`, ses?.attribution_verdict || 'CauseUnknown'));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close War-Room');
+    closeBtn.addEventListener('click', () => openWarRoom(false));
+    head.appendChild(closeBtn);
+    drawerWarRoom.appendChild(head);
+
+    if (uiState.warRoomBusy && !ses) {
+      drawerWarRoom.appendChild(el('p', 'dim', 'Loading live War-Room session, hypotheses, mitigations, and presence...'));
+      return;
+    }
+    if (!ses) {
+      drawerWarRoom.appendChild(el('p', 'dim', 'War-Room surface unavailable on this host adapter.'));
+      return;
+    }
+
+    const remoteGuarded = Boolean(ses.remote_view_read_only || !ses.can_mutate_local || store.isRemoteReadOnly?.());
+    drawerWarRoom.setAttribute('data-remote-guarded', String(remoteGuarded));
+    drawerWarRoom.appendChild(el('div', 'sdlc-authority-note', ses.authority_boundary || 'Zero repo writes (grants_readiness=false).'));
+    if (uiState.warRoomNotice) {
+      drawerWarRoom.appendChild(el('div', 'gov-subline mono', uiState.warRoomNotice));
+    }
+
+    drawerWarRoom.appendChild(makeWave3BTabs([
+      { id: 'overview', label: 'Live Focus & Presence' },
+      { id: 'hypotheses', label: 'Hypotheses' },
+      { id: 'mitigations', label: 'Mitigations' },
+      { id: 'postmortem', label: 'Postmortem Export' },
+    ], uiState.warRoomTab, (nextTab) => {
+      uiState.warRoomTab = nextTab;
+      renderWarRoomDrawer();
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.warRoomTab;
+
+    if (tab === 'overview') {
+      const cam = ses.camera || {};
+      const focusSec = el('section', 'ext-section');
+      focusSec.setAttribute('data-warroom-focus', 'true');
+      focusSec.appendChild(el('div', 'pop-label', `${ses.title} (${ses.severity || 'P1'})`));
+      focusSec.appendChild(el('div', 'gov-subline mono', `anchor=${ses.repo_id}@${String(ses.anchor?.commit_sha || 'unobserved').slice(0, 12)} · repr=${cam.representation || 'mesh'} · follow=${String(Boolean(cam.follow_mode))} · leader=${cam.leader_participant_id || 'none'}`));
+      focusSec.appendChild(el('div', 'gov-subline mono', `seq=${ses.latest_seq || 0} · zero_chat_bloat=true · can_mutate_local=${String(!remoteGuarded)}`));
+      body.appendChild(focusSec);
+
+      const presSec = el('section', 'ext-section');
+      presSec.setAttribute('data-warroom-presence', 'true');
+      presSec.appendChild(el('div', 'pop-label', `Participants (${(ses.participants || []).length} humans + agents)`));
+      for (const p of ses.participants || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.participantKind = p.kind;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', `${p.display_name || p.participant_id} (${p.role || p.kind})`));
+        top.appendChild(el('span', `gov-pill ${p.status === 'active' ? 'is-ok' : 'is-muted'} mono`, p.status || 'active'));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `kind=${p.kind}${p.runtime_family ? ` · runtime=${p.runtime_family}` : ''}`));
+        presSec.appendChild(card);
+      }
+      body.appendChild(presSec);
+
+      const annSec = el('section', 'ext-section');
+      annSec.appendChild(el('div', 'pop-label', `Commit-Anchored Annotations (${(ses.annotations || []).length})`));
+      for (const a of ses.annotations || []) {
+        const card = el('div', 'gov-item-card');
+        card.appendChild(el('div', 'gov-item-title', `[${a.kind}] ${a.summary}`));
+        card.appendChild(el('div', 'gov-subline mono', `by=${a.author_id} (${a.author_kind}) · ${a.path || a.component_id || ses.repo_id}${a.line ? `:${a.line}` : ''} · sha=${String(a.anchor?.commit_sha || '').slice(0, 12)}`));
+        annSec.appendChild(card);
+      }
+      if (!remoteGuarded) {
+        const row = el('div', 'wave4a-form-row');
+        const input = el('input', 'wave4a-input');
+        input.type = 'text';
+        input.placeholder = 'Pin commit-anchored finding (no secrets)...';
+        const btn = el('button', 'mesh-lens-btn', 'Pin Note');
+        btn.type = 'button';
+        btn.addEventListener('click', async () => {
+          const txt = String(input.value || '').trim();
+          if (!txt) return;
+          if (detectClientPlaintextSecret(txt)) {
+            uiState.warRoomNotice = 'Plaintext secret pattern blocked fail-closed.';
+            renderWarRoomDrawer();
+            return;
+          }
+          const res = await store.appendWarRoomEvent({ kind: 'annotation_added', annotation_kind: 'observation', summary: txt });
+          uiState.warRoomNotice = res?.ok ? 'Annotation appended to War-Room timeline.' : (res?.message || res?.error || 'Annotation failed.');
+          renderWarRoomDrawer();
+        });
+        row.appendChild(input);
+        row.appendChild(btn);
+        annSec.appendChild(row);
+      } else {
+        annSec.appendChild(el('div', 'gov-subline mono', 'Remote / preview view is strictly read-only; local mutations require loopback + X-Amnion-Token.'));
+      }
+      body.appendChild(annSec);
+    } else if (tab === 'hypotheses') {
+      const hypSec = el('section', 'ext-section');
+      hypSec.setAttribute('data-cause-unknown', String(Boolean(ses.cause_unknown)));
+      hypSec.appendChild(el('div', 'pop-label', `Competing Incident Hypotheses (verdict=${ses.attribution_verdict || 'CauseUnknown'})`));
+      if (ses.abstention_reason) {
+        hypSec.appendChild(el('div', 'gov-subline', ses.abstention_reason));
+      }
+      for (const h of ses.hypotheses || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.hypothesisStatus = h.status;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', `#${h.rank || 1} ${h.title}`));
+        top.appendChild(el('span', `gov-pill ${h.ruled_out ? 'is-muted' : (h.status === 'cause_unknown' ? 'is-warn' : 'is-ok')} mono`, h.status));
+        card.appendChild(top);
+        if (h.ruled_out_reason) {
+          card.appendChild(el('div', 'gov-subline', `Ruled out: ${h.ruled_out_reason}`));
+        }
+        card.appendChild(el('div', 'gov-subline mono', `supporting=${(h.supporting_evidence || []).length} · contradicting=${(h.contradicting_evidence || []).length} · reach=${h.counterfactual_reach || 0}`));
+        hypSec.appendChild(card);
+      }
+      body.appendChild(hypSec);
+    } else if (tab === 'mitigations') {
+      const mitSec = el('section', 'ext-section');
+      mitSec.appendChild(el('div', 'pop-label', `Active Mitigation Checklist (${(ses.mitigations || []).length})`));
+      for (const m of ses.mitigations || []) {
+        const card = el('div', 'gov-item-card');
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', m.title));
+        top.appendChild(el('span', `gov-pill ${m.status === 'verified' ? 'is-ok' : 'is-warn'} mono`, m.status));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `kind=${m.kind} · owner=${m.owner_id || 'unassigned'} · routed_via=${m.routed_via || 'governed'} · grants_readiness=false`));
+        if (m.delivery_receipt_id) {
+          card.appendChild(el('div', 'gov-subline mono', `delivery_receipt=${m.delivery_receipt_id}`));
+        }
+        mitSec.appendChild(card);
+      }
+      body.appendChild(mitSec);
+    } else if (tab === 'postmortem') {
+      const pm = ses.postmortem || {};
+      const pmSec = el('section', 'ext-section');
+      pmSec.setAttribute('data-postmortem-schema', pm.schema_version || 'decapod.postmortem.v1');
+      pmSec.setAttribute('data-zero-transcript', String(pm.zero_transcript !== false));
+      pmSec.setAttribute('data-remote-guarded', String(remoteGuarded));
+      pmSec.appendChild(el('div', 'pop-label', 'One-Click Zero-Transcript Postmortem Bundle (decapod.postmortem.v1)'));
+      pmSec.appendChild(el('div', 'wave3b-merkle-box mono', `Bundle SHA-256: ${pm.bundle_digest_sha256 || 'unobserved'} · blameless=true · zero_transcript=true · grants_readiness=false`));
+      pmSec.appendChild(el('div', 'gov-subline mono', `pinned=${(pm.pinned_hypotheses || []).length} · ruled_out=${(pm.ruled_out_hypotheses || []).length} · claims=${(pm.regression_claims || []).length} · todos=${(pm.amnion_todo_drafts || []).length}`));
+      for (const c of pm.regression_claims || []) {
+        const card = el('div', 'gov-item-card');
+        card.appendChild(el('div', 'gov-item-title', c.statement));
+        card.appendChild(el('div', 'gov-subline mono', `claim=${c.claim_id} · falsifier=${c.falsifier}`));
+        pmSec.appendChild(card);
+      }
+      const drafts = buildPostmortemTodoDrafts(pm, store);
+      for (const d of drafts) {
+        const card = el('div', 'gov-item-card');
+        card.appendChild(el('div', 'gov-item-title', d.title));
+        card.appendChild(el('div', 'gov-subline mono', `ref=${d.ref} · zero_transcript=true · can_queue_local=${String(d.can_queue_local)}`));
+        const qBtn = el('button', 'mesh-lens-btn', d.can_queue_local ? 'Queue via Amnion' : 'Read-Only Preview');
+        qBtn.type = 'button';
+        qBtn.disabled = !d.can_queue_local;
+        qBtn.addEventListener('click', async () => {
+          const res = await queueEvidenceFindingAsTask(store, d);
+          uiState.warRoomNotice = res.ok ? `Queued postmortem todo ${res.id}` : (res.message || res.error || 'Read-only view.');
+          renderWarRoomDrawer();
+        });
+        card.appendChild(qBtn);
+        pmSec.appendChild(card);
+      }
+      body.appendChild(pmSec);
+    }
+
+    drawerWarRoom.appendChild(body);
+  }
+
+  async function openWarRoom(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'warRoom' : null);
+    uiState.warRoomOpen = next;
+    if (opts.tab) uiState.warRoomTab = String(opts.tab);
+    if (next) {
+      uiState.warRoomBusy = true;
+      renderWarRoomDrawer();
+      syncOverlayVisibility();
+      const list = await store.loadWarRoomSessions();
+      const sid = opts.sessionId || list?.sessions?.[0]?.session_id || '';
+      await store.loadWarRoomSession({ sessionId: sid });
+      uiState.warRoomBusy = false;
+      renderWarRoomDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  function renderScorecardsDrawer() {
+    if (!drawerScorecards) return;
+    drawerScorecards.replaceChildren();
+    drawerScorecards.setAttribute('data-grants-readiness', 'false');
+    drawerScorecards.setAttribute('data-bypasses-decapod-validate', 'false');
+    drawerScorecards.setAttribute('data-null-never-zero', 'true');
+    drawerScorecards.setAttribute('data-wave4a-tab', uiState.scorecardsTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Maturity Scorecards & Briefings'));
+    const ov = store.scorecardsOverview;
+    titleWrap.appendChild(el('span', `wave4a-tier-pill tier-${ov?.fleet_ceiling_tier || 'unobserved'} mono`, `Ceiling: ${ov?.fleet_ceiling_tier || 'unobserved'}`));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Scorecards');
+    closeBtn.addEventListener('click', () => openScorecards(false));
+    head.appendChild(closeBtn);
+    drawerScorecards.appendChild(head);
+
+    if (uiState.scorecardsBusy && !ov) {
+      drawerScorecards.appendChild(el('p', 'dim', 'Evaluating 6-dimension Maturity Scorecards and Executive Briefing...'));
+      return;
+    }
+    if (!ov) {
+      drawerScorecards.appendChild(el('p', 'dim', 'Maturity Scorecards unavailable on this host adapter.'));
+      return;
+    }
+
+    drawerScorecards.setAttribute('data-scorecard-schema', ov.schema_version || 'decapod.scorecard.v1');
+    drawerScorecards.setAttribute('data-fleet-ceiling', ov.fleet_ceiling_tier || 'unobserved');
+    drawerScorecards.appendChild(el('div', 'sdlc-authority-note', ov.authority_boundary || 'Evidence-backed scorecards (grants_readiness=false).'));
+    if (uiState.scorecardsNotice) {
+      drawerScorecards.appendChild(el('div', 'gov-subline mono', uiState.scorecardsNotice));
+    }
+
+    drawerScorecards.appendChild(makeWave3BTabs([
+      { id: 'matrix', label: 'Repo Rubric Matrix' },
+      { id: 'groups', label: 'Group Ceilings' },
+      { id: 'briefing', label: 'Boardroom Briefing' },
+    ], uiState.scorecardsTab, (nextTab) => {
+      uiState.scorecardsTab = nextTab;
+      renderScorecardsDrawer();
+      if (nextTab === 'briefing' && !store.scorecardsBriefing) {
+        void store.loadScorecardsBriefing();
+      }
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.scorecardsTab;
+
+    if (tab === 'matrix') {
+      const sec = el('section', 'ext-section');
+      sec.appendChild(el('div', 'pop-label', `Fleet Maturity Matrix (${(ov.repos || []).length} repo(s) · 6 rubric dimensions)`));
+      sec.appendChild(el('div', 'wave3b-merkle-box mono', `Evidence SHA-256: ${ov.evidence_digest_sha256 || 'unobserved'} · null_never_zero=true · zero_employee_surveillance=true`));
+      for (const rc of ov.repos || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.repoTier = rc.overall_tier;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', `${rc.name || rc.repo_id}`));
+        top.appendChild(el('span', `wave4a-tier-pill tier-${rc.overall_tier} mono`, `${rc.overall_tier} · ${rc.exact_ratio_label || 'unobserved (0/0)'}`));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline mono', `sha=${String(rc.anchor?.commit_sha || 'unobserved').slice(0, 12)} · branch=${rc.anchor?.branch || 'unobserved'} · dims=${rc.observed_dimensions_count}/${rc.total_dimensions_count}`));
+        for (const d of rc.dimensions || []) {
+          const row = el('div', 'gov-subline mono', `${d.dimension_id}: ${d.tier} (${d.ratio_label || 'unobserved (0/0)'})`);
+          card.appendChild(row);
+        }
+        sec.appendChild(card);
+      }
+      const remDrafts = buildScorecardRemediationDrafts(ov, store);
+      if (remDrafts.length > 0) {
+        sec.appendChild(el('div', 'pop-label', `Remediation Handoffs (${remDrafts.length})`));
+        for (const d of remDrafts.slice(0, 4)) {
+          const card = el('div', 'gov-item-card');
+          card.appendChild(el('div', 'gov-item-title', d.title));
+          const btn = el('button', 'mesh-lens-btn', d.can_queue_local ? 'Queue Remediation Todo' : 'Read-Only Preview');
+          btn.type = 'button';
+          btn.disabled = !d.can_queue_local;
+          btn.addEventListener('click', async () => {
+            const res = await queueEvidenceFindingAsTask(store, d);
+            uiState.scorecardsNotice = res.ok ? `Queued remediation todo ${res.id}` : (res.message || res.error || 'Read-only view.');
+            renderScorecardsDrawer();
+          });
+          card.appendChild(btn);
+          sec.appendChild(card);
+        }
+      }
+      body.appendChild(sec);
+    } else if (tab === 'groups') {
+      const sec = el('section', 'ext-section');
+      sec.appendChild(el('div', 'pop-label', `Repo-Group Strict Min-Tier Ceilings (${(ov.groups || []).length})`));
+      for (const g of ov.groups || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.groupCeiling = g.ceiling_tier;
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', `${g.name} (${g.group_id})`));
+        top.appendChild(el('span', `wave4a-tier-pill tier-${g.ceiling_tier} mono`, g.ceiling_tier));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline', g.min_tier_explanation || 'Strict min-tier ceiling active.'));
+        card.appendChild(el('div', 'gov-subline mono', `observed=${g.observed_repos_count} · unobserved=${g.unobserved_repos_count} · failing=${g.failing_repos_count}`));
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'briefing') {
+      const brief = store.scorecardsBriefing;
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-briefing-schema', brief?.schema_version || 'darkmatter.executive_briefing.v1');
+      sec.setAttribute('data-zero-source-code-clutter', 'true');
+      sec.setAttribute('data-zero-employee-surveillance', 'true');
+      sec.appendChild(el('div', 'pop-label', 'One-Click Boardroom / Executive Technical Briefing'));
+      if (!brief) {
+        sec.appendChild(el('p', 'dim', 'Compiling secret-free executive technical briefing...'));
+      } else {
+        sec.appendChild(el('div', 'wave3b-merkle-box mono', `Briefing SHA-256: ${brief.briefing_digest_sha256} · ceiling=${brief.fleet_ceiling_tier} · checks=${brief.verified_ratio_label} · secret_free=true`));
+        sec.appendChild(el('div', 'gov-subline mono', `permalink=${brief.permalink_hash} · grants_readiness=false · zero_source_code_clutter=true · zero_employee_surveillance=true`));
+        const mdBlock = el('pre', 'wave4a-code-block mono', brief.markdown || '');
+        sec.appendChild(mdBlock);
+      }
+      body.appendChild(sec);
+    }
+
+    drawerScorecards.appendChild(body);
+  }
+
+  async function openScorecards(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'scorecards' : null);
+    uiState.scorecardsOpen = next;
+    if (opts.tab) uiState.scorecardsTab = String(opts.tab);
+    if (next) {
+      uiState.scorecardsBusy = true;
+      renderScorecardsDrawer();
+      syncOverlayVisibility();
+      await Promise.all([
+        store.loadScorecardsOverview(opts),
+        store.loadScorecardsBriefing(opts),
+      ]);
+      uiState.scorecardsBusy = false;
+      renderScorecardsDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  function renderMarketplaceDrawer() {
+    if (!drawerMarketplace) return;
+    drawerMarketplace.replaceChildren();
+    drawerMarketplace.setAttribute('data-grants-readiness', 'false');
+    drawerMarketplace.setAttribute('data-zero-static-secrets', 'true');
+    drawerMarketplace.setAttribute('data-never-mutates-decapod', 'true');
+    drawerMarketplace.setAttribute('data-wave4a-tab', uiState.marketplaceTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Extension Marketplace & Wizards'));
+    titleWrap.appendChild(el('span', 'gov-pill is-ok mono', 'Zero-Static-Secret'));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Marketplace');
+    closeBtn.addEventListener('click', () => openMarketplace(false));
+    head.appendChild(closeBtn);
+    drawerMarketplace.appendChild(head);
+
+    const cat = store.marketplaceCatalog;
+    if (uiState.marketplaceBusy && !cat) {
+      drawerMarketplace.appendChild(el('p', 'dim', 'Loading curated Extension Marketplace catalog and Trust Badges...'));
+      return;
+    }
+    if (!cat) {
+      drawerMarketplace.appendChild(el('p', 'dim', 'Extension Marketplace unavailable on this host adapter.'));
+      return;
+    }
+
+    drawerMarketplace.setAttribute('data-marketplace-schema', cat.schema_version || 'darkmatter.marketplace_catalog.v1');
+    drawerMarketplace.appendChild(el('div', 'sdlc-authority-note', cat.authority_boundary || 'Zero static secrets; fail-closed trust badges.'));
+    if (uiState.marketplaceNotice) {
+      drawerMarketplace.appendChild(el('div', 'gov-subline mono', uiState.marketplaceNotice));
+    }
+
+    drawerMarketplace.appendChild(makeWave3BTabs([
+      { id: 'catalog', label: `Catalog (${cat.matched_count || (cat.extensions || []).length})` },
+      { id: 'wizard', label: `Guided Wizard (${uiState.marketplaceSelectedExt})` },
+    ], uiState.marketplaceTab, (nextTab) => {
+      uiState.marketplaceTab = nextTab;
+      renderMarketplaceDrawer();
+      if (nextTab === 'wizard' && store.marketplaceWizard?.extension?.id !== uiState.marketplaceSelectedExt) {
+        void store.loadMarketplaceWizard({ extensionId: uiState.marketplaceSelectedExt });
+      }
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.marketplaceTab;
+
+    if (tab === 'catalog') {
+      const sec = el('section', 'ext-section');
+      sec.appendChild(el('div', 'pop-label', `Curated Ecosystem Extensions (${(cat.extensions || []).length} verified)`));
+      for (const ext of cat.extensions || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.extensionId = ext.id;
+        card.dataset.trustStatus = ext.trust?.trust_status || 'unverified_fail_closed';
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title', `${ext.name} (${ext.vendor})`));
+        top.appendChild(el('span', `gov-pill ${ext.trust?.trust_status === 'verified' ? 'is-ok' : 'is-warn'} mono`, ext.execution_posture));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline', ext.summary));
+        card.appendChild(el('div', 'gov-subline mono', `runtime=${ext.runtime} · auth=${ext.auth_mechanism} · egress=${(ext.allowed_egress_hosts || []).join(', ') || 'zero_egress'}`));
+        const badgeRow = el('div', 'wave4a-badge-row');
+        for (const b of ext.trust?.verified_badges || []) {
+          badgeRow.appendChild(el('span', `gov-pill ${b === 'Unverified' ? 'is-warn' : 'is-muted'} mono`, b));
+        }
+        card.appendChild(badgeRow);
+        const wizBtn = el('button', 'mesh-lens-btn', 'Launch Zero-Secret Wizard');
+        wizBtn.type = 'button';
+        wizBtn.dataset.wizardLaunch = ext.id;
+        wizBtn.addEventListener('click', async () => {
+          uiState.marketplaceSelectedExt = ext.id;
+          uiState.marketplaceTab = 'wizard';
+          uiState.marketplaceNotice = '';
+          await store.loadMarketplaceWizard({ extensionId: ext.id });
+          renderMarketplaceDrawer();
+        });
+        card.appendChild(wizBtn);
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'wizard') {
+      const wiz = store.marketplaceWizard;
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-wizard-schema', wiz?.schema_version || 'darkmatter.marketplace_wizard.v1');
+      sec.setAttribute('data-never-writes-static-secrets', 'true');
+      sec.appendChild(el('div', 'pop-label', `Guided Zero-Static-Secret Wizard: ${wiz?.extension?.name || uiState.marketplaceSelectedExt}`));
+      if (!wiz) {
+        sec.appendChild(el('p', 'dim', 'Select an extension to generate OIDC / WIF / JWT templates...'));
+      } else {
+        sec.appendChild(el('div', 'wave3b-merkle-box mono', `canary_safety_check=${String(Boolean(wiz.canary_safety_check?.passed))} · static_secrets_permitted=false · writes_to_disk=false · mutates_decapod_dir=false`));
+        sec.appendChild(el('div', 'pop-label', 'extensions.toml (0600 Host Config)'));
+        sec.appendChild(el('pre', 'wave4a-code-block mono', wiz.extensions_toml || ''));
+        sec.appendChild(el('div', 'pop-label', wiz.provider_policy_title || 'Provider Policy Template'));
+        sec.appendChild(el('pre', 'wave4a-code-block mono', wiz.provider_policy_template || ''));
+        for (const st of wiz.steps || []) {
+          const card = el('div', 'gov-item-card');
+          card.appendChild(el('div', 'gov-item-title', `${st.step_number}. ${st.title}`));
+          card.appendChild(el('div', 'gov-subline', st.detail));
+          sec.appendChild(card);
+        }
+      }
+      body.appendChild(sec);
+    }
+
+    drawerMarketplace.appendChild(body);
+  }
+
+  async function openMarketplace(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'marketplace' : null);
+    uiState.marketplaceOpen = next;
+    if (opts.tab) uiState.marketplaceTab = String(opts.tab);
+    if (opts.extensionId) uiState.marketplaceSelectedExt = String(opts.extensionId);
+    if (next) {
+      uiState.marketplaceBusy = true;
+      renderMarketplaceDrawer();
+      syncOverlayVisibility();
+      await store.loadMarketplaceCatalog(opts);
+      await store.loadMarketplaceWizard({ extensionId: uiState.marketplaceSelectedExt });
+      uiState.marketplaceBusy = false;
+      renderMarketplaceDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  // ============================================================================
+  // Wave 4B 24m-36m Roadmap Drawers: Sandbox (#267), Diligence/Air-Gap (#268), Formal/PQ (#269)
+  // ============================================================================
+
+  function renderSandboxDrawer() {
+    if (!drawerSandbox) return;
+    drawerSandbox.replaceChildren();
+    drawerSandbox.setAttribute('data-authoritative', 'false');
+    drawerSandbox.setAttribute('data-grants-readiness', 'false');
+    drawerSandbox.setAttribute('data-bypasses-decapod-validate', 'false');
+    drawerSandbox.setAttribute('data-zero-repo-writes', 'true');
+    drawerSandbox.setAttribute('data-epistemic-label', 'CounterfactualEstimate');
+    drawerSandbox.setAttribute('data-wave4b-tab', uiState.sandboxTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Counterfactual What-If Sandbox'));
+    titleWrap.appendChild(el('span', 'gov-pill is-warn mono', 'CounterfactualEstimate'));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Counterfactual Sandbox');
+    closeBtn.addEventListener('click', () => openSandbox(false));
+    head.appendChild(closeBtn);
+    drawerSandbox.appendChild(head);
+
+    const ov = store.sandboxOverview;
+    const rep = store.sandboxReport || ov?.default_preview_report || null;
+    if (uiState.sandboxBusy && !ov && !rep) {
+      drawerSandbox.appendChild(el('p', 'dim', 'Loading zero-write counterfactual topology baseline...'));
+      return;
+    }
+    if (!ov && !rep) {
+      drawerSandbox.appendChild(el('p', 'dim', 'Counterfactual sandbox unavailable on this host adapter.'));
+      return;
+    }
+
+    const remoteGuarded = Boolean(ov?.remote_view_read_only || !ov?.can_simulate_local || store.isRemoteReadOnly?.());
+    drawerSandbox.setAttribute('data-remote-guarded', String(remoteGuarded));
+    drawerSandbox.setAttribute('data-sandbox-schema', rep?.schema_version || ov?.schema_version || 'decapod.simulation-report.v1');
+
+    const banner = el('div', 'wave4b-counterfactual-banner');
+    banner.setAttribute('data-epistemic-distinction', 'translucent_dashed');
+    banner.textContent = `HYPOTHETICAL CounterfactualEstimate (authoritative=false, grants_readiness=false, zero_repo_writes=true). Confidence=${rep?.confidence || 'unobserved'} | Risk=${rep?.overall_risk_level || 'unobserved'}.`;
+    drawerSandbox.appendChild(banner);
+    if (uiState.sandboxNotice) {
+      drawerSandbox.appendChild(el('div', 'gov-subline mono', uiState.sandboxNotice));
+    }
+
+    drawerSandbox.appendChild(makeWave3BTabs([
+      { id: 'blast', label: 'Blast Radius' },
+      { id: 'deltas', label: 'IAM / SQL / PQ' },
+      { id: 'presets', label: 'Scenarios' },
+    ], uiState.sandboxTab, (nextTab) => {
+      uiState.sandboxTab = nextTab;
+      renderSandboxDrawer();
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.sandboxTab;
+
+    if (tab === 'blast' && rep) {
+      const br = rep.blast_radius || {};
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-sandbox-blast-radius', 'true');
+      sec.appendChild(el('div', 'pop-label', `${rep.title || 'Counterfactual Scenario'} (direct=${br.direct_count || 0}, transitive=${br.transitive_count || 0})`));
+      sec.appendChild(el('div', 'gov-subline mono', `anchor=${rep.repo_id}@${String(rep.anchor?.commit_sha || 'unobserved').slice(0, 12)} · hops=${br.max_observed_hops || 0} · digest=${String(rep.simulation_digest_sha256 || '').slice(0, 12)}`));
+      for (const gn of br.ghost_nodes || []) {
+        const card = el('div', 'gov-item-card');
+        card.dataset.overlayStyle = gn.overlay_style || 'translucent_dashed';
+        const top = el('div', 'gov-item-top');
+        top.appendChild(el('span', 'gov-item-title mono', gn.component_id));
+        top.appendChild(el('span', 'gov-pill is-warn mono', `hop ${gn.hop_distance} · ${gn.impact_kind}`));
+        card.appendChild(top);
+        card.appendChild(el('div', 'gov-subline', gn.detail || 'Simulated counterfactual node'));
+        sec.appendChild(card);
+      }
+      if (rep.historical_priors?.disclosure) {
+        sec.appendChild(el('div', 'gov-subline mono', `Priors (${rep.historical_priors.prior_basis}): ${rep.historical_priors.disclosure}`));
+      }
+      for (const d of rep.unobserved_disclosures || []) {
+        sec.appendChild(el('div', 'gov-subline', `Unobserved disclosure: ${d}`));
+      }
+      const drafts = buildSandboxRemediationDrafts(rep, store);
+      if (drafts.length > 0 && !remoteGuarded) {
+        const qBtn = el('button', 'mesh-lens-btn', `Queue ${drafts.length} Remediation Task(s)`);
+        qBtn.type = 'button';
+        qBtn.addEventListener('click', async () => {
+          const res = await queueEvidenceFindingAsTask(store, drafts[0]);
+          uiState.sandboxNotice = res?.ok ? `Queued remediation task ${res.id}` : (res?.message || res?.error || 'Read-only view.');
+          renderSandboxDrawer();
+        });
+        sec.appendChild(qBtn);
+      }
+      body.appendChild(sec);
+    } else if (tab === 'deltas' && rep) {
+      const sec = el('section', 'ext-section');
+      const iam = rep.secret_iam_delta || {};
+      const mig = rep.migration_impact || {};
+      const pq = rep.pq_cbom_delta || {};
+      const sc = rep.scorecard_shift || {};
+
+      const iamCard = el('div', 'gov-item-card');
+      iamCard.appendChild(el('div', 'gov-item-title', `IAM & Secret Boundary Delta (${iam.drift_classification || 'unobserved'})`));
+      iamCard.appendChild(el('div', 'gov-subline mono', `zero_secret_values=${String(Boolean(iam.zero_secret_values))} · over_scoped=${iam.baseline_over_scoped || 0}->${iam.projected_over_scoped || 0}`));
+      sec.appendChild(iamCard);
+
+      const migCard = el('div', 'gov-item-card');
+      migCard.appendChild(el('div', 'gov-item-title', `SQL Migration Lock Impact (risk=${mig.overall_lock_risk || 'none'})`));
+      migCard.appendChild(el('div', 'gov-subline mono', `breaking=${mig.breaking_lock_count || 0} · additive_safe=${mig.additive_safe_count || 0}`));
+      for (const f of mig.findings || []) {
+        migCard.appendChild(el('div', 'gov-subline', `${f.path}: ${f.compatibility_class} (${f.lock_risk}) - ${f.reason}`));
+      }
+      sec.appendChild(migCard);
+
+      const pqCard = el('div', 'gov-item-card');
+      pqCard.appendChild(el('div', 'gov-item-title', `PQ-CBOM Delta (${pq.delta_direction || 'unobserved'})`));
+      pqCard.appendChild(el('div', 'gov-subline mono', `weak=${pq.baseline_weak_count ?? 'null'}->${pq.projected_weak_count ?? 'null'} · pq_ready=${pq.baseline_pq_ready_count ?? 'null'}->${pq.projected_pq_ready_count ?? 'null'}`));
+      sec.appendChild(pqCard);
+
+      const scCard = el('div', 'gov-item-card');
+      scCard.appendChild(el('div', 'gov-item-title', `Scorecard Tier Shift (${sc.baseline_overall_tier || 'unobserved'} -> ${sc.projected_overall_tier || 'unobserved'})`));
+      if ((sc.impacted_controls || []).length > 0) {
+        scCard.appendChild(el('div', 'gov-subline mono', `Impacted controls: ${sc.impacted_controls.join(', ')}`));
+      }
+      sec.appendChild(scCard);
+      body.appendChild(sec);
+    } else {
+      const sec = el('section', 'ext-section');
+      sec.appendChild(el('div', 'pop-label', `Counterfactual Scenarios (${(ov?.presets || []).length})`));
+      if (remoteGuarded) {
+        sec.appendChild(el('div', 'gov-subline mono', 'Remote / preview mode uses read-only counterfactual preview; loopback POST requires local desktop session.'));
+      }
+      for (const p of ov?.presets || []) {
+        const card = el('div', 'gov-item-card');
+        card.appendChild(el('div', 'gov-item-title', p.title));
+        card.appendChild(el('div', 'gov-subline', p.summary));
+        const runBtn = el('button', 'mesh-lens-btn', remoteGuarded ? 'Preview What-If' : 'Run Simulation');
+        runBtn.type = 'button';
+        runBtn.addEventListener('click', async () => {
+          uiState.sandboxBusy = true;
+          renderSandboxDrawer();
+          const res = await store.runSandboxSimulation({
+            scenarioId: p.preset_id,
+            title: p.title,
+            mutations: p.mutations,
+          });
+          uiState.sandboxBusy = false;
+          uiState.sandboxNotice = res?.ok ? `Simulated "${p.title}" (CounterfactualEstimate, zero writes).` : (res?.message || res?.error || 'Simulation failed.');
+          uiState.sandboxTab = 'blast';
+          renderSandboxDrawer();
+        });
+        card.appendChild(runBtn);
+        sec.appendChild(card);
+      }
+      body.appendChild(sec);
+    }
+
+    drawerSandbox.appendChild(body);
+  }
+
+  async function openSandbox(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'sandbox' : null);
+    uiState.sandboxOpen = next;
+    if (opts.tab) uiState.sandboxTab = String(opts.tab);
+    if (next) {
+      uiState.sandboxBusy = true;
+      renderSandboxDrawer();
+      syncOverlayVisibility();
+      await store.loadSandboxOverview();
+      uiState.sandboxBusy = false;
+      renderSandboxDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  function renderDiligenceDrawer() {
+    if (!drawerDiligence) return;
+    drawerDiligence.replaceChildren();
+    drawerDiligence.setAttribute('data-grants-readiness', 'false');
+    drawerDiligence.setAttribute('data-bypasses-decapod-validate', 'false');
+    drawerDiligence.setAttribute('data-zero-source-code-exposed', 'true');
+    drawerDiligence.setAttribute('data-zero-secret-values', 'true');
+    drawerDiligence.setAttribute('data-wave4b-tab', uiState.diligenceTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'M&A Diligence & Sovereign Air-Gap'));
+    const ag = store.diligenceAirGap;
+    if (ag?.air_gap_enforced) {
+      titleWrap.appendChild(el('span', 'wave4b-airgap-badge mono', ag.sovereign_region_badge || 'AIR-GAP'));
+    }
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Diligence Room');
+    closeBtn.addEventListener('click', () => openDiligence(false));
+    head.appendChild(closeBtn);
+    drawerDiligence.appendChild(head);
+
+    const room = store.diligenceRoom;
+    const partner = store.diligencePartnerView;
+    if (uiState.diligenceBusy && !room && !ag) {
+      drawerDiligence.appendChild(el('p', 'dim', 'Compiling redacted source-free diligence room and air-gap posture...'));
+      return;
+    }
+
+    drawerDiligence.appendChild(el('div', 'sdlc-authority-note', room?.authority_boundary || ag?.authority_boundary || 'Zero source code exposed, zero secret values, grants_readiness=false.'));
+    if (uiState.diligenceNotice) {
+      drawerDiligence.appendChild(el('div', 'gov-subline mono', uiState.diligenceNotice));
+    }
+
+    drawerDiligence.appendChild(makeWave3BTabs([
+      { id: 'room', label: 'M&A Room' },
+      { id: 'airgap', label: 'Sovereign Air-Gap' },
+      { id: 'partner', label: 'Partner View' },
+    ], uiState.diligenceTab, (nextTab) => {
+      uiState.diligenceTab = nextTab;
+      renderDiligenceDrawer();
+      if (nextTab === 'airgap' && !store.diligenceAirGap) void store.loadDiligenceAirGap();
+      if (nextTab === 'partner' && !store.diligencePartnerView) void store.loadDiligencePartnerView();
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.diligenceTab;
+
+    if (tab === 'room') {
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-diligence-schema', room?.schema_version || 'darkmatter.diligence_room.v1');
+      if (!room) {
+        sec.appendChild(el('p', 'dim', 'M&A diligence room unavailable on this host adapter.'));
+      } else {
+        sec.appendChild(el('div', 'wave3b-merkle-box mono', `zero_source=${String(Boolean(room.zero_source_code_exposed))} · zero_secrets=${String(Boolean(room.zero_secret_values))} · ceiling=${room.fleet_ceiling_tier} · merkle=${String(room.aggregated_merkle_root_sha256 || '').slice(0, 14)}`));
+        for (const r of room.repos || []) {
+          const card = el('div', 'gov-item-card');
+          const top = el('div', 'gov-item-top');
+          top.appendChild(el('span', 'gov-item-title', `${r.name || r.repo_id} (${r.maturity_tier})`));
+          top.appendChild(el('span', `wave4a-tier-pill tier-${r.maturity_tier || 'unobserved'} mono`, r.exact_checks_ratio_label || 'unobserved'));
+          card.appendChild(top);
+          card.appendChild(el('div', 'gov-subline mono', `topology: ${r.architecture?.component_count || 0} comps, ${r.architecture?.edge_count || 0} edges, ${r.architecture?.iac_resource_count || 0} IaC`));
+          card.appendChild(el('div', 'gov-subline mono', `sbom: ${r.dependency_sbom?.observed_packages_total || 0} pkgs · license=${r.dependency_sbom?.license_posture || 'unobserved'} · cve=${r.dependency_sbom?.cve_feed_status || 'unobserved'}`));
+          card.appendChild(el('div', 'gov-subline mono', `pq_debt=${r.pq_cbom_debt?.debt_severity || 'unobserved'} · bus_factor=${r.bus_factor?.concentration_band || 'unobserved'} (zero_pii=true)`));
+          card.appendChild(el('div', 'gov-subline mono', `compliance_merkle=${String(r.compliance_merkle?.merkle_root_sha256 || '').slice(0, 16)} (${r.compliance_merkle?.total_controls || 0} controls)`));
+          sec.appendChild(card);
+        }
+        sec.appendChild(el('div', 'gov-subline mono', `Redacted artifacts: ${(room.redacted_artifacts || []).join(', ')}`));
+      }
+      body.appendChild(sec);
+    } else if (tab === 'airgap') {
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-airgap-schema', ag?.schema_version || 'darkmatter.airgap_status.v1');
+      if (!ag) {
+        sec.appendChild(el('p', 'dim', 'Sovereign Air-Gap status unavailable on this host adapter.'));
+      } else {
+        sec.appendChild(el('div', 'wave3b-merkle-box mono', `air_gap_enforced=${String(Boolean(ag.air_gap_enforced))} · egress_allowed=${String(Boolean(ag.external_network_egress_allowed))} · region=${ag.sovereign_region_badge} · control_plane=${ag.customer_hosted_control_plane}`));
+        const ob = ag.offline_bundle || {};
+        const bCard = el('div', 'gov-item-card');
+        bCard.appendChild(el('div', 'gov-item-title', `Offline Bundle Sync (${ob.status || 'ready_awaiting_bundle'})`));
+        bCard.appendChild(el('div', 'gov-subline mono', `schema=${ob.schema_version || 'dactyl.bundle_sync.v1'} · matched=${String(Boolean(ob.digest_matched))} · sha256=${String(ob.computed_sha256 || 'none').slice(0, 16)}`));
+        bCard.appendChild(el('div', 'gov-subline', ob.verification_disclosure || ''));
+        sec.appendChild(bCard);
+
+        sec.appendChild(el('div', 'pop-label', `Connector Air-Gap Posture (supported=${ag.supported_in_air_gap_count || 0}, unsupported=${ag.unsupported_in_air_gap_count || 0})`));
+        for (const c of ag.connectors || []) {
+          const card = el('div', 'gov-item-card');
+          card.dataset.airgapStatus = c.status;
+          const top = el('div', 'gov-item-top');
+          top.appendChild(el('span', 'gov-item-title mono', c.connector_id));
+          top.appendChild(el('span', `gov-pill ${c.status === 'unsupported_in_air_gap' ? 'is-warn' : 'is-ok'} mono`, c.status));
+          card.appendChild(top);
+          card.appendChild(el('div', 'gov-subline', c.reason));
+          sec.appendChild(card);
+        }
+      }
+      body.appendChild(sec);
+    } else {
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-partner-schema', partner?.schema_version || 'darkmatter.partner_view.v1');
+      if (!partner) {
+        sec.appendChild(el('p', 'dim', 'Scoped Cross-Org Partner view unavailable on this host adapter.'));
+      } else {
+        sec.appendChild(el('div', 'wave3b-merkle-box mono', `partner=${partner.partner_org_id} · expires=${partner.expires_at} · revoked=${String(Boolean(partner.revoked))} · zero_cross_tenant=${String(Boolean(partner.zero_cross_tenant_leakage))}`));
+        sec.appendChild(el('div', 'gov-subline mono', `Allowlisted slices (${PARTNER_ALLOWED_SLICES.length} max): ${(partner.granted_slices || []).join(', ')}`));
+        sec.appendChild(el('div', 'gov-subline mono', `Redacted fields: ${(partner.redacted_fields || []).join(', ')}`));
+        for (const pr of partner.repos || []) {
+          const card = el('div', 'gov-item-card');
+          card.appendChild(el('div', 'gov-item-title mono', `${pr.repo_id}@${String(pr.anchor?.commit_sha || '').slice(0, 12)}`));
+          card.appendChild(el('div', 'gov-subline mono', `tier=${pr.maturity_tier || 'withheld'} · merkle=${String(pr.compliance_merkle?.merkle_root_sha256 || 'withheld').slice(0, 14)}`));
+          sec.appendChild(card);
+        }
+      }
+      body.appendChild(sec);
+    }
+
+    drawerDiligence.appendChild(body);
+  }
+
+  async function openDiligence(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'diligence' : null);
+    uiState.diligenceOpen = next;
+    if (opts.tab) uiState.diligenceTab = String(opts.tab);
+    if (next) {
+      uiState.diligenceBusy = true;
+      renderDiligenceDrawer();
+      syncOverlayVisibility();
+      await Promise.all([
+        store.loadDiligenceRoom(),
+        store.loadDiligenceAirGap(),
+        store.loadDiligencePartnerView(),
+      ]);
+      uiState.diligenceBusy = false;
+      renderDiligenceDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  function renderFormalDrawer() {
+    if (!drawerFormal) return;
+    drawerFormal.replaceChildren();
+    drawerFormal.setAttribute('data-grants-readiness', 'false');
+    drawerFormal.setAttribute('data-bypasses-decapod-validate', 'false');
+    drawerFormal.setAttribute('data-zero-employee-surveillance', 'true');
+    drawerFormal.setAttribute('data-wave4b-tab', uiState.formalTab);
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Formal Proofs, PQ Graph & Outcomes'));
+    const strata = store.formalStrata;
+    const sum = strata?.summary || {};
+    titleWrap.appendChild(el('span', 'gov-pill is-accent mono', `discharged=${sum.discharged_count ?? 'null'}/${sum.total_obligations ?? 'null'}`));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Formal Verification Drawer');
+    closeBtn.addEventListener('click', () => openFormal(false));
+    head.appendChild(closeBtn);
+    drawerFormal.appendChild(head);
+
+    const pq = store.formalPQGraph;
+    const out = store.formalOutcomes;
+    if (uiState.formalBusy && !strata && !pq && !out) {
+      drawerFormal.appendChild(el('p', 'dim', 'Loading formal verification strata, federated PQ seals, and strategic outcomes...'));
+      return;
+    }
+
+    drawerFormal.appendChild(el('div', 'sdlc-authority-note', strata?.authority_boundary || 'Strict 5-way formal verdict honesty (grants_readiness=false); SolverTimeout and SolverUnavailable never count as proved.'));
+    if (uiState.formalNotice) {
+      drawerFormal.appendChild(el('div', 'gov-subline mono', uiState.formalNotice));
+    }
+
+    drawerFormal.appendChild(makeWave3BTabs([
+      { id: 'strata', label: 'Proof Strata' },
+      { id: 'pq', label: 'PQ Attestation Graph' },
+      { id: 'outcomes', label: 'Strategic Outcomes' },
+    ], uiState.formalTab, (nextTab) => {
+      uiState.formalTab = nextTab;
+      renderFormalDrawer();
+      if (nextTab === 'pq' && !store.formalPQGraph) void store.loadFormalPQGraph();
+      if (nextTab === 'outcomes' && !store.formalOutcomes) void store.loadFormalOutcomes();
+    }));
+
+    const body = el('div', 'ext-body');
+    const tab = uiState.formalTab;
+
+    if (tab === 'strata') {
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-formal-schema', strata?.schema_version || 'decapod.formal-proof.v1');
+      if (!strata) {
+        sec.appendChild(el('p', 'dim', 'Formal proof strata unavailable on this host adapter.'));
+      } else {
+        sec.appendChild(el('div', 'wave3b-merkle-box mono', `discharged=${sum.discharged_count ?? 'null'} · counterexample=${sum.counterexample_count ?? 'null'} · timeout=${sum.solver_timeout_count ?? 'null'} · unavailable=${sum.solver_unavailable_count ?? 'null'} · drift_invalidated=${sum.invalidated_by_digest_drift_count || 0}`));
+        const remoteGuarded = Boolean(strata.remote_view_read_only || store.isRemoteReadOnly?.());
+        for (const ob of strata.obligations || []) {
+          const card = el('div', 'gov-item-card');
+          card.dataset.prover = ob.prover;
+          card.dataset.effectiveVerdict = ob.effective_verdict;
+          card.dataset.dischargedVerified = String(isFormalProofDischarged(ob));
+          const top = el('div', 'gov-item-top');
+          top.appendChild(el('span', 'gov-item-title', `[${ob.prover}] ${ob.title}`));
+          const vClass = ob.effective_verdict === 'ProofObligationDischarged'
+            ? 'verdict-discharged'
+            : (ob.effective_verdict === 'CounterexampleFound' ? 'verdict-counterexample' : 'verdict-timeout');
+          top.appendChild(el('span', `wave4b-verdict-pill ${vClass} mono`, ob.effective_verdict));
+          card.appendChild(top);
+          card.appendChild(el('div', 'gov-subline mono', `${ob.component_id} · ${ob.spec_path}${ob.line ? `:${ob.line}` : ''} · drift_invalidated=${String(Boolean(ob.invalidated_by_digest_drift))}`));
+          if (ob.counterexample) {
+            const ceBox = el('div', 'wave4a-code-block mono');
+            ceBox.setAttribute('data-counterexample-trace', 'true');
+            ceBox.textContent = `Violated: ${ob.counterexample.invariant_violated} (${ob.counterexample.path}:${ob.counterexample.line || 0})\n${(ob.counterexample.steps || []).join('\n')}`;
+            card.appendChild(ceBox);
+          }
+          sec.appendChild(card);
+        }
+        const ceDrafts = buildFormalCounterexampleTodoDrafts(strata, store);
+        if (ceDrafts.length > 0 && !remoteGuarded) {
+          const ceBtn = el('button', 'mesh-lens-btn', `Queue ${ceDrafts.length} Counterexample Task(s)`);
+          ceBtn.type = 'button';
+          ceBtn.addEventListener('click', async () => {
+            const res = await queueEvidenceFindingAsTask(store, ceDrafts[0]);
+            uiState.formalNotice = res?.ok ? `Queued counterexample todo ${res.id}` : (res?.message || res?.error || 'Read-only view.');
+            renderFormalDrawer();
+          });
+          sec.appendChild(ceBtn);
+        }
+      }
+      body.appendChild(sec);
+    } else if (tab === 'pq') {
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-pq-schema', pq?.schema_version || 'decapod.crypto-agility.v1');
+      if (!pq) {
+        sec.appendChild(el('p', 'dim', 'Federated PQ attestation graph unavailable on this host adapter.'));
+      } else {
+        const s = pq.summary || {};
+        sec.appendChild(el('div', 'wave3b-merkle-box mono', `FIPS-203=${s.fips_203_mlkem_count ?? 'null'} · FIPS-204=${s.fips_204_mldsa_count ?? 'null'} · FIPS-205=${s.fips_205_slhdsa_count ?? 'null'} · 30yr_sealed=${s.archival_30yr_sealed_count ?? 'null'} · weak_links=${s.classical_weak_link_count ?? 'null'}`));
+        for (const seal of pq.seals || []) {
+          const card = el('div', 'gov-item-card');
+          card.dataset.archivalCustody = seal.archival_custody_30yr;
+          card.dataset.weakLink = String(Boolean(seal.is_classical_weak_link));
+          const top = el('div', 'gov-item-top');
+          top.appendChild(el('span', 'gov-item-title mono', seal.subject_id));
+          top.appendChild(el('span', `gov-pill ${seal.is_classical_weak_link ? 'is-danger' : (seal.quantum_safe ? 'is-ok' : 'is-warn')} mono`, seal.archival_custody_30yr));
+          card.appendChild(top);
+          card.appendChild(el('div', 'gov-subline mono', `KEM=${seal.kem_algorithm} · Sig=${seal.signature_algorithm} · FIPS=${(seal.fips_standards || []).join(',') || 'none'}`));
+          card.appendChild(el('div', 'gov-subline', seal.disclosure || ''));
+          sec.appendChild(card);
+        }
+      }
+      body.appendChild(sec);
+    } else {
+      const sec = el('section', 'ext-section');
+      sec.setAttribute('data-outcomes-schema', out?.schema_version || 'darkmatter.strategic_outcomes.v1');
+      if (!out) {
+        sec.appendChild(el('p', 'dim', 'Strategic outcome steering unavailable on this host adapter.'));
+      } else {
+        sec.appendChild(el('div', 'wave3b-merkle-box mono', `overall=${out.exact_overall_ratio_label || 'unobserved (0/0)'} · zero_employee_surveillance=${String(Boolean(out.zero_employee_surveillance))} · null_never_zero=true`));
+        for (const initItem of out.initiatives || []) {
+          const card = el('div', 'gov-item-card');
+          const top = el('div', 'gov-item-top');
+          top.appendChild(el('span', 'gov-item-title', initItem.title));
+          top.appendChild(el('span', 'gov-pill is-accent mono', `${initItem.exact_ratio_label || 'unobserved'} · ${initItem.horizon}`));
+          card.appendChild(top);
+          card.appendChild(el('div', 'gov-subline mono', `invariant=${initItem.architectural_invariant} · status=${initItem.status}`));
+          card.appendChild(el('div', 'gov-subline', initItem.economic_risk_indicator || ''));
+          sec.appendChild(card);
+        }
+        sec.appendChild(el('div', 'pop-label', `Autonomous Maintenance Fleet Waves (${(out.autonomous_fleet_waves || []).length})`));
+        for (const wv of out.autonomous_fleet_waves || []) {
+          const card = el('div', 'gov-item-card');
+          card.appendChild(el('div', 'gov-item-title', `${wv.label} (${wv.exact_ratio_label})`));
+          card.appendChild(el('div', 'gov-subline', wv.disclosure));
+          sec.appendChild(card);
+        }
+      }
+      body.appendChild(sec);
+    }
+
+    drawerFormal.appendChild(body);
+  }
+
+  async function openFormal(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'formal' : null);
+    uiState.formalOpen = next;
+    if (opts.tab) uiState.formalTab = String(opts.tab);
+    if (next) {
+      uiState.formalBusy = true;
+      renderFormalDrawer();
+      syncOverlayVisibility();
+      await Promise.all([
+        store.loadFormalStrata(),
+        store.loadFormalPQGraph(),
+        store.loadFormalOutcomes(),
+      ]);
+      uiState.formalBusy = false;
+      renderFormalDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
+  function hasFleetConstellationBacking() {
+    return Boolean(store._adapterMethod?.('fetchFleetConstellation'));
+  }
+
+  function hasRolePerspectiveBacking() {
+    return Boolean(
+      store._adapterMethod?.('fetchFleetConstellation') ||
+      store._adapterMethod?.('fetchSDLCObservation') ||
+      store._adapterMethod?.('fetchPRWorkbench') ||
+      store._adapterMethod?.('fetchSecurityLens'),
+    );
+  }
+
+  function cockpitCatalog() {
+    return [
+      {
+        group: 'Engineering & Delivery',
+        items: [
+          { id: 'pr_workbench', label: 'PR Review', desc: 'Blast radius, spec material hash & review disposition', method: 'fetchPRWorkbench', isOpen: () => uiState.prWorkbenchOpen, open: (v) => openPRWorkbench(v) },
+          { id: 'intent_plane', label: 'Intents', desc: 'Pipeline-native plans, tasks & ticket intake', method: 'fetchGovernanceScene', isOpen: () => uiState.intentPlaneOpen, open: (v) => openIntentPlane(v) },
+          { id: 'extensions', label: 'Extensions', desc: 'Sandboxed scanners, connectors & delivery policy', method: 'fetchSDLCConnectors', isOpen: () => uiState.extensionsOpen, open: (v) => openExtensionsDrawer(v) },
+          { id: 'sandbox', label: 'Sandbox', desc: 'Pre-merge counterfactual simulation', method: 'fetchSandboxOverview', isOpen: () => uiState.sandboxOpen, open: (v) => openSandbox(v) },
+          { id: 'illumination', label: 'Day-0 Illumination', desc: 'Zero-YAML stack fingerprint & governance readiness', method: 'fetchDiscoveryIllumination', isOpen: () => Boolean(store.model?.discovery && (!store.model.discovery._synthesized || uiState.illuminationManualOpen) && !store.illuminationDismissed && store.scaleMode !== 'galaxy'), open: (v) => openIllumination(v) },
+        ],
+      },
+      {
+        group: 'Security & Trust',
+        items: [
+          { id: 'security_lens', label: 'Security Lenses', desc: 'IAM topology, CBOM frontier & 6-hop supply chain', method: 'fetchSecurityLens', isOpen: () => uiState.securityLensOpen, open: (v) => openSecurityLens(v) },
+          { id: 'identity', label: 'Enterprise Identity', desc: 'Workforce SSO, ReBAC directory & NHI/JIT ledger', method: 'fetchIdentityCockpit', isOpen: () => uiState.identityCockpitOpen, open: (v) => openIdentityCockpit(v) },
+          { id: 'formal', label: 'Formal & PQ Strata', desc: 'Proof discharges, federated PQ & strategic outcomes', method: 'fetchFormalStrata', isOpen: () => uiState.formalOpen, open: (v) => openFormal(v) },
+        ],
+      },
+      {
+        group: 'Operations & Investigation',
+        items: [
+          { id: 'inquisition', label: 'Inquisition Cockpit', desc: 'Fleet telemetry, causality & incident forensics', method: 'fetchInquisitionCockpit', isOpen: () => uiState.inquisitionCockpitOpen, open: (v) => openInquisitionCockpit(v) },
+          { id: 'warroom', label: 'Live War-Room', desc: 'Multiplayer incident custody & CauseUnknown triage', method: 'fetchWarRoomSessions', isOpen: () => uiState.warRoomOpen, open: (v) => openWarRoom(v) },
+          { id: 'steering', label: 'Delivery Steering', desc: 'Preview gates, compliance roll-up & executive posture', method: 'fetchSteeringOverview', isOpen: () => uiState.steeringCockpitOpen, open: (v) => openSteeringCockpit(v) },
+        ],
+      },
+      {
+        group: 'Executive & Ecosystem',
+        items: [
+          { id: 'scorecards', label: 'Maturity Scorecards', desc: 'Min-tier ceilings & secret-free executive briefings', method: 'fetchScorecardsOverview', isOpen: () => uiState.scorecardsOpen, open: (v) => openScorecards(v) },
+          { id: 'marketplace', label: 'Extension Marketplace', desc: 'Curated connectors & zero-static-secret wizard', method: 'fetchMarketplaceCatalog', isOpen: () => uiState.marketplaceOpen, open: (v) => openMarketplace(v) },
+          { id: 'diligence', label: 'Diligence & Air-Gap', desc: 'Zero-source M&A rooms & sovereign partner views', method: 'fetchDiligenceRoom', isOpen: () => uiState.diligenceOpen, open: (v) => openDiligence(v) },
+        ],
+      },
+    ];
+  }
+
+  function availableCockpitItems() {
+    const out = [];
+    for (const grp of cockpitCatalog()) {
+      for (const item of grp.items) {
+        if (store._adapterMethod?.(item.method)) {
+          out.push({ ...item, group: grp.group });
+        }
+      }
+    }
+    return out;
+  }
+
+  function activeCockpitEntry(items = availableCockpitItems()) {
+    return items.find((item) => item.id !== 'illumination' && item.isOpen()) || null;
+  }
+
+  function renderCockpitsPopover() {
+    if (!popoverCockpits) return;
+    popoverCockpits.replaceChildren();
+    if (!uiState.cockpitsMenuOpen) return;
+
+    const head = el('div', 'pop-header');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Workspace Cockpits'));
+    const allAvail = availableCockpitItems();
+    titleWrap.appendChild(el('span', 'gov-pill is-accent mono', `${allAvail.length} active`));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close workspace cockpits');
+    closeBtn.addEventListener('click', () => openCockpitsMenu(false));
+    head.appendChild(closeBtn);
+    popoverCockpits.appendChild(head);
+
+    const body = el('div', 'cockpits-popover-body');
+    for (const grp of cockpitCatalog()) {
+      const supported = grp.items.filter((it) => store._adapterMethod?.(it.method));
+      if (supported.length === 0) continue;
+      const sec = el('div', 'cockpits-group');
+      sec.appendChild(el('div', 'pop-label', grp.group));
+      const grid = el('div', 'cockpits-grid');
+      for (const item of supported) {
+        const active = item.isOpen();
+        const card = el('button', `cockpit-card${active ? ' is-active' : ''}`);
+        card.type = 'button';
+        card.dataset.cockpitId = item.id;
+        card.setAttribute('aria-pressed', String(active));
+        const top = el('div', 'cockpit-card-top');
+        top.appendChild(el('span', 'cockpit-card-title', item.label));
+        if (active) top.appendChild(el('span', 'gov-pill is-accent mono', 'Open'));
+        card.appendChild(top);
+        card.appendChild(el('span', 'cockpit-card-desc', item.desc));
+        card.addEventListener('click', () => {
+          openCockpitsMenu(false);
+          item.open(!active);
+        });
+        grid.appendChild(card);
+      }
+      sec.appendChild(grid);
+      body.appendChild(sec);
+    }
+    popoverCockpits.appendChild(body);
+  }
+
+  function openCockpitsMenu(open) {
+    const next = Boolean(open);
+    if (next) closeAllPopovers('cockpitsMenu');
+    uiState.cockpitsMenuOpen = next;
+    renderCockpitsPopover();
+    syncOverlayVisibility();
+    for (const entry of mountedPanes.values()) {
+      const p = store.getPane(entry.paneEl?.dataset?.paneId);
+      if (p) renderPaneLensBar(entry.lensBarEl, p, entry.controller);
+    }
+  }
+
+  // ============================================================================
+  // Day-0 60-Second Auto-Illumination Panel (Zero-YAML, Read-Only, Dismissible)
+  // ============================================================================
+
+  function renderDay0IlluminationPanel() {
+    if (!day0Panel) return;
+    const model = store.model;
+    const disc = model?.discovery || null;
+    const visible = Boolean(
+      disc &&
+      (!disc._synthesized || uiState.illuminationManualOpen) &&
+      !store.illuminationDismissed &&
+      store.scaleMode !== 'galaxy',
+    );
+    day0Panel.classList.toggle('hidden', !visible);
+    if (!visible) {
+      day0Panel.replaceChildren();
+      return;
+    }
+
+    day0Panel.replaceChildren();
+    day0Panel.setAttribute('data-zero-yaml', 'true');
+    day0Panel.setAttribute('data-grants-readiness', 'false');
+
+    const head = el('div', 'day0-head');
+    const left = el('div', 'day0-title-wrap');
+    left.appendChild(el('span', 'day0-title', 'Day-0 Illumination'));
+    left.appendChild(el('span', 'gov-pill is-accent', 'Zero-YAML'));
+    if (Number.isFinite(disc.compute_ms) && disc.compute_ms >= 0) {
+      left.appendChild(el('span', 'day0-meta mono', `${disc.compute_ms}ms`));
+    }
+    head.appendChild(left);
+
+    const dismissBtn = el('button', 'pop-close', '\u00d7');
+    dismissBtn.type = 'button';
+    dismissBtn.dataset.illuminationAction = 'dismiss';
+    dismissBtn.title = 'Dismiss illumination panel';
+    dismissBtn.setAttribute('aria-label', 'Dismiss Day-0 illumination panel');
+    dismissBtn.addEventListener('click', () => store.dismissIllumination(true));
+    head.appendChild(dismissBtn);
+    day0Panel.appendChild(head);
+
+    const sub = el(
+      'div',
+      'day0-sub mono',
+      `${disc.repository || model.repository} · ${String(disc.anchor?.commit_sha || model.headShort).slice(0, 8)} · ${disc.total_committed_files || 0} files`,
+    );
+    day0Panel.appendChild(sub);
+
+    // Languages
+    if (disc.languages?.length > 0) {
+      const langRow = el('div', 'day0-chip-row');
+      for (const l of disc.languages.slice(0, 5)) {
+        langRow.appendChild(el('span', 'day0-chip mono', `${l.language} ${l.file_count}`));
+      }
+      day0Panel.appendChild(langRow);
+    }
+
+    // IaC & Infra Stacks
+    if (disc.iac_stacks?.length > 0) {
+      const stackWrap = el('div', 'day0-block');
+      stackWrap.appendChild(el('div', 'day0-label', 'Detected Stacks'));
+      const chips = el('div', 'day0-chip-row');
+      for (const st of disc.iac_stacks.slice(0, 6)) {
+        chips.appendChild(el('span', 'day0-chip is-stack', `${st.label || st.kind} (${st.count})`));
+      }
+      stackWrap.appendChild(chips);
+      day0Panel.appendChild(stackWrap);
+    }
+
+    // CI, Migrations, CBOM & Secret Slots summary
+    const statsRow = el('div', 'day0-stats-row mono');
+    const ciWf = Number(disc.ci_pipelines?.workflow_count || 0);
+    statsRow.appendChild(el('span', 'day0-stat', `CI: ${ciWf} wf (${disc.ci_pipelines?.status || 'unconfigured'})`));
+    if (disc.migration_count > 0) {
+      statsRow.appendChild(el('span', 'day0-stat', `Migrations: ${disc.migration_count}`));
+    }
+    const cbomSt = disc.cbom_posture?.status || 'none_detected';
+    const weakCount = Number(disc.cbom_posture?.weak_findings || 0);
+    statsRow.appendChild(el('span', `day0-stat${weakCount > 0 ? ' is-warn' : ''}`, `CBOM: ${cbomSt}${weakCount > 0 ? ` (${weakCount} weak)` : ''}`));
+    if (disc.secret_key_references?.length > 0) {
+      statsRow.appendChild(el('span', 'day0-stat', `Key slots: ${disc.secret_key_references.length} (names only)`));
+    }
+    day0Panel.appendChild(statsRow);
+
+    // Decapod Governance Readiness + optional uninitialized CLI handoff
+    const gov = disc.decapod_governance || {};
+    const govBox = el('div', 'day0-gov-box');
+    const govTop = el('div', 'gov-item-top');
+    govTop.appendChild(el('span', 'day0-label', 'Governance Readiness'));
+    govTop.appendChild(el('span', `gov-pill ${gov.initialized ? 'is-ok' : 'is-warn'}`, gov.initialized ? `Initialized (${gov.spec_count || 0} specs)` : 'Uninitialized'));
+    govBox.appendChild(govTop);
+    if (gov.explanation) govBox.appendChild(el('div', 'day0-note', gov.explanation));
+    if (!gov.initialized && gov.cli_handoff) {
+      const cliRow = el('div', 'day0-cli-row');
+      cliRow.appendChild(el('code', 'day0-cli-code mono', gov.cli_handoff));
+      const cpBtn = el('button', 'ghost-btn', 'Copy');
+      cpBtn.type = 'button';
+      cpBtn.addEventListener('click', async () => {
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(gov.cli_handoff);
+          }
+          cpBtn.textContent = 'Copied';
+        } catch {}
+      });
+      cliRow.appendChild(cpBtn);
+      govBox.appendChild(cliRow);
+    }
+    day0Panel.appendChild(govBox);
+
+    // Recommended Read-Only Connectors (progressive opt-in, never fake green)
+    if (disc.recommended_connectors?.length > 0) {
+      const recWrap = el('div', 'day0-block');
+      recWrap.appendChild(el('div', 'day0-label', 'Recommended Read-Only Connectors'));
+      for (const rc of disc.recommended_connectors.slice(0, 3)) {
+        const row = el('div', 'day0-conn-row');
+        const stackHint = rc.detected_stack || (Array.isArray(rc.detected_evidence) && rc.detected_evidence[0]) || rc.category || 'stack';
+        const rcHealth = String(rc.health || rc.status || 'unconfigured');
+        row.appendChild(el('span', 'day0-conn-name', `${rc.display_name || rc.connector_id} (${stackHint})`));
+        const stCls = (rcHealth === 'active_fresh' || rcHealth === 'healthy') && rc.configured ? 'is-ok' : 'is-muted';
+        row.appendChild(el('span', `gov-pill ${stCls}`, rcHealth));
+        recWrap.appendChild(row);
+      }
+      const openExtBtn = el('button', 'ghost-btn day0-open-ext', 'Review Connectors & Delivery Policy');
+      openExtBtn.type = 'button';
+      openExtBtn.dataset.illuminationAction = 'open_extensions';
+      openExtBtn.addEventListener('click', () => openExtensionsDrawer(true));
+      recWrap.appendChild(openExtBtn);
+      day0Panel.appendChild(recWrap);
+    }
+
+    day0Panel.appendChild(el(
+      'div',
+      'day0-foot',
+      disc.remote_view_read_only
+        ? 'Remote read-only discovery · Zero repo writes · Does not establish Decapod proof'
+        : 'Zero-egress read-only discovery · Zero repo writes · Does not establish Decapod proof',
+    ));
+  }
+
+  function openIllumination(open) {
+    uiState.illuminationManualOpen = Boolean(open);
+    store.dismissIllumination(!open);
+    renderDay0IlluminationPanel();
+  }
+
+  function openGovernanceSummary() {
+    const model = store.model;
+    if (!model) return;
+    const gt = model.governanceTruth;
+    const ps = gt?.proofSummary || {};
+    const denom = ps.applicable_total !== null && ps.applicable_total !== undefined
+      ? `${ps.applicable_verified}/${ps.applicable_total} verified`
+      : 'unobserved';
+    const rec = {
+      primitive_id: `${store.activePaneId}::governance_plan::summary`,
+      primitive_kind: 'governance_plan',
+      pane_id: store.activePaneId,
+      title: gt?.plans?.[0]?.title || `${model.repository} Governance State`,
+      subtitle: `${gt?.plans?.length || 0} plans · ${gt?.claims?.length || 0} claims · ${gt?.leases?.length || 0} leases · Proof ${denom}`,
+      epistemic_class: ps.posture === 'exact_head_verified'
+        ? 'verified_current'
+        : (ps.posture === 'stale_behind_head' ? 'proven_stale' : 'governance_binding_overlay'),
+      revision_clock: {
+        source_rev: model.headSha,
+        source_clock: model.headClock || '',
+        governance_rev: ps.candidate_sha || '',
+        governance_clock: ps.receipt_id || '',
+      },
+      summary_facts: [
+        `Proof posture: ${ps.posture || 'unobserved'} (${denom})`,
+        `Plans: ${gt?.plans?.length || 0} · Claims: ${gt?.claims?.length || 0} · Decisions: ${gt?.decisions?.length || 0}`,
+        `Leases: ${gt?.leases?.length || 0} · Living Specs: ${gt?.livingSpecs?.length || 0} · Uncommitted worktrees: ${gt?.uncommittedWorktrees?.length || 0}`,
+      ],
+      subject_refs: [],
+      metadata: { summary: true },
+    };
+    store.selectRecord(rec);
+  }
+
   // ============================================================================
   // Centered Futuristic Amnion Intelligence Horizon (Cmd+K / Space / A)
   // ============================================================================
@@ -4596,7 +8435,7 @@ export function mountWorkspace({
     amnionHorizon.replaceChildren();
 
     const head = el('div', 'pop-header');
-    head.appendChild(el('span', 'pop-title', 'Amnion'));
+    head.appendChild(el('span', 'pop-title', 'Cmd+K Command Palette & Inquisition'));
     const close = el('button', 'pop-close', '×');
     close.type = 'button';
     close.addEventListener('click', () => openAmnion(false));
@@ -4609,12 +8448,22 @@ export function mountWorkspace({
     const input = el('input', 'amnion-input');
     input.type = 'text';
     input.value = currentVal;
-    input.placeholder = 'Ask about architecture, dependency cycles, history, or impact...';
+    input.placeholder = 'Search commits, modules, claims, IaC, services or ask an inquisition question...';
     input.setAttribute('aria-label', 'Ask Amnion');
     const submit = el('button', 'primary-btn', uiState.amnionBusy ? 'Running\u2026' : 'Run');
     submit.type = 'submit';
     submit.disabled = uiState.amnionBusy;
     form.appendChild(input);
+    const inqBtn = el('button', 'ghost-btn', 'Inquisition');
+    inqBtn.type = 'button';
+    inqBtn.dataset.cmdkAction = 'run_inquisition';
+    inqBtn.title = 'Compile deterministic inquisition query plan (zero hallucination)';
+    inqBtn.addEventListener('click', () => {
+      const val = input.value.trim();
+      uiState.lastInquisition = parseInquisitionQuery(val, store);
+      renderAmnionHorizon(val);
+    });
+    form.appendChild(inqBtn);
     if (store.canAuthorDecapodTodos?.()) {
       const todoBtn = el('button', 'ghost-btn amnion-todo-btn', uiState.amnionBusy ? 'Creating\u2026' : 'Create Todo');
       todoBtn.type = 'button';
@@ -4637,6 +8486,7 @@ export function mountWorkspace({
       e.preventDefault();
       const val = input.value.trim();
       if (!val) return;
+      uiState.lastInquisition = parseInquisitionQuery(val, store);
       await runAmnionPrompt(val);
     });
     input.addEventListener('keydown', (ev) => {
@@ -4646,6 +8496,119 @@ export function mountWorkspace({
       }
     });
     amnionHorizon.appendChild(form);
+
+    // Live Universal Search results list (components, commits, claims, SDLC, connectors, perspectives, fleet)
+    const searchSec = el('div', 'cmdk-universal-results');
+    searchSec.setAttribute('data-cmdk-results', 'true');
+    const populateCmdkMatches = (qText) => {
+      searchSec.replaceChildren();
+      const qTrim = String(qText || '').trim();
+      if (!qTrim) return;
+      const ql = qTrim.toLowerCase();
+      const cockpitHits = availableCockpitItems()
+        .filter((it) => it.label.toLowerCase().includes(ql) || it.desc.toLowerCase().includes(ql) || it.group.toLowerCase().includes(ql))
+        .map((it) => ({
+          kind: 'cockpit',
+          title: it.label,
+          subtitle: it.desc,
+          category: 'Cockpit',
+          badge: it.isOpen() ? 'Open' : it.group.split(' ')[0],
+          onRun: () => it.open(true),
+        }));
+      const hits = [...cockpitHits, ...searchWorkspaceUniverse(store, qTrim)].slice(0, 8);
+      if (hits.length === 0) {
+        searchSec.appendChild(el('div', 'dm-spotlight-empty', 'No observed matches in universe (explicit no_match).'));
+        return;
+      }
+      for (const h of hits) {
+        const row = el('button', 'dm-spotlight-row');
+        row.type = 'button';
+        row.dataset.cmdkHitKind = h.kind;
+        const main = el('div', 'dm-spotlight-main');
+        main.appendChild(el('span', 'dm-spotlight-name', h.title));
+        if (h.subtitle) main.appendChild(el('span', 'dm-spotlight-path mono', h.subtitle));
+        row.appendChild(main);
+        const meta = el('div', 'dm-spotlight-meta');
+        meta.appendChild(el('span', 'dm-spotlight-chip', h.category));
+        if (h.badge) meta.appendChild(el('span', 'dm-spotlight-chip mono', h.badge));
+        row.appendChild(meta);
+        row.addEventListener('click', () => {
+          if (typeof h.onRun === 'function') h.onRun();
+          else executeUniverseAction(h.action);
+          openAmnion(false);
+        });
+        searchSec.appendChild(row);
+      }
+    };
+    populateCmdkMatches(currentVal);
+    input.addEventListener('input', () => populateCmdkMatches(input.value));
+    amnionHorizon.appendChild(searchSec);
+
+    // Saved Perspectives & Secret-Free Permalink quick shelf
+    const perspSec = el('div', 'cmdk-perspectives-shelf');
+    perspSec.setAttribute('data-cmdk-perspectives', 'true');
+    perspSec.appendChild(el('div', 'pop-label', 'Saved Perspectives & Role Presets'));
+    const perspRow = el('div', 'amnion-suggestions');
+    for (const sp of SAVED_PERSPECTIVE_PRESETS) {
+      const chip = el('button', 'amnion-chip', sp.label);
+      chip.type = 'button';
+      chip.dataset.cmdkPerspective = sp.id;
+      chip.title = sp.description;
+      chip.addEventListener('click', async () => {
+        const link = serializePerspectivePermalink(sp.state);
+        if (sp.state.scale === 'galaxy' && hasFleetConstellationBacking() && !store.fleetConstellation) {
+          await store.loadFleetConstellation();
+        }
+        store.applyPerspectivePermalink(link.canonical_hash);
+        if (sp.state.scale === 'galaxy') {
+          uiState.companyMatrixOpen = Boolean(hasFleetConstellationBacking() && store.fleetConstellation);
+          renderCompanyConstellationPanel();
+        }
+        openAmnion(false);
+      });
+      perspRow.appendChild(chip);
+    }
+    const copyLinkBtn = el('button', 'amnion-chip mono', 'Copy Permalink');
+    copyLinkBtn.type = 'button';
+    copyLinkBtn.dataset.cmdkAction = 'copy_permalink';
+    copyLinkBtn.addEventListener('click', async () => {
+      const hash = store.buildCurrentPermalink().canonical_hash;
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(hash);
+        }
+      } catch {}
+      copyLinkBtn.textContent = 'Permalink Copied';
+    });
+    perspRow.appendChild(copyLinkBtn);
+    perspSec.appendChild(perspRow);
+    amnionHorizon.appendChild(perspSec);
+
+    // Deterministic Natural-Language Inquisition Plan card (zero hallucination!)
+    if (uiState.lastInquisition) {
+      const iq = uiState.lastInquisition;
+      const iqCard = el('div', 'amnion-reply inquisition-plan-card');
+      iqCard.setAttribute('data-inquisition-status', iq.status);
+      iqCard.setAttribute('data-grants-readiness', 'false');
+      const iqTop = el('div', 'item-top');
+      iqTop.appendChild(el('span', 'item-name mono', iq.op));
+      const stCls = iq.status === 'matched' ? 'is-ok' : (iq.status === 'unobserved' ? 'is-warn' : 'is-muted');
+      iqTop.appendChild(el('span', `gov-pill ${stCls} mono`, iq.status));
+      iqCard.appendChild(iqTop);
+      iqCard.appendChild(el('div', 'amnion-recipe mono', iq.query_plan));
+      iqCard.appendChild(el('p', 'insp-prose', iq.summary));
+      if (iq.sources_inspected?.length > 0) {
+        iqCard.appendChild(el('div', 'gov-subline mono', `Sources: ${iq.sources_inspected.join(', ')}`));
+      }
+      if (iq.matches?.length > 0) {
+        const ul = el('ul', 'insp-facts');
+        for (const m of iq.matches.slice(0, 6)) {
+          ul.appendChild(el('li', 'mono', `${m.title} (${m.detail})`));
+        }
+        iqCard.appendChild(ul);
+      }
+      amnionHorizon.appendChild(iqCard);
+    }
 
     // Context-sensitive suggestions
     const sugLabel = el('div', 'pop-label', 'Suggested');
@@ -5026,8 +8989,11 @@ export function mountWorkspace({
     btnConstellation.addEventListener('click', () => {
       closeAllPopovers(null);
       syncOverlayVisibility();
-      store.setScaleMode('galaxy');
+      enterCompanyConstellation({ openMatrix: hasFleetConstellationBacking() });
     });
+  }
+  if (btnRolePerspective) {
+    btnRolePerspective.addEventListener('click', () => openRoleMenu(!uiState.roleMenuOpen));
   }
   btnSlice.addEventListener('click', () => openSliceMenu(!uiState.sliceOpen));
   if (btnIsolate) btnIsolate.addEventListener('click', () => openIsolateMenu(!uiState.isolateOpen));
@@ -5113,6 +9079,22 @@ export function mountWorkspace({
       uiState.investigationsOpen ||
       uiState.hostMenuOpen ||
       uiState.treeOpen ||
+      uiState.extensionsOpen ||
+      uiState.roleMenuOpen ||
+      uiState.intentPlaneOpen ||
+      uiState.prWorkbenchOpen ||
+      uiState.securityLensOpen ||
+      uiState.inquisitionCockpitOpen ||
+      uiState.steeringCockpitOpen ||
+      uiState.identityCockpitOpen ||
+      uiState.warRoomOpen ||
+      uiState.scorecardsOpen ||
+      uiState.marketplaceOpen ||
+      uiState.sandboxOpen ||
+      uiState.diligenceOpen ||
+      uiState.formalOpen ||
+      uiState.companyMatrixOpen ||
+      uiState.cockpitsMenuOpen ||
       uiState.viewGuideOpen ||
       uiState.viewLayersOpen ||
       uiState.cameraPresetsOpen ||
@@ -5173,6 +9155,38 @@ export function mountWorkspace({
     if (e.key === 'Escape') {
       if (uiState.treeOpen) {
         openTree(false);
+      } else if (uiState.extensionsOpen) {
+        openExtensionsDrawer(false);
+      } else if (uiState.intentPlaneOpen) {
+        openIntentPlane(false);
+      } else if (uiState.prWorkbenchOpen) {
+        openPRWorkbench(false);
+      } else if (uiState.securityLensOpen) {
+        openSecurityLens(false);
+      } else if (uiState.inquisitionCockpitOpen) {
+        openInquisitionCockpit(false);
+      } else if (uiState.steeringCockpitOpen) {
+        openSteeringCockpit(false);
+      } else if (uiState.identityCockpitOpen) {
+        openIdentityCockpit(false);
+      } else if (uiState.warRoomOpen) {
+        openWarRoom(false);
+      } else if (uiState.scorecardsOpen) {
+        openScorecards(false);
+      } else if (uiState.marketplaceOpen) {
+        openMarketplace(false);
+      } else if (uiState.sandboxOpen) {
+        openSandbox(false);
+      } else if (uiState.diligenceOpen) {
+        openDiligence(false);
+      } else if (uiState.formalOpen) {
+        openFormal(false);
+      } else if (uiState.companyMatrixOpen) {
+        openCompanyMatrix(false);
+      } else if (uiState.cockpitsMenuOpen) {
+        openCockpitsMenu(false);
+      } else if (uiState.roleMenuOpen) {
+        openRoleMenu(false);
       } else if (
         uiState.amnionOpen ||
         uiState.spotlightOpen ||
@@ -5349,6 +9363,103 @@ export function mountWorkspace({
       return;
     }
 
+    if (meta.type === 'sdlc_overlays_changed' || meta.type === 'sdlc_refreshed') {
+      for (const pane of store.panes) {
+        const entry = mountedPanes.get(pane.paneId);
+        if (entry) renderPaneLensBar(entry.lensBarEl, pane, entry.controller);
+      }
+      renderViewGuide();
+      renderInspector();
+      if (uiState.extensionsOpen) renderExtensionsDrawer();
+      renderDay0IlluminationPanel();
+      return;
+    }
+
+    if (meta.type === 'illumination_changed') {
+      for (const pane of store.panes) {
+        const entry = mountedPanes.get(pane.paneId);
+        if (entry) renderPaneLensBar(entry.lensBarEl, pane, entry.controller);
+      }
+      renderDay0IlluminationPanel();
+      return;
+    }
+
+    if (meta.type === 'role_perspective_changed' || meta.type === 'perspective_permalink_applied') {
+      renderChromePills();
+      syncStagePanes(meta);
+      for (const pane of store.panes) {
+        const entry = mountedPanes.get(pane.paneId);
+        if (entry) renderPaneLensBar(entry.lensBarEl, pane, entry.controller);
+      }
+      renderCompanyConstellationPanel();
+      renderViewGuide();
+      renderInspector();
+      if (uiState.roleMenuOpen) renderRolePerspectivePopover();
+      syncOverlayVisibility();
+      return;
+    }
+
+    if (meta.type === 'pr_workbench_loaded') {
+      if (uiState.prWorkbenchOpen) renderPRWorkbenchDrawer();
+      return;
+    }
+
+    if (meta.type === 'security_lens_loaded') {
+      if (uiState.securityLensOpen) renderSecurityLensDrawer();
+      return;
+    }
+
+    if (meta.type === 'inquisition_cockpit_loaded') {
+      if (uiState.inquisitionCockpitOpen) renderInquisitionCockpitDrawer();
+      return;
+    }
+
+    if (meta.type === 'steering_overview_loaded') {
+      if (uiState.steeringCockpitOpen) renderSteeringCockpitDrawer();
+      return;
+    }
+
+    if (meta.type === 'identity_cockpit_loaded') {
+      if (uiState.identityCockpitOpen) renderIdentityCockpitDrawer();
+      return;
+    }
+
+    if (meta.type === 'warroom_sessions_loaded' || meta.type === 'warroom_session_loaded') {
+      if (uiState.warRoomOpen) renderWarRoomDrawer();
+      return;
+    }
+
+    if (meta.type === 'scorecards_loaded' || meta.type === 'scorecards_briefing_loaded') {
+      if (uiState.scorecardsOpen) renderScorecardsDrawer();
+      return;
+    }
+
+    if (meta.type === 'marketplace_catalog_loaded' || meta.type === 'marketplace_wizard_loaded') {
+      if (uiState.marketplaceOpen) renderMarketplaceDrawer();
+      return;
+    }
+
+    if (meta.type === 'sandbox_overview_loaded' || meta.type === 'sandbox_report_loaded') {
+      if (uiState.sandboxOpen) renderSandboxDrawer();
+      return;
+    }
+
+    if (meta.type === 'diligence_room_loaded' || meta.type === 'diligence_airgap_loaded' || meta.type === 'diligence_partner_loaded') {
+      if (uiState.diligenceOpen) renderDiligenceDrawer();
+      return;
+    }
+
+    if (meta.type === 'formal_strata_loaded' || meta.type === 'formal_pq_graph_loaded' || meta.type === 'formal_outcomes_loaded') {
+      if (uiState.formalOpen) renderFormalDrawer();
+      return;
+    }
+
+    if (meta.type === 'fleet_constellation_loaded' || meta.type === 'fleet_overlay_changed' || meta.type === 'fleet_group_changed') {
+      renderChromePills();
+      renderCompanyConstellationPanel();
+      return;
+    }
+
     if (meta.type === 'repo_loaded') {
       uiState.loadError = '';
       renderLoadErrorOverlay();
@@ -5381,12 +9492,24 @@ export function mountWorkspace({
         renderLensExplorer();
       }
     }
+    renderDay0IlluminationPanel();
 
     if (uiState.estateOpen) renderEstatePopover();
     if (uiState.sliceOpen) renderSlicePopover();
     if (uiState.isolateOpen) renderIsolatePopover();
     if (uiState.investigationsOpen) renderInvestigationsPopover();
     if (uiState.treeOpen) renderTreeDrawer();
+    if (uiState.extensionsOpen) renderExtensionsDrawer();
+    if (uiState.securityLensOpen) renderSecurityLensDrawer();
+    if (uiState.inquisitionCockpitOpen) renderInquisitionCockpitDrawer();
+    if (uiState.steeringCockpitOpen) renderSteeringCockpitDrawer();
+    if (uiState.identityCockpitOpen) renderIdentityCockpitDrawer();
+    if (uiState.warRoomOpen) renderWarRoomDrawer();
+    if (uiState.scorecardsOpen) renderScorecardsDrawer();
+    if (uiState.marketplaceOpen) renderMarketplaceDrawer();
+    if (uiState.sandboxOpen) renderSandboxDrawer();
+    if (uiState.diligenceOpen) renderDiligenceDrawer();
+    if (uiState.formalOpen) renderFormalDrawer();
     if (uiState.amnionOpen && meta.type !== 'amnion_reply') renderAmnionHorizon();
   });
 
@@ -5405,6 +9528,35 @@ export function mountWorkspace({
     },
     openAmnion: (open) => openAmnion(Boolean(open)),
     openTree: (open) => openTree(Boolean(open)),
+    openExtensionsDrawer: (open) => openExtensionsDrawer(Boolean(open)),
+    openIllumination: (open) => openIllumination(Boolean(open)),
+    openGovernanceSummary: () => openGovernanceSummary(),
+    applyRolePerspective: (roleId) => applyRolePerspectiveUI(roleId),
+    openRoleMenu: (open) => openRoleMenu(Boolean(open)),
+    openIntentPlane: (open) => openIntentPlane(Boolean(open)),
+    openPRWorkbench: (open, opts) => openPRWorkbench(Boolean(open), opts),
+    openSecurityLens: (open, opts) => openSecurityLens(Boolean(open), opts),
+    openInquisitionCockpit: (open, opts) => openInquisitionCockpit(Boolean(open), opts),
+    openSteeringCockpit: (open, opts) => openSteeringCockpit(Boolean(open), opts),
+    openIdentityCockpit: (open, opts) => openIdentityCockpit(Boolean(open), opts),
+    openWarRoom: (open, opts) => openWarRoom(Boolean(open), opts),
+    openScorecards: (open, opts) => openScorecards(Boolean(open), opts),
+    openMarketplace: (open, opts) => openMarketplace(Boolean(open), opts),
+    openSandbox: (open, opts) => openSandbox(Boolean(open), opts),
+    openDiligence: (open, opts) => openDiligence(Boolean(open), opts),
+    openFormal: (open, opts) => openFormal(Boolean(open), opts),
+    enterCompanyConstellation: (opts) => enterCompanyConstellation(opts),
+    openCompanyMatrix: (open) => openCompanyMatrix(Boolean(open)),
+    runInquisition: (query) => {
+      const plan = parseInquisitionQuery(query, store);
+      uiState.lastInquisition = plan;
+      if (uiState.amnionOpen) renderAmnionHorizon(String(query || ''));
+      return plan;
+    },
+    getPermalink: () => store.buildCurrentPermalink(),
+    applyPermalink: (hashStr) => store.applyPerspectivePermalink(hashStr),
+    toggleSDLCOverlay: (id) => store.toggleSDLCOverlay(id),
+    getSDLCOverlays: () => store.getSDLCOverlays(),
     openSliceMenu: (open) => openSliceMenu(Boolean(open)),
     openInvestigations: (open) => openInvestigations(Boolean(open)),
     openHostMenu: (open) => openHostMenu(Boolean(open)),
@@ -5485,6 +9637,13 @@ export function mountWorkspace({
       return;
     }
     await store.loadRepo(initialRepo || store.repoKey || 'default');
+    if (lifecycle.signal.aborted) return;
+    if (win?.location?.hash && String(win.location.hash).startsWith('#dm=')) {
+      const restored = store.applyPerspectivePermalink(String(win.location.hash));
+      if (restored.ok && restored.state?.workbench) {
+        openPRWorkbench(true);
+      }
+    }
   }
 
   const booted = boot().catch((err) => {
