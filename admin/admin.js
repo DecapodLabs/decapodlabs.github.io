@@ -531,6 +531,9 @@
     var filmHoverOpenTimer = null;
     var filmHoverCloseTimer = null;
     var filmPinnedByClick = false;
+    var demoHoverOpenTimer = null;
+    var demoHoverCloseTimer = null;
+    var demoPinnedByClick = false;
     var repoSidebarFilterQuery = "";
     var constellationPollTimer = null;
     var constellationLandingDoneEpoch = -1;
@@ -1550,14 +1553,24 @@
       var savedAuthCtx = !wantPreview ? storeGet("last_authorized_context", 4096) : null;
       var hasRestoredRepoChoice = Boolean(savedAuthCtx && savedAuthCtx.project_id && savedAuthCtx.project_id === chosenRepoId);
       var isInitialCloudMount = !darkmatterHandle || darkmatterMountedMode === "preview";
-      var shouldLandInConstellation = Boolean(
-        !wantPreview &&
-        isInitialCloudMount &&
+      var isInitialPreviewMount = !darkmatterHandle || darkmatterMountedMode === "cloud";
+      var shouldLandInPreviewConstellation = Boolean(
+        wantPreview &&
+        isInitialPreviewMount &&
         hasUnifiedDarkmatterStage() &&
-        !explicitRepoDeepLink &&
-        !hasRestoredRepoChoice &&
-        constellationCatalog.repositories.length >= 2 &&
-        constellationLandingDoneEpoch !== sessionEpoch
+        !explicitRepoDeepLink
+      );
+      var shouldLandInConstellation = Boolean(
+        shouldLandInPreviewConstellation ||
+        (
+          !wantPreview &&
+          isInitialCloudMount &&
+          hasUnifiedDarkmatterStage() &&
+          !explicitRepoDeepLink &&
+          !hasRestoredRepoChoice &&
+          constellationCatalog.repositories.length >= 2 &&
+          constellationLandingDoneEpoch !== sessionEpoch
+        )
       );
       var cloudParityApi = Object.prototype.hasOwnProperty.call(d, "cloudParity") ? d.cloudParity : root.DarkmatterCloudParity;
 
@@ -1613,7 +1626,20 @@
             parityApi: cloudParityApi,
             normalizeManifold: normalizeCloudManifoldPayloadPure,
             resolveOrganizationId: resolveDarkmatterOrganizationId,
-            enableBrowserGitHubSource: true,
+            viewerRole: (function () {
+              var authRepos = buildAuthorizedDarkmatterRepositories();
+              var hasContrib = authRepos.some(function (r) {
+                return r && String(r.viewer_role || "contributor").toLowerCase() === "contributor";
+              });
+              return (authRepos.length > 0 && !hasContrib) ? "overseer" : "contributor";
+            })(),
+            enableBrowserGitHubSource: (function () {
+              var authRepos = buildAuthorizedDarkmatterRepositories();
+              var hasContrib = authRepos.some(function (r) {
+                return r && String(r.viewer_role || "contributor").toLowerCase() === "contributor";
+              });
+              return !(authRepos.length > 0 && !hasContrib);
+            })(),
             getProviderToken: function () { return inMemoryProviderToken; },
             hasRepoScope: function () { return inMemoryProviderTokenHasRepoScope; },
             requestSourceAuthorization: function (ctx) {
@@ -1666,7 +1692,7 @@
             darkmatterHandle.setTheme(currentTheme);
           }
           if (shouldLandInConstellation) {
-            constellationLandingDoneEpoch = sessionEpoch;
+            if (!wantPreview) constellationLandingDoneEpoch = sessionEpoch;
             if (darkmatterHandle.workspace && typeof darkmatterHandle.workspace.enterGalaxyView === "function") {
               try { darkmatterHandle.workspace.enterGalaxyView(); } catch (_) {}
             }
@@ -1680,7 +1706,7 @@
           return;
         }
 
-        if (shouldLandInConstellation) {
+        if (shouldLandInConstellation && !wantPreview) {
           constellationLandingDoneEpoch = sessionEpoch;
         }
         darkmatterHandle = runtime.mountSuperstructure({
@@ -2744,6 +2770,11 @@
       if (filmDock) filmDock.hidden = signedIn;
       if (signedIn && filmPanel && typeof filmPanel.hidePopover === "function" &&
           filmPanel.matches(":popover-open")) filmPanel.hidePopover();
+      var demoDock = byId("dm-preview-demo-dock");
+      var demoPanel = byId("dm-preview-demo-popover");
+      if (demoDock) demoDock.hidden = signedIn;
+      if (signedIn && demoPanel && typeof demoPanel.hidePopover === "function" &&
+          demoPanel.matches(":popover-open")) demoPanel.hidePopover();
       if (gate) gate.hidden = signedIn;
       var cancelBtn = byId("admin-cancel-auth-btn");
       if (cancelBtn) cancelBtn.hidden = skewBlocked || !storeGet("flow", 8192);
@@ -5549,13 +5580,14 @@
           }
         }
         if (!isActiveContext(ctx) || myDevGen !== devicesGeneration) return;
-        if (!res || res.version !== 1 || res.status !== "keys" ||
+        if (!res || res.version !== 1 || (res.status !== "keys" && res.status !== "org_devices") ||
             (!adminMode && res.account_id !== ctx.actor) ||
-            !Array.isArray(res.device_keys) || res.device_keys.length > 200) {
+            !Array.isArray(res.device_keys) || res.device_keys.length > 500) {
           throw new Error("invalid_response");
         }
         var seen = new Set();
         var rows = [];
+        var relayRows = [];
         for (var i = 0; i < res.device_keys.length; i++) {
           (function (key) {
             if (!key || typeof key !== "object" || !flow.UUID_PATTERN.test(key.device_key_id || "") ||
@@ -5564,12 +5596,20 @@
               throw new Error("invalid_response");
             }
             seen.add(key.device_key_id);
+            var isRelay = key.key_purpose === "sdlc_relay";
             var li = doc.createElement("li");
             var span = doc.createElement("span");
-            var label = key.label || "CLI device";
-            var text = label + " · Enrolled " + formatDeviceDate(key.enrolled_at) +
+            var label = key.label || (isRelay ? "SDLC relay key" : "CLI device");
+            var text = label + (isRelay ? " [sdlc_relay · sdlc:ingest]" : "") +
+              " · Enrolled " + formatDeviceDate(key.enrolled_at) +
               " · Last active " + (key.last_seen_at == null ? "never" : formatDeviceDate(key.last_seen_at)) +
               (key.enrolled_aal === "aal2" ? " · MFA verified" : "");
+            if (isRelay && key.bound_repo_id) {
+              text += " · Repo " + String(key.bound_repo_id);
+            }
+            if (isRelay && key.bound_connector_id) {
+              text += " · Connector " + String(key.bound_connector_id);
+            }
             if (key.revoked_at !== null && key.revoked_at !== undefined) {
               text += " · Revoked " + formatDeviceDate(key.revoked_at);
             }
@@ -5580,10 +5620,13 @@
               var btn = doc.createElement("button");
               btn.type = "button";
               btn.className = "ds-btn ds-btn-danger ds-btn-sm";
-              btn.textContent = "Revoke device";
+              btn.textContent = isRelay ? "Revoke relay key" : "Revoke device";
               btn.onclick = async function () {
                 if (!isActiveContext(ctx) || myDevGen !== devicesGeneration) return;
-                var ok = await requestConfirm("Revoke CLI device", "Revoke \"" + label + "\"? It will immediately lose Darkmatter access.");
+                var ok = await requestConfirm(
+                  isRelay ? "Revoke SDLC relay key" : "Revoke CLI device",
+                  "Revoke \"" + label + "\"? It will immediately lose Darkmatter access."
+                );
                 if (!ok) return;
                 if (!isActiveContext(ctx) || myDevGen !== devicesGeneration) return;
                 devicesGeneration++;
@@ -5599,7 +5642,7 @@
                   }, orgReqOpts(ctx));
                   if (!isActiveContext(ctx)) return;
                   if (revRes.status !== "device_revoked") throw new Error("invalid_response");
-                  if (statusEl) statusEl.textContent = "Device revoked.";
+                  if (statusEl) statusEl.textContent = isRelay ? "Relay key revoked." : "Device revoked.";
                   await loadDevices(ctx);
                 } catch (err) {
                   if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
@@ -5612,11 +5655,17 @@
               };
               li.appendChild(btn);
             }
-            rows.push(li);
+            if (isRelay) {
+              relayRows.push(li);
+            } else {
+              rows.push(li);
+            }
           })(res.device_keys[i]);
         }
         if (!isActiveContext(ctx) || myDevGen !== devicesGeneration) return;
         if (listEl) listEl.replaceChildren.apply(listEl, rows);
+        var relayListEl = byId("admin-sdlc-relays-list");
+        if (relayListEl) relayListEl.replaceChildren.apply(relayListEl, relayRows);
         if (statusEl) {
           statusEl.textContent = rows.length ? "" : "No CLI devices enrolled yet.";
         }
@@ -5628,6 +5677,281 @@
         }
         if (statusEl) statusEl.textContent = "CLI device list unavailable right now.";
       }
+    }
+
+    async function loadSdlcConnectors(ctx) {
+      if (!isActiveContext(ctx)) return;
+      var repoSelect = byId("admin-sdlc-repo-select");
+      var statusEl = byId("admin-sdlc-status");
+      var extListEl = byId("admin-sdlc-extensions-list");
+      var webhookListEl = byId("admin-sdlc-webhooks-list");
+      var registerBtn = byId("admin-sdlc-register-btn");
+      var refreshBtn = byId("admin-sdlc-refresh-btn");
+      if (!repoSelect || !extListEl) return;
+
+      var repos = Array.isArray(orgProjects) ? orgProjects : [];
+      var prevSel = repoSelect.value;
+      repoSelect.replaceChildren();
+      for (var rIdx = 0; rIdx < repos.length; rIdx++) {
+        var rItem = repos[rIdx];
+        var pid = typeof rItem === "string" ? rItem : String((rItem && (rItem.project_id || rItem.id || rItem.repo_id)) || "");
+        if (!pid) continue;
+        var opt = doc.createElement("option");
+        opt.value = pid;
+        opt.textContent = pid;
+        repoSelect.appendChild(opt);
+      }
+      if (prevSel && Array.from(repoSelect.options).some(function (o) { return o.value === prevSel; })) {
+        repoSelect.value = prevSel;
+      }
+      var chosenRepo = repoSelect.value || "";
+      if (!chosenRepo) {
+        if (statusEl) statusEl.textContent = "Connect a repository to manage SDLC connectors.";
+        extListEl.replaceChildren();
+        if (webhookListEl) webhookListEl.replaceChildren();
+        return;
+      }
+
+      async function refreshSelected() {
+        if (!isActiveContext(ctx)) return;
+        var repoId = repoSelect.value || "";
+        if (!repoId) return;
+        if (statusEl) statusEl.textContent = "Loading SDLC connectors...";
+        try {
+          var extRes = await edgePost("sdlc-connectors", {
+            version: 1,
+            action: "list_extensions",
+            organization_id: ctx.orgId,
+            project_id: repoId
+          }, orgReqOpts(ctx));
+          var whRes = await edgePost("sdlc-connectors", {
+            version: 1,
+            action: "list_webhook_endpoints",
+            organization_id: ctx.orgId,
+            project_id: repoId
+          }, orgReqOpts(ctx)).catch(function () { return { endpoints: [] }; });
+          var syncRes = await edgePost("sdlc-connectors", {
+            version: 1,
+            action: "list_sync_states",
+            organization_id: ctx.orgId,
+            project_id: repoId
+          }, orgReqOpts(ctx)).catch(function () { return { sync_states: [] }; });
+          if (!isActiveContext(ctx)) return;
+
+          var syncByExt = new Map();
+          var syncItems = Array.isArray(syncRes && syncRes.sync_states) ? syncRes.sync_states : [];
+          for (var sIdx = 0; sIdx < syncItems.length; sIdx++) {
+            var st = syncItems[sIdx];
+            if (st && st.extension_id) syncByExt.set(st.extension_id, st);
+          }
+
+          var exts = Array.isArray(extRes && extRes.items) ? extRes.items : [];
+          var extNodes = [];
+          for (var eIdx = 0; eIdx < exts.length; eIdx++) {
+            var ext = exts[eIdx];
+            if (!ext || typeof ext !== "object") continue;
+            var li = doc.createElement("li");
+            var sp = doc.createElement("span");
+            var syncInfo = syncByExt.get(ext.extension_id);
+            var syncTag = syncInfo
+              ? (" · sync: " + String(syncInfo.sync_status || "idle") + (Number(syncInfo.quarantined_errors || 0) > 0 ? " (quarantined: " + Number(syncInfo.quarantined_errors) + ")" : ""))
+              : "";
+            sp.textContent = String(ext.extension_id || "") + " (" + String(ext.extension_kind || "") + " · " + String(ext.ingest_mode || "") + ")" + (ext.enabled === false ? " · disabled" : " · enabled") + syncTag;
+            li.appendChild(sp);
+            extNodes.push(li);
+          }
+          extListEl.replaceChildren.apply(extListEl, extNodes);
+
+          if (webhookListEl) {
+            var eps = Array.isArray(whRes && whRes.endpoints) ? whRes.endpoints : [];
+            var epNodes = [];
+            for (var wIdx = 0; wIdx < eps.length; wIdx++) {
+              var ep = eps[wIdx];
+              if (!ep || typeof ep !== "object") continue;
+              var wli = doc.createElement("li");
+              var wsp = doc.createElement("span");
+              wsp.textContent = "Webhook · " + String(ep.extension_id || "") + " (" + String(ep.provider || "") + ")" + (ep.has_previous_secret ? " · dual-secret rotation active" : "");
+              wli.appendChild(wsp);
+              epNodes.push(wli);
+            }
+            webhookListEl.replaceChildren.apply(webhookListEl, epNodes);
+          }
+          if (statusEl) {
+            statusEl.textContent = extNodes.length ? (extNodes.length + " connector(s) registered. Observations never grant readiness.") : "No SDLC connectors registered for this repository yet.";
+          }
+        } catch (err) {
+          if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+          if (statusEl) statusEl.textContent = "SDLC connector list unavailable right now.";
+        }
+      }
+
+      repoSelect.onchange = function () { refreshSelected(); };
+      if (refreshBtn) refreshBtn.onclick = function () { refreshSelected(); };
+      if (registerBtn) {
+        registerBtn.onclick = async function () {
+          if (!isActiveContext(ctx)) return;
+          var extIdEl = byId("admin-sdlc-ext-id");
+          var kindEl = byId("admin-sdlc-ext-kind");
+          var modeEl = byId("admin-sdlc-ingest-mode");
+          var extId = extIdEl ? String(extIdEl.value || "").trim().toLowerCase() : "";
+          var extKind = kindEl ? String(kindEl.value || "ci") : "ci";
+          var ingestMode = modeEl ? String(modeEl.value || "signed_push_relay") : "signed_push_relay";
+          var repoId = repoSelect.value || "";
+          if (!/^[a-z0-9][a-z0-9._-]{1,63}$/.test(extId) || !repoId) {
+            if (statusEl) statusEl.textContent = "Enter a valid lowercase extension ID (2 to 64 characters).";
+            return;
+          }
+          if (statusEl) statusEl.textContent = "Registering connector under AAL2 step-up...";
+          try {
+            await edgePost("sdlc-connectors", {
+              version: 1,
+              action: "register",
+              organization_id: ctx.orgId,
+              project_id: repoId,
+              extension_id: extId,
+              extension_kind: extKind,
+              ingest_mode: ingestMode,
+              enabled: true
+            }, orgReqOpts(ctx));
+            if (!isActiveContext(ctx)) return;
+            if (extIdEl) extIdEl.value = "";
+            if (statusEl) statusEl.textContent = "Connector registered.";
+            await refreshSelected();
+          } catch (err) {
+            if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+            var code = String((err && err.message) || "");
+            if (code === "mfa_step_up_required" || code === "aal2_step_up_required") {
+              if (statusEl) statusEl.textContent = "AAL2 MFA step-up verification is required to register SDLC connectors.";
+              return;
+            }
+            if (statusEl) statusEl.textContent = "Could not register SDLC connector.";
+          }
+        };
+      }
+      await refreshSelected();
+    }
+
+    async function loadFleetDeliveryBridge(ctx) {
+      if (!isActiveContext(ctx)) return;
+      var repoSelect = byId("admin-fleet-delivery-repo-select");
+      var statusEl = byId("admin-fleet-delivery-status");
+      var groupsListEl = byId("admin-fleet-groups-list");
+      var routesListEl = byId("admin-notification-routes-list");
+      var refreshBtn = byId("admin-fleet-delivery-refresh-btn");
+      var estopBtn = byId("admin-delivery-estop-btn");
+      if (!repoSelect || !statusEl) return;
+
+      var repos = Array.isArray(orgProjects) ? orgProjects : [];
+      var prevSel = repoSelect.value;
+      repoSelect.replaceChildren();
+      for (var rIdx = 0; rIdx < repos.length; rIdx++) {
+        var rItem = repos[rIdx];
+        var pid = typeof rItem === "string" ? rItem : String((rItem && (rItem.project_id || rItem.id || rItem.repo_id)) || "");
+        if (!pid) continue;
+        var opt = doc.createElement("option");
+        opt.value = pid;
+        opt.textContent = pid;
+        repoSelect.appendChild(opt);
+      }
+      if (prevSel && Array.from(repoSelect.options).some(function (o) { return o.value === prevSel; })) {
+        repoSelect.value = prevSel;
+      }
+
+      async function refreshPanel() {
+        if (!isActiveContext(ctx)) return;
+        var repoId = repoSelect.value || "";
+        statusEl.textContent = "Loading fleet, delivery policy, and notification routes...";
+        try {
+          var groupsRes = await edgePost("fleet-overview", {
+            version: 1,
+            action: "list_groups",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { groups: [] }; });
+          var routesRes = await edgePost("notifications-bridge", {
+            version: 1,
+            action: "list_notification_routes",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { routes: [] }; });
+          var policyRes = repoId
+            ? await edgePost("delivery-control", {
+                version: 1,
+                action: "get_policy",
+                organization_id: ctx.orgId,
+                project_id: repoId,
+                environment: "production"
+              }, orgReqOpts(ctx)).catch(function () { return { delivery_mode: "observe_only", emergency_stop: false }; })
+            : { delivery_mode: "observe_only", emergency_stop: false };
+          if (!isActiveContext(ctx)) return;
+
+          if (groupsListEl) {
+            var groups = Array.isArray(groupsRes && groupsRes.groups) ? groupsRes.groups : [];
+            var gNodes = [];
+            for (var gIdx = 0; gIdx < groups.length; gIdx++) {
+              var g = groups[gIdx];
+              if (!g || typeof g !== "object") continue;
+              var gli = doc.createElement("li");
+              var gsp = doc.createElement("span");
+              gsp.textContent = "Group · " + String(g.display_name || g.group_id || "") + " (" + String(g.stack_kind || "product_stack") + ")";
+              gli.appendChild(gsp);
+              gNodes.push(gli);
+            }
+            groupsListEl.replaceChildren.apply(groupsListEl, gNodes);
+          }
+          if (routesListEl) {
+            var routes = Array.isArray(routesRes && routesRes.routes) ? routesRes.routes : [];
+            var rNodes = [];
+            for (var nIdx = 0; nIdx < routes.length; nIdx++) {
+              var rt = routes[nIdx];
+              if (!rt || typeof rt !== "object") continue;
+              var rli = doc.createElement("li");
+              var rsp = doc.createElement("span");
+              rsp.textContent = "Route · " + String(rt.display_name || rt.route_id || "") + " (" + String(rt.channel_kind || "") + " · " + String(rt.target_host || "") + ")";
+              rli.appendChild(rsp);
+              rNodes.push(rli);
+            }
+            routesListEl.replaceChildren.apply(routesListEl, rNodes);
+          }
+          var modeLabel = String((policyRes && policyRes.delivery_mode) || "observe_only");
+          var stopLabel = policyRes && policyRes.emergency_stop ? " · EMERGENCY STOP ACTIVE" : "";
+          statusEl.textContent = "Delivery mode: " + modeLabel + stopLabel + ". Hosted observations never grant readiness.";
+        } catch (err) {
+          if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+          statusEl.textContent = "Fleet and delivery summary unavailable right now.";
+        }
+      }
+
+      repoSelect.onchange = function () { refreshPanel(); };
+      if (refreshBtn) refreshBtn.onclick = function () { refreshPanel(); };
+      if (estopBtn) {
+        estopBtn.onclick = async function () {
+          if (!isActiveContext(ctx)) return;
+          var repoId = repoSelect.value || "";
+          if (!repoId) return;
+          statusEl.textContent = "Engaging delivery emergency stop under AAL2 step-up...";
+          try {
+            await edgePost("delivery-control", {
+              version: 1,
+              action: "set_emergency_stop",
+              organization_id: ctx.orgId,
+              project_id: repoId,
+              environment: "production",
+              emergency_stop: true,
+              reason: "operator_console_kill_switch"
+            }, orgReqOpts(ctx));
+            if (!isActiveContext(ctx)) return;
+            await refreshPanel();
+          } catch (err) {
+            if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+            var code = String((err && err.message) || "");
+            if (code === "mfa_step_up_required" || code === "aal2_step_up_required") {
+              statusEl.textContent = "AAL2 MFA step-up verification is required to engage emergency stop.";
+              return;
+            }
+            statusEl.textContent = "Could not update emergency stop state.";
+          }
+        };
+      }
+      await refreshPanel();
     }
 
     async function loadOrganizationProjects(ctx) {
@@ -8372,7 +8696,9 @@
         loadPolicyTemplates(ctx),
         loadRecoverySection(ctx),
         loadResourceLimits(ctx),
-        loadDevices(ctx)
+        loadDevices(ctx),
+        loadSdlcConnectors(ctx),
+        loadFleetDeliveryBridge(ctx)
       ]);
       if (isActiveContext(ctx)) {
         renderOverviewSection();
@@ -9003,6 +9329,124 @@
           filmPointerInside = false;
           scheduleFilmHoverClose();
         });
+      }
+
+      var demoDock = byId("dm-preview-demo-dock");
+      var demoPopover = byId("dm-preview-demo-popover");
+      if (demoPopover) {
+        var demoPointerInside = false;
+        function clearDemoHoverCloseTimer() {
+          if (demoHoverCloseTimer !== null) {
+            clearTimeoutFn(demoHoverCloseTimer);
+            demoHoverCloseTimer = null;
+          }
+        }
+        function clearDemoHoverOpenTimer() {
+          if (demoHoverOpenTimer !== null) {
+            clearTimeoutFn(demoHoverOpenTimer);
+            demoHoverOpenTimer = null;
+          }
+        }
+        function scheduleDemoHoverClose() {
+          clearDemoHoverCloseTimer();
+          if (demoPinnedByClick) return;
+          demoHoverCloseTimer = setTimeoutFn(function () {
+            demoHoverCloseTimer = null;
+            if (demoPointerInside || demoPinnedByClick) return;
+            if (typeof demoPopover.hidePopover === "function" && demoPopover.matches && demoPopover.matches(":popover-open")) {
+              try { demoPopover.hidePopover(); } catch (_) {}
+            }
+          }, 240);
+        }
+        demoPopover.addEventListener("toggle", function (event) {
+          if (event.newState === "closed") {
+            demoPinnedByClick = false;
+            clearDemoHoverCloseTimer();
+            clearDemoHoverOpenTimer();
+          } else {
+            if (filmPlayer && typeof filmPlayer.hidePopover === "function" && filmPlayer.matches && filmPlayer.matches(":popover-open")) {
+              try { filmPlayer.hidePopover(); } catch (_) {}
+            }
+            var accessPop = byId("dm-preview-access-popover");
+            if (accessPop && typeof accessPop.hidePopover === "function" && accessPop.matches && accessPop.matches(":popover-open")) {
+              try { accessPop.hidePopover(); } catch (_) {}
+            }
+          }
+        });
+        if (demoDock && typeof demoDock.addEventListener === "function") {
+          demoDock.addEventListener("pointerenter", function (ev) {
+            if (ev && ev.pointerType === "touch") return;
+            demoPointerInside = true;
+            clearDemoHoverCloseTimer();
+            clearDemoHoverOpenTimer();
+            demoHoverOpenTimer = setTimeoutFn(function () {
+              demoHoverOpenTimer = null;
+              if (!demoPointerInside) return;
+              if (typeof demoPopover.showPopover === "function" && (!demoPopover.matches || !demoPopover.matches(":popover-open"))) {
+                try { demoPopover.showPopover(); } catch (_) {}
+              }
+            }, 140);
+          });
+          demoDock.addEventListener("pointerleave", function () {
+            demoPointerInside = false;
+            clearDemoHoverOpenTimer();
+            scheduleDemoHoverClose();
+          });
+          demoDock.addEventListener("click", function (ev) {
+            clearDemoHoverOpenTimer();
+            clearDemoHoverCloseTimer();
+            if (demoPopover.matches && demoPopover.matches(":popover-open") && !demoPinnedByClick) {
+              if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+              demoPinnedByClick = true;
+              return;
+            }
+            demoPinnedByClick = true;
+          });
+        }
+        demoPopover.addEventListener("pointerenter", function () {
+          demoPointerInside = true;
+          clearDemoHoverCloseTimer();
+        });
+        demoPopover.addEventListener("pointerleave", function () {
+          demoPointerInside = false;
+          scheduleDemoHoverClose();
+        });
+        var demoSignInBtn = byId("dm-preview-demo-signin-btn");
+        if (demoSignInBtn) {
+          demoSignInBtn.onclick = function () {
+            demoPinnedByClick = false;
+            if (typeof demoPopover.hidePopover === "function" && demoPopover.matches && demoPopover.matches(":popover-open")) {
+              try { demoPopover.hidePopover(); } catch (_) {}
+            }
+            var ghBtn = byId("admin-auth-github");
+            if (ghBtn && !ghBtn.hidden && !ghBtn.disabled) {
+              ghBtn.click();
+              return;
+            }
+            var accessPop = byId("dm-preview-access-popover");
+            if (accessPop && typeof accessPop.showPopover === "function") {
+              try { accessPop.showPopover(); } catch (_) {}
+            }
+          };
+        }
+        var demoInstallBtn = byId("dm-preview-demo-install-btn");
+        if (demoInstallBtn) {
+          demoInstallBtn.onclick = function () {
+            demoPinnedByClick = false;
+            if (typeof demoPopover.hidePopover === "function" && demoPopover.matches && demoPopover.matches(":popover-open")) {
+              try { demoPopover.hidePopover(); } catch (_) {}
+            }
+            var accessPop = byId("dm-preview-access-popover");
+            if (accessPop && typeof accessPop.showPopover === "function") {
+              try { accessPop.showPopover(); } catch (_) {}
+            }
+            var localPop = byId("dm-local-install-popover");
+            var localTrig = byId("dm-local-install-trigger");
+            if (localPop && localPop.hidden && localTrig) {
+              localTrig.click();
+            }
+          };
+        }
       }
 
       var previewAccess = byId("dm-preview-access-popover");

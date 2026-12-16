@@ -1,0 +1,2593 @@
+{
+  "commit": "00057cf06d7b38a3f89e6e54d622eee98322b314",
+  "commit_url": "https://github.com/hashicorp/hcl/commit/00057cf06d7b38a3f89e6e54d622eee98322b314",
+  "coverage": {
+    "analyzed_files": 18,
+    "total_repo_files_in_scope": 132,
+    "limits": "Pinned upstream v2.25.0 release (Medium complexity specimen). Static imports/references across curated subsystems; runtime call paths and Decapod custody are outside this public preview.",
+    "relationship_basis": "Go static import analysis across curated packages",
+    "source_level": "module"
+  },
+  "files": {
+    "cmd/hcldec/type_expr.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/zclconf/go-cty/cty\"\n\t\"github.com/zclconf/go-cty/cty/function\"\n)\n\nvar typeType = cty.Capsule(\"type\", reflect.TypeOf(cty.NilType))\n\nvar typeEvalCtx = &hcl.EvalContext{\n\tVariables: map[string]cty.Value{\n\t\t\"string\": wrapTypeType(cty.String),\n\t\t\"bool\":   wrapTypeType(cty.Bool),\n\t\t\"number\": wrapTypeType(cty.Number),\n\t\t\"any\":    wrapTypeType(cty.DynamicPseudoType),\n\t},\n\tFunctions: map[string]function.Function{\n\t\t\"list\": function.New(&function.Spec{\n\t\t\tParams: []function.Parameter{\n\t\t\t\t{\n\t\t\t\t\tName: \"element_type\",\n\t\t\t\t\tType: typeType,\n\t\t\t\t},\n\t\t\t},\n\t\t\tType: function.StaticReturnType(typeType),\n\t\t\tImpl: func(args []cty.Value, retType cty.Type) (cty.Value, error) {\n\t\t\t\tety := unwrapTypeType(args[0])\n\t\t\t\tty := cty.List(ety)\n\t\t\t\treturn wrapTypeType(ty), nil\n\t\t\t},\n\t\t}),\n\t\t\"set\": function.New(&function.Spec{\n\t\t\tParams: []function.Parameter{\n\t\t\t\t{\n\t\t\t\t\tName: \"element_type\",\n\t\t\t\t\tType: typeType,\n\t\t\t\t},\n\t\t\t},\n\t\t\tType: function.StaticReturnType(typeType),\n\t\t\tImpl: func(args []cty.Value, retType cty.Type) (cty.Value, error) {\n\t\t\t\tety := unwrapTypeType(args[0])\n\t\t\t\tty := cty.Set(ety)\n\t\t\t\treturn wrapTypeType(ty), nil\n\t\t\t},\n\t\t}),\n\t\t\"map\": function.New(&function.Spec{\n\t\t\tParams: []function.Parameter{\n\t\t\t\t{\n\t\t\t\t\tName: \"element_type\",\n\t\t\t\t\tType: typeType,\n\t\t\t\t},\n\t\t\t},\n\t\t\tType: function.StaticReturnType(typeType),\n\t\t\tImpl: func(args []cty.Value, retType cty.Type) (cty.Value, error) {\n\t\t\t\tety := unwrapTypeType(args[0])\n\t\t\t\tty := cty.Map(ety)\n\t\t\t\treturn wrapTypeType(ty), nil\n\t\t\t},\n\t\t}),\n\t\t\"tuple\": function.New(&function.Spec{\n\t\t\tParams: []function.Parameter{\n\t\t\t\t{\n\t\t\t\t\tName: \"element_types\",\n\t\t\t\t\tType: cty.List(typeType),\n\t\t\t\t},\n\t\t\t},\n\t\t\tType: function.StaticReturnType(typeType),\n\t\t\tImpl: func(args []cty.Value, retType cty.Type) (cty.Value, error) {\n\t\t\t\tetysVal := args[0]\n\t\t\t\tetys := make([]cty.Type, 0, etysVal.LengthInt())\n\t\t\t\tfor it := etysVal.ElementIterator(); it.Next(); {\n\t\t\t\t\t_, wrapEty := it.Element()\n\t\t\t\t\tetys = append(etys, unwrapTypeType(wrapEty))\n\t\t\t\t}\n\t\t\t\tty := cty.Tuple(etys)\n\t\t\t\treturn wrapTypeType(ty), nil\n\t\t\t},\n\t\t}),\n\t\t\"object\": function.New(&function.Spec{\n\t\t\tParams: []function.Parameter{\n\t\t\t\t{\n\t\t\t\t\tName: \"attribute_types\",\n\t\t\t\t\tType: cty.Map(typeType),\n\t\t\t\t},\n\t\t\t},\n\t\t\tType: function.StaticReturnType(typeType),\n\t\t\tImpl: func(args []cty.Value, retType cty.Type) (cty.Value, error) {\n\t\t\t\tatysVal := args[0]\n\t\t\t\tatys := make(map[string]cty.Type)\n\t\t\t\tfor it := atysVal.ElementIterator(); it.Next(); {\n\t\t\t\t\tnameVal, wrapAty := it.Element()\n\t\t\t\t\tname := nameVal.AsString()\n\t\t\t\t\tatys[name] = unwrapTypeType(wrapAty)\n\t\t\t\t}\n\t\t\t\tty := cty.Object(atys)\n\t\t\t\treturn wrapTypeType(ty), nil\n\t\t\t},\n\t\t}),\n\t},\n}\n\nfunc evalTypeExpr(expr hcl.Expression) (cty.Type, hcl.Diagnostics) {\n\tresult, diags := expr.Value(typeEvalCtx)\n\tif result.IsNull() {\n\t\treturn cty.DynamicPseudoType, diags\n\t}\n\tif !result.Type().Equals(typeType) {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Invalid type expression\",\n\t\t\tDetail:   fmt.Sprintf(\"A type is required, not %s.\", result.Type().FriendlyName()),\n\t\t})\n\t\treturn cty.DynamicPseudoType, diags\n\t}\n\n\treturn unwrapTypeType(result), diags\n}\n\nfunc wrapTypeType(ty cty.Type) cty.Value {\n\treturn cty.CapsuleVal(typeType, &ty)\n}\n\nfunc unwrapTypeType(val cty.Value) cty.Type {\n\treturn *(val.EncapsulatedValue().(*cty.Type))\n}\n",
+      "language": "go",
+      "loc": 133,
+      "sha256": "0c6c633a6e384878c93edfe4c261081e6e31c6aec1524717495ae166eebcff96",
+      "symbols": [
+        {
+          "name": "evalTypeExpr",
+          "kind": "function",
+          "line": 109,
+          "signature": "func evalTypeExpr(expr hcl.Expression) (cty.Type, hcl.Diagnostics) {"
+        },
+        {
+          "name": "wrapTypeType",
+          "kind": "function",
+          "line": 126,
+          "signature": "func wrapTypeType(ty cty.Type) cty.Value {"
+        },
+        {
+          "name": "unwrapTypeType",
+          "kind": "function",
+          "line": 130,
+          "signature": "func unwrapTypeType(val cty.Value) cty.Type {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/type_expr.go"
+    },
+    "cmd/hclfmt/main.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage main\n\nimport (\n\t\"bytes\"\n\t\"errors\"\n\t\"flag\"\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n\t\"strings\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/hashicorp/hcl/v2/hclparse\"\n\t\"github.com/hashicorp/hcl/v2/hclwrite\"\n\t\"golang.org/x/term\"\n)\n\nconst versionStr = \"0.0.1-dev\"\n\nvar (\n\tcheck       = flag.Bool(\"check\", false, \"perform a syntax check on the given files and produce diagnostics\")\n\treqNoChange = flag.Bool(\"require-no-change\", false, \"return a non-zero status if any files are changed during formatting\")\n\toverwrite   = flag.Bool(\"w\", false, \"overwrite source files instead of writing to stdout\")\n\tshowVersion = flag.Bool(\"version\", false, \"show the version number and immediately exit\")\n)\n\nvar parser = hclparse.NewParser()\nvar diagWr hcl.DiagnosticWriter // initialized in init\nvar checkErrs = false\nvar changed []string\n\nfunc init() {\n\tcolor := term.IsTerminal(int(os.Stderr.Fd()))\n\tw, _, err := term.GetSize(int(os.Stdout.Fd()))\n\tif err != nil {\n\t\tw = 80\n\t}\n\tdiagWr = hcl.NewDiagnosticTextWriter(os.Stderr, parser.Files(), uint(w), color)\n}\n\nfunc main() {\n\terr := realmain()\n\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err.Error())\n\t\tos.Exit(1)\n\t}\n}\n\nfunc realmain() error {\n\tflag.Usage = usage\n\tflag.Parse()\n\n\tif *showVersion {\n\t\tfmt.Println(versionStr)\n\t\treturn nil\n\t}\n\n\terr := processFiles()\n\tif err != nil {\n\t\treturn err\n\t}\n\n\tif checkErrs {\n\t\treturn errors.New(\"one or more files contained errors\")\n\t}\n\n\tif *reqNoChange {\n\t\tif len(changed) != 0 {\n\t\t\treturn fmt.Errorf(\"file(s) were changed: %s\", strings.Join(changed, \", \"))\n\t\t}\n\t}\n\n\treturn nil\n}\n\nfunc processFiles() error {\n\tif flag.NArg() == 0 {\n\t\tif *overwrite {\n\t\t\treturn errors.New(\"error: cannot use -w without source filenames\")\n\t\t}\n\n\t\treturn processFile(\"<stdin>\", os.Stdin)\n\t}\n\n\tfor i := 0; i < flag.NArg(); i++ {\n\t\tpath := flag.Arg(i)\n\t\tswitch dir, err := os.Stat(path); {\n\t\tcase err != nil:\n\t\t\treturn err\n\t\tcase dir.IsDir():\n\t\t\t// This tool can't walk a whole directory because it doesn't\n\t\t\t// know what file naming schemes will be used by different\n\t\t\t// HCL-embedding applications, so it'll leave that sort of\n\t\t\t// functionality for apps themselves to implement.\n\t\t\treturn fmt.Errorf(\"can't format directory %s\", path)\n\t\tdefault:\n\t\t\tif err := processFile(path, nil); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t}\n\n\treturn nil\n}\n\nfunc processFile(fn string, in *os.File) error {\n\tvar err error\n\thasLocalChanges := false\n\tif in == nil {\n\t\tin, err = os.Open(fn)\n\t\tif err != nil {\n\t\t\treturn fmt.Errorf(\"failed to open %s: %s\", fn, err)\n\t\t}\n\t}\n\n\tinSrc, err := io.ReadAll(in)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"failed to read %s: %s\", fn, err)\n\t}\n\n\tif *check {\n\t\t_, diags := parser.ParseHCL(inSrc, fn)\n\t\terr = diagWr.WriteDiagnostics(diags)\n\t\tif err != nil {\n\t\t\treturn fmt.Errorf(\"failed to write diagnostics: %w\", err)\n\t\t}\n\t\tif diags.HasErrors() {\n\t\t\tcheckErrs = true\n\t\t\treturn nil\n\t\t}\n\t}\n\n\toutSrc := hclwrite.Format(inSrc)\n\n\tif !bytes.Equal(inSrc, outSrc) {\n\t\tchanged = append(changed, fn)\n\t\thasLocalChanges = true\n\t}\n\n\tif *overwrite {\n\t\tif hasLocalChanges {\n\t\t\treturn os.WriteFile(fn, outSrc, 0644)\n\t\t} else {\n\t\t\treturn nil\n\t\t}\n\t}\n\n\t_, err = os.Stdout.Write(outSrc)\n\treturn err\n}\n\nfunc usage() {\n\tfmt.Fprintf(os.Stderr, \"usage: hclfmt [flags] [path ...]\\n\")\n\tflag.PrintDefaults()\n\tos.Exit(2)\n}\n",
+      "language": "go",
+      "loc": 161,
+      "sha256": "87246bb39dab70c228eacec2513cd5d1c524535abb2c9370a00a350ae6c8490b",
+      "symbols": [
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 35,
+          "signature": "func init() {"
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "line": 44,
+          "signature": "func main() {"
+        },
+        {
+          "name": "realmain",
+          "kind": "function",
+          "line": 53,
+          "signature": "func realmain() error {"
+        },
+        {
+          "name": "processFiles",
+          "kind": "function",
+          "line": 80,
+          "signature": "func processFiles() error {"
+        },
+        {
+          "name": "processFile",
+          "kind": "function",
+          "line": 110,
+          "signature": "func processFile(fn string, in *os.File) error {"
+        },
+        {
+          "name": "usage",
+          "kind": "function",
+          "line": 156,
+          "signature": "func usage() {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclfmt/main.go"
+    },
+    "cmd/hclspecsuite/traversals.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n)\n\nfunc findTraversalSpec(got hcl.Traversal, candidates []*TestFileExpectTraversal) *TestFileExpectTraversal {\n\tfor _, candidate := range candidates {\n\t\tif traversalsAreEquivalent(candidate.Traversal, got) {\n\t\t\treturn candidate\n\t\t}\n\t}\n\treturn nil\n}\n\nfunc findTraversalForSpec(want *TestFileExpectTraversal, have []hcl.Traversal) hcl.Traversal {\n\tfor _, candidate := range have {\n\t\tif traversalsAreEquivalent(candidate, want.Traversal) {\n\t\t\treturn candidate\n\t\t}\n\t}\n\treturn nil\n}\n\nfunc traversalsAreEquivalent(a, b hcl.Traversal) bool {\n\tif len(a) != len(b) {\n\t\treturn false\n\t}\n\tfor i := range a {\n\t\taStep := a[i]\n\t\tbStep := b[i]\n\n\t\tif reflect.TypeOf(aStep) != reflect.TypeOf(bStep) {\n\t\t\treturn false\n\t\t}\n\n\t\t// We can now assume that both are of the same type.\n\t\tswitch ts := aStep.(type) {\n\n\t\tcase hcl.TraverseRoot:\n\t\t\tif bStep.(hcl.TraverseRoot).Name != ts.Name {\n\t\t\t\treturn false\n\t\t\t}\n\n\t\tcase hcl.TraverseAttr:\n\t\t\tif bStep.(hcl.TraverseAttr).Name != ts.Name {\n\t\t\t\treturn false\n\t\t\t}\n\n\t\tcase hcl.TraverseIndex:\n\t\t\tif !bStep.(hcl.TraverseIndex).Key.RawEquals(ts.Key) {\n\t\t\t\treturn false\n\t\t\t}\n\n\t\tdefault:\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\n\n// checkTraversalsMatch determines if a given traversal matches the given\n// expectation, which must've been produced by an earlier call to\n// findTraversalSpec for the same traversal.\nfunc checkTraversalsMatch(got hcl.Traversal, filename string, match *TestFileExpectTraversal) hcl.Diagnostics {\n\tvar diags hcl.Diagnostics\n\n\tgotRng := got.SourceRange()\n\twantRng := match.Range\n\n\tif got, want := gotRng.Filename, filename; got != want {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Incorrect filename in detected traversal\",\n\t\t\tDetail: fmt.Sprintf(\n\t\t\t\t\"Filename was reported as %q, but was expecting %q.\",\n\t\t\t\tgot, want,\n\t\t\t),\n\t\t\tSubject: match.Traversal.SourceRange().Ptr(),\n\t\t})\n\t\treturn diags\n\t}\n\n\t// If we have the expected filename then we'll use that to construct the\n\t// full \"want range\" here so that we can use it to point to the appropriate\n\t// location in the remaining diagnostics.\n\twantRng.Filename = filename\n\n\tif got, want := gotRng.Start, wantRng.Start; got != want {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Incorrect start position in detected traversal\",\n\t\t\tDetail: fmt.Sprintf(\n\t\t\t\t\"Start position was reported as line %d column %d byte %d, but was expecting line %d column %d byte %d.\",\n\t\t\t\tgot.Line, got.Column, got.Byte,\n\t\t\t\twant.Line, want.Column, want.Byte,\n\t\t\t),\n\t\t\tSubject: &wantRng,\n\t\t})\n\t}\n\tif got, want := gotRng.End, wantRng.End; got != want {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Incorrect end position in detected traversal\",\n\t\t\tDetail: fmt.Sprintf(\n\t\t\t\t\"End position was reported as line %d column %d byte %d, but was expecting line %d column %d byte %d.\",\n\t\t\t\tgot.Line, got.Column, got.Byte,\n\t\t\t\twant.Line, want.Column, want.Byte,\n\t\t\t),\n\t\t\tSubject: &wantRng,\n\t\t})\n\t}\n\treturn diags\n}\n",
+      "language": "go",
+      "loc": 121,
+      "sha256": "0130f372b5be30779752f4be815919524d67276e0b4d8470e39616bb0ac1c65e",
+      "symbols": [
+        {
+          "name": "findTraversalSpec",
+          "kind": "function",
+          "line": 13,
+          "signature": "func findTraversalSpec(got hcl.Traversal, candidates []*TestFileExpectTraversal) *TestFileExpectTraversal {"
+        },
+        {
+          "name": "findTraversalForSpec",
+          "kind": "function",
+          "line": 22,
+          "signature": "func findTraversalForSpec(want *TestFileExpectTraversal, have []hcl.Traversal) hcl.Traversal {"
+        },
+        {
+          "name": "traversalsAreEquivalent",
+          "kind": "function",
+          "line": 31,
+          "signature": "func traversalsAreEquivalent(a, b hcl.Traversal) bool {"
+        },
+        {
+          "name": "checkTraversalsMatch",
+          "kind": "function",
+          "line": 71,
+          "signature": "func checkTraversalsMatch(got hcl.Traversal, filename string, match *TestFileExpectTraversal) hcl.Diagnostics {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/traversals.go"
+    },
+    "ext/customdecode/expression_type.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage customdecode\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/zclconf/go-cty/cty\"\n)\n\n// ExpressionType is a cty capsule type that carries hcl.Expression values.\n//\n// This type implements custom decoding in the most general way possible: it\n// just captures whatever expression is given to it, with no further processing\n// whatsoever. It could therefore be useful in situations where an application\n// must defer processing of the expression content until a later step.\n//\n// ExpressionType only captures the expression, not the evaluation context it\n// was destined to be evaluated in. That means this type can be fine for\n// situations where the recipient of the value only intends to do static\n// analysis, but ExpressionClosureType is more appropriate in situations where\n// the recipient will eventually evaluate the given expression.\nvar ExpressionType cty.Type\n\n// ExpressionVal returns a new cty value of type ExpressionType, wrapping the\n// given expression.\nfunc ExpressionVal(expr hcl.Expression) cty.Value {\n\treturn cty.CapsuleVal(ExpressionType, &expr)\n}\n\n// ExpressionFromVal returns the expression encapsulated in the given value, or\n// panics if the value is not a known value of ExpressionType.\nfunc ExpressionFromVal(v cty.Value) hcl.Expression {\n\tif !v.Type().Equals(ExpressionType) {\n\t\tpanic(\"value is not of ExpressionType\")\n\t}\n\tptr := v.EncapsulatedValue().(*hcl.Expression)\n\treturn *ptr\n}\n\n// ExpressionClosureType is a cty capsule type that carries hcl.Expression\n// values along with their original evaluation contexts.\n//\n// This is similar to ExpressionType except that during custom decoding it\n// also captures the hcl.EvalContext that was provided, allowing callers to\n// evaluate the expression later in the same context where it would originally\n// have been evaluated, or a context derived from that one.\nvar ExpressionClosureType cty.Type\n\n// ExpressionClosure is the type encapsulated in ExpressionClosureType\ntype ExpressionClosure struct {\n\tExpression  hcl.Expression\n\tEvalContext *hcl.EvalContext\n}\n\n// ExpressionClosureVal returns a new cty value of type ExpressionClosureType,\n// wrapping the given expression closure.\nfunc ExpressionClosureVal(closure *ExpressionClosure) cty.Value {\n\treturn cty.CapsuleVal(ExpressionClosureType, closure)\n}\n\n// Value evaluates the closure's expression using the closure's EvalContext,\n// returning the result.\nfunc (c *ExpressionClosure) Value() (cty.Value, hcl.Diagnostics) {\n\treturn c.Expression.Value(c.EvalContext)\n}\n\n// ExpressionClosureFromVal returns the expression closure encapsulated in the\n// given value, or panics if the value is not a known value of\n// ExpressionClosureType.\n//\n// The caller MUST NOT modify the returned closure or the EvalContext inside\n// it. To derive a new EvalContext, either create a child context or make\n// a copy.\nfunc ExpressionClosureFromVal(v cty.Value) *ExpressionClosure {\n\tif !v.Type().Equals(ExpressionClosureType) {\n\t\tpanic(\"value is not of ExpressionClosureType\")\n\t}\n\treturn v.EncapsulatedValue().(*ExpressionClosure)\n}\n\nfunc init() {\n\t// Getting hold of a reflect.Type for hcl.Expression is a bit tricky because\n\t// it's an interface type, but we can do it with some indirection.\n\tgoExpressionType := reflect.TypeOf((*hcl.Expression)(nil)).Elem()\n\n\tExpressionType = cty.CapsuleWithOps(\"expression\", goExpressionType, &cty.CapsuleOps{\n\t\tExtensionData: func(key interface{}) interface{} {\n\t\t\tswitch key {\n\t\t\tcase CustomExpressionDecoder:\n\t\t\t\treturn CustomExpressionDecoderFunc(\n\t\t\t\t\tfunc(expr hcl.Expression, ctx *hcl.EvalContext) (cty.Value, hcl.Diagnostics) {\n\t\t\t\t\t\treturn ExpressionVal(expr), nil\n\t\t\t\t\t},\n\t\t\t\t)\n\t\t\tdefault:\n\t\t\t\treturn nil\n\t\t\t}\n\t\t},\n\t\tTypeGoString: func(_ reflect.Type) string {\n\t\t\treturn \"customdecode.ExpressionType\"\n\t\t},\n\t\tGoString: func(raw interface{}) string {\n\t\t\texprPtr := raw.(*hcl.Expression)\n\t\t\treturn fmt.Sprintf(\"customdecode.ExpressionVal(%#v)\", *exprPtr)\n\t\t},\n\t\tRawEquals: func(a, b interface{}) bool {\n\t\t\taPtr := a.(*hcl.Expression)\n\t\t\tbPtr := b.(*hcl.Expression)\n\t\t\treturn reflect.DeepEqual(*aPtr, *bPtr)\n\t\t},\n\t})\n\tExpressionClosureType \n// ... truncated preview (5402 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 150,
+      "sha256": "4b3c429f47560c4ea4e9b60e5f1bb37ae3d234dffd2f30b586af59e978546d7e",
+      "symbols": [
+        {
+          "name": "ExpressionVal",
+          "kind": "function",
+          "line": 30,
+          "signature": "func ExpressionVal(expr hcl.Expression) cty.Value {"
+        },
+        {
+          "name": "ExpressionFromVal",
+          "kind": "function",
+          "line": 36,
+          "signature": "func ExpressionFromVal(v cty.Value) hcl.Expression {"
+        },
+        {
+          "name": "ExpressionClosure",
+          "kind": "type",
+          "line": 54,
+          "signature": "type ExpressionClosure struct {"
+        },
+        {
+          "name": "ExpressionClosureVal",
+          "kind": "function",
+          "line": 61,
+          "signature": "func ExpressionClosureVal(closure *ExpressionClosure) cty.Value {"
+        },
+        {
+          "name": "Value",
+          "kind": "function",
+          "line": 67,
+          "signature": "func (c *ExpressionClosure) Value() (cty.Value, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ExpressionClosureFromVal",
+          "kind": "function",
+          "line": 78,
+          "signature": "func ExpressionClosureFromVal(v cty.Value) *ExpressionClosure {"
+        },
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 85,
+          "signature": "func init() {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/customdecode/expression_type.go"
+    },
+    "ext/dynblock/variables.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage dynblock\n\nimport (\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/zclconf/go-cty/cty\"\n)\n\n// WalkVariables begins the recursive process of walking all expressions and\n// nested blocks in the given body and its child bodies while taking into\n// account any \"dynamic\" blocks.\n//\n// This function requires that the caller walk through the nested block\n// structure in the given body level-by-level so that an appropriate schema\n// can be provided at each level to inform further processing. This workflow\n// is thus easiest to use for calling applications that have some higher-level\n// schema representation available with which to drive this multi-step\n// process. If your application uses the hcldec package, you may be able to\n// use VariablesHCLDec instead for a more automatic approach.\nfunc WalkVariables(body hcl.Body) WalkVariablesNode {\n\treturn WalkVariablesNode{\n\t\tbody:           body,\n\t\tincludeContent: true,\n\t}\n}\n\n// WalkExpandVariables is like Variables but it includes only the variables\n// required for successful block expansion, ignoring any variables referenced\n// inside block contents. The result is the minimal set of all variables\n// required for a call to Expand, excluding variables that would only be\n// needed to subsequently call Content or PartialContent on the expanded\n// body.\nfunc WalkExpandVariables(body hcl.Body) WalkVariablesNode {\n\treturn WalkVariablesNode{\n\t\tbody: body,\n\t}\n}\n\ntype WalkVariablesNode struct {\n\tbody hcl.Body\n\tit   *iteration\n\n\tincludeContent bool\n}\n\ntype WalkVariablesChild struct {\n\tBlockTypeName string\n\tNode          WalkVariablesNode\n}\n\n// Body returns the HCL Body associated with the child node, in case the caller\n// wants to do some sort of inspection of it in order to decide what schema\n// to pass to Visit.\n//\n// Most implementations should just fetch a fixed schema based on the\n// BlockTypeName field and not access this. Deciding on a schema dynamically\n// based on the body is a strange thing to do and generally necessary only if\n// your caller is already doing other bizarre things with HCL bodies.\nfunc (c WalkVariablesChild) Body() hcl.Body {\n\treturn c.Node.body\n}\n\n// Visit returns the variable traversals required for any \"dynamic\" blocks\n// directly in the body associated with this node, and also returns any child\n// nodes that must be visited in order to continue the walk.\n//\n// Each child node has its associated block type name given in its BlockTypeName\n// field, which the calling application should use to determine the appropriate\n// schema for the content of each child node and pass it to the child node's\n// own Visit method to continue the walk recursively.\nfunc (n WalkVariablesNode) Visit(schema *hcl.BodySchema) (vars []hcl.Traversal, children []WalkVariablesChild) {\n\textSchema := n.extendSchema(schema)\n\tcontainer, _, _ := n.body.PartialContent(extSchema)\n\tif container == nil {\n\t\treturn vars, children\n\t}\n\n\tchildren = make([]WalkVariablesChild, 0, len(container.Blocks))\n\n\tif n.includeContent {\n\t\tfor _, attr := range container.Attributes {\n\t\t\tfor _, traversal := range attr.Expr.Variables() {\n\t\t\t\tvar ours, inherited bool\n\t\t\t\tif n.it != nil {\n\t\t\t\t\tours = traversal.RootName() == n.it.IteratorName\n\t\t\t\t\t_, inherited = n.it.Inherited[traversal.RootName()]\n\t\t\t\t}\n\n\t\t\t\tif !ours && !inherited {\n\t\t\t\t\tvars = append(vars, traversal)\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\tfor _, block := range container.Blocks {\n\t\tswitch block.Type {\n\n\t\tcase \"dynamic\":\n\t\t\tblockTypeName := block.Labels[0]\n\t\t\tinner, _, _ := block.Body.PartialContent(variableDetectionInnerSchema)\n\t\t\tif inner == nil {\n\t\t\t\tcontinue\n\t\t\t}\n\n\t\t\titeratorName := blockTypeName\n\t\t\tif attr, exists := inner.Attributes[\"iterator\"]; exists {\n\t\t\t\titerTraversal, _ := hcl.AbsTraversalForExpr(attr.Expr)\n\t\t\t\tif len(iterTraversal) == 0 {\n\t\t\t\t\t// Ignore this invalid dynamic block, since it'll produce\n\t\t\t\t\t// an error if someone tries to extract content from it\n\t\t\t\t\t// later anyway.\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\titeratorName = iterTraversal.RootName()\n\t\t\t}\n\t\t\tblockIt := n.it.MakeChild(iteratorName, cty.DynamicVal, cty.DynamicVal)\n\n\t\t\tif attr, exists := inner.Attributes[\"for_each\"]; exists {\n\t\t\t\t// Filter\n// ... truncated preview (6836 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 213,
+      "sha256": "96918de0176c4b88a7a9fd51eae2417349d6d0adf7b9de7e30e1e3559804a6a0",
+      "symbols": [
+        {
+          "name": "WalkVariables",
+          "kind": "function",
+          "line": 22,
+          "signature": "func WalkVariables(body hcl.Body) WalkVariablesNode {"
+        },
+        {
+          "name": "WalkExpandVariables",
+          "kind": "function",
+          "line": 35,
+          "signature": "func WalkExpandVariables(body hcl.Body) WalkVariablesNode {"
+        },
+        {
+          "name": "WalkVariablesNode",
+          "kind": "type",
+          "line": 41,
+          "signature": "type WalkVariablesNode struct {"
+        },
+        {
+          "name": "WalkVariablesChild",
+          "kind": "type",
+          "line": 48,
+          "signature": "type WalkVariablesChild struct {"
+        },
+        {
+          "name": "Body",
+          "kind": "function",
+          "line": 61,
+          "signature": "func (c WalkVariablesChild) Body() hcl.Body {"
+        },
+        {
+          "name": "Visit",
+          "kind": "function",
+          "line": 73,
+          "signature": "func (n WalkVariablesNode) Visit(schema *hcl.BodySchema) (vars []hcl.Traversal, children []WalkVariablesChild) {"
+        },
+        {
+          "name": "extendSchema",
+          "kind": "function",
+          "line": 175,
+          "signature": "func (n WalkVariablesNode) extendSchema(schema *hcl.BodySchema) *hcl.BodySchema {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/variables.go"
+    },
+    "ext/tryfunc/tryfunc.go": {
+      "content": "// Copyright IBM Corp. 2014, 2026\n// SPDX-License-Identifier: MPL-2.0\n\n// Package tryfunc contains some optional functions that can be exposed in\n// HCL-based languages to allow authors to test whether a particular expression\n// can succeed and take dynamic action based on that result.\n//\n// These functions are implemented in terms of the customdecode extension from\n// the sibling directory \"customdecode\", and so they are only useful when\n// used within an HCL EvalContext. Other systems using cty functions are\n// unlikely to support the HCL-specific \"customdecode\" extension.\npackage tryfunc\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"strings\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/hashicorp/hcl/v2/ext/customdecode\"\n\t\"github.com/zclconf/go-cty/cty\"\n\t\"github.com/zclconf/go-cty/cty/function\"\n)\n\n// TryFunc is a variadic function that tries to evaluate all of is arguments\n// in sequence until one succeeds, in which case it returns that result, or\n// returns an error if none of them succeed.\nvar TryFunc function.Function\n\n// CanFunc tries to evaluate the expression given in its first argument.\nvar CanFunc function.Function\n\nfunc init() {\n\tTryFunc = function.New(&function.Spec{\n\t\tVarParam: &function.Parameter{\n\t\t\tName: \"expressions\",\n\t\t\tType: customdecode.ExpressionClosureType,\n\t\t},\n\t\tType: func(args []cty.Value) (cty.Type, error) {\n\t\t\tv, err := try(args)\n\t\t\tif err != nil {\n\t\t\t\treturn cty.NilType, err\n\t\t\t}\n\t\t\treturn v.Type(), nil\n\t\t},\n\t\tImpl: func(args []cty.Value, retType cty.Type) (cty.Value, error) {\n\t\t\treturn try(args)\n\t\t},\n\t})\n\tCanFunc = function.New(&function.Spec{\n\t\tParams: []function.Parameter{\n\t\t\t{\n\t\t\t\tName: \"expression\",\n\t\t\t\tType: customdecode.ExpressionClosureType,\n\t\t\t},\n\t\t},\n\t\tType: function.StaticReturnType(cty.Bool),\n\t\tImpl: func(args []cty.Value, retType cty.Type) (cty.Value, error) {\n\t\t\treturn can(args[0])\n\t\t},\n\t})\n}\n\nfunc try(args []cty.Value) (cty.Value, error) {\n\tif len(args) == 0 {\n\t\treturn cty.NilVal, errors.New(\"at least one argument is required\")\n\t}\n\n\t// We'll collect up all of the diagnostics we encounter along the way\n\t// and report them all if none of the expressions succeed, so that the\n\t// user might get some hints on how to make at least one succeed.\n\tvar diags hcl.Diagnostics\n\tfor _, arg := range args {\n\t\tclosure := customdecode.ExpressionClosureFromVal(arg)\n\n\t\tv, moreDiags := closure.Value()\n\t\tdiags = append(diags, moreDiags...)\n\n\t\tif moreDiags.HasErrors() {\n\t\t\t// If there's an error we know it will always fail and can\n\t\t\t// continue. A more refined value will not remove an error from\n\t\t\t// the expression.\n\t\t\tcontinue\n\t\t}\n\n\t\tif !v.IsWhollyKnown() {\n\t\t\t// If there are any unknowns in the value at all, we cannot be\n\t\t\t// certain that the final value will be consistent or have the same\n\t\t\t// type, so wee need to be conservative and return a dynamic value.\n\n\t\t\t// There are two different classes of failure that can happen when\n\t\t\t// an expression transitions from unknown to known; an operation on\n\t\t\t// a dynamic value becomes invalid for the type once the type is\n\t\t\t// known, or an index expression on a collection fails once the\n\t\t\t// collection value is known. These changes from a\n\t\t\t// valid-partially-unknown expression to an invalid-known\n\t\t\t// expression can produce inconsistent results by changing which\n\t\t\t// \"try\" argument is returned, which may be a collection with\n\t\t\t// different previously known values, or a different type entirely\n\t\t\t// (\"try\" does not require consistent argument types)\n\t\t\treturn cty.DynamicVal, nil\n\t\t}\n\n\t\treturn v, nil // ignore any accumulated diagnostics if one succeeds\n\t}\n\n\t// If we fall out here then none of the expressions succeeded, and so\n\t// we must have at least one diagnostic and we'll return all of them\n\t// so that the user can see the errors related to whichever one they\n\t// were expecting to have succeeded in this case.\n\t//\n\t// Because our function must return a single error value rather than\n\t// diagnostics, we'll construct a suitable error message string\n\t// that will make sense in the context of the function call failure\n\t// diagnostic HCL will eventually wrap this in.\n\tvar buf strings.Builder\n\tbuf.WriteString(\"no expression succeeded:\\n\")\n\tfor _, diag := range diags {\n\n// ... truncated preview (4987 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 145,
+      "sha256": "c58ce04458c4b1ce83b02cc26c3f4ce81961e5cb3c2105c89016a338b4cd71a3",
+      "symbols": [
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 33,
+          "signature": "func init() {"
+        },
+        {
+          "name": "try",
+          "kind": "function",
+          "line": 64,
+          "signature": "func try(args []cty.Value) (cty.Value, error) {"
+        },
+        {
+          "name": "can",
+          "kind": "function",
+          "line": 129,
+          "signature": "func can(arg cty.Value) (cty.Value, error) {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/tryfunc/tryfunc.go"
+    },
+    "ext/typeexpr/public.go": {
+      "content": "// Copyright IBM Corp. 2014, 2026\n// SPDX-License-Identifier: MPL-2.0\n\npackage typeexpr\n\nimport (\n\t\"bytes\"\n\t\"fmt\"\n\t\"sort\"\n\n\t\"github.com/hashicorp/hcl/v2/hclsyntax\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/zclconf/go-cty/cty\"\n)\n\n// Type attempts to process the given expression as a type expression and, if\n// successful, returns the resulting type. If unsuccessful, error diagnostics\n// are returned.\nfunc Type(expr hcl.Expression) (cty.Type, hcl.Diagnostics) {\n\tty, _, diags := getType(expr, false, false)\n\treturn ty, diags\n}\n\n// TypeConstraint attempts to parse the given expression as a type constraint\n// and, if successful, returns the resulting type. If unsuccessful, error\n// diagnostics are returned.\n//\n// A type constraint has the same structure as a type, but it additionally\n// allows the keyword \"any\" to represent cty.DynamicPseudoType, which is often\n// used as a wildcard in type checking and type conversion operations.\nfunc TypeConstraint(expr hcl.Expression) (cty.Type, hcl.Diagnostics) {\n\tty, _, diags := getType(expr, true, false)\n\treturn ty, diags\n}\n\n// TypeConstraintWithDefaults attempts to parse the given expression as a type\n// constraint which may include default values for object attributes. If\n// successful both the resulting type and corresponding defaults are returned.\n// If unsuccessful, error diagnostics are returned.\nfunc TypeConstraintWithDefaults(expr hcl.Expression) (cty.Type, *Defaults, hcl.Diagnostics) {\n\treturn getType(expr, true, true)\n}\n\n// TypeString returns a string rendering of the given type as it would be\n// expected to appear in the HCL native syntax.\n//\n// This is primarily intended for showing types to the user in an application\n// that uses typexpr, where the user can be assumed to be familiar with the\n// type expression syntax. In applications that do not use typeexpr these\n// results may be confusing to the user and so type.FriendlyName may be\n// preferable, even though it's less precise.\n//\n// TypeString produces reasonable results only for types like what would be\n// produced by the Type and TypeConstraint functions. In particular, it cannot\n// support capsule types.\nfunc TypeString(ty cty.Type) string {\n\t// Easy cases first\n\tswitch ty {\n\tcase cty.String:\n\t\treturn \"string\"\n\tcase cty.Bool:\n\t\treturn \"bool\"\n\tcase cty.Number:\n\t\treturn \"number\"\n\tcase cty.DynamicPseudoType:\n\t\treturn \"any\"\n\t}\n\n\tif ty.IsCapsuleType() {\n\t\tpanic(\"TypeString does not support capsule types\")\n\t}\n\n\tif ty.IsCollectionType() {\n\t\tety := ty.ElementType()\n\t\tetyString := TypeString(ety)\n\t\tswitch {\n\t\tcase ty.IsListType():\n\t\t\treturn fmt.Sprintf(\"list(%s)\", etyString)\n\t\tcase ty.IsSetType():\n\t\t\treturn fmt.Sprintf(\"set(%s)\", etyString)\n\t\tcase ty.IsMapType():\n\t\t\treturn fmt.Sprintf(\"map(%s)\", etyString)\n\t\tdefault:\n\t\t\t// Should never happen because the above is exhaustive\n\t\t\tpanic(\"unsupported collection type\")\n\t\t}\n\t}\n\n\tif ty.IsObjectType() {\n\t\tvar buf bytes.Buffer\n\t\tbuf.WriteString(\"object({\")\n\t\tatys := ty.AttributeTypes()\n\t\tnames := make([]string, 0, len(atys))\n\t\tfor name := range atys {\n\t\t\tnames = append(names, name)\n\t\t}\n\t\tsort.Strings(names)\n\t\tfirst := true\n\t\tfor _, name := range names {\n\t\t\taty := atys[name]\n\t\t\tif !first {\n\t\t\t\tbuf.WriteByte(',')\n\t\t\t}\n\t\t\tif !hclsyntax.ValidIdentifier(name) {\n\t\t\t\t// Should never happen for any type produced by this package,\n\t\t\t\t// but we'll do something reasonable here just so we don't\n\t\t\t\t// produce garbage if someone gives us a hand-assembled object\n\t\t\t\t// type that has weird attribute names.\n\t\t\t\t// Using Go-style quoting here isn't perfect, since it doesn't\n\t\t\t\t// exactly match HCL syntax, but it's fine for an edge-case.\n\t\t\t\tfmt.Fprintf(&buf, \"%q\", name)\n\t\t\t} else {\n\t\t\t\tbuf.WriteString(name)\n\t\t\t}\n\t\t\tbuf.WriteByte('=')\n\t\t\tbuf.WriteString(TypeString(aty))\n\t\t\tfirst = false\n\t\t}\n\t\tbuf.WriteString(\"})\")\n\t\treturn buf.String()\n\t}\n\n\tif ty.IsTupleType() {\n\t\tvar buf bytes.Buffer\n\t\tbuf.WriteString(\"tuple([\")\n\t\tetys := ty.TupleElementTypes()\n\t\tfirst := true\n\t\tfor _, ety := range etys {\n\t\t\tif !first {\n\t\t\t\tbuf.WriteByte(',')\n\t\t\t}\n\t\t\tbuf.WriteString(TypeString(ety))\n\t\t\tfirst = false\n\t\t}\n\t\tbuf.WriteString(\"])\")\n\t\treturn buf.String()\n\t}\n\n\t// Should never happen because we covered all cases above.\n\tpanic(f\n// ... truncated preview (4241 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 143,
+      "sha256": "d2e0ee28bd9dae5fc406c991e522d42b3932acf8ea38511206b583bd0ccd5a9f",
+      "symbols": [
+        {
+          "name": "Type",
+          "kind": "function",
+          "line": 20,
+          "signature": "func Type(expr hcl.Expression) (cty.Type, hcl.Diagnostics) {"
+        },
+        {
+          "name": "TypeConstraint",
+          "kind": "function",
+          "line": 32,
+          "signature": "func TypeConstraint(expr hcl.Expression) (cty.Type, hcl.Diagnostics) {"
+        },
+        {
+          "name": "TypeConstraintWithDefaults",
+          "kind": "function",
+          "line": 41,
+          "signature": "func TypeConstraintWithDefaults(expr hcl.Expression) (cty.Type, *Defaults, hcl.Diagnostics) {"
+        },
+        {
+          "name": "TypeString",
+          "kind": "function",
+          "line": 57,
+          "signature": "func TypeString(ty cty.Type) string {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/public.go"
+    },
+    "ext/userfunc/decode.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage userfunc\n\nimport (\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/zclconf/go-cty/cty\"\n\t\"github.com/zclconf/go-cty/cty/function\"\n)\n\nvar funcBodySchema = &hcl.BodySchema{\n\tAttributes: []hcl.AttributeSchema{\n\t\t{\n\t\t\tName:     \"params\",\n\t\t\tRequired: true,\n\t\t},\n\t\t{\n\t\t\tName:     \"variadic_param\",\n\t\t\tRequired: false,\n\t\t},\n\t\t{\n\t\t\tName:     \"result\",\n\t\t\tRequired: true,\n\t\t},\n\t},\n}\n\nfunc decodeUserFunctions(body hcl.Body, blockType string, contextFunc ContextFunc) (funcs map[string]function.Function, remain hcl.Body, diags hcl.Diagnostics) {\n\tschema := &hcl.BodySchema{\n\t\tBlocks: []hcl.BlockHeaderSchema{\n\t\t\t{\n\t\t\t\tType:       blockType,\n\t\t\t\tLabelNames: []string{\"name\"},\n\t\t\t},\n\t\t},\n\t}\n\n\tcontent, remain, diags := body.PartialContent(schema)\n\tif diags.HasErrors() {\n\t\treturn nil, remain, diags\n\t}\n\n\t// first call to getBaseCtx will populate context, and then the same\n\t// context will be used for all subsequent calls. It's assumed that\n\t// all functions in a given body should see an identical context.\n\tvar baseCtx *hcl.EvalContext\n\tgetBaseCtx := func() *hcl.EvalContext {\n\t\tif baseCtx == nil {\n\t\t\tif contextFunc != nil {\n\t\t\t\tbaseCtx = contextFunc()\n\t\t\t}\n\t\t}\n\t\t// baseCtx might still be nil here, and that's okay\n\t\treturn baseCtx\n\t}\n\n\tfuncs = make(map[string]function.Function)\nBlocks:\n\tfor _, block := range content.Blocks {\n\t\tname := block.Labels[0]\n\t\tfuncContent, funcDiags := block.Body.Content(funcBodySchema)\n\t\tdiags = append(diags, funcDiags...)\n\t\tif funcDiags.HasErrors() {\n\t\t\tcontinue\n\t\t}\n\n\t\tparamsExpr := funcContent.Attributes[\"params\"].Expr\n\t\tresultExpr := funcContent.Attributes[\"result\"].Expr\n\t\tvar varParamExpr hcl.Expression\n\t\tif funcContent.Attributes[\"variadic_param\"] != nil {\n\t\t\tvarParamExpr = funcContent.Attributes[\"variadic_param\"].Expr\n\t\t}\n\n\t\tvar params []string\n\t\tvar varParam string\n\n\t\tparamExprs, paramsDiags := hcl.ExprList(paramsExpr)\n\t\tdiags = append(diags, paramsDiags...)\n\t\tif paramsDiags.HasErrors() {\n\t\t\tcontinue\n\t\t}\n\t\tfor _, paramExpr := range paramExprs {\n\t\t\tparam := hcl.ExprAsKeyword(paramExpr)\n\t\t\tif param == \"\" {\n\t\t\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\t\tSummary:  \"Invalid param element\",\n\t\t\t\t\tDetail:   \"Each parameter name must be an identifier.\",\n\t\t\t\t\tSubject:  paramExpr.Range().Ptr(),\n\t\t\t\t})\n\t\t\t\tcontinue Blocks\n\t\t\t}\n\t\t\tparams = append(params, param)\n\t\t}\n\n\t\tif varParamExpr != nil {\n\t\t\tvarParam = hcl.ExprAsKeyword(varParamExpr)\n\t\t\tif varParam == \"\" {\n\t\t\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\t\tSummary:  \"Invalid variadic_param\",\n\t\t\t\t\tDetail:   \"The variadic parameter name must be an identifier.\",\n\t\t\t\t\tSubject:  varParamExpr.Range().Ptr(),\n\t\t\t\t})\n\t\t\t\tcontinue\n\t\t\t}\n\t\t}\n\n\t\tspec := &function.Spec{}\n\t\tfor _, paramName := range params {\n\t\t\tspec.Params = append(spec.Params, function.Parameter{\n\t\t\t\tName: paramName,\n\t\t\t\tType: cty.DynamicPseudoType,\n\t\t\t})\n\t\t}\n\t\tif varParamExpr != nil {\n\t\t\tspec.VarParam = &function.Parameter{\n\t\t\t\tName: varParam,\n\t\t\t\tType: cty.DynamicPseudoType,\n\t\t\t}\n\t\t}\n\t\timpl := func(args []cty.Value) (cty.Value, error) {\n\t\t\tctx := getBaseCtx()\n\t\t\tctx = ctx.NewChild()\n\t\t\tctx.Variables = make(map[string]cty.Value)\n\n\t\t\t// The cty function machinery guarantees that we have at least\n\t\t\t// enough args to fill all of our params.\n\t\t\tfor i, paramName := range params {\n\t\t\t\tctx.Variables[paramName] = args[i]\n\t\t\t}\n\t\t\tif spec.VarParam != nil {\n\t\t\t\tvarArgs := args[len(params):]\n\t\t\t\tctx.Variables[varParam] = cty.TupleVal(varArgs)\n\t\t\t}\n\n\t\t\tresult, diags := resultExpr.Value(ctx)\n\t\t\tif diags.HasErrors() {\n\t\t\t\t// Smuggle the diagnostics out via the error channel, since\n\t\t\t\t// a diagnostics sequence implements error. Caller can\n\t\t\t\t// type-assert this to recover the individual diagnostics\n\t\t\t\t// if desired.\n\t\t\t\treturn cty.DynamicVal, diags\n\t\t\t}\n\t\t\treturn result, nil\n\t\t}\n\t\tspec.Type = func(args []cty.Value) (cty.Type, error) {\n\t\t\tval, err := impl(args)\n\t\t\treturn val.Type(), err\n\t\t}\n\t\tspec.Impl = func(args []cty.Value, retType cty.Type) (cty.Value, error) {\n\t\t\treturn impl(args)\n\t\t}\n\t\tfuncs[name] = function.New(spec)\n\t}\n\n\treturn funcs, remain, diags\n}\n",
+      "language": "go",
+      "loc": 160,
+      "sha256": "b0e46ac7977e6c9acbbf809b0d9f316b02307a534ae5b1326ad9f5d155e83460",
+      "symbols": [
+        {
+          "name": "decodeUserFunctions",
+          "kind": "function",
+          "line": 29,
+          "signature": "func decodeUserFunctions(body hcl.Body, blockType string, contextFunc ContextFunc) (funcs map[string]function.Function, remain hcl.Body, dia"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/userfunc/decode.go"
+    },
+    "gohcl/schema.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage gohcl\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n\t\"sort\"\n\t\"strings\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n)\n\n// ImpliedBodySchema produces a hcl.BodySchema derived from the type of the\n// given value, which must be a struct value or a pointer to one. If an\n// inappropriate value is passed, this function will panic.\n//\n// The second return argument indicates whether the given struct includes\n// a \"remain\" field, and thus the returned schema is non-exhaustive.\n//\n// This uses the tags on the fields of the struct to discover how each\n// field's value should be expressed within configuration. If an invalid\n// mapping is attempted, this function will panic.\nfunc ImpliedBodySchema(val interface{}) (schema *hcl.BodySchema, partial bool) {\n\tty := reflect.TypeOf(val)\n\n\tif ty.Kind() == reflect.Ptr {\n\t\tty = ty.Elem()\n\t}\n\n\tif ty.Kind() != reflect.Struct {\n\t\tpanic(fmt.Sprintf(\"given value must be struct, not %T\", val))\n\t}\n\n\tvar attrSchemas []hcl.AttributeSchema\n\tvar blockSchemas []hcl.BlockHeaderSchema\n\n\ttags := getFieldTags(ty)\n\n\tattrNames := make([]string, 0, len(tags.Attributes))\n\tfor n := range tags.Attributes {\n\t\tattrNames = append(attrNames, n)\n\t}\n\tsort.Strings(attrNames)\n\tfor _, n := range attrNames {\n\t\tidx := tags.Attributes[n]\n\t\toptional := tags.Optional[n]\n\t\tfield := ty.Field(idx)\n\n\t\tvar required bool\n\n\t\tswitch {\n\t\tcase field.Type.AssignableTo(exprType):\n\t\t\t// If we're decoding to hcl.Expression then absense can be\n\t\t\t// indicated via a null value, so we don't specify that\n\t\t\t// the field is required during decoding.\n\t\t\trequired = false\n\t\tcase field.Type.Kind() != reflect.Ptr && !optional:\n\t\t\trequired = true\n\t\tdefault:\n\t\t\trequired = false\n\t\t}\n\n\t\tattrSchemas = append(attrSchemas, hcl.AttributeSchema{\n\t\t\tName:     n,\n\t\t\tRequired: required,\n\t\t})\n\t}\n\n\tblockNames := make([]string, 0, len(tags.Blocks))\n\tfor n := range tags.Blocks {\n\t\tblockNames = append(blockNames, n)\n\t}\n\tsort.Strings(blockNames)\n\tfor _, n := range blockNames {\n\t\tidx := tags.Blocks[n]\n\t\tfield := ty.Field(idx)\n\t\tfty := field.Type\n\t\tif fty.Kind() == reflect.Slice {\n\t\t\tfty = fty.Elem()\n\t\t}\n\t\tif fty.Kind() == reflect.Ptr {\n\t\t\tfty = fty.Elem()\n\t\t}\n\t\tif fty.Kind() != reflect.Struct {\n\t\t\tpanic(fmt.Sprintf(\n\t\t\t\t\"hcl 'block' tag kind cannot be applied to %s field %s: struct required\", field.Type.String(), field.Name,\n\t\t\t))\n\t\t}\n\t\tftags := getFieldTags(fty)\n\t\tvar labelNames []string\n\t\tif len(ftags.Labels) > 0 {\n\t\t\tlabelNames = make([]string, len(ftags.Labels))\n\t\t\tfor i, l := range ftags.Labels {\n\t\t\t\tlabelNames[i] = l.Name\n\t\t\t}\n\t\t}\n\n\t\tblockSchemas = append(blockSchemas, hcl.BlockHeaderSchema{\n\t\t\tType:       n,\n\t\t\tLabelNames: labelNames,\n\t\t})\n\t}\n\n\tpartial = tags.Remain != nil\n\tschema = &hcl.BodySchema{\n\t\tAttributes: attrSchemas,\n\t\tBlocks:     blockSchemas,\n\t}\n\treturn schema, partial\n}\n\ntype fieldTags struct {\n\tAttributes map[string]int\n\tBlocks     map[string]int\n\tLabels     []labelField\n\tRemain     *int\n\tBody       *int\n\tOptional   map[string]bool\n\n\tAttributeRange      map[string]int\n\tAttributeNameRange  map[string]int\n\tAttributeValueRange map[string]int\n\n\tDefRange   *int\n\tTypeRange  *int\n\tLabelRange map[string]int\n}\n\ntype labelField struct {\n\tFieldIndex int\n\tRangeIndex int\n\tName       string\n}\n\nfunc getFieldTags(ty reflect.Type) *fieldTags {\n\tret := &fieldTags{\n\t\tAttributes:          map[string]int{},\n\t\tBlocks:              map[string]int{},\n\t\tOptional:            map[string]bool{},\n\t\tAttributeRange:      map[string]int{},\n\t\tAttributeNameRange:  map[string]int{},\n\t\tAttributeValueRange: map[string]int{},\n\t\tLabelRange:          map[string]int{},\n\t}\n\n\tct := ty.NumField()\n\tfor i := 0; i < ct; i++ {\n\t\tfield := ty.Field(i)\n\t\ttag := field.Tag.Get(\"hcl\")\n\t\tif tag == \"\" {\n\t\t\tcontinue\n\t\t}\n\n\t\tcomma := strings.Index(tag, \",\")\n\t\tvar name, kind string\n\t\tif comma != -1 {\n\t\t\tname = tag[:comma]\n\t\t\tkind = tag[comma+1:]\n\t\t} else {\n\t\t\tname = tag\n\t\t\tkind = \"attr\"\n\t\t}\n\n\t\tswitch kind {\n\t\tcase \"attr\":\n\t\t\tret.Attributes[name] = i\n\t\tcase \"block\":\n\t\t\tret.Blocks[name] = i\n\t\tcase \"label\":\n\t\t\tret.Labels = append(ret.Labels, labelField{\n\t\t\t\tFieldIndex: i,\n\t\t\t\tName:       name,\n\t\t\t})\n\t\tcase \"remain\":\n\t\t\tif ret.Remain != nil {\n\t\t\t\tpanic(\"only one 'rema\n// ... truncated preview (5329 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 218,
+      "sha256": "498929b34aa292bf1d8eb3e46b7e863021320047d900761d9354b7a67b1cdc99",
+      "symbols": [
+        {
+          "name": "ImpliedBodySchema",
+          "kind": "function",
+          "line": 25,
+          "signature": "func ImpliedBodySchema(val interface{}) (schema *hcl.BodySchema, partial bool) {"
+        },
+        {
+          "name": "fieldTags",
+          "kind": "type",
+          "line": 114,
+          "signature": "type fieldTags struct {"
+        },
+        {
+          "name": "labelField",
+          "kind": "type",
+          "line": 131,
+          "signature": "type labelField struct {"
+        },
+        {
+          "name": "getFieldTags",
+          "kind": "function",
+          "line": 137,
+          "signature": "func getFieldTags(ty reflect.Type) *fieldTags {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/gohcl/schema.go"
+    },
+    "hcldec/public.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage hcldec\n\nimport (\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/zclconf/go-cty/cty\"\n)\n\n// Decode interprets the given body using the given specification and returns\n// the resulting value. If the given body is not valid per the spec, error\n// diagnostics are returned and the returned value is likely to be incomplete.\n//\n// The ctx argument may be nil, in which case any references to variables or\n// functions will produce error diagnostics.\nfunc Decode(body hcl.Body, spec Spec, ctx *hcl.EvalContext) (cty.Value, hcl.Diagnostics) {\n\tval, _, diags := decode(body, nil, ctx, spec, false)\n\treturn val, diags\n}\n\n// PartialDecode is like Decode except that it permits \"leftover\" items in\n// the top-level body, which are returned as a new body to allow for\n// further processing.\n//\n// Any descendent block bodies are _not_ decoded partially and thus must\n// be fully described by the given specification.\nfunc PartialDecode(body hcl.Body, spec Spec, ctx *hcl.EvalContext) (cty.Value, hcl.Body, hcl.Diagnostics) {\n\treturn decode(body, nil, ctx, spec, true)\n}\n\n// ImpliedType returns the value type that should result from decoding the\n// given spec.\nfunc ImpliedType(spec Spec) cty.Type {\n\treturn impliedType(spec)\n}\n\n// SourceRange interprets the given body using the given specification and\n// then returns the source range of the value that would be used to\n// fulfill the spec.\n//\n// This can be used if application-level validation detects value errors, to\n// obtain a reasonable SourceRange to use for generated diagnostics. It works\n// best when applied to specific body items (e.g. using AttrSpec, BlockSpec, ...)\n// as opposed to entire bodies using ObjectSpec, TupleSpec. The result will\n// be less useful the broader the specification, so e.g. a spec that returns\n// the entirety of all of the blocks of a given type is likely to be\n// _particularly_ arbitrary and useless.\n//\n// If the given body is not valid per the given spec, the result is best-effort\n// and may not actually be something ideal. It's expected that an application\n// will already have used Decode or PartialDecode earlier and thus had an\n// opportunity to detect and report spec violations.\nfunc SourceRange(body hcl.Body, spec Spec) hcl.Range {\n\treturn sourceRange(body, nil, spec)\n}\n\n// ChildBlockTypes returns a map of all of the child block types declared\n// by the given spec, with block type names as keys and the associated\n// nested body specs as values.\nfunc ChildBlockTypes(spec Spec) map[string]Spec {\n\tret := map[string]Spec{}\n\n\t// visitSameBodyChildren walks through the spec structure, calling\n\t// the given callback for each descendent spec encountered. We are\n\t// interested in the specs that reference attributes and blocks.\n\tvar visit visitFunc\n\tvisit = func(s Spec) {\n\t\tif bs, ok := s.(blockSpec); ok {\n\t\t\tfor _, blockS := range bs.blockHeaderSchemata() {\n\t\t\t\tnested := bs.nestedSpec()\n\t\t\t\tif nested != nil { // nil can be returned to dynamically opt out of this interface\n\t\t\t\t\tret[blockS.Type] = nested\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\n\t\ts.visitSameBodyChildren(visit)\n\t}\n\n\tvisit(spec)\n\n\treturn ret\n}\n",
+      "language": "go",
+      "loc": 85,
+      "sha256": "47315f13c862befe86f5032850c9da2fa01853a00fb6367620412fc0df5d65dd",
+      "symbols": [
+        {
+          "name": "Decode",
+          "kind": "function",
+          "line": 17,
+          "signature": "func Decode(body hcl.Body, spec Spec, ctx *hcl.EvalContext) (cty.Value, hcl.Diagnostics) {"
+        },
+        {
+          "name": "PartialDecode",
+          "kind": "function",
+          "line": 28,
+          "signature": "func PartialDecode(body hcl.Body, spec Spec, ctx *hcl.EvalContext) (cty.Value, hcl.Body, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ImpliedType",
+          "kind": "function",
+          "line": 34,
+          "signature": "func ImpliedType(spec Spec) cty.Type {"
+        },
+        {
+          "name": "SourceRange",
+          "kind": "function",
+          "line": 54,
+          "signature": "func SourceRange(body hcl.Body, spec Spec) hcl.Range {"
+        },
+        {
+          "name": "ChildBlockTypes",
+          "kind": "function",
+          "line": 61,
+          "signature": "func ChildBlockTypes(spec Spec) map[string]Spec {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/public.go"
+    },
+    "hclparse/parser.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\n// Package hclparse has the main API entry point for parsing both HCL native\n// syntax and HCL JSON.\n//\n// The main HCL package also includes SimpleParse and SimpleParseFile which\n// can be a simpler interface for the common case where an application just\n// needs to parse a single file. The gohcl package simplifies that further\n// in its SimpleDecode function, which combines hcl.SimpleParse with decoding\n// into Go struct values\n//\n// Package hclparse, then, is useful for applications that require more fine\n// control over parsing or which need to load many separate files and keep\n// track of them for possible error reporting or other analysis.\npackage hclparse\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/hashicorp/hcl/v2/hclsyntax\"\n\t\"github.com/hashicorp/hcl/v2/json\"\n)\n\n// NOTE: This is the public interface for parsing. The actual parsers are\n// in other packages alongside this one, with this package just wrapping them\n// to provide a unified interface for the caller across all supported formats.\n\n// Parser is the main interface for parsing configuration files. As well as\n// parsing files, a parser also retains a registry of all of the files it\n// has parsed so that multiple attempts to parse the same file will return\n// the same object and so the collected files can be used when printing\n// diagnostics.\n//\n// Any diagnostics for parsing a file are only returned once on the first\n// call to parse that file. Callers are expected to collect up diagnostics\n// and present them together, so returning diagnostics for the same file\n// multiple times would create a confusing result.\ntype Parser struct {\n\tfiles map[string]*hcl.File\n}\n\n// NewParser creates a new parser, ready to parse configuration files.\nfunc NewParser() *Parser {\n\treturn &Parser{\n\t\tfiles: map[string]*hcl.File{},\n\t}\n}\n\n// ParseHCL parses the given buffer (which is assumed to have been loaded from\n// the given filename) as a native-syntax configuration file and returns the\n// hcl.File object representing it.\nfunc (p *Parser) ParseHCL(src []byte, filename string) (*hcl.File, hcl.Diagnostics) {\n\tif existing := p.files[filename]; existing != nil {\n\t\treturn existing, nil\n\t}\n\n\tfile, diags := hclsyntax.ParseConfig(src, filename, hcl.Pos{Byte: 0, Line: 1, Column: 1})\n\tp.files[filename] = file\n\treturn file, diags\n}\n\n// ParseHCLFile reads the given filename and parses it as a native-syntax HCL\n// configuration file. An error diagnostic is returned if the given file\n// cannot be read.\nfunc (p *Parser) ParseHCLFile(filename string) (*hcl.File, hcl.Diagnostics) {\n\tif existing := p.files[filename]; existing != nil {\n\t\treturn existing, nil\n\t}\n\n\tsrc, err := os.ReadFile(filename)\n\tif err != nil {\n\t\treturn nil, hcl.Diagnostics{\n\t\t\t{\n\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\tSummary:  \"Failed to read file\",\n\t\t\t\tDetail:   fmt.Sprintf(\"The configuration file %q could not be read.\", filename),\n\t\t\t},\n\t\t}\n\t}\n\n\treturn p.ParseHCL(src, filename)\n}\n\n// ParseJSON parses the given JSON buffer (which is assumed to have been loaded\n// from the given filename) and returns the hcl.File object representing it.\nfunc (p *Parser) ParseJSON(src []byte, filename string) (*hcl.File, hcl.Diagnostics) {\n\tif existing := p.files[filename]; existing != nil {\n\t\treturn existing, nil\n\t}\n\n\tfile, diags := json.Parse(src, filename)\n\tp.files[filename] = file\n\treturn file, diags\n}\n\n// ParseJSONFile reads the given filename and parses it as JSON, similarly to\n// ParseJSON. An error diagnostic is returned if the given file cannot be read.\nfunc (p *Parser) ParseJSONFile(filename string) (*hcl.File, hcl.Diagnostics) {\n\tif existing := p.files[filename]; existing != nil {\n\t\treturn existing, nil\n\t}\n\n\tfile, diags := json.ParseFile(filename)\n\tp.files[filename] = file\n\treturn file, diags\n}\n\n// AddFile allows a caller to record in a parser a file that was parsed some\n// other way, thus allowing it to be included in the registry of sources.\nfunc (p *Parser) AddFile(filename string, file *hcl.File) {\n\tp.files[filename] = file\n}\n\n// Sources returns a map from filenames to the raw source code that was\n// read from them. This is intended to be used\n// ... truncated preview (4836 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 139,
+      "sha256": "7e2d0857defa8f7e629a9dbd7553123f2745e11ed75b8ad91af87e1350ecf8f2",
+      "symbols": [
+        {
+          "name": "Parser",
+          "kind": "type",
+          "line": 41,
+          "signature": "type Parser struct {"
+        },
+        {
+          "name": "NewParser",
+          "kind": "function",
+          "line": 46,
+          "signature": "func NewParser() *Parser {"
+        },
+        {
+          "name": "ParseHCL",
+          "kind": "function",
+          "line": 55,
+          "signature": "func (p *Parser) ParseHCL(src []byte, filename string) (*hcl.File, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ParseHCLFile",
+          "kind": "function",
+          "line": 68,
+          "signature": "func (p *Parser) ParseHCLFile(filename string) (*hcl.File, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ParseJSON",
+          "kind": "function",
+          "line": 89,
+          "signature": "func (p *Parser) ParseJSON(src []byte, filename string) (*hcl.File, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ParseJSONFile",
+          "kind": "function",
+          "line": 101,
+          "signature": "func (p *Parser) ParseJSONFile(filename string) (*hcl.File, hcl.Diagnostics) {"
+        },
+        {
+          "name": "AddFile",
+          "kind": "function",
+          "line": 113,
+          "signature": "func (p *Parser) AddFile(filename string, file *hcl.File) {"
+        },
+        {
+          "name": "Sources",
+          "kind": "function",
+          "line": 122,
+          "signature": "func (p *Parser) Sources() map[string][]byte {"
+        },
+        {
+          "name": "Files",
+          "kind": "function",
+          "line": 136,
+          "signature": "func (p *Parser) Files() map[string]*hcl.File {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclparse/parser.go"
+    },
+    "hclsimple/hclsimple.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\n// Package hclsimple is a higher-level entry point for loading HCL\n// configuration files directly into Go struct values in a single step.\n//\n// This package is more opinionated than the rest of the HCL API. See the\n// documentation for function Decode for more information.\npackage hclsimple\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/hashicorp/hcl/v2/gohcl\"\n\t\"github.com/hashicorp/hcl/v2/hclsyntax\"\n\t\"github.com/hashicorp/hcl/v2/json\"\n)\n\n// Decode parses, decodes, and evaluates expressions in the given HCL source\n// code, in a single step.\n//\n// The main HCL API is built to allow applications that need to decompose\n// the processing steps into a pipeline, with different tasks done by\n// different parts of the program: parsing the source code into an abstract\n// representation, analysing the block structure, evaluating expressions,\n// and then extracting the results into a form consumable by the rest of\n// the program.\n//\n// This function does all of those steps in one call, going directly from\n// source code to a populated Go struct value.\n//\n// The \"filename\" and \"src\" arguments describe the input configuration. The\n// filename is used to add source location context to any returned error\n// messages and its suffix will choose one of the two supported syntaxes:\n// \".hcl\" for native syntax, and \".json\" for HCL JSON. The src must therefore\n// contain a sequence of bytes that is valid for the selected syntax.\n//\n// The \"ctx\" argument provides variables and functions for use during\n// expression evaluation. Applications that need no variables nor functions\n// can just pass nil.\n//\n// The \"target\" argument must be a pointer to a value of a struct type,\n// with struct tags as defined by the sibling package \"gohcl\".\n//\n// The return type is error but any non-nil error is guaranteed to be\n// type-assertable to hcl.Diagnostics for applications that wish to access\n// the full error details.\n//\n// This is a very opinionated function that is intended to serve the needs of\n// applications that are just using HCL for simple configuration and don't\n// need detailed control over the decoding process. Because this function is\n// just wrapping functionality elsewhere, if it doesn't meet your needs then\n// please consider copying it into your program and adapting it as needed.\nfunc Decode(filename string, src []byte, ctx *hcl.EvalContext, target interface{}) error {\n\tvar file *hcl.File\n\tvar diags hcl.Diagnostics\n\n\tswitch suffix := strings.ToLower(filepath.Ext(filename)); suffix {\n\tcase \".hcl\":\n\t\tfile, diags = hclsyntax.ParseConfig(src, filename, hcl.Pos{Line: 1, Column: 1})\n\tcase \".json\":\n\t\tfile, diags = json.Parse(src, filename)\n\tdefault:\n\t\tdiags = diags.Append(&hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Unsupported file format\",\n\t\t\tDetail:   fmt.Sprintf(\"Cannot read from %s: unrecognized file format suffix %q.\", filename, suffix),\n\t\t})\n\t\treturn diags\n\t}\n\tif diags.HasErrors() {\n\t\treturn diags\n\t}\n\n\tdiags = gohcl.DecodeBody(file.Body, ctx, target)\n\tif diags.HasErrors() {\n\t\treturn diags\n\t}\n\treturn nil\n}\n\n// DecodeFile is a wrapper around Decode that first reads the given filename\n// from disk. See the Decode documentation for more information.\nfunc DecodeFile(filename string, ctx *hcl.EvalContext, target interface{}) error {\n\tsrc, err := os.ReadFile(filename)\n\tif err != nil {\n\t\tif os.IsNotExist(err) {\n\t\t\treturn hcl.Diagnostics{\n\t\t\t\t{\n\t\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\t\tSummary:  \"Configuration file not found\",\n\t\t\t\t\tDetail:   fmt.Sprintf(\"The configuration file %s does not exist.\", filename),\n\t\t\t\t},\n\t\t\t}\n\t\t}\n\t\treturn hcl.Diagnostics{\n\t\t\t{\n\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\tSummary:  \"Failed to read configuration\",\n\t\t\t\tDetail:   fmt.Sprintf(\"Can't read %s: %s.\", filename, err),\n\t\t\t},\n\t\t}\n\t}\n\n\treturn Decode(filename, src, ctx, target)\n}\n",
+      "language": "go",
+      "loc": 111,
+      "sha256": "c458b968e0091ca188267caeb8e1d86ecff1d92526c1347949c5c0184d5abfe6",
+      "symbols": [
+        {
+          "name": "Decode",
+          "kind": "function",
+          "line": 58,
+          "signature": "func Decode(filename string, src []byte, ctx *hcl.EvalContext, target interface{}) error {"
+        },
+        {
+          "name": "DecodeFile",
+          "kind": "function",
+          "line": 88,
+          "signature": "func DecodeFile(filename string, ctx *hcl.EvalContext, target interface{}) error {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsimple/hclsimple.go"
+    },
+    "hclsyntax/parser_traversal.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage hclsyntax\n\nimport (\n\t\"github.com/zclconf/go-cty/cty\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n)\n\n// ParseTraversalAbs parses an absolute traversal that is assumed to consume\n// all of the remaining tokens in the peeker. The usual parser recovery\n// behavior is not supported here because traversals are not expected to\n// be parsed as part of a larger program.\nfunc (p *parser) ParseTraversalAbs() (hcl.Traversal, hcl.Diagnostics) {\n\treturn p.parseTraversal(false)\n}\n\n// ParseTraversalPartial parses an absolute traversal that is permitted\n// to contain splat ([*]) expressions. Only splat expressions within square\n// brackets are permitted ([*]); splat expressions within attribute names are\n// not permitted (.*).\n//\n// The meaning of partial here is that the traversal may be incomplete, in that\n// any splat expression indicates reference to a potentially unknown number of\n// elements.\n//\n// Traversals that include splats cannot be automatically traversed by HCL using\n// the TraversalAbs or TraversalRel methods. Instead, the caller must handle\n// the traversals manually.\nfunc (p *parser) ParseTraversalPartial() (hcl.Traversal, hcl.Diagnostics) {\n\treturn p.parseTraversal(true)\n}\n\nfunc (p *parser) parseTraversal(allowSplats bool) (hcl.Traversal, hcl.Diagnostics) {\n\tvar ret hcl.Traversal\n\tvar diags hcl.Diagnostics\n\n\t// Absolute traversal must always begin with a variable name\n\tvarTok := p.Read()\n\tif varTok.Type != TokenIdent {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Variable name required\",\n\t\t\tDetail:   \"Must begin with a variable name.\",\n\t\t\tSubject:  &varTok.Range,\n\t\t})\n\t\treturn ret, diags\n\t}\n\n\tvarName := string(varTok.Bytes)\n\tret = append(ret, hcl.TraverseRoot{\n\t\tName:     varName,\n\t\tSrcRange: varTok.Range,\n\t})\n\n\tfor {\n\t\tnext := p.Peek()\n\n\t\tif next.Type == TokenEOF {\n\t\t\treturn ret, diags\n\t\t}\n\n\t\tswitch next.Type {\n\t\tcase TokenDot:\n\t\t\t// Attribute access\n\t\t\tdot := p.Read() // eat dot\n\t\t\tnameTok := p.Read()\n\t\t\tif nameTok.Type != TokenIdent {\n\t\t\t\tif nameTok.Type == TokenStar {\n\t\t\t\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\t\t\tSummary:  \"Attribute name required\",\n\t\t\t\t\t\tDetail:   \"Splat expressions (.*) may not be used here.\",\n\t\t\t\t\t\tSubject:  &nameTok.Range,\n\t\t\t\t\t\tContext:  hcl.RangeBetween(varTok.Range, nameTok.Range).Ptr(),\n\t\t\t\t\t})\n\t\t\t\t} else {\n\t\t\t\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\t\t\tSummary:  \"Attribute name required\",\n\t\t\t\t\t\tDetail:   \"Dot must be followed by attribute name.\",\n\t\t\t\t\t\tSubject:  &nameTok.Range,\n\t\t\t\t\t\tContext:  hcl.RangeBetween(varTok.Range, nameTok.Range).Ptr(),\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t\treturn ret, diags\n\t\t\t}\n\n\t\t\tattrName := string(nameTok.Bytes)\n\t\t\tret = append(ret, hcl.TraverseAttr{\n\t\t\t\tName:     attrName,\n\t\t\t\tSrcRange: hcl.RangeBetween(dot.Range, nameTok.Range),\n\t\t\t})\n\t\tcase TokenOBrack:\n\t\t\t// Index\n\t\t\topen := p.Read() // eat open bracket\n\t\t\tnext := p.Peek()\n\n\t\t\tswitch next.Type {\n\t\t\tcase TokenNumberLit:\n\t\t\t\ttok := p.Read() // eat number\n\t\t\t\tnumVal, numDiags := p.numberLitValue(tok)\n\t\t\t\tdiags = append(diags, numDiags...)\n\n\t\t\t\tclose := p.Read()\n\t\t\t\tif close.Type != TokenCBrack {\n\t\t\t\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\t\t\tSummary:  \"Unclosed index brackets\",\n\t\t\t\t\t\tDetail:   \"Index key must be followed by a closing bracket.\",\n\t\t\t\t\t\tSubject:  &close.Range,\n\t\t\t\t\t\tContext:  hcl.RangeBetween(open.Range, close.Range).Ptr(),\n\t\t\t\t\t})\n\t\t\t\t}\n\n\t\t\t\tret = append(ret, hcl.TraverseIndex{\n\t\t\t\t\tKey:      numVal,\n\t\t\t\t\tSrcRange: hcl.RangeBetween(open.Range, close.Range),\n\t\t\t\t})\n\n\t\t\t\tif diags.HasErrors() {\n\t\t\t\t\treturn ret, diags\n\t\t\t\t}\n\n\t\t\tcase TokenOQuote:\n\t\t\t\tstr, _, strDiags := p.parseQuotedStringLiteral()\n\t\t\t\tdiags = append(diags, strDiags...)\n\n\t\t\t\tclose := p.Read()\n\t\t\t\tif close.Type != TokenCBrack {\n\t\t\t\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\t\t\tSummary:  \"Unclosed index brackets\",\n\t\t\t\t\t\tDetail:   \"Index key must be followed by a closing bracket.\",\n\t\t\t\t\t\tSubject:  &close.Range,\n\t\t\t\t\t\tContext:  hcl.RangeBetween(open.Range, close.Range).Ptr(),\n\t\t\t\t\t})\n\t\t\t\t}\n\n\t\t\t\tret = append(ret, hcl.Travers\n// ... truncated preview (6062 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 212,
+      "sha256": "da4c44591f6e3cb5f093f24f3490725b191b7a48db87b61b1c170546eaef2347",
+      "symbols": [
+        {
+          "name": "ParseTraversalAbs",
+          "kind": "function",
+          "line": 16,
+          "signature": "func (p *parser) ParseTraversalAbs() (hcl.Traversal, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ParseTraversalPartial",
+          "kind": "function",
+          "line": 32,
+          "signature": "func (p *parser) ParseTraversalPartial() (hcl.Traversal, hcl.Diagnostics) {"
+        },
+        {
+          "name": "parseTraversal",
+          "kind": "function",
+          "line": 36,
+          "signature": "func (p *parser) parseTraversal(allowSplats bool) (hcl.Traversal, hcl.Diagnostics) {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/parser_traversal.go"
+    },
+    "hcltest/mock.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage hcltest\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/hashicorp/hcl/v2/hclsyntax\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/zclconf/go-cty/cty\"\n)\n\n// MockBody returns a hcl.Body implementation that works in terms of a\n// caller-constructed hcl.BodyContent, thus avoiding the need to parse\n// a \"real\" HCL config file to use as input to a test.\nfunc MockBody(content *hcl.BodyContent) hcl.Body {\n\treturn mockBody{content}\n}\n\ntype mockBody struct {\n\tC *hcl.BodyContent\n}\n\nfunc (b mockBody) Content(schema *hcl.BodySchema) (*hcl.BodyContent, hcl.Diagnostics) {\n\tcontent, remainI, diags := b.PartialContent(schema)\n\tremain := remainI.(mockBody)\n\tfor _, attr := range remain.C.Attributes {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Extraneous argument in mock body\",\n\t\t\tDetail:   fmt.Sprintf(\"Mock body has extraneous argument %q.\", attr.Name),\n\t\t\tSubject:  &attr.NameRange,\n\t\t})\n\t}\n\tfor _, block := range remain.C.Blocks {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Extraneous block in mock body\",\n\t\t\tDetail:   fmt.Sprintf(\"Mock body has extraneous block of type %q.\", block.Type),\n\t\t\tSubject:  &block.DefRange,\n\t\t})\n\t}\n\treturn content, diags\n}\n\nfunc (b mockBody) PartialContent(schema *hcl.BodySchema) (*hcl.BodyContent, hcl.Body, hcl.Diagnostics) {\n\tret := &hcl.BodyContent{\n\t\tAttributes:       map[string]*hcl.Attribute{},\n\t\tBlocks:           []*hcl.Block{},\n\t\tMissingItemRange: b.C.MissingItemRange,\n\t}\n\tremain := &hcl.BodyContent{\n\t\tAttributes:       map[string]*hcl.Attribute{},\n\t\tBlocks:           []*hcl.Block{},\n\t\tMissingItemRange: b.C.MissingItemRange,\n\t}\n\tvar diags hcl.Diagnostics\n\n\tif len(schema.Attributes) != 0 {\n\t\tfor _, attrS := range schema.Attributes {\n\t\t\tname := attrS.Name\n\t\t\tattr, ok := b.C.Attributes[name]\n\t\t\tif !ok {\n\t\t\t\tif attrS.Required {\n\t\t\t\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\t\t\tSummary:  \"Missing required argument\",\n\t\t\t\t\t\tDetail:   fmt.Sprintf(\"Mock body doesn't have argument %q\", name),\n\t\t\t\t\t\tSubject:  b.C.MissingItemRange.Ptr(),\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tret.Attributes[name] = attr\n\t\t}\n\t}\n\n\tfor attrN, attr := range b.C.Attributes {\n\t\tif _, ok := ret.Attributes[attrN]; !ok {\n\t\t\tremain.Attributes[attrN] = attr\n\t\t}\n\t}\n\n\twantedBlocks := map[string]hcl.BlockHeaderSchema{}\n\tfor _, blockS := range schema.Blocks {\n\t\twantedBlocks[blockS.Type] = blockS\n\t}\n\n\tfor _, block := range b.C.Blocks {\n\t\tif blockS, ok := wantedBlocks[block.Type]; ok {\n\t\t\tif len(block.Labels) != len(blockS.LabelNames) {\n\t\t\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\t\tSummary:  \"Wrong number of block labels\",\n\t\t\t\t\tDetail:   fmt.Sprintf(\"Block of type %q requires %d labels, but got %d\", blockS.Type, len(blockS.LabelNames), len(block.Labels)),\n\t\t\t\t\tSubject:  b.C.MissingItemRange.Ptr(),\n\t\t\t\t})\n\t\t\t}\n\n\t\t\tret.Blocks = append(ret.Blocks, block)\n\t\t} else {\n\t\t\tremain.Blocks = append(remain.Blocks, block)\n\t\t}\n\t}\n\n\treturn ret, mockBody{remain}, diags\n}\n\nfunc (b mockBody) JustAttributes() (hcl.Attributes, hcl.Diagnostics) {\n\tvar diags hcl.Diagnostics\n\tif len(b.C.Blocks) != 0 {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Mock body has blocks\",\n\t\t\tDetail:   \"Can't use JustAttributes on a mock body with blocks.\",\n\t\t\tSubject:  b.C.MissingItemRange.Ptr(),\n\t\t})\n\t}\n\n\treturn b.C.Attributes, diags\n}\n\nfunc (b mockBody) MissingItemRange() hcl.Range {\n\treturn b.C.MissingItemRange\n}\n\n// MockExprLiteral returns a hcl.Expression that evaluates to the given literal\n// value.\nfunc MockExprLiteral(val cty.Value) hcl.Expression {\n\treturn mockExprLiteral{val}\n}\n\ntype mockExprLiteral struct {\n\tV cty.Value\n}\n\nfunc (e mockExprLiteral) Value(ctx *hcl.EvalContext) (cty.Value, hcl.Diagnostics) {\n\treturn e.V, nil\n}\n\nfunc (e mockExprLiteral) Variables() []hcl.Traversal {\n\treturn nil\n}\n\nfunc (e mockExprLiteral) Range() hcl.Range {\n\treturn hcl.Range{\n\t\tFilename: \"MockExprLiteral\",\n\t}\n}\n\nfunc (e mockExprLiteral) StartRange() hcl.Range {\n\treturn e.Range()\n}\n\n// Implementation for hcl.ExprList\nfunc (e mockExprLiteral) ExprList() []hcl.Expression {\n\t\n// ... truncated preview (9159 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 364,
+      "sha256": "bbc53023245c8e868bf384c5ffa7acde80f2d3210d6470b61b7b0962c2182763",
+      "symbols": [
+        {
+          "name": "MockBody",
+          "kind": "function",
+          "line": 18,
+          "signature": "func MockBody(content *hcl.BodyContent) hcl.Body {"
+        },
+        {
+          "name": "mockBody",
+          "kind": "type",
+          "line": 22,
+          "signature": "type mockBody struct {"
+        },
+        {
+          "name": "Content",
+          "kind": "function",
+          "line": 26,
+          "signature": "func (b mockBody) Content(schema *hcl.BodySchema) (*hcl.BodyContent, hcl.Diagnostics) {"
+        },
+        {
+          "name": "PartialContent",
+          "kind": "function",
+          "line": 48,
+          "signature": "func (b mockBody) PartialContent(schema *hcl.BodySchema) (*hcl.BodyContent, hcl.Body, hcl.Diagnostics) {"
+        },
+        {
+          "name": "JustAttributes",
+          "kind": "function",
+          "line": 111,
+          "signature": "func (b mockBody) JustAttributes() (hcl.Attributes, hcl.Diagnostics) {"
+        },
+        {
+          "name": "MissingItemRange",
+          "kind": "function",
+          "line": 125,
+          "signature": "func (b mockBody) MissingItemRange() hcl.Range {"
+        },
+        {
+          "name": "MockExprLiteral",
+          "kind": "function",
+          "line": 131,
+          "signature": "func MockExprLiteral(val cty.Value) hcl.Expression {"
+        },
+        {
+          "name": "mockExprLiteral",
+          "kind": "type",
+          "line": 135,
+          "signature": "type mockExprLiteral struct {"
+        },
+        {
+          "name": "Value",
+          "kind": "function",
+          "line": 139,
+          "signature": "func (e mockExprLiteral) Value(ctx *hcl.EvalContext) (cty.Value, hcl.Diagnostics) {"
+        },
+        {
+          "name": "Variables",
+          "kind": "function",
+          "line": 143,
+          "signature": "func (e mockExprLiteral) Variables() []hcl.Traversal {"
+        },
+        {
+          "name": "Range",
+          "kind": "function",
+          "line": 147,
+          "signature": "func (e mockExprLiteral) Range() hcl.Range {"
+        },
+        {
+          "name": "StartRange",
+          "kind": "function",
+          "line": 153,
+          "signature": "func (e mockExprLiteral) StartRange() hcl.Range {"
+        },
+        {
+          "name": "ExprList",
+          "kind": "function",
+          "line": 158,
+          "signature": "func (e mockExprLiteral) ExprList() []hcl.Expression {"
+        },
+        {
+          "name": "ExprMap",
+          "kind": "function",
+          "line": 173,
+          "signature": "func (e mockExprLiteral) ExprMap() []hcl.KeyValuePair {"
+        },
+        {
+          "name": "MockExprVariable",
+          "kind": "function",
+          "line": 192,
+          "signature": "func MockExprVariable(name string) hcl.Expression {"
+        },
+        {
+          "name": "mockExprVariable",
+          "kind": "type",
+          "line": 196,
+          "signature": "type mockExprVariable string"
+        },
+        {
+          "name": "Value",
+          "kind": "function",
+          "line": 198,
+          "signature": "func (e mockExprVariable) Value(ctx *hcl.EvalContext) (cty.Value, hcl.Diagnostics) {"
+        },
+        {
+          "name": "Variables",
+          "kind": "function",
+          "line": 217,
+          "signature": "func (e mockExprVariable) Variables() []hcl.Traversal {"
+        },
+        {
+          "name": "Range",
+          "kind": "function",
+          "line": 228,
+          "signature": "func (e mockExprVariable) Range() hcl.Range {"
+        },
+        {
+          "name": "StartRange",
+          "kind": "function",
+          "line": 234,
+          "signature": "func (e mockExprVariable) StartRange() hcl.Range {"
+        },
+        {
+          "name": "AsTraversal",
+          "kind": "function",
+          "line": 239,
+          "signature": "func (e mockExprVariable) AsTraversal() hcl.Traversal {"
+        },
+        {
+          "name": "MockExprTraversal",
+          "kind": "function",
+          "line": 250,
+          "signature": "func MockExprTraversal(traversal hcl.Traversal) hcl.Expression {"
+        },
+        {
+          "name": "MockExprTraversalSrc",
+          "kind": "function",
+          "line": 261,
+          "signature": "func MockExprTraversalSrc(src string) hcl.Expression {"
+        },
+        {
+          "name": "mockExprTraversal",
+          "kind": "type",
+          "line": 269,
+          "signature": "type mockExprTraversal struct {"
+        },
+        {
+          "name": "Value",
+          "kind": "function",
+          "line": 273,
+          "signature": "func (e mockExprTraversal) Value(ctx *hcl.EvalContext) (cty.Value, hcl.Diagnostics) {"
+        },
+        {
+          "name": "Variables",
+          "kind": "function",
+          "line": 277,
+          "signature": "func (e mockExprTraversal) Variables() []hcl.Traversal {"
+        },
+        {
+          "name": "Range",
+          "kind": "function",
+          "line": 281,
+          "signature": "func (e mockExprTraversal) Range() hcl.Range {"
+        },
+        {
+          "name": "StartRange",
+          "kind": "function",
+          "line": 285,
+          "signature": "func (e mockExprTraversal) StartRange() hcl.Range {"
+        },
+        {
+          "name": "AsTraversal",
+          "kind": "function",
+          "line": 290,
+          "signature": "func (e mockExprTraversal) AsTraversal() hcl.Traversal {"
+        },
+        {
+          "name": "MockExprList",
+          "kind": "function",
+          "line": 294,
+          "signature": "func MockExprList(exprs []hcl.Expression) hcl.Expression {"
+        },
+        {
+          "name": "mockExprList",
+          "kind": "type",
+          "line": 300,
+          "signature": "type mockExprList struct {"
+        },
+        {
+          "name": "Value",
+          "kind": "function",
+          "line": 304,
+          "signature": "func (e mockExprList) Value(ctx *hcl.EvalContext) (cty.Value, hcl.Diagnostics) {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcltest/mock.go"
+    },
+    "hclwrite/ast_block.go": {
+      "content": "// Copyright IBM Corp. 2014, 2026\n// SPDX-License-Identifier: MPL-2.0\n\npackage hclwrite\n\nimport (\n\t\"github.com/hashicorp/hcl/v2/hclsyntax\"\n\t\"github.com/zclconf/go-cty/cty\"\n)\n\ntype Block struct {\n\tinTree\n\n\tleadComments *node\n\ttypeName     *node\n\tlabels       *node\n\topen         *node\n\tbody         *node\n\tclose        *node\n}\n\nfunc newBlock() *Block {\n\treturn &Block{\n\t\tinTree: newInTree(),\n\t}\n}\n\n// NewBlock constructs a new, empty block with the given type name and labels.\nfunc NewBlock(typeName string, labels []string) *Block {\n\tblock := newBlock()\n\tblock.init(typeName, labels)\n\treturn block\n}\n\nfunc (b *Block) init(typeName string, labels []string) {\n\tnameTok := newIdentToken(typeName)\n\tnameObj := newIdentifier(nameTok)\n\tb.leadComments = b.children.Append(newComments(nil))\n\tb.typeName = b.children.Append(nameObj)\n\tlabelsObj := newBlockLabels(labels)\n\tb.labels = b.children.Append(labelsObj)\n\tb.open = b.children.AppendUnstructuredTokens(Tokens{\n\t\t{\n\t\t\tType:  hclsyntax.TokenOBrace,\n\t\t\tBytes: []byte{'{'},\n\t\t},\n\t\t{\n\t\t\tType:  hclsyntax.TokenNewline,\n\t\t\tBytes: []byte{'\\n'},\n\t\t},\n\t})\n\tbody := newBody() // initially totally empty; caller can append to it subsequently\n\tb.body = b.children.Append(body)\n\tb.close = b.children.AppendUnstructuredTokens(Tokens{\n\t\t{\n\t\t\tType:  hclsyntax.TokenCBrace,\n\t\t\tBytes: []byte{'}'},\n\t\t},\n\t\t{\n\t\t\tType:  hclsyntax.TokenNewline,\n\t\t\tBytes: []byte{'\\n'},\n\t\t},\n\t})\n}\n\n// Body returns the body that represents the content of the receiving block.\n//\n// Appending to or otherwise modifying this body will make changes to the\n// tokens that are generated between the blocks open and close braces.\nfunc (b *Block) Body() *Body {\n\treturn b.body.content.(*Body)\n}\n\nfunc (b *Block) LeadComments() Tokens {\n\treturn b.leadComments.content.BuildTokens(nil)\n}\n\n// Type returns the type name of the block.\nfunc (b *Block) Type() string {\n\ttypeNameObj := b.typeName.content.(*identifier)\n\treturn string(typeNameObj.token.Bytes)\n}\n\n// SetType updates the type name of the block to a given name.\nfunc (b *Block) SetType(typeName string) {\n\tnameTok := newIdentToken(typeName)\n\tnameObj := newIdentifier(nameTok)\n\tb.typeName = b.typeName.ReplaceWith(nameObj)\n}\n\n// Labels returns the labels of the block.\nfunc (b *Block) Labels() []string {\n\treturn b.labelsObj().Current()\n}\n\n// SetLabels updates the labels of the block to given labels.\n// Since we cannot assume that old and new labels are equal in length,\n// remove old labels and insert new ones before TokenOBrace.\nfunc (b *Block) SetLabels(labels []string) {\n\tb.labelsObj().Replace(labels)\n}\n\n// labelsObj returns the internal node content representation of the block\n// labels. This is not part of the public API because we're intentionally\n// exposing only a limited API to get/set labels on the block itself in a\n// manner similar to the main hcl.Block type, but our block accessors all\n// use this to get the underlying node content to work with.\nfunc (b *Block) labelsObj() *blockLabels {\n\treturn b.labels.content.(*blockLabels)\n}\n\ntype blockLabels struct {\n\tinTree\n\n\titems nodeSet\n}\n\nfunc newBlockLabels(labels []string) *blockLabels {\n\tret := &blockLabels{\n\t\tinTree: newInTree(),\n\t\titems:  newNodeSet(),\n\t}\n\n\tret.Replace(labels)\n\treturn ret\n}\n\nfunc (bl *blockLabels) Replace(newLabels []string) {\n\tbl.children.Clear()\n\tbl.items.Clear()\n\n\tfor _, label := range newLabels {\n\t\tlabelToks := TokensForValue(cty.StringVal(label))\n\t\t// Force a new label to use the quoted form, which is the idiomatic\n\t\t// form. The unquoted form is supported in HCL 2 only for compatibility\n\t\t// with historical use in HCL 1.\n\t\tlabelObj := newQuoted(labelToks)\n\t\tlabelNode := bl.children.Append(labelObj)\n\t\tbl.items.Add(labelNode)\n\t}\n}\n\nfunc (bl *blockLabels) Current() []string {\n\tlabelNames := make([]string, 0, len(bl.items))\n\tlist := bl.items.List()\n\n\tfor _, label := range list {\n\t\tswitch labelObj := label.content.(type) {\n\t\tcase *identifier:\n\t\t\tif labelObj.token.Type == hclsyntax.TokenIdent {\n\t\t\t\tlabelString := string(labelObj.token.Bytes)\n\t\t\t\tlabelNames = append(labelNames, labelString)\n\t\t\t}\n\n\t\tcase *quoted:\n\t\t\ttokens := labelObj.tokens\n\t\t\tif len(tokens) == 3 &&\n\t\t\t\ttokens[0].Type == hclsyntax.TokenOQuote &&\n\t\t\t\ttokens[1].Type ==\n// ... truncated preview (5114 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 185,
+      "sha256": "a9dd9c72974c5d7d5a190db6cfcc8b8a92c7c9a8ba0b510c0ae6ed913c3dedc6",
+      "symbols": [
+        {
+          "name": "Block",
+          "kind": "type",
+          "line": 11,
+          "signature": "type Block struct {"
+        },
+        {
+          "name": "newBlock",
+          "kind": "function",
+          "line": 22,
+          "signature": "func newBlock() *Block {"
+        },
+        {
+          "name": "NewBlock",
+          "kind": "function",
+          "line": 29,
+          "signature": "func NewBlock(typeName string, labels []string) *Block {"
+        },
+        {
+          "name": "init",
+          "kind": "function",
+          "line": 35,
+          "signature": "func (b *Block) init(typeName string, labels []string) {"
+        },
+        {
+          "name": "Body",
+          "kind": "function",
+          "line": 70,
+          "signature": "func (b *Block) Body() *Body {"
+        },
+        {
+          "name": "LeadComments",
+          "kind": "function",
+          "line": 74,
+          "signature": "func (b *Block) LeadComments() Tokens {"
+        },
+        {
+          "name": "Type",
+          "kind": "function",
+          "line": 79,
+          "signature": "func (b *Block) Type() string {"
+        },
+        {
+          "name": "SetType",
+          "kind": "function",
+          "line": 85,
+          "signature": "func (b *Block) SetType(typeName string) {"
+        },
+        {
+          "name": "Labels",
+          "kind": "function",
+          "line": 92,
+          "signature": "func (b *Block) Labels() []string {"
+        },
+        {
+          "name": "SetLabels",
+          "kind": "function",
+          "line": 99,
+          "signature": "func (b *Block) SetLabels(labels []string) {"
+        },
+        {
+          "name": "labelsObj",
+          "kind": "function",
+          "line": 108,
+          "signature": "func (b *Block) labelsObj() *blockLabels {"
+        },
+        {
+          "name": "blockLabels",
+          "kind": "type",
+          "line": 112,
+          "signature": "type blockLabels struct {"
+        },
+        {
+          "name": "newBlockLabels",
+          "kind": "function",
+          "line": 118,
+          "signature": "func newBlockLabels(labels []string) *blockLabels {"
+        },
+        {
+          "name": "Replace",
+          "kind": "function",
+          "line": 128,
+          "signature": "func (bl *blockLabels) Replace(newLabels []string) {"
+        },
+        {
+          "name": "Current",
+          "kind": "function",
+          "line": 143,
+          "signature": "func (bl *blockLabels) Current() []string {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_block.go"
+    },
+    "internal/unicodeutil/grapheme_count.go": {
+      "content": "// Copyright IBM Corp. 2014, 2026\n// SPDX-License-Identifier: MPL-2.0\n\npackage unicodeutil\n\nimport (\n\t\"bufio\"\n\t\"bytes\"\n)\n\nfunc GraphemeCount(buf []byte) (int, error) {\n\tscanner := bufio.NewScanner(bytes.NewReader(buf))\n\tscanner.Split(ScanGraphemeClusters)\n\tvar ret int\n\tfor scanner.Scan() {\n\t\tret++\n\t}\n\treturn ret, scanner.Err()\n}\n",
+      "language": "go",
+      "loc": 20,
+      "sha256": "dd647d54aac5472fc976d629bf4a86debd7cc46d41615ac551bef53452154663",
+      "symbols": [
+        {
+          "name": "GraphemeCount",
+          "kind": "function",
+          "line": 11,
+          "signature": "func GraphemeCount(buf []byte) (int, error) {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/internal/unicodeutil/grapheme_count.go"
+    },
+    "json/public.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage json\n\nimport (\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n)\n\n// Parse attempts to parse the given buffer as JSON and, if successful, returns\n// a hcl.File for the HCL configuration represented by it.\n//\n// This is not a generic JSON parser. Instead, it deals only with the profile\n// of JSON used to express HCL configuration.\n//\n// The returned file is valid only if the returned diagnostics returns false\n// from its HasErrors method. If HasErrors returns true, the file represents\n// the subset of data that was able to be parsed, which may be none.\nfunc Parse(src []byte, filename string) (*hcl.File, hcl.Diagnostics) {\n\treturn ParseWithStartPos(src, filename, hcl.Pos{Byte: 0, Line: 1, Column: 1})\n}\n\n// ParseWithStartPos attempts to parse like json.Parse, but unlike json.Parse\n// you can pass a start position of the given JSON as a hcl.Pos.\n//\n// In most cases json.Parse should be sufficient, but it can be useful for parsing\n// a part of JSON with correct positions.\nfunc ParseWithStartPos(src []byte, filename string, start hcl.Pos) (*hcl.File, hcl.Diagnostics) {\n\trootNode, diags := parseFileContent(src, filename, start)\n\n\tswitch rootNode.(type) {\n\tcase *objectVal, *arrayVal:\n\t\t// okay\n\tdefault:\n\t\tdiags = diags.Append(&hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Root value must be object\",\n\t\t\tDetail:   \"The root value in a JSON-based configuration must be either a JSON object or a JSON array of objects.\",\n\t\t\tSubject:  rootNode.StartRange().Ptr(),\n\t\t})\n\n\t\t// Since we've already produced an error message for this being\n\t\t// invalid, we'll return an empty placeholder here so that trying to\n\t\t// extract content from our root body won't produce a redundant\n\t\t// error saying the same thing again in more general terms.\n\t\tfakePos := hcl.Pos{\n\t\t\tByte:   0,\n\t\t\tLine:   1,\n\t\t\tColumn: 1,\n\t\t}\n\t\tfakeRange := hcl.Range{\n\t\t\tFilename: filename,\n\t\t\tStart:    fakePos,\n\t\t\tEnd:      fakePos,\n\t\t}\n\t\trootNode = &objectVal{\n\t\t\tAttrs:     []*objectAttr{},\n\t\t\tSrcRange:  fakeRange,\n\t\t\tOpenRange: fakeRange,\n\t\t}\n\t}\n\n\tfile := &hcl.File{\n\t\tBody: &body{\n\t\t\tval: rootNode,\n\t\t},\n\t\tBytes: src,\n\t\tNav:   navigation{rootNode},\n\t}\n\treturn file, diags\n}\n\n// ParseExpression parses the given buffer as a standalone JSON expression,\n// returning it as an instance of Expression.\nfunc ParseExpression(src []byte, filename string) (hcl.Expression, hcl.Diagnostics) {\n\treturn ParseExpressionWithStartPos(src, filename, hcl.Pos{Byte: 0, Line: 1, Column: 1})\n}\n\n// ParseExpressionWithStartPos parses like json.ParseExpression, but unlike\n// json.ParseExpression you can pass a start position of the given JSON\n// expression as a hcl.Pos.\nfunc ParseExpressionWithStartPos(src []byte, filename string, start hcl.Pos) (hcl.Expression, hcl.Diagnostics) {\n\tnode, diags := parseExpression(src, filename, start)\n\treturn &expression{src: node}, diags\n}\n\n// ParseFile is a convenience wrapper around Parse that first attempts to load\n// data from the given filename, passing the result to Parse if successful.\n//\n// If the file cannot be read, an error diagnostic with nil context is returned.\nfunc ParseFile(filename string) (rf *hcl.File, diags hcl.Diagnostics) {\n\tf, err := os.Open(filename)\n\tif err != nil {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Failed to open file\",\n\t\t\tDetail:   fmt.Sprintf(\"The file %q could not be opened.\", filename),\n\t\t})\n\t\treturn\n\t}\n\tdefer func() {\n\t\terr := f.Close()\n\t\tif err != nil {\n\t\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\t\tSeverity: hcl.DiagWarning,\n\t\t\t\tSummary:  \"Failed to close file\",\n\t\t\t\tDetail:   fmt.Sprintf(\"The file %q was opened, but an error occured while closing it.\", filename),\n\t\t\t})\n\t\t}\n\t}()\n\n\tsrc, err := io.ReadAll(f)\n\tif err != nil {\n\t\treturn nil, hcl.Diagnostics{\n\t\t\t{\n\t\t\t\tSeverity: hcl.DiagError,\n\t\t\t\tSummary:  \"Failed to read file\",\n\t\t\t\tDetail:   fmt.Sprintf(\"The file %q was opened, but an error occured while reading it.\", filename),\n\t\t\t},\n\t\t}\n\t}\n\n\treturn Parse(src, filename)\n}\n",
+      "language": "go",
+      "loc": 129,
+      "sha256": "7e189f4cc6b527b65b7aad935578d2b46bca7563998fb61deea8a2e34d2ad91a",
+      "symbols": [
+        {
+          "name": "Parse",
+          "kind": "function",
+          "line": 23,
+          "signature": "func Parse(src []byte, filename string) (*hcl.File, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ParseWithStartPos",
+          "kind": "function",
+          "line": 32,
+          "signature": "func ParseWithStartPos(src []byte, filename string, start hcl.Pos) (*hcl.File, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ParseExpression",
+          "kind": "function",
+          "line": 79,
+          "signature": "func ParseExpression(src []byte, filename string) (hcl.Expression, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ParseExpressionWithStartPos",
+          "kind": "function",
+          "line": 86,
+          "signature": "func ParseExpressionWithStartPos(src []byte, filename string, start hcl.Pos) (hcl.Expression, hcl.Diagnostics) {"
+        },
+        {
+          "name": "ParseFile",
+          "kind": "function",
+          "line": 95,
+          "signature": "func ParseFile(filename string) (rf *hcl.File, diags hcl.Diagnostics) {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/public.go"
+    },
+    "structure.go": {
+      "content": "// Copyright IBM Corp. 2014, 2025\n// SPDX-License-Identifier: MPL-2.0\n\npackage hcl\n\nimport (\n\t\"github.com/zclconf/go-cty/cty\"\n)\n\n// File is the top-level node that results from parsing a HCL file.\ntype File struct {\n\tBody  Body\n\tBytes []byte\n\n\t// Nav is used to integrate with the \"hcled\" editor integration package,\n\t// and with diagnostic information formatters. It is not for direct use\n\t// by a calling application.\n\tNav interface{}\n}\n\n// Block represents a nested block within a Body.\ntype Block struct {\n\tType   string\n\tLabels []string\n\tBody   Body\n\n\tDefRange    Range   // Range that can be considered the \"definition\" for seeking in an editor\n\tTypeRange   Range   // Range for the block type declaration specifically.\n\tLabelRanges []Range // Ranges for the label values specifically.\n}\n\n// Blocks is a sequence of Block.\ntype Blocks []*Block\n\n// Attributes is a set of attributes keyed by their names.\ntype Attributes map[string]*Attribute\n\n// Body is a container for attributes and blocks. It serves as the primary\n// unit of hierarchical structure within configuration.\n//\n// The content of a body cannot be meaningfully interpreted without a schema,\n// so Body represents the raw body content and has methods that allow the\n// content to be extracted in terms of a given schema.\ntype Body interface {\n\t// Content verifies that the entire body content conforms to the given\n\t// schema and then returns it, and/or returns diagnostics. The returned\n\t// body content is valid if non-nil, regardless of whether Diagnostics\n\t// are provided, but diagnostics should still be eventually shown to\n\t// the user.\n\tContent(schema *BodySchema) (*BodyContent, Diagnostics)\n\n\t// PartialContent is like Content except that it permits the configuration\n\t// to contain additional blocks or attributes not specified in the\n\t// schema. If any are present, the returned Body is non-nil and contains\n\t// the remaining items from the body that were not selected by the schema.\n\tPartialContent(schema *BodySchema) (*BodyContent, Body, Diagnostics)\n\n\t// JustAttributes attempts to interpret all of the contents of the body\n\t// as attributes, allowing for the contents to be accessed without a priori\n\t// knowledge of the structure.\n\t//\n\t// The behavior of this method depends on the body's source language.\n\t// Some languages, like JSON, can't distinguish between attributes and\n\t// blocks without schema hints, but for languages that _can_ error\n\t// diagnostics will be generated if any blocks are present in the body.\n\t//\n\t// Diagnostics may be produced for other reasons too, such as duplicate\n\t// declarations of the same attribute.\n\tJustAttributes() (Attributes, Diagnostics)\n\n\t// MissingItemRange returns a range that represents where a missing item\n\t// might hypothetically be inserted. This is used when producing\n\t// diagnostics about missing required attributes or blocks. Not all bodies\n\t// will have an obvious single insertion point, so the result here may\n\t// be rather arbitrary.\n\tMissingItemRange() Range\n}\n\n// BodyContent is the result of applying a BodySchema to a Body.\ntype BodyContent struct {\n\tAttributes Attributes\n\tBlocks     Blocks\n\n\tMissingItemRange Range\n}\n\n// Attribute represents an attribute from within a body.\ntype Attribute struct {\n\tName string\n\tExpr Expression\n\n\tRange     Range\n\tNameRange Range\n}\n\n// Expression is a literal value or an expression provided in the\n// configuration, which can be evaluated within a scope to produce a value.\ntype Expression interface {\n\t// Value returns the value resulting from evaluating the expression\n\t// in the given evaluation context.\n\t//\n\t// The context may be nil, in which case the expression may contain\n\t// only constants and diagnostics will be produced for any non-constant\n\t// sub-expressions. (The exact definition of this depends on the source\n\t// language.)\n\t//\n\t// The context may instead be set but have either its Variables or\n\t// Functions maps set to nil, in which case only use of these features\n\t// will return diagnostics.\n\t//\n\t// Different diagnostics are provided depending on whether the given\n\t// context maps are nil or empty. In the former case, the message\n\t// tells the user that variables/functions are not perm\n// ... truncated preview (5440 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 155,
+      "sha256": "79d1c6c744b98310211d2ad668a218bdba6383000e7c90306df7fbd3e66e3843",
+      "symbols": [
+        {
+          "name": "File",
+          "kind": "type",
+          "line": 11,
+          "signature": "type File struct {"
+        },
+        {
+          "name": "Block",
+          "kind": "type",
+          "line": 22,
+          "signature": "type Block struct {"
+        },
+        {
+          "name": "Blocks",
+          "kind": "type",
+          "line": 33,
+          "signature": "type Blocks []*Block"
+        },
+        {
+          "name": "Attributes",
+          "kind": "type",
+          "line": 36,
+          "signature": "type Attributes map[string]*Attribute"
+        },
+        {
+          "name": "Body",
+          "kind": "interface",
+          "line": 44,
+          "signature": "type Body interface {"
+        },
+        {
+          "name": "BodyContent",
+          "kind": "type",
+          "line": 80,
+          "signature": "type BodyContent struct {"
+        },
+        {
+          "name": "Attribute",
+          "kind": "type",
+          "line": 88,
+          "signature": "type Attribute struct {"
+        },
+        {
+          "name": "Expression",
+          "kind": "interface",
+          "line": 98,
+          "signature": "type Expression interface {"
+        },
+        {
+          "name": "OfType",
+          "kind": "function",
+          "line": 132,
+          "signature": "func (els Blocks) OfType(typeName string) Blocks {"
+        },
+        {
+          "name": "ByType",
+          "kind": "function",
+          "line": 144,
+          "signature": "func (els Blocks) ByType() map[string]Blocks {"
+        }
+      ],
+      "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/structure.go"
+    }
+  },
+  "mesh": {
+    "components": [
+      {
+        "canonical_id": "hashicorp/hcl::cmd/hcldec",
+        "change_kind": "baseline",
+        "file_count": 6,
+        "files": [
+          "cmd/hcldec/type_expr.go"
+        ],
+        "id": "cmd/hcldec",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "cmd/hcldec",
+        "path": "cmd/hcldec",
+        "source_bytes": 35024
+      },
+      {
+        "canonical_id": "hashicorp/hcl::cmd/hclfmt",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "cmd/hclfmt/main.go"
+        ],
+        "id": "cmd/hclfmt",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "cmd/hclfmt",
+        "path": "cmd/hclfmt",
+        "source_bytes": 3316
+      },
+      {
+        "canonical_id": "hashicorp/hcl::cmd/hclspecsuite",
+        "change_kind": "baseline",
+        "file_count": 6,
+        "files": [
+          "cmd/hclspecsuite/traversals.go"
+        ],
+        "id": "cmd/hclspecsuite",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "cmd/hclspecsuite",
+        "path": "cmd/hclspecsuite",
+        "source_bytes": 32640
+      },
+      {
+        "canonical_id": "hashicorp/hcl::ext/customdecode",
+        "change_kind": "baseline",
+        "file_count": 2,
+        "files": [
+          "ext/customdecode/expression_type.go"
+        ],
+        "id": "ext/customdecode",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "ext/customdecode",
+        "path": "ext/customdecode",
+        "source_bytes": 7955
+      },
+      {
+        "canonical_id": "hashicorp/hcl::ext/dynblock",
+        "change_kind": "baseline",
+        "file_count": 10,
+        "files": [
+          "ext/dynblock/variables.go"
+        ],
+        "id": "ext/dynblock",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "ext/dynblock",
+        "path": "ext/dynblock",
+        "source_bytes": 35906
+      },
+      {
+        "canonical_id": "hashicorp/hcl::ext/tryfunc",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "ext/tryfunc/tryfunc.go"
+        ],
+        "id": "ext/tryfunc",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "ext/tryfunc",
+        "path": "ext/tryfunc",
+        "source_bytes": 4987
+      },
+      {
+        "canonical_id": "hashicorp/hcl::ext/typeexpr",
+        "change_kind": "baseline",
+        "file_count": 5,
+        "files": [
+          "ext/typeexpr/public.go"
+        ],
+        "id": "ext/typeexpr",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "ext/typeexpr",
+        "path": "ext/typeexpr",
+        "source_bytes": 28564
+      },
+      {
+        "canonical_id": "hashicorp/hcl::ext/userfunc",
+        "change_kind": "baseline",
+        "file_count": 3,
+        "files": [
+          "ext/userfunc/decode.go"
+        ],
+        "id": "ext/userfunc",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "ext/userfunc",
+        "path": "ext/userfunc",
+        "source_bytes": 7166
+      },
+      {
+        "canonical_id": "hashicorp/hcl::gohcl",
+        "change_kind": "baseline",
+        "file_count": 5,
+        "files": [
+          "gohcl/schema.go"
+        ],
+        "id": "gohcl",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "core",
+        "name": "gohcl",
+        "path": "gohcl",
+        "source_bytes": 26674
+      },
+      {
+        "canonical_id": "hashicorp/hcl::hcldec",
+        "change_kind": "baseline",
+        "file_count": 8,
+        "files": [
+          "hcldec/public.go"
+        ],
+        "id": "hcldec",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "core",
+        "name": "hcldec",
+        "path": "hcldec",
+        "source_bytes": 60211
+      },
+      {
+        "canonical_id": "hashicorp/hcl::hclparse",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "hclparse/parser.go"
+        ],
+        "id": "hclparse",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "core",
+        "name": "hclparse",
+        "path": "hclparse",
+        "source_bytes": 4836
+      },
+      {
+        "canonical_id": "hashicorp/hcl::hclsimple",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "hclsimple/hclsimple.go"
+        ],
+        "id": "hclsimple",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "core",
+        "name": "hclsimple",
+        "path": "hclsimple",
+        "source_bytes": 3917
+      },
+      {
+        "canonical_id": "hashicorp/hcl::hclsyntax",
+        "change_kind": "baseline",
+        "file_count": 26,
+        "files": [
+          "hclsyntax/parser_traversal.go"
+        ],
+        "id": "hclsyntax",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "core",
+        "name": "hclsyntax",
+        "path": "hclsyntax",
+        "source_bytes": 446826
+      },
+      {
+        "canonical_id": "hashicorp/hcl::hcltest",
+        "change_kind": "baseline",
+        "file_count": 2,
+        "files": [
+          "hcltest/mock.go"
+        ],
+        "id": "hcltest",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "hcltest",
+        "path": "hcltest",
+        "source_bytes": 9505
+      },
+      {
+        "canonical_id": "hashicorp/hcl::hclwrite",
+        "change_kind": "baseline",
+        "file_count": 13,
+        "files": [
+          "hclwrite/ast_block.go"
+        ],
+        "id": "hclwrite",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "core",
+        "name": "hclwrite",
+        "path": "hclwrite",
+        "source_bytes": 82572
+      },
+      {
+        "canonical_id": "hashicorp/hcl::internal/unicodeutil",
+        "change_kind": "baseline",
+        "file_count": 3,
+        "files": [
+          "internal/unicodeutil/grapheme_count.go"
+        ],
+        "id": "internal/unicodeutil",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/unicodeutil",
+        "path": "internal/unicodeutil",
+        "source_bytes": 952
+      },
+      {
+        "canonical_id": "hashicorp/hcl::json",
+        "change_kind": "baseline",
+        "file_count": 11,
+        "files": [
+          "json/public.go"
+        ],
+        "id": "json",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "json",
+        "path": "json",
+        "source_bytes": 53236
+      },
+      {
+        "canonical_id": "hashicorp/hcl::root",
+        "change_kind": "baseline",
+        "file_count": 21,
+        "files": [
+          "structure.go"
+        ],
+        "id": "root",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "root",
+        "path": "root",
+        "source_bytes": 85716
+      }
+    ],
+    "edges": [
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->internal/unicodeutil",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/pos_scanner.go#L10"
+        ],
+        "from": "root",
+        "from_canonical_id": "hashicorp/hcl::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "pos_scanner.go",
+            "line": 10,
+            "target": "internal/unicodeutil",
+            "symbol": "github.com/hashicorp/hcl/v2/internal/unicodeutil",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/pos_scanner.go#L10"
+          }
+        ],
+        "to": "internal/unicodeutil",
+        "to_canonical_id": "hashicorp/hcl::internal/unicodeutil",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclsyntax->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/diagnostics.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression.go#L12",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression_ops.go#L9",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression_template.go#L10"
+        ],
+        "from": "hclsyntax",
+        "from_canonical_id": "hashicorp/hcl::hclsyntax",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclsyntax/diagnostics.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/diagnostics.go#L7"
+          },
+          {
+            "path": "hclsyntax/expression.go",
+            "line": 12,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression.go#L12"
+          },
+          {
+            "path": "hclsyntax/expression_ops.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression_ops.go#L9"
+          },
+          {
+            "path": "hclsyntax/expression_template.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression_template.go#L10"
+          },
+          {
+            "path": "hclsyntax/expression_vars.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression_vars.go#L10"
+          },
+          {
+            "path": "hclsyntax/expression_vars_gen.go",
+            "line": 98,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression_vars_gen.go#L98"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 20
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclsyntax->ext/customdecode",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression.go#L13"
+        ],
+        "from": "hclsyntax",
+        "from_canonical_id": "hashicorp/hcl::hclsyntax",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclsyntax/expression.go",
+            "line": 13,
+            "target": "ext/customdecode",
+            "symbol": "github.com/hashicorp/hcl/v2/ext/customdecode",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/expression.go#L13"
+          }
+        ],
+        "to": "ext/customdecode",
+        "to_canonical_id": "hashicorp/hcl::ext/customdecode",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclsyntax->internal/unicodeutil",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/parser.go#L13",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/parser_template.go#L12",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/token.go#L11"
+        ],
+        "from": "hclsyntax",
+        "from_canonical_id": "hashicorp/hcl::hclsyntax",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclsyntax/parser.go",
+            "line": 13,
+            "target": "internal/unicodeutil",
+            "symbol": "github.com/hashicorp/hcl/v2/internal/unicodeutil",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/parser.go#L13"
+          },
+          {
+            "path": "hclsyntax/parser_template.go",
+            "line": 12,
+            "target": "internal/unicodeutil",
+            "symbol": "github.com/hashicorp/hcl/v2/internal/unicodeutil",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/parser_template.go#L12"
+          },
+          {
+            "path": "hclsyntax/token.go",
+            "line": 11,
+            "target": "internal/unicodeutil",
+            "symbol": "github.com/hashicorp/hcl/v2/internal/unicodeutil",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsyntax/token.go#L11"
+          }
+        ],
+        "to": "internal/unicodeutil",
+        "to_canonical_id": "hashicorp/hcl::internal/unicodeutil",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclwrite->hclsyntax",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_attribute.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_block.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_body.go#L10",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_expression.go#L10"
+        ],
+        "from": "hclwrite",
+        "from_canonical_id": "hashicorp/hcl::hclwrite",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclwrite/ast_attribute.go",
+            "line": 7,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_attribute.go#L7"
+          },
+          {
+            "path": "hclwrite/ast_block.go",
+            "line": 7,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_block.go#L7"
+          },
+          {
+            "path": "hclwrite/ast_body.go",
+            "line": 10,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_body.go#L10"
+          },
+          {
+            "path": "hclwrite/ast_expression.go",
+            "line": 10,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_expression.go#L10"
+          },
+          {
+            "path": "hclwrite/format.go",
+            "line": 7,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/format.go#L7"
+          },
+          {
+            "path": "hclwrite/generate.go",
+            "line": 12,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/generate.go#L12"
+          }
+        ],
+        "to": "hclsyntax",
+        "to_canonical_id": "hashicorp/hcl::hclsyntax",
+        "weight": 9
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclwrite->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_body.go#L9",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_expression.go#L9",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/generate.go#L11",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/parser.go#L10"
+        ],
+        "from": "hclwrite",
+        "from_canonical_id": "hashicorp/hcl::hclwrite",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclwrite/ast_body.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_body.go#L9"
+          },
+          {
+            "path": "hclwrite/ast_expression.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/ast_expression.go#L9"
+          },
+          {
+            "path": "hclwrite/generate.go",
+            "line": 11,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/generate.go#L11"
+          },
+          {
+            "path": "hclwrite/parser.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/parser.go#L10"
+          },
+          {
+            "path": "hclwrite/public.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/public.go#L9"
+          },
+          {
+            "path": "hclwrite/tokens.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/tokens.go#L10"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 6
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclwrite->internal/unicodeutil",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/tokens.go#L12"
+        ],
+        "from": "hclwrite",
+        "from_canonical_id": "hashicorp/hcl::hclwrite",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclwrite/tokens.go",
+            "line": 12,
+            "target": "internal/unicodeutil",
+            "symbol": "github.com/hashicorp/hcl/v2/internal/unicodeutil",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclwrite/tokens.go#L12"
+          }
+        ],
+        "to": "internal/unicodeutil",
+        "to_canonical_id": "hashicorp/hcl::internal/unicodeutil",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclparse->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclparse/parser.go#L22"
+        ],
+        "from": "hclparse",
+        "from_canonical_id": "hashicorp/hcl::hclparse",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclparse/parser.go",
+            "line": 22,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclparse/parser.go#L22"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclparse->hclsyntax",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclparse/parser.go#L23"
+        ],
+        "from": "hclparse",
+        "from_canonical_id": "hashicorp/hcl::hclparse",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclparse/parser.go",
+            "line": 23,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclparse/parser.go#L23"
+          }
+        ],
+        "to": "hclsyntax",
+        "to_canonical_id": "hashicorp/hcl::hclsyntax",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclparse->json",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclparse/parser.go#L24"
+        ],
+        "from": "hclparse",
+        "from_canonical_id": "hashicorp/hcl::hclparse",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclparse/parser.go",
+            "line": 24,
+            "target": "json",
+            "symbol": "github.com/hashicorp/hcl/v2/json",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclparse/parser.go#L24"
+          }
+        ],
+        "to": "json",
+        "to_canonical_id": "hashicorp/hcl::json",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "ext/customdecode->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/customdecode/customdecode.go#L13",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/customdecode/expression_type.go#L10"
+        ],
+        "from": "ext/customdecode",
+        "from_canonical_id": "hashicorp/hcl::ext/customdecode",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "ext/customdecode/customdecode.go",
+            "line": 13,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/customdecode/customdecode.go#L13"
+          },
+          {
+            "path": "ext/customdecode/expression_type.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/customdecode/expression_type.go#L10"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "json->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/ast.go#L9",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/is.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/parser.go#L10",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/public.go#L11"
+        ],
+        "from": "json",
+        "from_canonical_id": "hashicorp/hcl::json",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "json/ast.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/ast.go#L9"
+          },
+          {
+            "path": "json/is.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/is.go#L7"
+          },
+          {
+            "path": "json/parser.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/parser.go#L10"
+          },
+          {
+            "path": "json/public.go",
+            "line": 11,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/public.go#L11"
+          },
+          {
+            "path": "json/scanner.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/scanner.go#L10"
+          },
+          {
+            "path": "json/structure.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/structure.go#L9"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 6
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "json->hclsyntax",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/structure.go#L10"
+        ],
+        "from": "json",
+        "from_canonical_id": "hashicorp/hcl::json",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "json/structure.go",
+            "line": 10,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/json/structure.go#L10"
+          }
+        ],
+        "to": "hclsyntax",
+        "to_canonical_id": "hashicorp/hcl::hclsyntax",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hcldec->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/block_labels.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/decode.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/public.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/schema.go#L7"
+        ],
+        "from": "hcldec",
+        "from_canonical_id": "hashicorp/hcl::hcldec",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hcldec/block_labels.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/block_labels.go#L7"
+          },
+          {
+            "path": "hcldec/decode.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/decode.go#L7"
+          },
+          {
+            "path": "hcldec/public.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/public.go#L7"
+          },
+          {
+            "path": "hcldec/schema.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/schema.go#L7"
+          },
+          {
+            "path": "hcldec/spec.go",
+            "line": 11,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/spec.go#L11"
+          },
+          {
+            "path": "hcldec/variables.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/variables.go#L7"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 6
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hcldec->ext/customdecode",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/spec.go#L12"
+        ],
+        "from": "hcldec",
+        "from_canonical_id": "hashicorp/hcl::hcldec",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hcldec/spec.go",
+            "line": 12,
+            "target": "ext/customdecode",
+            "symbol": "github.com/hashicorp/hcl/v2/ext/customdecode",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcldec/spec.go#L12"
+          }
+        ],
+        "to": "ext/customdecode",
+        "to_canonical_id": "hashicorp/hcl::ext/customdecode",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hcldec->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/diags_json.go#L10",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/main.go#L14",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/spec.go#L9",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/type_expr.go#L10"
+        ],
+        "from": "cmd/hcldec",
+        "from_canonical_id": "hashicorp/hcl::cmd/hcldec",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hcldec/diags_json.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/diags_json.go#L10"
+          },
+          {
+            "path": "cmd/hcldec/main.go",
+            "line": 14,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/main.go#L14"
+          },
+          {
+            "path": "cmd/hcldec/spec.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/spec.go#L9"
+          },
+          {
+            "path": "cmd/hcldec/type_expr.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/type_expr.go#L10"
+          },
+          {
+            "path": "cmd/hcldec/vars.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/vars.go#L10"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 5
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hcldec->hcldec",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/main.go#L15",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/spec.go#L12"
+        ],
+        "from": "cmd/hcldec",
+        "from_canonical_id": "hashicorp/hcl::cmd/hcldec",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hcldec/main.go",
+            "line": 15,
+            "target": "hcldec",
+            "symbol": "github.com/hashicorp/hcl/v2/hcldec",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/main.go#L15"
+          },
+          {
+            "path": "cmd/hcldec/spec.go",
+            "line": 12,
+            "target": "hcldec",
+            "symbol": "github.com/hashicorp/hcl/v2/hcldec",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/spec.go#L12"
+          }
+        ],
+        "to": "hcldec",
+        "to_canonical_id": "hashicorp/hcl::hcldec",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hcldec->hclparse",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/main.go#L16"
+        ],
+        "from": "cmd/hcldec",
+        "from_canonical_id": "hashicorp/hcl::cmd/hcldec",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hcldec/main.go",
+            "line": 16,
+            "target": "hclparse",
+            "symbol": "github.com/hashicorp/hcl/v2/hclparse",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/main.go#L16"
+          }
+        ],
+        "to": "hclparse",
+        "to_canonical_id": "hashicorp/hcl::hclparse",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hcldec->ext/userfunc",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/spec.go#L10"
+        ],
+        "from": "cmd/hcldec",
+        "from_canonical_id": "hashicorp/hcl::cmd/hcldec",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hcldec/spec.go",
+            "line": 10,
+            "target": "ext/userfunc",
+            "symbol": "github.com/hashicorp/hcl/v2/ext/userfunc",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/spec.go#L10"
+          }
+        ],
+        "to": "ext/userfunc",
+        "to_canonical_id": "hashicorp/hcl::ext/userfunc",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hcldec->gohcl",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/spec.go#L11"
+        ],
+        "from": "cmd/hcldec",
+        "from_canonical_id": "hashicorp/hcl::cmd/hcldec",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hcldec/spec.go",
+            "line": 11,
+            "target": "gohcl",
+            "symbol": "github.com/hashicorp/hcl/v2/gohcl",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hcldec/spec.go#L11"
+          }
+        ],
+        "to": "gohcl",
+        "to_canonical_id": "hashicorp/hcl::gohcl",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "gohcl->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/gohcl/decode.go#L15",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/gohcl/schema.go#L12",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/gohcl/types.go#L9"
+        ],
+        "from": "gohcl",
+        "from_canonical_id": "hashicorp/hcl::gohcl",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "gohcl/decode.go",
+            "line": 15,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/gohcl/decode.go#L15"
+          },
+          {
+            "path": "gohcl/schema.go",
+            "line": 12,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/gohcl/schema.go#L12"
+          },
+          {
+            "path": "gohcl/types.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/gohcl/types.go#L9"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "gohcl->hclwrite",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/gohcl/encode.go#L11"
+        ],
+        "from": "gohcl",
+        "from_canonical_id": "hashicorp/hcl::gohcl",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "gohcl/encode.go",
+            "line": 11,
+            "target": "hclwrite",
+            "symbol": "github.com/hashicorp/hcl/v2/hclwrite",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/gohcl/encode.go#L11"
+          }
+        ],
+        "to": "hclwrite",
+        "to_canonical_id": "hashicorp/hcl::hclwrite",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "ext/typeexpr->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/get_type.go#L12",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/public.go#L13",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/type_type.go#L10"
+        ],
+        "from": "ext/typeexpr",
+        "from_canonical_id": "hashicorp/hcl::ext/typeexpr",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "ext/typeexpr/get_type.go",
+            "line": 12,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/get_type.go#L12"
+          },
+          {
+            "path": "ext/typeexpr/public.go",
+            "line": 13,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/public.go#L13"
+          },
+          {
+            "path": "ext/typeexpr/type_type.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/type_type.go#L10"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "ext/typeexpr->hclsyntax",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/public.go#L11"
+        ],
+        "from": "ext/typeexpr",
+        "from_canonical_id": "hashicorp/hcl::ext/typeexpr",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "ext/typeexpr/public.go",
+            "line": 11,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/public.go#L11"
+          }
+        ],
+        "to": "hclsyntax",
+        "to_canonical_id": "hashicorp/hcl::hclsyntax",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "ext/typeexpr->ext/customdecode",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/type_type.go#L11"
+        ],
+        "from": "ext/typeexpr",
+        "from_canonical_id": "hashicorp/hcl::ext/typeexpr",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "ext/typeexpr/type_type.go",
+            "line": 11,
+            "target": "ext/customdecode",
+            "symbol": "github.com/hashicorp/hcl/v2/ext/customdecode",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/typeexpr/type_type.go#L11"
+          }
+        ],
+        "to": "ext/customdecode",
+        "to_canonical_id": "hashicorp/hcl::ext/customdecode",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclsimple->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsimple/hclsimple.go#L17"
+        ],
+        "from": "hclsimple",
+        "from_canonical_id": "hashicorp/hcl::hclsimple",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclsimple/hclsimple.go",
+            "line": 17,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsimple/hclsimple.go#L17"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclsimple->gohcl",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsimple/hclsimple.go#L18"
+        ],
+        "from": "hclsimple",
+        "from_canonical_id": "hashicorp/hcl::hclsimple",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclsimple/hclsimple.go",
+            "line": 18,
+            "target": "gohcl",
+            "symbol": "github.com/hashicorp/hcl/v2/gohcl",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsimple/hclsimple.go#L18"
+          }
+        ],
+        "to": "gohcl",
+        "to_canonical_id": "hashicorp/hcl::gohcl",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclsimple->hclsyntax",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsimple/hclsimple.go#L19"
+        ],
+        "from": "hclsimple",
+        "from_canonical_id": "hashicorp/hcl::hclsimple",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclsimple/hclsimple.go",
+            "line": 19,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsimple/hclsimple.go#L19"
+          }
+        ],
+        "to": "hclsyntax",
+        "to_canonical_id": "hashicorp/hcl::hclsyntax",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hclsimple->json",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsimple/hclsimple.go#L20"
+        ],
+        "from": "hclsimple",
+        "from_canonical_id": "hashicorp/hcl::hclsimple",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hclsimple/hclsimple.go",
+            "line": 20,
+            "target": "json",
+            "symbol": "github.com/hashicorp/hcl/v2/json",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hclsimple/hclsimple.go#L20"
+          }
+        ],
+        "to": "json",
+        "to_canonical_id": "hashicorp/hcl::json",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hclspecsuite->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/diagnostics.go#L10",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/log.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/main.go#L13",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/runner.go#L21"
+        ],
+        "from": "cmd/hclspecsuite",
+        "from_canonical_id": "hashicorp/hcl::cmd/hclspecsuite",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hclspecsuite/diagnostics.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/diagnostics.go#L10"
+          },
+          {
+            "path": "cmd/hclspecsuite/log.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/log.go#L7"
+          },
+          {
+            "path": "cmd/hclspecsuite/main.go",
+            "line": 13,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/main.go#L13"
+          },
+          {
+            "path": "cmd/hclspecsuite/runner.go",
+            "line": 21,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/runner.go#L21"
+          },
+          {
+            "path": "cmd/hclspecsuite/test_file.go",
+            "line": 13,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/test_file.go#L13"
+          },
+          {
+            "path": "cmd/hclspecsuite/traversals.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/traversals.go#L10"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 6
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hclspecsuite->hclparse",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/main.go#L14",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/runner.go#L23"
+        ],
+        "from": "cmd/hclspecsuite",
+        "from_canonical_id": "hashicorp/hcl::cmd/hclspecsuite",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hclspecsuite/main.go",
+            "line": 14,
+            "target": "hclparse",
+            "symbol": "github.com/hashicorp/hcl/v2/hclparse",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/main.go#L14"
+          },
+          {
+            "path": "cmd/hclspecsuite/runner.go",
+            "line": 23,
+            "target": "hclparse",
+            "symbol": "github.com/hashicorp/hcl/v2/hclparse",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/runner.go#L23"
+          }
+        ],
+        "to": "hclparse",
+        "to_canonical_id": "hashicorp/hcl::hclparse",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hclspecsuite->ext/typeexpr",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/runner.go#L22",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/test_file.go#L14"
+        ],
+        "from": "cmd/hclspecsuite",
+        "from_canonical_id": "hashicorp/hcl::cmd/hclspecsuite",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hclspecsuite/runner.go",
+            "line": 22,
+            "target": "ext/typeexpr",
+            "symbol": "github.com/hashicorp/hcl/v2/ext/typeexpr",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/runner.go#L22"
+          },
+          {
+            "path": "cmd/hclspecsuite/test_file.go",
+            "line": 14,
+            "target": "ext/typeexpr",
+            "symbol": "github.com/hashicorp/hcl/v2/ext/typeexpr",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclspecsuite/test_file.go#L14"
+          }
+        ],
+        "to": "ext/typeexpr",
+        "to_canonical_id": "hashicorp/hcl::ext/typeexpr",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "ext/dynblock->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/expand_body.go#L9",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/expand_spec.go#L9",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/expr_wrap.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/iteration.go#L7"
+        ],
+        "from": "ext/dynblock",
+        "from_canonical_id": "hashicorp/hcl::ext/dynblock",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "ext/dynblock/expand_body.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/expand_body.go#L9"
+          },
+          {
+            "path": "ext/dynblock/expand_spec.go",
+            "line": 9,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/expand_spec.go#L9"
+          },
+          {
+            "path": "ext/dynblock/expr_wrap.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/expr_wrap.go#L7"
+          },
+          {
+            "path": "ext/dynblock/iteration.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/iteration.go#L7"
+          },
+          {
+            "path": "ext/dynblock/options.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/options.go#L7"
+          },
+          {
+            "path": "ext/dynblock/public.go",
+            "line": 10,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/public.go#L10"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 10
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "ext/dynblock->hcldec",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/unknown_body.go#L8",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/variables_hcldec.go#L8"
+        ],
+        "from": "ext/dynblock",
+        "from_canonical_id": "hashicorp/hcl::ext/dynblock",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "ext/dynblock/unknown_body.go",
+            "line": 8,
+            "target": "hcldec",
+            "symbol": "github.com/hashicorp/hcl/v2/hcldec",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/unknown_body.go#L8"
+          },
+          {
+            "path": "ext/dynblock/variables_hcldec.go",
+            "line": 8,
+            "target": "hcldec",
+            "symbol": "github.com/hashicorp/hcl/v2/hcldec",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/dynblock/variables_hcldec.go#L8"
+          }
+        ],
+        "to": "hcldec",
+        "to_canonical_id": "hashicorp/hcl::hcldec",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hclfmt->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclfmt/main.go#L15"
+        ],
+        "from": "cmd/hclfmt",
+        "from_canonical_id": "hashicorp/hcl::cmd/hclfmt",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hclfmt/main.go",
+            "line": 15,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclfmt/main.go#L15"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hclfmt->hclparse",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclfmt/main.go#L16"
+        ],
+        "from": "cmd/hclfmt",
+        "from_canonical_id": "hashicorp/hcl::cmd/hclfmt",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hclfmt/main.go",
+            "line": 16,
+            "target": "hclparse",
+            "symbol": "github.com/hashicorp/hcl/v2/hclparse",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclfmt/main.go#L16"
+          }
+        ],
+        "to": "hclparse",
+        "to_canonical_id": "hashicorp/hcl::hclparse",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "cmd/hclfmt->hclwrite",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclfmt/main.go#L17"
+        ],
+        "from": "cmd/hclfmt",
+        "from_canonical_id": "hashicorp/hcl::cmd/hclfmt",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "cmd/hclfmt/main.go",
+            "line": 17,
+            "target": "hclwrite",
+            "symbol": "github.com/hashicorp/hcl/v2/hclwrite",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/cmd/hclfmt/main.go#L17"
+          }
+        ],
+        "to": "hclwrite",
+        "to_canonical_id": "hashicorp/hcl::hclwrite",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "ext/userfunc->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/userfunc/decode.go#L7",
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/userfunc/public.go#L7"
+        ],
+        "from": "ext/userfunc",
+        "from_canonical_id": "hashicorp/hcl::ext/userfunc",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "ext/userfunc/decode.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/userfunc/decode.go#L7"
+          },
+          {
+            "path": "ext/userfunc/public.go",
+            "line": 7,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/userfunc/public.go#L7"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hcltest->hclsyntax",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcltest/mock.go#L9"
+        ],
+        "from": "hcltest",
+        "from_canonical_id": "hashicorp/hcl::hcltest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hcltest/mock.go",
+            "line": 9,
+            "target": "hclsyntax",
+            "symbol": "github.com/hashicorp/hcl/v2/hclsyntax",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcltest/mock.go#L9"
+          }
+        ],
+        "to": "hclsyntax",
+        "to_canonical_id": "hashicorp/hcl::hclsyntax",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "hcltest->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcltest/mock.go#L11"
+        ],
+        "from": "hcltest",
+        "from_canonical_id": "hashicorp/hcl::hcltest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "hcltest/mock.go",
+            "line": 11,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/hcltest/mock.go#L11"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "ext/tryfunc->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/tryfunc/tryfunc.go#L19"
+        ],
+        "from": "ext/tryfunc",
+        "from_canonical_id": "hashicorp/hcl::ext/tryfunc",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "ext/tryfunc/tryfunc.go",
+            "line": 19,
+            "target": "root",
+            "symbol": "github.com/hashicorp/hcl/v2",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/tryfunc/tryfunc.go#L19"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "hashicorp/hcl::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "ext/tryfunc->ext/customdecode",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/tryfunc/tryfunc.go#L20"
+        ],
+        "from": "ext/tryfunc",
+        "from_canonical_id": "hashicorp/hcl::ext/tryfunc",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "ext/tryfunc/tryfunc.go",
+            "line": 20,
+            "target": "ext/customdecode",
+            "symbol": "github.com/hashicorp/hcl/v2/ext/customdecode",
+            "url": "https://github.com/hashicorp/hcl/blob/00057cf06d7b38a3f89e6e54d622eee98322b314/ext/tryfunc/tryfunc.go#L20"
+          }
+        ],
+        "to": "ext/customdecode",
+        "to_canonical_id": "hashicorp/hcl::ext/customdecode",
+        "weight": 1
+      }
+    ]
+  },
+  "repository": "hashicorp/hcl",
+  "repository_url": "https://github.com/hashicorp/hcl",
+  "revision": {
+    "parent_sha": "",
+    "sha": "00057cf06d7b38a3f89e6e54d622eee98322b314",
+    "short_sha": "00057cf0",
+    "subject": "Prepare for Unicode 17 support in Go 1.27 (#814)",
+    "timestamp": "2026-09-15T11:58:24+01:00",
+    "tree_sha": "d959bee909af502fe97ce3e718ad82d58a103374"
+  },
+  "tag": "v2.25.0",
+  "tag_url": "https://github.com/hashicorp/hcl/tree/v2.25.0",
+  "tier": "Medium",
+  "tagline": "Structured configuration language toolkit & expression evaluator",
+  "tree": "d959bee909af502fe97ce3e718ad82d58a103374"
+}

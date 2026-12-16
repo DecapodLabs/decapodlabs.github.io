@@ -1,0 +1,1974 @@
+{
+  "commit": "443b55a9f03efcacafac0b7777d5c91425cf2c35",
+  "commit_url": "https://github.com/uber-go/fx/commit/443b55a9f03efcacafac0b7777d5c91425cf2c35",
+  "coverage": {
+    "analyzed_files": 16,
+    "total_repo_files_in_scope": 73,
+    "limits": "Pinned upstream v1.24.0 release (Medium complexity specimen). Static imports/references across curated subsystems; runtime call paths and Decapod custody are outside this public preview.",
+    "relationship_basis": "Go static import analysis across curated packages",
+    "source_level": "module"
+  },
+  "files": {
+    "docs/ex/annotate/cast.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage annotate\n\nimport (\n\t\"net/http\"\n\n\t\"go.uber.org/fx\"\n\t\"go.uber.org/fx/docs/ex/annotate/github\"\n)\n\n// HTTPClient matches the http.Client interface.\n// --8<-- [start:interface]\ntype HTTPClient interface {\n\tDo(*http.Request) (*http.Response, error)\n}\n\n// This is a compile-time check that verifies\n// that our interface matches the API of http.Client.\nvar _ HTTPClient = (*http.Client)(nil)\n\n// --8<-- [end:interface]\n\n// Config specifies the configuration of a client.\ntype Config struct{}\n\n// NewHTTPClient builds a new HTTP client.\n// --8<-- [start:constructor]\nfunc NewHTTPClient(Config) (*http.Client, error) {\n\t// --8<-- [end:constructor]\n\treturn http.DefaultClient, nil\n}\n\n// NewGitHubClient builds a new GitHub client.\n// --8<-- [start:iface-consumer]\nfunc NewGitHubClient(client HTTPClient) *github.Client {\n\t// --8<-- [end:iface-consumer]\n\treturn new(github.Client)\n}\n\nfunc options() fx.Option {\n\treturn fx.Options(\n\t\t// --8<-- [start:provides]\n\t\tfx.Provide(\n\t\t\tfx.Annotate(\n\t\t\t\tNewHTTPClient,\n\t\t\t\tfx.As(new(HTTPClient)),\n\t\t\t),\n\t\t\tNewGitHubClient,\n\t\t),\n\t\t// --8<-- [end:provides]\n\t)\n}\n",
+      "language": "go",
+      "loc": 72,
+      "sha256": "37a46ee2dd459a819aa89a91b3be44ff87e2edb2a33a7845462741f5edba8aea",
+      "symbols": [
+        {
+          "name": "HTTPClient",
+          "kind": "interface",
+          "line": 32,
+          "signature": "type HTTPClient interface {"
+        },
+        {
+          "name": "Config",
+          "kind": "type",
+          "line": 43,
+          "signature": "type Config struct{}"
+        },
+        {
+          "name": "NewHTTPClient",
+          "kind": "function",
+          "line": 47,
+          "signature": "func NewHTTPClient(Config) (*http.Client, error) {"
+        },
+        {
+          "name": "NewGitHubClient",
+          "kind": "function",
+          "line": 54,
+          "signature": "func NewGitHubClient(client HTTPClient) *github.Client {"
+        },
+        {
+          "name": "options",
+          "kind": "function",
+          "line": 59,
+          "signature": "func options() fx.Option {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/annotate/cast.go"
+    },
+    "docs/ex/get-started/06-another-handler/main.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"io\"\n\t\"net\"\n\t\"net/http\"\n\n\t\"go.uber.org/fx\"\n\t\"go.uber.org/fx/fxevent\"\n\t\"go.uber.org/zap\"\n)\n\nfunc main() {\n\tfx.New(\n\t\tfx.WithLogger(func(log *zap.Logger) fxevent.Logger {\n\t\t\treturn &fxevent.ZapLogger{Logger: log}\n\t\t}),\n\t\t// --8<-- [start:mux-provide]\n\t\tfx.Provide(\n\t\t\tNewHTTPServer,\n\t\t\tfx.Annotate(\n\t\t\t\tNewServeMux,\n\t\t\t\tfx.ParamTags(`name:\"echo\"`, `name:\"hello\"`),\n\t\t\t),\n\t\t\t// --8<-- [end:mux-provide]\n\t\t\t// --8<-- [start:hello-provide-partial-1]\n\t\t\t// --8<-- [start:route-provides]\n\t\t\tfx.Annotate(\n\t\t\t\tNewEchoHandler,\n\t\t\t\tfx.As(new(Route)),\n\t\t\t\t// --8<-- [end:hello-provide-partial-1]\n\t\t\t\tfx.ResultTags(`name:\"echo\"`),\n\t\t\t// --8<-- [start:hello-provide-partial-2]\n\t\t\t),\n\t\t\tfx.Annotate(\n\t\t\t\tNewHelloHandler,\n\t\t\t\tfx.As(new(Route)),\n\t\t\t\t// --8<-- [end:hello-provide-partial-2]\n\t\t\t\tfx.ResultTags(`name:\"hello\"`),\n\t\t\t\t// --8<-- [start:hello-provide-partial-3]\n\t\t\t),\n\t\t\t// --8<-- [end:hello-provide-partial-3]\n\t\t\t// --8<-- [end:route-provides]\n\t\t\tzap.NewExample,\n\t\t),\n\t\tfx.Invoke(func(*http.Server) {}),\n\t).Run()\n}\n\n// Route is an http.Handler that knows the mux pattern\n// under which it will be registered.\ntype Route interface {\n\thttp.Handler\n\n\t// Pattern reports the path at which this is registered.\n\tPattern() string\n}\n\n// --8<-- [start:mux]\n\n// NewServeMux builds a ServeMux that will route requests\n// to the given routes.\nfunc NewServeMux(route1, route2 Route) *http.ServeMux {\n\tmux := http.NewServeMux()\n\tmux.Handle(route1.Pattern(), route1)\n\tmux.Handle(route2.Pattern(), route2)\n\treturn mux\n}\n\n// --8<-- [end:mux]\n\n// --8<-- [start:hello-init]\n\n// HelloHandler is an HTTP handler that\n// prints a greeting to the user.\ntype HelloHandler struct {\n\tlog *zap.Logger\n}\n\n// NewHelloHandler builds a new HelloHandler.\nfunc NewHelloHandler(log *zap.Logger) *HelloHandler {\n\treturn &HelloHandler{log: log}\n}\n\n// --8<-- [end:hello-init]\n\n// Pattern reports the pattern under which\n// this handler should be registered.\n// --8<-- [start:hello-methods-1]\nfunc (*HelloHandler) Pattern() string {\n\treturn \"/hello\"\n}\n\n// --8<-- [end:hello-methods-1]\n\n// ServeHTTP handles an HTTP request to the /hello endpoint.\n// --8<-- [start:hello-methods-2]\nfunc (h *HelloHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {\n\tbody, err := io.ReadAll(r.Body)\n\tif err != nil {\n\t\th.log.Error(\"Failed to read request\", zap.Error(err))\n\t\thttp.Error(w, \"Internal server error\", http.StatusInternalServerError)\n\t\treturn\n\t}\n\n\tif _, err := fmt.Fprintf(w, \"Hello, %s\\n\", body); err != nil {\n\t\th.log.Error(\"Failed to write response\", zap.Error(err))\n\t\thttp.Error(w, \"Internal server error\", http.StatusInternalServerError)\n\t\treturn\n\t}\n}\n\n// --8<-- [end:hello-methods-2]\n\n// EchoHandler is an http.Handler that copies its request body\n// back to the response.\ntype EchoHandler struct {\n\tlog *zap.Logger\n}\n\n// NewEchoHandler builds a new EchoHandler.\nfunc NewEchoHandler(log *zap.Logger) *EchoHandler {\n\treturn &EchoHandler{log: log}\n}\n\n// Pattern reports the pattern under which\n// this handler should be registered.\nfunc (*EchoHandler) Pattern() string {\n\tretur\n// ... truncated preview (5048 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 181,
+      "sha256": "3be9ae608ca20fbd8e3cec95b85f4b8798eaebcba806f233119390f23d58375e",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "function",
+          "line": 35,
+          "signature": "func main() {"
+        },
+        {
+          "name": "Route",
+          "kind": "interface",
+          "line": 74,
+          "signature": "type Route interface {"
+        },
+        {
+          "name": "NewServeMux",
+          "kind": "function",
+          "line": 85,
+          "signature": "func NewServeMux(route1, route2 Route) *http.ServeMux {"
+        },
+        {
+          "name": "HelloHandler",
+          "kind": "type",
+          "line": 98,
+          "signature": "type HelloHandler struct {"
+        },
+        {
+          "name": "NewHelloHandler",
+          "kind": "function",
+          "line": 103,
+          "signature": "func NewHelloHandler(log *zap.Logger) *HelloHandler {"
+        },
+        {
+          "name": "Pattern",
+          "kind": "function",
+          "line": 112,
+          "signature": "func (*HelloHandler) Pattern() string {"
+        },
+        {
+          "name": "ServeHTTP",
+          "kind": "function",
+          "line": 120,
+          "signature": "func (h *HelloHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {"
+        },
+        {
+          "name": "EchoHandler",
+          "kind": "type",
+          "line": 139,
+          "signature": "type EchoHandler struct {"
+        },
+        {
+          "name": "NewEchoHandler",
+          "kind": "function",
+          "line": 144,
+          "signature": "func NewEchoHandler(log *zap.Logger) *EchoHandler {"
+        },
+        {
+          "name": "Pattern",
+          "kind": "function",
+          "line": 150,
+          "signature": "func (*EchoHandler) Pattern() string {"
+        },
+        {
+          "name": "ServeHTTP",
+          "kind": "function",
+          "line": 155,
+          "signature": "func (h *EchoHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {"
+        },
+        {
+          "name": "NewHTTPServer",
+          "kind": "function",
+          "line": 163,
+          "signature": "func NewHTTPServer(lc fx.Lifecycle, mux *http.ServeMux, log *zap.Logger) *http.Server {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/06-another-handler/main.go"
+    },
+    "docs/ex/value-groups/consume/annotate.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage consume\n\nimport \"go.uber.org/fx\"\n\n// PlainModule is an unannotated NewEmitter.\nvar PlainModule = fx.Options(\n\t// --8<-- [start:provide-init]\n\tfx.Provide(\n\t\tNewEmitter,\n\t),\n\t// --8<-- [end:provide-init]\n)\n\n// AnnotateModule is the module defined in this file.\nvar AnnotateModule = fx.Options(\n\t// --8<-- [start:provide-wrap-1]\n\tfx.Provide(\n\t\t// --8<-- [start:provide-annotate]\n\t\tfx.Annotate(\n\t\t\tNewEmitter,\n\t\t\t// --8<-- [end:provide-wrap-1]\n\t\t\tfx.ParamTags(`group:\"watchers\"`),\n\t\t\t// --8<-- [start:provide-wrap-2]\n\t\t),\n\t\t// --8<-- [end:provide-annotate]\n\t),\n\t// --8<-- [end:provide-wrap-2]\n)\n\n// Emitter emits events\ntype Emitter struct{ ws []Watcher }\n\n// NewEmitter builds an emitter.\n// --8<-- [start:new-init]\n// --8<-- [start:new-consume]\nfunc NewEmitter(watchers []Watcher) (*Emitter, error) {\n\t// --8<-- [end:new-init]\n\tfor _, w := range watchers {\n\t\t// ...\n\t\t// --8<-- [end:new-consume]\n\t\t_ = w // unused\n\t}\n\treturn &Emitter{ws: watchers}, nil\n}\n\n// EmitterFromModule is a module that holds EmitterFrom.\nvar EmitterFromModule = fx.Options(\n\tfx.Provide(\n\t\t// --8<-- [start:annotate-variadic]\n\t\tfx.Annotate(\n\t\t\tEmitterFrom,\n\t\t\tfx.ParamTags(`group:\"watchers\"`),\n\t\t),\n\t\t// --8<-- [end:annotate-variadic]\n\t),\n)\n\n// EmitterFrom builds an Emitter from the list of watchers.\n// --8<-- [start:new-variadic]\nfunc EmitterFrom(watchers ...Watcher) (*Emitter, error) {\n\t// --8<-- [end:new-variadic]\n\treturn &Emitter{ws: watchers}, nil\n}\n",
+      "language": "go",
+      "loc": 84,
+      "sha256": "af4527e75f6f14f07827286ef474f6ba3fdf3c1265c0700c22db208f06642d7a",
+      "symbols": [
+        {
+          "name": "Emitter",
+          "kind": "type",
+          "line": 51,
+          "signature": "type Emitter struct{ ws []Watcher }"
+        },
+        {
+          "name": "NewEmitter",
+          "kind": "function",
+          "line": 56,
+          "signature": "func NewEmitter(watchers []Watcher) (*Emitter, error) {"
+        },
+        {
+          "name": "EmitterFrom",
+          "kind": "function",
+          "line": 80,
+          "signature": "func EmitterFrom(watchers ...Watcher) (*Emitter, error) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/value-groups/consume/annotate.go"
+    },
+    "docs/internal/apptest/run.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage apptest\n\nimport (\n\t\"bufio\"\n\t\"context\"\n\t\"encoding/json\"\n\t\"os\"\n\t\"strings\"\n\t\"time\"\n\n\t\"github.com/stretchr/testify/assert\"\n\t\"go.uber.org/fx/docs/internal/exectest\"\n\t\"go.uber.org/fx/docs/internal/test\"\n)\n\n// StartOption is an option for the Start function.\ntype StartOption interface{ apply(*startOptions) }\n\ntype startOptions struct {\n\tIsRunning func(string) bool\n\tTimeout   time.Duration\n}\n\ntype isRunningOption func(string) bool\n\n// IsRunning customizes how Start determines\n// whether a log statement represents a running application.\n//\n// Defaults to DefaultIsRunning.\nfunc IsRunning(f func(string) bool) StartOption {\n\treturn isRunningOption(f)\n}\n\nfunc (o isRunningOption) apply(opts *startOptions) {\n\topts.IsRunning = o\n}\n\n// DefaultIsRunning looks for lines in Fx's log output,\n// which match either the ConsoleLogger or the ZapLogger's\n// output,\n// and represent that the application is running\n// and ready to receive requests.\nfunc DefaultIsRunning(line string) bool {\n\t// ConsoleLogger\n\tif strings.Contains(line, \"[Fx] RUNNING\") {\n\t\treturn true\n\t}\n\n\t// ZapLogger\n\tvar log struct {\n\t\tMsg string `json:\"msg\"`\n\t}\n\tif err := json.Unmarshal([]byte(line), &log); err == nil {\n\t\treturn log.Msg == \"started\"\n\t}\n\n\treturn false\n}\n\ntype timeoutOption time.Duration\n\n// Timeout specifies the duration after which we'll\n// stop waiting for the application to start up.\n//\n// Defaults to 5s.\nfunc Timeout(t time.Duration) StartOption {\n\treturn timeoutOption(t)\n}\n\nfunc (o timeoutOption) apply(opts *startOptions) {\n\topts.Timeout = time.Duration(o)\n}\n\n// Start starts the Fx application that main represents,\n// and blocks until isRunning(line) reports true for a line of output.\n// When the test exits, this signals for the application to stop,\n// and waits for it to stop.\nfunc Start(t test.T, main func(), options ...StartOption) {\n\tt.Helper()\n\n\topts := startOptions{\n\t\tTimeout:   5 * time.Second,\n\t\tIsRunning: DefaultIsRunning,\n\t}\n\tfor _, o := range options {\n\t\to.apply(&opts)\n\t}\n\n\tcmd := exectest.Command(t, main)\n\n\tr := exectest.StartWithOutput(t, cmd)\n\tdone := make(chan struct{})\n\tunblock := make(chan struct{})\n\tgo func() {\n\t\tdefer close(done)\n\n\t\tvar found bool\n\t\tscan := bufio.NewScanner(r)\n\t\tfor scan.Scan() {\n\t\t\tline := scan.Text()\n\t\t\tt.Logf(\"%s\", line)\n\t\t\tif !found && opts.IsRunning(line) {\n\t\t\t\tfound = true\n\t\t\t\tclose(unblock)\n\t\t\t}\n\t\t}\n\t\tassert.NoError(t, scan.Err(), \"scan error\")\n\t}()\n\tt.Cleanup(func() {\n\t\tassert.NoError(t, cmd.Process.Signal(os.Interrupt), \"send SIGINT\")\n\t\t<-done\n\t})\n\n\tctx, cancel := context.WithTimeout(context.Background(), opts.Timeout)\n\tdefer cancel()\n\n\tselect {\n\tcase <-unblock:\n\t\treturn\n\n\tcase <-done:\n\t\t// If the application exited without printing the Running\n\t\t// message, something went wrong.\n\t\t// Fail the test.\n\t\tt.Errorf(\"application exited unexpectedly\")\n\t\tt.FailNow()\n\n\tcase <-ctx.Done():\n\t\t// Application did not start within the specified timeout.\n\t\tt.Errorf(\"application did not start in %v\", opts.Timeout)\n\t\tt.FailNow()\n\t}\n}\n",
+      "language": "go",
+      "loc": 154,
+      "sha256": "629c448f79d353351238bb03044135499be5f4c1760bf4db76e558c009291215",
+      "symbols": [
+        {
+          "name": "StartOption",
+          "kind": "interface",
+          "line": 37,
+          "signature": "type StartOption interface{ apply(*startOptions) }"
+        },
+        {
+          "name": "startOptions",
+          "kind": "type",
+          "line": 39,
+          "signature": "type startOptions struct {"
+        },
+        {
+          "name": "isRunningOption",
+          "kind": "type",
+          "line": 44,
+          "signature": "type isRunningOption func(string) bool"
+        },
+        {
+          "name": "IsRunning",
+          "kind": "function",
+          "line": 50,
+          "signature": "func IsRunning(f func(string) bool) StartOption {"
+        },
+        {
+          "name": "apply",
+          "kind": "function",
+          "line": 54,
+          "signature": "func (o isRunningOption) apply(opts *startOptions) {"
+        },
+        {
+          "name": "DefaultIsRunning",
+          "kind": "function",
+          "line": 63,
+          "signature": "func DefaultIsRunning(line string) bool {"
+        },
+        {
+          "name": "timeoutOption",
+          "kind": "type",
+          "line": 80,
+          "signature": "type timeoutOption time.Duration"
+        },
+        {
+          "name": "Timeout",
+          "kind": "function",
+          "line": 86,
+          "signature": "func Timeout(t time.Duration) StartOption {"
+        },
+        {
+          "name": "apply",
+          "kind": "function",
+          "line": 90,
+          "signature": "func (o timeoutOption) apply(opts *startOptions) {"
+        },
+        {
+          "name": "Start",
+          "kind": "function",
+          "line": 98,
+          "signature": "func Start(t test.T, main func(), options ...StartOption) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/apptest/run.go"
+    },
+    "docs/internal/exectest/cmd.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage exectest\n\nimport (\n\t\"os\"\n\t\"os/exec\"\n\t\"path/filepath\"\n\n\t\"github.com/stretchr/testify/require\"\n\t\"go.uber.org/fx/docs/internal/test\"\n)\n\n// Command builds an exec.Cmd that will run the given function as an external\n// executable.\n//\n// This operates by re-running the test executable to run only the current\n// test, and hijacking that test execution to run the main function.\n//\n//\tcmd := Command(t, func() { fmt.Println(\"hello\") })\n//\tgot, err := cmd.Output()\n//\t...\n//\tfmt.Println(string(got) == \"hello\\n\") // true\nfunc Command(t test.T, main func()) *exec.Cmd {\n\tt.Helper()\n\n\t// This messes up the hijacking sometimes.\n\t// Keep it simple -- only top level tests can do this.\n\trequire.NotContains(t, t.Name(), \"/\",\n\t\t\"exectest.Command cannot be used with subtests\")\n\n\tif filepath.Base(os.Args[0]) == t.Name() {\n\t\t// We can't get coverage for this block\n\t\t// because if the condition is true,\n\t\t// we're inside the subprocess.\n\t\tmain()\n\t\tos.Exit(0)\n\t}\n\n\texe, err := os.Executable()\n\trequire.NoError(t, err, \"determine executable\")\n\n\tcmd := exec.Command(exe, \"-test.run\", \"^\"+t.Name()+\"$\")\n\t// Args[0] is the value of os.Args[0] for the new executable.\n\t// os.Args[0] is allowed to be different from the command.\n\tcmd.Args[0] = t.Name()\n\treturn cmd\n}\n",
+      "language": "go",
+      "loc": 67,
+      "sha256": "9ec728871f120f7d7f7b4b77b071bc308c724790609475aa862104e275639565",
+      "symbols": [
+        {
+          "name": "Command",
+          "kind": "function",
+          "line": 42,
+          "signature": "func Command(t test.T, main func()) *exec.Cmd {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/exectest/cmd.go"
+    },
+    "docs/internal/httptest/http.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage httptest\n\nimport (\n\t\"net/http\"\n\t\"strings\"\n\n\t\"github.com/stretchr/testify/assert\"\n\t\"github.com/stretchr/testify/require\"\n\t\"go.uber.org/fx/docs/internal/iotest\"\n\t\"go.uber.org/fx/docs/internal/test\"\n)\n\n// PostSuccess makes an HTTP POST request to the given URL,\n// and returns the response body.\n//\n// PostSuccess uses a text/plain content type,\n// and expects a 200 status code.\nfunc PostSuccess(t test.T, url, body string) string {\n\tt.Helper()\n\n\tres, err := http.Post(url, \"text/plain\", strings.NewReader(body))\n\trequire.NoError(t, err, \"http post %q\", url)\n\tdefer func() {\n\t\tassert.NoError(t, res.Body.Close(), \"close response body\")\n\t}()\n\tassert.Equal(t, http.StatusOK, res.StatusCode, \"status code did not match\")\n\n\treturn iotest.ReadAll(t, res.Body)\n}\n",
+      "language": "go",
+      "loc": 50,
+      "sha256": "dd570610b462238c61caf53712f8af571cedf68b42caabbfd01d3b68be90fcc3",
+      "symbols": [
+        {
+          "name": "PostSuccess",
+          "kind": "function",
+          "line": 38,
+          "signature": "func PostSuccess(t test.T, url, body string) string {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/httptest/http.go"
+    },
+    "docs/internal/iotest/read.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage iotest\n\nimport (\n\t\"io\"\n\n\t\"github.com/stretchr/testify/require\"\n\t\"go.uber.org/fx/docs/internal/test\"\n)\n\n// ReadAll is an alias for io.ReadAll that fails the current test\n// and halts execution if the read fails.\nfunc ReadAll(t test.T, r io.Reader) string {\n\tt.Helper()\n\n\tb, err := io.ReadAll(r)\n\trequire.NoError(t, err, \"read all output\")\n\treturn string(b)\n}\n",
+      "language": "go",
+      "loc": 39,
+      "sha256": "3fdf34cbf42815fc6baaca3155d584f0e3277af370bdd388b2a30c462829048b",
+      "symbols": [
+        {
+          "name": "ReadAll",
+          "kind": "function",
+          "line": 32,
+          "signature": "func ReadAll(t test.T, r io.Reader) string {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/iotest/read.go"
+    },
+    "docs/internal/test/fake.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage test\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"sync\"\n)\n\n// FakeReport is the result of an execution with a fake T.\ntype FakeReport struct {\n\tFailed  bool\n\tFatally bool\n\tErrors  []string\n}\n\n// WithFake runs the given function with a fake T.\n// Failures reported to the fake will not affect the current test.\n// When the given function finishes running,\n// WithFake produces a report of the test run.\nfunc WithFake(t T, f func(T)) FakeReport {\n\tfake := fakeT{T: t}\n\n\t// t.FailNow calls runtime.Goexit to kill the current goroutine.\n\t// To guard against that, we'll run the given function\n\t// in a separate goroutine and if the user calls t.FailNow,\n\t// we'll record it and continue execution here.\n\tdone := make(chan struct{})\n\tgo func() {\n\t\tdefer close(done)\n\t\tf(&fake)\n\t}()\n\t<-done\n\n\treturn FakeReport{\n\t\tFailed:  fake.failed,\n\t\tFatally: fake.fatal,\n\t\tErrors:  fake.errors,\n\t}\n}\n\n// fakeT is a fake implementation of a T.\ntype fakeT struct {\n\tT\n\tmu     sync.RWMutex\n\tfatal  bool\n\tfailed bool\n\terrors []string\n}\n\nvar _ T = (*fakeT)(nil)\n\nfunc (t *fakeT) Errorf(msg string, args ...any) {\n\tt.mu.Lock()\n\tdefer t.mu.Unlock()\n\n\tt.failed = true\n\tt.errors = append(t.errors, fmt.Sprintf(msg, args...))\n}\n\nfunc (t *fakeT) FailNow() {\n\tt.mu.Lock()\n\tdefer t.mu.Unlock()\n\n\tt.failed = true\n\tt.fatal = true\n\truntime.Goexit()\n}\n",
+      "language": "go",
+      "loc": 88,
+      "sha256": "b03f2d3ea1794e5ef15ba6ea8080602276c5d64be4259631ff5386862141868d",
+      "symbols": [
+        {
+          "name": "FakeReport",
+          "kind": "type",
+          "line": 30,
+          "signature": "type FakeReport struct {"
+        },
+        {
+          "name": "WithFake",
+          "kind": "function",
+          "line": 40,
+          "signature": "func WithFake(t T, f func(T)) FakeReport {"
+        },
+        {
+          "name": "fakeT",
+          "kind": "type",
+          "line": 62,
+          "signature": "type fakeT struct {"
+        },
+        {
+          "name": "Errorf",
+          "kind": "function",
+          "line": 72,
+          "signature": "func (t *fakeT) Errorf(msg string, args ...any) {"
+        },
+        {
+          "name": "FailNow",
+          "kind": "function",
+          "line": 80,
+          "signature": "func (t *fakeT) FailNow() {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/test/fake.go"
+    },
+    "fxevent/console.go": {
+      "content": "// Copyright (c) 2021 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage fxevent\n\nimport (\n\t\"fmt\"\n\t\"io\"\n\t\"strings\"\n)\n\n// ConsoleLogger is an Fx event logger that attempts to write human-readable\n// messages to the console.\n//\n// Use this during development.\ntype ConsoleLogger struct {\n\tW io.Writer\n}\n\nvar _ Logger = (*ConsoleLogger)(nil)\n\nfunc (l *ConsoleLogger) logf(msg string, args ...interface{}) {\n\tfmt.Fprintf(l.W, \"[Fx] \"+msg+\"\\n\", args...)\n}\n\n// LogEvent logs the given event to the provided Zap logger.\nfunc (l *ConsoleLogger) LogEvent(event Event) {\n\tswitch e := event.(type) {\n\tcase *OnStartExecuting:\n\t\tl.logf(\"HOOK OnStart\\t\\t%s executing (caller: %s)\", e.FunctionName, e.CallerName)\n\tcase *OnStartExecuted:\n\t\tif e.Err != nil {\n\t\t\tl.logf(\"HOOK OnStart\\t\\t%s called by %s failed in %s: %+v\", e.FunctionName, e.CallerName, e.Runtime, e.Err)\n\t\t} else {\n\t\t\tl.logf(\"HOOK OnStart\\t\\t%s called by %s ran successfully in %s\", e.FunctionName, e.CallerName, e.Runtime)\n\t\t}\n\tcase *OnStopExecuting:\n\t\tl.logf(\"HOOK OnStop\\t\\t%s executing (caller: %s)\", e.FunctionName, e.CallerName)\n\tcase *OnStopExecuted:\n\t\tif e.Err != nil {\n\t\t\tl.logf(\"HOOK OnStop\\t\\t%s called by %s failed in %s: %+v\", e.FunctionName, e.CallerName, e.Runtime, e.Err)\n\t\t} else {\n\t\t\tl.logf(\"HOOK OnStop\\t\\t%s called by %s ran successfully in %s\", e.FunctionName, e.CallerName, e.Runtime)\n\t\t}\n\tcase *Supplied:\n\t\tif e.Err != nil {\n\t\t\tl.logf(\"ERROR\\tFailed to supply %v: %+v\", e.TypeName, e.Err)\n\t\t} else if e.ModuleName != \"\" {\n\t\t\tl.logf(\"SUPPLY\\t%v from module %q\", e.TypeName, e.ModuleName)\n\t\t} else {\n\t\t\tl.logf(\"SUPPLY\\t%v\", e.TypeName)\n\t\t}\n\tcase *Provided:\n\t\tvar privateStr string\n\t\tif e.Private {\n\t\t\tprivateStr = \" (PRIVATE)\"\n\t\t}\n\t\tfor _, rtype := range e.OutputTypeNames {\n\t\t\tif e.ModuleName != \"\" {\n\t\t\t\tl.logf(\"PROVIDE%v\\t%v <= %v from module %q\", privateStr, rtype, e.ConstructorName, e.ModuleName)\n\t\t\t} else {\n\t\t\t\tl.logf(\"PROVIDE%v\\t%v <= %v\", privateStr, rtype, e.ConstructorName)\n\t\t\t}\n\t\t}\n\t\tif e.Err != nil {\n\t\t\tl.logf(\"Error after options were applied: %+v\", e.Err)\n\t\t}\n\tcase *Replaced:\n\t\tfor _, rtype := range e.OutputTypeNames {\n\t\t\tif e.ModuleName != \"\" {\n\t\t\t\tl.logf(\"REPLACE\\t%v from module %q\", rtype, e.ModuleName)\n\t\t\t} else {\n\t\t\t\tl.logf(\"REPLACE\\t%v\", rtype)\n\t\t\t}\n\t\t}\n\t\tif e.Err != nil {\n\t\t\tl.logf(\"ERROR\\tFailed to replace: %+v\", e.Err)\n\t\t}\n\tcase *Decorated:\n\t\tfor _, rtype := range e.OutputTypeNames {\n\t\t\tif e.ModuleName != \"\" {\n\t\t\t\tl.logf(\"DECORATE\\t%v <= %v from module %q\", rtype, e.DecoratorName, e.ModuleName)\n\t\t\t} else {\n\t\t\t\tl.logf(\"DECORATE\\t%v <= %v\", rtype, e.DecoratorName)\n\t\t\t}\n\t\t}\n\t\tif e.Err != nil {\n\t\t\tl.logf(\"Error after options were applied: %+v\", e.Err)\n\t\t}\n\tcase *BeforeRun:\n\t\tvar moduleStr string\n\t\tif e.ModuleName != \"\" {\n\t\t\tmoduleStr = fmt.Sprintf(\" from module %q\", e.ModuleName)\n\t\t}\n\t\tl.logf(\"BEFORE RUN\\t%s: %s%s\", e.Kind, e.Name, moduleStr)\n\tcase *Run:\n\t\tvar moduleStr string\n\t\tif e.ModuleName != \"\" {\n\t\t\tmoduleStr = fmt.Sprintf(\" from module %q\", e.ModuleName)\n\t\t}\n\t\tl.logf(\"RUN\\t%v: %v in %s%v\", e.Kind, e.Name, e.Runtime, moduleStr)\n\t\tif e.Err != nil {\n\t\t\tl.logf(\"Error returned: %+v\", e.Err)\n\t\t}\n\n\tcase *Invoking:\n\t\tif e.ModuleN\n// ... truncated preview (5162 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 159,
+      "sha256": "480ec273d1e83974f308fe34a8bf31772283d0baf655f38c3e26be700d8750f8",
+      "symbols": [
+        {
+          "name": "ConsoleLogger",
+          "kind": "type",
+          "line": 33,
+          "signature": "type ConsoleLogger struct {"
+        },
+        {
+          "name": "logf",
+          "kind": "function",
+          "line": 39,
+          "signature": "func (l *ConsoleLogger) logf(msg string, args ...interface{}) {"
+        },
+        {
+          "name": "LogEvent",
+          "kind": "function",
+          "line": 44,
+          "signature": "func (l *ConsoleLogger) LogEvent(event Event) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxevent/console.go"
+    },
+    "fxtest/lifecycle.go": {
+      "content": "// Copyright (c) 2020-2021 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage fxtest\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n\n\t\"go.uber.org/fx\"\n\t\"go.uber.org/fx/internal/fxclock\"\n\t\"go.uber.org/fx/internal/fxlog\"\n\t\"go.uber.org/fx/internal/lifecycle\"\n\t\"go.uber.org/fx/internal/testutil\"\n)\n\n// If a testing.T is unspecified, degrade to printing to stderr to provide\n// meaningful messages.\ntype panicT struct {\n\tW io.Writer // stream to which we'll write messages\n\n\t// lastError message written to the stream with Errorf. We'll use this\n\t// as the panic message if FailNow is called.\n\tlastErr string\n}\n\nvar _ TB = &panicT{}\n\nfunc (t *panicT) format(s string, args ...interface{}) string {\n\treturn fmt.Sprintf(s, args...)\n}\n\nfunc (t *panicT) Logf(s string, args ...interface{}) {\n\tfmt.Fprintln(t.W, t.format(s, args...))\n}\n\nfunc (t *panicT) Errorf(s string, args ...interface{}) {\n\tt.lastErr = t.format(s, args...)\n\tfmt.Fprintln(t.W, t.lastErr)\n}\n\nfunc (t *panicT) FailNow() {\n\tif len(t.lastErr) > 0 {\n\t\tpanic(t.lastErr)\n\t}\n\n\tpanic(\"test lifecycle failed\")\n}\n\n// LifecycleOption modifies the behavior of the [Lifecycle]\n// when passed to [NewLifecycle].\ntype LifecycleOption interface {\n\tapply(*Lifecycle)\n}\n\n// EnforceTimeout will cause the [Lifecycle]'s Start and Stop methods\n// to return an error as soon as context expires,\n// regardless of whether specific hooks respect the timeout.\nfunc EnforceTimeout(enforce bool) LifecycleOption {\n\treturn &enforceTimeout{\n\t\tenforce: enforce,\n\t}\n}\n\ntype enforceTimeout struct {\n\tenforce bool\n}\n\nfunc (e *enforceTimeout) apply(lc *Lifecycle) {\n\tlc.enforceTimeout = e.enforce\n}\n\nvar _ LifecycleOption = (*enforceTimeout)(nil)\n\n// Lifecycle is a testing spy for fx.Lifecycle. It exposes Start and Stop\n// methods (and some test-specific helpers) so that unit tests can exercise\n// hooks.\ntype Lifecycle struct {\n\tt  TB\n\tlc *lifecycle.Lifecycle\n\n\tenforceTimeout bool\n}\n\nvar _ fx.Lifecycle = (*Lifecycle)(nil)\n\n// NewLifecycle creates a new test lifecycle.\nfunc NewLifecycle(t TB, opts ...LifecycleOption) *Lifecycle {\n\tvar w io.Writer\n\tif t != nil {\n\t\tw = testutil.WriteSyncer{T: t}\n\t} else {\n\t\tw = os.Stderr\n\t\tt = &panicT{W: os.Stderr}\n\t}\n\tlc := &Lifecycle{\n\t\tlc: lifecycle.New(fxlog.DefaultLogger(w), fxclock.System),\n\t\tt:  t,\n\t}\n\tfor _, opt := range opts {\n\t\topt.apply(lc)\n\t}\n\treturn lc\n}\n\nfunc (l *Lifecycle) withTimeout(ctx context.Context, fn func(context.Context) error) error {\n\tif !l.enforceTimeout {\n\t\treturn fn(ctx)\n\t}\n\n\t// Cancel on timeout in case function only respects\n\t// cancellation and not deadline exceeded.\n\tctx, cancel := context.WithCancel(ctx)\n\tdefer cancel()\n\n\tc := make(chan error, 1) // buffered to avoid goroutine leak\n\tgo func() {\n\t\tc <- fn(ctx)\n\t}()\n\n\tvar err error\n\tselect {\n\tcase err = <-c:\n\tcase <-ctx.Done():\n\t\terr = ctx.Err()\n\t}\n\treturn err\n}\n\n// Start executes all registered OnStart hooks in order, halting at the first\n// hook that doesn't succeed.\nfunc (l *Lifecycle) Start(ctx context.Context) error {\n\treturn l.withTimeout(ctx, l.lc.Start)\n}\n\n// RequireStart calls Start with context.Background(), failing the test if an\n// error is encountered.\nfunc (l *Lifecycle) \n// ... truncated preview (5256 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 197,
+      "sha256": "85462f287fec09355913a3a166ffd7f562ab4b13916b3ec44c1fb996675ee24c",
+      "symbols": [
+        {
+          "name": "panicT",
+          "kind": "type",
+          "line": 38,
+          "signature": "type panicT struct {"
+        },
+        {
+          "name": "format",
+          "kind": "function",
+          "line": 48,
+          "signature": "func (t *panicT) format(s string, args ...interface{}) string {"
+        },
+        {
+          "name": "Logf",
+          "kind": "function",
+          "line": 52,
+          "signature": "func (t *panicT) Logf(s string, args ...interface{}) {"
+        },
+        {
+          "name": "Errorf",
+          "kind": "function",
+          "line": 56,
+          "signature": "func (t *panicT) Errorf(s string, args ...interface{}) {"
+        },
+        {
+          "name": "FailNow",
+          "kind": "function",
+          "line": 61,
+          "signature": "func (t *panicT) FailNow() {"
+        },
+        {
+          "name": "LifecycleOption",
+          "kind": "interface",
+          "line": 71,
+          "signature": "type LifecycleOption interface {"
+        },
+        {
+          "name": "EnforceTimeout",
+          "kind": "function",
+          "line": 78,
+          "signature": "func EnforceTimeout(enforce bool) LifecycleOption {"
+        },
+        {
+          "name": "enforceTimeout",
+          "kind": "type",
+          "line": 84,
+          "signature": "type enforceTimeout struct {"
+        },
+        {
+          "name": "apply",
+          "kind": "function",
+          "line": 88,
+          "signature": "func (e *enforceTimeout) apply(lc *Lifecycle) {"
+        },
+        {
+          "name": "Lifecycle",
+          "kind": "type",
+          "line": 97,
+          "signature": "type Lifecycle struct {"
+        },
+        {
+          "name": "NewLifecycle",
+          "kind": "function",
+          "line": 107,
+          "signature": "func NewLifecycle(t TB, opts ...LifecycleOption) *Lifecycle {"
+        },
+        {
+          "name": "withTimeout",
+          "kind": "function",
+          "line": 125,
+          "signature": "func (l *Lifecycle) withTimeout(ctx context.Context, fn func(context.Context) error) error {"
+        },
+        {
+          "name": "Start",
+          "kind": "function",
+          "line": 151,
+          "signature": "func (l *Lifecycle) Start(ctx context.Context) error {"
+        },
+        {
+          "name": "RequireStart",
+          "kind": "function",
+          "line": 157,
+          "signature": "func (l *Lifecycle) RequireStart() *Lifecycle {"
+        },
+        {
+          "name": "Stop",
+          "kind": "function",
+          "line": 174,
+          "signature": "func (l *Lifecycle) Stop(ctx context.Context) error {"
+        },
+        {
+          "name": "RequireStop",
+          "kind": "function",
+          "line": 180,
+          "signature": "func (l *Lifecycle) RequireStop() {"
+        },
+        {
+          "name": "Append",
+          "kind": "function",
+          "line": 191,
+          "signature": "func (l *Lifecycle) Append(h fx.Hook) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go"
+    },
+    "internal/fxclock/clock.go": {
+      "content": "// Copyright (c) 2024 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage fxclock\n\nimport (\n\t\"context\"\n\t\"sort\"\n\t\"sync\"\n\t\"time\"\n)\n\n// Clock defines how Fx accesses time.\n// We keep the interface pretty minimal.\ntype Clock interface {\n\tNow() time.Time\n\tSince(time.Time) time.Duration\n\tSleep(time.Duration)\n\tWithTimeout(context.Context, time.Duration) (context.Context, context.CancelFunc)\n}\n\n// System is the default implementation of Clock based on real time.\nvar System Clock = systemClock{}\n\ntype systemClock struct{}\n\nfunc (systemClock) Now() time.Time {\n\treturn time.Now()\n}\n\nfunc (systemClock) Since(t time.Time) time.Duration {\n\treturn time.Since(t)\n}\n\nfunc (systemClock) Sleep(d time.Duration) {\n\ttime.Sleep(d)\n}\n\nfunc (systemClock) WithTimeout(ctx context.Context, d time.Duration) (context.Context, context.CancelFunc) {\n\treturn context.WithTimeout(ctx, d)\n}\n\n// Mock adapted from\n// https://github.com/uber-go/zap/blob/7db06bc9b095571d3dc3d4eebdfbe4dd9bd20405/internal/ztest/clock.go.\n\n// Mock is a fake source of time.\n// It implements standard time operations,\n// but allows the user to control the passage of time.\n//\n// Use the [Add] method to progress time.\ntype Mock struct {\n\tmu  sync.RWMutex\n\tnow time.Time\n\n\t// The MockClock works by maintaining a list of waiters.\n\t// Each waiter knows the time at which it should be resolved.\n\t// When the clock advances, all waiters that are in range are resolved\n\t// in chronological order.\n\twaiters     []waiter\n\twaiterAdded *sync.Cond\n}\n\nvar _ Clock = (*Mock)(nil)\n\n// NewMock builds a new mock clock\n// using the current actual time as the initial time.\nfunc NewMock() *Mock {\n\tm := &Mock{now: time.Now()}\n\tm.waiterAdded = sync.NewCond(&m.mu)\n\treturn m\n}\n\n// Now reports the current time.\nfunc (c *Mock) Now() time.Time {\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\treturn c.now\n}\n\n// Since reports the time elapsed since t.\n// This is short for Now().Sub(t).\nfunc (c *Mock) Since(t time.Time) time.Duration {\n\treturn c.Now().Sub(t)\n}\n\n// Sleep pauses the current goroutine for the given duration.\n//\n// With the mock clock, this will freeze\n// until the clock is advanced with [Add] past the deadline.\nfunc (c *Mock) Sleep(d time.Duration) {\n\tch := make(chan struct{})\n\tc.runAt(c.Now().Add(d), func() { close(ch) })\n\t<-ch\n}\n\n// WithTimeout returns a new context with a deadline of now + d.\n//\n// When the deadline is passed, the returned context's Done channel is closed\n// and the context's Err method returns context.DeadlineExceeded.\n// If the cancel function is called before the deadline is passed,\n// the context's Err method returns context.Canceled.\nfunc (c *Mock) WithTimeout(ctx context.Context, d time.Duration) (context.Context, context.CancelFunc) {\n\t// Unfortunately, we can't use context.WithCancelCause here.\n\t// Per its documentation (and verified by trying it):\n\t//\n\t//   ctx, cancel := context.WithCancelCause(parent)\n\t//   cancel(myError)\n\t//   ctx.Err() // returns context.Canceled\n\t//   context.Cause(ctx) // returns myError\n\t//\n\t// So it won't do for our purposes.\n\tdeadline := c.Now().Add(d)\n\tinner, cancelInner := context.WithCancel(ctx)\n\tdctx := &deadlineCtx{\n\t\tinne\n// ... truncated preview (7344 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 261,
+      "sha256": "4cc8ea81a01632c7b6a612304f5dd44bee9a0993d52cea05a82c37388b02e1bd",
+      "symbols": [
+        {
+          "name": "Clock",
+          "kind": "interface",
+          "line": 32,
+          "signature": "type Clock interface {"
+        },
+        {
+          "name": "systemClock",
+          "kind": "type",
+          "line": 42,
+          "signature": "type systemClock struct{}"
+        },
+        {
+          "name": "Now",
+          "kind": "function",
+          "line": 44,
+          "signature": "func (systemClock) Now() time.Time {"
+        },
+        {
+          "name": "Since",
+          "kind": "function",
+          "line": 48,
+          "signature": "func (systemClock) Since(t time.Time) time.Duration {"
+        },
+        {
+          "name": "Sleep",
+          "kind": "function",
+          "line": 52,
+          "signature": "func (systemClock) Sleep(d time.Duration) {"
+        },
+        {
+          "name": "WithTimeout",
+          "kind": "function",
+          "line": 56,
+          "signature": "func (systemClock) WithTimeout(ctx context.Context, d time.Duration) (context.Context, context.CancelFunc) {"
+        },
+        {
+          "name": "Mock",
+          "kind": "type",
+          "line": 68,
+          "signature": "type Mock struct {"
+        },
+        {
+          "name": "NewMock",
+          "kind": "function",
+          "line": 84,
+          "signature": "func NewMock() *Mock {"
+        },
+        {
+          "name": "Now",
+          "kind": "function",
+          "line": 91,
+          "signature": "func (c *Mock) Now() time.Time {"
+        },
+        {
+          "name": "Since",
+          "kind": "function",
+          "line": 99,
+          "signature": "func (c *Mock) Since(t time.Time) time.Duration {"
+        },
+        {
+          "name": "Sleep",
+          "kind": "function",
+          "line": 107,
+          "signature": "func (c *Mock) Sleep(d time.Duration) {"
+        },
+        {
+          "name": "WithTimeout",
+          "kind": "function",
+          "line": 119,
+          "signature": "func (c *Mock) WithTimeout(ctx context.Context, d time.Duration) (context.Context, context.CancelFunc) {"
+        },
+        {
+          "name": "deadlineCtx",
+          "kind": "type",
+          "line": 145,
+          "signature": "type deadlineCtx struct {"
+        },
+        {
+          "name": "Deadline",
+          "kind": "function",
+          "line": 158,
+          "signature": "func (c *deadlineCtx) Deadline() (deadline time.Time, ok bool) { return c.deadline, true }"
+        },
+        {
+          "name": "Done",
+          "kind": "function",
+          "line": 159,
+          "signature": "func (c *deadlineCtx) Done() <-chan struct{}                   { return c.done }"
+        },
+        {
+          "name": "Value",
+          "kind": "function",
+          "line": 160,
+          "signature": "func (c *deadlineCtx) Value(key any) any                       { return c.inner.Value(key) }"
+        },
+        {
+          "name": "Err",
+          "kind": "function",
+          "line": 162,
+          "signature": "func (c *deadlineCtx) Err() error {"
+        },
+        {
+          "name": "cancel",
+          "kind": "function",
+          "line": 168,
+          "signature": "func (c *deadlineCtx) cancel(err error) {"
+        },
+        {
+          "name": "runAt",
+          "kind": "function",
+          "line": 180,
+          "signature": "func (c *Mock) runAt(t time.Time, fn func()) {"
+        },
+        {
+          "name": "AwaitScheduled",
+          "kind": "function",
+          "line": 190,
+          "signature": "func (c *Mock) AwaitScheduled(n int) {"
+        },
+        {
+          "name": "waiter",
+          "kind": "type",
+          "line": 206,
+          "signature": "type waiter struct {"
+        },
+        {
+          "name": "Add",
+          "kind": "function",
+          "line": 220,
+          "signature": "func (c *Mock) Add(d time.Duration) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/fxclock/clock.go"
+    },
+    "internal/fxlog/spy.go": {
+      "content": "// Copyright (c) 2020-2021 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage fxlog\n\nimport (\n\t\"reflect\"\n\t\"sync\"\n\n\t\"go.uber.org/fx/fxevent\"\n)\n\n// Events is a list of events captured by fxlog.Spy.\ntype Events []fxevent.Event\n\n// Len returns the number of events in this list.\nfunc (es Events) Len() int { return len(es) }\n\n// SelectByTypeName returns a new list with only events matching the specified\n// type.\nfunc (es Events) SelectByTypeName(name string) Events {\n\tvar out Events\n\tfor _, e := range es {\n\t\tif reflect.TypeOf(e).Elem().Name() == name {\n\t\t\tout = append(out, e)\n\t\t}\n\t}\n\treturn out\n}\n\n// Spy is an Fx event logger that captures emitted events and/or logged\n// statements. It may be used in tests of Fx logs.\ntype Spy struct {\n\tmu     sync.RWMutex\n\tevents Events\n}\n\nvar _ fxevent.Logger = &Spy{}\n\n// LogEvent appends an Event.\nfunc (s *Spy) LogEvent(event fxevent.Event) {\n\ts.mu.Lock()\n\ts.events = append(s.events, event)\n\ts.mu.Unlock()\n}\n\n// Events returns all captured events.\nfunc (s *Spy) Events() Events {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\n\tevents := make(Events, len(s.events))\n\tcopy(events, s.events)\n\treturn events\n}\n\n// EventTypes returns all captured event types.\nfunc (s *Spy) EventTypes() []string {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\n\ttypes := make([]string, len(s.events))\n\tfor i, e := range s.events {\n\t\ttypes[i] = reflect.TypeOf(e).Elem().Name()\n\t}\n\treturn types\n}\n\n// Reset clears all messages and events from the Spy.\nfunc (s *Spy) Reset() {\n\ts.mu.Lock()\n\ts.events = s.events[:0]\n\ts.mu.Unlock()\n}\n",
+      "language": "go",
+      "loc": 92,
+      "sha256": "36933e438e659fc45a1fe176009fc96910c1af6bb00a6b2028887b19698371ee",
+      "symbols": [
+        {
+          "name": "Events",
+          "kind": "type",
+          "line": 31,
+          "signature": "type Events []fxevent.Event"
+        },
+        {
+          "name": "Len",
+          "kind": "function",
+          "line": 34,
+          "signature": "func (es Events) Len() int { return len(es) }"
+        },
+        {
+          "name": "SelectByTypeName",
+          "kind": "function",
+          "line": 38,
+          "signature": "func (es Events) SelectByTypeName(name string) Events {"
+        },
+        {
+          "name": "Spy",
+          "kind": "type",
+          "line": 50,
+          "signature": "type Spy struct {"
+        },
+        {
+          "name": "LogEvent",
+          "kind": "function",
+          "line": 58,
+          "signature": "func (s *Spy) LogEvent(event fxevent.Event) {"
+        },
+        {
+          "name": "Events",
+          "kind": "function",
+          "line": 65,
+          "signature": "func (s *Spy) Events() Events {"
+        },
+        {
+          "name": "EventTypes",
+          "kind": "function",
+          "line": 75,
+          "signature": "func (s *Spy) EventTypes() []string {"
+        },
+        {
+          "name": "Reset",
+          "kind": "function",
+          "line": 87,
+          "signature": "func (s *Spy) Reset() {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/fxlog/spy.go"
+    },
+    "internal/fxreflect/stack.go": {
+      "content": "// Copyright (c) 2019 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage fxreflect\n\nimport (\n\t\"fmt\"\n\t\"io\"\n\t\"runtime\"\n\t\"strings\"\n)\n\n// Frame holds information about a single frame in the call stack.\ntype Frame struct {\n\t// Unique, package path-qualified name for the function of this call\n\t// frame.\n\tFunction string\n\n\t// File and line number of our location in the frame.\n\t//\n\t// Note that the line number does not refer to where the function was\n\t// defined but where in the function the next call was made.\n\tFile string\n\tLine int\n}\n\nfunc (f Frame) String() string {\n\t// This takes the following forms.\n\t//  (path/to/file.go)\n\t//  (path/to/file.go:42)\n\t//  path/to/package.MyFunction\n\t//  path/to/package.MyFunction (path/to/file.go)\n\t//  path/to/package.MyFunction (path/to/file.go:42)\n\n\tvar sb strings.Builder\n\tsb.WriteString(f.Function)\n\tif len(f.File) > 0 {\n\t\tif sb.Len() > 0 {\n\t\t\tsb.WriteRune(' ')\n\t\t}\n\t\tfmt.Fprintf(&sb, \"(%v\", f.File)\n\t\tif f.Line > 0 {\n\t\t\tfmt.Fprintf(&sb, \":%d\", f.Line)\n\t\t}\n\t\tsb.WriteRune(')')\n\t}\n\n\tif sb.Len() == 0 {\n\t\treturn \"unknown\"\n\t}\n\n\treturn sb.String()\n}\n\nconst _defaultCallersDepth = 8\n\n// Stack is a stack of call frames.\n//\n// Formatted with %v, the output is in a single-line, in the form,\n//\n//\tfoo/bar.Baz() (path/to/foo.go:42); bar/baz.Qux() (bar/baz/qux.go:12); ...\n//\n// Formatted with %+v, the output is in the form,\n//\n//\tfoo/bar.Baz()\n//\t\tpath/to/foo.go:42\n//\tbar/baz.Qux()\n//\t\tbar/baz/qux.go:12\ntype Stack []Frame\n\n// String returns a single-line, semi-colon representation of a Stack.\n// For a list of strings where each represents one frame, use Strings.\n// For a cleaner multi-line representation, use %+v.\nfunc (fs Stack) String() string {\n\treturn strings.Join(fs.Strings(), \"; \")\n}\n\n// Strings returns a list of strings, each representing a frame in the stack.\n// Each line will be in the form,\n//\n//\tfoo/bar.Baz() (path/to/foo.go:42)\nfunc (fs Stack) Strings() []string {\n\titems := make([]string, len(fs))\n\tfor i, f := range fs {\n\t\titems[i] = f.String()\n\t}\n\treturn items\n}\n\n// Format implements fmt.Formatter to handle \"%+v\".\nfunc (fs Stack) Format(w fmt.State, c rune) {\n\tif !w.Flag('+') {\n\t\t// Without %+v, fall back to String().\n\t\tio.WriteString(w, fs.String())\n\t\treturn\n\t}\n\n\tfor _, f := range fs {\n\t\tfmt.Fprintln(w, f.Function)\n\t\tfmt.Fprintf(w, \"\\t%v:%v\\n\", f.File, f.Line)\n\t}\n}\n\n// CallerName returns the name of the first caller in this stack that isn't\n// owned by the Fx library.\nfunc (fs Stack) CallerName() string {\n\tfor _, f := range fs {\n\t\tif shouldIgnoreFrame(f) {\n\t\t\tcontinue\n\t\t}\n\t\treturn f.Function\n\t}\n\treturn \"n/a\"\n}\n\n// CallerStack returns the call stack for the calling function, up to depth frames\n// deep, skipping the provided number of frames, not including Callers itself.\n//\n// If zero, depth defaults to 8.\nfunc CallerStack(skip, depth int) Stack {\n\tif depth <= 0 {\n\t\tdepth = _defaultCallersDepth\n\t}\n\n\tpcs := make([]uintptr, depth)\n\n\t// +2 to skip this frame and runtime.Callers.\n\tn := runtime.Callers(skip+2, pcs)\n\tpcs = pcs[:n] // truncate to number of frames actually read\n\n\tresult := make([]Frame, 0, n)\n\tframes := runtime.CallersFrames(pcs)\n\tfor f, more := frame\n// ... truncated preview (4377 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 159,
+      "sha256": "0ee9a0a9e3e0198ab0bca5d69757139a48edcf9fab7d70d295d2869ab1be2b32",
+      "symbols": [
+        {
+          "name": "Frame",
+          "kind": "type",
+          "line": 31,
+          "signature": "type Frame struct {"
+        },
+        {
+          "name": "String",
+          "kind": "function",
+          "line": 44,
+          "signature": "func (f Frame) String() string {"
+        },
+        {
+          "name": "Stack",
+          "kind": "type",
+          "line": 86,
+          "signature": "type Stack []Frame"
+        },
+        {
+          "name": "String",
+          "kind": "function",
+          "line": 91,
+          "signature": "func (fs Stack) String() string {"
+        },
+        {
+          "name": "Strings",
+          "kind": "function",
+          "line": 99,
+          "signature": "func (fs Stack) Strings() []string {"
+        },
+        {
+          "name": "Format",
+          "kind": "function",
+          "line": 108,
+          "signature": "func (fs Stack) Format(w fmt.State, c rune) {"
+        },
+        {
+          "name": "CallerName",
+          "kind": "function",
+          "line": 123,
+          "signature": "func (fs Stack) CallerName() string {"
+        },
+        {
+          "name": "CallerStack",
+          "kind": "function",
+          "line": 137,
+          "signature": "func CallerStack(skip, depth int) Stack {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/fxreflect/stack.go"
+    },
+    "internal/lifecycle/lifecycle.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage lifecycle\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"reflect\"\n\t\"strings\"\n\t\"sync\"\n\t\"time\"\n\n\t\"go.uber.org/fx/fxevent\"\n\t\"go.uber.org/fx/internal/fxclock\"\n\t\"go.uber.org/fx/internal/fxreflect\"\n\t\"go.uber.org/multierr\"\n)\n\n// Reflection types for each of the supported hook function signatures. These\n// are used in cases in which the Callable constraint matches a user-defined\n// function type that cannot be converted to an underlying function type with\n// a conventional conversion or type switch.\nvar (\n\t_reflFunc             = reflect.TypeOf(Func(nil))\n\t_reflErrorFunc        = reflect.TypeOf(ErrorFunc(nil))\n\t_reflContextFunc      = reflect.TypeOf(ContextFunc(nil))\n\t_reflContextErrorFunc = reflect.TypeOf(ContextErrorFunc(nil))\n)\n\n// Discrete function signatures that are allowed as part of a [Callable].\ntype (\n\t// A Func can be converted to a ContextErrorFunc.\n\tFunc = func()\n\t// An ErrorFunc can be converted to a ContextErrorFunc.\n\tErrorFunc = func() error\n\t// A ContextFunc can be converted to a ContextErrorFunc.\n\tContextFunc = func(context.Context)\n\t// A ContextErrorFunc is used as a [Hook.OnStart] or [Hook.OnStop]\n\t// function.\n\tContextErrorFunc = func(context.Context) error\n)\n\n// A Callable is a constraint that matches functions that are, or can be\n// converted to, functions suitable for a Hook.\n//\n// Callable must be identical to [fx.HookFunc].\ntype Callable interface {\n\t~Func | ~ErrorFunc | ~ContextFunc | ~ContextErrorFunc\n}\n\n// Wrap wraps x into a ContextErrorFunc suitable for a Hook.\nfunc Wrap[T Callable](x T) (ContextErrorFunc, string) {\n\tif x == nil {\n\t\treturn nil, \"\"\n\t}\n\n\tswitch fn := any(x).(type) {\n\tcase Func:\n\t\treturn func(context.Context) error {\n\t\t\tfn()\n\t\t\treturn nil\n\t\t}, fxreflect.FuncName(x)\n\tcase ErrorFunc:\n\t\treturn func(context.Context) error {\n\t\t\treturn fn()\n\t\t}, fxreflect.FuncName(x)\n\tcase ContextFunc:\n\t\treturn func(ctx context.Context) error {\n\t\t\tfn(ctx)\n\t\t\treturn nil\n\t\t}, fxreflect.FuncName(x)\n\tcase ContextErrorFunc:\n\t\treturn fn, fxreflect.FuncName(x)\n\t}\n\n\t// Since (1) we're already using reflect in Fx, (2) we're not particularly\n\t// concerned with performance, and (3) unsafe would require discrete build\n\t// targets for appengine (etc), just use reflect to convert user-defined\n\t// function types to their underlying function types and then call Wrap\n\t// again with the converted value.\n\treflVal := reflect.ValueOf(x)\n\tswitch {\n\tcase reflVal.CanConvert(_reflFunc):\n\t\treturn Wrap(reflVal.Convert(_reflFunc).Interface().(Func))\n\tcase reflVal.CanConvert(_reflErrorFunc):\n\t\treturn Wrap(reflVal.Convert(_reflErrorFunc).Interface().(ErrorFunc))\n\tcase reflVal.CanConvert(_reflContextFunc):\n\t\treturn Wrap(reflVal.Convert(_reflContextFunc).Interface().(ContextFunc))\n\tdefault:\n\t\t// Is already convertible to ContextErrorFunc.\n\t\treturn Wrap(reflVal.Convert(_reflContextErrorFunc).Interface().(ContextErrorFunc))\n\t}\n}\n\n// A Hook is a pair of start and stop callbacks, either of which can be nil,\n// plus a string identifying the supplier of the hook.\ntype Hook struct {\n\tOnStart     func(context.Context) error\n\tOnStop      func\n// ... truncated preview (10580 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 402,
+      "sha256": "114f72679aaef8ba0ee66ac6c1da16ed401eb1a9f1b08f881c75f25b2bb8ed22",
+      "symbols": [
+        {
+          "name": "Callable",
+          "kind": "interface",
+          "line": 67,
+          "signature": "type Callable interface {"
+        },
+        {
+          "name": "Hook",
+          "kind": "type",
+          "line": 117,
+          "signature": "type Hook struct {"
+        },
+        {
+          "name": "appState",
+          "kind": "type",
+          "line": 126,
+          "signature": "type appState int"
+        },
+        {
+          "name": "String",
+          "kind": "function",
+          "line": 136,
+          "signature": "func (as appState) String() string {"
+        },
+        {
+          "name": "Lifecycle",
+          "kind": "type",
+          "line": 154,
+          "signature": "type Lifecycle struct {"
+        },
+        {
+          "name": "New",
+          "kind": "function",
+          "line": 167,
+          "signature": "func New(logger fxevent.Logger, clock fxclock.Clock) *Lifecycle {"
+        },
+        {
+          "name": "Append",
+          "kind": "function",
+          "line": 172,
+          "signature": "func (l *Lifecycle) Append(hook Hook) {"
+        },
+        {
+          "name": "Start",
+          "kind": "function",
+          "line": 182,
+          "signature": "func (l *Lifecycle) Start(ctx context.Context) error {"
+        },
+        {
+          "name": "runStartHook",
+          "kind": "function",
+          "line": 236,
+          "signature": "func (l *Lifecycle) runStartHook(ctx context.Context, hook Hook) (runtime time.Duration, err error) {"
+        },
+        {
+          "name": "Stop",
+          "kind": "function",
+          "line": 262,
+          "signature": "func (l *Lifecycle) Stop(ctx context.Context) error {"
+        },
+        {
+          "name": "runStopHook",
+          "kind": "function",
+          "line": 321,
+          "signature": "func (l *Lifecycle) runStopHook(ctx context.Context, hook Hook) (runtime time.Duration, err error) {"
+        },
+        {
+          "name": "RunningHookCaller",
+          "kind": "function",
+          "line": 347,
+          "signature": "func (l *Lifecycle) RunningHookCaller() string {"
+        },
+        {
+          "name": "HookRecord",
+          "kind": "type",
+          "line": 354,
+          "signature": "type HookRecord struct {"
+        },
+        {
+          "name": "HookRecords",
+          "kind": "type",
+          "line": 361,
+          "signature": "type HookRecords []HookRecord"
+        },
+        {
+          "name": "Len",
+          "kind": "function",
+          "line": 363,
+          "signature": "func (rs HookRecords) Len() int {"
+        },
+        {
+          "name": "Less",
+          "kind": "function",
+          "line": 367,
+          "signature": "func (rs HookRecords) Less(i, j int) bool {"
+        },
+        {
+          "name": "Swap",
+          "kind": "function",
+          "line": 372,
+          "signature": "func (rs HookRecords) Swap(i, j int) {"
+        },
+        {
+          "name": "String",
+          "kind": "function",
+          "line": 377,
+          "signature": "func (rs HookRecords) String() string {"
+        },
+        {
+          "name": "Format",
+          "kind": "function",
+          "line": 387,
+          "signature": "func (rs HookRecords) Format(w fmt.State, c rune) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/lifecycle/lifecycle.go"
+    },
+    "internal/testutil/writer.go": {
+      "content": "// Copyright (c) 2020-2021 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage testutil\n\nimport (\n\t\"go.uber.org/zap/zapcore\"\n)\n\n// TestingT is a subset of the testing.T interface.\ntype TestingT interface {\n\tLogf(string, ...interface{})\n}\n\n// WriteSyncer is a zapcore.WriteSyncer that writes to the provided test\n// logger.\ntype WriteSyncer struct{ T TestingT }\n\nvar _ zapcore.WriteSyncer = WriteSyncer{}\n\n// Write writes the provided bytes to the underlying TestingT.\nfunc (w WriteSyncer) Write(bs []byte) (int, error) {\n\tw.T.Logf(\"%s\", bs)\n\treturn len(bs), nil\n}\n\n// Sync is a no-op.\nfunc (WriteSyncer) Sync() error { return nil }\n",
+      "language": "go",
+      "loc": 46,
+      "sha256": "35bb4595eff9688b256a14304d83e3d2746ec092ae0a432a9ba18048787fb63a",
+      "symbols": [
+        {
+          "name": "TestingT",
+          "kind": "interface",
+          "line": 28,
+          "signature": "type TestingT interface {"
+        },
+        {
+          "name": "WriteSyncer",
+          "kind": "type",
+          "line": 34,
+          "signature": "type WriteSyncer struct{ T TestingT }"
+        },
+        {
+          "name": "Write",
+          "kind": "function",
+          "line": 39,
+          "signature": "func (w WriteSyncer) Write(bs []byte) (int, error) {"
+        },
+        {
+          "name": "Sync",
+          "kind": "function",
+          "line": 45,
+          "signature": "func (WriteSyncer) Sync() error { return nil }"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/testutil/writer.go"
+    },
+    "supply.go": {
+      "content": "// Copyright (c) 2020 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage fx\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n\t\"strings\"\n\n\t\"go.uber.org/fx/internal/fxreflect\"\n)\n\n// Supply provides instantiated values for dependency injection as if\n// they had been provided using a constructor that simply returns them.\n// The most specific type of each value (as determined by reflection) is used.\n//\n// This serves a purpose similar to what fx.Replace does for fx.Decorate.\n//\n// For example, given:\n//\n//\ttype (\n//\t\tTypeA struct{}\n//\t\tTypeB struct{}\n//\t\tTypeC struct{}\n//\t)\n//\n//\tvar a, b, c = &TypeA{}, TypeB{}, &TypeC{}\n//\n// The following two forms are equivalent:\n//\n//\tfx.Supply(a, b, fx.Annotated{Target: c})\n//\n//\tfx.Provide(\n//\t\tfunc() *TypeA { return a },\n//\t\tfunc() TypeB { return b },\n//\t\tfx.Annotated{Target: func() *TypeC { return c }},\n//\t)\n//\n// Supply panics if a value (or annotation target) is an untyped nil or an error.\n//\n// [Private] can be used to restrict access to supplied values.\n//\n// # Supply Caveats\n//\n// As mentioned above, Supply uses the most specific type of the provided\n// value. For interface values, this refers to the type of the implementation,\n// not the interface. So if you supply an http.Handler, fx.Supply will use the\n// type of the implementation.\n//\n//\tvar handler http.Handler = http.HandlerFunc(f)\n//\tfx.Supply(handler)\n//\n// Is equivalent to,\n//\n//\tfx.Provide(func() http.HandlerFunc { return f })\n//\n// This is typically NOT what you intended. To supply the handler above as an\n// http.Handler, we need to use the fx.Annotate function with the fx.As\n// annotation.\n//\n//\tfx.Supply(\n//\t\tfx.Annotate(handler, fx.As(new(http.Handler))),\n//\t)\nfunc Supply(values ...interface{}) Option {\n\tconstructors := make([]interface{}, 0, len(values))\n\ttypes := make([]reflect.Type, 0, len(values))\n\tvar private bool\n\tfor _, value := range values {\n\t\tvar (\n\t\t\ttyp  reflect.Type\n\t\t\tctor any\n\t\t)\n\t\tswitch value := value.(type) {\n\t\tcase privateOption:\n\t\t\tprivate = true\n\t\t\tcontinue\n\t\tcase annotated:\n\t\t\tvalue.Target, typ = newSupplyConstructor(value.Target)\n\t\t\tctor = value\n\t\tcase Annotated:\n\t\t\tvalue.Target, typ = newSupplyConstructor(value.Target)\n\t\t\tctor = value\n\t\tdefault:\n\t\t\tctor, typ = newSupplyConstructor(value)\n\t\t}\n\t\tconstructors = append(constructors, ctor)\n\t\ttypes = append(types, typ)\n\t}\n\n\treturn supplyOption{\n\t\tTargets: constructors,\n\t\tTypes:   types,\n\t\tStack:   fxreflect.CallerStack(1, 0),\n\t\tPrivate: private,\n\t}\n}\n\ntype supplyOption struct {\n\tTargets []interface{}\n\tTypes   []reflect.Type // type of value produced by constructor[i]\n\tStack   fxreflect.Stack\n\tPrivate bool\n}\n\nfunc (o supplyOption) apply(m *module) {\n\tfor i, target := range o.Targets {\n\t\tm.provides = append(m.provides, provide{\n\t\t\tTarget:     target,\n\t\t\tStack:      o.Stack,\n\t\t\tIsSupply:   true,\n\t\t\tSupplyType: o.Types[i],\n\t\t\tPrivate:    o.Private,\n\t\t})\n\t}\n}\n\nfunc (o supplyOption) String() string {\n\titems := make([]string, 0, len(o.Targets))\n\tfor _, typ := range o.Types {\n\t\titems = append(items, typ.String())\n\t}\n\treturn fmt.Sprintf(\"fx.Supply(%s)\", strings.Join(items, \", \"))\n}\n\n// Returns a function that takes no parameters, and returns t\n// ... truncated preview (4737 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 163,
+      "sha256": "0d3d64f234475d500bb0fc8417d8c3d683f4220d25b0ee2adc006a664c150021",
+      "symbols": [
+        {
+          "name": "Supply",
+          "kind": "function",
+          "line": 82,
+          "signature": "func Supply(values ...interface{}) Option {"
+        },
+        {
+          "name": "supplyOption",
+          "kind": "type",
+          "line": 116,
+          "signature": "type supplyOption struct {"
+        },
+        {
+          "name": "apply",
+          "kind": "function",
+          "line": 123,
+          "signature": "func (o supplyOption) apply(m *module) {"
+        },
+        {
+          "name": "String",
+          "kind": "function",
+          "line": 135,
+          "signature": "func (o supplyOption) String() string {"
+        },
+        {
+          "name": "newSupplyConstructor",
+          "kind": "function",
+          "line": 144,
+          "signature": "func newSupplyConstructor(value interface{}) (interface{}, reflect.Type) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/supply.go"
+    }
+  },
+  "mesh": {
+    "components": [
+      {
+        "canonical_id": "uber-go/fx::docs/ex/annotate",
+        "change_kind": "baseline",
+        "file_count": 4,
+        "files": [
+          "docs/ex/annotate/cast.go"
+        ],
+        "id": "docs/ex/annotate",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "docs/ex/annotate",
+        "path": "docs/ex/annotate",
+        "source_bytes": 6688
+      },
+      {
+        "canonical_id": "uber-go/fx::docs/ex/get-started",
+        "change_kind": "baseline",
+        "file_count": 7,
+        "files": [
+          "docs/ex/get-started/06-another-handler/main.go"
+        ],
+        "id": "docs/ex/get-started",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "docs/ex/get-started",
+        "path": "docs/ex/get-started",
+        "source_bytes": 22792
+      },
+      {
+        "canonical_id": "uber-go/fx::docs/ex/value-groups",
+        "change_kind": "baseline",
+        "file_count": 4,
+        "files": [
+          "docs/ex/value-groups/consume/annotate.go"
+        ],
+        "id": "docs/ex/value-groups",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "docs/ex/value-groups",
+        "path": "docs/ex/value-groups",
+        "source_bytes": 9041
+      },
+      {
+        "canonical_id": "uber-go/fx::docs/internal/apptest",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "docs/internal/apptest/run.go"
+        ],
+        "id": "docs/internal/apptest",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "docs/internal/apptest",
+        "path": "docs/internal/apptest",
+        "source_bytes": 4105
+      },
+      {
+        "canonical_id": "uber-go/fx::docs/internal/exectest",
+        "change_kind": "baseline",
+        "file_count": 2,
+        "files": [
+          "docs/internal/exectest/cmd.go"
+        ],
+        "id": "docs/internal/exectest",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "docs/internal/exectest",
+        "path": "docs/internal/exectest",
+        "source_bytes": 4413
+      },
+      {
+        "canonical_id": "uber-go/fx::docs/internal/httptest",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "docs/internal/httptest/http.go"
+        ],
+        "id": "docs/internal/httptest",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "surface",
+        "name": "docs/internal/httptest",
+        "path": "docs/internal/httptest",
+        "source_bytes": 1885
+      },
+      {
+        "canonical_id": "uber-go/fx::docs/internal/iotest",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "docs/internal/iotest/read.go"
+        ],
+        "id": "docs/internal/iotest",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "docs/internal/iotest",
+        "path": "docs/internal/iotest",
+        "source_bytes": 1488
+      },
+      {
+        "canonical_id": "uber-go/fx::docs/internal/test",
+        "change_kind": "baseline",
+        "file_count": 2,
+        "files": [
+          "docs/internal/test/fake.go"
+        ],
+        "id": "docs/internal/test",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "docs/internal/test",
+        "path": "docs/internal/test",
+        "source_bytes": 3757
+      },
+      {
+        "canonical_id": "uber-go/fx::fxevent",
+        "change_kind": "baseline",
+        "file_count": 6,
+        "files": [
+          "fxevent/console.go"
+        ],
+        "id": "fxevent",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "fxevent",
+        "path": "fxevent",
+        "source_bytes": 34051
+      },
+      {
+        "canonical_id": "uber-go/fx::fxtest",
+        "change_kind": "baseline",
+        "file_count": 5,
+        "files": [
+          "fxtest/lifecycle.go"
+        ],
+        "id": "fxtest",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "fxtest",
+        "path": "fxtest",
+        "source_bytes": 12193
+      },
+      {
+        "canonical_id": "uber-go/fx::internal/fxclock",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/fxclock/clock.go"
+        ],
+        "id": "internal/fxclock",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/fxclock",
+        "path": "internal/fxclock",
+        "source_bytes": 7344
+      },
+      {
+        "canonical_id": "uber-go/fx::internal/fxlog",
+        "change_kind": "baseline",
+        "file_count": 2,
+        "files": [
+          "internal/fxlog/spy.go"
+        ],
+        "id": "internal/fxlog",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/fxlog",
+        "path": "internal/fxlog",
+        "source_bytes": 3915
+      },
+      {
+        "canonical_id": "uber-go/fx::internal/fxreflect",
+        "change_kind": "baseline",
+        "file_count": 2,
+        "files": [
+          "internal/fxreflect/stack.go"
+        ],
+        "id": "internal/fxreflect",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/fxreflect",
+        "path": "internal/fxreflect",
+        "source_bytes": 7346
+      },
+      {
+        "canonical_id": "uber-go/fx::internal/lifecycle",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/lifecycle/lifecycle.go"
+        ],
+        "id": "internal/lifecycle",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/lifecycle",
+        "path": "internal/lifecycle",
+        "source_bytes": 10580
+      },
+      {
+        "canonical_id": "uber-go/fx::internal/testutil",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/testutil/writer.go"
+        ],
+        "id": "internal/testutil",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "internal/testutil",
+        "path": "internal/testutil",
+        "source_bytes": 1688
+      },
+      {
+        "canonical_id": "uber-go/fx::root",
+        "change_kind": "baseline",
+        "file_count": 22,
+        "files": [
+          "supply.go"
+        ],
+        "id": "root",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "root",
+        "path": "root",
+        "source_bytes": 162575
+      }
+    ],
+    "edges": [
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->internal/fxreflect",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/annotated.go#L31",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L37",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/decorate.go#L29",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/invoke.go#L27"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/fx::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "annotated.go",
+            "line": 31,
+            "target": "internal/fxreflect",
+            "symbol": "go.uber.org/fx/internal/fxreflect",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/annotated.go#L31"
+          },
+          {
+            "path": "app.go",
+            "line": 37,
+            "target": "internal/fxreflect",
+            "symbol": "go.uber.org/fx/internal/fxreflect",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L37"
+          },
+          {
+            "path": "decorate.go",
+            "line": 29,
+            "target": "internal/fxreflect",
+            "symbol": "go.uber.org/fx/internal/fxreflect",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/decorate.go#L29"
+          },
+          {
+            "path": "invoke.go",
+            "line": 27,
+            "target": "internal/fxreflect",
+            "symbol": "go.uber.org/fx/internal/fxreflect",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/invoke.go#L27"
+          },
+          {
+            "path": "module.go",
+            "line": 28,
+            "target": "internal/fxreflect",
+            "symbol": "go.uber.org/fx/internal/fxreflect",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/module.go#L28"
+          },
+          {
+            "path": "provide.go",
+            "line": 29,
+            "target": "internal/fxreflect",
+            "symbol": "go.uber.org/fx/internal/fxreflect",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/provide.go#L29"
+          }
+        ],
+        "to": "internal/fxreflect",
+        "to_canonical_id": "uber-go/fx::internal/fxreflect",
+        "weight": 8
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->fxevent",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L34",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/log.go#L24",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/module.go#L27"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/fx::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "app.go",
+            "line": 34,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L34"
+          },
+          {
+            "path": "log.go",
+            "line": 24,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/log.go#L24"
+          },
+          {
+            "path": "module.go",
+            "line": 27,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/module.go#L27"
+          }
+        ],
+        "to": "fxevent",
+        "to_canonical_id": "uber-go/fx::fxevent",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->internal/fxclock",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L35"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/fx::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "app.go",
+            "line": 35,
+            "target": "internal/fxclock",
+            "symbol": "go.uber.org/fx/internal/fxclock",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L35"
+          }
+        ],
+        "to": "internal/fxclock",
+        "to_canonical_id": "uber-go/fx::internal/fxclock",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->internal/fxlog",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L36"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/fx::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "app.go",
+            "line": 36,
+            "target": "internal/fxlog",
+            "symbol": "go.uber.org/fx/internal/fxlog",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L36"
+          }
+        ],
+        "to": "internal/fxlog",
+        "to_canonical_id": "uber-go/fx::internal/fxlog",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->internal/lifecycle",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L38",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/lifecycle.go#L26"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/fx::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "app.go",
+            "line": 38,
+            "target": "internal/lifecycle",
+            "symbol": "go.uber.org/fx/internal/lifecycle",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/app.go#L38"
+          },
+          {
+            "path": "lifecycle.go",
+            "line": 26,
+            "target": "internal/lifecycle",
+            "symbol": "go.uber.org/fx/internal/lifecycle",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/lifecycle.go#L26"
+          }
+        ],
+        "to": "internal/lifecycle",
+        "to_canonical_id": "uber-go/fx::internal/lifecycle",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "fxtest->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/app.go#L26",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L29",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/printer.go#L24"
+        ],
+        "from": "fxtest",
+        "from_canonical_id": "uber-go/fx::fxtest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fxtest/app.go",
+            "line": 26,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/app.go#L26"
+          },
+          {
+            "path": "fxtest/lifecycle.go",
+            "line": 29,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L29"
+          },
+          {
+            "path": "fxtest/printer.go",
+            "line": 24,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/printer.go#L24"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "uber-go/fx::root",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "fxtest->internal/fxclock",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L30"
+        ],
+        "from": "fxtest",
+        "from_canonical_id": "uber-go/fx::fxtest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fxtest/lifecycle.go",
+            "line": 30,
+            "target": "internal/fxclock",
+            "symbol": "go.uber.org/fx/internal/fxclock",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L30"
+          }
+        ],
+        "to": "internal/fxclock",
+        "to_canonical_id": "uber-go/fx::internal/fxclock",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "fxtest->internal/fxlog",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L31",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/printer.go#L26"
+        ],
+        "from": "fxtest",
+        "from_canonical_id": "uber-go/fx::fxtest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fxtest/lifecycle.go",
+            "line": 31,
+            "target": "internal/fxlog",
+            "symbol": "go.uber.org/fx/internal/fxlog",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L31"
+          },
+          {
+            "path": "fxtest/printer.go",
+            "line": 26,
+            "target": "internal/fxlog",
+            "symbol": "go.uber.org/fx/internal/fxlog",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/printer.go#L26"
+          }
+        ],
+        "to": "internal/fxlog",
+        "to_canonical_id": "uber-go/fx::internal/fxlog",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "fxtest->internal/lifecycle",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L32"
+        ],
+        "from": "fxtest",
+        "from_canonical_id": "uber-go/fx::fxtest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fxtest/lifecycle.go",
+            "line": 32,
+            "target": "internal/lifecycle",
+            "symbol": "go.uber.org/fx/internal/lifecycle",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L32"
+          }
+        ],
+        "to": "internal/lifecycle",
+        "to_canonical_id": "uber-go/fx::internal/lifecycle",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "fxtest->internal/testutil",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L33",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/printer.go#L27"
+        ],
+        "from": "fxtest",
+        "from_canonical_id": "uber-go/fx::fxtest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fxtest/lifecycle.go",
+            "line": 33,
+            "target": "internal/testutil",
+            "symbol": "go.uber.org/fx/internal/testutil",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/lifecycle.go#L33"
+          },
+          {
+            "path": "fxtest/printer.go",
+            "line": 27,
+            "target": "internal/testutil",
+            "symbol": "go.uber.org/fx/internal/testutil",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/printer.go#L27"
+          }
+        ],
+        "to": "internal/testutil",
+        "to_canonical_id": "uber-go/fx::internal/testutil",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "fxtest->fxevent",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/printer.go#L25"
+        ],
+        "from": "fxtest",
+        "from_canonical_id": "uber-go/fx::fxtest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "fxtest/printer.go",
+            "line": 25,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/fxtest/printer.go#L25"
+          }
+        ],
+        "to": "fxevent",
+        "to_canonical_id": "uber-go/fx::fxevent",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "internal/lifecycle->fxevent",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/lifecycle/lifecycle.go#L33"
+        ],
+        "from": "internal/lifecycle",
+        "from_canonical_id": "uber-go/fx::internal/lifecycle",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "internal/lifecycle/lifecycle.go",
+            "line": 33,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/lifecycle/lifecycle.go#L33"
+          }
+        ],
+        "to": "fxevent",
+        "to_canonical_id": "uber-go/fx::fxevent",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "internal/lifecycle->internal/fxclock",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/lifecycle/lifecycle.go#L34"
+        ],
+        "from": "internal/lifecycle",
+        "from_canonical_id": "uber-go/fx::internal/lifecycle",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "internal/lifecycle/lifecycle.go",
+            "line": 34,
+            "target": "internal/fxclock",
+            "symbol": "go.uber.org/fx/internal/fxclock",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/lifecycle/lifecycle.go#L34"
+          }
+        ],
+        "to": "internal/fxclock",
+        "to_canonical_id": "uber-go/fx::internal/fxclock",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "internal/lifecycle->internal/fxreflect",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/lifecycle/lifecycle.go#L35"
+        ],
+        "from": "internal/lifecycle",
+        "from_canonical_id": "uber-go/fx::internal/lifecycle",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "internal/lifecycle/lifecycle.go",
+            "line": 35,
+            "target": "internal/fxreflect",
+            "symbol": "go.uber.org/fx/internal/fxreflect",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/lifecycle/lifecycle.go#L35"
+          }
+        ],
+        "to": "internal/fxreflect",
+        "to_canonical_id": "uber-go/fx::internal/fxreflect",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "internal/fxlog->fxevent",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/fxlog/default.go#L26",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/fxlog/spy.go#L27"
+        ],
+        "from": "internal/fxlog",
+        "from_canonical_id": "uber-go/fx::internal/fxlog",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "internal/fxlog/default.go",
+            "line": 26,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/fxlog/default.go#L26"
+          },
+          {
+            "path": "internal/fxlog/spy.go",
+            "line": 27,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/internal/fxlog/spy.go#L27"
+          }
+        ],
+        "to": "fxevent",
+        "to_canonical_id": "uber-go/fx::fxevent",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/ex/get-started->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/01-minimal/main.go#L25",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/02-http-server/main.go#L29",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/03-echo-handler/main.go#L31",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/04-logger/main.go#L29"
+        ],
+        "from": "docs/ex/get-started",
+        "from_canonical_id": "uber-go/fx::docs/ex/get-started",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/ex/get-started/01-minimal/main.go",
+            "line": 25,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/01-minimal/main.go#L25"
+          },
+          {
+            "path": "docs/ex/get-started/02-http-server/main.go",
+            "line": 29,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/02-http-server/main.go#L29"
+          },
+          {
+            "path": "docs/ex/get-started/03-echo-handler/main.go",
+            "line": 31,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/03-echo-handler/main.go#L31"
+          },
+          {
+            "path": "docs/ex/get-started/04-logger/main.go",
+            "line": 29,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/04-logger/main.go#L29"
+          },
+          {
+            "path": "docs/ex/get-started/05-registration/main.go",
+            "line": 29,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/05-registration/main.go#L29"
+          },
+          {
+            "path": "docs/ex/get-started/06-another-handler/main.go",
+            "line": 30,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/06-another-handler/main.go#L30"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "uber-go/fx::root",
+        "weight": 7
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/ex/get-started->fxevent",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/04-logger/main.go#L30",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/05-registration/main.go#L30",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/06-another-handler/main.go#L31",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/07-many-handlers/main.go#L31"
+        ],
+        "from": "docs/ex/get-started",
+        "from_canonical_id": "uber-go/fx::docs/ex/get-started",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/ex/get-started/04-logger/main.go",
+            "line": 30,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/04-logger/main.go#L30"
+          },
+          {
+            "path": "docs/ex/get-started/05-registration/main.go",
+            "line": 30,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/05-registration/main.go#L30"
+          },
+          {
+            "path": "docs/ex/get-started/06-another-handler/main.go",
+            "line": 31,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/06-another-handler/main.go#L31"
+          },
+          {
+            "path": "docs/ex/get-started/07-many-handlers/main.go",
+            "line": 31,
+            "target": "fxevent",
+            "symbol": "go.uber.org/fx/fxevent",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/get-started/07-many-handlers/main.go#L31"
+          }
+        ],
+        "to": "fxevent",
+        "to_canonical_id": "uber-go/fx::fxevent",
+        "weight": 4
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/internal/exectest->docs/internal/test",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/exectest/cmd.go#L29",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/exectest/output.go#L30"
+        ],
+        "from": "docs/internal/exectest",
+        "from_canonical_id": "uber-go/fx::docs/internal/exectest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/internal/exectest/cmd.go",
+            "line": 29,
+            "target": "docs/internal/test",
+            "symbol": "go.uber.org/fx/docs/internal/test",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/exectest/cmd.go#L29"
+          },
+          {
+            "path": "docs/internal/exectest/output.go",
+            "line": 30,
+            "target": "docs/internal/test",
+            "symbol": "go.uber.org/fx/docs/internal/test",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/exectest/output.go#L30"
+          }
+        ],
+        "to": "docs/internal/test",
+        "to_canonical_id": "uber-go/fx::docs/internal/test",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/internal/iotest->docs/internal/test",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/iotest/read.go#L27"
+        ],
+        "from": "docs/internal/iotest",
+        "from_canonical_id": "uber-go/fx::docs/internal/iotest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/internal/iotest/read.go",
+            "line": 27,
+            "target": "docs/internal/test",
+            "symbol": "go.uber.org/fx/docs/internal/test",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/iotest/read.go#L27"
+          }
+        ],
+        "to": "docs/internal/test",
+        "to_canonical_id": "uber-go/fx::docs/internal/test",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/internal/apptest->docs/internal/exectest",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/apptest/run.go#L32"
+        ],
+        "from": "docs/internal/apptest",
+        "from_canonical_id": "uber-go/fx::docs/internal/apptest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/internal/apptest/run.go",
+            "line": 32,
+            "target": "docs/internal/exectest",
+            "symbol": "go.uber.org/fx/docs/internal/exectest",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/apptest/run.go#L32"
+          }
+        ],
+        "to": "docs/internal/exectest",
+        "to_canonical_id": "uber-go/fx::docs/internal/exectest",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/internal/apptest->docs/internal/test",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/apptest/run.go#L33"
+        ],
+        "from": "docs/internal/apptest",
+        "from_canonical_id": "uber-go/fx::docs/internal/apptest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/internal/apptest/run.go",
+            "line": 33,
+            "target": "docs/internal/test",
+            "symbol": "go.uber.org/fx/docs/internal/test",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/apptest/run.go#L33"
+          }
+        ],
+        "to": "docs/internal/test",
+        "to_canonical_id": "uber-go/fx::docs/internal/test",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/internal/httptest->docs/internal/iotest",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/httptest/http.go#L29"
+        ],
+        "from": "docs/internal/httptest",
+        "from_canonical_id": "uber-go/fx::docs/internal/httptest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/internal/httptest/http.go",
+            "line": 29,
+            "target": "docs/internal/iotest",
+            "symbol": "go.uber.org/fx/docs/internal/iotest",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/httptest/http.go#L29"
+          }
+        ],
+        "to": "docs/internal/iotest",
+        "to_canonical_id": "uber-go/fx::docs/internal/iotest",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/internal/httptest->docs/internal/test",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/httptest/http.go#L30"
+        ],
+        "from": "docs/internal/httptest",
+        "from_canonical_id": "uber-go/fx::docs/internal/httptest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/internal/httptest/http.go",
+            "line": 30,
+            "target": "docs/internal/test",
+            "symbol": "go.uber.org/fx/docs/internal/test",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/internal/httptest/http.go#L30"
+          }
+        ],
+        "to": "docs/internal/test",
+        "to_canonical_id": "uber-go/fx::docs/internal/test",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/ex/annotate->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/annotate/cast.go#L26",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/annotate/cast_bad.go#L29",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/annotate/sample.go#L24"
+        ],
+        "from": "docs/ex/annotate",
+        "from_canonical_id": "uber-go/fx::docs/ex/annotate",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/ex/annotate/cast.go",
+            "line": 26,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/annotate/cast.go#L26"
+          },
+          {
+            "path": "docs/ex/annotate/cast_bad.go",
+            "line": 29,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/annotate/cast_bad.go#L29"
+          },
+          {
+            "path": "docs/ex/annotate/sample.go",
+            "line": 24,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/annotate/sample.go#L24"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "uber-go/fx::root",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "docs/ex/value-groups->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/value-groups/consume/annotate.go#L23",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/value-groups/consume/param.go#L23",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/value-groups/feed/annotate.go#L23",
+          "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/value-groups/feed/result.go#L23"
+        ],
+        "from": "docs/ex/value-groups",
+        "from_canonical_id": "uber-go/fx::docs/ex/value-groups",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "docs/ex/value-groups/consume/annotate.go",
+            "line": 23,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/value-groups/consume/annotate.go#L23"
+          },
+          {
+            "path": "docs/ex/value-groups/consume/param.go",
+            "line": 23,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/value-groups/consume/param.go#L23"
+          },
+          {
+            "path": "docs/ex/value-groups/feed/annotate.go",
+            "line": 23,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/value-groups/feed/annotate.go#L23"
+          },
+          {
+            "path": "docs/ex/value-groups/feed/result.go",
+            "line": 23,
+            "target": "root",
+            "symbol": "go.uber.org/fx",
+            "url": "https://github.com/uber-go/fx/blob/443b55a9f03efcacafac0b7777d5c91425cf2c35/docs/ex/value-groups/feed/result.go#L23"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "uber-go/fx::root",
+        "weight": 4
+      }
+    ]
+  },
+  "repository": "uber-go/fx",
+  "repository_url": "https://github.com/uber-go/fx",
+  "revision": {
+    "parent_sha": "",
+    "sha": "443b55a9f03efcacafac0b7777d5c91425cf2c35",
+    "short_sha": "443b55a9",
+    "subject": "Prepare release v1.24.0 (#1272)",
+    "timestamp": "2025-05-13T18:11:49-04:00",
+    "tree_sha": "d0b85269f288a22001709419258f31e37743ab1f"
+  },
+  "tag": "v1.24.0",
+  "tag_url": "https://github.com/uber-go/fx/tree/v1.24.0",
+  "tier": "Medium",
+  "tagline": "Dependency injection application framework for Go",
+  "tree": "d0b85269f288a22001709419258f31e37743ab1f"
+}

@@ -1,0 +1,2262 @@
+{
+  "commit": "5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f",
+  "commit_url": "https://github.com/uber-go/zap/commit/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f",
+  "coverage": {
+    "analyzed_files": 18,
+    "total_repo_files_in_scope": 66,
+    "limits": "Pinned upstream v1.28.0 release (Medium complexity specimen). Static imports/references across curated subsystems; runtime call paths and Decapod custody are outside this public preview.",
+    "relationship_basis": "Go static import analysis across curated packages",
+    "source_level": "module"
+  },
+  "files": {
+    "benchmarks/doc.go": {
+      "content": "// Copyright (c) 2016 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package benchmarks contains only benchmarks comparing zap to other\n// structured logging libraries.\npackage benchmarks\n",
+      "language": "go",
+      "loc": 24,
+      "sha256": "3e908bafcd7f17768c22d0fe70b8f3827e553a15bdbb6e19095a438dd67b373d",
+      "symbols": [],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/benchmarks/doc.go"
+    },
+    "buffer/buffer.go": {
+      "content": "// Copyright (c) 2016 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package buffer provides a thin wrapper around a byte slice. Unlike the\n// standard library's bytes.Buffer, it supports a portion of the strconv\n// package's zero-allocation formatters.\npackage buffer // import \"go.uber.org/zap/buffer\"\n\nimport (\n\t\"strconv\"\n\t\"time\"\n)\n\nconst _size = 1024 // by default, create 1 KiB buffers\n\n// Buffer is a thin wrapper around a byte slice. It's intended to be pooled, so\n// the only way to construct one is via a Pool.\ntype Buffer struct {\n\tbs   []byte\n\tpool Pool\n}\n\n// AppendByte writes a single byte to the Buffer.\nfunc (b *Buffer) AppendByte(v byte) {\n\tb.bs = append(b.bs, v)\n}\n\n// AppendBytes writes the given slice of bytes to the Buffer.\nfunc (b *Buffer) AppendBytes(v []byte) {\n\tb.bs = append(b.bs, v...)\n}\n\n// AppendString writes a string to the Buffer.\nfunc (b *Buffer) AppendString(s string) {\n\tb.bs = append(b.bs, s...)\n}\n\n// AppendInt appends an integer to the underlying buffer (assuming base 10).\nfunc (b *Buffer) AppendInt(i int64) {\n\tb.bs = strconv.AppendInt(b.bs, i, 10)\n}\n\n// AppendTime appends the time formatted using the specified layout.\nfunc (b *Buffer) AppendTime(t time.Time, layout string) {\n\tb.bs = t.AppendFormat(b.bs, layout)\n}\n\n// AppendUint appends an unsigned integer to the underlying buffer (assuming\n// base 10).\nfunc (b *Buffer) AppendUint(i uint64) {\n\tb.bs = strconv.AppendUint(b.bs, i, 10)\n}\n\n// AppendBool appends a bool to the underlying buffer.\nfunc (b *Buffer) AppendBool(v bool) {\n\tb.bs = strconv.AppendBool(b.bs, v)\n}\n\n// AppendFloat appends a float to the underlying buffer. It doesn't quote NaN\n// or +/- Inf.\nfunc (b *Buffer) AppendFloat(f float64, bitSize int) {\n\tb.bs = strconv.AppendFloat(b.bs, f, 'f', -1, bitSize)\n}\n\n// Len returns the length of the underlying byte slice.\nfunc (b *Buffer) Len() int {\n\treturn len(b.bs)\n}\n\n// Cap returns the capacity of the underlying byte slice.\nfunc (b *Buffer) Cap() int {\n\treturn cap(b.bs)\n}\n\n// Bytes returns a mutable reference to the underlying byte slice.\nfunc (b *Buffer) Bytes() []byte {\n\treturn b.bs\n}\n\n// String returns a string copy of the underlying byte slice.\nfunc (b *Buffer) String() string {\n\treturn string(b.bs)\n}\n\n// Reset resets the underlying byte slice. Subsequent writes re-use the slice's\n// backing array.\nfunc (b *Buffer) Reset() {\n\tb.bs = b.bs[:0]\n}\n\n// Write implements io.Writer.\nfunc (b *Buffer) Write(bs []byte) (int, error) {\n\tb.bs = append(b.bs, bs...)\n\treturn len(bs), nil\n}\n\n// WriteByte writes a single byte to the Buffer.\n//\n// Error returned is always nil, function signature is compatible\n// with bytes.Buffer and bufio.Writer\nfunc (b *Buffer) WriteByte(v byte) error {\n\tb.AppendByte(v)\n\treturn nil\n}\n\n// WriteString writes a string to the Buffer.\n//\n// Error returned is always nil, function signature is compatible\n// with bytes.Buffer and bufio.Writer\nfunc (b *Buffer) WriteString(s string) (int, error) {\n\tb.AppendString(s)\n\treturn len(s), nil\n}\n\n// TrimNewline trims any final \"\\n\" byte from the end of the buffer.\nfunc (b *Buffer) TrimNewline() {\n\tif i := len(b.bs) - 1; i >= 0 {\n\t\tif b.bs[i] == '\\n' {\n\t\t\tb.bs\n// ... truncated preview (4380 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 147,
+      "sha256": "0ea08b23fce6d9b10dc9f3fbea825c0fdd12eac8d5e0d7881adee073f50b3099",
+      "symbols": [
+        {
+          "name": "Buffer",
+          "kind": "type",
+          "line": 35,
+          "signature": "type Buffer struct {"
+        },
+        {
+          "name": "AppendByte",
+          "kind": "function",
+          "line": 41,
+          "signature": "func (b *Buffer) AppendByte(v byte) {"
+        },
+        {
+          "name": "AppendBytes",
+          "kind": "function",
+          "line": 46,
+          "signature": "func (b *Buffer) AppendBytes(v []byte) {"
+        },
+        {
+          "name": "AppendString",
+          "kind": "function",
+          "line": 51,
+          "signature": "func (b *Buffer) AppendString(s string) {"
+        },
+        {
+          "name": "AppendInt",
+          "kind": "function",
+          "line": 56,
+          "signature": "func (b *Buffer) AppendInt(i int64) {"
+        },
+        {
+          "name": "AppendTime",
+          "kind": "function",
+          "line": 61,
+          "signature": "func (b *Buffer) AppendTime(t time.Time, layout string) {"
+        },
+        {
+          "name": "AppendUint",
+          "kind": "function",
+          "line": 67,
+          "signature": "func (b *Buffer) AppendUint(i uint64) {"
+        },
+        {
+          "name": "AppendBool",
+          "kind": "function",
+          "line": 72,
+          "signature": "func (b *Buffer) AppendBool(v bool) {"
+        },
+        {
+          "name": "AppendFloat",
+          "kind": "function",
+          "line": 78,
+          "signature": "func (b *Buffer) AppendFloat(f float64, bitSize int) {"
+        },
+        {
+          "name": "Len",
+          "kind": "function",
+          "line": 83,
+          "signature": "func (b *Buffer) Len() int {"
+        },
+        {
+          "name": "Cap",
+          "kind": "function",
+          "line": 88,
+          "signature": "func (b *Buffer) Cap() int {"
+        },
+        {
+          "name": "Bytes",
+          "kind": "function",
+          "line": 93,
+          "signature": "func (b *Buffer) Bytes() []byte {"
+        },
+        {
+          "name": "String",
+          "kind": "function",
+          "line": 98,
+          "signature": "func (b *Buffer) String() string {"
+        },
+        {
+          "name": "Reset",
+          "kind": "function",
+          "line": 104,
+          "signature": "func (b *Buffer) Reset() {"
+        },
+        {
+          "name": "Write",
+          "kind": "function",
+          "line": 109,
+          "signature": "func (b *Buffer) Write(bs []byte) (int, error) {"
+        },
+        {
+          "name": "WriteByte",
+          "kind": "function",
+          "line": 118,
+          "signature": "func (b *Buffer) WriteByte(v byte) error {"
+        },
+        {
+          "name": "WriteString",
+          "kind": "function",
+          "line": 127,
+          "signature": "func (b *Buffer) WriteString(s string) (int, error) {"
+        },
+        {
+          "name": "TrimNewline",
+          "kind": "function",
+          "line": 133,
+          "signature": "func (b *Buffer) TrimNewline() {"
+        },
+        {
+          "name": "Free",
+          "kind": "function",
+          "line": 144,
+          "signature": "func (b *Buffer) Free() {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/buffer/buffer.go"
+    },
+    "exp/zapfield/zapfield.go": {
+      "content": "// Copyright (c) 2016-2023 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package zapfield provides experimental zap.Field helpers whose APIs may be unstable.\npackage zapfield\n\nimport (\n\t\"go.uber.org/zap\"\n\t\"go.uber.org/zap/zapcore\"\n)\n\n// Str constructs a field with the given string-like key and value.\nfunc Str[K ~string, V ~string](k K, v V) zap.Field {\n\treturn zap.String(string(k), string(v))\n}\n\ntype stringArray[T ~string] []T\n\nfunc (a stringArray[T]) MarshalLogArray(enc zapcore.ArrayEncoder) error {\n\tfor i := range a {\n\t\tenc.AppendString(string(a[i]))\n\t}\n\treturn nil\n}\n\n// Strs constructs a field that carries a slice of string-like values.\nfunc Strs[K ~string, V ~[]S, S ~string](k K, v V) zap.Field {\n\treturn zap.Array(string(k), stringArray[S](v))\n}\n",
+      "language": "go",
+      "loc": 47,
+      "sha256": "d84789abb04743bde5bf65e8b593302813e82a4d57ab7fef6ee4436b0cfefcb7",
+      "symbols": [
+        {
+          "name": "MarshalLogArray",
+          "kind": "function",
+          "line": 36,
+          "signature": "func (a stringArray[T]) MarshalLogArray(enc zapcore.ArrayEncoder) error {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapfield/zapfield.go"
+    },
+    "exp/zapslog/handler.go": {
+      "content": "// Copyright (c) 2023 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n//go:build go1.21\n\npackage zapslog\n\nimport (\n\t\"context\"\n\t\"log/slog\"\n\t\"runtime\"\n\n\t\"go.uber.org/zap\"\n\t\"go.uber.org/zap/internal/stacktrace\"\n\t\"go.uber.org/zap/zapcore\"\n)\n\n// Handler implements the slog.Handler by writing to a zap Core.\ntype Handler struct {\n\tcore       zapcore.Core\n\tname       string // logger name\n\taddCaller  bool\n\taddStackAt slog.Level\n\tcallerSkip int\n\n\t// List of unapplied groups.\n\t//\n\t// These are applied only if we encounter a real field\n\t// to avoid creating empty namespaces -- which is disallowed by slog's\n\t// usage contract.\n\tgroups []string\n}\n\n// NewHandler builds a [Handler] that writes to the supplied [zapcore.Core]\n// with options.\nfunc NewHandler(core zapcore.Core, opts ...HandlerOption) *Handler {\n\th := &Handler{\n\t\tcore:       core,\n\t\taddStackAt: slog.LevelError,\n\t}\n\tfor _, v := range opts {\n\t\tv.apply(h)\n\t}\n\treturn h\n}\n\nvar _ slog.Handler = (*Handler)(nil)\n\n// groupObject holds all the Attrs saved in a slog.GroupValue.\ntype groupObject []slog.Attr\n\nfunc (gs groupObject) MarshalLogObject(enc zapcore.ObjectEncoder) error {\n\tfor _, attr := range gs {\n\t\tconvertAttrToField(attr).AddTo(enc)\n\t}\n\treturn nil\n}\n\nfunc convertAttrToField(attr slog.Attr) zapcore.Field {\n\tif attr.Equal(slog.Attr{}) {\n\t\t// Ignore empty attrs.\n\t\treturn zap.Skip()\n\t}\n\n\tswitch attr.Value.Kind() {\n\tcase slog.KindBool:\n\t\treturn zap.Bool(attr.Key, attr.Value.Bool())\n\tcase slog.KindDuration:\n\t\treturn zap.Duration(attr.Key, attr.Value.Duration())\n\tcase slog.KindFloat64:\n\t\treturn zap.Float64(attr.Key, attr.Value.Float64())\n\tcase slog.KindInt64:\n\t\treturn zap.Int64(attr.Key, attr.Value.Int64())\n\tcase slog.KindString:\n\t\treturn zap.String(attr.Key, attr.Value.String())\n\tcase slog.KindTime:\n\t\treturn zap.Time(attr.Key, attr.Value.Time())\n\tcase slog.KindUint64:\n\t\treturn zap.Uint64(attr.Key, attr.Value.Uint64())\n\tcase slog.KindGroup:\n\t\tif attr.Key == \"\" {\n\t\t\t// Inlines recursively.\n\t\t\treturn zap.Inline(groupObject(attr.Value.Group()))\n\t\t}\n\t\treturn zap.Object(attr.Key, groupObject(attr.Value.Group()))\n\tcase slog.KindLogValuer:\n\t\treturn convertAttrToField(slog.Attr{\n\t\t\tKey: attr.Key,\n\t\t\t// TODO: resolve the value in a lazy way.\n\t\t\t// This probably needs a new Zap field type\n\t\t\t// that can be resolved lazily.\n\t\t\tValue: attr.Value.Resolve(),\n\t\t})\n\tdefault:\n\t\treturn zap.Any(attr.Key, attr.Value.Any())\n\t}\n}\n\n// convertSlogLevel maps slog Levels to zap Levels.\n// Note that there is some room between slog levels while zap levels are continuous, so we can't 1:1 map them.\n// See also https://go.googlesource.com/proposal/+/master/design/56345-structured-logging.md?pli=1#levels\nfunc convertSlogLevel(l slog.Level) zapcore.Level {\n\tswitch {\n\tcase l >= slog.LevelError:\n\t\treturn zapcore.ErrorLevel\n\tcase l >= slog.LevelWarn:\n\t\treturn zapcore.WarnLevel\n\tcase l >= slog.LevelInfo:\n\t\treturn zapcore.InfoLevel\n\tdefault:\n\t\treturn zapcore.DebugLevel\n\t}\n}\n\n// Enabled reports whether the handler handles records at the given level.\nfunc (h *Handler) Enabled(ctx context.Context, level slog.Level) bool {\n\treturn h.core.Enabled(convertSlogLevel(level))\n}\n\n// Handle handles \n// ... truncated preview (6768 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 233,
+      "sha256": "f949b440ed968ee4ff5d2b56f6e61264b06d7038bd7433f2cef95e1e6589705d",
+      "symbols": [
+        {
+          "name": "Handler",
+          "kind": "type",
+          "line": 36,
+          "signature": "type Handler struct {"
+        },
+        {
+          "name": "NewHandler",
+          "kind": "function",
+          "line": 53,
+          "signature": "func NewHandler(core zapcore.Core, opts ...HandlerOption) *Handler {"
+        },
+        {
+          "name": "groupObject",
+          "kind": "type",
+          "line": 67,
+          "signature": "type groupObject []slog.Attr"
+        },
+        {
+          "name": "MarshalLogObject",
+          "kind": "function",
+          "line": 69,
+          "signature": "func (gs groupObject) MarshalLogObject(enc zapcore.ObjectEncoder) error {"
+        },
+        {
+          "name": "convertAttrToField",
+          "kind": "function",
+          "line": 76,
+          "signature": "func convertAttrToField(attr slog.Attr) zapcore.Field {"
+        },
+        {
+          "name": "convertSlogLevel",
+          "kind": "function",
+          "line": 119,
+          "signature": "func convertSlogLevel(l slog.Level) zapcore.Level {"
+        },
+        {
+          "name": "Enabled",
+          "kind": "function",
+          "line": 133,
+          "signature": "func (h *Handler) Enabled(ctx context.Context, level slog.Level) bool {"
+        },
+        {
+          "name": "Handle",
+          "kind": "function",
+          "line": 138,
+          "signature": "func (h *Handler) Handle(ctx context.Context, record slog.Record) error {"
+        },
+        {
+          "name": "appendGroups",
+          "kind": "function",
+          "line": 190,
+          "signature": "func (h *Handler) appendGroups(fields []zapcore.Field) []zapcore.Field {"
+        },
+        {
+          "name": "WithAttrs",
+          "kind": "function",
+          "line": 199,
+          "signature": "func (h *Handler) WithAttrs(attrs []slog.Attr) slog.Handler {"
+        },
+        {
+          "name": "WithGroup",
+          "kind": "function",
+          "line": 224,
+          "signature": "func (h *Handler) WithGroup(group string) slog.Handler {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapslog/handler.go"
+    },
+    "internal/level_enabler.go": {
+      "content": "// Copyright (c) 2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package internal and its subpackages hold types and functionality\n// that are not part of Zap's public API.\npackage internal\n\nimport \"go.uber.org/zap/zapcore\"\n\n// LeveledEnabler is an interface satisfied by LevelEnablers that are able to\n// report their own level.\n//\n// This interface is defined to use more conveniently in tests and non-zapcore\n// packages.\n// This cannot be imported from zapcore because of the cyclic dependency.\ntype LeveledEnabler interface {\n\tzapcore.LevelEnabler\n\n\tLevel() zapcore.Level\n}\n",
+      "language": "go",
+      "loc": 38,
+      "sha256": "75d6ca8fb4ee0ba1351b4ce47969cb4e4cc1f3c9b95f022c77ab3a67dc41d683",
+      "symbols": [
+        {
+          "name": "LeveledEnabler",
+          "kind": "interface",
+          "line": 33,
+          "signature": "type LeveledEnabler interface {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/level_enabler.go"
+    },
+    "internal/bufferpool/bufferpool.go": {
+      "content": "// Copyright (c) 2016 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package bufferpool houses zap's shared internal buffer pool. Third-party\n// packages can recreate the same functionality with buffers.NewPool.\npackage bufferpool\n\nimport \"go.uber.org/zap/buffer\"\n\nvar (\n\t_pool = buffer.NewPool()\n\t// Get retrieves a buffer from the pool, creating one if necessary.\n\tGet = _pool.Get\n)\n",
+      "language": "go",
+      "loc": 32,
+      "sha256": "c49f11ee75f3160914ddd76333dfbc282d9a05f2606ed865a69a630c6ee61fd1",
+      "symbols": [],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/bufferpool/bufferpool.go"
+    },
+    "internal/color/color.go": {
+      "content": "// Copyright (c) 2016 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package color adds coloring functionality for TTY output.\npackage color\n\nimport \"fmt\"\n\n// Foreground colors.\nconst (\n\tBlack Color = iota + 30\n\tRed\n\tGreen\n\tYellow\n\tBlue\n\tMagenta\n\tCyan\n\tWhite\n)\n\n// Color represents a text color.\ntype Color uint8\n\n// Add adds the coloring to the given string.\nfunc (c Color) Add(s string) string {\n\treturn fmt.Sprintf(\"\\x1b[%dm%s\\x1b[0m\", uint8(c), s)\n}\n",
+      "language": "go",
+      "loc": 45,
+      "sha256": "b79306e47f0935f7bbb2137c427c806c9f657fe34e195e5f34a02b4ef3f02986",
+      "symbols": [
+        {
+          "name": "Color",
+          "kind": "type",
+          "line": 39,
+          "signature": "type Color uint8"
+        },
+        {
+          "name": "Add",
+          "kind": "function",
+          "line": 42,
+          "signature": "func (c Color) Add(s string) string {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/color/color.go"
+    },
+    "internal/exit/exit.go": {
+      "content": "// Copyright (c) 2016 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package exit provides stubs so that unit tests can exercise code that calls\n// os.Exit(1).\npackage exit\n\nimport \"os\"\n\nvar _exit = os.Exit\n\n// With terminates the process by calling os.Exit(code). If the package is\n// stubbed, it instead records a call in the testing spy.\nfunc With(code int) {\n\t_exit(code)\n}\n\n// A StubbedExit is a testing fake for os.Exit.\ntype StubbedExit struct {\n\tExited bool\n\tCode   int\n\tprev   func(code int)\n}\n\n// Stub substitutes a fake for the call to os.Exit(1).\nfunc Stub() *StubbedExit {\n\ts := &StubbedExit{prev: _exit}\n\t_exit = s.exit\n\treturn s\n}\n\n// WithStub runs the supplied function with Exit stubbed. It returns the stub\n// used, so that users can test whether the process would have crashed.\nfunc WithStub(f func()) *StubbedExit {\n\ts := Stub()\n\tdefer s.Unstub()\n\tf()\n\treturn s\n}\n\n// Unstub restores the previous exit function.\nfunc (se *StubbedExit) Unstub() {\n\t_exit = se.prev\n}\n\nfunc (se *StubbedExit) exit(code int) {\n\tse.Exited = true\n\tse.Code = code\n}\n",
+      "language": "go",
+      "loc": 67,
+      "sha256": "a380690e620fba8e953c6723bdaae0a0cc0e132e2de90a06691c61b4a44921a6",
+      "symbols": [
+        {
+          "name": "With",
+          "kind": "function",
+          "line": 31,
+          "signature": "func With(code int) {"
+        },
+        {
+          "name": "StubbedExit",
+          "kind": "type",
+          "line": 36,
+          "signature": "type StubbedExit struct {"
+        },
+        {
+          "name": "Stub",
+          "kind": "function",
+          "line": 43,
+          "signature": "func Stub() *StubbedExit {"
+        },
+        {
+          "name": "WithStub",
+          "kind": "function",
+          "line": 51,
+          "signature": "func WithStub(f func()) *StubbedExit {"
+        },
+        {
+          "name": "Unstub",
+          "kind": "function",
+          "line": 59,
+          "signature": "func (se *StubbedExit) Unstub() {"
+        },
+        {
+          "name": "exit",
+          "kind": "function",
+          "line": 63,
+          "signature": "func (se *StubbedExit) exit(code int) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/exit/exit.go"
+    },
+    "internal/pool/pool.go": {
+      "content": "// Copyright (c) 2023 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package pool provides internal pool utilities.\npackage pool\n\nimport (\n\t\"sync\"\n)\n\n// A Pool is a generic wrapper around [sync.Pool] to provide strongly-typed\n// object pooling.\n//\n// Note that SA6002 (ref: https://staticcheck.io/docs/checks/#SA6002) will\n// not be detected, so all internal pool use must take care to only store\n// pointer types.\ntype Pool[T any] struct {\n\tpool sync.Pool\n}\n\n// New returns a new [Pool] for T, and will use fn to construct new Ts when\n// the pool is empty.\nfunc New[T any](fn func() T) *Pool[T] {\n\treturn &Pool[T]{\n\t\tpool: sync.Pool{\n\t\t\tNew: func() any {\n\t\t\t\treturn fn()\n\t\t\t},\n\t\t},\n\t}\n}\n\n// Get gets a T from the pool, or creates a new one if the pool is empty.\nfunc (p *Pool[T]) Get() T {\n\treturn p.pool.Get().(T)\n}\n\n// Put returns x into the pool.\nfunc (p *Pool[T]) Put(x T) {\n\tp.pool.Put(x)\n}\n",
+      "language": "go",
+      "loc": 59,
+      "sha256": "b50bd7b1fc56745738d46a588fe486015b04f04de8c2838f8da01ee54d9d0820",
+      "symbols": [
+        {
+          "name": "Get",
+          "kind": "function",
+          "line": 51,
+          "signature": "func (p *Pool[T]) Get() T {"
+        },
+        {
+          "name": "Put",
+          "kind": "function",
+          "line": 56,
+          "signature": "func (p *Pool[T]) Put(x T) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/pool/pool.go"
+    },
+    "internal/readme/readme.go": {
+      "content": "// Copyright (c) 2016 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// readme generates Zap's README from a template.\npackage main\n\nimport (\n\t\"flag\"\n\t\"fmt\"\n\t\"io\"\n\t\"log\"\n\t\"os\"\n\t\"os/exec\"\n\t\"sort\"\n\t\"strconv\"\n\t\"strings\"\n\t\"text/template\"\n\t\"time\"\n)\n\nvar libraryNameToMarkdownName = map[string]string{\n\t\"Zap\":                   \":zap: zap\",\n\t\"Zap.Sugar\":             \":zap: zap (sugared)\",\n\t\"stdlib.Println\":        \"standard library\",\n\t\"sirupsen/logrus\":       \"logrus\",\n\t\"go-kit/kit/log\":        \"go-kit\",\n\t\"inconshreveable/log15\": \"log15\",\n\t\"apex/log\":              \"apex/log\",\n\t\"rs/zerolog\":            \"zerolog\",\n\t\"slog\":                  \"slog\",\n\t\"slog.LogAttrs\":         \"slog (LogAttrs)\",\n}\n\nfunc main() {\n\tflag.Parse()\n\tif err := do(); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}\n\nfunc do() error {\n\ttmplData, err := getTmplData()\n\tif err != nil {\n\t\treturn err\n\t}\n\tdata, err := io.ReadAll(os.Stdin)\n\tif err != nil {\n\t\treturn err\n\t}\n\tt, err := template.New(\"tmpl\").Parse(string(data))\n\tif err != nil {\n\t\treturn err\n\t}\n\treturn t.Execute(os.Stdout, tmplData)\n}\n\nfunc getTmplData() (*tmplData, error) {\n\ttmplData := &tmplData{}\n\trows, err := getBenchmarkRows(\"BenchmarkAddingFields\")\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\ttmplData.BenchmarkAddingFields = rows\n\trows, err = getBenchmarkRows(\"BenchmarkAccumulatedContext\")\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\ttmplData.BenchmarkAccumulatedContext = rows\n\trows, err = getBenchmarkRows(\"BenchmarkWithoutFields\")\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\ttmplData.BenchmarkWithoutFields = rows\n\treturn tmplData, nil\n}\n\nfunc getBenchmarkRows(benchmarkName string) (string, error) {\n\tbenchmarkOutput, err := getBenchmarkOutput(benchmarkName)\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\n\t// get the Zap time (unsugared) as baseline to compare with other loggers\n\tbaseline, err := getBenchmarkRow(benchmarkOutput, benchmarkName, \"Zap\", nil)\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\n\tvar benchmarkRows []*benchmarkRow\n\tfor libraryName := range libraryNameToMarkdownName {\n\t\tbenchmarkRow, err := getBenchmarkRow(\n\t\t\tbenchmarkOutput, benchmarkName, libraryName, baseline,\n\t\t)\n\t\tif err != nil {\n\t\t\treturn \"\", err\n\t\t}\n\t\tif benchmarkRow == nil {\n\t\t\tcontinue\n\t\t}\n\t\tbenchmarkRows = append(benchmarkRows, benchmarkRow)\n\t}\n\tsort.Sort(benchmarkRowsByTime(benchmarkRows))\n\trows := []string{\n\t\t\"| Package | Time | Time % to zap | Objects Allocated |\",\n\t\t\"| :------ | :--: | :-----------: | :---------------: |\",\n\t}\n\tfor _, benchmarkRow := range benchmarkRows {\n\t\trows = append(rows, benchmarkRow.String())\n\t}\n\treturn strings.Join(rows, \"\\n\"), nil\n}\n\nfunc getBenchmarkRow(\n\tinput []string, benchmarkName string, libraryName string, baseline *benchmarkRow,\n) (*benchmarkRow, error) {\n\tline, err := findUniqueSubstring(input, fmt.Sprintf(\"%s/%s-\", benchmarkName, libraryName))\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif line == \"\" {\n\t\treturn nil, nil\n\t}\n\tsplit := strings.Split(line, \"\\t\")\n\tif len(split) < 5 {\n\t\treturn nil, fmt.Errorf(\"unknown benchmark line: %s\", line)\n\t}\n\tduration, err := time.ParseDuration(strings.ReplaceAll(strings.TrimSuffix(strings.TrimSpace(split[2]), \"/op\"), \" \", \"\"))\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\talloca\n// ... truncated preview (6769 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 244,
+      "sha256": "3c99c8f30104fb9a503b0cd321c19eea30368b6f4cb1be130db2db7d2db487c6",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "function",
+          "line": 51,
+          "signature": "func main() {"
+        },
+        {
+          "name": "do",
+          "kind": "function",
+          "line": 58,
+          "signature": "func do() error {"
+        },
+        {
+          "name": "getTmplData",
+          "kind": "function",
+          "line": 74,
+          "signature": "func getTmplData() (*tmplData, error) {"
+        },
+        {
+          "name": "getBenchmarkRows",
+          "kind": "function",
+          "line": 94,
+          "signature": "func getBenchmarkRows(benchmarkName string) (string, error) {"
+        },
+        {
+          "name": "getBenchmarkRow",
+          "kind": "function",
+          "line": 130,
+          "signature": "func getBenchmarkRow("
+        },
+        {
+          "name": "findUniqueSubstring",
+          "kind": "function",
+          "line": 172,
+          "signature": "func findUniqueSubstring(input []string, substring string) (string, error) {"
+        },
+        {
+          "name": "getBenchmarkOutput",
+          "kind": "function",
+          "line": 185,
+          "signature": "func getBenchmarkOutput(benchmarkName string) ([]string, error) {"
+        },
+        {
+          "name": "tmplData",
+          "kind": "type",
+          "line": 195,
+          "signature": "type tmplData struct {"
+        },
+        {
+          "name": "benchmarkRow",
+          "kind": "type",
+          "line": 201,
+          "signature": "type benchmarkRow struct {"
+        },
+        {
+          "name": "String",
+          "kind": "function",
+          "line": 213,
+          "signature": "func (b *benchmarkRow) String() string {"
+        },
+        {
+          "name": "benchmarkRowsByTime",
+          "kind": "type",
+          "line": 229,
+          "signature": "type benchmarkRowsByTime []*benchmarkRow"
+        },
+        {
+          "name": "Len",
+          "kind": "function",
+          "line": 231,
+          "signature": "func (b benchmarkRowsByTime) Len() int      { return len(b) }"
+        },
+        {
+          "name": "Swap",
+          "kind": "function",
+          "line": 232,
+          "signature": "func (b benchmarkRowsByTime) Swap(i, j int) { b[i], b[j] = b[j], b[i] }"
+        },
+        {
+          "name": "Less",
+          "kind": "function",
+          "line": 233,
+          "signature": "func (b benchmarkRowsByTime) Less(i, j int) bool {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/readme/readme.go"
+    },
+    "internal/stacktrace/stack.go": {
+      "content": "// Copyright (c) 2023 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package stacktrace provides support for gathering stack traces\n// efficiently.\npackage stacktrace\n\nimport (\n\t\"runtime\"\n\n\t\"go.uber.org/zap/buffer\"\n\t\"go.uber.org/zap/internal/bufferpool\"\n\t\"go.uber.org/zap/internal/pool\"\n)\n\nvar _stackPool = pool.New(func() *Stack {\n\treturn &Stack{\n\t\tstorage: make([]uintptr, 64),\n\t}\n})\n\n// Stack is a captured stack trace.\ntype Stack struct {\n\tpcs    []uintptr // program counters; always a subslice of storage\n\tframes *runtime.Frames\n\n\t// The size of pcs varies depending on requirements:\n\t// it will be one if the only the first frame was requested,\n\t// and otherwise it will reflect the depth of the call stack.\n\t//\n\t// storage decouples the slice we need (pcs) from the slice we pool.\n\t// We will always allocate a reasonably large storage, but we'll use\n\t// only as much of it as we need.\n\tstorage []uintptr\n}\n\n// Depth specifies how deep of a stack trace should be captured.\ntype Depth int\n\nconst (\n\t// First captures only the first frame.\n\tFirst Depth = iota\n\n\t// Full captures the entire call stack, allocating more\n\t// storage for it if needed.\n\tFull\n)\n\n// Capture captures a stack trace of the specified depth, skipping\n// the provided number of frames. skip=0 identifies the caller of\n// Capture.\n//\n// The caller must call Free on the returned stacktrace after using it.\nfunc Capture(skip int, depth Depth) *Stack {\n\tstack := _stackPool.Get()\n\n\tswitch depth {\n\tcase First:\n\t\tstack.pcs = stack.storage[:1]\n\tcase Full:\n\t\tstack.pcs = stack.storage\n\t}\n\n\t// Unlike other \"skip\"-based APIs, skip=0 identifies runtime.Callers\n\t// itself. +2 to skip captureStacktrace and runtime.Callers.\n\tnumFrames := runtime.Callers(\n\t\tskip+2,\n\t\tstack.pcs,\n\t)\n\n\t// runtime.Callers truncates the recorded stacktrace if there is no\n\t// room in the provided slice. For the full stack trace, keep expanding\n\t// storage until there are fewer frames than there is room.\n\tif depth == Full {\n\t\tpcs := stack.pcs\n\t\tfor numFrames == len(pcs) {\n\t\t\tpcs = make([]uintptr, len(pcs)*2)\n\t\t\tnumFrames = runtime.Callers(skip+2, pcs)\n\t\t}\n\n\t\t// Discard old storage instead of returning it to the pool.\n\t\t// This will adjust the pool size over time if stack traces are\n\t\t// consistently very deep.\n\t\tstack.storage = pcs\n\t\tstack.pcs = pcs[:numFrames]\n\t} else {\n\t\tstack.pcs = stack.pcs[:numFrames]\n\t}\n\n\tstack.frames = runtime.CallersFrames(stack.pcs)\n\treturn stack\n}\n\n// Free releases resources associated with this stacktrace\n// and returns it back to the pool.\nfunc (st *Stack) Free() {\n\tst.frames = nil\n\tst.pcs = nil\n\t_stackPool.Put(st)\n}\n\n// Count reports the total number of frames in this stacktrace.\n// Count DOES NOT change as Next is called.\nfunc (st *Stack) Count() int {\n\treturn len(st.pcs)\n}\n\n// Next returns the next frame in the stack trace,\n// and a boolean indicating whether there are more after it.\nfunc (st *Stack) Next() (_ runtime.Frame, more bool) {\n\treturn st.frames.Next()\n}\n\n// Take returns a string representation of the current stacktrace.\n//\n// skip is the number of frames to skip before recording the stack trace.\n// skip=0 identifies the caller of\n// ... truncated preview (5569 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 182,
+      "sha256": "f0c5fa9e2b75946f102849eb22a4a4ad76ecb1a0bb908a8441909cc0da64008d",
+      "symbols": [
+        {
+          "name": "Stack",
+          "kind": "type",
+          "line": 40,
+          "signature": "type Stack struct {"
+        },
+        {
+          "name": "Depth",
+          "kind": "type",
+          "line": 55,
+          "signature": "type Depth int"
+        },
+        {
+          "name": "Capture",
+          "kind": "function",
+          "line": 71,
+          "signature": "func Capture(skip int, depth Depth) *Stack {"
+        },
+        {
+          "name": "Free",
+          "kind": "function",
+          "line": 113,
+          "signature": "func (st *Stack) Free() {"
+        },
+        {
+          "name": "Count",
+          "kind": "function",
+          "line": 121,
+          "signature": "func (st *Stack) Count() int {"
+        },
+        {
+          "name": "Next",
+          "kind": "function",
+          "line": 127,
+          "signature": "func (st *Stack) Next() (_ runtime.Frame, more bool) {"
+        },
+        {
+          "name": "Take",
+          "kind": "function",
+          "line": 135,
+          "signature": "func Take(skip int) string {"
+        },
+        {
+          "name": "Formatter",
+          "kind": "type",
+          "line": 148,
+          "signature": "type Formatter struct {"
+        },
+        {
+          "name": "NewFormatter",
+          "kind": "function",
+          "line": 154,
+          "signature": "func NewFormatter(b *buffer.Buffer) Formatter {"
+        },
+        {
+          "name": "FormatStack",
+          "kind": "function",
+          "line": 160,
+          "signature": "func (sf *Formatter) FormatStack(stack *Stack) {"
+        },
+        {
+          "name": "FormatFrame",
+          "kind": "function",
+          "line": 170,
+          "signature": "func (sf *Formatter) FormatFrame(frame runtime.Frame) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/stacktrace/stack.go"
+    },
+    "internal/ztest/clock.go": {
+      "content": "// Copyright (c) 2023 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage ztest\n\nimport (\n\t\"sort\"\n\t\"sync\"\n\t\"time\"\n)\n\n// MockClock is a fake source of time.\n// It implements standard time operations,\n// but allows the user to control the passage of time.\n//\n// Use the [Add] method to progress time.\ntype MockClock struct {\n\tmu  sync.RWMutex\n\tnow time.Time\n\n\t// The MockClock works by maintaining a list of waiters.\n\t// Each waiter knows the time at which it should be resolved.\n\t// When the clock advances, all waiters that are in range are resolved\n\t// in chronological order.\n\twaiters []waiter\n}\n\n// NewMockClock builds a new mock clock\n// using the current actual time as the initial time.\nfunc NewMockClock() *MockClock {\n\treturn &MockClock{\n\t\tnow: time.Now(),\n\t}\n}\n\n// Now reports the current time.\nfunc (c *MockClock) Now() time.Time {\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\treturn c.now\n}\n\n// NewTicker returns a time.Ticker that ticks at the specified frequency.\n//\n// As with [time.NewTicker],\n// the ticker will drop ticks if the receiver is slow,\n// and the channel is never closed.\n//\n// Calling Stop on the returned ticker is a no-op.\n// The ticker only runs when the clock is advanced.\nfunc (c *MockClock) NewTicker(d time.Duration) *time.Ticker {\n\tch := make(chan time.Time, 1)\n\n\tvar tick func(time.Time)\n\ttick = func(now time.Time) {\n\t\tnext := now.Add(d)\n\t\tc.runAt(next, func() {\n\t\t\tdefer tick(next)\n\n\t\t\tselect {\n\t\t\tcase ch <- next:\n\t\t\t\t// ok\n\t\t\tdefault:\n\t\t\t\t// The receiver is slow.\n\t\t\t\t// Drop the tick and continue.\n\t\t\t}\n\t\t})\n\t}\n\ttick(c.Now())\n\n\treturn &time.Ticker{C: ch}\n}\n\n// runAt schedules the given function to be run at the given time.\n// The function runs without a lock held, so it may schedule more work.\nfunc (c *MockClock) runAt(t time.Time, fn func()) {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\tc.waiters = append(c.waiters, waiter{until: t, fn: fn})\n}\n\ntype waiter struct {\n\tuntil time.Time\n\tfn    func()\n}\n\n// Add progresses time by the given duration.\n// Other operations waiting for the time to advance\n// will be resolved if they are within range.\n//\n// Side effects of operations waiting for the time to advance\n// will take effect on a best-effort basis.\n// Avoid racing with operations that have side effects.\n//\n// Panics if the duration is negative.\nfunc (c *MockClock) Add(d time.Duration) {\n\tif d < 0 {\n\t\tpanic(\"cannot add negative duration\")\n\t}\n\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\n\tsort.Slice(c.waiters, func(i, j int) bool {\n\t\treturn c.waiters[i].until.Before(c.waiters[j].until)\n\t})\n\n\tnewTime := c.now.Add(d)\n\t// newTime won't be recorded until the end of this method.\n\t// This ensures that any waiters that are resolved\n\t// are resolved at the time they were expecting.\n\n\tfor len(c.waiters) > 0 {\n\t\tw := c.waiters[0]\n\t\tif w.until.After(newTime) {\n\t\t\tbreak\n\t\t}\n\t\tc.waiters[0] = waiter{} // avoid memory leak\n\t\tc.waiters = c.waiters[1:]\n\n\t\t// The waiter is within range.\n\t\t// Travel to the time of the waiter and resolve it.\n\t\tc.now = w.until\n\n\t\t// The waiter may schedule more work\n\t\t// so we must release the lock.\n\t\tc.mu.Unlock()\n\t\tw.fn()\n\t\t// Sleeping here is necessary to let the side effects of waite\n// ... truncated preview (4312 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 154,
+      "sha256": "1a0eb1d2b3deb55ee3b261dfe3695966e2b3332317d5d6b3f62ff3c2a7e4034f",
+      "symbols": [
+        {
+          "name": "MockClock",
+          "kind": "type",
+          "line": 34,
+          "signature": "type MockClock struct {"
+        },
+        {
+          "name": "NewMockClock",
+          "kind": "function",
+          "line": 47,
+          "signature": "func NewMockClock() *MockClock {"
+        },
+        {
+          "name": "Now",
+          "kind": "function",
+          "line": 54,
+          "signature": "func (c *MockClock) Now() time.Time {"
+        },
+        {
+          "name": "NewTicker",
+          "kind": "function",
+          "line": 68,
+          "signature": "func (c *MockClock) NewTicker(d time.Duration) *time.Ticker {"
+        },
+        {
+          "name": "runAt",
+          "kind": "function",
+          "line": 93,
+          "signature": "func (c *MockClock) runAt(t time.Time, fn func()) {"
+        },
+        {
+          "name": "waiter",
+          "kind": "type",
+          "line": 99,
+          "signature": "type waiter struct {"
+        },
+        {
+          "name": "Add",
+          "kind": "function",
+          "line": 113,
+          "signature": "func (c *MockClock) Add(d time.Duration) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/ztest/clock.go"
+    },
+    "sink.go": {
+      "content": "// Copyright (c) 2016-2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage zap\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"net/url\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"sync\"\n\n\t\"go.uber.org/zap/zapcore\"\n)\n\nconst schemeFile = \"file\"\n\nvar _sinkRegistry = newSinkRegistry()\n\n// Sink defines the interface to write to and close logger destinations.\ntype Sink interface {\n\tzapcore.WriteSyncer\n\tio.Closer\n}\n\ntype errSinkNotFound struct {\n\tscheme string\n}\n\nfunc (e *errSinkNotFound) Error() string {\n\treturn fmt.Sprintf(\"no sink found for scheme %q\", e.scheme)\n}\n\ntype nopCloserSink struct{ zapcore.WriteSyncer }\n\nfunc (nopCloserSink) Close() error { return nil }\n\ntype sinkRegistry struct {\n\tmu        sync.Mutex\n\tfactories map[string]func(*url.URL) (Sink, error)          // keyed by scheme\n\topenFile  func(string, int, os.FileMode) (*os.File, error) // type matches os.OpenFile\n}\n\nfunc newSinkRegistry() *sinkRegistry {\n\tsr := &sinkRegistry{\n\t\tfactories: make(map[string]func(*url.URL) (Sink, error)),\n\t\topenFile:  os.OpenFile,\n\t}\n\t// Infallible operation: the registry is empty, so we can't have a conflict.\n\t_ = sr.RegisterSink(schemeFile, sr.newFileSinkFromURL)\n\treturn sr\n}\n\n// RegisterSink registers the given factory for the specific scheme.\nfunc (sr *sinkRegistry) RegisterSink(scheme string, factory func(*url.URL) (Sink, error)) error {\n\tsr.mu.Lock()\n\tdefer sr.mu.Unlock()\n\n\tif scheme == \"\" {\n\t\treturn errors.New(\"can't register a sink factory for empty string\")\n\t}\n\tnormalized, err := normalizeScheme(scheme)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"%q is not a valid scheme: %v\", scheme, err)\n\t}\n\tif _, ok := sr.factories[normalized]; ok {\n\t\treturn fmt.Errorf(\"sink factory already registered for scheme %q\", normalized)\n\t}\n\tsr.factories[normalized] = factory\n\treturn nil\n}\n\nfunc (sr *sinkRegistry) newSink(rawURL string) (Sink, error) {\n\t// URL parsing doesn't work well for Windows paths such as `c:\\log.txt`, as scheme is set to\n\t// the drive, and path is unset unless `c:/log.txt` is used.\n\t// To avoid Windows-specific URL handling, we instead check IsAbs to open as a file.\n\t// filepath.IsAbs is OS-specific, so IsAbs('c:/log.txt') is false outside of Windows.\n\tif filepath.IsAbs(rawURL) {\n\t\treturn sr.newFileSinkFromPath(rawURL)\n\t}\n\n\tu, err := url.Parse(rawURL)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"can't parse %q as a URL: %v\", rawURL, err)\n\t}\n\tif u.Scheme == \"\" {\n\t\tu.Scheme = schemeFile\n\t}\n\n\tsr.mu.Lock()\n\tfactory, ok := sr.factories[u.Scheme]\n\tsr.mu.Unlock()\n\tif !ok {\n\t\treturn nil, &errSinkNotFound{u.Scheme}\n\t}\n\treturn factory(u)\n}\n\n// RegisterSink registers a user-supplied factory for all sinks with a\n// particular scheme.\n//\n// All schemes must be ASCII, valid under section 0.1 of RFC 3986\n// (https://tools.ietf.org/html/rfc3983#section-3.1), and must not already\n// have a factory registered. Zap automatically registers a factory for the\n// \"file\" scheme.\nfunc RegisterSink(scheme string, factory func(*url.URL) (Sink, error)) error {\n\treturn _sinkRegistry.RegisterSink(scheme, factory)\n}\n\nfunc (sr *sinkRegistry) newFileSinkFromURL(u *url.URL) (Sink, error) {\n\tif u.User != nil {\n\t\treturn nil, fmt.Errorf(\"user and pas\n// ... truncated preview (5615 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 181,
+      "sha256": "f12034e4e7b489528fef3f79e8e74289a63851787c34f8e06f1962a5476d5e5c",
+      "symbols": [
+        {
+          "name": "Sink",
+          "kind": "interface",
+          "line": 41,
+          "signature": "type Sink interface {"
+        },
+        {
+          "name": "errSinkNotFound",
+          "kind": "type",
+          "line": 46,
+          "signature": "type errSinkNotFound struct {"
+        },
+        {
+          "name": "Error",
+          "kind": "function",
+          "line": 50,
+          "signature": "func (e *errSinkNotFound) Error() string {"
+        },
+        {
+          "name": "nopCloserSink",
+          "kind": "type",
+          "line": 54,
+          "signature": "type nopCloserSink struct{ zapcore.WriteSyncer }"
+        },
+        {
+          "name": "Close",
+          "kind": "function",
+          "line": 56,
+          "signature": "func (nopCloserSink) Close() error { return nil }"
+        },
+        {
+          "name": "sinkRegistry",
+          "kind": "type",
+          "line": 58,
+          "signature": "type sinkRegistry struct {"
+        },
+        {
+          "name": "newSinkRegistry",
+          "kind": "function",
+          "line": 64,
+          "signature": "func newSinkRegistry() *sinkRegistry {"
+        },
+        {
+          "name": "RegisterSink",
+          "kind": "function",
+          "line": 75,
+          "signature": "func (sr *sinkRegistry) RegisterSink(scheme string, factory func(*url.URL) (Sink, error)) error {"
+        },
+        {
+          "name": "newSink",
+          "kind": "function",
+          "line": 93,
+          "signature": "func (sr *sinkRegistry) newSink(rawURL string) (Sink, error) {"
+        },
+        {
+          "name": "RegisterSink",
+          "kind": "function",
+          "line": 126,
+          "signature": "func RegisterSink(scheme string, factory func(*url.URL) (Sink, error)) error {"
+        },
+        {
+          "name": "newFileSinkFromURL",
+          "kind": "function",
+          "line": 130,
+          "signature": "func (sr *sinkRegistry) newFileSinkFromURL(u *url.URL) (Sink, error) {"
+        },
+        {
+          "name": "newFileSinkFromPath",
+          "kind": "function",
+          "line": 151,
+          "signature": "func (sr *sinkRegistry) newFileSinkFromPath(path string) (Sink, error) {"
+        },
+        {
+          "name": "normalizeScheme",
+          "kind": "function",
+          "line": 161,
+          "signature": "func normalizeScheme(s string) (string, error) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/sink.go"
+    },
+    "zapcore/buffered_write_syncer.go": {
+      "content": "// Copyright (c) 2021 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage zapcore\n\nimport (\n\t\"bufio\"\n\t\"sync\"\n\t\"time\"\n\n\t\"go.uber.org/multierr\"\n)\n\nconst (\n\t// _defaultBufferSize specifies the default size used by Buffer.\n\t_defaultBufferSize = 256 * 1024 // 256 kB\n\n\t// _defaultFlushInterval specifies the default flush interval for\n\t// Buffer.\n\t_defaultFlushInterval = 30 * time.Second\n)\n\n// A BufferedWriteSyncer is a WriteSyncer that buffers writes in-memory before\n// flushing them to a wrapped WriteSyncer after reaching some limit, or at some\n// fixed interval--whichever comes first.\n//\n// BufferedWriteSyncer is safe for concurrent use. You don't need to use\n// zapcore.Lock for WriteSyncers with BufferedWriteSyncer.\n//\n// To set up a BufferedWriteSyncer, construct a WriteSyncer for your log\n// destination (*os.File is a valid WriteSyncer), wrap it with\n// BufferedWriteSyncer, and defer a Stop() call for when you no longer need the\n// object.\n//\n//\t func main() {\n//\t   ws := ... // your log destination\n//\t   bws := &zapcore.BufferedWriteSyncer{WS: ws}\n//\t   defer bws.Stop()\n//\n//\t   // ...\n//\t   core := zapcore.NewCore(enc, bws, lvl)\n//\t   logger := zap.New(core)\n//\n//\t   // ...\n//\t}\n//\n// By default, a BufferedWriteSyncer will buffer up to 256 kilobytes of logs,\n// waiting at most 30 seconds between flushes.\n// You can customize these parameters by setting the Size or FlushInterval\n// fields.\n// For example, the following buffers up to 512 kB of logs before flushing them\n// to Stderr, with a maximum of one minute between each flush.\n//\n//\tws := &BufferedWriteSyncer{\n//\t  WS:            os.Stderr,\n//\t  Size:          512 * 1024, // 512 kB\n//\t  FlushInterval: time.Minute,\n//\t}\n//\tdefer ws.Stop()\ntype BufferedWriteSyncer struct {\n\t// WS is the WriteSyncer around which BufferedWriteSyncer will buffer\n\t// writes.\n\t//\n\t// This field is required.\n\tWS WriteSyncer\n\n\t// Size specifies the maximum amount of data the writer will buffered\n\t// before flushing.\n\t//\n\t// Defaults to 256 kB if unspecified.\n\tSize int\n\n\t// FlushInterval specifies how often the writer should flush data if\n\t// there have been no writes.\n\t//\n\t// Defaults to 30 seconds if unspecified.\n\tFlushInterval time.Duration\n\n\t// Clock, if specified, provides control of the source of time for the\n\t// writer.\n\t//\n\t// Defaults to the system clock.\n\tClock Clock\n\n\t// unexported fields for state\n\tmu          sync.Mutex\n\tinitialized bool // whether initialize() has run\n\tstopped     bool // whether Stop() has run\n\twriter      *bufio.Writer\n\tticker      *time.Ticker\n\tstop        chan struct{} // closed when flushLoop should stop\n\tdone        chan struct{} // closed when flushLoop has stopped\n}\n\nfunc (s *BufferedWriteSyncer) initialize() {\n\tsize := s.Size\n\tif size == 0 {\n\t\tsize = _defaultBufferSize\n\t}\n\n\tflushInterval := s.FlushInterval\n\tif flushInterval == 0 {\n\t\tflushInterval = _defaultFlushInterval\n\t}\n\n\tif s.Clock == nil {\n\t\ts.Clock = DefaultClock\n\t}\n\n\ts.ticker = s.Clock.NewTicker(flushInterval)\n\ts.writer = bufio.NewWriterSize(s.WS, size)\n\ts.stop = make(chan struct{})\n\ts.done = make(chan struct{})\n\ts.initialized = true\n\tgo s.flushLoop()\n}\n\n// Write w\n// ... truncated preview (6254 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 221,
+      "sha256": "77890e7a3e131c3aed443f8f236d010018f28977b986771c6e3909ffad55828b",
+      "symbols": [
+        {
+          "name": "BufferedWriteSyncer",
+          "kind": "type",
+          "line": 77,
+          "signature": "type BufferedWriteSyncer struct {"
+        },
+        {
+          "name": "initialize",
+          "kind": "function",
+          "line": 112,
+          "signature": "func (s *BufferedWriteSyncer) initialize() {"
+        },
+        {
+          "name": "Write",
+          "kind": "function",
+          "line": 137,
+          "signature": "func (s *BufferedWriteSyncer) Write(bs []byte) (int, error) {"
+        },
+        {
+          "name": "Sync",
+          "kind": "function",
+          "line": 158,
+          "signature": "func (s *BufferedWriteSyncer) Sync() error {"
+        },
+        {
+          "name": "flushLoop",
+          "kind": "function",
+          "line": 172,
+          "signature": "func (s *BufferedWriteSyncer) flushLoop() {"
+        },
+        {
+          "name": "Stop",
+          "kind": "function",
+          "line": 190,
+          "signature": "func (s *BufferedWriteSyncer) Stop() (err error) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/buffered_write_syncer.go"
+    },
+    "zapgrpc/zapgrpc.go": {
+      "content": "// Copyright (c) 2016 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package zapgrpc provides a logger that is compatible with grpclog.\npackage zapgrpc // import \"go.uber.org/zap/zapgrpc\"\n\nimport (\n\t\"fmt\"\n\n\t\"go.uber.org/zap\"\n\t\"go.uber.org/zap/zapcore\"\n)\n\n// See https://github.com/grpc/grpc-go/blob/v1.35.0/grpclog/loggerv2.go#L77-L86\nconst (\n\tgrpcLvlInfo int = iota\n\tgrpcLvlWarn\n\tgrpcLvlError\n\tgrpcLvlFatal\n)\n\n// _grpcToZapLevel maps gRPC log levels to zap log levels.\n// See https://pkg.go.dev/go.uber.org/zap@v1.16.0/zapcore#Level\nvar _grpcToZapLevel = map[int]zapcore.Level{\n\tgrpcLvlInfo:  zapcore.InfoLevel,\n\tgrpcLvlWarn:  zapcore.WarnLevel,\n\tgrpcLvlError: zapcore.ErrorLevel,\n\tgrpcLvlFatal: zapcore.FatalLevel,\n}\n\n// An Option overrides a Logger's default configuration.\ntype Option interface {\n\tapply(*Logger)\n}\n\ntype optionFunc func(*Logger)\n\nfunc (f optionFunc) apply(log *Logger) {\n\tf(log)\n}\n\n// WithDebug configures a Logger to print at zap's DebugLevel instead of\n// InfoLevel.\n// It only affects the Printf, Println and Print methods, which are only used in the gRPC v1 grpclog.Logger API.\n//\n// Deprecated: use grpclog.SetLoggerV2() for v2 API.\nfunc WithDebug() Option {\n\treturn optionFunc(func(logger *Logger) {\n\t\tlogger.print = &printer{\n\t\t\tenab:   logger.levelEnabler,\n\t\t\tlevel:  zapcore.DebugLevel,\n\t\t\tprint:  logger.delegate.Debug,\n\t\t\tprintf: logger.delegate.Debugf,\n\t\t}\n\t})\n}\n\n// withWarn redirects the fatal level to the warn level, which makes testing\n// easier. This is intentionally unexported.\nfunc withWarn() Option {\n\treturn optionFunc(func(logger *Logger) {\n\t\tlogger.fatal = &printer{\n\t\t\tenab:   logger.levelEnabler,\n\t\t\tlevel:  zapcore.WarnLevel,\n\t\t\tprint:  logger.delegate.Warn,\n\t\t\tprintf: logger.delegate.Warnf,\n\t\t}\n\t})\n}\n\n// NewLogger returns a new Logger.\nfunc NewLogger(l *zap.Logger, options ...Option) *Logger {\n\tlogger := &Logger{\n\t\tdelegate:     l.Sugar(),\n\t\tlevelEnabler: l.Core(),\n\t}\n\tlogger.print = &printer{\n\t\tenab:   logger.levelEnabler,\n\t\tlevel:  zapcore.InfoLevel,\n\t\tprint:  logger.delegate.Info,\n\t\tprintf: logger.delegate.Infof,\n\t}\n\tlogger.fatal = &printer{\n\t\tenab:   logger.levelEnabler,\n\t\tlevel:  zapcore.FatalLevel,\n\t\tprint:  logger.delegate.Fatal,\n\t\tprintf: logger.delegate.Fatalf,\n\t}\n\tfor _, option := range options {\n\t\toption.apply(logger)\n\t}\n\treturn logger\n}\n\n// printer implements Print, Printf, and Println operations for a Zap level.\n//\n// We use it to customize Debug vs Info, and Warn vs Fatal for Print and Fatal\n// respectively.\ntype printer struct {\n\tenab   zapcore.LevelEnabler\n\tlevel  zapcore.Level\n\tprint  func(...interface{})\n\tprintf func(string, ...interface{})\n}\n\nfunc (v *printer) Print(args ...interface{}) {\n\tv.print(args...)\n}\n\nfunc (v *printer) Printf(format string, args ...interface{}) {\n\tv.printf(format, args...)\n}\n\nfunc (v *printer) Println(args ...interface{}) {\n\tif v.enab.Enabled(v.level) {\n\t\tv.print(sprintln(args))\n\t}\n}\n\n// Logger adapts zap's Logger to be compatible with grpclog.LoggerV2 and the deprecated grpclog.Logger.\ntype Logger struct {\n\tdelegate     *zap.SugaredLogger\n\tlevelEnabler zapcore.LevelEnabler\n\tprint        *printer\n\tfatal        *printer\n\t//\n// ... truncated preview (6647 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 244,
+      "sha256": "0545d0bcb91ba974cbe7694f5d26a1bf968b112204655a2af8305c65324e0e51",
+      "symbols": [
+        {
+          "name": "Option",
+          "kind": "interface",
+          "line": 49,
+          "signature": "type Option interface {"
+        },
+        {
+          "name": "optionFunc",
+          "kind": "type",
+          "line": 53,
+          "signature": "type optionFunc func(*Logger)"
+        },
+        {
+          "name": "apply",
+          "kind": "function",
+          "line": 55,
+          "signature": "func (f optionFunc) apply(log *Logger) {"
+        },
+        {
+          "name": "WithDebug",
+          "kind": "function",
+          "line": 64,
+          "signature": "func WithDebug() Option {"
+        },
+        {
+          "name": "withWarn",
+          "kind": "function",
+          "line": 77,
+          "signature": "func withWarn() Option {"
+        },
+        {
+          "name": "NewLogger",
+          "kind": "function",
+          "line": 89,
+          "signature": "func NewLogger(l *zap.Logger, options ...Option) *Logger {"
+        },
+        {
+          "name": "printer",
+          "kind": "type",
+          "line": 116,
+          "signature": "type printer struct {"
+        },
+        {
+          "name": "Print",
+          "kind": "function",
+          "line": 123,
+          "signature": "func (v *printer) Print(args ...interface{}) {"
+        },
+        {
+          "name": "Printf",
+          "kind": "function",
+          "line": 127,
+          "signature": "func (v *printer) Printf(format string, args ...interface{}) {"
+        },
+        {
+          "name": "Println",
+          "kind": "function",
+          "line": 131,
+          "signature": "func (v *printer) Println(args ...interface{}) {"
+        },
+        {
+          "name": "Logger",
+          "kind": "type",
+          "line": 138,
+          "signature": "type Logger struct {"
+        },
+        {
+          "name": "Print",
+          "kind": "function",
+          "line": 150,
+          "signature": "func (l *Logger) Print(args ...interface{}) {"
+        },
+        {
+          "name": "Printf",
+          "kind": "function",
+          "line": 157,
+          "signature": "func (l *Logger) Printf(format string, args ...interface{}) {"
+        },
+        {
+          "name": "Println",
+          "kind": "function",
+          "line": 164,
+          "signature": "func (l *Logger) Println(args ...interface{}) {"
+        },
+        {
+          "name": "Info",
+          "kind": "function",
+          "line": 169,
+          "signature": "func (l *Logger) Info(args ...interface{}) {"
+        },
+        {
+          "name": "Infoln",
+          "kind": "function",
+          "line": 174,
+          "signature": "func (l *Logger) Infoln(args ...interface{}) {"
+        },
+        {
+          "name": "Infof",
+          "kind": "function",
+          "line": 181,
+          "signature": "func (l *Logger) Infof(format string, args ...interface{}) {"
+        },
+        {
+          "name": "Warning",
+          "kind": "function",
+          "line": 186,
+          "signature": "func (l *Logger) Warning(args ...interface{}) {"
+        },
+        {
+          "name": "Warningln",
+          "kind": "function",
+          "line": 191,
+          "signature": "func (l *Logger) Warningln(args ...interface{}) {"
+        },
+        {
+          "name": "Warningf",
+          "kind": "function",
+          "line": 198,
+          "signature": "func (l *Logger) Warningf(format string, args ...interface{}) {"
+        },
+        {
+          "name": "Error",
+          "kind": "function",
+          "line": 203,
+          "signature": "func (l *Logger) Error(args ...interface{}) {"
+        },
+        {
+          "name": "Errorln",
+          "kind": "function",
+          "line": 208,
+          "signature": "func (l *Logger) Errorln(args ...interface{}) {"
+        },
+        {
+          "name": "Errorf",
+          "kind": "function",
+          "line": 215,
+          "signature": "func (l *Logger) Errorf(format string, args ...interface{}) {"
+        },
+        {
+          "name": "Fatal",
+          "kind": "function",
+          "line": 220,
+          "signature": "func (l *Logger) Fatal(args ...interface{}) {"
+        },
+        {
+          "name": "Fatalln",
+          "kind": "function",
+          "line": 225,
+          "signature": "func (l *Logger) Fatalln(args ...interface{}) {"
+        },
+        {
+          "name": "Fatalf",
+          "kind": "function",
+          "line": 230,
+          "signature": "func (l *Logger) Fatalf(format string, args ...interface{}) {"
+        },
+        {
+          "name": "V",
+          "kind": "function",
+          "line": 235,
+          "signature": "func (l *Logger) V(level int) bool {"
+        },
+        {
+          "name": "sprintln",
+          "kind": "function",
+          "line": 239,
+          "signature": "func sprintln(args []interface{}) string {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapgrpc/zapgrpc.go"
+    },
+    "zapio/writer.go": {
+      "content": "// Copyright (c) 2021 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package zapio provides tools for interacting with IO streams through Zap.\npackage zapio\n\nimport (\n\t\"bytes\"\n\t\"io\"\n\n\t\"go.uber.org/zap\"\n\t\"go.uber.org/zap/zapcore\"\n)\n\n// Writer is an io.Writer that writes to the provided Zap logger, splitting log\n// messages on line boundaries. The Writer will buffer writes in memory until\n// it encounters a newline, or the caller calls Sync or Close.\n//\n// Use the Writer with packages like os/exec where an io.Writer is required,\n// and you want to log the output using your existing logger configuration. For\n// example,\n//\n//\twriter := &zapio.Writer{Log: logger, Level: zap.DebugLevel}\n//\tdefer writer.Close()\n//\n//\tcmd := exec.CommandContext(ctx, ...)\n//\tcmd.Stdout = writer\n//\tcmd.Stderr = writer\n//\tif err := cmd.Run(); err != nil {\n//\t    return err\n//\t}\n//\n// Writer must be closed when finished to flush buffered data to the logger.\ntype Writer struct {\n\t// Log specifies the logger to which the Writer will write messages.\n\t//\n\t// The Writer will panic if Log is unspecified.\n\tLog *zap.Logger\n\n\t// Log level for the messages written to the provided logger.\n\t//\n\t// If unspecified, defaults to Info.\n\tLevel zapcore.Level\n\n\tbuff bytes.Buffer\n}\n\nvar (\n\t_ zapcore.WriteSyncer = (*Writer)(nil)\n\t_ io.Closer           = (*Writer)(nil)\n)\n\n// Write writes the provided bytes to the underlying logger at the configured\n// log level and returns the length of the bytes.\n//\n// Write will split the input on newlines and post each line as a new log entry\n// to the logger.\nfunc (w *Writer) Write(bs []byte) (n int, err error) {\n\t// Skip all checks if the level isn't enabled.\n\tif !w.Log.Core().Enabled(w.Level) {\n\t\treturn len(bs), nil\n\t}\n\n\tn = len(bs)\n\tfor len(bs) > 0 {\n\t\tbs = w.writeLine(bs)\n\t}\n\n\treturn n, nil\n}\n\n// writeLine writes a single line from the input, returning the remaining,\n// unconsumed bytes.\nfunc (w *Writer) writeLine(line []byte) (remaining []byte) {\n\tidx := bytes.IndexByte(line, '\\n')\n\tif idx < 0 {\n\t\t// If there are no newlines, buffer the entire string.\n\t\tw.buff.Write(line)\n\t\treturn nil\n\t}\n\n\t// Split on the newline, buffer and flush the left.\n\tline, remaining = line[:idx], line[idx+1:]\n\n\t// Fast path: if we don't have a partial message from a previous write\n\t// in the buffer, skip the buffer and log directly.\n\tif w.buff.Len() == 0 {\n\t\tw.log(line)\n\t\treturn\n\t}\n\n\tw.buff.Write(line)\n\n\t// Log empty messages in the middle of the stream so that we don't lose\n\t// information when the user writes \"foo\\n\\nbar\".\n\tw.flush(true /* allowEmpty */)\n\n\treturn remaining\n}\n\n// Close closes the writer, flushing any buffered data in the process.\n//\n// Always call Close once you're done with the Writer to ensure that it flushes\n// all data.\nfunc (w *Writer) Close() error {\n\treturn w.Sync()\n}\n\n// Sync flushes buffered data to the logger as a new log entry even if it\n// doesn't contain a newline.\nfunc (w *Writer) Sync() error {\n\t// Don't allow empty messages on explicit Sync calls or on Close\n\t// because we don't want an extraneous empty message at the end of the\n\t// stream -- it's common for files to end with a newline.\n\n// ... truncated preview (4581 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 150,
+      "sha256": "97d76522beb5af0116c23d717cde9f18bdc622e8e15f0cd67c2cadcdf2afe31b",
+      "symbols": [
+        {
+          "name": "Writer",
+          "kind": "type",
+          "line": 51,
+          "signature": "type Writer struct {"
+        },
+        {
+          "name": "Write",
+          "kind": "function",
+          "line": 75,
+          "signature": "func (w *Writer) Write(bs []byte) (n int, err error) {"
+        },
+        {
+          "name": "writeLine",
+          "kind": "function",
+          "line": 91,
+          "signature": "func (w *Writer) writeLine(line []byte) (remaining []byte) {"
+        },
+        {
+          "name": "Close",
+          "kind": "function",
+          "line": 122,
+          "signature": "func (w *Writer) Close() error {"
+        },
+        {
+          "name": "Sync",
+          "kind": "function",
+          "line": 128,
+          "signature": "func (w *Writer) Sync() error {"
+        },
+        {
+          "name": "flush",
+          "kind": "function",
+          "line": 138,
+          "signature": "func (w *Writer) flush(allowEmpty bool) {"
+        },
+        {
+          "name": "log",
+          "kind": "function",
+          "line": 145,
+          "signature": "func (w *Writer) log(b []byte) {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapio/writer.go"
+    },
+    "zaptest/logger.go": {
+      "content": "// Copyright (c) 2017 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\npackage zaptest\n\nimport (\n\t\"bytes\"\n\n\t\"go.uber.org/zap\"\n\t\"go.uber.org/zap/zapcore\"\n)\n\n// LoggerOption configures the test logger built by NewLogger.\ntype LoggerOption interface {\n\tapplyLoggerOption(*loggerOptions)\n}\n\ntype loggerOptions struct {\n\tLevel      zapcore.LevelEnabler\n\tzapOptions []zap.Option\n}\n\ntype loggerOptionFunc func(*loggerOptions)\n\nfunc (f loggerOptionFunc) applyLoggerOption(opts *loggerOptions) {\n\tf(opts)\n}\n\n// Level controls which messages are logged by a test Logger built by\n// NewLogger.\nfunc Level(enab zapcore.LevelEnabler) LoggerOption {\n\treturn loggerOptionFunc(func(opts *loggerOptions) {\n\t\topts.Level = enab\n\t})\n}\n\n// WrapOptions adds zap.Option's to a test Logger built by NewLogger.\nfunc WrapOptions(zapOpts ...zap.Option) LoggerOption {\n\treturn loggerOptionFunc(func(opts *loggerOptions) {\n\t\topts.zapOptions = zapOpts\n\t})\n}\n\n// NewLogger builds a new Logger that logs all messages to the given\n// testing.TB.\n//\n//\tlogger := zaptest.NewLogger(t)\n//\n// Use this with a *testing.T or *testing.B to get logs which get printed only\n// if a test fails or if you ran go test -v.\n//\n// The returned logger defaults to logging debug level messages and above.\n// This may be changed by passing a zaptest.Level during construction.\n//\n//\tlogger := zaptest.NewLogger(t, zaptest.Level(zap.WarnLevel))\n//\n// You may also pass zap.Option's to customize test logger.\n//\n//\tlogger := zaptest.NewLogger(t, zaptest.WrapOptions(zap.AddCaller()))\nfunc NewLogger(t TestingT, opts ...LoggerOption) *zap.Logger {\n\tcfg := loggerOptions{\n\t\tLevel: zapcore.DebugLevel,\n\t}\n\tfor _, o := range opts {\n\t\to.applyLoggerOption(&cfg)\n\t}\n\n\twriter := NewTestingWriter(t)\n\tzapOptions := []zap.Option{\n\t\t// Send zap errors to the same writer and mark the test as failed if\n\t\t// that happens.\n\t\tzap.ErrorOutput(writer.WithMarkFailed(true)),\n\t}\n\tzapOptions = append(zapOptions, cfg.zapOptions...)\n\n\treturn zap.New(\n\t\tzapcore.NewCore(\n\t\t\tzapcore.NewConsoleEncoder(zap.NewDevelopmentEncoderConfig()),\n\t\t\twriter,\n\t\t\tcfg.Level,\n\t\t),\n\t\tzapOptions...,\n\t)\n}\n\n// TestingWriter is a WriteSyncer that writes to the given testing.TB.\ntype TestingWriter struct {\n\tt TestingT\n\n\t// If true, the test will be marked as failed if this TestingWriter is\n\t// ever used.\n\tmarkFailed bool\n}\n\n// NewTestingWriter builds a new TestingWriter that writes to the given\n// testing.TB.\n//\n// Use this if you need more flexibility when creating *zap.Logger\n// than zaptest.NewLogger() provides.\n//\n// E.g., if you want to use custom core with zaptest.TestingWriter:\n//\n//\tencoder := newCustomEncoder()\n//\twriter := zaptest.NewTestingWriter(t)\n//\tlevel := zap.NewAtomicLevelAt(zapcore.DebugLevel)\n//\n//\tcore := newCustomCore(encoder, writer, level)\n//\n//\tlogger := zap.New(core, zap.AddCaller())\nfunc NewTestingWriter(t TestingT) TestingWriter {\n\treturn TestingWriter{t: t}\n}\n\n// WithMarkFailed returns a copy of this TestingWriter with markFailed set to\n// the provided value.\nfunc (w TestingWriter) WithMarkFailed(v bool) TestingWriter {\n\tw.markFailed = v\n\treturn w\n}\n\n// Write writes bytes from p to the underlyin\n// ... truncated preview (4611 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 158,
+      "sha256": "c63faf9132c3f69b9f22c146e8a0731fa964b1883ea6a5b2806ffe77e66b64b8",
+      "symbols": [
+        {
+          "name": "LoggerOption",
+          "kind": "interface",
+          "line": 31,
+          "signature": "type LoggerOption interface {"
+        },
+        {
+          "name": "loggerOptions",
+          "kind": "type",
+          "line": 35,
+          "signature": "type loggerOptions struct {"
+        },
+        {
+          "name": "loggerOptionFunc",
+          "kind": "type",
+          "line": 40,
+          "signature": "type loggerOptionFunc func(*loggerOptions)"
+        },
+        {
+          "name": "applyLoggerOption",
+          "kind": "function",
+          "line": 42,
+          "signature": "func (f loggerOptionFunc) applyLoggerOption(opts *loggerOptions) {"
+        },
+        {
+          "name": "Level",
+          "kind": "function",
+          "line": 48,
+          "signature": "func Level(enab zapcore.LevelEnabler) LoggerOption {"
+        },
+        {
+          "name": "WrapOptions",
+          "kind": "function",
+          "line": 55,
+          "signature": "func WrapOptions(zapOpts ...zap.Option) LoggerOption {"
+        },
+        {
+          "name": "NewLogger",
+          "kind": "function",
+          "line": 77,
+          "signature": "func NewLogger(t TestingT, opts ...LoggerOption) *zap.Logger {"
+        },
+        {
+          "name": "TestingWriter",
+          "kind": "type",
+          "line": 104,
+          "signature": "type TestingWriter struct {"
+        },
+        {
+          "name": "NewTestingWriter",
+          "kind": "function",
+          "line": 127,
+          "signature": "func NewTestingWriter(t TestingT) TestingWriter {"
+        },
+        {
+          "name": "WithMarkFailed",
+          "kind": "function",
+          "line": 133,
+          "signature": "func (w TestingWriter) WithMarkFailed(v bool) TestingWriter {"
+        },
+        {
+          "name": "Write",
+          "kind": "function",
+          "line": 139,
+          "signature": "func (w TestingWriter) Write(p []byte) (n int, err error) {"
+        },
+        {
+          "name": "Sync",
+          "kind": "function",
+          "line": 155,
+          "signature": "func (w TestingWriter) Sync() error {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/logger.go"
+    },
+    "zaptest/observer/observer.go": {
+      "content": "// Copyright (c) 2016-2022 Uber Technologies, Inc.\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in\n// all copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n// THE SOFTWARE.\n\n// Package observer provides a zapcore.Core that keeps an in-memory,\n// encoding-agnostic representation of log entries. It's useful for\n// applications that want to unit test their log output without tying their\n// tests to a particular output encoding.\npackage observer // import \"go.uber.org/zap/zaptest/observer\"\n\nimport (\n\t\"strings\"\n\t\"sync\"\n\t\"time\"\n\n\t\"go.uber.org/zap/internal\"\n\t\"go.uber.org/zap/zapcore\"\n)\n\n// ObservedLogs is a concurrency-safe, ordered collection of observed logs.\ntype ObservedLogs struct {\n\tmu   sync.RWMutex\n\tlogs []LoggedEntry\n}\n\n// Len returns the number of items in the collection.\nfunc (o *ObservedLogs) Len() int {\n\to.mu.RLock()\n\tn := len(o.logs)\n\to.mu.RUnlock()\n\treturn n\n}\n\n// All returns a copy of all the observed logs.\nfunc (o *ObservedLogs) All() []LoggedEntry {\n\to.mu.RLock()\n\tret := make([]LoggedEntry, len(o.logs))\n\tcopy(ret, o.logs)\n\to.mu.RUnlock()\n\treturn ret\n}\n\n// TakeAll returns a copy of all the observed logs, and truncates the observed\n// slice.\nfunc (o *ObservedLogs) TakeAll() []LoggedEntry {\n\to.mu.Lock()\n\tret := o.logs\n\to.logs = nil\n\to.mu.Unlock()\n\treturn ret\n}\n\n// AllUntimed returns a copy of all the observed logs, but overwrites the\n// observed timestamps with time.Time's zero value. This is useful when making\n// assertions in tests.\nfunc (o *ObservedLogs) AllUntimed() []LoggedEntry {\n\tret := o.All()\n\tfor i := range ret {\n\t\tret[i].Time = time.Time{}\n\t}\n\treturn ret\n}\n\n// FilterLevelExact filters entries to those logged at exactly the given level.\nfunc (o *ObservedLogs) FilterLevelExact(level zapcore.Level) *ObservedLogs {\n\treturn o.Filter(func(e LoggedEntry) bool {\n\t\treturn e.Level == level\n\t})\n}\n\n// FilterMessage filters entries to those that have the specified message.\nfunc (o *ObservedLogs) FilterMessage(msg string) *ObservedLogs {\n\treturn o.Filter(func(e LoggedEntry) bool {\n\t\treturn e.Message == msg\n\t})\n}\n\n// FilterLoggerName filters entries to those logged through logger with the specified logger name.\nfunc (o *ObservedLogs) FilterLoggerName(name string) *ObservedLogs {\n\treturn o.Filter(func(e LoggedEntry) bool {\n\t\treturn e.LoggerName == name\n\t})\n}\n\n// FilterMessageSnippet filters entries to those that have a message containing the specified snippet.\nfunc (o *ObservedLogs) FilterMessageSnippet(snippet string) *ObservedLogs {\n\treturn o.Filter(func(e LoggedEntry) bool {\n\t\treturn strings.Contains(e.Message, snippet)\n\t})\n}\n\n// FilterField filters entries to those that have the specified field.\nfunc (o *ObservedLogs) FilterField(field zapcore.Field) *ObservedLogs {\n\treturn o.Filter(func(e LoggedEntry) bool {\n\t\tfor _, ctxField := range e.Context {\n\t\t\tif ctxField.Equals(field) {\n\t\t\t\treturn true\n\t\t\t}\n\t\t}\n\t\treturn false\n\t})\n}\n\n// FilterFieldKey filters entries to those that have the specified key.\nfunc (o *ObservedLogs) FilterFieldKey(key string) *ObservedLogs {\n\treturn o.Filter(func(e LoggedEntry) bool {\n\t\tfor _, ctxField := range e.Context {\n\t\t\tif ctxField.Key == key {\n\t\t\t\treturn true\n\t\t\t}\n\t\t}\n\t\treturn false\n\t})\n}\n\n// Filter returns a copy of this ObservedLogs containing only those \n// ... truncated preview (5974 total bytes on GitHub)\n",
+      "language": "go",
+      "loc": 204,
+      "sha256": "35aeb0fdcbf09778e4f90394508e2526b69a1d98fc662da98594a5a97c5a55ab",
+      "symbols": [
+        {
+          "name": "ObservedLogs",
+          "kind": "type",
+          "line": 37,
+          "signature": "type ObservedLogs struct {"
+        },
+        {
+          "name": "Len",
+          "kind": "function",
+          "line": 43,
+          "signature": "func (o *ObservedLogs) Len() int {"
+        },
+        {
+          "name": "All",
+          "kind": "function",
+          "line": 51,
+          "signature": "func (o *ObservedLogs) All() []LoggedEntry {"
+        },
+        {
+          "name": "TakeAll",
+          "kind": "function",
+          "line": 61,
+          "signature": "func (o *ObservedLogs) TakeAll() []LoggedEntry {"
+        },
+        {
+          "name": "AllUntimed",
+          "kind": "function",
+          "line": 72,
+          "signature": "func (o *ObservedLogs) AllUntimed() []LoggedEntry {"
+        },
+        {
+          "name": "FilterLevelExact",
+          "kind": "function",
+          "line": 81,
+          "signature": "func (o *ObservedLogs) FilterLevelExact(level zapcore.Level) *ObservedLogs {"
+        },
+        {
+          "name": "FilterMessage",
+          "kind": "function",
+          "line": 88,
+          "signature": "func (o *ObservedLogs) FilterMessage(msg string) *ObservedLogs {"
+        },
+        {
+          "name": "FilterLoggerName",
+          "kind": "function",
+          "line": 95,
+          "signature": "func (o *ObservedLogs) FilterLoggerName(name string) *ObservedLogs {"
+        },
+        {
+          "name": "FilterMessageSnippet",
+          "kind": "function",
+          "line": 102,
+          "signature": "func (o *ObservedLogs) FilterMessageSnippet(snippet string) *ObservedLogs {"
+        },
+        {
+          "name": "FilterField",
+          "kind": "function",
+          "line": 109,
+          "signature": "func (o *ObservedLogs) FilterField(field zapcore.Field) *ObservedLogs {"
+        },
+        {
+          "name": "FilterFieldKey",
+          "kind": "function",
+          "line": 121,
+          "signature": "func (o *ObservedLogs) FilterFieldKey(key string) *ObservedLogs {"
+        },
+        {
+          "name": "Filter",
+          "kind": "function",
+          "line": 134,
+          "signature": "func (o *ObservedLogs) Filter(keep func(LoggedEntry) bool) *ObservedLogs {"
+        },
+        {
+          "name": "add",
+          "kind": "function",
+          "line": 147,
+          "signature": "func (o *ObservedLogs) add(log LoggedEntry) {"
+        },
+        {
+          "name": "New",
+          "kind": "function",
+          "line": 155,
+          "signature": "func New(enab zapcore.LevelEnabler) (zapcore.Core, *ObservedLogs) {"
+        },
+        {
+          "name": "contextObserver",
+          "kind": "type",
+          "line": 163,
+          "signature": "type contextObserver struct {"
+        },
+        {
+          "name": "Level",
+          "kind": "function",
+          "line": 174,
+          "signature": "func (co *contextObserver) Level() zapcore.Level {"
+        },
+        {
+          "name": "Check",
+          "kind": "function",
+          "line": 178,
+          "signature": "func (co *contextObserver) Check(ent zapcore.Entry, ce *zapcore.CheckedEntry) *zapcore.CheckedEntry {"
+        },
+        {
+          "name": "With",
+          "kind": "function",
+          "line": 185,
+          "signature": "func (co *contextObserver) With(fields []zapcore.Field) zapcore.Core {"
+        },
+        {
+          "name": "Write",
+          "kind": "function",
+          "line": 193,
+          "signature": "func (co *contextObserver) Write(ent zapcore.Entry, fields []zapcore.Field) error {"
+        },
+        {
+          "name": "Sync",
+          "kind": "function",
+          "line": 201,
+          "signature": "func (co *contextObserver) Sync() error {"
+        }
+      ],
+      "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/observer/observer.go"
+    }
+  },
+  "mesh": {
+    "components": [
+      {
+        "canonical_id": "uber-go/zap::benchmarks",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "benchmarks/doc.go"
+        ],
+        "id": "benchmarks",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "benchmarks",
+        "path": "benchmarks",
+        "source_bytes": 1244
+      },
+      {
+        "canonical_id": "uber-go/zap::buffer",
+        "change_kind": "baseline",
+        "file_count": 2,
+        "files": [
+          "buffer/buffer.go"
+        ],
+        "id": "buffer",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "buffer",
+        "path": "buffer",
+        "source_bytes": 6037
+      },
+      {
+        "canonical_id": "uber-go/zap::exp/zapfield",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "exp/zapfield/zapfield.go"
+        ],
+        "id": "exp/zapfield",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "exp/zapfield",
+        "path": "exp/zapfield",
+        "source_bytes": 1817
+      },
+      {
+        "canonical_id": "uber-go/zap::exp/zapslog",
+        "change_kind": "baseline",
+        "file_count": 3,
+        "files": [
+          "exp/zapslog/handler.go"
+        ],
+        "id": "exp/zapslog",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "exp/zapslog",
+        "path": "exp/zapslog",
+        "source_bytes": 10642
+      },
+      {
+        "canonical_id": "uber-go/zap::internal",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/level_enabler.go"
+        ],
+        "id": "internal",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal",
+        "path": "internal",
+        "source_bytes": 1639
+      },
+      {
+        "canonical_id": "uber-go/zap::internal/bufferpool",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/bufferpool/bufferpool.go"
+        ],
+        "id": "internal/bufferpool",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/bufferpool",
+        "path": "internal/bufferpool",
+        "source_bytes": 1441
+      },
+      {
+        "canonical_id": "uber-go/zap::internal/color",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/color/color.go"
+        ],
+        "id": "internal/color",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/color",
+        "path": "internal/color",
+        "source_bytes": 1510
+      },
+      {
+        "canonical_id": "uber-go/zap::internal/exit",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/exit/exit.go"
+        ],
+        "id": "internal/exit",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/exit",
+        "path": "internal/exit",
+        "source_bytes": 2118
+      },
+      {
+        "canonical_id": "uber-go/zap::internal/pool",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/pool/pool.go"
+        ],
+        "id": "internal/pool",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/pool",
+        "path": "internal/pool",
+        "source_bytes": 1953
+      },
+      {
+        "canonical_id": "uber-go/zap::internal/readme",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/readme/readme.go"
+        ],
+        "id": "internal/readme",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/readme",
+        "path": "internal/readme",
+        "source_bytes": 6769
+      },
+      {
+        "canonical_id": "uber-go/zap::internal/stacktrace",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "internal/stacktrace/stack.go"
+        ],
+        "id": "internal/stacktrace",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "substrate",
+        "name": "internal/stacktrace",
+        "path": "internal/stacktrace",
+        "source_bytes": 5569
+      },
+      {
+        "canonical_id": "uber-go/zap::internal/ztest",
+        "change_kind": "baseline",
+        "file_count": 4,
+        "files": [
+          "internal/ztest/clock.go"
+        ],
+        "id": "internal/ztest",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "internal/ztest",
+        "path": "internal/ztest",
+        "source_bytes": 10603
+      },
+      {
+        "canonical_id": "uber-go/zap::root",
+        "change_kind": "baseline",
+        "file_count": 16,
+        "files": [
+          "sink.go"
+        ],
+        "id": "root",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "root",
+        "path": "root",
+        "source_bytes": 119453
+      },
+      {
+        "canonical_id": "uber-go/zap::zapcore",
+        "change_kind": "baseline",
+        "file_count": 21,
+        "files": [
+          "zapcore/buffered_write_syncer.go"
+        ],
+        "id": "zapcore",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "core",
+        "name": "zapcore",
+        "path": "zapcore",
+        "source_bytes": 113397
+      },
+      {
+        "canonical_id": "uber-go/zap::zapgrpc",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "zapgrpc/zapgrpc.go"
+        ],
+        "id": "zapgrpc",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "domain",
+        "name": "zapgrpc",
+        "path": "zapgrpc",
+        "source_bytes": 6647
+      },
+      {
+        "canonical_id": "uber-go/zap::zapio",
+        "change_kind": "baseline",
+        "file_count": 1,
+        "files": [
+          "zapio/writer.go"
+        ],
+        "id": "zapio",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "core",
+        "name": "zapio",
+        "path": "zapio",
+        "source_bytes": 4581
+      },
+      {
+        "canonical_id": "uber-go/zap::zaptest",
+        "change_kind": "baseline",
+        "file_count": 5,
+        "files": [
+          "zaptest/logger.go"
+        ],
+        "id": "zaptest",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "zaptest",
+        "path": "zaptest",
+        "source_bytes": 11390
+      },
+      {
+        "canonical_id": "uber-go/zap::zaptest/observer",
+        "change_kind": "baseline",
+        "file_count": 2,
+        "files": [
+          "zaptest/observer/observer.go"
+        ],
+        "id": "zaptest/observer",
+        "in_cycle": false,
+        "language": "go",
+        "layer": "verification",
+        "name": "zaptest/observer",
+        "path": "zaptest/observer",
+        "source_bytes": 7569
+      }
+    ],
+    "edges": [
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zapcore->buffer",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/console_encoder.go#L26",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/encoder.go#L28",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/json_encoder.go#L29"
+        ],
+        "from": "zapcore",
+        "from_canonical_id": "uber-go/zap::zapcore",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zapcore/console_encoder.go",
+            "line": 26,
+            "target": "buffer",
+            "symbol": "go.uber.org/zap/buffer",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/console_encoder.go#L26"
+          },
+          {
+            "path": "zapcore/encoder.go",
+            "line": 28,
+            "target": "buffer",
+            "symbol": "go.uber.org/zap/buffer",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/encoder.go#L28"
+          },
+          {
+            "path": "zapcore/json_encoder.go",
+            "line": 29,
+            "target": "buffer",
+            "symbol": "go.uber.org/zap/buffer",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/json_encoder.go#L29"
+          }
+        ],
+        "to": "buffer",
+        "to_canonical_id": "uber-go/zap::buffer",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zapcore->internal/bufferpool",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/console_encoder.go#L27",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/entry.go#L30",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/json_encoder.go#L30"
+        ],
+        "from": "zapcore",
+        "from_canonical_id": "uber-go/zap::zapcore",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zapcore/console_encoder.go",
+            "line": 27,
+            "target": "internal/bufferpool",
+            "symbol": "go.uber.org/zap/internal/bufferpool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/console_encoder.go#L27"
+          },
+          {
+            "path": "zapcore/entry.go",
+            "line": 30,
+            "target": "internal/bufferpool",
+            "symbol": "go.uber.org/zap/internal/bufferpool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/entry.go#L30"
+          },
+          {
+            "path": "zapcore/json_encoder.go",
+            "line": 30,
+            "target": "internal/bufferpool",
+            "symbol": "go.uber.org/zap/internal/bufferpool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/json_encoder.go#L30"
+          }
+        ],
+        "to": "internal/bufferpool",
+        "to_canonical_id": "uber-go/zap::internal/bufferpool",
+        "weight": 3
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zapcore->internal/pool",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/console_encoder.go#L28",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/entry.go#L32",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/error.go#L27",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/json_encoder.go#L31"
+        ],
+        "from": "zapcore",
+        "from_canonical_id": "uber-go/zap::zapcore",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zapcore/console_encoder.go",
+            "line": 28,
+            "target": "internal/pool",
+            "symbol": "go.uber.org/zap/internal/pool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/console_encoder.go#L28"
+          },
+          {
+            "path": "zapcore/entry.go",
+            "line": 32,
+            "target": "internal/pool",
+            "symbol": "go.uber.org/zap/internal/pool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/entry.go#L32"
+          },
+          {
+            "path": "zapcore/error.go",
+            "line": 27,
+            "target": "internal/pool",
+            "symbol": "go.uber.org/zap/internal/pool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/error.go#L27"
+          },
+          {
+            "path": "zapcore/json_encoder.go",
+            "line": 31,
+            "target": "internal/pool",
+            "symbol": "go.uber.org/zap/internal/pool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/json_encoder.go#L31"
+          }
+        ],
+        "to": "internal/pool",
+        "to_canonical_id": "uber-go/zap::internal/pool",
+        "weight": 4
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zapcore->internal/exit",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/entry.go#L31"
+        ],
+        "from": "zapcore",
+        "from_canonical_id": "uber-go/zap::zapcore",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zapcore/entry.go",
+            "line": 31,
+            "target": "internal/exit",
+            "symbol": "go.uber.org/zap/internal/exit",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/entry.go#L31"
+          }
+        ],
+        "to": "internal/exit",
+        "to_canonical_id": "uber-go/zap::internal/exit",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zapcore->internal/color",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/level_strings.go#L23"
+        ],
+        "from": "zapcore",
+        "from_canonical_id": "uber-go/zap::zapcore",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zapcore/level_strings.go",
+            "line": 23,
+            "target": "internal/color",
+            "symbol": "go.uber.org/zap/internal/color",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapcore/level_strings.go#L23"
+          }
+        ],
+        "to": "internal/color",
+        "to_canonical_id": "uber-go/zap::internal/color",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->zapcore",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/array.go#L27",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/config.go#L28",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/encoder.go#L28",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/error.go#L25"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/zap::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "array.go",
+            "line": 27,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/array.go#L27"
+          },
+          {
+            "path": "config.go",
+            "line": 28,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/config.go#L28"
+          },
+          {
+            "path": "encoder.go",
+            "line": 28,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/encoder.go#L28"
+          },
+          {
+            "path": "error.go",
+            "line": 25,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/error.go#L25"
+          },
+          {
+            "path": "field.go",
+            "line": 29,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/field.go#L29"
+          },
+          {
+            "path": "flag.go",
+            "line": 26,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/flag.go#L26"
+          }
+        ],
+        "to": "zapcore",
+        "to_canonical_id": "uber-go/zap::zapcore",
+        "weight": 14
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->internal/pool",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/error.go#L24"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/zap::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "error.go",
+            "line": 24,
+            "target": "internal/pool",
+            "symbol": "go.uber.org/zap/internal/pool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/error.go#L24"
+          }
+        ],
+        "to": "internal/pool",
+        "to_canonical_id": "uber-go/zap::internal/pool",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->internal/stacktrace",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/field.go#L28",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/logger.go#L30"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/zap::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "field.go",
+            "line": 28,
+            "target": "internal/stacktrace",
+            "symbol": "go.uber.org/zap/internal/stacktrace",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/field.go#L28"
+          },
+          {
+            "path": "logger.go",
+            "line": 30,
+            "target": "internal/stacktrace",
+            "symbol": "go.uber.org/zap/internal/stacktrace",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/logger.go#L30"
+          }
+        ],
+        "to": "internal/stacktrace",
+        "to_canonical_id": "uber-go/zap::internal/stacktrace",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->internal",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/level.go#L26"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/zap::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "level.go",
+            "line": 26,
+            "target": "internal",
+            "symbol": "go.uber.org/zap/internal",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/level.go#L26"
+          }
+        ],
+        "to": "internal",
+        "to_canonical_id": "uber-go/zap::internal",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "root->internal/bufferpool",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/logger.go#L29"
+        ],
+        "from": "root",
+        "from_canonical_id": "uber-go/zap::root",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "logger.go",
+            "line": 29,
+            "target": "internal/bufferpool",
+            "symbol": "go.uber.org/zap/internal/bufferpool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/logger.go#L29"
+          }
+        ],
+        "to": "internal/bufferpool",
+        "to_canonical_id": "uber-go/zap::internal/bufferpool",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "internal/stacktrace->buffer",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/stacktrace/stack.go#L28"
+        ],
+        "from": "internal/stacktrace",
+        "from_canonical_id": "uber-go/zap::internal/stacktrace",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "internal/stacktrace/stack.go",
+            "line": 28,
+            "target": "buffer",
+            "symbol": "go.uber.org/zap/buffer",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/stacktrace/stack.go#L28"
+          }
+        ],
+        "to": "buffer",
+        "to_canonical_id": "uber-go/zap::buffer",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "internal/stacktrace->internal/bufferpool",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/stacktrace/stack.go#L29"
+        ],
+        "from": "internal/stacktrace",
+        "from_canonical_id": "uber-go/zap::internal/stacktrace",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "internal/stacktrace/stack.go",
+            "line": 29,
+            "target": "internal/bufferpool",
+            "symbol": "go.uber.org/zap/internal/bufferpool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/stacktrace/stack.go#L29"
+          }
+        ],
+        "to": "internal/bufferpool",
+        "to_canonical_id": "uber-go/zap::internal/bufferpool",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "internal/stacktrace->internal/pool",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/stacktrace/stack.go#L30"
+        ],
+        "from": "internal/stacktrace",
+        "from_canonical_id": "uber-go/zap::internal/stacktrace",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "internal/stacktrace/stack.go",
+            "line": 30,
+            "target": "internal/pool",
+            "symbol": "go.uber.org/zap/internal/pool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/stacktrace/stack.go#L30"
+          }
+        ],
+        "to": "internal/pool",
+        "to_canonical_id": "uber-go/zap::internal/pool",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "buffer->internal/pool",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/buffer/pool.go#L24"
+        ],
+        "from": "buffer",
+        "from_canonical_id": "uber-go/zap::buffer",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "buffer/pool.go",
+            "line": 24,
+            "target": "internal/pool",
+            "symbol": "go.uber.org/zap/internal/pool",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/buffer/pool.go#L24"
+          }
+        ],
+        "to": "internal/pool",
+        "to_canonical_id": "uber-go/zap::internal/pool",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "internal/bufferpool->buffer",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/bufferpool/bufferpool.go#L25"
+        ],
+        "from": "internal/bufferpool",
+        "from_canonical_id": "uber-go/zap::internal/bufferpool",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "internal/bufferpool/bufferpool.go",
+            "line": 25,
+            "target": "buffer",
+            "symbol": "go.uber.org/zap/buffer",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/bufferpool/bufferpool.go#L25"
+          }
+        ],
+        "to": "buffer",
+        "to_canonical_id": "uber-go/zap::buffer",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "internal->zapcore",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/level_enabler.go#L25"
+        ],
+        "from": "internal",
+        "from_canonical_id": "uber-go/zap::internal",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "internal/level_enabler.go",
+            "line": 25,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/internal/level_enabler.go#L25"
+          }
+        ],
+        "to": "zapcore",
+        "to_canonical_id": "uber-go/zap::zapcore",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zaptest->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/logger.go#L26"
+        ],
+        "from": "zaptest",
+        "from_canonical_id": "uber-go/zap::zaptest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zaptest/logger.go",
+            "line": 26,
+            "target": "root",
+            "symbol": "go.uber.org/zap",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/logger.go#L26"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "uber-go/zap::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zaptest->zapcore",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/logger.go#L27"
+        ],
+        "from": "zaptest",
+        "from_canonical_id": "uber-go/zap::zaptest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zaptest/logger.go",
+            "line": 27,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/logger.go#L27"
+          }
+        ],
+        "to": "zapcore",
+        "to_canonical_id": "uber-go/zap::zapcore",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zaptest->internal/ztest",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/timeout.go#L26",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/writer.go#L23"
+        ],
+        "from": "zaptest",
+        "from_canonical_id": "uber-go/zap::zaptest",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zaptest/timeout.go",
+            "line": 26,
+            "target": "internal/ztest",
+            "symbol": "go.uber.org/zap/internal/ztest",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/timeout.go#L26"
+          },
+          {
+            "path": "zaptest/writer.go",
+            "line": 23,
+            "target": "internal/ztest",
+            "symbol": "go.uber.org/zap/internal/ztest",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/writer.go#L23"
+          }
+        ],
+        "to": "internal/ztest",
+        "to_canonical_id": "uber-go/zap::internal/ztest",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "exp/zapslog->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapslog/handler.go#L30"
+        ],
+        "from": "exp/zapslog",
+        "from_canonical_id": "uber-go/zap::exp/zapslog",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "exp/zapslog/handler.go",
+            "line": 30,
+            "target": "root",
+            "symbol": "go.uber.org/zap",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapslog/handler.go#L30"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "uber-go/zap::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "exp/zapslog->internal/stacktrace",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapslog/handler.go#L31"
+        ],
+        "from": "exp/zapslog",
+        "from_canonical_id": "uber-go/zap::exp/zapslog",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "exp/zapslog/handler.go",
+            "line": 31,
+            "target": "internal/stacktrace",
+            "symbol": "go.uber.org/zap/internal/stacktrace",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapslog/handler.go#L31"
+          }
+        ],
+        "to": "internal/stacktrace",
+        "to_canonical_id": "uber-go/zap::internal/stacktrace",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "exp/zapslog->zapcore",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapslog/handler.go#L32"
+        ],
+        "from": "exp/zapslog",
+        "from_canonical_id": "uber-go/zap::exp/zapslog",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "exp/zapslog/handler.go",
+            "line": 32,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapslog/handler.go#L32"
+          }
+        ],
+        "to": "zapcore",
+        "to_canonical_id": "uber-go/zap::zapcore",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zaptest/observer->zapcore",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/observer/logged_entry.go#L23",
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/observer/observer.go#L33"
+        ],
+        "from": "zaptest/observer",
+        "from_canonical_id": "uber-go/zap::zaptest/observer",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zaptest/observer/logged_entry.go",
+            "line": 23,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/observer/logged_entry.go#L23"
+          },
+          {
+            "path": "zaptest/observer/observer.go",
+            "line": 33,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/observer/observer.go#L33"
+          }
+        ],
+        "to": "zapcore",
+        "to_canonical_id": "uber-go/zap::zapcore",
+        "weight": 2
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zaptest/observer->internal",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/observer/observer.go#L32"
+        ],
+        "from": "zaptest/observer",
+        "from_canonical_id": "uber-go/zap::zaptest/observer",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zaptest/observer/observer.go",
+            "line": 32,
+            "target": "internal",
+            "symbol": "go.uber.org/zap/internal",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zaptest/observer/observer.go#L32"
+          }
+        ],
+        "to": "internal",
+        "to_canonical_id": "uber-go/zap::internal",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "exp/zapfield->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapfield/zapfield.go#L25"
+        ],
+        "from": "exp/zapfield",
+        "from_canonical_id": "uber-go/zap::exp/zapfield",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "exp/zapfield/zapfield.go",
+            "line": 25,
+            "target": "root",
+            "symbol": "go.uber.org/zap",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapfield/zapfield.go#L25"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "uber-go/zap::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "exp/zapfield->zapcore",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapfield/zapfield.go#L26"
+        ],
+        "from": "exp/zapfield",
+        "from_canonical_id": "uber-go/zap::exp/zapfield",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "exp/zapfield/zapfield.go",
+            "line": 26,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/exp/zapfield/zapfield.go#L26"
+          }
+        ],
+        "to": "zapcore",
+        "to_canonical_id": "uber-go/zap::zapcore",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zapgrpc->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapgrpc/zapgrpc.go#L27"
+        ],
+        "from": "zapgrpc",
+        "from_canonical_id": "uber-go/zap::zapgrpc",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zapgrpc/zapgrpc.go",
+            "line": 27,
+            "target": "root",
+            "symbol": "go.uber.org/zap",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapgrpc/zapgrpc.go#L27"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "uber-go/zap::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zapgrpc->zapcore",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapgrpc/zapgrpc.go#L28"
+        ],
+        "from": "zapgrpc",
+        "from_canonical_id": "uber-go/zap::zapgrpc",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zapgrpc/zapgrpc.go",
+            "line": 28,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapgrpc/zapgrpc.go#L28"
+          }
+        ],
+        "to": "zapcore",
+        "to_canonical_id": "uber-go/zap::zapcore",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zapio->root",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapio/writer.go#L28"
+        ],
+        "from": "zapio",
+        "from_canonical_id": "uber-go/zap::zapio",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zapio/writer.go",
+            "line": 28,
+            "target": "root",
+            "symbol": "go.uber.org/zap",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapio/writer.go#L28"
+          }
+        ],
+        "to": "root",
+        "to_canonical_id": "uber-go/zap::root",
+        "weight": 1
+      },
+      {
+        "basis": "static_go_import_scan",
+        "change_kind": "baseline",
+        "edge_id": "zapio->zapcore",
+        "edge_kind": "import",
+        "evidence_refs": [
+          "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapio/writer.go#L29"
+        ],
+        "from": "zapio",
+        "from_canonical_id": "uber-go/zap::zapio",
+        "in_cycle": false,
+        "reference_sites": [
+          {
+            "path": "zapio/writer.go",
+            "line": 29,
+            "target": "zapcore",
+            "symbol": "go.uber.org/zap/zapcore",
+            "url": "https://github.com/uber-go/zap/blob/5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f/zapio/writer.go#L29"
+          }
+        ],
+        "to": "zapcore",
+        "to_canonical_id": "uber-go/zap::zapcore",
+        "weight": 1
+      }
+    ]
+  },
+  "repository": "uber-go/zap",
+  "repository_url": "https://github.com/uber-go/zap",
+  "revision": {
+    "parent_sha": "",
+    "sha": "5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f",
+    "short_sha": "5b81b37b",
+    "subject": "release v1.28.0 (#1547)",
+    "timestamp": "2026-04-27T22:13:09-04:00",
+    "tree_sha": "21f2eb1f9477605c73f529cdff7228662e29bb87"
+  },
+  "tag": "v1.28.0",
+  "tag_url": "https://github.com/uber-go/zap/tree/v1.28.0",
+  "tier": "Medium",
+  "tagline": "Blazing-fast, structured, leveled logging in Go",
+  "tree": "21f2eb1f9477605c73f529cdff7228662e29bb87"
+}

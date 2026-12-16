@@ -7,21 +7,21 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass8">
+<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass9">
 <meta name="darkmatter-shared-source" content="4e6f58d80071bb91003220ba7074de68556387eb">
 <meta name="description" content="Explore a sample repository in Darkmatter, connect your own with GitHub, or install the spatial workspace on Apple Silicon.">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261215-darkmatter-ux-pass8">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/4e6f58d80071bb91003220ba7074de68556387eb/superstructure.css?v=20261215-darkmatter-ux-pass8">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/4e6f58d80071bb91003220ba7074de68556387eb/workspace.css?v=20261215-darkmatter-ux-pass8">
-<link rel="stylesheet" href="/admin/admin.css?v=20261215-darkmatter-ux-pass8&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261215-darkmatter-ux-pass8">
-<script src="/cloud-flow.js?v=20261215-darkmatter-ux-pass8" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261215-darkmatter-ux-pass8" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261215-darkmatter-ux-pass8" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261215-darkmatter-ux-pass8"></script>
-<script src="/admin/admin.js?v=20261215-darkmatter-ux-pass8&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261215-darkmatter-ux-pass9">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/4e6f58d80071bb91003220ba7074de68556387eb/superstructure.css?v=20261215-darkmatter-ux-pass9">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/4e6f58d80071bb91003220ba7074de68556387eb/workspace.css?v=20261215-darkmatter-ux-pass9">
+<link rel="stylesheet" href="/admin/admin.css?v=20261215-darkmatter-ux-pass9&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261215-darkmatter-ux-pass9">
+<script src="/cloud-flow.js?v=20261215-darkmatter-ux-pass9" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261215-darkmatter-ux-pass9" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261215-darkmatter-ux-pass9" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261215-darkmatter-ux-pass9"></script>
+<script src="/admin/admin.js?v=20261215-darkmatter-ux-pass9&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark">
@@ -778,6 +778,66 @@
                     <p class="ds-hint" style="margin:0 0 10px">CLI keys authorized for your organization. Revoking a key immediately ends its Darkmatter session.</p>
                     <p class="ds-hint" id="admin-devices-status" role="status"></p>
                     <ul class="ds-list" id="admin-devices-list" style="margin-top:10px"></ul>
+                  </div>
+                </details>
+
+                <details class="ds-disclosure" id="org-sdlc-connectors-panel">
+                  <summary><span>SDLC connectors, relays &amp; webhooks</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" style="margin:0 0 10px">Register read-only CI, IaC, deployment, and observability connectors under AAL2 step-up. Hosted SDLC observations are non-authoritative and never grant verification readiness.</p>
+                    <div class="ds-field">
+                      <label for="admin-sdlc-repo-select">Repository</label>
+                      <select id="admin-sdlc-repo-select" class="ds-select"></select>
+                    </div>
+                    <div class="ds-field">
+                      <label for="admin-sdlc-ext-id">Extension ID</label>
+                      <input type="text" id="admin-sdlc-ext-id" class="ds-input ds-mono" maxlength="64" autocomplete="off" spellcheck="false" placeholder="github-actions-ci">
+                    </div>
+                    <div class="ds-field">
+                      <label for="admin-sdlc-ext-kind">Kind</label>
+                      <select id="admin-sdlc-ext-kind" class="ds-select">
+                        <option value="ci">CI</option>
+                        <option value="iac">IaC</option>
+                        <option value="deployment">Deployment</option>
+                        <option value="observability">Observability</option>
+                        <option value="topology">Topology</option>
+                      </select>
+                    </div>
+                    <div class="ds-field">
+                      <label for="admin-sdlc-ingest-mode">Ingest mode</label>
+                      <select id="admin-sdlc-ingest-mode" class="ds-select">
+                        <option value="signed_push_relay">Signed push relay (AAL2 scoped key)</option>
+                        <option value="signed_push_dpop">Signed push (DPoP)</option>
+                        <option value="webhook_hmac">Webhook (HMAC-SHA256)</option>
+                        <option value="federated_oidc_pull">Federated OIDC / WIF pull</option>
+                      </select>
+                    </div>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-sdlc-register-btn">Register connector (AAL2)</button>
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-sdlc-refresh-btn">Refresh connectors</button>
+                    </div>
+                    <p class="ds-hint" id="admin-sdlc-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+                    <ul class="ds-list" id="admin-sdlc-extensions-list" style="margin-top:10px"></ul>
+                    <ul class="ds-list" id="admin-sdlc-relays-list" style="margin-top:10px"></ul>
+                    <ul class="ds-list" id="admin-sdlc-webhooks-list" style="margin-top:10px"></ul>
+                  </div>
+                </details>
+
+                <details class="ds-disclosure" id="org-fleet-delivery-bridge-panel">
+                  <summary><span>Fleet federation, delivery policy &amp; ChatOps bridge</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" style="margin:0 0 10px">Inspect viewer-filtered repository groups, assurance indexes, tri-mode delivery policies (safe observe_only default with instant Emergency Stop), and read-only Slack or MS Teams digest routes. Hosted summaries never grant readiness or execution authority.</p>
+                    <div class="ds-field">
+                      <label for="admin-fleet-delivery-repo-select">Repository</label>
+                      <select id="admin-fleet-delivery-repo-select" class="ds-select"></select>
+                    </div>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-fleet-delivery-refresh-btn">Refresh fleet &amp; delivery status</button>
+                      <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-delivery-estop-btn">Engage emergency stop (AAL2)</button>
+                    </div>
+                    <p class="ds-hint" id="admin-fleet-delivery-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+                    <ul class="ds-list" id="admin-fleet-groups-list" style="margin-top:10px"></ul>
+                    <ul class="ds-list" id="admin-notification-routes-list" style="margin-top:10px"></ul>
                   </div>
                 </details>
 

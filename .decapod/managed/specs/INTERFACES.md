@@ -1,5 +1,11 @@
 # Interfaces
 
+## Darkmatter `20261215-darkmatter-ux-pass9` Portal, Multi-Repo Demo & Manifest Contract
+
+- **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass9">` and `<meta name="darkmatter-shared-source" content="4e6f58d80071bb91003220ba7074de68556387eb">`, land signed-out preview on `All` (Galaxy Constellation) + `Mesh`, expose `#dm-preview-demo-dock` / `#dm-preview-demo-popover` beneath Play + Sign in with direct GitHub sign-in and local install triggers, and preserve Open Graph/Twitter metadata, `no-referrer`, and zero inline `<script>` tags.
+- **`GET /darkmatter/preview/*.json` (16 SHA-256-Pinned Open-Source Snapshots)**: Serves 16 curated open-source releases across 10 orgs including 3-repo galaxies for `uber-go` (`ratelimit`, `zap`, `fx`), `hashicorp` (`raft`, `hcl`, `terraform`), and `kubernetes` (`kubernetes`, `apimachinery`, `client-go`), fetched lazily with `credentials: "omit"` and SHA-256 verification.
+- **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261215-darkmatter-ux-pass9"`, `source_revision: "8d3e8ffbb7c570feb2626a830371f3dd51cef93b"`, `source_clean: true`, and exact SHA-256 digests across all 79 files verified by `tests/publication_provenance_test.ts` and `verify-cloud-web-publication.mjs`.
+
 Settings shows repository role, available seats and purchase terms from the hosted Darkmatter service. Pending payment leaves the current access state in place.
 
 ## Darkmatter `20261215-darkmatter-ux-pass8` Portal, Showcase & Manifest Contract
@@ -361,7 +367,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c596416f08cc85b74ff6318f8289efbc78f5b32bdd82c6cd5757d5af6bbefc56`
+- Repository signal fingerprint: `e3700b3266c6667ee2d5baefb3c1a80db352c96e22e8144b3893ffd6401e664c`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
