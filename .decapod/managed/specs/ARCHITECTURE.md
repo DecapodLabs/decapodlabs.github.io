@@ -1,5 +1,11 @@
 # Architecture
 
+## Darkmatter Pass 9 All+Mesh Default Landing, Multi-Repo Orgs & Interactive Demo Cohesion Banner (`20261215-darkmatter-ux-pass9`)
+
+`cloud-app-manifest.json` pins 79 compiled static portal assets exported verbatim from clean upstream revision `8d3e8ffbb7c570feb2626a830371f3dd51cef93b` (`asset_release: "20261215-darkmatter-ux-pass9"`, `source_clean: true`) over shared v5.0.0 Morphogenesis frontend `4e6f58d80071bb91003220ba7074de68556387eb`:
+- **Default `All` Constellation + `Mesh` Landing & Interactive Demo Cohesion Popover (`darkmatter/index.html`, `admin/admin.{css,js}`):** Lands signed-out visitors directly on the 10-organization / 16-repository 3D Galaxy Constellation with `Mesh` active, places `#dm-preview-demo-dock` (`Demo · 16 open-source repos across 10 orgs ▾`) centered beneath Play + Sign in, opens `#dm-preview-demo-popover` on hover or click with the Decapod + Darkmatter cohesion narrative, `Sign in to see your orgs & repos` and `Run locally` CTAs, encircled rotating `×` close, Obsidian Dark and Gallery Alabaster Light parity, and automatic hide on sign-in.
+- **16 Real Pinned Open-Source Showcase Repos with Multi-Repo Orgs (`darkmatter/preview/*.json`, `admin/darkmatter-superstructure-adapter.js`):** Expands `uber-go` (`ratelimit`, `zap`, `fx`), `hashicorp` (`raft`, `hcl`, `terraform`), and `kubernetes` (`kubernetes`, `apimachinery`, `client-go`) to 3 real SHA-256-verified repositories each alongside 7 single-repo orgs while preserving all historical `darkmatter/morphogenesis/<sha>/` directories and leaving marketing pages, `styles.css`, `sitemap.xml`, `robots.txt`, and `llms.txt` untouched.
+
 ## Darkmatter Pass 7+8 Holodeck Spatial Controls, 10 Real Open-Source Showcase Repos & Rotating Close Buttons (`20261215-darkmatter-ux-pass8`)
 
 `cloud-app-manifest.json` pins 73 compiled static portal assets exported verbatim from clean upstream revision `b45797ac7683767e775ba87260e5c575c265de5a` (`asset_release: "20261215-darkmatter-ux-pass8"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "4e6f58d80071bb91003220ba7074de68556387eb"`:
@@ -324,7 +330,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c596416f08cc85b74ff6318f8289efbc78f5b32bdd82c6cd5757d5af6bbefc56`
+- Repository signal fingerprint: `e3700b3266c6667ee2d5baefb3c1a80db352c96e22e8144b3893ffd6401e664c`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

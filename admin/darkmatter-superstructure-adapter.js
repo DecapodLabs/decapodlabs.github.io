@@ -389,6 +389,109 @@ export function computeDataFingerprint({ repoId, organizationId, snapshot, manif
   return `${org}|${r}|${watermark}|${taskCount}:${eventCount}:${doneCount}:${verifiedDone}:${activeAgents}|${unavailableKey}|${commitSha}|${treeSha}|${revCount}:${compCount}:${edgeCount}`;
 }
 
+export const CANONICAL_SDLC_SNAPSHOT_SCHEMA = 'darkmatter.sdlc_snapshot.v1';
+export const CANONICAL_FLEET_OVERVIEW_SCHEMA = 'darkmatter.fleet_overview.v1';
+export const CANONICAL_ORG_ASSURANCE_INDEX_SCHEMA = 'darkmatter.org_assurance_index.v1';
+
+/**
+ * Spatially binds hosted darkmatter.sdlc_snapshot.v1 observations, topology
+ * bindings, and signal rollups onto a darkmatter.manifold.v1 projection without
+ * ever altering verification readiness truth (grants_readiness is always false).
+ */
+export function bindSdlcSnapshotToManifold(manifold, sdlcSnapshot) {
+  if (!manifold || typeof manifold !== 'object') return manifold;
+  const snap = sdlcSnapshot && typeof sdlcSnapshot === 'object' ? sdlcSnapshot : null;
+  if (!snap) return manifold;
+
+  const observations = Array.isArray(snap.observations) ? snap.observations : [];
+  const topology = Array.isArray(snap.topology_bindings) ? snap.topology_bindings : [];
+  const rollups = Array.isArray(snap.signal_rollups) ? snap.signal_rollups : [];
+  const degradedExtensions = Array.isArray(snap.degraded_extensions) ? snap.degraded_extensions : [];
+  const unavailableSurfaces = Array.isArray(snap.unavailable_surfaces) ? snap.unavailable_surfaces : [];
+  const degradedReads = Array.isArray(snap.degraded_reads) ? snap.degraded_reads : [];
+  const headCommit = String(manifold.commit_sha || manifold.selected_rev || '').trim().toLowerCase();
+
+  const comps = Array.isArray(manifold.components) ? manifold.components : [];
+  const compIds = new Set(comps.map((c) => stripCompPrefixGlobal((c && (c.id || c.canonical_id)) || '')).filter(Boolean));
+  const byComponent = new Map();
+  const pushCompSignal = (compId, entry) => {
+    if (!compId) return;
+    if (!byComponent.has(compId)) byComponent.set(compId, []);
+    const bucket = byComponent.get(compId);
+    if (bucket.length < 32) bucket.push(entry);
+  };
+
+  for (const tb of topology) {
+    if (!tb || typeof tb !== 'object') continue;
+    const hintPath = String((tb.payload && (tb.payload.component_id || tb.payload.path)) || tb.binding_key || '');
+    const compId = compIds.has(hintPath) ? hintPath : componentIdForGitHubPath(hintPath, compIds);
+    pushCompSignal(compId, {
+      kind: 'topology',
+      extension_id: String(tb.extension_id || ''),
+      binding_key: String(tb.binding_key || ''),
+      binding_kind: String(tb.binding_kind || ''),
+      environment: tb.environment || null,
+      commit_sha: tb.commit_sha || null,
+      hash_alg: tb.hash_alg || 'sha1',
+      branch: tb.branch || null,
+      tag: tb.tag || null,
+      trust_class: String(tb.trust_class || 'producer_asserted'),
+      grants_readiness: false,
+    });
+  }
+
+  for (const obs of observations) {
+    if (!obs || typeof obs !== 'object') continue;
+    const hintPath = String((obs.payload && (obs.payload.component_id || obs.payload.path || obs.payload.service)) || '');
+    const compId = hintPath
+      ? (compIds.has(hintPath) ? hintPath : componentIdForGitHubPath(hintPath, compIds))
+      : (compIds.has('repo/root') ? 'repo/root' : (Array.from(compIds)[0] || 'repo/root'));
+    pushCompSignal(compId, {
+      kind: 'observation',
+      extension_id: String(obs.extension_id || ''),
+      extension_kind: String(obs.extension_kind || ''),
+      observation_id: String(obs.observation_id || ''),
+      status: String(obs.status || 'observed'),
+      commit_sha: String(obs.commit_sha || ''),
+      hash_alg: String(obs.hash_alg || 'sha1'),
+      branch: obs.branch || null,
+      tag: obs.tag || null,
+      matches_head: Boolean(headCommit && String(obs.commit_sha || '').toLowerCase() === headCommit),
+      trust_class: String(obs.trust_class || 'producer_asserted'),
+      grants_readiness: false,
+    });
+  }
+
+  const boundComponents = comps.map((c) => {
+    const cid = stripCompPrefixGlobal((c && (c.id || c.canonical_id)) || '');
+    const signals = byComponent.get(cid) || [];
+    if (signals.length === 0) return c;
+    return Object.assign({}, c, {
+      sdlc_signals: signals,
+      sdlc_grants_readiness: false,
+    });
+  });
+
+  return Object.assign({}, manifold, {
+    components: boundComponents,
+    sdlc_overlay: {
+      schema_version: CANONICAL_SDLC_SNAPSHOT_SCHEMA,
+      read_only: true,
+      grants_readiness: false,
+      capability_unavailable: snap.capability_unavailable === true,
+      freshness: String((snap.source && snap.source.freshness) || (snap.capability_unavailable ? 'unavailable' : 'live')),
+      extension_count: Array.isArray(snap.extensions) ? snap.extensions.length : 0,
+      observation_count: observations.length,
+      topology_count: topology.length,
+      rollup_count: rollups.length,
+      unavailable_surfaces: unavailableSurfaces,
+      degraded_reads: degradedReads,
+      degraded_extensions: degradedExtensions,
+      anchored_head_observations: observations.filter((o) => headCommit && String(o.commit_sha || '').toLowerCase() === headCommit).length,
+    },
+  });
+}
+
 export function createCloudSourceFreeAdapter(options = {}) {
   const getAuthContext = typeof options.getAuthContext === 'function'
     ? options.getAuthContext
@@ -405,7 +508,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
   const resolveOrganizationId = typeof options.resolveOrganizationId === 'function'
     ? options.resolveOrganizationId
     : null;
-  const browserSourceEnabled = options.enableBrowserGitHubSource === true;
+  const viewerRoleOpt = String(options.viewerRole || '').trim().toLowerCase();
+  // Overseers default to enableBrowserGitHubSource = false unless explicitly forced (#690).
+  const browserSourceEnabled = viewerRoleOpt === 'overseer'
+    ? (options.enableBrowserGitHubSource === true && options.forceOverseerBrowserSource === true)
+    : options.enableBrowserGitHubSource === true;
   const getProviderToken = typeof options.getProviderToken === 'function'
     ? options.getProviderToken
     : () => null;
@@ -447,6 +554,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
   const inFlightRequests = new Map();
   const structuralProjectionMeta = new Map();
   const snapshotCache = new Map();
+  const sdlcSnapshotCache = new Map();
   const manifoldCache = new Map();
   const githubTreeCache = new Map();
   const githubSourceCache = new Map();
@@ -1495,7 +1603,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       }
     }
     const repoPrefix = `${target}:`;
-    for (const cache of [githubTreeCache, githubSourceCache, githubDiffCache, githubSymbolCache, githubCommitCache]) {
+    for (const cache of [githubTreeCache, githubSourceCache, githubDiffCache, githubSymbolCache, githubCommitCache, sdlcSnapshotCache]) {
       for (const k of Array.from(cache.keys())) {
         if (k === target || k.startsWith(repoPrefix)) {
           cache.delete(k);
@@ -1546,6 +1654,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     inFlightRequests.clear();
     structuralProjectionMeta.clear();
     snapshotCache.clear();
+    sdlcSnapshotCache.clear();
     manifoldCache.clear();
     githubTreeCache.clear();
     githubSourceCache.clear();
@@ -3424,6 +3533,432 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return null;
   }
 
+  async function fetchSdlcSnapshot(repoId, opts = {}) {
+    if (frozen) throw makeAbortError();
+    const targetRepoId = String(repoId || '').trim();
+    const ctx = getAuthContext() || {};
+    const orgId = String(
+      opts.organizationId ||
+      (resolveOrganizationId ? resolveOrganizationId(targetRepoId, ctx) : '') ||
+      ctx.organizationId ||
+      '',
+    ).trim();
+    if (!targetRepoId || !orgId) {
+      return {
+        schema_version: CANONICAL_SDLC_SNAPSHOT_SCHEMA,
+        capability_unavailable: true,
+        read_only: true,
+        grants_readiness: false,
+        source: { mode: 'cloud', repository: targetRepoId, freshness: 'unavailable', read_only: true, grants_readiness: false },
+        unavailable_surfaces: ['sdlc_snapshot'],
+        degraded_reads: [{ surface: 'sdlc_snapshot', reason: 'capability_unavailable' }],
+        degraded_extensions: [],
+        extensions: [],
+        sync_states: [],
+        topology_bindings: [],
+        observations: [],
+        signal_rollups: [],
+      };
+    }
+
+    const myEpoch = requestEpoch;
+    const maxPages = Math.max(1, Math.min(10, Number(opts.maxPages) || 5));
+    const combined = combineSignals(activeAbortController ? activeAbortController.signal : null, opts.signal || null);
+    const reqOpts = combined.signal ? { signal: combined.signal } : {};
+
+    const baseFilter = {};
+    for (const k of ['extension_id', 'extension_kind', 'commit_sha', 'hash_alg', 'branch', 'tag', 'bucket_granularity', 'signal_key', 'environment']) {
+      if (typeof opts[k] === 'string' && opts[k].trim()) baseFilter[k] = opts[k].trim();
+    }
+    const obsLimit = Math.max(1, Math.min(100, Number(opts.observationLimit) || 50));
+    const rollupLimit = Math.max(1, Math.min(200, Number(opts.rollupLimit) || 100));
+    const topoLimit = Math.max(1, Math.min(200, Number(opts.topologyLimit) || 100));
+
+    const makeUnavailableEnvelope = (reasonCode) => ({
+      schema_version: CANONICAL_SDLC_SNAPSHOT_SCHEMA,
+      capability_unavailable: true,
+      read_only: true,
+      grants_readiness: false,
+      source: {
+        mode: 'cloud',
+        repository: targetRepoId,
+        freshness: 'unavailable',
+        read_only: true,
+        grants_readiness: false,
+      },
+      pagination: {
+        observations: { total: 0, loaded: 0, has_more: false, truncated: false, next_cursor: null },
+        rollups: { total: 0, loaded: 0, has_more: false, truncated: false, next_cursor: null },
+        topology: { total: 0, loaded: 0, has_more: false, truncated: false, next_cursor: null },
+      },
+      unavailable_surfaces: ['sdlc_snapshot'],
+      degraded_reads: [{ surface: 'sdlc_snapshot', reason: reasonCode || 'capability_unavailable' }],
+      degraded_extensions: [],
+      extensions: [],
+      sync_states: [],
+      topology_bindings: [],
+      observations: [],
+      signal_rollups: [],
+    });
+
+    try {
+      const firstBody = Object.assign({
+        version: 1,
+        organization_id: orgId,
+        project_id: targetRepoId,
+        observation_limit: obsLimit,
+        rollup_limit: rollupLimit,
+        topology_limit: topoLimit,
+      }, baseFilter);
+      if (typeof opts.observationCursor === 'string' && opts.observationCursor.trim()) {
+        firstBody.observation_cursor = opts.observationCursor.trim();
+      }
+      if (typeof opts.rollupCursor === 'string' && opts.rollupCursor.trim()) {
+        firstBody.rollup_cursor = opts.rollupCursor.trim();
+      }
+
+      let firstPage;
+      try {
+        firstPage = await edgePost('repo-sdlc-snapshot', firstBody, reqOpts);
+      } catch (err) {
+        if (myEpoch !== requestEpoch || frozen || (combined.signal && combined.signal.aborted)) {
+          throw makeAbortError();
+        }
+        if (isRevocationError(err)) {
+          handleRevocation(err, { repoId: targetRepoId, orgId, source: 'repo-sdlc-snapshot' });
+          throw err;
+        }
+        const status = Number(err && err.status);
+        const code = String((err && (err.code || err.message)) || '').trim().toLowerCase();
+        if (status === 404 || status === 501 || code === 'not_found' || code === 'unsupported_rpc' || code === 'capability_unavailable') {
+          return makeUnavailableEnvelope('capability_unavailable');
+        }
+        throw err;
+      }
+
+      if (myEpoch !== requestEpoch || frozen || (combined.signal && combined.signal.aborted)) {
+        throw makeAbortError();
+      }
+      if (!firstPage || typeof firstPage !== 'object') {
+        return makeUnavailableEnvelope('capability_unavailable');
+      }
+
+      const obsSeen = new Set();
+      const mergedObs = [];
+      const addObs = (list) => {
+        if (!Array.isArray(list)) return;
+        for (const item of list) {
+          if (!item || typeof item !== 'object') continue;
+          const k = `${String(item.extension_id || '')}\0${String(item.observation_id || '')}`;
+          if (obsSeen.has(k)) continue;
+          obsSeen.add(k);
+          mergedObs.push(Object.assign({}, item, { grants_readiness: false }));
+        }
+      };
+
+      const rollupSeen = new Set();
+      const mergedRollups = [];
+      const addRollups = (list) => {
+        if (!Array.isArray(list)) return;
+        for (const item of list) {
+          if (!item || typeof item !== 'object') continue;
+          const k = `${String(item.extension_id || '')}\0${String(item.signal_key || '')}\0${String(item.bucket_granularity || '')}\0${String(item.bucket_start || '')}`;
+          if (rollupSeen.has(k)) continue;
+          rollupSeen.add(k);
+          mergedRollups.push(Object.assign({}, item, { grants_readiness: false }));
+        }
+      };
+
+      addObs(firstPage.observations);
+      addRollups(firstPage.signal_rollups);
+
+      let obsCursor = firstPage.pagination && firstPage.pagination.observations && firstPage.pagination.observations.has_more
+        ? firstPage.pagination.observations.next_cursor
+        : null;
+      let rollupCursor = firstPage.pagination && firstPage.pagination.rollups && firstPage.pagination.rollups.has_more
+        ? firstPage.pagination.rollups.next_cursor
+        : null;
+      let obsHasMore = Boolean(obsCursor);
+      let rollupHasMore = Boolean(rollupCursor);
+      const unavailableSet = new Set(Array.isArray(firstPage.unavailable_surfaces) ? firstPage.unavailable_surfaces : []);
+      const degradedReads = Array.isArray(firstPage.degraded_reads) ? firstPage.degraded_reads.slice() : [];
+      const degradedExtensions = Array.isArray(firstPage.degraded_extensions) ? firstPage.degraded_extensions.slice() : [];
+
+      for (let page = 1; page < maxPages && (obsCursor || rollupCursor); page += 1) {
+        if (myEpoch !== requestEpoch || frozen || (combined.signal && combined.signal.aborted)) {
+          throw makeAbortError();
+        }
+        const nextBody = Object.assign({
+          version: 1,
+          organization_id: orgId,
+          project_id: targetRepoId,
+          observation_limit: obsLimit,
+          rollup_limit: rollupLimit,
+          topology_limit: 1,
+        }, baseFilter);
+        if (obsCursor) nextBody.observation_cursor = obsCursor;
+        if (rollupCursor) nextBody.rollup_cursor = rollupCursor;
+        const nextPage = await edgePost('repo-sdlc-snapshot', nextBody, reqOpts);
+        if (myEpoch !== requestEpoch || frozen || (combined.signal && combined.signal.aborted)) {
+          throw makeAbortError();
+        }
+        if (!nextPage || typeof nextPage !== 'object') break;
+        if (obsCursor) {
+          addObs(nextPage.observations);
+          const nextObsCursor = nextPage.pagination && nextPage.pagination.observations && nextPage.pagination.observations.has_more
+            ? nextPage.pagination.observations.next_cursor
+            : null;
+          obsCursor = nextObsCursor && nextObsCursor !== obsCursor ? nextObsCursor : null;
+          obsHasMore = Boolean(obsCursor);
+        }
+        if (rollupCursor) {
+          addRollups(nextPage.signal_rollups);
+          const nextRollupCursor = nextPage.pagination && nextPage.pagination.rollups && nextPage.pagination.rollups.has_more
+            ? nextPage.pagination.rollups.next_cursor
+            : null;
+          rollupCursor = nextRollupCursor && nextRollupCursor !== rollupCursor ? nextRollupCursor : null;
+          rollupHasMore = Boolean(rollupCursor);
+        }
+        if (Array.isArray(nextPage.unavailable_surfaces)) {
+          for (const s of nextPage.unavailable_surfaces) unavailableSet.add(s);
+        }
+        if (Array.isArray(nextPage.degraded_reads)) {
+          for (const dr of nextPage.degraded_reads) degradedReads.push(dr);
+        }
+      }
+
+      const topoList = Array.isArray(firstPage.topology_bindings)
+        ? firstPage.topology_bindings.map((t) => Object.assign({}, t, { grants_readiness: false }))
+        : [];
+      const unavailableSurfaces = Array.from(unavailableSet).sort();
+      const result = {
+        schema_version: CANONICAL_SDLC_SNAPSHOT_SCHEMA,
+        generated_at: String(firstPage.generated_at || new Date().toISOString()),
+        capability_unavailable: false,
+        read_only: true,
+        grants_readiness: false,
+        source: Object.assign({
+          mode: 'cloud',
+          repository: targetRepoId,
+          freshness: (unavailableSurfaces.length > 0 || degradedExtensions.length > 0) ? 'degraded' : 'live',
+          read_only: true,
+          grants_readiness: false,
+        }, firstPage.source || {}),
+        pagination: {
+          observations: {
+            total: Number((firstPage.pagination && firstPage.pagination.observations && firstPage.pagination.observations.total) || mergedObs.length),
+            loaded: mergedObs.length,
+            has_more: obsHasMore,
+            truncated: obsHasMore,
+            next_cursor: obsCursor,
+          },
+          rollups: {
+            total: Number((firstPage.pagination && firstPage.pagination.rollups && firstPage.pagination.rollups.total) || mergedRollups.length),
+            loaded: mergedRollups.length,
+            has_more: rollupHasMore,
+            truncated: rollupHasMore,
+            next_cursor: rollupCursor,
+          },
+          topology: (firstPage.pagination && firstPage.pagination.topology) || {
+            total: topoList.length,
+            loaded: topoList.length,
+            has_more: false,
+            truncated: false,
+            next_cursor: null,
+          },
+        },
+        unavailable_surfaces: unavailableSurfaces,
+        degraded_reads: degradedReads,
+        degraded_extensions: degradedExtensions,
+        extensions: Array.isArray(firstPage.extensions) ? firstPage.extensions : [],
+        sync_states: Array.isArray(firstPage.sync_states) ? firstPage.sync_states : [],
+        topology_bindings: topoList,
+        observations: mergedObs,
+        signal_rollups: mergedRollups,
+      };
+      sdlcSnapshotCache.set(scopeKey(orgId, targetRepoId), result);
+      return result;
+    } finally {
+      combined.cleanup();
+    }
+  }
+
+  async function fetchFleetOverview(opts = {}) {
+    if (frozen) throw makeAbortError();
+    const ctx = getAuthContext() || {};
+    const orgId = String(opts.organizationId || ctx.organizationId || '').trim();
+    const makeUnavailable = (reason) => ({
+      schema_version: CANONICAL_FLEET_OVERVIEW_SCHEMA,
+      capability_unavailable: true,
+      read_only: true,
+      grants_readiness: false,
+      atomic_global_snapshot: false,
+      freshness: 'unavailable',
+      unavailable_shards: [{ shard_scope: 'org_primary', status: 'unavailable', reason }],
+      viewer_authorized_repo_count: 0,
+      authorized_repositories: [],
+      groups: [],
+      members: [],
+    });
+    if (!orgId) return makeUnavailable('organization_required');
+    const myEpoch = requestEpoch;
+    const combined = combineSignals(activeAbortController ? activeAbortController.signal : null, opts.signal || null);
+    const reqOpts = combined.signal ? { signal: combined.signal } : {};
+    try {
+      const payload = { version: 1, organization_id: orgId };
+      if (typeof opts.mode === 'string' && opts.mode.trim()) payload.mode = opts.mode.trim().toLowerCase();
+      if (typeof opts.groupId === 'string' && opts.groupId.trim()) payload.group_id = opts.groupId.trim();
+      if (typeof opts.projectId === 'string' && opts.projectId.trim()) payload.project_id = opts.projectId.trim();
+      if (Number.isSafeInteger(opts.limit) && opts.limit >= 1 && opts.limit <= 200) payload.limit = opts.limit;
+      if (typeof opts.cursor === 'string' && opts.cursor.trim()) payload.cursor = opts.cursor.trim();
+      const res = await edgePost('fleet-overview', payload, reqOpts);
+      if (frozen || myEpoch !== requestEpoch) throw makeAbortError();
+      return Object.assign({}, res || {}, {
+        schema_version: CANONICAL_FLEET_OVERVIEW_SCHEMA,
+        capability_unavailable: false,
+        read_only: true,
+        grants_readiness: false,
+        atomic_global_snapshot: false,
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      const status = Number((err && err.status) || 0);
+      if (status === 404 || status === 501) return makeUnavailable('capability_unavailable');
+      throw err;
+    } finally {
+      combined.cleanup();
+    }
+  }
+
+  async function fetchOrgAssuranceIndex(opts = {}) {
+    if (frozen) throw makeAbortError();
+    const ctx = getAuthContext() || {};
+    const orgId = String(opts.organizationId || ctx.organizationId || '').trim();
+    const makeUnavailable = () => ({
+      schema_version: CANONICAL_ORG_ASSURANCE_INDEX_SCHEMA,
+      capability_unavailable: true,
+      read_only: true,
+      grants_readiness: false,
+      atomic_global_snapshot: false,
+      summary: {
+        authorized_row_count: 0,
+        stale_dr_count: 0,
+        pq_hndl_high_or_critical_count: 0,
+        legal_hold_count: 0,
+        exact_numerator_sum: null,
+        exact_denominator_sum: null,
+      },
+      items: [],
+    });
+    if (!orgId) return makeUnavailable();
+    const myEpoch = requestEpoch;
+    const combined = combineSignals(activeAbortController ? activeAbortController.signal : null, opts.signal || null);
+    const reqOpts = combined.signal ? { signal: combined.signal } : {};
+    try {
+      const payload = { version: 1, action: 'query', organization_id: orgId };
+      for (const [optKey, wireKey] of [
+        ['indexKind', 'index_kind'], ['subjectKey', 'subject_key'], ['secondaryKey', 'secondary_key'],
+        ['severity', 'severity'], ['freshnessState', 'freshness_state'], ['environment', 'environment'],
+        ['commitSha', 'commit_sha'], ['branch', 'branch'], ['tag', 'tag'], ['cursor', 'cursor'],
+      ]) {
+        if (typeof opts[optKey] === 'string' && opts[optKey].trim()) payload[wireKey] = opts[optKey].trim();
+      }
+      if (typeof opts.staleDrOnly === 'boolean') payload.stale_dr_only = opts.staleDrOnly;
+      if (Number.isSafeInteger(opts.limit) && opts.limit >= 1 && opts.limit <= 200) payload.limit = opts.limit;
+      const res = await edgePost('org-assurance-index', payload, reqOpts);
+      if (frozen || myEpoch !== requestEpoch) throw makeAbortError();
+      return Object.assign({}, res || {}, {
+        schema_version: CANONICAL_ORG_ASSURANCE_INDEX_SCHEMA,
+        capability_unavailable: false,
+        read_only: true,
+        grants_readiness: false,
+        atomic_global_snapshot: false,
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      const status = Number((err && err.status) || 0);
+      if (status === 404 || status === 501) return makeUnavailable();
+      throw err;
+    } finally {
+      combined.cleanup();
+    }
+  }
+
+  async function fetchDeliveryPolicy(repoId, opts = {}) {
+    if (frozen) throw makeAbortError();
+    const targetRepoId = String(repoId || '').trim();
+    const ctx = getAuthContext() || {};
+    const orgId = String(opts.organizationId || ctx.organizationId || '').trim();
+    if (!orgId || !targetRepoId) {
+      return {
+        status: 'default_observe_only',
+        delivery_mode: 'observe_only',
+        emergency_stop: false,
+        grants_readiness: false,
+        capability_unavailable: true,
+      };
+    }
+    const myEpoch = requestEpoch;
+    const combined = combineSignals(activeAbortController ? activeAbortController.signal : null, opts.signal || null);
+    const reqOpts = combined.signal ? { signal: combined.signal } : {};
+    try {
+      const res = await edgePost('delivery-control', {
+        version: 1,
+        action: 'get_policy',
+        organization_id: orgId,
+        project_id: targetRepoId,
+        environment: String(opts.environment || 'production').trim() || 'production',
+      }, reqOpts);
+      if (frozen || myEpoch !== requestEpoch) throw makeAbortError();
+      return Object.assign({}, res || {}, { grants_readiness: false });
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      const status = Number((err && err.status) || 0);
+      if (status === 404 || status === 501) {
+        return {
+          status: 'default_observe_only',
+          delivery_mode: 'observe_only',
+          emergency_stop: false,
+          grants_readiness: false,
+          capability_unavailable: true,
+        };
+      }
+      throw err;
+    } finally {
+      combined.cleanup();
+    }
+  }
+
+  async function fetchNotificationRoutes(opts = {}) {
+    if (frozen) throw makeAbortError();
+    const ctx = getAuthContext() || {};
+    const orgId = String(opts.organizationId || ctx.organizationId || '').trim();
+    if (!orgId) {
+      return { status: 'unavailable', routes: [], grants_readiness: false, capability_unavailable: true };
+    }
+    const myEpoch = requestEpoch;
+    const combined = combineSignals(activeAbortController ? activeAbortController.signal : null, opts.signal || null);
+    const reqOpts = combined.signal ? { signal: combined.signal } : {};
+    try {
+      const res = await edgePost('notifications-bridge', {
+        version: 1,
+        action: 'list_notification_routes',
+        organization_id: orgId,
+      }, reqOpts);
+      if (frozen || myEpoch !== requestEpoch) throw makeAbortError();
+      return Object.assign({}, res || {}, { grants_readiness: false });
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      const status = Number((err && err.status) || 0);
+      if (status === 404 || status === 501) {
+        return { status: 'unavailable', routes: [], grants_readiness: false, capability_unavailable: true };
+      }
+      throw err;
+    } finally {
+      combined.cleanup();
+    }
+  }
+
   async function runSpatialQuery({ question, questionId, repoId, rev = 'HEAD', stratum = 'code_graph', canonicalId, spatialState, signal } = {}) {
     const qId = questionId || question || 'Q1';
     const ans = await answerSpatialQuestion(repoId, {
@@ -3496,6 +4031,12 @@ export function createCloudSourceFreeAdapter(options = {}) {
     evaluateTemporalDrift,
     runSpatialQuery,
     fetchSnapshot,
+    fetchSdlcSnapshot,
+    fetchFleetOverview,
+    fetchOrgAssuranceIndex,
+    fetchDeliveryPolicy,
+    fetchNotificationRoutes,
+    bindSdlcSnapshotToManifold,
     fetchManifold,
     fetchManifoldLineage,
     fetchHorizon,
@@ -3556,6 +4097,34 @@ const RATELIMIT_PREVIEW = Object.freeze({
 const PUBLIC_PREVIEW_CATALOG = Object.freeze([
   RATELIMIT_PREVIEW,
   Object.freeze({
+    marker: 'zap-v1.28.0',
+    repository: 'uber-go/zap',
+    tag: 'v1.28.0',
+    tier: 'Medium',
+    language: 'go',
+    tagline: 'Blazing-fast, structured, leveled logging in Go',
+    commit: '5b81b37b81b8e2ed447a6f57991e372ee4fa5c8f',
+    tree: '21f2eb1f9477605c73f529cdff7228662e29bb87',
+    artifactSha256: '88dd5d77a8bf7db075710f6b797447a44808975759769d7415a5218a7376226f',
+    maxBytes: 262144,
+    components: 18,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'fx-v1.24.0',
+    repository: 'uber-go/fx',
+    tag: 'v1.24.0',
+    tier: 'Medium',
+    language: 'go',
+    tagline: 'Dependency injection application framework for Go',
+    commit: '443b55a9f03efcacafac0b7777d5c91425cf2c35',
+    tree: 'd0b85269f288a22001709419258f31e37743ab1f',
+    artifactSha256: 'c4a730586ae2790a7a872839f7280275746523776c4b5c33f412cd3f96f803e1',
+    maxBytes: 262144,
+    components: 16,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
     marker: 'httprouter-v1.3.0',
     repository: 'julienschmidt/httprouter',
     tag: 'v1.3.0',
@@ -3596,6 +4165,34 @@ const PUBLIC_PREVIEW_CATALOG = Object.freeze([
     maxBytes: 458752,
     components: 18,
     spdx: 'MPL-2.0',
+  }),
+  Object.freeze({
+    marker: 'hcl-v2.25.0',
+    repository: 'hashicorp/hcl',
+    tag: 'v2.25.0',
+    tier: 'Medium',
+    language: 'go',
+    tagline: 'Structured configuration language toolkit & expression evaluator',
+    commit: '00057cf06d7b38a3f89e6e54d622eee98322b314',
+    tree: 'd959bee909af502fe97ce3e718ad82d58a103374',
+    artifactSha256: '0fddbfe0a5253198970bc458e8c96ec468dc4611df212dd7c796c791285adc72',
+    maxBytes: 262144,
+    components: 18,
+    spdx: 'MPL-2.0',
+  }),
+  Object.freeze({
+    marker: 'terraform-v1.17.3',
+    repository: 'hashicorp/terraform',
+    tag: 'v1.17.3',
+    tier: 'Mega',
+    language: 'go',
+    tagline: 'Declarative infrastructure-as-code graph planner & state engine',
+    commit: 'ae1d170d0a48b0b5f70666c43d6d190c9ca49b55',
+    tree: 'fa158a7ab7057cae8ae9d8aea48f33f78825967d',
+    artifactSha256: '1a07bcdfdbc8bd8151c9febc3a1aea64929bb728c570ba1ff5a9a069546b5e54',
+    maxBytes: 720896,
+    components: 24,
+    spdx: 'BSL-1.1',
   }),
   Object.freeze({
     marker: 'fastapi-0.115.6',
@@ -3679,6 +4276,34 @@ const PUBLIC_PREVIEW_CATALOG = Object.freeze([
     artifactSha256: '8c0c25c475c59e34bb69802449beed556e851827e3eb96c5bacd3684d15813d0',
     maxBytes: 262144,
     components: 24,
+    spdx: 'Apache-2.0',
+  }),
+  Object.freeze({
+    marker: 'apimachinery-v0.32.0',
+    repository: 'kubernetes/apimachinery',
+    tag: 'v0.32.0',
+    tier: 'Large',
+    language: 'go',
+    tagline: 'Kubernetes API schema, runtime codecs, watch & meta machinery',
+    commit: '59e9003f02d6f0c8fff53719a7a0604ec82ee9a9',
+    tree: '3e6332d5c4b8724be862d9be0fc5c9fd1a39cd75',
+    artifactSha256: '1f12edc427bd45a66916f89288c3ace7e16c65ccb6a4617626c0edf17eba3332',
+    maxBytes: 458752,
+    components: 22,
+    spdx: 'Apache-2.0',
+  }),
+  Object.freeze({
+    marker: 'client-go-v0.32.0',
+    repository: 'kubernetes/client-go',
+    tag: 'v0.32.0',
+    tier: 'Large',
+    language: 'go',
+    tagline: 'Official Kubernetes Go client, informers, discovery & rest transport',
+    commit: '0d554618e21a4605cafd4264a685b916d2c024e9',
+    tree: '90521337d9efd7da87b4cd39a2a2199339126313',
+    artifactSha256: '0291f5a43e9f20bf1e20011be9c977faba94992340eabb71207ee6afc4e66c48',
+    maxBytes: 393216,
+    components: 22,
     spdx: 'Apache-2.0',
   }),
 ]);
@@ -3937,6 +4562,7 @@ export async function loadSharedSuperstructureBundle(options = {}) {
         ? (previewOptions) => createPublicRatelimitPreview(previewOptions, versionSuffix)
         : previewMod.createPreviewAdapter,
       createCloudSourceFreeAdapter,
+      bindSdlcSnapshotToManifold,
       validateSuperstructureEngineContract,
       computeDataFingerprint,
       computeTopologyLayout: typeof controllerMod.computeTopologyLayout === 'function'
