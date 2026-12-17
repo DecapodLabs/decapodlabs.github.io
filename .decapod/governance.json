@@ -116,6 +116,11 @@
       "id": "editorial-navigation-scope",
       "summary": "Return four optional header edits to the accepted source and retain the existing file budget.",
       "input_digest": "sha256:294ac17d5ae38a3cec854e72a588a5865b25ccbb52a76a41ea1d317dbcac967e"
+    },
+    {
+      "id": "editorial-navigation-spec-review",
+      "summary": "Record current-source reviews of the publication interfaces, architecture, and security boundaries.",
+      "input_digest": "sha256:f575421897fcc5a268b241ae97c963922e09cd372b01aa332291199af6fd523e"
     }
   ],
   "intents": {
@@ -197,6 +202,32 @@
         "task_id": "fend_01ma2jm565ktgy24"
       },
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The homepage and research pages use ordinary HTML, the shared stylesheet, and the existing runtime. The static index renders before enhancement, and the local install switcher and generated application boundary remain intact.",
+          "reviewed_code_fingerprint": "a3ee87f1c30bcc32cf36f83a090177252de792b6e8d72c68fdc8c69ee150c51d",
+          "reviewed_diff_fingerprint": "16df8ccd895fb311435205085be24ffc411183d8dc69d9624ef6ded88f27164c",
+          "spec_material_hash": "7de00a35b6459fbf6f3d9a283033d3413c6a1af8a0c2f2ddf3cd4176e08b5ffd"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The canonical research page and fixed share URL match research/index.html. The install IDs, detailed proof and research fragments, legacy aliases, and generated application route were checked against the current source.",
+          "reviewed_code_fingerprint": "a3ee87f1c30bcc32cf36f83a090177252de792b6e8d72c68fdc8c69ee150c51d",
+          "reviewed_diff_fingerprint": "16df8ccd895fb311435205085be24ffc411183d8dc69d9624ef6ded88f27164c",
+          "spec_material_hash": "72e42d68cc3e1c8852ffc2d2d680552f7c472b1b62cf80a2726dbcf1d5c8d159"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed the fixed canonical share target and feature detection in main.js. The public index reads no credentials, browser storage, account state, repository data, or arbitrary URL parameters. App bundle and trust contract bytes match the accepted base.",
+          "reviewed_code_fingerprint": "a3ee87f1c30bcc32cf36f83a090177252de792b6e8d72c68fdc8c69ee150c51d",
+          "reviewed_diff_fingerprint": "16df8ccd895fb311435205085be24ffc411183d8dc69d9624ef6ded88f27164c",
+          "spec_material_hash": "5f0f0e11d637ca8d9dffd8b31722524c1dd9d5e4badbc79d21c5b994a021571e"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Clarify website product and research navigation",
@@ -205,16 +236,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797530986Z"
+      "updated_at": "1797531969Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:132180bee0e5d7aa0aef9cdc25bd53c1f4ff109617731e2690ae2ba17642c7c7",
+      "artifact_hash": "sha256:7e02dc06ed0fd295b62d8b757fb4b8da9244865ef0855da472ddabdcc07a41a5",
       "checks": [
         {
           "name": "initial-validation",
+          "status": "failed"
+        },
+        {
+          "name": "narrowed-validation",
           "status": "failed"
         },
         {
@@ -222,7 +257,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "validation-recovery",
+      "current_phase": "publication-spec-review",
       "custody": {
         "events": [
           {
@@ -250,10 +285,17 @@
             "intent_id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MA2JRXKEGBWQ9QCJPZ05SY9P",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA2JRXKEGBWQ9QCJPZ05SY9P": {
@@ -300,6 +342,21 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "publication-spec-review",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "The narrowed candidate passed 198 kernel gates and required current-content review records for the living interfaces, architecture, and security specifications. Current source and spec bodies were reviewed and recorded."
+                ],
+                "proof_refs": [
+                  "narrowed-validation"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -311,7 +368,8 @@
       "destination": "Local candidate for coordinator review",
       "evidence": [
         "41 source tests passed before checkpoint. Chromium baseline observed a redirect at the old research entry and horizontal navigation clipping at 320 px.",
-        "The initial 24-file budget failed after counting 28 total paths including managed projections. Four optional header changes were restored to the accepted base. The limit and protected paths remain in force."
+        "The initial 24-file budget failed after counting 28 total paths including managed projections. Four optional header changes were restored to the accepted base. The limit and protected paths remain in force.",
+        "The narrowed candidate passed 198 kernel gates and required current-content review records for the living interfaces, architecture, and security specifications. Current source and spec bodies were reviewed and recorded."
       ],
       "inspected_files": [
         "decapod.html",
@@ -330,6 +388,7 @@
       "next_transitions": [
         "Commit and validate the source candidate against origin/main.",
         "Refine plan and declare falsifiable checks",
+        "Validate the committed source and content-bound reviews.",
         "Validate the narrower committed candidate against origin/main."
       ],
       "repo_scope": [
