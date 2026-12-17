@@ -36,6 +36,7 @@ function mapTransportReason(error) {
   const code = String(error?.code || error?.message || '').toLowerCase();
   if (code === 'rate' || code === 'rate_limited') return 'rate_limited';
   if (code === 'session' || code === 'auth_expired') return 'auth_expired';
+  if (code === 'session_expired') return 'session_expired';
   if (code === 'access' || code === 'access_denied') return 'access_denied';
   if (code === 'transient' || code === 'provider_unavailable') return 'provider_unavailable';
   if (code === 'size' || code === 'response_too_large') return 'response_too_large';
@@ -93,57 +94,161 @@ const SECTIONS = [
   'policy', 'records', 'rules', 'attestations', 'specs', 'requirements',
 ];
 
-function taskIds(add, ids, task) {
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+const CLAIM_STATUSES = new Set([
+  'supported',
+  'verified',
+  'pending',
+  'open',
+  'refuted',
+  'rejected',
+  'disputed',
+  'withdrawn',
+  'unverified',
+  'partial',
+]);
+const SPEC_NAMES = new Set([
+  'README.md',
+  'INTENT.md',
+  'ARCHITECTURE.md',
+  'INTERFACES.md',
+  'VALIDATION.md',
+  'SEMANTICS.md',
+  'OPERATIONS.md',
+  'SECURITY.md',
+]);
+const REVIEW_STATUSES = new Set(['approved', 'reviewed', 'pending', 'rejected', 'stale', 'current']);
+
+function safeRepoFileRefs(list, max = 100) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const raw of list) {
+    const p = typeof raw === 'string'
+      ? raw.trim()
+      : (object(raw) && typeof raw.path === 'string' ? raw.path.trim() : '');
+    if (!p || p.length > 256 || !validPath(p) || p.startsWith('/')) continue;
+    if (seen.has(p)) continue;
+    seen.add(p);
+    out.push(p);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+function collectTaskIds(ids, task) {
   const list = new Set();
   for (const id of [task, ...(Array.isArray(ids) ? ids : [])]) {
     if (typeof id === 'string' && TASK_ID.test(id)) list.add(id);
     if (list.size === 5) break;
   }
-  if (list.size) add('Task IDs', [...list].join(', '));
+  return [...list];
 }
 
-// Structural-only parser for inspect(path): zero free-form content leaves this path.
-function describe(entry, text) {
+function taskIds(add, ids, task) {
+  const list = collectTaskIds(ids, task);
+  if (list.length) add('Task IDs', list.join(', '));
+}
+
+// Structural-only parser for inspect(path): zero free-form content leaves this path,
+// and an unchanged governance blob carried forward from a parent commit
+// never receives fresh execution or architecture credit.
+function describe(entry, text, context = {}) {
   const facts = [];
   const add = (label, value) => facts.push({ label, value: String(value) });
+  const inheritanceStatus = context.inheritanceStatus || 'unknown';
+  const inheritedFromParent = inheritanceStatus === 'inherited_from_parent'
+    ? true
+    : (inheritanceStatus === 'changed_in_commit' ? false : null);
+  const baseCitation = {
+    commitSha: context.commitSha || null,
+    parentShas: Array.isArray(context.parentShas) ? [...context.parentShas] : [],
+    treeSha: context.treeSha || null,
+    path: entry.path,
+    blobSha: entry.sha,
+    kind: entry.kind,
+    schema: null,
+    inherited_from_parent: inheritedFromParent,
+    inheritance_status: inheritanceStatus,
+    parent_blob_sha: gitId(context.parentBlobSha) ? context.parentBlobSha : null,
+    fresh_execution_credit: false,
+    fresh_architecture_credit: false,
+  };
+  if (inheritedFromParent === true) {
+    add('Revision freshness', 'inherited_from_parent');
+  }
+
   const lines = text.split(/\r?\n/);
   if (entry.kind === 'document' || entry.kind === 'configuration') {
     const markdown = entry.kind === 'document';
     const seen = new Set();
+    let release = null;
+    let fingerprint = null;
     for (const line of lines) {
       const match = markdown ? /^#{1,6}\s+(.+?)\s*$/.exec(line) : /^\s*\[{1,2}([\w.-]+)\]{1,2}\s*$/.exec(line);
       if (match) seen.add(match[1].toLowerCase());
+      if (markdown) {
+        const relMatch = /^<!--\s*decapod-release:\s*(\d{1,4}\.\d{1,4}\.\d{1,4})\s*-->$/.exec(line.trim());
+        if (relMatch && VERSION.test(relMatch[1])) release = relMatch[1];
+        const fpMatch = /^<!--\s*decapod-fingerprint:\s*([0-9a-f]{64})\s*-->$/.exec(line.trim());
+        if (fpMatch && SHA256_HEX.test(fpMatch[1])) fingerprint = fpMatch[1];
+      }
     }
     const names = (markdown ? HEADINGS : TABLES).filter((key) => seen.has(key.toLowerCase()));
     if (names.length) add(markdown ? 'Recognized headings' : 'Recognized tables', names.join(', '));
-    add('Lines', lines.length - Number(!lines.at(-1)));
-    add(
-      entry.kind === 'document' ? 'Heading lines' : 'Section headers',
-      lines.filter((line) => entry.kind === 'document' ? /^#{1,6} /.test(line) : /^\s*\[[^\]]+\]/.test(line))
-        .length,
-    );
-    return { status: 'observed', facts };
+    const lineCount = lines.length - Number(!lines.at(-1));
+    const sectionCount = lines.filter((line) => entry.kind === 'document' ? /^#{1,6} /.test(line) : /^\s*\[[^\]]+\]/.test(line)).length;
+    add('Lines', lineCount);
+    add(entry.kind === 'document' ? 'Heading lines' : 'Section headers', sectionCount);
+    return {
+      status: 'observed',
+      facts,
+      citation: {
+        ...baseCitation,
+        schema: markdown ? 'decapod.spec_document.v1' : 'decapod.config_toml.v1',
+        recognized_sections: names,
+        line_count: lineCount,
+        section_count: sectionCount,
+        ...(release ? { decapod_release: release } : {}),
+        ...(fingerprint ? { decapod_fingerprint: fingerprint } : {}),
+      },
+    };
   }
   if (/\.jsonl$/i.test(entry.path)) {
     const rows = lines.filter((line) => line.trim());
     if (!rows.every((line) => object(JSON.parse(line)))) reject('invalid_document');
     add('Object records', rows.length);
-    return { status: 'observed', facts };
+    return {
+      status: 'observed',
+      facts,
+      citation: { ...baseCitation, schema: 'decapod.jsonl.v1', record_count: rows.length },
+    };
   }
   const doc = JSON.parse(text);
   if (!object(doc)) reject('invalid_document');
   const version = doc.schema_version;
-  const unsupported = { status: 'unsupported', reason: 'unknown_schema', facts: [] };
+  const unsupported = { status: 'unsupported', reason: 'unknown_schema', facts: [], citation: baseCitation };
   if (entry.kind === 'manifest') {
     if (!['1.0.0', '1.1.0'].includes(version)) return unsupported;
     if (!Array.isArray(doc.files)) reject('invalid_document');
     add('Manifest schema', version);
     add('Manifest entries', doc.files.length);
     if (Array.isArray(doc.entrypoints)) add('Entrypoints', doc.entrypoints.length);
-    if (typeof doc.decapod_release === 'string' && VERSION.test(doc.decapod_release)) {
-      add('Release', doc.decapod_release);
-    }
-    return { status: 'observed', facts };
+    const release = typeof doc.decapod_release === 'string' && VERSION.test(doc.decapod_release)
+      ? doc.decapod_release
+      : null;
+    if (release) add('Release', release);
+    return {
+      status: 'observed',
+      facts,
+      citation: {
+        ...baseCitation,
+        schema: version,
+        manifest_entries: doc.files.length,
+        entrypoints: Array.isArray(doc.entrypoints) ? doc.entrypoints.length : 0,
+        decapod_release: release,
+      },
+    };
   }
   const governance = entry.kind === 'governance';
   if (governance && version !== '1.0.0') return unsupported;
@@ -153,51 +258,152 @@ function describe(entry, text) {
     const sections = SECTIONS.filter((key) => Object.hasOwn(doc, key));
     if (typeof version === 'string' && VERSION.test(version)) add('Record schema', version);
     if (sections.length) add('Recognized fields', sections.join(', '));
-    taskIds(add, doc.todo_ids, doc.task_id);
-    return facts.length ? { status: 'observed', facts } : unsupported;
+    const foundTasks = collectTaskIds(doc.todo_ids, doc.task_id);
+    if (foundTasks.length) add('Task IDs', foundTasks.join(', '));
+    return facts.length
+      ? {
+          status: 'observed',
+          facts,
+          citation: {
+            ...baseCitation,
+            schema: typeof version === 'string' && VERSION.test(version) ? version : null,
+            recognized_fields: sections,
+            task_ids: foundTasks,
+          },
+        }
+      : unsupported;
   }
   if (!governance && !['1.0.0', '1.1.0'].includes(version)) return unsupported;
-  taskIds(add, plan?.todo_ids, trajectory?.task_id);
+  const foundTaskIds = collectTaskIds(plan?.todo_ids, trajectory?.task_id);
+  if (foundTaskIds.length) add('Task IDs', foundTaskIds.join(', '));
   let partial = false;
+  let baseCommit = null;
+  const claimsByStatus = {};
+  let claimsTotal = 0;
+  let checkpointsTotal = 0;
+  const checkpointCommits = [];
+  let specReviewsTotal = 0;
+  const specReviewEntries = [];
+
   if (governance) {
     add('Governance schema', version);
-    if (gitId(doc.change?.base_commit)) add('Recorded base', doc.change.base_commit);
-    if (object(doc.claims)) add('Claims', Object.keys(doc.claims).length);
-    else partial = true;
-    if (Array.isArray(doc.checkpoints)) add('Checkpoints', doc.checkpoints.length);
-    else partial = true;
+    if (gitId(doc.change?.base_commit)) {
+      baseCommit = doc.change.base_commit;
+      add('Recorded base', baseCommit);
+    }
+    if (object(doc.claims)) {
+      const claimValues = Object.values(doc.claims);
+      claimsTotal = claimValues.length;
+      add('Claims', claimsTotal);
+      for (const claim of claimValues) {
+        const st = object(claim) && typeof claim.status === 'string' ? claim.status.trim().toLowerCase() : '';
+        const bucket = CLAIM_STATUSES.has(st) ? st : 'unknown';
+        claimsByStatus[bucket] = (claimsByStatus[bucket] || 0) + 1;
+      }
+    } else partial = true;
+    if (Array.isArray(doc.checkpoints)) {
+      checkpointsTotal = doc.checkpoints.length;
+      add('Checkpoints', checkpointsTotal);
+      for (const cp of doc.checkpoints) {
+        if (object(cp) && gitId(cp.commit_sha) && checkpointCommits.length < 32) {
+          checkpointCommits.push(cp.commit_sha);
+        }
+      }
+    } else partial = true;
     if (object(doc.intents)) add('Intent records', Object.keys(doc.intents).length);
+    const rawSpecReviews = object(doc.spec_reviews)
+      ? Object.entries(doc.spec_reviews)
+      : (object(plan?.spec_reviews) ? Object.entries(plan.spec_reviews) : []);
+    for (const [rawSpecKey, rawReview] of rawSpecReviews) {
+      const baseName = String(rawSpecKey || '').split('/').at(-1) || '';
+      if (!SPEC_NAMES.has(baseName)) continue;
+      specReviewsTotal += 1;
+      const revStatus = object(rawReview) && typeof rawReview.status === 'string'
+        ? rawReview.status.trim().toLowerCase()
+        : '';
+      specReviewEntries.push({
+        spec: baseName,
+        status: REVIEW_STATUSES.has(revStatus) ? revStatus : 'unknown',
+      });
+    }
+    if (specReviewsTotal > 0) add('Spec reviews', specReviewsTotal);
     if (!object(plan) || !object(trajectory)) partial = true;
   }
+
+  let planState = null;
   if (plan) {
     if (['DRAFT', 'APPROVED', 'IN_PROGRESS', 'COMPLETE', 'COMPLETED', 'BLOCKED', 'REJECTED'].includes(plan.state)) {
+      planState = plan.state;
       add('Plan state', plan.state);
     } else partial = true;
     if (Array.isArray(plan.todo_ids)) add('Task references', plan.todo_ids.length);
   }
+
+  let runId = null;
+  let checksSummary = null;
+  let modifiedFiles = [];
+  let inspectedFiles = [];
   if (trajectory) {
-    if (typeof trajectory.run_id === 'string' && RUN_ID.test(trajectory.run_id)) add('Run ID', trajectory.run_id);
+    if (typeof trajectory.run_id === 'string' && RUN_ID.test(trajectory.run_id)) {
+      runId = trajectory.run_id;
+      add('Run ID', runId);
+    }
     if (Array.isArray(trajectory.checks)) {
       const passed = trajectory.checks.filter((check) => check?.status === 'passed').length;
       const failed = trajectory.checks.filter((check) => check?.status === 'failed').length;
+      const other = trajectory.checks.length - passed - failed;
       add('Recorded checks', trajectory.checks.length);
       add('Passed checks', passed);
       add('Failed checks', failed);
-      add('Other or unknown outcomes', trajectory.checks.length - passed - failed);
+      add('Other or unknown outcomes', other);
       let shown = 0;
+      const recognized = [];
       for (const check of trajectory.checks) {
         if (
           !CHECKS.has(check?.name) ||
           !['passed', 'failed', 'skipped', 'partial', 'unavailable'].includes(check.status)
         ) continue;
-        add('Recorded check ' + (++shown), check.name + ' · ' + check.status);
-        if (shown === 6) break;
+        recognized.push({ name: check.name, status: check.status });
+        if (shown < 6) {
+          add('Recorded check ' + (++shown), check.name + ' · ' + check.status);
+        }
       }
+      checksSummary = {
+        total: trajectory.checks.length,
+        passed,
+        failed,
+        other,
+        recognized,
+      };
     } else partial = true;
     if (Array.isArray(trajectory.custody?.events)) add('Custody events', trajectory.custody.events.length);
-    if (Array.isArray(trajectory.modified_files)) add('Modified file references', trajectory.modified_files.length);
+    if (Array.isArray(trajectory.modified_files)) {
+      modifiedFiles = safeRepoFileRefs(trajectory.modified_files);
+      add('Modified file references', trajectory.modified_files.length);
+    }
+    if (Array.isArray(trajectory.inspected_files)) {
+      inspectedFiles = safeRepoFileRefs(trajectory.inspected_files);
+      add('Inspected file references', trajectory.inspected_files.length);
+    }
   }
-  return partial ? { status: 'partial', reason: 'incomplete_document', facts } : { status: 'observed', facts };
+
+  const citation = {
+    ...baseCitation,
+    schema: version,
+    base_commit: baseCommit,
+    plan_state: planState,
+    task_ids: foundTaskIds,
+    run_id: runId,
+    modified_files: modifiedFiles,
+    inspected_files: inspectedFiles,
+    claims: { total: claimsTotal, by_status: claimsByStatus },
+    checkpoints: { total: checkpointsTotal, commit_shas: checkpointCommits },
+    checks: checksSummary,
+    spec_reviews: { total: specReviewsTotal, entries: specReviewEntries },
+  };
+  return partial
+    ? { status: 'partial', reason: 'incomplete_document', facts, citation }
+    : { status: 'observed', facts, citation };
 }
 
 function classifyCheckCoverage(check) {
@@ -801,13 +1007,32 @@ async function decodeBlob(blob, entry) {
   return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 }
 
-export function createGitEvidenceReader({ read, commitSha, treeSha, signal, getStats = null }) {
-  const scope = { commitSha, treeSha };
+export function createGitEvidenceReader(options) {
+  const {
+    read,
+    commitSha,
+    treeSha,
+    parentShas,
+    parentBlobShas,
+    repository = '',
+    signal,
+    getStats = null,
+  } = options || {};
+  const initialParents = Array.isArray(parentShas) ? parentShas.filter(gitId) : [];
+  const scope = {
+    commitSha,
+    treeSha,
+    parentShas: [...initialParents],
+    ...(typeof repository === 'string' && repository ? { repository } : {}),
+  };
   const selected = new Map();
   const decodedCache = new Map();
   let inventory;
   let contextPromise;
   let localRequests = 0;
+  let currentDecapodDirSha = null;
+  let parentDecapodLookup;
+  const parentTreeCache = new Map();
 
   const check = () => {
     if (signal?.aborted) throw new DOMException('Selection cancelled', 'AbortError');
@@ -826,20 +1051,166 @@ export function createGitEvidenceReader({ read, commitSha, treeSha, signal, getS
     }
     return data;
   }
+  async function cachedTree(sha) {
+    if (parentTreeCache.has(sha)) return await parentTreeCache.get(sha);
+    const p = tree(sha, false);
+    parentTreeCache.set(sha, p);
+    try {
+      return await p;
+    } catch (error) {
+      parentTreeCache.delete(sha);
+      throw error;
+    }
+  }
+  async function loadParentDecapodDir() {
+    if (parentDecapodLookup !== undefined) return await parentDecapodLookup;
+    const firstParent = scope.parentShas[0];
+    if (!gitId(firstParent)) return { status: 'root_commit', dirSha: null };
+    parentDecapodLookup = (async () => {
+      try {
+        const parentCommit = await get('git/commits/' + firstParent);
+        const parentTreeSha = parentCommit?.sha === firstParent && gitId(parentCommit?.tree?.sha)
+          ? parentCommit.tree.sha
+          : null;
+        if (!parentTreeSha) return { status: 'unknown', dirSha: null };
+        const parentRoot = await cachedTree(parentTreeSha);
+        if (parentRoot.truncated || parentRoot.tree.length > MAX_ROWS) {
+          return { status: 'unknown', dirSha: null };
+        }
+        const matches = parentRoot.tree.filter((row) => row?.path === '.decapod');
+        if (!matches.length) return { status: 'absent', dirSha: null };
+        const dir = matches[0];
+        if (matches.length !== 1 || dir.type !== 'tree' || dir.mode !== '040000' || !gitId(dir.sha)) {
+          return { status: 'unknown', dirSha: null };
+        }
+        return { status: 'found', dirSha: dir.sha };
+      } catch (error) {
+        if (error?.name === 'AbortError') throw error;
+        return { status: 'unknown', dirSha: null };
+      }
+    })();
+    return await parentDecapodLookup;
+  }
+  async function resolveParentInheritance(item) {
+    if (parentBlobShas) {
+      const provided = parentBlobShas instanceof Map
+        ? parentBlobShas.get(item.path)
+        : (object(parentBlobShas) && Object.hasOwn(parentBlobShas, item.path) ? parentBlobShas[item.path] : undefined);
+      if (provided !== undefined) {
+        if (gitId(provided)) {
+          return {
+            inheritanceStatus: provided === item.sha ? 'inherited_from_parent' : 'changed_in_commit',
+            parentBlobSha: provided,
+          };
+        }
+        if (provided === null) {
+          return { inheritanceStatus: 'changed_in_commit', parentBlobSha: null };
+        }
+      }
+    }
+    if (!scope.parentShas.length) {
+      return { inheritanceStatus: 'root_commit', parentBlobSha: null };
+    }
+    const isGovernanceOrSpec = item.kind === 'governance' ||
+      (item.kind === 'document' && item.path.startsWith('.decapod/managed/specs/'));
+    if (!isGovernanceOrSpec) {
+      return { inheritanceStatus: 'unknown', parentBlobSha: null };
+    }
+    const parentDir = await loadParentDecapodDir();
+    if (parentDir.status === 'absent') {
+      return { inheritanceStatus: 'changed_in_commit', parentBlobSha: null };
+    }
+    if (parentDir.status !== 'found' || !gitId(parentDir.dirSha)) {
+      return { inheritanceStatus: 'unknown', parentBlobSha: null };
+    }
+    if (currentDecapodDirSha && parentDir.dirSha === currentDecapodDirSha) {
+      return { inheritanceStatus: 'inherited_from_parent', parentBlobSha: item.sha };
+    }
+    const segments = item.path.split('/').slice(1);
+    if (!segments.length || segments.length > 12) {
+      return { inheritanceStatus: 'unknown', parentBlobSha: null };
+    }
+    let curTreeSha = parentDir.dirSha;
+    for (let idx = 0; idx < segments.length; idx++) {
+      let tData;
+      try {
+        tData = await cachedTree(curTreeSha);
+      } catch (error) {
+        if (error?.name === 'AbortError') throw error;
+        return { inheritanceStatus: 'unknown', parentBlobSha: null };
+      }
+      if (tData.truncated || tData.tree.length > MAX_ROWS) {
+        return { inheritanceStatus: 'unknown', parentBlobSha: null };
+      }
+      const seg = segments[idx];
+      const match = tData.tree.find((row) => row?.path === seg);
+      if (!match) {
+        return { inheritanceStatus: 'changed_in_commit', parentBlobSha: null };
+      }
+      const isLast = idx === segments.length - 1;
+      if (isLast) {
+        if (match.type === 'blob' && gitId(match.sha)) {
+          return {
+            inheritanceStatus: match.sha === item.sha ? 'inherited_from_parent' : 'changed_in_commit',
+            parentBlobSha: match.sha,
+          };
+        }
+        return { inheritanceStatus: 'changed_in_commit', parentBlobSha: null };
+      }
+      if (match.type !== 'tree' || match.mode !== '040000' || !gitId(match.sha)) {
+        return { inheritanceStatus: 'changed_in_commit', parentBlobSha: null };
+      }
+      curTreeSha = match.sha;
+    }
+    return { inheritanceStatus: 'unknown', parentBlobSha: null };
+  }
   async function discover() {
     if (!gitId(commitSha) || !gitId(treeSha)) reject('invalid_revision');
     const commit = await get('git/commits/' + commitSha);
     if (commit?.sha !== commitSha || commit.tree?.sha !== treeSha) reject('commit_mismatch');
+    if (Array.isArray(commit.parents)) {
+      const verifiedParents = commit.parents.map((p) => p?.sha).filter(gitId);
+      if (verifiedParents.length || !scope.parentShas.length) {
+        scope.parentShas = verifiedParents;
+      }
+    }
     const root = await tree(treeSha);
     if (root.truncated || root.tree.length > MAX_ROWS) {
-      return { status: 'partial', reason: 'root_incomplete', entries: [], unseenSubtrees: ['.'] };
+      return {
+        status: 'partial',
+        reason: 'root_incomplete',
+        entries: [],
+        unseenSubtrees: ['.'],
+        coverage: {
+          completeness: 'partial',
+          unseen_paths_unknown: true,
+          fallback_used: false,
+          trees_read: 1,
+          max_trees: MAX_TREES,
+          max_rows: MAX_ROWS,
+        },
+      };
     }
     const matches = root.tree.filter((row) => row?.path === '.decapod');
-    if (!matches.length) return { status: 'absent', entries: [] };
+    if (!matches.length) {
+      return {
+        status: 'absent',
+        entries: [],
+        coverage: {
+          completeness: 'complete',
+          unseen_paths_unknown: false,
+          fallback_used: false,
+          trees_read: 1,
+          max_trees: MAX_TREES,
+          max_rows: MAX_ROWS,
+        },
+      };
+    }
     const dir = matches[0];
     if (matches.length !== 1 || dir.type !== 'tree' || dir.mode !== '040000' || !gitId(dir.sha)) {
       reject('invalid_directory');
     }
+    currentDecapodDirSha = dir.sha;
     let recursive = null;
     let fallback = false;
     try {
@@ -859,6 +1230,7 @@ export function createGitEvidenceReader({ read, commitSha, treeSha, signal, getS
     const unseenSubtrees = [];
     let remaining = MAX_ROWS;
     let partial = false;
+    let treesRead = 0;
     for (let i = 0; i < queue.length && i < MAX_TREES && remaining > 0; i++) {
       const { sha, prefix } = queue[i];
       let data;
@@ -874,6 +1246,7 @@ export function createGitEvidenceReader({ read, commitSha, treeSha, signal, getS
         }
         throw error;
       }
+      treesRead += 1;
       if (data.truncated || data.tree.length > remaining) {
         partial = true;
         unseenSubtrees.push(prefix);
@@ -914,6 +1287,10 @@ export function createGitEvidenceReader({ read, commitSha, treeSha, signal, getS
         for (let k = i + 1; k < queue.length; k++) unseenSubtrees.push(queue[k].prefix);
       }
     }
+    if (treesRead < queue.length) {
+      partial = true;
+      for (let k = treesRead; k < queue.length; k++) unseenSubtrees.push(queue[k].prefix);
+    }
     if (queue.length > MAX_TREES) {
       partial = true;
       for (let k = MAX_TREES; k < queue.length; k++) unseenSubtrees.push(queue[k].prefix);
@@ -932,9 +1309,17 @@ export function createGitEvidenceReader({ read, commitSha, treeSha, signal, getS
       entries.push(item);
     }
     entries.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    const coverage = {
+      completeness: partial ? 'partial' : 'complete',
+      unseen_paths_unknown: partial,
+      fallback_used: fallback,
+      trees_read: treesRead,
+      max_trees: MAX_TREES,
+      max_rows: MAX_ROWS,
+    };
     return partial
-      ? { status: 'partial', reason: 'incomplete_inventory', entries, unseenSubtrees: [...new Set(unseenSubtrees)] }
-      : { status: 'observed', entries };
+      ? { status: 'partial', reason: 'incomplete_inventory', entries, unseenSubtrees: [...new Set(unseenSubtrees)], coverage }
+      : { status: 'observed', entries, coverage };
   }
   function failure(error) {
     check();
@@ -964,7 +1349,7 @@ export function createGitEvidenceReader({ read, commitSha, treeSha, signal, getS
     async list({ offset = 0, limit = 30 } = {}) {
       check();
       if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1) {
-        return { ...scope, status: 'unavailable', reason: 'invalid_page', entries: [], nextOffset: null };
+        return { ...scope, parentShas: [...scope.parentShas], status: 'unavailable', reason: 'invalid_page', entries: [], nextOffset: null };
       }
       try {
         inventory ??= discover();
@@ -975,20 +1360,35 @@ export function createGitEvidenceReader({ read, commitSha, treeSha, signal, getS
         const end = offset + page.length;
         return {
           ...scope,
+          parentShas: [...scope.parentShas],
           ...result,
           entries: page.map((item) => ({ ...item })),
           nextOffset: end < result.entries.length ? end : null,
         };
       } catch (error) {
         inventory = undefined;
-        return { ...scope, ...failure(error), entries: [], nextOffset: null };
+        return { ...scope, parentShas: [...scope.parentShas], ...failure(error), entries: [], nextOffset: null };
       }
     },
     async inspect(path) {
       check();
       const item = selected.get(path);
-      if (!item) return { ...scope, status: 'unavailable', reason: 'unlisted_path', facts: [] };
-      const base = { ...scope, ...item, facts: [] };
+      if (!item) {
+        return {
+          ...scope,
+          parentShas: [...scope.parentShas],
+          status: 'unavailable',
+          reason: 'unlisted_path',
+          facts: [],
+        };
+      }
+      const base = {
+        ...scope,
+        parentShas: [...scope.parentShas],
+        ...item,
+        blobSha: item.sha,
+        facts: [],
+      };
       if (item.size > MAX_BYTES || item.kind === 'other') {
         return {
           ...base,
@@ -997,9 +1397,19 @@ export function createGitEvidenceReader({ read, commitSha, treeSha, signal, getS
         };
       }
       try {
+        const inheritance = await resolveParentInheritance(item);
         const blobRes = await readVerifiedBlobText(item);
         if (!blobRes.ok) return { ...base, status: blobRes.status, reason: blobRes.reason };
-        return { ...base, ...describe(item, blobRes.text) };
+        return {
+          ...base,
+          ...describe(item, blobRes.text, {
+            commitSha: scope.commitSha,
+            parentShas: scope.parentShas,
+            treeSha: scope.treeSha,
+            inheritanceStatus: inheritance.inheritanceStatus,
+            parentBlobSha: inheritance.parentBlobSha,
+          }),
+        };
       } catch (error) {
         return { ...base, ...failure(error) };
       }

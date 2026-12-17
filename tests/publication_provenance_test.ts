@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261217-git-integrity', 'manifest asset_release');
+  assert(manifest.asset_release === '20261217-convergence', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -166,7 +166,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(dmIndexHtml.includes('popovertarget="dm-preview-access-popover"'), 'sign-in has a dismissible workspace control');
   assert(dmIndexHtml.includes('popovertarget="dm-preview-film-popover"'), 'public preview has a keyboard-accessible film trigger');
   assert(!/<iframe\b/i.test(dmIndexHtml), 'opening the preview does not embed the third-party player');
-  assert(dmIndexHtml.includes('admin.js?v=20261217-git-integrity&amp;preview=film-dock'), 'preview pins the changed portal host script');
+  assert(dmIndexHtml.includes('admin.js?v=20261217-convergence&amp;preview=film-dock'), 'preview pins the changed portal host script');
   for (const socialMeta of [
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Decapod Labs">',
