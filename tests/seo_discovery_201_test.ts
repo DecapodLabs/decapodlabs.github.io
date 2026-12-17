@@ -42,6 +42,7 @@ Deno.test('#201 Canonical public pages declare unique metadata, valid social ima
   const canonicalPages = [
     { path: 'index.html', canonical: 'https://decapodlabs.ai/' },
     { path: 'products.html', canonical: 'https://decapodlabs.ai/products.html' },
+    { path: 'research/index.html', canonical: 'https://decapodlabs.ai/research/' },
     { path: 'decapod.html', canonical: 'https://decapodlabs.ai/decapod.html' },
     { path: 'clack/index.html', canonical: 'https://decapodlabs.ai/clack/' },
     { path: 'trust/index.html', canonical: 'https://decapodlabs.ai/trust/' },
@@ -105,7 +106,6 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
     { path: 'offerings.html', canonical: 'https://decapodlabs.ai/darkmatter/' },
     { path: 'proof.html', canonical: 'https://decapodlabs.ai/decapod.html#proof' },
     { path: 'docs/index.html', canonical: 'https://decapodlabs.ai/decapod/' },
-    { path: 'research/index.html', canonical: 'https://decapodlabs.ai/decapod.html#research' },
     { path: 'research/engineering-attention.html', canonical: 'https://decapodlabs.ai/teea.html' },
     { path: 'writing/index.html', canonical: 'https://decapodlabs.ai/decapod.html#research' },
     { path: 'whole-system/index.html', canonical: 'https://decapodlabs.ai/darkmatter/' },
@@ -124,6 +124,7 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   for (const requiredUrl of [
     'https://decapodlabs.ai/',
     'https://decapodlabs.ai/products.html',
+    'https://decapodlabs.ai/research/',
     'https://decapodlabs.ai/darkmatter/',
     'https://decapodlabs.ai/decapod.html',
     'https://decapodlabs.ai/clack/',
@@ -168,4 +169,37 @@ Deno.test('#141 Strict edge search-discovery HTML transform accepts only the exa
     const badHex = await sha256Hex(new TextEncoder().encode(bad.stripped));
     assert(badHex !== expectedHex, `${rel} tampered HTML must fail digest check`);
   }
+});
+
+Deno.test('Research has public, script-independent destinations and retains legacy anchors', async () => {
+  const pages = ['index.html', 'products.html', 'decapod.html', 'research/index.html',
+    'tiai.html', 'trwa.html', 'teea.html'];
+  for (const page of pages) {
+    const html = await Deno.readTextFile(page);
+    const navigation = html.match(/<nav\b[^>]+aria-label="Site navigation"[\s\S]*?<\/nav>/)?.[0];
+    assert(navigation?.includes('href="/research/"'), `${page} must link to the research index in its navigation`);
+  }
+  const index = await Deno.readTextFile('research/index.html');
+  const main = index.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? '';
+  assert(!/<meta\s+http-equiv="refresh"/i.test(index), 'the index must render without redirecting');
+  for (const [href, file, fragment] of [
+    ['/decapod.html#proof', 'decapod.html', 'proof'],
+    ['/decapod.html#recorded-run', 'decapod.html', 'recorded-run'],
+    ['/decapod.html#research', 'decapod.html', 'research'],
+    ['/#two-agents-film', 'index.html', 'two-agents-film'],
+    ['/#quickstart', 'index.html', 'quickstart'],
+    ['/tiai.html', 'tiai.html', ''],
+    ['/trwa.html', 'trwa.html', ''],
+    ['/teea.html', 'teea.html', ''],
+    ['/tbop.html', 'tbop.html', ''],
+    ['/tecr.html', 'tecr.html', ''],
+  ]) {
+    assert(main.includes(`href="${href}"`), `research must link to ${href} in readable page content`);
+    const destination = await Deno.readTextFile(file);
+    assert(!fragment || destination.includes(`id="${fragment}"`), `missing destination for ${href}`);
+  }
+  assert(main.includes('id="research"'), 'the research fragment must have a static target');
+  assert(main.includes('id="researchShareLink" href="https://decapodlabs.ai/research/"'),
+    'sharing must have a fixed public URL');
+  assert((await Deno.readTextFile('index.html')).includes('id="research"'), 'keep the legacy homepage research fragment');
 });

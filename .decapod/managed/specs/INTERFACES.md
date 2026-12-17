@@ -16,6 +16,12 @@ The Darkmatter card in `products.html` describes planned seats per person and re
 - **`admin/darkmatter-repository.js`, `admin/darkmatter-git-evidence.js`, `admin/darkmatter-superstructure-adapter.js`**: Preserve the existing signed-in repository header and history viewer while exposing additive commit/tree/file/multi-parent-diff/tracked-context/cache-stats/reset reader methods, explicit `partial` (`unseenSubtrees`) coverage reporting, and retryable transient 5xx handling without forcing GitHub re-authorization.
 - **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261217-git-integrity"`, `source_revision: "c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00"`, `source_clean: true`, and exact SHA-256 digests across all 81 published files verified by `tests/publication_provenance_test.ts`.
 
+## Public research and install routes
+
+- `GET /research/` returns a browsable canonical collection with Open Graph and Twitter metadata. The index and its public links render with JavaScript disabled. Its share buttons use only `https://decapodlabs.ai/research/`.
+- `/#quickstart` and `/#install` retain the install console and its four choices. `/decapod.html#proof` and `/decapod.html#research` still lead to the detailed source material. `/writing/` and `/research/engineering-attention.html` keep their existing destinations.
+- The signed-out application retains `/darkmatter/` and the independently published bundle. Site navigation, `sitemap.xml`, and `llms.txt` surface the new research collection.
+
 ## Reconciled Public Website & `main.js` Verification Contracts (`#246`)
 
 - **Homepage & Products Public Destinations (`index.html`, `products.html`, `decapod.html`, `pricing.html`, `styles.css`):** `<header>` navigation (`/#architecture`, `/#features`, `/products.html`, `https://decapodlabs.ai/docs/`, `https://decapodlabs.ai/darkmatter/`, `https://github.com/DecapodLabs/decapod`), `#quickstart` local install controls (`#installBinstall`, `#installCargo`, `#installNix`, `#installBrew`, `#installCommand`, `#copyBtn`, `#copyStatus`, `#installSource`), `#architecture` runtime/host-boundary disclosures and `.work-examples` recorded Pi repair linking `/decapod.html#proof`, `#two-agents-film` linking `assets/decapod-two-agents-studio-v2-evidence.json`, `products.html` card order (`#darkmatter` -> `#decapod` -> `#clack`), and `pricing.html` `noindex,nofollow` canonical handoff to `https://decapodlabs.ai/darkmatter/`.
@@ -400,7 +406,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b`
+- Repository signal fingerprint: `145a2dcc4aa41e56b34991b41168d9d01816f654ab5b7e06035b4c573318ab93`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

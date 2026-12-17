@@ -14,6 +14,10 @@
 - **Typed Error Separation & Session-Scoped Immutable LRU Cache (`admin/darkmatter-repository.js`, `admin/darkmatter-superstructure-adapter.js`, `admin/admin.js`):** Separates transient 5xx failures (retryable without re-authorization), rate limits, expired sessions, access denials, size limits, missing/empty repositories, identity mismatches, and cancellations; caches immutable Git objects and oversized-tree markers strictly in memory (`MAX_CACHE_ENTRIES=96`, `MAX_CACHE_BYTES=4 MiB`) so repeat reads issue zero extra requests or bytes; purges cached state on `close()`, scope switch, or sign-out while preserving independent hosted database reads.
 - **Zero Static Leakage:** Static website pages, marketing documents, `/specs/`, `styles.css`, `sitemap.xml`, `robots.txt`, and `llms.txt` remain unchanged; no repository observations or credentials are persisted by the static site.
 
+## Website navigation and research index
+
+`index.html` owns the product introduction, Darkmatter film and install console. It reuses the existing install IDs and `main.js` method switcher. `research/index.html` serves a static collection with links to existing evidence and pages. The research copy and native share controls enhance the static canonical link when capabilities are available. They use the link's literal public URL and read no workspace or account state. `styles.css` lets the navigation on the homepage, Products, Decapod, Research and linked editorial entry pages wrap on narrow screens so its links remain visible.
+
 ## Scoped Website Test & Negative-Control Architecture (`#246`)
 
 Website regression tests in `tests/native_runtime_assurance_187_test.ts` and `tests/product_walkthrough_205_206_207_test.ts` factor verification logic into reusable, region-scoped pure functions (`verifyHomepageNavInstallAndIds`, `verifyHomepageLocalVsTeamSeparation`, `verifyHomepageArchitectureRuntimeDisclosures`, `verifyHomepageHostAndEnforcementBoundaries`, `verifyHomepageNavDarkmatterAndNoAutoplay`, `verifyHomepageLocalInstallMarkup`, `verifyLocalFreeVsPaidTeamSeparation`, `verifyRecordedPiRepairDisclosure`, `verifyResponsiveAndReducedMotionCss`, `verifyRetainedEvidenceLinkAndRetiredWalkthroughGuards`, `verifyNoPublicPricingLeaks`) paired with independent `Deno.test` cases and in-memory mutation negative controls. Scoping assertions to exact DOM sections (`<header>`, `.hero-stage`, `#architecture`, `.work-examples`, `#two-agents-film`, `decapod.html#native-runtime-matrix`, `decapod.html#storage-and-readback`) prevents an unrelated footer or body link from masking a broken destination, while `loadMainRuntime()` evaluates `main.js` offline against lightweight DOM and `navigator.clipboard` stubs without altering published site assets or `scripts/check-site.ts`.
@@ -363,7 +367,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b`
+- Repository signal fingerprint: `145a2dcc4aa41e56b34991b41168d9d01816f654ab5b7e06035b4c573318ab93`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -451,7 +455,7 @@ The published signup bundle includes contributor proof review in the ready repos
 - `index.html` renders the streamlined landing sequence (`#film`, `#two-agents-film`, `#architecture`, `#features`, `#swarms`, `#cloud`, closing) without `#clack-showcase`, `#thesis`, or `#proofs`.
 - `products.html` presents the two-product hub (`#decapod` -> `/decapod.html`, `#clack` -> `/clack/index.html`).
 - `decapod.html` hosts `#thesis`, `#proof` (native Pi TUI `#proofVideo` with `[data-proof-seek]` chapters via `main.js`, `#case-study`, `#recorded-run`, `#stale-probes`, `#security-assurance`, `#assurance`), and `#research` (`#accountable-agentic-execution`, `#tecr`, `#writings`).
-- `docs/index.html`, `proof.html`, `research/index.html`, and `writing/index.html` serve static HTTP-200 meta-refresh redirects with canonical links and accessible fallback links, while `cloud-app-manifest.json` and all 19 signed Cloud web bundle files remain unmodified.
+- `docs/index.html`, `proof.html`, and `writing/index.html` serve static HTTP-200 meta-refresh redirects with canonical links and accessible fallback links, while `cloud-app-manifest.json` and all 19 signed Cloud web bundle files remain unmodified.
 
 ## Canonical Darkmatter v4.5.0 unified Superstructure bundle architecture (#164, #131)
 

@@ -252,15 +252,28 @@ function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: st
   assert(dmCardIdx > 0 && decCardIdx > dmCardIdx && clackCardIdx > decCardIdx, 'products.html must order Darkmatter, Decapod, Clack');
 
   for (const required of [
-    'Use both locally for free. Pay only to share repository records with your team.',
-    'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
-    'Share with your team.</strong> Paid seats give teammates and their agents access to a shared record for each connected repository.',
+    'Both are free to run locally.',
+    'Paid access is required for hosted Decapod.',
     'Decapod Local is free forever.',
     'href="https://decapodlabs.ai/darkmatter/"',
     'href="/decapod.html#proof"',
     'href="/trust/index.html"',
   ]) {
     assert(productsHtml.includes(required), `products.html missing free-local vs paid-team or destination requirement: ${required}`);
+  }
+
+  const darkmatterCard = productsHtml.slice(dmCardIdx, decCardIdx);
+  for (const required of [
+    'Use it free on the web or desktop.',
+    'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
+    'locally for free with your agents, without an account or a cloud connection.',
+    '<strong>Darkmatter Pro</strong> is a planned monthly subscription for teams.',
+    'Each shared repository gets a hosted Decapod database',
+    'The first purchase for each shared repository must include at least one Contributor.',
+    '<strong>Observer</strong> gives you read-only access to shared work.',
+    'Each person needs a seat for each repository they share.',
+  ]) {
+    assert(darkmatterCard.includes(required), `products.html Darkmatter card missing access or seat terms: ${required}`);
   }
 }
 
@@ -687,6 +700,16 @@ Deno.test('#205/#206/#207 Negative controls fail cleanly when a required destina
       ),
     'products.html must order Darkmatter, Decapod, Clack',
     'reordered product cards',
+  );
+
+  assertThrows(
+    () =>
+      verifyLocalFreeVsPaidTeamSeparation(
+        indexHtml,
+        productsHtml.replace('The first purchase for each shared repository must include at least one Contributor.', ''),
+      ),
+    'first purchase for each shared repository',
+    'removed required Contributor seat terms',
   );
 
   assertThrows(
