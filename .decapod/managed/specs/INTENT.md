@@ -1,5 +1,9 @@
 # Intent
 
+## Public product entry and research discovery
+
+The homepage helps a working engineer identify Darkmatter's job, open its existing signed-out workspace, or follow the local quickstart. The four install choices remain available farther down the page. The Decapod introduction explains that the agent does the work and the repository retains its rules and evidence. The separate Research index presents a recorded repair, published reports, field studies and essays with their evidence limits visible alongside the links.
+
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
 
 ## Darkmatter Cloud Bundle Publication (`20261217-git-integrity`)
@@ -330,7 +334,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
+- Repository signal fingerprint: `a3ee87f1c30bcc32cf36f83a090177252de792b6e8d72c68fdc8c69ee150c51d`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

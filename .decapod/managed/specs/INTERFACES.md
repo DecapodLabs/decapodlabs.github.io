@@ -1,5 +1,11 @@
 # Interfaces
 
+## Public research and install routes
+
+- `GET /research/` returns a browsable canonical collection with Open Graph and Twitter metadata. The index and its public links render with JavaScript disabled. Its share buttons use only `https://decapodlabs.ai/research/`.
+- `/#quickstart` and `/#install` retain the install console and its four choices. `/decapod.html#proof` and `/decapod.html#research` still lead to the detailed source material. `/writing/` and `/research/engineering-attention.html` keep their existing destinations.
+- The signed-out application retains `/darkmatter/` and the independently published bundle. Site navigation, `sitemap.xml`, and `llms.txt` surface the new research collection.
+
 ## Browser release `20261217-git-integrity` Portal & Manifest Contract
 
 - **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261217-git-integrity">` and `<meta name="darkmatter-shared-source" content="a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa">`, load `/admin/admin.js?v=20261217-git-integrity&amp;preview=film-dock`, `/admin/darkmatter-repository.js?v=20261217-git-integrity`, `/admin/darkmatter-git-evidence.js?v=20261217-git-integrity`, and `/admin/darkmatter-superstructure-adapter.js?v=20261217-git-integrity`, while preserving Open Graph/Twitter metadata, `no-referrer`, and zero inline `<script>` tags.
@@ -390,7 +396,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
+- Repository signal fingerprint: `a3ee87f1c30bcc32cf36f83a090177252de792b6e8d72c68fdc8c69ee150c51d`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -42,12 +42,9 @@ function verifyHomepageNavInstallAndIds(home: string) {
     header!.includes('href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>'),
     'Darkmatter top-level nav entry preserved in <header>',
   );
-  const hero = home.match(/<section\b[^>]*class="hero-stage"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  assert(hero, 'index.html has hero section');
-  assert(
-    hero!.includes('id="quickstart"') && hero!.includes('cargo binstall decapod &amp;&amp; decapod init'),
-    'existing local install path preserved under #quickstart',
-  );
+  const install = home.match(/<div\b[^>]*\bid="quickstart"[^>]*>[\s\S]*?<code\b[^>]*id="installCommand"[^>]*>([^<]+)<\/code>/);
+  assert(install?.[1] === 'cargo binstall decapod &amp;&amp; decapod init',
+    'existing local install path preserved under #quickstart');
   const homeIds = [...home.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
   assert(new Set(homeIds).size === homeIds.length, 'duplicate ID in index.html');
 }

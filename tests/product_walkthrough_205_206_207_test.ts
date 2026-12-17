@@ -252,7 +252,8 @@ function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: st
   assert(dmCardIdx > 0 && decCardIdx > dmCardIdx && clackCardIdx > decCardIdx, 'products.html must order Darkmatter, Decapod, Clack');
 
   for (const required of [
-    'Use both locally for free. Pay only to share repository records with your team.',
+    'Both are free to run locally.',
+    'Paid access is required for hosted Decapod.',
     'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
     'Share with your team.</strong> Paid seats give teammates and their agents access to a shared record for each connected repository.',
     'Decapod Local is free forever.',

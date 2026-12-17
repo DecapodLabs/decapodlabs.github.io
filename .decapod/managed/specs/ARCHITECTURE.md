@@ -1,5 +1,9 @@
 # Architecture
 
+## Website navigation and research index
+
+`index.html` owns the product introduction, Darkmatter film and install console. It reuses the existing install IDs and `main.js` method switcher. `research/index.html` serves a static collection with links to existing evidence and pages. The research copy and native share controls enhance the static canonical link when capabilities are available. They use the link's literal public URL and read no workspace or account state. `styles.css` lets the navigation on the homepage, Products, Decapod, Research and linked editorial entry pages wrap on narrow screens so its links remain visible.
+
 ## Browser release `20261217-git-integrity`
 
 `cloud-app-manifest.json` pins 81 compiled static portal assets exported verbatim from clean upstream revision `c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00` (`asset_release: "20261217-git-integrity"`, `source_clean: true`) over the pinned shared v5.0.0 Morphogenesis frontend (`a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa`):
@@ -356,7 +360,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
+- Repository signal fingerprint: `a3ee87f1c30bcc32cf36f83a090177252de792b6e8d72c68fdc8c69ee150c51d`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -444,7 +448,7 @@ The published signup bundle includes contributor proof review in the ready repos
 - `index.html` renders the streamlined landing sequence (`#film`, `#two-agents-film`, `#architecture`, `#features`, `#swarms`, `#cloud`, closing) without `#clack-showcase`, `#thesis`, or `#proofs`.
 - `products.html` presents the two-product hub (`#decapod` -> `/decapod.html`, `#clack` -> `/clack/index.html`).
 - `decapod.html` hosts `#thesis`, `#proof` (native Pi TUI `#proofVideo` with `[data-proof-seek]` chapters via `main.js`, `#case-study`, `#recorded-run`, `#stale-probes`, `#security-assurance`, `#assurance`), and `#research` (`#accountable-agentic-execution`, `#tecr`, `#writings`).
-- `docs/index.html`, `proof.html`, `research/index.html`, and `writing/index.html` serve static HTTP-200 meta-refresh redirects with canonical links and accessible fallback links, while `cloud-app-manifest.json` and all 19 signed Cloud web bundle files remain unmodified.
+- `docs/index.html`, `proof.html`, and `writing/index.html` serve static HTTP-200 meta-refresh redirects with canonical links and accessible fallback links, while `cloud-app-manifest.json` and all 19 signed Cloud web bundle files remain unmodified.
 
 ## Canonical Darkmatter v4.5.0 unified Superstructure bundle architecture (#164, #131)
 
