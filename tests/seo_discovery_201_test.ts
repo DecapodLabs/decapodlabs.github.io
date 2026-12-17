@@ -173,7 +173,7 @@ Deno.test('#141 Strict edge search-discovery HTML transform accepts only the exa
 
 Deno.test('Research has public, script-independent destinations and retains legacy anchors', async () => {
   const pages = ['index.html', 'products.html', 'decapod.html', 'research/index.html',
-    'tiai.html', 'trwa.html', 'teea.html', 'tbop.html', 'tecr.html'];
+    'tiai.html', 'trwa.html', 'teea.html'];
   for (const page of pages) {
     const html = await Deno.readTextFile(page);
     const navigation = html.match(/<nav\b[^>]+aria-label="Site navigation"[\s\S]*?<\/nav>/)?.[0];

@@ -111,6 +111,11 @@
       "id": "editorial-navigation",
       "summary": "Keep product entry, public research, and installation paths discoverable.",
       "input_digest": "sha256:1889fb2db5b57b26c50dc98cbd842c33498de8dd2279f8b2da5297cc7738864a"
+    },
+    {
+      "id": "editorial-navigation-scope",
+      "summary": "Return four optional header edits to the accepted source and retain the existing file budget.",
+      "input_digest": "sha256:294ac17d5ae38a3cec854e72a588a5865b25ccbb52a76a41ea1d317dbcac967e"
     }
   ],
   "intents": {
@@ -155,6 +160,42 @@
         "deno test --no-remote --no-npm --allow-read=. tests",
         "Local Chromium viewport, focus, motion, install and fragment checks"
       ],
+      "reflection": {
+        "custody_digest": "sha256:85f0282f246034a1a5c9963ffc798c0f51bd8bd7e4c944b56d34fdcdf078be17",
+        "receipts": [
+          {
+            "evidence": [],
+            "input_digest": "sha256:10399c5b2da7bd317ea0dc62f1cbdf30ea3f880f80f204ab2d056d0d84bc0f82",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:b2aa6dce0be236178ed5caa54411b8bb0887880e9fd856d649e5617df306e43d",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "initial",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 2,
+              "round": 1,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:cbb3c6a889b27915a959074baf9b5214b650485f55199e932c350ae72a0a0af8"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "editorial-footprint-recovery",
+            "touched_paths": [
+              "clack/index.html",
+              "tbop.html",
+              "tecr.html",
+              "tests/seo_discovery_201_test.ts",
+              "trust/index.html"
+            ]
+          }
+        ],
+        "task_id": "fend_01ma2jm565ktgy24"
+      },
       "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
@@ -170,14 +211,18 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f2978e19028f86ca8b2c42784f3bf05f954f4b8d648039b8fb6dedacce079ff7",
+      "artifact_hash": "sha256:132180bee0e5d7aa0aef9cdc25bd53c1f4ff109617731e2690ae2ba17642c7c7",
       "checks": [
+        {
+          "name": "initial-validation",
+          "status": "failed"
+        },
         {
           "name": "preliminary-deno-suite",
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "validation-recovery",
       "custody": {
         "events": [
           {
@@ -198,10 +243,17 @@
             "intent_id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA2JRXKEGBWQ9QCJPZ05SY9P",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA2JRXKEGBWQ9QCJPZ05SY9P": {
@@ -233,6 +285,21 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation-recovery",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "The initial 24-file budget failed after counting 28 total paths including managed projections. Four optional header changes were restored to the accepted base. The limit and protected paths remain in force."
+                ],
+                "proof_refs": [
+                  "initial-validation"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -243,7 +310,8 @@
       ],
       "destination": "Local candidate for coordinator review",
       "evidence": [
-        "41 source tests passed before checkpoint. Chromium baseline observed a redirect at the old research entry and horizontal navigation clipping at 320 px."
+        "41 source tests passed before checkpoint. Chromium baseline observed a redirect at the old research entry and horizontal navigation clipping at 320 px.",
+        "The initial 24-file budget failed after counting 28 total paths including managed projections. Four optional header changes were restored to the accepted base. The limit and protected paths remain in force."
       ],
       "inspected_files": [
         "decapod.html",
@@ -261,7 +329,8 @@
       ],
       "next_transitions": [
         "Commit and validate the source candidate against origin/main.",
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Validate the narrower committed candidate against origin/main."
       ],
       "repo_scope": [
         "root"
