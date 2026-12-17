@@ -4,34 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080a">
-<meta name="description" content="Decapod Labs builds infrastructure for autonomous software engineering. Govern coding agents with Decapod and inspect the work in Darkmatter.">
+<meta name="description" content="Explore a codebase in Darkmatter. Use Decapod to keep project rules and checks with the repository.">
 <meta name="keywords" content="AI metacognition, agentic metacognition, coding agents, AI agent governance, autonomous software engineering, governed delegation, Darkmatter, institutional knowledge, living specifications, Claude Code, Codex, Cursor, MCP, Rust CLI, Decapod Labs">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Decapod Labs">
-<meta property="og:title" content="Decapod Labs | Infrastructure for Autonomous Engineering">
-<meta property="og:description" content="Decapod Labs builds infrastructure for autonomous software engineering. Govern coding agents with Decapod and inspect the work in Darkmatter.">
+<meta property="og:title" content="Decapod Labs | Explore a Codebase in Darkmatter">
+<meta property="og:description" content="Explore a codebase in Darkmatter. Use Decapod to keep project rules and checks with the repository.">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
 <meta property="og:url" content="https://decapodlabs.ai/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Decapod Labs | Infrastructure for Autonomous Engineering">
-<meta name="twitter:description" content="Decapod Labs builds infrastructure for autonomous software engineering. Govern coding agents with Decapod and inspect the work in Darkmatter.">
+<meta name="twitter:title" content="Decapod Labs | Explore a Codebase in Darkmatter">
+<meta name="twitter:description" content="Explore a codebase in Darkmatter. Use Decapod to keep project rules and checks with the repository.">
 <meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
 <link rel="canonical" href="https://decapodlabs.ai/">
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="styles.css?v=20261217-editorial">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
 </script>
 <script src="main.js?v=20261214-metacog" defer></script>
-<title>Decapod Labs | Infrastructure for Autonomous Engineering</title>
+<title>Decapod Labs | Explore a Codebase in Darkmatter</title>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -152,7 +152,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
@@ -172,6 +172,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
           </a>
         </div>
       </div>
+      <a href="/research/">Research</a>
       <a href="https://decapodlabs.ai/docs/">Docs</a>
       <a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>
     </nav>
@@ -182,30 +183,36 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 <main id="main">
 <section class="hero-stage" aria-labelledby="heroHeading">
   <div class="wrap hero-inner">
-    <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>DECAPOD LABS · ENGINEERING PLATFORM</p>
-    <h1 id="heroHeading" class="hero-display">Infrastructure for<br><span class="hero-accent">autonomous</span><br>engineering.</h1>
+    <h1 id="heroHeading" class="hero-display">Explore a codebase in <span class="hero-accent">Darkmatter.</span></h1>
+    <p class="hero-body">See how the pieces fit together and follow a change from the architecture to the code.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+      <a class="hero-text-link" href="https://decapodlabs.ai/decapod/quickstart.html">Start locally <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
 
-    <div class="hero-split">
-      <div class="hero-copy-col">
-        <p class="hero-body"><strong>Talk to your agents. Observe with Darkmatter.</strong> Decapod helps your coding agents converge on the change you asked for. They check assumptions against project rules, correct mistakes, and verify the result. Follow the work across repositories, down to the decisions and checks behind a single commit.</p>
+<section class="film-premiere darkmatter-stage" id="darkmatter-film" aria-labelledby="darkmatterHeading">
+  <div class="wrap darkmatter-inner">
+    <h2 id="darkmatterHeading" class="darkmatter-title">Darkmatter</h2>
+    <p class="hero-body">Why did the audiobook stop after chapter one? In this sample, follow the change to the line that caused it.</p>
+    <div id="systemPlayer" class="homepage-film-player film-premiere-frame">
+      <iframe id="darkmatterVideo" title="Darkmatter" width="1280" height="720"
+          src="https://www.youtube-nocookie.com/embed/W18x8oClXEk?playsinline=1"
+          loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+    </div>
+    <p><a class="hero-text-link" href="/research/">Browse the research and recorded cases</a></p>
+  </div>
+</section>
 
-        <div class="hero-trace-wrap">
-          <span class="hero-trace-label">THE AGENT WORKFLOW</span>
-          <ol class="hero-trace" aria-label="Metacognitive governance loop">
-          <li><span>01</span> Check scope</li>
-          <li><span>02</span> Coordinate work</li>
-          <li><span>03</span> Verify &amp; repair</li>
-          </ol>
-        </div>
-
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost-dark" href="https://decapodlabs.ai/decapod/quickstart.html">Start locally <span aria-hidden="true">→</span></a>
-          <a class="hero-text-link" href="/products.html">Products <span aria-hidden="true">→</span></a>
-          <a class="hero-text-link" id="installSource" href="https://crates.io/crates/decapod" target="_blank" rel="noopener noreferrer">Crates.io ↗</a>
-        </div>
-      </div>
-
+<section class="home-install" aria-labelledby="localInstallHeading">
+  <div class="wrap home-install-inner">
+    <div>
+      <h2 id="localInstallHeading">Install locally</h2>
+      <p>Run Darkmatter on your Mac or use Decapod from your terminal.</p>
+    </div>
       <div class="hero-console" id="quickstart" aria-label="Install Decapod locally">
         <span id="install" class="sr-only" aria-hidden="true"></span>
         <div class="hero-console-bar">
@@ -224,24 +231,10 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         </div>
         <div class="hero-console-foot">
           <p class="hero-install-promise" id="copyStatus" aria-live="polite">One initialization per project. No daemon, no signup.</p>
+          <a class="hero-text-link" id="installSource" href="https://crates.io/crates/decapod" target="_blank" rel="noopener noreferrer">Crates.io ↗</a>
           <p class="hero-install-finish">Run Decapod and Darkmatter <strong>free locally</strong> with multiple agents. Paid team access lets people and their agents share the same repository record.</p>
         </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="film-premiere darkmatter-stage" id="darkmatter-film" aria-labelledby="darkmatterHeading">
-  <div class="wrap darkmatter-inner">
-    <h2 id="darkmatterHeading" class="darkmatter-title">Darkmatter</h2>
-    <p class="hero-body">Explore your software across repositories. Follow a change down to the module, then inspect the decision behind it and the checks that ran on that revision.</p>
-    <div id="systemPlayer" class="homepage-film-player film-premiere-frame">
-      <iframe id="darkmatterVideo" title="Darkmatter" width="1280" height="720"
-          src="https://www.youtube-nocookie.com/embed/W18x8oClXEk?playsinline=1"
-          loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
-          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen></iframe>
-    </div>
   </div>
 </section>
 
@@ -639,10 +632,10 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
           <li><a href="/decapod.html#proof">Proof &amp; Evaluation</a></li>
         </ul>
       </div>
-      <div class="footer-col">
+      <div class="footer-col" id="research">
         <h3>Research</h3>
         <ul>
-          <li><a href="/decapod.html#research">Papers &amp; Studies</a></li>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
           <li><a href="/trwa.html">The Right to Walk Away</a></li>
           <li><a href="/teea.html">Engineering Attention</a></li>
           <li><a href="/tbop.html">The Burden of Proof</a></li>

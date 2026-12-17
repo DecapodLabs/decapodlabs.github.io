@@ -145,6 +145,41 @@
     }
   });
 
+  const researchLink = document.getElementById("researchShareLink");
+  const researchCopy = document.getElementById("researchCopyLink");
+  const researchShare = document.getElementById("researchNativeShare");
+  const researchStatus = document.getElementById("researchShareStatus");
+
+  if (researchLink && researchCopy && researchShare && researchStatus) {
+    const url = researchLink.href;
+    researchCopy.hidden = false;
+    researchCopy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        researchStatus.textContent = "Link copied.";
+      } catch {
+        const selection = window.getSelection();
+        if (selection) {
+          const range = document.createRange();
+          range.selectNodeContents(researchLink);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        researchStatus.textContent = "Copy the selected link, or copy it directly from the page.";
+      }
+    });
+    if (typeof navigator.share === "function") {
+      researchShare.hidden = false;
+      researchShare.addEventListener("click", async () => {
+        try {
+          await navigator.share({ title: "Research | Decapod Labs", url });
+        } catch (error) {
+          if (error.name !== "AbortError") researchStatus.textContent = "Sharing is unavailable. Use Copy link.";
+        }
+      });
+    }
+  }
+
   const proofVideo = document.getElementById("proofVideo");
   for (const chapter of document.querySelectorAll("[data-proof-seek]")) {
     chapter.addEventListener("click", event => {
