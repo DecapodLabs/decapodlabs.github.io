@@ -1,10 +1,17 @@
 # Intent
 
-## Standalone synthetic rollback article
+## Darkmatter product card
 
-Give readers a direct way to inspect how two individually plausible cleanup decisions can remove the last working copy. Make the three policy outcomes and the limits of the scripted filesystem trial readable without JavaScript.
+People comparing the web and desktop apps should see that both are free. Solo developers can use the full local Decapod workflow with their agents. The planned monthly subscription covers a shared database for each connected repository.
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
+
+## Darkmatter Web Release Publication (`20261217-convergence`)
+
+Publish the verified 81-file `20261217-convergence` Darkmatter web bundle (`source_revision: eb22eadd474fb8b591d0fc09301bcccd118ddfca`, `source_clean: true`, `81/81` SHA-256 verified) while preserving all static marketing pages, essays, open specifications (`/specs/`), `styles.css`, `sitemap.xml`, `robots.txt`, `llms.txt`, and public confidentiality boundaries:
+- **Signed-Out Preview Hover & Disposal Lifecycle (`admin/admin.js`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Stabilize the signed-out Demo and Film preview popovers across pointer, keyboard, and touch interactions (delayed hover open/close, cancel-before-delay, reentry retention, click-to-pin and click-to-close without stale reopen, Enter/Space/Escape keyboard controls, non-hover touch tap toggling, mutually exclusive adjacent popover switching, and full timer/iframe disposal on sign-in or teardown).
+- **Trajectory Relation Separation & Multi-Page Proof/Watermark Integrity (`admin/darkmatter-cloud-parity.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-superstructure-adapter.js`):** Keep authoritative blocking task dependencies distinct from non-blocking trajectory relations, enforce multi-page proof and watermark consistency across hosted projection hydration, and prevent partial or mismatched evidence from masquerading as complete coverage.
+- **Bounded GitHub Retrieval & Inheritance Handling (`admin/darkmatter-git-evidence.js`, `admin/darkmatter-repository.js`, `admin/darkmatter-superstructure-adapter.js`):** Harden bounded GitHub tree/commit retrieval and inheritance resolution across repository views while keeping all 81 manifested portal assets and `tests/publication_provenance_test.ts` pinned cleanly to `20261217-convergence`.
 
 ## Darkmatter Cloud Bundle Publication (`20261217-git-integrity`)
 
@@ -334,7 +341,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
+- Repository signal fingerprint: `8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -412,3 +419,9 @@ To keep the `decapodlabs.ai` homepage focused on core positioning (Hero, Films, 
 ## Canonical Darkmatter v4.5.0 unified web application & CTA unification (#164, #131)
 
 Publishes the 39-file Darkmatter v4.5.0 unified Cloud web bundle (`asset_release: 20261211-darkmatter-v450-superstructure`, built cleanly from `9c9d9ce945260aad3da8d06b2821e20007a1082a`, `source_clean: true`) with `https://decapodlabs.ai/darkmatter/` as the single canonical indexable Decapod Cloud destination. Embeds all 11 single-source Darkmatter v4.5.0 WebGL2 Cook-Torrance GGX PBR Superstructure modules under `darkmatter/morphogenesis/*` (`darkmatter.superstructure.webgl2.pbr.v1`, `cook_torrance_ggx_pbr_superstructure`), adding `design_space.js`, `reasoning_program.js`, and `split_comparator.js` (`design_space_pareto_prism`, `structural_sensitivity_lens`, `counterfactual_sandbox`, `analytical_program_dag`, and `dual_scissor_split_comparator`) bridged through `admin/darkmatter-superstructure-adapter.js` and `admin/darkmatter-ui.js`. Retires standalone `/cloud/` and `/pricing` first-party marketing links across `index.html`, `products.html`, `decapod.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`, `offerings.html`, `sitemap.xml`, and `llms.txt` in favor of `https://decapodlabs.ai/darkmatter/`, converts legacy `/cloud/`, `/pricing`, `/pricing/`, and `/signup/` routes into parameter-preserving handoffs via `shared/legacy-handoff.js`, and strictly preserves Decapod Local's account-free `$0` `#quickstart` flow and `/trust/index.html` links on every page.
+
+## Standalone synthetic rollback article
+
+Give readers a direct way to inspect how two individually plausible cleanup decisions can remove the last working copy. Make the three policy outcomes and the limits of the scripted filesystem trial readable without JavaScript.
+
+Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.

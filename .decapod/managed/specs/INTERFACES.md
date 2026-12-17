@@ -1,8 +1,14 @@
 # Interfaces
 
-## Standalone rollback research route
+## Darkmatter product card
 
-`GET /research/rollback/` is the canonical article. The same directory serves `replay.html`, `recorded.json`, and `rollback-offline.zip`. The article has no script dependency. The replay uses the embedded trace and makes no network requests. The archive digest and source digest are visible beside reproduction instructions.
+The Darkmatter card in `products.html` describes planned seats per person and repository. The first purchase for each shared repository includes a Contributor who can record work. Additional seats can be Contributors or read-only Observers. The page links to the workspace without initiating billing or connecting a repository.
+
+## Browser release `20261217-convergence` Portal & Manifest Contract
+
+- **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261217-convergence">` and `<meta name="darkmatter-shared-source" content="a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa">`, load `/admin/admin.js?v=20261217-convergence&amp;preview=film-dock`, `/admin/darkmatter-repository.js?v=20261217-convergence`, `/admin/darkmatter-git-evidence.js?v=20261217-convergence`, `/admin/darkmatter-cloud-parity.js?v=20261217-convergence`, `/admin/darkmatter-ui.js?v=20261217-convergence`, and `/admin/darkmatter-superstructure-adapter.js?v=20261217-convergence`, while preserving Open Graph/Twitter metadata, `no-referrer`, and zero inline `<script>` tags.
+- **Signed-Out Preview Popover & Browser Reader Contracts (`admin/admin.js`, `admin/darkmatter-cloud-parity.js`, `admin/darkmatter-git-evidence.js`, `admin/darkmatter-repository.js`, `admin/darkmatter-superstructure-adapter.js`)**: Expose the `#dm-preview-demo-popover`, `#dm-preview-film-popover`, and `#dm-preview-access-popover` hover/pin/keyboard/touch/disposal lifecycle, separate non-blocking trajectory relations from blocking dependencies, preserve multi-page proof/watermark integrity, and maintain bounded GitHub retrieval and inheritance handling.
+- **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261217-convergence"`, `source_revision: "eb22eadd474fb8b591d0fc09301bcccd118ddfca"`, `source_clean: true`, and exact SHA-256 digests across all 81 published files verified by `tests/publication_provenance_test.ts`.
 
 ## Browser release `20261217-git-integrity` Portal & Manifest Contract
 
@@ -394,7 +400,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
+- Repository signal fingerprint: `8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -497,3 +503,7 @@ The published 64-file `decapod-cloud-web` bundle (`cloud-app-manifest.json`, `so
 
 - **Homepage interactive walkthrough & estimator (`index.html`, `main.js`, `styles.css`, `assets/public-pricing.json`):** `main.js` exposes `globalThis.DecapodSiteWalkthrough` (`validateSignalEvidence`, `evaluateSignalChoice`, `validateTwelveFramesEvidence`, `validatePublicPricing`, `calculateTeamEstimate`) using zero unsafe DOM sinks (`textContent`/`createElement`/`replaceChildren` only). `#explore-change` binds Signal evidence (`assets/decapod-two-agents-studio-v2-evidence.json`) and Twelve Frames evidence (`assets/darkmatter-v5.0.0-evidence.json`) fail-closed; `#teamPriceEstimator` reads `assets/public-pricing.json` (`schema: decapod.public-pricing.v1`, `$50`/mo, `$552`/yr, 8% annual discount, 1-repo default) and omits the estimate cleanly if authoritative price data is unavailable.
 - **Canonical discovery, link hygiene, and edge provenance gates (`scripts/check-site.ts`, `tests/seo_discovery_201_test.ts`, `tests/product_walkthrough_205_206_207_test.ts`, `products.html`, `llms.txt`, `sitemap.xml`):** `scripts/check-site.ts` validates 12 public HTML documents (unique IDs, local assets, fragment links, JSON-LD syntax, duplicate canonical titles/descriptions), `sitemap.xml` canonical alignment, `robots.txt` directives, and public pricing/evidence JSON files offline. `tests/seo_discovery_201_test.ts` enforces Darkmatter-first navigation, social metadata/assets, index-safe legacy stubs (`whole-system/index.html`, `research/engineering-attention.html`), and `#141` strict 4-tag edge search-discovery transform verification against `cloud-app-manifest.json`.
+
+## Standalone rollback research route
+
+`GET /research/rollback/` is the canonical article. The same directory serves `replay.html`, `recorded.json`, and `rollback-offline.zip`. The article has no script dependency. The replay uses the embedded trace and makes no network requests. The archive digest and source digest are visible beside reproduction instructions.

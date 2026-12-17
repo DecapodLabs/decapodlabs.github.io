@@ -1169,7 +1169,9 @@
         return 'observed_unproven';
       }
       if (candCommit !== target) return 'proven_stale';
-      if (treeSha && (!FULL_GIT_SHA.test(treeSha) || proof.candidate_tree !== treeSha)) return 'unresolved';
+      const normTree = String(treeSha || '').trim().toLowerCase();
+      const candTree = String(proof.candidate_tree || '').trim().toLowerCase();
+      if (normTree && (!FULL_GIT_SHA.test(normTree) || candTree !== normTree)) return 'unresolved';
       return 'verified_current';
     }
     return 'observed_unproven';
@@ -2581,7 +2583,8 @@
         };
       } else {
         const usableProofs = matchingProofs.filter(function (p) {
-          return !p.withheld && !p.redacted && (!treeSha || p.candidate_tree === treeSha) &&
+          const candTree = String(p.candidate_tree || '').trim().toLowerCase();
+          return !p.withheld && !p.redacted && (!treeSha || candTree === treeSha) &&
             (!p.component_id || p.component_id === componentId);
         });
         const unavailableCount = matchingProofs.length - usableProofs.length;
@@ -2695,13 +2698,17 @@
       ? (knowledge.find(function (k) {
         if (!k) return false;
         const kKind = String(k.kind || 'knowledge').toLowerCase();
-        if (explicitKind && explicitKind !== kKind && explicitKind !== 'knowledge') return false;
-        return String(k.id || '') === rawId || (kKind + '::' + k.id) === subjectId;
+        const kSource = String(k.source || '').toLowerCase();
+        const isKnowledgeNodeMatch = explicitKind === 'knowledge_node' && (kSource === 'nodes' || kKind === 'knowledge_node' || kKind === 'observation' || kKind === 'commitment' || kKind === 'decision');
+        if (explicitKind && explicitKind !== kKind && explicitKind !== 'knowledge' && !isKnowledgeNodeMatch) return false;
+        return String(k.id || '') === rawId || (kKind + '::' + k.id) === subjectId || ('knowledge_node::' + k.id) === subjectId;
       }) || null)
       : null;
 
     const subjectKind = explicitKind || (task ? 'task' : (kn ? String(kn.kind || 'knowledge') : 'governance_entity'));
-    const subjectCanonicalId = task ? ('task::' + task.id) : (kn ? (String(kn.kind || 'knowledge') + '::' + kn.id) : subjectId);
+    const subjectCanonicalId = task
+      ? ('task::' + task.id)
+      : (kn ? ((explicitKind === 'knowledge_node' ? 'knowledge_node' : String(kn.kind || 'knowledge')) + '::' + kn.id) : subjectId);
     const subjectLabel = task ? String(task.title || task.id) : (kn ? String(kn.title || kn.id) : rawId);
 
     // #712: Index authorized attestations ONCE by canonical typed identifiers and detect conflicts.
@@ -2709,16 +2716,25 @@
     const proofsByCaptureEventId = new Map();
     const indexProofKey = function (map, key, proof) {
       if (!key) return;
+      const pTaskId = String(proof.task_id || '').trim();
       const existing = map.get(key);
       if (!existing) {
-        map.set(key, { proof: proof, conflict: false });
+        const taskIds = new Set();
+        if (pTaskId) taskIds.add(pTaskId);
+        map.set(key, { proof: proof, conflict: false, taskIds: taskIds });
         return;
       }
+      if (pTaskId) existing.taskIds.add(pTaskId);
       const p0 = existing.proof;
       const same = ['task_id', 'task_revision', 'fencing_generation', 'attestation_id', 'capture_event_id',
         'state', 'outcome', 'candidate_commit', 'candidate_sha', 'candidate_tree', 'attempt_id',
         'producer_principal', 'verifier_principal', 'withheld', 'redacted', 'run_id',
-        'input_scope', 'input_digest', 'output_hash'].every(key => p0[key] === proof[key]);
+        'input_scope', 'input_digest', 'output_hash'].every(function (field) {
+          if (field === 'candidate_commit' || field === 'candidate_sha' || field === 'candidate_tree') {
+            return String(p0[field] || '').trim().toLowerCase() === String(proof[field] || '').trim().toLowerCase();
+          }
+          return p0[field] === proof[field];
+        });
       if (!same) {
         existing.conflict = true;
       }
@@ -2739,7 +2755,7 @@
         const evId = String(ev.event_id || '').trim();
         if (subjectKind === 'task' && evType === 'proof.capture.v1' && evKind === 'proof_capture' && evId) {
           const capEntry = proofsByCaptureEventId.get(evId);
-          if (capEntry && capEntry.proof && String(capEntry.proof.task_id || '') === rawId) {
+          if (capEntry && capEntry.taskIds && capEntry.taskIds.has(rawId)) {
             return true;
           }
         }
@@ -2818,7 +2834,7 @@
           const attemptMismatch = Boolean(evAttempt && pAttempt !== evAttempt);
           const commitMismatch = Boolean(evCommit && pCommit !== evCommit);
           const treeMismatch = Boolean((evTree && pTree !== evTree) ||
-            (headSha === pCommit && manifold?.tree_sha && manifold.tree_sha !== pTree));
+            (headSha === pCommit && treeSha && treeSha !== pTree));
           const captureMismatch = declaredCapId && (declaredCapId !== p.capture_event_id ||
             proofsByCaptureEventId.get(declaredCapId)?.conflict);
 
@@ -2864,7 +2880,7 @@
               targetApplicability = pCommit === headSha ? 'exact_match' : 'known_mismatch';
             }
 
-            proofApplicability = classifyProofApplicability(p, headSha, manifold?.tree_sha);
+            proofApplicability = classifyProofApplicability(p, headSha, treeSha);
             coverageStatus = proofApplicability === 'verified_current' ? 'single_check_only' : 'unproven';
           }
         }
@@ -2933,33 +2949,174 @@
         };
       });
 
+    // #725: Strictly separate authoritative blocking dependencies (tasks.depends_on)
+    // from structural containment (tasks.parent_task_id / parent_of) and advisory / untyped links.
+    const taskById = new Map();
+    for (const t of tasks) {
+      if (t && typeof t === 'object' && t.id) taskById.set(String(t.id), t);
+    }
+    const knowledgeById = new Map();
+    for (const k of knowledge) {
+      if (k && typeof k === 'object' && k.id) knowledgeById.set(String(k.id), k);
+    }
+    const VALID_ENDPOINT_KINDS = new Set(['task', 'knowledge_node', 'unknown']);
+    const resolveEndpointKind = function (declaredKind, origin) {
+      const k = typeof declaredKind === 'string' ? declaredKind.trim() : '';
+      if (VALID_ENDPOINT_KINDS.has(k)) return k;
+      if (origin === 'tasks.depends_on' || origin === 'tasks.parent_task_id') return 'task';
+      if (origin === 'node_edges') return 'knowledge_node';
+      return 'unknown';
+    };
+    const endpointMatchesSubject = function (endpointKind, endpointId) {
+      if (endpointId !== rawId) return false;
+      if (subjectKind === 'task') {
+        return endpointKind === 'task' || endpointKind === 'unknown';
+      }
+      return endpointKind === 'knowledge_node' || endpointKind === 'unknown';
+    };
+
     const blockingChain = [];
+    const structuralLinks = [];
+    const advisoryLinks = [];
+    const seenBlocking = new Set();
+    const seenStructural = new Set();
+    const seenAdvisory = new Set();
+
     for (const rel of relations) {
-      if (!rel) continue;
-      if (String(rel.source_id || '') === rawId) {
-        blockingChain.push({
-          direction: 'upstream_blocker',
-          canonical_id: 'entity::' + String(rel.target_id || ''),
-          entity_kind: 'governance_entity',
-          label: String(rel.target_id || ''),
-          epistemic_state: 'observed',
-          edge_kind: String(rel.edge_type || 'depends_on'),
-          basis: 'explicit_fk',
-          resolved: true,
-        });
-      } else if (String(rel.target_id || '') === rawId) {
-        blockingChain.push({
-          direction: 'downstream_blocked',
-          canonical_id: 'entity::' + String(rel.source_id || ''),
-          entity_kind: 'governance_entity',
-          label: String(rel.source_id || ''),
-          epistemic_state: 'observed',
-          edge_kind: String(rel.edge_type || 'depends_on'),
-          basis: 'explicit_fk',
-          resolved: true,
+      if (!rel || typeof rel !== 'object') continue;
+      const srcId = String(rel.source_id || '').trim();
+      const tgtId = String(rel.target_id || '').trim();
+      if (!srcId || !tgtId) continue;
+      const origin = typeof rel.relation_origin === 'string' ? rel.relation_origin.trim() : '';
+      const rawEdgeType = typeof rel.edge_type === 'string' ? rel.edge_type.trim() : '';
+      const declaredAuth = typeof rel.authority_class === 'string' ? rel.authority_class.trim() : '';
+      const srcKind = resolveEndpointKind(rel.source_kind, origin);
+      const tgtKind = resolveEndpointKind(rel.target_kind, origin);
+
+      const srcMatches = endpointMatchesSubject(srcKind, srcId);
+      const tgtMatches = endpointMatchesSubject(tgtKind, tgtId);
+      if (!srcMatches && !tgtMatches) continue;
+
+      const isAuthoritativeTaskDep =
+        subjectKind === 'task' &&
+        origin === 'tasks.depends_on' &&
+        rawEdgeType === 'depends_on' &&
+        srcKind === 'task' &&
+        tgtKind === 'task' &&
+        declaredAuth !== 'advisory' &&
+        declaredAuth !== 'structural_containment';
+
+      const isStructuralTaskParent =
+        subjectKind === 'task' &&
+        origin !== 'node_edges' &&
+        ((origin === 'tasks.parent_task_id' && rawEdgeType === 'parent_of') ||
+          (!origin && rawEdgeType === 'parent_of')) &&
+        (srcKind === 'task' || srcKind === 'unknown') &&
+        (tgtKind === 'task' || tgtKind === 'unknown');
+
+      if (isAuthoritativeTaskDep) {
+        const directions = [];
+        if (srcMatches) directions.push({ dir: 'upstream_blocker', peerId: tgtId });
+        if (tgtMatches && srcId !== tgtId) directions.push({ dir: 'downstream_blocked', peerId: srcId });
+        for (const item of directions) {
+          const dedupKey = item.dir + '|task::' + item.peerId + '|depends_on|tasks.depends_on';
+          if (seenBlocking.has(dedupKey)) continue;
+          seenBlocking.add(dedupKey);
+          const peerTask = taskById.get(item.peerId) || null;
+          const resolved = Boolean(peerTask);
+          const peerStatus = peerTask ? String(peerTask.status || 'open').toLowerCase() : 'unresolved';
+          const peerVerified = peerTask ? String(peerTask.verification_state || '').toLowerCase() === 'verified' : false;
+          const outstandingBlocker = !resolved
+            ? null
+            : !((peerStatus === 'done' || peerStatus === 'completed') && peerVerified);
+          const dependencyStatus = !resolved
+            ? 'unresolved_endpoint'
+            : (outstandingBlocker ? 'outstanding_blocker' : 'satisfied_verified');
+          blockingChain.push({
+            direction: item.dir,
+            canonical_id: 'task::' + item.peerId,
+            entity_kind: 'task',
+            label: peerTask ? String(peerTask.title || item.peerId) : item.peerId,
+            epistemic_state: !resolved
+              ? 'unresolved'
+              : (peerVerified ? 'verified' : ((peerStatus === 'done' || peerStatus === 'completed') ? 'claimed_unverified' : peerStatus)),
+            edge_kind: 'depends_on',
+            relation_origin: 'tasks.depends_on',
+            authority_class: 'authoritative',
+            basis: typeof rel.relation_basis === 'string' && rel.relation_basis.trim() ? rel.relation_basis.trim() : 'explicit_task_dependency',
+            resolved: resolved,
+            outstanding_blocker: outstandingBlocker,
+            dependency_status: dependencyStatus,
+          });
+        }
+        continue;
+      }
+
+      if (isStructuralTaskParent) {
+        const directions = [];
+        if (srcMatches) directions.push({ dir: 'child_task', peerId: tgtId, peerKind: tgtKind });
+        if (tgtMatches && srcId !== tgtId) directions.push({ dir: 'parent_task', peerId: srcId, peerKind: srcKind });
+        for (const item of directions) {
+          const effectiveOrigin = origin || 'unknown';
+          const dedupKey = item.dir + '|' + item.peerKind + '::' + item.peerId + '|parent_of|' + effectiveOrigin;
+          if (seenStructural.has(dedupKey)) continue;
+          seenStructural.add(dedupKey);
+          const peerTask = item.peerKind === 'task' ? (taskById.get(item.peerId) || null) : null;
+          structuralLinks.push({
+            direction: item.dir,
+            canonical_id: item.peerKind + '::' + item.peerId,
+            entity_kind: item.peerKind,
+            label: peerTask ? String(peerTask.title || item.peerId) : item.peerId,
+            edge_kind: 'parent_of',
+            relation_origin: effectiveOrigin,
+            authority_class: origin === 'tasks.parent_task_id' ? 'structural_containment' : 'unknown',
+            basis: typeof rel.relation_basis === 'string' && rel.relation_basis.trim()
+              ? rel.relation_basis.trim()
+              : (origin === 'tasks.parent_task_id' ? 'explicit_task_parent' : 'untyped_structural_link'),
+            resolved: Boolean(peerTask),
+            blocking: false,
+          });
+        }
+        continue;
+      }
+
+      const directions = [];
+      if (srcMatches) directions.push({ dir: 'outgoing', peerId: tgtId, peerKind: tgtKind });
+      if (tgtMatches && srcId !== tgtId) directions.push({ dir: 'incoming', peerId: srcId, peerKind: srcKind });
+      for (const item of directions) {
+        const effectiveOrigin = origin || 'unknown';
+        const effectiveEdgeKind = rawEdgeType || 'unknown';
+        const dedupKey = item.dir + '|' + item.peerKind + '::' + item.peerId + '|' + effectiveEdgeKind + '|' + effectiveOrigin;
+        if (seenAdvisory.has(dedupKey)) continue;
+        seenAdvisory.add(dedupKey);
+        const peerKnown = item.peerKind === 'knowledge_node'
+          ? (knowledgeById.get(item.peerId) || null)
+          : (item.peerKind === 'task' ? (taskById.get(item.peerId) || null) : null);
+        advisoryLinks.push({
+          direction: item.dir,
+          canonical_id: item.peerKind + '::' + item.peerId,
+          entity_kind: item.peerKind,
+          label: peerKnown ? String(peerKnown.title || item.peerId) : item.peerId,
+          edge_kind: effectiveEdgeKind,
+          relation_origin: effectiveOrigin,
+          authority_class: origin === 'node_edges' ? 'advisory' : 'unknown',
+          basis: typeof rel.relation_basis === 'string' && rel.relation_basis.trim()
+            ? rel.relation_basis.trim()
+            : (origin === 'node_edges' ? 'advisory_node_edge' : 'untyped_relation'),
+          resolved: Boolean(peerKnown),
+          blocking: false,
         });
       }
     }
+
+    const sortLinks = function (a, b) {
+      const ka = [a.direction, a.canonical_id, a.edge_kind, a.relation_origin].join('|');
+      const kb = [b.direction, b.canonical_id, b.edge_kind, b.relation_origin].join('|');
+      return ka < kb ? -1 : (ka > kb ? 1 : 0);
+    };
+    blockingChain.sort(sortLinks);
+    structuralLinks.sort(sortLinks);
+    advisoryLinks.sort(sortLinks);
 
     // #712: Scope hints suggest navigation only. Never promote a task scope match to component proof coverage.
     const codeIntersections = [];
@@ -2984,6 +3141,15 @@
     }
 
     const bounded = Boolean(snapshot && snapshot.window && snapshot.window.bounded);
+    const relationsTruncated = Boolean(
+      (snapshot && snapshot.pagination && snapshot.pagination.relations && (snapshot.pagination.relations.truncated || snapshot.pagination.relations.has_more)) ||
+      (snapshot && snapshot.watermark_drift === true) ||
+      (snapshot && Array.isArray(snapshot.unavailable_surfaces) && snapshot.unavailable_surfaces.includes('node_edges'))
+    );
+    const tasksTruncated = Boolean(
+      (snapshot && snapshot.pagination && snapshot.pagination.tasks && (snapshot.pagination.tasks.truncated || snapshot.pagination.tasks.has_more)) ||
+      (snapshot && snapshot.watermark_drift === true)
+    );
     return {
       schema_version: GOVERNANCE_TRAJECTORY_SCHEMA_VERSION,
       axis: 'governance_stream',
@@ -3007,11 +3173,16 @@
       milestones: milestones,
       custody_bindings: custodyBindings,
       blocking_chain: blockingChain,
+      structural_links: structuralLinks,
+      advisory_links: advisoryLinks,
       code_intersections: codeIntersections,
       coverage: {
         total_events_observed: milestones.length,
         stream_name: 'cloud_decapod_events',
         truncated: bounded,
+        relations_truncated: relationsTruncated,
+        tasks_truncated: tasksTruncated,
+        watermark_drift: Boolean(snapshot && snapshot.watermark_drift === true),
         unavailable_reason: !snapshot
           ? 'No authorized Cloud snapshot loaded.'
           : (bounded ? 'Cloud event stream window is bounded; older governance milestones may lie outside the observed sequence window.' : ''),

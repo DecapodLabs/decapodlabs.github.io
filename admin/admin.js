@@ -433,6 +433,7 @@
       ? d.darkmatterPollIntervalMs
       : (d.document ? 0 : 15000);
     var doc = d.document || root.document;
+    var win = d.window || (doc && doc.defaultView) || (typeof window !== "undefined" ? window : null);
     var winLocation = d.location || root.location;
     var winHistory = d.history || (typeof history !== "undefined" ? history : null);
     var storage = d.sessionStorage || (typeof sessionStorage !== "undefined" ? sessionStorage : null);
@@ -441,6 +442,16 @@
     var nowSec = d.nowSec || function () { return Math.floor(Date.now() / 1000); };
     var sleepFn = typeof d.sleepFn === "function" ? d.sleepFn : null;
     var confirmActionFn = typeof d.confirmAction === "function" ? d.confirmAction : null;
+    var setTimeoutFn = typeof d.setTimeoutFn === "function"
+      ? d.setTimeoutFn
+      : (typeof d.setTimeout === "function"
+        ? d.setTimeout
+        : function (fn, ms) { return setTimeout(fn, ms); });
+    var clearTimeoutFn = typeof d.clearTimeoutFn === "function"
+      ? d.clearTimeoutFn
+      : (typeof d.clearTimeout === "function"
+        ? d.clearTimeout
+        : function (id) { return clearTimeout(id); });
 
     var flowOk = hasCompatibleFlow(flow);
     var profile = d.initialProfile ? (isValidProfile(d.initialProfile, flow) ? d.initialProfile : null) : null;
@@ -548,9 +559,14 @@
     var filmHoverOpenTimer = null;
     var filmHoverCloseTimer = null;
     var filmPinnedByClick = false;
+    var filmPointerInside = false;
     var demoHoverOpenTimer = null;
     var demoHoverCloseTimer = null;
     var demoPinnedByClick = false;
+    var demoPointerInside = false;
+    var copyInviteResetTimer = null;
+    var managedListeners = [];
+    var windowManagedListeners = [];
     var repoSidebarFilterQuery = "";
     var constellationPollTimer = null;
     var constellationLandingDoneEpoch = -1;
@@ -661,7 +677,7 @@
 
     function clearBootPillTimer() {
       if (bootPillTimer !== null) {
-        clearTimeout(bootPillTimer);
+        clearTimeoutFn(bootPillTimer);
         bootPillTimer = null;
       }
       var pill = byId("dm-boot-pill");
@@ -716,7 +732,7 @@
         clearBootPillTimer();
         var pill = byId("dm-boot-pill");
         if (pill && bootPillDelayMs > 0) {
-          bootPillTimer = setTimeout(function () {
+          bootPillTimer = setTimeoutFn(function () {
             bootPillTimer = null;
             if ((lifecycle.bootState === "resolving_session" || lifecycle.bootState === "resolving_repo_context") && pill) {
               pill.hidden = false;
@@ -1106,7 +1122,7 @@
       if (gitView && gitView.store === store) return gitView.sync();
       disposeGitView();
       var epoch = gitViewEpoch;
-      import("/admin/darkmatter-repository.js?v=20261217-git-integrity").then(function (module) {
+      import("/admin/darkmatter-repository.js?v=20261217-convergence").then(function (module) {
         if (epoch !== gitViewEpoch || darkmatterMountedMode !== "cloud") return;
         gitView = module.mountGitRepository({ root: mountEl, store: store, getScope: selectedGitScope });
         if (gitView) gitView.store = store;
@@ -1221,10 +1237,59 @@
       }
     }
 
+    function clearFilmHoverOpenTimer() {
+      if (filmHoverOpenTimer !== null) {
+        clearTimeoutFn(filmHoverOpenTimer);
+        filmHoverOpenTimer = null;
+      }
+    }
+
     function clearFilmHoverCloseTimer() {
       if (filmHoverCloseTimer !== null) {
-        clearTimeout(filmHoverCloseTimer);
+        clearTimeoutFn(filmHoverCloseTimer);
         filmHoverCloseTimer = null;
+      }
+    }
+
+    function clearDemoHoverOpenTimer() {
+      if (demoHoverOpenTimer !== null) {
+        clearTimeoutFn(demoHoverOpenTimer);
+        demoHoverOpenTimer = null;
+      }
+    }
+
+    function clearDemoHoverCloseTimer() {
+      if (demoHoverCloseTimer !== null) {
+        clearTimeoutFn(demoHoverCloseTimer);
+        demoHoverCloseTimer = null;
+      }
+    }
+
+    function clearAllHoverTimers() {
+      clearFilmHoverOpenTimer();
+      clearFilmHoverCloseTimer();
+      clearDemoHoverOpenTimer();
+      clearDemoHoverCloseTimer();
+    }
+
+    function resetPreviewHoverState() {
+      filmPinnedByClick = false;
+      filmPointerInside = false;
+      demoPinnedByClick = false;
+      demoPointerInside = false;
+    }
+
+    function clearExpQuoteTimer() {
+      if (expQuoteTimer !== null) {
+        clearTimeoutFn(expQuoteTimer);
+        expQuoteTimer = null;
+      }
+    }
+
+    function clearCopyInviteResetTimer() {
+      if (copyInviteResetTimer !== null) {
+        clearTimeoutFn(copyInviteResetTimer);
+        copyInviteResetTimer = null;
       }
     }
 
@@ -1232,6 +1297,97 @@
       if (constellationPollTimer !== null) {
         clearInterval(constellationPollTimer);
         constellationPollTimer = null;
+      }
+    }
+
+    function clearAllTimers() {
+      clearBootPillTimer();
+      clearAllHoverTimers();
+      clearExpQuoteTimer();
+      clearCopyInviteResetTimer();
+      stopConstellationLivePoller();
+    }
+
+    function isPopoverOpen(el) {
+      return Boolean(el && typeof el.matches === "function" && el.matches(":popover-open"));
+    }
+
+    function hidePopoverIfOpen(el) {
+      if (el && typeof el.hidePopover === "function" && isPopoverOpen(el)) {
+        try { el.hidePopover(); } catch (_) {}
+      }
+    }
+
+    function trackManagedListener(list, target, type, listener, options) {
+      list.push({ target: target, type: type, listener: listener, options: options });
+    }
+
+    function addManagedListener(target, type, listener, options) {
+      if (!target || typeof target.addEventListener !== "function") return;
+      if (options !== undefined) {
+        target.addEventListener(type, listener, options);
+      } else {
+        target.addEventListener(type, listener);
+      }
+      trackManagedListener(managedListeners, target, type, listener, options);
+    }
+
+    function addManagedWindowListener(target, type, listener, options) {
+      if (!target || typeof target.addEventListener !== "function") return;
+      if (options !== undefined) {
+        target.addEventListener(type, listener, options);
+      } else {
+        target.addEventListener(type, listener);
+      }
+      trackManagedListener(windowManagedListeners, target, type, listener, options);
+    }
+
+    function clearManagedListenerList(list) {
+      while (list.length > 0) {
+        var entry = list.pop();
+        if (entry && entry.target && typeof entry.target.removeEventListener === "function") {
+          try {
+            if (entry.options !== undefined) {
+              entry.target.removeEventListener(entry.type, entry.listener, entry.options);
+            } else {
+              entry.target.removeEventListener(entry.type, entry.listener);
+            }
+          } catch (_) {}
+        }
+      }
+    }
+
+    function unbindEvents() {
+      clearManagedListenerList(managedListeners);
+    }
+
+    function unbindWindowEvents() {
+      clearManagedListenerList(windowManagedListeners);
+      superstructureReadyListenerBound = false;
+    }
+
+    function bindWindowEvents() {
+      unbindWindowEvents();
+      if (win && typeof win.addEventListener === "function") {
+        addManagedWindowListener(win, "pagehide", function (ev) {
+          clearAllTimers();
+          resetPreviewHoverState();
+          onboardingState.pollCancelled = true;
+          unbindEvents();
+          unmountDarkmatter();
+          abortAllInFlight();
+          coherenceChannel.close();
+          if (!(ev && ev.persisted)) {
+            unbindWindowEvents();
+          }
+        });
+        addManagedWindowListener(win, "pageshow", function (ev) {
+          if (ev && ev.persisted) {
+            busy = false;
+            bindEvents();
+            syncAuthGateUi();
+          }
+        });
       }
     }
 
@@ -1602,9 +1758,10 @@
 
       // Legacy non-unified test harness fallback (when runtime is not present and darkmatterApi is mocked).
       if (!runtime || typeof runtime.mountSuperstructure !== "function") {
-        if (typeof window !== "undefined" && typeof window.addEventListener === "function" && !superstructureReadyListenerBound && hasUnifiedDarkmatterStage()) {
+        if (win && typeof win.addEventListener === "function" && !superstructureReadyListenerBound && hasUnifiedDarkmatterStage()) {
           superstructureReadyListenerBound = true;
-          window.addEventListener("decapod:superstructure-ready", function () {
+          addManagedWindowListener(win, "decapod:superstructure-ready", function () {
+            superstructureReadyListenerBound = false;
             syncDarkmatterMount();
           }, { once: true });
         }
@@ -2870,20 +3027,21 @@
         profile &&
         flow.validateSessionRecord(session, profile.projectOrigin, nowSec())
       );
+      if (signedIn) {
+        clearAllHoverTimers();
+        resetPreviewHoverState();
+      }
       var gate = byId("admin-auth-gate");
       var accessPanel = byId("dm-preview-access-popover");
-      if (signedIn && accessPanel && typeof accessPanel.hidePopover === "function" &&
-          accessPanel.matches(":popover-open")) accessPanel.hidePopover();
+      if (signedIn) hidePopoverIfOpen(accessPanel);
       var filmDock = byId("dm-preview-film-dock");
       var filmPanel = byId("dm-preview-film-popover");
       if (filmDock) filmDock.hidden = signedIn;
-      if (signedIn && filmPanel && typeof filmPanel.hidePopover === "function" &&
-          filmPanel.matches(":popover-open")) filmPanel.hidePopover();
+      if (signedIn) hidePopoverIfOpen(filmPanel);
       var demoDock = byId("dm-preview-demo-dock");
       var demoPanel = byId("dm-preview-demo-popover");
       if (demoDock) demoDock.hidden = signedIn;
-      if (signedIn && demoPanel && typeof demoPanel.hidePopover === "function" &&
-          demoPanel.matches(":popover-open")) demoPanel.hidePopover();
+      if (signedIn) hidePopoverIfOpen(demoPanel);
       if (gate) gate.hidden = signedIn;
       var cancelBtn = byId("admin-cancel-auth-btn");
       if (cancelBtn) cancelBtn.hidden = skewBlocked || !storeGet("flow", 8192);
@@ -7535,10 +7693,7 @@
     }
 
     function closeExpansionModal() {
-      if (expQuoteTimer !== null) {
-        clearTimeout(expQuoteTimer);
-        expQuoteTimer = null;
-      }
+      clearExpQuoteTimer();
       expState.open = false;
       expState.mode = null;
       expState.seatRole = "contributor";
@@ -8011,10 +8166,7 @@
       var parsed = parseGitHubUsernames(input ? input.value : "");
       expState.handles = parsed.handles;
       expState.quote = null;
-      if (expQuoteTimer !== null) {
-        clearTimeout(expQuoteTimer);
-        expQuoteTimer = null;
-      }
+      clearExpQuoteTimer();
       if (parsed.invalid) {
         if (mathEl) {
           mathEl.textContent = "Invalid GitHub username: " + parsed.invalid;
@@ -8084,7 +8236,7 @@
       if (totalEl) totalEl.textContent = "Calculating…";
       if (submitBtn) submitBtn.disabled = true;
       return new Promise(function (resolve) {
-        expQuoteTimer = setTimeout(function () {
+        expQuoteTimer = setTimeoutFn(function () {
           expQuoteTimer = null;
           requestExpansionQuote(overrides, needed, deltaSummary, quoteOpts).then(resolve, function () { resolve(null); });
         }, quoteDebounceMs);
@@ -9770,6 +9922,7 @@
         syncAuthGateUi();
         return;
       }
+      syncAuthGateUi();
       var gateEl = byId("admin-auth-gate");
       if (gateEl) gateEl.hidden = true;
       var savedPendingOnboarding = storeGet("pending_onboarding", 4096);
@@ -9789,40 +9942,50 @@
     }
 
     function bindEvents() {
+      unbindEvents();
       var stageHost = byId("dm-stage-host");
       if (stageHost && typeof stageHost.addEventListener === "function") {
-        stageHost.addEventListener("click", function (event) {
-          if (!event.target.closest || !event.target.closest("#btn-brand")) return;
+        addManagedListener(stageHost, "click", function (event) {
+          if (!event || !event.target || !event.target.closest || !event.target.closest("#btn-brand")) return;
           event.stopPropagation();
           var estate = byId("btn-estate");
           if (estate) estate.click();
         }, true);
       }
 
+      var accessPanel = byId("dm-preview-access-popover");
       var filmDock = byId("dm-preview-film-dock");
       var filmPlayer = byId("dm-preview-film-popover");
       var filmFrame = byId("dm-preview-film-frame");
+      var demoDock = byId("dm-preview-demo-dock");
+      var demoPopover = byId("dm-preview-demo-popover");
+
       if (filmPlayer && filmFrame) {
-        var filmPointerInside = false;
         function scheduleFilmHoverClose() {
           clearFilmHoverCloseTimer();
-          if (filmPinnedByClick) return;
-          filmHoverCloseTimer = setTimeout(function () {
+          if (filmPinnedByClick || !isPopoverOpen(filmPlayer)) return;
+          filmHoverCloseTimer = setTimeoutFn(function () {
             filmHoverCloseTimer = null;
             if (filmPointerInside || filmPinnedByClick) return;
             // Keep open once the user clicks into the YouTube player to watch.
             if (doc && doc.activeElement && filmFrame.contains && filmFrame.contains(doc.activeElement)) return;
-            if (typeof filmPlayer.hidePopover === "function" && filmPlayer.matches && filmPlayer.matches(":popover-open")) {
-              try { filmPlayer.hidePopover(); } catch (_) {}
-            }
+            hidePopoverIfOpen(filmPlayer);
           }, 320);
         }
-        filmPlayer.addEventListener("toggle", function (event) {
-          if (event.newState === "closed") {
+        addManagedListener(filmPlayer, "toggle", function (event) {
+          if (event && event.newState === "closed") {
             filmPinnedByClick = false;
+            filmPointerInside = false;
+            clearFilmHoverOpenTimer();
             clearFilmHoverCloseTimer();
             filmFrame.replaceChildren();
           } else {
+            clearDemoHoverOpenTimer();
+            clearDemoHoverCloseTimer();
+            demoPinnedByClick = false;
+            demoPointerInside = false;
+            hidePopoverIfOpen(demoPopover);
+            hidePopoverIfOpen(accessPanel);
             var player = doc.createElement("iframe");
             player.title = "Darkmatter film";
             player.referrerPolicy = "strict-origin";
@@ -9834,161 +9997,156 @@
           }
         });
         if (filmDock && typeof filmDock.addEventListener === "function") {
-          filmDock.addEventListener("pointerenter", function (ev) {
+          var onFilmDockPointerEnter = function (ev) {
             if (ev && ev.pointerType === "touch") return;
+            if (filmDock.hidden) return;
             filmPointerInside = true;
+            clearDemoHoverOpenTimer();
             clearFilmHoverCloseTimer();
-            if (filmHoverOpenTimer !== null) {
-              clearTimeoutFn(filmHoverOpenTimer);
-              filmHoverOpenTimer = null;
-            }
+            clearFilmHoverOpenTimer();
+            if (isPopoverOpen(filmPlayer)) return;
             filmHoverOpenTimer = setTimeoutFn(function () {
               filmHoverOpenTimer = null;
-              if (!filmPointerInside) return;
-              if (typeof filmPlayer.showPopover === "function" && (!filmPlayer.matches || !filmPlayer.matches(":popover-open"))) {
+              if (!filmPointerInside || filmDock.hidden) return;
+              if (typeof filmPlayer.showPopover === "function" && !isPopoverOpen(filmPlayer)) {
                 try { filmPlayer.showPopover(); } catch (_) {}
               }
             }, 160);
-          });
-          filmDock.addEventListener("pointerleave", function () {
+          };
+          filmDock.addEventListener("pointerenter", onFilmDockPointerEnter);
+          trackManagedListener(managedListeners, filmDock, "pointerenter", onFilmDockPointerEnter);
+          addManagedListener(filmDock, "pointerleave", function (ev) {
+            if (ev && ev.pointerType === "touch") return;
             filmPointerInside = false;
-            if (filmHoverOpenTimer !== null) {
-              clearTimeoutFn(filmHoverOpenTimer);
-              filmHoverOpenTimer = null;
-            }
+            clearFilmHoverOpenTimer();
             scheduleFilmHoverClose();
           });
-          filmDock.addEventListener("click", function (ev) {
-            if (filmHoverOpenTimer !== null) {
-              clearTimeoutFn(filmHoverOpenTimer);
-              filmHoverOpenTimer = null;
-            }
-            if (filmPlayer.matches && filmPlayer.matches(":popover-open") && !filmPinnedByClick) {
-              if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
-              filmPinnedByClick = true;
+          addManagedListener(filmDock, "click", function (ev) {
+            clearFilmHoverOpenTimer();
+            clearFilmHoverCloseTimer();
+            if (isPopoverOpen(filmPlayer)) {
+              if (!filmPinnedByClick) {
+                if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+                filmPinnedByClick = true;
+                return;
+              }
+              filmPinnedByClick = false;
               return;
             }
             filmPinnedByClick = true;
           });
         }
-        filmPlayer.addEventListener("pointerenter", function () {
+        addManagedListener(filmPlayer, "pointerenter", function (ev) {
+          if (ev && ev.pointerType === "touch") return;
           filmPointerInside = true;
           clearFilmHoverCloseTimer();
         });
-        filmPlayer.addEventListener("pointerleave", function () {
+        addManagedListener(filmPlayer, "pointerleave", function (ev) {
+          if (ev && ev.pointerType === "touch") return;
           filmPointerInside = false;
           scheduleFilmHoverClose();
         });
       }
 
-      var demoDock = byId("dm-preview-demo-dock");
-      var demoPopover = byId("dm-preview-demo-popover");
       if (demoPopover) {
-        var demoPointerInside = false;
-        function clearDemoHoverCloseTimer() {
-          if (demoHoverCloseTimer !== null) {
-            clearTimeoutFn(demoHoverCloseTimer);
-            demoHoverCloseTimer = null;
-          }
-        }
-        function clearDemoHoverOpenTimer() {
-          if (demoHoverOpenTimer !== null) {
-            clearTimeoutFn(demoHoverOpenTimer);
-            demoHoverOpenTimer = null;
-          }
-        }
         function scheduleDemoHoverClose() {
           clearDemoHoverCloseTimer();
-          if (demoPinnedByClick) return;
+          if (demoPinnedByClick || !isPopoverOpen(demoPopover)) return;
           demoHoverCloseTimer = setTimeoutFn(function () {
             demoHoverCloseTimer = null;
             if (demoPointerInside || demoPinnedByClick) return;
-            if (typeof demoPopover.hidePopover === "function" && demoPopover.matches && demoPopover.matches(":popover-open")) {
-              try { demoPopover.hidePopover(); } catch (_) {}
-            }
+            hidePopoverIfOpen(demoPopover);
           }, 240);
         }
-        demoPopover.addEventListener("toggle", function (event) {
-          if (event.newState === "closed") {
+        addManagedListener(demoPopover, "toggle", function (event) {
+          if (event && event.newState === "closed") {
             demoPinnedByClick = false;
+            demoPointerInside = false;
             clearDemoHoverCloseTimer();
             clearDemoHoverOpenTimer();
           } else {
-            if (filmPlayer && typeof filmPlayer.hidePopover === "function" && filmPlayer.matches && filmPlayer.matches(":popover-open")) {
-              try { filmPlayer.hidePopover(); } catch (_) {}
-            }
-            var accessPop = byId("dm-preview-access-popover");
-            if (accessPop && typeof accessPop.hidePopover === "function" && accessPop.matches && accessPop.matches(":popover-open")) {
-              try { accessPop.hidePopover(); } catch (_) {}
-            }
+            clearFilmHoverOpenTimer();
+            clearFilmHoverCloseTimer();
+            filmPinnedByClick = false;
+            filmPointerInside = false;
+            hidePopoverIfOpen(filmPlayer);
+            hidePopoverIfOpen(accessPanel);
           }
         });
         if (demoDock && typeof demoDock.addEventListener === "function") {
-          demoDock.addEventListener("pointerenter", function (ev) {
+          addManagedListener(demoDock, "pointerenter", function (ev) {
             if (ev && ev.pointerType === "touch") return;
+            if (demoDock.hidden) return;
             demoPointerInside = true;
+            clearFilmHoverOpenTimer();
             clearDemoHoverCloseTimer();
             clearDemoHoverOpenTimer();
+            if (isPopoverOpen(demoPopover)) return;
             demoHoverOpenTimer = setTimeoutFn(function () {
               demoHoverOpenTimer = null;
-              if (!demoPointerInside) return;
-              if (typeof demoPopover.showPopover === "function" && (!demoPopover.matches || !demoPopover.matches(":popover-open"))) {
+              if (!demoPointerInside || demoDock.hidden) return;
+              if (typeof demoPopover.showPopover === "function" && !isPopoverOpen(demoPopover)) {
                 try { demoPopover.showPopover(); } catch (_) {}
               }
             }, 140);
           });
-          demoDock.addEventListener("pointerleave", function () {
+          addManagedListener(demoDock, "pointerleave", function (ev) {
+            if (ev && ev.pointerType === "touch") return;
             demoPointerInside = false;
             clearDemoHoverOpenTimer();
             scheduleDemoHoverClose();
           });
-          demoDock.addEventListener("click", function (ev) {
+          addManagedListener(demoDock, "click", function (ev) {
             clearDemoHoverOpenTimer();
             clearDemoHoverCloseTimer();
-            if (demoPopover.matches && demoPopover.matches(":popover-open") && !demoPinnedByClick) {
-              if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
-              demoPinnedByClick = true;
+            if (isPopoverOpen(demoPopover)) {
+              if (!demoPinnedByClick) {
+                if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+                demoPinnedByClick = true;
+                return;
+              }
+              demoPinnedByClick = false;
               return;
             }
             demoPinnedByClick = true;
           });
         }
-        demoPopover.addEventListener("pointerenter", function () {
+        addManagedListener(demoPopover, "pointerenter", function (ev) {
+          if (ev && ev.pointerType === "touch") return;
           demoPointerInside = true;
           clearDemoHoverCloseTimer();
         });
-        demoPopover.addEventListener("pointerleave", function () {
+        addManagedListener(demoPopover, "pointerleave", function (ev) {
+          if (ev && ev.pointerType === "touch") return;
           demoPointerInside = false;
           scheduleDemoHoverClose();
         });
         var demoSignInBtn = byId("dm-preview-demo-signin-btn");
         if (demoSignInBtn) {
           demoSignInBtn.onclick = function () {
+            clearAllHoverTimers();
             demoPinnedByClick = false;
-            if (typeof demoPopover.hidePopover === "function" && demoPopover.matches && demoPopover.matches(":popover-open")) {
-              try { demoPopover.hidePopover(); } catch (_) {}
-            }
+            demoPointerInside = false;
+            hidePopoverIfOpen(demoPopover);
             var ghBtn = byId("admin-auth-github");
             if (ghBtn && !ghBtn.hidden && !ghBtn.disabled) {
               ghBtn.click();
               return;
             }
-            var accessPop = byId("dm-preview-access-popover");
-            if (accessPop && typeof accessPop.showPopover === "function") {
-              try { accessPop.showPopover(); } catch (_) {}
+            if (accessPanel && typeof accessPanel.showPopover === "function") {
+              try { accessPanel.showPopover(); } catch (_) {}
             }
           };
         }
         var demoInstallBtn = byId("dm-preview-demo-install-btn");
         if (demoInstallBtn) {
           demoInstallBtn.onclick = function () {
+            clearAllHoverTimers();
             demoPinnedByClick = false;
-            if (typeof demoPopover.hidePopover === "function" && demoPopover.matches && demoPopover.matches(":popover-open")) {
-              try { demoPopover.hidePopover(); } catch (_) {}
-            }
-            var accessPop = byId("dm-preview-access-popover");
-            if (accessPop && typeof accessPop.showPopover === "function") {
-              try { accessPop.showPopover(); } catch (_) {}
+            demoPointerInside = false;
+            hidePopoverIfOpen(demoPopover);
+            if (accessPanel && typeof accessPanel.showPopover === "function") {
+              try { accessPanel.showPopover(); } catch (_) {}
             }
             var localPop = byId("dm-local-install-popover");
             var localTrig = byId("dm-local-install-trigger");
@@ -9999,18 +10157,35 @@
         }
       }
 
-      var previewAccess = byId("dm-preview-access-popover");
-      var previewDemoPop = byId("dm-preview-demo-popover");
-      if (stageHost && typeof doc.addEventListener === "function") {
-        doc.addEventListener("keydown", function (event) {
-          var control = event.target.closest && event.target.closest(
+      if (accessPanel) {
+        addManagedListener(accessPanel, "toggle", function (event) {
+          if (event && event.newState === "closed") {
+            var localPop = byId("dm-local-install-popover");
+            var localTrig = byId("dm-local-install-trigger");
+            if (localPop) localPop.hidden = true;
+            if (localTrig && typeof localTrig.setAttribute === "function") {
+              localTrig.setAttribute("aria-expanded", "false");
+            }
+          } else {
+            clearAllHoverTimers();
+            resetPreviewHoverState();
+            hidePopoverIfOpen(filmPlayer);
+            hidePopoverIfOpen(demoPopover);
+          }
+        });
+      }
+
+      if (stageHost && doc && typeof doc.addEventListener === "function") {
+        addManagedListener(doc, "keydown", function (event) {
+          if (!event) return;
+          var control = event.target && event.target.closest && event.target.closest(
             "#btn-brand, #btn-estate, #btn-role-perspective, #btn-cockpits-menu, .dm-preview-film, #dm-preview-film-popover, #dm-preview-demo-dock, #dm-preview-demo-popover, #admin-auth-gate"
           );
           if (event.key === " " && control) event.stopPropagation();
           if (event.key === "Escape" && (
-              (previewAccess && typeof previewAccess.matches === "function" && previewAccess.matches(":popover-open")) ||
-              (filmPlayer && typeof filmPlayer.matches === "function" && filmPlayer.matches(":popover-open")) ||
-              (previewDemoPop && typeof previewDemoPop.matches === "function" && previewDemoPop.matches(":popover-open"))
+              isPopoverOpen(accessPanel) ||
+              isPopoverOpen(filmPlayer) ||
+              isPopoverOpen(demoPopover)
           )) {
             event.stopPropagation();
           }
@@ -10066,13 +10241,6 @@
             localInstallTrigger.setAttribute("aria-expanded", nextHidden ? "false" : "true");
           }
         };
-        var accessPanel = byId("dm-preview-access-popover");
-        if (accessPanel) accessPanel.addEventListener("toggle", function (event) {
-          if (event.newState === "closed") {
-            localInstallPopover.hidden = true;
-            localInstallTrigger.setAttribute("aria-expanded", "false");
-          }
-        });
       }
       var onboardCloseBtn = byId("dm-onboard-close-btn");
       if (onboardCloseBtn) onboardCloseBtn.onclick = function () { closeOnboardingDrawer(); };
@@ -10113,32 +10281,32 @@
       }
       var settingsDrawerBackdrop = byId("admin-settings-drawer");
       if (settingsDrawerBackdrop && typeof settingsDrawerBackdrop.addEventListener === "function") {
-        settingsDrawerBackdrop.addEventListener("click", function (event) {
+        addManagedListener(settingsDrawerBackdrop, "click", function (event) {
           if (event && event.target === settingsDrawerBackdrop) closeSettingsDrawer();
         });
       }
       var onboardDrawerBackdrop = byId("dm-onboarding-drawer");
       if (onboardDrawerBackdrop && typeof onboardDrawerBackdrop.addEventListener === "function") {
-        onboardDrawerBackdrop.addEventListener("click", function (event) {
+        addManagedListener(onboardDrawerBackdrop, "click", function (event) {
           if (onboardDrawerBackdrop.hasAttribute && onboardDrawerBackdrop.hasAttribute("data-embedded")) return;
           if (event && event.target === onboardDrawerBackdrop) closeOnboardingDrawer();
         });
       }
       var expModalBackdrop = byId("admin-expansion-modal");
       if (expModalBackdrop && typeof expModalBackdrop.addEventListener === "function") {
-        expModalBackdrop.addEventListener("click", function (event) {
+        addManagedListener(expModalBackdrop, "click", function (event) {
           if (expModalBackdrop.hasAttribute && expModalBackdrop.hasAttribute("data-embedded")) return;
           if (event && event.target === expModalBackdrop) closeExpansionModal();
         });
       }
       var confirmModalBackdrop = byId("admin-confirm-modal");
       if (confirmModalBackdrop && typeof confirmModalBackdrop.addEventListener === "function") {
-        confirmModalBackdrop.addEventListener("click", function (event) {
+        addManagedListener(confirmModalBackdrop, "click", function (event) {
           if (event && event.target === confirmModalBackdrop) resolveConfirmModal(false);
         });
       }
       if (doc && typeof doc.addEventListener === "function") {
-        doc.addEventListener("keydown", function (event) {
+        addManagedListener(doc, "keydown", function (event) {
           if (!event || event.key !== "Escape") return;
           var cModal = byId("admin-confirm-modal");
           if (cModal && !cModal.hidden) {
@@ -10601,7 +10769,9 @@
             var invStatus = byId("admin-invitations-status");
             if (invStatus) invStatus.textContent = "Invitation link copied.";
             copyInvBtn.textContent = "Copied";
-            setTimeout(function () {
+            clearCopyInviteResetTimer();
+            copyInviteResetTimer = setTimeoutFn(function () {
+              copyInviteResetTimer = null;
               if (copyInvBtn.textContent === "Copied") copyInvBtn.textContent = "Copy";
             }, 1800);
           }).catch(function () {});
@@ -11179,18 +11349,7 @@
       }
 
       coherenceChannel.announceReady();
-      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
-        window.addEventListener("pagehide", function () {
-          unmountDarkmatter();
-          coherenceChannel.close();
-        });
-        window.addEventListener("pageshow", function (ev) {
-          if (ev && ev.persisted) {
-            busy = false;
-            syncAuthGateUi();
-          }
-        });
-      }
+      bindWindowEvents();
 
       var savedTheme = storeGet("ui_theme", 32);
       if (savedTheme === "light" || savedTheme === "dark") {
@@ -11270,7 +11429,7 @@
         var btn = byId("admin-sign-out-btn");
         if (btn && typeof btn.onclick === "function") btn.onclick();
       },
-      close: function () { clearBootPillTimer(); clearFilmHoverCloseTimer(); stopConstellationLivePoller(); onboardingState.pollCancelled = true; unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
+      close: function () { clearAllTimers(); resetPreviewHoverState(); onboardingState.pollCancelled = true; unbindEvents(); unbindWindowEvents(); unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
       setTheme: function (nextTheme) { applyTheme(nextTheme, true); },
       getState: function () {
         return {

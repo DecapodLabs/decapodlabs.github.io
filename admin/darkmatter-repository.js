@@ -1,5 +1,5 @@
 // Browser-direct GitHub observations are independent of the published mesh and database.
-import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261217-git-integrity';
+import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261217-convergence';
 
 const SHA = /^[a-f0-9]{40}$/;
 const PAGE = 30;
@@ -46,7 +46,14 @@ async function boundedJson(response, signal) {
   let bytes = 0, text = '';
   try {
     while (true) {
-      const { value, done } = await stream.read();
+      let chunk;
+      try {
+        chunk = await stream.read();
+      } catch (error) {
+        if (error?.name === 'AbortError' || signal.aborted) abort();
+        failure('transient');
+      }
+      const { value, done } = chunk;
       if (signal.aborted) abort();
       if (done) break;
       bytes += value.byteLength;
@@ -584,6 +591,8 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
       return createGitEvidenceReader({
         commitSha: record.sha,
         treeSha: record.tree,
+        parentShas: Array.isArray(record?.parents) ? record.parents : [],
+        repository: slug,
         signal,
         getStats,
         read: (route) => {
@@ -596,12 +605,17 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
 }
 
 const problems = {
+  session_expired: 'GitHub sign-in is required or expired. Authorize GitHub to read this repository.',
   session: 'GitHub sign-in is required or expired. Authorize GitHub to read this repository.',
+  access_denied: 'GitHub denied access to this repository for the signed-in account.',
   access: 'GitHub denied access to this repository for the signed-in account.',
+  rate_limited: 'GitHub rate limit reached. Wait and retry.',
   rate: 'GitHub rate limit reached. Wait and retry.',
+  provider_unavailable: 'GitHub is temporarily unavailable. Retry without reauthorizing.',
   transient: 'GitHub is temporarily unavailable. Retry without reauthorizing.',
   not_found: 'Requested GitHub object was not found at this revision.',
   empty: 'No default branch commit is available.',
+  response_too_large: 'This GitHub response exceeds the browser read limit.',
   size: 'This GitHub response exceeds the browser read limit.',
   identity: 'GitHub returned a different or incomplete revision.',
 };
@@ -705,7 +719,8 @@ export function mountGitRepository({ root, store, getScope }) {
   }
   function problem(error) {
     const code = error?.code || error?.message;
-    if (['session', 'access'].includes(code)) {
+    const authError = ['session', 'access', 'session_expired', 'access_denied'].includes(code);
+    if (authError) {
       repo?.close();
       head = null;
       trigger.textContent = 'GitHub unavailable';
@@ -715,7 +730,7 @@ export function mountGitRepository({ root, store, getScope }) {
     }
     const reason = problems[code] || 'GitHub is unavailable. Retry the read.';
     content.replaceChildren(el('p', reason));
-    if (['session', 'access'].includes(code) && store.canAuthorizeSource?.()) {
+    if (authError && store.canAuthorizeSource?.()) {
       content.append(button('Authorize GitHub', () => store.requestSourceAuthorization()));
     }
   }
