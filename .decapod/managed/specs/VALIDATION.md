@@ -1,5 +1,11 @@
 # Validation
 
+## Browser release `20261217-git-integrity` Publication & Live Readback Verification
+
+- **Immutable 81-File Bundle & Manifest Verification:** Export clean `20261217-git-integrity` bundle from upstream `c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00` (`source_clean: true`), verify all 81 SHA-256 digests in `cloud-app-manifest.json`, and verify matching `?v=20261217-git-integrity` imports across portal HTML documents, `admin/admin.js`, `admin/darkmatter-repository.js`, and `admin/darkmatter-superstructure-adapter.js`.
+- **Static Source, Provenance, Confidentiality & Zero-Em-Dash Suite:** Run unchanged `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests`, confirming all site tests pass with zero failures, zero U+2014 em-dashes, and zero public/private confidentiality violations.
+- **Governed Qualification & Post-Merge Live Readback:** Refresh projections (`decapod rpc --op specs.refresh`), record canonical `review-spec` dispositions, plan approval, claims, trajectory, and cumulative checkpoint, pass plain `decapod validate --format json` (`publication_ready: true`, `fail_count: 0`, `blockers: []`) against `origin/main` before opening the PR, and verify live `HTTP 200`, headers, `<meta name="decapod-asset-release" content="20261217-git-integrity">`, `cloud-app-manifest.json`, and exact served SHA-256 bytes on `https://decapodlabs.ai/darkmatter/` after GitHub Pages deployment. Static site verification and anonymous Pages readback remain distinct from signed-in live repository acceptance.
+
 ## Website Regression Test Reconciliation Verification (`#246`)
 
 - **Reconciled Test Suite (`tests/native_runtime_assurance_187_test.ts`, `tests/product_walkthrough_205_206_207_test.ts`):** Run `deno test --no-remote --no-npm --allow-read=. tests` with zero failures and zero skips (`40 passed, 0 failed`), replacing the four pre-existing redesign-drift failures with 20 focused `Deno.test` cases across `#187` (9 tests) and `#205`-`#207` (11 tests) alongside all existing open-specs, provenance, SEO, privacy, and trust tests.
@@ -268,7 +274,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd`
+- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

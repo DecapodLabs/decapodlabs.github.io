@@ -483,6 +483,13 @@
       inMemoryProviderTokenHasRepoScope = false;
       storeRemove("gh_source_session");
       if (gitView) gitView.sync();
+      if (cloudAdapter && typeof cloudAdapter.resetGitAccess === "function") {
+        try { cloudAdapter.resetGitAccess("provider_token_cleared"); } catch (_) {}
+      }
+      var st = darkmatterHandle && darkmatterHandle.workspace && darkmatterHandle.workspace.store;
+      if (st && typeof st.clearGitObservation === "function") {
+        try { st.clearGitObservation("provider_token_cleared"); } catch (_) {}
+      }
     }
 
     function restoreProviderToken() {
@@ -1099,7 +1106,7 @@
       if (gitView && gitView.store === store) return gitView.sync();
       disposeGitView();
       var epoch = gitViewEpoch;
-      import("/admin/darkmatter-repository.js?v=20261217-observe").then(function (module) {
+      import("/admin/darkmatter-repository.js?v=20261217-git-integrity").then(function (module) {
         if (epoch !== gitViewEpoch || darkmatterMountedMode !== "cloud") return;
         gitView = module.mountGitRepository({ root: mountEl, store: store, getScope: selectedGitScope });
         if (gitView) gitView.store = store;
@@ -1719,6 +1726,7 @@
             })(),
             getProviderToken: function () { return inMemoryProviderToken; },
             hasRepoScope: function () { return inMemoryProviderTokenHasRepoScope; },
+            getGitScope: selectedGitScope,
             requestSourceAuthorization: function (ctx) {
               if (ctx && typeof ctx.repoId === "string" && ctx.repoId) {
                 selectedRepoProjectId = ctx.repoId;

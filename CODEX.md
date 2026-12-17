@@ -1,5 +1,5 @@
-<!-- decapod-release: 0.194.0 -->
-<!-- decapod-fingerprint: eaa980b4f6932021a553f54b1bd02ce31961caef2390fe2e2b4148c71b62d403 -->
+<!-- decapod-release: 0.194.1 -->
+<!-- decapod-fingerprint: d69058a47af6135f19758bbec36666df5b86a4ade5e9fbc8445c87b9c51aa550 -->
 # CODEX.md - Agent Entrypoint
 
 You are working in a Decapod-managed repository.
