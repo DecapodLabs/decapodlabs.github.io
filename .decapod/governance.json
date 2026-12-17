@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c010d5e6ad39ca00ba385779850162903af9b2d8",
+    "accepted_commit": "59d0748e3dd49bf0c614a47d68c6226ac702cb45",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -90,34 +90,31 @@
     }
   },
   "change": {
-    "id": "change_01MA277QED2EG26XVPVJ2KBK3R",
-    "base_commit": "c010d5e6ad39ca00ba385779850162903af9b2d8",
+    "id": "change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
+    "base_commit": "59d0748e3dd49bf0c614a47d68c6226ac702cb45",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-pages-20261217-git-integrity": {
-      "statement": "All 81 Cloud web bundle files match cloud-app-manifest.json SHA-256 digests exported cleanly from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00 with asset_release=20261217-git-integrity, zero U+2014 em-dashes, and zero confidentiality violations.",
-      "falsifier": "Fails if verify-cloud-web-publication.mjs, scripts/check-site.ts, or tests/publication_provenance_test.ts reports any digest mismatch, release pin skew, em-dash, or confidentiality leak.",
-      "status": "supported",
-      "proof_refs": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
-      ]
+    "existing-entrypoints": {
+      "statement": "The public application entry, install controls, existing media and proof destinations continue to work.",
+      "falsifier": "A preserved target, install option, proof qualification or keyboard path disappears, or generated application bytes change.",
+      "status": "open"
+    },
+    "research-discovery": {
+      "statement": "Readers can reach published research from the main navigation and browse it without JavaScript.",
+      "falsifier": "The research page redirects, hides its list behind scripts, omits its canonical metadata, or breaks public links.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-pages-20261217-git-integrity",
-      "summary": "Publish clean 81-file Cloud web bundle 20261217-git-integrity from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00, update publication provenance pins, refresh living specs, and sync Decapod 0.194.1 entrypoints and Dockerfile pin.",
-      "input_digest": "sha256:6e2b2c199674898ed97e490c86a05a0573c22a528eb293c50a9dd75f66316d16",
-      "proof_refs": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
-      ]
+      "id": "editorial-navigation",
+      "summary": "Keep product entry, public research, and installation paths discoverable.",
+      "input_digest": "sha256:1889fb2db5b57b26c50dc98cbd842c33498de8dd2279f8b2da5297cc7738864a"
     }
   ],
   "intents": {
-    "intent:change_01MA277QED2EG26XVPVJ2KBK3R": {
+    "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -127,14 +124,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
+      "id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Cloud web bundle 20261217-git-integrity from Propodus c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00",
-      "refined_intent": "Publish Cloud web bundle 20261217-git-integrity from Propodus c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00",
+      "raw_intent": "Clarify website product and research navigation\n\nServe an independent research index and simplify public product discovery while preserving the current signed-out entry, product order, install labels and actions, evidence qualifications, and supported legacy URLs. Verify responsive widths, keyboard, zoom, reduced motion, captions, local links, metadata and no-autoplay controls. Local candidate only.",
+      "refined_intent": "Clarify website product and research navigation\n\nServe an independent research index and simplify public product discovery while preserving the current signed-out entry, product order, install labels and actions, evidence qualifications, and supported legacy URLs. Verify responsive widths, keyboard, zoom, reduced motion, captions, local links, metadata and no-autoplay controls. Local candidate only.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -142,99 +139,63 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
+        "file_touch_budget": 24,
+        "forbidden_paths": [
+          "darkmatter/",
+          "admin/",
+          "cloud-app-manifest.json"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the verified 81-file 20261217-git-integrity Darkmatter Cloud web bundle built cleanly from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00 (oversized >2 MiB recursive tree fallback, explicit partial coverage with unseenSubtrees, retryable transient 5xx without re-authorization, session-scoped immutable LRU caching), update publication provenance pins, refresh living specs, and sync Decapod 0.194.1 release-bound surfaces.",
+      "intent": "Clarify website product and research navigation\n\nServe an independent research index and simplify public product discovery while preserving the current signed-out entry, product order, install labels and actions, evidence qualifications, and supported legacy URLs. Verify responsive widths, keyboard, zoom, reduced motion, captions, local links, metadata and no-autoplay controls. Local candidate only.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "deno test --no-remote --no-npm --allow-read=. tests",
+        "Local Chromium viewport, focus, motion, install and fragment checks"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented browser release 20261217-git-integrity oversized Git tree fallback, explicit partial coverage, typed error separation, and session-scoped immutable caching while keeping static marketing pages untouched.",
-          "reviewed_code_fingerprint": "c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef",
-          "reviewed_diff_fingerprint": "553372aba022d4d6f6bca10602ba7f812fae1e382facdbddba767c922f678624",
-          "spec_material_hash": "604122d7e59dca3c1ac79351eee7651b7c0e7d7974cfc710603901ea242b3b13"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated portal entry and manifest interfaces for the 81-file 20261217-git-integrity Cloud web bundle exported from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00.",
-          "reviewed_code_fingerprint": "c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef",
-          "reviewed_diff_fingerprint": "553372aba022d4d6f6bca10602ba7f812fae1e382facdbddba767c922f678624",
-          "spec_material_hash": "81d0951bd5272cb30cc5dfcfb8c20f6b07c5cc3730589fcd208c94a95c83b5db"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "GitHub Pages publication workflow and static asset verification procedures remain unchanged beyond advancing the Cloud bundle release key to 20261217-git-integrity.",
-          "reviewed_code_fingerprint": "c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef",
-          "reviewed_diff_fingerprint": "553372aba022d4d6f6bca10602ba7f812fae1e382facdbddba767c922f678624",
-          "spec_material_hash": "e92a011a794dcf69585c80039ac7f4c1b2c1b47ce27fc8437ae258733a224565"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static site security posture, CSP/no-referrer headers, zero server credential custody, and public/private confidentiality boundaries remain unchanged.",
-          "reviewed_code_fingerprint": "c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef",
-          "reviewed_diff_fingerprint": "553372aba022d4d6f6bca10602ba7f812fae1e382facdbddba767c922f678624",
-          "spec_material_hash": "5f0f0e11d637ca8d9dffd8b31722524c1dd9d5e4badbc79d21c5b994a021571e"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Cloud web bundle 20261217-git-integrity from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00",
+      "title": "Clarify website product and research navigation",
       "todo_ids": [
-        "fend_01ma276gxhcamz18"
+        "fend_01ma2jm565ktgy24"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797518645Z"
+      "updated_at": "1797530986Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0de403b5f53f08ab356735d98c87781c4dbd12e1e46dbce38e55fbfb01152da1",
+      "artifact_hash": "sha256:f2978e19028f86ca8b2c42784f3bf05f954f4b8d648039b8fb6dedacce079ff7",
       "checks": [
         {
-          "name": "check_site_static_source",
-          "status": "passed"
-        },
-        {
-          "name": "site_deno_40_tests",
-          "status": "passed"
-        },
-        {
-          "name": "verify_cloud_web_81_files",
+          "name": "preliminary-deno-suite",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
+            "intent_id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
+            "intent_id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA277QJ9J6HTEHQ9WHBBE2K5",
+            "detail": "trajectory:branch_01MA2JRXKEGBWQ9QCJPZ05SY9P",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
+            "intent_id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -243,32 +204,29 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA277QJ9J6HTEHQ9WHBBE2K5": {
+          "branch_01MA2JRXKEGBWQ9QCJPZ05SY9P": {
             "evidence_only": true,
-            "id": "branch_01MA277QJ9J6HTEHQ9WHBBE2K5",
-            "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
+            "id": "branch_01MA2JRXKEGBWQ9QCJPZ05SY9P",
+            "intent_id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
+                "command": "deno test --no-remote --no-npm --allow-read=. tests",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "admin/darkmatter-git-evidence.js",
-                  "admin/darkmatter-repository.js",
-                  "admin/darkmatter-superstructure-adapter.js",
-                  "admin/admin.js",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "index.html",
+                  "products.html",
+                  "decapod.html",
+                  "research/index.html",
+                  "tests/seo_discovery_201_test.ts",
+                  "main.js",
+                  "styles.css",
+                  "sitemap.xml",
+                  "llms.txt",
+                  "41 source tests passed before checkpoint. Chromium baseline observed a redirect at the old research entry and horizontal navigation clipping at 320 px."
                 ],
                 "proof_refs": [
-                  "verify_cloud_web_81_files",
-                  "check_site_static_source",
-                  "site_deno_40_tests"
+                  "preliminary-deno-suite"
                 ],
                 "scope": [
                   "root"
@@ -280,36 +238,38 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
+      "declared_commands": [
+        "deno test --no-remote --no-npm --allow-read=. tests"
       ],
-      "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
+      "destination": "Local candidate for coordinator review",
+      "evidence": [
+        "41 source tests passed before checkpoint. Chromium baseline observed a redirect at the old research entry and horizontal navigation clipping at 320 px."
+      ],
+      "inspected_files": [
+        "decapod.html",
+        "index.html",
+        "products.html",
+        "research/index.html",
+        "tests/seo_discovery_201_test.ts"
+      ],
+      "intent_id": "intent:change_01MA2JRX73FF9RQ2RC8Z5KDPWH",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "admin/admin.js",
-        "admin/darkmatter-git-evidence.js",
-        "admin/darkmatter-repository.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
+        "llms.txt",
+        "main.js",
+        "sitemap.xml",
+        "styles.css"
       ],
       "next_transitions": [
+        "Commit and validate the source candidate against origin/main.",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA277QJ9J6HTEHQ9WHBBE2K5",
+      "run_id": "branch_01MA2JRXKEGBWQ9QCJPZ05SY9P",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01ma276gxhcamz18",
+      "task_id": "fend_01ma2jm565ktgy24",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

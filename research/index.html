@@ -3,18 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=/decapod.html#research">
-<meta name="robots" content="noindex,follow">
-<link rel="canonical" href="https://decapodlabs.ai/decapod.html#research">
+<title>Research | Decapod Labs</title>
+<meta name="description" content="Read Decapod Labs technical reports, recorded engineering cases, field studies, and founder essays.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Research | Decapod Labs">
+<meta property="og:description" content="Technical reports, recorded engineering cases, field studies, and founder essays.">
+<meta property="og:url" content="https://decapodlabs.ai/research/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Labs social preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Research | Decapod Labs">
+<meta name="twitter:description" content="Technical reports, recorded engineering cases, field studies, and founder essays.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Labs social preview">
+<link rel="canonical" href="https://decapodlabs.ai/research/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261203-products-ia">
-<title>Research &amp; Writings | Decapod Labs</title>
+<link rel="stylesheet" href="/styles.css?v=20261217-editorial">
+<script src="/main.js?v=20261217-editorial" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Research | Decapod Labs",
+  "url": "https://decapodlabs.ai/research/",
+  "publisher": { "@id": "https://decapodlabs.ai/#organization" }
+}
+</script>
 </head>
-<body class="proof-page">
-<main class="proof-content">
-  <p class="kicker">Redirect</p>
-  <h1>Research &amp; Writings</h1>
-  <p>Papers, founder essays, and empirical studies now live at <a class="text-link" href="/decapod.html#research">decapodlabs.ai/decapod.html#research →</a>.</p>
+<body class="research-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/" aria-current="page">Research</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap-narrow research-index" id="research">
+    <h1>Research</h1>
+    <p>How do engineers verify changes made by agents and pick up work across sessions?</p>
+    <section aria-labelledby="recordedCase">
+      <p class="kicker">Recorded case study</p>
+      <h2 id="recordedCase"><a href="/decapod.html#proof">The first check failed</a></h2>
+      <p>An agent repaired an authorization check and ran fresh validation on the revised commit. The recorded exercise used a seeded defect and ended with an unmerged pull request.</p>
+      <p><a href="/decapod.html#recorded-run">Inspect the recorded checks and revisions</a></p>
+    </section>
+
+    <section aria-labelledby="reportsHeading">
+      <h2 id="reportsHeading">Reports and field studies</h2>
+      <dl class="research-index-list">
+        <div>
+          <dt><a href="https://decapodlabs.ai/accountable-agentic-execution/">Accountable Agentic Execution</a></dt>
+          <dd>Technical report and study protocol. Which records let engineers check what an agent delivered? The report is pre-results.</dd>
+        </div>
+        <div>
+          <dt><a href="https://github.com/DecapodLabs/decapod/blob/a2d7266db2c63fea15f86c2de75a84f2cb55e8f3/docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md">Agent-Host Activation Pilot</a></dt>
+          <dd>Field study. Which paths could agents exercise in the tested hosts, and where did the runs stop?</dd>
+        </div>
+        <div>
+          <dt><a href="/#two-agents-film">Two agents work together</a></dt>
+          <dd>Captioned recording with an evidence record. What did each agent do and which checks ran?</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="essaysHeading">
+      <h2 id="essaysHeading">Founder essays</h2>
+      <dl class="research-index-list">
+        <div><dt><a href="/tiai.html">Layer 3</a></dt><dd>What should a project retain as its team adds more agents?</dd></div>
+        <div><dt><a href="/trwa.html">The Right to Walk Away</a></dt><dd>What lets an engineer step away while work continues?</dd></div>
+        <div><dt><a href="/teea.html">The Economics of Engineering Attention</a></dt><dd>How much attention does a verified change require?</dd></div>
+        <div><dt><a href="/tbop.html">The Burden of Proof</a></dt><dd>Who should establish that the requested work is complete?</dd></div>
+        <div><dt><a href="/tecr.html">The End of Continuous Rework</a></dt><dd>What can a new session learn from decisions already made?</dd></div>
+      </dl>
+      <p><a href="/decapod.html#research">Read the Decapod research notes</a> · <a href="/specs/">Open specifications</a></p>
+    </section>
+
+    <section id="company" aria-labelledby="companyHeading">
+      <h2 id="companyHeading">About Decapod Labs</h2>
+      <p>Decapod Labs builds Decapod and Darkmatter. Founder <a href="/tiai.html">Alex H. Raber</a> writes about keeping an engineering project’s rules and evidence with its code. If you find a counterexample, share a minimal public reproduction in the <a href="https://github.com/DecapodLabs/decapod/issues">Decapod issue tracker</a>.</p>
+      <p><a href="/darkmatter/">Open Darkmatter</a> · <a href="/#quickstart">Start locally</a> · <a href="/trust/">Trust &amp; Privacy</a></p>
+    </section>
+
+    <section aria-labelledby="shareHeading">
+      <h2 id="shareHeading">Share this index</h2>
+      <p><a id="researchShareLink" href="https://decapodlabs.ai/research/">https://decapodlabs.ai/research/</a></p>
+      <div class="research-share-actions">
+        <button type="button" class="btn btn-light" id="researchCopyLink" hidden>Copy link</button>
+        <button type="button" class="btn btn-light" id="researchNativeShare" hidden>Share</button>
+        <span id="researchShareStatus" role="status"></span>
+      </div>
+    </section>
+  </div>
 </main>
 </body>
 </html>
