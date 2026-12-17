@@ -2,6 +2,12 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
 
+## Darkmatter Cloud Bundle Pass 11 Publication (`20261216-darkmatter-ux-pass11`)
+
+Publish the verified 79-file `20261216-darkmatter-ux-pass11` Cloud web bundle (`source_revision: 2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21`, `darkmatter-shared-source: a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa`, `source_clean: true`, `79/79` SHA-256 verified) while preserving all existing marketing pages, Layer 3 research essays (`tiai.html`, `decapod.html`, `trwa.html`), open specifications (`/specs/`), `styles.css`, `sitemap.xml`, `robots.txt`, `llms.txt`, and public/private confidentiality boundaries:
+- **Role-Aware Control Plane & Effective Agent Config (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `admin/admin.js`, `admin/darkmatter-superstructure-adapter.js`, `darkmatter/morphogenesis/workspace_shell.js`):** Expose the unified role-scoped Control Plane surface (`#tab-btn-control-plane`, `#drawer-control-plane`, `#control-plane-domains-list`, `#control-plane-audit-list`) and Settings governance disclosures (`#org-finops-iam-broker-panel`, `#org-warroom-scorecards-marketplace-panel`, `#org-pinnacle-governance-panel`) backed by `/org-control-plane` and `/agent-effective-config` adapter bindings, fail-closed plaintext-secret scrubbing, and strict `grants_readiness = false` epistemic separation.
+- **Exact-Revision Spacetime, Custody & Wheel-Descent Spatial Parity (`darkmatter/morphogenesis/{workspace_substrate,workspace_planar,workspace_mesh3d,workspace_shell,preview_adapter}.js`, `workspace.css`):** Deliver exact-revision dependency graph construction (`exactDependencyGraph`, `relationshipKind`, `mergeRelationship`), exact-revision Spacetime/Custody comparison inspection (`loadDiffIntoReader`, `inspectComparison`), and continuous Galaxy Constellation wheel-descent targeting (`getGalaxyTarget`) while retaining prior revision-addressed shared frontend directories for active browser tabs.
+
 ## Open Universal Extension SDK, Causal Inquisition & Post-Quantum Crypto-Agility Specifications (`#235`)
 
 Publish vendor-neutral, strictly public open specification documentation and machine-readable Draft 2020-12 JSON Schemas under `/specs/` so external engineers, security reviewers, and extension authors can build against Decapod's open contracts while preserving every existing marketing page, compiled portal bundle (`cloud-app-manifest.json`), and proof contract (`scripts/check-site.ts`):
@@ -283,7 +289,7 @@ Visitors can find Clack immediately after Rework in the Decapod Labs header on d
 
 ## Darkmatter Cloud Bundle Pass 10 Publication (`20261215-darkmatter-ux-pass10`)
 
-Publishes the clean `DecapodLabs/propodus` `35d5340a2e89af0a5fcfd55894516293cf8ca2e5` Cloud web bundle (`asset_release: 20261215-darkmatter-ux-pass10`, 79 verified files) embedding `DecapodLabs/darkmatter` `5710d105aa431cea12a74ffbff55cdf61188234b` (Waves 2B-4B spatial planes + Pass 10 Holodeck convergence). Signed-out visitors continue landing directly in the 10-org / 16-repo `All Workspaces` + `Mesh` Galaxy Constellation with interactive Demo cohesion banner and crisp top-bar clearance before the centered Play + Sign-in dock, fullscreen Cmd+K modal suppression of floating preview chrome, encircled rotating close buttons across all popovers/drawers, and capability-gated Wave 2B-4B cockpit & Cloud adapter parity without dead buttons or confidentiality leaks.
+Publishes the clean upstream `35d5340a2e89af0a5fcfd55894516293cf8ca2e5` Cloud web bundle (`asset_release: 20261215-darkmatter-ux-pass10`, 79 verified files) embedding shared Darkmatter v5.0.0 frontend `5710d105aa431cea12a74ffbff55cdf61188234b` (Waves 2B-4B spatial planes + Pass 10 Holodeck convergence). Signed-out visitors continue landing directly in the 10-org / 16-repo `All Workspaces` + `Mesh` Galaxy Constellation with interactive Demo cohesion banner and crisp top-bar clearance before the centered Play + Sign-in dock, fullscreen Cmd+K modal suppression of floating preview chrome, encircled rotating close buttons across all popovers/drawers, and capability-gated Wave 2B-4B cockpit & Cloud adapter parity without dead buttons or confidentiality leaks.
 
 <!-- decapod:declared-capabilities:start -->
 
@@ -304,7 +310,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 221 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (180), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (9), `whole-system/` (2)
+- Tracked significant codebase files: 236 across `.github/` (1), `README.md/` (1), `admin/` (4), `cloud-flow.js/` (1), `darkmatter/` (195), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (9), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -312,8 +318,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

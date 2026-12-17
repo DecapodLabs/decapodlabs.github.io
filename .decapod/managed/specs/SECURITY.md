@@ -1,5 +1,11 @@
 # Security
 
+## Immutable `20261216-darkmatter-ux-pass11` Bundle Provenance & Role-Aware Control Plane Boundary
+
+- **Immutable 79-File Verbatim Provenance:** All 79 portal assets (including the 18 revision-addressed `a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa` shared Morphogenesis modules) and `cloud-app-manifest.json` are generated deterministically from clean upstream revision `2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` across every portal HTML entrypoint.
+- **Role-Aware Control Plane & Zero-Plaintext-Secrets Invariant (`admin/darkmatter-superstructure-adapter.js`, `admin/admin.js`, `darkmatter/morphogenesis/workspace_shell.js`):** All `/org-control-plane` and `/agent-effective-config` interactions are strictly presentation layers over server-verified role, AAL assurance level, and revocation-epoch gates (`cache: "no-store"`). The client adapter rejects/strips plaintext secret fields and secret patterns (`containsControlPlanePlaintextSecret`, `stripControlPlaneSecretFields`), renders tamper-evident mutation audit receipts strictly with `grants_readiness = false`, enforces `min_cohort >= 2` anti-surveillance disclosures, and grants zero client-side authorization or readiness authority.
+- **Public-Only Confidentiality & Regression Gate (`tests/publication_provenance_test.ts`, `tests/trust_privacy_contract_test.ts`):** Verifies exact 79/79 SHA-256 digests, `a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa` sub-manifest integrity, zero third-party trackers, zero commercial confidentiality or private renderer source-locator leaks across every published website asset and living spec, and strict preservation of all existing marketing, Layer 3, and `/specs/` routes.
+
 ## Public-Only Open Specifications & Zero-Leakage Boundary (`#235`)
 
 - **Strict Public Confidentiality & Zero-Script Posture (`specs/*`, `tests/open_specs_235_test.ts`):** All four `/specs/` HTML documents, `specs/specs.css`, and five JSON Schemas under `specs/schemas/` publish strictly open-source, vendor-neutral contracts for `DecapodLabs/decapod` and `DecapodLabs/dactyl` with zero executable JavaScript (JSON-LD metadata only), `<meta name="referrer" content="no-referrer">`, zero third-party analytics or external script origins, zero U+2014 em-dashes, and automated negative-control tests rejecting internal commercial terms, private backend identifiers, or private repository locators.
@@ -236,8 +242,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

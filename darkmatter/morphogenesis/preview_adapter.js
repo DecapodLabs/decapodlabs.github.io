@@ -3745,6 +3745,419 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
       };
     },
 
+    // --- Role-Aware Control & Access Plane Preview (#294) ---
+    async fetchControlPlaneManifest({ repoId = '', role = 'org_admin', aal = 'aal1' } = {}) {
+      const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
+      const rid = resolveRepoId(repoId);
+      const normRole = ['org_admin', 'contributor', 'overseer'].includes(String(role || '').trim())
+        ? String(role).trim()
+        : 'org_admin';
+      const normAAL = ['aal1', 'aal2', 'aal3'].includes(String(aal || '').trim())
+        ? String(aal).trim()
+        : 'aal1';
+      const isAdmin = normRole === 'org_admin';
+      const isContributor = normRole === 'contributor';
+      const isObserver = normRole === 'overseer';
+      const roleLabel = isAdmin ? 'Org Admin' : (isContributor ? 'Contributor' : 'Observer');
+      const cliRole = isAdmin ? 'admin' : (isContributor ? 'contributor' : 'observer');
+      const aal2Satisfied = normAAL === 'aal2' || normAAL === 'aal3';
+
+      const domainDefs = [
+        {
+          domain_id: 'org_seats',
+          title: 'Org, Seats, Billing and Renewals',
+          category: 'Organization',
+          description: 'Organization identity, seat allocation, tier plan, renewals, and billing portal handoff.',
+          hostedOnly: true,
+          adminConfig: { org_id: 'preview-org', seat_allocation_status: 'hosted_only_unavailable', billing_portal_handoff: 'hosted_only_unavailable', renewal_window: 'hosted_only_unavailable', aal2_required: true },
+          nonAdminConfig: { org_id: 'preview-org', caller_seat_role: normRole, seat_state: 'hosted_only_unavailable', scope_note: 'Billing and seat management are restricted to Org Admin.' },
+          adminRedacted: !isAdmin,
+          actions: [
+            { action_id: 'update_org_profile', label: 'Update Organization Profile', description: 'Update organization metadata.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'manage_seat_allocation', label: 'Manage Seat Allocation', description: 'Manage Org Admin, Contributor, and Observer seats.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'open_billing_handoff', label: 'Generate Billing Portal Handoff', description: 'Open hosted billing session handoff.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+          ],
+        },
+        {
+          domain_id: 'repos_enrollment',
+          title: 'Repo Enrollment and GitHub Verification',
+          category: 'Repositories',
+          description: 'Repository enrollment, proof contract verification, and GitHub App installation posture.',
+          hostedOnly: false,
+          adminConfig: { enrolled_repositories: PREVIEW_REPOS.map((r) => r.id), active_repo_id: rid, base_branch: 'main', required_profile_id: 'repo.pr-readiness.v1', github_app_verification: 'hosted_only_unavailable' },
+          nonAdminConfig: { enrolled_repositories: PREVIEW_REPOS.map((r) => r.id), active_repo_id: rid, base_branch: 'main', required_profile_id: 'repo.pr-readiness.v1' },
+          adminRedacted: false,
+          actions: [
+            { action_id: 'enroll_repository', label: 'Enroll Repository', description: 'Enroll repository in organization governance.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'configure_repo_verification', label: 'Configure Repo Verification Policy', description: 'Bind required proof profile.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: false },
+          ],
+        },
+        {
+          domain_id: 'sdlc_connectors',
+          title: 'SDLC Extensions, Connectors, sdlc_relay and Webhooks',
+          category: 'Integrations',
+          description: 'Zero-egress scanners, SDLC connectors, sdlc_relay transport, and non-secret webhook slot bindings.',
+          hostedOnly: false,
+          adminConfig: { extensions_toml_loaded: true, connector_count: 6, zero_secret_gate: 'enforced', sdlc_relay_status: 'hosted_only_unavailable', webhook_slot_bindings: 'hosted_only_unavailable' },
+          nonAdminConfig: { extensions_toml_loaded: true, connector_count: 6, zero_secret_gate: 'enforced', sdlc_relay_status: 'hosted_only_unavailable' },
+          adminRedacted: !isAdmin,
+          actions: [
+            { action_id: 'configure_sdlc_connector', label: 'Configure SDLC Connector', description: 'Configure non-secret connector slot.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: false },
+            { action_id: 'configure_sdlc_relay', label: 'Configure sdlc_relay Policy', description: 'Configure hosted relay ingestion policy.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'manage_webhook_slot', label: 'Manage Signed Webhook Slot', description: 'Bind decapod.secret.ref.v1 webhook slot.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+          ],
+        },
+        {
+          domain_id: 'cloud_kms_pq',
+          title: 'Cloud OIDC/WIF and KMS/BYOK/PQ Crypto',
+          category: 'Security',
+          description: 'Cloud Workload Identity Federation, KMS/BYOK key references, and FIPS 203/204/205 PQ policy.',
+          hostedOnly: false,
+          adminConfig: { zero_static_credentials: true, pq_standards: ['FIPS-203', 'FIPS-204', 'FIPS-205'], archival_horizon_years: 30, cloud_oidc_wif_policies: 'hosted_only_unavailable', kms_byok_rotation: 'hosted_only_unavailable' },
+          nonAdminConfig: { zero_static_credentials: true, pq_standards: ['FIPS-203', 'FIPS-204', 'FIPS-205'], archival_horizon_years: 30 },
+          adminRedacted: !isAdmin,
+          actions: [
+            { action_id: 'configure_cloud_wif', label: 'Configure Cloud OIDC/WIF Trust', description: 'Bind short-lived cloud workload federation.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'update_pq_policy', label: 'Update PQ Crypto Policy', description: 'Configure FIPS 203/204/205 archival horizon.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: false },
+          ],
+        },
+        {
+          domain_id: 'repo_groups',
+          title: 'Repo Groups and Assurance Indexes',
+          category: 'Repositories',
+          description: 'Multi-repo group boundaries, release trains, and assurance ceiling indexes.',
+          hostedOnly: false,
+          adminConfig: { group_count: 1, assurance_index_mode: 'min_tier_ceiling', cross_repo_atomic_snapshots: false },
+          nonAdminConfig: { group_count: 1, assurance_index_mode: 'min_tier_ceiling', cross_repo_atomic_snapshots: false },
+          adminRedacted: false,
+          actions: [
+            { action_id: 'manage_repo_group', label: 'Manage Repository Group', description: 'Update group membership.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: false },
+          ],
+        },
+        {
+          domain_id: 'delivery_policy',
+          title: 'Tri-Mode Delivery Policy and Kill-Switch',
+          category: 'Delivery',
+          description: 'Tri-mode delivery policy (observe_only, operator_governed_execute, autonomous_hook_delivery) and emergency kill-switch.',
+          hostedOnly: false,
+          adminConfig: { repo_id: rid, environment: 'prod', effective_mode: 'observe_only', kill_switch_active: false, hooks_paused: false, default_fail_closed: 'observe_only', can_toggle_kill_switch: true },
+          nonAdminConfig: { repo_id: rid, environment: 'prod', effective_mode: 'observe_only', kill_switch_active: false, hooks_paused: false, default_fail_closed: 'observe_only' },
+          adminRedacted: false,
+          actions: [
+            { action_id: 'update_delivery_policy', label: 'Update Tri-Mode Delivery Policy', description: 'Configure effective delivery mode.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: false },
+            { action_id: 'toggle_kill_switch', label: 'Toggle Emergency Delivery Kill-Switch', description: 'Immediately freeze execution back to observe_only.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: false },
+          ],
+        },
+        {
+          domain_id: 'notifications_bridge',
+          title: 'Notifications, ChatOps and Ticket Intent Bridge',
+          category: 'Integrations',
+          description: 'Notification routes, ticket intake bridges, and contributor Amnion intent drafts.',
+          hostedOnly: false,
+          adminConfig: { supported_bridges: ['github_issues', 'jira', 'linear', 'slack', 'pagerduty'], notification_webhook_routes: 'hosted_only_unavailable' },
+          nonAdminConfig: { supported_bridges: ['github_issues', 'jira', 'linear'], ticket_bridge_status: 'hosted_only_unavailable' },
+          adminRedacted: !isAdmin,
+          actions: [
+            { action_id: 'configure_notification_route', label: 'Configure Notification Route', description: 'Configure ChatOps routing.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'create_amnion_intent_draft', label: 'Create Amnion / Ticket Intent Draft', description: 'Draft a repo-scoped intent candidate.', allowed_roles: ['org_admin', 'contributor'], requires_aal2: false, contributor_allowed: true, hosted_only: false },
+          ],
+        },
+        {
+          domain_id: 'finops_compliance',
+          title: 'FinOps Ledger and Compliance Auditor Vault',
+          category: 'Compliance',
+          description: 'FinOps budget guardrails and SOC2/ISO-27001/HIPAA/DORA/EU-AI-Act auditor vault exports.',
+          hostedOnly: true,
+          adminConfig: { supported_frameworks: ['SOC2', 'ISO-27001', 'HIPAA', 'DORA', 'EU-AI-Act'], finops_budget_ledger: 'hosted_only_unavailable', auditor_vault_export: 'hosted_only_unavailable' },
+          nonAdminConfig: { supported_frameworks: ['SOC2', 'ISO-27001', 'HIPAA', 'DORA', 'EU-AI-Act'], quota_posture: 'hosted_only_unavailable' },
+          adminRedacted: !isAdmin,
+          actions: [
+            { action_id: 'update_finops_budget', label: 'Update FinOps Budget Guardrail', description: 'Set hosted metering budget cap.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'configure_auditor_vault', label: 'Configure Compliance Auditor Vault', description: 'Configure auditor retention windows.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+          ],
+        },
+        {
+          domain_id: 'inbound_iam',
+          title: 'Inbound SAML/OIDC/SCIM, Directory OUs, RBAC/ABAC/ReBAC and Peer-Approved JIT',
+          category: 'Identity',
+          description: 'Workforce IdPs, SCIM instant revocation, OU hierarchy, RBAC/ABAC/ReBAC policies, and JIT elevations.',
+          hostedOnly: true,
+          adminConfig: { caller_role: normRole, caller_aal: normAAL, inbound_idps: 'hosted_only_unavailable', scim_directory_sync: 'hosted_only_unavailable', access_policy_models: ['RBAC', 'ABAC', 'ReBAC'] },
+          nonAdminConfig: { caller_role: normRole, caller_aal: normAAL, own_jit_requests: [] },
+          adminRedacted: !isAdmin,
+          actions: [
+            { action_id: 'configure_inbound_idp', label: 'Configure Inbound Workforce IdP', description: 'Configure SAML 2.0 / OIDC / SCIM bindings.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'manage_directory_ou', label: 'Manage Directory OU and RBAC/ReBAC Policy', description: 'Manage OU paths and policy rules.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'request_jit_elevation', label: 'Request Time-Bounded JIT Elevation', description: 'Submit personal time-boxed JIT elevation request.', allowed_roles: ['org_admin', 'contributor'], requires_aal2: false, contributor_allowed: true, hosted_only: false },
+          ],
+        },
+        {
+          domain_id: 'outbound_broker',
+          title: 'Outbound Identity Broker and Non-Human Agent Identities',
+          category: 'Identity',
+          description: 'Short-lived OIDC/SPIFFE/X.509 identity broker, DPoP device sessions, and delegated non-human agent leases.',
+          hostedOnly: true,
+          adminConfig: { zero_static_keys: true, protocols: ['OIDC', 'SPIFFE/SVID', 'X.509', 'DPoP'], outbound_broker_status: 'hosted_only_unavailable', revocation_epoch: 1 },
+          nonAdminConfig: { zero_static_keys: true, protocols: ['OIDC', 'SPIFFE/SVID', 'X.509', 'DPoP'], own_dpop_sessions_revoked: 0, own_delegated_nhi_leases: [] },
+          adminRedacted: !isAdmin,
+          actions: [
+            { action_id: 'configure_outbound_broker', label: 'Configure Outbound Identity Broker', description: 'Configure OIDC/SPIFFE broker TTL ceilings.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'revoke_own_session', label: 'Revoke Own DPoP / Device Session', description: 'Revoke own active DPoP device session.', allowed_roles: ['org_admin', 'contributor'], requires_aal2: false, contributor_allowed: true, hosted_only: false },
+            { action_id: 'request_personal_agent_lease', label: 'Request Personal Delegated Agent Lease', description: 'Request short-lived zero-static-key agent lease.', allowed_roles: ['org_admin', 'contributor'], requires_aal2: false, contributor_allowed: true, hosted_only: false },
+          ],
+        },
+        {
+          domain_id: 'warroom_marketplace',
+          title: 'War-Room, Scorecards and Marketplace Entitlements',
+          category: 'Operations',
+          description: 'War-Room custody, Maturity Scorecards, and Curated Marketplace zero-static-secret wizards.',
+          hostedOnly: false,
+          adminConfig: { warroom_active_sessions: 1, marketplace_catalog_count: 8, zero_static_secret_wizards: true, org_entitlement_policy_state: 'hosted_only_unavailable' },
+          nonAdminConfig: { warroom_active_sessions: 1, marketplace_catalog_count: 8, zero_static_secret_wizards: true },
+          adminRedacted: false,
+          actions: [
+            { action_id: 'update_marketplace_entitlements', label: 'Update Marketplace Entitlement Policy', description: 'Configure org-wide marketplace trust minimums.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'generate_marketplace_wizard_ref', label: 'Generate Zero-Static-Secret Wizard Config', description: 'Generate non-secret extension reference.', allowed_roles: ['org_admin', 'contributor'], requires_aal2: false, contributor_allowed: true, hosted_only: false },
+          ],
+        },
+        {
+          domain_id: 'topologies_residency',
+          title: 'Topologies, Residency, SLAs, Maintenance, M&A/Partner and Formal/PQ',
+          category: 'Governance',
+          description: 'Deployment topology, data residency, SLA/maintenance windows, Partner Views, and Formal/PQ governance.',
+          hostedOnly: false,
+          adminConfig: { topology_mode: 'local_loopback', air_gap_enforced: false, sovereign_region: 'local', formal_verdict_honesty: 'strict_5_way_verdicts', sla_maintenance_window: 'hosted_only_unavailable' },
+          nonAdminConfig: { topology_mode: 'local_loopback', air_gap_enforced: false, sovereign_region: 'local', formal_verdict_honesty: 'strict_5_way_verdicts' },
+          adminRedacted: false,
+          actions: [
+            { action_id: 'update_topology_residency', label: 'Update Topology and Data Residency', description: 'Configure placement and residency rules.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'update_formal_pq_policy', label: 'Update Formal Verification and PQ Governance', description: 'Configure strict 5-way proof and PQ gating.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: false },
+          ],
+        },
+      ];
+
+      const domains = domainDefs.map((d) => {
+        const filteredActions = isObserver
+          ? []
+          : d.actions.filter((a) => (isAdmin ? true : a.contributor_allowed));
+        return {
+          domain_id: d.domain_id,
+          title: d.title,
+          category: d.category,
+          description: d.description,
+          availability: d.hostedOnly ? 'hosted_only_unavailable' : 'local_effective',
+          hosted_only_unavailable: d.hostedOnly,
+          access_level: isObserver ? 'read_only' : (isAdmin ? 'full_aal2' : (filteredActions.length > 0 ? 'contributor_scoped' : 'read_only')),
+          read_only: isObserver || filteredActions.length === 0,
+          admin_fields_redacted: d.adminRedacted,
+          source_free: isObserver,
+          effective_config: isAdmin ? { ...d.adminConfig } : { ...d.nonAdminConfig },
+          actions: filteredActions,
+          audit_status: { receipt_count: 0, chain_valid: true },
+        };
+      });
+
+      return {
+        schema_version: 'darkmatter.control_plane_manifest.v1',
+        generated_at: head.timestamp,
+        runtime_mode: 'local_mode',
+        read_only: isObserver,
+        remote_view_read_only: false,
+        source_free: isObserver,
+        zero_plaintext_secrets: true,
+        zero_static_keys: true,
+        grants_readiness: false,
+        bypasses_decapod_validate: false,
+        zero_repo_writes: true,
+        authority_boundary: 'Role-aware Control Plane preview (zero plaintext secrets, AAL2 step-up enforced on org_admin mutations, grants_readiness=false).',
+        principal: {
+          schema_version: 'decapod.principal.v1',
+          kind: 'Human',
+          subject_id: `preview-${normRole}`,
+          role: normRole,
+          role_label: roleLabel,
+          cli_role: cliRole,
+          aal: normAAL,
+          aal2_satisfied: aal2Satisfied,
+          org_id: 'preview-org',
+          repo_scopes: [rid],
+          revocation_epoch: 1,
+          zero_static_keys: true,
+          read_only_locked: isObserver,
+        },
+        aal2_step_up_required: isAdmin && !aal2Satisfied,
+        aal2_step_up_command: 'decapod auth step-up',
+        domain_count: domains.length,
+        hosted_only_count: domains.filter((d) => d.hosted_only_unavailable).length,
+        local_effective_count: domains.filter((d) => !d.hosted_only_unavailable).length,
+        receipt_chain_valid: true,
+        recent_receipts: [],
+        capability_matrix: domains.map((d) => ({
+          domain_id: d.domain_id,
+          title: d.title,
+          availability: d.availability,
+          hosted_only_unavailable: d.hosted_only_unavailable,
+          can_read: true,
+          can_mutate: !d.read_only && d.actions.length > 0,
+          requires_aal2: d.actions.some((a) => a.requires_aal2),
+          action_count: d.actions.length,
+          admin_fields_redacted: d.admin_fields_redacted,
+        })),
+        domains,
+      };
+    },
+
+    async fetchControlPlaneDomain({ repoId = '', domainId = 'delivery_policy', role = 'org_admin', aal = 'aal1' } = {}) {
+      const m = await this.fetchControlPlaneManifest({ repoId, role, aal });
+      const found = m.domains.find((d) => d.domain_id === domainId) || m.domains[0];
+      return {
+        schema_version: 'darkmatter.control_plane_domain.v1',
+        generated_at: m.generated_at,
+        runtime_mode: m.runtime_mode,
+        read_only: found.read_only,
+        remote_view_read_only: m.remote_view_read_only,
+        source_free: m.source_free,
+        zero_plaintext_secrets: true,
+        grants_readiness: false,
+        bypasses_decapod_validate: false,
+        zero_repo_writes: true,
+        authority_boundary: m.authority_boundary,
+        principal: m.principal,
+        domain: found,
+        recent_receipts: [],
+      };
+    },
+
+    async fetchControlPlaneAgentConfig({ repoId = '', role = 'org_admin', aal = 'aal1' } = {}) {
+      const m = await this.fetchControlPlaneManifest({ repoId, role, aal });
+      const rid = resolveRepoId(repoId);
+      return {
+        schema_version: 'decapod.effective-config.v1',
+        generated_at: m.generated_at,
+        read_only: true,
+        remote_view_read_only: m.remote_view_read_only,
+        source_free: m.source_free,
+        grants_readiness: false,
+        bypasses_decapod_validate: false,
+        zero_static_keys: true,
+        zero_plaintext_secrets: true,
+        backend_mode: 'local',
+        runtime_mode: m.runtime_mode,
+        authority_boundary: m.authority_boundary,
+        principal: m.principal,
+        repository: {
+          repo_id: rid,
+          product_name: rid,
+          base_branch: 'main',
+          config_toml_present: true,
+          required_profile_id: 'repo.pr-readiness.v1',
+          proof_commands: ['build', 'go-test', 'ui-test'],
+          observation_publication_enabled: true,
+        },
+        delivery_policy: {
+          effective_mode: 'observe_only',
+          environment: 'prod',
+          kill_switch_active: false,
+          hooks_paused: false,
+          allowed_adapters: [],
+        },
+        data_governance: {
+          egress_policy: 'default_deny',
+          pii_guard: 'enforced',
+          zero_secret_gate: 'enforced',
+          air_gap_enforced: false,
+          sovereign_region: 'local',
+          secret_slot_refs: ['decapod.secret.ref.v1:local/zero-static-keys'],
+          zero_static_keys: true,
+          mutates_repo_disk: false,
+        },
+        capabilities: {
+          observation_read: true,
+          intake_draft: m.principal.role !== 'overseer',
+          hosted_control_plane: 'unavailable',
+          admin_mutations_cli: false,
+        },
+        cli_snippets: {
+          auth_status: 'decapod auth status --format json',
+          auth_whoami: 'decapod auth whoami --format json',
+          auth_step_up: 'decapod auth step-up',
+          config_effective: 'decapod config effective --format json',
+        },
+      };
+    },
+
+    async postControlPlaneDomainAction({ repoId = '', domainId = '', action = '', role = 'org_admin', aal = 'aal1' } = {}) {
+      const m = await this.fetchControlPlaneManifest({ repoId, role, aal });
+      if (m.principal.role === 'overseer') {
+        return {
+          ok: false,
+          status: 403,
+          error: 'CONTROL_PLANE_READ_ONLY',
+          message: 'Observer role is strictly read-only.',
+        };
+      }
+      const dom = m.domains.find((d) => d.domain_id === domainId);
+      if (!dom) {
+        return { ok: false, status: 404, error: 'UNKNOWN_CONTROL_PLANE_DOMAIN', message: 'Unknown control-plane domain.' };
+      }
+      const act = dom.actions.find((a) => a.action_id === action);
+      if (!act) {
+        if (m.principal.role === 'contributor') {
+          return {
+            ok: false,
+            status: 403,
+            error: 'ORG_ADMIN_REQUIRED',
+            message: 'Action requires org_admin role.',
+          };
+        }
+        return { ok: false, status: 400, error: 'UNKNOWN_CONTROL_PLANE_ACTION', message: 'Unknown action.' };
+      }
+      if (m.principal.role === 'org_admin' && !m.principal.aal2_satisfied) {
+        return {
+          ok: false,
+          status: 403,
+          error: 'AAL2_STEP_UP_REQUIRED',
+          message: 'Org Admin mutations require AAL2 step-up.',
+          step_up_required: true,
+          step_up_command: 'decapod auth step-up',
+        };
+      }
+      return {
+        ok: true,
+        schema_version: 'darkmatter.control_plane_mutation.v1',
+        status: 'ok',
+        domain_id: domainId,
+        action_id: action,
+        delegation_mode: dom.hosted_only_unavailable ? 'hosted_delegation_pending' : 'local_memory_only',
+        hosted_only_unavailable: dom.hosted_only_unavailable,
+        hosted_sync_status: dom.hosted_only_unavailable ? 'hosted_only_unavailable' : 'local_only',
+        grants_readiness: false,
+        bypasses_decapod_validate: false,
+        zero_repo_writes: true,
+        mutates_decapod_dir: false,
+        receipt: {
+          schema_version: 'darkmatter.control_plane_receipt.v1',
+          receipt_id: 'cp-rcpt-preview-000001',
+          sequence: 1,
+          prev_receipt_sha256: 'genesis',
+          receipt_sha256: 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90',
+          domain_id: domainId,
+          action_id: action,
+          actor_principal: m.principal.subject_id,
+          actor_role: m.principal.role,
+          actor_aal: m.principal.aal,
+          decision: 'allowed',
+          grants_readiness: false,
+          bypasses_decapod_validate: false,
+          zero_repo_writes: true,
+          mutates_decapod_dir: false,
+          summary: `Recorded preview control-plane receipt for ${domainId}/${action}.`,
+          recorded_at: m.generated_at,
+        },
+        updated_domain: dom,
+      };
+    },
+
     async evaluateReasoning({ state, expr, stratum = 'code_graph' } = {}) {
       const result = evaluateReasoningLocal(state || {}, expr, stratum);
       return {

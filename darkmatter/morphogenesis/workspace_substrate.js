@@ -962,8 +962,19 @@ function slugify(str) {
     .slice(0, 40) || 'group';
 }
 
-function makeEdgeKey(from, to, edgeKind = 'import') {
-  return `${from}->${to}:${edgeKind || 'import'}`;
+const IMPORT_POLICY = 'imports.v1: edge_kind == "import"';
+
+function relationshipKind(raw) {
+  return typeof raw === 'string' && raw.trim() ? raw : 'unclassified';
+}
+
+function mergeRelationship(edge, raw) {
+  edge.weight += Number(raw.weight || 1);
+  if (Array.isArray(raw.evidence_refs)) edge.evidenceRefs.push(...raw.evidence_refs);
+}
+
+function makeEdgeKey(from, to, edgeKind) {
+  return `${from}->${to}:${relationshipKind(edgeKind)}`;
 }
 
 // ============================================================================
@@ -2175,7 +2186,34 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
   const activity = rawCorpus.live_activity && typeof rawCorpus.live_activity === 'object' ? rawCorpus.live_activity : null;
   const explorer = rawCorpus.workspace_explorer && typeof rawCorpus.workspace_explorer === 'object' ? rawCorpus.workspace_explorer : null;
   const reentry = rawCorpus.supervisory_reentry && typeof rawCorpus.supervisory_reentry === 'object' ? rawCorpus.supervisory_reentry : null;
-  const normHead = String(headSha || scene?.source?.observed_head_sha || '').trim().toLowerCase();
+  const normHead = String(headSha || '').toLowerCase();
+  const source = scene?.source || {};
+  const observed = String(source.observed_head_sha || '').toLowerCase();
+  const tree = rawCorpus.mesh?.revision?.tree_sha;
+  const selectedRepo = rawCorpus.repo_id || rawCorpus.repo_key;
+  const scope = rawCorpus.mesh?.repo_scope || rawCorpus.repository || selectedRepo;
+  function applicable(binding, sha, ent) {
+    if (!FULL_SHA.test(normHead) || sha !== normHead || !binding?.receipt_id) return false;
+    if ([source.repo_id, binding.repo_id].some(id => id != null && id !== selectedRepo)) return false;
+    if (typeof binding.receipt_id !== 'string' || !binding.receipt_id.trim() ||
+        binding.binding_source === 'none' || ['retired','revoked','expired','superseded'].includes(binding.custody_state)) return false;
+    if (observed === normHead && source.observed_tree_sha && source.observed_tree_sha !== tree) return false;
+    if ([source.repo_scope, ent.key?.repo_scope, binding.repo_scope].some(id => id && id !== scope)) return false;
+    if (source.repository_name && source.repository_name !== rawCorpus.repository) return false;
+    if (binding.observed_head_sha && binding.observed_head_sha !== observed) return false;
+    if (binding.observed_tree_sha && observed === normHead && binding.observed_tree_sha !== tree) return false;
+    if (binding.disposition && binding.disposition !== 'current_verified') return false;
+    if (binding.synthetic_receipt || binding.custody_retired ||
+        Object.keys(binding).some(k => k.endsWith('_mismatch') && binding[k])) return false;
+    if (ent.coverage && ent.coverage !== 'observed') return false;
+    if (binding.tree_sha && binding.tree_sha !== tree) return false;
+    if (binding.matches_head_sha != null && observed && binding.matches_head_sha !== (sha === observed)) return false;
+    if (binding.matches_head_sha === false && !observed) return false;
+    if (binding.revoked || binding.superseded || binding.expired ||
+        ent.epistemic_flags?.some?.(f => ['revoked','superseded','expired','contradictory','stale'].includes(f))) return false;
+    return ['policy_id','attempt_id','obligation_id','watermark'].every(key =>
+      source[key] == null || binding[key] === source[key]);
+  }
 
   const entities = Array.isArray(scene?.entities) ? scene.entities : [];
   const findings = Array.isArray(scene?.findings) ? scene.findings : [];
@@ -2192,7 +2230,7 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
   const tasks = [];
   const verifications = [];
   let proofContract = null;
-  let govReceipt = null;
+  const receipts = [];
 
   for (const ent of entities) {
     const kind = String(ent?.key?.kind || ent?.kind || '').trim().toLowerCase();
@@ -2202,16 +2240,16 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
     if (kind === 'governance_artifact' && id === 'governance.json') {
       const candSha = String(ent?.candidate_binding?.candidate_sha || fields.candidate_sha || '').trim().toLowerCase();
       const valStatus = String(fields.validation_status || ent?.epistemic_state || 'unobserved').trim().toLowerCase();
-      const matchesHead = Boolean(candSha && normHead && candSha === normHead);
-      govReceipt = {
+      const matchesHead = applicable(ent.candidate_binding || fields, candSha, ent);
+      receipts.push({
         receipt_id: String(ent?.candidate_binding?.receipt_id || fields.receipt_id || ''),
         candidate_sha: candSha,
-        observed_head_sha: normHead,
+        observed_head_sha: observed,
         matches_head: matchesHead,
         status: valStatus,
         epistemic_state: String(ent?.epistemic_state || 'observed'),
         flags: Array.isArray(ent?.epistemic_flags) ? [...ent.epistemic_flags] : [],
-      };
+      });
       if (fields.plan && typeof fields.plan === 'object') {
         plans.push({
           id: `plan:${id}`,
@@ -2393,8 +2431,10 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
         label: String(ent?.label || id),
         epistemic_state: String(ent?.epistemic_state || 'unobserved'),
         candidate_sha: candSha,
-        observed_head_sha: normHead,
-        matches_head: cb?.matches_head_sha ?? Boolean(candSha && normHead && candSha === normHead),
+        observed_head_sha: observed,
+        matches_head: applicable(cb, candSha, ent),
+        required: cb?.required !== false,
+        policy_id: cb?.policy_revision ?? cb?.policy_id,
         receipt_id: String(cb?.receipt_id || ''),
         component_id: String(fields.component_id || ''),
         flags: Array.isArray(ent?.epistemic_flags) ? [...ent.epistemic_flags] : [],
@@ -2411,38 +2451,55 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
   let unboundCount = 0;
   let pendingCount = 0;
 
-  if (vcSum && typeof vcSum === 'object') {
-    applicableVerified = Number(vcSum.applicable_verified ?? vcSum.verified ?? 0);
-    applicableTotal = Number(vcSum.applicable_total ?? vcSum.total ?? 0);
-    staleCount = Number(vcSum.stale_count ?? vcSum.stale ?? 0);
-    contradictoryCount = Number(vcSum.contradictory_count ?? vcSum.contradicted ?? 0);
-    unboundCount = Number(vcSum.unbound_count ?? vcSum.missing_binding ?? 0);
-    pendingCount = Number(vcSum.pending_count ?? vcSum.pending ?? 0);
-  } else if (verifications.length > 0) {
-    applicableTotal = verifications.length;
-    applicableVerified = verifications.filter((v) => v.epistemic_state === 'verified' && v.matches_head === true).length;
-    staleCount = verifications.filter((v) => v.epistemic_state === 'stale' || (v.candidate_sha && !v.matches_head)).length;
-    contradictoryCount = verifications.filter((v) => v.epistemic_state === 'contradictory' || v.flags.includes('contradictory')).length;
-    unboundCount = verifications.filter((v) => !v.candidate_sha).length;
+  // Keep producer counts for context only. An aggregate is not a subject-bound receipt.
+  // A duplicate projection of the same singleton cannot decide the posture by arrival order.
+  const relevantReceipts = receipts.filter(v => v.candidate_sha === normHead);
+  const govReceipt = relevantReceipts.length === 1 ? relevantReceipts[0] :
+    receipts.length === 1 ? receipts[0] : null;
+  const required = verifications.filter(v => v.required);
+  const selected = required.filter(v => v.candidate_sha === normHead);
+  const stale = v => v.epistemic_state === 'stale' || (v.candidate_sha && v.candidate_sha !== normHead);
+  staleCount = required.filter(stale).length;
+  unboundCount = required.filter(v => !FULL_SHA.test(v.candidate_sha)).length;
+  contradictoryCount = selected.filter(v => v.epistemic_state === 'contradictory' || v.flags.includes('contradictory')).length;
+  if (relevantReceipts.length > 1) {
+    const states = new Set(relevantReceipts.map(v => JSON.stringify([v.epistemic_state,v.status,v.matches_head])));
+    if (states.size > 1) contradictoryCount++;
   }
-
+  pendingCount = selected.filter(v => v.epistemic_state === 'pending').length;
+  const scoped = vcSum && observed === normHead && (!vcSum.candidate_sha || vcSum.candidate_sha === normHead);
+  if (required.length) {
+    applicableTotal = selected.length;
+    applicableVerified = selected.filter(v => v.matches_head && v.epistemic_state === 'verified').length;
+  } else if (scoped) {
+    const count = vcSum.applicable_verified ?? vcSum.verified;
+    const total = vcSum.applicable_total ?? vcSum.total;
+    if (Number.isSafeInteger(total) && Number.isSafeInteger(count) && total >= count && count >= 0) {
+      applicableTotal = total;
+      applicableVerified = count;
+    }
+  }
+  const collections = Array.isArray(scene?.collections)
+    ? scene.collections.filter(c => c?.table === 'task_verification') : [];
+  const incomplete = (source.coverage && source.coverage !== 'observed' && source.coverage !== 'complete') ||
+    relevantReceipts.length > 1 || receipts.some(v => !FULL_SHA.test(v.candidate_sha)) ||
+    selected.some(v => !v.id) || new Set(selected.map(v => v.id)).size !== selected.length ||
+    collections.length > 1 || collections.some(c => (c.repo_scope && c.repo_scope !== scope) ||
+      c.truncated || c.offset > 0 || c.next_cursor || c.coverage !== 'observed' ||
+      c.total_rows !== c.returned_rows || c.returned_rows !== verifications.length) ||
+    source.has_more || scene?.has_more || unboundCount || new Set(selected.map(v => v.policy_id)).size > 1 ||
+    (vcSum && (!scoped || vcSum.applicable_total !== selected.length ||
+      vcSum.applicable_verified !== applicableVerified || vcSum.pending_count || vcSum.unbound_count ||
+      vcSum.contradictory_count || vcSum.stale_count || vcSum.partial));
   let proofPosture = 'unobserved';
-  if (!scene) {
-    proofPosture = 'unobserved';
-  } else if (contradictoryCount > 0) {
-    proofPosture = 'contradictory';
-  } else if (govReceipt?.status === 'failed' || govReceipt?.epistemic_state === 'failed') {
-    proofPosture = 'failed';
-  } else if (staleCount > 0 || (govReceipt?.candidate_sha && !govReceipt.matches_head)) {
-    proofPosture = 'stale_behind_head';
-  } else if (applicableTotal !== null && applicableTotal > 0 && applicableVerified === applicableTotal) {
-    proofPosture = 'exact_head_verified';
-  } else if (govReceipt?.epistemic_state === 'verified' && govReceipt?.matches_head) {
-    proofPosture = 'exact_head_verified';
-  } else if (applicableTotal !== null && applicableTotal > 0) {
-    proofPosture = 'partial_or_unverified';
-  } else {
-    proofPosture = 'missing_receipt';
+  if (scene) {
+    if (contradictoryCount || govReceipt?.epistemic_state === 'contradictory') proofPosture = 'contradictory';
+    else if (selected.some(v => v.epistemic_state === 'failed') ||
+        (govReceipt?.candidate_sha === normHead && [govReceipt.status, govReceipt.epistemic_state].includes('failed'))) proofPosture = 'failed';
+    else if ((govReceipt && stale(govReceipt)) || (staleCount && !selected.length)) proofPosture = 'stale_behind_head';
+    else if (!incomplete && selected.length && applicableVerified === selected.length &&
+        (!govReceipt || (govReceipt.matches_head && govReceipt.epistemic_state === 'verified'))) proofPosture = 'exact_head_verified';
+    else proofPosture = required.length || vcSum || receipts.length ? 'partial_or_unverified' : 'missing_receipt';
   }
 
   // Strictly separate live uncommitted worktrees from committed HEAD!
@@ -2491,7 +2548,7 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
     available: Boolean(scene),
     coverage: String(scene?.source?.coverage || (scene ? 'observed' : 'unobserved')),
     sourceMode: String(scene?.source?.mode || 'unavailable'),
-    observedHeadSha: normHead,
+    observedHeadSha: observed,
     isExactHead: proofPosture === 'exact_head_verified',
     proofSummary: {
       posture: proofPosture,
@@ -2503,7 +2560,8 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
       pending_count: pendingCount,
       receipt_id: govReceipt?.receipt_id || '',
       candidate_sha: govReceipt?.candidate_sha || '',
-      observed_head_sha: normHead,
+      observed_head_sha: observed,
+      selected_sha: normHead,
       matches_head: govReceipt?.matches_head ?? null,
       blockers,
       proof_contract: proofContract,
@@ -2683,8 +2741,8 @@ function normalizeSDLCObservation(rawCorpus, headSha, epochs, compById, governan
       detail: valPassed
         ? `Verified at ${normHead.slice(0, 8)}`
         : valStale
-          ? 'Receipt lags observed HEAD'
-          : 'No current HEAD validation proof',
+          ? 'Evidence does not qualify the selected revision'
+          : 'No exact proof for selected revision',
       external: false,
     },
     { stage: 'artifact', label: 'Artifact / CI', status: hasArtifact ? 'observed' : 'missing', detail: hasArtifact ? `${ciRuns.length} CI · ${iacLocations.length} IaC` : 'No CI/IaC artifacts observed', external: true },
@@ -2894,6 +2952,25 @@ function normalizeDiscoveryIllumination(rawCorpus, components, governanceTruth, 
   };
 }
 
+function activityCount(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+// A missing observation invalidates only that column, independent of row order.
+function sumActivity(total, value) {
+  return total === null || activityCount(value) === null ? null : activityCount(total + value);
+}
+
+export function contributionActivity(unit) {
+  const delta = `+${activityCount(unit.additions) ?? '?'}/-${activityCount(unit.deletions) ?? '?'}`;
+  const listed = Array.isArray(unit.files_changed) ? unit.files_changed.length : 0;
+  const files = activityCount(unit.files_changed_count);
+  if (files !== null && files < listed) return { delta, files: null, scope: 'file count conflict' };
+  const scope = files !== null ? `${files} files`
+    : listed ? `${listed} paths listed, total unknown` : 'file count unavailable';
+  return { delta, files, scope };
+}
+
 export function normalizeCorpus(rawCorpus) {
   if (!rawCorpus || typeof rawCorpus !== 'object') {
     throw new Error('normalizeCorpus requires a valid corpus payload');
@@ -2906,7 +2983,9 @@ export function normalizeCorpus(rawCorpus) {
 
   const rawComponents = Array.isArray(rawCorpus.mesh?.components) ? rawCorpus.mesh.components : [];
   const rawEdges = Array.isArray(rawCorpus.mesh?.edges) ? rawCorpus.mesh.edges : [];
-  const cg = rawCorpus.metrics?.code_graph || {};
+  // Legacy code_graph populations included CI and infrastructure references.
+  const supplied = rawCorpus.metrics?.code_graph;
+  const cg = supplied?.edge_filter_rule === IMPORT_POLICY ? supplied : {};
   const fourReality = rawCorpus.metrics?.four_reality || {};
   const rawBindings = Array.isArray(rawCorpus.overlay?.bindings) ? rawCorpus.overlay.bindings : [];
   const contributions = Array.isArray(rawCorpus.contributions) ? rawCorpus.contributions : [];
@@ -2954,8 +3033,8 @@ export function normalizeCorpus(rawCorpus) {
       ex.count++;
       if (u.checkpoint_count > 0) ex.checkpoints += u.checkpoint_count;
       else ex.unlinked++;
-      ex.additions += Number(u.additions || 0);
-      ex.deletions += Number(u.deletions || 0);
+      ex.additions = sumActivity(ex.additions, u.additions);
+      ex.deletions = sumActivity(ex.deletions, u.deletions);
       ex.lastRev = u.source_short || u.source_rev;
       ex.lastClock = u.source_clock;
       ex.contributionIds.push(u.id);
@@ -2972,7 +3051,7 @@ export function normalizeCorpus(rawCorpus) {
     if (!shortId || compById.has(shortId)) continue;
     const canonicalId = raw.canonical_id || `${repository}::codebase_component::${shortId}`;
     const files = Array.isArray(raw.files) ? [...raw.files].sort(cmpAscii) : [];
-    const fileCount = files.length || Number(raw.file_count || 0);
+    const fileCount = Math.max(files.length, Number(raw.file_count) || 0);
     const sourceBytes = Number(raw.source_bytes || 0);
     const metric = modMetricByShort.get(shortId) || null;
     const binding = bindingByShort.get(shortId) || null;
@@ -3024,8 +3103,8 @@ export function normalizeCorpus(rawCorpus) {
       linkedSpecs: Array.isArray(binding?.linked_specs) ? [...binding.linked_specs] : [],
       churnCount: churn?.count ?? 0,
       churnCheckpoints: churn?.checkpoints ?? 0,
-      churnAdditions: churn?.additions ?? 0,
-      churnDeletions: churn?.deletions ?? 0,
+      churnAdditions: churn?.additions ?? null,
+      churnDeletions: churn?.deletions ?? null,
       lastTouchedRev: churn?.lastRev ?? null,
       lastTouchedClock: churn?.lastClock ?? null,
       contributionIds: churn?.contributionIds ?? [],
@@ -3066,14 +3145,14 @@ export function normalizeCorpus(rawCorpus) {
     const from = resolveEndpoint(raw.from, raw.from_canonical_id);
     const to = resolveEndpoint(raw.to, raw.to_canonical_id);
     if (!from || !to || !compById.has(from) || !compById.has(to)) continue;
-    const edgeKind = String(raw.edge_kind || 'import');
+    const edgeKind = relationshipKind(raw.edge_kind);
     const key = makeEdgeKey(from, to, edgeKind);
     if (edgeByKey.has(key)) {
-      edgeByKey.get(key).weight += Number(raw.weight || 1);
+      mergeRelationship(edgeByKey.get(key),raw);
       continue;
     }
-    const isCodeEdge = edgeKind !== 'spec_ref';
-    const sdpEntry = sdpByPair.get(`${from}->${to}`) || null;
+    const isCodeEdge = edgeKind === 'import';
+    const sdpEntry = isCodeEdge && sdpByPair.get(`${from}->${to}`) || null;
     const edge = {
       key,
       edgeId: raw.edge_id || `cb:${key}`,
@@ -3105,7 +3184,7 @@ export function normalizeCorpus(rawCorpus) {
   const inNbrMap = new Map(components.map((c) => [c.shortId, new Set()]));
   const outNbrMap = new Map(components.map((c) => [c.shortId, new Set()]));
   for (const e of edges) {
-    if (e.from !== e.to) {
+    if (e.isCodeEdge && e.from !== e.to) {
       outNbrMap.get(e.from).add(e.to);
       inNbrMap.get(e.to).add(e.from);
     }
@@ -3122,7 +3201,7 @@ export function normalizeCorpus(rawCorpus) {
   const codeEdges = edges.filter((e) => e.isCodeEdge);
   const topoStats = computeGraphTopologyStats(
     components.map((c) => c.shortId),
-    codeEdges.length > 0 ? codeEdges : edges,
+    codeEdges,
   );
 
   // Merge live metrics.code_graph.sccs with exact Tarjan SCCs
@@ -3262,9 +3341,9 @@ export function normalizeCorpus(rawCorpus) {
   // Normalize epochs & contributions
   const historyEpochs = rawCorpus.history_epochs || {
     epoch_count: 0,
-    total_governed_commits_exact: 0,
-    total_indexed_commits: 0,
-    coverage_ratio: 1,
+    total_governed_commits_exact: null,
+    total_indexed_commits: null,
+    coverage_ratio: null,
     epochs: [],
   };
   const epochCoverage = workspaceEpochCoverage(rawCorpus.history_epochs, rawCorpus.source_free === true);
@@ -3292,7 +3371,7 @@ export function normalizeCorpus(rawCorpus) {
     headShort,
     treeSha: rawCorpus.mesh?.revision?.tree_sha || '',
     repoScope: rawCorpus.mesh?.repo_scope || '',
-    headDependencies: exactDependencyGraph(rawCorpus.mesh, repository, rawCorpus.mesh?.repo_scope, headSha),
+    headDependencies: exactDependencyGraph(rawCorpus.mesh, repository, rawCorpus.mesh?.repo_scope, headSha, rawCorpus.mesh?.revision?.tree_sha),
     extractedAt: rawCorpus.extracted_at || null,
     anchor: sourceFree ? null : rawCorpus.anchor || null,
     components,
@@ -3309,6 +3388,7 @@ export function normalizeCorpus(rawCorpus) {
     metrics: rawCorpus.metrics || {},
     codeGraph: {
       ...cg,
+      edge_filter_rule: IMPORT_POLICY,
       v: components.length,
       e_dir: cg.e_dir ?? topoStats.e_dir,
       e_undir: cg.e_undir ?? topoStats.e_undir,
@@ -3512,7 +3592,7 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
   const outSet = new Map(sortedIds.map((id) => [id, new Set()]));
   const inSet = new Map(sortedIds.map((id) => [id, new Set()]));
   for (const e of sliceEdges) {
-    if (!idSet.has(e.from) || !idSet.has(e.to)) continue;
+    if (e.edgeKind !== 'import' || !idSet.has(e.from) || !idSet.has(e.to)) continue;
     outSet.get(e.from).add(e.to);
     inSet.get(e.to).add(e.from);
   }
@@ -3662,7 +3742,7 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
     ex.edgeKeys.push(e.key);
     if (!ex.edgeKinds.includes(e.edgeKind)) ex.edgeKinds.push(e.edgeKind);
     ex.weight += e.weight;
-    if (e.isSccEdge || (superOf.get(e.from) === superOf.get(e.to) && (membersOf.get(superOf.get(e.from))?.length || 0) >= 2)) {
+    if (e.edgeKind === 'import' && (e.from === e.to || (superOf.get(e.from) === superOf.get(e.to) && (membersOf.get(superOf.get(e.from))?.length || 0) >= 2))) {
       ex.isScc = true;
     }
     if (e.isSdpViolation) {
@@ -3679,7 +3759,9 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
     if (c.isAboveDiagonal) aboveDiagonalCount++;
     else if (c.row > c.col) belowDiagonalCount++;
   }
-  const nonDiag = aboveDiagonalCount + belowDiagonalCount;
+  // Position is geometry. Only an import inside a strongly connected component proves a cycle.
+  const cycleCellCount = cells.filter(cell => cell.isScc).length;
+  const importCells = cells.filter(cell => cell.edgeKinds.includes('import')).length;
 
   return {
     orderedIds,
@@ -3690,7 +3772,44 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
     cells,
     aboveDiagonalCount,
     belowDiagonalCount,
-    feedbackRatio: nonDiag > 0 ? Number((aboveDiagonalCount / nonDiag).toFixed(4)) : 0,
+    cycleCellCount,
+    feedbackRatio: importCells ? Number((cycleCellCount / importCells).toFixed(4)) : 0,
+  };
+}
+
+export function matrixCellPresentation(cell, edgeByKey) {
+  const edges = cell.edgeKeys.map(key => edgeByKey.get(key)).filter(Boolean);
+  const importKey = edges.find(edge => edge.edgeKind === 'import')?.key || null;
+  const evidence = [...new Set(edges.flatMap(edge => edge.evidenceRefs || []))];
+  const cycle = Boolean(importKey && cell.isScc);
+  return { importKey, evidence, cycle };
+}
+
+export function matrixCellRecord(cell, model, paneId) {
+  const { importKey, evidence, cycle } = matrixCellPresentation(cell, model.edgeByKey);
+  const { from, to, row, col, weight, isSdp, isAboveDiagonal, deltaI } = cell;
+  const kinds = cell.edgeKinds.join(', ');
+  return {
+    primitive_id: 'matrix_cell:'+paneId+':'+from+'->'+to,
+    primitive_kind: 'matrix_cell',
+    title: from+' -> '+to,
+    subtitle: kinds+' · weight '+weight+(cycle ? ' · import cycle' : isSdp ? ' · SDP violation' : ''),
+    subject_refs: [...cell.edgeKeys.slice(0,61).map(key=>'edge:'+key), 'component:'+from, 'component:'+to, 'rev:'+model.headShort],
+    revision_clock: { source_rev:model.headSha, governance_rev:null, source_clock:model.extractedAt, governance_clock:null },
+    derivation: {
+      formula_or_method: 'Tarjan ordering on static imports. Cells retain all recorded relationship kinds.',
+      parameters: { row, col, weight, is_above_diagonal:isAboveDiagonal, is_scc:cycle, is_sdp:isSdp, delta_i:deltaI },
+      is_computed_representation: true,
+    },
+    epistemic_class: 'observed_unproven',
+    coverage_and_limits: 'Static references only. Import removal is hypothetical and preserves other relationships.',
+    summary_facts: [
+      'Row '+(row+1)+' · Column '+(col+1)+' · '+kinds,
+      ...evidence.slice(0,2).map(ref=>'Evidence: '+ref),
+    ],
+    representation:'matrix', pane_id:paneId,
+    drilldown_available: { simulate_sever:Boolean(importKey), isolate_endpoints:true, amnion:true },
+    metadata: { edgeKey:importKey || cell.edgeKeys[0], from, to, row, col, weight, isScc:cycle, isSdp, isAboveDiagonal, deltaI },
   };
 }
 
@@ -3732,7 +3851,7 @@ function finalizeSlice(model, {
 
   const sliceEdges = model.edges.filter((e) => {
     if (!compSet.has(e.from) || !compSet.has(e.to)) return false;
-    if (cutKeySet.has(e.key) || cutPairSet.has(`${e.from}->${e.to}`)) return false;
+    if (e.isCodeEdge && (cutKeySet.has(e.key) || cutPairSet.has(`${e.from}->${e.to}`))) return false;
     return true;
   });
   const edgeKeys = sliceEdges.map((e) => e.key).sort(cmpAscii);
@@ -3753,7 +3872,7 @@ function finalizeSlice(model, {
   }
 
   const codeEdges = sliceEdges.filter((e) => e.isCodeEdge);
-  const stats = computeGraphTopologyStats(cleanComps, codeEdges.length > 0 ? codeEdges : sliceEdges);
+  const stats = computeGraphTopologyStats(cleanComps, codeEdges);
 
   const subjectRefs = [
     `repo:${model.repository}`,
@@ -4254,12 +4373,16 @@ function normalizeCounterfactualResponse(raw, cutEdges) {
   };
 }
 
-function exactDependencyGraph(mesh, repository, scope, revision) {
+function exactDependencyGraph(mesh, repository, scope, revision, expectedTree) {
   const unavailable = { status: 'unavailable', revision, edges: [] };
   if (!FULL_SHA.test(revision || '') || mesh?.revision?.sha !== revision || mesh.repository !== repository ||
       (scope && mesh.repo_scope !== scope) || !Array.isArray(mesh.components) || !Array.isArray(mesh.edges)) return unavailable;
   const coverage = mesh.coverage?.edge_status;
-  if ((coverage !== 'recorded' && coverage !== 'none_recorded') ||
+  if (coverage === 'source_free_cloud_projection') {
+    // A published commit alone is not evidence that the edge inventory was captured.
+    if (mesh.coverage.edge_inventory_complete !== true || !FULL_SHA.test(expectedTree ?? '') ||
+        mesh.revision.tree_sha !== expectedTree) return unavailable;
+  } else if ((coverage !== 'recorded' && coverage !== 'none_recorded') ||
       (coverage === 'none_recorded') !== (mesh.edges.length === 0)) return unavailable;
 
   const identities = new Map();
@@ -4270,19 +4393,25 @@ function exactDependencyGraph(mesh, repository, scope, revision) {
     identities.set(component.id, component.canonical_id);
     seen.add(component.canonical_id);
   }
-  const edges = [];
+  const byKey = new Map();
   for (const row of mesh.edges) {
-    if (!row?.from || !row.to || !row.from_canonical_id || !row.to_canonical_id || !row.edge_kind || !row.basis ||
+    if (!row?.from || !row.to || !row.from_canonical_id || !row.to_canonical_id || !row.basis ||
         identities.get(row.from) !== row.from_canonical_id || identities.get(row.to) !== row.to_canonical_id) return unavailable;
     const weight = Number(row.weight);
     if (!Number.isFinite(weight) || weight < 1) return unavailable;
-    edges.push({
-      key: makeEdgeKey(row.from, row.to, row.edge_kind),
+    const edgeKind = relationshipKind(row.edge_kind);
+    const key = makeEdgeKey(row.from, row.to, edgeKind);
+    if (byKey.has(key)) {
+      mergeRelationship(byKey.get(key), row);
+      continue;
+    }
+    byKey.set(key, {
+      key,
       from: row.from,
       to: row.to,
       fromCanonical: row.from_canonical_id,
       toCanonical: row.to_canonical_id,
-      edgeKind: row.edge_kind,
+      edgeKind,
       basis: row.basis,
       weight,
       evidenceRefs: Array.isArray(row.evidence_refs) ? [...row.evidence_refs] : [],
@@ -4290,7 +4419,7 @@ function exactDependencyGraph(mesh, repository, scope, revision) {
       isSdpViolation: false,
     });
   }
-  return { status: 'observed', revision, edges, identities };
+  return { status: 'observed', revision, edges: [...byKey.values()], identities };
 }
 
 function historicalSliceGraph(model, detail, slice) {
@@ -4298,17 +4427,16 @@ function historicalSliceGraph(model, detail, slice) {
   if (!graph || !slice) return { status: 'unavailable', edges: [] };
   if (graph.status !== 'observed') return graph;
   const states = detail.architecture_transformation?.component_states;
-  const componentIds = slice.componentIds.filter((id) => {
-    const row = states?.[id];
-    return row?.canonical_id && row.canonical_id === model.compById.get(id)?.canonicalId &&
-      graph.identities.get(id) === row.canonical_id &&
-      row.status !== 'absent_at_epoch' && row.files_at_epoch > 0;
+  const full = slice.kind === 'repository';
+  const pinnedCut = slice.is_hypothetical && slice.recipe?.revision === graph.revision;
+  const componentIds = (full ? [...graph.identities.keys()] : slice.componentIds).filter(id => {
+    const state = states?.[id];
+    const identity = graph.identities.get(id);
+    return identity && (full || pinnedCut || identity === model.compById.get(id)?.canonicalId) &&
+      (!state || (state.canonical_id === identity && state.status !== 'absent_at_epoch' && state.files_at_epoch > 0));
   });
   const selected = new Set(componentIds);
-  const edges = graph.edges.filter((edge) =>
-    selected.has(edge.from) && selected.has(edge.to) &&
-    model.compById.get(edge.from)?.canonicalId === edge.fromCanonical &&
-    model.compById.get(edge.to)?.canonicalId === edge.toCanonical);
+  const edges = graph.edges.filter(edge => selected.has(edge.from) && selected.has(edge.to));
   return { ...graph, edges, componentIds };
 }
 
@@ -4317,21 +4445,20 @@ function historicalCounterfactualSlice(model, detail, parent, cuts, epochId, rev
   if (parent?.is_hypothetical || graph.status !== 'observed' || graph.revision !== revision || !FULL_SHA.test(revision)) {
     throw new Error('The exact dependency topology for this historical pane is unavailable.');
   }
-  const edges = graph.edges.map((edge) => ({ ...edge, isCodeEdge: edge.edgeKind !== 'spec_ref' }));
-  // The existing evaluator removes a directed pair. A keyed cut must therefore
-  // match that pair and must not silently remove other recorded relationships.
-  const paired = (cut) => edges.filter((edge) => edge.from === cut.from && edge.to === cut.to);
-  if (!Array.isArray(cuts) || !cuts.length || cuts.some((cut) => {
+  const edges = graph.edges.map((edge) => ({ ...edge, isCodeEdge: edge.edgeKind === 'import' }));
+  // The evaluator works on the import graph. Other relations survive in the slice.
+  const imports = new Set(edges.filter(edge => edge.isCodeEdge).map(edge => edge.key));
+  if (!Array.isArray(cuts) || !cuts.length || cuts.some(cut => {
     if (!cut?.from || !cut.to) return true;
-    const matching = paired(cut);
-    return !matching.some((edge) => edge.isCodeEdge && (!cut.edgeKey || edge.key === cut.edgeKey)) ||
-      matching.some((edge) => !edge.isCodeEdge || (cut.edgeKey && edge.key !== cut.edgeKey));
-  })) throw new Error('An unambiguous observed code dependency between the selected endpoints is required.');
+    const key = makeEdgeKey(cut.from, cut.to, 'import');
+    return !imports.has(key) || (cut.edgeKey && cut.edgeKey !== key);
+  })) throw new Error('An observed code dependency between the selected endpoints is required.');
   const historical = {
     ...model,
     headSha: revision,
     headShort: revision.slice(0, 8),
-    components: graph.componentIds.map((id) => model.compById.get(id)),
+    compById: graph.snapshot.compById,
+    components: graph.componentIds.map((id) => graph.snapshot.compById.get(id)),
     edges,
   };
   return SliceEngine.createCounterfactualSlice(historical, { ...parent, componentIds: graph.componentIds },
@@ -4395,10 +4522,76 @@ function workspaceInvestigationRecord(row) {
   };
 }
 
+// Align durable and in-session locators with manifold.ValidateWorkspacePath.
+function comparisonPath(path) {
+  return typeof path === 'string' && path.length > 0 && new TextEncoder().encode(path).length <= 1024 &&
+    !/^[\/:-]|\\|\.\.|\p{Cc}/u.test(path);
+}
+
+// Match Git byte order, including non-BMP paths where JS string order differs.
+function validInventoryPage(page, after) {
+  if (page?.inventory !== true || (page.after ?? '') !== after ||
+      !Array.isArray(page.files) || page.files.length > 128) return false;
+  const encoder = new TextEncoder();
+  let previous = encoder.encode(after);
+  for (const row of page.files) {
+    if (!comparisonPath(row?.file_path)) return false;
+    const next = encoder.encode(row.file_path);
+    let i = 0;
+    while (i < previous.length && previous[i] === next[i]) i++;
+    if (i === next.length || (i < previous.length && previous[i] > next[i])) return false;
+    previous = next;
+  }
+  return !page.next_path || page.next_path === page.files.at(-1)?.file_path;
+}
+
+export function comparisonAnchor({sha,treeSha,parentSha,path,offset,side,number,file}) {
+  if (!FULL_SHA.test(sha) || !FULL_SHA.test(treeSha) || sha === parentSha ||
+      !(parentSha === '' || FULL_SHA.test(parentSha)) || !Number.isSafeInteger(offset) ||
+      offset < 0 || offset > 4 * 1024 * 1024 || offset%200 || !['old','new'].includes(side) ||
+      !Number.isSafeInteger(number) || number < 1 || number > 10000000 ||
+      (path !== '' && !comparisonPath(path)) || !comparisonPath(file)) throw Error('Invalid saved comparison.');
+  return {sha,treeSha,parentSha,path,offset,side,number,file};
+}
+
+export function parseComparison(data) {
+  let old = data.old_line || 0, next = data.new_line || 0;
+  let oldPath = data.old_path || '', newPath = data.new_path || '';
+  let hunk = Boolean(old || next);
+  if (!data.diff) return [];
+  return data.diff.split('\n').map(line => {
+    const header = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    let style = '', gutter = '', side = '', number = 0;
+    if (line.startsWith('@@@')) throw new Error('Combined comparisons are unsupported. Select one parent.');
+    if (line.startsWith('diff --git ')) {
+      hunk = false;
+      oldPath = newPath = '';
+      style = 'diff-file';
+    } else if (header) {
+      old = Number(header[1]); next = Number(header[2]);
+      hunk = true; style = 'diff-hunk'; gutter = '@@';
+    } else if (!hunk) {
+      if (line.startsWith('--- a/')) oldPath = line.slice(6).split('\t')[0];
+      if (line.startsWith('+++ b/')) newPath = line.slice(6).split('\t')[0];
+    } else if (line.startsWith('+')) {
+      side = 'new'; number = next++; style = 'diff-add'; gutter = '+' + number;
+    } else if (line.startsWith('-')) {
+      side = 'old'; number = old++; style = 'diff-del'; gutter = '-' + number;
+    } else if (line.startsWith(' ')) {
+      old++; gutter = String(next++);
+    }
+    return {line, style, gutter, side, number, oldPath, newPath};
+  });
+}
+
 function sourceBasis(model, repoKey, pane, slice, epoch) {
   if (!model || model.repoKey !== repoKey || !pane || !slice || slice.is_hypothetical) return null;
   const revision = pane.epochId ? epoch?.architecture_transformation?.revision_sha : model.headSha;
   if (!FULL_SHA.test(revision || '')) return null;
+  if (epoch?.historicalDependencies?.status === 'observed') {
+    const graph = historicalSliceGraph(model, epoch, slice);
+    slice = {...slice, componentIds: graph.componentIds};
+  }
   return { repoKey, repository: model.repository, revision, epoch, epochId: pane.epochId, slice };
 }
 
@@ -4437,6 +4630,61 @@ export function workspaceSourceRecord({ paneId, basis, componentId, path, line =
       ...(symbol ? { symbolName: symbol.name, symbolKind: symbol.kind } : {}),
     },
   };
+}
+
+// Hosts can include more identity fields than the compact projection. Never
+// disregard an explicit contradiction just because the foreign key matched.
+function contradictsExecution(row, scope, decision) {
+  const expected = {...scope, task_id:decision.task_id, task_revision:decision.task_revision,
+    fencing_generation:decision.fencing_generation, attempt_id:decision.attempt_id,
+    candidate_commit:scope.revision_sha, candidate_tree:scope.tree_sha};
+  return Object.keys(expected).some(key => Object.hasOwn(row,key) && row[key] !== expected[key]);
+}
+
+// A digest can describe a whole set. Only identify an individual check
+// when the host explicitly binds the input to a run.
+export function verificationFact(check) {
+  const run = typeof check.proof_run_id === 'string' ? check.proof_run_id.trim() : '';
+  const label = check.proof_input_scope === 'set' ? 'Input set' :
+    check.proof_input_scope === 'individual' && run ? 'Input' : 'Input (scope unknown)';
+  const value = check.proof_outcome;
+  const outcome = value === false ? 'failed' : value === true ? 'passed' : value || 'unknown';
+  const detail = [outcome, check.proof_applicability || 'unresolved'];
+  if (run) detail.push('run ' + run);
+  return [label + ' ' + check.proof_input_digest, detail.join(' · ')];
+}
+
+function executionInputs(milestones, scope, decision) {
+  if (!Array.isArray(milestones)) return {checks:[], checks_status:'incomplete'};
+  const events = new Map();
+  const problems = new Set();
+  const present = v => typeof v === 'string' && v.trim().length > 0;
+  // Associate by attestation, candidate and attempt. An input digest alone
+  // cannot distinguish two events, including a pass followed by a failure.
+  for (const m of milestones) {
+    if (!m || m.attestation_id !== decision.attestation_id) continue;
+    const prior = events.get(m.event_id);
+    let problem;
+    // Redaction can remove the candidate and attempt. A less restricted
+    // duplicate of the same event must never restore its visible payload.
+    if (m.redacted || m.withheld) problem = 'withheld';
+    else if (!m.proof_candidate || !m.proof_attempt) problem = 'incomplete';
+    else if (m.proof_candidate !== scope.revision_sha || m.proof_attempt !== decision.attempt_id) continue;
+    else if (!present(m.event_id) || !present(m.proof_input_digest)) problem = 'incomplete';
+    else if (contradictsExecution(m, scope, decision) || (prior &&
+        ['proof_input_digest','proof_input_scope','proof_run_id','proof_output_hash',
+          'proof_outcome','proof_applicability','proof_state'].some(k => prior[k] !== m[k]))) {
+      problem = 'conflicting';
+    }
+    if (problem) {
+      problems.add(problem);
+      events.set(m.event_id, null);
+    } else if (!events.has(m.event_id)) events.set(m.event_id,m);
+  }
+  const checks = [...events.values()].filter(Boolean);
+  const limits = [...problems].sort();
+  const status = limits.length > 1 ? 'partial' : limits[0] || (checks.length ? 'observed' : 'unobserved');
+  return {checks, checks_status:status, checks_limits:limits};
 }
 
 export class WorkspaceStore {
@@ -4521,6 +4769,12 @@ export class WorkspaceStore {
     this.formalStrata = null;
     this.formalPQGraph = null;
     this.formalOutcomes = null;
+    this.controlPlaneManifest = null;
+    this.controlPlaneDomain = null;
+    this.controlPlaneAgentConfig = null;
+    this.controlPlaneLastReceipt = null;
+    this.controlPlaneRole = 'org_admin';
+    this.controlPlaneAAL = 'aal1';
     this._listeners = new Set();
   }
 
@@ -5092,6 +5346,176 @@ export class WorkspaceStore {
     }
   }
 
+  // --- Role-Aware Control & Access Plane Loaders (#294) ---
+  async loadControlPlaneManifest({ role = '', aal = '' } = {}) {
+    const fn = this._adapterMethod('fetchControlPlaneManifest');
+    if (!fn) {
+      this.controlPlaneManifest = null;
+      return null;
+    }
+    const nextRole = CONTROL_PLANE_ROLES.includes(String(role || '').trim())
+      ? String(role).trim()
+      : this.controlPlaneRole;
+    const nextAAL = CONTROL_PLANE_AAL_LEVELS.includes(String(aal || '').trim())
+      ? String(aal).trim()
+      : this.controlPlaneAAL;
+    try {
+      const raw = await fn({ repoId: this.repoKey, role: nextRole, aal: nextAAL });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.controlPlaneManifest = clean;
+        if (clean.principal?.role && CONTROL_PLANE_ROLES.includes(clean.principal.role)) {
+          this.controlPlaneRole = clean.principal.role;
+        } else {
+          this.controlPlaneRole = nextRole;
+        }
+        if (clean.principal?.aal && CONTROL_PLANE_AAL_LEVELS.includes(clean.principal.aal)) {
+          this.controlPlaneAAL = clean.principal.aal;
+        } else {
+          this.controlPlaneAAL = nextAAL;
+        }
+        this._emit('control_plane_manifest_loaded', { controlPlaneManifest: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadControlPlaneDomain(domainId, { role = '', aal = '' } = {}) {
+    const dom = String(domainId || '').trim();
+    if (!CONTROL_PLANE_DOMAINS.includes(dom)) {
+      return null;
+    }
+    const fn = this._adapterMethod('fetchControlPlaneDomain');
+    if (!fn) {
+      this.controlPlaneDomain = null;
+      return null;
+    }
+    const effRole = CONTROL_PLANE_ROLES.includes(String(role || '').trim()) ? String(role).trim() : this.controlPlaneRole;
+    const effAAL = CONTROL_PLANE_AAL_LEVELS.includes(String(aal || '').trim()) ? String(aal).trim() : this.controlPlaneAAL;
+    try {
+      const raw = await fn({ repoId: this.repoKey, domainId: dom, role: effRole, aal: effAAL });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.controlPlaneDomain = clean;
+        this._emit('control_plane_domain_loaded', { controlPlaneDomain: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async loadControlPlaneAgentConfig({ role = '', aal = '' } = {}) {
+    const fn = this._adapterMethod('fetchControlPlaneAgentConfig');
+    if (!fn) {
+      this.controlPlaneAgentConfig = null;
+      return null;
+    }
+    const effRole = CONTROL_PLANE_ROLES.includes(String(role || '').trim()) ? String(role).trim() : this.controlPlaneRole;
+    const effAAL = CONTROL_PLANE_AAL_LEVELS.includes(String(aal || '').trim()) ? String(aal).trim() : this.controlPlaneAAL;
+    try {
+      const raw = await fn({ repoId: this.repoKey, role: effRole, aal: effAAL });
+      if (raw && typeof raw === 'object') {
+        const clean = stripForbiddenSecretFields(raw);
+        this.controlPlaneAgentConfig = clean;
+        this._emit('control_plane_agent_config_loaded', { controlPlaneAgentConfig: clean });
+        return clean;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async submitControlPlaneAction({ domainId = '', action = '', reason = '', parameters = {}, role = '', aal = '' } = {}) {
+    const dom = String(domainId || '').trim();
+    const act = String(action || '').trim();
+    const effRole = this.controlPlaneManifest?.remote_view_read_only
+      ? 'overseer'
+      : (CONTROL_PLANE_ROLES.includes(String(role || '').trim()) ? String(role).trim() : this.controlPlaneRole);
+    const effAAL = CONTROL_PLANE_AAL_LEVELS.includes(String(aal || '').trim()) ? String(aal).trim() : this.controlPlaneAAL;
+
+    if (effRole === 'overseer' || this.controlPlaneManifest?.remote_view_read_only) {
+      return {
+        ok: false,
+        status: 403,
+        error: 'CONTROL_PLANE_READ_ONLY',
+        message: 'Control-plane mutations are strictly forbidden in Observer (overseer) or remote read-only mode.',
+      };
+    }
+
+    // Fail-closed client plaintext secret guard before transmitting any payload.
+    const scanValues = (obj, depth = 0) => {
+      if (depth > 10 || obj === null || obj === undefined) return false;
+      if (typeof obj === 'string') return detectClientPlaintextSecret(obj);
+      if (Array.isArray(obj)) return obj.some((it) => scanValues(it, depth + 1));
+      if (typeof obj === 'object') {
+        for (const [k, v] of Object.entries(obj)) {
+          if (FORBIDDEN_BROWSER_SECRET_KEYS.has(String(k).toLowerCase().trim())) return true;
+          if (detectClientPlaintextSecret(k) || scanValues(v, depth + 1)) return true;
+        }
+      }
+      return false;
+    };
+    if (scanValues({ action: act, reason, parameters })) {
+      return {
+        ok: false,
+        status: 400,
+        error: 'PLAINTEXT_SECRET_FORBIDDEN',
+        message: 'Plaintext secrets, tokens, PEM keys, or credential DSNs are blocked fail-closed before transmission.',
+      };
+    }
+
+    const fn = this._adapterMethod('postControlPlaneDomainAction');
+    if (!fn) {
+      return {
+        ok: false,
+        status: 501,
+        error: 'CONTROL_PLANE_UNAVAILABLE',
+        message: 'Control-plane mutation adapter is unavailable on this host.',
+      };
+    }
+    try {
+      const res = await fn({
+        repoId: this.repoKey,
+        domainId: dom,
+        action: act,
+        reason,
+        parameters,
+        role: effRole,
+        aal: effAAL,
+      });
+      if (res && res.ok) {
+        const clean = stripForbiddenSecretFields(res);
+        if (clean.receipt) this.controlPlaneLastReceipt = clean.receipt;
+        if (clean.updated_domain) {
+          this.controlPlaneDomain = {
+            ...(this.controlPlaneDomain || {}),
+            domain: clean.updated_domain,
+          };
+          if (this.controlPlaneManifest && Array.isArray(this.controlPlaneManifest.domains)) {
+            this.controlPlaneManifest = {
+              ...this.controlPlaneManifest,
+              domains: this.controlPlaneManifest.domains.map((d) => (d.domain_id === dom ? clean.updated_domain : d)),
+              recent_receipts: clean.receipt
+                ? [clean.receipt, ...(this.controlPlaneManifest.recent_receipts || []).slice(0, 24)]
+                : (this.controlPlaneManifest.recent_receipts || []),
+            };
+          }
+        }
+        this._emit('control_plane_mutation_applied', { result: clean });
+        return clean;
+      }
+      return stripForbiddenSecretFields(res || { ok: false, error: 'CONTROL_PLANE_ERROR', message: 'Action failed.' });
+    } catch {
+      return { ok: false, error: 'CONTROL_PLANE_ERROR', message: 'Control-plane action failed.' };
+    }
+  }
+
   highlightPRBlastRadiusOnMesh() {
     if (!this.model || !this.prWorkbench?.blast_radius) return null;
     const br = this.prWorkbench.blast_radius;
@@ -5277,13 +5701,86 @@ export class WorkspaceStore {
     }
   }
 
-  async fetchGovernanceTrajectory(subjectId) {
+  async fetchGovernanceTrajectory(subjectId, basis = null) {
     const fn = this._adapterMethod('fetchGovernanceTrajectory');
-    if (!fn || !subjectId) return null;
+    if (!basis) {
+      if (!fn || !subjectId) return null;
+      try { return await fn({ repoId:this.repoKey, subject:subjectId, canonicalId:subjectId }); }
+      catch { return null; }
+    }
+    const repoId = this.repoKey;
+    const generation = this._loadSequence;
+    const adapter = this.adapter;
+    const {source_rev:rev, tree_sha:treeSha, parent_sha:parentSha, governance_watermark:watermark,
+      organization_id:organizationId, signal} = basis;
+    if (!fn) return {status:'unsupported'};
+    if (signal?.aborted || this.loading) return {status:'stale'};
+    if (!FULL_SHA.test(rev) || !FULL_SHA.test(treeSha) || !/^task::.+/.test(subjectId) ||
+        !organizationId || !watermark || !(parentSha === '' || FULL_SHA.test(parentSha))) return {status:'incomplete'};
+    const scope = {repo_id:repoId, organization_id:organizationId, revision_sha:rev, tree_sha:treeSha,
+      parent_sha:parentSha, object_id:rev, watermark};
+    const matches = record => Object.entries(scope).every(([k,v]) => record?.[k] === v);
     try {
-      return await fn({ repoId: this.repoKey, subject: subjectId, canonicalId: subjectId });
-    } catch {
-      return null;
+      const result = await fn({repoId, subject:subjectId, canonicalId:subjectId, rev, treeSha,
+        parentSha, objectId:rev, watermark, signal});
+      if (signal?.aborted || generation !== this._loadSequence || repoId !== this.repoKey ||
+          adapter !== this.adapter || this.loading) return {status:'stale'};
+      if (!result) return {status:'unobserved'};
+      if (result.withheld || result.redacted) return {status:'withheld'};
+      if (result.error === 'observation_mismatch') return {status:'mismatched'};
+      if (!result.revision_sha) return {status:result.decision_coverage === 'unavailable' ? 'unavailable' : 'unsupported'};
+      // Empty/partial responses deliberately omit object and parent. Never
+      // promote rows in such a response or confuse missing keys with swaps.
+      if (result.subject_canonical_id !== subjectId || Object.entries(scope).some(([key,value]) =>
+          result[key] !== value && !(result[key] == null && ['object_id','parent_sha'].includes(key)))) {
+        return {status:'mismatched'};
+      }
+      const decisions = result.decision_trail;
+      if (!Array.isArray(decisions) || result.decision_coverage !== 'observed') {
+        return {status:['withheld','ambiguous','partial','unavailable','unresolved','conflicting'].includes(result.decision_coverage)
+          ? result.decision_coverage : 'incomplete'};
+      }
+      if (!matches(result)) return {status:'incomplete'};
+      if (!decisions.length) return {status:'unobserved'};
+      if (decisions.length > 1) return {status:'ambiguous'};
+      const d = decisions[0];
+      if (!matches(d) || 'task::'+d.task_id !== subjectId) return {status:'mismatched'};
+      const eligibility = d.eligibility;
+      if (d.redacted || d.withheld || eligibility?.redacted || eligibility?.withheld) return {status:'withheld'};
+      const issued = Date.parse(d.issued_at);
+      const executed = Date.parse(d.executed_at);
+      const active = (end, at) => end == null || Date.parse(end) > at;
+      const assigned = eligibility?.role === 'contributor' && eligibility.issuer_id === d.issuer_id &&
+        eligibility.organization_id === organizationId && eligibility.repo_id === repoId &&
+        Date.parse(eligibility.starts_at) <= issued && active(eligibility.ends_at,issued);
+      if (!assigned || d.decision !== 'granted' || !(issued <= executed) || !active(d.expires_at,executed) ||
+          !active(d.revoked_at,executed) || !active(d.superseded_at,executed)) return {status:'inapplicable'};
+      const ids = [d.decision_id,d.issuer_id,d.instruction_ref,d.operation,d.resource,d.agent_id,d.attempt_id,d.attestation_id];
+      const versions = [d.task_revision,d.instruction_version,d.fencing_generation];
+      if (!ids.every(v => typeof v === 'string' && v.trim()) || d.assignee_id !== d.agent_id ||
+          !versions.every(v => Number.isSafeInteger(v) && v > 0) ||
+          !/^sha256:[0-9a-f]{64}$/.test(d.instruction_digest)) return {status:'incomplete'};
+      // A host exposing a separate attestation set must agree on this exact execution.
+      if ('candidate_attestations' in result) {
+        const linked = Array.isArray(result.candidate_attestations)
+          ? result.candidate_attestations.filter(a => a?.attestation_id === d.attestation_id) : [];
+        if (linked.length !== 1 || contradictsExecution(linked[0], scope, d) || linked[0].task_revision !== d.task_revision ||
+            linked[0].fencing_generation !== d.fencing_generation || linked[0].producer !== d.agent_id) {
+          return {status:'conflicting'};
+        }
+        if (linked[0].withheld || linked[0].redacted) return {status:'withheld'};
+      }
+      if (d.instruction_text != null) {
+        if (typeof d.instruction_text !== 'string' || !globalThis.crypto?.subtle) return {status:'unavailable'};
+        const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(d.instruction_text));
+        if (signal?.aborted || generation !== this._loadSequence || repoId !== this.repoKey ||
+            adapter !== this.adapter || this.loading) return {status:'stale'};
+        const hex = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,'0')).join('');
+        if ('sha256:'+hex !== d.instruction_digest) return {status:'conflicting'};
+      }
+      return {status:'observed', decision:d, ...executionInputs(result.milestones, scope, d)};
+    } catch (e) {
+      return {status:signal?.aborted ? 'stale' : [401,403].includes(e.status) ? 'withheld' : 'retryable'};
     }
   }
 
@@ -5580,7 +6077,7 @@ export class WorkspaceStore {
     const slice = this.getSlice(pane.sliceId);
     const detail = this.getEpochDetail(pane.epochId);
     if (!slice?.is_hypothetical) {
-      const { componentIds, identities, ...graph } = historicalSliceGraph(this.model, detail, slice);
+      const { identities, componentIds, snapshot, ...graph } = historicalSliceGraph(this.model, detail, slice);
       return graph;
     }
     if (slice.epochId !== pane.epochId || slice.recipe.revision !== detail?.historicalDependencies?.revision) {
@@ -5601,13 +6098,9 @@ export class WorkspaceStore {
     if (this._tarjanCache.has(key)) return this._tarjanCache.get(key);
 
     const components = new Map();
-    const states = detail.architecture_transformation.component_states;
-    for (const id of slice.componentIds) {
-      const state = states?.[id];
-      const identity = this.model.compById.get(id)?.canonicalId;
-      if (!identity || state?.canonical_id !== identity ||
-          state.status === 'absent_at_epoch' || !(state.files_at_epoch > 0)) continue;
-      components.set(id, { fileCount: state.files_at_epoch });
+    for (const id of historicalSliceGraph(this.model, detail, slice).componentIds) {
+      const state = detail.architecture_transformation?.component_states?.[id];
+      components.set(id, { fileCount: detail.historicalDependencies?.snapshot?.compById.get(id)?.fileCount ?? state?.files_at_epoch ?? null });
     }
     const edges = graph.edges.filter(({ from, to }) => components.has(from) && components.has(to));
     // Derive cycles within the displayed slice, without importing full-graph or HEAD classifications.
@@ -5673,7 +6166,7 @@ export class WorkspaceStore {
     if (kind !== 'matrix_cell') return null;
     const cell = cellById.get(id);
     if (!cell) return null;
-    const evidence = [...new Set(cell.edgeKeys.flatMap((key) => edgeByKey.get(key)?.evidenceRefs || []))];
+    const { evidence, importKey } = matrixCellPresentation(cell, edgeByKey);
     // Saved selection envelopes bound each reference list to 64 entries.
     const subjectRefs = [`component:${cell.from}`, `component:${cell.to}`, `rev:${revision}`];
     const edgeRefs = cell.edgeKeys.map((key) => `edge:${key}`);
@@ -5692,7 +6185,7 @@ export class WorkspaceStore {
         ...evidence.slice(0, 2).map((ref) => `Source: ${ref}`),
         ...(evidence.length > 64 || edgeRefs.length > 64 - subjectRefs.length ? ['Saved references are bounded.'] : []),
       ],
-      metadata: { matrixCellId: id, from: cell.from, to: cell.to, historicalEvidenceRefs: evidence.slice(0, 64) },
+      metadata: { matrixCellId: id, edgeKey: importKey || cell.edgeKeys[0], from: cell.from, to: cell.to, historicalEvidenceRefs: evidence.slice(0, 64) },
     };
   }
 
@@ -5725,6 +6218,12 @@ export class WorkspaceStore {
     };
   }
 
+  getHistoricalLayout(snapshot, slice) {
+    const key = JSON.stringify([this.repoKey,snapshot.headSha,slice.id,slice.componentIds]);
+    if (!this._layoutCache.has(key)) this._layoutCache.set(key,computeSliceLayout(snapshot,slice.componentIds));
+    return this._layoutCache.get(key);
+  }
+
   getSliceLayout(sliceId) {
     if (!this.model) return null;
     const slice = this.getSlice(sliceId);
@@ -5732,7 +6231,7 @@ export class WorkspaceStore {
     const cacheKey = `${this.repoKey}:${this.model.headShort}:${slice.id}`;
     if (this._layoutCache.has(cacheKey)) return this._layoutCache.get(cacheKey);
     const cutKeys = slice.cutEdges
-      .map((ce) => ce.edgeKey || this.model.edges.find((e) => e.from === ce.from && e.to === ce.to)?.key)
+      .map((ce) => ce.edgeKey || makeEdgeKey(ce.from,ce.to,'import'))
       .filter(Boolean);
     const layout = computeSliceLayout(this.model, slice.componentIds, {
       alignToParent: true,
@@ -6281,7 +6780,7 @@ export class WorkspaceStore {
       call('fetchCodebaseMetrics', { repoId, rev, pinnedHead }),
       call('fetchEpochIndex', { repoId, pinnedHead }),
       call('fetchHealth', {}),
-      call('fetchGovernanceScene', { repoId }),
+      call('fetchGovernanceScene', { repoId, pinnedHead, tree: anchor?.tree, generation: this._loadSequence }),
       call('fetchLiveActivity', { repoId, limit: 32 }),
       call('fetchWorkspaceExplorer', { repoId }),
       call('fetchSupervisoryReentry', { repoId }),
@@ -6304,8 +6803,17 @@ export class WorkspaceStore {
     }
     const estateEntry = this.estate.find((e) => e.repo_key === key) || null;
     const headSha = String(mesh?.revision?.sha || epochs?.head_sha || mesh?.head_sha || '');
+    const aligned = (record,sha) => record &&
+      (!record.repository || record.repository === mesh.repository) &&
+      (!record.repo_scope || record.repo_scope === mesh.repo_scope) &&
+      (!record.revision?.tree_sha || record.revision.tree_sha === mesh.revision?.tree_sha) &&
+      (sha ? sha === headSha : !anchor);
+    const selectedOverlay = aligned(overlay,overlay?.revision_sha || overlay?.revision?.sha)
+      ? overlay : { status: 'unavailable', bindings: [] };
     const epochCoverage = workspaceEpochCoverage(epochs, this._isSourceFree());
     const unavailableEpochs = !['partial', 'observed'].includes(epochCoverage.status);
+    const count = value => !unavailableEpochs && Number.isSafeInteger(value) && value >= 0 ? value : null;
+    const ratio = epochs?.coverage_ratio;
     const epochList = !unavailableEpochs && Array.isArray(epochs?.epochs) ? epochs.epochs : [];
     const contributions = Array.isArray(epochs?.contributions) ? epochs.contributions : [];
     const governanceAnchor = epochCoverage.source_free ? null : history?.anchor || epochs?.anchor || null;
@@ -6332,7 +6840,7 @@ export class WorkspaceStore {
       extracted_at: new Date().toISOString(),
       anchor: governanceAnchor,
       mesh,
-      overlay: overlay || { status: 'unavailable', bindings: [] },
+      overlay: selectedOverlay,
       source_free: epochCoverage.source_free,
       remote_read_only: remoteReadOnly,
       health: health || null,
@@ -6349,13 +6857,13 @@ export class WorkspaceStore {
       delivery_adapters: deliveryAdapters || null,
       delivery_receipts: deliveryReceipts || null,
       discovery_illumination: discoveryIllum || null,
-      metrics: metrics || {},
+      metrics: aligned(metrics,metrics?.revision?.sha || metrics?.revision_sha) ? metrics : {},
       contributions,
       history_epochs: {
         epoch_count: epochList.length,
-        total_governed_commits_exact: Number(epochs?.total_governed_commits_exact || 0),
-        total_indexed_commits: Number(epochs?.total_indexed_commits || 0),
-        coverage_ratio: Number(epochs?.coverage_ratio ?? (epochList.length > 0 ? 1 : 0)),
+        total_governed_commits_exact: count(epochs?.total_governed_commits_exact),
+        total_indexed_commits: count(epochs?.total_indexed_commits),
+        coverage_ratio: !unavailableEpochs && Number.isFinite(ratio) && ratio >= 0 && ratio <= 1 ? ratio : null,
         anchor_included: Boolean(epochs?.anchor_included),
         coverage: epochCoverage,
         epochs: epochList,
@@ -6365,7 +6873,7 @@ export class WorkspaceStore {
       verification_status: {
         validation: {
           channel: 'validation',
-          status: overlay?.status || 'unavailable',
+          status: selectedOverlay.status || 'unavailable',
           note: 'Validation (tests, CI, validation gates) is distinct from formal verification and bounded execution exploration.',
         },
         formal_anneal: {
@@ -6382,11 +6890,11 @@ export class WorkspaceStore {
       coverage: {
         sampled_commits: contributions.reduce((s, u) => s + Number(u.commit_count || 0), 0),
         contribution_units: contributions.length,
-        indexed_epoch_commits: Number(epochs?.total_indexed_commits || 0),
+        indexed_epoch_commits: count(epochs?.total_indexed_commits),
         epoch_count: epochList.length,
         full_history_progressively_accessible: !epochCoverage.source_free && epochCoverage.status === 'observed' &&
           Boolean(this._adapterMethod('fetchEpochDetail')) && epochList.length > 0,
-        total_governed_commits: governanceAnchor?.governed_commit_count ?? Number(epochs?.total_governed_commits_exact || 0),
+        total_governed_commits: governanceAnchor?.governed_commit_count ?? count(epochs?.total_governed_commits_exact),
         pre_decapod_commit_count: governanceAnchor?.pre_decapod_commit_count ?? null,
         disclosure: epochCoverage.source_free
           ? 'Hosted history contains only the authorized published structural projections.'
@@ -6430,7 +6938,7 @@ export class WorkspaceStore {
           'Earliest verifiable Decapod commit; pre-Decapod commits remain pre_window_baseline.',
         summary_facts: [
           `Anchor commit: ${m.anchor.anchor_short_sha || 'unknown'} (${m.anchor.anchor_subject || 'init'})`,
-          `Git commits from anchor: ${m.anchor.governed_commit_count ?? m.historyEpochs.total_governed_commits_exact}`,
+          `Git commits from anchor: ${m.anchor.governed_commit_count ?? m.historyEpochs.total_governed_commits_exact ?? 'unknown'}`,
           `Pre-Decapod commits: ${m.anchor.pre_decapod_commit_count ?? 0}`,
         ],
         representation: 'spacetime',
@@ -6480,6 +6988,10 @@ export class WorkspaceStore {
 
   async loadRepo(repoKey, restoreState = null, anchor = null) {
     const key = String(repoKey || this.repoKey || 'default');
+    // Reopening from All Workspaces still performs a fresh authorized read.
+    // Carry only view locators, and only for an unchanged observation.
+    const previous = !anchor && !restoreState && this.scaleMode === 'galaxy' && key === this.repoKey
+      ? this.model : null;
     const load = (this._loadSequence || 0) + 1;
     for (const pane of this.panes) this._epochRequests.get(pane)?.abort();
     this._loadSequence = load;
@@ -6489,6 +7001,15 @@ export class WorkspaceStore {
 
     try {
       const model = normalizeCorpus(await this._assembleCorpus(key, anchor));
+      if (previous && previous === this.model && FULL_SHA.test(previous.headSha) &&
+          previous.raw.governance_scene?.source?.organization_id === model.raw.governance_scene?.source?.organization_id &&
+          ['repoKey', 'repoId', 'repository', 'repoScope', 'headSha', 'treeSha', 'sourceFree'].every(k => previous[k] === model[k])) {
+        restoreState = {
+          activePaneId: this.activePaneId,
+          panes: this.panes,
+          slices: this.slices.map(slice => SliceEngine.serializeSlice(slice)),
+        };
+      }
       const repoSlice = SliceEngine.createRepositorySlice(model);
       const slices = [repoSlice];
       const epochCache = new Map();
@@ -6537,6 +7058,7 @@ export class WorkspaceStore {
               fieldId: SCALAR_FIELD_BY_ID[pane.fieldId] ? pane.fieldId : 'four_reality',
               ...(pane.camera ? { camera: pane.camera } : {}),
               inspectionFrames: restoreInspectionFrames(pane.inspectionFrames),
+              ...(pane.comparison && pane.representation === "source" ? {comparison:comparisonAnchor(pane.comparison)} : {}),
             };
           });
         }
@@ -6613,6 +7135,10 @@ export class WorkspaceStore {
       this.formalStrata = null;
       this.formalPQGraph = null;
       this.formalOutcomes = null;
+      this.controlPlaneManifest = null;
+      this.controlPlaneDomain = null;
+      this.controlPlaneAgentConfig = null;
+      this.controlPlaneLastReceipt = null;
       this.slices = slices;
       this.panes = panes;
       this._sourceReplay = sourceReplay;
@@ -7087,11 +7613,14 @@ export class WorkspaceStore {
         revision !== expectedSha || !FULL_SHA.test(revision ?? '')) {
       throw new Error(`Epoch ${epochId} is unavailable at the pinned revision.`);
     }
-    const historicalDependencies = await this._readHistoricalDependencies(repoKey, model, revision, signal);
+    if (expected.tree_sha != null && expected.tree_sha !== detail.tree_sha) {
+      throw new Error(`Epoch ${epochId} has a conflicting tree identity.`);
+    }
+    const historicalDependencies = await this._readHistoricalDependencies(repoKey, model, revision, detail.tree_sha, signal);
     return { ...detail, historicalDependencies };
   }
 
-  async _readHistoricalDependencies(repoKey, model, revision, signal) {
+  async _readHistoricalDependencies(repoKey, model, revision, tree, signal) {
     const unavailable = { status: 'unavailable', revision, edges: [] };
     const fetchMesh = this._adapterMethod('fetchCodebaseMesh');
     if (signal?.aborted || !fetchMesh || !FULL_SHA.test(model.headSha ?? '')) return unavailable;
@@ -7101,7 +7630,11 @@ export class WorkspaceStore {
     } catch {
       return unavailable;
     }
-    return exactDependencyGraph(mesh, model.repository, model.repoScope, revision);
+    const graph = exactDependencyGraph(mesh, model.repository, model.repoScope, revision, tree);
+    if (graph.status === 'observed') graph.snapshot = normalizeCorpus({
+      repo_key:repoKey, repository:model.repository, head_sha:revision, mesh,
+    });
+    return graph;
   }
 
   async setPaneEpoch(paneId, epochId) {
@@ -7111,6 +7644,7 @@ export class WorkspaceStore {
     if (slice?.is_hypothetical && slice.epochId && epochId !== slice.epochId) return null;
     this._epochRequests.get(pane)?.abort();
     this._epochRequests.delete(pane);
+    delete pane.comparison;
     pane.epochId = epochId || null;
     const selectedKind = this.selectedRecord?.primitive_kind;
     if (this.selectedRecord?.pane_id === pane.paneId &&
@@ -7394,7 +7928,7 @@ export class WorkspaceStore {
       const peerComponents = new Set(observed.componentIds || peerSlice.componentIds);
       const common = new Set(baseline.componentIds.filter((id) =>
         peerComponents.has(id) && observed.identities.get(id) === baseline.identities.get(id)));
-      const inScope = (edge) => edge.edgeKind !== 'spec_ref' && common.has(edge.from) && common.has(edge.to);
+      const inScope = (edge) => common.has(edge.from) && common.has(edge.to);
       const predicted = new Map(baseline.edges.filter((edge) => modeledKeys.has(edge.key) && inScope(edge))
         .map((edge) => [edge.key, edge]));
       const actual = new Map(observed.edges.filter(inScope).map((edge) => [edge.key, edge]));
@@ -7410,6 +7944,8 @@ export class WorkspaceStore {
         cuts: slice.cutEdges.map(({ from, to }) => ({
           from,
           to,
+          importStatus: !common.has(from) || !common.has(to) ? 'unresolved'
+            : actual.has(makeEdgeKey(from,to,'import')) ? 'present' : 'absent',
           status: !common.has(from) || !common.has(to)
             ? 'unresolved'
             : actualPairs.has(JSON.stringify([from, to])) ? 'present' : 'absent',
@@ -7528,14 +8064,14 @@ export class WorkspaceStore {
     return sourceBasis(this.model, this.repoKey, pane, slice, this.getEpochDetail(pane?.epochId));
   }
 
-  async fetchSourceComponent(paneId, componentId) {
+  async fetchSourceComponent(paneId, componentId, options={}) {
     const basis = this.getPaneSourceBasis(paneId);
     if (!basis || !basis.slice.componentIds.includes(componentId)) {
       return { error: 'Component is outside the observed source slice.' };
     }
-    if (!basis.epoch && !this._hasBrowserSource()) {
+    if (!options.detail && !options.inventory && !basis.epoch && !this._hasBrowserSource()) {
       const files = this.model?.compById?.get(componentId)?.files;
-      if (Array.isArray(files) && files.length > 0) {
+      if (Array.isArray(files) && files.length > 0 && files.length === this.model.compById.get(componentId).fileCount) {
         return {
           repository: basis.repository,
           revision: { sha: basis.revision },
@@ -7543,13 +8079,18 @@ export class WorkspaceStore {
           files: files.map((file_path) => ({ file_path })),
         };
       }
-      return { error: 'Component is outside the observed source slice.' };
     }
-    return this._readSourceComponent(this.model, basis, componentId);
+    const model = this.model;
+    const response = await this._readSourceComponent(model, basis, componentId,
+      options.inventory ? {inventory:true, after:options.after || ''} : {});
+    if (model !== this.model || this.getPaneSourceBasis(paneId)?.revision !== basis.revision || !this.canReadSource())
+      return {error:'Component selection changed.'};
+    return response;
   }
 
-  async _readSourceComponent(model, basis, componentId) {
-    const component = model.compById.get(componentId);
+  async _readSourceComponent(model, basis, componentId, options={}) {
+    const snapshot = basis.epoch?.historicalDependencies?.snapshot || model;
+    const component = snapshot.compById.get(componentId);
     if (basis.epoch) {
       const observed = basis.epoch.architecture_transformation?.component_states?.[componentId];
       if (!observed || observed.status === 'absent_at_epoch' || !(observed.files_at_epoch > 0) ||
@@ -7565,11 +8106,15 @@ export class WorkspaceStore {
     const result = await request({
       repoId: basis.repoKey,
       compId: componentId,
+      ...options,
       rev: basis.revision,
       pinnedHead: model.headSha,
     });
     if (result?.error) return result;
-    if (result?.repository !== basis.repository || result?.revision?.sha !== basis.revision ||
+    const tree = snapshot.raw.mesh?.revision?.tree_sha;
+    if ((tree && result?.revision?.tree_sha && result.revision.tree_sha !== tree) ||
+        (options.inventory && (!validInventoryPage(result, options.after || '') || (tree && result.revision?.tree_sha !== tree))) ||
+        result?.repository !== basis.repository || result?.revision?.sha !== basis.revision ||
         (repoScope && result?.repo_scope !== repoScope) ||
         result?.component_id !== componentId || !Array.isArray(result.files)) {
       return { error: 'Component file inventory does not match the observed revision.' };
@@ -7594,10 +8139,14 @@ export class WorkspaceStore {
     if (!this.canReadSource() || !sourceReader || (saved.kind === 'symbol_record' && !symbolsReader)) throw unavailable();
 
     const staticFiles = !basis.epoch ? model.compById.get(anchor.componentId)?.files : null;
-    const componentFiles = (basis.epoch || !(staticFiles && staticFiles.length > 0))
+    let componentFiles = (basis.epoch || !staticFiles?.includes(anchor.path))
       ? (await this._readSourceComponent(model, basis, anchor.componentId))?.files?.map(({ file_path }) => file_path)
       : staticFiles;
-    if (!componentFiles?.includes(anchor.path)) throw unavailable();
+    if (!componentFiles?.includes(anchor.path)) {
+      const page = await this._readSourceComponent(model,basis,anchor.componentId,{inventory:true,exactPath:anchor.path});
+      if (!page.files?.some(f => f.file_path === anchor.path)) throw unavailable();
+      componentFiles = [...(componentFiles || []),anchor.path];
+    }
     const opts = { repoId: basis.repoKey, path: anchor.path, rev: basis.revision };
     const [source, symbols] = await Promise.all([
       sourceReader({ ...opts, line: anchor.line }),
@@ -7628,7 +8177,9 @@ export class WorkspaceStore {
   async fetchSource(filePath, rev = '', line = 1) {
     if (!rev || rev === 'HEAD') rev = this.pinnedRevision || rev;
     const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}:${line}`;
-    if (this.sourceCache.has(key)) return this.sourceCache.get(key);
+    if (!this.canReadSource()) return this._capabilityError('source');
+    if (!this._hasBrowserSource() && this.sourceCache.has(key)) return this.sourceCache.get(key);
+    const generation = this._loadSequence;
     const fn = this._adapterMethod('fetchFileSource');
     if (!this.canReadSource() || !fn) return this._capabilityError('source');
     const data = await fn({
@@ -7637,28 +8188,72 @@ export class WorkspaceStore {
       rev: rev ? String(rev) : '',
       line: Math.max(1, Number(line) || 1),
     });
-    if (data && !data.error) this.sourceCache.set(key, data);
+    if (generation !== this._loadSequence || !this.canReadSource()) return {error:'Source superseded.'};
+    if (data && !data.error && !this._hasBrowserSource()) this.sourceCache.set(key, data);
     return data || { error: 'Source unavailable at this revision.' };
   }
 
-  async fetchDiff(sha) {
-    const key = `${this.repoKey}:${sha}`;
-    if (this.diffCache.has(key)) return this.diffCache.get(key);
+  async fetchDiff(sha, {parentSha, treeSha, path='', offset=0, signal, paneId} = {}) {
+    const repoId = this.repoKey;
+    const sequence = this._loadSequence;
+    const pane = paneId && this.getPane(paneId);
+    const epoch = pane?.epochId;
+    const allowed = () => this._hasBrowserSource() || !this._isSourceFree();
     const fn = this._adapterMethod('fetchCommitDiff');
-    if ((!this._hasBrowserSource() && this._isSourceFree()) || !fn) return this._capabilityError('diff');
-    const data = await fn({ repoId: this.repoKey, sha: String(sha || '') });
-    if (data && !data.error) this.diffCache.set(key, data);
-    return data || { error: 'Commit patch unavailable.' };
+    if (this.loading || !allowed() || !fn) return this._capabilityError('diff');
+    if (!FULL_SHA.test(sha) || !Number.isSafeInteger(offset) || offset < 0 || offset % 200) {
+      return {error:'Select a full commit and valid comparison window.'};
+    }
+    const tip = this.model?.raw?.mesh?.revision;
+    const adapter = this.adapter;
+    const browser = this._hasBrowserSource();
+    const indexed = [...(this.model?.contributions || []), ...(paneId ? this.getPaneSourceBasis(paneId)?.epoch?.contributions || [] : [])]
+      .filter(c => c.source_rev === sha);
+    if (tip?.sha === sha) indexed.push(tip);
+    const parents = new Set([parentSha, ...indexed.map(c => c.parent_sha)].filter(v => v != null));
+    const trees = new Set([treeSha, ...indexed.map(c => c.tree_sha)].filter(v => v != null));
+    if (parents.size > 1 || trees.size > 1) return {error:'Conflicting comparison identity. Reload history.'};
+    const [parent] = parents;
+    const [tree] = trees;
+    const key = JSON.stringify([repoId, sequence, sha, parent, tree, path, offset, paneId, epoch]);
+    if (this.diffCacheAdapter !== adapter || browser) this.diffCache.clear();
+    this.diffCacheAdapter = adapter;
+    const data = this.diffCache.get(key) || await fn({repoId, sha, path, offset, parentSha:parent, signal});
+    if (signal?.aborted || !allowed() || adapter !== this.adapter || browser !== this._hasBrowserSource() || sequence !== this._loadSequence || this.repoKey !== repoId ||
+        (paneId && (this.getPane(paneId) !== pane || pane?.epochId !== epoch))) {
+      return {error:'Comparison superseded. Select the change again.'};
+    }
+    if (data?.error) return {error:data.error};
+    const root = data?.comparison === 'root' && data.parent_sha === '';
+    const first = data?.comparison === 'first_parent' && FULL_SHA.test(data.parent_sha) && data.parent_sha !== sha;
+    if (data?.sha !== sha || data.repo_id !== repoId || (!root && !first) ||
+        (data.repository && this.model?.repository && data.repository !== this.model.repository) ||
+        !FULL_SHA.test(data.tree_sha) || (tree != null && data.tree_sha !== tree) ||
+        (data.next_offset != null && data.next_offset !== offset + 200) ||
+        (parent != null && data.parent_sha !== parent) || (data.offset ?? 0) !== offset ||
+        (data.path ?? '') !== path || typeof data.diff !== 'string') {
+      this.diffCache.delete(key);
+      return {error:'Comparison identity unavailable or mismatched. Retry the selected revision.'};
+    }
+    // Direct browser access has a separately revocable capability. Reauthorize every read.
+    if (!this._hasBrowserSource() && data.diff.length <= 524288) {
+      if (this.diffCache.size >= 8) this.diffCache.delete(this.diffCache.keys().next().value);
+      this.diffCache.set(key, Object.freeze({...data}));
+    }
+    return data;
   }
 
   async fetchSymbols(filePath, rev = '') {
     if (!rev || rev === 'HEAD') rev = this.pinnedRevision || rev;
     const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}`;
-    if (this.symbolCache.has(key)) return this.symbolCache.get(key);
+    if (!this.canReadSource()) return this._capabilityError('symbols');
+    if (!this._hasBrowserSource() && this.symbolCache.has(key)) return this.symbolCache.get(key);
+    const generation = this._loadSequence;
     const fn = this._adapterMethod('fetchFileSymbols');
     if (!this.canReadSource() || !fn) return this._capabilityError('symbols');
     const data = await fn({ repoId: this.repoKey, path: String(filePath || ''), rev: rev ? String(rev) : '' });
-    if (data && !data.error) this.symbolCache.set(key, data);
+    if (generation !== this._loadSequence || !this.canReadSource()) return {error:'Symbols superseded.'};
+    if (data && !data.error && !this._hasBrowserSource()) this.symbolCache.set(key, data);
     return data || { error: 'Symbols unavailable at this revision.' };
   }
 
@@ -7703,7 +8298,7 @@ export class WorkspaceStore {
     const durable = this._desktopInvestigations();
     const selected = this.selectedRecord;
     let sourceAnchor = null;
-    if (selected && (selected.primitive_kind === 'file_record' || selected.primitive_kind === 'symbol_record')) {
+    if (selected && !this.getPane(selected.pane_id)?.comparison && (selected.primitive_kind === 'file_record' || selected.primitive_kind === 'symbol_record')) {
       const basis = this.getPaneSourceBasis(selected.pane_id);
       const { filePath, componentId, line, symbolName, symbolKind } = selected.metadata || {};
       const source = basis && this.sourceCache.get(`${basis.repoKey}:${basis.revision}:${filePath}:${line}`);
@@ -7728,6 +8323,7 @@ export class WorkspaceStore {
         const returnAvailable = parent?.revision === visit?.revision && parent?.slice.id === visit?.sliceId && visit?.recordId;
         return {
           ...p, camera: cameraByPane[p.paneId] || p.camera,
+          ...(p.comparison ? {comparison:comparisonAnchor(p.comparison)} : {}),
           ...(experimentReturn ? { experimentReturn } : {}),
           ...(returnAvailable ? { sourceReturn: {
             paneId: visit.parentPaneId, sliceId: visit.sliceId, revision: visit.revision, recordId: visit.recordId,
@@ -7735,7 +8331,7 @@ export class WorkspaceStore {
         };
       }),
       slices: this.slices.map((slice) => ({ ...SliceEngine.serializeSlice(slice), edgeKeys: [...slice.edgeKeys] })),
-      selectedSubject: selected && {
+      selectedSubject: selected && !this.getPane(selected.pane_id)?.comparison ? {
         kind: this.selectedSubject.kind,
         id: this.selectedSubject.id,
         paneId: selected.pane_id,
@@ -7744,7 +8340,7 @@ export class WorkspaceStore {
         subjectRefs: selected.subject_refs,
         evidenceRefs: this._selectionEvidenceRefs(selected),
         ...(sourceAnchor ? { source: sourceAnchor } : {}),
-      },
+      } : null,
     };
     const record = {
       name: cleanName.slice(0, 96),
@@ -7803,16 +8399,26 @@ export class WorkspaceStore {
   }
 
   async restoreInvestigation(id) {
+    const request = this._restoreRequest = Symbol();
+    const generation = this._loadSequence;
+    const adapter = this.adapter;
+    const assertCurrent = () => {
+      if (request !== this._restoreRequest || generation !== this._loadSequence || adapter !== this.adapter) {
+        throw new Error('Investigation restore was superseded.');
+      }
+    };
     if (this.savedInvestigations.length === 0) {
       await this.loadInvestigations();
+      assertCurrent();
     }
     const inv = this.savedInvestigations.find((x) => x.id === id);
     if (!inv) throw new Error(`Investigation not found: ${id}`);
     const durable = this._desktopInvestigations();
     if (durable) {
       const result = await durable.reopen(inv.id, {mode: 'pinned'});
+      assertCurrent();
       const row = result?.investigation;
-      if (!result?.reproduced || row?.repository !== inv.repo_key || row?.rev !== inv.anchor.revision ||
+      if (!result?.reproduced || row?.investigation_id !== inv.id || row?.repository !== inv.repo_key || row?.rev !== inv.anchor.revision ||
           row?.tree_sha !== inv.anchor.tree || result.verified_rev !== inv.anchor.revision ||
           result.verified_tree_sha !== inv.anchor.tree || row.workspace?.schemaVersion !== WORKSPACE_INVESTIGATION_SCHEMA) {
         throw new Error(result?.drift_reasons?.[0] || 'The exact saved investigation is unavailable.');
@@ -9289,4 +9895,38 @@ export function isFormalProofDischarged(obligation) {
   if (files.some((f) => f && f.digest_matched === false)) return false;
   return true;
 }
+
+// ============================================================================
+// Role-Aware Control & Access Plane Constants (#294)
+// ============================================================================
+
+export const CONTROL_PLANE_MANIFEST_SCHEMA = 'darkmatter.control_plane_manifest.v1';
+export const AGENT_EFFECTIVE_CONFIG_SCHEMA = 'decapod.effective-config.v1';
+
+export const CONTROL_PLANE_ROLES = Object.freeze([
+  'org_admin',
+  'contributor',
+  'overseer',
+]);
+
+export const CONTROL_PLANE_AAL_LEVELS = Object.freeze([
+  'aal1',
+  'aal2',
+  'aal3',
+]);
+
+export const CONTROL_PLANE_DOMAINS = Object.freeze([
+  'org_seats',
+  'repos_enrollment',
+  'sdlc_connectors',
+  'cloud_kms_pq',
+  'repo_groups',
+  'delivery_policy',
+  'notifications_bridge',
+  'finops_compliance',
+  'inbound_iam',
+  'outbound_broker',
+  'warroom_marketplace',
+  'topologies_residency',
+]);
 

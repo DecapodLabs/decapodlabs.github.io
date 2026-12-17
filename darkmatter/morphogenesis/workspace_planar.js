@@ -1,3 +1,4 @@
+import { parseComparison, comparisonAnchor, matrixCellRecord, verificationFact } from './workspace_substrate.js';
 // Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
 // Darkmatter v5 Spatial Computational Intelligence Workspace (#185 promoted into #151)
 // Five Purpose-Built Precision Planar Representations:
@@ -9,6 +10,7 @@
 // Pure ES module. Zero external dependencies. Strictly safe DOM & HiDPI Canvas2D.
 
 import {
+  contributionActivity,
   SCALAR_FIELDS, SCALAR_FIELD_BY_ID, DEFAULT_VIEW_FILTERS, isTestModuleId, matchesWorkspaceSourceRead, stripCanonicalPrefix, workspaceSourceRecord,
 } from './workspace_substrate.js';
 
@@ -282,72 +284,7 @@ function createMatrixView(containerEl, store, paneId) {
         renderedCount++;
         continue;
       }
-      const primaryKey = cell.edgeKeys[0] || `${cell.from}->${cell.to}:import`;
-      const edgeObj = model.edgeByKey.get(primaryKey);
-      const isFeedback = cell.isAboveDiagonal;
-      const pickId = store.registry.register({
-        primitive_id: `matrix_cell:${paneId}:${cell.from}->${cell.to}`,
-        primitive_kind: 'matrix_cell',
-        title: `${cell.from} -> ${cell.to}`,
-        subtitle: isFeedback
-          ? `Above-Diagonal Feedback Cell (SCC=${cell.isScc ? 'YES' : 'no'}, w=${cell.weight})`
-          : cell.isSdp
-            ? `SDP Instability Violation (+${(cell.deltaI || 0).toFixed(3)}, w=${cell.weight})`
-            : `Lower-Triangle Acyclic Dependency (${cell.edgeKinds.join(', ')}, w=${cell.weight})`,
-        subject_refs: [
-          `edge:${primaryKey}`,
-          `component:${cell.from}`,
-          `component:${cell.to}`,
-          `rev:${model.headShort}`,
-        ],
-        revision_clock: {
-          source_rev: model.headSha,
-          governance_rev: null,
-          source_clock: model.extractedAt,
-          governance_clock: null,
-        },
-        derivation: {
-          formula_or_method: isFeedback
-            ? 'Tarjan-ordered DSM upper-triangle feedback edge inside strongly connected component'
-            : cell.isSdp
-              ? 'Tarjan-ordered DSM cell with Stable Dependencies Principle violation (I_to - I_from > 0)'
-              : 'Tarjan-ordered DSM lower-triangle acyclic dependency cell',
-          parameters: {
-            row: cell.row,
-            col: cell.col,
-            weight: cell.weight,
-            is_above_diagonal: isFeedback,
-            is_scc: cell.isScc,
-            is_sdp: cell.isSdp,
-            delta_i: cell.deltaI,
-          },
-          is_computed_representation: false,
-        },
-        epistemic_class: 'observed_unproven',
-        coverage_and_limits:
-          'Static dependency matrix cell derived from committed code_graph edges. Counterfactual severing is strictly read-only and hypothetical.',
-        summary_facts: [
-          `Consumer (row ${cell.row + 1}): ${cell.from} -> Provider (col ${cell.col + 1}): ${cell.to}`,
-          `Weight: ${cell.weight} | Kinds: ${cell.edgeKinds.join(', ')} | Triangle: ${isFeedback ? 'UPPER (feedback cycle)' : cell.isDiagonal ? 'DIAGONAL' : 'LOWER (acyclic)'}`,
-          `Tarjan SCC: ${cell.isScc ? 'YES' : 'no'} | SDP violation: ${cell.isSdp ? `YES (+${(cell.deltaI || 0).toFixed(3)})` : 'no'}`,
-          ...(edgeObj?.evidenceRefs?.length ? [`Evidence: ${edgeObj.evidenceRefs.slice(0, 2).join('; ')}`] : []),
-        ],
-        representation: 'matrix',
-        pane_id: paneId,
-        drilldown_available: { simulate_sever: true, isolate_endpoints: true, amnion: true },
-        metadata: {
-          edgeKey: primaryKey,
-          from: cell.from,
-          to: cell.to,
-          row: cell.row,
-          col: cell.col,
-          weight: cell.weight,
-          isScc: cell.isScc,
-          isSdp: cell.isSdp,
-          isAboveDiagonal: isFeedback,
-          deltaI: cell.deltaI,
-        },
-      });
+      const pickId = store.registry.register(matrixCellRecord(cell, model, paneId));
       store.registry.markRendered(pickId);
       cellPickMap.set(cell.key, pickId);
       renderedCount++;
@@ -362,10 +299,10 @@ function createMatrixView(containerEl, store, paneId) {
     if (historical) {
       left.appendChild(el('span', 'planar-stat-pill', `${historical.hypothetical ? 'Simulated' : 'Observed'} · ${historical.revision.slice(0, 8)}`));
     }
-    if (order.aboveDiagonalCount > 0) {
-      left.appendChild(el('span', 'planar-stat-pill danger', `${order.aboveDiagonalCount} feedback cycles`));
+    if (order.cycleCellCount > 0) {
+      left.appendChild(el('span', 'planar-stat-pill danger', `${order.cycleCellCount} cells in import cycles`));
     } else if (!historical) {
-      left.appendChild(el('span', 'planar-stat-pill ok', order.cells.some((cell) => cell.isScc) ? 'No above-diagonal cycles' : 'Acyclic'));
+      left.appendChild(el('span', 'planar-stat-pill ok', 'No import cycles'));
     }
     const sdpCount = order.cells.filter((c) => c.isSdp).length;
     if (sdpCount > 0) {
@@ -612,7 +549,7 @@ function createMatrixView(containerEl, store, paneId) {
       const s = Math.max(2.5, cellSize - padCell * 2);
       const t = Math.min(1, Math.log2(cell.weight + 1) / Math.log2(maxWeight + 2));
 
-      if (cell.isAboveDiagonal || cell.isScc) {
+      if (cell.isScc) {
         // Luminous vermilion feedback cycle cell
         if (cell.isAboveDiagonal) {
           ctx.fillStyle = pal.sccHalo;
@@ -954,7 +891,7 @@ function createSpacetimeView(containerEl, store, paneId) {
           'Marks the earliest verifiable Decapod anchor; earlier Git history remains pre_window_baseline and is never attributed to Decapod agents.',
         summary_facts: [
           `Anchor commit: ${model.anchor.anchor_short_sha || 'unknown'} (${model.anchor.anchor_subject || 'init'})`,
-          `Git commits from anchor: ${model.anchor.governed_commit_count ?? model.historyEpochs.total_governed_commits_exact}`,
+          `Git commits from anchor: ${model.anchor.governed_commit_count ?? model.historyEpochs.total_governed_commits_exact ?? 'unknown'}`,
           `Pre-Decapod commits: ${model.anchor.pre_decapod_commit_count ?? 0}`,
         ],
         representation: 'spacetime',
@@ -2515,6 +2452,7 @@ function createGovernanceView(containerEl, store, paneId) {
 
         for (const u of items.slice(0, 12)) {
           const isUnlinked = bucket.key === 'unlinked_observed';
+          const activity = contributionActivity(u);
           const touchedComps = (u.component_ids || []).map((id) => stripCanonicalPrefix(id));
           const refs = [
             `commit:${u.source_short || u.source_rev}`,
@@ -2525,7 +2463,7 @@ function createGovernanceView(containerEl, store, paneId) {
             primitive_id: `contribution_record:${paneId}:${u.id}`,
             primitive_kind: 'contribution_record',
             title: `${u.source_short || 'commit'} · ${u.title}`,
-            subtitle: `${u.author} · ${u.commit_count} commit(s) · +${u.additions}/-${u.deletions}`,
+            subtitle: `${u.author} · ${u.commit_count} commit(s) · ${activity.delta}`,
             subject_refs: refs,
             revision_clock: {
               source_rev: u.source_rev,
@@ -2548,7 +2486,7 @@ function createGovernanceView(containerEl, store, paneId) {
             summary_facts: [
               `Source clock: ${u.source_short} @ ${(u.source_clock || '').slice(0, 10) || 'unknown'}`,
               ...(u.task_id ? [`Commit-message task mention: ${u.task_id}`] : []),
-              `Scope: ${u.files_changed?.length || 0} files across ${touchedComps.length} components (+${u.additions}/-${u.deletions})`,
+              `Scope: ${activity.scope} · ${touchedComps.length} linked components (${activity.delta})`,
             ],
             representation: 'governance',
             pane_id: paneId,
@@ -2582,8 +2520,8 @@ function createGovernanceView(containerEl, store, paneId) {
           const foot = el('div', 'gov-card-foot');
           const compTail = touchedComps.length > 0 ? ` · ${touchedComps.slice(0, 2).join(', ')}` : '';
           foot.textContent = isUnlinked
-            ? `Unlinked · +${u.additions}/-${u.deletions}${compTail}`
-            : `${u.checkpoint_count} checkpoint${u.checkpoint_count === 1 ? '' : 's'} · +${u.additions}/-${u.deletions}${compTail}`;
+            ? `Unlinked · ${activity.delta}${compTail}`
+            : `${u.checkpoint_count} checkpoint${u.checkpoint_count === 1 ? '' : 's'} · ${activity.delta}${compTail}`;
           card.appendChild(foot);
 
           card.addEventListener('click', () => {
@@ -2761,6 +2699,7 @@ function createSourceView(containerEl, store, paneId) {
   let expandedCompId = null;
   let activeFile = null;
   let activeLine = 1;
+  let diffRequest;
   let activeDiffSha = null;
   let activeDiffTitle = '';
   let renderedCount = 0;
@@ -2847,6 +2786,7 @@ function createSourceView(containerEl, store, paneId) {
     body.classList.remove('source-files-visible');
   }
   const componentFiles = new Map();
+  const details = new Map();
   const symbolsByFile = new Map();
   let lastFilterSig = '';
 
@@ -2866,7 +2806,7 @@ function createSourceView(containerEl, store, paneId) {
   function visibleComponents(basis) {
     const vf = getSourceFilters();
     const states = basis.epoch?.architecture_transformation?.component_states;
-    return basis.slice.componentIds.map((id) => store.model.compById.get(id)).filter((comp) => {
+    return basis.slice.componentIds.map((id) => (basis.epoch?.historicalDependencies?.snapshot || store.model).compById.get(id)).filter((comp) => {
       if (!comp) return false;
       if (vf.hideTests && isTestModuleId(comp.shortId)) return false;
       if (!basis.epoch) return true;
@@ -2894,21 +2834,29 @@ function createSourceView(containerEl, store, paneId) {
     expandedCompId = componentId;
     navMode = 'files';
     activeFile = null;
+    delete store.getPane(paneId).comparison;
     activeDiffSha = null;
     const token = ++loadingToken;
     renderNavAndRegistry();
     try {
       const staticFiles = !basis.epoch ? store.model.compById.get(componentId)?.files : null;
-      const needsFetch = !componentFiles.has(componentId) && (basis.epoch || !(staticFiles && staticFiles.length > 0));
+      const needsFetch = !componentFiles.has(componentId) && (store.adapter?.fetchComponentDetail || basis.epoch || !staticFiles?.length || staticFiles.length < store.model.compById.get(componentId).fileCount);
       if (needsFetch) {
         renderReaderLoading('Reading the observed component files ...');
-        const detail = await store.fetchSourceComponent(paneId, componentId);
+        const detail = await store.fetchSourceComponent(paneId, componentId, {detail:true});
         if (token !== loadingToken || !owns(basis)) return;
         if (detail.error) {
           renderReaderError(detail.disclosure || detail.error, detail);
           return;
         }
-        componentFiles.set(componentId, detail.files.map(({ file_path }) => file_path).filter(Boolean));
+        const paths = detail.files.map(({file_path}) => file_path).filter(Boolean);
+        const coverage = detail.coverage;
+        const count = Number.isSafeInteger(coverage?.total_component_files)
+          ? coverage.total_component_files - (coverage.excluded_binary_files || 0) - (coverage.excluded_generated_files || 0)
+          : (basis.epoch?.historicalDependencies?.snapshot || store.model).compById.get(componentId)?.fileCount;
+        details.set(componentId,{edges:detail.file_edges || [], coverage:detail.coverage, count,
+          more:detail.coverage?.truncated_files > 0 || paths.length < count, after:''});
+        componentFiles.set(componentId, paths);
         renderNavAndRegistry();
       }
       const files = filesForComponent(basis, componentId);
@@ -2967,6 +2915,7 @@ function createSourceView(containerEl, store, paneId) {
     }
     activeFile = filePath;
     activeLine = targetLine;
+    delete store.getPane(paneId).comparison;
     activeDiffSha = null;
     const token = ++loadingToken;
 
@@ -2996,16 +2945,19 @@ function createSourceView(containerEl, store, paneId) {
     }
   }
 
-  async function loadDiffIntoReader(sha, title = '') {
+  async function loadDiffIntoReader(sha, title = '', options = {}) {
     const basis = store.getPaneSourceBasis(paneId);
     if (!sha || !basis || !owns(basis)) return;
+    if (!options.replay) delete store.getPane(paneId).comparison;
     activeDiffSha = sha;
     activeDiffTitle = title;
     const token = ++loadingToken;
 
     renderReaderLoading(`Loading unified Git patch for ${sha.slice(0, 8)} ...`);
     try {
-      const diffData = await store.fetchDiff(sha);
+      diffRequest?.abort();
+      diffRequest = new AbortController();
+      const diffData = await store.fetchDiff(sha, {...options, paneId, signal:diffRequest.signal});
       if (token !== loadingToken || !owns(basis)) return;
       if (diffData?.error) {
         renderReaderError(diffData.disclosure || diffData.error, diffData);
@@ -3138,6 +3090,56 @@ function createSourceView(containerEl, store, paneId) {
     }
   }
 
+  async function inspectComparison(data, row, button, panel) {
+    const token = loadingToken;
+    const basis = store.getPaneSourceBasis(paneId);
+    const source = store.model.raw.governance_scene?.source || {};
+    const candidates = [...(basis?.epoch?.contributions || []), ...store.model.contributions]
+      .filter(c => c.source_rev === data.sha);
+    const tasks = new Set(candidates.flatMap(c => [c.task_id,...(Array.isArray(c.task_ids) ? c.task_ids : [])]).filter(Boolean));
+    const back = el('button','planar-pill-btn','Return to Source');
+    back.type = 'button';
+    back.addEventListener('click',()=>{ panel.replaceChildren(); button.focus(); });
+    panel.replaceChildren(back,el('span','source-reader-meta','Commit associations · line authorship unestablished'));
+    if (!tasks.size) panel.appendChild(el('p','gov-item-body','No recorded task association.'));
+    for (const task of tasks) {
+      const open = el('button','planar-pill-btn',task);
+      open.type = 'button';
+      const body = el('div','gov-card');
+      panel.appendChild(open);
+      panel.appendChild(body);
+      let latest = 0;
+      const read = async () => {
+        const request = ++latest;
+        body.replaceChildren(el('span','gov-item-body','Reading historical custody…'));
+        const result = await store.fetchGovernanceTrajectory('task::'+task,{
+          source_rev:data.sha, parent_sha:data.parent_sha, tree_sha:data.tree_sha,
+          organization_id:source.organization_id, governance_watermark:source.watermark || source.governance_watermark,
+          signal:diffRequest?.signal,
+        });
+        if (request !== latest || token !== loadingToken || !owns(basis) || !canReadSource() || !body.isConnected) return;
+        body.replaceChildren();
+        const fact = (key,value) => body.appendChild(el('p','gov-item-body',key+' · '+value));
+        if (result.status !== 'observed') { fact('Historical decision',result.status); return; }
+        const d = result.decision;
+        fact('Decision',d.decision_id+' · '+d.issued_at);
+        fact('Original instruction v'+d.instruction_version,d.instruction_text || 'Text withheld · '+d.instruction_digest);
+        fact('Scope',d.operation+' · '+d.resource);
+        fact('Granting Contributor',d.issuer_id);
+        fact('Executing agent',d.agent_id+' · '+d.attempt_id);
+        if (d.reviewer_id) fact('Reviewer',d.reviewer_id);
+        if (d.committer_id) fact('Committer',d.committer_id);
+        if (d.revoked_at) fact('Revoked',d.revoked_at);
+        if (d.expires_at) fact('Expires',d.expires_at);
+        if (result.checks_status === 'unobserved') fact('Checks','No applicable inputs observed');
+        else if (result.checks_status !== 'observed') fact('Check evidence',result.checks_limits?.join(' · ') || result.checks_status);
+        for (const check of result.checks) fact(...verificationFact(check));
+      };
+      open.addEventListener('click',read);
+      if (tasks.size === 1) await read();
+    }
+  }
+
   function renderDiffContent(data, title) {
     reader.replaceChildren();
     if (!data || data.error) {
@@ -3150,50 +3152,63 @@ function createSourceView(containerEl, store, paneId) {
     headLeft.appendChild(el('span', 'source-mode-pill diff', 'Diff'));
     headLeft.appendChild(el('span', 'source-file-path mono', `${String(data.sha || '').slice(0, 8)} · ${truncateText(title, 54)}`));
     head.appendChild(headLeft);
-    head.appendChild(el('span', 'source-reader-meta mono', `${data.total_lines || 0} lines${data.truncated ? ' (bounded 200)' : ''}`));
+    const offset = data.offset || 0;
+    const page = (label, path, start) => {
+      const button = el('button', 'planar-pill-btn', label);
+      button.type = 'button';
+      button.addEventListener('click', () => loadDiffIntoReader(data.sha, title, {path, offset:start, parentSha:data.parent_sha, treeSha:data.tree_sha}));
+      head.appendChild(button);
+    };
+    head.appendChild(el('span', 'source-reader-meta mono',
+      (data.parent_sha ? 'First parent ' + data.parent_sha.slice(0,8) : 'Root') + ' · ' +
+      (data.limit || (data.truncated ? 'Partial comparison' : data.total_lines + ' lines'))));
+    if (activeFile && !data.path) page('Selected file',activeFile,0);
+    if (data.path) page('Whole comparison','',0);
+    if (offset) page('Previous',data.path,offset-200);
+    if (data.truncated && (!data.limit || data.next_offset === offset + 200) && Number.isInteger(data.offset)) page('Next',data.path,offset+200);
     reader.appendChild(head);
-
     const codeScroll = el('div', 'source-code-scroll');
-    const lines = String(data.diff || '').split('\n');
-    let oldLine = 0;
-    let newLine = 0;
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      let cls = 'code-line';
-      let gutterText = '';
-      if (line.startsWith('@@')) {
-        cls += ' diff-hunk';
-        const hm = line.match(/@@\s*-(\d+)(?:,\d+)?\s+\+(\d+)(?:,\d+)?\s*@@/);
-        if (hm) {
-          oldLine = Number(hm[1]);
-          newLine = Number(hm[2]);
+    const panel = el('div','comparison-custody');
+    reader.appendChild(panel);
+    const pane = store.getPane(paneId);
+    let restored;
+    for (const {line,style,gutter:gutterText,side,number,oldPath,newPath} of parseComparison(data)) {
+      const row = el('div', 'code-line ' + style);
+      if (side && number && (side === 'old' ? oldPath : newPath)) {
+        row.dataset.side = side;
+        row.dataset.line = String(number);
+        row.dataset.path = side === 'old' ? oldPath : newPath;
+        const file = row.dataset.path;
+        const button = el('button','planar-pill-btn comparison-open','Custody');
+        button.type = 'button';
+        const select = () => {
+          pane.comparison = comparisonAnchor({sha:data.sha,treeSha:data.tree_sha,parentSha:data.parent_sha,path:data.path || '',offset,side,number,file});
+          for (const other of codeScroll.querySelectorAll('.focus-line')) other.classList.remove('focus-line');
+          row.classList.add('focus-line');
+        };
+        row.addEventListener('click',() => {
+          panel.replaceChildren();
+          select();
+        });
+        button.addEventListener('click',event=>{
+          event.stopPropagation();
+          select();
+          inspectComparison(data,row,button,panel);
+        });
+        const saved = pane.comparison;
+        if (saved && saved.side === side && saved.number === number && saved.file === file) {
+          restored = button;
+          row.classList.add('focus-line');
         }
-        gutterText = '@@';
-      } else if (line.startsWith('+') && !line.startsWith('+++')) {
-        cls += ' diff-add';
-        gutterText = newLine > 0 ? `+${newLine++}` : '+';
-      } else if (line.startsWith('-') && !line.startsWith('---')) {
-        cls += ' diff-del';
-        gutterText = oldLine > 0 ? `-${oldLine++}` : '-';
-      } else if (line.startsWith('diff --git')) {
-        cls += ' diff-file';
-        oldLine = 0;
-        newLine = 0;
-        gutterText = '·';
-      } else {
-        if (newLine > 0) {
-          gutterText = String(newLine++);
-          if (oldLine > 0) oldLine++;
-        } else {
-          gutterText = String(i + 1);
-        }
+        row.appendChild(button);
       }
-      const row = el('div', cls);
       row.appendChild(el('span', 'code-gutter mono', gutterText));
       row.appendChild(el('span', 'code-text mono', line || ' '));
       codeScroll.appendChild(row);
     }
     reader.appendChild(codeScroll);
+    if (restored) restored.focus();
+    else if (pane.comparison) renderReaderError('Saved comparison row unavailable.');
   }
 
   function selectSymbolRecord(filePath, symbol) {
@@ -3306,7 +3321,7 @@ function createSourceView(containerEl, store, paneId) {
       for (const comp of comps) {
         const compFiles = readable ? filesForComponent(basis, comp.shortId) : [];
         const compMatch = !q || comp.shortId.toLowerCase().includes(q) || compFiles.some((fp) => fp.toLowerCase().includes(q));
-        if (!compMatch) continue;
+        if (!compMatch && !details.get(comp.shortId)?.more && compFiles.length >= comp.fileCount) continue;
         const historicalState = epoch?.architecture_transformation?.component_states?.[comp.shortId];
         const compPick = store.registry.register(historicalState
           ? buildComponentRecord({ ...model, headSha: revision, headShort: revision, extractedAt: sourceClock },
@@ -3349,9 +3364,43 @@ function createSourceView(containerEl, store, paneId) {
         if (isOpen && readable) {
           const fList = el('div', 'source-file-list');
           const allFiles = filesForComponent(basis, comp.shortId);
+          const info = details.get(comp.shortId);
+          if (info) {
+            fList.appendChild(el('div','gov-item-body',info.coverage?.disclosure || 'Static relationships may be incomplete.'));
+            const loaded = componentFiles.get(comp.shortId)?.length || 0;
+            fList.appendChild(el('div','gov-item-body', loaded + ' of ' + (info.count ?? 'unknown') +
+              ' eligible paths loaded' + (info.more ? ' · partial' : '')));
+            if (info.more) {
+              const more = el('button','source-more-btn', 'Load inventory');
+              more.type = 'button';
+              more.addEventListener('click',async () => {
+                more.disabled = true;
+                const token = loadingToken;
+                try {
+                  const page = await store.fetchSourceComponent(paneId,comp.shortId,{inventory:true,after:info.after});
+                  if (token !== loadingToken || !owns(basis)) return;
+                  if (page.error || (page.next_path && page.next_path === info.after)) throw Error('Inventory unavailable');
+                  const merged = new Set([...componentFiles.get(comp.shortId), ...page.files.map(f=>f.file_path)]);
+                  if (Number.isSafeInteger(info.count) && (merged.size > info.count ||
+                      (!page.next_path && merged.size !== info.count))) throw Error('Inventory population changed');
+                  componentFiles.set(comp.shortId,[...merged].sort());
+                  info.more = Boolean(page.next_path);
+                  info.after = page.next_path;
+                  renderNavAndRegistry();
+                } catch {
+                  more.textContent = 'Incomplete inventory · retry';
+                  more.disabled = false;
+                }
+              });
+              fList.appendChild(more);
+            }
+          }
           const filteredFiles = q
             ? allFiles.filter((fp) => fp.toLowerCase().includes(q) || comp.shortId.toLowerCase().includes(q))
             : allFiles;
+          if (q && !filteredFiles.length && info?.more) {
+            fList.appendChild(el('div','gov-item-body','No match in loaded paths. More paths are available.'));
+          }
           const fileCap = expandedFileLimits.has(comp.shortId) ? filteredFiles.length : 48;
           const showSymsInTree = getSourceFilters().showSymbols !== false;
           for (const fp of filteredFiles.slice(0, fileCap)) {
@@ -3377,6 +3426,17 @@ function createSourceView(containerEl, store, paneId) {
               loadFileIntoReader(fp, 1);
             });
             fList.appendChild(fBtn);
+            if (activeFile === fp) for (const edge of info?.edges || []) {
+              if (edge.kind !== 'static_import' || (edge.from_file !== fp && edge.to_file !== fp)) continue;
+              const outbound = edge.from_file === fp;
+              const target = outbound ? edge.to_file : edge.from_file;
+              if (!allFiles.includes(target)) continue;
+              const link = el('button','source-sym-item',(outbound ? 'Imports ' : 'Imported by ') + target);
+              link.type = 'button';
+              link.title = edge.evidence_ref || 'Static import';
+              link.addEventListener('click',()=>loadFileIntoReader(target,1));
+              fList.appendChild(link);
+            }
 
             if (activeFile === fp && syms.length > 0) {
               const sList = el('div', 'source-sym-list');
@@ -3429,13 +3489,14 @@ function createSourceView(containerEl, store, paneId) {
       }
       for (const u of contribs.slice(0, 24)) {
         const observedClass = u.checkpoint_count > 0 ? 'checkpoint_trailer_observed' : u.epistemic_class;
+        const activity = contributionActivity(u);
         const touched = (u.component_ids || []).map((id) => stripCanonicalPrefix(id));
         const refs = [`commit:${u.source_short}`, `repo:${model.repository}`, ...touched.slice(0, 4).map((c) => `component:${c}`)];
         const cPick = store.registry.register({
           primitive_id: `contribution_record:${paneId}:${u.id}`,
           primitive_kind: 'contribution_record',
           title: `${u.source_short} · ${u.title}`,
-          subtitle: `${u.author} · +${u.additions}/-${u.deletions}`,
+          subtitle: `${u.author} · ${activity.delta}`,
           subject_refs: refs,
           revision_clock: {
             source_rev: u.source_rev,
@@ -3445,14 +3506,14 @@ function createSourceView(containerEl, store, paneId) {
           },
           derivation: {
             formula_or_method: 'Direct Git commit & unified patch projection',
-            parameters: { checkpoint_count: u.checkpoint_count, files: u.files_changed?.length || 0 },
+            parameters: { checkpoint_count: u.checkpoint_count, files: activity.files },
             is_computed_representation: false,
           },
           epistemic_class: observedClass === 'release_cut' ? 'unlinked_observed' : observedClass,
           coverage_and_limits: 'Observed Git commit patch. Custody and governance time require separate evidence.',
           summary_facts: [
             `Commit: ${u.source_short} (${(u.source_clock || '').slice(0, 10)})`,
-            `Changes: +${u.additions}/-${u.deletions} across ${u.files_changed?.length || 0} files`,
+            `Changes: ${activity.delta} · ${activity.scope}`,
           ],
           representation: 'source',
           pane_id: paneId,
@@ -3466,7 +3527,7 @@ function createSourceView(containerEl, store, paneId) {
         btn.type = 'button';
         const top = el('div', 'source-diff-top');
         top.appendChild(el('span', 'mono', u.source_short));
-        top.appendChild(el('span', 'source-diff-stat mono', `+${u.additions}/-${u.deletions}`));
+        top.appendChild(el('span', 'source-diff-stat mono', `${activity.delta}`));
         btn.appendChild(top);
         btn.appendChild(el('div', 'source-diff-title', truncateText(u.title, 44)));
         btn.addEventListener('click', () => {
@@ -3490,13 +3551,23 @@ function createSourceView(containerEl, store, paneId) {
     const filterChanged = filterSig !== lastFilterSig;
     lastFilterSig = filterSig;
     const structureChanged = key !== lastStructureKey || store.model !== modelAtStructure;
-    if (structureChanged) {
+    if (store.loading || structureChanged) {
       ++loadingToken;
+      diffRequest?.abort();
+      lastLoadedSource = null;
       componentFiles.clear();
+      details.clear();
       symbolsByFile.clear();
       activeFile = null;
       activeDiffSha = null;
       expandedCompId = null;
+      if (store.loading) {
+        modelAtStructure = null;
+        nav.replaceChildren();
+        bar.replaceChildren();
+        renderReaderLoading('Refreshing source…');
+        return;
+      }
       lastStructureKey = key;
       modelAtStructure = store.model;
     }
@@ -3516,6 +3587,12 @@ function createSourceView(containerEl, store, paneId) {
     }
 
     if (!canReadSource()) {
+      if (activeDiffSha || activeFile) {
+        ++loadingToken; diffRequest?.abort(); activeDiffSha=null; activeFile=null; lastLoadedSource=null;
+        componentFiles.clear(); details.clear(); symbolsByFile.clear();
+        renderReaderError("Source access unavailable.");
+        nav.replaceChildren();
+      }
       if (structureChanged || filterChanged) {
         renderNavAndRegistry();
         if (structureChanged) {
@@ -3573,6 +3650,14 @@ function createSourceView(containerEl, store, paneId) {
     }
 
     if (structureChanged) {
+      const saved = store.getPane(paneId)?.comparison;
+      if (saved) {
+        navMode = 'diffs';
+        activeDiffSha = saved.sha;
+        renderNavAndRegistry();
+        loadDiffIntoReader(saved.sha,'Saved comparison',{...saved,replay:true});
+        return;
+      }
       const replay = store.getSourceReplay(paneId);
       if (replay) {
         expandedCompId = replay.anchor.componentId;
@@ -3605,6 +3690,7 @@ function createSourceView(containerEl, store, paneId) {
     resize: () => {},
     destroy: () => {
       destroyed = true;
+      diffRequest?.abort();
       ++loadingToken;
       store.registry.clearPane(paneId);
     },
@@ -3615,6 +3701,7 @@ function createSourceView(containerEl, store, paneId) {
     },
     openDiff: (sha, title = '') => {
       navMode = 'diffs';
+      activeDiffSha = sha;
       renderNavAndRegistry();
       loadDiffIntoReader(sha, title);
     },

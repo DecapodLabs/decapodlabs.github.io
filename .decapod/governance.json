@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e7e3fa3507b9188333a797053a19bfc203ebfa1e",
+    "accepted_commit": "a86b84364e7d031cbd19e64dd60a6c7a43828f7f",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -90,30 +90,44 @@
     }
   },
   "change": {
-    "id": "change_01M9Z15N7QSAY37AK2C6MGHNJP",
-    "base_commit": "e7e3fa3507b9188333a797053a19bfc203ebfa1e",
+    "id": "change_01MA17ADG7VWP0RPYMBVDQK02Y",
+    "base_commit": "a86b84364e7d031cbd19e64dd60a6c7a43828f7f",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-site-pass10": {
-      "statement": "All 79 static Cloud portal files match clean Propodus 35d5340a2 (Darkmatter 5710d105) SHA-256 digests and pass check-site.ts",
-      "falsifier": "Any SHA-256 mismatch in verify-cloud-web-publication.mjs or failure in scripts/check-site.ts",
+    "pass11-site-publication-79": {
+      "statement": "All 79 compiled Cloud web assets under asset_release 20261216-darkmatter-ux-pass11 match upstream revision 2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21 and shared v5.0.0 Morphogenesis commit a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa with 100% SHA-256 parity, zero U+2014 em-dashes, zero public confidentiality or renderer-locator leaks, and all existing marketing, Layer 3, and /specs/ pages preserved untouched.",
+      "falsifier": "Any failure in verify-cloud-web-publication.mjs, scripts/check-site.ts, the 6 Deno test suites (20 tests), or decapod validate, or any SHA-256 mismatch on live https://decapodlabs.ai/darkmatter/ readback.",
       "status": "supported",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (pass)",
-        "verify-cloud-web-publication.mjs (79/79 pass)"
+        "deno-tests:20/20-passed",
+        "scripts/check-site.ts:pass",
+        "verify-cloud-web-publication.mjs:79/79-verified"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-site-pass10",
-      "summary": "Publish Darkmatter Pass 10 Cloud bundle (20261215-darkmatter-ux-pass10, Propodus 35d5340a2, Darkmatter 5710d105)",
-      "input_digest": "sha256:1fcaf4af3cdf09c9e4c26d5444e16509adbbd9da1d7996f04a80be751f4e71d4"
+      "id": "cp-pass11-publish",
+      "summary": "Publish Darkmatter Pass 11 79-file Cloud web bundle (20261216-darkmatter-ux-pass11, shared frontend a80599b8), update provenance test and living specs",
+      "input_digest": "sha256:e8acaaede1822bd7a685ca2b3e894635d49082d21adfbbd3db409e7f9d54ade4",
+      "proof_refs": [
+        "deno-tests:20/20-passed",
+        "scripts/check-site.ts:pass",
+        "verify-cloud-web-publication.mjs:79/79-verified"
+      ]
+    },
+    {
+      "id": "cp-pass11-entrypoint-sync",
+      "summary": "Commit Decapod 0.194.0 refreshed release-bound entrypoints, managed Dockerfile pin, and specs manifest",
+      "input_digest": "sha256:bf93af756ee28689b049a33f5ee40e5d7ae9d00ccc3844cef0843c83cd2ef174",
+      "proof_refs": [
+        "specs.refresh:0.194.0"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9Z15N7QSAY37AK2C6MGHNJP": {
+    "intent:change_01MA17ADG7VWP0RPYMBVDQK02Y": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -123,14 +137,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9Z15N7QSAY37AK2C6MGHNJP",
+      "id": "intent:change_01MA17ADG7VWP0RPYMBVDQK02Y",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Darkmatter Pass 10 Cloud bundle (20261215-darkmatter-ux-pass10, darkmatter 5710d105)",
-      "refined_intent": "Publish Darkmatter Pass 10 Cloud bundle (20261215-darkmatter-ux-pass10, darkmatter 5710d105)",
+      "raw_intent": "Publish Darkmatter Pass 11 cloud bundle (20261216-darkmatter-ux-pass11)",
+      "refined_intent": "Publish Darkmatter Pass 11 cloud bundle (20261216-darkmatter-ux-pass11)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -143,64 +157,68 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Deploy verified 79-file Cloud web bundle built from clean Propodus 35d5340a2 (Darkmatter 5710d105 Waves 2B-4B + Pass 10 Holodeck convergence) to decapodlabs.ai/darkmatter/.",
+      "intent": "Publish Darkmatter Pass 11 cloud bundle (20261216-darkmatter-ux-pass11)",
       "phases": [],
       "proof_hooks": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Pass 10 79-file Cloud bundle from clean Propodus 35d5340a2 and versioned 5710d105 morphogenesis path",
-          "reviewed_code_fingerprint": "cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661",
-          "reviewed_diff_fingerprint": "2ae3376000c66b82b31bd10037bf638e1af5c86d992d0ce0f73db3483e1849e8",
-          "spec_material_hash": "9781932d00c6b136112aa7716ded1505174e1cda2ea598c3d6c023d503f57080"
+          "reason": "Documented Pass 11 79-file Cloud web bundle (20261216-darkmatter-ux-pass11), versioned a80599b8 shared Morphogenesis frontend, role-aware Control Plane drawer, and exact-revision spatial parity while preserving Layer 3 and /specs/ pages.",
+          "reviewed_code_fingerprint": "f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c",
+          "reviewed_diff_fingerprint": "43673f2a86c02e4664f6c0bafc4f9ab4c40c60783caf4c439e81fafa986e9a27",
+          "spec_material_hash": "fcd34b625abcdb988722f6301de5fc4cbacc9e15b672a107beb872263e85bdb5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated cloud-app-manifest.json release pin 20261215-darkmatter-ux-pass10 and darkmatter-shared-source 5710d105",
-          "reviewed_code_fingerprint": "cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661",
-          "reviewed_diff_fingerprint": "2ae3376000c66b82b31bd10037bf638e1af5c86d992d0ce0f73db3483e1849e8",
-          "spec_material_hash": "7d3a700d1774114a00179378f7e0945f268fc913a117ace89dffffc6fe57afd1"
+          "reason": "Documented updated cloud-app-manifest.json pin 20261216-darkmatter-ux-pass11, darkmatter-shared-source a80599b8, #drawer-control-plane UI anchors, and /org-control-plane and /agent-effective-config adapter contracts.",
+          "reviewed_code_fingerprint": "f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c",
+          "reviewed_diff_fingerprint": "43673f2a86c02e4664f6c0bafc4f9ab4c40c60783caf4c439e81fafa986e9a27",
+          "spec_material_hash": "3abd792a1b2d063f5053cd2fa12b7ef5726ca8a49f969edd461dc118e4dda937"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Published via standard GitHub Pages static publication flow; post-merge live SHA-256 and browser verification required",
-          "reviewed_code_fingerprint": "cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661",
-          "reviewed_diff_fingerprint": "2ae3376000c66b82b31bd10037bf638e1af5c86d992d0ce0f73db3483e1849e8",
+          "reason": "Published via standard GitHub Pages static publication flow; post-merge Pages deployment and live HTTP 200 SHA-256 readback on https://decapodlabs.ai/darkmatter/ remain required.",
+          "reviewed_code_fingerprint": "f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c",
+          "reviewed_diff_fingerprint": "43673f2a86c02e4664f6c0bafc4f9ab4c40c60783caf4c439e81fafa986e9a27",
           "spec_material_hash": "2508e10f3934ea097639a2e756669c4e173b31128f9559bac92a887673ae7b9f"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "All 79 published files pass SHA-256 manifest verification, #434 confidentiality rules, zero em-dashes, and zero unsafe DOM sinks",
-          "reviewed_code_fingerprint": "cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661",
-          "reviewed_diff_fingerprint": "2ae3376000c66b82b31bd10037bf638e1af5c86d992d0ce0f73db3483e1849e8",
-          "spec_material_hash": "c225379eacdab4e067656ddeb2848cf6393c03b2966f59d89fd0e356b873e974"
+          "reason": "Documented immutable 79-file Pass 11 SHA-256 provenance, role-aware Control Plane plaintext-secret scrubbing, grants_readiness=false invariant, zero em-dashes, and zero confidentiality or renderer-locator leaks.",
+          "reviewed_code_fingerprint": "f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c",
+          "reviewed_diff_fingerprint": "43673f2a86c02e4664f6c0bafc4f9ab4c40c60783caf4c439e81fafa986e9a27",
+          "spec_material_hash": "a67c3df580dd145e1dc3681e2c897fb696cee84289899857326e2280c6e3b25c"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Darkmatter Pass 10 Cloud bundle (20261215-darkmatter-ux-pass10)",
+      "title": "Publish Darkmatter Pass 11 cloud bundle (20261216-darkmatter-ux-pass11)",
       "todo_ids": [
-        "code_01m9z14s1mnpfpq6"
+        "code_01ma179707fnqkhe"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797411598Z"
+      "updated_at": "1797485460Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:154b11409d03d26e7efcbdd0a288d7283d201ef577510fae013c71ad0912d155",
+      "artifact_hash": "sha256:d99b5dd3d98fbbd8e9ae2d962cc9821a01a72aa9284fb2ebeacc7eeb4a5a97f2",
       "checks": [
         {
           "name": "check_site_ts",
+          "status": "passed"
+        },
+        {
+          "name": "deno_test_suite_20",
           "status": "passed"
         },
         {
@@ -208,25 +226,25 @@
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9Z15N7QSAY37AK2C6MGHNJP",
+            "intent_id": "intent:change_01MA17ADG7VWP0RPYMBVDQK02Y",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9Z15N7QSAY37AK2C6MGHNJP",
+            "intent_id": "intent:change_01MA17ADG7VWP0RPYMBVDQK02Y",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9Z15NB8WRDVFCRPFHS2RQSW",
+            "detail": "trajectory:branch_01MA17ADKGQ63H139RJJTHYAYH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9Z15N7QSAY37AK2C6MGHNJP",
+            "intent_id": "intent:change_01MA17ADG7VWP0RPYMBVDQK02Y",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -235,25 +253,41 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9Z15NB8WRDVFCRPFHS2RQSW": {
+          "branch_01MA17ADKGQ63H139RJJTHYAYH": {
             "evidence_only": true,
-            "id": "branch_01M9Z15NB8WRDVFCRPFHS2RQSW",
-            "intent_id": "intent:change_01M9Z15N7QSAY37AK2C6MGHNJP",
+            "id": "branch_01MA17ADKGQ63H139RJJTHYAYH",
+            "intent_id": "intent:change_01MA17ADG7VWP0RPYMBVDQK02Y",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verify",
+                "command": "verify-cloud-web-publication.mjs --dir",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
+                  ".decapod/config.toml",
+                  ".decapod/OVERRIDE.md",
+                  "scripts/check-site.ts",
+                  "tests/publication_provenance_test.ts",
                   "cloud-app-manifest.json",
                   "darkmatter/index.html",
-                  "admin/admin.css",
                   "admin/admin.js",
-                  "admin/darkmatter-superstructure-adapter.js"
+                  "admin/darkmatter-superstructure-adapter.js",
+                  "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+                  "darkmatter/morphogenesis/workspace_shell.js",
+                  "darkmatter/morphogenesis/workspace_substrate.js",
+                  "tests/publication_provenance_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "verify-cloud-web-publication.mjs verified 79/79 SHA-256 digests (asset_release=20261216-darkmatter-ux-pass11, source_revision=2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21, source_clean=true)",
+                  "scripts/check-site.ts passed (12 documents, 407 local assets, 116 fragment links, 9 JSON-LD blocks, 16 sitemap URLs)",
+                  "20/20 Deno tests passed across publication_provenance, trust_privacy_contract, website_delivered_privacy, open_specs_235, seo_discovery_201, and provenance_projection_72"
                 ],
                 "proof_refs": [
                   "verify_cloud_web_publication_79",
-                  "check_site_ts"
+                  "check_site_ts",
+                  "deno_test_suite_20"
                 ],
                 "scope": [
                   "root"
@@ -265,30 +299,50 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "cloud-app-manifest.json"
+      "declared_commands": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts tests/website_delivered_privacy_test.ts tests/open_specs_235_test.ts tests/seo_discovery_201_test.ts tests/provenance_projection_72_test.ts",
+        "verify-cloud-web-publication.mjs --dir"
       ],
-      "intent_id": "intent:change_01M9Z15N7QSAY37AK2C6MGHNJP",
+      "destination": "pull request",
+      "evidence": [
+        "20/20 Deno tests passed across publication_provenance, trust_privacy_contract, website_delivered_privacy, open_specs_235, seo_discovery_201, and provenance_projection_72",
+        "scripts/check-site.ts passed (12 documents, 407 local assets, 116 fragment links, 9 JSON-LD blocks, 16 sitemap URLs)",
+        "verify-cloud-web-publication.mjs verified 79/79 SHA-256 digests (asset_release=20261216-darkmatter-ux-pass11, source_revision=2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21, source_clean=true)"
+      ],
+      "inspected_files": [
+        ".decapod/OVERRIDE.md",
+        ".decapod/config.toml",
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts"
+      ],
+      "intent_id": "intent:change_01MA17ADG7VWP0RPYMBVDQK02Y",
       "modified_files": [
-        "admin/admin.css",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
         "admin/admin.js",
         "admin/darkmatter-superstructure-adapter.js",
         "cloud-app-manifest.json",
-        "darkmatter/index.html"
+        "darkmatter/index.html",
+        "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+        "darkmatter/morphogenesis/workspace_shell.js",
+        "darkmatter/morphogenesis/workspace_substrate.js",
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Stage changes, record checkpoint, commit candidate, and run decapod validate"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9Z15NB8WRDVFCRPFHS2RQSW",
+      "run_id": "branch_01MA17ADKGQ63H139RJJTHYAYH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9z14s1mnpfpq6",
+      "task_id": "code_01ma179707fnqkhe",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -8,7 +8,7 @@
     request_pressure: "Request traffic"
   };
 
-  var TAB_NAMES = ["darkmatter", "preferences", "overview", "repositories", "people", "billing", "usage", "settings", "audit"];
+  var TAB_NAMES = ["darkmatter", "preferences", "control-plane", "overview", "repositories", "people", "billing", "usage", "settings", "audit"];
   var USAGE_STALE_SECONDS = 900;
 
   var LIFECYCLE_STATES = Object.freeze([
@@ -70,7 +70,7 @@
         String(tasksLen),
         String(eventsLen),
         String(Number(sum.tasks_done || 0)),
-        String(Number(sum.tasks_verified_done || 0)),
+        sum.tasks_verified_done == null ? "null" : String(Number(sum.tasks_verified_done)),
         String(Number(sum.active_agents || 0)),
         String(compsLen),
         String(edgesLen),
@@ -1092,6 +1092,12 @@
           onSelect: function () { openOnboardingDrawer({ step: "verify" }); }
         });
         actions.push({
+          id: "open_control_plane",
+          label: "Control Plane",
+          detail: activeOrg ? orgDisplayName(activeOrg) + " · Role-scoped config & posture" : "Role-scoped control plane",
+          onSelect: function () { openSettingsDrawer("control-plane"); }
+        });
+        actions.push({
           id: "open_settings",
           label: contributorOnlyMode ? "Settings" : "Organization Admin",
           detail: contributorOnlyMode ? "Preferences" : (activeOrg ? orgDisplayName(activeOrg) + " · Repos, users & billing" : "Settings"),
@@ -1440,10 +1446,10 @@
         tasks_in_progress: Number(sum.tasks_in_progress || 0),
         tasks_blocked: Number(sum.tasks_blocked || 0),
         tasks_done: Number(sum.tasks_done || 0),
-        tasks_verified_done: Number(sum.tasks_verified_done || 0),
-        tasks_claimed_done: Number(sum.tasks_claimed_done || 0),
-        tasks_active_leased: Number(sum.tasks_active_leased || 0),
-        tasks_stale_leased: Number(sum.tasks_stale_leased || 0),
+        tasks_verified_done: sum.tasks_verified_done ?? null,
+        tasks_claimed_done: sum.tasks_claimed_done ?? null,
+        tasks_active_leased: sum.tasks_active_leased ?? (sum.tasks_active_lease ?? 0),
+        tasks_stale_leased: sum.tasks_stale_leased ?? (sum.tasks_stale_lease ?? 0),
         gravity_mass: wells.length,
         attention_count: attention.length,
         human_attention_count: attention.filter(function (a) {
@@ -1465,8 +1471,12 @@
         active_verified_count: entries.filter(function (r) { return r.posture === "active_verified"; }).length,
         busy_unproven_count: entries.filter(function (r) { return r.posture === "busy_unproven"; }).length,
         attention_required_count: entries.filter(function (r) { return r.posture === "attention_required"; }).length,
-        total_verified_done: entries.reduce(function (acc, r) { return acc + (r.tasks_verified_done || 0); }, 0),
-        total_claimed_unverified: entries.reduce(function (acc, r) { return acc + (r.tasks_claimed_done || 0); }, 0),
+        total_verified_done: entries.some(function (r) { return r.tasks_verified_done == null; })
+          ? null
+          : entries.reduce(function (acc, r) { return acc + (r.tasks_verified_done || 0); }, 0),
+        total_claimed_unverified: entries.some(function (r) { return r.tasks_claimed_done == null; })
+          ? null
+          : entries.reduce(function (acc, r) { return acc + (r.tasks_claimed_done || 0); }, 0),
         total_active_leases: entries.reduce(function (acc, r) { return acc + (r.tasks_active_leased || 0); }, 0),
         total_stale_leases: entries.reduce(function (acc, r) { return acc + (r.tasks_stale_leased || 0); }, 0),
         total_human_attention: entries.reduce(function (acc, r) { return acc + (r.human_attention_count || 0); }, 0)
@@ -1607,6 +1617,7 @@
               };
             },
             edgePost: edgePost,
+            edgeGet: edgeGet,
             onAuthRevoked: function (ev) {
               if (ev && ev.status === 401) {
                 handleExpiredOrRevokedSession("Your session expired. Sign in again to continue.", true);
@@ -2442,10 +2453,18 @@
       } else {
         embeddedSettingsSubview.kind = kind;
       }
+      function settingsControlPlanePanel() {
+        var settingsDrawer = byId("admin-settings-drawer");
+        if (settingsDrawer && typeof settingsDrawer.querySelector === "function") {
+          var scoped = settingsDrawer.querySelector("#drawer-control-plane");
+          if (scoped) return scoped;
+        }
+        return byId("drawer-control-plane");
+      }
       for (var i = 0; i < TAB_NAMES.length; i++) {
         var t = TAB_NAMES[i];
         if (t === "darkmatter") continue;
-        var p = byId("tab-panel-" + t);
+        var p = t === "control-plane" ? settingsControlPlanePanel() : byId("tab-panel-" + t);
         if (p) p.hidden = true;
       }
       if (typeof panelEl.setAttribute === "function") {
@@ -2484,7 +2503,7 @@
         else if (embeddedSettingsSubview.kind === "expansion") closeExpansionModal();
         else restoreEmbeddedSettingsSubview();
       }
-      if (contributorOnlyMode && name !== "darkmatter" && name !== "preferences" && (byId("dm-stage-host") || byId("admin-darkmatter-mount"))) {
+      if (contributorOnlyMode && name !== "darkmatter" && name !== "preferences" && name !== "control-plane" && (byId("dm-stage-host") || byId("admin-darkmatter-mount"))) {
         name = "darkmatter";
       }
       if (isUserClick === true) {
@@ -2493,11 +2512,14 @@
       activeTab = name;
       var isDarkmatter = name === "darkmatter";
       settingsDrawerOpen = !isDarkmatter;
+      var settingsDrawerForPanel = byId("admin-settings-drawer");
       for (var i = 0; i < TAB_NAMES.length; i++) {
         var tab = TAB_NAMES[i];
         var isCurrent = tab === name;
         var btn = byId("tab-btn-" + tab);
-        var panel = byId("tab-panel-" + tab);
+        var panel = tab === "control-plane"
+          ? ((settingsDrawerForPanel && typeof settingsDrawerForPanel.querySelector === "function" && settingsDrawerForPanel.querySelector("#drawer-control-plane")) || byId("drawer-control-plane"))
+          : byId("tab-panel-" + tab);
         if (btn) {
           btn.classList.toggle("is-active", isCurrent);
           if (typeof btn.setAttribute === "function") {
@@ -2532,6 +2554,17 @@
         var expectedKey = sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : expectedMode);
         if (!unified || !darkmatterHandle || darkmatterMountedMode !== expectedMode || darkmatterContextKey !== expectedKey) {
           syncDarkmatterMount();
+        }
+      } else if (name === "control-plane") {
+        var cpCtx = activeOrgContext || (activeOrg ? {
+          sessionEpoch: sessionEpoch,
+          gen: renderGeneration,
+          actor: currentUser ? currentUser.id : "",
+          orgId: activeOrg.id || activeOrg.cloud_org_id,
+          cloudOrgId: activeOrg.cloud_org_id || activeOrg.id
+        } : null);
+        if (cpCtx && cpCtx.orgId) {
+          loadControlPlaneDrawer(cpCtx).catch(function () {});
         }
       } else if (!contributorOnlyMode && activeOrgContext) {
         ensureAdminPanelsLoaded(name).catch(function () {});
@@ -2931,6 +2964,33 @@
           "POST",
           opts
         );
+      } catch (err) {
+        if (err && err.status === 401 && mySessionEpoch === sessionEpoch && session) {
+          handleExpiredOrRevokedSession("Your session expired. Sign in again to continue.", true);
+        }
+        throw err;
+      }
+    }
+
+    async function edgeGet(action, queryParams, reqOptions) {
+      var opts = reqOptions || {};
+      var mySessionEpoch = typeof opts.sessionEpoch === "number" ? opts.sessionEpoch : sessionEpoch;
+      var bearer = requireToken();
+      var qs = new URLSearchParams();
+      if (queryParams && typeof queryParams === "object") {
+        var keys = Object.keys(queryParams);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var v = queryParams[k];
+          if (v !== undefined && v !== null && String(v) !== "") {
+            qs.set(k, String(v));
+          }
+        }
+      }
+      var queryStr = qs.toString();
+      var url = profile.apiOrigin + flow.CANONICAL_ONBOARDING_PREFIX + "/" + action + (queryStr ? ("?" + queryStr) : "");
+      try {
+        return await apiRequest(url, undefined, bearer, "GET", opts);
       } catch (err) {
         if (err && err.status === 401 && mySessionEpoch === sessionEpoch && session) {
           handleExpiredOrRevokedSession("Your session expired. Sign in again to continue.", true);
@@ -5954,6 +6014,410 @@
       await refreshPanel();
     }
 
+    async function loadFinOpsIAMBroker(ctx) {
+      if (!isActiveContext(ctx)) return;
+      var statusEl = byId("admin-finops-iam-status");
+      var packsListEl = byId("admin-compliance-packs-list");
+      var idpsListEl = byId("admin-enterprise-idps-list");
+      var issuersListEl = byId("admin-identity-issuers-list");
+      var refreshBtn = byId("admin-finops-iam-refresh-btn");
+      if (!statusEl) return;
+
+      async function refreshPanel() {
+        if (!isActiveContext(ctx)) return;
+        statusEl.textContent = "Loading FinOps ledger, compliance vault, enterprise IAM, and identity broker...";
+        try {
+          var ledgerRes = await edgePost("finops-compliance", {
+            version: 1,
+            action: "query_finops_ledger",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { total_org_spend_microusd: 0, suppressed_cohort_count: 0 }; });
+          var vaultRes = await edgePost("finops-compliance", {
+            version: 1,
+            action: "read_compliance_vault",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { packs: [] }; });
+          var idpsRes = await edgePost("enterprise-iam", {
+            version: 1,
+            action: "list_idp_configs",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { idps: [] }; });
+          var issuersRes = await edgePost("identity-broker", {
+            version: 1,
+            action: "list_outbound_issuers",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { issuers: [] }; });
+          if (!isActiveContext(ctx)) return;
+
+          if (packsListEl) {
+            var packs = Array.isArray(vaultRes && vaultRes.packs) ? vaultRes.packs : [];
+            var pNodes = [];
+            for (var pIdx = 0; pIdx < packs.length; pIdx++) {
+              var pk = packs[pIdx];
+              if (!pk || typeof pk !== "object") continue;
+              var pli = doc.createElement("li");
+              var psp = doc.createElement("span");
+              psp.textContent = "Pack · " + String(pk.pack_id || "") + " (" + String(pk.framework_id || "") + " · " + String(pk.overall_verdict || "unobserved") + ")";
+              pli.appendChild(psp);
+              pNodes.push(pli);
+            }
+            packsListEl.replaceChildren.apply(packsListEl, pNodes);
+          }
+          if (idpsListEl) {
+            var idps = Array.isArray(idpsRes && idpsRes.idps) ? idpsRes.idps : [];
+            var iNodes = [];
+            for (var iIdx = 0; iIdx < idps.length; iIdx++) {
+              var idp = idps[iIdx];
+              if (!idp || typeof idp !== "object") continue;
+              var ili = doc.createElement("li");
+              var isp = doc.createElement("span");
+              isp.textContent = "IdP · " + String(idp.display_name || idp.idp_id || "") + " (" + String(idp.protocol || "") + " · " + String(idp.verified_email_domain || "") + ")";
+              ili.appendChild(isp);
+              iNodes.push(ili);
+            }
+            idpsListEl.replaceChildren.apply(idpsListEl, iNodes);
+          }
+          if (issuersListEl) {
+            var issuers = Array.isArray(issuersRes && issuersRes.issuers) ? issuersRes.issuers : [];
+            var bNodes = [];
+            for (var bIdx = 0; bIdx < issuers.length; bIdx++) {
+              var iss = issuers[bIdx];
+              if (!iss || typeof iss !== "object") continue;
+              var bli = doc.createElement("li");
+              var bsp = doc.createElement("span");
+              bsp.textContent = "Issuer · " + String(iss.issuer_id || "") + " (" + String(iss.issuer_kind || "") + " · " + String(iss.pq_sig_alg || "Ed25519+ML-DSA-65") + ")";
+              bli.appendChild(bsp);
+              bNodes.push(bli);
+            }
+            issuersListEl.replaceChildren.apply(issuersListEl, bNodes);
+          }
+          var totalMicro = Number((ledgerRes && ledgerRes.total_org_spend_microusd) || 0);
+          var suppressed = Number((ledgerRes && ledgerRes.suppressed_cohort_count) || 0);
+          statusEl.textContent = "Conserved FinOps total: " + String(totalMicro) + " micro-USD (min_cohort >= 2 suppressed: " + String(suppressed) + "). Zero static keys; hosted observations never grant readiness.";
+        } catch (err) {
+          if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+          statusEl.textContent = "FinOps, IAM, and identity broker summary unavailable right now.";
+        }
+      }
+
+      if (refreshBtn) {
+        refreshBtn.onclick = function () { refreshPanel(); };
+      }
+      await refreshPanel();
+    }
+
+    async function loadWarRoomScorecardsMarketplace(ctx) {
+      if (!isActiveContext(ctx)) return;
+      var statusEl = byId("admin-wave21-status");
+      var roomsListEl = byId("admin-warroom-sessions-list");
+      var catalogListEl = byId("admin-marketplace-catalog-list");
+      var refreshBtn = byId("admin-wave21-refresh-btn");
+      var briefingBtn = byId("admin-wave21-briefing-btn");
+      var killSwitchBtn = byId("admin-marketplace-killswitch-btn");
+      if (!statusEl) return;
+
+      async function refreshWave21() {
+        if (!isActiveContext(ctx)) return;
+        statusEl.textContent = "Loading War-Room sessions, maturity scorecards, and marketplace entitlements...";
+        try {
+          var roomsRes = await edgePost("warroom-control", {
+            version: 1,
+            action: "list_sessions",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { sessions: [] }; });
+          var scoreRes = await edgePost("scorecards-control", {
+            version: 1,
+            action: "get_overview",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { fleet_ceiling_tier: "unobserved", repos: [] }; });
+          var mktRes = await edgePost("marketplace-control", {
+            version: 1,
+            action: "list_catalog",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { extensions: [] }; });
+          var entRes = await edgePost("marketplace-control", {
+            version: 1,
+            action: "get_entitlements",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx)).catch(function () { return { commercial_tier: "free", active_extensions_count: 0, max_active_extensions: 8, global_kill_switch_active: false }; });
+          if (!isActiveContext(ctx)) return;
+
+          if (roomsListEl) {
+            var rooms = Array.isArray(roomsRes && roomsRes.sessions) ? roomsRes.sessions : [];
+            var roomNodes = [];
+            for (var i = 0; i < rooms.length; i++) {
+              var s = rooms[i];
+              if (!s || typeof s !== "object") continue;
+              var li = doc.createElement("li");
+              var sp = doc.createElement("span");
+              sp.textContent = "War-Room · " + String(s.title || s.session_id || "") + " (" + String(s.severity || "P1") + " · " + String(s.status || "active") + ")";
+              li.appendChild(sp);
+              roomNodes.push(li);
+            }
+            roomsListEl.replaceChildren.apply(roomsListEl, roomNodes);
+          }
+
+          if (catalogListEl) {
+            var exts = Array.isArray(mktRes && mktRes.extensions) ? mktRes.extensions : [];
+            var extNodes = [];
+            for (var j = 0; j < exts.length; j++) {
+              var ext = exts[j];
+              if (!ext || typeof ext !== "object") continue;
+              var eli = doc.createElement("li");
+              var esp = doc.createElement("span");
+              var trust = ext.trust && ext.trust.trust_status ? String(ext.trust.trust_status) : "unverified";
+              esp.textContent = "Extension · " + String(ext.name || ext.id || "") + " (" + trust + " · " + String(ext.execution_posture || "observe_only") + ")";
+              eli.appendChild(esp);
+              extNodes.push(eli);
+            }
+            catalogListEl.replaceChildren.apply(catalogListEl, extNodes);
+          }
+
+          var ceiling = String((scoreRes && scoreRes.fleet_ceiling_tier) || "unobserved");
+          var tier = String((entRes && entRes.commercial_tier) || "free");
+          var activeExt = Number((entRes && entRes.active_extensions_count) || 0);
+          var maxExt = Number((entRes && entRes.max_active_extensions) || 8);
+          var ks = entRes && entRes.global_kill_switch_active ? " · KILL-SWITCH ACTIVE" : "";
+          statusEl.textContent = "Maturity ceiling: " + ceiling + " · Marketplace tier: " + tier + " (" + activeExt + "/" + maxExt + " active)" + ks + ". Zero employee surveillance; grants_readiness=false.";
+        } catch (err) {
+          if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+          statusEl.textContent = "War-Room, scorecards, and marketplace summary unavailable right now.";
+        }
+      }
+
+      if (refreshBtn) refreshBtn.onclick = function () { refreshWave21(); };
+      if (briefingBtn) {
+        briefingBtn.onclick = async function () {
+          if (!isActiveContext(ctx)) return;
+          statusEl.textContent = "Compiling secret-free boardroom technical briefing...";
+          try {
+            var brief = await edgePost("scorecards-control", {
+              version: 1,
+              action: "compile_briefing",
+              organization_id: ctx.orgId,
+              audience: "boardroom",
+              title: "Executive Technical & Maturity Briefing"
+            }, orgReqOpts(ctx));
+            if (!isActiveContext(ctx)) return;
+            var digest = String((brief && brief.briefing_digest_sha256) || "").slice(0, 12);
+            statusEl.textContent = "Boardroom briefing compiled (ceiling: " + String((brief && brief.fleet_ceiling_tier) || "unobserved") + ", digest: " + digest + ").";
+          } catch (err) {
+            if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+            statusEl.textContent = "Could not compile boardroom briefing.";
+          }
+        };
+      }
+      if (killSwitchBtn) {
+        killSwitchBtn.onclick = async function () {
+          if (!isActiveContext(ctx)) return;
+          statusEl.textContent = "Engaging marketplace kill-switch under AAL2 step-up...";
+          try {
+            await edgePost("marketplace-control", {
+              version: 1,
+              action: "upsert_entitlements",
+              organization_id: ctx.orgId,
+              global_kill_switch_active: true,
+              kill_switch_reason: "operator_console_kill_switch"
+            }, orgReqOpts(ctx));
+            if (!isActiveContext(ctx)) return;
+            await refreshWave21();
+          } catch (err) {
+            if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+            var code = String((err && err.message) || "");
+            if (code === "mfa_step_up_required" || code === "aal2_step_up_required") {
+              statusEl.textContent = "AAL2 MFA step-up verification is required to engage the marketplace kill-switch.";
+              return;
+            }
+            statusEl.textContent = "Could not engage marketplace kill-switch.";
+          }
+        };
+      }
+      await refreshWave21();
+    }
+
+    async function loadPinnacleGovernance(ctx) {
+      if (!isActiveContext(ctx)) return;
+      var statusEl = byId("admin-pinnacle-status");
+      var topListEl = byId("admin-pinnacle-topologies-list");
+      var dilListEl = byId("admin-pinnacle-diligence-list");
+      var pqListEl = byId("admin-pinnacle-pq-list");
+      var refreshBtn = byId("admin-pinnacle-refresh-btn");
+      if (!statusEl) return;
+
+      async function refreshPinnacle() {
+        if (!isActiveContext(ctx)) return;
+        statusEl.textContent = "Loading sovereign topology, residency SLA, diligence, and PQ custody status...";
+        try {
+          var results = await Promise.all([
+            edgePost("deployment-topology", { version: 1, action: "list_topologies", organization_id: ctx.orgId }, orgReqOpts(ctx)).catch(function () { return { topologies: [] }; }),
+            edgePost("residency-sla", { version: 1, action: "list_sla_attestations", organization_id: ctx.orgId }, orgReqOpts(ctx)).catch(function () { return { observation_state: "unobserved", attestations: [] }; }),
+            edgePost("diligence-partner", { version: 1, action: "list_diligence_rooms", organization_id: ctx.orgId }, orgReqOpts(ctx)).catch(function () { return { rooms: [] }; }),
+            edgePost("formal-pq-programs", { version: 1, action: "list_pq_attestations", organization_id: ctx.orgId }, orgReqOpts(ctx)).catch(function () { return { attestations: [] }; })
+          ]);
+          if (!isActiveContext(ctx)) return;
+          var topRes = results[0] || {};
+          var slaRes = results[1] || {};
+          var dilRes = results[2] || {};
+          var pqRes = results[3] || {};
+
+          if (topListEl) {
+            var tops = Array.isArray(topRes.topologies) ? topRes.topologies : [];
+            var tNodes = [];
+            for (var ti = 0; ti < tops.length; ti++) {
+              var tp = tops[ti];
+              if (!tp || typeof tp !== "object") continue;
+              var tli = doc.createElement("li");
+              var tsp = doc.createElement("span");
+              tsp.textContent = "Topology · " + String(tp.topology_id || "primary") + " (" + String(tp.topology_mode || "saas_managed") + " · " + String(tp.egress_policy || "allowlisted_https") + ")";
+              tli.appendChild(tsp);
+              tNodes.push(tli);
+            }
+            topListEl.replaceChildren.apply(topListEl, tNodes);
+          }
+          if (dilListEl) {
+            var rooms = Array.isArray(dilRes.rooms) ? dilRes.rooms : [];
+            var dNodes = [];
+            for (var di = 0; di < rooms.length; di++) {
+              var rm = rooms[di];
+              if (!rm || typeof rm !== "object") continue;
+              var dli = doc.createElement("li");
+              var dsp = doc.createElement("span");
+              dsp.textContent = "Diligence Room · " + String(rm.room_id || "") + " (" + String(rm.room_status || "active") + ")";
+              dli.appendChild(dsp);
+              dNodes.push(dli);
+            }
+            dilListEl.replaceChildren.apply(dilListEl, dNodes);
+          }
+          if (pqListEl) {
+            var atts = Array.isArray(pqRes.attestations) ? pqRes.attestations : [];
+            var pNodes = [];
+            for (var pi = 0; pi < atts.length; pi++) {
+              var at = atts[pi];
+              if (!at || typeof at !== "object") continue;
+              var pli = doc.createElement("li");
+              var psp = doc.createElement("span");
+              psp.textContent = "PQ Attestation · " + String(at.attestation_id || "") + " (" + String(at.pq_standard || "") + " " + String(at.pq_algorithm || "") + " · seq " + String(at.renewal_seq || 1) + ")";
+              pli.appendChild(psp);
+              pNodes.push(pli);
+            }
+            pqListEl.replaceChildren.apply(pqListEl, pNodes);
+          }
+          var slaState = String(slaRes.observation_state || "unobserved");
+          statusEl.textContent = "SLA observation: " + slaState + ". Zero source code, zero secrets, zero employee surveillance; hosted summaries never grant readiness.";
+        } catch (err) {
+          if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+          statusEl.textContent = "Sovereign topology and PQ posture are currently unavailable.";
+        }
+      }
+
+      if (refreshBtn) {
+        refreshBtn.onclick = function () { refreshPinnacle(); };
+      }
+      await refreshPinnacle();
+    }
+
+    async function loadControlPlaneDrawer(ctx) {
+      if (!isActiveContext(ctx)) return;
+      var settingsDrawer = byId("admin-settings-drawer");
+      var drawerEl = (settingsDrawer && typeof settingsDrawer.querySelector === "function" && settingsDrawer.querySelector("#drawer-control-plane")) || byId("drawer-control-plane");
+      var statusEl = byId("control-plane-status");
+      var roleBadge = byId("control-plane-role-badge");
+      var aalBadge = byId("control-plane-aal-badge");
+      var revEl = byId("control-plane-revocation-epoch");
+      var domainsListEl = byId("control-plane-domains-list");
+      var auditSectionEl = byId("control-plane-audit-section");
+      var auditListEl = byId("control-plane-audit-list");
+      var refreshBtn = byId("control-plane-refresh-btn");
+      if (!drawerEl || !statusEl) return;
+
+      async function refreshDrawer() {
+        if (!isActiveContext(ctx)) return;
+        statusEl.textContent = "Loading role-scoped control-plane manifest...";
+        try {
+          var manifest = await edgeGet("org-control-plane", {
+            organization_id: ctx.orgId,
+            action: "manifest"
+          }, orgReqOpts(ctx)).catch(function () {
+            return edgePost("org-control-plane", {
+              version: 1,
+              action: "manifest",
+              organization_id: ctx.orgId
+            }, orgReqOpts(ctx));
+          });
+          if (!isActiveContext(ctx)) return;
+          var caller = (manifest && manifest.caller && typeof manifest.caller === "object") ? manifest.caller : {};
+          var role = String(caller.role || "overseer");
+          var aal = String(caller.aal || "aal1");
+          var revEpoch = Number(caller.revocation_generation || 0);
+          var isAdmin = role === "org_admin";
+          if (roleBadge) {
+            roleBadge.textContent = isAdmin ? "Org Admin" : (role === "contributor" ? "Contributor" : "Observer (Read-Only)");
+          }
+          if (aalBadge) aalBadge.textContent = aal.toUpperCase();
+          if (revEl) revEl.textContent = "Revocation epoch: " + String(revEpoch);
+
+          var domains = (manifest && manifest.domains && typeof manifest.domains === "object") ? manifest.domains : {};
+          var domainKeys = Object.keys(domains);
+          if (domainsListEl) {
+            var dNodes = [];
+            for (var di = 0; di < domainKeys.length; di++) {
+              var dKey = domainKeys[di];
+              var dVal = domains[dKey];
+              if (!dVal || typeof dVal !== "object") continue;
+              var dli = doc.createElement("li");
+              var dst = doc.createElement("strong");
+              dst.textContent = dKey;
+              var dsp = doc.createElement("span");
+              dsp.textContent = " · access: " + String(dVal.access || "read_only") + (dVal.aal2_required_for_mutations === true ? " (AAL2 required for mutations)" : "");
+              dli.appendChild(dst);
+              dli.appendChild(dsp);
+              dNodes.push(dli);
+            }
+            domainsListEl.replaceChildren.apply(domainsListEl, dNodes);
+          }
+
+          if (auditSectionEl) auditSectionEl.hidden = !isAdmin;
+          if (isAdmin && auditListEl) {
+            var auditRes = await edgeGet("org-control-plane", {
+              organization_id: ctx.orgId,
+              action: "audit_list",
+              limit: 20
+            }, orgReqOpts(ctx)).catch(function () { return { items: [] }; });
+            if (!isActiveContext(ctx)) return;
+            var aItems = Array.isArray(auditRes && auditRes.items) ? auditRes.items : [];
+            var aNodes = [];
+            for (var ai = 0; ai < aItems.length; ai++) {
+              var aItem = aItems[ai];
+              if (!aItem || typeof aItem !== "object") continue;
+              var ali = doc.createElement("li");
+              var asp = doc.createElement("span");
+              asp.textContent = String(aItem.domain || "") + ":" + String(aItem.action_name || "") + " (" + String(aItem.outcome || "applied") + " · " + String(aItem.aal_level || "aal2") + ")";
+              ali.appendChild(asp);
+              aNodes.push(ali);
+            }
+            auditListEl.replaceChildren.apply(auditListEl, aNodes);
+          } else if (auditListEl) {
+            auditListEl.replaceChildren();
+          }
+
+          statusEl.textContent = "Role-scoped control-plane manifest ready (" + String(domainKeys.length) + " domains). Zero secrets exposed; hosted state never grants readiness.";
+        } catch (err) {
+          if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+          var code = String((err && err.message) || "");
+          if (code === "AUTH_REVOKED") {
+            statusEl.textContent = "Session revoked by organization identity policy. Sign in again to refresh.";
+            return;
+          }
+          statusEl.textContent = "Control-plane manifest unavailable right now.";
+        }
+      }
+
+      if (refreshBtn) {
+        refreshBtn.onclick = function () { refreshDrawer(); };
+      }
+      await refreshDrawer();
+    }
+
     async function loadOrganizationProjects(ctx) {
       if (!isActiveContext(ctx)) return;
       var allProjects = Array.isArray(accountSnapshot && accountSnapshot.projects)
@@ -8698,7 +9162,11 @@
         loadResourceLimits(ctx),
         loadDevices(ctx),
         loadSdlcConnectors(ctx),
-        loadFleetDeliveryBridge(ctx)
+        loadFleetDeliveryBridge(ctx),
+        loadFinOpsIAMBroker(ctx),
+        loadWarRoomScorecardsMarketplace(ctx),
+        loadPinnacleGovernance(ctx),
+        loadControlPlaneDrawer(ctx)
       ]);
       if (isActiveContext(ctx)) {
         renderOverviewSection();
@@ -10815,9 +11283,8 @@
       if (!needle) return "";
       if (/^[0-9a-f]{40}$/.test(needle)) return needle;
       if (/^[0-9a-f]{4,39}$/.test(needle)) {
-        for (var i = 0; i < fullShaCandidates.length; i++) {
-          if (fullShaCandidates[i].startsWith(needle)) return fullShaCandidates[i];
-        }
+        var hits = fullShaCandidates.filter(function (candidate) { return candidate.startsWith(needle); });
+        if (hits.length === 1 && !latestResp?.revisions_truncated) return hits[0];
       }
       return needle;
     }
@@ -10893,7 +11360,7 @@
         id: String((e && e.id) || ("edge-" + idx)),
         from: stripCompPrefix((e && (e.from || e.from_canonical_id || e.source_id)) || ""),
         to: stripCompPrefix((e && (e.to || e.to_canonical_id || e.target_id)) || ""),
-        kind: String((e && (e.kind || e.edge_kind)) || "import"),
+        kind: String((e && (e.kind || e.edge_kind)) || "unknown"),
         recorded: !(e && e.recorded === false)
       });
     });
@@ -10903,7 +11370,6 @@
       (deltaPayload && deltaPayload.selected_rev) ||
       ""
     );
-    var deltaRevShort = String((deltaRev && deltaRev.short_sha) || deltaRevSha.slice(0, 7)).toLowerCase();
 
     var revisions = rawRevs.map(function (r, idx) {
       var rawRevId = String((r && (r.sha || r.short_sha)) || "");
@@ -10915,10 +11381,7 @@
         index: typeof (r && r.index) === "number" ? r.index : idx,
         touched_components: Array.isArray(r && r.touched_components) ? r.touched_components : []
       });
-      var matchesDelta = Boolean(deltaRev && (
-        (resolvedSha && deltaRevSha && (resolvedSha === deltaRevSha || deltaRevSha.startsWith(resolvedSha) || resolvedSha.startsWith(deltaRevSha))) ||
-        (shortSha && deltaRevShort && (shortSha.toLowerCase() === deltaRevShort || deltaRevShort.startsWith(shortSha.toLowerCase()) || shortSha.toLowerCase().startsWith(deltaRevShort)))
-      ));
+      var matchesDelta = Boolean(deltaRev && /^[0-9a-f]{40}$/.test(resolvedSha) && resolvedSha === deltaRevSha);
       if (matchesDelta) {
         if (deltaRevSha) base.sha = deltaRevSha;
         if (deltaRev.short_sha) base.short_sha = String(deltaRev.short_sha);

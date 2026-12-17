@@ -1,7 +1,7 @@
 {
   "schema_version": "darkmatter.shared_frontend.manifest.v1",
   "darkmatter_version": "5.0.0",
-  "source_commit": "5710d105aa431cea12a74ffbff55cdf61188234b",
+  "source_commit": "a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa",
   "engine_contract": {
     "schema_version": "darkmatter.superstructure.engine.v1",
     "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
@@ -80,36 +80,36 @@
       "bytes": 277244
     },
     "preview_adapter.js": {
-      "sha256": "4fc923b870ab26a30991619db2ecefeeec0f731cc8503c1b8682b9f765420d9d",
-      "bytes": 191864
+      "sha256": "00cc1c26561c777b8af2600412ba76a5ebf432d1f341ab2c189b77b72655b80c",
+      "bytes": 217174
     },
     "superstructure.css": {
       "sha256": "cc929cafc92e48706a5287a97d078d6a59edbe95b7b43e4384e62ea6680c4024",
       "bytes": 53708
     },
     "workspace_substrate.js": {
-      "sha256": "2dd3fbf2eb8bb1901a882bc6c0e7f44f950d45298c27dbbf3840d9809b993131",
-      "bytes": 371409
+      "sha256": "9f12bdb2f350e8fa335d3184f0231842bca7fa961fe0dc270c3a583ce6649692",
+      "bytes": 406504
     },
     "workspace_mesh3d.js": {
-      "sha256": "8fe44afe6aa89cf73f40b417e83fe444cc036f418d0973cc914415227f79975f",
-      "bytes": 399260
+      "sha256": "0c7c932d4bb7a84264670c69dff1b6b28bdf75edab345b129035510cacf4c892",
+      "bytes": 398623
     },
     "workspace_planar.js": {
-      "sha256": "03eff25db515791da7e219f85e99510c0da381b30650e862ffb98584cacc0f0b",
-      "bytes": 147222
+      "sha256": "237cb6c622d4cf5efa1875af26957ebbcfada4475ddcec156a4e3bfc7b1e33a3",
+      "bytes": 153353
     },
     "workspace_amnion.js": {
       "sha256": "276a8f6a3ca0194e5ba50ebc427d26e0ebd68af39d2ae180acecce338dfecdaa",
       "bytes": 72443
     },
     "workspace_shell.js": {
-      "sha256": "1776b9c35cb77cb5233a16c525a77c12c83fe89155b3417d2c8174e2c556ab61",
-      "bytes": 457548
+      "sha256": "52382370f5de250b2a882411993551deaeeaff19ca32e5fc72bbb82e211c4387",
+      "bytes": 479403
     },
     "workspace.css": {
-      "sha256": "ce19bed4ee7424d9a56d4af1983f7b89ee9f435087c04c1d25dca720f7ddd2a7",
-      "bytes": 121702
+      "sha256": "4f43b39e1a274734c271486827ef7150bfa55aaab2bc6674a6c118d26f55ddac",
+      "bytes": 125757
     }
   }
 }

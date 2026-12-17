@@ -1,5 +1,12 @@
 # Interfaces
 
+## Darkmatter `20261216-darkmatter-ux-pass11` Portal, Role-Aware Control Plane & Manifest Contract
+
+- **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261216-darkmatter-ux-pass11">` and `<meta name="darkmatter-shared-source" content="a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa">`, load versioned `/darkmatter/morphogenesis/a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa/{superstructure,workspace}.css?v=20261216-darkmatter-ux-pass11` and `/admin/admin.{css,js}?v=20261216-darkmatter-ux-pass11&amp;preview=film-dock`, expose `#tab-btn-control-plane`, `#drawer-control-plane` (`#control-plane-refresh-btn`, `#control-plane-role-badge`, `#control-plane-aal-badge`, `#control-plane-revocation-epoch`, `#control-plane-domains-list`, `#control-plane-audit-list`), and governance disclosure panels (`#org-finops-iam-broker-panel`, `#org-warroom-scorecards-marketplace-panel`, `#org-pinnacle-governance-panel`), while preserving Open Graph/Twitter metadata before `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, `<meta name="referrer" content="no-referrer">`, and zero inline `<script>` tags.
+- **`admin/darkmatter-superstructure-adapter.js` & `admin/admin.js`**: Bind authenticated read/write control-plane operations strictly to `/org-control-plane` and `/agent-effective-config` (`CANONICAL_CONTROL_PLANE_MANIFEST_SCHEMA`, `CANONICAL_CONTROL_PLANE_DOMAIN_SCHEMA`, `CANONICAL_CONTROL_PLANE_MUTATION_SCHEMA`, `CANONICAL_CONTROL_PLANE_RECEIPT_SCHEMA`, `CANONICAL_AGENT_EFFECTIVE_CONFIG_SCHEMA`) with client-side plaintext secret rejection/stripping (`containsControlPlanePlaintextSecret`, `stripControlPlaneSecretFields`) and `cache: "no-store"`.
+- **`GET /darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` & `/darkmatter/morphogenesis/a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa/darkmatter-superstructure-manifest.json`**: Pin `darkmatter_version: "5.0.0"`, `source_commit: "a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa"`, and exact SHA-256 digests/byte counts for all 17 allowlisted shared renderer and workspace modules including `#drawer-control-plane` (`workspace_shell.js`), `exactDependencyGraph` (`workspace_substrate.js`), exact-revision comparison/Spacetime/Custody inspection (`workspace_planar.js`, `workspace_mesh3d.js`, `preview_adapter.js`), and `workspace.css`.
+- **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261216-darkmatter-ux-pass11"`, `source_revision: "2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21"`, `source_clean: true`, and exact SHA-256 digests across all 79 files verified by `tests/publication_provenance_test.ts` and `verify-cloud-web-publication.mjs`.
+
 ## Darkmatter `20261215-darkmatter-ux-pass9` Portal, Multi-Repo Demo & Manifest Contract
 
 - **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass9">` and `<meta name="darkmatter-shared-source" content="4e6f58d80071bb91003220ba7074de68556387eb">`, land signed-out preview on `All` (Galaxy Constellation) + `Mesh`, expose `#dm-preview-demo-dock` / `#dm-preview-demo-popover` beneath Play + Sign in with direct GitHub sign-in and local install triggers, and preserve Open Graph/Twitter metadata, `no-referrer`, and zero inline `<script>` tags.
@@ -331,7 +338,7 @@ The proof ledger binds visible terminal states to ordered byte offsets and the s
   - Never calls repository governance-data query/batch endpoints (`/decapod/<org>/<repo>/{query,batch}`, `cloud-query`, `cloud-batch`).
 - **Failure & Isolation Semantics**:
   - Unaffiliated, non-admin, ambiguous, and malformed `<org>` routes render no organization data and dispatch zero org-scoped API requests; switching organizations increments `renderGeneration`, wipes prior-org DOM state before loading, and drops stale out-of-order responses; `401` clears session state to the auth gate and `403 admin_required` immediately closes the active admin workspace. Stripe Billing Portal redirects are accepted only on HTTPS `billing.stripe.com`, `checkout.stripe.com`, or `invoice.stripe.com`.
-- **Cloud Bundle Manifest Pin (`cloud-app-manifest.json`)**: `asset_release = "20261215-darkmatter-ux-pass10"`, `source_revision = "35d5340a2e89af0a5fcfd55894516293cf8ca2e5"`, `darkmatter-shared-source = "5710d105aa431cea12a74ffbff55cdf61188234b"`, `file_count = 79`.
+- **Cloud Bundle Manifest Pin (`cloud-app-manifest.json`)**: `asset_release = "20261216-darkmatter-ux-pass11"`, `source_revision = "2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21"`, `darkmatter-shared-source = "a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa"`, `file_count = 79`.
 
 <!-- decapod:capability-overlay:public-api:start -->
 
@@ -368,8 +375,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
