@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080a">
 <title>Decapod · Thesis, Proof &amp; Research | Decapod Labs</title>
-<meta name="description" content="Decapod is the local-first metacognitive governance kernel for coding agents. Explore our thesis, observed autonomous execution proof, v0.183.0 native-runtime and assurance matrices, and research essays.">
+<meta name="description" content="Decapod is the local-first governance kernel for coding agents. Explore its architecture, a recorded repair, verification limits, and research.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Decapod Labs">
 <meta property="og:title" content="Decapod · Thesis, Proof &amp; Research | Decapod Labs">
-<meta property="og:description" content="Explore the Decapod governance kernel: thesis, recorded autonomous proof and causal execution boundary matrix, research paper, and foundational founder essays.">
+<meta property="og:description" content="Decapod is the local-first governance kernel for coding agents. Explore its architecture, a recorded repair, verification limits, and research.">
 <meta property="og:url" content="https://decapodlabs.ai/decapod.html">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Decapod · Thesis, Proof &amp; Research | Decapod Labs">
-<meta name="twitter:description" content="Thesis, observed proof, causal execution assurance matrix, and research writings for the Decapod governance kernel.">
+<meta name="twitter:description" content="Decapod is the local-first governance kernel for coding agents. Explore its architecture, a recorded repair, verification limits, and research.">
 <meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
 <link rel="canonical" href="https://decapodlabs.ai/decapod.html">
@@ -170,7 +170,7 @@
       <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>DECAPOD · METACOGNITIVE GOVERNANCE KERNEL</p>
       <h1 id="decapodHeroHeading" class="decapod-cover-title">Externalized <span class="hero-accent">metacognition.</span><br>Verify the work.</h1>
       <div class="decapod-cover-split">
-        <p class="decapod-cover-lead">Decapod is the open, local-first metacognitive governance kernel that keeps intent, custody, execution trajectory, and commit-bound proof inside your Git repository. Read our thesis, observed autonomous execution proof, causal execution assurance matrix, and research below.</p>
+        <p class="decapod-cover-lead">Decapod is a metacognitive substrate for coding agents. The agent reasons about the work. The kernel checks what the repository requires, what the agent may do, and what the evidence supports.</p>
         <div class="decapod-cover-actions">
           <a class="btn btn-primary" href="/#quickstart">Install locally <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost-dark" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
@@ -222,9 +222,9 @@
       <div class="section-head">
         <div>
           <p class="kicker">01 · THESIS</p>
-          <h2 id="thesisHeading">Externalized metacognition.<br><span>Stop repeating prompts.</span></h2>
+          <h2 id="thesisHeading">What carries over<br><span>when the agent changes?</span></h2>
         </div>
-        <p>A team’s intelligence compounds when the next engineer or agent can recover the decisions, constraints, and evidence behind the code. Decapod Labs builds infrastructure for that continuity and studies how it changes the economics of engineering attention. <a class="text-link" href="/tiai.html">Read Layer 3 →</a></p>
+        <p>Suppose a release shipped under a one-time exception. The next agent needs to know why it was allowed, when the exception ended, and which check applies today. The decision record explains the past. Current authority governs the next action. <a class="text-link" href="/tiai.html">Read Layer 3 →</a></p>
       </div>
 
       <div class="research-grid">
@@ -332,7 +332,7 @@
       </div>
 
       <div class="decapod-subblock" id="causal-story">
-        <h3 id="storyHeading">Execution mechanism &amp; observed trajectory</h3>
+        <h3 id="storyHeading">One prompt, a failed check, and a repair</h3>
         <p>A read-only observer correlated every tool request, kernel check, Git commit, and forge response into immutable digests under <code>evidence/</code>.</p>
         <ol class="decapod-proof-arc">
           <li class="decapod-proof-arc-step">
@@ -706,7 +706,7 @@ decapod action matrix --format json
           <p class="kicker">03 · CROSS-TASK EVOLVING CONTEXT</p>
           <h2 id="evolvingContextHeading">Isolated tasks.<br><span>Shared, source-bound memory.</span></h2>
         </div>
-        <p>Decapod stores repository-scoped engineering context as a relational, graph-shaped index inside the repository's own local store (<code>.decapod/data/decapod.db</code>). It is not a vector database, a hosted graph SaaS, an agent orchestrator, or a replacement for Git and living specifications. Agents interact with it strictly through <code>decapod</code> CLI and <code>decapod rpc</code>.</p>
+        <p>Agents can work in separate Git worktrees and consult the same project decisions. Each can trace a correction to its source, inspect its scope, and test whether it applies to the next change. Local state stays in <code>.decapod/data/decapod.db</code>. Agents use the <code>decapod</code> CLI or <code>decapod rpc</code>.</p>
       </div>
 
       <div class="decapod-note-box">
