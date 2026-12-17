@@ -2,6 +2,12 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
 
+## Darkmatter Cloud Bundle Publication (`20261217-git-integrity`)
+
+Publish the clean 81-file `20261217-git-integrity` Cloud web bundle (`source_revision: c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00`, `source_clean: true`, `81/81` SHA-256 verified) while preserving all marketing pages, essays, open specifications (`/specs/`), `styles.css`, `sitemap.xml`, `robots.txt`, `llms.txt`, and public/private confidentiality boundaries:
+- **Browser Repository Retrieval Integrity & Caching (`admin/darkmatter-git-evidence.js`, `admin/darkmatter-repository.js`, `admin/darkmatter-superstructure-adapter.js`, `admin/admin.js`):** Recover tracked `.decapod` files when a GitHub recursive tree response exceeds the 2 MiB streaming cap via bounded non-recursive traversal at the exact same root tree, report explicit `partial` coverage (`unseenSubtrees`) instead of false absence when traversal hits budget limits, keep transient 5xx failures retryable without forcing GitHub re-authorization, isolate GitHub read failures from hosted database reads, and cache immutable Git objects strictly in tab memory with zero cross-account reuse (cleared on close, scope change, and sign-out).
+- **Coherent Release Identity (`cloud-app-manifest.json`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `tests/publication_provenance_test.ts`):** Advance all 81 manifested portal assets and provenance checks cleanly to `20261217-git-integrity` while keeping the pinned shared frontend and 16-repo signed-out demo intact.
+
 ## Website Regression Test Reconciliation with the Redesign (`#246`)
 
 Reconcile `tests/native_runtime_assurance_187_test.ts` and `tests/product_walkthrough_205_206_207_test.ts` against the live Obsidian & Gallery Paper site (`origin/main`) without restoring retired public prices, re-creating `assets/public-pricing.json`, or weakening `scripts/check-site.ts`:
@@ -324,7 +330,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd`
+- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

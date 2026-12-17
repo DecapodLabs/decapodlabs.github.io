@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c1e2d09b77d28252f592f53fd2567e4b9566ed78",
+    "accepted_commit": "c010d5e6ad39ca00ba385779850162903af9b2d8",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -90,35 +90,34 @@
     }
   },
   "change": {
-    "id": "change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
-    "base_commit": "c1e2d09b77d28252f592f53fd2567e4b9566ed78",
+    "id": "change_01MA277QED2EG26XVPVJ2KBK3R",
+    "base_commit": "c010d5e6ad39ca00ba385779850162903af9b2d8",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-website-tests-reconcile-246": {
-      "statement": "tests/native_runtime_assurance_187_test.ts and tests/product_walkthrough_205_206_207_test.ts reconcile #187 and #205-#207 promises with current redesigned destinations on origin/main, isolate unrelated assertions into separate Deno.test cases, verify retained evidence JSONs and synthetic-only pricing fallback without restoring assets/public-pricing.json or weakening scripts/check-site.ts, and include executable negative controls proving removed destinations or disclosures fail cleanly.",
-      "falsifier": "Any test failure or skip in deno test --no-remote --no-npm --allow-read=. tests, any failure in scripts/check-site.ts, any weakening of scripts/check-site.ts no-pricing/no-walkthrough guards, any restoration of assets/public-pricing.json or public list prices, any missing negative-control failure proof, or any failure in decapod validate.",
+    "claim-pages-20261217-git-integrity": {
+      "statement": "All 81 Cloud web bundle files match cloud-app-manifest.json SHA-256 digests exported cleanly from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00 with asset_release=20261217-git-integrity, zero U+2014 em-dashes, and zero confidentiality violations.",
+      "falsifier": "Fails if verify-cloud-web-publication.mjs, scripts/check-site.ts, or tests/publication_provenance_test.ts reports any digest mismatch, release pin skew, em-dash, or confidentiality leak.",
       "status": "supported",
       "proof_refs": [
-        "decapod validate --format json",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (12 docs, 408 local assets, 117 fragment links)",
-        "deno test --no-remote --no-npm --allow-read=. tests (40 passed, 0 failed)"
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-reconcile-246",
-      "summary": "Reconcile #187 and #205-#207 website tests with redesign, add region-scoped verifiers and negative controls, and update living specs (#246)",
-      "input_digest": "sha256:fbb93541ffe559ae4d55b8bd088e6b9b1428d12c2055aaa0b5c9e9bddc0aecb0",
+      "id": "cp-pages-20261217-git-integrity",
+      "summary": "Publish clean 81-file Cloud web bundle 20261217-git-integrity from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00, update publication provenance pins, refresh living specs, and sync Decapod 0.194.1 entrypoints and Dockerfile pin.",
+      "input_digest": "sha256:6e2b2c199674898ed97e490c86a05a0573c22a528eb293c50a9dd75f66316d16",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests"
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ": {
+    "intent:change_01MA277QED2EG26XVPVJ2KBK3R": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -128,14 +127,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
+      "id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Reconcile four failing homepage, walkthrough and pricing tests with redesign (#246)",
-      "refined_intent": "Reconcile four failing homepage, walkthrough and pricing tests with redesign (#246)",
+      "raw_intent": "Publish Cloud web bundle 20261217-git-integrity from Propodus c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00",
+      "refined_intent": "Publish Cloud web bundle 20261217-git-integrity from Propodus c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -148,92 +147,94 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Reconcile tests/native_runtime_assurance_187_test.ts and tests/product_walkthrough_205_206_207_test.ts with the current Obsidian & Gallery Paper redesign on origin/main (c1e2d09) without restoring obsolete public prices or weakening scripts/check-site.ts; split unrelated assertions into independent Deno.test cases; test behavior, destinations, retained evidence JSONs, synthetic pricing fallback, and executable negative-control mutations; update living specs and prove full deno test, scripts/check-site.ts, and decapod validate pass.",
+      "intent": "Publish the verified 81-file 20261217-git-integrity Darkmatter Cloud web bundle built cleanly from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00 (oversized >2 MiB recursive tree fallback, explicit partial coverage with unseenSubtrees, retryable transient 5xx without re-authorization, session-scoped immutable LRU caching), update publication provenance pins, refresh living specs, and sync Decapod 0.194.1 release-bound surfaces.",
       "phases": [],
       "proof_hooks": [
-        "deno test --no-remote --no-npm --allow-read=. tests",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "decapod validate --format json"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented region-scoped test verifiers, offline main.js stub execution, and in-memory mutation negative controls for #246.",
-          "reviewed_code_fingerprint": "9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd",
-          "reviewed_diff_fingerprint": "e84d5c00dd1cfd1389ad8fa845e989dd1bcb3e44214a5850568172b5bb5d39dc",
-          "spec_material_hash": "e1e03dcbf1af35b81fb97a0c87135cafc52fd3ddf8774d954886df57cd805273"
+          "reason": "Documented browser release 20261217-git-integrity oversized Git tree fallback, explicit partial coverage, typed error separation, and session-scoped immutable caching while keeping static marketing pages untouched.",
+          "reviewed_code_fingerprint": "c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef",
+          "reviewed_diff_fingerprint": "553372aba022d4d6f6bca10602ba7f812fae1e382facdbddba767c922f678624",
+          "spec_material_hash": "604122d7e59dca3c1ac79351eee7651b7c0e7d7974cfc710603901ea242b3b13"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented reconciled public website destinations, main.js install switcher behavior, retained evidence JSON contracts, and synthetic-only pricing fallback verification for #246.",
-          "reviewed_code_fingerprint": "9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd",
-          "reviewed_diff_fingerprint": "e84d5c00dd1cfd1389ad8fa845e989dd1bcb3e44214a5850568172b5bb5d39dc",
-          "spec_material_hash": "0271dcf1f2932a384ab6f594275e08cb76e40d4884e2d2a20de1c8a55db057a6"
+          "reason": "Updated portal entry and manifest interfaces for the 81-file 20261217-git-integrity Cloud web bundle exported from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00.",
+          "reviewed_code_fingerprint": "c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef",
+          "reviewed_diff_fingerprint": "553372aba022d4d6f6bca10602ba7f812fae1e382facdbddba767c922f678624",
+          "spec_material_hash": "81d0951bd5272cb30cc5dfcfb8c20f6b07c5cc3730589fcd208c94a95c83b5db"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Issue #246 reconciles Deno test files and living specs without changing deployment workflows, GitHub Pages publication paths, or operational procedures.",
-          "reviewed_code_fingerprint": "9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd",
-          "reviewed_diff_fingerprint": "e84d5c00dd1cfd1389ad8fa845e989dd1bcb3e44214a5850568172b5bb5d39dc",
+          "reason": "GitHub Pages publication workflow and static asset verification procedures remain unchanged beyond advancing the Cloud bundle release key to 20261217-git-integrity.",
+          "reviewed_code_fingerprint": "c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef",
+          "reviewed_diff_fingerprint": "553372aba022d4d6f6bca10602ba7f812fae1e382facdbddba767c922f678624",
           "spec_material_hash": "e92a011a794dcf69585c80039ac7f4c1b2c1b47ce27fc8437ae258733a224565"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Issue #246 preserves all security, privacy, no-pricing, and confidentiality boundaries and keeps scripts/check-site.ts guards intact without changing runtime security posture.",
-          "reviewed_code_fingerprint": "9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd",
-          "reviewed_diff_fingerprint": "e84d5c00dd1cfd1389ad8fa845e989dd1bcb3e44214a5850568172b5bb5d39dc",
+          "reason": "Static site security posture, CSP/no-referrer headers, zero server credential custody, and public/private confidentiality boundaries remain unchanged.",
+          "reviewed_code_fingerprint": "c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef",
+          "reviewed_diff_fingerprint": "553372aba022d4d6f6bca10602ba7f812fae1e382facdbddba767c922f678624",
           "spec_material_hash": "5f0f0e11d637ca8d9dffd8b31722524c1dd9d5e4badbc79d21c5b994a021571e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reconcile four failing homepage, walkthrough and pricing tests with redesign (#246)",
+      "title": "Publish Cloud web bundle 20261217-git-integrity from c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00",
       "todo_ids": [
-        "cicd_01ma1sj48534cyz4"
+        "fend_01ma276gxhcamz18"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797504980Z"
+      "updated_at": "1797518645Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f4b77853a6f780cf6b692a202e77c4571dc1384fa3d0c0066ed1326741efc3b3",
+      "artifact_hash": "sha256:0de403b5f53f08ab356735d98c87781c4dbd12e1e46dbce38e55fbfb01152da1",
       "checks": [
         {
-          "name": "check_site",
+          "name": "check_site_static_source",
           "status": "passed"
         },
         {
-          "name": "deno_test",
+          "name": "site_deno_40_tests",
+          "status": "passed"
+        },
+        {
+          "name": "verify_cloud_web_81_files",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
+            "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
+            "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA1SR098G09N0QPDB3J7PMPM",
+            "detail": "trajectory:branch_01MA277QJ9J6HTEHQ9WHBBE2K5",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
+            "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -242,36 +243,32 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA1SR098G09N0QPDB3J7PMPM": {
+          "branch_01MA277QJ9J6HTEHQ9WHBBE2K5": {
             "evidence_only": true,
-            "id": "branch_01MA1SR098G09N0QPDB3J7PMPM",
-            "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
+            "id": "branch_01MA277QJ9J6HTEHQ9WHBBE2K5",
+            "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
             "steps": [
               {
-                "action": "verification",
-                "command": "deno test --no-remote --no-npm --allow-read=. tests",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "styles.css",
-                  "main.js",
-                  "pricing.html",
-                  "scripts/check-site.ts",
-                  "assets/decapod-two-agents-studio-v2-evidence.json",
-                  "assets/darkmatter-v5.0.0-evidence.json",
-                  "tests/native_runtime_assurance_187_test.ts",
-                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  "admin/darkmatter-git-evidence.js",
+                  "admin/darkmatter-repository.js",
+                  "admin/darkmatter-superstructure-adapter.js",
+                  "admin/admin.js",
                   ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/VALIDATION.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "Reproduced 22 passed / 4 failed on origin/main c1e2d09; after reconciling tests/native_runtime_assurance_187_test.ts (9 tests) and tests/product_walkthrough_205_206_207_test.ts (11 tests), full suite passed 40 passed / 0 failed / 0 skipped and scripts/check-site.ts passed unchanged (12 docs, 408 local assets, 117 fragment links, 9 JSON-LD blocks, 16 sitemap URLs)."
+                  ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "deno_test",
-                  "check_site"
+                  "verify_cloud_web_81_files",
+                  "check_site_static_source",
+                  "site_deno_40_tests"
                 ],
                 "scope": [
                   "root"
@@ -283,34 +280,25 @@
           }
         }
       },
-      "declared_commands": [
-        "decapod rpc --op specs.refresh --params '{}'",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Reproduced 22 passed / 4 failed on origin/main c1e2d09; after reconciling tests/native_runtime_assurance_187_test.ts (9 tests) and tests/product_walkthrough_205_206_207_test.ts (11 tests), full suite passed 40 passed / 0 failed / 0 skipped and scripts/check-site.ts passed unchanged (12 docs, 408 local assets, 117 fragment links, 9 JSON-LD blocks, 16 sitemap URLs)."
-      ],
+      "evidence": [],
       "inspected_files": [
-        "assets/darkmatter-v5.0.0-evidence.json",
-        "assets/decapod-two-agents-studio-v2-evidence.json",
-        "decapod.html",
-        "index.html",
-        "main.js",
-        "pricing.html",
-        "products.html",
-        "scripts/check-site.ts",
-        "styles.css"
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
+      "intent_id": "intent:change_01MA277QED2EG26XVPVJ2KBK3R",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts"
+        "admin/admin.js",
+        "admin/darkmatter-git-evidence.js",
+        "admin/darkmatter-repository.js",
+        "admin/darkmatter-superstructure-adapter.js",
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -318,10 +306,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA1SR098G09N0QPDB3J7PMPM",
+      "run_id": "branch_01MA277QJ9J6HTEHQ9WHBBE2K5",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01ma1sj48534cyz4",
+      "task_id": "fend_01ma276gxhcamz18",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

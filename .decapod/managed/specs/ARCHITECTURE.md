@@ -1,5 +1,12 @@
 # Architecture
 
+## Browser release `20261217-git-integrity`
+
+`cloud-app-manifest.json` pins 81 compiled static portal assets exported verbatim from clean upstream revision `c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00` (`asset_release: "20261217-git-integrity"`, `source_clean: true`) over the pinned shared v5.0.0 Morphogenesis frontend (`a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa`):
+- **Oversized Tree Fallback & Honest Partial Coverage (`admin/darkmatter-git-evidence.js`):** When GitHub returns a recursive tree larger than the 2 MiB streaming limit, the browser reader falls back to bounded non-recursive tree traversal (`MAX_TREES=24`, `MAX_ROWS=8192`) at the same root tree, distinguishes `partial` coverage with explicit `unseenSubtrees` from complete-root `absent`, verifies SHA-1 blob integrity, and provides in-memory tracked `.decapod` context correlation helpers alongside hosted database reads.
+- **Typed Error Separation & Session-Scoped Immutable LRU Cache (`admin/darkmatter-repository.js`, `admin/darkmatter-superstructure-adapter.js`, `admin/admin.js`):** Separates transient 5xx failures (retryable without re-authorization), rate limits, expired sessions, access denials, size limits, missing/empty repositories, identity mismatches, and cancellations; caches immutable Git objects and oversized-tree markers strictly in memory (`MAX_CACHE_ENTRIES=96`, `MAX_CACHE_BYTES=4 MiB`) so repeat reads issue zero extra requests or bytes; purges cached state on `close()`, scope switch, or sign-out while preserving independent hosted database reads.
+- **Zero Static Leakage:** Static website pages, marketing documents, `/specs/`, `styles.css`, `sitemap.xml`, `robots.txt`, and `llms.txt` remain unchanged; no repository observations or credentials are persisted by the static site.
+
 ## Scoped Website Test & Negative-Control Architecture (`#246`)
 
 Website regression tests in `tests/native_runtime_assurance_187_test.ts` and `tests/product_walkthrough_205_206_207_test.ts` factor verification logic into reusable, region-scoped pure functions (`verifyHomepageNavInstallAndIds`, `verifyHomepageLocalVsTeamSeparation`, `verifyHomepageArchitectureRuntimeDisclosures`, `verifyHomepageHostAndEnforcementBoundaries`, `verifyHomepageNavDarkmatterAndNoAutoplay`, `verifyHomepageLocalInstallMarkup`, `verifyLocalFreeVsPaidTeamSeparation`, `verifyRecordedPiRepairDisclosure`, `verifyResponsiveAndReducedMotionCss`, `verifyRetainedEvidenceLinkAndRetiredWalkthroughGuards`, `verifyNoPublicPricingLeaks`) paired with independent `Deno.test` cases and in-memory mutation negative controls. Scoping assertions to exact DOM sections (`<header>`, `.hero-stage`, `#architecture`, `.work-examples`, `#two-agents-film`, `decapod.html#native-runtime-matrix`, `decapod.html#storage-and-readback`) prevents an unrelated footer or body link from masking a broken destination, while `loadMainRuntime()` evaluates `main.js` offline against lightweight DOM and `navigator.clipboard` stubs without altering published site assets or `scripts/check-site.ts`.
@@ -349,7 +356,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd`
+- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

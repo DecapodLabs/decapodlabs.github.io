@@ -9,6 +9,13 @@
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
+import { openGitHubRepository } from './darkmatter-repository.js?v=20261217-git-integrity';
+import {
+  compareTrackedContext,
+  corroborateTrackedWithDatabase,
+  resolveTrackedAssociations,
+} from './darkmatter-git-evidence.js?v=20261217-git-integrity';
+
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
 export const CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE = 'Source unavailable on Darkmatter: this source-free surface never stores or transmits file contents, commit patches, or symbol indexes. Open the repository in local Darkmatter Desktop to read source, diffs, and symbols.';
@@ -832,6 +839,12 @@ export function createCloudSourceFreeAdapter(options = {}) {
   const hasRepoScopeFn = typeof options.hasRepoScope === 'function'
     ? options.hasRepoScope
     : null;
+  const getGitScopeFn = typeof options.getGitScope === 'function'
+    ? options.getGitScope
+    : null;
+  const liveGitRepos = new Map();
+  const trackedContextCache = new Map();
+  const MAX_TRACKED_CONTEXT_CACHE = 32;
   const requestSourceAuthorizationFn = typeof options.requestSourceAuthorization === 'function'
     ? options.requestSourceAuthorization
     : null;
@@ -2128,6 +2141,17 @@ export function createCloudSourceFreeAdapter(options = {}) {
         lastFingerprintByKey.delete(k);
       }
     }
+    for (const [k, entry] of Array.from(liveGitRepos.entries())) {
+      if (k === target || k.endsWith(suffix) || k.includes(containsSeg)) {
+        try { entry.repo.close(); } catch (_) { /* ignore */ }
+        liveGitRepos.delete(k);
+      }
+    }
+    for (const k of Array.from(trackedContextCache.keys())) {
+      if (k.includes(containsSeg) || k.startsWith(`${target}:`)) {
+        trackedContextCache.delete(k);
+      }
+    }
     for (const k of Array.from(latestSeqByKey.keys())) {
       if (k.endsWith(suffix) || k.includes(containsSeg)) {
         latestSeqByKey.set(k, ++requestSeq);
@@ -2197,6 +2221,11 @@ export function createCloudSourceFreeAdapter(options = {}) {
     githubDiffCache.clear();
     githubSymbolCache.clear();
     githubCommitCache.clear();
+    for (const entry of liveGitRepos.values()) {
+      try { entry.repo.close(); } catch (_) { /* ignore */ }
+    }
+    liveGitRepos.clear();
+    trackedContextCache.clear();
     lastFingerprintByKey.clear();
     latestSeqByKey.clear();
     lastPushedFingerprint = '';
@@ -2600,8 +2629,361 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return { ok: true, file: record, slug, resolvedRev, repoLabel, encodedPath, relPath };
   }
 
-  async function fetchFileSource({ repoId, path, rev = 'HEAD', line = 1, signal } = {}) {
+  function resolveLiveGitScope(repoId) {
+    if (!repoId) return null;
+    if (getGitScopeFn) {
+      const explicit = getGitScopeFn(repoId);
+      if (explicit) return explicit;
+    }
+    if (!browserSourceEnabled) return null;
+    const ctx = getAuthContext() || {};
+    if (ctx.authenticated === false) return null;
+    const slug = resolveGitHubSlug(repoId);
+    if (!slug) return null;
+    const orgId = (resolveOrganizationId ? resolveOrganizationId(repoId) : '') || String(ctx.organizationId || '');
+    if (!orgId) return null;
+    const token = getProviderToken();
+    const hasScope = hasRepoScopeFn ? Boolean(hasRepoScopeFn()) : Boolean(token);
+    return {
+      repoId: String(repoId),
+      organizationId: orgId,
+      role: viewerRoleOpt === 'overseer' ? 'overseer' : 'contributor',
+      slug,
+      account: String(ctx.userId || ctx.accountId || 'session'),
+      session: Number(ctx.sessionEpoch || requestEpoch),
+      token: hasScope && token ? token : null,
+    };
+  }
+
+  function liveGitScopeSig(scope) {
+    if (!scope) return '';
+    return JSON.stringify([scope.repoId, scope.organizationId, scope.role, scope.slug, scope.account, scope.session, scope.token ? 1 : 0]);
+  }
+
+  function getLiveGitRepo(repoId) {
+    const scope = resolveLiveGitScope(repoId);
+    if (!scope) return { ok: false, error: sourceUnavailable('source') };
+    const key = `${scope.organizationId}:${scope.repoId}`;
+    const sig = liveGitScopeSig(scope);
+    const existing = liveGitRepos.get(key);
+    if (existing && existing.sig === sig && existing.token === scope.token) {
+      return { ok: true, repo: existing.repo, scope };
+    }
+    if (existing) {
+      try { existing.repo.close(); } catch (_) { /* ignore */ }
+      liveGitRepos.delete(key);
+    }
+    if (!scope.token) {
+      return { ok: false, error: sourceAuthRequired('source', scope.slug, false) };
+    }
+    try {
+      const repo = openGitHubRepository(() => resolveLiveGitScope(repoId), githubFetchFn || globalThis.fetch);
+      liveGitRepos.set(key, { sig, token: scope.token, repo });
+      return { ok: true, repo, scope };
+    } catch (err) {
+      return { ok: false, error: mapLiveGitError(err, 'source', scope.slug) };
+    }
+  }
+
+  function mapLiveGitError(err, capability, slug = '') {
+    if (err?.name === 'AbortError') throw err;
+    const code = String(err?.code || err?.message || '').toLowerCase();
+    if (code === 'session' || code === 'auth_expired') {
+      return { ...sourceAuthRequired(capability, slug, true), status: 'auth_expired', reason: 'auth_expired' };
+    }
+    if (code === 'access' || code === 'access_denied') {
+      return { ...sourceAuthRequired(capability, slug, false), status: 'access_denied', reason: 'access_denied' };
+    }
+    if (code === 'rate' || code === 'rate_limited') {
+      return {
+        status: 'rate_limited',
+        error: 'rate_limited',
+        reason: 'rate_limited',
+        capability_unavailable: true,
+        auth_required: false,
+        disclosure: 'GitHub rate limit reached. Try again later.',
+      };
+    }
+    if (code === 'transient' || code === 'provider_unavailable') {
+      return {
+        status: 'provider_unavailable',
+        error: 'provider_unavailable',
+        reason: 'provider_unavailable',
+        capability_unavailable: true,
+        auth_required: false,
+        disclosure: 'GitHub is temporarily unavailable. Retry the read.',
+      };
+    }
+    if (code === 'empty' || code === 'empty_repository') {
+      return {
+        status: 'empty_repository',
+        error: 'empty_repository',
+        reason: 'empty_repository',
+        capability_unavailable: true,
+        auth_required: false,
+        disclosure: 'No default branch commit is available.',
+      };
+    }
+    if (code === 'size' || code === 'response_too_large') {
+      return {
+        status: 'response_too_large',
+        error: 'response_too_large',
+        reason: 'response_too_large',
+        capability_unavailable: true,
+        auth_required: false,
+        disclosure: 'This GitHub response exceeds the browser read limit.',
+      };
+    }
+    if (code === 'not_found') {
+      return {
+        status: 'not_found',
+        error: 'not_found',
+        reason: 'not_found',
+        auth_required: false,
+        disclosure: 'The selected revision or file was not found.',
+      };
+    }
+    if (capability === 'diff' && (code === 'identity' || code === 'identity_mismatch')) {
+      return { ...sourceUnavailable('diff'), status: 'identity_mismatch', reason: 'unresolved_comparison' };
+    }
+    return {
+      status: 'identity_mismatch',
+      error: 'identity_mismatch',
+      reason: code || 'read_failed',
+      auth_required: false,
+      disclosure: 'GitHub returned a different or incomplete revision.',
+    };
+  }
+
+  async function fetchRepoHead({ repoId, signal } = {}) {
+    const scope = resolveLiveGitScope(repoId);
+    if (!scope) return { status: 'unavailable', reason: 'source_unavailable', auth_required: false, disclosure: 'GitHub repository scope is unavailable.' };
+    if (!scope.token) {
+      return {
+        status: 'unavailable',
+        reason: 'auth_expired',
+        auth_required: true,
+        slug: scope.slug,
+        disclosure: 'Sign in with GitHub to read the live default branch.',
+      };
+    }
+    const opened = getLiveGitRepo(repoId);
+    if (!opened.ok) return { status: 'unavailable', ...opened.error };
+    try {
+      const head = await opened.repo.head(signal);
+      return {
+        status: 'observed',
+        sha: head.sha,
+        tree_sha: head.tree,
+        branch: head.branch,
+        parents: head.parents || [],
+        title: head.title || '',
+        date: head.date || '',
+        slug: opened.scope.slug,
+        provenance: 'live_github',
+        checked_at: nowMs(),
+        stats: opened.repo.stats(),
+      };
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err;
+      const mapped = mapLiveGitError(err, 'source', opened.scope.slug);
+      return { status: 'unavailable', ...mapped, slug: opened.scope.slug };
+    }
+  }
+
+  async function fetchGitRefs({ repoId, kind = 'branches', page = 1, signal } = {}) {
+    const opened = getLiveGitRepo(repoId);
+    if (!opened.ok) return opened.error;
+    try {
+      const res = await opened.repo.refs(kind, page, signal);
+      return { status: 'observed', kind, page, rows: res.rows, next: res.next, stats: opened.repo.stats() };
+    } catch (err) {
+      return mapLiveGitError(err, 'source', opened.scope.slug);
+    }
+  }
+
+  async function fetchGitCommits({ repoId, sha, page = 1, signal } = {}) {
+    const opened = getLiveGitRepo(repoId);
+    if (!opened.ok) return opened.error;
+    try {
+      const res = await opened.repo.history(sha, page, signal);
+      return { status: 'observed', sha, page, rows: res.rows, next: res.next, stats: opened.repo.stats() };
+    } catch (err) {
+      return mapLiveGitError(err, 'source', opened.scope.slug);
+    }
+  }
+
+  async function fetchGitCommit({ repoId, sha, signal } = {}) {
+    const opened = getLiveGitRepo(repoId);
+    if (!opened.ok) return opened.error;
+    try {
+      const commit = await opened.repo.commit(sha, signal);
+      return { status: 'observed', ...commit, tree_sha: commit.tree, stats: opened.repo.stats() };
+    } catch (err) {
+      return mapLiveGitError(err, 'source', opened.scope.slug);
+    }
+  }
+
+  async function fetchGitTree({ repoId, sha = '', treeSha = '', path = '', offset = 0, limit = 100, signal } = {}) {
+    const opened = getLiveGitRepo(repoId);
+    if (!opened.ok) return opened.error;
+    try {
+      let resolvedTree = treeSha;
+      if (!FULL_GIT_SHA.test(resolvedTree) && FULL_GIT_SHA.test(sha)) {
+        const c = await opened.repo.commit(sha, signal);
+        resolvedTree = c.tree;
+      }
+      const res = await opened.repo.tree(resolvedTree, { path, offset, limit, signal });
+      return { ...res, sha: sha || '', stats: opened.repo.stats() };
+    } catch (err) {
+      return mapLiveGitError(err, 'source', opened.scope.slug);
+    }
+  }
+
+  async function fetchTrackedContext({
+    repoId,
+    sha = '',
+    treeSha = '',
+    parentSha = '',
+    observedChangedPaths = null,
+    componentFilesById = null,
+    dbRecords = null,
+    signal,
+  } = {}) {
+    const opened = getLiveGitRepo(repoId);
+    if (!opened.ok) {
+      return {
+        status: 'unavailable',
+        reason: opened.error?.reason || 'source_unavailable',
+        auth_required: Boolean(opened.error?.auth_required),
+        disclosure: opened.error?.disclosure || 'GitHub access is required to read tracked .decapod context.',
+      };
+    }
+    const epoch = requestEpoch;
+    try {
+      let targetSha = String(sha || '').trim().toLowerCase();
+      let targetTree = String(treeSha || '').trim().toLowerCase();
+      let targetParent = String(parentSha || '').trim().toLowerCase();
+      let commitParents = [];
+      let changedPaths = Array.isArray(observedChangedPaths) ? observedChangedPaths : null;
+      if (!FULL_GIT_SHA.test(targetSha)) {
+        return { status: 'unavailable', reason: 'invalid_revision' };
+      }
+      if (!FULL_GIT_SHA.test(targetTree) || (!targetParent && changedPaths === null)) {
+        const commitMeta = await opened.repo.commit(targetSha, signal);
+        if (epoch !== requestEpoch || signal?.aborted) throw makeAbortError();
+        targetTree = commitMeta.tree;
+        commitParents = commitMeta.parents || [];
+        if (!targetParent && commitParents[0]) targetParent = commitParents[0];
+        if (changedPaths === null && Array.isArray(commitMeta.files)) {
+          changedPaths = commitMeta.files.map((f) => f.filename);
+        }
+      }
+      const cacheKey = `${opened.scope.organizationId}:${repoId}:${targetSha}:${targetTree}`;
+      let context = trackedContextCache.get(cacheKey);
+      if (!context) {
+        const reader = opened.repo.evidence({ sha: targetSha, tree: targetTree }, signal);
+        context = await reader.readContext();
+        if (epoch !== requestEpoch || signal?.aborted) throw makeAbortError();
+        if (context && context.status !== 'unavailable') {
+          if (trackedContextCache.size >= MAX_TRACKED_CONTEXT_CACHE) {
+            trackedContextCache.delete(trackedContextCache.keys().next().value);
+          }
+          trackedContextCache.set(cacheKey, context);
+        }
+      }
+      let parentContext = null;
+      if (FULL_GIT_SHA.test(targetParent)) {
+        const parentMeta = await opened.repo.commit(targetParent, signal);
+        if (epoch !== requestEpoch || signal?.aborted) throw makeAbortError();
+        const pKey = `${opened.scope.organizationId}:${repoId}:${targetParent}:${parentMeta.tree}`;
+        parentContext = trackedContextCache.get(pKey);
+        if (!parentContext) {
+          const pReader = opened.repo.evidence({ sha: targetParent, tree: parentMeta.tree }, signal);
+          parentContext = await pReader.readContext();
+          if (epoch !== requestEpoch || signal?.aborted) throw makeAbortError();
+          if (parentContext && parentContext.status !== 'unavailable') {
+            if (trackedContextCache.size >= MAX_TRACKED_CONTEXT_CACHE) {
+              trackedContextCache.delete(trackedContextCache.keys().next().value);
+            }
+            trackedContextCache.set(pKey, parentContext);
+          }
+        }
+      }
+      const comparison = compareTrackedContext(context, parentContext, {
+        parentSha: targetParent,
+        observedChangedPaths: changedPaths,
+      });
+      const associations = resolveTrackedAssociations(context, {
+        repoKey: String(repoId),
+        treeSha: targetTree,
+        observedChangedPaths: changedPaths || [],
+        componentFilesById,
+      });
+      const corroboration = corroborateTrackedWithDatabase(context, dbRecords, {
+        repoKey: String(repoId),
+        commitSha: targetSha,
+        treeSha: targetTree,
+        comparison,
+      });
+      return {
+        status: context.status,
+        reason: context.reason || null,
+        commit_sha: targetSha,
+        tree_sha: targetTree,
+        parent_sha: targetParent,
+        parents: commitParents,
+        context,
+        comparison,
+        associations,
+        corroboration,
+        stats: opened.repo.stats(),
+      };
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err;
+      return { status: 'unavailable', ...mapLiveGitError(err, 'source', opened.scope.slug) };
+    }
+  }
+
+  function resetGitAccess(reason = 'git_access_changed') {
+    for (const entry of liveGitRepos.values()) {
+      try { entry.repo.close(); } catch (_) { /* ignore */ }
+    }
+    liveGitRepos.clear();
+    trackedContextCache.clear();
+    githubTreeCache.clear();
+    githubSourceCache.clear();
+    githubDiffCache.clear();
+    githubSymbolCache.clear();
+    githubCommitCache.clear();
+    return { reason };
+  }
+
+  function getGitReaderStats(repoId) {
+    const scope = resolveLiveGitScope(repoId);
+    if (!scope) return { requests: 0, bytes: 0, cacheHits: 0 };
+    const existing = liveGitRepos.get(`${scope.organizationId}:${scope.repoId}`);
+    return existing ? existing.repo.stats() : { requests: 0, bytes: 0, cacheHits: 0 };
+  }
+
+  async function fetchFileSource({ repoId, path, rev = 'HEAD', treeSha = '', line = 1, signal } = {}) {
     if (!browserSourceEnabled) return sourceUnavailable('source');
+    const cleanRev = String(rev || '').trim().toLowerCase();
+    const cleanTree = String(treeSha || '').trim().toLowerCase();
+    if (FULL_GIT_SHA.test(cleanRev) && (FULL_GIT_SHA.test(cleanTree) || String(path || '').startsWith('.decapod/'))) {
+      const opened = getLiveGitRepo(repoId);
+      if (!opened.ok) return opened.error;
+      try {
+        let resolvedTree = cleanTree;
+        if (!FULL_GIT_SHA.test(resolvedTree)) {
+          const commitMeta = await opened.repo.commit(cleanRev, signal);
+          resolvedTree = commitMeta.tree;
+        }
+        return await opened.repo.file(cleanRev, resolvedTree, String(path || ''), { line, signal });
+      } catch (err) {
+        return mapLiveGitError(err, 'source', opened.scope.slug);
+      }
+    }
     const loaded = await loadRawGitHubFile({ repoId, path, rev, capability: 'source', signal });
     if (!loaded.ok) return loaded.result;
     const { file, slug, resolvedRev, repoLabel, encodedPath, relPath } = loaded;
@@ -2674,15 +3056,39 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return { rows, cursor, total: index };
   }
 
-  async function fetchCommitDiff({ repoId, sha, rev, baseSha = '', parentSha, path = '', offset = 0, limit = MAX_GITHUB_DIFF_LINES, signal } = {}) {
+  async function fetchCommitDiff({ repoId, sha, rev, baseSha = '', parentSha, treeSha = '', path = '', offset = 0, limit = MAX_GITHUB_DIFF_LINES, signal } = {}) {
     const unavailable = () => sourceUnavailable('diff');
     const target = String(sha || rev || '').trim().toLowerCase();
     if (!browserSourceEnabled || !FULL_GIT_SHA.test(target) ||
         !Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 ||
         limit > MAX_GITHUB_DIFF_LINES || offset % limit || typeof path !== 'string') return unavailable();
     const epoch = requestEpoch;
+    const explicitTree = String(treeSha || '').trim().toLowerCase();
+    const explicitParent = parentSha !== undefined && parentSha !== null ? String(parentSha).trim().toLowerCase() : null;
     const mf = await fetchManifold(repoId, { rev: target, signal });
     const slug = resolveGitHubSlug(repoId, mf);
+    if (FULL_GIT_SHA.test(explicitTree) || !mf || mf.commit_sha !== target) {
+      // Allow browsing any commit (with or without a published manifold) and selecting any merge parent (#303).
+      const opened = getLiveGitRepo(repoId);
+      if (opened.ok && epoch === requestEpoch && !signal?.aborted) {
+        try {
+          const res = await opened.repo.diff(target, {
+            parentSha: explicitParent !== null ? explicitParent : (baseSha || null),
+            treeSha: FULL_GIT_SHA.test(explicitTree) ? explicitTree : (mf?.commit_sha === target && mf?.tree_sha ? mf.tree_sha : null),
+            path,
+            offset,
+            limit,
+            signal,
+          });
+          if (epoch !== requestEpoch || signal?.aborted) throw makeAbortError();
+          return res;
+        } catch (err) {
+          if (err?.name === 'AbortError') throw err;
+          return mapLiveGitError(err, 'diff', opened.scope.slug);
+        }
+      }
+      if (!slug || !mf || mf.commit_sha !== target) return unavailable();
+    }
     if (!slug || !mf || mf.commit_sha !== target ||
         (GITHUB_SLUG_RX.test(mf.repository) && mf.repository.toLowerCase() !== slug.toLowerCase()) ||
         epoch !== requestEpoch || signal?.aborted) return unavailable();
@@ -6310,6 +6716,14 @@ export function createCloudSourceFreeAdapter(options = {}) {
     fetchFileSource,
     fetchCommitDiff,
     fetchFileSymbols,
+    fetchRepoHead,
+    fetchGitRefs,
+    fetchGitCommits,
+    fetchGitCommit,
+    fetchGitTree,
+    fetchTrackedContext,
+    getGitReaderStats,
+    resetGitAccess,
     getHostMenuActions: () => getHostMenuActions(),
     getRepositories: () => {
       const ctx = getAuthContext() || {};
