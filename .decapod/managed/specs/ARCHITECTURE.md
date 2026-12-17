@@ -1,5 +1,9 @@
 # Architecture
 
+## Synthetic rollback replay
+
+`research/rollback/index.html` is a standalone static article. `replay.html` embeds the six recorded cases and runs its controls locally, while `recorded.json` exposes the same trace as data. The byte-pinned archive contains the small Python fixture, tests, recorded traces, and offline renderer. The fixture performs byte-for-byte restore checks only in disposable directories.
+
 ## Browser release `20261217-git-integrity`
 
 `cloud-app-manifest.json` pins 81 compiled static portal assets exported verbatim from clean upstream revision `c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00` (`asset_release: "20261217-git-integrity"`, `source_clean: true`) over the pinned shared v5.0.0 Morphogenesis frontend (`a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa`):

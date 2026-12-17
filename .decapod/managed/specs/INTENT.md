@@ -1,5 +1,9 @@
 # Intent
 
+## Standalone synthetic rollback article
+
+Give readers a direct way to inspect how two individually plausible cleanup decisions can remove the last working copy. Make the three policy outcomes and the limits of the scripted filesystem trial readable without JavaScript.
+
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
 
 ## Darkmatter Cloud Bundle Publication (`20261217-git-integrity`)

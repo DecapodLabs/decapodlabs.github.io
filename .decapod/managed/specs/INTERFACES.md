@@ -1,5 +1,9 @@
 # Interfaces
 
+## Standalone rollback research route
+
+`GET /research/rollback/` is the canonical article. The same directory serves `replay.html`, `recorded.json`, and `rollback-offline.zip`. The article has no script dependency. The replay uses the embedded trace and makes no network requests. The archive digest and source digest are visible beside reproduction instructions.
+
 ## Browser release `20261217-git-integrity` Portal & Manifest Contract
 
 - **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261217-git-integrity">` and `<meta name="darkmatter-shared-source" content="a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa">`, load `/admin/admin.js?v=20261217-git-integrity&amp;preview=film-dock`, `/admin/darkmatter-repository.js?v=20261217-git-integrity`, `/admin/darkmatter-git-evidence.js?v=20261217-git-integrity`, and `/admin/darkmatter-superstructure-adapter.js?v=20261217-git-integrity`, while preserving Open Graph/Twitter metadata, `no-referrer`, and zero inline `<script>` tags.
