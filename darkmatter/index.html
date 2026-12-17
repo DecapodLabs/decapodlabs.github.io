@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#070b13">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261215-darkmatter-ux-pass10">
-<meta name="darkmatter-shared-source" content="5710d105aa431cea12a74ffbff55cdf61188234b">
+<meta name="decapod-asset-release" content="20261216-darkmatter-ux-pass11">
+<meta name="darkmatter-shared-source" content="a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa">
 <meta name="darkmatter-public-preview" content="ratelimit-v0.3.1">
 <meta name="description" content="Explore repository architecture, dependencies, and revision history in Darkmatter. Connect a GitHub repository for shared team decisions and commit-bound checks, or install on Apple Silicon.">
 <meta property="og:type" content="website">
@@ -27,16 +27,16 @@
 <meta name="twitter:image:alt" content="Darkmatter v5 spatial architecture graph showing source modules, dependencies, and revision timeline">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261215-darkmatter-ux-pass10">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/5710d105aa431cea12a74ffbff55cdf61188234b/superstructure.css?v=20261215-darkmatter-ux-pass10">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/5710d105aa431cea12a74ffbff55cdf61188234b/workspace.css?v=20261215-darkmatter-ux-pass10">
-<link rel="stylesheet" href="/admin/admin.css?v=20261215-darkmatter-ux-pass10&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261215-darkmatter-ux-pass10">
-<script src="/cloud-flow.js?v=20261215-darkmatter-ux-pass10" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261215-darkmatter-ux-pass10" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261215-darkmatter-ux-pass10" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261215-darkmatter-ux-pass10"></script>
-<script src="/admin/admin.js?v=20261215-darkmatter-ux-pass10&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261216-darkmatter-ux-pass11">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa/superstructure.css?v=20261216-darkmatter-ux-pass11">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa/workspace.css?v=20261216-darkmatter-ux-pass11">
+<link rel="stylesheet" href="/admin/admin.css?v=20261216-darkmatter-ux-pass11&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261216-darkmatter-ux-pass11">
+<script src="/cloud-flow.js?v=20261216-darkmatter-ux-pass11" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261216-darkmatter-ux-pass11" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261216-darkmatter-ux-pass11" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261216-darkmatter-ux-pass11"></script>
+<script src="/admin/admin.js?v=20261216-darkmatter-ux-pass11&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark">
@@ -397,6 +397,9 @@
                 <button type="button" role="tab" class="settings-nav-item" id="tab-btn-preferences" aria-selected="false" aria-controls="tab-panel-preferences" data-tab="preferences">
                   <span>Preferences</span>
                 </button>
+                <button type="button" role="tab" class="settings-nav-item" id="tab-btn-control-plane" aria-selected="false" aria-controls="drawer-control-plane" data-tab="control-plane">
+                  <span>Control Plane</span>
+                </button>
               </div>
               <div class="settings-nav-group" id="admin-settings-org-nav">
                 <div class="settings-nav-label">Management</div>
@@ -433,6 +436,32 @@
               </div>
               <div class="settings-subview-slot" id="admin-settings-subview-slot"></div>
             </div>
+
+            <!-- ROLE-SCOPED CONTROL-PLANE DRAWER (Org Admin, Contributor, Observer unified parity) -->
+            <section role="tabpanel" class="admin-panel" id="drawer-control-plane" aria-labelledby="tab-btn-control-plane" hidden>
+              <article class="ds-card">
+                <div class="admin-actions" style="justify-content:space-between;align-items:center;margin-top:0">
+                  <div>
+                    <p class="ds-eyebrow">Unified Control Plane</p>
+                    <h2 class="ds-section-title">Role-Scoped Control-Plane Manifest</h2>
+                  </div>
+                  <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="control-plane-refresh-btn">Refresh manifest</button>
+                </div>
+                <p class="ds-hint" style="margin:6px 0 10px">Server-derived capabilities across all 12 hosted domains filtered by verified role and AAL assurance level. Zero plaintext secrets exposed; hosted state never grants readiness.</p>
+                <div class="admin-actions" style="gap:8px;flex-wrap:wrap;margin-top:0">
+                  <span class="ds-badge" id="control-plane-role-badge">Loading role</span>
+                  <span class="ds-badge" id="control-plane-aal-badge">AAL1</span>
+                  <span class="ds-hint ds-mono" id="control-plane-revocation-epoch">Revocation epoch: 0</span>
+                </div>
+                <p class="ds-hint" id="control-plane-status" role="status" aria-live="polite" style="margin-top:10px"></p>
+                <ul class="ds-list" id="control-plane-domains-list" style="margin-top:10px"></ul>
+              </article>
+              <article class="ds-card" id="control-plane-audit-section" hidden style="margin-top:14px">
+                <h3 class="ds-section-title">Control-Plane Mutation Audit Receipts</h3>
+                <p class="ds-hint" style="margin:4px 0 10px">Tamper-evident hash-chained Org Admin mutation receipts (grants_readiness = false).</p>
+                <ul class="ds-list" id="control-plane-audit-list"></ul>
+              </article>
+            </section>
 
             <!-- SETTINGS TAB: PERSONAL PREFERENCES (All users) -->
             <section role="tabpanel" class="admin-panel" id="tab-panel-preferences" aria-labelledby="tab-btn-preferences" hidden>
@@ -918,6 +947,49 @@
                     <p class="ds-hint" id="admin-fleet-delivery-status" role="status" aria-live="polite" style="margin-top:8px"></p>
                     <ul class="ds-list" id="admin-fleet-groups-list" style="margin-top:10px"></ul>
                     <ul class="ds-list" id="admin-notification-routes-list" style="margin-top:10px"></ul>
+                  </div>
+                </details>
+
+                <details class="ds-disclosure" id="org-finops-iam-broker-panel">
+                  <summary><span>FinOps ledger, compliance vault &amp; enterprise identity broker</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" style="margin:0 0 10px">Inspect 100%-conserved exact-integer FinOps spend with min_cohort >= 2 anti-surveillance floors, Continuous Compliance Merkle packs, inbound SAML/OIDC/SCIM workforce IAM, and short-lived outbound OIDC/SPIFFE broker issuers (zero static keys, zero raw secrets). Hosted observations never grant readiness.</p>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-finops-iam-refresh-btn">Refresh FinOps, IAM &amp; broker posture</button>
+                    </div>
+                    <p class="ds-hint" id="admin-finops-iam-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+                    <ul class="ds-list" id="admin-compliance-packs-list" style="margin-top:10px"></ul>
+                    <ul class="ds-list" id="admin-enterprise-idps-list" style="margin-top:10px"></ul>
+                    <ul class="ds-list" id="admin-identity-issuers-list" style="margin-top:10px"></ul>
+                  </div>
+                </details>
+
+                <details class="ds-disclosure" id="org-warroom-scorecards-marketplace-panel">
+                  <summary><span>War-Room custody, maturity scorecards &amp; extension marketplace</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" style="margin:0 0 10px">Inspect active tenant-isolated incident War-Rooms, strict min-tier maturity ceilings with zero employee surveillance, and verified extension marketplace entitlements (zero static secrets, instant AAL2 kill-switch). Hosted projections never grant readiness.</p>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-wave21-refresh-btn">Refresh War-Room, scorecards &amp; marketplace</button>
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-wave21-briefing-btn">Compile boardroom briefing</button>
+                      <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-marketplace-killswitch-btn">Engage marketplace kill-switch (AAL2)</button>
+                    </div>
+                    <p class="ds-hint" id="admin-wave21-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+                    <ul class="ds-list" id="admin-warroom-sessions-list" style="margin-top:10px"></ul>
+                    <ul class="ds-list" id="admin-marketplace-catalog-list" style="margin-top:10px"></ul>
+                  </div>
+                </details>
+
+                <details class="ds-disclosure" id="org-pinnacle-governance-panel">
+                  <summary><span>Sovereign topologies, residency SLAs, diligence rooms &amp; PQ custody</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" style="margin:0 0 10px">Inspect hybrid BYOC or air-gapped sovereign topologies, pinned data residency and SLA attestations, autonomous maintenance circuit breakers, ephemeral due diligence rooms, partner federation grants, formal-proof custody, and FIPS 203/204/205 archival chains. Zero source code, zero secrets, zero employee surveillance, and hosted summaries never grant readiness.</p>
+                    <div class="admin-actions">
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-pinnacle-refresh-btn">Refresh sovereign &amp; PQ posture</button>
+                    </div>
+                    <p class="ds-hint" id="admin-pinnacle-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+                    <ul class="ds-list" id="admin-pinnacle-topologies-list" style="margin-top:10px"></ul>
+                    <ul class="ds-list" id="admin-pinnacle-diligence-list" style="margin-top:10px"></ul>
+                    <ul class="ds-list" id="admin-pinnacle-pq-list" style="margin-top:10px"></ul>
                   </div>
                 </details>
 

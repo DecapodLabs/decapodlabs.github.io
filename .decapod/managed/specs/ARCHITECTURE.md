@@ -1,5 +1,12 @@
 # Architecture
 
+## Darkmatter Pass 11 Role-Aware Control Plane & Exact-Revision Spatial Convergence (`20261216-darkmatter-ux-pass11`)
+
+`cloud-app-manifest.json` pins 79 compiled static portal assets exported verbatim from clean upstream revision `2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21` (`asset_release: "20261216-darkmatter-ux-pass11"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa"`:
+- **Versioned Shared Frontend Continuity (`darkmatter/morphogenesis/a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa/`):** Publishes the 18 revision-addressed shared files (`darkmatter-superstructure-manifest.json` plus all 17 allowlisted renderer and workspace modules) alongside the matching stable `darkmatter/morphogenesis/` paths while retaining Pass 10 (`5710d105...`) and all earlier revision directories so open browser tabs complete loads without version skew.
+- **Role-Aware Control Plane & Governance Disclosures (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `admin/admin.js`, `admin/darkmatter-superstructure-adapter.js`, `admin/darkmatter-cloud-parity.js`, `darkmatter/morphogenesis/workspace_shell.js`):** Adds `#tab-btn-control-plane` and `#drawer-control-plane` (with `#control-plane-domains-list`, `#control-plane-audit-list`, and role/AAL badges) plus Settings governance disclosures (`#org-finops-iam-broker-panel`, `#org-warroom-scorecards-marketplace-panel`, `#org-pinnacle-governance-panel`), binding `admin/darkmatter-superstructure-adapter.js` to `/org-control-plane` and `/agent-effective-config` under typed schemas (`darkmatter.control_plane_manifest.v1`, `darkmatter.control_plane_domain.v1`, `darkmatter.control_plane_mutation.v1`, `darkmatter.control_plane_receipt.v1`, `decapod.effective-config.v1`) while keeping all authorization, revocation epochs, and mutation audit receipts server-enforced with `grants_readiness = false`.
+- **Exact-Revision Spacetime, Custody & Wheel-Descent Spatial Parity (`darkmatter/morphogenesis/{workspace_substrate,workspace_planar,workspace_mesh3d,workspace_shell,preview_adapter}.js`, `workspace.css`):** Hardens exact-revision dependency graph derivation (`exactDependencyGraph`, `relationshipKind`, `mergeRelationship`, `makeEdgeKey`), exact-revision diff/comparison inspection (`loadDiffIntoReader`, `inspectComparison`), and Galaxy Constellation target navigation (`getGalaxyTarget`) while preserving 100% of marketing pages, Layer 3 essays (`tiai.html`, `decapod.html`, `trwa.html`), open specifications (`/specs/`), `styles.css`, `sitemap.xml`, `robots.txt`, and `llms.txt` untouched.
+
 ## Darkmatter Pass 9 All+Mesh Default Landing, Multi-Repo Orgs & Interactive Demo Cohesion Banner (`20261215-darkmatter-ux-pass9`)
 
 `cloud-app-manifest.json` pins 79 compiled static portal assets exported verbatim from clean upstream revision `8d3e8ffbb7c570feb2626a830371f3dd51cef93b` (`asset_release: "20261215-darkmatter-ux-pass9"`, `source_clean: true`) over shared v5.0.0 Morphogenesis frontend `4e6f58d80071bb91003220ba7074de68556387eb`:
@@ -334,8 +341,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

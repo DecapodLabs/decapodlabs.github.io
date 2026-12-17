@@ -7,7 +7,9 @@
 //   - Mode B (slice_morphology): slice.componentIds.length <= 16
 
 import {
+  contributionActivity,
   SliceEngine,
+  matrixCellRecord,
   SCALAR_FIELD_BY_ID,
   DEFAULT_VIEW_FILTERS,
   normalizeLabelMode,
@@ -2225,6 +2227,11 @@ function hashUnit(seed) {
   return (fnv1a32(seed) % 100000) / 100000;
 }
 
+export function galaxyPulsePhase(timeSec, repoKey) {
+  // A queued first frame can predate mount. JS remainder preserves a negative sign.
+  return ((Math.max(0, timeSec) * 0.65) + hashUnit(repoKey)) % 1.0;
+}
+
 export function computeGalaxyConstellationLayout(repositories = [], options = {}) {
   const list = Array.isArray(repositories) ? repositories : [];
   const livePulses = options.livePulses instanceof Map ? options.livePulses : null;
@@ -4344,62 +4351,16 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     // 3. 3D Prismatic Dependency Cell Columns
     let maxH = 0.6;
     for (const c of order.cells) {
-      const isFeedback = c.isAboveDiagonal;
-      const isCycleCell = Boolean(isFeedback || c.isScc);
+      const isFeedback = c.isScc;
+      const isCycleCell = Boolean(isFeedback);
       const isFragileCell = Boolean(!isCycleCell && c.isSdp);
       const isHealthyCell = !isCycleCell && !isFragileCell;
       if (isCycleCell && !vf.showCycleCells) continue;
       if (isFragileCell && !vf.showFragileCells) continue;
       if (isHealthyCell && !vf.showHealthyCells) continue;
-      const primaryKey = c.edgeKeys?.[0] || `${c.from}->${c.to}:import`;
-      const edgeObj = model.edgeByKey.get(primaryKey);
       const cellRecord = historical
         ? store.historicalMatrixRecord(paneId, 'matrix_cell', c.historicalId, historical)
-        : {
-            primitive_id: `matrix_cell:${paneId}:${c.from}->${c.to}`,
-            primitive_kind: 'matrix_cell',
-            title: `${c.from} -> ${c.to}`,
-            subtitle: isFeedback
-              ? `Feedback Cycle Cell (SCC=${c.isScc ? 'YES' : 'no'}, w=${c.weight})`
-              : c.isSdp
-                ? `Fragile SDP Cell (+${(c.deltaI || 0).toFixed(3)}, w=${c.weight})`
-                : `Acyclic Dependency (${(c.edgeKinds || ['import']).join(', ')}, w=${c.weight})`,
-            subject_refs: [`edge:${primaryKey}`, `component:${c.from}`, `component:${c.to}`, `rev:${model.headShort}`],
-            revision_clock: {
-              source_rev: model.headSha,
-              governance_rev: null,
-              source_clock: model.extractedAt,
-              governance_clock: null,
-            },
-            derivation: {
-              formula_or_method: isFeedback
-                ? '3D Tarjan-ordered DSM upper-triangle feedback edge inside strongly connected component'
-                : c.isSdp
-                  ? '3D Tarjan-ordered DSM cell with Stable Dependencies Principle violation (I_to - I_from > 0)'
-                  : '3D Tarjan-ordered DSM lower-triangle acyclic dependency cell',
-              parameters: {
-                row: c.row, col: c.col, weight: c.weight,
-                is_above_diagonal: isFeedback, is_scc: c.isScc, is_sdp: c.isSdp, delta_i: c.deltaI,
-              },
-              is_computed_representation: false,
-            },
-            epistemic_class: 'observed_unproven',
-            coverage_and_limits: 'Static dependency matrix cell derived from committed code_graph edges. Counterfactual severing is strictly read-only.',
-            summary_facts: [
-              `Consumer (row ${c.row + 1}): ${c.from} -> Provider (col ${c.col + 1}): ${c.to}`,
-              `Weight: ${c.weight} · Triangle: ${isFeedback ? 'UPPER (feedback cycle)' : 'LOWER (acyclic)'}`,
-              `SCC: ${c.isScc ? 'YES' : 'no'} · SDP violation: ${c.isSdp ? `YES (+${(c.deltaI || 0).toFixed(3)})` : 'no'}`,
-              ...(edgeObj?.evidenceRefs?.length ? [`Evidence: ${edgeObj.evidenceRefs.slice(0, 2).join('; ')}`] : []),
-            ],
-            representation: 'matrix',
-            pane_id: paneId,
-            drilldown_available: { simulate_sever: true, isolate_endpoints: true, amnion: true },
-            metadata: {
-              edgeKey: primaryKey, from: c.from, to: c.to,
-              row: c.row, col: c.col, weight: c.weight,
-              isScc: c.isScc, isSdp: c.isSdp, isAboveDiagonal: isFeedback, deltaI: c.deltaI,
-            },
-          };
+        : matrixCellRecord(c, model, paneId);
       const cellPickId = cellRecord ? registerRendered(cellRecord) : 0;
       const cxCell = x0 + (c.col + 0.5) * cell;
       const czCell = z0 + (c.row + 0.5) * cell;
@@ -4407,10 +4368,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       if (prismH > maxH) maxH = prismH;
       const prismHalf = cell * 0.35;
 
-      const isCellHot = hi.activeEdgeKeys.has(primaryKey) ||
+      const isCellHot = c.edgeKeys.some(key => hi.activeEdgeKeys.has(key)) ||
         (selRec?.primitive_kind === 'matrix_cell' && selMeta?.row === c.row && selMeta?.col === c.col) ||
         (hi.activeCompIds.has(c.from) && hi.activeCompIds.has(c.to));
-      const baseCol = isFeedback || c.isScc
+      const baseCol = isFeedback
         ? palette.sccColor
         : c.isSdp
           ? palette.sdpColor
@@ -4546,7 +4507,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         coverage_and_limits: model.anchor.disclosure || 'Marks earliest verifiable Decapod commit.',
         summary_facts: [
           `Anchor: ${model.anchor.anchor_short_sha || 'unknown'} (${model.anchor.anchor_subject || 'init'})`,
-          `Governed commits: ${model.anchor.governed_commit_count ?? model.historyEpochs?.total_governed_commits_exact ?? 0}`,
+          `Governed commits: ${model.anchor.governed_commit_count ?? model.historyEpochs?.total_governed_commits_exact ?? 'unknown'}`,
         ],
         representation: 'spacetime',
         pane_id: paneId,
@@ -5229,6 +5190,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     for (let i = 0; i < sliceContribs.length; i++) {
       const u = sliceContribs[i];
+      const activity = contributionActivity(u);
       const touched = (u.component_ids || []).map((id) => stripCanonicalPrefix(id)).filter((id) => compAnchor.has(id));
       const ang = -Math.PI * 0.42 + ((i + 0.5) / Math.max(1, sliceContribs.length)) * (Math.PI * 0.48);
       const cxPos = bcx + Math.cos(ang) * ringR;
@@ -5240,7 +5202,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         primitive_id: `contribution_record:${paneId}:${u.id}`,
         primitive_kind: 'contribution_record',
         title: `${u.source_short || 'commit'} · ${u.title}`,
-        subtitle: `${u.author || 'author'} · +${u.additions || 0}/-${u.deletions || 0}`,
+        subtitle: `${u.author || 'author'} · ${activity.delta}`,
         subject_refs: [`commit:${u.source_short || u.source_rev}`, `repo:${model.repository}`, ...touched.slice(0, 5).map((c) => `component:${c}`)],
         revision_clock: { source_rev: u.source_rev, governance_rev: null, source_clock: u.source_clock || null, governance_clock: null },
         derivation: { formula_or_method: 'Direct Git commit log + Decapod-Checkpoint extraction on 3D Custody Ring', parameters: { checkpoint_count: u.checkpoint_count || 0 }, is_computed_representation: false },
@@ -5248,7 +5210,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         coverage_and_limits: 'Commit-message observation of Git history; custody and verification require separate evidence.',
         summary_facts: [
           `Commit: ${u.source_short || 'n/a'} @ ${(u.source_clock || '').slice(0, 10) || 'unknown'}`,
-          `Touches ${touched.length} modules (+${u.additions || 0}/-${u.deletions || 0})`,
+          `${touched.length} visible module links (${activity.delta})`,
         ],
         representation: 'governance',
         pane_id: paneId,
@@ -5515,7 +5477,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     if (destroyed || !gl || !glContextOk) return;
 
     const state = store.getState();
-    const model = state.model;
+    let model = state.model;
     const pane = store.getPane(paneId) || state.activePane;
     currentTheme = state.theme === 'light' ? 'light' : 'dark';
     const isLight = currentTheme === 'light';
@@ -5576,12 +5538,19 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
     lastRenderedRepr = activeRepr;
 
-    const slice = store.getSlice(pane.sliceId) || state.activeSlice;
+    let slice = store.getSlice(pane.sliceId) || state.activeSlice;
     const fieldId = pane.fieldId || 'four_reality';
     const epochId = pane.epochId || null;
     const epochDetail = epochId ? store.getEpochDetail(epochId) : null;
     const epochArch = epochDetail?.architecture_transformation || null;
     const historicalDependencies = store.getPaneHistoricalDependencies(paneId);
+    const snapshot = activeRepr === 'mesh' && historicalDependencies?.status === 'observed' &&
+      epochDetail?.historicalDependencies?.snapshot;
+    if (snapshot && !slice.is_hypothetical) {
+      model = snapshot;
+      slice = {...slice, componentIds:store.getPaneSourceBasis(paneId)?.slice.componentIds || [],
+        edgeKeys:historicalDependencies.edges.map(e=>e.key)};
+    }
     const epochStates = epochArch?.component_states || null;
     const epochTag = epochId || 'head';
 
@@ -5627,7 +5596,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       (slice?.counterfactual?.affected_modules || []).map((id) => stripCanonicalPrefix(id)),
     );
 
-    const layout = slice ? store.getSliceLayout(slice.id) : null;
+    const layout = snapshot && !slice.is_hypothetical ? store.getHistoricalLayout(snapshot,slice) : slice ? store.getSliceLayout(slice.id) : null;
     const bounds = layout?.bounds || model.bounds || { min: [-6, -2, -6], max: [6, 2, 6], center: [0, 0, 0], radius: 8 };
     currentEpochId = epochId;
 
@@ -5787,7 +5756,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           'Earliest verifiable Decapod commit; pre-Decapod commits remain strictly pre_window_baseline.',
         summary_facts: [
           `Anchor: ${model.anchor.anchor_short_sha || 'unknown'} (${model.anchor.anchor_subject || 'init'})`,
-          `Git commits from anchor: ${model.anchor.governed_commit_count ?? model.historyEpochs.total_governed_commits_exact}`,
+          `Git commits from anchor: ${model.anchor.governed_commit_count ?? model.historyEpochs.total_governed_commits_exact ?? 'unknown'}`,
           `Pre-Decapod commits: ${model.anchor.pre_decapod_commit_count ?? 0}`,
         ],
         representation: 'mesh',
@@ -7281,7 +7250,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         if (!star.recentlyUpdated && !(livePulses && livePulses.has(star.repoKey))) continue;
         const p = projectPoint(star.pos, cam.viewProj, cssW, cssH);
         if (!p.visible || p.x < 10 || p.x > cssW - 10 || p.y < 10 || p.y > cssH - 10) continue;
-        const phase = ((timeSec * 0.65) + hashUnit(star.repoKey)) % 1.0;
+        const phase = galaxyPulsePhase(timeSec,star.repoKey);
         const ringR = 5 + phase * 16;
         const alpha = (1.0 - phase) * 0.65;
         hudCtx.save();
@@ -8049,7 +8018,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const rB = projectPoint([x0 + side, planeY + 0.06, rz], cam.viewProj, cssW, cssH);
         const cA = projectPoint([cxM, planeY + 0.06, z0 - 0.36], cam.viewProj, cssW, cssH);
         const cB = projectPoint([cxM, planeY + 0.06, z0 + side], cam.viewProj, cssW, cssH);
-        const accent = hRec.metadata.isAboveDiagonal || hRec.metadata.isScc
+        const accent = hRec.metadata.isScc
           ? palette.hudScc
           : hRec.metadata.isSdp
             ? palette.hudSdp
@@ -9072,6 +9041,31 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     snapCamera();
   }
 
+  // Read one projected point without changing the pick buffer, camera or selection.
+  function getGalaxyTarget(kind, id) {
+    if (destroyed || currentMode !== 'galaxy_constellation' || !glContextOk || !galaxyLayout || !id) return null;
+    const rect = glCanvas.getBoundingClientRect();
+    const settled = Math.abs(cam.dist - cam.tDist) < 0.01 &&
+      cam.target.every((x, i) => Math.abs(x - cam.tTarget[i]) < 0.01);
+    if (kind === 'organization') {
+      const box = hudHitBoxes.find(b => b.gal?.id === id);
+      if (!box) return null;
+      const x = box.x + box.w / 2;
+      const y = box.y + box.h / 2;
+      return { x: rect.left + x, y: rect.top + y, settled, org: box.gal.id,
+        focused: box.gal.center.every((x, i) => x === cam.tTarget[i]),
+        obscured: hitTestHud(x, y)?.box !== box };
+    }
+    if (kind !== 'repository') return null;
+    const star = galaxyLayout.stars.find(s => s.repoKey === id);
+    if (!star) return null;
+    const point = projectPoint(star.pos, cam.viewProj, cssW, cssH);
+    if (!point.visible) return null;
+    return { x: rect.left + point.x, y: rect.top + point.y, settled, org: star.galaxyId,
+      distance: cam.dist, hovered: galaxyStarByPickId.get(galaxyHoverPickId)?.repoKey === id,
+      obscured: Boolean(hitTestHud(point.x, point.y)) };
+  }
+
   function getMetrics() {
     return {
       fps: Number(fpsSmoothed.toFixed(1)),
@@ -9079,7 +9073,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       cameraPresetId: activeCameraPresetId,
       cameraFocusActive: Boolean(cameraFocusOrigin),
       mode: currentMode,
-      representation: sceneCtx.pane?.representation || 'mesh',
+      representation: currentMode === 'galaxy_constellation' ? 'mesh' : sceneCtx.pane?.representation || 'mesh',
       visibleLabels: visibleLabelsCount,
       labelOverlapCount,
       glContextOk: Boolean(glContextOk && gl && !gl.isContextLost()),
@@ -9161,6 +9155,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     hasComponentFocus: () => Boolean(cameraFocusOrigin),
     returnFromComponentFocus,
     getMetrics,
+    getGalaxyTarget,
     destroy,
   };
 }

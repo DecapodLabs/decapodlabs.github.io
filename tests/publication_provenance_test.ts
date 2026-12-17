@@ -1,4 +1,4 @@
-// Read-only verification of Propodus Cloud web artifact digests and provenance.
+// Read-only verification of Cloud web artifact digests and provenance.
 const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error('publication_provenance_failed: ' + msg);
 };
@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261215-darkmatter-ux-pass9', 'manifest asset_release');
+  assert(manifest.asset_release === '20261216-darkmatter-ux-pass11', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -160,7 +160,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(dmIndexHtml.includes('popovertarget="dm-preview-access-popover"'), 'sign-in has a dismissible workspace control');
   assert(dmIndexHtml.includes('popovertarget="dm-preview-film-popover"'), 'public preview has a keyboard-accessible film trigger');
   assert(!/<iframe\b/i.test(dmIndexHtml), 'opening the preview does not embed the third-party player');
-  assert(dmIndexHtml.includes('admin.js?v=20261215-darkmatter-ux-pass9&amp;preview=film-dock'), 'preview pins the changed portal host script');
+  assert(dmIndexHtml.includes('admin.js?v=20261216-darkmatter-ux-pass11&amp;preview=film-dock'), 'preview pins the changed portal host script');
   for (const socialMeta of [
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Decapod Labs">',
@@ -204,10 +204,14 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
         html.includes('admin-settings-view') &&
         html.includes('admin-back-to-darkmatter-btn') &&
         html.includes('tab-btn-preferences') &&
+        html.includes('tab-btn-control-plane') &&
+        html.includes('drawer-control-plane') &&
+        html.includes('control-plane-domains-list') &&
+        html.includes('control-plane-audit-list') &&
         html.includes('tab-btn-repositories') &&
         html.includes('tab-btn-billing') &&
         html.includes('tab-btn-settings'),
-      `${appPath} must expose the consolidated role-aware Settings slide-over drawer`,
+      `${appPath} must expose the consolidated role-aware Settings slide-over drawer and Control Plane panel`,
     );
     assert(
       html.includes('admin-theme-toggle-btn') && html.includes('admin-theme-toggle-label'),
@@ -226,6 +230,9 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(mesh3dJs.includes('webgl2_unavailable') && mesh3dJs.includes('fallbackReason'), 'darkmatter/morphogenesis/workspace_mesh3d.js must expose #631 WebGL2 accessible fallback diagnostics');
   const shellJs = await Deno.readTextFile('darkmatter/morphogenesis/workspace_shell.js');
   assert(shellJs.includes('submitDecapodTodoFromAmnion'), 'darkmatter/morphogenesis/workspace_shell.js must carry updated Amnion/Cloud todo handoff bindings');
+  assert(shellJs.includes('drawer-control-plane') && shellJs.includes('loadControlPlaneManifest'), 'darkmatter/morphogenesis/workspace_shell.js must expose the role-aware #drawer-control-plane surface');
+  const substrateJs = await Deno.readTextFile('darkmatter/morphogenesis/workspace_substrate.js');
+  assert(substrateJs.includes('exactDependencyGraph'), 'darkmatter/morphogenesis/workspace_substrate.js must enforce exact-revision dependency graph parity');
   assert(dmIndexHtml.includes('id="admin-renewal-inventory"'), 'darkmatter/index.html must expose #634 upcoming renewals inventory section');
 
   const dmUiJs = await Deno.readTextFile('admin/darkmatter-ui.js');
@@ -239,6 +246,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(dmAdapterJs.includes('fetchEpochIndex') && dmAdapterJs.includes('fetchEpochDetail') && dmAdapterJs.includes("error: 'source_unavailable'") && dmAdapterJs.includes('sourceFree: true'), 'admin/darkmatter-superstructure-adapter.js must host the v5.0.0 Spatial Workspace source-free with explicit source-unavailable disclosures');
   assert(superManifest.allowlist.length === 17 && superManifest.allowlist.includes('workspace_shell.js') && superManifest.allowlist.includes('workspace.css'), 'superstructure manifest must declare the 17-file v5.0.0 shared frontend');
   assert(dmAdapterJs.includes('darkmatter.superstructure.host.v1'), 'admin/darkmatter-superstructure-adapter.js must export darkmatter.superstructure.host.v1');
+  assert(dmAdapterJs.includes('darkmatter.control_plane_manifest.v1') && dmAdapterJs.includes('decapod.effective-config.v1') && dmAdapterJs.includes("'org-control-plane'") && dmAdapterJs.includes("'agent-effective-config'") && dmAdapterJs.includes('containsControlPlanePlaintextSecret') && dmAdapterJs.includes('stripControlPlaneSecretFields'), 'admin/darkmatter-superstructure-adapter.js must bind role-scoped org-control-plane and agent-effective-config contracts with plaintext-secret scrubbing');
   assert(dmAdapterJs.includes('darkmatter.superstructure.webgl2.pbr.v1') && dmAdapterJs.includes('cook_torrance_ggx_pbr_superstructure'), 'admin/darkmatter-superstructure-adapter.js must enforce WebGL2 Cook-Torrance GGX PBR contract');
   assert(!dmAdapterJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmAdapterJs), 'admin/darkmatter-superstructure-adapter.js must contain zero unsafe DOM sinks, storage, or em-dashes');
 
@@ -466,7 +474,7 @@ Deno.test('The homepage Thesis link opens four responsive founder essays in orde
   assert(cards.length === 4 && (thesis ?? '').match(/<article\b/g)?.length === 4, 'Thesis has exactly four unspanned cards');
   assert(links.join(',') === '/trwa.html,/tbop.html,/tecr.html,/teea.html', 'Engineering Attention is the fourth essay');
   assert(/\.research-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(css), 'two desktop columns');
-  assert(/@media\s*\(max-width:\s*640px\)\s*\{[^}]*\.research-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(css), 'single column on narrow screens');
+  assert(/@media\s*\(max-width:\s*(?:640|820)px\)[\s\S]*\.research-grid,[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(css), 'single column on narrow screens');
   assert(/window\.location\.hash === "#thesis"\) window\.location\.replace\("\/decapod\.html#thesis"\)/.test(home), 'legacy homepage fragment reaches the product section');
   assert(product.includes('id="accountable-agentic-execution"'), 'the peer research paper remains available');
 });

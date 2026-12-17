@@ -1,5 +1,11 @@
 # Validation
 
+## Darkmatter Pass 11 Publication & Live Readback Verification (`20261216-darkmatter-ux-pass11`)
+
+- **Immutable 79-File Bundle & Manifest Verification:** Run `verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21 --previous-manifest <pass10-manifest>` verifying `79/79` exact SHA-256 digests (`text_content_checked: 77`, `binary_structure_checked: 2`), distinct `asset_release: "20261216-darkmatter-ux-pass11"`, and coherent versioned asset query strings across all portal HTML entrypoints.
+- **Static Source, Provenance, Confidentiality & Zero-Em-Dash Suite:** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/publication_provenance_test.ts tests/trust_privacy_contract_test.ts tests/website_delivered_privacy_test.ts tests/open_specs_235_test.ts tests/seo_discovery_201_test.ts tests/provenance_projection_72_test.ts`, verifying 100% SHA-256 parity across `cloud-app-manifest.json` and `darkmatter/morphogenesis/darkmatter-superstructure-manifest.json`, `#drawer-control-plane` / `/org-control-plane` / `/agent-effective-config` / `exactDependencyGraph` Pass 11 contract bindings, zero U+2014 em-dashes across every published web asset, zero commercial confidentiality or private renderer source-locator leaks across all website assets and living specs, and preserved Layer 3 (`tiai.html`, `decapod.html`, `trwa.html`, `llms.txt`, `sitemap.xml`) and `/specs/` pages.
+- **Governed Qualification & Post-Merge Live Readback:** Refresh spec projections (`decapod rpc --op specs.refresh`), record canonical `review-spec` dispositions, claims, trajectory, and cumulative checkpoint, pass plain `decapod validate --format json` (`status: "ok"`, `publication_ready: true`, `fail_count: 0`, `blockers: []`) against `origin/main` prior to PR creation, wait for GitHub Pages deployment on `main`, and verify `HTTP 200 OK` plus exact SHA-256 readback on `https://decapodlabs.ai/darkmatter/` (`darkmatter/index.html`, `cloud-app-manifest.json`, `darkmatter-superstructure-manifest.json`, `workspace_shell.js`, `workspace_substrate.js`, `darkmatter-superstructure-adapter.js`).
+
 ## Open Specifications & Schema Verification (`#235`)
 
 - **Static Source & Sitemap Contract (`scripts/check-site.ts`):** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` unchanged (preserving `.decapod/config.toml` reviewed command/source digests), verifying all 12 core checked documents, local asset links (including `/specs/`), fragment links, JSON-LD blocks, and all 15 `sitemap.xml` canonical URLs (including the 4 new `/specs/` pages).
@@ -251,8 +257,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cd1e8823558c14070bf22fab6354fd58d42f653204b6eb8392cc84fe02e28661`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (180 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

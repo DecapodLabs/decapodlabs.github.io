@@ -27,6 +27,8 @@ import {
   detectClientPlaintextSecret,
   PARTNER_ALLOWED_SLICES,
   isFormalProofDischarged,
+  CONTROL_PLANE_DOMAINS,
+  CONTROL_PLANE_ROLES,
 } from './workspace_substrate.js';
 import {
   executeAmnionDirective,
@@ -99,6 +101,10 @@ export const WORKSPACE_SHELL_CONTRACT = Object.freeze({
     'fetchFormalStrata',
     'fetchFormalPQGraph',
     'fetchFormalOutcomes',
+    'fetchControlPlaneManifest',
+    'fetchControlPlaneDomain',
+    'fetchControlPlaneAgentConfig',
+    'postControlPlaneDomainAction',
     'validatePerspectivePermalink',
     'refreshSDLCExtension',
     'runCounterfactual',
@@ -295,6 +301,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   app.appendChild(mk('aside', { id: 'drawer-sandbox', className: 'glass-drawer drawer-right drawer-wave4b hidden', role: 'dialog', 'aria-label': 'Pre-Merge Counterfactual Simulation Sandbox' }));
   app.appendChild(mk('aside', { id: 'drawer-diligence', className: 'glass-drawer drawer-right drawer-wave4b hidden', role: 'dialog', 'aria-label': 'M&A Technical Due Diligence, Sovereign Air-Gap and Partner Views' }));
   app.appendChild(mk('aside', { id: 'drawer-formal', className: 'glass-drawer drawer-right drawer-wave4b hidden', role: 'dialog', 'aria-label': 'Formal Verification Proof Strata, Federated PQ Graph and Strategic Outcomes' }));
+  app.appendChild(mk('aside', { id: 'drawer-control-plane', className: 'glass-drawer drawer-right drawer-control-plane hidden', role: 'dialog', 'aria-label': 'Role-Aware Control and Access Plane' }));
   app.appendChild(mk('section', { id: 'company-constellation-panel', className: 'company-constellation-panel hidden', role: 'region', 'aria-label': 'Company Tech-Stack Constellation Plane' }));
   app.appendChild(mk('section', { id: 'day0-illumination-panel', className: 'day0-illumination-panel hidden', role: 'region', 'aria-label': 'Repository Auto-Illumination' }));
   app.appendChild(mk('aside', { id: 'inspector-panel', className: 'glass-inspector hidden', role: 'complementary', 'aria-label': 'Inspector' }));
@@ -355,6 +362,11 @@ export function workspaceTreeRecords(store) {
     }
     return record.revision_clock.source_rev === revisionsByPane.get(pane.paneId);
   });
+}
+
+function epochEndpoint(epoch) {
+  const sha = epoch?.to_sha || epoch?.sha;
+  return /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha || '') ? sha : '';
 }
 
 export function estateRevisionLabel(entry, model) {
@@ -491,6 +503,7 @@ export function mountWorkspace({
   const drawerSandbox = $id('drawer-sandbox');
   const drawerDiligence = $id('drawer-diligence');
   const drawerFormal = $id('drawer-formal');
+  const drawerControlPlane = $id('drawer-control-plane');
   const companyConstellationPanel = $id('company-constellation-panel');
   const day0Panel = $id('day0-illumination-panel');
   const inspectorPanel = $id('inspector-panel');
@@ -572,6 +585,11 @@ export function mountWorkspace({
     formalBusy: false,
     formalTab: 'strata',
     formalNotice: '',
+    controlPlaneOpen: false,
+    controlPlaneBusy: false,
+    controlPlaneTab: 'domains',
+    controlPlaneDomain: 'delivery_policy',
+    controlPlaneNotice: '',
     companyMatrixOpen: false,
     permalinkNotice: '',
     lastInquisition: null,
@@ -651,6 +669,7 @@ export function mountWorkspace({
     if (except !== 'sandbox') uiState.sandboxOpen = false;
     if (except !== 'diligence') uiState.diligenceOpen = false;
     if (except !== 'formal') uiState.formalOpen = false;
+    if (except !== 'controlPlane') uiState.controlPlaneOpen = false;
     if (except !== 'companyMatrix') uiState.companyMatrixOpen = false;
     if (except !== 'cockpitsMenu') uiState.cockpitsMenuOpen = false;
     if (except !== 'amnion') uiState.amnionOpen = false;
@@ -690,6 +709,7 @@ export function mountWorkspace({
     if (drawerSandbox) drawerSandbox.classList.toggle('hidden', !uiState.sandboxOpen);
     if (drawerDiligence) drawerDiligence.classList.toggle('hidden', !uiState.diligenceOpen);
     if (drawerFormal) drawerFormal.classList.toggle('hidden', !uiState.formalOpen);
+    if (drawerControlPlane) drawerControlPlane.classList.toggle('hidden', !uiState.controlPlaneOpen);
     if (companyConstellationPanel) {
       companyConstellationPanel.classList.toggle('hidden', !(uiState.companyMatrixOpen && store.scaleMode === 'galaxy'));
     }
@@ -1123,7 +1143,7 @@ export function mountWorkspace({
       return {
         title: 'Dependency Matrix',
         stat: `${modCount}×${modCount} · ${edgeCount} links`,
-        summary: 'A 3D milled-glass Design Structure Matrix of your architecture. Rows are callers, columns are dependencies, and the cyan diagonal marks each module. Cells above the diagonal reveal circular feedback cycles.',
+        summary: 'A 3D milled-glass Design Structure Matrix of your architecture. Rows and columns identify the endpoints of recorded links. Highlighted cycle cells are imports within a strongly connected component.',
         hint: 'Hover any prism to trace a live caller-to-callee arc · Click to simulate cutting',
         legend: [
           { swatch: 'cyan', label: 'Diagonal module spine', detail: 'Module row/column alignment' },
@@ -1900,7 +1920,7 @@ export function mountWorkspace({
 
   function renderPaneMicroHeader(headerEl, pane) {
     headerEl.replaceChildren();
-    const isSplit = store.panes.length >= 2;
+    const isSplit = store.scaleMode !== 'galaxy' && store.panes.length >= 2;
     headerEl.classList.toggle('hidden', !isSplit);
     if (!isSplit || !store.model) return;
 
@@ -2172,6 +2192,7 @@ export function mountWorkspace({
       getCameraPresets: () => meshCtrl?.getCameraPresets?.() || [],
       getActiveCameraPresetId: () => meshCtrl?.getActiveCameraPresetId?.() ?? null,
       focusGalaxyOrg: (orgId) => meshCtrl?.focusGalaxyOrg?.(orgId),
+      getGalaxyTarget: (kind, id) => fallbackCtrl ? null : meshCtrl?.getGalaxyTarget?.(kind, id),
       focusGalaxyStar: (repoKey) => meshCtrl?.focusGalaxyStar?.(repoKey),
       focusPrimitiveById: (...args) => meshCtrl?.focusPrimitiveById?.(...args),
       getCameraPose: () => meshCtrl?.getCameraPose?.() || null,
@@ -2404,7 +2425,7 @@ export function mountWorkspace({
   function renderPaneLensBar(lensBarEl, pane, controller) {
     if (!lensBarEl) return;
     const model = store.model;
-    const repr = pane?.representation || 'mesh';
+    const repr = store.scaleMode === 'galaxy' ? 'mesh' : pane?.representation || 'mesh';
     const isFallback = Boolean(controller?.getMetrics?.()?.fallbackActive);
     if (spacetimePlayingPaneId === pane?.paneId && repr !== 'spacetime') {
       stopSpacetimePlayback();
@@ -2684,7 +2705,7 @@ export function mountWorkspace({
       } else {
         makeLensStatBtn(lensBarEl, {
           key: 'mesh_acyclic',
-          label: 'Acyclic',
+          label: 'No import cycles',
           tone: 'ok',
           paneId: pane.paneId,
           title: 'Zero circular dependency rings in this slice',
@@ -2913,10 +2934,17 @@ export function mountWorkspace({
 
     if (repr === 'matrix') {
       const historical = pane.epochId ? store.getPaneHistoricalMatrix(pane.paneId) : null;
-      const order = historical?.status === 'observed' ? historical.order : (slice ? store.getTarjanOrder(slice.id) : null);
+      const order = pane.epochId ? historical?.order : (slice ? store.getTarjanOrder(slice.id) : null);
       if (order) {
         const n = order.orderedIds.length;
-        const cycleCells = order.cells.filter((c) => c.isAboveDiagonal || c.isScc);
+        const cycleCells = order.cells.filter(c => c.isScc);
+        const cycleComponents = new Set(cycleCells.flatMap(c => [c.from,c.to]));
+        const incoming = new Map();
+        const outgoing = new Map();
+        for (const cell of order.cells) {
+          incoming.set(cell.to, (incoming.get(cell.to) || 0) + 1);
+          outgoing.set(cell.from, (outgoing.get(cell.from) || 0) + 1);
+        }
         const sdpCells = order.cells.filter((c) => c.isSdp);
 
         makeLensStatBtn(lensBarEl, {
@@ -2932,14 +2960,14 @@ export function mountWorkspace({
             tone: 'accent',
             summary: 'Ordered by Tarjan topological strata (rows = consumers, columns = providers). Click to focus.',
             items: order.orderedIds.map((cid, idx) => {
-              const c = model.compById.get(cid);
-              const outC = order.cells.filter((cell) => cell.from === cid).length;
-              const inC = order.cells.filter((cell) => cell.to === cid).length;
+              const c = historical ? historical.components.get(cid) : model.compById.get(cid);
+              const outC = outgoing.get(cid) || 0;
+              const inC = incoming.get(cid) || 0;
               return {
                 title: `${idx + 1}. ${cid}`,
-                subtitle: `${outC} imports · ${inC} dependents${c ? ` · ${c.fileCount}f` : ''}`,
-                badge: c?.inScc ? 'Cycle' : `Row ${idx + 1}`,
-                tone: c?.inScc ? 'danger' : 'accent',
+                subtitle: `${outC} outbound links · ${inC} inbound links${c ? ` · ${c.fileCount}f` : ''}`,
+                badge: cycleComponents.has(cid) ? 'Cycle' : `Row ${idx + 1}`,
+                tone: cycleComponents.has(cid) ? 'danger' : 'accent',
                 onHover: (entering) => hoverComponent(cid, entering),
                 onSelect: () => selectComponent(cid),
               };
@@ -2958,31 +2986,31 @@ export function mountWorkspace({
             title: 'Matrix Dependency Links',
             summary: 'Every non-zero cell in the matrix sorted by cycle risk, fragility, and link weight.',
             items: [...order.cells]
-              .sort((a, b) => (b.isAboveDiagonal ? 2 : 0) - (a.isAboveDiagonal ? 2 : 0) || (b.isSdp ? 1 : 0) - (a.isSdp ? 1 : 0) || (b.weight || 1) - (a.weight || 1))
+              .sort((a, b) => (b.isScc ? 2 : 0) - (a.isScc ? 2 : 0) || (b.isSdp ? 1 : 0) - (a.isSdp ? 1 : 0) || (b.weight || 1) - (a.weight || 1))
               .map((cell) => ({
                 title: `${cell.from} -> ${cell.to}`,
-                subtitle: `Row ${cell.row + 1}, Col ${cell.col + 1} · weight ${cell.weight || 1}`,
-                badge: cell.isAboveDiagonal || cell.isScc ? 'Cycle' : (cell.isSdp ? 'Fragile' : `w=${cell.weight || 1}`),
-                tone: cell.isAboveDiagonal || cell.isScc ? 'danger' : (cell.isSdp ? 'warn' : ''),
+                subtitle: `${cell.edgeKinds.join(', ')} · Row ${cell.row + 1}, Col ${cell.col + 1} · weight ${cell.weight || 1}`,
+                badge: cell.isScc ? 'Cycle' : (cell.isSdp ? 'Fragile' : `w=${cell.weight || 1}`),
+                tone: cell.isScc ? 'danger' : (cell.isSdp ? 'warn' : ''),
                 onHover: (entering) => hoverComponent(cell.from, entering),
                 onSelect: () => selectEdgeRecord(`${cell.from}->${cell.to}`, cell.from),
               })),
           }),
         });
 
-        if (order.aboveDiagonalCount > 0) {
+        if (cycleCells.length > 0) {
           makeLensStatBtn(lensBarEl, {
             key: 'matrix_cycles',
-            label: `${order.aboveDiagonalCount} ${order.aboveDiagonalCount === 1 ? 'cycle' : 'cycles'}`,
+            label: `${cycleCells.length} ${cycleCells.length === 1 ? 'cycle cell' : 'cycle cells'}`,
             tone: 'danger',
             paneId: pane.paneId,
-            title: 'Explore upper-triangle feedback cycles and isolate them',
+            title: 'Inspect imports within cycles',
             onOpen: () => openLensExplorer({
               key: 'matrix_cycles',
               paneId: pane.paneId,
               title: 'Matrix Feedback Cycles',
               tone: 'danger',
-              summary: 'Upper-triangle dependencies creating strongly connected cycles. Click any cell to inspect or simulate severing.',
+              summary: 'Imports inside strongly connected components. Click any cell to inspect or simulate severing.',
               quickFilter: {
                 viewKey: 'matrix',
                 label: 'Isolate cycles',
@@ -3002,16 +3030,16 @@ export function mountWorkspace({
         } else {
           makeLensStatBtn(lensBarEl, {
             key: 'matrix_acyclic',
-            label: 'Acyclic',
+            label: 'No import cycles',
             tone: 'ok',
             paneId: pane.paneId,
-            title: 'Zero upper-triangle feedback cycles',
+            title: 'No import cycles in this selection',
             onOpen: () => openLensExplorer({
               key: 'matrix_acyclic',
               paneId: pane.paneId,
               title: 'Acyclic Dependency Matrix',
               tone: 'ok',
-              summary: `Zero cells appear above the identity diagonal across ${n} modules (${order.cells.length} strictly layered dependencies).`,
+              summary: `No recorded imports form a cycle across ${n} modules. Other static relationships may appear on either side of the diagonal.`,
               emptyText: 'No feedback cycles detected.',
               items: [],
             }),
@@ -3059,8 +3087,8 @@ export function mountWorkspace({
     if (repr === 'spacetime') {
       const rawEpochs = Array.isArray(model.epochs) ? model.epochs : [];
       const epochs = rawEpochs.slice(-14);
-      const epCount = Math.max(1, epochs.length);
-      const commits = model.historyEpochs?.total_governed_commits_exact ?? model.contributions?.length ?? 0;
+      const epCount = rawEpochs.length;
+      const commits = model.historyEpochs?.total_governed_commits_exact;
 
       if (epochs.length > 1) {
         const isPlaying = spacetimePlayingPaneId === pane.paneId && spacetimePlayTimer !== null;
@@ -3118,6 +3146,11 @@ export function mountWorkspace({
           const shortLbl = isHead ? 'HEAD' : String(ep.label || `E${idx + 1}`).split(' ')[0];
           const stepBtn = el('button', `mesh-lens-btn mesh-lens-step${isActiveEp ? ' is-active' : ''}`, shortLbl);
           stepBtn.type = 'button';
+          const endpoint = epochEndpoint(ep);
+          if (endpoint && !isHead) {
+            stepBtn.setAttribute('title', 'Inspect revision ' + endpoint);
+            stepBtn.setAttribute('aria-description', 'Inspect revision ' + endpoint);
+          }
           stepBtn.setAttribute('aria-pressed', String(isActiveEp));
           stepBtn.addEventListener('click', () => {
             stopSpacetimePlayback();
@@ -3354,7 +3387,12 @@ export function mountWorkspace({
   }
 
   function syncStagePanes(meta = {}) {
-    const panes = store.panes;
+    // All Workspaces is a single spatial view, independent of the repository's
+    // saved layout. Destroy planar readers when leaving their observation.
+    const active = store.getActivePane();
+    const panes = store.scaleMode === 'galaxy' && active
+      ? [{ ...active, representation: 'mesh', epochId: null }]
+      : store.panes;
     const paneCount = panes.length;
     const prevSplitClass = stageGrid.classList.contains('is-split');
     stageGrid.classList.remove('panes-1', 'panes-2', 'panes-3', 'is-split');
@@ -3586,6 +3624,7 @@ export function mountWorkspace({
 
     // Top-center Contextual Safety Pill (Hypothetical Copy or Single-Pane Epoch)
     contextBannerWrap.replaceChildren();
+    if (isGalaxy) { contextBannerWrap.classList.add('hidden'); return; }
     const hypoPane = activeSlice?.is_hypothetical
       ? activePane
       : store.panes.find((p) => store.getSlice(p.sliceId)?.is_hypothetical);
@@ -3619,7 +3658,15 @@ export function mountWorkspace({
     } else if (store.panes.length === 1 && activePane?.epochId && model) {
       const ep = model.epochs.find((e) => e.epoch_id === activePane.epochId);
       const pill = el('div', 'safety-pill epoch');
-      pill.appendChild(el('span', 'safety-tag accent', ep ? ep.label : 'Historical Epoch'));
+      const endpoint = epochEndpoint(ep);
+      const label = ep?.label || 'Historical Epoch';
+      const short = endpoint.slice(0, 8);
+      const tag = el('span', 'safety-tag accent', short && !label.includes(short) ? label + ' · ' + short : label);
+      if (endpoint) tag.setAttribute('title', endpoint);
+      pill.appendChild(tag);
+      if (store.getEpochDetail(activePane.epochId)?.historicalDependencies?.status === 'unavailable') {
+        pill.appendChild(el('span', 'mono', 'Dependencies unavailable'));
+      }
       const ret = el('button', 'safety-action', 'Return to HEAD');
       ret.type = 'button';
       ret.addEventListener('click', () => store.setPaneEpoch(activePane.paneId, null));
@@ -4428,7 +4475,7 @@ export function mountWorkspace({
       contradictory: 'Contradictory',
       external_observation: 'External Observation',
       working_tree_uncommitted: 'Uncommitted',
-      stale_behind_head: 'Stale Behind HEAD',
+      stale_behind_head: 'Inapplicable to selection',
       sha_unavailable: 'SHA Unavailable',
     })[s] || String(s || '').replace(/_/g, ' ');
 
@@ -4576,7 +4623,7 @@ export function mountWorkspace({
       const experimentStatus = el('p', 'dim', '');
       experimentStatus.setAttribute('role', 'status');
       experimentStatus.hidden = true;
-      addAction('Simulate Removal', 'violet', async () => {
+      addAction('Simulate Import Removal', 'violet', async () => {
         experimentStatus.hidden = true;
         try {
           await store.runCounterfactual(rec.pane_id || store.activePaneId,
@@ -4872,7 +4919,7 @@ export function mountWorkspace({
         group.appendChild(el('p', 'insp-prose',
           `${result.matchedComponents} matched components · ${result.matchingEdges} matching dependency records`));
         for (const cut of result.cuts) {
-          group.appendChild(el('p', 'insp-prose', `${cut.from} → ${cut.to} · ${statuses[cut.status]}`));
+          group.appendChild(el('p', 'insp-prose', `${cut.from} → ${cut.to} · ${statuses[cut.importStatus || cut.status]}`));
         }
         if (result.modeledComponentsOutsideComparison.length) {
           const excluded = result.modeledComponentsOutsideComparison;
@@ -4995,8 +5042,8 @@ export function mountWorkspace({
     head.appendChild(el('span', 'pop-label', 'Governed Engineering State'));
     const ps = gt.proofSummary || {};
     const postureMeta = {
-      exact_head_verified: { label: 'Verified at HEAD', cls: 'is-ok' },
-      stale_behind_head: { label: 'Stale Behind HEAD', cls: 'is-warn' },
+      exact_head_verified: { label: 'Verified at ' + model.headShort, cls: 'is-ok' },
+      stale_behind_head: { label: 'Inapplicable to selection', cls: 'is-warn' },
       contradictory: { label: 'Contradictory', cls: 'is-danger' },
       failed: { label: 'Validation Failed', cls: 'is-danger' },
       partial_or_unverified: { label: 'Partial / Unverified', cls: 'is-warn' },
@@ -5022,9 +5069,9 @@ export function mountWorkspace({
 
     if (ps.candidate_sha || ps.observed_head_sha) {
       const shaRow = el('div', 'gov-card-row');
-      shaRow.appendChild(el('span', 'gov-card-key', 'Candidate vs HEAD'));
+      shaRow.appendChild(el('span', 'gov-card-key', 'Candidate vs selection'));
       const candShort = ps.candidate_sha ? ps.candidate_sha.slice(0, 8) : 'none';
-      const headShort = ps.observed_head_sha ? ps.observed_head_sha.slice(0, 8) : model.headShort;
+      const headShort = model.headShort;
       const matchTag = ps.candidate_sha
         ? (ps.matches_head ? 'exact-head' : 'stale-mismatch')
         : 'unlinked';
@@ -5128,7 +5175,8 @@ export function mountWorkspace({
         top.appendChild(el('span', `gov-pill ${trCls}`, tr.proof_status || 'no_checks_run'));
         card.appendChild(top);
         if (tr.derived_intent || tr.original_intent) {
-          card.appendChild(el('p', 'gov-item-body', tr.derived_intent || tr.original_intent));
+          if (tr.original_intent) card.appendChild(el('p', 'gov-item-body', 'Original · ' + tr.original_intent));
+          if (tr.derived_intent) card.appendChild(el('p', 'gov-item-body', 'Interpretation · ' + tr.derived_intent));
         }
         card.appendChild(el(
           'div',
@@ -8073,6 +8121,376 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
+  // ============================================================================
+  // Role-Aware Control & Access Plane Drawer (#294)
+  // ============================================================================
+
+  function renderControlPlaneDrawer() {
+    if (!drawerControlPlane) return;
+    drawerControlPlane.replaceChildren();
+    if (!uiState.controlPlaneOpen) return;
+
+    const manifest = store.controlPlaneManifest;
+    const agentCfg = store.controlPlaneAgentConfig;
+    const activeRole = manifest?.principal?.role || store.controlPlaneRole || 'org_admin';
+    const activeAAL = manifest?.principal?.aal || store.controlPlaneAAL || 'aal1';
+    const remoteLocked = Boolean(manifest?.remote_view_read_only || manifest?.principal?.read_only_locked);
+    const isObserver = activeRole === 'overseer' || remoteLocked;
+    const isContributor = activeRole === 'contributor' && !remoteLocked;
+    const isAdmin = activeRole === 'org_admin' && !remoteLocked;
+
+    drawerControlPlane.setAttribute('data-cp-role', activeRole);
+    drawerControlPlane.setAttribute('data-cp-aal', activeAAL);
+    drawerControlPlane.setAttribute('data-cp-tab', uiState.controlPlaneTab);
+    drawerControlPlane.setAttribute('data-cp-domain', uiState.controlPlaneDomain);
+    drawerControlPlane.setAttribute('data-cp-readonly', String(isObserver));
+    drawerControlPlane.setAttribute('data-cp-admin-controls-omitted', String(!isAdmin));
+
+    const head = el('div', 'ext-head');
+    const titleWrap = el('div', 'ext-head-title');
+    titleWrap.appendChild(el('span', 'pop-title', 'Control & Access Plane'));
+    const roleLabel = isAdmin ? 'Org Admin' : (isContributor ? 'Contributor' : 'Observer');
+    titleWrap.appendChild(el('span', 'gov-pill is-accent mono', roleLabel));
+    if (isObserver) {
+      const obsPill = el('span', 'cp-aal-badge is-readonly mono', 'observe_only');
+      obsPill.setAttribute('data-cp-observe-only', 'true');
+      titleWrap.appendChild(obsPill);
+    }
+    if (manifest?.source_free) {
+      const sfPill = el('span', 'gov-pill mono', 'source_free');
+      sfPill.setAttribute('data-cp-source-free', 'true');
+      titleWrap.appendChild(sfPill);
+    }
+    head.appendChild(titleWrap);
+
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Control and Access Plane');
+    closeBtn.addEventListener('click', () => openControlPlane(false));
+    head.appendChild(closeBtn);
+    drawerControlPlane.appendChild(head);
+
+    if (uiState.controlPlaneBusy && !manifest) {
+      drawerControlPlane.appendChild(el('p', 'dim', 'Loading role-aware control-plane manifest and effective runtime configuration...'));
+      return;
+    }
+
+    drawerControlPlane.appendChild(el(
+      'div',
+      'sdlc-authority-note',
+      manifest?.authority_boundary || 'Zero plaintext secrets (ZeroSecretGate enforced), role-scoped access, AAL2 step-up on Org Admin mutations, grants_readiness=false.',
+    ));
+
+    // Role switcher & AAL2 step-up status bar
+    const roleBar = el('div', 'cp-role-bar');
+    const switcher = el('div', 'cp-role-switcher');
+    switcher.setAttribute('data-cp-role-switcher', 'true');
+    const roleMeta = [
+      { id: 'org_admin', label: 'Org Admin' },
+      { id: 'contributor', label: 'Contributor' },
+      { id: 'overseer', label: 'Observer' },
+    ];
+    for (const rm of roleMeta) {
+      const rBtn = el('button', `cp-role-btn${activeRole === rm.id ? ' is-active' : ''}`, rm.label);
+      rBtn.type = 'button';
+      rBtn.dataset.cpSelectRole = rm.id;
+      rBtn.setAttribute('aria-pressed', String(activeRole === rm.id));
+      if (manifest?.remote_view_read_only && rm.id !== 'overseer') {
+        rBtn.disabled = true;
+      }
+      rBtn.addEventListener('click', async () => {
+        if (manifest?.remote_view_read_only) return;
+        uiState.controlPlaneNotice = '';
+        store.controlPlaneRole = rm.id;
+        await Promise.all([
+          store.loadControlPlaneManifest({ role: rm.id, aal: store.controlPlaneAAL }),
+          store.loadControlPlaneAgentConfig({ role: rm.id, aal: store.controlPlaneAAL }),
+        ]);
+        renderControlPlaneDrawer();
+      });
+      switcher.appendChild(rBtn);
+    }
+    roleBar.appendChild(switcher);
+
+    const statusMeta = el('div', 'cp-input-row');
+    statusMeta.appendChild(el('span', 'gov-pill mono', manifest?.runtime_mode || 'local_mode'));
+    if (isAdmin) {
+      const aalVerified = activeAAL === 'aal2' || activeAAL === 'aal3';
+      const aalBadge = el(
+        'span',
+        `cp-aal-badge${aalVerified ? ' is-verified' : ''} mono`,
+        aalVerified ? 'AAL2 Verified' : 'AAL1 · Step-Up Required',
+      );
+      aalBadge.setAttribute('data-cp-aal-badge', activeAAL);
+      statusMeta.appendChild(aalBadge);
+      const stepBtn = el('button', 'ext-action-btn', aalVerified ? 'Drop to AAL1' : 'Step Up AAL2');
+      stepBtn.type = 'button';
+      stepBtn.dataset.cpStepUp = aalVerified ? 'aal1' : 'aal2';
+      stepBtn.addEventListener('click', async () => {
+        const nextAAL = aalVerified ? 'aal1' : 'aal2';
+        store.controlPlaneAAL = nextAAL;
+        uiState.controlPlaneNotice = nextAAL === 'aal2'
+          ? 'AAL2 step-up active for session (CLI equivalent: decapod auth step-up).'
+          : 'Returned to AAL1 (Org Admin mutations require AAL2 step-up).';
+        await Promise.all([
+          store.loadControlPlaneManifest({ role: 'org_admin', aal: nextAAL }),
+          store.loadControlPlaneAgentConfig({ role: 'org_admin', aal: nextAAL }),
+        ]);
+        renderControlPlaneDrawer();
+      });
+      statusMeta.appendChild(stepBtn);
+    } else if (isContributor) {
+      const cBadge = el('span', 'cp-aal-badge is-readonly mono', 'Contributor Scoped');
+      cBadge.setAttribute('data-cp-contributor-badge', 'true');
+      statusMeta.appendChild(cBadge);
+    } else {
+      const oBadge = el('span', 'cp-aal-badge is-readonly mono', 'Read-Only Observer');
+      oBadge.setAttribute('data-cp-observer-badge', 'true');
+      statusMeta.appendChild(oBadge);
+    }
+    roleBar.appendChild(statusMeta);
+    drawerControlPlane.appendChild(roleBar);
+
+    if (uiState.controlPlaneNotice) {
+      const noteEl = el('div', 'gov-subline mono', uiState.controlPlaneNotice);
+      noteEl.setAttribute('data-cp-notice', 'true');
+      drawerControlPlane.appendChild(noteEl);
+    }
+
+    const domains = Array.isArray(manifest?.domains) ? manifest.domains : [];
+    const tabBar = makeWave3BTabs([
+      { id: 'domains', label: `Domains (${domains.length || CONTROL_PLANE_DOMAINS.length})` },
+      { id: 'agent_config', label: 'Agent Config (CLI)' },
+      { id: 'receipts', label: `Receipts (${(manifest?.recent_receipts || []).length})` },
+    ], uiState.controlPlaneTab, (nextTab) => {
+      uiState.controlPlaneTab = nextTab;
+      renderControlPlaneDrawer();
+      if (nextTab === 'agent_config' && !store.controlPlaneAgentConfig) {
+        void store.loadControlPlaneAgentConfig({ role: activeRole, aal: activeAAL });
+      }
+    });
+    drawerControlPlane.appendChild(tabBar);
+
+    const body = el('div', 'ext-body');
+    let mutationControlsRendered = 0;
+
+    if (uiState.controlPlaneTab === 'domains') {
+      const gridSec = el('div', 'ext-section');
+      gridSec.setAttribute('data-cp-domains-grid', 'true');
+      gridSec.appendChild(el(
+        'div',
+        'gov-subline mono',
+        `local_effective=${manifest?.local_effective_count ?? 0} · hosted_only_unavailable=${manifest?.hosted_only_count ?? 0} · role=${activeRole}`,
+      ));
+
+      const grid = el('div', 'cp-domain-grid');
+      for (const dom of domains) {
+        const selected = uiState.controlPlaneDomain === dom.domain_id;
+        const tabBtn = el('button', `cp-domain-tab${selected ? ' is-active' : ''}`);
+        tabBtn.type = 'button';
+        tabBtn.dataset.cpDomainTab = dom.domain_id;
+        tabBtn.setAttribute('aria-pressed', String(selected));
+        tabBtn.appendChild(el('span', 'cp-domain-tab-title', dom.title));
+        const availTag = dom.hosted_only_unavailable ? 'hosted_only_unavailable' : dom.availability;
+        const accessTag = dom.read_only ? 'read_only' : dom.access_level;
+        tabBtn.appendChild(el('span', 'cp-domain-tab-meta mono', `${availTag} · ${accessTag}`));
+        tabBtn.addEventListener('click', () => {
+          uiState.controlPlaneDomain = dom.domain_id;
+          uiState.controlPlaneNotice = '';
+          renderControlPlaneDrawer();
+          void store.loadControlPlaneDomain(dom.domain_id, { role: activeRole, aal: activeAAL });
+        });
+        grid.appendChild(tabBtn);
+      }
+      gridSec.appendChild(grid);
+      body.appendChild(gridSec);
+
+      const activeDom = domains.find((d) => d.domain_id === uiState.controlPlaneDomain) || domains[0] || null;
+      if (activeDom) {
+        const detailSec = el('div', 'ext-section');
+        detailSec.setAttribute('data-cp-active-domain', activeDom.domain_id);
+        detailSec.appendChild(el('div', 'pop-label', activeDom.title));
+        detailSec.appendChild(el('p', 'dim', activeDom.description));
+
+        const pillsRow = el('div', 'cp-input-row');
+        pillsRow.appendChild(el('span', 'gov-pill mono', `availability=${activeDom.availability}`));
+        pillsRow.appendChild(el('span', 'gov-pill mono', `access=${activeDom.access_level}`));
+        if (activeDom.admin_fields_redacted) {
+          const redPill = el('span', 'gov-pill mono', 'admin_fields_omitted');
+          redPill.setAttribute('data-cp-admin-redacted', 'true');
+          pillsRow.appendChild(redPill);
+        }
+        detailSec.appendChild(pillsRow);
+
+        const cfgPre = el('pre', 'cp-code-preview', JSON.stringify(activeDom.effective_config || {}, null, 2));
+        cfgPre.setAttribute('data-cp-effective-config', activeDom.domain_id);
+        detailSec.appendChild(cfgPre);
+
+        // Strictly zero mutating controls in Observer (overseer) or remote read-only mode.
+        const admissibleActions = (!isObserver && Array.isArray(activeDom.actions))
+          ? activeDom.actions.filter((a) => (isAdmin ? true : Boolean(a.contributor_allowed)))
+          : [];
+
+        if (isObserver) {
+          const roNote = el('div', 'sdlc-authority-note', 'Observer (overseer) perspective is strictly read-only (observe_only). Zero configuration mutations are rendered or permitted.');
+          roNote.setAttribute('data-cp-observer-note', 'true');
+          detailSec.appendChild(roNote);
+        } else if (admissibleActions.length === 0) {
+          detailSec.appendChild(el('p', 'dim', 'Read-only visibility for your current role. Organization-wide changes in this domain require Org Admin with AAL2 step-up.'));
+        } else {
+          const actWrap = el('div', 'ext-list');
+          actWrap.setAttribute('data-cp-actions-list', activeDom.domain_id);
+          for (const act of admissibleActions) {
+            mutationControlsRendered += 1;
+            const card = el('div', 'cp-action-card');
+            card.dataset.cpActionCard = act.action_id;
+            const top = el('div', 'cockpit-card-top');
+            top.appendChild(el('span', 'cockpit-card-title', act.label));
+            top.appendChild(el('span', 'gov-pill mono', act.requires_aal2 ? 'AAL2' : 'Contributor'));
+            card.appendChild(top);
+            card.appendChild(el('span', 'cockpit-card-desc', act.description));
+
+            const inputRow = el('div', 'cp-input-row');
+            const noteInput = doc.createElement('input');
+            noteInput.type = 'text';
+            noteInput.className = 'cp-text-input';
+            noteInput.placeholder = 'Non-secret parameter or reason (never secrets)';
+            noteInput.setAttribute('aria-label', `${act.label} parameter`);
+            inputRow.appendChild(noteInput);
+
+            const runBtn = el('button', 'ext-action-btn', act.label);
+            runBtn.type = 'button';
+            runBtn.dataset.cpRunAction = act.action_id;
+            runBtn.addEventListener('click', async () => {
+              const rawVal = String(noteInput.value || '').trim();
+              const params = {};
+              if (act.action_id === 'toggle_kill_switch') {
+                params.kill_switch_active = !Boolean(activeDom.effective_config?.kill_switch_active);
+              } else if (act.action_id === 'update_delivery_policy') {
+                params.mode = rawVal || 'observe_only';
+              } else if (act.action_id === 'request_jit_elevation') {
+                params.target_environment = rawVal || 'staging';
+                params.requested_role = 'operator_execute';
+                params.ttl_minutes = 30;
+              } else if (act.action_id === 'create_amnion_intent_draft') {
+                params.title = rawVal || 'Control-plane intent draft';
+              } else if (act.action_id === 'revoke_own_session') {
+                params.session_id = rawVal || 'dpop-session-current';
+              } else if (act.action_id === 'request_personal_agent_lease') {
+                params.agent_label = rawVal || 'repo-agent';
+                params.ttl_seconds = 900;
+              } else if (rawVal) {
+                params.value = rawVal;
+              }
+              const res = await store.submitControlPlaneAction({
+                domainId: activeDom.domain_id,
+                action: act.action_id,
+                reason: rawVal || act.label,
+                parameters: params,
+                role: activeRole,
+                aal: activeAAL,
+              });
+              if (res?.ok) {
+                uiState.controlPlaneNotice = `Applied ${act.action_id} (receipt ${res.receipt?.receipt_id || 'recorded'}, grants_readiness=false, sync=${res.hosted_sync_status || 'ok'}).`;
+              } else {
+                uiState.controlPlaneNotice = `${res?.error || 'REFUSED'}: ${res?.message || 'Action refused.'}`;
+              }
+              renderControlPlaneDrawer();
+            });
+            inputRow.appendChild(runBtn);
+            card.appendChild(inputRow);
+            actWrap.appendChild(card);
+          }
+          detailSec.appendChild(actWrap);
+        }
+        body.appendChild(detailSec);
+      }
+    } else if (uiState.controlPlaneTab === 'agent_config') {
+      const sec = el('div', 'ext-section');
+      sec.setAttribute('data-cp-agent-config', 'true');
+      sec.appendChild(el('div', 'pop-label', 'Read-Only Agent Effective Config (decapod.effective-config.v1)'));
+      sec.appendChild(el('p', 'dim', 'Exact zero-secret runtime configuration envelope readable by agents via Decapod CLI auth and config commands.'));
+
+      const snippets = agentCfg?.cli_snippets || {
+        auth_status: 'decapod auth status --format json',
+        auth_whoami: 'decapod auth whoami --format json',
+        auth_step_up: 'decapod auth step-up',
+        config_effective: 'decapod config effective --format json',
+      };
+      const snipWrap = el('div', 'ext-list');
+      for (const [k, cmd] of Object.entries(snippets)) {
+        const card = el('div', 'cp-action-card');
+        const row = el('div', 'cockpit-card-top');
+        row.appendChild(el('span', 'cockpit-card-title mono', cmd));
+        const copyBtn = el('button', 'ext-action-btn', 'Copy');
+        copyBtn.type = 'button';
+        copyBtn.dataset.cpCopySnippet = k;
+        copyBtn.addEventListener('click', () => {
+          try { win?.navigator?.clipboard?.writeText?.(cmd); } catch (_) {}
+          uiState.controlPlaneNotice = `Copied command: ${cmd}`;
+          renderControlPlaneDrawer();
+        });
+        row.appendChild(copyBtn);
+        card.appendChild(row);
+        snipWrap.appendChild(card);
+      }
+      sec.appendChild(snipWrap);
+
+      const jsonPre = el('pre', 'cp-code-preview', JSON.stringify(agentCfg || { schema_version: 'decapod.effective-config.v1', read_only: true }, null, 2));
+      jsonPre.setAttribute('data-cp-agent-config-json', 'true');
+      sec.appendChild(jsonPre);
+      body.appendChild(sec);
+    } else {
+      const sec = el('div', 'ext-section');
+      sec.setAttribute('data-cp-receipts', 'true');
+      sec.appendChild(el('div', 'pop-label', `Hash-Chained Audit Receipts (chain_valid=${String(manifest?.receipt_chain_valid !== false)})`));
+      const receipts = Array.isArray(manifest?.recent_receipts) ? manifest.recent_receipts : [];
+      if (receipts.length === 0) {
+        sec.appendChild(el('p', 'dim', 'No control-plane mutation receipts recorded in this session yet.'));
+      } else {
+        for (const rcpt of receipts) {
+          const card = el('div', 'cp-action-card');
+          card.appendChild(el('div', 'cockpit-card-title mono', `${rcpt.receipt_id} · ${rcpt.domain_id}/${rcpt.action_id} · ${rcpt.decision}`));
+          card.appendChild(el('div', 'gov-subline mono', `actor=${rcpt.actor_principal} (${rcpt.actor_role}/${rcpt.actor_aal}) · sha256=${String(rcpt.receipt_sha256 || '').slice(0, 12)} · grants_readiness=false`));
+          if (rcpt.summary) card.appendChild(el('div', 'cockpit-card-desc', rcpt.summary));
+          sec.appendChild(card);
+        }
+      }
+      body.appendChild(sec);
+    }
+
+    drawerControlPlane.setAttribute('data-cp-mutation-controls', String(mutationControlsRendered));
+    drawerControlPlane.appendChild(body);
+  }
+
+  async function openControlPlane(open, opts = {}) {
+    const next = Boolean(open);
+    closeAllPopovers(next ? 'controlPlane' : null);
+    uiState.controlPlaneOpen = next;
+    if (opts.tab) uiState.controlPlaneTab = String(opts.tab);
+    if (opts.domain && CONTROL_PLANE_DOMAINS.includes(String(opts.domain))) {
+      uiState.controlPlaneDomain = String(opts.domain);
+    }
+    if (opts.role && CONTROL_PLANE_ROLES.includes(String(opts.role))) {
+      store.controlPlaneRole = String(opts.role);
+    }
+    if (opts.aal) {
+      store.controlPlaneAAL = String(opts.aal);
+    }
+    if (next) {
+      uiState.controlPlaneBusy = true;
+      renderControlPlaneDrawer();
+      syncOverlayVisibility();
+      await Promise.all([
+        store.loadControlPlaneManifest({ role: store.controlPlaneRole, aal: store.controlPlaneAAL }),
+        store.loadControlPlaneAgentConfig({ role: store.controlPlaneRole, aal: store.controlPlaneAAL }),
+      ]);
+      uiState.controlPlaneBusy = false;
+      renderControlPlaneDrawer();
+    }
+    syncOverlayVisibility();
+  }
+
   function hasFleetConstellationBacking() {
     return Boolean(store._adapterMethod?.('fetchFleetConstellation'));
   }
@@ -8101,6 +8519,7 @@ export function mountWorkspace({
       {
         group: 'Security & Trust',
         items: [
+          { id: 'control_plane', label: 'Control & Access Plane', desc: 'Org Admin, Contributor and Observer 12-domain config, AAL2 step-up, billing, IdP, delivery policy and decapod auth effective config', method: 'fetchControlPlaneManifest', isOpen: () => uiState.controlPlaneOpen, open: (v) => openControlPlane(v) },
           { id: 'security_lens', label: 'Security Lenses', desc: 'IAM topology, CBOM frontier & 6-hop supply chain', method: 'fetchSecurityLens', isOpen: () => uiState.securityLensOpen, open: (v) => openSecurityLens(v) },
           { id: 'identity', label: 'Enterprise Identity', desc: 'Workforce SSO, ReBAC directory & NHI/JIT ledger', method: 'fetchIdentityCockpit', isOpen: () => uiState.identityCockpitOpen, open: (v) => openIdentityCockpit(v) },
           { id: 'formal', label: 'Formal & PQ Strata', desc: 'Proof discharges, federated PQ & strategic outcomes', method: 'fetchFormalStrata', isOpen: () => uiState.formalOpen, open: (v) => openFormal(v) },
@@ -9093,6 +9512,7 @@ export function mountWorkspace({
       uiState.sandboxOpen ||
       uiState.diligenceOpen ||
       uiState.formalOpen ||
+      uiState.controlPlaneOpen ||
       uiState.companyMatrixOpen ||
       uiState.cockpitsMenuOpen ||
       uiState.viewGuideOpen ||
@@ -9181,6 +9601,8 @@ export function mountWorkspace({
         openDiligence(false);
       } else if (uiState.formalOpen) {
         openFormal(false);
+      } else if (uiState.controlPlaneOpen) {
+        openControlPlane(false);
       } else if (uiState.companyMatrixOpen) {
         openCompanyMatrix(false);
       } else if (uiState.cockpitsMenuOpen) {
@@ -9454,6 +9876,16 @@ export function mountWorkspace({
       return;
     }
 
+    if (
+      meta.type === 'control_plane_manifest_loaded' ||
+      meta.type === 'control_plane_domain_loaded' ||
+      meta.type === 'control_plane_agent_config_loaded' ||
+      meta.type === 'control_plane_mutation_applied'
+    ) {
+      if (uiState.controlPlaneOpen) renderControlPlaneDrawer();
+      return;
+    }
+
     if (meta.type === 'fleet_constellation_loaded' || meta.type === 'fleet_overlay_changed' || meta.type === 'fleet_group_changed') {
       renderChromePills();
       renderCompanyConstellationPanel();
@@ -9510,6 +9942,7 @@ export function mountWorkspace({
     if (uiState.sandboxOpen) renderSandboxDrawer();
     if (uiState.diligenceOpen) renderDiligenceDrawer();
     if (uiState.formalOpen) renderFormalDrawer();
+    if (uiState.controlPlaneOpen) renderControlPlaneDrawer();
     if (uiState.amnionOpen && meta.type !== 'amnion_reply') renderAmnionHorizon();
   });
 
@@ -9545,6 +9978,7 @@ export function mountWorkspace({
     openSandbox: (open, opts) => openSandbox(Boolean(open), opts),
     openDiligence: (open, opts) => openDiligence(Boolean(open), opts),
     openFormal: (open, opts) => openFormal(Boolean(open), opts),
+    openControlPlane: (open, opts) => openControlPlane(Boolean(open), opts),
     enterCompanyConstellation: (opts) => enterCompanyConstellation(opts),
     openCompanyMatrix: (open) => openCompanyMatrix(Boolean(open)),
     runInquisition: (query) => {
@@ -9578,6 +10012,8 @@ export function mountWorkspace({
     getCameraPresets: (viewKey) => getCameraPresetsForView(viewKey || activeCameraViewKey()),
     enterGalaxyView: () => store.setScaleMode('galaxy'),
     getAudit: () => store.registry.runConformanceAudit(),
+    getGalaxyTarget: (paneId, kind, id) => exposeDiagnostics
+      ? mountedPanes.get(paneId)?.controller?.getGalaxyTarget?.(kind, id) ?? null : null,
     getPaneMetrics: () => {
       const out = {};
       for (const [pid, entry] of mountedPanes.entries()) {
