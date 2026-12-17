@@ -1,5 +1,9 @@
 # Interfaces
 
+## Darkmatter product card
+
+The Darkmatter card in `products.html` describes planned seats per person and repository. The first purchase for each shared repository includes a Contributor who can record work. Additional seats can be Contributors or read-only Observers. The page links to the workspace without initiating billing or connecting a repository.
+
 ## Browser release `20261217-convergence` Portal & Manifest Contract
 
 - **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261217-convergence">` and `<meta name="darkmatter-shared-source" content="a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa">`, load `/admin/admin.js?v=20261217-convergence&amp;preview=film-dock`, `/admin/darkmatter-repository.js?v=20261217-convergence`, `/admin/darkmatter-git-evidence.js?v=20261217-convergence`, `/admin/darkmatter-cloud-parity.js?v=20261217-convergence`, `/admin/darkmatter-ui.js?v=20261217-convergence`, and `/admin/darkmatter-superstructure-adapter.js?v=20261217-convergence`, while preserving Open Graph/Twitter metadata, `no-referrer`, and zero inline `<script>` tags.

@@ -1,5 +1,9 @@
 # Intent
 
+## Darkmatter product card
+
+People comparing the web and desktop apps should see that both are free. Solo developers can use the full local Decapod workflow with their agents. The planned monthly subscription covers a shared database for each connected repository.
+
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
 
 ## Darkmatter Web Release Publication (`20261217-convergence`)
