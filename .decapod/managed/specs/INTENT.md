@@ -2,6 +2,12 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
 
+## Website Regression Test Reconciliation with the Redesign (`#246`)
+
+Reconcile `tests/native_runtime_assurance_187_test.ts` and `tests/product_walkthrough_205_206_207_test.ts` against the live Obsidian & Gallery Paper site (`origin/main`) without restoring retired public prices, re-creating `assets/public-pricing.json`, or weakening `scripts/check-site.ts`:
+- **Retired Design Choices vs. Retained Public Promises:** Explicitly treat the removed `#cloud` section, removed `assets/public-pricing.json`, removed `#teamPriceEstimator` DOM widget, and removed inline `#explore-change` / `#twelve-frames-walkthrough` homepage widgets as retired design choices guarded fail-closed by `scripts/check-site.ts`. Map retained public promises from `#187` and `#205`-`#207` to their current destinations: top-level Darkmatter navigation (`https://decapodlabs.ai/darkmatter/`), four local install methods and interactive `main.js` switching under `index.html#quickstart`, free-local vs. paid-team-sharing separation on `index.html` and `products.html` (preserving Darkmatter -> Decapod -> Clack ordering), `#architecture` standalone CLI `v0.183.0` / released embedded Rust API / reference-host / host-execution and enforcement boundary disclosures, recorded seeded/unmerged Pi authorization repair linking `/decapod.html#proof`, non-autoplay media, responsive and `prefers-reduced-motion` CSS, and retained evidence JSON assets (`assets/decapod-two-agents-studio-v2-evidence.json`, `assets/darkmatter-v5.0.0-evidence.json`).
+- **Independent Verification & Executable Negative Controls:** Split unrelated checks into distinct `Deno.test` cases scoped to exact document regions (`<header>`, `.hero-stage`, `#architecture`, `.work-examples`, `#two-agents-film`, `decapod.html#native-runtime-matrix`, `decapod.html#storage-and-readback`) so a copy update cannot hide a broken link, missing disclosure, or tampered evidence asset. Verify `DecapodSiteWalkthrough.{validatePublicPricing, calculateTeamEstimate}` strictly against in-memory synthetic placeholder fixtures while asserting `assets/public-pricing.json` stays absent and no public list prices leak, and include executable negative-control mutations proving that removing required destinations, disclosures, or boundaries fails cleanly.
+
 ## Darkmatter Cloud Bundle Pass 11 Publication (`20261216-darkmatter-ux-pass11`)
 
 Publish the verified 79-file `20261216-darkmatter-ux-pass11` Cloud web bundle (`source_revision: 2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21`, `darkmatter-shared-source: a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa`, `source_clean: true`, `79/79` SHA-256 verified) while preserving all existing marketing pages, Layer 3 research essays (`tiai.html`, `decapod.html`, `trwa.html`), open specifications (`/specs/`), `styles.css`, `sitemap.xml`, `robots.txt`, `llms.txt`, and public/private confidentiality boundaries:
@@ -318,7 +324,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734`
+- Repository signal fingerprint: `9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

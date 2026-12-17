@@ -1,5 +1,9 @@
 # Architecture
 
+## Scoped Website Test & Negative-Control Architecture (`#246`)
+
+Website regression tests in `tests/native_runtime_assurance_187_test.ts` and `tests/product_walkthrough_205_206_207_test.ts` factor verification logic into reusable, region-scoped pure functions (`verifyHomepageNavInstallAndIds`, `verifyHomepageLocalVsTeamSeparation`, `verifyHomepageArchitectureRuntimeDisclosures`, `verifyHomepageHostAndEnforcementBoundaries`, `verifyHomepageNavDarkmatterAndNoAutoplay`, `verifyHomepageLocalInstallMarkup`, `verifyLocalFreeVsPaidTeamSeparation`, `verifyRecordedPiRepairDisclosure`, `verifyResponsiveAndReducedMotionCss`, `verifyRetainedEvidenceLinkAndRetiredWalkthroughGuards`, `verifyNoPublicPricingLeaks`) paired with independent `Deno.test` cases and in-memory mutation negative controls. Scoping assertions to exact DOM sections (`<header>`, `.hero-stage`, `#architecture`, `.work-examples`, `#two-agents-film`, `decapod.html#native-runtime-matrix`, `decapod.html#storage-and-readback`) prevents an unrelated footer or body link from masking a broken destination, while `loadMainRuntime()` evaluates `main.js` offline against lightweight DOM and `navigator.clipboard` stubs without altering published site assets or `scripts/check-site.ts`.
+
 ## Browser release 20261217-repository
 
 The signed-in workspace adds two versioned, first-party browser modules. On repository entry it can resolve the current GitHub default branch. The viewer loads history and tracked documents on demand. The published architecture keeps its own revision. The static website stores no repository observations.
@@ -345,7 +349,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734`
+- Repository signal fingerprint: `9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

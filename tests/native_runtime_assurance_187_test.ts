@@ -1,20 +1,84 @@
-// Source-backed verification for Issue #187: native runtime, reference-host,
-// Study F, and physical storage / logical state / authoritative readback reconciliation.
+// Source-backed verification for Issue #187, reconciled with the Obsidian & Gallery Paper
+// redesign in Issue #246:
+// - Retired design choice: legacy `#cloud` comparison/pricing section and its `<h3>Darkmatter</h3>`
+//   heading on index.html (intentionally removed in facb1a0 and guarded by scripts/check-site.ts).
+// - Retained promises & current destinations: Darkmatter navigation entry, local install path
+//   (#quickstart), free-local vs paid-team-sharing separation (hero console footer and #architecture
+//   LOCAL AND TEAM ACCESS), standalone CLI v0.183.0 vs released embedded Rust API disclosures,
+//   host execution/credential/enforcement boundaries, assurance CSS primitives, decapod.html
+//   #native-runtime-matrix and #storage-and-readback, and cross-surface v0.183.0 consistency.
+
 const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error('native_runtime_assurance_187_failed: ' + msg);
 };
 
-Deno.test('#187 Homepage reconciles standalone CLI, released Rust API, reference-host status, and host boundaries', async () => {
-  const [home, css] = await Promise.all([
-    Deno.readTextFile('index.html'),
-    Deno.readTextFile('styles.css'),
-  ]);
+function assertThrows(fn: () => void, expectedSubstring: string, label: string) {
+  let threw = false;
+  let message = '';
+  try {
+    fn();
+  } catch (err) {
+    threw = true;
+    message = err instanceof Error ? err.message : String(err);
+  }
+  assert(threw, `${label}: expected failure but verifier passed`);
+  assert(
+    message.includes(expectedSubstring),
+    `${label}: expected error containing "${expectedSubstring}", got "${message}"`,
+  );
+}
 
-  // Preserve Darkmatter nav entry, local install path, and Local vs Darkmatter separation
-  assert(home.includes('href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>'), 'Darkmatter nav entry preserved');
-  assert(home.includes('cargo binstall decapod &amp;&amp; decapod init'), 'existing local install path preserved');
-  assert(home.includes('id="cloud"') && home.includes('Decapod Local') && home.includes('<h3>Darkmatter</h3>'), 'Local vs Darkmatter separation preserved');
+const PUBLIC_DECAPOD_REPOS = new Set([
+  'decapod',
+  'pincher',
+  'accountable-agentic-execution',
+  'decapodlabs.github.io',
+]);
 
+function verifyHomepageNavInstallAndIds(home: string) {
+  const header = home.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+  assert(header, 'index.html has <header> navigation');
+  assert(
+    header!.includes('href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>'),
+    'Darkmatter top-level nav entry preserved in <header>',
+  );
+  const hero = home.match(/<section\b[^>]*class="hero-stage"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert(hero, 'index.html has hero section');
+  assert(
+    hero!.includes('id="quickstart"') && hero!.includes('cargo binstall decapod &amp;&amp; decapod init'),
+    'existing local install path preserved under #quickstart',
+  );
+  const homeIds = [...home.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  assert(new Set(homeIds).size === homeIds.length, 'duplicate ID in index.html');
+}
+
+function verifyHomepageLocalVsTeamSeparation(home: string) {
+  // Retired #cloud pricing/comparison section must remain absent.
+  assert(!/id="cloud"|href="\/?#cloud"/.test(home), 'retired #cloud anchor must remain absent from index.html');
+
+  // Current Local-free vs Paid-team-sharing separation in hero console footer.
+  assert(
+    home.includes('Run Decapod and Darkmatter <strong>free locally</strong> with multiple agents.') &&
+      home.includes('Paid team access lets people and their agents share the same repository record.'),
+    'hero console footer preserves free-local vs paid-team separation',
+  );
+
+  // Current Local-free vs Paid-team-sharing separation in #architecture LOCAL AND TEAM ACCESS.
+  const arch = home.match(/<section\b[^>]*\bid="architecture"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert(arch, 'index.html has #architecture section');
+  for (const required of [
+    'LOCAL AND TEAM ACCESS',
+    'Free local use.',
+    'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
+    'One engineer can use multiple agents without an account.',
+    'Paid team sharing.',
+    'Connect a repository in <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>',
+  ]) {
+    assert(arch!.includes(required), `index.html#architecture missing local/team separation text: ${required}`);
+  }
+}
+
+function verifyHomepageArchitectureRuntimeDisclosures(home: string) {
   const arch = home.match(/<section\b[^>]*\bid="architecture"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert(arch, 'index.html has #architecture section');
 
@@ -25,24 +89,37 @@ Deno.test('#187 Homepage reconciles standalone CLI, released Rust API, reference
     'execute_library_rpc',
     'evaluate_prompt_library',
     'Pincher v0.3.1',
-    'decapod = &quot;=0.180.4&quot;'.replaceAll('&quot;', '"'),
+    'decapod = "=0.180.4"',
     'DecapodLabs/decapod/issues/2235',
     'DecapodLabs/decapod/issues/2214',
     'Native linkage alone is not proof of authority',
     'no upstream third-party agent vendor ships native embedding',
     '/decapod.html#native-runtime-matrix',
-    '/decapod.html#security-assurance',
-    'The host remains the execution driver and security boundary',
-    'Neither instruction files nor in-process library linkage establish universal mandatory interception',
   ]) {
-    assert(arch!.includes(required), `index.html#architecture missing required reconciliation text: ${required}`);
+    assert(arch!.includes(required), `index.html#architecture missing native runtime disclosure: ${required}`);
   }
+}
 
-  // Unique IDs check on index.html
-  const homeIds = [...home.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
-  assert(new Set(homeIds).size === homeIds.length, 'duplicate ID in index.html');
+function verifyHomepageHostAndEnforcementBoundaries(home: string) {
+  const arch = home.match(/<section\b[^>]*\bid="architecture"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert(arch, 'index.html has #architecture section');
 
-  // CSS defines accessible status pills and readback pre block
+  for (const required of [
+    'HOST EXECUTION, CREDENTIALS &amp; ENFORCEMENT',
+    'The host controls execution and access. The kernel cannot grant privileges the host denies.',
+    'No model-provider OAuth tokens:',
+    'Local governance runs offline with zero signup and requires no model-provider API keys or OAuth tokens.',
+    '/trust/index.html',
+    'Neither instruction files nor in-process library linkage establish universal mandatory interception',
+    'oci_confined',
+    'host_mediated',
+    '/decapod.html#security-assurance',
+  ]) {
+    assert(arch!.includes(required), `index.html#architecture missing host/enforcement boundary disclosure: ${required}`);
+  }
+}
+
+function verifyAssuranceCssPrimitives(css: string) {
   for (const selector of [
     '.assurance-status',
     '.assurance-verified',
@@ -53,19 +130,15 @@ Deno.test('#187 Homepage reconciles standalone CLI, released Rust API, reference
   ]) {
     assert(css.includes(selector), `styles.css missing required selector: ${selector}`);
   }
-});
+}
 
-Deno.test('#187 Decapod page publishes source-backed native runtime matrix, Study F boundaries, and storage/readback separation', async () => {
-  const product = await Deno.readTextFile('decapod.html');
-
-  // Unique IDs check on decapod.html
+function verifyDecapodNativeRuntimeMatrix(product: string) {
   const ids = [...product.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
   assert(new Set(ids).size === ids.length, 'duplicate ID in decapod.html');
 
   const matrix = product.match(/<div\b[^>]*\bid="native-runtime-matrix"[^>]*>[\s\S]*?<div\b[^>]*\bid="storage-and-readback"/)?.[0];
   assert(matrix, 'decapod.html contains #native-runtime-matrix before #storage-and-readback');
 
-  // All 4 qualification statuses must be present and explicit
   for (const badge of [
     'assurance-verified">verified<',
     'assurance-partial">partial<',
@@ -75,7 +148,6 @@ Deno.test('#187 Decapod page publishes source-backed native runtime matrix, Stud
     assert(matrix!.includes(badge), `#native-runtime-matrix missing status badge: ${badge}`);
   }
 
-  // Required versions, trackers, tests, and non-equivalences
   for (const required of [
     'decapod v0.183.0',
     'trust_egress_gate.rs',
@@ -109,6 +181,26 @@ Deno.test('#187 Decapod page publishes source-backed native runtime matrix, Stud
     assert(matrix!.includes(required), `#native-runtime-matrix missing required item: ${required}`);
   }
 
+  // Study F honesty in Research section
+  assert(
+    product.includes('DecapodLabs/accountable-agentic-execution/issues/20') &&
+      product.includes('remains hypothesis/protocol until real matched runs exist'),
+    'decapod.html #accountable-agentic-execution must keep Study F explicitly hypothesis/protocol',
+  );
+
+  // Every DecapodLabs/<repo> reference inside #native-runtime-matrix must stay within public allowlisted repos.
+  for (const match of matrix!.matchAll(/\bDecapodLabs\/([a-zA-Z0-9._-]+)/g)) {
+    const repo = match[1].toLowerCase();
+    assert(
+      PUBLIC_DECAPOD_REPOS.has(repo),
+      `#native-runtime-matrix must only reference allowlisted public DecapodLabs repositories, found: ${match[1]}`,
+    );
+  }
+
+  assert(!/universal mandatory interception is guaranteed/i.test(product), 'must not claim universal mandatory interception');
+}
+
+function verifyDecapodStorageAndReadback(product: string) {
   const storage = product.match(/<div\b[^>]*\bid="storage-and-readback"[^>]*>[\s\S]*?<div\b[^>]*\bid="assurance"/)?.[0];
   assert(storage, 'decapod.html contains #storage-and-readback before #assurance');
 
@@ -138,25 +230,16 @@ Deno.test('#187 Decapod page publishes source-backed native runtime matrix, Stud
     assert(storage!.includes(required), `#storage-and-readback missing required item: ${required}`);
   }
 
-  // Study F honesty in Research section
-  assert(
-    product.includes('DecapodLabs/accountable-agentic-execution/issues/20') &&
-      product.includes('remains hypothesis/protocol until real matched runs exist'),
-    'decapod.html #accountable-agentic-execution must keep Study F explicitly hypothesis/protocol',
-  );
+  for (const match of storage!.matchAll(/\bDecapodLabs\/([a-zA-Z0-9._-]+)/g)) {
+    const repo = match[1].toLowerCase();
+    assert(
+      PUBLIC_DECAPOD_REPOS.has(repo),
+      `#storage-and-readback must only reference allowlisted public DecapodLabs repositories, found: ${match[1]}`,
+    );
+  }
+}
 
-  // Negative controls: no private backend name or universal enforcement / vendor adoption claims
-  assert(!/\bpropodus\b/i.test(matrix! + storage!), 'marketing assurance copy must not disclose private backend repo names');
-  assert(!/universal mandatory interception is guaranteed/i.test(product), 'must not claim universal mandatory interception');
-});
-
-Deno.test('#187 Cross-surface docs, Trust Contract, proof redirect, and llms.txt remain consistent with v0.183.0', async () => {
-  const [trust, proof, llms] = await Promise.all([
-    Deno.readTextFile('trust/index.html'),
-    Deno.readTextFile('proof.html'),
-    Deno.readTextFile('llms.txt'),
-  ]);
-
+function verifyCrossSurfaceAssuranceConsistency(trust: string, proof: string, llms: string) {
   assert(
     trust.includes('DecapodLabs/decapod/blob/v0.183.0/docs/trust-and-egress-inventory.md') &&
       trust.includes('DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md'),
@@ -181,4 +264,106 @@ Deno.test('#187 Cross-surface docs, Trust Contract, proof redirect, and llms.txt
   ]) {
     assert(llms.includes(required), `llms.txt missing reconciled entry: ${required}`);
   }
+}
+
+Deno.test('#187 Homepage preserves Darkmatter navigation, local install path, and unique element IDs', async () => {
+  const home = await Deno.readTextFile('index.html');
+  verifyHomepageNavInstallAndIds(home);
+});
+
+Deno.test('#187 Homepage separates free local use from paid team sharing without retired #cloud markup', async () => {
+  const home = await Deno.readTextFile('index.html');
+  verifyHomepageLocalVsTeamSeparation(home);
+});
+
+Deno.test('#187 Homepage #architecture discloses standalone CLI, released Rust API, reference-host limits, and matrix link', async () => {
+  const home = await Deno.readTextFile('index.html');
+  verifyHomepageArchitectureRuntimeDisclosures(home);
+});
+
+Deno.test('#187 Homepage #architecture discloses host execution boundary, credential separation, and enforcement limits', async () => {
+  const home = await Deno.readTextFile('index.html');
+  verifyHomepageHostAndEnforcementBoundaries(home);
+});
+
+Deno.test('#187 Stylesheet preserves accessible assurance status pills and readback pre styling', async () => {
+  const css = await Deno.readTextFile('styles.css');
+  verifyAssuranceCssPrimitives(css);
+});
+
+Deno.test('#187 Decapod page publishes source-backed native runtime matrix, Study F honesty, and public-repo link boundary', async () => {
+  const product = await Deno.readTextFile('decapod.html');
+  verifyDecapodNativeRuntimeMatrix(product);
+});
+
+Deno.test('#187 Decapod page separates physical storage, logical contract, authoritative judgments, and read-only readback', async () => {
+  const product = await Deno.readTextFile('decapod.html');
+  verifyDecapodStorageAndReadback(product);
+});
+
+Deno.test('#187 Cross-surface docs, Trust Contract, proof redirect, and llms.txt remain consistent with v0.183.0', async () => {
+  const [trust, proof, llms] = await Promise.all([
+    Deno.readTextFile('trust/index.html'),
+    Deno.readTextFile('proof.html'),
+    Deno.readTextFile('llms.txt'),
+  ]);
+  verifyCrossSurfaceAssuranceConsistency(trust, proof, llms);
+});
+
+Deno.test('#187 Negative controls fail cleanly when required destinations, disclosures, or boundaries are removed', async () => {
+  const [home, product] = await Promise.all([
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('decapod.html'),
+  ]);
+
+  // Removing Darkmatter nav destination fails cleanly.
+  assertThrows(
+    () => verifyHomepageNavInstallAndIds(home.replace('href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>', '')),
+    'Darkmatter top-level nav entry preserved',
+    'removed Darkmatter nav link',
+  );
+
+  // Re-introducing retired #cloud section fails cleanly.
+  assertThrows(
+    () => verifyHomepageLocalVsTeamSeparation(home + '<section id="cloud"></section>'),
+    'retired #cloud anchor must remain absent',
+    'reintroduced #cloud anchor',
+  );
+
+  // Removing qualification matrix link fails cleanly.
+  assertThrows(
+    () => verifyHomepageArchitectureRuntimeDisclosures(home.replace('/decapod.html#native-runtime-matrix', '/removed')),
+    '/decapod.html#native-runtime-matrix',
+    'removed #native-runtime-matrix link',
+  );
+
+  // Removing host execution boundary disclosure fails cleanly.
+  assertThrows(
+    () =>
+      verifyHomepageHostAndEnforcementBoundaries(
+        home.replace('The host controls execution and access. The kernel cannot grant privileges the host denies.', ''),
+      ),
+    'The host controls execution and access.',
+    'removed host execution boundary disclosure',
+  );
+
+  // Removing security assurance destination fails cleanly.
+  assertThrows(
+    () => verifyHomepageHostAndEnforcementBoundaries(home.replace('/decapod.html#security-assurance', '/removed')),
+    '/decapod.html#security-assurance',
+    'removed #security-assurance link',
+  );
+
+  // Injecting a non-allowlisted private repository reference in decapod.html fails cleanly.
+  assertThrows(
+    () =>
+      verifyDecapodNativeRuntimeMatrix(
+        product.replace(
+          'DecapodLabs/decapod/issues/2235',
+          'DecapodLabs/decapod/issues/2235 DecapodLabs/internal-private-backend/issues/1',
+        ),
+      ),
+    'allowlisted public DecapodLabs repositories',
+    'injected non-allowlisted repo reference',
+  );
 });

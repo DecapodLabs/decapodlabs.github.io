@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c4b211e82477e2513288bb13833b4abb126d9c28",
+    "accepted_commit": "c1e2d09b77d28252f592f53fd2567e4b9566ed78",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -90,33 +90,35 @@
     }
   },
   "change": {
-    "id": "change_01MA1HMG6GKQBSMW4FQ3967FQ4",
-    "base_commit": "c4b211e82477e2513288bb13833b4abb126d9c28",
+    "id": "change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
+    "base_commit": "c1e2d09b77d28252f592f53fd2567e4b9566ed78",
     "target_base": "origin/main"
   },
   "claims": {
-    "pages-release": {
-      "statement": "Publish the approved Darkmatter browser release with repository history. Verify the exact public manifest, repository controls and production responses. Preserve unrelated pages and previous assets.",
-      "falsifier": "The delivered inventory differs from the approved artifacts, a published route loses its version pin or a legacy page breaks.",
+    "claim-website-tests-reconcile-246": {
+      "statement": "tests/native_runtime_assurance_187_test.ts and tests/product_walkthrough_205_206_207_test.ts reconcile #187 and #205-#207 promises with current redesigned destinations on origin/main, isolate unrelated assertions into separate Deno.test cases, verify retained evidence JSONs and synthetic-only pricing fallback without restoring assets/public-pricing.json or weakening scripts/check-site.ts, and include executable negative controls proving removed destinations or disclosures fail cleanly.",
+      "falsifier": "Any test failure or skip in deno test --no-remote --no-npm --allow-read=. tests, any failure in scripts/check-site.ts, any weakening of scripts/check-site.ts no-pricing/no-walkthrough guards, any restoration of assets/public-pricing.json or public list prices, any missing negative-control failure proof, or any failure in decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
+        "decapod validate --format json",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (12 docs, 408 local assets, 117 fragment links)",
+        "deno test --no-remote --no-npm --allow-read=. tests (40 passed, 0 failed)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "history-release",
-      "summary": "Publish the 81-file release with consistent version keys and independently checked digests.",
-      "input_digest": "sha256:5d0547a1532f44f78dbe1729b16d4e77f99000cc7f26f315e23af0142c3528ca",
+      "id": "cp-reconcile-246",
+      "summary": "Reconcile #187 and #205-#207 website tests with redesign, add region-scoped verifiers and negative controls, and update living specs (#246)",
+      "input_digest": "sha256:fbb93541ffe559ae4d55b8bd088e6b9b1428d12c2055aaa0b5c9e9bddc0aecb0",
       "proof_refs": [
-        "tests/publication_provenance_test.ts"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MA1HMG6GKQBSMW4FQ3967FQ4": {
+    "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -126,14 +128,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA1HMG6GKQBSMW4FQ3967FQ4",
+      "id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the repository history browser release\n\nPublish the approved Darkmatter browser release with repository history. Verify the exact public manifest, repository controls and production responses. Preserve unrelated pages and previous assets.",
-      "refined_intent": "Publish the repository history browser release\n\nPublish the approved Darkmatter browser release with repository history. Verify the exact public manifest, repository controls and production responses. Preserve unrelated pages and previous assets.",
+      "raw_intent": "Reconcile four failing homepage, walkthrough and pricing tests with redesign (#246)",
+      "refined_intent": "Reconcile four failing homepage, walkthrough and pricing tests with redesign (#246)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -146,97 +148,92 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the approved Darkmatter browser release with repository history. Verify the exact public manifest, repository controls and production responses. Preserve unrelated pages and previous assets.",
+      "intent": "Reconcile tests/native_runtime_assurance_187_test.ts and tests/product_walkthrough_205_206_207_test.ts with the current Obsidian & Gallery Paper redesign on origin/main (c1e2d09) without restoring obsolete public prices or weakening scripts/check-site.ts; split unrelated assertions into independent Deno.test cases; test behavior, destinations, retained evidence JSONs, synthetic pricing fallback, and executable negative-control mutations; update living specs and prove full deno test, scripts/check-site.ts, and decapod validate pass.",
       "phases": [],
       "proof_hooks": [
-        "deno test --allow-read=. tests",
-        "decapod validate"
+        "deno test --no-remote --no-npm --allow-read=. tests",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The portal loads two first-party assets on demand and keeps provider observations distinct.",
-          "reviewed_code_fingerprint": "ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734",
-          "reviewed_diff_fingerprint": "345999f1fa56d0c07d4e19facf6b4bce2431e865a1c80d8afc2a2771089a39dd",
-          "spec_material_hash": "6e53957d7a6c83f1ada8d6a9a6cfc6cf3e4f776d787df8b93a81f70938e69283"
+          "reason": "Documented region-scoped test verifiers, offline main.js stub execution, and in-memory mutation negative controls for #246.",
+          "reviewed_code_fingerprint": "9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd",
+          "reviewed_diff_fingerprint": "e84d5c00dd1cfd1389ad8fa845e989dd1bcb3e44214a5850568172b5bb5d39dc",
+          "spec_material_hash": "e1e03dcbf1af35b81fb97a0c87135cafc52fd3ddf8774d954886df57cd805273"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Record both viewer entry points, exact release keys and separate observation labels.",
-          "reviewed_code_fingerprint": "ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734",
-          "reviewed_diff_fingerprint": "345999f1fa56d0c07d4e19facf6b4bce2431e865a1c80d8afc2a2771089a39dd",
-          "spec_material_hash": "2fa6b867affbcd07463fbfbdf73cc5056a638cc2d1a2db0808b522d1504b5e76"
+          "reason": "Documented reconciled public website destinations, main.js install switcher behavior, retained evidence JSON contracts, and synthetic-only pricing fallback verification for #246.",
+          "reviewed_code_fingerprint": "9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd",
+          "reviewed_diff_fingerprint": "e84d5c00dd1cfd1389ad8fa845e989dd1bcb3e44214a5850568172b5bb5d39dc",
+          "spec_material_hash": "0271dcf1f2932a384ab6f594275e08cb76e40d4884e2d2a20de1c8a55db057a6"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserve the prior manifest and compare canonical and release-keyed paths after publication.",
-          "reviewed_code_fingerprint": "ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734",
-          "reviewed_diff_fingerprint": "345999f1fa56d0c07d4e19facf6b4bce2431e865a1c80d8afc2a2771089a39dd",
+          "reason": "Issue #246 reconciles Deno test files and living specs without changing deployment workflows, GitHub Pages publication paths, or operational procedures.",
+          "reviewed_code_fingerprint": "9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd",
+          "reviewed_diff_fingerprint": "e84d5c00dd1cfd1389ad8fa845e989dd1bcb3e44214a5850568172b5bb5d39dc",
           "spec_material_hash": "e92a011a794dcf69585c80039ac7f4c1b2c1b47ce27fc8437ae258733a224565"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Publish only approved browser bytes and keep signed-in responses separate from static artifacts.",
-          "reviewed_code_fingerprint": "ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734",
-          "reviewed_diff_fingerprint": "345999f1fa56d0c07d4e19facf6b4bce2431e865a1c80d8afc2a2771089a39dd",
+          "reason": "Issue #246 preserves all security, privacy, no-pricing, and confidentiality boundaries and keeps scripts/check-site.ts guards intact without changing runtime security posture.",
+          "reviewed_code_fingerprint": "9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd",
+          "reviewed_diff_fingerprint": "e84d5c00dd1cfd1389ad8fa845e989dd1bcb3e44214a5850568172b5bb5d39dc",
           "spec_material_hash": "5f0f0e11d637ca8d9dffd8b31722524c1dd9d5e4badbc79d21c5b994a021571e"
         }
       ],
       "state": "APPROVED",
-      "stop_conditions": [
-        "Public digest or deployment identity mismatch"
-      ],
-      "title": "Publish the repository history browser release",
+      "stop_conditions": [],
+      "title": "Reconcile four failing homepage, walkthrough and pricing tests with redesign (#246)",
       "todo_ids": [
-        "code_01ma1hk5t80xrevc"
+        "cicd_01ma1sj48534cyz4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797496031Z"
+      "updated_at": "1797504980Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:42b16f048daf58ea24f0c116ef526674dc0eedbab2adc797bcfd8eef00415de9",
+      "artifact_hash": "sha256:f4b77853a6f780cf6b692a202e77c4571dc1384fa3d0c0066ed1326741efc3b3",
       "checks": [
         {
-          "name": "all-site-tests",
-          "status": "failed"
-        },
-        {
-          "name": "publication",
+          "name": "check_site",
           "status": "passed"
         },
         {
-          "name": "static-source",
+          "name": "deno_test",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA1HMG6GKQBSMW4FQ3967FQ4",
+            "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA1HMG6GKQBSMW4FQ3967FQ4",
+            "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA1HMGC8310HTXCJMEVQAFSD",
+            "detail": "trajectory:branch_01MA1SR098G09N0QPDB3J7PMPM",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA1HMG6GKQBSMW4FQ3967FQ4",
+            "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -245,49 +242,75 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA1HMGC8310HTXCJMEVQAFSD": {
+          "branch_01MA1SR098G09N0QPDB3J7PMPM": {
             "evidence_only": true,
-            "id": "branch_01MA1HMGC8310HTXCJMEVQAFSD",
-            "intent_id": "intent:change_01MA1HMG6GKQBSMW4FQ3967FQ4",
+            "id": "branch_01MA1SR098G09N0QPDB3J7PMPM",
+            "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "deno test --no-remote --no-npm --allow-read=. tests",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "admin/darkmatter-repository.js",
-                  "admin/darkmatter-git-evidence.js",
-                  "Verified the 81 asset digests and the two import keys. The 20 publication suite tests and static source check passed. All site tests ran on the predecessor and candidate. Both had the same four failures in older homepage, walkthrough and public pricing fixture assertions. No change to those tests or the homepage."
+                  "index.html",
+                  "products.html",
+                  "decapod.html",
+                  "styles.css",
+                  "main.js",
+                  "pricing.html",
+                  "scripts/check-site.ts",
+                  "assets/decapod-two-agents-studio-v2-evidence.json",
+                  "assets/darkmatter-v5.0.0-evidence.json",
+                  "tests/native_runtime_assurance_187_test.ts",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Reproduced 22 passed / 4 failed on origin/main c1e2d09; after reconciling tests/native_runtime_assurance_187_test.ts (9 tests) and tests/product_walkthrough_205_206_207_test.ts (11 tests), full suite passed 40 passed / 0 failed / 0 skipped and scripts/check-site.ts passed unchanged (12 docs, 408 local assets, 117 fragment links, 9 JSON-LD blocks, 16 sitemap URLs)."
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "publication",
-                  "all-site-tests"
+                  "deno_test",
+                  "check_site"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "tool": "decapod rpc --op specs.refresh",
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod rpc --op specs.refresh --params '{}'",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Verified the 81 asset digests and the two import keys. The 20 publication suite tests and static source check passed. All site tests ran on the predecessor and candidate. Both had the same four failures in older homepage, walkthrough and public pricing fixture assertions. No change to those tests or the homepage."
+        "Reproduced 22 passed / 4 failed on origin/main c1e2d09; after reconciling tests/native_runtime_assurance_187_test.ts (9 tests) and tests/product_walkthrough_205_206_207_test.ts (11 tests), full suite passed 40 passed / 0 failed / 0 skipped and scripts/check-site.ts passed unchanged (12 docs, 408 local assets, 117 fragment links, 9 JSON-LD blocks, 16 sitemap URLs)."
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MA1HMG6GKQBSMW4FQ3967FQ4",
+      "inspected_files": [
+        "assets/darkmatter-v5.0.0-evidence.json",
+        "assets/decapod-two-agents-studio-v2-evidence.json",
+        "decapod.html",
+        "index.html",
+        "main.js",
+        "pricing.html",
+        "products.html",
+        "scripts/check-site.ts",
+        "styles.css"
+      ],
+      "intent_id": "intent:change_01MA1SQYZ4A7EA2C9TGYHXVTCJ",
       "modified_files": [
-        "admin/darkmatter-git-evidence.js",
-        "admin/darkmatter-repository.js",
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "tests/native_runtime_assurance_187_test.ts",
+        "tests/product_walkthrough_205_206_207_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -295,14 +318,11 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA1HMGC8310HTXCJMEVQAFSD",
+      "run_id": "branch_01MA1SR098G09N0QPDB3J7PMPM",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01ma1hk5t80xrevc",
-      "tool_calls": [
-        "decapod rpc --op specs.refresh",
-        "deno test --no-remote --no-npm --allow-read=. tests"
-      ],
+      "task_id": "cicd_01ma1sj48534cyz4",
+      "tool_calls": [],
       "unresolved_assumptions": []
     }
   }
