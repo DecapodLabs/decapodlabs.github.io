@@ -106,6 +106,11 @@
       "id": "website-navigation-requalified-source",
       "summary": "Carry the reviewed website navigation, research index and scoped product-card regression into the fresh workstream",
       "input_digest": "sha256:5598c99b04d01ceefc41d03e792b1ad5756b8e96b8bc9f2a2c355afdd0c76a63"
+    },
+    {
+      "id": "website-navigation-publication-review",
+      "summary": "Record the current-content site spec reviews and fresh execution reflection",
+      "input_digest": "sha256:2e093d721094c26bc6fb5246d495817649c83e418b673e13452426ed25dee683"
     }
   ],
   "intents": {
@@ -163,7 +168,88 @@
         "deno test --no-remote --no-npm --allow-read=. tests",
         "Loopback Chromium viewport, keyboard, motion, install and fragment checks"
       ],
+      "reflection": {
+        "custody_digest": "sha256:d7d624601f0401f8a6a2477c0e00190084d1f006303d3f34d215213b4ee53021",
+        "receipts": [
+          {
+            "evidence": [],
+            "input_digest": "sha256:2c270f4ee187b702f52bad446afc11fe74dbb6d56278ddea5e9bd67c8d7680dc",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:19398f3a8f13489944eec4cdb491f4645c4620de04f54d0a49416c6d1bbefd06",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "initial",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 2,
+              "round": 1,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:91c3f52b41c8f70a0df937e1bcfc447ee5551647a529594eaf02138391910211"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "review-website-navigation-scope",
+            "touched_paths": [
+              ".decapod/governance.json",
+              ".decapod/managed/.manifest.json",
+              ".decapod/managed/specs/architecture.md",
+              ".decapod/managed/specs/intent.md",
+              ".decapod/managed/specs/interfaces.md",
+              ".decapod/managed/specs/operations.md",
+              ".decapod/managed/specs/readme.md",
+              ".decapod/managed/specs/security.md",
+              ".decapod/managed/specs/semantics.md",
+              ".decapod/managed/specs/validation.md",
+              "decapod.html",
+              "index.html",
+              "llms.txt",
+              "main.js",
+              "products.html",
+              "research/index.html",
+              "sitemap.xml",
+              "styles.css",
+              "teea.html",
+              "tests/native_runtime_assurance_187_test.ts",
+              "tests/product_walkthrough_205_206_207_test.ts",
+              "tests/seo_discovery_201_test.ts",
+              "tiai.html",
+              "trwa.html"
+            ]
+          }
+        ],
+        "task_id": "fend_01ma33wapq8kw8ee"
+      },
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed static route ownership, the existing install runtime, narrow-screen navigation and bounded canonical research sharing. Accepted browser assets match main.",
+          "reviewed_code_fingerprint": "145a2dcc4aa41e56b34991b41168d9d01816f654ab5b7e06035b4c573318ab93",
+          "reviewed_diff_fingerprint": "c71092cd8c353096549e09b2a59b5b52e8871ab30afa74e391dc5ac63862da8b",
+          "spec_material_hash": "d8954c3544e4503898e57e2f422d1667734c65eee4b1c124c2fcaafbc3398c3b"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reviewed public research, proof and install routes, canonical links and product-card access terms against current source.",
+          "reviewed_code_fingerprint": "145a2dcc4aa41e56b34991b41168d9d01816f654ab5b7e06035b4c573318ab93",
+          "reviewed_diff_fingerprint": "c71092cd8c353096549e09b2a59b5b52e8871ab30afa74e391dc5ac63862da8b",
+          "spec_material_hash": "f021ee7fd031c611df9b181fa68869ce44dc197a8b9a02094d3466d69d777f94"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The research share feature uses a fixed public URL. The changed static pages add no reads of account state, credentials or browser storage. The accepted browser and trust surfaces match main.",
+          "reviewed_code_fingerprint": "145a2dcc4aa41e56b34991b41168d9d01816f654ab5b7e06035b4c573318ab93",
+          "reviewed_diff_fingerprint": "c71092cd8c353096549e09b2a59b5b52e8871ab30afa74e391dc5ac63862da8b",
+          "spec_material_hash": "5f0f0e11d637ca8d9dffd8b31722524c1dd9d5e4badbc79d21c5b994a021571e"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Requalify website navigation and research discovery",
@@ -172,7 +258,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797548674Z"
+      "updated_at": "1797548754Z"
     },
     "trajectory": {
       "active_boundaries": [
