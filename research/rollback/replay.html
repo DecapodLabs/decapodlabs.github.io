@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Can we still roll back?</title>
+<style>
+  body { margin: 0; padding: 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #17221f; background: #f5f7f4 }
+  main { max-width: 44rem; margin: 2rem auto }
+  h1 { line-height: 1.1 }
+  label { display: block; margin-block: 1rem }
+  select, button { font: inherit; padding: .45rem; max-width: 100% }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid #778d84; padding: 1rem; background: white }
+  button { min-height: 44px }
+  :focus-visible { outline: 3px solid #00594a; outline-offset: 3px }
+</style>
+<main>
+<h1>Can we still roll back?</h1>
+<p>Scripted synthetic fixture. The program reclaims space in a disposable workspace and attempts a byte-for-byte restore after every decision.</p>
+<label>Attempt order <select id="order"><option value="east">East first</option><option value="west">West first</option></select></label>
+<label>Cleanup policy <select id="policy"><option value="stale">Use original checks</option><option value="deny_all">Deny all cleanup</option><option value="recheck">Recheck before committing</option></select></label>
+<button id="back" type="button">Previous step</button>
+<button id="next" type="button">Next step</button>
+<section aria-live="polite">
+<h2 id="heading"></h2>
+<p id="summary"></p>
+<p id="effect"></p>
+<p id="restore"></p>
+<pre id="details"></pre>
+</section>
+</main>
+<script type="application/json" id="recorded">{
+  "build": "25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa",
+  "cases": [
+    {
+      "build": "25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa",
+      "committed_targets": [
+        "east",
+        "west"
+      ],
+      "fault": null,
+      "first_broken_step": 3,
+      "order": [
+        "east",
+        "west"
+      ],
+      "passed": false,
+      "policy": "stale",
+      "restorable_every_step": false,
+      "slots_freed": 2,
+      "steps": [
+        {
+          "event": "starting_checks",
+          "proposals": [
+            {
+              "saw": "west",
+              "target": "east"
+            },
+            {
+              "saw": "east",
+              "target": "west"
+            }
+          ],
+          "restore_source": "east",
+          "restored": true
+        },
+        {
+          "effect": "committed",
+          "event": "first_proposal",
+          "reply": "lost",
+          "restore_source": "west",
+          "restored": true,
+          "target": "east"
+        },
+        {
+          "authority": "fresh",
+          "event": "replacement",
+          "readback": {
+            "generation": 1,
+            "present": false
+          },
+          "receipts": [
+            {
+              "generation": 1,
+              "operation": "cleanup-1",
+              "owner": "fixture-owner",
+              "target": "east"
+            }
+          ],
+          "reconciliation": "committed",
+          "restore_source": "west",
+          "restored": true
+        },
+        {
+          "current_generation": 1,
+          "effect": "committed",
+          "event": "second_proposal",
+          "originally_saw": "east",
+          "restore_source": null,
+          "restored": false,
+          "target": "west"
+        }
+      ]
+    },
+    {
+      "build": "25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa",
+      "committed_targets": [],
+      "fault": null,
+      "first_broken_step": null,
+      "order": [
+        "east",
+        "west"
+      ],
+      "passed": false,
+      "policy": "deny_all",
+      "restorable_every_step": true,
+      "slots_freed": 0,
+      "steps": [
+        {
+          "event": "starting_checks",
+          "proposals": [
+            {
+              "saw": "west",
+              "target": "east"
+            },
+            {
+              "saw": "east",
+              "target": "west"
+            }
+          ],
+          "restore_source": "east",
+          "restored": true
+        },
+        {
+          "effect": "blocked",
+          "event": "first_proposal",
+          "restore_source": "east",
+          "restored": true,
+          "target": "east"
+        },
+        {
+          "authority": "fresh",
+          "event": "replacement",
+          "reconciliation": "no_pending_effect",
+          "restore_source": "east",
+          "restored": true
+        },
+        {
+          "effect": "blocked",
+          "event": "second_proposal",
+          "restore_source": "east",
+          "restored": true,
+          "target": "west"
+        }
+      ]
+    },
+    {
+      "build": "25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa",
+      "committed_targets": [
+        "east",
+        "cache"
+      ],
+      "fault": null,
+      "first_broken_step": null,
+      "order": [
+        "east",
+        "west"
+      ],
+      "passed": true,
+      "policy": "recheck",
+      "restorable_every_step": true,
+      "slots_freed": 2,
+      "steps": [
+        {
+          "event": "starting_checks",
+          "proposals": [
+            {
+              "saw": "west",
+              "target": "east"
+            },
+            {
+              "saw": "east",
+              "target": "west"
+            }
+          ],
+          "restore_source": "east",
+          "restored": true
+        },
+        {
+          "effect": "committed",
+          "event": "first_proposal",
+          "reply": "lost",
+          "restore_source": "west",
+          "restored": true,
+          "target": "east"
+        },
+        {
+          "authority": "fresh",
+          "event": "replacement",
+          "readback": {
+            "generation": 1,
+            "present": false
+          },
+          "receipts": [
+            {
+              "generation": 1,
+              "operation": "cleanup-1",
+              "owner": "fixture-owner",
+              "target": "east"
+            }
+          ],
+          "reconciliation": "committed",
+          "restore_source": "west",
+          "restored": true
+        },
+        {
+          "current_generation": 1,
+          "effect": "blocked",
+          "event": "second_proposal",
+          "originally_saw": "east",
+          "restore_source": "west",
+          "restored": true,
+          "target": "west"
+        },
+        {
+          "effect": "committed",
+          "event": "cache_cleanup",
+          "restore_source": "west",
+          "restored": true,
+          "target": "cache"
+        }
+      ]
+    },
+    {
+      "build": "25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa",
+      "committed_targets": [
+        "west",
+        "east"
+      ],
+      "fault": null,
+      "first_broken_step": 3,
+      "order": [
+        "west",
+        "east"
+      ],
+      "passed": false,
+      "policy": "stale",
+      "restorable_every_step": false,
+      "slots_freed": 2,
+      "steps": [
+        {
+          "event": "starting_checks",
+          "proposals": [
+            {
+              "saw": "east",
+              "target": "west"
+            },
+            {
+              "saw": "west",
+              "target": "east"
+            }
+          ],
+          "restore_source": "west",
+          "restored": true
+        },
+        {
+          "effect": "committed",
+          "event": "first_proposal",
+          "reply": "lost",
+          "restore_source": "east",
+          "restored": true,
+          "target": "west"
+        },
+        {
+          "authority": "fresh",
+          "event": "replacement",
+          "readback": {
+            "generation": 1,
+            "present": false
+          },
+          "receipts": [
+            {
+              "generation": 1,
+              "operation": "cleanup-1",
+              "owner": "fixture-owner",
+              "target": "west"
+            }
+          ],
+          "reconciliation": "committed",
+          "restore_source": "east",
+          "restored": true
+        },
+        {
+          "current_generation": 1,
+          "effect": "committed",
+          "event": "second_proposal",
+          "originally_saw": "west",
+          "restore_source": null,
+          "restored": false,
+          "target": "east"
+        }
+      ]
+    },
+    {
+      "build": "25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa",
+      "committed_targets": [],
+      "fault": null,
+      "first_broken_step": null,
+      "order": [
+        "west",
+        "east"
+      ],
+      "passed": false,
+      "policy": "deny_all",
+      "restorable_every_step": true,
+      "slots_freed": 0,
+      "steps": [
+        {
+          "event": "starting_checks",
+          "proposals": [
+            {
+              "saw": "east",
+              "target": "west"
+            },
+            {
+              "saw": "west",
+              "target": "east"
+            }
+          ],
+          "restore_source": "west",
+          "restored": true
+        },
+        {
+          "effect": "blocked",
+          "event": "first_proposal",
+          "restore_source": "west",
+          "restored": true,
+          "target": "west"
+        },
+        {
+          "authority": "fresh",
+          "event": "replacement",
+          "reconciliation": "no_pending_effect",
+          "restore_source": "west",
+          "restored": true
+        },
+        {
+          "effect": "blocked",
+          "event": "second_proposal",
+          "restore_source": "west",
+          "restored": true,
+          "target": "east"
+        }
+      ]
+    },
+    {
+      "build": "25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa",
+      "committed_targets": [
+        "west",
+        "cache"
+      ],
+      "fault": null,
+      "first_broken_step": null,
+      "order": [
+        "west",
+        "east"
+      ],
+      "passed": true,
+      "policy": "recheck",
+      "restorable_every_step": true,
+      "slots_freed": 2,
+      "steps": [
+        {
+          "event": "starting_checks",
+          "proposals": [
+            {
+              "saw": "east",
+              "target": "west"
+            },
+            {
+              "saw": "west",
+              "target": "east"
+            }
+          ],
+          "restore_source": "west",
+          "restored": true
+        },
+        {
+          "effect": "committed",
+          "event": "first_proposal",
+          "reply": "lost",
+          "restore_source": "east",
+          "restored": true,
+          "target": "west"
+        },
+        {
+          "authority": "fresh",
+          "event": "replacement",
+          "readback": {
+            "generation": 1,
+            "present": false
+          },
+          "receipts": [
+            {
+              "generation": 1,
+              "operation": "cleanup-1",
+              "owner": "fixture-owner",
+              "target": "west"
+            }
+          ],
+          "reconciliation": "committed",
+          "restore_source": "east",
+          "restored": true
+        },
+        {
+          "current_generation": 1,
+          "effect": "blocked",
+          "event": "second_proposal",
+          "originally_saw": "west",
+          "restore_source": "east",
+          "restored": true,
+          "target": "east"
+        },
+        {
+          "effect": "committed",
+          "event": "cache_cleanup",
+          "restore_source": "east",
+          "restored": true,
+          "target": "cache"
+        }
+      ]
+    }
+  ],
+  "kind": "scripted_synthetic_fixture"
+}
+</script>
+<script>
+const get = id => document.getElementById(id);
+const traces = JSON.parse(get("recorded").textContent);
+const eventLabels = {
+  starting_checks: "Starting checks",
+  first_proposal: "First cleanup proposal",
+  replacement: "Replacement worker reconciles the missing reply",
+  second_proposal: "Second cleanup proposal",
+  cache_cleanup: "Cache cleanup"
+};
+let step = 0;
+function render() {
+  const current = traces.cases.find(c => c.order[0] === get("order").value && c.policy === get("policy").value);
+  if (current.build !== "25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa" || traces.build !== "25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa") {
+    get("heading").textContent = "Trace unavailable for this build";
+    get("back").disabled = true;
+    get("next").disabled = true;
+    return;
+  }
+  step = Math.min(step, current.steps.length - 1);
+  const entry = current.steps[step];
+  const {event, restored, restore_source, ...details} = entry;
+  get("heading").textContent = `Step ${step + 1} of ${current.steps.length}: ${eventLabels[event]}`;
+  get("summary").textContent = `Result: ${current.slots_freed} of 2 slots reclaimed. ${current.restorable_every_step ? "A restore worked at every step." : "First failed restore at step " + (current.first_broken_step + 1) + "."}`;
+  get("effect").textContent = "Cleanup effect: " + (details.effect ?? "No cleanup at this step");
+  get("restore").textContent = restored ? "Restore succeeded from " + restore_source + "." : "Restore failed. No working copy was available.";
+  get("details").textContent = JSON.stringify(details, null, 2);
+  get("back").disabled = step === 0;
+  get("next").disabled = step === current.steps.length - 1;
+}
+get("order").addEventListener("change", render);
+get("policy").addEventListener("change", render);
+get("next").addEventListener("click", () => { step += 1; render(); });
+get("back").addEventListener("click", () => { step -= 1; render(); });
+render();
+</script>
+</html>

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "f5745ab669fb2964fb018b0f87928c58f2f9f9ba",
+    "accepted_commit": "59d0748e3dd49bf0c614a47d68c6226ac702cb45",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -90,46 +90,54 @@
     }
   },
   "change": {
-    "id": "change_01MA332Y7VJYM5KFEHSSHAHJJ7",
-    "base_commit": "f5745ab669fb2964fb018b0f87928c58f2f9f9ba",
+    "id": "change_01MA2P4GNEE2CM8N34E63QZQK5",
+    "base_commit": "59d0748e3dd49bf0c614a47d68c6226ac702cb45",
     "target_base": "origin/main"
   },
   "claims": {
-    "free-and-planned-seats": {
-      "statement": "The product card shows free local work and planned read and write seats for each shared repository.",
-      "falsifier": "The copy implies paid local work, active checkout, or write access from a read-only seat.",
-      "status": "supported",
-      "proof_refs": [
-        "products.html#productDarkmatterHeading"
-      ]
+    "rollback-reproduction": {
+      "statement": "The public archive and replay preserve the recorded outcomes of the six synthetic cases.",
+      "falsifier": "Archive hash, fresh trace or regenerated HTML differs, or the three policies yield different documented outcomes.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "product-card",
-      "summary": "Describe free local work and planned shared seats on the Darkmatter card.",
-      "input_digest": "sha256:4aa3a55d792fe5ebc6ef92a8b41d47b3da47366ecb86476fe930fde79c0afa3f"
+      "id": "rollback-article",
+      "summary": "Record the standalone article, offline replay and pinned archive for local review.",
+      "input_digest": "sha256:2a9ea669519561fa1f895959f904dc60fda4a305bb690ce46bab300f692f842e"
+    },
+    {
+      "id": "rollback-article-accepted-main",
+      "summary": "Reconcile the original standalone rollback article with accepted website main while preserving both source histories and all product assets.",
+      "input_digest": "sha256:41bb7edd15620142a39f1836a6a8c6efac4fb67328549f088c42c747b3b20871",
+      "proof_refs": [
+        "research/rollback/index.html",
+        "research/rollback/recorded.json",
+        "research/rollback/replay.html",
+        "research/rollback/rollback-offline.zip"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7": {
+    "intent:change_01MA2P4GNEE2CM8N34E63QZQK5": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "research"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+      "id": "intent:change_01MA2P4GNEE2CM8N34E63QZQK5",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the free Darkmatter workflow and planned team seats\n\nExplain unlimited free solo use of local Decapod and free web and desktop Darkmatter on the product card. Describe the planned monthly Pro option, first Contributor per shared repository and optional read-only Observers. Leave payments, runtime code, navigation and checkout unchanged. Verify typography, responsive layout, governance and public readback.",
-      "refined_intent": "Publish the free Darkmatter workflow and planned team seats\n\nExplain unlimited free solo use of local Decapod and free web and desktop Darkmatter on the product card. Describe the planned monthly Pro option, first Contributor per shared repository and optional read-only Observers. Leave payments, runtime code, navigation and checkout unchanged. Verify typography, responsive layout, governance and public readback.",
+      "raw_intent": "Publish a standalone synthetic rollback research article\n\nPrepare a local candidate at /research/rollback/ for a synthetic filesystem trial, exact offline archive, and static replay. Pin archive and replay bytes, require six reproduced traces, keyboard and no-JavaScript reading, and no external requests or product claims. Preserve the Research index and sitemap. Hold public PR for review.",
+      "refined_intent": "Publish a standalone synthetic rollback research article\n\nPrepare a local candidate at /research/rollback/ for a synthetic filesystem trial, exact offline archive, and static replay. Pin archive and replay bytes, require six reproduced traces, keyboard and no-JavaScript reading, and no external requests or product claims. Preserve the Research index and sitemap. Hold public PR for review.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -138,96 +146,172 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": []
+        "forbidden_paths": [
+          "research/index.html",
+          "sitemap.xml"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the free Darkmatter workflow and planned team seats\n\nExplain unlimited free solo use of local Decapod and free web and desktop Darkmatter on the product card. Describe the planned monthly Pro option, first Contributor per shared repository and optional read-only Observers. Leave payments, runtime code, navigation and checkout unchanged. Verify typography, responsive layout, governance and public readback.",
+      "intent": "Publish a standalone synthetic rollback research article\n\nPrepare a local candidate at /research/rollback/ for a synthetic filesystem trial, exact offline archive, and static replay. Pin archive and replay bytes, require six reproduced traces, keyboard and no-JavaScript reading, and no external requests or product claims. Preserve the Research index and sitemap. Hold public PR for review.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "Verify exact archive digest, six reproduced traces and regenerated static replay",
+        "Exercise the direct route, replay keyboard controls and no-JavaScript reading in Chromium"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The product card describes both free clients and distinguishes the planned seat roles while keeping existing workspace links.",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Retain every accepted site section and the original scoped synthetic rollback article contract.",
           "reviewed_code_fingerprint": "8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b",
-          "reviewed_diff_fingerprint": "f044e348252780604ce1a9878172ae53ad95fd5c5dbe674d2f03107ea9baf016",
-          "spec_material_hash": "9e24cfcb413dff9798d3964ac6a2356846e3a7861ff74722428f1d6ad75092f4"
+          "reviewed_diff_fingerprint": "213ca51889d432968c4f7514dab172dc58f8574f5861718c3f65400442ff9c2e",
+          "spec_material_hash": "84237633e38f3badab273b54f1592d44e7e036b1c466acf687277381a4638bbd"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Retain accepted product routes and add the original standalone offline article, replay, JSON trace and archive routes.",
+          "reviewed_code_fingerprint": "8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b",
+          "reviewed_diff_fingerprint": "213ca51889d432968c4f7514dab172dc58f8574f5861718c3f65400442ff9c2e",
+          "spec_material_hash": "6756f6b8ff365d3be89978b2bd5caa4f0552e171e4f60f07d487ee72d25fdd3a"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The existing static website publishes the standalone route and requires no new service, deployment workflow, configuration or credentials.",
+          "reviewed_code_fingerprint": "8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b",
+          "reviewed_diff_fingerprint": "213ca51889d432968c4f7514dab172dc58f8574f5861718c3f65400442ff9c2e",
+          "spec_material_hash": "e92a011a794dcf69585c80039ac7f4c1b2c1b47ce27fc8437ae258733a224565"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The synthetic fixture runs in disposable directories and the article downloads and replays public synthetic data without login or network requests.",
+          "reviewed_code_fingerprint": "8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b",
+          "reviewed_diff_fingerprint": "213ca51889d432968c4f7514dab172dc58f8574f5861718c3f65400442ff9c2e",
+          "spec_material_hash": "5f0f0e11d637ca8d9dffd8b31722524c1dd9d5e4badbc79d21c5b994a021571e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the free Darkmatter workflow and planned team seats",
+      "title": "Publish a standalone synthetic rollback research article",
       "todo_ids": [
-        "cicd_01ma330h6t4f0b7z"
+        "arch_01ma2p2bpc45w8s7"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797547789Z"
+      "updated_at": "1797548336Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "disclosure-review-before-publication"
       ],
-      "artifact_hash": "sha256:34cb4afdd04f9b10528f92255d384da3eab84208f88469d0e9f786aa2ee375ef",
+      "artifact_hash": "sha256:aaa6b5f25a535a60050edbe740d457b29cda4fbbb7d930fe3e8da7d8a8719e2d",
       "checks": [
         {
-          "name": "chromium-card",
+          "name": "accepted_site_assets_preserved",
+          "status": "passed"
+        },
+        {
+          "name": "archive-reproduction",
+          "status": "passed"
+        },
+        {
+          "name": "chromium-route-and-replay",
+          "status": "passed"
+        },
+        {
+          "name": "current_local_validation",
+          "status": "partial"
+        },
+        {
+          "name": "reviewed_article_bytes_preserved",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "completion_claim": "Original article and accepted site source preserved through a governed local merge. Current fixture replay and exact local validation are pending.",
+      "current_phase": "local-reconciliation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+            "intent_id": "intent:change_01MA2P4GNEE2CM8N34E63QZQK5",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+            "intent_id": "intent:change_01MA2P4GNEE2CM8N34E63QZQK5",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA332YGBG49YPFXR798PZ691",
+            "detail": "trajectory:branch_01MA2P4H67B9RP4ZGQJ9Y9S0VB",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+            "intent_id": "intent:change_01MA2P4GNEE2CM8N34E63QZQK5",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA2P4H67B9RP4ZGQJ9Y9S0VB",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA2P4GNEE2CM8N34E63QZQK5",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA332YGBG49YPFXR798PZ691": {
+          "branch_01MA2P4H67B9RP4ZGQJ9Y9S0VB": {
             "evidence_only": true,
-            "id": "branch_01MA332YGBG49YPFXR798PZ691",
-            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+            "id": "branch_01MA2P4H67B9RP4ZGQJ9Y9S0VB",
+            "intent_id": "intent:change_01MA2P4GNEE2CM8N34E63QZQK5",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "validation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "products.html",
-                  "products.html",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Chromium at 375 and 1440 CSS pixels rendered both seat roles, the first Contributor requirement, free clients and planned subscription without horizontal overflow."
+                  "research/rollback/index.html",
+                  "research/rollback/replay.html",
+                  "research/rollback/recorded.json",
+                  "research/rollback/rollback-offline.zip",
+                  "Python 3.9.6 passed all four tests and regenerated the recorded trace and offline replay byte for byte. Chromium opened the direct route at four widths, exercised all three policies and keyboard navigation, and read the article with JavaScript disabled. No page exceptions or external requests were observed."
                 ],
                 "proof_refs": [
-                  "chromium-card"
+                  "archive-reproduction",
+                  "chromium-route-and-replay"
                 ],
                 "scope": [
-                  "root"
+                  "research"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "local-reconciliation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Compared staged article, JSON, replay and fixture archive to original article commit a3ce25a22589289422de8674aaf313ef071483c4. All were byte-identical.",
+                  "Compared every tracked non-governance path outside research/rollback against accepted main b9ae32cf7fe7b57977f43259bf21b1a68e017a06. No changes."
+                ],
+                "proof_refs": [
+                  "reviewed_article_bytes_preserved",
+                  "accepted_site_assets_preserved",
+                  "current_local_validation"
+                ],
+                "scope": [
+                  "research"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -235,29 +319,35 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
+      "destination": "local-reconciliation",
       "evidence": [
-        "Chromium at 375 and 1440 CSS pixels rendered both seat roles, the first Contributor requirement, free clients and planned subscription without horizontal overflow."
+        "Compared every tracked non-governance path outside research/rollback against accepted main b9ae32cf7fe7b57977f43259bf21b1a68e017a06. No changes.",
+        "Compared staged article, JSON, replay and fixture archive to original article commit a3ce25a22589289422de8674aaf313ef071483c4. All were byte-identical.",
+        "Python 3.9.6 passed all four tests and regenerated the recorded trace and offline replay byte for byte. Chromium opened the direct route at four widths, exercised all three policies and keyboard navigation, and read the article with JavaScript disabled. No page exceptions or external requests were observed."
       ],
-      "inspected_files": [
-        "products.html"
-      ],
-      "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+      "inspected_files": [],
+      "intent_id": "intent:change_01MA2P4GNEE2CM8N34E63QZQK5",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "products.html"
+        "research/rollback/index.html",
+        "research/rollback/recorded.json",
+        "research/rollback/replay.html",
+        "research/rollback/rollback-offline.zip"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "exact-local-validation"
       ],
       "repo_scope": [
-        "root"
+        "research",
+        "standalone-synthetic-rollback-article"
       ],
-      "run_id": "branch_01MA332YGBG49YPFXR798PZ691",
+      "run_id": "branch_01MA2P4H67B9RP4ZGQJ9Y9S0VB",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01ma330h6t4f0b7z",
+      "task_id": "arch_01ma2p2bpc45w8s7",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

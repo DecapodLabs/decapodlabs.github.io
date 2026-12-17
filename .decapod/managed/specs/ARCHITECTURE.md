@@ -463,3 +463,7 @@ The published signup bundle includes contributor proof review in the ready repos
 ## Darkmatter inbox availability
 
 The website serves the release-versioned, digest-bound Darkmatter package. Its governance inbox reports availability independently of returned decisions.
+
+## Synthetic rollback replay
+
+`research/rollback/index.html` is a standalone static article. `replay.html` embeds the six recorded cases and runs its controls locally, while `recorded.json` exposes the same trace as data. The byte-pinned archive contains the small Python fixture, tests, recorded traces, and offline renderer. The fixture performs byte-for-byte restore checks only in disposable directories.
