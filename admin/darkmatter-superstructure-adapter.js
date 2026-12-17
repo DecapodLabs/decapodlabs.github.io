@@ -9,12 +9,12 @@
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
-import { openGitHubRepository } from './darkmatter-repository.js?v=20261217-git-integrity';
+import { openGitHubRepository } from './darkmatter-repository.js?v=20261217-convergence';
 import {
   compareTrackedContext,
   corroborateTrackedWithDatabase,
   resolveTrackedAssociations,
-} from './darkmatter-git-evidence.js?v=20261217-git-integrity';
+} from './darkmatter-git-evidence.js?v=20261217-convergence';
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
@@ -1095,8 +1095,21 @@ export function createCloudSourceFreeAdapter(options = {}) {
               }
               return out;
             };
+            const relationMergeKey = (r) => `${String(r?.relation_origin || '')}|${String(r?.edge_type || '')}|${String(r?.source_kind || '')}|${String(r?.source_id || '')}|${String(r?.target_kind || '')}|${String(r?.target_id || '')}`;
+            const proofMergeKey = (p) => {
+              if (!p || typeof p !== 'object') return '';
+              if (p.attestation_id) return `att:${String(p.attestation_id)}`;
+              if (p.capture_event_id) return `cap:${String(p.capture_event_id)}:${String(p.task_id || '')}`;
+              return JSON.stringify([p.task_id || '', p.task_revision ?? '', p.fencing_generation ?? '', p.candidate_commit || '', p.state || '']);
+            };
+            const baseSource = snap.source && typeof snap.source === 'object' ? snap.source : {};
+            const baseWatermark = baseSource.watermark !== undefined && baseSource.watermark !== null ? String(baseSource.watermark) : '';
+            const baseClocks = snap.observation_clocks && typeof snap.observation_clocks === 'object' ? snap.observation_clocks : null;
             const maxExtraPages = 10;
             let pageNum = 0;
+            let watermarkDrift = false;
+            let restartRequired = false;
+            let driftReason = null;
             let taskCursor = snap.pagination.tasks?.next_cursor || null;
             let eventCursor = snap.pagination.events?.next_cursor || null;
             let knowledgeCursor = snap.pagination.knowledge?.next_cursor || null;
@@ -1109,6 +1122,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
             let allEvents = Array.isArray(snap.events) ? [...snap.events] : [];
             let allKnowledge = Array.isArray(snap.knowledge) ? [...snap.knowledge] : [];
             let allRelations = Array.isArray(snap.relations) ? [...snap.relations] : [];
+            let allProofs = Array.isArray(snap.proofs) ? [...snap.proofs] : [];
             while (pageNum < maxExtraPages && (taskCursor || eventCursor || knowledgeCursor || relationsCursor)) {
               if (myEpoch !== requestEpoch || (combined.signal && combined.signal.aborted)) {
                 telemetry.staleFencedCount += 1;
@@ -1129,7 +1143,48 @@ export function createCloudSourceFreeAdapter(options = {}) {
               if (knowledgeCursor) pageBody.knowledge_cursor = knowledgeCursor;
               if (relationsCursor) pageBody.relations_cursor = relationsCursor;
               const nextPage = await edgePost('repo-snapshot', pageBody, reqOpts);
+              const nextSource = nextPage && nextPage.source && typeof nextPage.source === 'object' ? nextPage.source : {};
+              const nextWatermark = nextSource.watermark !== undefined && nextSource.watermark !== null ? String(nextSource.watermark) : '';
+              const nextClocks = nextPage && nextPage.observation_clocks && typeof nextPage.observation_clocks === 'object' ? nextPage.observation_clocks : null;
+              if ((baseWatermark || nextWatermark) && nextWatermark !== baseWatermark) {
+                driftReason = 'watermark_drift';
+              } else if (
+                (baseSource.organization_id && nextSource.organization_id && baseSource.organization_id !== nextSource.organization_id) ||
+                (baseSource.repo_id && nextSource.repo_id && baseSource.repo_id !== nextSource.repo_id) ||
+                (baseSource.viewer_role && nextSource.viewer_role && baseSource.viewer_role !== nextSource.viewer_role)
+              ) {
+                driftReason = 'scope_drift';
+              } else if (baseClocks && nextClocks) {
+                const baseHasShard = baseClocks.shard_generated_at !== null && baseClocks.shard_generated_at !== undefined && String(baseClocks.shard_generated_at) !== '';
+                const nextHasShard = nextClocks.shard_generated_at !== null && nextClocks.shard_generated_at !== undefined && String(nextClocks.shard_generated_at) !== '';
+                if (
+                  baseHasShard !== nextHasShard ||
+                  (baseClocks.snapshot_id && nextClocks.snapshot_id && baseClocks.snapshot_id !== nextClocks.snapshot_id) ||
+                  (baseClocks.central_generated_at && nextClocks.central_generated_at && String(baseClocks.central_generated_at) !== String(nextClocks.central_generated_at)) ||
+                  (baseClocks.shard_generated_at && nextClocks.shard_generated_at && String(baseClocks.shard_generated_at) !== String(nextClocks.shard_generated_at))
+                ) {
+                  driftReason = 'observation_clock_skew';
+                }
+              }
+              if (driftReason) {
+                watermarkDrift = true;
+                restartRequired = true;
+                unavailableSurfaceSet.add('snapshot_pagination');
+                const driftKey = `snapshot_pagination|repo_snapshot|${driftReason}|`;
+                if (!degradedReadMap.has(driftKey)) {
+                  degradedReadMap.set(driftKey, {
+                    surface: 'snapshot_pagination',
+                    relation: 'repo_snapshot',
+                    reason: driftReason,
+                    pg_code: null,
+                  });
+                }
+                break;
+              }
               collectDegradedMetadata(nextPage);
+              if (Array.isArray(nextPage?.proofs) && nextPage.proofs.length > 0) {
+                allProofs = mergeUnique(allProofs, nextPage.proofs, proofMergeKey);
+              }
               if (taskCursor) {
                 allTasks = mergeUnique(allTasks, nextPage?.tasks, (t) => String(t?.id || ''));
                 taskCursor = nextPage?.pagination?.tasks?.next_cursor || null;
@@ -1146,7 +1201,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
                 knowledgeHasMore = Boolean(nextPage?.pagination?.knowledge?.has_more || nextPage?.pagination?.knowledge?.truncated || knowledgeCursor);
               }
               if (relationsCursor) {
-                allRelations = mergeUnique(allRelations, nextPage?.relations, (r) => `${r?.edge_type || ''}|${r?.source_id || ''}|${r?.target_id || ''}`);
+                allRelations = mergeUnique(allRelations, nextPage?.relations, relationMergeKey);
                 relationsCursor = nextPage?.pagination?.relations?.next_cursor || null;
                 relationsHasMore = Boolean(nextPage?.pagination?.relations?.has_more || nextPage?.pagination?.relations?.truncated || relationsCursor);
               }
@@ -1155,21 +1210,49 @@ export function createCloudSourceFreeAdapter(options = {}) {
             snap.events = allEvents;
             snap.knowledge = allKnowledge;
             snap.relations = allRelations;
+            snap.proofs = allProofs;
             const totalEvents = Number(snap.summary?.event_count ?? snap.window?.total_events ?? allEvents.length);
             const totalTasks = Number(snap.summary?.tasks_total ?? allTasks.length);
             const totalKnowledge = Number(snap.summary?.knowledge_count ?? allKnowledge.length);
-            const totalRelations = Number(snap.summary?.relations_count ?? allRelations.length);
-            const tasksTruncated = Boolean(taskCursor) || tasksHasMore || allTasks.length < totalTasks;
-            const eventsTruncated = Boolean(eventCursor) || eventsHasMore || allEvents.length < totalEvents;
-            const knowledgeTruncated = Boolean(knowledgeCursor) || knowledgeHasMore || allKnowledge.length < totalKnowledge;
-            const relationsTruncated = Boolean(relationsCursor) || relationsHasMore || allRelations.length < totalRelations;
+            const rawRelationsTotal = snap.pagination?.relations?.total !== undefined ? snap.pagination.relations.total : snap.summary?.relations_count;
+            const totalRelations = rawRelationsTotal === null ? null : Number(rawRelationsTotal ?? allRelations.length);
+            const tasksTruncated = watermarkDrift || Boolean(taskCursor) || tasksHasMore || allTasks.length < totalTasks;
+            const eventsTruncated = watermarkDrift || Boolean(eventCursor) || eventsHasMore || allEvents.length < totalEvents;
+            const knowledgeTruncated = watermarkDrift || Boolean(knowledgeCursor) || knowledgeHasMore || allKnowledge.length < totalKnowledge;
+            const relationsTruncated = watermarkDrift || Boolean(relationsCursor) || relationsHasMore || totalRelations === null || allRelations.length < totalRelations;
+            const prevProofsPag = snap.pagination.proofs && typeof snap.pagination.proofs === 'object' ? snap.pagination.proofs : null;
+            const proofTotal = prevProofsPag && prevProofsPag.total === null
+              ? null
+              : (prevProofsPag && typeof prevProofsPag.total === 'number'
+                ? prevProofsPag.total
+                : (snap.summary?.proof_count === null ? null : Number(snap.summary?.proof_count ?? allProofs.length)));
+            const proofsTruncated = watermarkDrift || proofTotal === null || allProofs.length < proofTotal;
             snap.pagination = {
               ...snap.pagination,
               tasks: { total: totalTasks, loaded: allTasks.length, has_more: tasksTruncated, truncated: tasksTruncated, next_cursor: taskCursor },
               events: { total: totalEvents, loaded: allEvents.length, has_more: eventsTruncated, truncated: eventsTruncated, next_cursor: eventCursor },
               knowledge: { total: totalKnowledge, loaded: allKnowledge.length, has_more: knowledgeTruncated, truncated: knowledgeTruncated, next_cursor: knowledgeCursor },
-              relations: { total: totalRelations, loaded: allRelations.length, has_more: relationsTruncated, truncated: relationsTruncated, next_cursor: relationsCursor },
+              relations: { total: totalRelations, loaded: allRelations.length, has_more: totalRelations === null && !relationsCursor ? null : relationsTruncated, truncated: relationsTruncated, next_cursor: relationsCursor },
+              ...(prevProofsPag ? {
+                proofs: {
+                  ...prevProofsPag,
+                  total: proofTotal,
+                  loaded: allProofs.length,
+                  has_more: proofTotal === null ? null : allProofs.length < proofTotal,
+                  truncated: proofsTruncated,
+                },
+              } : {}),
+              ...(watermarkDrift ? {
+                watermark_drift: true,
+                restart_required: true,
+                drift_reason: driftReason,
+                completeness: 'partial_restart_required',
+              } : {}),
             };
+            if (watermarkDrift) {
+              snap.watermark_drift = true;
+              snap.restart_required = restartRequired;
+            }
             if (snap.window && typeof snap.window === 'object') {
               snap.window = {
                 ...snap.window,
@@ -4511,24 +4594,80 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const dm = typeof globalThis !== 'undefined' ? globalThis.Darkmatter : null;
     const norm = dm && typeof dm.normalizeSnapshot === 'function' ? dm.normalizeSnapshot(snap) : (snap || {});
     const tasks = Array.isArray(norm.tasks) ? norm.tasks : [];
+    const knowledge = Array.isArray(norm.knowledge) ? norm.knowledge : [];
     const relations = Array.isArray(norm.relations) ? norm.relations : [];
+    const VALID_ENDPOINT_KINDS = new Set(['task', 'knowledge_node', 'unknown']);
+    const resolveEndpointKind = (declaredKind, origin) => {
+      const k = typeof declaredKind === 'string' ? declaredKind.trim() : '';
+      if (VALID_ENDPOINT_KINDS.has(k)) return k;
+      if (origin === 'tasks.depends_on' || origin === 'tasks.parent_task_id') return 'task';
+      if (origin === 'node_edges') return 'knowledge_node';
+      return 'unknown';
+    };
+    const entities = tasks.map((t) => ({
+      canonical_id: `task::${String(t.id || '')}`,
+      kind: 'task',
+      id: String(t.id || ''),
+      label: String(t.title || t.id || ''),
+      status: String(t.status || 'open'),
+      verification_state: String(t.verification_state || 'unverified'),
+    }));
+    const seenEntityCanonicalIds = new Set(entities.map((e) => e.canonical_id));
+    for (const kn of knowledge) {
+      if (!kn || typeof kn !== 'object' || !kn.id) continue;
+      if (kn.source !== 'nodes') continue;
+      const cid = `knowledge_node::${String(kn.id)}`;
+      if (seenEntityCanonicalIds.has(cid)) continue;
+      seenEntityCanonicalIds.add(cid);
+      entities.push({
+        canonical_id: cid,
+        kind: 'knowledge_node',
+        id: String(kn.id),
+        label: String(kn.title || kn.id),
+        status: String(kn.status || 'active'),
+        verification_state: 'advisory',
+      });
+    }
     return {
       schema_version: 'darkmatter.governance_scene.v1',
       source: Object.assign({ repo_scope: String(repoId || ''), mode: 'cloud', read_only: true }, norm.source || {}),
-      entities: tasks.map((t) => ({
-        canonical_id: `task::${String(t.id || '')}`,
-        kind: 'task',
-        id: String(t.id || ''),
-        label: String(t.title || t.id || ''),
-        status: String(t.status || 'open'),
-        verification_state: String(t.verification_state || 'unverified'),
-      })),
-      edges: relations.map((rel, i) => ({
-        id: `rel-${i}`,
-        from_canonical_id: `task::${String(rel.source_id || '')}`,
-        to_canonical_id: `task::${String(rel.target_id || '')}`,
-        edge_kind: String(rel.edge_type || 'depends_on'),
-      })),
+      observation_clocks: norm.observation_clocks || null,
+      pagination: norm.pagination || null,
+      entities,
+      edges: relations.map((rel, i) => {
+        const origin = typeof rel?.relation_origin === 'string' && rel.relation_origin.trim() ? rel.relation_origin.trim() : 'unknown';
+        const edgeKind = typeof rel?.edge_type === 'string' && rel.edge_type.trim() ? rel.edge_type.trim() : 'unknown';
+        const srcKind = resolveEndpointKind(rel?.source_kind, origin);
+        const tgtKind = resolveEndpointKind(rel?.target_kind, origin);
+        const srcId = String(rel?.source_id || '').trim();
+        const tgtId = String(rel?.target_id || '').trim();
+        let authorityClass = 'unknown';
+        let relationBasis = 'untyped_relation';
+        if (origin === 'tasks.depends_on' && edgeKind === 'depends_on' && srcKind === 'task' && tgtKind === 'task') {
+          authorityClass = 'authoritative';
+          relationBasis = typeof rel?.relation_basis === 'string' && rel.relation_basis.trim() ? rel.relation_basis.trim() : 'explicit_task_dependency';
+        } else if (origin === 'tasks.parent_task_id' && edgeKind === 'parent_of' && srcKind === 'task' && tgtKind === 'task') {
+          authorityClass = 'structural_containment';
+          relationBasis = typeof rel?.relation_basis === 'string' && rel.relation_basis.trim() ? rel.relation_basis.trim() : 'explicit_task_parent';
+        } else if (origin === 'node_edges') {
+          authorityClass = 'advisory';
+          relationBasis = typeof rel?.relation_basis === 'string' && rel.relation_basis.trim() ? rel.relation_basis.trim() : 'advisory_node_edge';
+        }
+        return {
+          id: `rel-${i}`,
+          from_canonical_id: `${srcKind}::${srcId}`,
+          to_canonical_id: `${tgtKind}::${tgtId}`,
+          source_kind: srcKind,
+          target_kind: tgtKind,
+          source_id: srcId,
+          target_id: tgtId,
+          edge_kind: edgeKind,
+          relation_origin: origin,
+          authority_class: authorityClass,
+          relation_basis: relationBasis,
+          recorded: Boolean(rel?.recorded),
+        };
+      }),
       snapshot: norm,
     };
   }

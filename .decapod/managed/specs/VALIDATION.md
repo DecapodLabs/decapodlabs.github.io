@@ -1,5 +1,11 @@
 # Validation
 
+## Browser release `20261217-convergence` Publication & Live Verification
+
+- **Immutable 81-File Bundle & Manifest Verification:** Copy the verified 81-file `20261217-convergence` bundle from clean revision `eb22eadd474fb8b591d0fc09301bcccd118ddfca` (`source_clean: true`), verify all 81 SHA-256 digests against `cloud-app-manifest.json` and the previous `20261217-git-integrity` manifest (`81/81` files, `79` text checked, `2` binary fonts checked), and confirm matching `?v=20261217-convergence` imports across portal HTML entrypoints, `admin/admin.js`, `admin/darkmatter-repository.js`, and `tests/publication_provenance_test.ts`.
+- **Static Source, Provenance, Confidentiality & Zero-Em-Dash Suite:** Run unchanged `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests`, confirming `40 passed | 0 failed | 0 skipped`, zero U+2014 em-dashes across published web assets, and zero public confidentiality violations.
+- **Governed Qualification & Post-Merge Live Production Verification:** Refresh spec projections (`decapod rpc --op specs.refresh`), record all 4 canonical `review-spec` dispositions, plan approval, claims, trajectory checks, and cumulative checkpoint, pass plain `decapod validate --format json` (`publication_ready: true`, `fail_count: 0`, `blockers: []`) against `origin/main` before opening the PR. After merging to `main` and GitHub Pages deployment succeeds, verify live `https://decapodlabs.ai` manifest and all 81 served SHA-256 bytes plus real Google Chrome CDP checks across viewports `320`, `390`, `768`, and `1440` on `https://decapodlabs.ai/darkmatter/` verifying `<meta name="decapod-asset-release" content="20261217-convergence">`, signed-out Demo/Film/Access popover hover/pin/keyboard/touch/disposal lifecycles, zero `Runtime.exceptionThrown`, and zero `console.error`.
+
 ## Browser release `20261217-git-integrity` Publication & Live Readback Verification
 
 - **Immutable 81-File Bundle & Manifest Verification:** Export clean `20261217-git-integrity` bundle from upstream `c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00` (`source_clean: true`), verify all 81 SHA-256 digests in `cloud-app-manifest.json`, and verify matching `?v=20261217-git-integrity` imports across portal HTML documents, `admin/admin.js`, `admin/darkmatter-repository.js`, and `admin/darkmatter-superstructure-adapter.js`.
@@ -274,7 +280,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
+- Repository signal fingerprint: `8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

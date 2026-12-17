@@ -2,6 +2,13 @@
 
 Keep the public architecture visible and interactive while visitors explore. Offer sign-in and film cleanly at the top center (hovering Play reveals the video thumbnail without autoplay) and keep the logo within the v5 workspace.
 
+## Darkmatter Web Release Publication (`20261217-convergence`)
+
+Publish the verified 81-file `20261217-convergence` Darkmatter web bundle (`source_revision: eb22eadd474fb8b591d0fc09301bcccd118ddfca`, `source_clean: true`, `81/81` SHA-256 verified) while preserving all static marketing pages, essays, open specifications (`/specs/`), `styles.css`, `sitemap.xml`, `robots.txt`, `llms.txt`, and public confidentiality boundaries:
+- **Signed-Out Preview Hover & Disposal Lifecycle (`admin/admin.js`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Stabilize the signed-out Demo and Film preview popovers across pointer, keyboard, and touch interactions (delayed hover open/close, cancel-before-delay, reentry retention, click-to-pin and click-to-close without stale reopen, Enter/Space/Escape keyboard controls, non-hover touch tap toggling, mutually exclusive adjacent popover switching, and full timer/iframe disposal on sign-in or teardown).
+- **Trajectory Relation Separation & Multi-Page Proof/Watermark Integrity (`admin/darkmatter-cloud-parity.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-superstructure-adapter.js`):** Keep authoritative blocking task dependencies distinct from non-blocking trajectory relations, enforce multi-page proof and watermark consistency across hosted projection hydration, and prevent partial or mismatched evidence from masquerading as complete coverage.
+- **Bounded GitHub Retrieval & Inheritance Handling (`admin/darkmatter-git-evidence.js`, `admin/darkmatter-repository.js`, `admin/darkmatter-superstructure-adapter.js`):** Harden bounded GitHub tree/commit retrieval and inheritance resolution across repository views while keeping all 81 manifested portal assets and `tests/publication_provenance_test.ts` pinned cleanly to `20261217-convergence`.
+
 ## Darkmatter Cloud Bundle Publication (`20261217-git-integrity`)
 
 Publish the clean 81-file `20261217-git-integrity` Cloud web bundle (`source_revision: c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00`, `source_clean: true`, `81/81` SHA-256 verified) while preserving all marketing pages, essays, open specifications (`/specs/`), `styles.css`, `sitemap.xml`, `robots.txt`, `llms.txt`, and public/private confidentiality boundaries:
@@ -330,7 +337,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
+- Repository signal fingerprint: `8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

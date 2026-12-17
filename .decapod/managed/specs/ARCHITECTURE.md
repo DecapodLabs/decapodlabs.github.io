@@ -1,5 +1,12 @@
 # Architecture
 
+## Browser release `20261217-convergence`
+
+`cloud-app-manifest.json` pins 81 compiled static portal assets exported verbatim from clean upstream revision `eb22eadd474fb8b591d0fc09301bcccd118ddfca` (`asset_release: "20261217-convergence"`, `source_clean: true`) over the pinned shared v5.0.0 Morphogenesis frontend (`a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa`):
+- **Signed-Out Preview Hover & Disposal Lifecycle (`admin/admin.js`):** Coordinates `#dm-preview-demo-dock`, `#dm-preview-film-dock`, and `#dm-preview-access-popover` with explicit hover open/close timers, pointer-type gating (ignoring touch hover), click-to-pin state transitions, iframe mount/unmount on Film popover open/close without autoplay, adjacent popover mutual exclusion, and clean lifecycle disposal upon sign-in or host reset.
+- **Non-Blocking Trajectory Relations & Multi-Page Proof/Watermark Integrity (`admin/darkmatter-cloud-parity.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-superstructure-adapter.js`):** Separates authoritative blocking dependencies from non-blocking trajectory relations during workspace normalization and preserves multi-page proof/watermark integrity when hydrating structural and custody projections.
+- **Bounded GitHub Retrieval & Inheritance Handling (`admin/darkmatter-git-evidence.js`, `admin/darkmatter-repository.js`, `admin/darkmatter-superstructure-adapter.js`):** Extends bounded browser-direct GitHub tree/commit retrieval and inheritance resolution with deterministic bounds and explicit partial-coverage reporting while leaving static marketing pages, `/specs/`, `styles.css`, `sitemap.xml`, `robots.txt`, and `llms.txt` unchanged.
+
 ## Browser release `20261217-git-integrity`
 
 `cloud-app-manifest.json` pins 81 compiled static portal assets exported verbatim from clean upstream revision `c10c50bc94f7c9312abd9d3ce6df85fd7ef5af00` (`asset_release: "20261217-git-integrity"`, `source_clean: true`) over the pinned shared v5.0.0 Morphogenesis frontend (`a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa`):
@@ -356,7 +363,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8469f9c87df7a397b0afc87b0c6a196e8f99731d528288996a525e07902fcef`
+- Repository signal fingerprint: `8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

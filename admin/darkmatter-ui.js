@@ -151,7 +151,7 @@
       if (st === "done" || st === "completed") {
         tasksDone++;
         if (vs === "verified" || vs === "independently_verified") tasksVerifiedDone++;
-        else tasksClaimedDone++;
+        else if (vs !== "unknown") tasksClaimedDone++;
       } else if (st === "blocked") {
         tasksBlocked++;
       } else if (st === "in_progress" || st === "active") {
@@ -185,9 +185,10 @@
       event_count: events.length
     }, rawSummary);
 
-    return {
+    var normalized = {
       schema_version: String(snap.schema_version || "darkmatter.snapshot.v1"),
       generated_at: String(snap.generated_at || ""),
+      observation_clocks: snap.observation_clocks && typeof snap.observation_clocks === "object" ? snap.observation_clocks : null,
       source: Object.assign({
         mode: "cloud",
         repository: "",
@@ -196,6 +197,9 @@
         read_only: true
       }, snap.source && typeof snap.source === "object" ? snap.source : {}),
       window: snap.window && typeof snap.window === "object" ? snap.window : null,
+      pagination: snap.pagination && typeof snap.pagination === "object" ? snap.pagination : null,
+      unavailable_surfaces: Array.isArray(snap.unavailable_surfaces) ? snap.unavailable_surfaces.slice() : [],
+      degraded_reads: Array.isArray(snap.degraded_reads) ? snap.degraded_reads.slice() : [],
       summary: summary,
       tasks: tasks,
       events: events,
@@ -205,8 +209,13 @@
       knowledge: knowledge,
       relations: relations,
       attention: attention,
-      gravity_wells: gravityWells
+      gravity_wells: gravityWells,
+      decision_evidence: snap.decision_evidence && typeof snap.decision_evidence === "object" ? snap.decision_evidence : null
     };
+    if (snap.degraded === true) normalized.degraded = true;
+    if (snap.watermark_drift === true) normalized.watermark_drift = true;
+    if (snap.restart_required === true) normalized.restart_required = true;
+    return normalized;
   }
 
   function classifyRepoPosture(entry) {
