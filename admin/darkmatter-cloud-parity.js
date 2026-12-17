@@ -1150,11 +1150,14 @@
   // NEVER promotes an unpinned or abbreviated target to verified_current,
   // NEVER equates approval, revoked/superseded/failed/withheld receipts, or claimed
   // completion with verified completion.
-  function classifyProofApplicability(proof, targetCommitSha) {
+  function failedOutcome(value) {
+    return value === false || ['failed', 'error', 'denied', 'false'].includes(String(value).trim().toLowerCase());
+  }
+
+  function classifyProofApplicability(proof, targetCommitSha, treeSha) {
     if (!proof || typeof proof !== 'object') return 'unlinked';
     if (proof.withheld === true || proof.redacted === true) return 'unresolved';
-    const outcome = String(proof.outcome || '').trim().toLowerCase();
-    if (outcome === 'failed' || outcome === 'error' || outcome === 'denied') return 'observed_unproven';
+    if (failedOutcome(proof.outcome)) return 'observed_unproven';
     const state = String(proof.state || '').trim().toLowerCase();
     const candCommit = String(proof.candidate_commit || proof.candidate_sha || '').trim().toLowerCase();
     const target = String(targetCommitSha || '').trim().toLowerCase();
@@ -1165,7 +1168,9 @@
       if (!FULL_GIT_SHA.test(target) || !FULL_GIT_SHA.test(candCommit)) {
         return 'observed_unproven';
       }
-      return candCommit === target ? 'verified_current' : 'proven_stale';
+      if (candCommit !== target) return 'proven_stale';
+      if (treeSha && (!FULL_GIT_SHA.test(treeSha) || proof.candidate_tree !== treeSha)) return 'unresolved';
+      return 'verified_current';
     }
     return 'observed_unproven';
   }
@@ -1212,6 +1217,10 @@
       }
     }
 
+    // Freeze explicit links before adding navigational scope hints.
+    const recordedComponents = new Map();
+    for (const [task, ids] of taskToComps) recordedComponents.set(task, new Set(ids));
+
     for (const t of tasks) {
       if (!t || !t.id) continue;
       const scopeHints = [t.scope, t.dir_path, t.component].filter(Boolean);
@@ -1236,11 +1245,14 @@
     const compStale = new Set();
     for (const p of proofs) {
       if (!p) continue;
-      const app = classifyProofApplicability(p, targetCommitSha);
+      const app = classifyProofApplicability(p, targetCommitSha, manifold?.tree_sha);
       const boundComps = new Set();
-      if (p.component_id && compIds.has(String(p.component_id))) boundComps.add(String(p.component_id));
-      if (p.task_id && taskToComps.has(String(p.task_id))) {
-        for (const cid of taskToComps.get(String(p.task_id))) {
+      if (p.component_id) {
+        if (compIds.has(String(p.component_id))) boundComps.add(String(p.component_id));
+      } else if (p.task_id) {
+        const linked = recordedComponents.get(String(p.task_id));
+        if (linked?.size === 1) {
+          const [cid] = linked;
           if (compIds.has(cid)) boundComps.add(cid);
         }
       }
@@ -2569,23 +2581,18 @@
         };
       } else {
         const usableProofs = matchingProofs.filter(function (p) {
-          return p.withheld !== true && p.redacted !== true;
+          return !p.withheld && !p.redacted && (!treeSha || p.candidate_tree === treeSha) &&
+            (!p.component_id || p.component_id === componentId);
         });
         const unavailableCount = matchingProofs.length - usableProofs.length;
-        const failedProofs = usableProofs.filter(function (p) {
-          const oc = String(p.outcome || '').trim().toLowerCase();
-          return oc === 'failed' || oc === 'error' || oc === 'denied';
-        });
-        const verifiedProofs = usableProofs.filter(function (p) {
-          const st = String(p.state || '').trim().toLowerCase();
-          const oc = String(p.outcome || '').trim().toLowerCase();
-          return VERIFIED_PROOF_STATES.has(st) && oc !== 'failed' && oc !== 'error' && oc !== 'denied';
-        });
+        const failedProofs = usableProofs.filter(p => failedOutcome(p.outcome));
+        const verifiedProofs = usableProofs.filter(p =>
+          p.component_id === componentId && classifyProofApplicability(p, sha, treeSha) === 'verified_current');
         const anyStale = usableProofs.some(function (p) {
           const st = String(p.state || '').trim().toLowerCase();
           return st === 'revoked' || st === 'superseded' || STALE_PROOF_STATES.has(st);
         });
-        const anyVerified = verifiedProofs.length > 0;
+        const anyVerified = verifiedProofs.length > 0 && verifiedProofs.length === matchingProofs.length;
         const isHeadSlice = Boolean(FULL_GIT_SHA.test(headSha.toLowerCase()) && FULL_GIT_SHA.test(sha) && sha === headSha.toLowerCase());
         govBinding = {
           status: anyStale && !anyVerified ? 'stale' : (isHeadSlice ? 'current' : 'historical'),
@@ -2708,14 +2715,10 @@
         return;
       }
       const p0 = existing.proof;
-      const same =
-        String(p0.task_id || '') === String(proof.task_id || '') &&
-        String(p0.state || '').toLowerCase() === String(proof.state || '').toLowerCase() &&
-        String(p0.outcome || '').toLowerCase() === String(proof.outcome || '').toLowerCase() &&
-        String(p0.candidate_commit || p0.candidate_sha || '').toLowerCase() === String(proof.candidate_commit || proof.candidate_sha || '').toLowerCase() &&
-        String(p0.attempt_id || '') === String(proof.attempt_id || '') &&
-        Boolean(p0.withheld) === Boolean(proof.withheld) &&
-        Boolean(p0.redacted) === Boolean(proof.redacted);
+      const same = ['task_id', 'task_revision', 'fencing_generation', 'attestation_id', 'capture_event_id',
+        'state', 'outcome', 'candidate_commit', 'candidate_sha', 'candidate_tree', 'attempt_id',
+        'producer_principal', 'verifier_principal', 'withheld', 'redacted', 'run_id',
+        'input_scope', 'input_digest', 'output_hash'].every(key => p0[key] === proof[key]);
       if (!same) {
         existing.conflict = true;
       }
@@ -2725,11 +2728,6 @@
       indexProofKey(proofsByAttestationId, String(p.attestation_id || '').trim(), p);
       indexProofKey(proofsByCaptureEventId, String(p.capture_event_id || '').trim(), p);
     }
-
-    // Subject-scoped proofs strictly match task namespace when subjectKind === 'task'.
-    const subjectProofs = subjectKind === 'task'
-      ? proofs.filter(function (p) { return p && String(p.task_id || '') === rawId; })
-      : [];
 
     // Independent governance stream axis: ordered by stream_seq ascending!
     // NEVER treat equality with ev.event_id as an alternative to ev.subject_id, and preserve subject_kind namespace.
@@ -2779,6 +2777,7 @@
       const isProofEvent = evType.startsWith('proof.');
       let proofApplicability = 'not_a_proof_event';
       let boundAttestationId = null;
+      let bound = null;
       let recordedOutcome = null;
       let attestationValidity = 'not_applicable';
       let supersessionState = 'none';
@@ -2818,14 +2817,17 @@
           const subjectMismatch = subjectKind === 'task' && pTask !== rawId;
           const attemptMismatch = Boolean(evAttempt && pAttempt !== evAttempt);
           const commitMismatch = Boolean(evCommit && pCommit !== evCommit);
-          const treeMismatch = Boolean(evTree && pTree && pTree !== evTree);
+          const treeMismatch = Boolean((evTree && pTree !== evTree) ||
+            (headSha === pCommit && manifold?.tree_sha && manifold.tree_sha !== pTree));
+          const captureMismatch = declaredCapId && (declaredCapId !== p.capture_event_id ||
+            proofsByCaptureEventId.get(declaredCapId)?.conflict);
 
-          if (p.withheld === true || p.redacted === true) {
+          if (ev.withheld || ev.redacted || p.withheld || p.redacted) {
             proofApplicability = 'unresolved';
             attestationValidity = 'withheld';
             targetApplicability = 'unknown_target';
             coverageStatus = 'unresolved';
-          } else if (subjectMismatch || attemptMismatch || commitMismatch || treeMismatch) {
+          } else if (subjectMismatch || attemptMismatch || commitMismatch || treeMismatch || captureMismatch) {
             proofApplicability = 'unresolved';
             attestationValidity = 'mismatched_binding';
             targetApplicability = 'known_mismatch';
@@ -2833,8 +2835,8 @@
           } else {
             boundAttestationId = String(p.attestation_id || '') || null;
             const pState = String(p.state || '').trim().toLowerCase();
-            const pOutcome = String(p.outcome || '').trim().toLowerCase();
-            if (pOutcome === 'failed' || pOutcome === 'error' || pOutcome === 'denied') {
+            bound = p;
+            if (failedOutcome(p.outcome)) {
               recordedOutcome = 'failed';
             } else if (VERIFIED_PROOF_STATES.has(pState) || STALE_PROOF_STATES.has(pState)) {
               recordedOutcome = 'passed';
@@ -2862,7 +2864,7 @@
               targetApplicability = pCommit === headSha ? 'exact_match' : 'known_mismatch';
             }
 
-            proofApplicability = classifyProofApplicability(p, headSha);
+            proofApplicability = classifyProofApplicability(p, headSha, manifold?.tree_sha);
             coverageStatus = proofApplicability === 'verified_current' ? 'single_check_only' : 'unproven';
           }
         }
@@ -2877,6 +2879,16 @@
         event_type: evType,
         actor: String(ev.actor || ''),
         attestation_id: boundAttestationId,
+        // A check may represent an input set. Never synthesize a run from
+        // a task or attach payloads to withheld or conflicting milestones.
+        proof_candidate: bound?.candidate_commit ?? null,
+        proof_attempt: bound?.attempt_id ?? null,
+        proof_state: bound?.state ?? null,
+        proof_outcome: bound?.outcome ?? null,
+        proof_run_id: bound?.run_id ?? null,
+        proof_input_scope: bound?.input_scope ?? 'unknown',
+        proof_input_digest: bound?.input_digest ?? null,
+        proof_output_hash: bound?.output_hash ?? null,
         proof_applicability: proofApplicability,
         recorded_outcome: recordedOutcome,
         attestation_validity: attestationValidity,
@@ -2890,27 +2902,19 @@
       };
     });
 
-    // Derive rollup strictly from qualified non-conflicting attestations/milestones.
-    const proofMilestones = milestones.filter(function (m) { return m.proof_applicability !== 'not_a_proof_event'; });
-    const hasCurrentVerifiedProof = proofMilestones.length > 0
-      ? proofMilestones.some(function (m) { return m.proof_applicability === 'verified_current'; })
-      : subjectProofs.some(function (p) {
-        const key = String(p.attestation_id || '').trim();
-        const entry = key ? proofsByAttestationId.get(key) : null;
-        return (!entry || !entry.conflict) && classifyProofApplicability(p, headSha) === 'verified_current';
-      });
-    const hasStaleProof = proofMilestones.length > 0
-      ? proofMilestones.some(function (m) { return m.proof_applicability === 'proven_stale'; })
-      : subjectProofs.some(function (p) {
-        const key = String(p.attestation_id || '').trim();
-        const entry = key ? proofsByAttestationId.get(key) : null;
-        return (!entry || !entry.conflict) && classifyProofApplicability(p, headSha) === 'proven_stale';
-      });
-
+    // These are milestone counts, not an inventory of expected checks.
+    // A verified check cannot establish task-wide acceptance.
+    const checkSummary = {observed:0, verified_current:0, failed:0, stale:0, unresolved:0};
+    for (const m of milestones) {
+      if (m.proof_applicability === 'not_a_proof_event') continue;
+      checkSummary.observed++;
+      if (m.recorded_outcome === 'failed') checkSummary.failed++;
+      else if (m.proof_applicability === 'verified_current') checkSummary.verified_current++;
+      else if (m.proof_applicability === 'proven_stale') checkSummary.stale++;
+      else checkSummary.unresolved++;
+    }
     let epistemicState = 'unresolved';
-    if (hasCurrentVerifiedProof) epistemicState = 'verified';
-    else if (hasStaleProof) epistemicState = 'stale';
-    else if (task && (task.status === 'done' || task.status === 'completed')) epistemicState = 'claimed_unverified';
+    if (task && (task.status === 'done' || task.status === 'completed')) epistemicState = 'claimed_unverified';
     else if (task && task.status === 'blocked') epistemicState = 'blocked';
     else if (task && task.status === 'in_progress') epistemicState = 'in_progress';
 
@@ -2999,6 +3003,7 @@
       repo_scope: repository || 'default',
       authority: task ? 'authoritative_operational' : 'advisory_knowledge',
       epistemic_state: epistemicState,
+      check_summary: checkSummary,
       milestones: milestones,
       custody_bindings: custodyBindings,
       blocking_chain: blockingChain,
@@ -3154,8 +3159,8 @@
       }
     } else if (qMeta.id === 'Q6') {
       const targetRev = metrics.revision.sha;
-      const verified = proofs.filter(function (p) { return classifyProofApplicability(p, targetRev) === 'verified_current'; });
-      const stale = proofs.filter(function (p) { return classifyProofApplicability(p, targetRev) === 'proven_stale'; });
+      const verified = proofs.filter(function (p) { return classifyProofApplicability(p, targetRev, manifold?.tree_sha) === 'verified_current'; });
+      const stale = proofs.filter(function (p) { return classifyProofApplicability(p, targetRev, manifold?.tree_sha) === 'proven_stale'; });
       answer = verified.length + ' current revision-bound verified proof attestation(s) and ' + stale.length + ' stale/unbound historical attestation(s) observed in Cloud.';
       evidence.push({ kind: 'proof_support', verified_current: verified.length, proven_stale: stale.length, total_proofs: proofs.length });
     } else if (qMeta.id === 'Q7') {

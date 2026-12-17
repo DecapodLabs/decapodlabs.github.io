@@ -74,6 +74,50 @@ function stripCompPrefixGlobal(rawId) {
   return s.startsWith('source_component::') ? s.slice('source_component::'.length) : s;
 }
 
+// Compare the published rows with the rows the mesh will actually expose.
+// Defaults supplied by normalization cannot prove an edge or a missing list.
+function completeEdgeInventory(envelope, overview, manifold) {
+  const complete = state => state?.status === 'complete' && state?.partial_coverage === false;
+  if (!complete(envelope.completeness) ||
+      (overview.completeness != null && !complete(overview.completeness)) ||
+      (manifold.completeness != null && !complete(manifold.completeness)) ||
+      (overview.organization_id != null && overview.organization_id !== envelope.organization_id) ||
+      (overview.project_id != null && overview.project_id !== envelope.project_id) ||
+      !envelope.organization_id || !envelope.project_id ||
+      overview.commit_sha !== envelope.commit_sha || overview.tree_sha !== envelope.tree_sha ||
+      !Array.isArray(overview.components) || !Array.isArray(manifold.components) ||
+      !Array.isArray(overview.edges) || !Array.isArray(manifold.edges) ||
+      overview.components.length !== manifold.components.length || overview.edges.length !== manifold.edges.length) return false;
+  const componentIds = new Set();
+  for (const component of manifold.components) {
+    const id = stripCompPrefixGlobal(component?.id || component?.canonical_id);
+    if (!id || componentIds.has(id) ||
+        (component.canonical_id && stripCompPrefixGlobal(component.canonical_id) !== id)) return false;
+    componentIds.add(id);
+  }
+  const rawIds = new Set(overview.components.map(c => stripCompPrefixGlobal(c?.id || c?.canonical_id)));
+  if (rawIds.size !== componentIds.size || [...rawIds].some(id => !componentIds.has(id))) return false;
+  const endpoint = (...values) => {
+    const refs = values.filter(v => v != null);
+    if (!refs.length || refs.some(v => typeof v !== 'string')) return null;
+    const id = stripCompPrefixGlobal(refs[0]);
+    return componentIds.has(id) && refs.every(v => stripCompPrefixGlobal(v) === id) ? id : null;
+  };
+  const observed = edge => {
+    if (!edge || edge.recorded === false) return null;
+    const from = endpoint(edge.from, edge.from_canonical_id, edge.source_id);
+    const to = endpoint(edge.to, edge.to_canonical_id, edge.target_id);
+    const kind = edge.edge_kind || edge.kind;
+    if (!from || !to || typeof kind !== 'string' || !kind.trim() || kind.trim().toLowerCase() === 'unknown' ||
+        (edge.kind && edge.kind !== kind)) return null;
+    return JSON.stringify([from, to, kind]);
+  };
+  return overview.edges.every((edge, i) => {
+    const key = observed(edge);
+    return key !== null && key === observed(manifold.edges[i]);
+  });
+}
+
 function classifyRustCoreSubsystem(filename) {
   const low = String(filename || '').toLowerCase();
   const base = low.endsWith('.rs') ? low.slice(0, -3) : low;
@@ -310,7 +354,7 @@ function buildObservedContributions(rawRevisions) {
     const checkpointCount = Number.isFinite(Number(r.checkpoint_count)) ? Math.max(0, Number(r.checkpoint_count)) : 0;
     const epistemicClass = checkpointCount > 0
       ? 'checkpoint_trailer_observed'
-      : ((prNum || taskMatch) ? 'pr_linked_no_checkpoint' : 'unlinked_observed');
+      : (prNum ? 'pr_linked_no_checkpoint' : 'unlinked_observed');
     out.push({
       id: `cloud_rev_${shortSha || i}`,
       source_rev: fullSha,
@@ -326,7 +370,10 @@ function buildObservedContributions(rawRevisions) {
       component_ids: touched,
       checkpoint_count: checkpointCount,
       pr_number: prNum,
-      task_id: taskMatch ? taskMatch[0] : null,
+      tree_sha: r.tree_sha || null,
+      task_hint: taskMatch ? taskMatch[0] : null,
+      task_ids: [],
+      task_id: null,
       touches_specs: touchesSpecs,
       recorded_checks: Array.isArray(r.recorded_checks) ? r.recorded_checks.slice(0, 32) : [],
       epistemic_class: epistemicClass,
@@ -1165,7 +1212,8 @@ export function createCloudSourceFreeAdapter(options = {}) {
           }
           const fp = computeDataFingerprint({ organizationId: orgId, repoId: targetRepoId, snapshot: snap });
           const prevFp = lastFingerprintByKey.get(seqKey);
-          if (fetchOpts.forceRefresh !== true && fetchOpts.bypassDedupe !== true && prevFp && prevFp === fp && snapshotCache.has(cacheKey)) {
+          if (fetchOpts.forceRefresh !== true && fetchOpts.bypassDedupe !== true && prevFp && prevFp === fp &&
+              JSON.stringify(snapshotCache.get(cacheKey)) === JSON.stringify(snap)) {
             telemetry.deduplicatedObservationCount += 1;
             recordObservationSuccess();
             return snapshotCache.get(cacheKey);
@@ -1460,12 +1508,20 @@ export function createCloudSourceFreeAdapter(options = {}) {
           paginated: latestResp.total_revisions !== undefined && latestResp.total_revisions !== null,
         });
         const completeness = selectedEnvelope?.completeness || overviewPayload?.completeness || manifold?.completeness || null;
-        const normalized = { ...manifold, completeness, published_epoch_chain: chain };
+        const normalized = {
+          ...manifold, completeness, published_epoch_chain: chain,
+          organization_id: selectedEnvelope.organization_id ?? null,
+          project_id: selectedEnvelope.project_id ?? null,
+          edge_inventory_complete: completeEdgeInventory(selectedEnvelope, overviewPayload, manifold),
+        };
         if (myEpoch === requestEpoch) {
           const fp = computeDataFingerprint({ organizationId: orgId, repoId: targetRepoId, manifold: normalized }) + JSON.stringify(chain) + JSON.stringify(completeness || null);
           const prevFp = lastFingerprintByKey.get(seqKey);
           const existingEntry = manifoldCache.get(cacheKey);
-          if (prevFp && prevFp === fp && existingEntry && existingEntry.epoch === myEpoch && existingEntry.value) {
+          // Counts are only a prefilter. A corrected projection may have
+          // exactly as many rows as the stale observation it replaces.
+          if (prevFp && prevFp === fp && existingEntry?.epoch === myEpoch &&
+              JSON.stringify(existingEntry.value) === JSON.stringify(normalized)) {
             telemetry.deduplicatedObservationCount += 1;
             if (manifoldCacheTtlMs > 0) {
               existingEntry.expiresAt = nowMs() + manifoldCacheTtlMs;
@@ -1772,12 +1828,19 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const rawSubject = String(fetchOpts.subjectCanonicalId || fetchOpts.subjectId || '').trim();
     // Scoped candidate proofs bound to this exact commit + tree (never withheld/redacted).
     const allProofs = Array.isArray(snap.proofs) ? snap.proofs : [];
+    // Check identity before candidate filtering so withheld or conflicting
+    // siblings cannot turn a single matching row into an unambiguous witness.
+    const attestationCounts = new Map();
+    for (const proof of allProofs) {
+      const id = proof?.attestation_id;
+      if (typeof id === 'string' && id.trim()) attestationCounts.set(id, (attestationCounts.get(id) || 0) + 1);
+    }
     const candidateScopedProofs = allProofs.filter((p) =>
       p && typeof p === 'object' &&
       !p.withheld && !p.redacted &&
       FULL_GIT_SHA.test(String(p.candidate_commit || '').toLowerCase()) &&
       String(p.candidate_commit || '').toLowerCase() === mfRev &&
-      (!mfTree || !p.candidate_tree || String(p.candidate_tree).toLowerCase() === mfTree)
+      mfTree && String(p.candidate_tree || '').toLowerCase() === mfTree
     );
 
     // Bidirectional resolution (#714): backward from commit/diff resolves task_ids strictly via
@@ -1858,14 +1921,17 @@ export function createCloudSourceFreeAdapter(options = {}) {
         row.instruction_ref &&
         Number.isSafeInteger(Number(row.instruction_version)) && Number(row.instruction_version) >= 1 &&
         /^sha256:[0-9a-f]{64}$/.test(String(row.instruction_digest || '')) &&
-        row.attempt_id &&
+        // A binding declaration cannot stand in for an observed attempt.
+        (row.execution_basis == null || row.execution_basis === 'observed') &&
+        typeof row.attempt_id === 'string' && row.attempt_id.trim() &&
         row.agent_id &&
         row.assignee_id === row.agent_id &&
+        attestationCounts.get(row.attestation_id) === 1 &&
         linked.some((p) =>
           p.attestation_id === row.attestation_id &&
           Number(p.task_revision) === Number(row.task_revision) &&
           Number(p.fencing_generation) === Number(row.fencing_generation) &&
-          (!p.attempt_id || p.attempt_id === row.attempt_id) &&
+          p.attempt_id === row.attempt_id &&
           p.producer_principal === row.agent_id
         )
       );
@@ -2558,128 +2624,120 @@ export function createCloudSourceFreeAdapter(options = {}) {
     };
   }
 
-  function parseUnifiedDiffLineCoordinates(lines) {
-    const out = [];
-    let oldLine = null;
-    let newLine = null;
-    let currentFile = null;
-    const hunkRx = /^@@\s+-(\d+)(?:,\d+)?\s+\+(\d+)(?:,\d+)?\s+@@/;
-    for (let i = 0; i < lines.length; i += 1) {
-      const text = lines[i];
-      if (text.startsWith('diff --git ')) {
-        oldLine = null;
-        newLine = null;
-        const parts = text.slice('diff --git '.length).split(' ');
-        currentFile = parts.length >= 2 ? parts[1].replace(/^b\//, '') : null;
-        out.push({ index: i + 1, kind: 'header', file: currentFile, old_line: null, new_line: null, text });
-        continue;
+  // Carry the cursor across hunks and files, but retain only the requested rows.
+  function diffWindow(files, offset, limit) {
+    let oldLine = 0, newLine = 0, oldPath = '', newPath = '', index = 0;
+    const rows = [];
+    let cursor;
+    for (const file of files) {
+      const prior = file.previous_filename || file.filename;
+      const from = file.status === 'added' ? '/dev/null' : 'a/' + prior;
+      const to = file.status === 'removed' ? '/dev/null' : 'b/' + file.filename;
+      const emit = (kind, text, left = null, right = null) => {
+        if (index === offset) cursor = { old_line: oldLine, new_line: newLine, old_path: oldPath, new_path: newPath };
+        if (index >= offset && rows.length < limit) rows.push({
+          index: index + 1, kind, file: file.filename, old_line: left, new_line: right, text,
+        });
+        index++;
+      };
+      oldLine = newLine = 0;
+      oldPath = newPath = '';
+      emit('header', 'diff --git a/' + prior + ' b/' + file.filename);
+      emit('meta', '--- ' + from);
+      if (file.status !== 'added') oldPath = prior;
+      emit('meta', '+++ ' + to);
+      if (file.status !== 'removed') newPath = file.filename;
+      for (const line of file.patch.split('\n')) {
+        if (line.startsWith('@@')) {
+          const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+          if (!hunk) return null;
+          const left = Number(hunk[1]), right = Number(hunk[2]);
+          if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right)) return null;
+          emit('hunk', line, left, right);
+          oldLine = left;
+          newLine = right;
+        } else if (line[0] === '+') {
+          emit('add', line, null, newLine);
+          newLine++;
+        } else if (line[0] === '-') {
+          emit('del', line, oldLine);
+          oldLine++;
+        } else if (line[0] === ' ') {
+          emit('context', line, oldLine, newLine);
+          oldLine++;
+          newLine++;
+        } else if (!line || line.startsWith('\\ ')) {
+          emit('meta', line);
+        } else return null;
       }
-      const m = text.match(hunkRx);
-      if (m) {
-        oldLine = Number(m[1]);
-        newLine = Number(m[2]);
-        out.push({ index: i + 1, kind: 'hunk', file: currentFile, old_line: oldLine, new_line: newLine, text });
-        continue;
-      }
-      if (oldLine !== null && newLine !== null) {
-        if (text.startsWith('+') && !text.startsWith('+++')) {
-          out.push({ index: i + 1, kind: 'add', file: currentFile, old_line: null, new_line: newLine, text });
-          newLine += 1;
-          continue;
-        }
-        if (text.startsWith('-') && !text.startsWith('---')) {
-          out.push({ index: i + 1, kind: 'del', file: currentFile, old_line: oldLine, new_line: null, text });
-          oldLine += 1;
-          continue;
-        }
-        if (text.startsWith(' ') || text === '') {
-          out.push({ index: i + 1, kind: 'context', file: currentFile, old_line: oldLine, new_line: newLine, text });
-          oldLine += 1;
-          newLine += 1;
-          continue;
-        }
-      }
-      out.push({ index: i + 1, kind: 'meta', file: currentFile, old_line: null, new_line: null, text });
     }
-    return out;
+    return { rows, cursor, total: index };
   }
 
   async function fetchCommitDiff({ repoId, sha, rev, baseSha = '', parentSha, path = '', offset = 0, limit = MAX_GITHUB_DIFF_LINES, signal } = {}) {
-    if (!browserSourceEnabled) return sourceUnavailable('diff');
-    const targetSha = String(sha || rev || '').trim().toLowerCase();
-    if (!FULL_GIT_SHA.test(targetSha)) return sourceUnavailable('diff');
-    const rawParent = baseSha || (typeof parentSha === 'string' ? parentSha : '');
-    const cleanBase = String(rawParent || '').trim().toLowerCase();
-    if (cleanBase && !FULL_GIT_SHA.test(cleanBase)) return sourceUnavailable('diff');
-    const isRootComparison = !cleanBase && parentSha === '';
-    const cleanPath = String(path || '').trim();
-    const mf = await fetchManifold(repoId, { rev: targetSha, signal });
+    const unavailable = () => sourceUnavailable('diff');
+    const target = String(sha || rev || '').trim().toLowerCase();
+    if (!browserSourceEnabled || !FULL_GIT_SHA.test(target) ||
+        !Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 ||
+        limit > MAX_GITHUB_DIFF_LINES || offset % limit || typeof path !== 'string') return unavailable();
+    const epoch = requestEpoch;
+    const mf = await fetchManifold(repoId, { rev: target, signal });
     const slug = resolveGitHubSlug(repoId, mf);
-    if (!slug) return sourceUnavailable('diff');
-    const repoLabel = (mf && mf.repository) || String(repoId || '');
-
-    // #713: Always require fresh provider authorization per window; never serve stale cached diffs.
-    const url = cleanBase
-      ? `https://api.github.com/repos/${slug}/compare/${encodeURIComponent(cleanBase)}...${encodeURIComponent(targetSha)}`
-      : `https://api.github.com/repos/${slug}/commits/${encodeURIComponent(targetSha)}`;
-    const fetched = await fetchGitHubBounded(url, {
-      accept: 'application/vnd.github.diff',
-      capability: 'diff',
-      slug,
-      maxBytes: MAX_GITHUB_DIFF_BYTES,
-      signal,
-    });
-    if (!fetched.ok) return fetched.result;
-    const rawLines = fetched.text.split('\n');
-    const rawCoords = parseUnifiedDiffLineCoordinates(rawLines);
-    let allLines = rawLines;
-    let allCoords = rawCoords;
-    if (cleanPath) {
-      const matchedIdx = [];
-      for (let i = 0; i < rawCoords.length; i += 1) {
-        if (rawCoords[i].file === cleanPath) matchedIdx.push(i);
-      }
-      if (matchedIdx.length > 0) {
-        allLines = matchedIdx.map((idx) => rawLines[idx]);
-        allCoords = matchedIdx.map((idx) => rawCoords[idx]);
+    if (!slug || !mf || mf.commit_sha !== target ||
+        (GITHUB_SLUG_RX.test(mf.repository) && mf.repository.toLowerCase() !== slug.toLowerCase()) ||
+        epoch !== requestEpoch || signal?.aborted) return unavailable();
+    let record;
+    {
+      // GitHub's raw diff media type has no commit or parent envelope. Read both
+      // identity and patch bytes in one bounded, authenticated JSON document.
+      const url = `https://api.github.com/repos/${slug}/commits/${target}`;
+      const fetched = await fetchGitHubBounded(url, { capability: 'diff', slug, maxBytes: MAX_GITHUB_DIFF_BYTES, signal });
+      if (!fetched.ok) return fetched.result;
+      if (epoch !== requestEpoch || signal?.aborted) throw makeAbortError();
+      try { record = JSON.parse(fetched.text); } catch (_) { return unavailable(); }
+      if (record?.sha !== target || typeof record.url !== 'string' || record.url.toLowerCase() !== url.toLowerCase() ||
+          !Array.isArray(record.parents) || record.parents.length > 1 ||
+          record.parents.some(p => !FULL_GIT_SHA.test(p?.sha) || p.sha === target) ||
+          (baseSha && record.parents[0]?.sha !== baseSha) ||
+          (parentSha != null && (record.parents[0]?.sha || '') !== parentSha) ||
+          (sha && rev && sha !== rev) || !Array.isArray(record.files) ||
+          record.files.some(f => !f || typeof f.filename !== 'string' || !f.filename ||
+            (f.previous_filename != null && typeof f.previous_filename !== 'string')) ||
+          !FULL_GIT_SHA.test(record.commit?.tree?.sha) ||
+          (mf.commit_sha === target && mf.tree_sha && mf.tree_sha !== record.commit.tree.sha)) {
+        return { ...unavailable(), reason: 'unresolved_comparison' };
       }
     }
-    const pageLimit = Math.max(1, Math.min(MAX_GITHUB_DIFF_LINES, Number(limit) || MAX_GITHUB_DIFF_LINES));
-    const startOffset = Math.max(0, Math.min(allLines.length, Number(offset) || 0));
-    const endOffset = Math.min(allLines.length, startOffset + pageLimit);
-    const pageLines = allLines.slice(startOffset, endOffset);
-    const pageCoords = allCoords.slice(startOffset, endOffset);
-    const truncated = endOffset < allLines.length || startOffset > 0;
-    const resolvedTreeSha = (mf && mf.commit_sha === targetSha && mf.tree_sha) || null;
-    const payload = {
+    const files = record.files.filter(f => !path || f.filename === path || f.previous_filename === path);
+    if (!files.length) return { ...unavailable(), reason: 'path_unavailable' };
+    const available = files.filter(f => typeof f.patch === 'string' && f.patch.startsWith('@@ ') &&
+      !/[\r\n]/.test(f.filename) && !/[\r\n]/.test(f.previous_filename || ''));
+    if (!available.length) return { ...unavailable(), reason: 'patch_unavailable' };
+    const page = diffWindow(available, offset, limit);
+    if (!page) return { ...unavailable(), reason: 'malformed_patch' };
+    if (!page.cursor) return { ...unavailable(), reason: 'outside_window' };
+    const end = offset + page.rows.length;
+    const diff = page.rows.map(row => row.text).join('\n');
+    const partial = available.length !== files.length || record.files.length >= 300;
+    return {
       schema_version: 'darkmatter.workspace.diff.v1',
-      repo_id: String(repoId || ''),
-      sha: targetSha,
-      base_sha: cleanBase || null,
-      parent_sha: cleanBase || (isRootComparison ? '' : null),
-      tree_sha: resolvedTreeSha,
-      comparison: cleanBase ? 'first_parent' : (isRootComparison ? 'root' : undefined),
-      path: cleanPath,
+      sha: record.sha, tree_sha: record.commit.tree.sha,
+      parent_sha: record.parents[0]?.sha || '', comparison: record.parents.length ? 'first_parent' : 'root',
+      repo_id: repoId, repository: mf.repository || slug, source_origin: 'browser_github',
+      url: `https://github.com/${slug}/commit/${record.sha}`,
+      base_sha: record.parents[0]?.sha || null,
       comparison_identity: {
-        repository: repoLabel,
-        head_sha: targetSha,
-        base_sha: cleanBase || null,
-        tree_sha: resolvedTreeSha,
+        repository: mf.repository || slug, head_sha: target,
+        base_sha: record.parents[0]?.sha || null, tree_sha: record.commit.tree.sha,
       },
-      source_origin: 'browser_github',
-      url: cleanBase
-        ? `https://github.com/${slug}/compare/${cleanBase}...${targetSha}`
-        : `https://github.com/${slug}/commit/${targetSha}`,
-      diff: pageLines.join('\n'),
-      patch: pageLines.join('\n'),
-      lines: pageCoords,
-      offset: startOffset,
-      limit: pageLimit,
-      next_offset: endOffset < allLines.length ? endOffset : null,
-      total_lines: allLines.length,
-      truncated,
+      lines: page.rows,
+      path, offset, diff, patch: diff, total_lines: page.total,
+      next_offset: end < page.total ? end : null,
+      continuation: end < page.total ? 'offset' : (partial ? 'unsupported' : 'complete'),
+      ...page.cursor,
+      truncated: end < page.total,
+      limit: partial ? 'GitHub returned a bounded patch preview. Additional file content may be unavailable.' : '',
     };
-    return Object.assign({ repository: repoLabel }, payload);
   }
 
   async function fetchFileSymbols({ repoId, path, rev = 'HEAD', signal } = {}) {
@@ -3013,7 +3071,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         componentIds.some((c) => c === '.decapod/managed/specs' || c.includes('specs'));
       const epistemicClass = checkpointCount > 0
         ? 'checkpoint_trailer_observed'
-        : ((prNum || taskMatch) ? 'pr_linked_no_checkpoint' : 'unlinked_observed');
+        : (prNum ? 'pr_linked_no_checkpoint' : 'unlinked_observed');
 
       parsedNewestFirst.push({
         id: `gh_commit_${shortSha}`,
@@ -3133,6 +3191,52 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return record;
   }
 
+  async function linkContributions(repoId, mf, units, signal) {
+    if (!units.length || !mf?.project_id || !mf.organization_id) return units;
+    const epoch = requestEpoch;
+    let snap;
+    try { snap = await fetchSnapshot(repoId, { signal }); }
+    catch (err) {
+      if (err?.name === 'AbortError' || isRevocationError(err) || epoch !== requestEpoch) throw err;
+      return units;
+    }
+    if (epoch !== requestEpoch || signal?.aborted) throw makeAbortError();
+    const scope = snap?.source;
+    if (!scope?.watermark || scope.repo_id !== mf.project_id || scope.organization_id !== mf.organization_id) return units;
+    const chain = mf.published_epoch_chain;
+    const trees = new Map([...(chain?.revisions || []), ...(chain?.retained_observations || [])]
+      .map(rev => [rev.sha, rev.tree_sha]));
+    const tasks = new Set((snap.tasks || []).map(t => t?.id).filter(Boolean));
+    const byAttestation = new Map();
+    const candidates = new Map();
+    for (const p of snap.proofs || []) {
+      if (!p?.attestation_id) continue;
+      byAttestation.set(p.attestation_id, byAttestation.has(p.attestation_id) ? null : p);
+    }
+    for (const p of byAttestation.values()) {
+      if (!p || p.redacted || p.withheld || !tasks.has(p.task_id) ||
+          !FULL_GIT_SHA.test(p.candidate_commit) || !FULL_GIT_SHA.test(p.candidate_tree) ||
+          (p.repo_id && p.repo_id !== scope.repo_id) ||
+          (p.organization_id && p.organization_id !== scope.organization_id)) continue;
+      const key = p.candidate_commit + ':' + p.candidate_tree;
+      if (!candidates.has(key)) candidates.set(key, new Set());
+      candidates.get(key).add(p.task_id);
+    }
+    return units.map(unit => {
+      const sha = unit.source_rev;
+      const tree = trees.get(sha);
+      if (!FULL_GIT_SHA.test(sha) || !FULL_GIT_SHA.test(tree) ||
+          (unit.tree_sha && unit.tree_sha !== tree)) return unit;
+      const ids = Array.from(candidates.get(sha + ':' + tree) || []).sort();
+      if (!ids.length) return unit;
+      return { ...unit, tree_sha: tree, task_ids: ids, task_id: ids.length === 1 ? ids[0] : null,
+        organization_id: scope.organization_id, governance_watermark: scope.watermark,
+        task_link_basis: 'candidate_attestation',
+        task_links_partial: Boolean(snap.degraded || snap.window?.bounded || snap.pagination?.tasks?.truncated || snap.pagination?.proofs?.truncated) };
+    });
+  }
+
+
   /** @param {{repoId?: string, pinnedHead?: string, traversalPolicy?: string, signal?: AbortSignal}} [request] */
   async function fetchEpochIndex({ repoId, pinnedHead = '', traversalPolicy = 'default', signal } = {}) {
     const cleanPin = String(pinnedHead || '').trim().toLowerCase();
@@ -3230,7 +3334,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         epoch_count: ghHistory.epochs.length,
         epochs: ghHistory.epochs.map(({ _commits, ...publicEpoch }) => publicEpoch),
         retained_observations: retainedList,
-        contributions: mergedContributions,
+        contributions: await linkContributions(repoId, mf, mergedContributions, signal),
         file_details: {},
         activity_observation: {
           available: true,
@@ -3278,13 +3382,13 @@ export function createCloudSourceFreeAdapter(options = {}) {
         epoch_id: cloudEpochId(rev),
         index: idx,
         label: cloudEpochLabel(idx, rev),
+        tree_sha: rev.tree_sha,
         date_start: rev.timestamp,
         date_end: rev.timestamp,
         from_sha: rev.sha,
         from_short: rev.short_sha,
         to_sha: rev.sha,
         to_short: rev.short_sha,
-        tree_sha: rev.tree_sha || null,
         commit_count: 1,
         epistemic_class: 'cloud_published_structural_projection',
         headline: rev.subject,
@@ -3310,7 +3414,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         top_components: Array.isArray(rev.touched_components) ? rev.touched_components.slice(0, 5) : [],
         component_ids: Array.isArray(rev.touched_components) ? rev.touched_components : [],
       })),
-      contributions: serverContributions,
+      contributions: await linkContributions(repoId, mf, serverContributions, signal),
       file_details: {},
       activity_observation: {
         available: false,
@@ -3540,20 +3644,20 @@ export function createCloudSourceFreeAdapter(options = {}) {
         repo_key: (headMf && headMf.repository) || ghHistory.slug || String(repoId || ''),
         epoch_id: ghEpoch.epoch_id,
         index: ghEpoch.index,
+        tree_sha: structuralObs.available ? structuralObs.tree_sha : null,
         display_ordinal: ghEpoch.display_ordinal,
         label: ghEpoch.label,
         from_sha: ghEpoch.from_sha,
         from_short: ghEpoch.from_short,
         to_sha: ghEpoch.to_sha,
         to_short: ghEpoch.to_short,
-        tree_sha: (publishedTarget && publishedTarget.tree_sha) || (archTransform && archTransform.tree_sha) || null,
         date_start: ghEpoch.date_start,
         date_end: ghEpoch.date_end,
         total_commits_in_epoch: ghEpoch.commit_count,
         resolved_commits_count: ghEpoch._commits.length,
         bounded_sampled: ghEpoch.partial_window,
         source_free: true,
-        contributions: ghEpoch._commits,
+        contributions: await linkContributions(repoId, headMf, ghEpoch._commits, signal),
         activity_observation: {
           available: true,
           provenance: 'browser_github_commit_history',
@@ -3631,18 +3735,18 @@ export function createCloudSourceFreeAdapter(options = {}) {
       epoch_id: epochId,
       index: idx,
       label: isRetained ? `Retained · ${rev.short_sha}` : cloudEpochLabel(idx, rev),
+      tree_sha: rev.tree_sha,
       from_sha: rev.sha,
       from_short: rev.short_sha,
       to_sha: rev.sha,
       to_short: rev.short_sha,
-      tree_sha: rev.tree_sha || (archTransform && archTransform.tree_sha) || null,
       date_start: rev.timestamp,
       date_end: rev.timestamp,
       total_commits_in_epoch: 1,
       resolved_commits_count: 1,
       bounded_sampled: false,
       source_free: true,
-      contributions: epochContributions,
+      contributions: await linkContributions(repoId, headMf, epochContributions, signal),
       structural_observation: {
         available: true,
         status: archTransform.inventory_complete ? 'observed' : 'partial',
@@ -3748,7 +3852,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         default_branch: 'main',
         revision: { sha: '', short_sha: '', index: 0, timestamp: '', subject: 'Projection not yet published' },
         compare_revision: null,
-        coverage: { source_unavailable: true, analyzed_source_files: 0, total_tree_entries: 0, edge_status: 'unavailable' },
+        coverage: { source_unavailable: true, analyzed_source_files: null, total_tree_entries: null, edge_status: 'unavailable', edge_inventory_complete: false },
         components: [],
         edges: [],
       };
@@ -3785,7 +3889,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         slug: String(c.slug || c.name || compId || ''),
         layer: String(c.layer || 'domain'),
         language: String(c.language || 'unknown'),
-        file_count: typeof c.file_count === 'number' && Number.isFinite(c.file_count) ? c.file_count : Number(c.file_count || 0),
+        file_count: Number.isSafeInteger(c.file_count) && c.file_count >= 0 ? c.file_count : null,
         source_bytes: typeof c.committed_bytes === 'number' && Number.isFinite(c.committed_bytes)
           ? c.committed_bytes
           : (typeof c.source_bytes === 'number' && Number.isFinite(c.source_bytes)
@@ -3795,6 +3899,8 @@ export function createCloudSourceFreeAdapter(options = {}) {
         in_cycle: Boolean(c.in_cycle),
       };
     }) : [];
+    const analyzed = Array.isArray(mf.components) && comps.every(c => c.file_count != null)
+      ? comps.reduce((sum, c) => sum + c.file_count, 0) : null;
     const compCanonicalById = new Map();
     for (const comp of comps) {
       if (comp.id) compCanonicalById.set(comp.id, comp.canonical_id);
@@ -3815,7 +3921,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       const toId = stripCompPrefix(rawTo);
       const fromCanonicalId = resolveEdgeEndpointCanonicalId(e.from_canonical_id || rawFrom);
       const toCanonicalId = resolveEdgeEndpointCanonicalId(e.to_canonical_id || rawTo);
-      const edgeKind = String(e.edge_kind || e.kind || 'import');
+      const edgeKind = String(e.edge_kind || e.kind || 'unknown');
       return {
         edge_id: edgeId,
         from_canonical_id: fromCanonicalId,
@@ -3841,8 +3947,10 @@ export function createCloudSourceFreeAdapter(options = {}) {
       revision: activeRevObj,
       compare_revision: compare ? (revs.find((r) => r && (r.sha === compare || r.short_sha === compare)) || null) : null,
       coverage: {
-        analyzed_source_files: comps.reduce((acc, c) => acc + (Number(c.file_count) || 0), 0),
-        total_tree_entries: comps.reduce((acc, c) => acc + (Number(c.file_count) || 0), 0),
+        edge_inventory_complete: mf.edge_inventory_complete === true,
+        analyzed_source_files: Number.isSafeInteger(analyzed) ? analyzed : null,
+        total_tree_entries: Number.isSafeInteger(mf.coverage?.total_tree_entries) && mf.coverage.total_tree_entries >= 0
+          ? mf.coverage.total_tree_entries : null,
         excluded_binary_files: 0,
         excluded_vendor_files: 0,
         excluded_generated_files: 0,

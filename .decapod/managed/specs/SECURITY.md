@@ -1,5 +1,9 @@
 # Security
 
+## Repository history publication
+
+Publish only the approved 81 browser assets and their manifest. Keep sign-in state and read results out of the static site. A GitHub head identifies a revision. It cannot establish an authorization or make an older check applicable to a new commit. Missing access must remain visible.
+
 ## Immutable `20261216-darkmatter-ux-pass11` Bundle Provenance & Role-Aware Control Plane Boundary
 
 - **Immutable 79-File Verbatim Provenance:** All 79 portal assets (including the 18 revision-addressed `a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa` shared Morphogenesis modules) and `cloud-app-manifest.json` are generated deterministically from clean upstream revision `2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21` (`source_clean: true`) with zero local hand edits, zero inline `<script>` tags, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero U+2014 em-dashes, and `<meta name="referrer" content="no-referrer">` across every portal HTML entrypoint.
@@ -242,8 +246,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

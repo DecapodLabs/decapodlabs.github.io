@@ -1,5 +1,9 @@
 # Interfaces
 
+## Repository history publication
+
+The 20261217-repository browser release adds admin/darkmatter-repository.js and admin/darkmatter-git-evidence.js. Both imports use the same release key as the entry page. The signed-in repository header shows the GitHub branch tip. The history view identifies the published architecture separately. Branches, tags and full commit identifiers provide entry points to the tracked .decapod inventory at a selected revision.
+
 ## Darkmatter `20261216-darkmatter-ux-pass11` Portal, Role-Aware Control Plane & Manifest Contract
 
 - **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261216-darkmatter-ux-pass11">` and `<meta name="darkmatter-shared-source" content="a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa">`, load versioned `/darkmatter/morphogenesis/a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa/{superstructure,workspace}.css?v=20261216-darkmatter-ux-pass11` and `/admin/admin.{css,js}?v=20261216-darkmatter-ux-pass11&amp;preview=film-dock`, expose `#tab-btn-control-plane`, `#drawer-control-plane` (`#control-plane-refresh-btn`, `#control-plane-role-badge`, `#control-plane-aal-badge`, `#control-plane-revocation-epoch`, `#control-plane-domains-list`, `#control-plane-audit-list`), and governance disclosure panels (`#org-finops-iam-broker-panel`, `#org-warroom-scorecards-marketplace-panel`, `#org-pinnacle-governance-panel`), while preserving Open Graph/Twitter metadata before `<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">`, `<meta name="referrer" content="no-referrer">`, and zero inline `<script>` tags.
@@ -375,8 +379,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

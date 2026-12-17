@@ -4276,3 +4276,42 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   pointer-events: none;
   transition: opacity 120ms ease;
 }
+
+/* GitHub reads are independent of the revision that owns the published mesh. */
+.workspace-app #btn-estate.git-bound #estate-rev,
+.workspace-app .git-trigger[hidden] { display: none; }
+.workspace-app #btn-estate.git-bound { min-width: 0; }
+.workspace-app .git-trigger { flex: none; font-size: 11px; color: var(--accent); }
+.workspace-app .git-browser {
+  color: var(--text); background: var(--surface-solid); box-shadow: var(--shadow-modal);
+  border: 1px solid var(--border-strong); border-radius: 16px; padding: 18px;
+  width: min(720px, 94vw); max-height: 90dvh; margin: auto; overflow: auto;
+  font: 13px/1.55 var(--font-sans); overflow-wrap: anywhere;
+}
+.git-browser::backdrop { background: rgba(4, 9, 18, .65); }
+.workspace-app .git-browser .git-tools,
+.workspace-app .git-browser form { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.git-browser strong { margin-right: auto; font-size: 16px; }
+.workspace-app .git-browser :is(button, input, summary) {
+  padding: 6px 10px; color: var(--text); background: var(--surface-2);
+  border-radius: 7px; border: 1px solid var(--border); font: inherit;
+}
+.workspace-app .git-browser :is(button, summary) { cursor: pointer; }
+.workspace-app .git-browser :is(button, summary):hover { color: var(--accent); background: var(--accent-soft); }
+.workspace-app .git-browser :focus-visible { outline: 2px solid var(--accent); }
+.git-browser :is(.git-published, section) { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.git-browser .git-published { font: 12px/1.7 var(--font-mono); margin-bottom: 12px; }
+.git-browser .git-published button { margin-right: 6px; }
+.git-browser section { max-height: 52dvh; overflow: auto; overscroll-behavior: contain; }
+.git-browser :is(p, time, .git-tools span) { color: var(--text-muted); }
+.workspace-app .git-browser .git-row { width: 100%; text-align: left; display: flex; gap: 12px; align-items: baseline; margin-bottom: 4px; }
+.git-browser .git-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.git-browser .git-row time { white-space: nowrap; }
+.git-browser code { color: var(--accent); font-family: var(--font-mono); }
+.git-browser details { margin: 5px 0; }
+.git-browser details > div { padding: 6px 12px; }
+@media (max-width: 680px) {
+  .workspace-app .pill-top-left:has(.git-bound) { overflow-x: auto; }
+  .workspace-app #btn-estate.git-bound { min-width: 65px; }
+  .git-browser .git-row time { display: none; }
+}

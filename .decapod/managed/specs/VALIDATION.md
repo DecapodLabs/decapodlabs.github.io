@@ -1,5 +1,9 @@
 # Validation
 
+## Repository history publication
+
+For 20261217-repository, verify the exact 81-file inventory, each digest and the release keys of the repository viewer and its evidence reader. Run the complete site tests and static source check, then qualify the exact candidate with Decapod. After publication, verify the served manifest and asset bytes. Static tests do not establish signed-in access for a particular account.
+
 ## Darkmatter Pass 11 Publication & Live Readback Verification (`20261216-darkmatter-ux-pass11`)
 
 - **Immutable 79-File Bundle & Manifest Verification:** Run `verify-cloud-web-publication.mjs --dir <worktree> --expected-source-revision 2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21 --previous-manifest <pass10-manifest>` verifying `79/79` exact SHA-256 digests (`text_content_checked: 77`, `binary_structure_checked: 2`), distinct `asset_release: "20261216-darkmatter-ux-pass11"`, and coherent versioned asset query strings across all portal HTML entrypoints.
@@ -257,8 +261,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

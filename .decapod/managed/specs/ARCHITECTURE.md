@@ -1,5 +1,9 @@
 # Architecture
 
+## Browser release 20261217-repository
+
+The signed-in workspace adds two versioned, first-party browser modules. On repository entry it can resolve the current GitHub default branch. The viewer loads history and tracked documents on demand. The published architecture keeps its own revision. The static website stores no repository observations.
+
 ## Darkmatter Pass 11 Role-Aware Control Plane & Exact-Revision Spatial Convergence (`20261216-darkmatter-ux-pass11`)
 
 `cloud-app-manifest.json` pins 79 compiled static portal assets exported verbatim from clean upstream revision `2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21` (`asset_release: "20261216-darkmatter-ux-pass11"`, `source_clean: true`) and advances the shared v5.0.0 Morphogenesis frontend to `source_commit: "a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa"`:
@@ -341,8 +345,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

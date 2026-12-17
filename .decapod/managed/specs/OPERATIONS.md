@@ -1,5 +1,9 @@
 # Operations
 
+## Repository history publication
+
+Preserve the previous live manifest and site revision before publishing 20261217-repository. Deploy the verified browser files together through the existing Pages branch. Retain prior revision-addressed resources. Confirm the Pages build commit and compare canonical and release-keyed responses to the approved manifest, including both on-demand scripts. For rollback, restore the prior verified bundle and matching publication contract together through the same governed process.
+
 ## `20261214-darkmatter-ux-pass2` Portal Bundle Release
 
 - Export the clean 64-file `20261214-darkmatter-ux-pass2` bundle (`source_revision: cb58dcab564bd5546c8296be474fe74fb0901708`, `darkmatter-shared-source: ba255ec5edc39a167e94035bf3df4e3a8cafdce0`, `source_clean: true`) verbatim into an isolated site worktree while retaining earlier `darkmatter/morphogenesis/<rev>/` directories (`5f34c031...`, `75bb4718...`, `6662c182...`, `61d5647d...`, `189f781a...`) for in-flight clients.
@@ -107,8 +111,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (4 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
