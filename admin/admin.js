@@ -455,7 +455,11 @@
     var inMemoryProviderTokenHasRepoScope = false;
     var pendingStepupProvider = null;
 
-    function setProviderToken(token, hasRepoScope, expiresAt) {
+    var githubAccountId = null;
+    var githubTokenExpires = 0;
+    function setProviderToken(token, hasRepoScope, expiresAt, accountId) {
+      githubAccountId = accountId;
+      githubTokenExpires = expiresAt;
       if (typeof token !== "string" || !token) return;
       inMemoryProviderToken = token;
       inMemoryProviderTokenHasRepoScope = Boolean(hasRepoScope);
@@ -465,6 +469,7 @@
           version: 1,
           origin: profile.projectOrigin,
           token: token,
+          github_account_id: accountId,
           has_repo_scope: inMemoryProviderTokenHasRepoScope,
           expires_at: Number.isSafeInteger(expiresAt) ? expiresAt : ((session && session.expires_at) || (nowSec() + 3600))
         });
@@ -472,9 +477,12 @@
     }
 
     function clearProviderToken() {
+      githubAccountId = null;
+      githubTokenExpires = 0;
       inMemoryProviderToken = null;
       inMemoryProviderTokenHasRepoScope = false;
       storeRemove("gh_source_session");
+      if (gitView) gitView.sync();
     }
 
     function restoreProviderToken() {
@@ -489,6 +497,8 @@
         storeRemove("gh_source_session");
         return;
       }
+      githubAccountId = saved.github_account_id || null;
+      githubTokenExpires = saved.expires_at;
       inMemoryProviderToken = saved.token;
       inMemoryProviderTokenHasRepoScope = Boolean(saved.has_repo_scope);
     }
@@ -1046,7 +1056,62 @@
       }
     }
 
+    var gitView = null;
+    var gitViewEpoch = 0;
+
+    function disposeGitView() {
+      gitViewEpoch++;
+      if (gitView) gitView.dispose();
+      gitView = null;
+    }
+
+    function selectedGitScope(repoId) {
+      if (skewBlocked || !session || !currentUser || !repoId || darkmatterMountedMode !== "cloud") return null;
+      var st = projectStates.get(repoId);
+      if (!st && accountSnapshot && Array.isArray(accountSnapshot.project_details)) {
+        st = accountSnapshot.project_details.find(function (r) { return r.project_id === repoId; });
+      }
+      if (!st || !(st.darkmatter_authorized === true || (!contributorOnlyMode && st.backend_authorized === true))) return null;
+      var role = String(st.seat_role || (st.backend_authorized === true ? "contributor" : "")).toLowerCase();
+      if (role !== "contributor" || (st.scm_provider && st.scm_provider !== "github")) return null;
+      var canonical = /^(?:github|gh):([\w.-]+\/[\w.-]+)$/i.exec(repoId);
+      var slug = st.github_slug || st.scm_slug || st.repository || (canonical && canonical[1]);
+      if (!slug && projectStates.has(repoId)) {
+        var project = orgProjects.find(function (p) { return p.project_id === repoId; });
+        if (project && activeOrg && activeOrg.scm_provider === "github") {
+          slug = project.github_slug || project.scm_slug || project.repository || project.name;
+          if (slug && slug.indexOf("/") < 0 && activeOrg.scm_owner_slug) slug = activeOrg.scm_owner_slug + "/" + slug;
+        }
+      }
+      if (!slug || (canonical && canonical[1].toLowerCase() !== String(slug).toLowerCase())) return null;
+      var org = st.cloud_org_id || st.organization_id || (projectStates.has(repoId) && activeOrg && (activeOrg.cloud_org_id || activeOrg.id));
+      if (!org) return null;
+      var until = Math.min(session.expires_at, githubTokenExpires) * 1000;
+      var allowed = githubAccountId === currentUser.id && inMemoryProviderTokenHasRepoScope && Date.now() < until;
+      return { repoId: repoId, organizationId: org, role: role, slug: slug, account: currentUser.id,
+        session: sessionEpoch, until: until, token: allowed ? inMemoryProviderToken : null };
+    }
+
+    function syncGitView(mountEl) {
+      var store = darkmatterHandle && darkmatterHandle.workspace && darkmatterHandle.workspace.store;
+      if (darkmatterMountedMode !== "cloud" || !store || typeof store.subscribe !== "function" ||
+          typeof window === "undefined" || doc !== window.document) return disposeGitView();
+      if (gitView && gitView.store === store) return gitView.sync();
+      disposeGitView();
+      var epoch = gitViewEpoch;
+      import("/admin/darkmatter-repository.js?v=20261217-repository").then(function (module) {
+        if (epoch !== gitViewEpoch || darkmatterMountedMode !== "cloud") return;
+        gitView = module.mountGitRepository({ root: mountEl, store: store, getScope: selectedGitScope });
+        if (gitView) gitView.store = store;
+      }).catch(function () {
+        if (epoch !== gitViewEpoch) return;
+        var label = mountEl.querySelector("#estate-rev");
+        if (label) label.title = "Published architecture. GitHub unavailable.";
+      });
+    }
+
     function unmountDarkmatter() {
+      disposeGitView();
       observationPipeline.purgeAll();
       if (cloudAdapter && typeof cloudAdapter.resetProtectedState === "function") {
         try { cloudAdapter.resetProtectedState("unmount"); } catch (_) {}
@@ -1164,6 +1229,7 @@
     }
 
     function clearProtectedCanvasState(reason) {
+      disposeGitView();
       var safeReason = reason || "session_cleared";
       stopConstellationLivePoller();
       constellationLandingDoneEpoch = -1;
@@ -1640,14 +1706,14 @@
             viewerRole: (function () {
               var authRepos = buildAuthorizedDarkmatterRepositories();
               var hasContrib = authRepos.some(function (r) {
-                return r && String(r.viewer_role || "contributor").toLowerCase() === "contributor";
+                return r && String(r.seat_role || "overseer").toLowerCase() === "contributor";
               });
               return (authRepos.length > 0 && !hasContrib) ? "overseer" : "contributor";
             })(),
             enableBrowserGitHubSource: (function () {
               var authRepos = buildAuthorizedDarkmatterRepositories();
               var hasContrib = authRepos.some(function (r) {
-                return r && String(r.viewer_role || "contributor").toLowerCase() === "contributor";
+                return r && String(r.seat_role || "overseer").toLowerCase() === "contributor";
               });
               return !(authRepos.length > 0 && !hasContrib);
             })(),
@@ -1712,6 +1778,7 @@
           }
           darkmatterMountedMode = nextMode;
           darkmatterContextKey = nextContextKey;
+          syncGitView(mountEl);
           syncLegacyTopbarVisibility();
           publishLifecycleTelemetry();
           return;
@@ -1785,6 +1852,7 @@
         }
         darkmatterMountedMode = nextMode;
         darkmatterContextKey = sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : nextMode);
+        syncGitView(mountEl);
         lifecycle.canvasMountCount++;
         lifecycle.glContextCount = (darkmatterHandle && darkmatterHandle.diagnostics && typeof darkmatterHandle.diagnostics.glContextCount === "number")
           ? darkmatterHandle.diagnostics.glContextCount
@@ -7430,6 +7498,10 @@
         var rp = rawProjects[i];
         var isDmOk = rp.darkmatter_authorized === true || rp.backend_authorized === true;
         projectStates.set(rp.project_id, {
+          cloud_org_id: rp.cloud_org_id,
+          organization_id: rp.organization_id,
+          scm_provider: rp.scm_provider,
+          github_slug: rp.github_slug || rp.scm_slug || rp.repository,
           backend_authorized: rp.backend_authorized === true,
           darkmatter_authorized: isDmOk,
           seat_role: rp.seat_role || (rp.backend_authorized === true ? "contributor" : (isDmOk ? "overseer" : null)),
@@ -9214,6 +9286,7 @@
         activeOrg = null;
       }
       currentUser = fetchedUser;
+      if (githubAccountId && githubAccountId !== currentUser.id) clearProviderToken();
       var result = await edgePost("account-register", { operation: "account" }, reqOpts);
       if (mySessionEpoch !== sessionEpoch || !session) return;
       if (result.account_id !== currentUser.id) {
@@ -9632,12 +9705,13 @@
         storeSet("session", session);
         storeRemove("flow");
         prefetchedUser = confirmed;
-        if (typeof exchanged.provider_token === "string" && exchanged.provider_token) {
+        clearProviderToken();
+        if (pendingFlow.provider === "github" && typeof exchanged.provider_token === "string" && exchanged.provider_token) {
           var grantedRepoScope = Boolean(
             pendingFlow.requested_repo_scope !== false &&
             (pendingFlow.provider === "github" || pendingFlow.kind === "link" || pendingFlow.verification_account_id)
           );
-          setProviderToken(exchanged.provider_token, grantedRepoScope, session.expires_at);
+          setProviderToken(exchanged.provider_token, grantedRepoScope, session.expires_at, confirmed.id);
         }
         var preparation = pendingFlow.governance_preparation;
         if (pendingFlow.verification_account_id && preparation && pendingGovernanceDeepLink &&

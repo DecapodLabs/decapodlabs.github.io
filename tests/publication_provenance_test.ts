@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261216-darkmatter-ux-pass11', 'manifest asset_release');
+  assert(manifest.asset_release === '20261217-repository', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -66,6 +66,8 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'admin/darkmatter-cloud-parity.js',
     'admin/darkmatter-ui.js',
     'admin/darkmatter-superstructure-adapter.js',
+    'admin/darkmatter-repository.js',
+    'admin/darkmatter-git-evidence.js',
     'darkmatter/morphogenesis/darkmatter-superstructure-manifest.json',
     'darkmatter/morphogenesis/topology_layout.js',
     'darkmatter/morphogenesis/spatial_query.js',
@@ -95,7 +97,11 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(manifest.files[scopedPath] === manifest.files[path], `canonical digest shared across both served paths for ${path}`);
     expectedPaths.push(scopedPath);
   }
-  assert(expectedPaths.length === 79 && Object.keys(manifest.files).length === expectedPaths.length, 'exact 79-file public bundle inventory');
+  const host = await Deno.readTextFile('admin/admin.js');
+  const viewer = await Deno.readTextFile('admin/darkmatter-repository.js');
+  assert(host.includes(`import("/admin/darkmatter-repository.js?v=${manifest.asset_release}")`), 'repository viewer release key');
+  assert(viewer.includes(`from './darkmatter-git-evidence.js?v=${manifest.asset_release}'`), 'evidence reader release key');
+  assert(expectedPaths.length === 81 && Object.keys(manifest.files).length === expectedPaths.length, 'exact 81-file public bundle inventory');
   for (const rel of expectedPaths) {
     const expectedHash = manifest.files[rel];
     assert(typeof expectedHash === 'string' && /^[a-f0-9]{64}$/.test(expectedHash), `valid sha256 entry for ${rel}`);
@@ -160,7 +166,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(dmIndexHtml.includes('popovertarget="dm-preview-access-popover"'), 'sign-in has a dismissible workspace control');
   assert(dmIndexHtml.includes('popovertarget="dm-preview-film-popover"'), 'public preview has a keyboard-accessible film trigger');
   assert(!/<iframe\b/i.test(dmIndexHtml), 'opening the preview does not embed the third-party player');
-  assert(dmIndexHtml.includes('admin.js?v=20261216-darkmatter-ux-pass11&amp;preview=film-dock'), 'preview pins the changed portal host script');
+  assert(dmIndexHtml.includes('admin.js?v=20261217-repository&amp;preview=film-dock'), 'preview pins the changed portal host script');
   for (const socialMeta of [
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Decapod Labs">',
