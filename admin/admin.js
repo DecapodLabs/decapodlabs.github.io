@@ -1099,7 +1099,7 @@
       if (gitView && gitView.store === store) return gitView.sync();
       disposeGitView();
       var epoch = gitViewEpoch;
-      import("/admin/darkmatter-repository.js?v=20261217-repository").then(function (module) {
+      import("/admin/darkmatter-repository.js?v=20261217-observe").then(function (module) {
         if (epoch !== gitViewEpoch || darkmatterMountedMode !== "cloud") return;
         gitView = module.mountGitRepository({ root: mountEl, store: store, getScope: selectedGitScope });
         if (gitView) gitView.store = store;
