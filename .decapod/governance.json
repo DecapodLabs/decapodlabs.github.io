@@ -116,6 +116,14 @@
         "scripts/check-site.ts:pass",
         "verify-cloud-web-publication.mjs:79/79-verified"
       ]
+    },
+    {
+      "id": "cp-pass11-entrypoint-sync",
+      "summary": "Commit Decapod 0.194.0 refreshed release-bound entrypoints, managed Dockerfile pin, and specs manifest",
+      "input_digest": "sha256:bf93af756ee28689b049a33f5ee40e5d7ae9d00ccc3844cef0843c83cd2ef174",
+      "proof_refs": [
+        "specs.refresh:0.194.0"
+      ]
     }
   ],
   "intents": {
@@ -161,7 +169,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented Pass 11 79-file Cloud web bundle (20261216-darkmatter-ux-pass11), versioned a80599b8 shared Morphogenesis frontend, role-aware Control Plane drawer, and exact-revision spatial parity while preserving Layer 3 and /specs/ pages.",
           "reviewed_code_fingerprint": "f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c",
-          "reviewed_diff_fingerprint": "aef1deaacfc80917c63dd658a8ec1f582a63583251bf48d0ae1187e1655615e7",
+          "reviewed_diff_fingerprint": "43673f2a86c02e4664f6c0bafc4f9ab4c40c60783caf4c439e81fafa986e9a27",
           "spec_material_hash": "fcd34b625abcdb988722f6301de5fc4cbacc9e15b672a107beb872263e85bdb5"
         },
         {
@@ -169,7 +177,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented updated cloud-app-manifest.json pin 20261216-darkmatter-ux-pass11, darkmatter-shared-source a80599b8, #drawer-control-plane UI anchors, and /org-control-plane and /agent-effective-config adapter contracts.",
           "reviewed_code_fingerprint": "f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c",
-          "reviewed_diff_fingerprint": "aef1deaacfc80917c63dd658a8ec1f582a63583251bf48d0ae1187e1655615e7",
+          "reviewed_diff_fingerprint": "43673f2a86c02e4664f6c0bafc4f9ab4c40c60783caf4c439e81fafa986e9a27",
           "spec_material_hash": "3abd792a1b2d063f5053cd2fa12b7ef5726ca8a49f969edd461dc118e4dda937"
         },
         {
@@ -177,7 +185,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Published via standard GitHub Pages static publication flow; post-merge Pages deployment and live HTTP 200 SHA-256 readback on https://decapodlabs.ai/darkmatter/ remain required.",
           "reviewed_code_fingerprint": "f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c",
-          "reviewed_diff_fingerprint": "aef1deaacfc80917c63dd658a8ec1f582a63583251bf48d0ae1187e1655615e7",
+          "reviewed_diff_fingerprint": "43673f2a86c02e4664f6c0bafc4f9ab4c40c60783caf4c439e81fafa986e9a27",
           "spec_material_hash": "2508e10f3934ea097639a2e756669c4e173b31128f9559bac92a887673ae7b9f"
         },
         {
@@ -185,7 +193,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented immutable 79-file Pass 11 SHA-256 provenance, role-aware Control Plane plaintext-secret scrubbing, grants_readiness=false invariant, zero em-dashes, and zero confidentiality or renderer-locator leaks.",
           "reviewed_code_fingerprint": "f518ae9d553c71d8ce209d18e8550a249d4060d8a216a56bf16fbad34367659c",
-          "reviewed_diff_fingerprint": "aef1deaacfc80917c63dd658a8ec1f582a63583251bf48d0ae1187e1655615e7",
+          "reviewed_diff_fingerprint": "43673f2a86c02e4664f6c0bafc4f9ab4c40c60783caf4c439e81fafa986e9a27",
           "spec_material_hash": "a67c3df580dd145e1dc3681e2c897fb696cee84289899857326e2280c6e3b25c"
         }
       ],
@@ -197,7 +205,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797485346Z"
+      "updated_at": "1797485460Z"
     },
     "trajectory": {
       "active_boundaries": [
