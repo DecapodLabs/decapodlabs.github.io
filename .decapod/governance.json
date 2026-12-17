@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "59d0748e3dd49bf0c614a47d68c6226ac702cb45",
+    "accepted_commit": "f5745ab669fb2964fb018b0f87928c58f2f9f9ba",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -90,34 +90,29 @@
     }
   },
   "change": {
-    "id": "change_01MA2XEKKWJY7D11NBB4YENXA8",
-    "base_commit": "59d0748e3dd49bf0c614a47d68c6226ac702cb45",
+    "id": "change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+    "base_commit": "f5745ab669fb2964fb018b0f87928c58f2f9f9ba",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-pages-20261217-convergence": {
-      "statement": "All 81 Darkmatter web bundle files match cloud-app-manifest.json SHA-256 digests exported cleanly from eb22eadd474fb8b591d0fc09301bcccd118ddfca with asset_release=20261217-convergence, zero U+2014 em-dashes, and zero confidentiality violations.",
-      "falsifier": "Fails if verify-cloud-web-publication.mjs, scripts/check-site.ts, or tests/publication_provenance_test.ts reports any digest mismatch, release pin skew, em-dash, or confidentiality leak.",
+    "free-and-planned-seats": {
+      "statement": "The product card shows free local work and planned read and write seats for each shared repository.",
+      "falsifier": "The copy implies paid local work, active checkout, or write access from a read-only seat.",
       "status": "supported",
       "proof_refs": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
+        "products.html#productDarkmatterHeading"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-20261217-convergence",
-      "summary": "Publish verified 81-file Darkmatter web bundle 20261217-convergence from clean revision eb22eadd474fb8b591d0fc09301bcccd118ddfca, advance tests/publication_provenance_test.ts release pins, and refresh living specs.",
-      "input_digest": "sha256:8d950c028a8e856f6705a59f0127bbcaa03f9b98ad952f84028e4c594d70def1",
-      "proof_refs": [
-        "cloud-app-manifest.json",
-        "tests/publication_provenance_test.ts"
-      ]
+      "id": "product-card",
+      "summary": "Describe free local work and planned shared seats on the Darkmatter card.",
+      "input_digest": "sha256:4aa3a55d792fe5ebc6ef92a8b41d47b3da47366ecb86476fe930fde79c0afa3f"
     }
   ],
   "intents": {
-    "intent:change_01MA2XEKKWJY7D11NBB4YENXA8": {
+    "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -127,14 +122,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA2XEKKWJY7D11NBB4YENXA8",
+      "id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish verified Darkmatter web release 20261217-convergence",
-      "refined_intent": "Publish verified Darkmatter web release 20261217-convergence",
+      "raw_intent": "Publish the free Darkmatter workflow and planned team seats\n\nExplain unlimited free solo use of local Decapod and free web and desktop Darkmatter on the product card. Describe the planned monthly Pro option, first Contributor per shared repository and optional read-only Observers. Leave payments, runtime code, navigation and checkout unchanged. Verify typography, responsive layout, governance and public readback.",
+      "refined_intent": "Publish the free Darkmatter workflow and planned team seats\n\nExplain unlimited free solo use of local Decapod and free web and desktop Darkmatter on the product card. Describe the planned monthly Pro option, first Contributor per shared repository and optional read-only Observers. Leave payments, runtime code, navigation and checkout unchanged. Verify typography, responsive layout, governance and public readback.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -147,7 +142,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the verified 81-file Darkmatter web bundle 20261217-convergence built cleanly from eb22eadd474fb8b591d0fc09301bcccd118ddfca (signed-out preview hover/disposal lifecycle, non-blocking trajectory relation separation, multi-page proof/watermark integrity, and bounded GitHub retrieval/inheritance handling), update publication provenance pins, refresh living specs, and validate with Decapod 0.194.1.",
+      "intent": "Publish the free Darkmatter workflow and planned team seats\n\nExplain unlimited free solo use of local Decapod and free web and desktop Darkmatter on the product card. Describe the planned monthly Pro option, first Contributor per shared repository and optional read-only Observers. Leave payments, runtime code, navigation and checkout unchanged. Verify typography, responsive layout, governance and public readback.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -156,85 +151,53 @@
       "spec_reviews": [
         {
           "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented browser release 20261217-convergence signed-out preview hover/disposal lifecycle, non-blocking trajectory relation separation, multi-page proof/watermark integrity, and bounded GitHub retrieval/inheritance handling while keeping static marketing pages untouched.",
-          "reviewed_code_fingerprint": "8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b",
-          "reviewed_diff_fingerprint": "34f5e38cf5f9eaf631b24244e224480a30cc3834bf479c26492d404e7ab67352",
-          "spec_material_hash": "f7cdc52e0ef53fa8143c443140552d61df164e9bceab6a1f1e5aec55f0481c75"
-        },
-        {
-          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated portal entrypoints, browser module release pins, and manifest contract for the 81-file 20261217-convergence Darkmatter web bundle exported from eb22eadd474fb8b591d0fc09301bcccd118ddfca.",
+          "reason": "The product card describes both free clients and distinguishes the planned seat roles while keeping existing workspace links.",
           "reviewed_code_fingerprint": "8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b",
-          "reviewed_diff_fingerprint": "34f5e38cf5f9eaf631b24244e224480a30cc3834bf479c26492d404e7ab67352",
-          "spec_material_hash": "656bc438bec92b9f94ca8042755f141888af479a773eb17fe6b0f2b517458f77"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "GitHub Pages publication workflow and static asset verification procedures remain unchanged beyond advancing the Darkmatter web bundle release key to 20261217-convergence.",
-          "reviewed_code_fingerprint": "8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b",
-          "reviewed_diff_fingerprint": "34f5e38cf5f9eaf631b24244e224480a30cc3834bf479c26492d404e7ab67352",
-          "spec_material_hash": "e92a011a794dcf69585c80039ac7f4c1b2c1b47ce27fc8437ae258733a224565"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static site security posture, CSP/no-referrer headers, zero server credential custody, and public confidentiality boundaries remain unchanged.",
-          "reviewed_code_fingerprint": "8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b",
-          "reviewed_diff_fingerprint": "34f5e38cf5f9eaf631b24244e224480a30cc3834bf479c26492d404e7ab67352",
-          "spec_material_hash": "5f0f0e11d637ca8d9dffd8b31722524c1dd9d5e4badbc79d21c5b994a021571e"
+          "reviewed_diff_fingerprint": "f044e348252780604ce1a9878172ae53ad95fd5c5dbe674d2f03107ea9baf016",
+          "spec_material_hash": "9e24cfcb413dff9798d3964ac6a2356846e3a7861ff74722428f1d6ad75092f4"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Darkmatter web bundle 20261217-convergence from eb22eadd474fb8b591d0fc09301bcccd118ddfca",
+      "title": "Publish the free Darkmatter workflow and planned team seats",
       "todo_ids": [
-        "fend_01ma2xcjmmqpcgzy"
+        "cicd_01ma330h6t4f0b7z"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797542049Z"
+      "updated_at": "1797547789Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0b75aa9a54a8d9bcb16d4e767f18f6bccccd19b3ca383d58bee1f6eaa9ed7488",
+      "artifact_hash": "sha256:34cb4afdd04f9b10528f92255d384da3eab84208f88469d0e9f786aa2ee375ef",
       "checks": [
         {
-          "name": "check_site_static_source",
-          "status": "passed"
-        },
-        {
-          "name": "site_deno_40_tests",
-          "status": "passed"
-        },
-        {
-          "name": "verify_cloud_web_81_files",
+          "name": "chromium-card",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA2XEKKWJY7D11NBB4YENXA8",
+            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA2XEKKWJY7D11NBB4YENXA8",
+            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA2XEKR8C49BKWHR7RHZDRQS",
+            "detail": "trajectory:branch_01MA332YGBG49YPFXR798PZ691",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA2XEKKWJY7D11NBB4YENXA8",
+            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -243,44 +206,23 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA2XEKR8C49BKWHR7RHZDRQS": {
+          "branch_01MA332YGBG49YPFXR798PZ691": {
             "evidence_only": true,
-            "id": "branch_01MA2XEKR8C49BKWHR7RHZDRQS",
-            "intent_id": "intent:change_01MA2XEKKWJY7D11NBB4YENXA8",
+            "id": "branch_01MA332YGBG49YPFXR798PZ691",
+            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
             "steps": [
               {
-                "action": "verification",
-                "command": "verify-cloud-web-publication --dir . --expected-source-revision eb22eadd474fb8b591d0fc09301bcccd118ddfca",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "darkmatter/index.html",
-                  "admin/admin.js",
-                  "admin/darkmatter-cloud-parity.js",
-                  "admin/darkmatter-git-evidence.js",
-                  "admin/darkmatter-repository.js",
-                  "admin/darkmatter-superstructure-adapter.js",
-                  "admin/darkmatter-ui.js",
-                  "cloud-app-manifest.json",
-                  "tests/publication_provenance_test.ts",
-                  "darkmatter/index.html",
-                  "admin/admin.js",
-                  "admin/darkmatter-cloud-parity.js",
-                  "admin/darkmatter-git-evidence.js",
-                  "admin/darkmatter-repository.js",
-                  "admin/darkmatter-superstructure-adapter.js",
-                  "admin/darkmatter-ui.js",
+                  "products.html",
+                  "products.html",
                   ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "81/81 SHA-256 digests verified (asset_release=20261217-convergence, source_revision=eb22eadd474fb8b591d0fc09301bcccd118ddfca); 40/40 Deno tests passed; scripts/check-site.ts static_source passed."
+                  "Chromium at 375 and 1440 CSS pixels rendered both seat roles, the first Contributor requirement, free clients and planned subscription without horizontal overflow."
                 ],
                 "proof_refs": [
-                  "verify_cloud_web_81_files",
-                  "site_deno_40_tests",
-                  "check_site_static_source"
+                  "chromium-card"
                 ],
                 "scope": [
                   "root"
@@ -292,41 +234,19 @@
           }
         }
       },
-      "declared_commands": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests",
-        "verify-cloud-web-publication --dir . --expected-source-revision eb22eadd474fb8b591d0fc09301bcccd118ddfca"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "81/81 SHA-256 digests verified (asset_release=20261217-convergence, source_revision=eb22eadd474fb8b591d0fc09301bcccd118ddfca); 40/40 Deno tests passed; scripts/check-site.ts static_source passed."
+        "Chromium at 375 and 1440 CSS pixels rendered both seat roles, the first Contributor requirement, free clients and planned subscription without horizontal overflow."
       ],
       "inspected_files": [
-        "admin/admin.js",
-        "admin/darkmatter-cloud-parity.js",
-        "admin/darkmatter-git-evidence.js",
-        "admin/darkmatter-repository.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/darkmatter-ui.js",
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/publication_provenance_test.ts"
+        "products.html"
       ],
-      "intent_id": "intent:change_01MA2XEKKWJY7D11NBB4YENXA8",
+      "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "admin/admin.js",
-        "admin/darkmatter-cloud-parity.js",
-        "admin/darkmatter-git-evidence.js",
-        "admin/darkmatter-repository.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/darkmatter-ui.js",
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/publication_provenance_test.ts"
+        "products.html"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -334,10 +254,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA2XEKR8C49BKWHR7RHZDRQS",
+      "run_id": "branch_01MA332YGBG49YPFXR798PZ691",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01ma2xcjmmqpcgzy",
+      "task_id": "cicd_01ma330h6t4f0b7z",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
