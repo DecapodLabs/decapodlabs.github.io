@@ -121,6 +121,11 @@
       "id": "editorial-navigation-spec-review",
       "summary": "Record current-source reviews of the publication interfaces, architecture, and security boundaries.",
       "input_digest": "sha256:f575421897fcc5a268b241ae97c963922e09cd372b01aa332291199af6fd523e"
+    },
+    {
+      "id": "editorial-navigation-reflection",
+      "summary": "Preserve the reflection receipt bound to the reviewed editorial candidate and existing scope.",
+      "input_digest": "sha256:196d93ab56e21678d3c8d19e57613348a8c2cb6bd2a57624be1e76c1a022806a"
     }
   ],
   "intents": {
@@ -196,6 +201,55 @@
               "tecr.html",
               "tests/seo_discovery_201_test.ts",
               "trust/index.html"
+            ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:c2343bc5a0624710d5f8e282e9a3f8ac52f6a2d600a071381af642d5e6319df0",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:5c91d7b400d278fb54ab390703d0d8f6666515ba15348d53dde302ca6a5ec852",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 1,
+              "round": 2,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:84b8d2584934c3cdd29062b545ecf76642c152cb58d440fba2bf79465f15af1a"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "requery-reviewed-candidate",
+            "touched_paths": [
+              ".decapod/governance.json",
+              ".decapod/managed/.manifest.json",
+              ".decapod/managed/specs/architecture.md",
+              ".decapod/managed/specs/intent.md",
+              ".decapod/managed/specs/interfaces.md",
+              ".decapod/managed/specs/operations.md",
+              ".decapod/managed/specs/readme.md",
+              ".decapod/managed/specs/security.md",
+              ".decapod/managed/specs/semantics.md",
+              ".decapod/managed/specs/validation.md",
+              "decapod.html",
+              "index.html",
+              "llms.txt",
+              "main.js",
+              "products.html",
+              "research/index.html",
+              "sitemap.xml",
+              "styles.css",
+              "teea.html",
+              "tests/native_runtime_assurance_187_test.ts",
+              "tests/product_walkthrough_205_206_207_test.ts",
+              "tests/seo_discovery_201_test.ts",
+              "tiai.html",
+              "trwa.html"
             ]
           }
         ],
