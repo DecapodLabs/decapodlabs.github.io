@@ -1,5 +1,12 @@
 # Validation
 
+## Website Regression Test Reconciliation Verification (`#246`)
+
+- **Reconciled Test Suite (`tests/native_runtime_assurance_187_test.ts`, `tests/product_walkthrough_205_206_207_test.ts`):** Run `deno test --no-remote --no-npm --allow-read=. tests` with zero failures and zero skips (`40 passed, 0 failed`), replacing the four pre-existing redesign-drift failures with 20 focused `Deno.test` cases across `#187` (9 tests) and `#205`-`#207` (11 tests) alongside all existing open-specs, provenance, SEO, privacy, and trust tests.
+- **Unchanged Static Site Contract (`scripts/check-site.ts`):** Run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` unchanged (`12` documents, `408` local assets, `117` fragment links, `9` JSON-LD blocks, `16` sitemap URLs, `javascript_compiled: true`), preserving all guards forbidding `assets/public-pricing.json`, `#cloud`, `teamPriceEstimator`, retired `#explore-change` / `twelve-frames-walkthrough` anchors, and public list price leaks.
+- **Behavior, Synthetic Fallback & Executable Negative Controls:** Exercise `main.js` install-method switching across all four methods (`Cargo binstall`, `Cargo source`, `Nix + Cachix`, `Darkmatter Brew`) and clipboard/selection fallback; validate retained `assets/decapod-two-agents-studio-v2-evidence.json` and `assets/darkmatter-v5.0.0-evidence.json` against positive, missing, and tampered inputs; validate `DecapodSiteWalkthrough.{validatePublicPricing, calculateTeamEstimate}` strictly on in-memory synthetic placeholder fixtures (positive math, invalid count rejection, null/malformed `unavailable: true` omission); and run executable negative controls proving mutated copies with removed destinations (`<header>` Darkmatter link, `/decapod.html#native-runtime-matrix`, `/decapod.html#security-assurance`, `/decapod.html#proof`, `decapod.html#proof` target, `#installBrew`, two-agent evidence link), removed disclosures (`The host controls execution and access.`, `It remained unmerged.`, `prefers-reduced-motion`), reordered product cards, injected `autoplay`, re-introduced `#cloud` / `#explore-change`, injected synthetic currency-per-period leaks, or non-allowlisted `DecapodLabs/<repo>` links throw cleanly.
+- **Governed Qualification:** Refresh projections via `decapod rpc --op specs.refresh`, record spec reviews, trajectory, claims, and cumulative checkpoint, commit the exact candidate, and pass `decapod validate --format json` against `origin/main` before opening the PR.
+
 ## Repository history publication
 
 For 20261217-repository, verify the exact 81-file inventory, each digest and the release keys of the repository viewer and its evidence reader. Run the complete site tests and static source check, then qualify the exact candidate with Decapod. After publication, verify the served manifest and asset bytes. Static tests do not establish signed-in access for a particular account.
@@ -261,7 +268,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ca0507ffc76cf3c5a3cc5179084915d6f87103422d0bcdda4cab49eb2f8fb734`
+- Repository signal fingerprint: `9d56382324eaa5de12bd4f62b96931eadb0daafcc3701027c5d860ccaf8af5dd`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
