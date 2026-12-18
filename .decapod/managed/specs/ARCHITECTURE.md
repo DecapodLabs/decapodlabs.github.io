@@ -4,6 +4,12 @@
 
 The article links to a standalone download guide in `research/rollback/brand/index.html`. It uses native downloads and relative URLs. The two tray marks share path geometry with one opaque ink per file and transparent negative space. The guide reuses the approved square artwork and the study’s original wide card, clip and captions.
 
+## Browser release `20261218-darkmatter-consent`
+
+`cloud-app-manifest.json` pins 81 compiled static portal assets exported verbatim from clean upstream revision `856964cc99f64d135f3b0a76a1aa3243a309f85d` (`asset_release: "20261218-darkmatter-consent"`, `source_clean: true`) over the pinned shared Morphogenesis frontend (`9f46624cb7897cce2861b28ce92eb7531b240f55` in `darkmatter/morphogenesis/9f46624cb7897cce2861b28ce92eb7531b240f55/`):
+- **Unified Header Revision Trigger & Consolidated Source Controls (`darkmatter/morphogenesis/workspace_shell.js`, `workspace_substrate.js`, `workspace_planar.js`, `workspace.css`):** Promotes `#estate-rev` to an interactive sibling button of `#btn-estate` that focuses Source without losing the active investigation, consolidates branch/tag selection, strict SHA/ref lookup, paged commit history, arbitrary `.decapod/*` tree browsing, multi-parent merge comparisons, non-destructive head refresh, and access recovery in Source, and retires the superseded `mountGitRepository` modal invocation in `admin/admin.js`.
+- **Tracked `.decapod` Historical Context (`darkmatter/morphogenesis/workspace_substrate.js`, `workspace_planar.js`):** Renders revision-scoped tracked `.decapod` plan, claims, checkpoints, spec deltas, and resolved paths in Spacetime and Custody while keeping untracked local databases excluded and leaving static marketing pages unchanged.
+
 ## Browser release `20261217-convergence`
 
 `cloud-app-manifest.json` pins 81 compiled static portal assets exported verbatim from clean upstream revision `eb22eadd474fb8b591d0fc09301bcccd118ddfca` (`asset_release: "20261217-convergence"`, `source_clean: true`) over the pinned shared v5.0.0 Morphogenesis frontend (`a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa`):
@@ -367,8 +373,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (210 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

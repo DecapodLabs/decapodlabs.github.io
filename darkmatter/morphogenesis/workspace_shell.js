@@ -1,10 +1,3 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Darkmatter v5 Spatial Computational Intelligence Workspace Shell (#185 promoted into #151).
-// Mountable, adapter-injected multi-view orchestrator. Pure ES module. Zero external
-// dependencies. Strictly safe DOM construction (createElement / textContent only).
-// All repository data flows through the injected host adapter; missing optional
-// adapter capabilities and source-free host surfaces are disclosed explicitly.
-
 import {
   WorkspaceStore,
   SliceEngine,
@@ -183,9 +176,9 @@ function buildWorkspaceSkeleton(doc, rootEl) {
     mk('button', { id: 'btn-estate', className: 'crumb-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, [
       mk('span', { id: 'estate-pulse', className: 'dm-telemetry-dot is-loading', 'aria-hidden': 'true' }),
       mk('span', { id: 'estate-label', className: 'crumb-primary', text: 'Loading\u2026' }),
-      mk('span', { id: 'estate-rev', className: 'crumb-rev mono' }),
       mk('span', { className: 'crumb-caret', 'aria-hidden': 'true', text: '\u25be' }),
     ]),
+    mk('button', { id: 'estate-rev', className: 'crumb-btn crumb-rev-btn mono hidden', type: 'button', 'aria-label': 'Inspect revision in Source' }),
     sep(),
     mk('button', { id: 'btn-slice', className: 'crumb-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, [
       mk('span', { id: 'slice-label', className: 'crumb-primary', text: 'Full Architecture' }),
@@ -225,7 +218,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
     mk('button', { id: 'btn-amnion', className: 'amnion-trigger', type: 'button', 'aria-label': 'Ask Amnion' }, [
       mk('span', { className: 'amnion-orb', 'aria-hidden': 'true' }),
       mk('span', { text: 'Ask Amnion' }),
-      mk('kbd', { className: 'kbd-hint', text: '\u2318K' }),
+      mk('kbd', { className: 'kbd-hint', text: '⌘A' }),
     ]),
   ]));
 
@@ -329,8 +322,8 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   return app;
 }
 
-// A renderer reuses registry entries across rebuilds. Navigation should only
-// list Mesh entries that describe the scope currently visible in each pane.
+
+
 export function workspaceTreeRecords(store) {
   const historicalByPane = new Map();
   const revisionsByPane = new Map();
@@ -422,10 +415,15 @@ export function mountWorkspace({
   }
 
   const initialRepo = String(initialRepoId || '');
+  const surface = adapter?.surface || adapter?.getCapabilities?.()?.surface;
+  const workspaceLaunch = ['local_desktop', 'cloud_hosted', 'browser_github'].includes(surface);
+  const hasPerspective = String(win?.location?.hash || '').startsWith('#dm=');
+  const startInGalaxy = !initialRepo && !hasPerspective &&
+    (initialView === 'galaxy' || (!initialView && workspaceLaunch));
   const store = new WorkspaceStore({
     adapter,
     initialRepo,
-    initialView: initialView === 'galaxy' ? 'galaxy' : 'repo',
+    initialView: startInGalaxy ? 'galaxy' : 'repo',
     theme: theme === 'light' ? 'light' : 'dark',
   });
 
@@ -435,8 +433,8 @@ export function mountWorkspace({
   const capabilityBanner = $id('capability-banner');
 
   function renderCapabilityBanner() {
-    // Keep the stage uncluttered: capability notes are surfaced contextually inside
-    // each view (e.g., Source & Symbols GitHub sign-in) and via store.getCapabilityDisclosure().
+
+
     capabilityBanner.replaceChildren();
     capabilityBanner.classList.add('hidden');
   }
@@ -518,9 +516,9 @@ export function mountWorkspace({
   const loadingVeil = $id('loading-veil');
   const loadingText = $id('loading-text');
 
-  // ============================================================================
-  // Shell UI Overlay State & Mounted Pane Controllers
-  // ============================================================================
+
+
+
 
   const uiState = {
     estateOpen: false,
@@ -616,7 +614,7 @@ export function mountWorkspace({
     algebraB: '',
   };
 
-  const mountedPanes = new Map(); // paneId -> { paneEl, headerEl, viewportEl, representation, controller }
+  const mountedPanes = new Map();
 
   function normalizeHostActions(rawActions) {
     const src = Array.isArray(rawActions)
@@ -625,17 +623,203 @@ export function mountWorkspace({
     return Array.isArray(src) ? src.filter((a) => a && typeof a === 'object' && typeof a.label === 'string' && a.label.trim()) : [];
   }
 
+  // Speech belongs to one open palette. Discard callbacks from older turns.
+  let listening = null;
+  let speaking = null;
+  let speechRate = 1;
+  let flightSpeed = 1;
+  function stopVoice() {
+    const mic = listening;
+    listening = null;
+    if (mic) {
+      try { mic.abort(); } catch {}
+    }
+    if (speaking) {
+      speaking = null;
+      win.speechSynthesis.cancel();
+    }
+  }
+
+  function voiceControls(input, exchange) {
+    const bar = el('div', 'dm-voice');
+    const status = el('span', 'dm-voice-status');
+    status.setAttribute('role', 'status');
+    const add = (name, handler) => {
+      const btn = el('button', 'ghost-btn', name);
+      btn.type = 'button';
+      btn.addEventListener('click', handler);
+      bar.appendChild(btn);
+      return btn;
+    };
+    const synth = win.speechSynthesis;
+    synth?.getVoices?.(); // Prime asynchronous system voice lists before the first click.
+    const Recognition = win.SpeechRecognition || win.webkitSpeechRecognition;
+    const nativeMic = surface === 'local_desktop' && win.webkit?.messageHandlers?.workspaceDictation;
+    const systemDictation = surface === 'local_desktop' && win.webkit?.messageHandlers?.chooseProjectFolder;
+    function idle(message) {
+      status.textContent = message;
+      input.readOnly = false;
+      dictate.textContent = dictationLabel;
+      stop.hidden = true;
+    }
+    function cancel() {
+      stopVoice();
+      idle('Stopped');
+    }
+    const dictationLabel = systemDictation ? 'Mac Dictation' : 'Dictate';
+    const dictate = add(dictationLabel, () => {
+      if (listening) {
+        try { listening.stop(); } catch { cancel(); }
+        return;
+      }
+      cancel();
+      input.focus();
+      if (nativeMic) {
+        const mic = {
+          native: true,
+          stop: () => nativeMic.postMessage('finish'),
+          abort: () => nativeMic.postMessage('cancel'),
+        };
+        listening = mic;
+        input.readOnly = true;
+        dictate.textContent = 'Finish';
+        stop.hidden = false;
+        status.textContent = 'Mac dictation · Finish to review';
+        nativeMic.postMessage('start').then(words => {
+          if (mic !== listening) return;
+          listening = null;
+          idle(words ? 'Review before Run' : 'No speech added');
+          if (words) {
+            input.value = [input.value, words].filter(Boolean).join(' ');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          input.focus();
+        }).catch(() => {
+          if (mic !== listening) return;
+          listening = null;
+          idle('On-device speech unavailable. Use your keyboard’s Dictation shortcut or type.');
+        });
+        return;
+      }
+      if (surface === 'local_desktop' || !Recognition) {
+        idle('Use your keyboard’s Dictation shortcut here. Review the text before Run.');
+        return;
+      }
+      if (!win.confirm('Your browser may send audio to its speech service. Start dictation?')) return;
+      try {
+        const mic = new Recognition();
+        listening = mic;
+        const draft = input.value;
+        input.readOnly = true;
+        stop.hidden = false;
+        dictate.textContent = 'Finish';
+        status.textContent = 'Listening…';
+        mic.interimResults = true;
+        let words = '';
+        mic.onresult = event => {
+          if (listening !== mic) return;
+          words = Array.from(event.results, result => result[0].transcript).join(' ').trim();
+          status.textContent = words || 'Listening…';
+        };
+        mic.onerror = () => {
+          if (listening !== mic) return;
+          listening = null;
+          idle('Speech unavailable. Type your question instead.');
+        };
+        mic.onend = () => {
+          if (listening !== mic) return;
+          listening = null;
+          idle(words ? 'Review before Run' : 'No speech detected');
+          if (words) {
+            input.value = [draft, words].filter(Boolean).join(' ');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          input.focus();
+        };
+        mic.start();
+      } catch {
+        stopVoice();
+        idle('Dictation unavailable. Type your question instead.');
+      }
+    });
+
+    function play(turns) {
+      stopVoice();
+      idle('');
+      const voices = synth?.getVoices?.().filter(v => v.localService) || [];
+      if (!voices.length || !win.SpeechSynthesisUtterance) {
+        idle('No local speech voice available. Check your device’s voice settings.');
+        return;
+      }
+      const voice = voices.find(v => v.default) || voices[0];
+      const next = index => {
+        if (index === turns.length) return idle('Playback complete');
+        const [speaker, text] = turns[index];
+        const line = new win.SpeechSynthesisUtterance(text);
+        line.voice = voice;
+        line.rate = speechRate;
+        speaking = line;
+        status.textContent = speaker + ' · ' + (index + 1) + ' / ' + turns.length;
+        stop.hidden = false;
+        line.onend = () => {
+          if (speaking !== line) return;
+          speaking = null;
+          next(index + 1);
+        };
+        line.onerror = () => {
+          if (speaking !== line) return;
+          speaking = null;
+          idle('Playback unavailable');
+        };
+        try { synth.speak(line); } catch {
+          speaking = null;
+          idle('Playback unavailable');
+        }
+      };
+      next(0);
+    }
+    add('Read draft', () => {
+      if (input.value.trim()) play([['You', input.value.trim()]]);
+      else status.textContent = 'Enter a question first';
+    });
+    if (exchange?.reply) {
+      const answer = [exchange.reply.title, exchange.reply.summary].filter(Boolean).join('. ');
+      if (answer) {
+        add('Read reply', () => play([['Amnion', answer]]));
+        if (exchange.input) add('Play both', () => play([['You', exchange.input], ['Amnion', answer]]));
+      }
+    }
+    const stop = add('Stop', cancel);
+    stop.hidden = true;
+    bar.appendChild(status);
+    bar.addEventListener('darkmatter:stop-voice', cancel);
+    return bar;
+  }
+
   let currentHostMenuActions = normalizeHostActions(hostMenuActions);
 
   function visibleHostMenuActions() {
-    // Keep signed-out preview and local Desktop quiet: show Settings only when real workspace/account actions exist.
-    return currentHostMenuActions.some((a) => a.id !== 'sign_in') ? currentHostMenuActions : [];
+
+    if (currentHostMenuActions.some((a) => a.id !== 'sign_in')) return currentHostMenuActions;
+    if (surface !== 'local_desktop') return [];
+    return [
+      ...(typeof win.webkit?.messageHandlers?.chooseProjectFolder?.postMessage === 'function' ? [{
+        id: 'local_scan_root', label: 'Choose project folder…', detail: 'Scan its immediate subfolders on next launch',
+        onSelect: () => win.webkit.messageHandlers.chooseProjectFolder.postMessage(null),
+      }] : []),
+      { id: 'local_theme', label: store.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+        onSelect: () => store.toggleTheme() },
+      { id: 'local_labels', label: 'Mesh labels', detail: 'Current mode · ' + store.getViewFilters('mesh').labelMode,
+        onSelect: () => store.cycleLabelMode('mesh') },
+      { id: 'local_shortcuts', label: 'Keyboard shortcuts', onSelect: () => openShortcuts(true) },
+    ];
   }
 
   function syncHostMenuTrigger() {
     const actions = visibleHostMenuActions();
     if (btnHostMenu) {
       btnHostMenu.classList.toggle('hidden', actions.length === 0);
+      btnHostMenu.setAttribute('aria-haspopup', 'dialog');
     }
     if (actions.length === 0 && uiState.hostMenuOpen) {
       uiState.hostMenuOpen = false;
@@ -672,7 +856,10 @@ export function mountWorkspace({
     if (except !== 'controlPlane') uiState.controlPlaneOpen = false;
     if (except !== 'companyMatrix') uiState.companyMatrixOpen = false;
     if (except !== 'cockpitsMenu') uiState.cockpitsMenuOpen = false;
-    if (except !== 'amnion') uiState.amnionOpen = false;
+    if (except !== 'amnion') {
+      stopVoice();
+      uiState.amnionOpen = false;
+    }
     if (except !== 'spotlight') uiState.spotlightOpen = false;
     if (except !== 'shortcuts') uiState.shortcutsOpen = false;
     if (except !== 'viewGuide') {
@@ -722,8 +909,7 @@ export function mountWorkspace({
     if (popoverCockpits) popoverCockpits.classList.toggle('hidden', !uiState.cockpitsMenuOpen);
     if (popoverLensExplorer) {
       popoverLensExplorer.classList.toggle('hidden', !uiState.lensExplorerOpen);
-      const inspOpen = Boolean(store.selectedRecord && store.model && store.scaleMode !== 'galaxy');
-      popoverLensExplorer.classList.toggle('inspector-shifted', inspOpen);
+
     }
 
     btnEstate.classList.toggle('is-open', uiState.estateOpen);
@@ -776,7 +962,7 @@ export function mountWorkspace({
     if (store.scaleMode === 'galaxy') {
       estatePulse.classList.add('is-live');
       const repos = store.getConstellationRepos();
-      const orgs = store.constellation.organizations.length || 1;
+      const orgs = store.constellation.organizations.length || (repos.length ? 1 : 0);
       btnEstate.title = `${orgs} ${orgs === 1 ? 'organization' : 'organizations'} · ${repos.length} repositories`;
       return;
     }
@@ -1044,6 +1230,14 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
+  function appendBuild(container) {
+    const build = surface === 'local_desktop' ? win.darkmatterDesktopBuild :
+      doc.querySelector?.('meta[name="decapod-asset-release"]')?.content;
+    if (typeof build === 'string' && /^[a-zA-Z0-9._-]{1,80}$/.test(build)) {
+      container.appendChild(el('small', 'dm-build-label', 'Build ' + build));
+    }
+  }
+
   function renderShortcutsModal() {
     if (!shortcutsCard) return;
     shortcutsCard.replaceChildren();
@@ -1058,7 +1252,14 @@ export function mountWorkspace({
 
     const rows = [
       ['/', 'Quick-jump to any module or workspace'],
-      ['\u2318K / A', 'Command palette, Amnion & Inquisition'],
+      ['⌘A / ⌘K', 'Open Amnion from the canvas'],
+      ['W A S D', 'Fly up, left, down or right'],
+      ['Q / E', 'Orbit left or right, or scroll sideways'],
+      ['[ / ]', 'Browse targets from the center outward'],
+      ['Enter / Esc', 'Select target / dismiss'],
+      ['↑ / ↓ or + / −', 'Zoom in or out'],
+      ['Shift / Z', 'Fly faster or move precisely'],
+      ['Shift + R', 'Return to where you started flying'],
       ['1 - 6', 'Switch active view'],
       ['Shift + 1 - 5', 'Jump to curated 3D camera angles'],
       ['Drag / Shift+Drag', 'Orbit 3D view / Pan camera plane'],
@@ -1086,11 +1287,12 @@ export function mountWorkspace({
       grid.appendChild(item);
     }
     shortcutsCard.appendChild(grid);
+    appendBuild(shortcutsCard);
   }
 
-  // ============================================================================
-  // Bottom-Right View Guide (i), Dynamic Legend & Live Update Beacon
-  // ============================================================================
+
+
+
 
   let viewGuideHoverTimer = null;
   let viewGuideAckTimer = null;
@@ -1123,7 +1325,7 @@ export function mountWorkspace({
 
     if (viewKey === 'galaxy') {
       const repos = store.getConstellationRepos();
-      const orgs = store.constellation.organizations.length || 1;
+      const orgs = store.constellation.organizations.length || (repos.length ? 1 : 0);
       const liveCount = store.constellation.livePulses?.size || 0;
       return {
         title: 'All Workspaces',
@@ -1269,7 +1471,7 @@ export function mountWorkspace({
       };
     }
 
-    // Default: Mesh
+
     const activeOverlays = store.getSDLCOverlays ? store.getSDLCOverlays() : {};
     const overlayLegend = [];
     if (activeOverlays.iac) overlayLegend.push({ swatch: 'amber', label: 'IaC brass collar & ribbon', detail: 'Committed infrastructure provisioning link (external observation)' });
@@ -1292,18 +1494,31 @@ export function mountWorkspace({
     };
   }
 
+  function desktopRelease() {
+    if (surface !== 'local_desktop' || typeof win.webkit?.messageHandlers?.restartDarkmatter?.postMessage !== 'function') return null;
+    const release = win.darkmatterRelease;
+    if (!release || typeof release.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(release.version) ||
+        typeof release.summary !== 'string') return null;
+    return { version: release.version, summary: release.summary.slice(0, 165) };
+  }
+
+  listen(win, 'darkmatter:release', () => {
+    if (desktopRelease()) renderViewGuide();
+  });
+
   function renderViewGuide() {
     if (!viewGuideDock || !btnViewGuide || !popoverViewGuide) return;
     const viewKey = activeViewGuideKey();
     const updateState = store.getViewUpdateState?.(viewKey) || { unread: false, count: 0, items: [] };
-    const isInspectorOpen = Boolean(store.selectedRecord && store.model);
-    viewGuideDock.classList.toggle('inspector-shifted', isInspectorOpen);
+
+    const release = desktopRelease();
+    const unread = Boolean(release || updateState.unread);
     btnViewGuide.dataset.viewKey = viewKey;
-    btnViewGuide.classList.toggle('is-beaconing', Boolean(updateState.unread));
-    if (viewGuideDot) viewGuideDot.classList.toggle('hidden', !updateState.unread);
+    btnViewGuide.classList.toggle('is-beaconing', unread);
+    if (viewGuideDot) viewGuideDot.classList.toggle('hidden', !unread);
     btnViewGuide.setAttribute(
       'aria-label',
-      updateState.unread
+      release ? 'View guide and legend · Darkmatter ' + release.version + ' ready to restart' : updateState.unread
         ? `View guide and legend (${updateState.latestText || 'recent update'})`
         : 'View guide and legend',
     );
@@ -1324,6 +1539,20 @@ export function mountWorkspace({
     closeBtn.addEventListener('click', () => openViewGuide(false));
     head.appendChild(closeBtn);
     popoverViewGuide.appendChild(head);
+
+    if (release) {
+      const card = el('div', 'vg-release');
+      const copy = el('div');
+      copy.appendChild(el('strong', '', 'Restart for Darkmatter ' + release.version));
+      copy.appendChild(el('div', 'vg-release-summary', release.summary));
+      const restart = el('button', 'primary-btn', '⌘+R');
+      restart.type = 'button';
+      restart.setAttribute('aria-label', 'Restart with Darkmatter ' + release.version);
+      restart.addEventListener('click', () => win.webkit.messageHandlers.restartDarkmatter.postMessage(release.version));
+      card.appendChild(copy);
+      card.appendChild(restart);
+      popoverViewGuide.appendChild(card);
+    }
 
     popoverViewGuide.appendChild(el('p', 'vg-summary', spec.summary));
 
@@ -1385,9 +1614,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Bottom-Right View Layers & Filter Selector (Per-View Presets & Switches)
-  // ============================================================================
+
+
+
 
   const VIEW_LAYER_SCHEMAS = Object.freeze({
     mesh: Object.freeze({
@@ -1753,9 +1982,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Bottom-Right Camera Presets Selector (5 Curated Angles per Spatial View)
-  // ============================================================================
+
+
+
 
   function activeCameraViewKey() {
     if (store.scaleMode === 'galaxy') return 'galaxy';
@@ -1893,9 +2122,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Multi-Pane Stage Synchronization
-  // ============================================================================
+
+
+
 
   function addThirdPane() {
     if (store.panes.length >= 3) return;
@@ -1929,7 +2158,7 @@ export function mountWorkspace({
     const left = el('div', 'pane-micro-group');
     left.appendChild(el('span', 'pane-id-dot'));
 
-    // Slice selector
+
     const sliceSel = el('select', 'pane-micro-select');
     sliceSel.setAttribute('aria-label', `Slice for ${pane.paneId}`);
     for (const s of store.slices) {
@@ -1944,7 +2173,7 @@ export function mountWorkspace({
     });
     left.appendChild(sliceSel);
 
-    // Representation selector
+
     const reprSel = el('select', 'pane-micro-select');
     reprSel.setAttribute('aria-label', `Representation for ${pane.paneId}`);
     reprSel.disabled = historicalExperiment;
@@ -1960,7 +2189,7 @@ export function mountWorkspace({
     });
     left.appendChild(reprSel);
 
-    // Epoch selector
+
     const epSel = el('select', 'pane-micro-select');
     epSel.setAttribute('aria-label', `Temporal epoch for ${pane.paneId}`);
     epSel.disabled = historicalExperiment;
@@ -1980,7 +2209,7 @@ export function mountWorkspace({
     });
     left.appendChild(epSel);
 
-    // Field selector (shown when pane is mesh or field)
+
     if (pane.representation === 'mesh' || pane.representation === 'field') {
       const fldSel = el('select', 'pane-micro-select');
       fldSel.setAttribute('aria-label', `Scalar field for ${pane.paneId}`);
@@ -1999,7 +2228,7 @@ export function mountWorkspace({
 
     headerEl.appendChild(left);
 
-    // Right controls: Expand (solo this pane) / Close
+
     const right = el('div', 'pane-micro-group');
     const expandBtn = el('button', 'pane-micro-btn', 'Expand');
     expandBtn.type = 'button';
@@ -2151,6 +2380,8 @@ export function mountWorkspace({
     }
 
     meshCtrl = mountMesh3DView(meshHost, store, pane.paneId, {
+      flightInput,
+      flightSpeed: () => flightSpeed,
       onRenderStateChange,
       onCameraPresetChange: () => {
         if (!destroyed) renderCameraPresets();
@@ -2185,6 +2416,11 @@ export function mountWorkspace({
         tearDownFallback();
         activateFallback(prevReason, prevDetail, keepMeshForRestore);
       },
+      browseTarget: direction => !fallbackCtrl && meshCtrl?.browseTarget?.(direction),
+      activateTarget: () => !fallbackCtrl && meshCtrl?.activateTarget?.(),
+      clearTarget: () => !fallbackCtrl && meshCtrl?.clearTarget?.(),
+      flyCamera: (keys, dt) => !fallbackCtrl && meshCtrl?.flyCamera?.(keys, dt),
+      returnFromFlight: () => !fallbackCtrl && meshCtrl?.returnFromFlight?.(),
       snapCamera: () => meshCtrl?.snapCamera?.(),
       resetCamera: () => (fallbackCtrl ? fallbackCtrl.resetCamera?.() : meshCtrl?.resetCamera?.()),
       setCameraAngles: (...args) => meshCtrl?.setCameraAngles?.(...args),
@@ -2244,9 +2480,9 @@ export function mountWorkspace({
     spacetimePlayingPaneId = null;
   }
 
-  // ============================================================================
-  // Interactive Explorable Lens-Bar Telemetry & Popover (All 6 Spatial Views)
-  // ============================================================================
+
+
+
 
   function findRenderedRecord(paneId, predicate) {
     const all = store.registry.listAll();
@@ -2436,7 +2672,7 @@ export function mountWorkspace({
       return;
     }
 
-    // Galaxy Constellation explorable bar (Orgs, Repos, Live)
+
     if (store.scaleMode === 'galaxy') {
       const repos = store.getConstellationRepos();
       const orgs = store.constellation.organizations || [];
@@ -3387,8 +3623,8 @@ export function mountWorkspace({
   }
 
   function syncStagePanes(meta = {}) {
-    // All Workspaces is a single spatial view, independent of the repository's
-    // saved layout. Destroy planar readers when leaving their observation.
+
+
     const active = store.getActivePane();
     const panes = store.scaleMode === 'galaxy' && active
       ? [{ ...active, representation: 'mesh', epochId: null }]
@@ -3485,9 +3721,9 @@ export function mountWorkspace({
     }
   }
 
-  // ============================================================================
-  // Top-Left, Top-Right, Top-Center & Bottom-Center Floating Pills
-  // ============================================================================
+
+
+
 
   function renderChromePills() {
     const model = store.model;
@@ -3505,19 +3741,51 @@ export function mountWorkspace({
 
     if (isGalaxy) {
       const repos = store.getConstellationRepos();
-      const orgs = store.constellation.organizations.length || 1;
+      const orgs = store.constellation.organizations.length || (repos.length ? 1 : 0);
       estateLabel.textContent = 'All Workspaces';
       estateRev.textContent = `${orgs} ${orgs === 1 ? 'org' : 'orgs'} · ${repos.length} ${repos.length === 1 ? 'repo' : 'repos'}`;
+      estateRev.disabled = true;
+      estateRev.removeAttribute('data-full-sha');
+      estateRev.removeAttribute('data-branch');
+      estateRev.removeAttribute('data-tip');
+      estateRev.title = '';
+      estateRev.setAttribute('aria-label', estateRev.textContent);
       estateRev.classList.remove('hidden');
     } else if (model) {
       estateLabel.textContent = model.repository;
-      const revText = model.sourceFree ? estateRevisionLabel({ repo_key: model.repoKey }, model) : model.headShort;
+      const activePane = store.getPane(store.activePaneId) || store.panes[0];
+      const paneBasis = activePane ? store.getPaneSourceBasis(activePane.paneId) : null;
+      const revText = model.sourceFree
+        ? estateRevisionLabel({ repo_key: model.repoKey }, model)
+        : (paneBasis?.revision ? paneBasis.revision.slice(0, 8) : model.headShort);
+      const fullSha = paneBasis?.revision || model.headSha || '';
+      const branch = model.defaultBranch || 'HEAD';
       const showRev = Boolean(revText && revText !== 'Revision unavailable');
       estateRev.textContent = showRev ? revText : '';
+      estateRev.disabled = !showRev;
       estateRev.classList.toggle('hidden', !showRev);
+      if (showRev) {
+        const provenance = model.sourceFree ? 'published snapshot' : (paneBasis?.epoch ? `epoch ${paneBasis.epoch.label}` : 'observed revision');
+        const tip = `${branch} · ${fullSha || revText} (${provenance}) · Open Source`;
+        estateRev.dataset.fullSha = fullSha;
+        estateRev.dataset.branch = branch;
+        estateRev.setAttribute('data-tip', tip);
+        estateRev.title = tip;
+        estateRev.setAttribute('aria-label', `Revision ${revText} on ${branch}, full SHA ${fullSha || revText}. Activate to open Source.`);
+      } else {
+        estateRev.removeAttribute('data-full-sha');
+        estateRev.removeAttribute('data-branch');
+        estateRev.removeAttribute('data-tip');
+        estateRev.title = '';
+        estateRev.setAttribute('aria-label', 'Revision unavailable');
+      }
     } else {
       estateLabel.textContent = 'Loading…';
       estateRev.textContent = '';
+      estateRev.disabled = true;
+      estateRev.removeAttribute('data-full-sha');
+      estateRev.removeAttribute('data-branch');
+      estateRev.removeAttribute('data-tip');
       estateRev.classList.add('hidden');
     }
 
@@ -3561,7 +3829,7 @@ export function mountWorkspace({
       }
     }
 
-    // Top-right utilities
+
     const isSplit = store.panes.length >= 2;
     btnCompare.classList.toggle('hidden', isGalaxy || isSplit);
     btnAddPane.classList.toggle('hidden', isGalaxy || !isSplit || store.panes.length >= 3);
@@ -3602,7 +3870,7 @@ export function mountWorkspace({
       btnTheme.replaceChildren(svg);
     }
 
-    // Bottom-center representation capsule
+
     reprSegment.replaceChildren();
     for (let idx = 0; idx < REPRESENTATIONS.length; idx++) {
       const r = REPRESENTATIONS[idx];
@@ -3622,7 +3890,7 @@ export function mountWorkspace({
       reprSegment.appendChild(btn);
     }
 
-    // Top-center Contextual Safety Pill (Hypothetical Copy or Single-Pane Epoch)
+
     contextBannerWrap.replaceChildren();
     if (isGalaxy) { contextBannerWrap.classList.add('hidden'); return; }
     const hypoPane = activeSlice?.is_hypothetical
@@ -3678,9 +3946,9 @@ export function mountWorkspace({
     }
   }
 
-  // ============================================================================
-  // Popover 1: Estate Directory
-  // ============================================================================
+
+
+
 
   function renderEstatePopover() {
     if (!uiState.estateOpen) return;
@@ -3792,19 +4060,16 @@ export function mountWorkspace({
     const close = el('button', 'pop-close', '\u00d7');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close settings menu');
-    close.addEventListener('click', () => {
-      uiState.hostMenuOpen = false;
-      syncOverlayVisibility();
-    });
+    close.addEventListener('click', () => openHostMenu(false));
     head.appendChild(close);
     popoverHostMenu.appendChild(head);
 
     const actions = visibleHostMenuActions();
     const orgActions = actions.filter((a) => typeof a.id === 'string' && a.id.startsWith('switch_org:'));
     const signOutAction = actions.find((a) => a.id === 'sign_out');
-    // Connect repositories lives strictly inside the Settings pane, never duplicated under the top-right Settings button.
+
     const manageActions = actions.filter(
-      (a) => a !== signOutAction && !orgActions.includes(a) && a.id !== 'connect_repositories',
+      (a) => a !== signOutAction && !orgActions.includes(a)
     );
 
     const makeActionBtn = (act, extraCls = '') => {
@@ -3819,8 +4084,7 @@ export function mountWorkspace({
       }
       btn.addEventListener('click', () => {
         if (act.disabled) return;
-        uiState.hostMenuOpen = false;
-        syncOverlayVisibility();
+        openHostMenu(false);
         if (typeof act.onSelect === 'function') act.onSelect();
       });
       return btn;
@@ -3828,7 +4092,7 @@ export function mountWorkspace({
 
     if (manageActions.length > 0) {
       const sec = el('div', 'pop-section');
-      sec.appendChild(el('div', 'pop-label', 'Organization, Repos & Billing'));
+      sec.appendChild(el('div', 'pop-label', surface === 'local_desktop' ? 'Local workspace' : 'Organization, Repos & Billing'));
       const listWrap = el('div', 'host-menu-list');
       const ordered = [
         ...manageActions.filter((a) => a.id === 'open_settings'),
@@ -3842,6 +4106,53 @@ export function mountWorkspace({
       popoverHostMenu.appendChild(sec);
     }
 
+    if (surface === 'local_desktop') {
+      const prefs = el('div', 'pop-section dm-preferences');
+      prefs.appendChild(el('div', 'pop-label', 'Navigation & voice · This session'));
+      function choice(label, values, current, update) {
+        const row = el('label', 'dm-choice', label);
+        const select = el('select', 'dm-setting-select');
+        select.setAttribute('aria-label', label);
+        for (const [name, value] of values) {
+          const option = el('option', '', name);
+          option.value = String(value);
+          option.selected = current === value;
+          select.appendChild(option);
+        }
+        select.addEventListener('change', () => update(Number(select.value)));
+        row.appendChild(select);
+        prefs.appendChild(row);
+      }
+      choice('Flight speed', [['Precise', 0.5], ['Standard', 1], ['Fast', 1.75]], flightSpeed, value => { flightSpeed = value; });
+      choice('Reading speed', [['0.8×', 0.8], ['1×', 1], ['1.25×', 1.25], ['1.5×', 1.5]], speechRate, value => { speechRate = value; });
+      prefs.appendChild(el('div', 'host-menu-detail', 'Scroll sideways to orbit. Use [ and ] to browse, then Enter to select. Open Amnion with ⌘A to dictate or play an exchange.'));
+      popoverHostMenu.appendChild(prefs);
+
+      const team = el('div', 'pop-section dm-pro-settings');
+      team.appendChild(el('div', 'pop-label', 'Darkmatter Pro'));
+      team.appendChild(el('strong', '', 'One workspace for your team and its agents'));
+      team.appendChild(el('p', '', 'Personal work stays free. Pro gives your team shared decisions, tasks and evidence. Observers read and Contributors can write. Seats apply per repository.'));
+      team.appendChild(el('p', '', 'Sign in on the web and open Settings to see the repositories and billing controls available to your account.'));
+      const account = win.webkit?.messageHandlers?.openDarkmatterAccount;
+      if (typeof account?.postMessage === 'function') {
+        const availability = el('div', 'host-menu-detail', 'Checking local network policy…');
+        team.appendChild(availability);
+        Promise.resolve().then(() => adapter.fetchHealth({ signal: lifecycle.signal })).catch(() => null)
+          .then(health => {
+            if (!team.isConnected || !uiState.hostMenuOpen || lifecycle.signal.aborted) return;
+            if (health?.status !== 'ok' || health.air_gap_enforced !== false || health.remote_view_enabled) {
+              availability.textContent = 'Web access unavailable in this workspace.';
+              return;
+            }
+            availability.textContent = '';
+            team.appendChild(makeActionBtn({
+              id: 'local_account', label: 'Open Darkmatter on the web ↗',
+              onSelect: () => account.postMessage(null),
+            }, 'is-primary'));
+          });
+      }
+      popoverHostMenu.appendChild(team);
+    }
     if (orgActions.length > 0) {
       const orgSec = el('div', 'pop-section');
       orgSec.appendChild(el('div', 'pop-label', 'Organizations'));
@@ -3861,7 +4172,7 @@ export function mountWorkspace({
       popoverHostMenu.appendChild(acctSec);
     }
 
-    // Settings-anchored Extensions & Connectors Drawer trigger
+
     const extSec = el('div', 'pop-section');
     extSec.appendChild(el('div', 'pop-label', 'Extensions & Delivery'));
     const extList = el('div', 'host-menu-list');
@@ -3881,11 +4192,12 @@ export function mountWorkspace({
     }
     extSec.appendChild(extList);
     popoverHostMenu.appendChild(extSec);
+    appendBuild(popoverHostMenu);
   }
 
-  // ============================================================================
-  // Popover 2: Slice Composer & Set Algebra
-  // ============================================================================
+
+
+
 
   function renderSlicePopover() {
     if (!uiState.sliceOpen || !store.model) return;
@@ -3904,7 +4216,7 @@ export function mountWorkspace({
     head.appendChild(close);
     popoverSlice.appendChild(head);
 
-    // Active Slices Shelf
+
     const shelf = el('div', 'pop-section');
     shelf.appendChild(el('div', 'pop-label', `Active Slices (${store.slices.length})`));
     for (const s of store.slices) {
@@ -3950,7 +4262,7 @@ export function mountWorkspace({
     }
     popoverSlice.appendChild(shelf);
 
-    // Quick Filters
+
     const smartSec = el('div', 'pop-section');
     smartSec.appendChild(el('div', 'pop-label', 'Quick Filters'));
     const grid = el('div', 'smart-grid');
@@ -3991,7 +4303,7 @@ export function mountWorkspace({
     smartSec.appendChild(grid);
     popoverSlice.appendChild(smartSec);
 
-    // Combine Slices (collapsible advanced tool)
+
     const algSec = el('details', 'insp-details');
     algSec.appendChild(el('summary', 'insp-details-summary', 'Combine Slices'));
     const box = el('div', 'algebra-box');
@@ -4074,9 +4386,9 @@ export function mountWorkspace({
     popoverSlice.appendChild(algSec);
   }
 
-  // ============================================================================
-  // Popover 3: Persistent Investigations
-  // ============================================================================
+
+
+
 
   function renderInvestigationsPopover() {
     if (!uiState.investigationsOpen) return;
@@ -4197,9 +4509,9 @@ export function mountWorkspace({
     }
   }
 
-  // ============================================================================
-  // Accessible Primitive Tree & Live Conformance Audit Drawer
-  // ============================================================================
+
+
+
 
   function renderTreeDrawer() {
     if (!uiState.treeOpen) return;
@@ -4345,7 +4657,7 @@ export function mountWorkspace({
           store.selectRecord(rec);
           const ctrl = mountedPanes.get(rec.pane_id)?.controller;
           if (ctrl?.focusComponent) ctrl.focusComponent(rec);
-          // Close Outline automatically so the Inspector opens cleanly on the right without being buried
+
           openTree(false);
         });
         rows.appendChild(btn);
@@ -4362,9 +4674,9 @@ export function mountWorkspace({
     if (focused) (replacement || search).focus({ preventScroll: true });
   }
 
-  // ============================================================================
-  // Contextual Evidence Inspector (Right Edge - Appears ONLY on Selection)
-  // ============================================================================
+
+
+
 
   function handleCitationClick(ref) {
     const s = String(ref || '').trim();
@@ -4479,7 +4791,7 @@ export function mountWorkspace({
       sha_unavailable: 'SHA Unavailable',
     })[s] || String(s || '').replace(/_/g, ' ');
 
-    // Header & Badges
+
     const topRow = el('div', 'pop-header');
     const badges = el('div', 'insp-badges');
     const kindBadge = el('span', 'insp-badge accent', formatKindLabel(rec.primitive_kind));
@@ -4507,7 +4819,7 @@ export function mountWorkspace({
     if (rec.subtitle) titleWrap.appendChild(el('div', 'insp-sub', rec.subtitle));
     inspectorPanel.appendChild(titleWrap);
 
-    // Revision & Custody Metadata (omit Custody box when unlinked to avoid noisy empty cards)
+
     const hasCustodyClock = Boolean(
       rec.revision_clock?.governance_rev ||
       rec.primitive_kind === 'governance_binding' ||
@@ -4533,7 +4845,7 @@ export function mountWorkspace({
     }
     inspectorPanel.appendChild(clocks);
 
-    // Contextual Direct Slice & Representation Actions
+
     const actionsWrap = el('div', 'insp-actions');
     const addAction = (label, cls, onClick) => {
       const b = el('button', `insp-action-btn ${cls}`, label);
@@ -4712,7 +5024,7 @@ export function mountWorkspace({
     });
     inspectorPanel.appendChild(actionsWrap);
 
-    // Rich Structured Telemetry for Component Nodes (KPI Grid, Clickable Neighbors, Files & Tasks)
+
     const compSid = (kind === 'component_node' || kind === 'scalar_field_locus')
       ? (meta.shortId || meta.componentId)
       : null;
@@ -4814,7 +5126,7 @@ export function mountWorkspace({
         inspectorPanel.appendChild(gSec);
       }
     } else {
-      // Summary Facts (humanized for non-component records)
+
       const factsSec = el('div', 'insp-section');
       factsSec.appendChild(el('div', 'pop-label', 'Summary'));
       const ul = el('ul', 'insp-facts');
@@ -4829,7 +5141,7 @@ export function mountWorkspace({
       inspectorPanel.appendChild(factsSec);
     }
 
-    // Governance Chasm Truth Section (Plans, Claims, Candidate-Bound Proofs, Trajectories, Decisions, Leases)
+
     const isGovKind = (
       kind === 'governance_binding' ||
       kind === 'verification_channel' ||
@@ -4955,7 +5267,7 @@ export function mountWorkspace({
       inspectorPanel.appendChild(comparison);
     }
 
-    // References (only navigable refs render as interactive buttons; omit redundant self-component chip when KPI card is shown)
+
     const visibleRefs = (rec.subject_refs || []).filter((ref) => {
       const s = String(ref);
       if (s.startsWith('repo:') || s.startsWith('rev:')) return false;
@@ -4989,7 +5301,7 @@ export function mountWorkspace({
       inspectorPanel.appendChild(refSec);
     }
 
-    // Quiet collapsible Verification & Method disclosure (omit unconfigured stub channels)
+
     const detailsEl = el('details', 'insp-details');
     detailsEl.appendChild(el('summary', 'insp-details-summary', 'Verification & Method'));
 
@@ -5055,7 +5367,7 @@ export function mountWorkspace({
     head.appendChild(posturePill);
     sec.appendChild(head);
 
-    // 1. Candidate-Bound Proof Denominator (exact pass/total, never fake green)
+
     const proofCard = el('div', 'gov-card');
     const denomText = ps.applicable_total !== null && ps.applicable_total !== undefined
       ? `${ps.applicable_verified}/${ps.applicable_total} applicable verified`
@@ -5110,7 +5422,7 @@ export function mountWorkspace({
     }
     sec.appendChild(proofCard);
 
-    // 2. Active & Historical Plans
+
     if (gt.plans.length > 0) {
       const pDet = el('details', 'gov-mini-details');
       pDet.open = Boolean(expandedByDefault || rec.primitive_kind === 'governance_plan');
@@ -5137,7 +5449,7 @@ export function mountWorkspace({
       sec.appendChild(pDet);
     }
 
-    // 3. Falsifiable Claims Bound to Proofs
+
     if (gt.claims.length > 0) {
       const cDet = el('details', 'gov-mini-details');
       cDet.open = Boolean(expandedByDefault || rec.primitive_kind === 'governance_claim');
@@ -5161,7 +5473,7 @@ export function mountWorkspace({
       sec.appendChild(cDet);
     }
 
-    // 4. Run Trajectories (inspected vs modified, checks, loops, assumptions, shortcut signals)
+
     if (gt.trajectories.length > 0) {
       const tDet = el('details', 'gov-mini-details');
       tDet.open = Boolean(expandedByDefault);
@@ -5211,7 +5523,7 @@ export function mountWorkspace({
       sec.appendChild(tDet);
     }
 
-    // 5. Architectural Decisions, Knowledge, Risk Zones & Action Witnesses
+
     if (gt.decisions.length > 0 || gt.knowledge.length > 0 || gt.riskZones.length > 0 || gt.actionWitnesses.length > 0) {
       const dDet = el('details', 'gov-mini-details');
       dDet.open = Boolean(rec.primitive_kind === 'governance_decision');
@@ -5243,7 +5555,7 @@ export function mountWorkspace({
       sec.appendChild(dDet);
     }
 
-    // 6. Active & Expired Agent Leases & Task Custody
+
     if (gt.leases.length > 0) {
       const lDet = el('details', 'gov-mini-details');
       lDet.open = Boolean(expandedByDefault || rec.primitive_kind === 'governance_lease');
@@ -5276,7 +5588,7 @@ export function mountWorkspace({
       sec.appendChild(lDet);
     }
 
-    // 7. Living Spec Staleness & Uncommitted Worktrees (explicitly separated from committed HEAD)
+
     if (gt.livingSpecs.length > 0 || gt.uncommittedWorktrees.length > 0) {
       const sDet = el('details', 'gov-mini-details');
       sDet.open = Boolean(rec.primitive_kind === 'governance_worktree' || gt.livingSpecs.some((s) => s.stale));
@@ -5333,7 +5645,7 @@ export function mountWorkspace({
 
     sec.appendChild(el('div', 'sdlc-authority-note', sdlc.authority_boundary || 'External observation · Does not establish Decapod proof'));
 
-    // IaC locations with clickable file:line Source jump
+
     const iacItems = bucket?.iac?.length
       ? bucket.iac
       : (rec.primitive_kind === 'sdlc_iac' && rec.metadata?.filePath ? [{
@@ -5357,7 +5669,7 @@ export function mountWorkspace({
       sec.appendChild(sub);
     }
 
-    // CI Runs
+
     const ciItems = bucket?.ci || [];
     if (ciItems.length > 0) {
       const sub = el('div', 'sdlc-sub-block');
@@ -5374,7 +5686,7 @@ export function mountWorkspace({
       sec.appendChild(sub);
     }
 
-    // Runtime deployments & Spacetime Drift Rings
+
     const rtItems = bucket?.runtime || [];
     const showDrift = rec.primitive_kind === 'sdlc_drift_ring' || (isSDLCKind && sdlc.driftRings.length > 0);
     if (rtItems.length > 0 || showDrift) {
@@ -5398,7 +5710,7 @@ export function mountWorkspace({
       sec.appendChild(sub);
     }
 
-    // CBOM & Telemetry alerts (metadata only, zero secrets)
+
     const sigItems = [...(bucket?.alerts || []), ...(bucket?.cbom || [])];
     if (sigItems.length > 0) {
       const sub = el('div', 'sdlc-sub-block');
@@ -5413,7 +5725,7 @@ export function mountWorkspace({
       sec.appendChild(sub);
     }
 
-    // Custody Delivery Arc stages
+
     if (rec.primitive_kind === 'delivery_arc_node' || rec.primitive_kind === 'governance_binding') {
       const arc = sdlc.delivery?.custody_arc || [];
       if (arc.length > 0) {
@@ -5439,9 +5751,9 @@ export function mountWorkspace({
     container.appendChild(sec);
   }
 
-  // ============================================================================
-  // Extensions, First-Party Connectors, VaultBridge & BYO Delivery Drawer
-  // ============================================================================
+
+
+
 
   function renderExtensionsDrawer() {
     if (!drawerExtensions || !uiState.extensionsOpen) return;
@@ -5496,7 +5808,7 @@ export function mountWorkspace({
       return 'is-muted';
     };
 
-    // 1. Local Scanners & Sandboxed Extensions (9-state health)
+
     const extSec = el('section', 'ext-section');
     extSec.appendChild(el('div', 'pop-label', `Local Scanners & Extensions (${sdlc.extensions.length})`));
     if (sdlc.extensions.length === 0) {
@@ -5549,7 +5861,7 @@ export function mountWorkspace({
     }
     body.appendChild(extSec);
 
-    // 2. First-Party Read-Only Connectors (all 19 in Desktop, slot names ONLY)
+
     const connSec = el('section', 'ext-section');
     connSec.setAttribute('data-connectors-section', 'true');
     connSec.appendChild(el('div', 'pop-label', `First-Party Read-Only Connectors (${sdlc.connectors.length})`));
@@ -5586,7 +5898,7 @@ export function mountWorkspace({
     }
     body.appendChild(connSec);
 
-    // 3. VaultBridge SSO Health (5-state metadata only, zero secrets)
+
     const vbSec = el('section', 'ext-section');
     vbSec.setAttribute('data-vaultbridge-section', 'true');
     vbSec.appendChild(el('div', 'pop-label', `Vault & SSO Bridge (${sdlc.vaultBridge.providers.length})`));
@@ -5612,7 +5924,7 @@ export function mountWorkspace({
     }
     body.appendChild(vbSec);
 
-    // 4. BYO Delivery Plane & Tri-Mode Policy (8 adapters)
+
     const del = sdlc.delivery;
     const delSec = el('section', 'ext-section');
     delSec.setAttribute('data-delivery-section', 'true');
@@ -5655,9 +5967,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Wave 3A #261/#262: Role-Adaptive Perspectives & Secret-Free Permalinks Popover
-  // ============================================================================
+
+
+
 
   function executeUniverseAction(action) {
     if (!action || typeof action !== 'object') return;
@@ -5727,14 +6039,23 @@ export function mountWorkspace({
     return spec;
   }
 
+  function canCreatePerspectivePermalink() {
+    return store.adapter?.transientRepository !== true &&
+      store.adapter?.getCapabilities?.()?.transientRepository !== true;
+  }
+
+  function getCurrentPerspectivePermalink() {
+    return canCreatePerspectivePermalink() ? store.buildCurrentPermalink() : null;
+  }
+
   function renderRolePerspectivePopover() {
     if (!popoverRolePerspective || !uiState.roleMenuOpen) return;
     popoverRolePerspective.replaceChildren();
     const activeRoleId = store.activeRolePerspective || 'engineer';
-    const currentLink = store.buildCurrentPermalink();
+    const currentLink = getCurrentPerspectivePermalink();
 
     const head = el('div', 'pop-header');
-    head.appendChild(el('span', 'pop-title', 'Role Perspectives & Permalinks'));
+    head.appendChild(el('span', 'pop-title', currentLink ? 'Role Perspectives & Permalinks' : 'Role Perspectives'));
     const closeBtn = el('button', 'pop-close', '\u00d7');
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', 'Close role perspectives');
@@ -5765,7 +6086,7 @@ export function mountWorkspace({
     roleSec.appendChild(roleList);
     popoverRolePerspective.appendChild(roleSec);
 
-    // Saved Perspectives (one-click bookmarkable views)
+
     const savedSec = el('div', 'pop-section');
     savedSec.appendChild(el('div', 'pop-label', 'Saved Perspectives'));
     const chipWrap = el('div', 'amnion-suggestions');
@@ -5800,7 +6121,10 @@ export function mountWorkspace({
     }
     savedSec.appendChild(chipWrap);
 
-    // Secret-free permalink bar + Save Bookmark
+
+    popoverRolePerspective.appendChild(savedSec);
+    if (!currentLink) return;
+
     const linkRow = el('div', 'permalink-bar');
     linkRow.setAttribute('data-secret-free', 'true');
     linkRow.appendChild(el('code', 'permalink-code mono', currentLink.canonical_hash));
@@ -5808,16 +6132,19 @@ export function mountWorkspace({
     copyBtn.type = 'button';
     copyBtn.dataset.perspectiveAction = 'copy_permalink';
     copyBtn.addEventListener('click', async () => {
+      if (!canCreatePerspectivePermalink()) return;
       try {
         if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(currentLink.canonical_hash);
         }
+        if (!canCreatePerspectivePermalink()) return;
         if (win?.history?.replaceState) {
           try { win.history.replaceState(null, '', currentLink.canonical_hash); } catch {}
         }
         uiState.permalinkNotice = 'Copied secret-free perspective permalink.';
         renderRolePerspectivePopover();
       } catch {
+        if (!canCreatePerspectivePermalink()) return;
         uiState.permalinkNotice = currentLink.canonical_hash;
         renderRolePerspectivePopover();
       }
@@ -5828,6 +6155,7 @@ export function mountWorkspace({
     saveBtn.type = 'button';
     saveBtn.dataset.perspectiveAction = 'bookmark_perspective';
     saveBtn.addEventListener('click', () => {
+      if (!canCreatePerspectivePermalink()) return;
       store.saveCustomPerspective(`${store.getActiveRolePerspective().label} View`);
       uiState.permalinkNotice = 'Saved perspective bookmark (session memory, zero local storage).';
       renderRolePerspectivePopover();
@@ -5838,7 +6166,6 @@ export function mountWorkspace({
     if (uiState.permalinkNotice) {
       savedSec.appendChild(el('div', 'gov-subline', uiState.permalinkNotice));
     }
-    popoverRolePerspective.appendChild(savedSec);
   }
 
   function openRoleMenu(open) {
@@ -5849,9 +6176,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Wave 3A #262: Pipeline-Native Intent Plane Drawer
-  // ============================================================================
+
+
+
 
   function renderIntentPlaneDrawer() {
     if (!drawerIntentPlane || !uiState.intentPlaneOpen) return;
@@ -5887,7 +6214,7 @@ export function mountWorkspace({
 
     const body = el('div', 'ext-drawer-body');
 
-    // Supported external intake providers strip
+
     const provSec = el('section', 'ext-section');
     provSec.appendChild(el('div', 'pop-label', `Intent Intake Providers (${INTENT_INTAKE_PROVIDERS.length})`));
     const provRow = el('div', 'day0-chip-row');
@@ -5899,7 +6226,7 @@ export function mountWorkspace({
     provSec.appendChild(provRow);
     body.appendChild(provSec);
 
-    // Local loopback + X-Amnion-Token gated intent intake submission (strictly hidden in remote view)
+
     if (canSubmit) {
       const formSec = el('section', 'ext-section');
       formSec.appendChild(el('div', 'pop-label', 'Submit New Intent (Loopback Session-Gated)'));
@@ -5964,7 +6291,7 @@ export function mountWorkspace({
       body.appendChild(guard);
     }
 
-    // Pipeline custody flow cards: Intake -> Task -> Agent Lease -> Living Spec -> Proof Denominator
+
     const flowSec = el('section', 'ext-section');
     flowSec.appendChild(el('div', 'pop-label', `Intent-to-Proof Custody Flow (${pipeline.items.length} · ${pipeline.status})`));
     if (pipeline.items.length === 0) {
@@ -5998,9 +6325,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Wave 3A #263: Agent-PR Visual Review Workbench Drawer
-  // ============================================================================
+
+
+
 
   function renderPRWorkbenchDrawer() {
     if (!drawerPRWorkbench || !uiState.prWorkbenchOpen) return;
@@ -6044,7 +6371,7 @@ export function mountWorkspace({
       return;
     }
 
-    // 1. Candidate vs Base Revision Anchors
+
     const ancSec = el('section', 'ext-section');
     ancSec.setAttribute('data-workbench-anchors', 'true');
     ancSec.appendChild(el('div', 'pop-label', `Revision Anchors (${wb.diff_status || 'observed'})`));
@@ -6058,7 +6385,7 @@ export function mountWorkspace({
     ancSec.appendChild(el('div', 'gov-subline mono', `Base:      ${fmtAnc(wb.base_anchor)}`));
     body.appendChild(ancSec);
 
-    // 2. Structural Blast Radius
+
     const br = wb.blast_radius || {};
     const brSec = el('section', 'ext-section');
     brSec.setAttribute('data-workbench-blast-radius', 'true');
@@ -6108,7 +6435,7 @@ export function mountWorkspace({
     }
     body.appendChild(brSec);
 
-    // 3. Living-Spec Material Diff
+
     const ls = wb.living_specs || {};
     const lsSec = el('section', 'ext-section');
     lsSec.setAttribute('data-workbench-specs', 'true');
@@ -6122,7 +6449,7 @@ export function mountWorkspace({
     }
     body.appendChild(lsSec);
 
-    // 4. Candidate-Bound Proof Denominators (NO synthetic % on missing denominators!)
+
     const pc = wb.proof_checklist || {};
     const pcSec = el('section', 'ext-section');
     pcSec.setAttribute('data-workbench-proofs', 'true');
@@ -6141,7 +6468,7 @@ export function mountWorkspace({
     }
     body.appendChild(pcSec);
 
-    // 5. Cryptographic Review Disposition Preview
+
     const rd = wb.review_disposition || {};
     const rdSec = el('section', 'ext-section');
     rdSec.setAttribute('data-workbench-disposition', 'true');
@@ -6194,9 +6521,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Wave 3A #253: Company Tech-Stack & Repo-Group Constellation Plane Panel
-  // ============================================================================
+
+
+
 
   function renderCompanyConstellationPanel() {
     if (!companyConstellationPanel) return;
@@ -6217,7 +6544,7 @@ export function mountWorkspace({
     titleWrap.appendChild(el('span', 'pop-title', 'Company Tech-Stack & Repo-Group Constellation'));
     titleWrap.appendChild(el('span', 'gov-pill is-warn mono', 'atomic_global_snapshot: false'));
     if (fleet?.single_repo_scoped) {
-      const sc = el('span', 'gov-pill is-warn mono', 'Single-Repo Scoped (#13)');
+      const sc = el('span', 'gov-pill is-warn mono', 'Single-Repo Scoped');
       sc.setAttribute('data-single-repo-scoped', 'true');
       titleWrap.appendChild(sc);
     }
@@ -6248,7 +6575,7 @@ export function mountWorkspace({
 
     const body = el('div', 'company-panel-body');
 
-    // 1. Repo-Group Selector + Fleet Scalar Overlay Selector (5 overlays incl. null_never_zero Blind-Spot)
+
     const ctrlRow = el('div', 'company-ctrl-row');
     if ((fleet.groups || []).length > 0) {
       const grpWrap = el('div', 'day0-chip-row');
@@ -6282,7 +6609,7 @@ export function mountWorkspace({
     ctrlRow.appendChild(ovRow);
     body.appendChild(ctrlRow);
 
-    // 2. Release-Train Convergence Matrix (preserving min-tier/unobserved ceilings without flattening!)
+
     const matrix = fleet.release_train_matrix;
     if (matrix && (matrix.rows || []).length > 0) {
       const matSec = el('section', 'ext-section');
@@ -6346,7 +6673,7 @@ export function mountWorkspace({
       body.appendChild(matSec);
     }
 
-    // 3. Cross-Repo Dependency Ribbons styled by ConvergenceState
+
     const ribSec = el('section', 'ext-section');
     ribSec.setAttribute('data-constellation-ribbons', 'true');
     ribSec.appendChild(el('div', 'pop-label', `Cross-Repo Dependency Ribbons (${(fleet.ribbons || []).length})`));
@@ -6376,7 +6703,7 @@ export function mountWorkspace({
     }
     body.appendChild(ribSec);
 
-    // 4. Active Fleet Overlay + Agent Fleet Overlay strip
+
     const activeOvSeries = (fleet.fleet_overlays || []).find((o) => o.overlay_id === store.activeFleetOverlay) || (fleet.fleet_overlays || [])[0];
     if (activeOvSeries) {
       const ovSec = el('section', 'ext-section');
@@ -6443,9 +6770,9 @@ export function mountWorkspace({
     return store.fleetConstellation;
   }
 
-  // ============================================================================
-  // Wave 3B (#254, #255, #256, #257): Security, Inquisition, Steering & Identity
-  // ============================================================================
+
+
+
 
   function formatU64OrUnobserved(v) {
     if (v === null || v === undefined || v === '') return 'unobserved';
@@ -6475,7 +6802,7 @@ export function mountWorkspace({
     return bar;
   }
 
-  // --- #254 Security Lenses Drawer ---
+
   function renderSecurityLensDrawer() {
     if (!drawerSecurityLens) return;
     drawerSecurityLens.replaceChildren();
@@ -6644,7 +6971,7 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // --- #255 Inquisition Cockpit Drawer ---
+
   function renderInquisitionCockpitDrawer() {
     if (!drawerInquisitionCockpit) return;
     drawerInquisitionCockpit.replaceChildren();
@@ -6822,7 +7149,7 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // --- #256 Governed Delivery Steering & Compliance Auditor Room Drawer ---
+
   function renderSteeringCockpitDrawer() {
     if (!drawerSteeringCockpit) return;
     drawerSteeringCockpit.replaceChildren();
@@ -7000,7 +7327,7 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // --- #257 Enterprise Identity, Directory/OU/RBAC/ReBAC, NHI & JIT Cockpit ---
+
   function renderIdentityCockpitDrawer() {
     if (!drawerIdentityCockpit) return;
     drawerIdentityCockpit.replaceChildren();
@@ -7165,9 +7492,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Wave 4A 12m Roadmap Drawers: War-Room (#264), Scorecards (#265), Marketplace (#266)
-  // ============================================================================
+
+
+
 
   function renderWarRoomDrawer() {
     if (!drawerWarRoom) return;
@@ -7640,9 +7967,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Wave 4B 24m-36m Roadmap Drawers: Sandbox (#267), Diligence/Air-Gap (#268), Formal/PQ (#269)
-  // ============================================================================
+
+
+
 
   function renderSandboxDrawer() {
     if (!drawerSandbox) return;
@@ -8121,9 +8448,9 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  // ============================================================================
-  // Role-Aware Control & Access Plane Drawer (#294)
-  // ============================================================================
+
+
+
 
   function renderControlPlaneDrawer() {
     if (!drawerControlPlane) return;
@@ -8181,7 +8508,7 @@ export function mountWorkspace({
       manifest?.authority_boundary || 'Zero plaintext secrets (ZeroSecretGate enforced), role-scoped access, AAL2 step-up on Org Admin mutations, grants_readiness=false.',
     ));
 
-    // Role switcher & AAL2 step-up status bar
+
     const roleBar = el('div', 'cp-role-bar');
     const switcher = el('div', 'cp-role-switcher');
     switcher.setAttribute('data-cp-role-switcher', 'true');
@@ -8326,7 +8653,7 @@ export function mountWorkspace({
         cfgPre.setAttribute('data-cp-effective-config', activeDom.domain_id);
         detailSec.appendChild(cfgPre);
 
-        // Strictly zero mutating controls in Observer (overseer) or remote read-only mode.
+
         const admissibleActions = (!isObserver && Array.isArray(activeDom.actions))
           ? activeDom.actions.filter((a) => (isAdmin ? true : Boolean(a.contributor_allowed)))
           : [];
@@ -8620,9 +8947,9 @@ export function mountWorkspace({
     }
   }
 
-  // ============================================================================
-  // Day-0 60-Second Auto-Illumination Panel (Zero-YAML, Read-Only, Dismissible)
-  // ============================================================================
+
+
+
 
   function renderDay0IlluminationPanel() {
     if (!day0Panel) return;
@@ -8669,7 +8996,7 @@ export function mountWorkspace({
     );
     day0Panel.appendChild(sub);
 
-    // Languages
+
     if (disc.languages?.length > 0) {
       const langRow = el('div', 'day0-chip-row');
       for (const l of disc.languages.slice(0, 5)) {
@@ -8678,7 +9005,7 @@ export function mountWorkspace({
       day0Panel.appendChild(langRow);
     }
 
-    // IaC & Infra Stacks
+
     if (disc.iac_stacks?.length > 0) {
       const stackWrap = el('div', 'day0-block');
       stackWrap.appendChild(el('div', 'day0-label', 'Detected Stacks'));
@@ -8690,7 +9017,7 @@ export function mountWorkspace({
       day0Panel.appendChild(stackWrap);
     }
 
-    // CI, Migrations, CBOM & Secret Slots summary
+
     const statsRow = el('div', 'day0-stats-row mono');
     const ciWf = Number(disc.ci_pipelines?.workflow_count || 0);
     statsRow.appendChild(el('span', 'day0-stat', `CI: ${ciWf} wf (${disc.ci_pipelines?.status || 'unconfigured'})`));
@@ -8705,7 +9032,7 @@ export function mountWorkspace({
     }
     day0Panel.appendChild(statsRow);
 
-    // Decapod Governance Readiness + optional uninitialized CLI handoff
+
     const gov = disc.decapod_governance || {};
     const govBox = el('div', 'day0-gov-box');
     const govTop = el('div', 'gov-item-top');
@@ -8731,7 +9058,7 @@ export function mountWorkspace({
     }
     day0Panel.appendChild(govBox);
 
-    // Recommended Read-Only Connectors (progressive opt-in, never fake green)
+
     if (disc.recommended_connectors?.length > 0) {
       const recWrap = el('div', 'day0-block');
       recWrap.appendChild(el('div', 'day0-label', 'Recommended Read-Only Connectors'));
@@ -8801,9 +9128,9 @@ export function mountWorkspace({
     store.selectRecord(rec);
   }
 
-  // ============================================================================
-  // Centered Futuristic Amnion Intelligence Horizon (Cmd+K / Space / A)
-  // ============================================================================
+
+
+
 
   function refreshWorkspaceAfterTodo() {
     Promise.resolve(store.loadEstate?.()).catch(() => {});
@@ -8851,17 +9178,18 @@ export function mountWorkspace({
     const prevInput = amnionHorizon.querySelector('.amnion-input');
     const currentVal = prefillText !== null ? prefillText : (prevInput ? prevInput.value : '');
 
+    stopVoice();
     amnionHorizon.replaceChildren();
 
     const head = el('div', 'pop-header');
-    head.appendChild(el('span', 'pop-title', 'Cmd+K Command Palette & Inquisition'));
+    head.appendChild(el('span', 'pop-title', 'Amnion · Command Palette & Inquisition'));
     const close = el('button', 'pop-close', '×');
     close.type = 'button';
     close.addEventListener('click', () => openAmnion(false));
     head.appendChild(close);
     amnionHorizon.appendChild(head);
 
-    // Input form
+
     const form = el('form', 'amnion-input-row');
     form.appendChild(el('span', 'amnion-orb'));
     const input = el('input', 'amnion-input');
@@ -8903,6 +9231,7 @@ export function mountWorkspace({
     form.appendChild(submit);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (listening) return;
       const val = input.value.trim();
       if (!val) return;
       uiState.lastInquisition = parseInquisitionQuery(val, store);
@@ -8915,8 +9244,9 @@ export function mountWorkspace({
       }
     });
     amnionHorizon.appendChild(form);
+    amnionHorizon.appendChild(voiceControls(input, uiState.lastAmnionReply || store.amnionHistory[0]));
 
-    // Live Universal Search results list (components, commits, claims, SDLC, connectors, perspectives, fleet)
+
     const searchSec = el('div', 'cmdk-universal-results');
     searchSec.setAttribute('data-cmdk-results', 'true');
     const populateCmdkMatches = (qText) => {
@@ -8963,7 +9293,7 @@ export function mountWorkspace({
     input.addEventListener('input', () => populateCmdkMatches(input.value));
     amnionHorizon.appendChild(searchSec);
 
-    // Saved Perspectives & Secret-Free Permalink quick shelf
+
     const perspSec = el('div', 'cmdk-perspectives-shelf');
     perspSec.setAttribute('data-cmdk-perspectives', 'true');
     perspSec.appendChild(el('div', 'pop-label', 'Saved Perspectives & Role Presets'));
@@ -8987,23 +9317,26 @@ export function mountWorkspace({
       });
       perspRow.appendChild(chip);
     }
-    const copyLinkBtn = el('button', 'amnion-chip mono', 'Copy Permalink');
-    copyLinkBtn.type = 'button';
-    copyLinkBtn.dataset.cmdkAction = 'copy_permalink';
-    copyLinkBtn.addEventListener('click', async () => {
-      const hash = store.buildCurrentPermalink().canonical_hash;
-      try {
-        if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(hash);
-        }
-      } catch {}
-      copyLinkBtn.textContent = 'Permalink Copied';
-    });
-    perspRow.appendChild(copyLinkBtn);
+    if (canCreatePerspectivePermalink()) {
+      const copyLinkBtn = el('button', 'amnion-chip mono', 'Copy Permalink');
+      copyLinkBtn.type = 'button';
+      copyLinkBtn.dataset.cmdkAction = 'copy_permalink';
+      copyLinkBtn.addEventListener('click', async () => {
+        const link = getCurrentPerspectivePermalink();
+        if (!link) return;
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(link.canonical_hash);
+          }
+        } catch {}
+        copyLinkBtn.textContent = 'Permalink Copied';
+      });
+      perspRow.appendChild(copyLinkBtn);
+    }
     perspSec.appendChild(perspRow);
     amnionHorizon.appendChild(perspSec);
 
-    // Deterministic Natural-Language Inquisition Plan card (zero hallucination!)
+
     if (uiState.lastInquisition) {
       const iq = uiState.lastInquisition;
       const iqCard = el('div', 'amnion-reply inquisition-plan-card');
@@ -9029,7 +9362,7 @@ export function mountWorkspace({
       amnionHorizon.appendChild(iqCard);
     }
 
-    // Context-sensitive suggestions
+
     const sugLabel = el('div', 'pop-label', 'Suggested');
     amnionHorizon.appendChild(sugLabel);
     const sugWrap = el('div', 'amnion-suggestions');
@@ -9045,7 +9378,7 @@ export function mountWorkspace({
     }
     amnionHorizon.appendChild(sugWrap);
 
-    // Latest structured reply card
+
     const latest = uiState.lastAmnionReply || store.amnionHistory[0] || null;
     if (latest?.reply) {
       const r = latest.reply;
@@ -9169,9 +9502,9 @@ export function mountWorkspace({
     requestAnimationFrame(() => input.focus());
   }
 
-  // ============================================================================
-  // Overlay Toggle Controllers
-  // ============================================================================
+
+
+
 
   function openEstateMenu(open) {
     closeAllPopovers(open ? 'estate' : null);
@@ -9194,7 +9527,7 @@ export function mountWorkspace({
     const isFiltered = store.isConstellationFiltered();
     const pulses = store.constellation.livePulses;
 
-    // 1. Sleek search header (live real-time filtering, zero apply-button friction)
+
     const searchWrap = el('div', 'dm-isolate-search-wrap');
     const input = el('input', 'dm-isolate-search');
     input.id = 'dm-isolate-search-input';
@@ -9216,7 +9549,7 @@ export function mountWorkspace({
     searchWrap.appendChild(close);
     popoverIsolate.appendChild(searchWrap);
 
-    // 2. Signal pills (Live updates, Open tasks, Reset)
+
     const signalRow = el('div', 'dm-isolate-signals');
     const liveBtn = el('button', `dm-iso-chip${f.onlyLive ? ' is-active' : ''}`);
     liveBtn.type = 'button';
@@ -9238,7 +9571,7 @@ export function mountWorkspace({
     }
     popoverIsolate.appendChild(signalRow);
 
-    // 3. Organization Galaxy multi-select pills
+
     const orgCounts = new Map();
     for (const r of allRepos) {
       const oid = r.organization_id || r.organization_slug || 'workspace';
@@ -9274,7 +9607,7 @@ export function mountWorkspace({
       popoverIsolate.appendChild(orgSec);
     }
 
-    // 4. Sleek Repository quick-pin list (filtered by query & selected orgs for instant scanning across 500+ repos)
+
     const repoSec = el('div', 'dm-isolate-section');
     const repoHead = el('div', 'dm-isolate-sec-head');
     repoHead.appendChild(el('span', 'pop-label', 'Repositories'));
@@ -9329,7 +9662,7 @@ export function mountWorkspace({
     repoSec.appendChild(repoList);
     popoverIsolate.appendChild(repoSec);
 
-    // 5. Crisp footer hint
+
     const foot = el('div', 'dm-isolate-footer');
     foot.appendChild(el('span', 'dm-iso-hint', 'Tip: Shift+click any star or galaxy in 3D to pin'));
     popoverIsolate.appendChild(foot);
@@ -9376,8 +9709,22 @@ export function mountWorkspace({
     closeAllPopovers(canOpen ? 'hostMenu' : null);
     uiState.hostMenuOpen = canOpen;
     syncOverlayVisibility();
-    if (uiState.hostMenuOpen) renderHostMenuPopover();
+    if (canOpen) {
+      renderHostMenuPopover();
+      popoverHostMenu.querySelector('.pop-close')?.focus();
+    } else {
+      btnHostMenu?.focus();
+    }
   }
+
+  listen(win, 'blur', () => {
+    if ((listening && !listening.native) || speaking) amnionHorizon.querySelector('.dm-voice')?.dispatchEvent(new Event('darkmatter:stop-voice'));
+  });
+  listen(win, 'darkmatter:settings', () => {
+    if (surface === 'local_desktop' && appRoot.isConnected && !appRoot.closest?.('[hidden]') && !hasOpenHostModal()) {
+      if (!uiState.hostMenuOpen) btnHostMenu.click();
+    }
+  });
 
   function openTree(open) {
     const restoreFocus = !open && drawerTree.contains(doc.activeElement);
@@ -9397,13 +9744,19 @@ export function mountWorkspace({
     if (uiState.amnionOpen) renderAmnionHorizon(prefill);
   }
 
-  // ============================================================================
-  // Button & Global Keyboard Wiring
-  // ============================================================================
+
+
+
 
   const toggleEstateMenu = () => openEstateMenu(!uiState.estateOpen);
   listen(btnBrand, 'click', toggleEstateMenu);
   listen(btnEstate, 'click', toggleEstateMenu);
+  listen(estateRev, 'click', () => {
+    if (estateRev.disabled || !store.model || store.isGalaxyMode()) return;
+    const rev = estateRev.dataset.fullSha || store.model.headSha || '';
+    const branch = estateRev.dataset.branch || store.model.defaultBranch || '';
+    store.openSourceRevision({ rev, branch, fromPaneId: store.activePaneId });
+  });
   if (btnConstellation) {
     btnConstellation.addEventListener('click', () => {
       closeAllPopovers(null);
@@ -9428,7 +9781,7 @@ export function mountWorkspace({
     btnHostMenu.addEventListener('click', () => {
       const actions = visibleHostMenuActions();
       const directSettings = actions.find((a) => a.id === 'open_settings');
-      if (directSettings && typeof directSettings.onSelect === 'function') {
+      if (directSettings && !directSettings.disabled && typeof directSettings.onSelect === 'function') {
         closeAllPopovers(null);
         syncOverlayVisibility();
         directSettings.onSelect();
@@ -9489,7 +9842,7 @@ export function mountWorkspace({
     });
   }
 
-  // Click-outside dismissal on the canvas/stage for open floating popovers
+
   listen(stageGrid, 'pointerdown', () => {
     if (
       uiState.estateOpen ||
@@ -9549,7 +9902,7 @@ export function mountWorkspace({
     if (!dialogs) return false;
     for (const d of dialogs) {
       if (appRoot.contains(d)) continue;
-      // Ignore dialogs inside hidden ancestors (e.g. legacy superstructure overlays), class-hidden dialogs, or closed native popovers.
+
       if (d.closest?.('[hidden]') || d.classList?.contains('hidden')) continue;
       if (d.hasAttribute?.('popover') && typeof d.matches === 'function' && !d.matches(':popover-open')) continue;
       if (typeof win.getComputedStyle === 'function') {
@@ -9561,10 +9914,91 @@ export function mountWorkspace({
     return false;
   }
 
+  // Hold a direction to fly. A tap still gets one step between animation frames.
+  const flightKeys = new Set();
+  let flightPane = null;
+  const flightMap = new Map([
+    ['w', 'up'], ['s', 'down'], ['a', 'left'], ['d', 'right'],
+    ['q', 'ccw'], ['e', 'cw'], ['arrowleft', 'ccw'], ['arrowright', 'cw'],
+    ['arrowup', 'in'], ['arrowdown', 'out'], ['+', 'in'], ['=', 'in'], ['-', 'out'],
+  ]);
+  function stopFlight() {
+    flightKeys.clear();
+    flightPane = null;
+  }
+  function canvasActive() {
+    const active = doc.activeElement;
+    return appRoot.isConnected && !appRoot.closest?.('[hidden]') && !doc.hidden &&
+      !uiState.amnionOpen && !uiState.shortcutsOpen && !uiState.spotlightOpen &&
+      !uiState.hostMenuOpen && !uiState.estateOpen && !uiState.treeOpen &&
+      (!active || active === doc.body || active === appRoot ||
+       (appRoot.contains?.(active) && !active.isContentEditable &&
+        (active.tagName === 'CANVAS' || active.closest?.('.pill-bottom-center'))));
+  }
+  function flightInput(paneId) {
+    if (!flightPane || flightPane !== paneId) return null;
+    if (paneId !== store.activePaneId || !canvasActive()) {
+      stopFlight();
+      return null;
+    }
+    return flightKeys;
+  }
+  listen(win, 'blur', stopFlight);
+  listen(doc, 'visibilitychange', stopFlight);
+  listen(win, 'pointerdown', stopFlight);
+  listen(doc, 'focusin', () => { if (!canvasActive()) stopFlight(); });
+  listen(win, 'keyup', (e) => {
+    const key = e.key.toLowerCase();
+    flightKeys.delete(flightMap.get(key) || key);
+    if (flightKeys.size === 0) stopFlight();
+  });
+  function commandAmnion(event) {
+    if (!canvasActive() || hasOpenHostModal() || win.getSelection?.()?.isCollapsed === false) return;
+    event.preventDefault();
+    stopFlight();
+    if (!event.repeat) openAmnion(true);
+  }
+  listen(win, 'darkmatter:amnion', commandAmnion);
+
   listen(win, 'keydown', (e) => {
     if (!appRoot.isConnected || appRoot.closest?.('[hidden]') || hasOpenHostModal()) return;
     const tag = (doc.activeElement?.tagName || '').toLowerCase();
-    const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+    const inInput = tag === 'input' || tag === 'textarea' || tag === 'select' || doc.activeElement?.isContentEditable;
+    if (e.defaultPrevented || e.isComposing) return;
+    const key = e.key.toLowerCase();
+    if (e.metaKey && !e.shiftKey && !e.altKey && !e.ctrlKey && key === 'a') {
+      if (!inInput) commandAmnion(e);
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey || key === 'escape' || key === 'r') stopFlight();
+    if (!inInput && !e.metaKey && !e.ctrlKey && !e.altKey && canvasActive()) {
+      const camera = mountedPanes.get(store.activePaneId)?.controller;
+      if (!e.shiftKey && camera?.browseTarget && !doc.activeElement?.closest?.('button, a, [role="button"]') &&
+          (key === '[' || key === ']' || key === 'enter')) {
+        e.preventDefault();
+        stopFlight();
+        if (key === 'enter') {
+          if (!e.repeat) camera.activateTarget();
+        } else camera.browseTarget(key === ']' ? 1 : -1);
+        return;
+      }
+      if (e.shiftKey && key === 'r' && camera?.returnFromFlight) {
+        e.preventDefault();
+        stopFlight();
+        camera.returnFromFlight();
+        return;
+      }
+      if (key === 'shift' || key === 'z') flightKeys.add(key);
+      if (flightMap.has(key) && camera?.flyCamera) {
+        e.preventDefault();
+        if (e.repeat) return;
+        flightPane = store.activePaneId;
+        if (e.shiftKey && key !== '+') flightKeys.add('shift');
+        flightKeys.add(flightMap.get(key));
+        camera.flyCamera(flightKeys, 1 / 40);
+        return;
+      }
+    }
 
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -9573,6 +10007,14 @@ export function mountWorkspace({
     }
 
     if (e.key === 'Escape') {
+      if (listening || speaking) {
+        amnionHorizon.querySelector('.dm-voice')?.dispatchEvent(new Event('darkmatter:stop-voice'));
+        return;
+      }
+      if (uiState.hostMenuOpen) {
+        openHostMenu(false);
+        return;
+      }
       if (uiState.treeOpen) {
         openTree(false);
       } else if (uiState.extensionsOpen) {
@@ -9629,6 +10071,8 @@ export function mountWorkspace({
           const p = store.getPane(entry.paneEl?.dataset?.paneId);
           if (p) renderPaneLensBar(entry.lensBarEl, p, entry.controller);
         }
+      } else if (mountedPanes.get(store.activePaneId)?.controller?.clearTarget?.()) {
+        return;
       } else if (mountedPanes.get(store.activePaneId)?.controller?.returnFromComponentFocus?.()) {
         const restoreFocus = doc.activeElement?.classList.contains('camera-focus-action');
         renderInspector();
@@ -9700,12 +10144,6 @@ export function mountWorkspace({
       return;
     }
 
-    if (e.key === 'a' || e.key === 'A') {
-      e.preventDefault();
-      openAmnion(!uiState.amnionOpen);
-      return;
-    }
-
     if (e.key === 't' || e.key === 'T') {
       store.toggleTheme();
       return;
@@ -9738,9 +10176,9 @@ export function mountWorkspace({
     }
   });
 
-  // ============================================================================
-  // Reactive Store Subscription
-  // ============================================================================
+
+
+
 
   store.subscribe((snap, meta) => {
     if (meta.type === 'theme_changed') {
@@ -9757,7 +10195,7 @@ export function mountWorkspace({
     }
 
     if (meta.type === 'hover') {
-      // Lightweight brushing & linking update to all mounted panes without rebuilding 3D geometry
+
       for (const entry of mountedPanes.values()) {
         if (typeof entry.controller?.updateHover === 'function') {
           entry.controller.updateHover();
@@ -9946,9 +10384,9 @@ export function mountWorkspace({
     if (uiState.amnionOpen && meta.type !== 'amnion_reply') renderAmnionHorizon();
   });
 
-  // ============================================================================
-  // Programmatic Diagnostic API (returned handle; optional window exposure)
-  // ============================================================================
+
+
+
 
   const api = {
     store,
@@ -9987,7 +10425,7 @@ export function mountWorkspace({
       if (uiState.amnionOpen) renderAmnionHorizon(String(query || ''));
       return plan;
     },
-    getPermalink: () => store.buildCurrentPermalink(),
+    getPermalink: getCurrentPerspectivePermalink,
     applyPermalink: (hashStr) => store.applyPerspectivePermalink(hashStr),
     toggleSDLCOverlay: (id) => store.toggleSDLCOverlay(id),
     getSDLCOverlays: () => store.getSDLCOverlays(),
@@ -10032,13 +10470,13 @@ export function mountWorkspace({
     },
     get ready() {
       const s = store.getState();
-      return Boolean(s.model && s.panes.length > 0 && mountedPanes.size > 0);
+      return Boolean((s.scaleMode === 'galaxy' || s.model) && s.panes.length > 0 && mountedPanes.size > 0);
     },
   };
 
-  // ============================================================================
-  // Boot Sequence & Lifecycle
-  // ============================================================================
+
+
+
 
   if (exposeDiagnostics && win) win.__DARKMATTER_WORKSPACE__ = api;
 
@@ -10054,16 +10492,7 @@ export function mountWorkspace({
     if (lifecycle.signal.aborted) return;
     await store.loadConstellation();
     if (lifecycle.signal.aborted) return;
-    if (store.scaleMode === 'galaxy' && !initialRepo && store.getConstellationRepos().length >= 2) {
-      renderChromePills();
-      renderTelemetryPulse();
-      syncStagePanes({ type: 'scale_mode_changed' });
-      renderViewGuide();
-      renderViewLayers();
-      renderCameraPresets();
-      return;
-    }
-    if (store.scaleMode === 'galaxy' && !initialRepo && store.getConstellationRepos().length === 0) {
+    if (store.scaleMode === 'galaxy' && !initialRepo) {
       renderChromePills();
       renderTelemetryPulse();
       syncStagePanes({ type: 'scale_mode_changed' });
@@ -10092,6 +10521,7 @@ export function mountWorkspace({
 
   return {
     ...api,
+    get ready() { return api.ready; },
     booted,
     setVisible(visible) {
       appRoot.hidden = !visible;
@@ -10100,6 +10530,7 @@ export function mountWorkspace({
       }
     },
     destroy() {
+      stopVoice();
       stopSpacetimePlayback();
       lifecycle.abort();
       for (const entry of mountedPanes.values()) {
@@ -10112,8 +10543,8 @@ export function mountWorkspace({
   };
 }
 
-// #181: Adaptive spatial composition, minimal-chrome budget, and continuous
-// user context preservation across slice, pane, and representation transitions.
+
+
 export const WORKSPACE_CHROME_PROFILE = Object.freeze({
   default_mode: 'quiet',
   max_visible_panes: 4,
@@ -10145,8 +10576,8 @@ export function composeAdaptiveWorkspaceLayout({
   });
 }
 
-// #182: Spatial computational intelligence workspace one-reality contract
-// binding composable slices and coordinated representations to a single revision.
+
+
 export const SPATIAL_WORKSPACE_CONTRACT = Object.freeze({
   version: 'v5.spatial_workspace.v1',
   representations: Object.freeze(['mesh', 'matrix', 'tree', 'source', 'history']),
@@ -10172,4 +10603,3 @@ export function verifyOneRealityRepresentationBinding({
     unknown_representations: Object.freeze(unknownRepr.map((p) => String(p?.representation || ''))),
   });
 }
-

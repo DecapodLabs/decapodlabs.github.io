@@ -1,5 +1,5 @@
 // Browser-direct GitHub observations are independent of the published mesh and database.
-import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261217-convergence';
+import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261218-darkmatter-consent';
 
 const SHA = /^[a-f0-9]{40}$/;
 const PAGE = 30;
@@ -9,6 +9,8 @@ const MAX_CACHE_ENTRIES = 96;
 const MAX_CACHE_BYTES = 4 * 1024 * 1024;
 const MAX_TREE_DEPTH = 12;
 const DIFF_PAGE = 200;
+const GITHUB_ORIGIN = 'https://api.github.com';
+const REPOSITORY_SLUG = /^[\w.-]+\/[\w.-]+$/;
 const OVERSIZED_SENTINEL = Object.freeze({ __oversized: true });
 
 class GitHubReadError extends Error {
@@ -29,6 +31,35 @@ const validPath = (path) =>
   typeof path === 'string' && path.length > 0 && path.length <= 512 &&
   !/[\\\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(path) &&
   path.split('/').every((part) => part && part !== '..' && part !== '.');
+
+const governedPath = (path) =>
+  String(path).split('/').some((part) => part.toLowerCase() === '.decapod');
+
+function validRepositorySlug(slug) {
+  return typeof slug === 'string' && slug.length <= 256 &&
+    REPOSITORY_SLUG.test(slug) && !slug.split('/').some((part) => /^\.+$/.test(part));
+}
+
+async function requestGitHub(fetcher, url, token, signal) {
+  if (signal.aborted) abort();
+  try {
+    const response = await fetcher(url, {
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal,
+      headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token },
+    });
+    if (signal.aborted) abort();
+    if (response.url && response.url !== url) failure('identity');
+    return response;
+  } catch (error) {
+    if (signal.aborted || error?.name === 'AbortError') abort();
+    if (error instanceof GitHubReadError) throw error;
+    failure('transient');
+  }
+}
 
 async function boundedJson(response, signal) {
   if (!response.ok) {
@@ -102,6 +133,44 @@ async function verifyGitBlobUtf8(blob, expectedSha, expectedSize) {
   }
 }
 
+function completeTextPatch(file) {
+  if (!Number.isSafeInteger(file.additions) || !Number.isSafeInteger(file.deletions)) return false;
+  let oldRemaining = 0;
+  let newRemaining = 0;
+  let additions = 0;
+  let deletions = 0;
+  let hasHunk = false;
+  const lines = file.patch.split('\n');
+  if (lines.at(-1) === '') lines.pop();
+  for (const line of lines) {
+    if (line.startsWith('@@ ')) {
+      if (oldRemaining !== 0 || newRemaining !== 0) return false;
+      const counts = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/.exec(line);
+      if (!counts) return false;
+      oldRemaining = counts[1] === undefined ? 1 : Number(counts[1]);
+      newRemaining = counts[2] === undefined ? 1 : Number(counts[2]);
+      if (!Number.isSafeInteger(oldRemaining) || !Number.isSafeInteger(newRemaining)) return false;
+      hasHunk = true;
+    } else if (!hasHunk) {
+      return false;
+    } else if (line.startsWith(' ')) {
+      oldRemaining--;
+      newRemaining--;
+    } else if (line.startsWith('+')) {
+      additions++;
+      newRemaining--;
+    } else if (line.startsWith('-')) {
+      deletions++;
+      oldRemaining--;
+    } else if (line !== '\\ No newline at end of file') {
+      return false;
+    }
+    if (oldRemaining < 0 || newRemaining < 0) return false;
+  }
+  return hasHunk && oldRemaining === 0 && newRemaining === 0 &&
+    additions === file.additions && deletions === file.deletions;
+}
+
 function diffWindow(files, offset, limit) {
   let oldLine = 0, newLine = 0, oldPath = '', newPath = '', index = 0;
   const rows = [];
@@ -161,17 +230,20 @@ function diffWindow(files, offset, limit) {
 
 export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
   const scope = { ...getScope() };
-  const { slug, repoId, organizationId, role, token } = scope;
-  if (
-    !repoId || !organizationId || role !== 'contributor' ||
-    !/^[\w.-]+\/[\w.-]+$/.test(slug) || slug.split('/').some((s) => /^\.+$/.test(s))
-  ) failure('access');
+  const { slug, repoId, organizationId, role, token, browserOnly, githubId } = scope;
+  if (!repoId || !organizationId || !validRepositorySlug(slug)) failure('access');
+  if (browserOnly ? !Number.isSafeInteger(githubId) || githubId <= 0 : role !== 'contributor') failure('access');
   if (!token) failure('session');
-  const root = 'https://api.github.com/repos/' + slug;
+  const root = GITHUB_ORIGIN + '/repos/' + slug;
   const stop = new AbortController();
 
   // Immutable-only cache scoped strictly to this openGitHubRepository instance.
   const immutableCache = new Map();
+  const observedRevisions = new Map();
+  function observe({ sha, tree }) {
+    if (observedRevisions.has(sha) && observedRevisions.get(sha) !== tree) failure('identity');
+    observedRevisions.set(sha, tree);
+  }
   let cachedBytes = 0;
   let totalRequests = 0;
   let totalBytes = 0;
@@ -221,6 +293,7 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
 
   async function read(route, signal, paginated = false) {
     check();
+    if (signal?.aborted) abort();
     const canCache = !paginated && isImmutableRoute(route);
     if (canCache) {
       const cached = cacheGet(route);
@@ -232,22 +305,8 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
     if (combined.aborted) abort();
     const url = root + (route ? '/' + route : '');
     totalRequests++;
-    let response;
-    try {
-      response = await fetcher(url, {
-        credentials: 'omit',
-        redirect: 'error',
-        cache: 'no-store',
-        referrerPolicy: 'no-referrer',
-        signal: combined,
-        headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token },
-      });
-    } catch (error) {
-      if (combined.aborted || error?.name === 'AbortError') abort();
-      failure('transient');
-    }
+    const response = await requestGitHub(fetcher, url, token, combined);
     check();
-    if (response.url && response.url !== url) failure('identity');
     let parsed;
     try {
       parsed = await boundedJson(response, combined);
@@ -300,6 +359,70 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
     return { rows, next: more && rows.length ? page + 1 : null };
   }
 
+  async function checkExplorationTree(sha, signal) {
+    if (!browserOnly) return;
+    if (!SHA.test(sha)) failure('identity');
+    const rootTree = await read('git/trees/' + sha, signal);
+    if (rootTree?.sha !== sha || !Array.isArray(rootTree.tree)) failure('identity');
+    if (rootTree.truncated) failure('size');
+    const directories = rootTree.tree.filter((item) => governedPath(item?.path));
+    if (!directories.length) return false;
+    const [dir] = directories;
+    if (directories.length !== 1 || dir.path !== '.decapod' || dir.type !== 'tree' ||
+      dir.mode !== '040000' || !SHA.test(dir.sha) || dir.sha === sha) failure('governed');
+    return true;
+  }
+
+  async function checkPatchTrees(commit, signal) {
+    const parents = await Promise.all(commit.parents.map((sha) => revision(sha, signal)));
+    const pending = new Set([commit.tree, ...parents.map((parent) => parent.tree)]);
+    const inspected = new Set();
+    while (pending.size) {
+      if (inspected.size >= 64) failure('size');
+      const treeSha = pending.values().next().value;
+      pending.delete(treeSha);
+      inspected.add(treeSha);
+      const data = await read('git/trees/' + treeSha, signal);
+      if (data?.sha !== treeSha || !Array.isArray(data.tree)) failure('identity');
+      if (data.truncated) failure('size');
+      for (const entry of data.tree) {
+        if (!validPath(entry?.path) || entry.path.includes('/') || !SHA.test(entry.sha)) failure('identity');
+        if (governedPath(entry.path)) failure('governed');
+        if (entry.type === 'tree' && !inspected.has(entry.sha)) pending.add(entry.sha);
+      }
+    }
+  }
+
+  async function revision(sha, signal) {
+    if (!SHA.test(sha)) failure('identity');
+    const row = await read('git/commits/' + sha, signal);
+    if (row?.sha !== sha || !SHA.test(row.tree?.sha) || !Array.isArray(row.parents) ||
+      row.parents.some((parent) => !SHA.test(parent?.sha))) failure('identity');
+    if (browserOnly && observedRevisions.has(sha) && observedRevisions.get(sha) !== row.tree.sha) failure('identity');
+    await checkExplorationTree(row.tree.sha, signal);
+    return {
+      sha,
+      tree: row.tree.sha,
+      parents: row.parents.map((parent) => parent.sha),
+      title: String(row.message || '').split('\n')[0].slice(0, 160),
+      date: String(row.committer?.date || '').slice(0, 10),
+    };
+  }
+
+  async function verifiedPatch(sha, signal, expected = null) {
+    let verified = expected;
+    if (browserOnly && !verified) {
+      if (!observedRevisions.has(sha)) failure('identity');
+      verified = await revision(sha, signal);
+    }
+    if (verified) await checkPatchTrees(verified, signal);
+    const raw = await read('commits/' + sha, signal);
+    const parsed = parse(raw, sha);
+    if (verified && (parsed.tree !== verified.tree ||
+        JSON.stringify(parsed.parents) !== JSON.stringify(verified.parents))) failure('identity');
+    return { raw, parsed };
+  }
+
   async function resolveTreeNode(rootTreeSha, relPath, signal) {
     if (!SHA.test(rootTreeSha)) failure('identity');
     const clean = relPath ? String(relPath).replace(/^\/+|\/+$/g, '') : '';
@@ -345,24 +468,36 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
     close() {
       stop.abort();
       immutableCache.clear();
+      observedRevisions.clear();
       cachedBytes = 0;
     },
     async head(signal) {
       const info = await read('', signal);
       const branch = info?.default_branch;
-      if (info?.full_name?.toLowerCase() !== slug.toLowerCase()) failure('identity');
+      if (info?.full_name?.toLowerCase() !== slug.toLowerCase() || (browserOnly && info.id !== githubId)) failure('identity');
       if (!branch || typeof branch !== 'string' || /^\.+$/.test(branch)) failure('empty');
       const ref = await read('branches/' + encodeURIComponent(branch), signal);
       if (ref?.name !== branch) failure('identity');
-      return { ...parse(ref.commit), branch };
+      const head = parse(ref.commit);
+      const tracked = await checkExplorationTree(head.tree, signal);
+      if (browserOnly) {
+        observe(head);
+        head.tracked = tracked;
+      }
+      return { ...head, branch };
+    },
+    async revision(sha, signal) {
+      if (browserOnly && !observedRevisions.has(sha)) failure('identity');
+      return await revision(sha, signal);
     },
     async commit(sha, signal) {
       if (!SHA.test(sha)) failure('identity');
-      const raw = await read('commits/' + sha, signal);
-      const parsed = parse(raw, sha);
+      const { raw, parsed } = await verifiedPatch(sha, signal);
       const files = Array.isArray(raw.files)
         ? raw.files
-          .filter((f) => f && typeof f.filename === 'string' && validPath(f.filename))
+          .filter((f) => f && typeof f.filename === 'string' && validPath(f.filename) &&
+            (!browserOnly || (!governedPath(f.filename) && !governedPath(f.previous_filename || '') &&
+              typeof f.patch === 'string' && completeTextPatch(f))))
           .map((f) => ({
             filename: f.filename,
             previous_filename: typeof f.previous_filename === 'string' && validPath(f.previous_filename)
@@ -376,8 +511,12 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
       return { ...parsed, files };
     },
     async history(sha, page, signal) {
-      if (!SHA.test(sha)) failure('identity');
-      return await pageOf('commits', page, signal, sha);
+      if (!SHA.test(sha) || (browserOnly && !observedRevisions.has(sha))) failure('identity');
+      const result = await pageOf('commits', page, signal, sha);
+      if (browserOnly) {
+        for (const row of result.rows) observe(row);
+      }
+      return result;
     },
     async refs(kind, page, signal) {
       if (kind !== 'tags' && kind !== 'branches') failure('identity');
@@ -388,6 +527,9 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
         failure('page');
       }
       const clean = path ? String(path).replace(/^\/+|\/+$/g, '') : '';
+      if (browserOnly && !Array.from(observedRevisions.values()).includes(treeSha)) failure('identity');
+      if (browserOnly && governedPath(clean)) failure('governed');
+      await checkExplorationTree(treeSha, signal);
       const node = clean ? await resolveTreeNode(treeSha, clean, signal) : { status: 'observed', type: 'tree', sha: treeSha };
       if (node.status && node.status !== 'observed') {
         return { treeSha, path: clean, status: node.status, reason: node.reason, entries: [], nextOffset: null, truncated: node.status === 'partial' };
@@ -401,7 +543,7 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
       for (const row of data.tree) {
         if (!validPath(row?.path) || row.path.includes('/') || !SHA.test(row?.sha)) continue;
         const fullPath = clean ? clean + '/' + row.path : row.path;
-        if (!validPath(fullPath)) continue;
+        if (!validPath(fullPath) || (browserOnly && governedPath(fullPath))) continue;
         if (row.type === 'tree' && row.mode === '040000') {
           all.push({ path: fullPath, name: row.path, type: 'tree', mode: row.mode, sha: row.sha, size: 0 });
         } else if (row.type === 'blob' && ['100644', '100755'].includes(row.mode)) {
@@ -428,6 +570,9 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
     },
     async file(sha, treeSha, path, { line = 1, signal } = {}) {
       if (!SHA.test(sha) || !SHA.test(treeSha) || !validPath(path)) failure('identity');
+      if (browserOnly && observedRevisions.get(sha) !== treeSha) failure('identity');
+      if (browserOnly && governedPath(path)) failure('governed');
+      await checkExplorationTree(treeSha, signal);
       const node = await resolveTreeNode(treeSha, path, signal);
       if (node.status !== 'observed') {
         return {
@@ -500,8 +645,19 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
         !Number.isSafeInteger(limit) || limit < 1 || limit > DIFF_PAGE || offset % limit !== 0 ||
         typeof path !== 'string'
       ) failure('page');
-      const commitRaw = await read('commits/' + sha, signal);
-      const parsed = parse(commitRaw, sha);
+      let browserRevision = null;
+      if (browserOnly) {
+        if (!observedRevisions.has(sha)) failure('identity');
+        if (path && (!validPath(path) || governedPath(path))) {
+          return { error: 'Select an ordinary source file to inspect its change.', reason: 'path_unavailable' };
+        }
+        browserRevision = await revision(sha, signal);
+        if (parentSha != null && parentSha !== (browserRevision.parents[0] || '')) {
+          return { error: 'Only the first parent comparison is available here.', reason: 'unresolved_comparison' };
+        }
+        if (treeSha && treeSha !== browserRevision.tree) failure('identity');
+      }
+      const { raw: commitRaw, parsed } = await verifiedPatch(sha, signal, browserRevision);
       if (treeSha && parsed.tree !== treeSha) failure('identity');
       if (parentSha !== null && parentSha !== '' && (!SHA.test(parentSha) || !parsed.parents.includes(parentSha))) {
         failure('identity');
@@ -542,6 +698,16 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
       );
       if (!available.length) {
         return { error: 'GitHub did not supply a text patch for this change (binary or oversized).', reason: 'patch_unavailable' };
+      }
+      if (browserOnly) {
+        const exactPatch = available.length === files.length && available.every((file) =>
+          validPath(file.filename) && !governedPath(file.filename) &&
+          (!file.previous_filename || (validPath(file.previous_filename) && !governedPath(file.previous_filename))) &&
+          completeTextPatch(file));
+        const exactWindow = path ? available.length === 1 : rawFiles.length === available.length && rawFiles.length < 300;
+        if (!exactPatch || !exactWindow) {
+          return { error: 'GitHub did not supply the full text patch for this comparison.', reason: 'patch_unavailable' };
+        }
       }
       const page = diffWindow(available, offset, limit);
       if (!page) return { error: 'Malformed patch hunk header.', reason: 'malformed_patch' };
@@ -588,10 +754,12 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
       };
     },
     evidence(record, signal) {
-      return createGitEvidenceReader({
-        commitSha: record.sha,
-        treeSha: record.tree,
-        parentShas: Array.isArray(record?.parents) ? record.parents : [],
+      const { sha, tree } = record;
+      if (browserOnly && (!observedRevisions.has(sha) || observedRevisions.get(sha) !== tree)) failure('identity');
+      const reader = createGitEvidenceReader({
+        commitSha: sha,
+        treeSha: tree,
+        parentShas: !browserOnly && Array.isArray(record.parents) ? record.parents : [],
         repository: slug,
         signal,
         getStats,
@@ -600,6 +768,150 @@ export function openGitHubRepository(getScope, fetcher = globalThis.fetch) {
           return read(route, signal);
         },
       });
+      if (!browserOnly) return reader;
+      // Only expose the bounded projection. Even cached evidence needs a live identity check.
+      return Object.freeze({
+        list() { failure('governed'); },
+        inspect() { failure('governed'); },
+        async readContext() {
+          const info = await read('', signal);
+          if (info?.id !== githubId || info.full_name?.toLowerCase() !== slug.toLowerCase()) failure('identity');
+          await checkExplorationTree(tree, signal);
+          const context = await reader.readContext();
+          check();
+          if (signal?.aborted) abort();
+          return context;
+        },
+      });
+    },
+  };
+}
+
+// Repository slots and reader identities live for precisely one account's page lifetime.
+export function createBrowserGitHubWorkspace(getAccount, fetcher = globalThis.fetch) {
+  const slots = new Map();
+  const listeners = new Set();
+  let generation = new AbortController();
+  let owner = null;
+
+  function entries() {
+    return Array.from(slots.values(), ({ repo, state }) => ({ ...repo, state }));
+  }
+
+  function announce() {
+    for (const listener of listeners) listener();
+  }
+
+  function clear() {
+    generation.abort();
+    generation = new AbortController();
+    for (const slot of slots.values()) slot.reader.close();
+    const changed = slots.size > 0;
+    slots.clear();
+    owner = null;
+    if (changed) announce();
+  }
+
+  function currentAccount() {
+    const account = getAccount();
+    if (owner && owner !== account?.id) clear();
+    if (!account?.id || !account.token) failure('session');
+    owner = account.id;
+    return account;
+  }
+
+  function metadata(row) {
+    const { id, full_name: slug } = row || {};
+    if (!Number.isSafeInteger(id) || id <= 0 || !validRepositorySlug(slug)) failure('identity');
+    return { id: 'github:' + id, githubId: id, slug, label: slug };
+  }
+
+  return {
+    entries,
+    clear,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    resource(id) {
+      currentAccount();
+      const slot = slots.get(id);
+      return slot?.state === 'ready' ? { repo: slot.repo, reader: slot.reader, head: slot.head } : null;
+    },
+    remove(id) {
+      const slot = slots.get(id);
+      if (!slot) return false;
+      slots.delete(id);
+      slot.reader.close();
+      announce();
+      return true;
+    },
+    async list({ page = 1, signal } = {}) {
+      const account = currentAccount();
+      if (!Number.isSafeInteger(page) || page < 1) failure('page');
+      const combined = AbortSignal.any([generation.signal, AbortSignal.timeout(15000), ...(signal ? [signal] : [])]);
+      const url = GITHUB_ORIGIN + '/user/repos?visibility=all&affiliation=owner,collaborator,organization_member&per_page=100&page=' + page;
+      const response = await requestGitHub(fetcher, url, account.token, combined);
+      const { data } = await boundedJson(response, combined);
+      const now = getAccount();
+      if (combined.aborted || now?.id !== account.id || now.token !== account.token) abort();
+      if (!Array.isArray(data) || data.length > 100) failure('identity');
+      const repositories = Array.from(new Map(data.map((row) => {
+        const repo = metadata(row);
+        return [repo.id, repo];
+      })).values());
+      return {
+        repositories,
+        next: repositories.length && /\brel="next"/.test(response.headers.get('link') || '') ? page + 1 : null,
+      };
+    },
+    async open(candidate) {
+      const account = currentAccount();
+      const repo = metadata({ id: candidate?.githubId, full_name: candidate?.slug });
+      const existing = slots.get(repo.id);
+      if (existing) return await existing.pending;
+
+      const scope = {
+        slug: repo.slug,
+        repoId: repo.id,
+        organizationId: 'github:' + repo.slug.split('/')[0].toLowerCase(),
+        githubId: repo.githubId,
+        browserOnly: true,
+        accountId: account.id,
+        token: account.token,
+      };
+      const boundScope = () => {
+        const live = getAccount();
+        return live?.id === account.id && live.token === account.token ? scope : null;
+      };
+      const reader = openGitHubRepository(boundScope, fetcher);
+      const slot = { repo, reader, state: 'pending', head: null, pending: null };
+      slots.set(repo.id, slot);
+      slot.pending = (async () => {
+        try {
+          const head = await reader.head();
+          if (slots.get(repo.id) !== slot || !boundScope()) abort();
+          for (const [id, previous] of slots) {
+            if (id !== repo.id && previous.repo.slug.toLowerCase() === repo.slug.toLowerCase()) {
+              slots.delete(id);
+              previous.reader.close();
+            }
+          }
+          slot.head = head;
+          slot.state = 'ready';
+          announce();
+          return { ...repo, state: 'ready' };
+        } catch (error) {
+          if (slots.get(repo.id) === slot) {
+            slots.delete(repo.id);
+            reader.close();
+            announce();
+          }
+          throw error;
+        }
+      })();
+      announce();
+      return await slot.pending;
     },
   };
 }

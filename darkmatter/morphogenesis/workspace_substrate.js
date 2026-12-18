@@ -1,22 +1,16 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Darkmatter v5 Spatial Computational Intelligence Workspace (#185 promoted into #151)
-// Principal Computational Substrate, Universal Semantic Registry,
-// First-Class Slice Algebra Engine, and Coordinated Multi-View Store.
-// Pure ES module. Zero external dependencies. Imports ONLY ./topology_layout.js (canonical #151 layout math).
-
 import {
   computeNormalizedLaplacianSpectral3D,
   computeCondensationDAGPotential,
   alignLayoutProcrustes,
 } from './topology_layout.js';
 
-// ============================================================================
-// 1. Frozen Representation, Scalar Field, and Primitive Kind Metadata
-// ============================================================================
 
-// #142: Canonical typed subject identity, equality, and spatial query envelope
-// binding authorized repo, revision/tree, independent source/governance clocks,
-// and explicit hypothetical boundary without promoting a parallel authority.
+
+
+
+
+
+
 export const SUBSTRATE_SUBJECT_CONTRACT = 'darkmatter.substrate_subject.v1';
 
 export function canonicalSubjectIdentity(input) {
@@ -62,9 +56,9 @@ export function buildTypedSpatialQueryEnvelope({ subject, queryKind, representat
   });
 }
 
-// #183: First-class computational slice membership delta and coordinated
-// multi-representation selection reconciliation (separating canonical slice
-// membership from transient camera/LOD presentation visibility).
+
+
+
 export function computeSliceMembershipDelta(beforeIds, afterIds) {
   const before = new Set(Array.isArray(beforeIds) ? beforeIds.map(String) : []);
   const after = new Set(Array.isArray(afterIds) ? afterIds.map(String) : []);
@@ -105,9 +99,9 @@ export function reconcileCoordinatedSelection({ selectedId, canonicalMemberIds, 
   });
 }
 
-// #144: Exact historical topology reconstruction guard. Never animates current
-// HEAD topology backward when historical edges are absent, and keeps source Git
-// clocks strictly independent from governance watermarks.
+
+
+
 export function reconcileHistoricalTopologyEnvelope({
   sourceRev = '',
   treeSha = '',
@@ -133,14 +127,14 @@ export function reconcileHistoricalTopologyEnvelope({
   });
 }
 
-// #228: Canonical observation-integrity contract for shared Desktop and Cloud
-// host adapters. Independently separates authorized observed HEAD, last complete
-// projected revision, and selected historical revision; separates source and
-// governance watermarks; distinguishes missing publication, partial history, and
-// unavailable/denied transport; preserves total_count vs loaded_count pagination
-// and exact evidence refs across representations including Spacetime; enforces
-// null_never_zero for missing task/edge counts; rejects mixed revision
-// generations; and verifies source-free private structural summaries.
+
+
+
+
+
+
+
+
 export const OBSERVATION_INTEGRITY_CONTRACT = 'darkmatter.observation_integrity.v1';
 
 export const FORBIDDEN_PRIVATE_SUMMARY_KEYS = Object.freeze([
@@ -595,8 +589,8 @@ export function reconcileObservationIntegrityState({
   });
 }
 
-// #143: Substrate-bound differential scalar field projection with strict
-// null_never_zero semantics so missing metrics are never coerced to zero.
+
+
 export function computeDifferentialScalarField({ fieldId = 'metric', baselineValues = {}, variantValues = {} } = {}) {
   const keys = Array.from(new Set([...Object.keys(baselineValues || {}), ...Object.keys(variantValues || {})])).sort();
   const entries = {};
@@ -625,8 +619,8 @@ export function computeDifferentialScalarField({ fieldId = 'metric', baselineVal
   });
 }
 
-// #179: Deterministic gesture-to-query compiler mapping direct spatial
-// manipulations onto typed, reversible, strictly read-only query commands.
+
+
 export const SPATIAL_GESTURE_ACTIONS = Object.freeze([
   'select',
   'extract_slice',
@@ -823,9 +817,9 @@ const COMPUTED_ONLY_KINDS = new Set([
   'scalar_field_locus',
 ]);
 
-// ============================================================================
-// Deterministic Helpers
-// ============================================================================
+
+
+
 
 function cmpAscii(a, b) {
   const sa = String(a ?? '');
@@ -977,9 +971,9 @@ function makeEdgeKey(from, to, edgeKind) {
   return `${from}->${to}:${relationshipKind(edgeKind)}`;
 }
 
-// ============================================================================
-// 2. Universal SemanticRegistry & Strict Conformance Audit
-// ============================================================================
+
+
+
 
 export class SemanticRegistry {
   constructor() {
@@ -1094,8 +1088,8 @@ export class SemanticRegistry {
       return existing.pickId;
     }
 
-    // A historical request can resolve after its pane has registered geometry.
-    // Replace the observation while preserving the renderer's pick identity.
+
+
     const pickId = existing?.pickId ?? this._nextPickId++;
     if (pickId > 0xffffff) {
       throw new Error('SemanticRegistry exceeded 24-bit pickId address space');
@@ -1233,7 +1227,7 @@ export class SemanticRegistry {
         issues.push(`unaddressable:${rec.primitive_id}`);
       }
 
-      // Strict anti-misattribution 1: unlinked_observed never carries task: ref
+
       if (rec.epistemic_class === 'unlinked_observed') {
         const hasTaskRef = rec.subject_refs.some((s) => /^task:/i.test(s));
         if (hasTaskRef || rec.metadata?.attributed_task) {
@@ -1242,7 +1236,7 @@ export class SemanticRegistry {
         }
       }
 
-      // Strict anti-misattribution 2: pre_window_baseline never attributed to agent
+
       if (rec.epistemic_class === 'pre_window_baseline') {
         const hasAgentRef = rec.subject_refs.some((s) => /^agent:/i.test(s));
         if (hasAgentRef || rec.metadata?.attributed_agent) {
@@ -1251,13 +1245,13 @@ export class SemanticRegistry {
         }
       }
 
-      // Strict anti-misattribution 3: computed surfaces/fields/bundles must declare is_computed_representation: true
+
       if (COMPUTED_ONLY_KINDS.has(rec.primitive_kind) && !rec.derivation.is_computed_representation) {
         unsupportedAttributions++;
         issues.push(`computed_primitive_missing_flag:${rec.primitive_id}`);
       }
 
-      // Strict anti-misattribution 4: hypothetical cuts never claim verified_current or repo mutation
+
       if (rec.primitive_kind === 'hypothetical_cut') {
         if (rec.metadata?.mutates_repository === true || rec.epistemic_class === 'verified_current') {
           unsupportedAttributions++;
@@ -1295,9 +1289,9 @@ export class SemanticRegistry {
   }
 }
 
-// ============================================================================
-// 3. Exact Directed Graph Analysis (Iterative Tarjan SCC, SDP, Betti-1, Brandes)
-// ============================================================================
+
+
+
 
 export function computeIterativeTarjanSCCs(sortedIds, outAdj) {
   let index = 0;
@@ -1388,7 +1382,7 @@ function computeGraphTopologyStats(componentIds, directedEdges) {
   const inAdj = new Map(sortedIds.map((id) => [id, [...inSet.get(id)].sort(cmpAscii)]));
   const sccs = computeIterativeTarjanSCCs(sortedIds, outAdj);
 
-  // Connected components (beta_0) on undirected projection
+
   let beta0 = 0;
   const visited = new Set();
   for (const id of sortedIds) {
@@ -1416,7 +1410,7 @@ function computeGraphTopologyStats(componentIds, directedEdges) {
   const eUndir = Math.floor(undirDouble / 2);
   const beta1 = Math.max(0, eUndir - sortedIds.length + beta0);
 
-  // Martin instability & SDP violations
+
   const instability = new Map();
   for (const id of sortedIds) {
     const ca = inSet.get(id).size;
@@ -1445,7 +1439,7 @@ function computeGraphTopologyStats(componentIds, directedEdges) {
     }
   }
 
-  // Directed Brandes betweenness centrality (normalized)
+
   const cbDir = new Map(sortedIds.map((id) => [id, 0]));
   for (const s of sortedIds) {
     const stack = [];
@@ -1508,9 +1502,9 @@ function computeGraphTopologyStats(componentIds, directedEdges) {
   };
 }
 
-// ============================================================================
-// 4. Community Formation Partitioning (4-8 Clean Architectural Formations)
-// ============================================================================
+
+
+
 
 function deriveFormationBucket(comp) {
   const p = String(comp.path || comp.shortId || '');
@@ -1570,7 +1564,7 @@ function labelFormationMembers(memberIds, compById, usedLabels = new Set()) {
     if (pick) return pick;
   }
 
-  // Sort members by topological prominence (degree + bytes)
+
   const sorted = [...members].sort(
     (a, b) => (b.totalDegree - a.totalDegree) || (b.sourceBytes - a.sourceBytes) || cmpAscii(a.shortId, b.shortId),
   );
@@ -1579,7 +1573,7 @@ function labelFormationMembers(memberIds, compById, usedLabels = new Set()) {
 
   const candidates = [];
 
-  // Check dominant 3-segment or 2-segment path prefix
+
   for (const depth of [3, 2]) {
     const prefixCounts = new Map();
     for (const m of members) {
@@ -1595,7 +1589,7 @@ function labelFormationMembers(memberIds, compById, usedLabels = new Set()) {
     }
   }
 
-  // Hub-grounded architectural names (never "Core Core")
+
   if (hub) {
     const parts = hub.shortId.split('/').filter(Boolean);
     const tail = parts[parts.length - 1] || hub.shortId;
@@ -1639,7 +1633,7 @@ function buildArchitecturalFormations(components, edges, rawCorpus) {
   const allIds = components.map((c) => c.shortId).sort(cmpAscii);
   if (allIds.length === 0) return [];
 
-  // Build undirected edge weight lookup for affinity merging
+
   const pairWeight = new Map();
   for (const e of edges) {
     if (e.from === e.to) continue;
@@ -1660,7 +1654,7 @@ function buildArchitecturalFormations(components, edges, rawCorpus) {
   const assigned = new Set();
 
   if (rawComms) {
-    // Seed with multi-member modularity communities
+
     for (const rawC of rawComms) {
       const list = Array.isArray(rawC) ? rawC : Array.isArray(rawC?.members) ? rawC.members : [];
       const clean = list
@@ -1673,7 +1667,7 @@ function buildArchitecturalFormations(components, edges, rawCorpus) {
     }
   }
 
-  // Group remaining (or all if no rawComms) by architectural path/layer bucket
+
   const buckets = new Map();
   for (const id of allIds) {
     if (assigned.has(id)) continue;
@@ -1689,12 +1683,12 @@ function buildArchitecturalFormations(components, edges, rawCorpus) {
   const targetMax = Math.min(8, Math.max(4, allIds.length));
   const targetMin = Math.min(4, allIds.length);
 
-  // Split oversized cluster if below targetMin
+
   while (clusters.length < targetMin) {
     clusters.sort((a, b) => b.length - a.length || cmpAscii(a[0], b[0]));
     const biggest = clusters[0];
     if (!biggest || biggest.length < 2) break;
-    // Try splitting by bucket first, else bisect deterministically
+
     const subBuckets = new Map();
     for (const id of biggest) {
       const b = deriveFormationBucket(compById.get(id));
@@ -1714,7 +1708,7 @@ function buildArchitecturalFormations(components, edges, rawCorpus) {
     }
   }
 
-  // Coalesce smallest clusters into highest-affinity partner until <= targetMax
+
   const clusterAffinity = (a, b) => {
     let score = 0;
     for (const u of a) {
@@ -1722,14 +1716,14 @@ function buildArchitecturalFormations(components, edges, rawCorpus) {
         score += pairWeight.get(`${u}|${v}`) || 0;
       }
     }
-    // Secondary layer/prefix affinity so disconnected modules merge semantically
+
     const la = compById.get(a[0])?.layer || '';
     const lb = compById.get(b[0])?.layer || '';
     if (la && la === lb) score += 0.35;
     const pa = (a[0] || '').split('/')[0];
     const pb = (b[0] || '').split('/')[0];
     if (pa && pa === pb) score += 0.2;
-    // Slight preference to merge into smaller clusters to keep balanced silhouettes
+
     score -= b.length * 0.015;
     return score;
   };
@@ -1749,7 +1743,7 @@ function buildArchitecturalFormations(components, edges, rawCorpus) {
     clusters[bestIdx] = [...clusters[bestIdx], ...smallest];
   }
 
-  // Deterministic ordering by size desc, then first member ASCII
+
   clusters = clusters
     .map((c) => [...new Set(c)].sort(cmpAscii))
     .filter((c) => c.length > 0)
@@ -1796,9 +1790,9 @@ function buildArchitecturalFormations(components, edges, rawCorpus) {
   });
 }
 
-// ============================================================================
-// 5. Convex Hull (2D XZ) & Community-Aware Separated 3D Layout
-// ============================================================================
+
+
+
 
 function computePaddedHull2D(points, pad = 1.15) {
   if (!points || points.length === 0) return [];
@@ -1811,7 +1805,7 @@ function computePaddedHull2D(points, pad = 1.15) {
     }
     return ring;
   }
-  // Andrew's monotone chain convex hull
+
   const pts = [...points].sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
   const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lower = [];
@@ -1829,7 +1823,7 @@ function computePaddedHull2D(points, pad = 1.15) {
   upper.pop();
   let hull = [...lower, ...upper];
   if (hull.length < 3) {
-    // Collinear or 2-point capsule
+
     const [a, b] = [pts[0], pts[pts.length - 1]];
     const cx = (a[0] + b[0]) * 0.5;
     const cz = (a[1] + b[1]) * 0.5;
@@ -1847,7 +1841,7 @@ function computePaddedHull2D(points, pad = 1.15) {
       [Number((a[0] - tx - nx).toFixed(4)), Number((a[1] - tz - nz).toFixed(4))],
     ];
   }
-  // Expand radially around hull centroid by pad
+
   let cx = 0;
   let cz = 0;
   for (const p of hull) {
@@ -1916,7 +1910,7 @@ function layoutGraph3D({
     potentials.set(id, dagResult.potentials.get(id) ?? 0);
   }
 
-  // Group nodes by community
+
   const commMembers = new Map();
   for (const id of sortedIds) {
     const cid = communityByComp.get(id) || 'form_0';
@@ -1925,7 +1919,7 @@ function layoutGraph3D({
   }
   const commIds = [...commMembers.keys()].sort(cmpAscii);
 
-  // Initial community anchors derived from member spectral centroids
+
   const commAnchor = new Map();
   const commTargetRadius = new Map();
   const baseRingR = Math.max(4.5, Math.sqrt(n) * 1.45) * spreadScale;
@@ -1960,7 +1954,7 @@ function layoutGraph3D({
     commTargetRadius.set(cid, rFootprint);
   });
 
-  // Deterministic community anchor separation (zero inter-community overlap)
+
   for (let iter = 0; iter < 48; iter++) {
     for (let i = 0; i < commIds.length; i++) {
       for (let j = i + 1; j < commIds.length; j++) {
@@ -1991,7 +1985,7 @@ function layoutGraph3D({
     }
   }
 
-  // Place each node inside its community using spectral offset + deterministic spiral fallback
+
   const sccIndexMap = new Map();
   for (const s of sccs) {
     s.members.forEach((m, k) => sccIndexMap.set(m, { k, len: s.members.length }));
@@ -2017,7 +2011,7 @@ function layoutGraph3D({
       let lx = (sp[0] - msx) * 2.4 * spreadScale;
       let lz = (sp[2] - msz) * 2.4 * spreadScale;
 
-      // Golden-angle Vogel spiral perturbation guarantees zero coincident points
+
       const goldenAngle = idx * 2.399963229728653;
       const spiralR = members.length === 1 ? 0 : Math.sqrt((idx + 0.5) / members.length) * localR * 0.85;
       if (Math.hypot(lx, lz) < 0.25) {
@@ -2028,7 +2022,7 @@ function layoutGraph3D({
         lz = lz * 0.6 + Math.sin(goldenAngle) * spiralR * 0.45;
       }
 
-      // Multi-node SCC members sit on an equipotential ring so cycles read crisply
+
       const sccInfo = sccIndexMap.get(id);
       if (sccInfo && sccInfo.len >= 2) {
         const ringA = (sccInfo.k / sccInfo.len) * Math.PI * 2;
@@ -2042,7 +2036,7 @@ function layoutGraph3D({
     });
   }
 
-  // Bounded deterministic anti-overlap relaxation in XZ while preserving community cohesion & Y potential
+
   for (let iter = 0; iter < 56; iter++) {
     let moved = false;
     for (let i = 0; i < n; i++) {
@@ -2080,7 +2074,7 @@ function layoutGraph3D({
     if (!moved) break;
   }
 
-  // Center XZ centroid at origin (0, _, 0)
+
   let meanX = 0;
   let meanZ = 0;
   for (const p of positions.values()) {
@@ -2097,7 +2091,7 @@ function layoutGraph3D({
     ]);
   }
 
-  // Compute community centroids, radii, hulls, and overall bounds
+
   const communityGeometry = new Map();
   for (const cid of commIds) {
     const members = commMembers.get(cid);
@@ -2158,9 +2152,9 @@ function layoutGraph3D({
   };
 }
 
-// ============================================================================
-// 6. normalizeCorpus(rawCorpus), computeSliceLayout, computeTarjanOrder
-// ============================================================================
+
+
+
 
 const EPOCH_AVAILABILITY = new Set(['observed', 'partial', 'not_published', 'unpublished_revision', 'transport_unavailable', 'unavailable']);
 
@@ -2442,7 +2436,7 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
     }
   }
 
-  // Candidate-bound proof denominator (#55 / #248): exact pass/total, NEVER synthetic green!
+
   const vcSum = scene?.validation_constellation?.summary || null;
   let applicableVerified = null;
   let applicableTotal = null;
@@ -2451,8 +2445,8 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
   let unboundCount = 0;
   let pendingCount = 0;
 
-  // Keep producer counts for context only. An aggregate is not a subject-bound receipt.
-  // A duplicate projection of the same singleton cannot decide the posture by arrival order.
+
+
   const relevantReceipts = receipts.filter(v => v.candidate_sha === normHead);
   const govReceipt = relevantReceipts.length === 1 ? relevantReceipts[0] :
     receipts.length === 1 ? receipts[0] : null;
@@ -2502,7 +2496,7 @@ function normalizeGovernanceTruth(rawCorpus, headSha, compById) {
     else proofPosture = required.length || vcSum || receipts.length ? 'partial_or_unverified' : 'missing_receipt';
   }
 
-  // Strictly separate live uncommitted worktrees from committed HEAD!
+
   const uncommittedWorktrees = [];
   const rawWts = Array.isArray(explorer?.worktrees) ? explorer.worktrees : [];
   for (const wt of rawWts) {
@@ -2654,7 +2648,7 @@ function normalizeSDLCObservation(rawCorpus, headSha, epochs, compById, governan
     if (bt && bt !== bf) bt.correlations.push(link);
   }
 
-  // Spacetime Commit/Branch/Tag Drift Rings (zero fake alignment for sha_unavailable!)
+
   const epochList = Array.isArray(epochs) ? epochs : [];
   const driftRings = [];
   for (const dep of runtimeDeployments) {
@@ -2717,7 +2711,7 @@ function normalizeSDLCObservation(rawCorpus, headSha, epochs, compById, governan
     });
   }
 
-  // Custody Delivery Arc (7 stages: intent -> todo -> commit -> checkpoint -> validation -> artifact -> target_env)
+
   const effectiveMode = String(policyDoc?.effective_mode || policyDoc?.delivery_mode || 'observe_only');
   const hasIntent = Boolean(governanceTruth?.plans?.length > 0);
   const hasTodo = Boolean(governanceTruth?.tasks?.length > 0 || (governanceTruth?.plans?.[0]?.todo_ids?.length > 0));
@@ -2755,7 +2749,7 @@ function normalizeSDLCObservation(rawCorpus, headSha, epochs, compById, governan
     },
   ];
 
-  // Sanitize connectors & vaultbridge defensively so zero secret values can ever enter store state
+
   const rawConnectors = Array.isArray(connectorsDoc?.connectors) ? connectorsDoc.connectors : [];
   const safeConnectors = rawConnectors.map((c) => ({
     id: String(c?.id || ''),
@@ -2872,7 +2866,7 @@ function normalizeDiscoveryIllumination(rawCorpus, components, governanceTruth, 
       recommended_connectors: Array.isArray(doc.recommended_connectors) ? doc.recommended_connectors : [],
     };
   }
-  // Client-side zero-YAML fallback synthesis when host adapter omits fetchDiscoveryIllumination
+
   const byLang = new Map();
   let totalFiles = 0;
   for (const c of components) {
@@ -2956,7 +2950,7 @@ function activityCount(value) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-// A missing observation invalidates only that column, independent of row order.
+
 function sumActivity(total, value) {
   return total === null || activityCount(value) === null ? null : activityCount(total + value);
 }
@@ -2983,7 +2977,7 @@ export function normalizeCorpus(rawCorpus) {
 
   const rawComponents = Array.isArray(rawCorpus.mesh?.components) ? rawCorpus.mesh.components : [];
   const rawEdges = Array.isArray(rawCorpus.mesh?.edges) ? rawCorpus.mesh.edges : [];
-  // Legacy code_graph populations included CI and infrastructure references.
+
   const supplied = rawCorpus.metrics?.code_graph;
   const cg = supplied?.edge_filter_rule === IMPORT_POLICY ? supplied : {};
   const fourReality = rawCorpus.metrics?.four_reality || {};
@@ -2991,14 +2985,14 @@ export function normalizeCorpus(rawCorpus) {
   const contributions = Array.isArray(rawCorpus.contributions) ? rawCorpus.contributions : [];
   const fileDetails = rawCorpus.file_details || {};
 
-  // Index module metrics from metrics.code_graph.modules
+
   const modMetricByShort = new Map();
   for (const m of Array.isArray(cg.modules) ? cg.modules : []) {
     const sid = stripCanonicalPrefix(m.id || m.canonical_id);
     if (sid) modMetricByShort.set(sid, m);
   }
 
-  // Index Four-Reality posture per component
+
   const postureByShort = new Map();
   for (const stateKey of ['verified_current', 'proven_stale', 'intended_unobserved', 'observed_unproven']) {
     const bucket = fourReality[stateKey];
@@ -3008,14 +3002,14 @@ export function normalizeCorpus(rawCorpus) {
     }
   }
 
-  // Index governance overlay bindings by shortId
+
   const bindingByShort = new Map();
   for (const b of rawBindings) {
     const sid = stripCanonicalPrefix(b.component_id);
     if (sid) bindingByShort.set(sid, b);
   }
 
-  // Index recent-window contribution churn per component
+
   const churnByShort = new Map();
   for (const u of contributions) {
     for (const rawCid of u.component_ids || []) {
@@ -3042,7 +3036,7 @@ export function normalizeCorpus(rawCorpus) {
     }
   }
 
-  // Normalize components
+
   const compById = new Map();
   const endpointIds = new Map();
   const components = [];
@@ -3124,7 +3118,7 @@ export function normalizeCorpus(rawCorpus) {
   }
   components.sort((a, b) => cmpAscii(a.shortId, b.shortId));
 
-  // Index SDP violations from metrics.code_graph.sdp_violations
+
   const sdpByPair = new Map();
   for (const v of Array.isArray(cg.sdp_violations) ? cg.sdp_violations : []) {
     const f = stripCanonicalPrefix(v.from);
@@ -3132,7 +3126,7 @@ export function normalizeCorpus(rawCorpus) {
     if (f && t) sdpByPair.set(`${f}->${t}`, v);
   }
 
-  // Normalize edges
+
   const edgeByKey = new Map();
   const edges = [];
   function resolveEndpoint(short, canonical) {
@@ -3180,7 +3174,7 @@ export function normalizeCorpus(rawCorpus) {
   }
   edges.sort((a, b) => cmpAscii(a.key, b.key));
 
-  // Populate adjacency & degrees
+
   const inNbrMap = new Map(components.map((c) => [c.shortId, new Set()]));
   const outNbrMap = new Map(components.map((c) => [c.shortId, new Set()]));
   for (const e of edges) {
@@ -3197,14 +3191,14 @@ export function normalizeCorpus(rawCorpus) {
     c.totalDegree = c.inDegree + c.outDegree;
   }
 
-  // Compute exact code_graph topology stats (verifies/augments Tarjan SCCs, instability, cb_dir)
+
   const codeEdges = edges.filter((e) => e.isCodeEdge);
   const topoStats = computeGraphTopologyStats(
     components.map((c) => c.shortId),
     codeEdges,
   );
 
-  // Merge live metrics.code_graph.sccs with exact Tarjan SCCs
+
   const sccs = topoStats.sccs.map((s, idx) => ({
     id: s.id,
     index: idx,
@@ -3221,7 +3215,7 @@ export function normalizeCorpus(rawCorpus) {
     c.inScc = Boolean(s);
     c.sccId = s ? s.id : null;
     c.sccMembers = s ? [...s.members] : [];
-    // Fill missing metric values from exact local graph stats if metrics.code_graph omitted them
+
     if (!modMetricByShort.has(c.shortId)) {
       c.ca = c.inDegree;
       c.ce = c.outDegree;
@@ -3260,7 +3254,7 @@ export function normalizeCorpus(rawCorpus) {
     }
   }
 
-  // Group into 4-8 clean Architectural Formations
+
   const communities = buildArchitecturalFormations(components, edges, rawCorpus);
   const communityById = new Map(communities.map((cm) => [cm.id, cm]));
   const communityByComp = new Map();
@@ -3275,7 +3269,7 @@ export function normalizeCorpus(rawCorpus) {
     }
   }
 
-  // Tag edges with communities and compute Holten inter-community bundles
+
   const bundleMap = new Map();
   for (const e of edges) {
     e.fromCommunity = communityByComp.get(e.from) || '';
@@ -3301,7 +3295,7 @@ export function normalizeCorpus(rawCorpus) {
   }
   const bundles = [...bundleMap.values()].sort((a, b) => cmpAscii(a.key, b.key));
 
-  // Canonical 3D community-aware spectral + condensation-DAG layout (computed ONCE per repo)
+
   const radiusByComp = new Map(components.map((c) => [c.shortId, c.radius]));
   const fullLayout = layoutGraph3D({
     sortedIds: components.map((c) => c.shortId),
@@ -3314,7 +3308,7 @@ export function normalizeCorpus(rawCorpus) {
     minNodeGap: 1.75,
   });
 
-  // Compute discrete DAG layers for matrix & vertical strata inspection
+
   const fullOrder = computeTarjanOrderFromParts(
     components.map((c) => c.shortId),
     edges,
@@ -3338,7 +3332,7 @@ export function normalizeCorpus(rawCorpus) {
     cm.sdpCount = edges.filter((e) => e.isSdpViolation && e.fromCommunity === cm.id).length;
   }
 
-  // Normalize epochs & contributions
+
   const historyEpochs = rawCorpus.history_epochs || {
     epoch_count: 0,
     total_governed_commits_exact: null,
@@ -3455,7 +3449,7 @@ export function computeSliceLayout(model, componentIds, options = {}) {
     };
   }
 
-  // Full repository reuses canonical precomputed layout directly
+
   const cutSet = new Set(options.cutEdgeKeys || []);
   if (sortedIds.length === model.components.length && cutSet.size === 0 && !options.forceRecompute) {
     return {
@@ -3477,7 +3471,7 @@ export function computeSliceLayout(model, componentIds, options = {}) {
   const communityByComp = new Map(sortedIds.map((id) => [id, model.compById.get(id).communityId]));
   const radiusByComp = new Map(sortedIds.map((id) => [id, model.compById.get(id).radius]));
 
-  // Spacious, serene local spectral/DAG layout for isolated slices
+
   const local = layoutGraph3D({
     sortedIds,
     edges: sliceEdges,
@@ -3489,13 +3483,13 @@ export function computeSliceLayout(model, componentIds, options = {}) {
     minNodeGap: 2.05,
   });
 
-  // Gently align XZ orientation to parent repo coordinates via SO(3) Procrustes
-  // while keeping Y strictly faithful to slice-local Condensation-DAG potential!
+
+
   let procrustes = null;
   if (options.alignToParent !== false && sortedIds.length >= 3) {
     const parentPos = new Map(sortedIds.map((id) => [id, model.compById.get(id).pos]));
     procrustes = alignLayoutProcrustes(parentPos, local.positions, sortedIds);
-    // Keep XZ from aligned orientation centered at origin, preserve exact local DAG Y
+
     let mx = 0;
     let mz = 0;
     for (const id of sortedIds) {
@@ -3514,7 +3508,7 @@ export function computeSliceLayout(model, componentIds, options = {}) {
         Number((a[2] - mz).toFixed(4)),
       ]);
     }
-    // Recompute community hulls & bounds after alignment
+
     const byComm = new Map();
     for (const id of sortedIds) {
       const cm = communityByComp.get(id);
@@ -3588,7 +3582,7 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
   const sortedIds = [...new Set(componentIds)].sort(cmpAscii);
   const idSet = new Set(sortedIds);
 
-  // Build directed adjacency: u -> v means u depends on v
+
   const outSet = new Map(sortedIds.map((id) => [id, new Set()]));
   const inSet = new Map(sortedIds.map((id) => [id, new Set()]));
   for (const e of sliceEdges) {
@@ -3599,7 +3593,7 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
   const outAdj = new Map(sortedIds.map((id) => [id, [...outSet.get(id)].sort(cmpAscii)]));
   const sccs = computeIterativeTarjanSCCs(sortedIds, outAdj);
 
-  // Build Condensation DAG nodes (each multi-node SCC is one supernode; singletons are node:<id>)
+
   const superOf = new Map();
   const membersOf = new Map();
   for (const s of sccs) {
@@ -3615,10 +3609,10 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
   }
 
   const dagNodes = [...membersOf.keys()].sort(cmpAscii);
-  // Dependency direction for DSM ordering:
-  // If consumer u depends on provider v (u -> v), then provider v MUST come BEFORE consumer u!
-  // That puts all clean acyclic edges (row u > col v) in the LOWER triangle,
-  // and all cyclic feedback edges (row < col) cleanly ABOVE the diagonal!
+
+
+
+
   const provToCons = new Map(dagNodes.map((u) => [u, new Set()]));
   const depCount = new Map(dagNodes.map((u) => [u, 0]));
   const depPairs = new Set();
@@ -3638,7 +3632,7 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
     }
   }
 
-  // Compute longest-path topological layer (0 = pure providers with zero dependencies)
+
   const layerOfSuper = new Map(dagNodes.map((u) => [u, 0]));
   const remaining = new Map(depCount);
   const ready = dagNodes.filter((u) => (remaining.get(u) || 0) === 0);
@@ -3691,7 +3685,7 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
   const sccBlocks = [];
   for (const su of topoSupers) {
     const ms = [...(membersOf.get(su) || [])];
-    // Inside an SCC block, sort by ascending instability then ASCII so internal flow reads smoothly
+
     ms.sort((a, b) => {
       const ia = compById.get(a)?.instability ?? 0.5;
       const ib = compById.get(b)?.instability ?? 0.5;
@@ -3716,7 +3710,7 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
 
   const indexById = new Map(orderedIds.map((id, i) => [id, i]));
 
-  // Aggregate directed edges into DSM matrix cells (row = from/consumer, col = to/provider)
+
   const cellMap = new Map();
   for (const e of sliceEdges) {
     const row = indexById.get(e.from);
@@ -3759,7 +3753,7 @@ function computeTarjanOrderFromParts(componentIds, sliceEdges, compById) {
     if (c.isAboveDiagonal) aboveDiagonalCount++;
     else if (c.row > c.col) belowDiagonalCount++;
   }
-  // Position is geometry. Only an import inside a strongly connected component proves a cycle.
+
   const cycleCellCount = cells.filter(cell => cell.isScc).length;
   const importCells = cells.filter(cell => cell.edgeKinds.includes('import')).length;
 
@@ -3825,9 +3819,9 @@ export function computeTarjanOrder(model, componentIds, edgeKeys = null) {
   return computeTarjanOrderFromParts([...idSet], sliceEdges, model.compById);
 }
 
-// ============================================================================
-// 7. First-Class SliceEngine (Reproducible, Serializable Set & Cut Algebra)
-// ============================================================================
+
+
+
 
 function finalizeSlice(model, {
   id,
@@ -4137,7 +4131,7 @@ export const SliceEngine = Object.freeze({
   rehydrateSlice(model, serialized, extraContext = {}) {
     if (!serialized) return SliceEngine.createRepositorySlice(model);
 
-    // Support string expression rehydration as well as structured recipe/slice objects
+
     if (typeof serialized === 'string') {
       const expr = serialized.trim();
       if (!expr || expr.startsWith('repo(')) return SliceEngine.createRepositorySlice(model);
@@ -4176,7 +4170,7 @@ export const SliceEngine = Object.freeze({
     if (op === 'epoch_transformed') {
       const epochDetail = extraContext.epochCache?.get(`${model.repoKey}:${recipe.epochId}`) || serialized.epochDetail;
       if (epochDetail) return SliceEngine.createEpochTransformedSlice(model, epochDetail);
-      // Fallback preserves explicit member list if epochDetail not yet loaded
+
       if (Array.isArray(serialized.componentIds)) {
         return finalizeSlice(model, {
           id: serialized.id || `slice_epoch_${slugify(recipe.epochId)}`,
@@ -4227,10 +4221,10 @@ export const SliceEngine = Object.freeze({
   },
 });
 
-// ============================================================================
-// 8. Deterministic Read-Only Counterfactual Fallback Evaluator
-//    Used ONLY if the host adapter counterfactual evaluator is absent or fails.
-// ============================================================================
+
+
+
+
 
 function incomingDependencies(edges) {
   const incoming = new Map();
@@ -4244,8 +4238,8 @@ function incomingDependencies(edges) {
   return incoming;
 }
 
-// A reverse breadth-first traversal records one shortest directed code path
-// to the target for every component that can still reach it.
+
+
 function routesToDependency(target, incoming) {
   const next = new Map([[target, null]]);
   const queue = [target];
@@ -4379,7 +4373,7 @@ function exactDependencyGraph(mesh, repository, scope, revision, expectedTree) {
       (scope && mesh.repo_scope !== scope) || !Array.isArray(mesh.components) || !Array.isArray(mesh.edges)) return unavailable;
   const coverage = mesh.coverage?.edge_status;
   if (coverage === 'source_free_cloud_projection') {
-    // A published commit alone is not evidence that the edge inventory was captured.
+
     if (mesh.coverage.edge_inventory_complete !== true || !FULL_SHA.test(expectedTree ?? '') ||
         mesh.revision.tree_sha !== expectedTree) return unavailable;
   } else if ((coverage !== 'recorded' && coverage !== 'none_recorded') ||
@@ -4446,7 +4440,7 @@ function historicalCounterfactualSlice(model, detail, parent, cuts, epochId, rev
     throw new Error('The exact dependency topology for this historical pane is unavailable.');
   }
   const edges = graph.edges.map((edge) => ({ ...edge, isCodeEdge: edge.edgeKind === 'import' }));
-  // The evaluator works on the import graph. Other relations survive in the slice.
+
   const imports = new Set(edges.filter(edge => edge.isCodeEdge).map(edge => edge.key));
   if (!Array.isArray(cuts) || !cuts.length || cuts.some(cut => {
     if (!cut?.from || !cut.to) return true;
@@ -4465,9 +4459,9 @@ function historicalCounterfactualSlice(model, detail, parent, cuts, epochId, rev
     cuts, evaluateLocalCounterfactual(historical, cuts, true), epochId);
 }
 
-// ============================================================================
-// 9. WorkspaceStore (Reactive Pub/Sub State Hub)
-// ============================================================================
+
+
+
 
 const EXPERIMENT_ORIGIN_KINDS = new Set(['matrix_cell', 'dependency_edge', 'scc_cycle', 'component_node']);
 const MAX_INSPECTION_FRAMES = 16;
@@ -4522,13 +4516,13 @@ function workspaceInvestigationRecord(row) {
   };
 }
 
-// Align durable and in-session locators with manifold.ValidateWorkspacePath.
+
 function comparisonPath(path) {
   return typeof path === 'string' && path.length > 0 && new TextEncoder().encode(path).length <= 1024 &&
     !/^[\/:-]|\\|\.\.|\p{Cc}/u.test(path);
 }
 
-// Match Git byte order, including non-BMP paths where JS string order differs.
+
 function validInventoryPage(page, after) {
   if (page?.inventory !== true || (page.after ?? '') !== after ||
       !Array.isArray(page.files) || page.files.length > 128) return false;
@@ -4632,8 +4626,8 @@ export function workspaceSourceRecord({ paneId, basis, componentId, path, line =
   };
 }
 
-// Hosts can include more identity fields than the compact projection. Never
-// disregard an explicit contradiction just because the foreign key matched.
+
+
 function contradictsExecution(row, scope, decision) {
   const expected = {...scope, task_id:decision.task_id, task_revision:decision.task_revision,
     fencing_generation:decision.fencing_generation, attempt_id:decision.attempt_id,
@@ -4641,8 +4635,8 @@ function contradictsExecution(row, scope, decision) {
   return Object.keys(expected).some(key => Object.hasOwn(row,key) && row[key] !== expected[key]);
 }
 
-// A digest can describe a whole set. Only identify an individual check
-// when the host explicitly binds the input to a run.
+
+
 export function verificationFact(check) {
   const run = typeof check.proof_run_id === 'string' ? check.proof_run_id.trim() : '';
   const label = check.proof_input_scope === 'set' ? 'Input set' :
@@ -4659,14 +4653,14 @@ function executionInputs(milestones, scope, decision) {
   const events = new Map();
   const problems = new Set();
   const present = v => typeof v === 'string' && v.trim().length > 0;
-  // Associate by attestation, candidate and attempt. An input digest alone
-  // cannot distinguish two events, including a pass followed by a failure.
+
+
   for (const m of milestones) {
     if (!m || m.attestation_id !== decision.attestation_id) continue;
     const prior = events.get(m.event_id);
     let problem;
-    // Redaction can remove the candidate and attempt. A less restricted
-    // duplicate of the same event must never restore its visible payload.
+
+
     if (m.redacted || m.withheld) problem = 'withheld';
     else if (!m.proof_candidate || !m.proof_attempt) problem = 'incomplete';
     else if (m.proof_candidate !== scope.revision_sha || m.proof_attempt !== decision.attempt_id) continue;
@@ -4729,9 +4723,11 @@ export class WorkspaceStore {
     this._epochRequests = new WeakMap();
     this.sourceCache = new Map();
     this._sourceVisits = new Map();
+    this._sourceRevisionFocus = new Map();
     this._experimentVisits = new Map();
     this._sourceReplay = null;
     this.diffCache = new Map();
+    this.trackedContextCache = new Map();
     this.symbolCache = new Map();
     this.savedInvestigations = [];
     this.amnionHistory = [];
@@ -4788,7 +4784,7 @@ export class WorkspaceStore {
     if (!spec) return null;
     this.activeRolePerspective = spec.id;
 
-    // Configure SDLC overlays cleanly without tearing down WebGL2 or hiding governance truth.
+
     const nextOverlays = { ...DEFAULT_SDLC_OVERLAYS, ...(spec.default_sdlc_overlays || {}) };
     this.sdlcOverlays = nextOverlays;
 
@@ -5013,7 +5009,7 @@ export class WorkspaceStore {
     }
   }
 
-  // --- Wave 4A Store Loaders (#264 War-Room, #265 Scorecards & Briefings, #266 Marketplace) ---
+
   async loadWarRoomSessions() {
     const fn = this._adapterMethod('fetchWarRoomSessions');
     if (!fn) {
@@ -5168,7 +5164,7 @@ export class WorkspaceStore {
     }
   }
 
-  // --- Wave 4B Store Loaders (#267 Sandbox, #268 Diligence/Air-Gap/Partner, #269 Formal/PQ/Outcomes) ---
+
   async loadSandboxOverview() {
     const fn = this._adapterMethod('fetchSandboxOverview');
     if (!fn) {
@@ -5346,7 +5342,7 @@ export class WorkspaceStore {
     }
   }
 
-  // --- Role-Aware Control & Access Plane Loaders (#294) ---
+
   async loadControlPlaneManifest({ role = '', aal = '' } = {}) {
     const fn = this._adapterMethod('fetchControlPlaneManifest');
     if (!fn) {
@@ -5448,7 +5444,7 @@ export class WorkspaceStore {
       };
     }
 
-    // Fail-closed client plaintext secret guard before transmitting any payload.
+
     const scanValues = (obj, depth = 0) => {
       if (depth > 10 || obj === null || obj === undefined) return false;
       if (typeof obj === 'string') return detectClientPlaintextSecret(obj);
@@ -5729,8 +5725,8 @@ export class WorkspaceStore {
       if (result.withheld || result.redacted) return {status:'withheld'};
       if (result.error === 'observation_mismatch') return {status:'mismatched'};
       if (!result.revision_sha) return {status:result.decision_coverage === 'unavailable' ? 'unavailable' : 'unsupported'};
-      // Empty/partial responses deliberately omit object and parent. Never
-      // promote rows in such a response or confuse missing keys with swaps.
+
+
       if (result.subject_canonical_id !== subjectId || Object.entries(scope).some(([key,value]) =>
           result[key] !== value && !(result[key] == null && ['object_id','parent_sha'].includes(key)))) {
         return {status:'mismatched'};
@@ -5760,7 +5756,7 @@ export class WorkspaceStore {
       if (!ids.every(v => typeof v === 'string' && v.trim()) || d.assignee_id !== d.agent_id ||
           !versions.every(v => Number.isSafeInteger(v) && v > 0) ||
           !/^sha256:[0-9a-f]{64}$/.test(d.instruction_digest)) return {status:'incomplete'};
-      // A host exposing a separate attestation set must agree on this exact execution.
+
       if ('candidate_attestations' in result) {
         const linked = Array.isArray(result.candidate_attestations)
           ? result.candidate_attestations.filter(a => a?.attestation_id === d.attestation_id) : [];
@@ -6103,7 +6099,7 @@ export class WorkspaceStore {
       components.set(id, { fileCount: detail.historicalDependencies?.snapshot?.compById.get(id)?.fileCount ?? state?.files_at_epoch ?? null });
     }
     const edges = graph.edges.filter(({ from, to }) => components.has(from) && components.has(to));
-    // Derive cycles within the displayed slice, without importing full-graph or HEAD classifications.
+
     const inputs = edges.map((edge) => ({ ...edge, isSccEdge: edge.from === edge.to }));
     const order = computeTarjanOrderFromParts([...components.keys()], inputs, components);
     const cellById = new Map();
@@ -6167,7 +6163,7 @@ export class WorkspaceStore {
     const cell = cellById.get(id);
     if (!cell) return null;
     const { evidence, importKey } = matrixCellPresentation(cell, edgeByKey);
-    // Saved selection envelopes bound each reference list to 64 entries.
+
     const subjectRefs = [`component:${cell.from}`, `component:${cell.to}`, `rev:${revision}`];
     const edgeRefs = cell.edgeKeys.map((key) => `edge:${key}`);
     return {
@@ -6296,12 +6292,12 @@ export class WorkspaceStore {
     this.setTheme(this.theme === 'dark' ? 'light' : 'dark');
   }
 
-  // --------------------------------------------------------------------------
-  // Adapter-Injected Data Layer (darkmatter.superstructure.host.v1)
-  // Every byte of repository data flows through the injected host adapter.
-  // Missing optional methods or a source-free host surface produce explicit
-  // capability disclosures instead of silent fallbacks.
-  // --------------------------------------------------------------------------
+
+
+
+
+
+
 
   _adapterMethod(name) {
     const a = this.adapter;
@@ -6310,8 +6306,8 @@ export class WorkspaceStore {
   }
 
   _investigationMethod(flatName) {
-    // Workspace investigations use only the flat workspace contract
-    // (listInvestigations / saveInvestigation / deleteInvestigation).
+
+
     return this._adapterMethod(flatName);
   }
 
@@ -6561,7 +6557,7 @@ export class WorkspaceStore {
   }
 
   canEnterGalaxyView() {
-    return this.getConstellationRepos().length >= 2 || Boolean(this.fleetConstellation?.repos?.length >= 1) || this.scaleMode === 'galaxy';
+    return this.getConstellationRepos().length >= 1 || Boolean(this.fleetConstellation?.repos?.length >= 1) || this.scaleMode === 'galaxy';
   }
 
   setScaleMode(mode) {
@@ -6618,7 +6614,7 @@ export class WorkspaceStore {
         }
       }
     }
-    // Prune stale live pulses older than 20 minutes
+
     for (const [key, info] of this.constellation.livePulses.entries()) {
       if (!nextFp.has(key) || nowMs - (info?.at || 0) > 20 * 60 * 1000) {
         this.constellation.livePulses.delete(key);
@@ -6663,7 +6659,7 @@ export class WorkspaceStore {
     }
     this.constellation._fingerprintByRepo = nextFp;
 
-    // Keep estate synchronized with accessible constellation catalog when broader than single-org list
+
     if (normalized.length > this.estate.length) {
       this.estate = normalized;
     }
@@ -6910,7 +6906,7 @@ export class WorkspaceStore {
     const m = this.model;
     const paneId = this.activePaneId || 'pane_1';
 
-    // Genesis Anchor primitive
+
     if (m.anchor) {
       this.registry.register({
         primitive_id: `genesis_anchor:${m.repoKey}`,
@@ -6947,7 +6943,7 @@ export class WorkspaceStore {
       });
     }
 
-    // Three independent #180 Verification Channels
+
     for (const [key, ch] of Object.entries(m.verificationStatus || {})) {
       this.registry.register({
         primitive_id: `verification_channel:${m.repoKey}:${key}`,
@@ -6988,8 +6984,8 @@ export class WorkspaceStore {
 
   async loadRepo(repoKey, restoreState = null, anchor = null) {
     const key = String(repoKey || this.repoKey || 'default');
-    // Reopening from All Workspaces still performs a fresh authorized read.
-    // Carry only view locators, and only for an unchanged observation.
+
+
     const previous = !anchor && !restoreState && this.scaleMode === 'galaxy' && key === this.repoKey
       ? this.model : null;
     const load = (this._loadSequence || 0) + 1;
@@ -7113,6 +7109,8 @@ export class WorkspaceStore {
       this.sourceCache.clear();
       this.symbolCache.clear();
       this.diffCache.clear();
+      this.trackedContextCache.clear();
+      this._sourceRevisionFocus.clear();
       this.hoveredSubject = null;
       this.selectedRecord = null;
       this.selectedSubject = null;
@@ -7154,7 +7152,7 @@ export class WorkspaceStore {
 
       this._registerBaseWorkspacePrimitives();
       this.loading = false;
-      // Seed view activity feed and gently beacon views that carry recent updates or active signals
+
       const headShort = model.headShort || '';
       const sccCount = (model.sccs || []).length;
       const epochCount = (model.epochs || []).length;
@@ -7676,7 +7674,7 @@ export class WorkspaceStore {
     try {
       detail = await this._readEpoch(repoKey, epochId, model, controller.signal);
     } catch {
-      // An unavailable observation never falls back to the current graph.
+
     }
     const latest = this._epochRequests.get(pane) === controller;
     if (latest) this._epochRequests.delete(pane);
@@ -8057,6 +8055,200 @@ export class WorkspaceStore {
     return this._sourceVisits.get(paneId) || null;
   }
 
+  openSourceRevision({ rev = '', branch = '', path = '', line = 1, parentSha = '', fromPaneId = null, mode = '' } = {}) {
+    if (!this.model) return { error: 'No repository loaded.' };
+    const cleanRev = String(rev || '').trim();
+    const cleanBranch = String(branch || '').trim();
+    const cleanPath = String(path || '').trim();
+    const cleanParent = String(parentSha || '').trim();
+    const cleanLine = Math.max(1, Number(line) || 1);
+    const originPane = this.getPane(fromPaneId || this.activePaneId) || this.panes[0];
+    if (!originPane) return { error: 'No active workspace pane.' };
+
+    const existingSource = this.panes.find((p) => p.representation === 'source');
+    let targetPaneId = existingSource?.paneId || null;
+    let openedNew = false;
+
+    if (!targetPaneId) {
+      const freeId = ['pane_1', 'pane_2', 'pane_3'].find((id) => !this.getPane(id));
+      if (freeId) {
+        targetPaneId = freeId;
+        this.panes = [...this.panes, {
+          paneId: freeId,
+          sliceId: originPane.sliceId,
+          epochId: originPane.epochId,
+          fieldId: originPane.fieldId,
+          representation: 'source',
+        }];
+        openedNew = true;
+      } else {
+        targetPaneId = originPane.paneId;
+        this.setPaneRepresentation(targetPaneId, 'source');
+      }
+    }
+
+    const focus = {
+      rev: cleanRev || this.getPaneSourceBasis(targetPaneId)?.revision || this.model.headSha || '',
+      branch: cleanBranch || this.model.defaultBranch || '',
+      path: cleanPath,
+      line: cleanLine,
+      parentSha: cleanParent,
+      mode: mode || (cleanPath ? 'files' : 'diffs'),
+      ts: Date.now(),
+    };
+    this._sourceRevisionFocus.set(targetPaneId, focus);
+    this.activePaneId = targetPaneId;
+    if (openedNew) this._emit('pane_split', { paneId: targetPaneId });
+    this._emit('source_revision_focus', { paneId: targetPaneId, focus });
+    return { paneId: targetPaneId, focus, openedNew };
+  }
+
+  getSourceRevisionFocus(paneId) {
+    return this._sourceRevisionFocus.get(paneId) || null;
+  }
+
+  clearSourceRevisionFocus(paneId) {
+    this._sourceRevisionFocus.delete(paneId);
+  }
+
+  async fetchGitRefs({ signal } = {}) {
+    const repoId = this.repoKey;
+    const sequence = this._loadSequence;
+    const fn = this._adapterMethod('fetchGitRefs');
+    if (this.loading || !fn) return { error: 'Git ref browsing is unavailable for this workspace.' };
+    try {
+      const data = await fn({ repoId, signal });
+      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
+        return { error: 'Ref list superseded.' };
+      }
+      return data || { error: 'Git refs unavailable.' };
+    } catch (err) {
+      return { error: err?.message || 'Unable to load Git refs.' };
+    }
+  }
+
+  async fetchRepoHead({ signal } = {}) {
+    const repoId = this.repoKey;
+    const sequence = this._loadSequence;
+    const fn = this._adapterMethod('fetchRepoHead');
+    if (this.loading || !fn) return { error: 'Live head refresh is unavailable for this workspace.' };
+    try {
+      const data = await fn({ repoId, signal });
+      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
+        return { error: 'Head refresh superseded.' };
+      }
+      return data || { error: 'Live head unavailable.' };
+    } catch (err) {
+      return { error: err?.message || 'Unable to refresh repository head.' };
+    }
+  }
+
+  async fetchGitCommits({ ref = '', page = 1, perPage = 25, signal } = {}) {
+    const repoId = this.repoKey;
+    const sequence = this._loadSequence;
+    const fn = this._adapterMethod('fetchGitCommits');
+    if (this.loading || !fn) return { error: 'Git commit history is unavailable for this workspace.' };
+    try {
+      const data = await fn({ repoId, ref, page, perPage, signal });
+      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
+        return { error: 'Commit list superseded.' };
+      }
+      return data || { error: 'Commit history unavailable.' };
+    } catch (err) {
+      return { error: err?.message || 'Unable to load Git commits.' };
+    }
+  }
+
+  async fetchGitCommit({ ref = '', signal } = {}) {
+    const repoId = this.repoKey;
+    const sequence = this._loadSequence;
+    const cleanRef = String(ref || '').trim();
+    if (!cleanRef) return { error: 'Enter a commit SHA, branch, or tag to inspect.' };
+    const fn = this._adapterMethod('fetchGitCommit');
+    if (this.loading || !fn) return { error: 'Commit lookup is unavailable for this workspace.' };
+    try {
+      const data = await fn({ repoId, ref: cleanRef, signal });
+      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
+        return { error: 'Commit lookup superseded.' };
+      }
+      if (data?.error) return { error: data.error, code: data.code || '' };
+      if (!data?.sha || !FULL_SHA.test(data.sha)) {
+        return { error: 'Requested revision could not be resolved to an exact commit.' };
+      }
+      return data;
+    } catch (err) {
+      return { error: err?.message || 'Unable to resolve requested revision.' };
+    }
+  }
+
+  async fetchGitTree({ rev = '', path = '', signal } = {}) {
+    const repoId = this.repoKey;
+    const sequence = this._loadSequence;
+    const fn = this._adapterMethod('fetchGitTree');
+    if (this.loading || !fn) return { error: 'Tree browsing is unavailable for this workspace.' };
+    try {
+      const data = await fn({ repoId, rev, path, signal });
+      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
+        return { error: 'Tree listing superseded.' };
+      }
+      return data || { error: 'Tree listing unavailable.' };
+    } catch (err) {
+      return { error: err?.message || 'Unable to load repository tree.' };
+    }
+  }
+
+  async resetGitAccess() {
+    this.sourceCache.clear();
+    this.diffCache.clear();
+    this.trackedContextCache.clear();
+    const fn = this._adapterMethod('resetGitAccess');
+    if (!fn) return { ok: false, error: 'Access recovery is unavailable in this workspace.' };
+    try {
+      const res = await fn({ repoId: this.repoKey });
+      this._emit('git_access_reset', { repoId: this.repoKey });
+      return res || { ok: true };
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Unable to reset Git access.' };
+    }
+  }
+
+  async fetchTrackedContext(rev = '', { parentSha = '', signal } = {}) {
+    const repoId = this.repoKey;
+    const sequence = this._loadSequence;
+    const targetRev = String(rev || this.pinnedRevision || this.model?.headSha || '').trim();
+    const cleanParent = String(parentSha || '').trim();
+    const fn = this._adapterMethod('fetchTrackedContext');
+    if (this.loading || !fn) {
+      return {
+        unavailable: true,
+        error: 'Tracked historical context is unavailable in this workspace.',
+        untracked_db_excluded: true,
+        authoritative_for_authorization: false,
+      };
+    }
+    const key = `${repoId}:${sequence}:${targetRev}:${cleanParent}`;
+    if (this.trackedContextCache.has(key)) return this.trackedContextCache.get(key);
+    try {
+      const data = await fn({ repoId, rev: targetRev, parentSha: cleanParent, signal });
+      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
+        return { error: 'Tracked context superseded.' };
+      }
+      if (!data || data.error) return data || { error: 'Unable to load tracked context.' };
+      const normalized = Object.freeze({
+        ...data,
+        untracked_db_excluded: data.untracked_db_excluded !== false,
+        authoritative_for_authorization: false,
+      });
+      if (this.trackedContextCache.size >= 16) {
+        this.trackedContextCache.delete(this.trackedContextCache.keys().next().value);
+      }
+      this.trackedContextCache.set(key, normalized);
+      return normalized;
+    } catch (err) {
+      return { error: err?.message || 'Unable to load tracked context.' };
+    }
+  }
+
   getPaneSourceBasis(paneId) {
     if (this.loading) return null;
     const pane = this.getPane(paneId);
@@ -8225,7 +8417,7 @@ export class WorkspaceStore {
     }
     if (data?.error) return {error:data.error};
     const root = data?.comparison === 'root' && data.parent_sha === '';
-    const first = data?.comparison === 'first_parent' && FULL_SHA.test(data.parent_sha) && data.parent_sha !== sha;
+    const first = (data?.comparison === 'first_parent' || data?.comparison === 'selected_parent') && FULL_SHA.test(data.parent_sha) && data.parent_sha !== sha;
     if (data?.sha !== sha || data.repo_id !== repoId || (!root && !first) ||
         (data.repository && this.model?.repository && data.repository !== this.model.repository) ||
         !FULL_SHA.test(data.tree_sha) || (tree != null && data.tree_sha !== tree) ||
@@ -8235,7 +8427,7 @@ export class WorkspaceStore {
       this.diffCache.delete(key);
       return {error:'Comparison identity unavailable or mismatched. Retry the selected revision.'};
     }
-    // Direct browser access has a separately revocable capability. Reauthorize every read.
+
     if (!this._hasBrowserSource() && data.diff.length <= 524288) {
       if (this.diffCache.size >= 8) this.diffCache.delete(this.diffCache.keys().next().value);
       this.diffCache.set(key, Object.freeze({...data}));
@@ -8444,12 +8636,12 @@ export class WorkspaceStore {
   }
 }
 
-// #180 / #232: Inspectable formal property & evidence applicability projection across
-// representations while keeping source identity, observation status, channel,
-// result, and applicability strictly distinct. Never upgrades missing or unknown
-// channels to formal_verification, and preserves unavailable, not_configured,
-// provider_not_configured, not_run, unsupported, unknown, and stale causes.
-// Consumer status: read-only substrate helper (currently not wired into a live browser UI view).
+
+
+
+
+
+
 export const VERIFICATION_CHANNEL_KINDS = Object.freeze([
   'validation',
   'formal_verification',
@@ -8609,7 +8801,7 @@ export function projectFormalPropertyRecords(records = [], activeRevision = '') 
     };
   });
 
-  // Detect contradictory observations for the exact same subject, property, channel, and revision.
+
   const resultsByKey = new Map();
   for (const item of evaluated) {
     const app = item.applicability;
@@ -8643,11 +8835,11 @@ export function projectFormalPropertyRecords(records = [], activeRevision = '') 
   }));
 }
 
-// #194 / #232: Evidence-addressable engineering outcome & comparative review projection.
-// Preserves supported typed references, rejects empty/malformed values before conversion,
-// distinguishes supplied references from resolved and verified evidence, and preserves
-// legitimate limitations without leaking restricted data.
-// Consumer status: read-only substrate helper (currently not wired into a live browser UI view).
+
+
+
+
+
 export const OUTCOME_REVIEW_SCHEMA = 'darkmatter.outcome.review.v1';
 
 export function projectEvidenceAddressableOutcome({
@@ -8742,8 +8934,8 @@ export function projectEvidenceAddressableOutcome({
   });
 }
 
-// #195 / #232: Inspectable institutional learning and applicability over time.
-// Consumer status: read-only substrate helper (currently not wired into a live browser UI view).
+
+
 export const KNOWLEDGE_ARTIFACT_KINDS = Object.freeze([
   'advisory_technique',
   'task_correction',
@@ -8795,12 +8987,12 @@ export function projectInstitutionalLearningApplicability(entries = [], {
   }));
 }
 
-// ============================================================================
-// Wave 3A (#261, #262, #263, #253): Role-Adaptive Perspectives, Secret-Free
-// Permalinks, Universal Search & Natural-Language Inquisition, Pipeline Intent
-// Plane, and Fleet Overlay Contracts.
-// Zero browser storage. Zero plaintext secrets. Strict truthfulness (null_never_zero).
-// ============================================================================
+
+
+
+
+
+
 
 export const ROLE_PERSPECTIVES = Object.freeze([
   Object.freeze({
@@ -9225,7 +9417,7 @@ export function buildPipelineIntentRecords(model) {
   });
 }
 
-// Sub-100ms universal fuzzy + structured search across single repo and company constellation (#261).
+
 export function searchWorkspaceUniverse(store, rawQuery = '') {
   const q = String(rawQuery || '').trim().toLowerCase();
   const results = [];
@@ -9240,7 +9432,7 @@ export function searchWorkspaceUniverse(store, rawQuery = '') {
     if (lowTitle.startsWith(q)) return base + 700;
     const idx = lowHay.indexOf(q);
     if (idx >= 0) return base + 400 - Math.min(idx, 200);
-    // Fuzzy subsequence check for fast Spotlight feel.
+
     let qi = 0;
     for (let i = 0; i < lowHay.length && qi < q.length; i++) {
       if (lowHay[i] === q[qi]) qi++;
@@ -9249,7 +9441,7 @@ export function searchWorkspaceUniverse(store, rawQuery = '') {
     return -1;
   };
 
-  // 1. Role perspectives & Saved perspectives
+
   for (const rp of ROLE_PERSPECTIVES) {
     const s = scoreMatch(`${rp.id} ${rp.label} ${rp.summary} role perspective`, rp.label, 40);
     if (s >= 0) {
@@ -9281,7 +9473,7 @@ export function searchWorkspaceUniverse(store, rawQuery = '') {
     }
   }
 
-  // 2. Components
+
   for (const c of model?.components || []) {
     const hay = `${c.shortId} ${c.name || ''} ${c.layer || ''} ${c.language || ''} component module`;
     const s = scoreMatch(hay, c.shortId, 50);
@@ -9299,7 +9491,7 @@ export function searchWorkspaceUniverse(store, rawQuery = '') {
     }
   }
 
-  // 3. Commits, branches & tags
+
   const anchor = model?.discovery?.anchor || model?.sdlc?.observation?.anchor || {};
   if (model?.headSha && model.headSha !== 'unknown') {
     const hay = `${model.headSha} ${model.headShort} ${anchor.branch || ''} ${anchor.tag || ''} head commit branch tag`;
@@ -9334,7 +9526,7 @@ export function searchWorkspaceUniverse(store, rawQuery = '') {
     }
   }
 
-  // 4. Governance plans, claims, decisions, living specs
+
   const gt = model?.governanceTruth || {};
   for (const cl of gt.claims || []) {
     const hay = `${cl.id} ${cl.statement} ${cl.falsifier || ''} ${cl.status || ''} claim proof`;
@@ -9369,7 +9561,7 @@ export function searchWorkspaceUniverse(store, rawQuery = '') {
     }
   }
 
-  // 5. SDLC IaC, CI, Runtime, Alerts, CBOM, Secret Key Slots (NAMES ONLY, NEVER VALUES)
+
   const obs = model?.sdlc?.observation || {};
   for (const iac of obs.iac_locations || []) {
     const hay = `${iac.kind} ${iac.path} ${iac.component_id || ''} ${iac.resource_name || ''} iac infra`;
@@ -9436,7 +9628,7 @@ export function searchWorkspaceUniverse(store, rawQuery = '') {
     }
   }
 
-  // 6. Connectors & Delivery Adapters
+
   for (const c of model?.sdlc?.connectors || []) {
     const hay = `${c.id} ${c.display_name} ${c.category || ''} ${c.health || ''} connector`;
     const s = scoreMatch(hay, c.display_name || c.id, 22);
@@ -9470,7 +9662,7 @@ export function searchWorkspaceUniverse(store, rawQuery = '') {
     }
   }
 
-  // 7. Company Constellation repos & ribbons
+
   for (const fr of fleet?.repos || []) {
     const hay = `${fr.repo_id} ${fr.name} ${fr.org_id || ''} ${fr.anchor?.branch || ''} ${fr.anchor?.tag || ''} ${fr.anchor?.commit_sha || ''} constellation repo`;
     const s = scoreMatch(hay, fr.name || fr.repo_id, 28);
@@ -9492,8 +9684,8 @@ export function searchWorkspaceUniverse(store, rawQuery = '') {
   return results.slice(0, 24);
 }
 
-// Deterministic Natural-Language-to-Inquisition Query Planner (#261).
-// Never hallucinates: emits explicit query plan, inspected sources, and matched | unobserved | no_match honesty.
+
+
 export function parseInquisitionQuery(rawQuery, store) {
   const query = String(rawQuery || '').trim();
   const low = query.toLowerCase();
@@ -9526,7 +9718,7 @@ export function parseInquisitionQuery(rawQuery, store) {
     });
   }
 
-  // 1. Prod / deployment drift since tag or ref ("what changed in prod since v0.192.0?")
+
   const sinceMatch = low.match(/(?:changed|drift|deployed).*(?:prod|staging|runtime|since)\s*(v?[0-9a-z._-]+)?/i)
     || low.match(/\bprod\s+drift\b/i);
   if (sinceMatch) {
@@ -9561,7 +9753,7 @@ export function parseInquisitionQuery(rawQuery, store) {
     });
   }
 
-  // 2. Cryptographic / CBOM / dependency / CVE search ("which services use openssl 0.10?" / "weak crypto")
+
   const cryptoMatch = low.match(/\b(?:cbom|crypto|cipher|tls|sha-?1|md5|rsa|openssl|cve|vulnerab|quantum|secret\s+slot)\b/i);
   if (cryptoMatch) {
     const term = cryptoMatch[0].toLowerCase();
@@ -9609,7 +9801,7 @@ export function parseInquisitionQuery(rawQuery, store) {
     });
   }
 
-  // 3. Latency / SLO / alert triage ("why did checkout p99 spike?")
+
   if (/\b(p99|p95|latency|spike|alert|slo|incident|error\s*rate|outage)\b/i.test(low)) {
     const alerts = model?.sdlc?.observation?.alert_signals || [];
     const runtime = model?.sdlc?.observation?.runtime_deployments || [];
@@ -9641,7 +9833,7 @@ export function parseInquisitionQuery(rawQuery, store) {
     });
   }
 
-  // 4. Governance proofs / stale checks / claims / blockers
+
   if (/\b(proof|stale|blocker|claim|verified|readiness|governance|spec)\b/i.test(low)) {
     const gt = model?.governanceTruth || {};
     const ps = gt.proofSummary || {};
@@ -9681,7 +9873,7 @@ export function parseInquisitionQuery(rawQuery, store) {
     });
   }
 
-  // 5. Release Train / Constellation / Cross-Repo dependencies
+
   if (/\b(release\s*train|constellation|cross-?repo|fleet|group|ribbon|convergence|blind\s*spot)\b/i.test(low)) {
     const repos = fleet?.repos || [];
     const ribbons = fleet?.ribbons || [];
@@ -9718,7 +9910,7 @@ export function parseInquisitionQuery(rawQuery, store) {
     });
   }
 
-  // 6. General deterministic structured search fallback across the live universe
+
   const hits = searchWorkspaceUniverse(store, query);
   const status = !model && !fleet ? 'unobserved' : (hits.length > 0 ? 'matched' : 'no_match');
   return Object.freeze({
@@ -9747,9 +9939,9 @@ export function parseInquisitionQuery(rawQuery, store) {
   });
 }
 
-// ============================================================================
-// Wave 3B Constants & Browser Zero-Secret Field Sanitizer (#254-#257)
-// ============================================================================
+
+
+
 
 export const WAVE3B_COCKPIT_IDS = Object.freeze([
   'security_lens',
@@ -9806,9 +9998,9 @@ export function stripForbiddenSecretFields(value, depth = 0) {
   return out;
 }
 
-// ============================================================================
-// Wave 4A Constants & Fail-Closed Client Secret Detector (#264-#266)
-// ============================================================================
+
+
+
 
 export const WAVE4A_DRAWER_IDS = Object.freeze([
   'warroom',
@@ -9852,9 +10044,9 @@ export function detectClientPlaintextSecret(raw) {
   return CLIENT_PLAINTEXT_SECRET_PATTERNS.some((re) => re.test(s));
 }
 
-// ============================================================================
-// Wave 4B Constants & Formal Proof Honesty Guards (#267-#269)
-// ============================================================================
+
+
+
 
 export const WAVE4B_DRAWER_IDS = Object.freeze([
   'sandbox',
@@ -9896,9 +10088,9 @@ export function isFormalProofDischarged(obligation) {
   return true;
 }
 
-// ============================================================================
-// Role-Aware Control & Access Plane Constants (#294)
-// ============================================================================
+
+
+
 
 export const CONTROL_PLANE_MANIFEST_SCHEMA = 'darkmatter.control_plane_manifest.v1';
 export const AGENT_EFFECTIVE_CONFIG_SCHEMA = 'decapod.effective-config.v1';
@@ -9929,4 +10121,3 @@ export const CONTROL_PLANE_DOMAINS = Object.freeze([
   'warroom_marketplace',
   'topologies_residency',
 ]);
-

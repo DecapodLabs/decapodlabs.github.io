@@ -1,16 +1,10 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Pure deterministic morphogenesis projection, recursive decomposition, picking,
-// continuous semantic zoom LOD, cross-section, derived voxel aggregates, stream-local
-// temporal scrubber, universal typed SubjectRef, supervisory re-entry overlay (#17/#58),
-// and context-only intervention preview (#22) for darkmatter.scene.v1 (zero external dependencies).
-
 export const ENGINE_VERSION = 'darkmatter.morphogenesis.v1';
 export const PRESENTATION_CONTRACT_VERSION = 'darkmatter.presentation.v1';
 export const OBSERVE_SCHEMA_VERSION = 'decapod.observe.v1';
 export const SUPERVISORY_SCHEMA_VERSION = 'decapod.observe-supervisory.v1';
 
-// Shared cross-surface presentation capability posture contract (Desktop, Hosted Cloud, & Preview parity).
-// Explicitly declares execution, GPU, and sync boundaries without ever implying unqualified capabilities.
+
+
 export function buildRuntimeCapabilities({
   surface = 'local_desktop',
   amnionStatus = 'available',
@@ -116,7 +110,7 @@ export const STRATA_META = Object.freeze([
   { id: 'living_object', index: 3, label: '04 LIVING OBJECT', y: 105, desc: 'Task Verifications, Proof Events, Approvals, Derived Cache, Receipts' },
 ]);
 
-// Strict non-color-only epistemic visual grammar (shape + stroke + fillPattern + glyph + label + tone).
+
 export const AUTHORITY_GRAMMAR = Object.freeze({
   authoritative_operational: {
     shape: 'hexagon', stroke: 'solid', lineWidth: 2.2, pattern: 'solid', glyph: '⬡',
@@ -184,7 +178,7 @@ export const REENTRY_MARKER_GRAMMAR = Object.freeze({
   quiet: { glyph: '+', ringStyle: 'dashed', color: '#10b981', label: 'Quiet Verified Evolution' },
 });
 
-// Construct universal typed SubjectRef (#22). Selection is strictly context, NEVER authority!
+
 export function createSubjectRef(scene, entity) {
   if (!entity || !entity.canonical_id) return null;
   const src = scene?.source || {};
@@ -221,9 +215,9 @@ export function createViewerState(scene) {
   const defaultMaxSeq = streams.length > 0 ? streams[0].max_seq : 0;
 
   return {
-    mode: 'mesh', // 'mesh' | 'voxel' | 'decompose' | 'schematic'
-    voxelResolution: 'kind', // 'stratum' | 'kind' | 'authority'
-    decompositionDepth: 1, // 1 | 2 recursive decomposition depth
+    mode: 'mesh',
+    voxelResolution: 'kind',
+    decompositionDepth: 1,
     camera: {
       yaw: 0.58,
       pitch: 0.34,
@@ -245,15 +239,15 @@ export function createViewerState(scene) {
     streamSelection: defaultStream,
     streamSeqCursor: defaultMaxSeq,
     streamScrubActive: false,
-    pinnedBaseline: null, // { baseline_ref, snapshot_id, repo_scope, head_sha, observed_at, is_observation_baseline_only: true }
-    supervisoryEnvelope: null, // canonical decapod.observe-supervisory.v1 envelope from server
+    pinnedBaseline: null,
+    supervisoryEnvelope: null,
     reentryOverlayEnabled: false,
     interventionPreview: null,
     previewDrawerOpen: false,
   };
 }
 
-// Select an entity by canonical ID, binding the universal typed SubjectRef.
+
 export function selectEntity(state, scene, canonicalID) {
   if (!canonicalID) {
     state.selectedCanonicalID = null;
@@ -273,8 +267,8 @@ export function selectEntity(state, scene, canonicalID) {
   return state;
 }
 
-// Representation switching strictly preserves universal SubjectRef, selection,
-// isolation, stream cursor, pinned baseline, and camera!
+
+
 export function switchMode(state, nextMode) {
   if (!REPRESENTATION_MODES.includes(nextMode)) {
     return state;
@@ -318,8 +312,8 @@ export function computeLOD(zoom) {
   return 'micro';
 }
 
-// Explicitly pin a prior observation reference for querying Decapod observe.supervisory.
-// Strictly marks is_observation_baseline_only=true (NEVER implies reviewed or approved!).
+
+
 export function pinBaselineSnapshot(state, scene, label = '') {
   if (!scene || !scene.source) {
     state.pinnedBaseline = null;
@@ -352,10 +346,10 @@ function isCanonicalSupervisoryProjection(candidate) {
   );
 }
 
-// Unwrap a Darkmatter SupervisoryEnvelope ({ availability, projection }), a
-// Decapod RPC envelope ({ result: { ... } }), or a raw PR #2320
-// observe.supervisory projection ({ schema_version: "decapod.observe.v1",
-// projection_schema_version: "decapod.observe-supervisory.v1" }).
+
+
+
+
 export function unwrapSupervisoryProjection(envelopeOrProjection) {
   if (!envelopeOrProjection || typeof envelopeOrProjection !== 'object') return null;
   if (isCanonicalSupervisoryProjection(envelopeOrProjection)) {
@@ -370,9 +364,9 @@ export function unwrapSupervisoryProjection(envelopeOrProjection) {
   return null;
 }
 
-// Pure read-only visual posture derived strictly from Decapod's canonical
-// decapod.observe-supervisory.v1 fields (ZERO duplicated admissibility logic,
-// ZERO fake urgency scores!).
+
+
+
 export function deriveSupervisoryDisplayPosture(envelopeOrProjection) {
   const proj = unwrapSupervisoryProjection(envelopeOrProjection);
   const availability = envelopeOrProjection?.availability || (proj ? 'available' : 'unavailable');
@@ -464,8 +458,8 @@ export function deriveSupervisoryDisplayPosture(envelopeOrProjection) {
   return result;
 }
 
-// Map canonical decapod.observe-supervisory.v1 items onto darkmatter.scene.v1 entity canonical IDs
-// for non-color-only visual overlays on the Morphogenesis specimen.
+
+
 export function projectSupervisoryMarkers(scene, envelopeOrProjection) {
   const markers = new Map();
   if (!envelopeOrProjection) return markers;
@@ -514,9 +508,9 @@ export function projectSupervisoryMarkers(scene, envelopeOrProjection) {
   return markers;
 }
 
-// Build a strictly read-only #22 contextual intervention preview offline/locally,
-// directly referencing any matching kernel ActionableHumanDependency verbatim
-// (context-only, autonomous continuation always present, zero CLI commands or env vars).
+
+
+
 export function buildLocalInterventionPreview(scene, subjectRef, kernelSupervisory = null) {
   if (!scene || !subjectRef || !subjectRef.canonical_id) {
     return {
@@ -680,9 +674,9 @@ export function buildLocalInterventionPreview(scene, subjectRef, kernelSuperviso
   };
 }
 
-// Compute recursive decomposition tree for the selected entity (or stratum root)
-// so mode='decompose' expands internal provenance, custody, dependencies, and proof facets
-// around the persistent spatial specimen without losing identity or context!
+
+
+
 export function buildDecompositionTree(scene, selectedCanonicalID) {
   const entities = scene?.entities || [];
   const edges = scene?.edges || [];
@@ -740,7 +734,7 @@ export function buildDecompositionTree(scene, selectedCanonicalID) {
   };
 }
 
-// Evaluates discrete events strictly within ONE chosen stream (no fake cross-stream interpolation!).
+
 export function evaluateStreamHorizon(scene, streamName, maxSeq) {
   const allEvents = Array.isArray(scene?.events) ? scene.events : [];
   const streamMeta = (scene?.event_streams || []).find((s) => s.stream === streamName) || null;
@@ -781,7 +775,7 @@ export function evaluateStreamHorizon(scene, streamName, maxSeq) {
   };
 }
 
-// Deterministic 3D -> 2D projection supporting perspective orbit (mesh/voxel/decompose) and orthographic precision (schematic).
+
 export function projectPoint(x, y, z, camera, width, height, mode) {
   const safeX = normalizeFinite(x, 0);
   const safeY = normalizeFinite(y, 0);
@@ -866,9 +860,9 @@ export function primaryEpistemicBadge(entity) {
   return null;
 }
 
-// Pure frame builder: deterministically projects entities, edges, cycles, strata planes,
-// cross-section plane, recursive decomposition facets, supervisory re-entry markers,
-// and explicit derived volumetric aggregates.
+
+
+
 export function buildRenderFrame(scene, state, width, height) {
   const w = Math.max(100, normalizeFinite(width, 960));
   const h = Math.max(100, normalizeFinite(height, 640));
@@ -878,7 +872,7 @@ export function buildRenderFrame(scene, state, width, height) {
     ? evaluateStreamHorizon(scene, state.streamSelection, state.streamSeqCursor)
     : null;
 
-  // Project canonical decapod.observe-supervisory.v1 markers onto spatial specimen entities.
+
   const reentryMarkers = (state.reentryOverlayEnabled && state.supervisoryEnvelope)
     ? projectSupervisoryMarkers(scene, state.supervisoryEnvelope)
     : new Map();
@@ -947,7 +941,7 @@ export function buildRenderFrame(scene, state, width, height) {
 
   projectedEntities.sort((a, b) => (a.depth - b.depth) || a.canonicalID.localeCompare(b.canonicalID));
 
-  // Project recursive decomposition facets in an orbital ring around the decomposed root entity.
+
   const projectedFacets = [];
   if (decompTree) {
     const rootItem = entityMap.get(decompTree.rootCanonicalID);
@@ -1125,7 +1119,7 @@ export function pickRecordAt(frame, screenX, screenY, hitPadding = 4) {
   return null;
 }
 
-// Structured list items for accessible keyboard/screen-reader parity (#22).
+
 export function buildAccessibleListItems(scene, state) {
   return (scene?.entities || []).map((e) => ({
     canonicalID: e.canonical_id,
@@ -1198,12 +1192,12 @@ function round3(v) {
   return Math.round(v * 1000) / 1000;
 }
 
-// ============================================================================
-// Deterministic 2D Screen-Space Label Collision Solver
-// Guarantees zero overlapping callout pills across dense 1,615-entity repos
-// and 95-symbol zooms by trying deterministic radial/vertical displacements
-// before calmly suppressing excess low-priority labels.
-// ============================================================================
+
+
+
+
+
+
 
 export function rectsOverlap(a, b, pad = 4) {
   return !(
@@ -1311,7 +1305,7 @@ export function solveLabelCollisions(candidates, guardRects = [], bounds = {}, p
   return results;
 }
 
-// --- #25 Epistemic Capsule Caption Grammar (darkmatter.capsule_caption.v1) ---
+
 
 export const CAPSULE_CAPTION_SCHEMA = 'darkmatter.capsule_caption.v1';
 
@@ -1358,7 +1352,7 @@ function sceneSourceFreshness(scene) {
 export function resolveEntityEpistemicCaption(scene, entity) {
   if (!entity || !entity.canonical_id) return null;
 
-  // 1. Prefer authoritative scene.capsule_captions[] entry bound to this entity.
+
   const precomputed = Array.isArray(scene?.capsule_captions) ? scene.capsule_captions : [];
   for (const cap of precomputed) {
     if (cap?.schema_version !== CAPSULE_CAPTION_SCHEMA) continue;
@@ -1368,7 +1362,7 @@ export function resolveEntityEpistemicCaption(scene, entity) {
     }
   }
 
-  // 2. Deterministic synthesis for codebase mesh entities or scenes without precomputed captions.
+
   const src = scene?.source || {};
   const freshness = sceneSourceFreshness(scene);
   const headSHA = String(src.observed_head_sha || src.snapshot_id || '').trim();

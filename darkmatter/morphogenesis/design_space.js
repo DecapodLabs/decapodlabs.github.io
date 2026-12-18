@@ -1,12 +1,3 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Track II (#147) Shared Desktop & Cloud Design-Space and Pareto Parity Module:
-//   - Zero external dependencies (pure ESM, runs identically in browser, WKWebView, and Node)
-//   - Deterministic multi-objective Pareto front peeling (1e-9 tolerance, fail-closed missing metrics)
-//   - Structured 5-family side-by-side alternative comparator & pairwise tradeoff narrator
-//   - Deterministic zero-LLM Amnion Design-Space Tradeoff Brief & non-authoritative intent drafts
-//   - Structural Sensitivity Spectrum normalizer & Wendland C^2 kernel seed builder (sigma = 1.45)
-//   - Source-free Cloud bounded read-only design-space fallback (cloud_bounded_projection_scope)
-
 export const DESIGN_SPACE_SCHEMA = 'darkmatter.design_space.v1';
 export const TEMPORAL_DESIGN_SPACE_SCHEMA = 'darkmatter.temporal_design_space.v1';
 export const TEMPORAL_EPISTEMIC_KIND = 'hypothetical_structural_perturbation_copy';
@@ -40,7 +31,7 @@ export const SENSITIVITY_CLASS_PRIORITY = Object.freeze({
   neutral_or_local: 0,
 });
 
-// Compact numeric codes packed into vec4.w of uWendlandKernels[16] in TERRAIN_FRAG.
+
 export const SENSITIVITY_CLASS_CODE = Object.freeze({
   fragility_cliff: 4.0,
   rebound_trap: 3.0,
@@ -279,11 +270,11 @@ function candidateLabelOf(cand, id) {
   return trimmed || id;
 }
 
-/**
- * Checks strict Pareto dominance (a dominates b) over minimization objectives with 1e-9 float tolerance.
- * Fail-closed: if EITHER candidate has a missing or non-finite value on ANY selected objective,
- * strict dominance CANNOT be claimed and returns { dominates: false, strictlyBetterOn: [] }.
- */
+
+
+
+
+
 function checkDominance(vecA, vecB, objectiveIds) {
   if (!Array.isArray(objectiveIds) || objectiveIds.length === 0) {
     return { dominates: false, strictlyBetterOn: [] };
@@ -308,10 +299,10 @@ function checkDominance(vecA, vecB, objectiveIds) {
   return { dominates: true, strictlyBetterOn };
 }
 
-/**
- * Pure deterministic multi-objective Pareto front peeling (pareto_rank = 1, 2, ...).
- * Matches Go's exact 1e-9 float tolerance and fail-closed missing/non-finite objective semantics.
- */
+
+
+
+
 export function computeParetoFrontier(candidates, selectedObjectiveIds) {
   const { selectedObjectives, omittedObjectives } = resolveSelectedObjectives(selectedObjectiveIds);
   const objs = selectedObjectives.map((id) => OBJECTIVE_BY_ID.get(id));
@@ -338,7 +329,7 @@ export function computeParetoFrontier(candidates, selectedObjectiveIds) {
     missingByIdx[i] = missing;
   }
 
-  // Pairwise dominance graph: domMatrix[i][j] = true iff candidate i strictly dominates candidate j.
+
   const dominatedByIdx = Array.from({ length: n }, () => []);
   const witnessesByIdx = Array.from({ length: n }, () => []);
   const dominatesSet = Array.from({ length: n }, () => new Set());
@@ -360,12 +351,12 @@ export function computeParetoFrontier(candidates, selectedObjectiveIds) {
     }
   }
 
-  // Sort dominance witnesses deterministically by by_id (ASCII order matching Go sort.Strings).
+
   for (let j = 0; j < n; j++) {
     witnessesByIdx[j].sort((a, b) => cmpAscii(a.by_id, b.by_id));
   }
 
-  // Iterative Pareto front peeling (pareto_rank = 1, 2, ...).
+
   const ranks = new Array(n).fill(0);
   const remaining = new Set();
   for (let i = 0; i < n; i++) remaining.add(i);
@@ -386,7 +377,7 @@ export function computeParetoFrontier(candidates, selectedObjectiveIds) {
       }
     }
     if (front.length === 0) {
-      // Defensive termination guard against adversarial sub-epsilon cycles.
+
       for (const idx of remaining) {
         ranks[idx] = currentRank;
       }
@@ -453,11 +444,11 @@ function formatAdvantageClause(winnerLabel, obj, winnerVal, loserVal) {
   return `${winnerLabel} improves ${obj.shortLabel} by -${absFormatted} ${obj.unit}`;
 }
 
-/**
- * Builds a structured side-by-side comparison matrix across all 5 metric families
- * (Coupling, Cycles, Concentration, Interface Stability, Governed Work Scope)
- * plus pairwise dominance and tradeoff explanations.
- */
+
+
+
+
+
 export function compareAlternatives(candidates, candidateIds, selectedObjectiveIds) {
   const frontier = computeParetoFrontier(candidates, selectedObjectiveIds);
   const selectedSet = new Set(frontier.selectedObjectives);
@@ -668,10 +659,10 @@ export function compareAlternatives(candidates, candidateIds, selectedObjectiveI
   };
 }
 
-/**
- * Deterministic zero-LLM Design-Space Tradeoff Reconstruction Brief.
- * Enforces non-authoritative epistemic boundaries and cites only measured candidate data.
- */
+
+
+
+
 export function buildDesignSpaceAmnionBrief(designSpace, focusedCandidateIds) {
   const ds = designSpace && typeof designSpace === 'object' ? designSpace : {};
   const rawCandidates = Array.isArray(ds.candidates) ? ds.candidates : [];
@@ -734,7 +725,7 @@ export function buildDesignSpaceAmnionBrief(designSpace, focusedCandidateIds) {
       `Focused alternative ${sole.label} (${sole.id}, Pareto rank ${sole.pareto_rank}) measures ${parts.join(', ')} on an isolated hypothetical graph copy and carries zero governance authority.`;
   }
 
-  // Citations cover all Rank-1 frontier candidates plus any focused non-frontier candidates.
+
   const citationCandidates = [];
   const citedSet = new Set();
   for (const c of candidates) {
@@ -1038,12 +1029,12 @@ function rawSensitivityMagnitude(entry, classification) {
   return residual > 0 ? Math.min(0.18, residual * 0.03) : 0.0;
 }
 
-/**
- * Maps a darkmatter.sensitivity_spectrum.v1 payload (edges & modules) into:
- *   - normalized [0, 1] scalar field values per edge and per module
- *   - exact 5-way sensitivity classification
- *   - top <= 16 Wendland C^2 kernel seeds (sigma = 1.45) for WebGL2 terrain rendering
- */
+
+
+
+
+
+
 export function computeSensitivityOverlayFromSpectrum(spectrum) {
   const emptyCounts = {
     fragility_cliff: 0,
@@ -1102,7 +1093,7 @@ export function computeSensitivityOverlayFromSpectrum(spectrum) {
     scalar: roundMetric(Math.max(0, Math.min(1, e.raw_score / edgeDenom))),
   }));
 
-  // Aggregate module entries from explicit module records plus incident edge sensitivities.
+
   const modAcc = new Map();
 
   const ensureMod = (modId) => {
@@ -1208,7 +1199,7 @@ export function computeSensitivityOverlayFromSpectrum(spectrum) {
     }
   }
 
-  // Top <= 16 Wendland C^2 kernel seeds (prioritize non-neutral high-leverage/cliff/trap modules).
+
   const seedCandidates = modules.filter(
     (m) => m.scalar > 0 || SENSITIVITY_CLASS_PRIORITY[m.classification] > 0,
   );
@@ -1245,12 +1236,12 @@ export function computeSensitivityOverlayFromSpectrum(spectrum) {
   };
 }
 
-/**
- * Bounded read-only design-space summary for source-free Cloud surfaces that hold
- * structural metrics + surgical topology projections without Go counterfactual endpoints.
- * Explicitly discloses "cloud_bounded_projection_scope" and fails closed (null) on metrics
- * requiring full-graph post-cut recomputation.
- */
+
+
+
+
+
+
 export function evaluateCloudDesignSpaceFallback(metricsPayload, surgicalPayload, selectedObjectiveIds) {
   const stratum = surgicalPayload?.stratum === 'full_graph' ? 'full_graph' : 'code_graph';
   const stratumMetrics = stratum === 'full_graph'
@@ -1323,7 +1314,7 @@ export function evaluateCloudDesignSpaceFallback(metricsPayload, surgicalPayload
   const sensitivityModules = [];
   const sensitivityEdges = [];
 
-  // 1. Bounded MFAS cut candidates from surgicalPayload.mfas.sccs
+
   const mfasSccs = Array.isArray(surgicalPayload?.mfas?.sccs) ? surgicalPayload.mfas.sccs : [];
   for (let i = 0; i < Math.min(4, mfasSccs.length); i++) {
     const scc = mfasSccs[i];
@@ -1374,7 +1365,7 @@ export function evaluateCloudDesignSpaceFallback(metricsPayload, surgicalPayload
     }
   }
 
-  // 2. Bounded articulation-point fragility probes from surgicalPayload.articulation_and_bridges
+
   const aps = Array.isArray(surgicalPayload?.articulation_and_bridges?.articulation_points)
     ? surgicalPayload.articulation_and_bridges.articulation_points
     : [];
@@ -1418,7 +1409,7 @@ export function evaluateCloudDesignSpaceFallback(metricsPayload, surgicalPayload
     });
   }
 
-  // 3. Undirected bridge fragility probes
+
   const bridges = Array.isArray(surgicalPayload?.articulation_and_bridges?.bridges)
     ? surgicalPayload.articulation_and_bridges.bridges
     : [];
@@ -1474,16 +1465,16 @@ export function evaluateCloudDesignSpaceFallback(metricsPayload, surgicalPayload
   return payload;
 }
 
-// ============================================================================
-// Increment 3: Shared Desktop & Cloud Temporal Design-Space Drift Parity Engine
-// ============================================================================
 
-/**
- * Produces the stratum-independent canonical alternative ID matching Go's CanonicalAlternativeID:
- *   - omit_edge:<from>-><to>
- *   - isolate_module:<module_id>
- *   - sever_cut_set:<e1.from>-><e1.to>,<e2.from>-><e2.to>,...
- */
+
+
+
+
+
+
+
+
+
 export function canonicalAlternativeId(cand) {
   if (!cand || typeof cand !== 'object') return '';
   if (typeof cand.canonical_alternative_id === 'string' && cand.canonical_alternative_id.trim()) {
@@ -1631,11 +1622,11 @@ function formatSignedDrift(v) {
   return n > 0 ? `+${s}` : s;
 }
 
-/**
- * Pure deterministic Temporal Design-Space Drift evaluator with exact semantic parity to Go's
- * ComputeTemporalDesignSpaceDrift (`darkmatter.temporal_design_space.v1`).
- * Runs identically on Desktop and source-free Cloud projections.
- */
+
+
+
+
+
 export function computeTemporalDesignSpaceDrift(fromReport, toReport, options = {}) {
   const fromObj = fromReport && typeof fromReport === 'object' ? fromReport : {};
   const toObj = toReport && typeof toReport === 'object' ? toReport : {};
@@ -1649,8 +1640,8 @@ export function computeTemporalDesignSpaceDrift(fromReport, toReport, options = 
   const fromRawCands = Array.isArray(fromObj.candidates) ? fromObj.candidates : [];
   const toRawCands = Array.isArray(toObj.candidates) ? toObj.candidates : [];
 
-  // Re-rank both epochs under the active selectedObjectives so live metric-relativity shifts
-  // stay 100% consistent across Desktop, Cloud, and Go.
+
+
   const fromRanked = computeParetoFrontier(fromRawCands, selectedObjectives);
   const toRanked = computeParetoFrontier(toRawCands, selectedObjectives);
 
@@ -1823,7 +1814,7 @@ export function computeTemporalDesignSpaceDrift(fromReport, toReport, options = 
     });
   }
 
-  // Scan optional full sensitivity spectra for bridges/cliffs/traps outside the bounded candidate set.
+
   for (const [cid, rec] of toSensMap.entries()) {
     const te = rec.entry;
     const fe = fromSensMap.get(cid)?.entry || null;
@@ -1972,9 +1963,9 @@ export function computeTemporalDesignSpaceDrift(fromReport, toReport, options = 
   };
 }
 
-// ============================================================================
-// Client-Side Deterministic Graph Evaluators (Hosted Cloud & Preview Parity)
-// ============================================================================
+
+
+
 
 function normalizeModuleGraph(scene, stratum = 'code_graph') {
   const entities = Array.isArray(scene?.entities) ? scene.entities : [];
@@ -2046,7 +2037,7 @@ function computeGraphMetricsSnapshot(modules, edges) {
     undirAdj.get(e.to).add(e.from);
   }
 
-  // Tarjan SCC
+
   let idx = 0;
   const indices = new Map();
   const lowlink = new Map();
@@ -2088,7 +2079,7 @@ function computeGraphMetricsSnapshot(modules, edges) {
     if (!indices.has(m)) strongConnect(m);
   }
 
-  // Weakly connected components
+
   const visitedWcc = new Set();
   let wccCount = 0;
   for (const m of modules) {
@@ -2107,7 +2098,7 @@ function computeGraphMetricsSnapshot(modules, edges) {
     }
   }
 
-  // Martin instability & SDP violations
+
   const instability = new Map();
   let totalIn = 0;
   for (const m of modules) {
@@ -2123,7 +2114,7 @@ function computeGraphMetricsSnapshot(modules, edges) {
     if (iTo > iFrom + 0.05) sdpViolations += 1;
   }
 
-  // HHI-in (Herfindahl-Hirschman concentration of incoming dependencies)
+
   let hhiIn = 0;
   if (totalIn > 0) {
     for (const m of modules) {
@@ -2132,7 +2123,7 @@ function computeGraphMetricsSnapshot(modules, edges) {
     }
   }
 
-  // Undirected articulation points & bridges (Tarjan)
+
   let timer = 0;
   const disc = new Map();
   const low = new Map();
@@ -2165,7 +2156,7 @@ function computeGraphMetricsSnapshot(modules, edges) {
     if (!disc.has(m)) dfsAp(m);
   }
 
-  // Approximate max directed Brandes centrality (exact Brandes for small N <= 160)
+
   const cbDir = new Map();
   for (const m of modules) cbDir.set(m, 0);
   if (n <= 160 && n >= 3) {
@@ -2241,7 +2232,7 @@ export function evaluateLocalSurgicalTopology(scene, metricsPayload = null, stra
   const { modules, edges } = normalizeModuleGraph(scene, safeStratum);
   const snap = computeGraphMetricsSnapshot(modules, edges);
 
-  // Greedy MFAS edges inside SCCs
+
   const mfasEdges = [];
   for (const scc of snap.sccs) {
     const sccSet = new Set(scc);
@@ -2458,10 +2449,10 @@ export function evaluateLocalDesignSpace(scene, metricsPayload = null, {
     });
   };
 
-  // Baseline (no-op reference)
+
   pushProposal('baseline_observed', 'Observed Baseline (No Perturbation)', 'baseline', { remove_edges: [] });
 
-  // MFAS cycle-breaking cuts
+
   const mfasCuts = surgical.mfas?.cut_edges || [];
   if (mfasCuts.length > 0) {
     pushProposal('mfas_bundle', `MFAS Cycle-Break Bundle (${mfasCuts.length} edge${mfasCuts.length === 1 ? '' : 's'})`, 'mfas_cycle_cut', {
@@ -2475,7 +2466,7 @@ export function evaluateLocalDesignSpace(scene, metricsPayload = null, {
     }
   }
 
-  // Focus module incident edges
+
   if (focusModule) {
     const incident = edges.filter((e) => e.from === focusModule || e.to === focusModule);
     for (let i = 0; i < Math.min(4, incident.length); i++) {
@@ -2486,7 +2477,7 @@ export function evaluateLocalDesignSpace(scene, metricsPayload = null, {
     }
   }
 
-  // Top degree / hub edge decouplings
+
   const snap = computeGraphMetricsSnapshot(modules, edges);
   const rankedEdges = [...edges].sort((a, b) => {
     const sa = (snap.inDeg.get(a.to) || 0) + (snap.outDeg.get(a.from) || 0);

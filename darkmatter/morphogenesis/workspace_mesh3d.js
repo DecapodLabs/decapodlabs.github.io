@@ -1,11 +1,3 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Darkmatter v5 Spatial Computational Intelligence Workspace (#185 promoted into #151)
-// Sculpted 3D Relational Mesh View (Pure WebGL2 GLSL ES 3.00 + HiDPI 2D HUD)
-// Zero external dependencies. Supports multiple simultaneous mounted instances.
-// Two adaptive spatial modes driven automatically by slice scale:
-//   - Mode A (macro_formations): slice.componentIds.length > 16
-//   - Mode B (slice_morphology): slice.componentIds.length <= 16
-
 import {
   contributionActivity,
   SliceEngine,
@@ -77,9 +69,9 @@ export function getCameraPresetsForView(viewKey) {
   return VIEW_CAMERA_PRESETS[k] || VIEW_CAMERA_PRESETS.mesh;
 }
 
-// ============================================================================
-// 1. Optical Palette & Perceptual Color Science (Obsidian Dark & Gallery Light)
-// ============================================================================
+
+
+
 
 const THEMES = Object.freeze({
   dark: Object.freeze({
@@ -104,7 +96,7 @@ const THEMES = Object.freeze({
     edgeSpec: [0.76, 0.65, 0.44],
     socketRing: [0.52, 0.76, 0.96],
     highlightGlow: [0.94, 0.98, 1.0],
-    // HUD styling
+
     hudPillBg: 'rgba(11, 17, 29, 0.78)',
     hudPillBgHover: 'rgba(16, 26, 44, 0.92)',
     hudPillBorder: 'rgba(130, 172, 224, 0.28)',
@@ -121,23 +113,23 @@ const THEMES = Object.freeze({
     hudHypo: '#df68ff',
     hudJade: '#3ee09f',
     hudCyan: '#58d4ed',
-    // Four-reality colors
+
     posture: {
       verified_current: [0.22, 0.84, 0.61],
       proven_stale: [0.90, 0.66, 0.30],
       intended_unobserved: [0.55, 0.50, 0.96],
       observed_unproven: [0.37, 0.64, 0.85],
     },
-    // 8 harmonious translucent glass tints for Macro Architectural Formations
+
     formations: [
-      [0.36, 0.66, 0.94], // Optical Sapphire
-      [0.28, 0.78, 0.74], // Seafoam Glass
-      [0.54, 0.56, 0.92], // Celestial Periwinkle
-      [0.82, 0.67, 0.38], // Antique Brass
-      [0.38, 0.80, 0.92], // Glacier Cyan
-      [0.72, 0.52, 0.88], // Soft Amethyst
-      [0.44, 0.78, 0.58], // Sage Quartz
-      [0.84, 0.56, 0.52], // Rose Copper
+      [0.36, 0.66, 0.94],
+      [0.28, 0.78, 0.74],
+      [0.54, 0.56, 0.92],
+      [0.82, 0.67, 0.38],
+      [0.38, 0.80, 0.92],
+      [0.72, 0.52, 0.88],
+      [0.44, 0.78, 0.58],
+      [0.84, 0.56, 0.52],
     ],
   }),
   light: Object.freeze({
@@ -256,7 +248,7 @@ function scalarColorForComponent(comp, fieldId, model, palette, isLight) {
       ? ramp3([0.16, 0.50, 0.62], [0.12, 0.57, 0.45], [0.74, 0.44, 0.08], t)
       : ramp3([0.29, 0.72, 0.84], [0.46, 0.87, 0.76], [0.94, 0.72, 0.36], t);
   }
-  // Default: four_reality
+
   return palette.posture[comp.fourRealityPosture] || palette.posture.observed_unproven;
 }
 
@@ -333,13 +325,13 @@ function encodePickRgb(pickId) {
   return [(id & 255) / 255, ((id >> 8) & 255) / 255, ((id >> 16) & 255) / 255];
 }
 
-// ============================================================================
-// 2. Minimal Column-Major 3D Linear Algebra
-// ============================================================================
 
-// #185: Adaptive near/far clip planes keep close-up components from slicing on
-// the near plane and wide estates from clipping on the far plane while preserving
-// 24-bit depth buffer precision across continuous camera motion.
+
+
+
+
+
+
 export function computeAdaptiveClipPlanes(distance, sceneRadius = 24) {
   const safeDist = Number.isFinite(distance) && distance > 0 ? distance : 16;
   const safeRadius = Number.isFinite(sceneRadius) && sceneRadius > 0 ? sceneRadius : 24;
@@ -490,9 +482,9 @@ function smoothClosedPolygonChaikin(points, iterations = 2) {
   return cur;
 }
 
-// ============================================================================
-// 3. GLSL ES 3.00 Shader Sources (Observatory Optical Instrument Suite)
-// ============================================================================
+
+
+
 
 const BG_VS = `#version 300 es
 precision highp float;
@@ -577,7 +569,7 @@ void main() {
     float nebGain = mix(0.16, 0.28, uBgGalaxyBoost);
     col += mix(coldTint, warmTint, smoothstep(-0.22, 0.22, anisotropy)) * (abs(anisotropy) * nebGain);
 
-    // Subtle oblique galactic dust band & soft optical stage pool
+
     float bandAxis = (vUv.y - 0.46) * 0.92 + (vUv.x - 0.5) * 0.34;
     float band = exp(-pow(bandAxis * 3.8, 2.0)) * (0.45 + cmbA * 0.55);
     col += uBgLensTint * band * mix(0.075, 0.14, uBgGalaxyBoost);
@@ -599,7 +591,7 @@ void main() {
     col += vec3(grain);
   }
 
-  // Subtle 8-bit anti-banding dither for museum-smooth gradients.
+
   col += (hash21(gl_FragCoord.xy + fract(uBgTime)) - 0.5) * (1.0 / 255.0);
   fragColor = vec4(col, 1.0);
 }
@@ -610,7 +602,7 @@ precision highp float;
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec4 aMeta; // x=emissive, y=fresnelBoost, z=alpha, w=highlight
+layout(location = 3) in vec4 aMeta;
 uniform mat4 uViewProj;
 out vec3 vWorldPos;
 out vec3 vNormal;
@@ -640,7 +632,7 @@ out vec4 fragColor;
 void main() {
   vec3 N = gl_FrontFacing ? normalize(vNormal) : -normalize(vNormal);
   vec3 V = normalize(uEyePos - vWorldPos);
-  // 3-point anodized hardware studio rig: warm key, cool rim, camera fill
+
   vec3 L1 = normalize(vec3(0.54, 0.84, 0.42));
   vec3 L2 = normalize(vec3(-0.72, 0.38, -0.58));
   vec3 Lcam = normalize(V + vec3(0.16, 0.34, 0.10));
@@ -658,7 +650,7 @@ void main() {
   vec3 fillTint = uIsLight > 0.5 ? vec3(0.88, 0.93, 1.0) : vec3(0.46, 0.74, 0.98);
   vec3 diffuse = vColor * (ambient * 0.56 + keyTint * ndl1 * 0.66 + fillTint * ndl2 * 0.28 + ndlCam * 0.20);
 
-  // Dual-lobe specular clearcoat + satin brushed sheen (guarded > 0.001 for Angle/Metal)
+
   vec3 H1 = normalize(L1 + V);
   vec3 Hcam = normalize(Lcam + V);
   float ndh1 = max(dot(N, H1), 0.0);
@@ -669,7 +661,7 @@ void main() {
   float specGain = uIsLight > 0.5 ? 0.26 : 0.42;
   vec3 specCol = mix(vColor, vec3(1.0), 0.86) * ((specSharp * 0.62 + spec1 * 0.34 + specCam * 0.28) * specGain);
 
-  // Procedural studio environment reflection + Schlick Fresnel rim
+
   vec3 R = reflect(-V, N);
   float envBand = smoothstep(-0.25, 0.85, R.y);
   vec3 envRefl = uIsLight > 0.5
@@ -684,7 +676,7 @@ void main() {
   vec3 emissive = vColor * (vMeta.x * 1.18 + pulse * 0.24);
 
   vec3 col = diffuse + specCol + rim + emissive;
-  // Filmic soft shoulder preserves highlight vibrancy without clipping
+
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
   float dist = length(uEyePos - vWorldPos);
   float fog = smoothstep(uFogRange.x, uFogRange.y, dist) * 0.22;
@@ -699,7 +691,7 @@ precision highp float;
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec4 aParams; // x=localY01, y=angle01, z=baseAlpha, w=highlight
+layout(location = 3) in vec4 aParams;
 uniform mat4 uViewProj;
 out vec3 vWorldPos;
 out vec3 vNormal;
@@ -736,14 +728,14 @@ void main() {
   veilClear = max(veilClear, clamp(uVeilClear, 0.0, 1.0));
   float fresnel = fresnelBase > 0.001 ? pow(fresnelBase, mix(2.35, 3.55, veilClear)) : 0.0;
 
-  // Smoothly tapered contour lines that fade cleanly before both poles
+
   float poleFade = smoothstep(0.08, 0.26, vParams.x) * smoothstep(0.08, 0.26, 1.0 - vParams.x);
   float isoPhase = fract(vParams.x * 5.0);
   float isoLine = (1.0 - smoothstep(0.0, 0.042, min(isoPhase, 1.0 - isoPhase))) * poleFade;
   float merPhase = fract(vParams.y * 12.0);
   float merLine = (1.0 - smoothstep(0.0, 0.020, min(merPhase, 1.0 - merPhase))) * 0.12 * poleFade;
 
-  // Symmetric soft pole sheen (zero harsh chopped base edge)
+
   float poleSheen = (smoothstep(0.84, 1.0, vParams.x) + smoothstep(0.84, 1.0, 1.0 - vParams.x)) * 0.12;
   float pulse = veilClear > 0.01 ? (0.92 + 0.08 * sin(uTime * 2.2)) * veilClear : 0.0;
 
@@ -753,8 +745,8 @@ void main() {
 
   vec3 col = mix(vColor, rimColor, clamp(fresnel * 0.88 + isoLine * 0.36 + pulse * 0.28, 0.0, 1.0));
   float contourBoost = (isoLine * 0.14 + merLine * 0.06 + poleSheen) * mix(1.0, 0.10, veilClear);
-  // When hovered or actively inspected, dissolve the interior veil into crystal-clear glass
-  // while preserving a crisp grazing Fresnel rim so enclosed components stay unobstructed.
+
+
   float bodyFill = mix(uIsLight > 0.5 ? 0.14 : 0.19, 0.012, veilClear);
   float fresnelWeight = mix(1.05, 0.90, veilClear);
   float alphaScale = mix(1.0, 0.32, veilClear);
@@ -774,8 +766,8 @@ precision highp float;
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aTangent;
 layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec4 aUVSideWidth; // x=u(0..1), y=side(-1..1), z=worldWidth, w=alpha
-layout(location = 4) in vec4 aStyle;       // x=flowSpeed, y=dashMode, z=highlight, w=reserved
+layout(location = 3) in vec4 aUVSideWidth;
+layout(location = 4) in vec4 aStyle;
 uniform mat4 uViewProj;
 uniform vec3 uEyePos;
 out vec3 vWorldPos;
@@ -830,7 +822,7 @@ void main() {
   float pulse = 0.0;
 
   if (dashMode >= 3.5) {
-    // Mode 4: Ephemeral 3D Lens Morph Migration Comet Trail (0 -> 1 fade)
+
     if (uMorphProgress >= 0.995) discard;
     float head = uMorphProgress;
     float behind = head - vUV.x;
@@ -841,12 +833,12 @@ void main() {
     pattern = trail * envFade;
     pulse = trail * 1.45;
   } else if (dashMode > 0.5 && dashMode < 1.5) {
-    // Mode 1: Governance binding antique-brass dashed meridian arch
+
     float d = fract(vUV.x * 14.0 - uTime * 0.22);
     pattern = smoothstep(0.14, 0.26, d) * (1.0 - smoothstep(0.74, 0.86, d));
     pulse = 0.35 * (0.5 + 0.5 * sin(uTime * 2.6 + vUV.x * 6.283));
   } else if (dashMode >= 1.5 && dashMode < 2.5) {
-    // Mode 2: Hypothetical counterfactual severed dashed arc with central severance gap
+
     float gap = smoothstep(0.055, 0.095, abs(vUV.x - 0.5));
     float d = fract(vUV.x * 16.0);
     float dash = smoothstep(0.14, 0.22, d) * (1.0 - smoothstep(0.70, 0.78, d));
@@ -854,12 +846,12 @@ void main() {
     float severSpark = exp(-pow((abs(vUV.x - 0.5) - 0.095) * 26.0, 2.0));
     pulse = (0.45 + 0.55 * sin(uTime * 4.4)) * (0.45 + severSpark * 1.4);
   } else if (dashMode >= 2.5) {
-    // Mode 3: Tarjan SCC vermilion resonance arc with vivid kinetic current
+
     float cw = max(0.0, cos((vUV.x * 3.0 - uTime * (flowSpeed * 1.35)) * 6.283185));
     float wave = cw > 0.001 ? pow(cw, 5.0) : 0.0;
     pulse = 0.45 + wave * 1.15;
   } else {
-    // Mode 0: Directed optical conduit with incandescent directional comet pearls
+
     float phaseA = fract(vUV.x * 2.0 - uTime * max(0.24, flowSpeed * 1.25));
     float cometA = smoothstep(0.72, 0.98, phaseA) * (1.0 - smoothstep(0.98, 1.0, phaseA));
     float cp = max(0.0, cos((vUV.x * 2.5 - uTime * max(0.24, flowSpeed * 1.15)) * 6.283185));
@@ -881,13 +873,13 @@ void main() {
 }
 `;
 
-// Volumetric Optical Glow, Expanding Sonar Pulse, 4-Point Zeiss Starburst & Spiral Star-Dust
+
 const GLOW_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aCenter;
-layout(location = 1) in vec3 aCornerSize; // xy in [-1, 1], z = world radius
+layout(location = 1) in vec3 aCornerSize;
 layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec3 aParams;     // x = mode (0=corona, 1=sonar, 2=starburst, 3=dust), y = alpha, z = phase
+layout(location = 3) in vec3 aParams;
 uniform mat4 uViewProj;
 uniform vec3 uCamRight;
 uniform vec3 uCamUp;
@@ -928,13 +920,13 @@ void main() {
   vec3 col = vColor;
 
   if (mode < 0.5) {
-    // Mode 0: Multi-scale soft volumetric optical corona
+
     float g = exp(-r2 * 3.2) * 0.44 + exp(-r2 * 12.5) * 0.56 + exp(-r2 * 38.0) * 0.42;
     float shimmer = 0.90 + 0.10 * sin(uTime * 1.85 + phase * 6.28318);
     intensity = g * shimmer * edgeMask;
     col = mix(vColor, uIsLight > 0.5 ? vColor : vec3(0.95, 0.99, 1.0), exp(-r2 * 24.0) * 0.52);
   } else if (mode < 1.5) {
-    // Mode 1: Animated expanding telemetry sonar ripple ring
+
     float w = fract(uTime * 0.42 + phase);
     float targetR = 0.16 + w * 0.78;
     float waveRing = exp(-pow((r - targetR) * 19.0, 2.0)) * (1.0 - w) * 1.15;
@@ -942,7 +934,7 @@ void main() {
     intensity = (waveRing + innerRing) * edgeMask;
     col = mix(vColor, uIsLight > 0.5 ? vColor : vec3(0.92, 1.0, 0.98), 0.35);
   } else if (mode < 2.5) {
-    // Mode 2: Delicate 4-point optical diffraction starburst
+
     float spikeH = exp(-abs(vLocal.y) * 26.0) * exp(-abs(vLocal.x) * 3.0);
     float spikeV = exp(-abs(vLocal.x) * 26.0) * exp(-abs(vLocal.y) * 3.0);
     float core = exp(-r2 * 22.0) * 0.95;
@@ -950,7 +942,7 @@ void main() {
     intensity = (core + (spikeH + spikeV) * 0.65) * twinkle * edgeMask;
     col = mix(vColor, uIsLight > 0.5 ? vColor : vec3(1.0), clamp(core * 0.8, 0.0, 1.0));
   } else {
-    // Mode 3: Sparkling spiral galaxy star-dust mote
+
     float dotGlow = exp(-r2 * 13.0);
     float twinkle = 0.66 + 0.34 * sin(uTime * 1.55 + phase * 62.8318);
     intensity = dotGlow * twinkle * edgeMask;
@@ -1072,9 +1064,9 @@ function linkProgram(gl, vsSrc, fsSrc) {
   return prog;
 }
 
-// ============================================================================
-// 4. Procedural 3D Geometry Buffers
-// ============================================================================
+
+
+
 
 class DynamicFloatList {
   constructor(initialCap = 4096) {
@@ -1209,9 +1201,9 @@ export function workspaceComponentForm(layer) {
   return Object.hasOwn(COMPONENT_FORMS, layer) ? COMPONENT_FORMS[layer] : 'module';
 }
 
-// #190: Canonical appearance-independent semantic 3D silhouette grammar covering
-// formations, components (with neutral 'module' fallback), dependencies, cyclic
-// groups, governance bindings, and historical deltas.
+
+
+
 export const WORKSPACE_SEMANTIC_SILHOUETTES = Object.freeze({
   formation: Object.freeze({
     kind: 'formation',
@@ -1267,7 +1259,7 @@ export function describeWorkspaceSemanticGeometry(entity) {
   });
 }
 
-// #145: Adaptive perceptual LOD hierarchy and GPU rendering stability budget.
+
 export const GPU_RENDER_STABILITY_BUDGET = Object.freeze({
   maxSolidVertices: 262144,
   maxRibbonSegments: 32768,
@@ -1290,8 +1282,8 @@ export function computePerceptualLODTier({ distance = 18, componentCount = 0, re
   });
 }
 
-// #187: Continuous multiscale traversal stack (estate -> formation -> component -> dependency)
-// preserving exact camera orientation poses and discarding stale frames on scope change.
+
+
 export const MULTISCALE_LEVELS = Object.freeze(['estate', 'formation', 'component', 'dependency']);
 
 export function createMultiscaleTraversalStack({ repoKey = '', revision = '' } = {}) {
@@ -1342,8 +1334,8 @@ export function createMultiscaleTraversalStack({ repoKey = '', revision = '' } =
   };
 }
 
-// #188: Unified spatial manipulation input router across pointer, keyboard,
-// tracked hands, and six-axis devices preserving subject continuity on handoff.
+
+
 export const SPATIAL_INPUT_MODALITIES = Object.freeze(['pointer', 'keyboard', 'tracked_hand', 'six_axis']);
 export const SPATIAL_MANIPULATION_VERBS = Object.freeze([
   'focus', 'acquire', 'translate', 'rotate', 'scale', 'section', 'pin', 'release', 'cancel', 'undo',
@@ -1389,9 +1381,9 @@ export function createSpatialInputRouter() {
   };
 }
 
-// #189: Opt-in local discrete BCI evaluation gate scoped strictly to one
-// reversible comparison toggle with confidence + refractory cooldown guards
-// and zero biometric telemetry retention or governance authority.
+
+
+
 export const BCI_ALLOWED_DISCRETE_COMMANDS = Object.freeze(['toggle_revision_compare']);
 
 export function createDiscreteBCIComparisonGate({ enabled = false, minConfidence = 0.85, cooldownMs = 1500 } = {}) {
@@ -1428,20 +1420,20 @@ export function createDiscreteBCIComparisonGate({ enabled = false, minConfidence
 }
 
 function createSceneGeometryBuilder(isLight = false) {
-  const solid = new DynamicFloatList(16384);       // 13 floats/vert: pos3, norm3, col3, meta4
-  const shell = new DynamicFloatList(16384);       // 13 floats/vert: pos3, norm3, col3, params4
-  const ribbon = new DynamicFloatList(16384);      // 17 floats/vert: pos3, tan3, col3, uvSideW4, style4
-  const lines = new DynamicFloatList(16384);       // 7 floats/vert: pos3, rgba4
-  const glow = new DynamicFloatList(8192);         // 12 floats/vert: center3, cornerSize3, col3, params3
-  const pickShell = new DynamicFloatList(8192);    // 6 floats/vert: pos3, pickCol3 (background priority)
-  const pickSolid = new DynamicFloatList(16384);   // 6 floats/vert: pos3, pickCol3 (foreground priority)
-  const pickRibbon = new DynamicFloatList(16384);  // 11 floats/vert: pos3, tan3, pickCol3, sideW2
+  const solid = new DynamicFloatList(16384);
+  const shell = new DynamicFloatList(16384);
+  const ribbon = new DynamicFloatList(16384);
+  const lines = new DynamicFloatList(16384);
+  const glow = new DynamicFloatList(8192);
+  const pickShell = new DynamicFloatList(8192);
+  const pickSolid = new DynamicFloatList(16384);
+  const pickRibbon = new DynamicFloatList(16384);
 
   function addGlowSprite(pos, worldRadius, color, mode = 0, alpha = 0.62, phase = 0) {
     const [x, y, z] = pos;
     const [r, g, b] = color;
     const sz = Math.max(0.04, worldRadius);
-    // Two triangles forming a camera-facing billboard quad expanded in GLOW_VS
+
     glow.push12(x, y, z, -1, -1, sz, r, g, b, mode, alpha, phase);
     glow.push12(x, y, z, 1, -1, sz, r, g, b, mode, alpha, phase);
     glow.push12(x, y, z, 1, 1, sz, r, g, b, mode, alpha, phase);
@@ -1456,7 +1448,7 @@ function createSceneGeometryBuilder(isLight = false) {
     const pt = (ang) => {
       const lx = Math.cos(ang) * radius;
       const lz = Math.sin(ang) * radius;
-      // Rotate around X then Z
+
       const y1 = -lz * sX;
       const z1 = lz * cX;
       const x2 = lx * cZ - y1 * sZ;
@@ -1610,7 +1602,7 @@ function createSceneGeometryBuilder(isLight = false) {
       }
       return;
     }
-    // Chamfered architectural block: subtle top bevel catches specular light smoothly
+
     const bev = Math.min(w, d, h * 0.45) * 0.14;
     if (bev > 0.004 && h > bev * 2.2) {
       const bw = Math.max(w * 0.5, w - bev);
@@ -1633,15 +1625,15 @@ function createSceneGeometryBuilder(isLight = false) {
         pushSolidTri(q0, q2, q3, qCol, meta, pickRgb);
       };
       const bevelCol = mixRgb(color, [0.92, 0.96, 1.0], 0.14);
-      // Bottom & top faces
+
       pushQuad(b0, b1, b2, b3, color);
       pushQuad(t0, t3, t2, t1, color);
-      // Four vertical walls up to chamfer shoulder
+
       pushQuad(b0, m0, m1, b1, color);
       pushQuad(b3, b2, m2, m3, color);
       pushQuad(b0, b3, m3, m0, color);
       pushQuad(b1, m1, m2, b2, color);
-      // Four 45-degree chamfer bevels around crown
+
       pushQuad(m0, t0, t1, m1, bevelCol);
       pushQuad(m3, m2, t2, t3, bevelCol);
       pushQuad(m0, m3, t3, t0, bevelCol);
@@ -1687,7 +1679,7 @@ function createSceneGeometryBuilder(isLight = false) {
         pushPickOnlyTri(a.t, topCenter, b.t, pickRgb);
         pushPickOnlyTri(a.b, b.b, bottomCenter, pickRgb);
       } else {
-        // Smooth cylindrical side wall normals
+
         const pushVert = (p, n, col) => {
           solid.push13(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], meta[0], meta[1], meta[2], meta[3]);
           if (pickRgb) pickSolid.push6(p[0], p[1], p[2], pickRgb[0], pickRgb[1], pickRgb[2]);
@@ -1718,7 +1710,7 @@ function createSceneGeometryBuilder(isLight = false) {
       ? (isLight ? mixRgb(color, [0.90, 0.91, 0.93], 0.12) : mixRgb(color, [0.14, 0.22, 0.34], 0.16))
       : color;
     const collarMeta = [Math.min(0.68, (meta[0] || 0) + 0.28), Math.min(1.0, (meta[1] || 0) + 0.25), meta[2] ?? 1.0, meta[3] ?? 0];
-    // Grounded contact ambient-occlusion shadow wafer beneath solid monolith plinth
+
     if (wireAlpha === null) {
       const aoCol = isLight ? [0.68, 0.69, 0.72] : [0.015, 0.025, 0.055];
       addStorageTier([x, y - 0.012, z], radius * 1.12, 0.016, aoCol, [0.0, 0.08, 0.85, 0.0], 0);
@@ -1729,7 +1721,7 @@ function createSceneGeometryBuilder(isLight = false) {
     };
     switch (form) {
       case 'gateway':
-        // Machined architectural gateway portal with recessed luminous collar
+
         block(0, 0, 0, 0.96, 0.14, 0.78, plinth);
         block(0, 0.14, 0, 0.88, 0.05, 0.70, crown, collarMeta);
         block(-0.56, 0.19, 0, 0.22, 0.58, 0.42, body);
@@ -1737,7 +1729,7 @@ function createSceneGeometryBuilder(isLight = false) {
         block(0, 0.77, 0, 0.86, 0.18, 0.50, crown, collarMeta);
         break;
       case 'storage':
-        // Precision machined cylindrical vault tiers with glowing recessed collars
+
         addStorageTier(p(0, 0, 0), radius * 0.90, height * 0.18, plinth, meta, pickId, wireAlpha);
         addStorageTier(p(0, 0.18, 0), radius * 0.62, height * 0.07, crown, collarMeta, pickId, wireAlpha);
         addStorageTier(p(0, 0.25, 0), radius * 0.84, height * 0.26, body, meta, pickId, wireAlpha);
@@ -1745,27 +1737,27 @@ function createSceneGeometryBuilder(isLight = false) {
         addStorageTier(p(0, 0.58, 0), radius * 0.78, height * 0.24, crown, meta, pickId, wireAlpha);
         break;
       case 'panel':
-        // Sculpted precision instrument blade on beveled stand
+
         block(0, 0, 0, 0.86, 0.13, 0.60, plinth);
         block(0, 0.13, 0, 0.42, 0.07, 0.36, crown, collarMeta);
         block(0, 0.20, 0, 0.88, 0.64, 0.26, body);
         block(0, 0.84, 0, 0.82, 0.08, 0.22, crown, collarMeta);
         break;
       case 'record':
-        // Stepped architectural monolith with luminous telemetry spine
+
         block(0, 0, 0, 0.88, 0.16, 0.72, plinth);
         block(0, 0.16, 0, 0.76, 0.05, 0.62, crown, collarMeta);
         block(0.10, 0.21, 0, 0.62, 0.62, 0.52, body);
         block(-0.52, 0.21, 0, 0.16, 0.72, 0.54, crown, collarMeta);
         break;
       case 'folio':
-        // Precision stacked specification tablets with glowing edge reveals
+
         block(-0.10, 0, 0.10, 0.84, 0.18, 0.62, plinth);
         block(0, 0.24, 0, 0.80, 0.18, 0.58, body);
         block(0.10, 0.48, -0.10, 0.76, 0.19, 0.54, crown, collarMeta);
         break;
       case 'test-fixture':
-        // Precision verification prism & calibrated twin calibration column (zero clunky C-overhang)
+
         block(0, 0, 0, 0.90, 0.15, 0.76, plinth);
         block(0, 0.15, 0, 0.78, 0.05, 0.66, crown, collarMeta);
         block(-0.24, 0.20, 0, 0.36, 0.64, 0.44, body);
@@ -1773,21 +1765,21 @@ function createSceneGeometryBuilder(isLight = false) {
         block(-0.24, 0.84, 0, 0.32, 0.10, 0.38, crown, collarMeta);
         break;
       case 'tooling':
-        // Stepped foundry actuator block with dual glowing crowns
+
         block(0, 0, 0, 0.90, 0.20, 0.70, plinth);
         block(0, 0.20, 0, 0.74, 0.40, 0.56, body);
         block(-0.28, 0.60, 0, 0.20, 0.22, 0.28, crown, collarMeta);
         block(0.28, 0.60, 0, 0.20, 0.22, 0.28, crown, collarMeta);
         break;
       case 'assembly':
-        // Twin tiered precision core module
+
         block(0, 0, 0, 0.90, 0.15, 0.74, plinth);
         block(-0.20, 0.15, 0, 0.50, 0.56, 0.58, body);
         block(0.42, 0.15, 0, 0.28, 0.36, 0.44, body);
         block(-0.20, 0.71, 0, 0.44, 0.14, 0.50, crown, collarMeta);
         break;
       default:
-        // Precision chamfered core monolith with luminous telemetry collar & cap
+
         block(0, 0, 0, 0.88, 0.16, 0.74, plinth);
         block(0, 0.16, 0, 0.78, 0.06, 0.66, crown, collarMeta);
         block(0, 0.22, 0, 0.72, 0.54, 0.60, body);
@@ -1803,9 +1795,9 @@ function createSceneGeometryBuilder(isLight = false) {
       [radius, height * 0.22, radius * 0.65], color, meta, pickId);
   }
 
-  // Closed, water-tight translucent 3D superellipsoid formation envelope (Mode A formations).
-  // Smoothly encloses components from bottom nadir to top crown with analytical outward normals
-  // so there are never open-bottom cutoffs or polygonal seams from any orbit angle.
+
+
+
   function addFormationShell(centroid, hull2D, baseY, crownY, color, baseAlpha, highlight, pickId) {
     const [cx, , cz] = centroid;
     const rawHull = hull2D && hull2D.length >= 3
@@ -1814,7 +1806,7 @@ function createSceneGeometryBuilder(isLight = false) {
           const a = (i / 12) * Math.PI * 2;
           return [cx + Math.cos(a) * 2.1, cz + Math.sin(a) * 2.1];
         });
-    // Pad polygon radially outward from centroid so boundary components sit cleanly inside the volume
+
     const paddedHull = rawHull.map(([x, z]) => {
       const dx = x - cx;
       const dz = z - cz;
@@ -1825,7 +1817,7 @@ function createSceneGeometryBuilder(isLight = false) {
     const smoothed = smoothClosedPolygonChaikin(paddedHull, 2);
     const nSeg = smoothed.length;
     if (nSeg < 3) return;
-    // Enforce consistent positive signed area in XZ so outward normals always point away from centroid
+
     let signedArea = 0;
     for (let i = 0; i < nSeg; i++) {
       const a = smoothed[i];
@@ -1835,14 +1827,14 @@ function createSceneGeometryBuilder(isLight = false) {
     if (signedArea < 0) smoothed.reverse();
     const pickRgb = pickId ? encodePickRgb(pickId) : null;
 
-    // Precompute smooth outward 2D normals and radial offsets for each polygon vertex
+
     const polyMeta = smoothed.map((pt, i) => {
       const prev = smoothed[(i - 1 + nSeg) % nSeg];
       const next = smoothed[(i + 1) % nSeg];
       const tx = next[0] - prev[0];
       const tz = next[1] - prev[1];
       const tLen = Math.hypot(tx, tz) || 1;
-      // Positive signed area in XZ => (+tz, -tx) points strictly outward
+
       const nx = tz / tLen;
       const nz = -tx / tLen;
       const dx = pt[0] - cx;
@@ -1854,7 +1846,7 @@ function createSceneGeometryBuilder(isLight = false) {
     const midY = 0.5 * (baseY + crownY);
     const halfH = Math.max(0.95, 0.5 * (crownY - baseY));
 
-    // Single optical-glass superellipsoid envelope (zero double-layer grid moire)
+
     const layers = [
       { scale: 1.0, yScale: 1.0, alphaMul: 1.0, emitPick: true },
     ];
@@ -1866,7 +1858,7 @@ function createSceneGeometryBuilder(isLight = false) {
       const layerHalfH = halfH * layer.yScale;
       const rings = [];
       for (let r = 0; r <= profileRings; r++) {
-        const v = r / profileRings; // 0 = south pole rim, 0.5 = equator, 1 = north pole rim
+        const v = r / profileRings;
         const phi = (v - 0.5) * 2 * phiMax;
         const c = Math.max(1e-4, Math.cos(phi));
         const s = Math.sin(phi);
@@ -1875,7 +1867,7 @@ function createSceneGeometryBuilder(isLight = false) {
         const yProfile = Math.sign(s) * Math.pow(absS, superExp);
         const radialScale = layer.scale * 1.04 * radProfile;
         const y = midY + layerHalfH * yProfile;
-        // Analytical derivatives along meridian for smooth vertex normals
+
         const dRadDPhi = -superExp * Math.pow(c, superExp - 1) * s * layer.scale * 1.04;
         const dYDPhi = superExp * Math.pow(absS, superExp - 1) * c * layerHalfH;
         const pts = [];
@@ -1897,7 +1889,7 @@ function createSceneGeometryBuilder(isLight = false) {
       const crownCenter = [cx, midY + layerHalfH, cz];
       const aVal = baseAlpha * layer.alphaMul;
 
-      // Close bottom nadir pole cap (outward downward -Y normal, CCW winding)
+
       const botRing = rings[0];
       for (let i = 0; i < nSeg; i++) {
         const j = (i + 1) % nSeg;
@@ -1917,7 +1909,7 @@ function createSceneGeometryBuilder(isLight = false) {
         }
       }
 
-      // Smooth latitude strips from bottom cap rim to top cap rim
+
       for (let r = 0; r < profileRings; r++) {
         const r0 = rings[r];
         const r1 = rings[r + 1];
@@ -1953,7 +1945,7 @@ function createSceneGeometryBuilder(isLight = false) {
         }
       }
 
-      // Close top crown pole cap (outward upward +Y normal, CCW winding)
+
       const topRing = rings[profileRings];
       for (let i = 0; i < nSeg; i++) {
         const j = (i + 1) % nSeg;
@@ -1974,13 +1966,13 @@ function createSceneGeometryBuilder(isLight = false) {
       }
     }
 
-    // Single restrained equatorial contour ring hugging the widest waist of the closed envelope
+
     const eqOutline = smoothed.map(([x, z]) => [cx + (x - cx) * 1.045, cz + (z - cz) * 1.045]);
     const ringAlpha = highlight > 0.5 ? 0.34 : 0.24;
     addPolyRingXZ(eqOutline, midY, color, ringAlpha);
   }
 
-  // Smooth perspective-billboarded Bezier optical ribbon (conduits, edges, cycles, governance arches, cuts)
+
   function addBezierRibbon({
     p0,
     p1,
@@ -2034,18 +2026,18 @@ function createSceneGeometryBuilder(isLight = false) {
       const ta = tans[i];
       const tb = tans[i + 1];
 
-      // Tri 1
+
       pushVert(a, ta, c0, u0, -1);
       pushVert(a, ta, c0, u0, 1);
       pushVert(b, tb, c1, u1, 1);
-      // Tri 2
+
       pushVert(a, ta, c0, u0, -1);
       pushVert(b, tb, c1, u1, 1);
       pushVert(b, tb, c1, u1, -1);
     }
   }
 
-  // Ultra-polished aerospace dual-gimbal orbital precision indicator + volumetric optical corona
+
   function addOrbitalBeacon(pos, radius, color, meta, pickId, ringAlpha = 0.52, opts = {}) {
     const [x, y, z] = pos;
     const r = radius * 0.96;
@@ -2094,7 +2086,7 @@ function createSceneGeometryBuilder(isLight = false) {
       }
     }
 
-    // Calibrated dual-axis precision gimbal rings + 4 cardinal micro-caliper ticks
+
     const reticleR = radius * 1.66;
     const reticleCol = mixRgb(color, [0.92, 0.98, 1.0], 0.42);
     addRingXZ(x, y, z, reticleR, 28, reticleCol, ringAlpha);
@@ -2110,7 +2102,7 @@ function createSceneGeometryBuilder(isLight = false) {
       addLine([x + ca * tickIn, y, z + sa * tickIn], [x + ca * tickOut, y, z + sa * tickOut], reticleCol, Math.min(0.95, ringAlpha * 1.35));
     }
 
-    // Volumetric optical corona halo (plus optional starburst flare & live sonar pulse)
+
     if (!opts.noGlow) {
       addGlowSprite(pos, radius * (opts.glowScale || 3.4), mixRgb(color, [0.92, 0.98, 1.0], 0.22), 0, opts.glowAlpha ?? 0.62, opts.phase || 0);
       if (opts.starburst) {
@@ -2122,7 +2114,7 @@ function createSceneGeometryBuilder(isLight = false) {
     }
   }
 
-  // Soft oblate translucent galaxy nebula envelope (48 segs x 6 rings = razor-smooth circular perimeter)
+
   function addGalaxyHalo(center, radius, color, baseAlpha, highlight, pickId) {
     const [cx, cy, cz] = center;
     const segs = 48;
@@ -2209,9 +2201,9 @@ function createSceneGeometryBuilder(isLight = false) {
   };
 }
 
-// ============================================================================
-// 4B. Deterministic Multi-Org Galaxy Constellation Layout (500+ Repos / Dozens of Orgs)
-// ============================================================================
+
+
+
 
 function fnv1a32(str) {
   let h = 2166136261 >>> 0;
@@ -2228,7 +2220,7 @@ function hashUnit(seed) {
 }
 
 export function galaxyPulsePhase(timeSec, repoKey) {
-  // A queued first frame can predate mount. JS remainder preserves a negative sign.
+
   return ((Math.max(0, timeSec) * 0.65) + hashUnit(repoKey)) % 1.0;
 }
 
@@ -2343,7 +2335,7 @@ export function computeGalaxyConstellationLayout(repositories = [], options = {}
       }
     }
 
-    // Sort repos so active / recently updated / largest repos anchor luminous inner arms
+
     org.repos.sort((a, b) => {
       if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
       if (a.recentlyUpdated !== b.recentlyUpdated) return a.recentlyUpdated ? -1 : 1;
@@ -2439,9 +2431,9 @@ export function computeGalaxyConstellationLayout(repositories = [], options = {}
   };
 }
 
-// ============================================================================
-// 5. Semantic Registration Helpers (Strict Conformance + Anti-Misattribution)
-// ============================================================================
+
+
+
 
 function sanitizeRecord(rec) {
   let refs = Array.isArray(rec.subject_refs) ? rec.subject_refs.map((s) => String(s).trim()).filter(Boolean) : [];
@@ -2478,9 +2470,9 @@ function subjectIdForRecord(rec) {
   );
 }
 
-// ============================================================================
-// 6. Exported Factory: mountMesh3DView(containerEl, store, paneId)
-// ============================================================================
+
+
+
 
 export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   if (!containerEl || !store) {
@@ -2491,7 +2483,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   const onSelectConstellationRepo =
     typeof options?.onSelectConstellationRepo === 'function' ? options.onSelectConstellationRepo : null;
 
-  // Ensure container establishes positioning context for stacked full-bleed canvases
+
   const computedPos = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
     ? window.getComputedStyle(containerEl).position
     : '';
@@ -2503,7 +2495,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   glCanvas.className = 'mesh-gl-canvas';
   glCanvas.tabIndex = 0;
   glCanvas.setAttribute('aria-label', 'Spatial mesh');
-  glCanvas.setAttribute('aria-description', 'With a component selected, use Option and arrow keys to move it for inspection. Add Shift to rotate. Option and Page Up or Page Down adjusts depth. Option and Backspace returns it to its place.');
+  glCanvas.setAttribute('aria-description', 'Use brackets to browse targets and Enter to select. With a component selected, use Option and arrow keys to move it for inspection. Add Shift to rotate. Option and Page Up or Page Down adjusts depth. Option and Backspace returns it to its place.');
   glCanvas.style.cssText =
     'position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;';
 
@@ -2525,7 +2517,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     powerPreference: 'high-performance',
   });
 
-  // Programs & GPU buffers
+
   let programs = null;
   let glContextOk = false;
   let glFailureReason = null;
@@ -2609,7 +2601,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const titleFont = '600 11px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
     const bodyFont = '400 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
 
-    // Word-wrap explanation cleanly into 2-3 lines
+
     hudCtx.font = bodyFont;
     const words = info.body.split(/\s+/);
     const bodyLines = [];
@@ -2651,7 +2643,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     hudCtx.lineWidth = 1.05;
     hudCtx.stroke();
 
-    // Specular 1px top rim
+
     hudCtx.beginPath();
     hudCtx.moveTo(tx + 9, ty + 0.9);
     hudCtx.lineTo(tx + cardW - 9, ty + 0.9);
@@ -2659,7 +2651,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     hudCtx.lineWidth = 0.9;
     hudCtx.stroke();
 
-    // Pip + Title
+
     hudCtx.beginPath();
     hudCtx.arc(tx + padX + 3.5, ty + padY + 6, 3.2, 0, Math.PI * 2);
     hudCtx.fillStyle = tag.color || palette.hudCyan;
@@ -2910,16 +2902,16 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
   initWebGL();
 
-  // ==========================================================================
-  // View State, Spring Camera, Metrics & Scene Metadata
-  // ==========================================================================
+
+
+
 
   let destroyed = false;
   let cssW = 640;
   let cssH = 420;
   let dpr = 1;
 
-  // Critically damped spring orbit camera
+
   const cam = {
     yaw: 0.62,
     pitch: 0.46,
@@ -2953,11 +2945,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   const appliedInspectionPoses = new Map();
   let inspectionSources = null;
   let inspectionDrag = null;
-  let labelAnchors = [];       // HUD label candidates (formations in Mode A, components in Mode B)
-  let macroComponentAnchors = []; // Deep-zoom component plates surfaced dynamically as camera zooms into Mode A formations
-  let shellSlices = [];        // Per-formation draw slices for back-to-front sorting & smooth hover veil
-  const shellVeilByComm = new Map(); // commId -> smoothed veilClear (0..1)
-  let pickWorldPos = new Map(); // pickId -> [x, y, z] for synchronized sibling hover callouts
+  let labelAnchors = [];
+  let macroComponentAnchors = [];
+  let shellSlices = [];
+  const shellVeilByComm = new Map();
+  let pickWorldPos = new Map();
   let galaxyLayout = null;
   let galaxyStarByPickId = new Map();
   let galaxyOrgByPickId = new Map();
@@ -2979,13 +2971,13 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   let pointerInside = false;
   let lastPickMs = 0;
 
-  // FPS tracking
+
   let fpsSmoothed = 60;
   let lastRafTs = 0;
   let startTs = performance.now();
   let rafId = 0;
 
-  // Current snapshot for HUD & interaction
+
   let sceneCtx = {
     model: null,
     pane: null,
@@ -3155,9 +3147,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     return true;
   }
 
-  // ==========================================================================
-  // Registry Registration & Scene Builder
-  // ==========================================================================
+
+
+
 
   function registerRendered(rec) {
     const clean = sanitizeRecord(rec);
@@ -3245,7 +3237,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       }
       if (kind === 'dependency_bundle' || meta.bundleKey) {
-        // #185 fix: Ignore macro-only dependency_bundle hovers when rendering an isolated slice (<= 16 components)
+
         if ((slice?.componentIds?.length || 0) <= 16) return;
         const bk = meta.bundleKey || id;
         activeBundleKeys.add(bk);
@@ -3269,7 +3261,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     absorbSubject(hover, hover?.primitiveId ? store.registry.resolveById(hover.primitiveId) : null, true);
     absorbSubject(sel, selRec, false);
 
-    // #185 fix: A stale hover/selection from another slice must NEVER dim the currently visible slice!
+
     const matchesCurrentSlice =
       [...activeCompIds].some((id) => sliceCompSet.has(id)) ||
       [...activeCommIds].some((id) => sliceCommSet.has(id)) ||
@@ -3278,7 +3270,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       activeHypo;
 
     const hasFocus = matchesCurrentSlice;
-    // Transient hover gently spotlights target + 1-hop; explicit selection gives crisp spotlight contrast
+
     const backgroundDimFloor = !hasFocus ? 1.0 : (isSelMode ? 0.38 : 0.78);
 
     return {
@@ -3479,14 +3471,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     if (!prevSameFilter) {
       const prevWasGalaxy = lastFrameKey.startsWith('galaxy:constellation:');
       lastFrameKey = frameKey;
-      // If pulling out from a specific repo, start near that repo's org galaxy then glide smoothly to full constellation
+
       const activeStar = state.repoKey ? layout.starByKey.get(state.repoKey) : null;
       if (hasInitialFrame && !prevWasGalaxy && activeStar) {
         cam.target = [...activeStar.pos];
         cam.dist = Math.max(12, activeStar.galaxyRadius * 2.2);
         applyAutoFrame(false);
       } else {
-        // Smooth glide when changing Isolator filter; immediate settle on initial mount
+
         applyAutoFrame(!hasInitialFrame);
       }
       if (layout.galaxies.length > 0) hasInitialFrame = true;
@@ -3498,7 +3490,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const datumY = (layout.bounds.min?.[1] ?? -4) - 2.6;
 
     const vf = store.getViewFilters?.('galaxy') || DEFAULT_VIEW_FILTERS.galaxy;
-    // Subtle deep-space constellation datum rings
+
     if (vf.showOrbitalRings) {
       b.addRingXZ(bcx, datumY, bcz, constRad * 0.45, 72, palette.datumRing, palette.datumAlpha * 0.55);
       b.addRingXZ(bcx, datumY, bcz, constRad * 0.92, 96, palette.datumRing, palette.datumAlpha * 0.85);
@@ -3507,7 +3499,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     let nextPickId = 1;
 
-    // 1. Organization Galaxies (radiant volumetric cores, 3-arm logarithmic spiral star-dust clouds, astrolabe rings & luminous arm conduits)
+
     for (let gi = 0; gi < layout.galaxies.length; gi++) {
       const gal = layout.galaxies[gi];
       const orgPickId = nextPickId++;
@@ -3518,7 +3510,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const brightTint = mixRgb(tint, [0.95, 0.99, 1.0], 0.48);
       const warmCore = mixRgb(tint, [0.98, 0.95, 0.88], 0.55);
 
-      // Whisper-clear smooth pickable cosmic envelope (zero muddy pancake or polygonal edges)
+
       if (vf.showSpiralDust) {
         const haloStartVert = Math.floor(b.shell.len / 13);
         const haloAlpha = (isLight ? 0.032 : 0.038) + (gal.activeCount > 0 ? 0.014 : 0);
@@ -3537,7 +3529,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       }
 
-      // Radiant Galactic Nucleus (smooth 24x12 satin star core + volumetric corona + 4-point optical starburst)
+
       const coreR = clamp(gal.radius * 0.072, 0.20, 0.36);
       b.addOrbitalBeacon(
         gal.center,
@@ -3551,7 +3543,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       if (vf.showSpiralDust) {
         b.addGlowSprite(gal.center, gal.radius * 1.15, tint, 0, isLight ? 0.22 : 0.34, gi * 0.51);
 
-        // 3-Arm Logarithmic Spiral Star-Dust Field (pure batched GPU glow motes, 60 FPS for dozens of orgs)
+
         const dustPerGal = layout.galaxies.length > 16 ? 64 : (layout.galaxies.length > 8 ? 105 : 156);
         const galSeed = fnv1a32(gal.id || gal.label || `gal_${gi}`);
         const arms = 3;
@@ -3573,7 +3565,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       }
 
-      // Precision calibrated astrolabe perimeter ring with 24 degree ticks + tilted inner orbital track
+
       if (vf.showOrbitalRings) {
         const outerR = gal.radius * 1.06;
         const ringY = gal.center[1] - 0.12;
@@ -3593,7 +3585,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           );
         }
 
-        // Luminous smooth Bezier spiral conduits threading repo stars gracefully along each arm
+
         for (const arm of gal.armStars) {
           const filteredArm = vf.onlyLive ? arm.filter((st) => st.recentlyUpdated || st.isActive) : arm;
           if (filteredArm.length === 0) continue;
@@ -3619,7 +3611,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2. Repository Star Systems (ultra-polished dual-gimbal orbital precision indicators + live sonar pulses)
+
     const denseEstate = layout.stars.length > 140;
     for (let si = 0; si < layout.stars.length; si++) {
       const star = layout.stars[si];
@@ -3682,9 +3674,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     pickDirty = true;
   }
 
-  // ==========================================================================
-  // 4C. Unified 3D Spatial Mesh Mutations (Metrics, Matrix, Spacetime, Custody)
-  // ==========================================================================
+
+
+
 
   function buildFieldPlaneMutation(b, model, pane, slice, layout, bounds, hi, palette, isLight, fieldId, epochId) {
     const vf = store.getViewFilters?.('field') || DEFAULT_VIEW_FILTERS.field;
@@ -3744,7 +3736,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const maxRelief = clamp(Math.hypot(spanX, spanZ) * 0.26, 2.4, 5.4);
     const slabBottomY = planeY - 0.62;
 
-    // 1. Evaluate continuous harmonic Gaussian topographic heightfield on XZ plane
+
     const gx = 56;
     const gz = 44;
     const vals = new Float32Array(gx * gz);
@@ -3757,7 +3749,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const dzStep = spanZ / (gz - 1);
     const activePts = pts.filter((p) => !p.m.isNull);
 
-    // Track highest measured peak for bottom-right elevation legend
+
     let peakEntry = null;
     for (const pt of activePts) {
       if (!peakEntry || pt.m.val > peakEntry.m.val) peakEntry = pt;
@@ -3795,7 +3787,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // Compute smooth analytical vertex normals for specular 3D terrain shading
+
     const normals = new Array(gx * gz);
     const vColors = new Array(gx * gz);
     const vMetas = new Array(gx * gz);
@@ -3841,7 +3833,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       }
 
-      // 2. Sculpted Milled Architectural Cutaway Slab Walls, Datum Plinth & Corner Calibration Posts
+
       const wallTopCol = isLight ? [0.80, 0.79, 0.75] : [0.09, 0.14, 0.22];
       const wallBotCol = isLight ? [0.72, 0.71, 0.67] : [0.04, 0.065, 0.115];
       const wallMeta = [0.02, 0.35, 1.0, 0.0];
@@ -3864,11 +3856,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         pushSkirtSeg([minX, heights[(j + 1) * gx], z1], [minX, heights[j * gx], z0], [-1, 0, 0]);
         pushSkirtSeg([maxX, heights[j * gx + gx - 1], z0], [maxX, heights[(j + 1) * gx + gx - 1], z1], [1, 0, 0]);
       }
-      // Solid underside datum plate
+
       b.addGlassPlaneXZ(minX - 0.24, maxX + 0.24, minZ - 0.24, maxZ + 0.24, slabBottomY - 0.01, palette.datumRing, isLight ? 0.14 : 0.20, 0, 0);
     }
 
-    // Illuminated outer bezel + corner calibration columns keep the metric frame grounded
+
     const frameY = planeY + 0.015;
     const frameAlpha = isLight ? 0.44 : 0.56;
     const baseFrameAlpha = isLight ? 0.34 : 0.42;
@@ -3880,7 +3872,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addLine([minX, yLine, maxZ], [minX, yLine, minZ], bezelCol, aLine);
     }
     if (vf.showSurface) {
-      // Illuminated elevation graduation rails at 33% and 66% along the cutaway perimeter
+
       for (const frac of [0.33, 0.66]) {
         const gy = lerp(slabBottomY, planeY, frac);
         b.addLine([minX - 0.01, gy, minZ - 0.01], [maxX + 0.01, gy, minZ - 0.01], palette.datumRing, 0.20);
@@ -3892,7 +3884,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         b.addCylinderSpire([cxC, slabBottomY, czC], 0.065, 0.045, planeY - slabBottomY + 0.14, bezelCol, [0.22, 0.7, 1.0, 0.2], 0);
       }
 
-      // Terrain-draped coordinate mesh hairlines (subtle sculptural topography grid)
+
       const gridAlpha = isLight ? 0.12 : 0.14;
       for (let j = 4; j < gz - 2; j += 4) {
         const z = minZ + j * dzStep;
@@ -3918,7 +3910,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 3. True 3D Marching-Squares Iso-Contour Lines Draped Directly on the 3D Surface
+
     const levels = [0.16, 0.30, 0.44, 0.58, 0.72, 0.86];
     const MS_TABLE = {
       1: [[3, 2]], 2: [[2, 1]], 3: [[3, 1]], 4: [[0, 1]],
@@ -3967,7 +3959,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 4. Component Spires Perched on Measured Peaks + GPU Picking + Projected Labels
+
     const sortedActiveVals = activePts.map((p) => p.m.val).sort((a, bVal) => a - bVal);
     const hotspotCut = sortedActiveVals.length > 0
       ? Math.min(peakEntry?.m.val ?? 0.45, Math.max(0.40, sortedActiveVals[Math.floor(sortedActiveVals.length * 0.65)] ?? 0.45))
@@ -4037,7 +4029,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const beaconCol = mixRgb(peakCol, isActive ? palette.highlightGlow : [0.92, 0.97, 1.0], isActive ? 0.42 : 0.16);
       const hiVal = isActive ? 1.0 : (isNeighbor ? 0.35 : 0.0);
 
-      // Vertical calibrated telemetry drop-stem & precision glass spire crowned by luminous orb
+
       const spireStemH = m.isNull ? 0.18 : clamp(0.36 + m.val * 0.52, 0.34, 0.88);
       const orbPos = [p.x, peakY + spireStemH + 0.16, p.z];
       peakPosById.set(p.id, orbPos);
@@ -4097,7 +4089,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       });
     }
 
-    // 5. Subtle 3D Dependency Threads Draped Across the Metric Surface
+
     if (vf.showEdges) {
       for (const ek of slice?.edgeKeys || []) {
         const e = model.edgeByKey.get(ek);
@@ -4193,14 +4185,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const x0 = -half;
     const z0 = -half;
 
-    // 1. Milled Thick Obsidian-Glass 3D Matrix Plinth Deck + Illuminated Bezel & Corner Calipers
+
     const deckPad = 0.52;
     const deckH = 0.32;
     const deckCol = isLight ? [0.87, 0.86, 0.82] : [0.065, 0.095, 0.155];
     b.addBox([0, planeY - deckH, 0], [half + deckPad, deckH, half + deckPad], deckCol, [0.02, 0.42, 1.0, 0.0], 0);
     b.addGlassPlaneXZ(x0 - deckPad, x0 + side + deckPad, z0 - deckPad, z0 + side + deckPad, planeY + 0.008, palette.transformedCyan, isLight ? 0.08 : 0.11, 0, 0);
 
-    // Outer luminous bezel frame + 4 glowing corner calibration posts
+
     const fy = planeY + 0.02;
     const bezelCol = mixRgb(palette.transformedCyan, palette.datumRing, 0.42);
     b.addLine([x0, fy, z0], [x0 + side, fy, z0], bezelCol, isLight ? 0.50 : 0.62);
@@ -4211,7 +4203,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addCylinderSpire([bxC, planeY - deckH, bzC], 0.075, 0.05, deckH + 0.16, bezelCol, [0.24, 0.72, 1.0, 0.25], 0);
     }
 
-    // Grid lines (subtle inside, stronger every 4)
+
     for (let i = 1; i < n; i++) {
       const isMaj = i % 4 === 0;
       const ga = isMaj ? (isLight ? 0.28 : 0.30) : (isLight ? 0.12 : 0.14);
@@ -4221,7 +4213,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addLine([x0, fy, gzPos], [x0 + side, fy, gzPos], palette.datumRing, ga);
     }
 
-    // Luminous diagonal identity spine dividing Lower (acyclic) vs Upper (feedback cycle)
+
     if (vf.showDiagonal) {
       b.addBezierRibbon({
         p0: [x0, fy + 0.02, z0],
@@ -4249,7 +4241,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // Highlight Tarjan SCC square blocks with luminous crimson 3D corner laser posts
+
     if (vf.showCycleCells && Array.isArray(order.sccBlocks)) {
       for (const blk of order.sccBlocks) {
         const bx0 = x0 + blk.start * cell;
@@ -4268,7 +4260,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2. Axis Edge Beacons (Consumers on -X, Providers on -Z)
+
     const maxLabels = n <= 16 ? n : 14;
     const labelStride = Math.max(1, Math.ceil(n / maxLabels));
     const selRec = store.selectedRecord;
@@ -4330,7 +4322,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           isActive: isHot,
           isMuted: Boolean(hi.hasFocus && !isHot && !hi.neighborCompIds.has(cid)),
         });
-        // Project compact provider column marker along top Z edge so users can read both axes
+
         if (n <= 12 || isHot) {
           labelAnchors.push({
             kind: 'matrix_col',
@@ -4348,7 +4340,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 3. 3D Prismatic Dependency Cell Columns
+
     let maxH = 0.6;
     for (const c of order.cells) {
       const isFeedback = c.isScc;
@@ -4381,7 +4373,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const bodyCol = mixRgb(cellCol, isLight ? [0.86, 0.86, 0.86] : [0.07, 0.12, 0.22], 1 - dim * 0.85);
       const capCol = mixRgb(cellCol, [0.95, 0.99, 1.0], 0.38);
 
-      // Stepped architectural glass-and-metal cell prism (base plinth + body + glowing crown cap)
+
       b.addBox(
         [cxCell, planeY + 0.015, czCell],
         [prismHalf * 1.08, 0.07, prismHalf * 1.08],
@@ -4418,7 +4410,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
       if (cellPickId) pickWorldPos.set(cellPickId, [cxCell, planeY + prismH + 0.12, czCell]);
 
-      // Sweeping 3D Bezier optical arc over the matrix deck for selected cell
+
       if (vf.showHoverArcs && selRec?.primitive_kind === 'matrix_cell' && selMeta?.row === c.row && selMeta?.col === c.col) {
         const pRow = [x0 - 0.34, planeY + 0.24, czCell];
         const pCol = [cxCell, planeY + 0.24, z0 - 0.34];
@@ -4483,7 +4475,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const stepY = epCount > 1 ? totalH / (epCount - 1) : 0;
     const baseY = -totalH * 0.48;
 
-    // 1. Genesis Anchor Monolith below the bottom stratum
+
     if (model.anchor) {
       const gPos = [bcx - strataR * 1.12, baseY - 0.12, bcz + strataR * 0.26];
       const gPickId = registerRendered({
@@ -4518,7 +4510,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addRingXZ(gPos[0], gPos[1], gPos[2], 0.56, 24, palette.genesisGold, 0.62);
     }
 
-    // Choose tracked worldline tracks (all slice components if <= 18, otherwise formation centroids)
+
     const sliceIds = slice?.componentIds || [];
     const tracks = [];
     if (sliceIds.length <= 18) {
@@ -4555,13 +4547,13 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // Vertical west Chronology Spine rail
+
     const spineX = bcx - strataR - 0.55;
     if (epCount > 1) {
       b.addLine([spineX, baseY, bcz], [spineX, baseY + totalH, bcz], palette.transformedCyan, isLight ? 0.38 : 0.45);
     }
 
-    // 2. Stacked 3D Translucent Glass Epoch Strata Discs
+
     const labelStride = Math.max(1, Math.ceil(epCount / 8));
     for (let ei = 0; ei < epCount; ei++) {
       const ep = epochs[ei];
@@ -4618,7 +4610,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           b.addRingXZ(bcx, ey + 0.015, bcz, strataR * 0.52, 48, discCol, 0.32);
           b.addGlowSprite([bcx, ey + 0.12, bcz], strataR * 0.65, discCol, 0, isLight ? 0.18 : 0.28, ei * 0.3);
         }
-        // 12 calibrated radial compass ticks along each astrolabe stratum rim
+
         for (let t = 0; t < 12; t++) {
           const ta = (t / 12) * Math.PI * 2;
           const rIn = strataR * (isFocused ? 0.91 : 0.95);
@@ -4632,7 +4624,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       }
 
-      // Clickable West Stratum Index Tab
+
       const tabPos = [spineX, ey - 0.09, bcz];
       b.addBox(tabPos, [0.36, 0.20, 0.30], discCol, [isFocused ? 0.48 : 0.14, 0.72, 1.0, isFocused ? 0.95 : 0], epPickId);
       b.addLine([spineX + 0.36, ey, bcz], [bcx - strataR, ey, bcz], discCol, isFocused ? 0.88 : 0.38);
@@ -4658,7 +4650,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         });
       }
 
-      // Per-track architectural change nodes on this stratum
+
       for (const tr of tracks) {
         const states = arch?.component_states
           ? tr.memberIds.map((mid) => arch.component_states[mid]).filter(Boolean)
@@ -4768,7 +4760,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 3. Vertical Luminous Worldline Conduits Threading Through All Strata
+
     const topY = baseY + totalH;
     if (vf.showWorldlines && epCount > 1) {
       for (const tr of tracks) {
@@ -4798,7 +4790,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 4. Live Mesh Dependency Arcs Shimmering on the Top HEAD Stratum
+
     if (vf.showHeadArcs && sliceIds.length <= 18) {
       const trackById = new Map(tracks.map((t) => [t.id, t]));
       for (const ek of slice?.edgeKeys || []) {
@@ -4826,7 +4818,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 5. Spacetime Commit/Branch/Tag Drift Rings & Off-Axis Out-of-Band Beacons
+
     const driftRings = Array.isArray(model.sdlc?.driftRings) ? model.sdlc.driftRings : [];
     const driftOutR = strataR * 1.12;
     let oobIndex = 0;
@@ -4841,7 +4833,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           : palette.sdpColor;
 
       if (isShaUnavailable) {
-        // Off-axis neutral beacon: strictly detached from epoch stack (zero fake alignment!)
+
         const oobAngle = -Math.PI * 0.25 + oobIndex * 0.36;
         oobIndex += 1;
         const ox = bcx + Math.cos(oobAngle) * (strataR * 1.38);
@@ -4925,7 +4917,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addOrbitalBeacon([bx, depY + 0.14, bz], 0.18, ringCol, [0.34, 0.8, 1.0, 0.4], pid, 0.56, { lowPoly: true, noTiltGimbal: true, glowScale: 3.4, glowAlpha: 0.62 });
 
       if (!isAligned && topY > depY + 0.08) {
-        // Clickable vertical Drift Vector Ribbon rising from deployed stratum to HEAD stratum
+
         b.addBezierRibbon({
           p0: [bx, depY + 0.14, bz],
           p1: [bx * 1.04, lerp(depY, topY, 0.35), bz * 1.04],
@@ -4974,7 +4966,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const planeY = -1.0;
     const planeR = Math.max(5.6, (bounds.radius || 7) * 1.18);
 
-    // 1. Four-Reality Concentric Stepped Obsidian Vault Astrolabe
+
     if (vf.showVaultRings) {
       const vaultBaseCol = isLight ? [0.87, 0.86, 0.82] : [0.055, 0.082, 0.135];
       b.addStorageTier([bcx, planeY - 0.18, bcz], planeR * 0.34, 0.14, vaultBaseCol, [0.04, 0.45, 1.0, 0.0], 0, null);
@@ -4984,7 +4976,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 0.84, 72, palette.transformedCyan, isLight ? 0.36 : 0.44);
       b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 1.06, 84, palette.datumRing, isLight ? 0.32 : 0.38);
       b.addRingXZ(bcx, planeY + 0.02, bcz, planeR * 1.22, 96, palette.govBrass, isLight ? 0.42 : 0.52);
-      // 12 calibrated radial astrolabe spokes dividing the vault rings
+
       for (let s = 0; s < 12; s++) {
         const a = (s / 12) * Math.PI * 2;
         const ca = Math.cos(a), sa = Math.sin(a);
@@ -4998,7 +4990,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addGlowSprite([bcx, planeY + 0.25, bcz], planeR * 0.58, palette.posture.verified_current, 0, isLight ? 0.16 : 0.26, 0.2);
     }
 
-    // 2. Stratify All Slice Components Honestly by Four-Reality Epistemic State
+
     const compAnchor = new Map();
     const frCounts = { verified_current: 0, proven_stale: 0, observed_unproven: 0, intended_unobserved: 0 };
 
@@ -5058,7 +5050,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       compAnchor.set(cid, topPos);
       pickWorldPos.set(pickId, topPos);
 
-      // Vertical elevation stem & posture ring on Custody Plane
+
       if (lift > 0.1) {
         b.addLine([p[0], planeY + 0.02, p[2]], [p[0], planeY + lift, p[2]], renderCol, 0.52 * dim);
       }
@@ -5108,7 +5100,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 3. Outer Custody Ring: Recorded Decapod Intent Bindings (West Arc, Gold Plinths)
+
     const overlayAvailable = vf.showGovMarkers && model.overlay?.status !== 'unavailable' &&
       (!model.sourceFree || (!pane.epochId && model.overlay?.coverage?.binding_status === 'observed'));
     const bindings = overlayAvailable
@@ -5178,7 +5170,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 4. Outer Custody Ring: Observed Contributions (North-East Arc)
+
     const contributionCoverage = pane.epochId ? epochDetail?.coverage : model.historyEpochs?.coverage;
     const sourceContribs = pane.epochId ? epochDetail?.contributions : model.contributions;
     const attributionAvailable = vf.showGovMarkers && Array.isArray(sourceContribs) && (model.sourceFree
@@ -5229,7 +5221,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 5. Outer Custody Ring: Active Verification Channel Monoliths (South-East Arc)
+
     const allChannels = vf.showGovMarkers ? [
       { key: 'validation', title: 'Validation', subtitle: 'Tests · CI · validation gate', data: model.verificationStatus?.validation || { status: 'observed', note: 'Validation telemetry channel.' } },
       { key: 'formal_anneal', title: 'Formal Verification', subtitle: 'Formal Theorem Proofs', data: model.verificationStatus?.formal_anneal || { status: 'provider_not_configured', note: '' } },
@@ -5277,7 +5269,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       });
     }
 
-    // 6. Governance Truth Monoliths (South-West Inner Custody Arc: Plans, Claims, Decisions, Leases)
+
     const govTruth = model.governanceTruth || null;
     if (vf.showGovMarkers && govTruth?.available) {
       const govArtifacts = [];
@@ -5376,7 +5368,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 7. Outer Custody North-East Delivery Arc (strictly separated from central Decapod vault!)
+
     const deliveryArc = Array.isArray(model.sdlc?.delivery?.custody_arc) ? model.sdlc.delivery.custody_arc : [];
     const deliveryMode = model.sdlc?.delivery?.effective_mode || 'observe_only';
     const hasCustodyDeliveryData = Boolean(model.sdlc?.available || govTruth?.available);
@@ -5600,10 +5592,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const bounds = layout?.bounds || model.bounds || { min: [-6, -2, -6], max: [6, 2, 6], center: [0, 0, 0], radius: 8 };
     currentEpochId = epochId;
 
-    // ------------------------------------------------------------------------
-    // Unified Spatial Mesh Mutations: Metrics, Matrix, Spacetime, Custody
-    // All stay inside the exact same living WebGL2 canvas & smooth 3D orbit!
-    // ------------------------------------------------------------------------
+
+
+
+
     if (activeRepr === 'field' || activeRepr === 'matrix' || activeRepr === 'spacetime' || activeRepr === 'governance') {
       const hiMut = computeHighlightState(state, model, slice);
       const bMut = createSceneGeometryBuilder(isLight);
@@ -5678,7 +5670,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const invalidFocus = cameraFocusOrigin && cameraFocusOrigin.scope !== focusScope()?.key;
     if (invalidFocus) cameraFocusOrigin = null;
 
-    // Auto-frame camera smoothly whenever repo, slice, or spatial mode changes
+
     const frameKey = `${model.repoKey}:${model.headShort}:${slice?.id || 'none'}:${currentMode}`;
     if (frameKey !== lastFrameKey || invalidFocus) {
       lastFrameKey = frameKey;
@@ -5695,14 +5687,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const datumR = Math.max(4.5, bounds.radius * 1.16);
     const [bcx, , bcz] = bounds.center;
 
-    // ------------------------------------------------------------------------
-    // A. Calm Calibrated Optical Observatory Ground Datum & Genesis Monolith
-    // ------------------------------------------------------------------------
+
+
+
     b.addRingXZ(bcx, floorY, bcz, datumR * 0.56, 72, palette.datumRing, palette.datumAlpha * 0.72);
     b.addRingXZ(bcx, floorY, bcz, datumR * 0.96, 96, palette.datumRing, palette.datumAlpha * 1.0);
     b.addRingXZ(bcx, floorY, bcz, datumR * 1.24, 108, palette.datumRing, palette.datumAlpha * 0.62);
 
-    // Subtle crosshair meridians and 24 compass calibration ticks
+
     const tickOuter = datumR * 1.24;
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2;
@@ -5724,7 +5716,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // Genesis Anchor Optical Monolith seated gracefully on the outer datum ring
+
     if (model.anchor) {
       const gAng = -2.38;
       const gx = bcx + Math.cos(gAng) * (datumR * 1.06);
@@ -5770,9 +5762,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       b.addRingXZ(gx, floorY + 0.02, gz, 0.72, 24, palette.bornJade, 0.26 + gHi * 0.3);
     }
 
-    // ------------------------------------------------------------------------
-    // B. Mode A: Sculpted Translucent Volumetric Formation Shells (4-8 domains)
-    // ------------------------------------------------------------------------
+
+
+
     const activeCommunities = [];
     const commRenderGeom = new Map();
     shellSlices = [];
@@ -5810,7 +5802,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const isCommActive = hi.activeCommIds.has(cm.id);
         const dimFactor = hi.hasFocus && !isCommActive ? Math.max(0.68, hi.backgroundDimFloor) : 1.0;
 
-        // If every member was absent_at_epoch, make the formation shell a whisper ghost outline
+
         const allAbsent = Boolean(epochStates && existingCount === 0);
         const shellAlpha = allAbsent ? 0.055 : (isLight ? 0.20 : 0.23) * dimFactor;
         const shellTint = allAbsent ? palette.ghostWire : tint;
@@ -5915,7 +5907,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         });
         activeCommunities.push(cm);
 
-        // Register ONLY the 4-8 Formation labels on HUD in Macro mode (zero text wall!)
+
         const tags = [];
         if (cm.sccMemberCount > 0 && !allAbsent) tags.push({ text: 'Cycle', color: palette.hudScc });
         if (cm.governedCount > 0 && !allAbsent) tags.push({ text: 'Tracked', color: palette.hudGov });
@@ -5937,10 +5929,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // ------------------------------------------------------------------------
-    // C. Component Nodes (Crystalline Facets in Mode A / Sculpted Plinths in Mode B)
-    //    + Historical Architectural Morphing + Architectural Delta Gems + Governance
-    // ------------------------------------------------------------------------
+
+
+
+
     const presentCompSet = new Set();
 
     for (const shortId of compIds) {
@@ -5962,8 +5954,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const isAffected = isHypothetical && affectedSet.has(shortId);
       const dim = hi.hasFocus && !isActive && !isNbr ? hi.backgroundDimFloor : 1.0;
 
-      // Historical component records carry only the selected committed-tree observation.
-      // Current geometry remains a spatial reference while an epoch is loading.
+
+
       const revision = epochArch?.revision_sha || model.headSha;
       const compRefs = [`component:${comp.shortId}`, `repo:${model.repository}`, `rev:${epochId ? revision : model.headShort}`];
       const epistemicClass = epochId
@@ -6024,7 +6016,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       });
       if (compPickId) pickWorldPos.set(compPickId, pos);
 
-      // Compute visual size & color
+
       const logSize = Math.log10(Math.max(120, comp.sourceBytes || 120));
       const baseRadius = isMacroMode
         ? 0.26 + Math.min(0.24, (logSize - 2.0) * 0.068)
@@ -6051,7 +6043,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const solidStart = b.solid.len;
       const pickStart = b.pickSolid.len;
       if (isAbsent || historicalUnknown) {
-        // Absent components retain the same silhouette in inspectable wireframe.
+
         b.addComponentForm(form, pos, rNode, hNode, palette.ghostWire, [0, 0, 0, 0], compPickId, 0.24 * dim + hiBoost * 0.35);
         if (!isMacroMode) {
           labelAnchors.push({
@@ -6075,7 +6067,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         if (!epochId && comp.isGoverned && meshFilters.showGovArches) {
           b.addRingXZ(pos[0], pos[1] + hNode * 0.08, pos[2], rNode * 1.28, 24, palette.govBrass, 0.54 * dim + hiBoost * 0.35);
         }
-        // Store close-zoom semantic label candidate so zooming into a formation seamlessly reveals pointed component details
+
         const macroDetails = buildPointedComponentDetails(comp, model, epState, epStatus);
         const macroTags = [];
         if (!epochId && comp.inScc) macroTags.push({ text: 'Cycle', color: palette.hudScc });
@@ -6106,7 +6098,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         const sockCol = showSccAccent ? palette.sccColor : showGovAccent ? palette.govBrass : finalCol;
         b.addRingXZ(pos[0], pos[1] - 0.02, pos[2], rNode * 1.52, 32, sockCol, 0.62 * dim + hiBoost * 0.36);
         b.addRingXZ(pos[0], pos[1] - 0.02, pos[2], rNode * 1.92, 36, sockCol, 0.22 * dim + hiBoost * 0.28);
-        // Subtle volumetric crown optical glow on every live Mode B component (stronger on active/SCC/governed)
+
         const crownPos = [pos[0], pos[1] + hNode * 0.85, pos[2]];
         b.addGlowSprite(
           crownPos,
@@ -6119,11 +6111,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         if (isActive || showSccAccent) {
           b.addGlowSprite(crownPos, rNode * (isActive ? 5.0 : 3.6), sockCol, isActive ? 2 : 1, (isActive ? 0.62 : 0.42) * dim, 0.1);
         }
-        // Delicate plumb stem seated flush beneath socket down to local datum floor
+
         b.addLine([pos[0], pos[1] - 0.03, pos[2]], [pos[0], floorY, pos[2]], sockCol, 0.22 * dim);
         b.addRingXZ(pos[0], floorY + 0.01, pos[2], rNode * 0.64, 20, sockCol, 0.28 * dim);
 
-        // Mode B etched optical title plate anchor with pointed close-zoom engineering details
+
         const details = buildPointedComponentDetails(comp, model, epState, epStatus);
         const tags = [];
         if (!epochId && comp.inScc) tags.push({ text: 'Cycle', color: palette.hudScc });
@@ -6153,19 +6145,19 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         });
       }
 
-      // Focus halo ring when hovered/selected
+
       if (isActive) {
         b.addRingXZ(pos[0], pos[1], pos[2], rNode * 2.05, 36, palette.highlightGlow, 0.78);
       }
 
-      // Hypothetical counterfactual affected-module optical aura ring
+
       if (isAffected && !isAbsent) {
         b.addRingXZ(pos[0], pos[1] + 0.04, pos[2], rNode * 1.92, 32, palette.hypoViolet, 0.62);
       }
 
-      // ----------------------------------------------------------------------
-      // Historical epoch changes: paired revision plates
-      // ----------------------------------------------------------------------
+
+
+
       if ((isBorn || isTransformed) && epState) {
         const deltaPos = [pos[0], pos[1] + hNode * (isMacroMode ? 0.92 : 1.18) + 0.34, pos[2]];
         const deltaEpistemic =
@@ -6230,14 +6222,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
         const deltaColor = isBorn ? palette.bornJade : mixRgb(palette.transformedCyan, palette.govBrass, 0.35);
         b.addRevisionPair(deltaPos, 0.20, 0.46, deltaColor, [0.16, 0.9, 0.98, isActive ? 1.0 : 0.25], deltaPickId);
-        // Luminous emerald-jade genesis halo or cyan-brass transformation ring
+
         b.addRingXZ(pos[0], pos[1] - 0.14, pos[2], rNode * (isBorn ? 1.85 : 1.62), 28, deltaColor, (isBorn ? 0.78 : 0.62) * dim);
         b.addLine([pos[0], pos[1] + hNode * 0.65, pos[2]], [deltaPos[0], deltaPos[1] - 0.18, deltaPos[2]], deltaColor, 0.42 * dim);
       }
 
-      // ----------------------------------------------------------------------
-      // Independent Dashed Antique-Brass Governance Meridian Arches
-      // ----------------------------------------------------------------------
+
+
+
       if (meshFilters.showGovArches && comp.isGoverned && !isAbsent) {
         const govPickId = registerRendered({
           primitive_id: `mesh:${paneId}:${slice.id}:${epochTag}:governance_binding:${comp.shortId}`,
@@ -6312,9 +6304,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // ------------------------------------------------------------------------
-    // D. Relational Edges & Conduits (Mode A Holten Bundles vs Mode B Geodesics)
-    // ------------------------------------------------------------------------
+
+
+
     const sliceEdgeSet = new Set(slice?.edgeKeys || []);
     const sliceEdges = meshFilters.showEdges
       ? (historicalDependencies?.edges ?? model.edges.filter(
@@ -6338,7 +6330,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         })
       : [];
 
-    // Helper for smooth elevated directed Bezier between two 3D module positions
+
     const buildEdgeBezier = (pFrom, pTo, liftBoost = 0, lateralOffset = 0, spanLiftScale = 0.20, minLift = 0.42, maxLift = 3.4) => {
       const dx = pTo[0] - pFrom[0];
       const dy = pTo[1] - pFrom[1];
@@ -6353,8 +6345,8 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return { p0: pFrom, p1, p2, p3: pTo, mid: evalCubicBezier(pFrom, p1, p2, pTo, 0.5) };
     };
 
-    // Unified Module-to-Module Directional Ribbons (both intra-group and cross-group edges
-    // connect directly between module monoliths, never from group centroid to group centroid).
+
+
     {
       const pairSet = new Set(sliceEdges.map((e) => `${e.from}->${e.to}`));
       const orderedEdges = sliceEdges.length > 420
@@ -6516,15 +6508,15 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // ------------------------------------------------------------------------
-    // F. Spatial SDLC Plane-of-Perspective Overlays & Uncommitted Worktree Rings
-    //    Toggleable in-place via .mesh-lens-bar chips with ZERO WebGL2 teardown!
-    // ------------------------------------------------------------------------
+
+
+
+
     const sdlcOverlays = store.getSDLCOverlays ? store.getSDLCOverlays() : {};
     const sdlcObs = model.sdlc?.observation || null;
     const sdlcByComp = model.sdlc?.byComponent || new Map();
 
-    // Uncommitted working tree overlap rings (strictly labeled working_tree_uncommitted!)
+
     if (!epochId && Array.isArray(model.governanceTruth?.uncommittedWorktrees)) {
       for (const wt of model.governanceTruth.uncommittedWorktrees) {
         for (const cid of wt.overlapping_components || []) {
@@ -6555,7 +6547,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     if (!epochId && sdlcObs) {
-      // 1. IaC Overlay: Oxidized-brass collars + infra_provisions Bezier ribbons
+
       if (sdlcOverlays.iac) {
         for (const loc of (sdlcObs.iac_locations || []).slice(0, 64)) {
           const cid = stripCanonicalPrefix(loc.component_id || '');
@@ -6598,7 +6590,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       }
 
-      // 2. CI Overlay: Exact-head pass vs stale-behind-head vs failed halos
+
       if (sdlcOverlays.ci) {
         for (const run of (sdlcObs.ci_runs || []).slice(0, 48)) {
           const cid = stripCanonicalPrefix(run.component_id || '');
@@ -6632,7 +6624,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       }
 
-      // 3. Runtime Overlay: North-East Orbital Environment Beacons + runs_as ribbons + dashed cyan runtime coupling arcs
+
       if (sdlcOverlays.runtime) {
         const deps = (sdlcObs.runtime_deployments || []).slice(0, 12);
         const orbitR = datumR * 1.18;
@@ -6690,7 +6682,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
             });
           }
         }
-        // Dashed cyan runtime-only OTel / telemetry coupling arcs
+
         for (const link of sdlcObs.correlations || []) {
           if (link.kind !== 'telemetry_observes' && link.kind !== 'runtime_executes') continue;
           const fa = stripCanonicalPrefix(link.from_component || '');
@@ -6706,7 +6698,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       }
 
-      // 4. Alerts Overlay: Volumetric alert coronas on components with anomalies/CBOM weaknesses
+
       if (sdlcOverlays.alerts) {
         for (const sig of (sdlcObs.alert_signals || []).slice(0, 32)) {
           const cid = stripCanonicalPrefix(sig.component_id || '');
@@ -6740,7 +6732,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         }
       }
 
-      // 5. Secrets Overlay: Metadata-only CBOM & credential-slot posture rings (ZERO secret values!)
+
       if (sdlcOverlays.secrets) {
         for (const [cid, bucket] of sdlcByComp.entries()) {
           if (!compSet.has(cid) || (bucket.cbom.length === 0 && bucket.iac.length === 0)) continue;
@@ -6752,9 +6744,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // ------------------------------------------------------------------------
-    // E. Hypothetical Counterfactual Severed Edges (pulsing violet-magenta arcs)
-    // ------------------------------------------------------------------------
+
+
+
     if (!historicalDependencies && isHypothetical && cutEdges.length > 0) {
       const cf = slice.counterfactual || {};
       for (const ce of cutEdges) {
@@ -6830,7 +6822,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // Record component positions for smooth 3D lens morph migration trails
+
     const nextMeshPos = new Map();
     for (const cid of compIds) {
       const p = posOf(cid);
@@ -6838,7 +6830,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
     emitMorphMigrationTrails(b, nextMeshPos, model.repoKey, isReprSwitch, palette);
 
-    // Upload all geometry buffers to GPU
+
     uploadSlot(gpuBuffers.solid, b.solid);
     uploadSlot(gpuBuffers.shell, b.shell);
     uploadSlot(gpuBuffers.ribbon, b.ribbon);
@@ -6853,9 +6845,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     pickDirty = true;
   }
 
-  // ==========================================================================
-  // Camera Step, WebGL2 Render Pass, 24-bit Pick FBO Pass, & HiDPI HUD Render
-  // ==========================================================================
+
+
+
 
   function stepSpring(val, vel, target, omega, dt) {
     if (val === target && vel === 0) return [val, 0];
@@ -6926,7 +6918,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // Pass 1: Pick formation shells first, then clear depth to give enclosed forms priority.
+
     if (gpuBuffers.pickShell.count > 0) {
       gl.useProgram(programs.pickSolid.prog);
       gl.uniformMatrix4fv(programs.pickSolid.uViewProj, false, cam.viewProj);
@@ -6935,7 +6927,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
     }
 
-    // Pass 2: Component forms, revision pairs, the historical anchor and ghost proxies.
+
     if (gpuBuffers.pickSolid.count > 0) {
       gl.useProgram(programs.pickSolid.prog);
       gl.uniformMatrix4fv(programs.pickSolid.uViewProj, false, cam.viewProj);
@@ -6943,7 +6935,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.pickSolid.count);
     }
 
-    // Pass 3: Ribbons (bundles, edges, SCC cycles, SDP violations, governance arches, hypothetical cuts)
+
     if (gpuBuffers.pickRibbon.count > 0) {
       gl.useProgram(programs.pickRibbon.prog);
       gl.uniformMatrix4fv(programs.pickRibbon.uViewProj, false, cam.viewProj);
@@ -6965,7 +6957,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const px = clamp(Math.floor((xCss / cssW) * pickW), 0, pickW - 1);
     const py = clamp(Math.floor((1 - yCss / cssH) * pickH), 0, pickH - 1);
 
-    // Read a forgiving 3x3 pixel window prioritizing exact center pixel for effortless ribbon picking
+
     const x0 = Math.max(0, px - 1);
     const y0 = Math.max(0, py - 1);
     const x1 = Math.min(pickW - 1, px + 1);
@@ -6985,7 +6977,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
     const centerId = decode(px, py);
     if (centerId > 0) return centerId;
-    // Check immediate 4-neighbors, then diagonals
+
     const offsets = [
       [1, 0], [-1, 0], [0, 1], [0, -1],
       [1, 1], [-1, 1], [1, -1], [-1, -1],
@@ -7011,7 +7003,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, glCanvas.width, glCanvas.height);
 
-    // 1. Atmospheric Observatory Backdrop (subtly keyed to active spatial lens)
+
     const lensTint = currentMode === 'galaxy_constellation' ? [0.16, 0.36, 0.62]
       : currentMode === 'metrics_plane' ? [0.12, 0.44, 0.42]
       : currentMode === 'matrix_plane' ? [0.16, 0.28, 0.56]
@@ -7037,13 +7029,13 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     gl.bindVertexArray(gpuBuffers.bgVao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // #185: WebGL clears depth only while depth writes are enabled.
-    // Stale depth from an earlier frame can occlude solid forms during camera motion.
+
+
     gl.depthMask(true);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
 
-    // 2. Solid Architectural Forms (drawn BEFORE translucent rings/lines so solids never erase their own halos)
+
     if (gpuBuffers.solid.count > 0) {
       gl.disable(gl.BLEND);
       gl.depthMask(true);
@@ -7059,7 +7051,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.solid.count);
     }
 
-    // 3. Ground datum, socket rings, focus/cycle halos, and equatorial outlines (depth-tested, no depth write)
+
     if (gpuBuffers.lines.count > 0) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -7073,7 +7065,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.drawArrays(gl.LINES, 0, gpuBuffers.lines.count);
     }
 
-    // 4. Geodesic Optical Ribbons (Conduits, Directed Edges, Cycles, Fragile Links, Governance, Simulations)
+
     if (gpuBuffers.ribbon.count > 0) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -7091,18 +7083,18 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.ribbon.count);
     }
 
-    // 4B. Volumetric Optical Coronæ, Sonar Pulse Rings, Optical Starbursts & Spiral Star-Dust
+
     if (gpuBuffers.glow && gpuBuffers.glow.count > 0 && programs.glow) {
       let fx = cam.target[0] - cam.eye[0];
       let fy = cam.target[1] - cam.eye[1];
       let fz = cam.target[2] - cam.eye[2];
       const fl = Math.hypot(fx, fy, fz) || 1;
       fx /= fl; fy /= fl; fz /= fl;
-      // Right = normalize(cross(forward, worldUp(0,1,0))) = normalize(-fz, 0, fx)
+
       let rx = -fz, ry = 0, rz = fx;
       let rl = Math.hypot(rx, ry, rz);
       if (rl < 1e-4) { rx = 1; ry = 0; rz = 0; } else { rx /= rl; rz /= rl; }
-      // Up = cross(right, forward)
+
       const ux = ry * fz - rz * fy;
       const uy = rz * fx - rx * fz;
       const uz = rx * fy - ry * fx;
@@ -7123,7 +7115,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       gl.drawArrays(gl.TRIANGLES, 0, gpuBuffers.glow.count);
     }
 
-    // 5. Closed Translucent Subsystem Glass Shells (sorted back-to-front with smooth animated hover veil!)
+
     if (gpuBuffers.shell.count > 0) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -7150,7 +7142,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           return db - da;
         });
         for (const sl of ordered) {
-          // Dissolve glass veil smoothly both on hover/focus AND when camera flies inside or close to the formation
+
           const distEye = Math.hypot(sl.centroid[0] - ex, sl.centroid[1] - ey, sl.centroid[2] - ez);
           const distTgt = Math.hypot(sl.centroid[0] - cam.target[0], sl.centroid[1] - cam.target[1], sl.centroid[2] - cam.target[2]);
           const rad = sl.radius || 3.2;
@@ -7181,9 +7173,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     gl.bindVertexArray(null);
   }
 
-  // ==========================================================================
-  // Crisp HiDPI 2D Optical HUD Overlay (Zero-Overlap Collision Rejection)
-  // ==========================================================================
+
+
+
 
   function drawRoundedRect(ctx, x, y, w, h, r) {
     const rad = Math.min(r, w * 0.5, h * 0.5);
@@ -7231,7 +7223,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const vf = store.getViewFilters?.('galaxy') || DEFAULT_VIEW_FILTERS.galaxy;
     const isSinglePane = store.panes.length <= 1;
     const placedBoxes = [];
-    // Reserve floating top/bottom pills so galaxy headers & star labels never collide with chrome
+
     placedBoxes.push({ x: 8, y: 8, w: Math.min(440, cssW * 0.52), h: isSinglePane ? 58 : 24 });
     if (isSinglePane) {
       placedBoxes.push({ x: Math.max(8, cssW - 440), y: 8, w: Math.min(432, cssW * 0.48), h: 52 });
@@ -7243,7 +7235,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const hoveredOrg = galaxyHoverPickId > 0 ? galaxyOrgByPickId.get(galaxyHoverPickId) || null : null;
     const livePulses = store.constellation?.livePulses || null;
 
-    // 1. Live Agent Update Expanding Pulse Ripples (animated 60 FPS with zero VBO rebuild)
+
     if (vf.showLivePulses) {
       for (const star of galaxyLayout.stars) {
         if (vf.onlyLive && !star.recentlyUpdated && !star.isActive) continue;
@@ -7264,7 +7256,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2. Project Org Galaxy Headers & Close-Zoom Star Labels (bounded budget, 0 overlaps!)
+
     hudHitBoxes = [];
     const galaxyLabelMode = normalizeLabelMode(vf.labelMode, vf.showLabels === false ? 'hidden' : 'full');
     const isGalaxyCompact = galaxyLabelMode === 'compact';
@@ -7296,7 +7288,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         });
       }
 
-      // Reveal individual repo star labels when zoomed near a galaxy OR for active / recently-updated stars
+
       const showStarsByProximity = galaxyLabelMode === 'hover' || galaxyLayout.galaxies.length <= 2 || cam.dist < Math.max(36, galaxyLayout.bounds.radius * 1.35);
       if (showStarsByProximity) {
         const starScored = [];
@@ -7468,7 +7460,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
     drawHudTagTooltip(palette);
 
-    // 3. Pointed Hover Callout for Star or Org Galaxy
+
     if (pointerInside && (hoveredStar || hoveredOrg)) {
       const kindLabel = hoveredStar ? `${hoveredStar.orgLabel.toUpperCase()} · REPOSITORY` : 'ORGANIZATION GALAXY';
       const title = hoveredStar ? hoveredStar.repository : hoveredOrg.label;
@@ -7560,7 +7552,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return;
     }
 
-    // Empty slice graceful message
+
     if (slice.componentIds.length === 0) {
       const msg = `${slice.name} · 0 Components`;
       hudCtx.font = '600 12px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
@@ -7583,7 +7575,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return;
     }
 
-    // 1. Project & Greedy Collision-Reject Labels (Guaranteed 0 Overlaps)
+
     hudCtx.save();
     hudCtx.setLineDash([3, 5]);
     hudCtx.lineWidth = 1.25;
@@ -7647,14 +7639,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const inspectorIsOpen = Boolean(store.selectedRecord && store.model && cssW > 760);
     const rightGuard = inspectorIsOpen ? 404 : 12;
 
-    // Reserve floating shell pill zones, open Inspector panel, and bottom-right View Layers + Guide dock
+
     placedBoxes.push({ x: 8, y: 8, w: Math.min(460, cssW * 0.52), h: safeTop });
     if (isSinglePane) {
       const hasLensBar = currentMode === 'macro_formations' || currentMode === 'slice_morphology' || currentMode === 'metrics_plane' || currentMode === 'matrix_plane' || currentMode === 'spacetime_strata' || currentMode === 'custody_plane';
       const bottomReserve = hasLensBar ? 116 : 68;
       placedBoxes.push({ x: Math.max(8, cssW - 440), y: 8, w: Math.min(432, cssW * 0.48), h: 54 });
       placedBoxes.push({ x: Math.max(8, (cssW - 560) * 0.5), y: Math.max(8, cssH - bottomReserve - 4), w: Math.min(560, cssW - 16), h: bottomReserve });
-      // Bottom-right Camera Presets + View Layers + View Guide (i) dock reserve
+
       placedBoxes.push({ x: Math.max(8, cssW - rightGuard - 272), y: Math.max(8, cssH - 64), w: 272, h: 56 });
     }
     if (inspectorIsOpen) {
@@ -7662,7 +7654,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
     const firstLabelIdx = placedBoxes.length;
 
-    // 1A. Real-Time 60 FPS 1-Hop Hover Dependency Isolation Arcs (pure HUD projection, zero VBO rebuild!)
+
     const hoverArcsAllowed =
       (activeReprKey === 'mesh' && activeVf.showEdges !== false) ||
       (activeReprKey === 'field' && activeVf.showEdges !== false) ||
@@ -7727,7 +7719,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
             hudCtx.shadowColor = strokeCol;
             hudCtx.shadowBlur = currentTheme === 'light' ? 4 : 10;
             hudCtx.stroke();
-            // Traveling kinetic pearl along hovered 1-hop dependency curve
+
             const t = pulseT;
             const mt = 1 - t;
             const px = mt * mt * sxA + 2 * mt * t * mx + t * t * sxB;
@@ -7775,7 +7767,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const boxW = Math.min(isCompactLabels ? 186 : 296, Math.max(topRowW, subW + dotSpace + 4, detW + dotSpace + 4) + padX * 2);
       const boxH = isCompactLabels ? 21 : (showDetailLine ? 50 : (renderSubtitle ? 36 : 24));
 
-      // Prefer a position above the object, then generous spread offsets with temporal stability so labels never overlap or jitter
+
       const offsets = [
         [0, -28],
         [0, -48],
@@ -7835,7 +7827,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       placedBoxes.push(chosen);
       visibleLabelsCount++;
 
-      // Draw crisp hairline optical leader stem from anchor to plate
+
       const stemX = clamp(item.sx, chosen.x + 10, chosen.x + chosen.w - 10);
       const stemY = chosen.y + chosen.h < item.sy ? chosen.y + chosen.h : chosen.y;
       hudCtx.save();
@@ -7848,20 +7840,20 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.lineWidth = item.isActive ? 1.25 : 1.0;
       hudCtx.stroke();
 
-      // Anchor pinpoint dot
+
       hudCtx.beginPath();
       hudCtx.arc(item.sx, item.sy, item.isActive ? 2.6 : 1.9, 0, Math.PI * 2);
       hudCtx.fillStyle = item.dotColor;
       hudCtx.fill();
 
-      // Frosted optical pill / etched plate with subtle top-edge specular hairline highlight
+
       drawRoundedRect(hudCtx, chosen.x, chosen.y, chosen.w, chosen.h, isMacroMode ? 7 : 6);
       hudCtx.fillStyle = item.isActive ? palette.hudPillBgHover : palette.hudPillBg;
       hudCtx.fill();
       hudCtx.strokeStyle = item.isActive ? palette.hudPillBorderActive : palette.hudPillBorder;
       hudCtx.lineWidth = item.isActive ? 1.25 : 0.9;
       hudCtx.stroke();
-      // Subtle 1px optical top-edge specular glint
+
       hudCtx.beginPath();
       hudCtx.moveTo(chosen.x + 7, chosen.y + 0.8);
       hudCtx.lineTo(chosen.x + chosen.w - 7, chosen.y + 0.8);
@@ -7871,14 +7863,14 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.lineWidth = 0.9;
       hudCtx.stroke();
 
-      // Status pip
+
       const cyTop = chosen.y + (renderSubtitle ? 12.5 : chosen.h * 0.5);
       hudCtx.beginPath();
       hudCtx.arc(chosen.x + padX + 3, cyTop, isCompactLabels ? 2.5 : 3.0, 0, Math.PI * 2);
       hudCtx.fillStyle = item.dotColor;
       hudCtx.fill();
 
-      // Title
+
       hudCtx.font = fontTitle;
       hudCtx.fillStyle = palette.hudTextPrimary;
       hudCtx.textAlign = 'left';
@@ -7890,7 +7882,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
       hudCtx.fillText(displayTitle, chosen.x + padX + dotSpace, cyTop);
 
-      // Compact semantic tags (Cycle / Tracked / Sim / Active) with interactive hover hitboxes
+
       let tx = chosen.x + chosen.w - padX;
       const tagRects = [];
       hudCtx.font = fontMono;
@@ -7926,7 +7918,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         });
       }
 
-      // Subtitle (metrics or epoch status)
+
       if (renderSubtitle) {
         hudCtx.font = fontMono;
         hudCtx.fillStyle = palette.hudTextSecondary;
@@ -7935,7 +7927,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         hudCtx.fillText(renderSubtitle, chosen.x + padX + dotSpace, chosen.y + 26.5, chosen.w - padX * 2 - dotSpace);
       }
 
-      // Close-zoom pointed engineering detail line (cycles, fragile deps, custody, files/symbols)
+
       if (showDetailLine) {
         hudCtx.font = fontMono;
         hudCtx.fillStyle = palette.hudCyan;
@@ -7946,7 +7938,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       hudCtx.restore();
     }
 
-    // Verify exact overlap count strictly among placed label boxes (skipping chrome/inspector reserve rects)
+
     for (let i = firstLabelIdx; i < placedBoxes.length; i++) {
       for (let j = i + 1; j < placedBoxes.length; j++) {
         if (boxesOverlap(placedBoxes[i], placedBoxes[j], 0)) {
@@ -7955,11 +7947,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 3. Draw interactive tag context tooltip last so it floats crisply above all HUD cards
+
     drawHudTagTooltip(palette);
 
-    // 2. Contextual Status Chips ONLY when non-default state is active (historical epoch / simulation / mutation notice),
-    //    positioned cleanly at bottom-left in single-pane mode so top-left stays completely clear.
+
+
     const hasContextualChips = Boolean(historicalDependencies || epochDetail?.architecture_transformation || isHypothetical || mutationNotice);
     if (hasContextualChips) {
       let badgeX = 16;
@@ -8004,10 +7996,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 2B. Metrics elevation legend is now surfaced cleanly by the bottom-right View Guide (i) popover,
-    //     keeping the 3D canvas corner unobstructed at all zoom levels and avoiding popover overlap.
 
-    // 2C. 60 FPS 3D-Projected Hover Crosshair Light-Rails & Live Sweeping Bezier Arc for Matrix Plane
+
+
+
     if (currentMode === 'matrix_plane' && activeVf.showHoverArcs !== false && matrixPlaneMeta && pointerInside && localHoverPickId > 0) {
       const hRec = store.registry.resolve(localHoverPickId);
       if (hRec?.primitive_kind === 'matrix_cell' && Number.isInteger(hRec.metadata?.row) && Number.isInteger(hRec.metadata?.col)) {
@@ -8039,7 +8031,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           hudCtx.lineTo(cB.x, cB.y);
           hudCtx.stroke();
         }
-        // Live projected 3D Bezier conduit sweeping from consumer row to provider col on hover
+
         const pStart = [x0 - 0.36, planeY + 0.24, rz];
         const pEnd = [cxM, planeY + 0.24, z0 - 0.36];
         const pCtrl1 = [lerp(pStart[0], pEnd[0], 0.35), planeY + 2.4, rz];
@@ -8060,7 +8052,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       }
     }
 
-    // 3. Delicate Instant Hover Callout (for direct 3D hover OR synchronized sibling hover)
+
     const state = store.getState();
     let calloutRec = null;
     let calloutX = pointerCssX + 16;
@@ -8175,6 +8167,103 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     hudCtx.restore();
   }
 
+  let flightOrigin = null;
+  // Keep preview separate from pointer picking and committed inspector selection.
+  const marker = document.createElement('div');
+  marker.className = 'mesh-key-target';
+  marker.setAttribute('role', 'status');
+  marker.setAttribute('aria-atomic', 'true');
+  containerEl.appendChild(marker);
+  let target = null;
+
+  function clearTarget() {
+    if (!target) return false;
+    target = null;
+    marker.textContent = '';
+    return true;
+  }
+
+  function targetPoint(item) {
+    const pos = item.star ? item.star.pos : pickWorldPos.get(item.geometry.pickId) || item.geometry.origin;
+    const p = projectPoint(pos, cam.viewProj, cssW, cssH);
+    return p.visible && p.x >= 0 && p.x <= cssW && p.y >= 0 && p.y <= cssH ? p : null;
+  }
+
+  function paintTarget() {
+    if (!target) return;
+    const valid = target.star ? galaxyStarByPickId.get(target.id) === target.star :
+      inspectionGeometry.get(target.id) === target.geometry;
+    const p = valid && store.activePaneId === paneId && target.scope === flightScope() && targetPoint(target);
+    if (!p) return clearTarget();
+    marker.style.left = p.x + 'px';
+    marker.style.top = p.y + 'px';
+    marker.style.setProperty('--label-offset', (Math.max(0, Math.min(cssW - 240, p.x - 120)) - p.x) + 'px');
+    marker.style.setProperty('--label-top', p.y > cssH - 85 ? '-52px' : '26px');
+  }
+
+  function browseTarget(direction) {
+    if (destroyed || inspectionDrag || !cssW || !cssH) return;
+    const galaxy = currentMode === 'galaxy_constellation';
+    const items = [];
+    for (const [id, value] of galaxy ? galaxyStarByPickId : inspectionGeometry) {
+      const item = galaxy ? { id, star: value } : { id, geometry: value };
+      const p = targetPoint(item);
+      if (p) items.push({ ...item, distance: Math.hypot(p.x - cssW / 2, p.y - cssH / 2) });
+    }
+    if (!items.length) return clearTarget();
+    items.sort((a, b) => a.distance - b.distance || String(a.id).localeCompare(String(b.id)));
+    const prev = items.findIndex(item => item.id === target?.id);
+    const index = prev < 0 ? 0 : (prev + direction + items.length) % items.length;
+    target = { ...items[index], scope: flightScope() };
+    marker.textContent = (index + 1) + ' / ' + items.length + ' · ' +
+      (target.star?.shortName || target.id) + ' · Enter';
+    paintTarget();
+  }
+
+  function activateTarget() {
+    paintTarget();
+    if (!target) return browseTarget(1);
+    const item = target;
+    clearTarget();
+    if (item.star) return diveIntoStar(item.star);
+    const record = store.registry.resolve(item.geometry.pickId);
+    if (record?.metadata?.componentId === item.id) store.selectRecord(record);
+  }
+
+  function flightScope() {
+    const pane = store.getPane(paneId);
+    return JSON.stringify([store.model?.repoKey, store.model?.headSha, pane?.sliceId, pane?.epochId, currentMode]);
+  }
+  function returnFromFlight() {
+    if (!flightOrigin || flightOrigin.scope !== flightScope()) return;
+    restoreCameraPose(flightOrigin.pose);
+    notifyCameraPreset(flightOrigin.preset);
+    flightOrigin = null;
+  }
+  function flyCamera(keys, dt) {
+    if (!keys || destroyed || inspectionDrag) return;
+    const held = key => Number(keys.has(key));
+    const x = held('right') - held('left'), y = held('up') - held('down');
+    const turn = held('cw') - held('ccw'), zoom = held('out') - held('in');
+    if (!(x || y || turn || zoom)) return;
+    const scope = flightScope();
+    if (flightOrigin?.scope !== scope) flightOrigin = { scope, pose: getCameraPose(), preset: activeCameraPresetId };
+    notifyCameraPreset(null);
+    const step = dt * (options.flightSpeed?.() ?? 1) * (held('z') ? 0.22 : held('shift') ? 2.4 : 1);
+    const speed = cam.dist * 0.56 * step / Math.max(1, Math.hypot(x, y));
+    const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw), q = Math.sin(cam.pitch);
+    cam.tTarget[0] += speed * (x * c - y * s * q);
+    cam.tTarget[1] += speed * y * Math.cos(cam.pitch);
+    cam.tTarget[2] -= speed * (x * s + y * c * q);
+    cam.tYaw += step * turn * 1.3;
+    if (zoom) {
+      const galaxy = currentMode === 'galaxy_constellation';
+      const far = galaxy ? Math.max(190, (galaxyLayout?.bounds?.radius || 40) * 4.4) : 135;
+      cam.tDist = clamp(cam.tDist * Math.exp(step * zoom * 1.35), galaxy ? 2 : 1.5, Math.max(far, cam.tDist));
+    }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) snapCamera();
+  }
+
   function renderFrame(ts) {
     if (destroyed) return;
     const dtRaw = lastRafTs > 0 ? (ts - lastRafTs) * 0.001 : 0.016;
@@ -8184,19 +8273,21 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       fpsSmoothed = fpsSmoothed * 0.9 + (1 / dtRaw) * 0.1;
     }
 
+    flyCamera(options.flightInput?.(paneId), dt);
     updateCameraMatrices(dt);
     const timeSec = (ts - startTs) * 0.001;
     renderWebGL(timeSec, dt);
     renderHud(timeSec);
+    paintTarget();
 
     rafId = window.requestAnimationFrame(renderFrame);
   }
 
-  // ==========================================================================
-  // Pointer Interaction: Orbit, Pan, Zoom, Throttled 24-bit Hover, Click, DblClick
-  // ==========================================================================
 
-  let dragMode = null; // 'orbit' | 'pan' | null
+
+
+
+  let dragMode = null;
   let dragStartX = 0;
   let dragStartY = 0;
   let lastDragX = 0;
@@ -8265,6 +8356,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   }
 
   function onPointerDown(ev) {
+    clearTarget();
     if (destroyed || inspectionDrag) return;
     store.setActivePane(paneId);
     const rect = glCanvas.getBoundingClientRect();
@@ -8329,7 +8421,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     if (dragMode) {
-      // #185 fix: Always clear transient local hover immediately when starting camera orbit/pan
+
       localHoverPickId = 0;
       if (store.hoveredSubject?.fromPaneId === paneId) {
         store.setHover(null);
@@ -8417,7 +8509,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       return;
     }
 
-    // Interactive 2D HUD Label & Tag Hit-Testing FIRST (zero GPU readPixels needed when pointing at a title label or tag!)
+
     const hudHit = hitTestHud(x, y);
     if (hudHit) {
       hoveredHudTag = hudHit.tag ? { tag: hudHit.tag, box: hudHit.box } : null;
@@ -8456,7 +8548,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
     hoveredHudTag = null;
 
-    // Throttled 24-bit GPU FBO hover picking (~28Hz); skip while camera spring is rapidly settling to prevent ReadPixels GPU stalls
+
     if (cameraSettling) return;
     const now = performance.now();
     if (now - lastPickMs < 36) return;
@@ -8688,13 +8780,20 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         return;
       }
     }
+    // Route the dominant axis only. Pinch events and modifier gestures retain zoom.
+    if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey &&
+        Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) {
+      const pixels = Math.abs(ev.deltaX) * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? cssW : 1);
+      flyCamera(new Set([ev.deltaX < 0 ? 'ccw' : 'cw']), Math.min(pixels, 120) / 320);
+      return;
+    }
     const zoomSens = ev.shiftKey ? 0.00044 : 0.00125;
     const factor = Math.exp(ev.deltaY * zoomSens);
     notifyCameraPreset(null);
     if (currentMode === 'galaxy_constellation') {
       const maxGalaxyDist = Math.max(190, (galaxyLayout?.bounds?.radius || 40) * 4.4);
       cam.tDist = clamp(cam.tDist * factor, 2.0, maxGalaxyDist);
-      // Continuous semantic zoom-in: diving closely into a hovered or centered star enters that repo
+
       if (ev.deltaY < 0 && cam.tDist < 3.6 && !galaxyDiving && galaxyLayout) {
         const hoveredStar = galaxyHoverPickId > 0 ? galaxyStarByPickId.get(galaxyHoverPickId) : null;
         if (hoveredStar) {
@@ -8794,9 +8893,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   glCanvas.addEventListener('webglcontextlost', onContextLost);
   glCanvas.addEventListener('webglcontextrestored', onContextRestored);
 
-  // ==========================================================================
-  // Resize & Store Reactivity
-  // ==========================================================================
+
+
+
 
   function resize() {
     if (destroyed) return;
@@ -8821,7 +8920,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       allocatePickFbo(cssW, cssH);
     }
     pickDirty = true;
-    // Repaint synchronously right after backing-store reallocation so WebGL2 never flashes black between resize and rAF.
+
     if ((glResized || hudResized) && glContextOk && gl && !gl.isContextLost() && (sceneCtx.model || currentMode === 'galaxy_constellation')) {
       updateCameraMatrices(0.001);
       const timeSec = (performance.now() - startTs) * 0.001;
@@ -8941,7 +9040,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
   });
 
-  // Initial sizing, build, and rAF startup (only when WebGL2 is healthy)
+
   if (glContextOk) {
     resize();
     rebuildScene();
@@ -8951,9 +9050,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     rafId = window.requestAnimationFrame(renderFrame);
   }
 
-  // ==========================================================================
-  // Exported Control Handle
-  // ==========================================================================
+
+
+
 
   function snapCamera() {
     if (destroyed) return;
@@ -8973,6 +9072,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   }
 
   function resetCamera() {
+    flightOrigin = null;
     if (destroyed) return;
     applyAutoFrame(false);
   }
@@ -9041,7 +9141,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     snapCamera();
   }
 
-  // Read one projected point without changing the pick buffer, camera or selection.
+
   function getGalaxyTarget(kind, id) {
     if (destroyed || currentMode !== 'galaxy_constellation' || !glContextOk || !galaxyLayout || !id) return null;
     const rect = glCanvas.getBoundingClientRect();
@@ -9132,6 +9232,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
 
     if (glCanvas.parentNode === containerEl) containerEl.removeChild(glCanvas);
+    if (marker.parentNode === containerEl) containerEl.removeChild(marker);
     if (hudCanvas.parentNode === containerEl) containerEl.removeChild(hudCanvas);
   }
 
@@ -9148,6 +9249,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     focusGalaxyOrg,
     focusGalaxyStar,
     focusPrimitiveById,
+    flyCamera,
+    browseTarget, activateTarget, clearTarget,
+    returnFromFlight,
     getCameraPose,
     restoreCameraPose,
     canFocusComponent: (record) => Boolean(componentFocusAnchor(record)),

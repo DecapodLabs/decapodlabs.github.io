@@ -1,22 +1,22 @@
 import { parseComparison, comparisonAnchor, matrixCellRecord, verificationFact } from './workspace_substrate.js';
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Darkmatter v5 Spatial Computational Intelligence Workspace (#185 promoted into #151)
-// Five Purpose-Built Precision Planar Representations:
-//   1. matrix     - Tarjan-Ordered Design Structure Matrix (DSM) [HiDPI Canvas2D]
-//   2. spacetime  - Architectural Spacetime & 14-Epoch Evolution River [HiDPI Canvas2D]
-//   3. field      - Continuous Mathematical Scalar Field & Marching-Squares Iso-Contours [HiDPI Canvas2D]
-//   4. governance - Custody & Verification [Safe DOM]
-//   5. source     - Recursive File, Line-Indexed Symbol & Live Unified Diff Chamber [Safe DOM]
-// Pure ES module. Zero external dependencies. Strictly safe DOM & HiDPI Canvas2D.
+
+
+
+
+
+
+
+
+
 
 import {
   contributionActivity,
   SCALAR_FIELDS, SCALAR_FIELD_BY_ID, DEFAULT_VIEW_FILTERS, isTestModuleId, matchesWorkspaceSourceRead, stripCanonicalPrefix, workspaceSourceRecord,
 } from './workspace_substrate.js';
 
-// ============================================================================
-// Safe DOM & Color Utilities
-// ============================================================================
+
+
+
 
 function el(tag, className = '', text = null) {
   const node = document.createElement(tag);
@@ -212,9 +212,9 @@ function buildComponentRecord(model, comp, paneId, repr, extra = {}) {
   };
 }
 
-// ============================================================================
-// 1. MATRIX - Tarjan-Ordered Design Structure Matrix (DSM)
-// ============================================================================
+
+
+
 
 function displayUnavailableHistoricalProjection(stage, canvas, bar, theme, label) {
   const rect = stage.getBoundingClientRect();
@@ -381,7 +381,7 @@ function createMatrixView(containerEl, store, paneId) {
       return;
     }
 
-    // Reserve clean label margins scaled to matrix cardinality
+
     const labelW = Math.min(200, Math.max(96, Math.min(w * 0.27, n <= 16 ? 184 : 148)));
     const topH = Math.min(132, Math.max(66, Math.min(h * 0.24, n <= 18 ? 116 : 92)));
     const padR = 24;
@@ -395,7 +395,7 @@ function createMatrixView(containerEl, store, paneId) {
 
     layoutState = { ox, oy, cellSize, n, gridSide, order };
 
-    // Determine active crosshair from local hover, sibling hover, or selection
+
     const extComp = hoveredCompId(store);
     const extEdge = hoveredEdgeEndpoints(store);
     const selComp = selectedCompId(store);
@@ -429,11 +429,11 @@ function createMatrixView(containerEl, store, paneId) {
       }
     }
 
-    // Subtle panel frame behind matrix
+
     ctx.fillStyle = pal.bgPanel;
     ctx.fillRect(ox, oy, gridSide, gridSide);
 
-    // Subtle upper-triangle feedback zone tint
+
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(ox, oy);
@@ -444,7 +444,7 @@ function createMatrixView(containerEl, store, paneId) {
     ctx.fill();
     ctx.restore();
 
-    // Crosshair highlight bands
+
     if (activeRow >= 0 && activeRow < n) {
       ctx.fillStyle = pal.crosshairHover;
       ctx.fillRect(ox, oy + activeRow * cellSize, gridSide, cellSize);
@@ -454,7 +454,7 @@ function createMatrixView(containerEl, store, paneId) {
       ctx.fillRect(ox + activeCol * cellSize, oy, cellSize, gridSide);
     }
 
-    // Diagonal lane
+
     for (let i = 0; i < n; i++) {
       const x = ox + i * cellSize;
       const y = oy + i * cellSize;
@@ -480,7 +480,7 @@ function createMatrixView(containerEl, store, paneId) {
       }
     }
 
-    // Grid lines
+
     ctx.strokeStyle = pal.gridLine;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -493,7 +493,7 @@ function createMatrixView(containerEl, store, paneId) {
     }
     ctx.stroke();
 
-    // Diagonal reference hairline
+
     ctx.strokeStyle = pal.gridStrong;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -501,7 +501,7 @@ function createMatrixView(containerEl, store, paneId) {
     ctx.lineTo(ox + gridSide, oy + gridSide);
     ctx.stroke();
 
-    // Tarjan SCC block enclosures on the diagonal
+
     for (const blk of order.sccBlocks) {
       const bx = ox + blk.startIndex * cellSize;
       const by = oy + blk.startIndex * cellSize;
@@ -516,7 +516,7 @@ function createMatrixView(containerEl, store, paneId) {
       ctx.restore();
     }
 
-    // Hypothetical cut markers (ghost violet X)
+
     if (slice.is_hypothetical && slice.cutEdges.length > 0) {
       for (const ce of slice.cutEdges) {
         const r = order.indexById.get(ce.from);
@@ -540,7 +540,7 @@ function createMatrixView(containerEl, store, paneId) {
       }
     }
 
-    // Dependency cells
+
     const maxWeight = Math.max(1, ...order.cells.map((c) => c.weight));
     const padCell = Math.max(1.2, Math.min(3.2, cellSize * 0.14));
     for (const cell of order.cells) {
@@ -550,7 +550,7 @@ function createMatrixView(containerEl, store, paneId) {
       const t = Math.min(1, Math.log2(cell.weight + 1) / Math.log2(maxWeight + 2));
 
       if (cell.isScc) {
-        // Luminous vermilion feedback cycle cell
+
         if (cell.isAboveDiagonal) {
           ctx.fillStyle = pal.sccHalo;
           ctx.fillRect(x - 1.5, y - 1.5, s + 3, s + 3);
@@ -558,7 +558,7 @@ function createMatrixView(containerEl, store, paneId) {
         ctx.fillStyle = pal.sccFill(t);
         ctx.fillRect(x, y, s, s);
         if (cell.isSdp && s >= 6) {
-          // Dual SCC + SDP amber corner marker
+
           ctx.fillStyle = pal.sdp;
           ctx.beginPath();
           ctx.moveTo(x + s, y);
@@ -587,14 +587,14 @@ function createMatrixView(containerEl, store, paneId) {
       }
     }
 
-    // Outer border
+
     ctx.strokeStyle = pal.gridStrong;
     ctx.lineWidth = 1;
     ctx.strokeRect(ox + 0.5, oy + 0.5, gridSide - 1, gridSide - 1);
 
     const cycleComponents = historical?.cycleComponents;
 
-    // Row & Column Labels (strictly bounded for legibility at N=48)
+
     const fontSize = Math.max(8.5, Math.min(11.5, cellSize * 0.68));
     const labelStride = cellSize < 10.5 ? 2 : 1;
     const maxChars = n > 32 ? 18 : n > 18 ? 22 : 26;
@@ -604,7 +604,7 @@ function createMatrixView(containerEl, store, paneId) {
     const rowChars = Math.min(maxChars, Math.floor(rowWidth / charWidth));
     const angle = Math.PI * 0.24;
 
-    // Row labels (left)
+
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
     for (let i = 0; i < n; i++) {
@@ -621,7 +621,7 @@ function createMatrixView(containerEl, store, paneId) {
       ctx.fillText(truncateText(cid, rowChars), ox - 8, y, rowWidth);
     }
 
-    // Column labels (rotated -42 deg at top)
+
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     for (let j = 0; j < n; j++) {
@@ -644,7 +644,7 @@ function createMatrixView(containerEl, store, paneId) {
       ctx.restore();
     }
 
-    // Subtle axis captions
+
     ctx.fillStyle = pal.textFaint;
     ctx.font = '600 9.5px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
     ctx.textAlign = 'left';
@@ -659,19 +659,19 @@ function createMatrixView(containerEl, store, paneId) {
     const y = clientY - rect.top;
     const { ox, oy, cellSize, n, gridSide, order } = layoutState;
 
-    // Inside matrix grid
+
     if (x >= ox && x <= ox + gridSide && y >= oy && y <= oy + gridSide) {
       const col = Math.min(n - 1, Math.max(0, Math.floor((x - ox) / cellSize)));
       const row = Math.min(n - 1, Math.max(0, Math.floor((y - oy) / cellSize)));
       const cell = order.cells.find((c) => c.row === row && c.col === col) || null;
       return { zone: 'grid', row, col, cell, x, y };
     }
-    // Row header zone
+
     if (x < ox && x >= 0 && y >= oy && y <= oy + gridSide) {
       const row = Math.min(n - 1, Math.max(0, Math.floor((y - oy) / cellSize)));
       return { zone: 'row', row, col: row, cell: null, x, y };
     }
-    // Column header zone
+
     if (x >= ox && x <= ox + gridSide && y < oy && y >= 0) {
       const col = Math.min(n - 1, Math.max(0, Math.floor((x - ox) / cellSize)));
       return { zone: 'col', row: col, col, cell: null, x, y };
@@ -788,9 +788,121 @@ function createMatrixView(containerEl, store, paneId) {
   };
 }
 
-// ============================================================================
-// 2. SPACETIME - Architectural Spacetime & 14-Epoch Evolution River
-// ============================================================================
+
+
+
+
+function renderTrackedContextCard(container, store, paneId, { rev = '', parentSha = '', signal = undefined, heading = 'Tracked .decapod Context' } = {}) {
+  container.replaceChildren();
+  const targetRev = String(rev || store.pinnedRevision || store.model?.headSha || '').trim();
+  if (!targetRev || typeof store.fetchTrackedContext !== 'function') {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  const head = el('div', 'tracked-context-head');
+  head.appendChild(el('strong', '', `${heading} · ${targetRev.slice(0, 8)}`));
+  head.appendChild(el('span', 'tracked-context-meta mono', 'Loading tracked context\u2026'));
+  container.appendChild(head);
+
+  store.fetchTrackedContext(targetRev, { parentSha, signal }).then((ctx) => {
+    if (signal?.aborted || !container.isConnected) return;
+    container.replaceChildren();
+    if (!ctx || ctx.unavailable) {
+      container.hidden = true;
+      return;
+    }
+    const hdr = el('div', 'tracked-context-head');
+    hdr.appendChild(el('strong', '', `${heading} · ${String(ctx.short_sha || targetRev.slice(0, 8))}`));
+    const metaLabel = ctx.parent_sha
+      ? `${ctx.comparison === 'selected_parent' ? 'Selected parent' : 'Parent'} ${String(ctx.parent_sha).slice(0, 8)} · ${ctx.history_completeness || 'complete'}`
+      : `Root baseline · ${ctx.history_completeness || 'complete'}`;
+    hdr.appendChild(el('span', 'tracked-context-meta mono', metaLabel));
+    container.appendChild(hdr);
+
+    if (ctx.error) {
+      const errBox = el('div', 'gov-empty-box', String(ctx.error));
+      errBox.setAttribute('role', 'status');
+      container.appendChild(errBox);
+      return;
+    }
+
+    container.appendChild(el('div', 'tracked-context-meta', ctx.disclosure || 'Tracked Git files only; untracked local databases are excluded and tracked statements never grant authorization.'));
+
+    if (Array.isArray(ctx.diagnostics) && ctx.diagnostics.length > 0) {
+      for (const diag of ctx.diagnostics) {
+        const dRow = el('div', 'tracked-context-row');
+        dRow.appendChild(el('span', 'mono', `${diag.kind || 'notice'}: ${diag.path || '.decapod/'}`));
+        dRow.appendChild(el('span', '', diag.message || ''));
+        container.appendChild(dRow);
+      }
+    }
+
+    if (!ctx.has_tracked_context) {
+      const empty = el('div', 'gov-empty-box', ctx.empty_reason || 'No tracked .decapod governance or specification files exist at this revision.');
+      empty.setAttribute('role', 'status');
+      container.appendChild(empty);
+      return;
+    }
+
+    if (ctx.plan?.present) {
+      const planRow = el('div', 'tracked-context-row');
+      const planLeft = el('div', '');
+      planLeft.appendChild(el('strong', '', ctx.plan.title || 'Tracked Plan'));
+      if (ctx.plan.intent) planLeft.appendChild(el('div', 'tracked-context-meta', ctx.plan.intent));
+      planRow.appendChild(planLeft);
+      planRow.appendChild(el('span', 'planar-stat-pill', `${ctx.plan.state || 'recorded'}${ctx.plan.changed ? ' · changed' : ''}`));
+      container.appendChild(planRow);
+    }
+
+    const counts = el('div', 'planar-subbar-group');
+    counts.appendChild(el('span', 'planar-stat-pill', `${ctx.tracked_files_count || 0} tracked files`));
+    counts.appendChild(el('span', 'planar-stat-pill', `${(ctx.changed_files || []).length} changed`));
+    counts.appendChild(el('span', 'planar-stat-pill', `${(ctx.claims || []).length} claims`));
+    counts.appendChild(el('span', 'planar-stat-pill', `${(ctx.checkpoints || []).length} checkpoints`));
+    container.appendChild(counts);
+
+    const list = el('div', 'tracked-context-list');
+    for (const ch of (ctx.changed_files || []).slice(0, 6)) {
+      const row = el('div', 'tracked-context-row');
+      const label = ch.previous_path ? `${ch.status} ${ch.previous_path} -> ${ch.path}` : `${ch.status} ${ch.path}`;
+      row.appendChild(el('span', 'mono', label));
+      const openBtn = el('button', 'planar-mini-btn', 'Source');
+      openBtn.type = 'button';
+      openBtn.addEventListener('click', () => {
+        store.openSourceRevision({ rev: ctx.sha || targetRev, path: ch.path, parentSha: ctx.parent_sha || '', fromPaneId: paneId, mode: 'files' });
+      });
+      row.appendChild(openBtn);
+      list.appendChild(row);
+    }
+    for (const rp of (ctx.resolved_paths || []).slice(0, 6)) {
+      if ((ctx.changed_files || []).some((ch) => ch.path === rp.path)) continue;
+      const row = el('div', 'tracked-context-row');
+      const statusTag = rp.exists_at_rev ? (rp.renamed_from ? `renamed from ${rp.renamed_from}` : rp.role) : `${rp.role} · absent at rev`;
+      row.appendChild(el('span', 'mono', `${rp.path} (${statusTag})`));
+      const btns = el('div', 'planar-subbar-group');
+      if (rp.exists_at_rev) {
+        const srcBtn = el('button', 'planar-mini-btn', 'Source');
+        srcBtn.type = 'button';
+        srcBtn.addEventListener('click', () => {
+          store.openSourceRevision({ rev: ctx.sha || targetRev, path: rp.path, parentSha: ctx.parent_sha || '', fromPaneId: paneId, mode: 'files' });
+        });
+        btns.appendChild(srcBtn);
+      }
+      if (rp.component_id) {
+        const custBtn = el('button', 'planar-mini-btn', 'Custody');
+        custBtn.type = 'button';
+        custBtn.addEventListener('click', () => {
+          store.setPaneRepresentation(paneId, 'governance');
+        });
+        btns.appendChild(custBtn);
+      }
+      row.appendChild(btns);
+      list.appendChild(row);
+    }
+    if (list.childElementCount > 0) container.appendChild(list);
+  });
+}
 
 function createSpacetimeView(containerEl, store, paneId) {
   const root = el('div', 'planar-root planar-spacetime');
@@ -798,6 +910,11 @@ function createSpacetimeView(containerEl, store, paneId) {
   const availability = el('p', 'gov-empty-box');
   availability.setAttribute('role', 'status');
   availability.hidden = true;
+  const trackedBox = el('section', 'tracked-context-card');
+  trackedBox.setAttribute('aria-label', 'Tracked Decapod context at selected revision');
+  trackedBox.hidden = true;
+  let trackedCtxAbort = null;
+  let lastTrackedCtxKey = '';
   const stage = el('div', 'planar-canvas-wrap');
   const canvas = el('canvas', 'planar-canvas');
   const tip = el('div', 'planar-hover-tip hidden');
@@ -805,6 +922,7 @@ function createSpacetimeView(containerEl, store, paneId) {
   stage.appendChild(tip);
   root.appendChild(bar);
   root.appendChild(availability);
+  root.appendChild(trackedBox);
   root.appendChild(stage);
   containerEl.replaceChildren(root);
 
@@ -860,7 +978,7 @@ function createSpacetimeView(containerEl, store, paneId) {
     genesisPickId = null;
     renderedCount = 0;
 
-    // Genesis Anchor Datum
+
     if (model.anchor) {
       genesisPickId = store.registry.register({
         primitive_id: `genesis_anchor:${paneId}:${model.repoKey}`,
@@ -902,7 +1020,7 @@ function createSpacetimeView(containerEl, store, paneId) {
       renderedCount++;
     }
 
-    // All Epochs
+
     for (const ep of model.epochs) {
       const detail = store.getEpochDetail(ep.epoch_id);
       const arch = detail?.architecture_transformation || null;
@@ -960,7 +1078,7 @@ function createSpacetimeView(containerEl, store, paneId) {
       epochPickMap.set(ep.epoch_id, pickId);
       renderedCount++;
 
-      // Register resolved architectural_delta nodes for visible lanes
+
       if (arch?.component_states) {
         for (const lane of lanePack.lanes) {
           const states = lane.memberIds
@@ -1026,7 +1144,7 @@ function createSpacetimeView(containerEl, store, paneId) {
       }
     }
 
-    // Lane headers (component_node or formation_domain)
+
     for (const lane of lanePack.lanes) {
       let pickId;
       if (lane.comp) {
@@ -1157,6 +1275,19 @@ function createSpacetimeView(containerEl, store, paneId) {
       actions.appendChild(headBtn);
     }
     bar.appendChild(actions);
+
+    const revTarget = detail?.commit_sha || activeEp?.commit_sha || model.headSha || '';
+    const ctxKey = `${model.repoKey}:${revTarget}:${pane.epochId || 'HEAD'}`;
+    if (ctxKey !== lastTrackedCtxKey) {
+      lastTrackedCtxKey = ctxKey;
+      trackedCtxAbort?.abort();
+      trackedCtxAbort = new AbortController();
+      renderTrackedContextCard(trackedBox, store, paneId, {
+        rev: revTarget,
+        signal: trackedCtxAbort.signal,
+        heading: 'Tracked .decapod Context (Spacetime)',
+      });
+    }
   }
 
   function draw() {
@@ -1207,7 +1338,7 @@ function createSpacetimeView(containerEl, store, paneId) {
     const extComp = hoveredCompId(store);
     const activeEpochId = pane.epochId;
 
-    // 1. Basal Genesis Anchor Datum
+
     if (model.anchor) {
       const gx = labelW;
       ctx.save();
@@ -1232,7 +1363,7 @@ function createSpacetimeView(containerEl, store, paneId) {
       ctx.restore();
     }
 
-    // 2. Top Cadence Band (First-Parent vs Full DAG + Governance Custody Split)
+
     const maxCommits = Math.max(1, ...epochs.map((e) => {
       const det = store.getEpochDetail(e.epoch_id);
       return Math.max(e.commit_count || 1, det?.architecture_transformation?.full_dag_commits_in_epoch || 0);
@@ -1261,7 +1392,7 @@ function createSpacetimeView(containerEl, store, paneId) {
         ctx.fillRect(cx, cadenceTop, colW, riverBot - cadenceTop);
       }
 
-      // Vertical column hairline
+
       ctx.strokeStyle = isSelected ? pal.cyan : pal.gridLine;
       ctx.lineWidth = isSelected ? 1.4 : 1;
       ctx.beginPath();
@@ -1269,13 +1400,13 @@ function createSpacetimeView(containerEl, store, paneId) {
       ctx.lineTo(Math.round(cx) + 0.5, riverBot);
       ctx.stroke();
 
-      // Bar geometry
+
       const barPad = Math.max(4, colW * 0.18);
       const bw = Math.max(6, colW - barPad * 2);
       const bx = cx + (colW - bw) * 0.5;
       const baseY = cadenceTop + cadenceH;
 
-      // Full-DAG ghost bar when resolved and > first_parent
+
       if (arch && arch.full_dag_commits_in_epoch > ep.commit_count) {
         const fullH = Math.max(4, (arch.full_dag_commits_in_epoch / maxCommits) * (cadenceH - 12));
         ctx.strokeStyle = pal.textFaint;
@@ -1291,28 +1422,28 @@ function createSpacetimeView(containerEl, store, paneId) {
       const unFrac = Math.max(0, 1 - cpFrac - prFrac);
 
       let curY = baseY;
-      // Bottom: checkpoint trailer observed (amber)
+
       const hCp = totalH * cpFrac;
       if (hCp > 0.5) {
         ctx.fillStyle = pal.amber;
         ctx.fillRect(bx, curY - hCp, bw, hCp);
         curY -= hCp;
       }
-      // Middle: PR-linked (sky/cyan)
+
       const hPr = totalH * prFrac;
       if (hPr > 0.5) {
         ctx.fillStyle = pal.acyclic;
         ctx.fillRect(bx, curY - hPr, bw, hPr);
         curY -= hPr;
       }
-      // Top: Unlinked observed (slate)
+
       const hUn = totalH * unFrac;
       if (hUn > 0.5) {
         ctx.fillStyle = pal.isLight ? 'rgba(100, 116, 139, 0.55)' : 'rgba(139, 155, 180, 0.45)';
         ctx.fillRect(bx, curY - hUn, bw, hUn);
       }
 
-      // Epoch header tag
+
       const shortTag = `E${String(j + 1).padStart(2, '0')}`;
       ctx.fillStyle = isSelected ? pal.cyan : isHovered ? pal.text : pal.textMuted;
       ctx.font = `${isSelected ? '700' : '600'} 10px ui-monospace, "SF Mono", Menlo, monospace`;
@@ -1325,7 +1456,7 @@ function createSpacetimeView(containerEl, store, paneId) {
       ctx.fillText(ep.date_start ? ep.date_start.slice(5, 10) : ep.from_short, cx + colW * 0.5, baseY + 19);
     }
 
-    // Horizontal divider between cadence & river
+
     ctx.strokeStyle = pal.gridStrong;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1333,7 +1464,7 @@ function createSpacetimeView(containerEl, store, paneId) {
     ctx.lineTo(w - padR, riverTop - 4);
     ctx.stroke();
 
-    // 3. Main Braided Architectural River
+
     const epochTouchedMap = epochs.map((ep) => {
       const s = new Set((ep.component_ids || []).map((id) => stripCanonicalPrefix(id)));
       return s;
@@ -1351,7 +1482,7 @@ function createSpacetimeView(containerEl, store, paneId) {
         ctx.fillRect(10, riverTop + i * rowH, w - 10 - padR, rowH);
       }
 
-      // Lane hairline
+
       ctx.strokeStyle = pal.gridLine;
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1359,14 +1490,14 @@ function createSpacetimeView(containerEl, store, paneId) {
       ctx.lineTo(gridX + gridW, Math.round(riverTop + (i + 1) * rowH) + 0.5);
       ctx.stroke();
 
-      // Left lane label
+
       ctx.fillStyle = isLaneHovered ? pal.text : pal.textMuted;
       ctx.font = `${isLaneHovered ? '600' : '500'} ${Math.max(9.5, Math.min(11.5, rowH * 0.52))}px ui-monospace, "SF Mono", Menlo, monospace`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(truncateText(lane.label, 22), labelW - 10, ry);
 
-      // Draw continuous braided spline track across epochs
+
       let prevPt = null;
       for (let j = 0; j < epochs.length; j++) {
         const ep = epochs[j];
@@ -1403,7 +1534,7 @@ function createSpacetimeView(containerEl, store, paneId) {
           state = touchCount > 0 ? 'indexed_touched' : 'indexed_idle';
         }
 
-        // Segment connector from previous epoch
+
         if (prevPt) {
           ctx.save();
           ctx.beginPath();
@@ -1426,10 +1557,10 @@ function createSpacetimeView(containerEl, store, paneId) {
         }
         prevPt = { x: cx, y: ry };
 
-        // Node glyph
+
         const rBase = Math.max(3, Math.min(rowH * 0.28, 7.5));
         if (state === 'born_in_epoch') {
-          // Luminous emerald diamond
+
           ctx.save();
           ctx.translate(cx, ry);
           ctx.rotate(Math.PI * 0.25);
@@ -1482,7 +1613,7 @@ function createSpacetimeView(containerEl, store, paneId) {
       }
     }
 
-    // Quiet bottom legend (clipped to grid width so it never overflows narrow panes)
+
     ctx.fillStyle = pal.textFaint;
     ctx.font = '500 9.5px ui-monospace, Menlo, monospace';
     ctx.textAlign = 'left';
@@ -1594,7 +1725,7 @@ function createSpacetimeView(containerEl, store, paneId) {
       await store.setPaneEpoch(paneId, ep.epoch_id);
       lastRegKey = '';
       draw();
-      // Refresh selected record with resolved git ls-tree facts
+
       const refreshedDelta = lane ? deltaPickMap.get(`${ep.epoch_id}|${lane.id}`) : null;
       const refreshedEp = epochPickMap.get(ep.epoch_id);
       const targetPick = refreshedDelta || refreshedEp;
@@ -1636,9 +1767,9 @@ function createSpacetimeView(containerEl, store, paneId) {
   };
 }
 
-// ============================================================================
-// 3. FIELD - Continuous Mathematical Scalar Field & Marching-Squares Contours
-// ============================================================================
+
+
+
 
 function sampleColorRamp(t, isLight) {
   const v = Math.max(0, Math.min(1, t));
@@ -1687,7 +1818,7 @@ function getNormalizedMetricValue(comp, fieldId, model) {
     const maxC = Math.max(1, model.scalarRanges?.observed_churn?.max || 1);
     return { val: Math.min(1, (comp.churnCount || 0) / maxC), raw: comp.churnCount || 0, display: `${comp.churnCount || 0} units` };
   }
-  // four_reality posture scalar encoding
+
   const map = {
     verified_current: 0.92,
     proven_stale: 0.62,
@@ -1922,7 +2053,7 @@ function createFieldView(containerEl, store, paneId) {
     const toScreenX = (wx) => ox + (wx - minX) * scale;
     const toScreenY = (wz) => oy + (wz - minZ) * scale;
 
-    // 1. Render smooth offscreen RGBA field raster (cached per key + theme so hover redraws stay instant)
+
     const rasterKey = `${key}:${store.theme}`;
     if (rasterKey !== cachedRasterKey || !cachedRasterCanvas) {
       const off = document.createElement('canvas');
@@ -1955,12 +2086,12 @@ function createFieldView(containerEl, store, paneId) {
     ctx.drawImage(cachedRasterCanvas, ox, oy, plotW, plotH);
     ctx.restore();
 
-    // 2. Subtle architectural frame & coordinate hairlines
+
     ctx.strokeStyle = pal.gridLine;
     ctx.lineWidth = 1;
     ctx.strokeRect(ox + 0.5, oy + 0.5, plotW - 1, plotH - 1);
 
-    // 3. True Marching-Squares Topographic Iso-Contours
+
     const levels = [0.14, 0.24, 0.34, 0.44, 0.54, 0.64, 0.74, 0.84];
     const cellW = plotW / (gx - 1);
     const cellH = plotH / (gz - 1);
@@ -2027,7 +2158,7 @@ function createFieldView(containerEl, store, paneId) {
       ctx.stroke();
     }
 
-    // 4. Directional Gradient Vector Field Ticks
+
     ctx.strokeStyle = pal.gradientVec;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -2050,7 +2181,7 @@ function createFieldView(containerEl, store, paneId) {
     }
     ctx.stroke();
 
-    // 5. Pickable Component Loci + Crisp Non-Overlapping Labels
+
     const extHover = hoveredCompId(store);
     const selComp = selectedCompId(store);
     screenNodes = pts.map((p) => ({
@@ -2060,7 +2191,7 @@ function createFieldView(containerEl, store, paneId) {
       r: Math.max(4.5, Math.min(10, 4.2 + p.val * 5.2)),
     }));
 
-    // Draw subtle edges inside slice for spatial continuity
+
     const nodeById = new Map(screenNodes.map((n) => [n.id, n]));
     ctx.strokeStyle = pal.isLight ? 'rgba(20, 27, 41, 0.12)' : 'rgba(226, 238, 252, 0.12)';
     ctx.lineWidth = 0.85;
@@ -2093,7 +2224,7 @@ function createFieldView(containerEl, store, paneId) {
       ctx.fill();
     }
 
-    // Greedy non-overlapping peak labels (prioritize hovered, selected, then highest potential)
+
     const prioritized = [...screenNodes].sort((a, b) => {
       const aPri = (a.id === localHoverId || a.id === extHover ? 10 : 0) + (a.id === selComp ? 8 : 0) + a.val;
       const bPri = (b.id === localHoverId || b.id === extHover ? 10 : 0) + (b.id === selComp ? 8 : 0) + b.val;
@@ -2133,7 +2264,7 @@ function createFieldView(containerEl, store, paneId) {
       ctx.fillText(label, lx + 4, ly + 0.5);
     }
 
-    // Color scale ramp in bottom-right
+
     const rampW = 128;
     const rampH = 8;
     const rx = w - rampW - 18;
@@ -2241,9 +2372,85 @@ function createFieldView(containerEl, store, paneId) {
   };
 }
 
-// ============================================================================
-// 4. GOVERNANCE - Custody & Verification
-// ============================================================================
+
+
+
+
+// The journal describes repository activity. It cannot award verification to a slice.
+function localRunEvidence(store, pane) {
+  const model = store.model;
+  const truth = model.governanceTruth;
+  const source = model.raw?.governance_scene?.source;
+  if (pane.epochId || model.sourceFree || store.adapter?.surface !== 'local_desktop' ||
+      store.isRemoteReadOnly() || !truth?.available || truth.sourceMode !== 'local_sqlite' ||
+      !source || !truth.trajectories?.length || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(model.headSha) ||
+      truth.observedHeadSha !== model.headSha.toLowerCase() ||
+      !source.repo_scope || source.repo_scope !== (model.repoScope || model.repository) ||
+      (source.repository_name && source.repository_name !== model.repository) ||
+      (source.repo_id && source.repo_id !== (model.raw.repo_id || model.repoKey)) ||
+      (source.observed_tree_sha && source.observed_tree_sha !== model.raw.mesh?.revision?.tree_sha)) return null;
+  return truth.trajectories;
+}
+
+function appendRecordedRun(list, run) {
+  const strings = values => values.filter(value => typeof value === 'string' && value.trim());
+  const inspected = new Set(strings(run.inspected_files));
+  const modified = [...new Set(strings(run.modified_files))];
+  const gaps = modified.filter(path => !inspected.has(path));
+  const checks = run.checks;
+  const failed = checks.filter(check => check.status === 'failed').length;
+  const passed = checks.filter(check => check.status === 'passed').length;
+  const card = el('div', 'gov-card');
+  card.style.overflowWrap = 'anywhere';
+  const top = el('div', 'gov-card-top');
+  top.appendChild(el('span', 'gov-card-title', 'Repository run'));
+  top.appendChild(el('span', 'gov-clock-chip', run.task_id || run.run_id));
+  card.appendChild(top);
+  const intent = run.derived_intent || run.original_intent;
+  if (intent) card.appendChild(el('div', 'gov-card-note', intent));
+
+  function group(label, rows) {
+    if (!rows.length) return;
+    const section = el('details', 'gov-mini-details');
+    const summary = el('summary', 'gov-mini-summary', label);
+    summary.style.listStyle = 'revert';
+    section.appendChild(summary);
+    for (const row of rows) section.appendChild(el('div', 'gov-subline mono', row));
+    card.appendChild(section);
+  }
+
+  if (modified.length) {
+    const matched = modified.length - gaps.length;
+    const label = 'Changed files with a recorded inspection';
+    const meter = el('meter');
+    meter.max = modified.length;
+    meter.value = matched;
+    meter.setAttribute('aria-label', label);
+    meter.style.width = '100%';
+    card.appendChild(el('div', 'gov-card-note', 'Inspection records · ' + matched + ' of ' + modified.length + ' changed files'));
+    card.appendChild(meter);
+    group('No matching inspection (' + gaps.length + ')', gaps);
+    group('Matching inspections (' + matched + ')', modified.filter(path => inspected.has(path)));
+  } else {
+    card.appendChild(el('div', 'gov-card-note', 'No changed files recorded'));
+  }
+
+  if (checks.length) {
+    const counts = el('div', 'gov-card-meta');
+    for (const [count, label, color] of [[failed, 'failed', 'warn'], [passed, 'passed', 'ok'],
+      [checks.length - failed - passed, 'other', 'cyan']]) {
+      if (count) counts.appendChild(el('span', 'gov-badge ' + color, count + ' ' + label));
+    }
+    card.appendChild(counts);
+    group('Recorded checks (' + checks.length + ')', checks.map(check => check.status + ' · ' + check.name));
+  } else {
+    card.appendChild(el('div', 'gov-card-note', 'No checks recorded'));
+  }
+  group('Unresolved assumptions', strings(run.unresolved_assumptions));
+  group('Shortcut warnings', strings(run.shortcut_risk_signals));
+  card.appendChild(el('p', 'gov-card-note', 'Journal sample across the repository. Lists may be incomplete. Only independent receipts establish verification.'));
+  list.appendChild(card);
+}
 
 function createGovernanceView(containerEl, store, paneId) {
   const root = el('div', 'planar-root planar-governance');
@@ -2277,7 +2484,8 @@ function createGovernanceView(containerEl, store, paneId) {
     if (!slice) return;
 
     const epochDetail = pane.epochId ? store.getEpochDetail(pane.epochId) : null;
-    const renderKey = `${model.repoKey}:${model.headShort}:${slice.id}:${pane.epochId || 'HEAD'}:${epochDetail ? '1' : '0'}`;
+    const runs = localRunEvidence(store, pane);
+    const renderKey = `${model.repoKey}:${model.headSha}:${slice.id}:${pane.epochId || 'HEAD'}:${epochDetail ? '1' : '0'}:${Boolean(runs)}`;
     if (renderKey === lastKey && model === lastModel) {
       syncHighlight();
       return;
@@ -2304,7 +2512,7 @@ function createGovernanceView(containerEl, store, paneId) {
       (u.component_ids || []).some((cid) => compSet.has(stripCanonicalPrefix(cid))),
     ) : [];
 
-    // Subbar summary
+
     bar.replaceChildren();
     const left = el('div', 'planar-subbar-group');
     left.appendChild(el('span', 'planar-stat-pill accent', 'Custody & Verification'));
@@ -2318,7 +2526,7 @@ function createGovernanceView(containerEl, store, paneId) {
 
     cols.replaceChildren();
 
-    // ---- COLUMN 1: Recorded Decapod Intent (governance_binding) ----
+
     const col1 = el('section', 'gov-col');
     const h1 = el('div', 'gov-col-head');
     h1.appendChild(el('h3', '', 'Recorded Decapod Intent'));
@@ -2412,9 +2620,17 @@ function createGovernanceView(containerEl, store, paneId) {
       }
     }
     col1.appendChild(list1);
+    const trackedHistCard = el('section', 'tracked-context-card');
+    trackedHistCard.setAttribute('aria-label', 'Historical tracked Decapod context');
+    const histRev = epochDetail?.commit_sha || model.headSha || '';
+    renderTrackedContextCard(trackedHistCard, store, paneId, {
+      rev: histRev,
+      heading: 'Historical Tracked .decapod Context',
+    });
+    col1.appendChild(trackedHistCard);
     cols.appendChild(col1);
 
-    // ---- COLUMN 2: Contribution Custody (contribution_record) ----
+
     const col2 = el('section', 'gov-col');
     const h2 = el('div', 'gov-col-head');
     h2.appendChild(el('h3', '', 'Observed Contributions'));
@@ -2545,14 +2761,14 @@ function createGovernanceView(containerEl, store, paneId) {
     col2.appendChild(list2);
     cols.appendChild(col2);
 
-    // ---- COLUMN 3: Verification & Posture ----
+
     const col3 = el('section', 'gov-col');
     const h3 = el('div', 'gov-col-head');
     h3.appendChild(el('h3', '', 'Verification'));
     col3.appendChild(h3);
     col3.appendChild(el('p', 'gov-col-desc', 'Module verification posture and active checks for this view.'));
 
-    // Slice verification distribution bar
+
     const frCounts = { verified_current: 0, proven_stale: 0, observed_unproven: 0, intended_unobserved: 0 };
     for (const cid of slice.componentIds) {
       const c = model.compById.get(cid);
@@ -2576,6 +2792,7 @@ function createGovernanceView(containerEl, store, paneId) {
     col3.appendChild(frBox);
 
     const list3 = el('div', 'gov-card-list');
+    for (const run of runs || []) appendRecordedRun(list3, run);
     const allChannels = [
       {
         key: 'validation',
@@ -2678,13 +2895,16 @@ function createGovernanceView(containerEl, store, paneId) {
   };
 }
 
-// ============================================================================
-// 5. SOURCE - Recursive File, Line-Indexed Symbol & Live Unified Diff Chamber
-// ============================================================================
+
+
+
 
 function createSourceView(containerEl, store, paneId) {
   const root = el('div', 'planar-root planar-source');
   const bar = el('div', 'planar-subbar');
+  const gitBar = el('div', 'source-git-toolbar');
+  const gitBanner = el('div', 'source-git-banner hidden');
+  gitBanner.setAttribute('role', 'status');
   const body = el('div', 'source-split');
   const nav = el('aside', 'source-nav');
   nav.id = `source-navigation-${paneId}`;
@@ -2692,10 +2912,12 @@ function createSourceView(containerEl, store, paneId) {
   body.appendChild(nav);
   body.appendChild(reader);
   root.appendChild(bar);
+  root.appendChild(gitBar);
+  root.appendChild(gitBanner);
   root.appendChild(body);
   containerEl.replaceChildren(root);
 
-  let navMode = 'files'; // 'files' | 'diffs'
+  let navMode = 'files';
   let expandedCompId = null;
   let activeFile = null;
   let activeLine = 1;
@@ -2711,6 +2933,176 @@ function createSourceView(containerEl, store, paneId) {
   let sourceFilterQuery = '';
   const expandedFileLimits = new Set();
   let lastLoadedSource = null;
+  let gitRefsData = null;
+  let gitRefsLoadedKey = '';
+  let gitSelectedRef = '';
+  let gitCommitsData = null;
+  let gitCommitsPage = 1;
+  let gitTreePath = '';
+  let gitTreeData = null;
+  let gitBannerMsg = '';
+  let gitBannerIsError = false;
+  let gitBannerCanRecover = false;
+  let gitRequestAbort = null;
+
+  function setGitBanner(msg = '', { isError = false, canRecover = false } = {}) {
+    gitBannerMsg = String(msg || '');
+    gitBannerIsError = Boolean(isError);
+    gitBannerCanRecover = Boolean(canRecover);
+    gitBanner.replaceChildren();
+    if (!gitBannerMsg) {
+      gitBanner.classList.add('hidden');
+      gitBanner.classList.remove('is-error');
+      return;
+    }
+    gitBanner.classList.remove('hidden');
+    gitBanner.classList.toggle('is-error', gitBannerIsError);
+    gitBanner.appendChild(el('span', '', gitBannerMsg));
+    const btnGroup = el('div', 'planar-subbar-group');
+    if (gitBannerCanRecover) {
+      const recBtn = el('button', 'planar-mini-btn', 'Recover access');
+      recBtn.type = 'button';
+      recBtn.addEventListener('click', async () => {
+        const res = await store.resetGitAccess();
+        setGitBanner(res?.ok ? 'Git access reset. Retry your read.' : (res?.error || 'Unable to reset Git access.'), { isError: !res?.ok });
+      });
+      btnGroup.appendChild(recBtn);
+    }
+    const dismissBtn = el('button', 'planar-mini-btn', 'Dismiss');
+    dismissBtn.type = 'button';
+    dismissBtn.addEventListener('click', () => setGitBanner(''));
+    btnGroup.appendChild(dismissBtn);
+    gitBanner.appendChild(btnGroup);
+  }
+
+  async function ensureGitRefsLoaded() {
+    const key = `${store.repoKey}:${store.model?.headSha || ''}`;
+    if (gitRefsLoadedKey === key && gitRefsData) return;
+    gitRefsLoadedKey = key;
+    const res = await store.fetchGitRefs();
+    if (destroyed || gitRefsLoadedKey !== key) return;
+    if (res && !res.error) {
+      gitRefsData = res;
+      if (!gitSelectedRef) gitSelectedRef = res.default_branch || '';
+      renderGitToolbar();
+    }
+  }
+
+  async function loadGitCommitsPage(ref, page = 1) {
+    gitRequestAbort?.abort();
+    gitRequestAbort = new AbortController();
+    const res = await store.fetchGitCommits({ ref, page, perPage: 25, signal: gitRequestAbort.signal });
+    if (destroyed || gitRequestAbort.signal.aborted) return;
+    if (res?.error) {
+      setGitBanner(res.error, { isError: true, canRecover: /denied|auth|access|permission/i.test(res.error) });
+      return;
+    }
+    gitCommitsData = res;
+    gitCommitsPage = page;
+    navMode = 'diffs';
+    renderNavAndRegistry();
+  }
+
+  async function loadGitTree(rev, dirPath = '') {
+    gitRequestAbort?.abort();
+    gitRequestAbort = new AbortController();
+    const res = await store.fetchGitTree({ rev, path: dirPath, signal: gitRequestAbort.signal });
+    if (destroyed || gitRequestAbort.signal.aborted) return;
+    if (res?.error) {
+      setGitBanner(res.error, { isError: true, canRecover: /denied|auth|access|permission/i.test(res.error) });
+      return;
+    }
+    gitTreeData = res;
+    gitTreePath = dirPath;
+    navMode = 'tree';
+    renderNavAndRegistry();
+  }
+
+  function renderGitToolbar() {
+    gitBar.replaceChildren();
+    const basis = store.getPaneSourceBasis(paneId);
+    const activeRev = activeDiffSha || basis?.revision || store.model?.headSha || '';
+
+    const refSel = el('select', 'source-git-select mono');
+    refSel.setAttribute('aria-label', 'Select branch or tag');
+    const defOpt = el('option', '', gitRefsData?.default_branch ? `Branch: ${gitRefsData.default_branch}` : `Ref: ${store.model?.defaultBranch || 'HEAD'}`);
+    defOpt.value = gitRefsData?.default_branch || '';
+    refSel.appendChild(defOpt);
+    for (const b of (gitRefsData?.branches || [])) {
+      if (b.name === gitRefsData?.default_branch) continue;
+      const opt = el('option', '', `Branch: ${b.name} (${b.short_sha})`);
+      opt.value = b.name;
+      refSel.appendChild(opt);
+    }
+    for (const t of (gitRefsData?.tags || [])) {
+      const opt = el('option', '', `Tag: ${t.name} (${t.short_sha})`);
+      opt.value = t.name;
+      refSel.appendChild(opt);
+    }
+    refSel.value = gitSelectedRef || '';
+    refSel.addEventListener('change', () => {
+      gitSelectedRef = refSel.value;
+      loadGitCommitsPage(gitSelectedRef, 1);
+    });
+    gitBar.appendChild(refSel);
+
+    const lookupInput = el('input', 'source-git-input mono');
+    lookupInput.type = 'search';
+    lookupInput.placeholder = 'Full SHA or ref\u2026';
+    lookupInput.setAttribute('aria-label', 'Lookup commit SHA or ref');
+    const lookupBtn = el('button', 'planar-mini-btn', 'Inspect');
+    lookupBtn.type = 'button';
+    const runLookup = async () => {
+      const q = lookupInput.value.trim();
+      if (!q) return;
+      gitRequestAbort?.abort();
+      gitRequestAbort = new AbortController();
+      const res = await store.fetchGitCommit({ ref: q, signal: gitRequestAbort.signal });
+      if (destroyed || gitRequestAbort.signal.aborted) return;
+      if (res?.error) {
+        setGitBanner(res.error, { isError: true, canRecover: /denied|auth|access|permission/i.test(res.error) });
+        return;
+      }
+      setGitBanner('');
+      navMode = 'diffs';
+      activeDiffSha = res.sha;
+      renderNavAndRegistry();
+      loadDiffIntoReader(res.sha, res.subject || res.short_sha, { parentSha: res.parents?.[0] || '', treeSha: res.tree_sha || '' });
+    };
+    lookupBtn.addEventListener('click', runLookup);
+    lookupInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runLookup();
+      }
+    });
+    gitBar.appendChild(lookupInput);
+    gitBar.appendChild(lookupBtn);
+
+    const treeBtn = el('button', `planar-mini-btn${navMode === 'tree' ? ' active' : ''}`, 'Tree / .decapod');
+    treeBtn.type = 'button';
+    treeBtn.addEventListener('click', () => loadGitTree(activeRev, ''));
+    gitBar.appendChild(treeBtn);
+
+    const refreshBtn = el('button', 'planar-mini-btn', 'Refresh');
+    refreshBtn.type = 'button';
+    refreshBtn.title = 'Check latest head without discarding pinned comparison';
+    refreshBtn.addEventListener('click', async () => {
+      const head = await store.fetchRepoHead();
+      if (destroyed) return;
+      if (head?.error) {
+        setGitBanner(head.error, { isError: true, canRecover: /denied|auth|access|permission/i.test(head.error) });
+        return;
+      }
+      const curSha = store.model?.headSha || '';
+      if (head?.sha && curSha && head.sha !== curSha) {
+        setGitBanner(`Newer head ${head.sha.slice(0, 8)} is available on ${head.branch || 'default branch'}. Pinned comparison remains preserved.`);
+      } else {
+        setGitBanner(`Pinned revision ${String(activeRev || curSha).slice(0, 8)} is up to date.`);
+      }
+    });
+    gitBar.appendChild(refreshBtn);
+  }
 
   function detectCodeLang(filePath) {
     const ext = String(filePath || '').split('.').pop()?.toLowerCase() || '';
@@ -2896,7 +3288,7 @@ function createSourceView(containerEl, store, paneId) {
     const basis = store.getPaneSourceBasis(paneId);
     if (!filePath || !basis || !owns(basis)) return;
     const targetLine = Math.max(1, Number(line) || 1);
-    // Avoid full blank-and-refetch flash when jumping between symbols inside the already-rendered file!
+
     if (
       lastLoadedSource &&
       !activeDiffSha &&
@@ -3036,7 +3428,7 @@ function createSourceView(containerEl, store, paneId) {
     head.appendChild(headRight);
     reader.appendChild(head);
 
-    // Quick inline symbol jump strip for active file
+
     const vf = getSourceFilters();
     root.classList.toggle('hide-line-numbers', vf.showLineNumbers === false);
     reader.classList.toggle('hide-line-numbers', vf.showLineNumbers === false);
@@ -3160,13 +3552,26 @@ function createSourceView(containerEl, store, paneId) {
       head.appendChild(button);
     };
     head.appendChild(el('span', 'source-reader-meta mono',
-      (data.parent_sha ? 'First parent ' + data.parent_sha.slice(0,8) : 'Root') + ' · ' +
+      (data.parent_sha ? `${data.comparison === 'selected_parent' ? 'Parent' : 'First parent'} ${data.parent_sha.slice(0,8)}` : 'Root') + ' · ' +
       (data.limit || (data.truncated ? 'Partial comparison' : data.total_lines + ' lines'))));
     if (activeFile && !data.path) page('Selected file',activeFile,0);
     if (data.path) page('Whole comparison','',0);
     if (offset) page('Previous',data.path,offset-200);
     if (data.truncated && (!data.limit || data.next_offset === offset + 200) && Number.isInteger(data.offset)) page('Next',data.path,offset+200);
     reader.appendChild(head);
+    if (Array.isArray(data.parents) && data.parents.length > 1) {
+      const parentBar = el('div', 'source-parent-bar');
+      parentBar.appendChild(el('span', 'mono', `Merge commit (${data.parents.length} parents):`));
+      data.parents.forEach((pSha, idx) => {
+        const pBtn = el('button', `planar-mini-btn${pSha === data.parent_sha ? ' active' : ''}`, `Parent ${idx + 1} (${String(pSha).slice(0, 8)})`);
+        pBtn.type = 'button';
+        pBtn.addEventListener('click', () => {
+          loadDiffIntoReader(data.sha, title, { path: data.path || '', offset: 0, parentSha: pSha, treeSha: data.tree_sha });
+        });
+        parentBar.appendChild(pBtn);
+      });
+      reader.appendChild(parentBar);
+    }
     const codeScroll = el('div', 'source-code-scroll');
     const panel = el('div','comparison-custody');
     reader.appendChild(panel);
@@ -3235,7 +3640,7 @@ function createSourceView(containerEl, store, paneId) {
     store.registry.clearPane(paneId);
     renderedCount = 0;
 
-    // Subbar
+
     bar.replaceChildren();
     const left = el('div', 'planar-subbar-group');
     const filesBtn = el('button', `planar-pill-btn${navMode === 'files' ? ' active' : ''}`, 'Files & Symbols');
@@ -3290,7 +3695,74 @@ function createSourceView(containerEl, store, paneId) {
     bar.appendChild(right);
 
     nav.replaceChildren();
+    renderGitToolbar();
+    ensureGitRefsLoaded();
 
+    if (navMode === 'tree') {
+      const treeRev = gitTreeData?.sha || activeDiffSha || revision;
+      const headRow = el('div', 'source-filter-wrap');
+      headRow.appendChild(el('span', 'mono', `/${gitTreePath || ''}`));
+      if (gitTreePath) {
+        const upPath = gitTreePath.includes('/') ? gitTreePath.slice(0, gitTreePath.lastIndexOf('/')) : '';
+        const upBtn = el('button', 'planar-mini-btn', 'Up');
+        upBtn.type = 'button';
+        upBtn.addEventListener('click', () => loadGitTree(treeRev, upPath));
+        headRow.appendChild(upBtn);
+      }
+      nav.appendChild(headRow);
+      if (gitTreeData?.partial || gitTreeData?.truncated) {
+        nav.appendChild(el('div', 'gov-empty-box', 'Tree listing is partial at this revision.'));
+      }
+      const entries = gitTreeData?.entries || [];
+      if (entries.length === 0) {
+        nav.appendChild(el('div', 'gov-empty-box', 'No entries in this directory at the selected revision.'));
+      } else {
+        for (const entry of entries) {
+          const item = el('button', 'source-file-btn mono', `${entry.type === 'tree' ? '[dir] ' : ''}${entry.name}`);
+          item.type = 'button';
+          item.addEventListener('click', () => {
+            if (entry.type === 'tree') {
+              loadGitTree(treeRev, entry.path);
+            } else {
+              activeFile = entry.path;
+              activeLine = 1;
+              loadFileIntoReader(entry.path, 1);
+            }
+          });
+          nav.appendChild(item);
+        }
+      }
+      return;
+    }
+
+    if (navMode === 'diffs' && gitCommitsData?.commits?.length) {
+      const pager = el('div', 'source-filter-wrap');
+      pager.appendChild(el('span', 'mono', `${gitCommitsData.ref || 'HEAD'} · p.${gitCommitsPage}`));
+      if (gitCommitsPage > 1) {
+        const prevBtn = el('button', 'planar-mini-btn', 'Prev');
+        prevBtn.type = 'button';
+        prevBtn.addEventListener('click', () => loadGitCommitsPage(gitSelectedRef, gitCommitsPage - 1));
+        pager.appendChild(prevBtn);
+      }
+      if (gitCommitsData.has_more) {
+        const nextBtn = el('button', 'planar-mini-btn', 'Next');
+        nextBtn.type = 'button';
+        nextBtn.addEventListener('click', () => loadGitCommitsPage(gitSelectedRef, gitCommitsPage + 1));
+        pager.appendChild(nextBtn);
+      }
+      nav.appendChild(pager);
+      for (const c of gitCommitsData.commits) {
+        const btn = el('button', `source-file-btn${c.sha === activeDiffSha ? ' active' : ''}`, `${c.short_sha} · ${truncateText(c.subject || '', 44)}`);
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          activeDiffSha = c.sha;
+          renderNavAndRegistry();
+          loadDiffIntoReader(c.sha, c.subject || c.short_sha, { parentSha: c.parents?.[0] || '', treeSha: c.tree_sha || '' });
+        });
+        nav.appendChild(btn);
+      }
+      return;
+    }
 
     if (navMode === 'files') {
       if (comps.length === 0) {
@@ -3478,7 +3950,7 @@ function createSourceView(containerEl, store, paneId) {
         nav.appendChild(block);
       }
     } else {
-      // Slice Commits (Diff mode)
+
       const compSet = new Set(slice.componentIds);
       const contribs = model.contributions.filter((u) =>
         (u.component_ids || []).some((cid) => compSet.has(stripCanonicalPrefix(cid))),
@@ -3633,6 +4105,27 @@ function createSourceView(containerEl, store, paneId) {
       return;
     }
 
+    const revFocus = store.getSourceRevisionFocus(paneId);
+    if (revFocus) {
+      store.clearSourceRevisionFocus(paneId);
+      if (revFocus.branch) gitSelectedRef = revFocus.branch;
+      if (revFocus.path) {
+        navMode = 'files';
+        activeFile = revFocus.path;
+        activeLine = revFocus.line || 1;
+        renderNavAndRegistry();
+        loadFileIntoReader(revFocus.path, activeLine);
+        return;
+      }
+      if (revFocus.rev) {
+        navMode = 'diffs';
+        activeDiffSha = revFocus.rev;
+        renderNavAndRegistry();
+        loadDiffIntoReader(revFocus.rev, revFocus.branch || revFocus.rev.slice(0, 8), { parentSha: revFocus.parentSha || '' });
+        return;
+      }
+    }
+
     const sel = store.selectedRecord;
     const ownsSelection = sel?.pane_id === paneId && sel.revision_clock?.source_rev === basis.revision;
     const selectedFile = ownsSelection ? sel.metadata?.filePath : null;
@@ -3691,6 +4184,7 @@ function createSourceView(containerEl, store, paneId) {
     destroy: () => {
       destroyed = true;
       diffRequest?.abort();
+      gitRequestAbort?.abort();
       ++loadingToken;
       store.registry.clearPane(paneId);
     },
@@ -3718,9 +4212,9 @@ function createSourceView(containerEl, store, paneId) {
   };
 }
 
-// ============================================================================
-// Public Mount Dispatcher
-// ============================================================================
+
+
+
 
 export function mountPlanarView(containerEl, store, paneId, representation) {
   if (representation === 'matrix') return createMatrixView(containerEl, store, paneId);

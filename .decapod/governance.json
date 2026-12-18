@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "fb71f0569c6c2df2f2fd6b37042ba5eff11cc979",
+    "accepted_commit": "2057131731d8ef1e8193b28b2e92033a8a0f9fb9",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -133,24 +133,19 @@
     }
   },
   "change": {
-    "id": "change_01MA47N24CPS26JDDRW8YKRJ8K",
-    "base_commit": "fb71f0569c6c2df2f2fd6b37042ba5eff11cc979",
+    "id": "change_01MA54Q4QRXGWYE9GZB0172N00",
+    "base_commit": "2057131731d8ef1e8193b28b2e92033a8a0f9fb9",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "review-homepage-and-replay",
-      "summary": "Submit the accepted homepage wording with product navigation and a synthetic rollback study for owner review",
-      "input_digest": "sha256:c7c69a4ac36ce73c9596385ccaaa93b3104a8dde21e76cc94f1deecb9c60172d",
-      "proof_refs": [
-        "tests/product_walkthrough_205_206_207_test.ts",
-        "tests/rollback_brand_test.ts",
-        "tests/rollback_share_test.ts"
-      ]
+      "id": "cp_site_dm1718",
+      "summary": "Publish verified 81-file 20261218-darkmatter-consent bundle (9f46624c shared frontend)",
+      "input_digest": "sha256:c61ebddfcecdb4db755e99c7ac73cabf57c9f06e4eecc25a9f57a9275259e806"
     }
   ],
   "intents": {
-    "intent:change_01MA47N24CPS26JDDRW8YKRJ8K": {
+    "intent:change_01MA54Q4QRXGWYE9GZB0172N00": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -160,14 +155,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
+      "id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Prepare the integrated homepage and rollback study for owner review\n\nKeep the accepted metacognitive autonomy promise and its explanation once in the first visible hero paragraph with the reviewed site navigation, free local and hosted product boundaries, synthetic research replay and artwork. Retain all source evidence. Submit the reviewed integration for owner review in a new pull request after validation. No merge or deployment.",
-      "refined_intent": "Prepare the integrated homepage and rollback study for owner review\n\nKeep the accepted metacognitive autonomy promise and its explanation once in the first visible hero paragraph with the reviewed site navigation, free local and hosted product boundaries, synthetic research replay and artwork. Retain all source evidence. Submit the reviewed integration for owner review in a new pull request after validation. No merge or deployment.",
+      "raw_intent": "Publish Darkmatter 9f46624c (#17/#18) and retired GitHub modal bundle from Propodus #900 to decapodlabs.ai/darkmatter",
+      "refined_intent": "Publish Darkmatter 9f46624c (#17/#18) and retired GitHub modal bundle from Propodus #900 to decapodlabs.ai/darkmatter",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -175,232 +170,104 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": 42,
+        "file_touch_budget": null,
         "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Prepare the integrated homepage and rollback study for owner review\n\nKeep the accepted metacognitive autonomy promise and its explanation once in the first visible hero paragraph with the reviewed site navigation, free local and hosted product boundaries, synthetic research replay and artwork. Retain all source evidence. Submit the reviewed integration for owner review in a new pull request after validation. No merge or deployment.",
+      "intent": "Publish the verified 81-file 20261218-darkmatter-consent static portal bundle with Darkmatter #17/#18 unified Source navigation and tracked .decapod context while retiring the superseded GitHub modal.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "Deno source checks including homepage regression, product boundary checks, independent Chromium at four widths, named downloads and trace byte readback"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed homepage navigation, local and hosted product boundaries, script-free rollback downloads and public replay behavior for ARCHITECTURE.",
-          "reviewed_code_fingerprint": "66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75",
-          "reviewed_diff_fingerprint": "5b244e0930e28fb7dfd4cab8d71c7226441192dbcb616ffed82f529b2316e121",
-          "spec_material_hash": "e587a9073d259b49e283c8e2ce2c1b1f3c670d1cfee8fed8c2c1f402420afc42"
+          "reason": "Documented 20261218-darkmatter-consent 81-file bundle and 9f46624c shared frontend publication.",
+          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
+          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
+          "spec_material_hash": "4c729ca46cc7790374be2d5323a91b6137be300357d4b7d57ca2d11bd78ab362"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed homepage navigation, local and hosted product boundaries, script-free rollback downloads and public replay behavior for INTERFACES.",
-          "reviewed_code_fingerprint": "66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75",
-          "reviewed_diff_fingerprint": "5b244e0930e28fb7dfd4cab8d71c7226441192dbcb616ffed82f529b2316e121",
-          "spec_material_hash": "7d78f138ea6e72c5e9a1355bd6fb43d74c4c914080f8b8da9bd221d335a2f90a"
+          "reason": "Documented cloud-app-manifest.json and darkmatter/admin HTML versioned asset pins.",
+          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
+          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
+          "spec_material_hash": "3acd06b64f2081017d7e83b9715f4aca489b01714ecb248ff23df8b52263bb65"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed homepage navigation, local and hosted product boundaries, script-free rollback downloads and public replay behavior for OPERATIONS.",
-          "reviewed_code_fingerprint": "66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75",
-          "reviewed_diff_fingerprint": "5b244e0930e28fb7dfd4cab8d71c7226441192dbcb616ffed82f529b2316e121",
+          "reason": "GitHub Pages static publication workflow unchanged.",
+          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
+          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
           "spec_material_hash": "e25a82136ff24675ebc02743726e74334343aa494adbe0fc2f1b1f70d9af17d3"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed homepage navigation, local and hosted product boundaries, script-free rollback downloads and public replay behavior for SECURITY.",
-          "reviewed_code_fingerprint": "66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75",
-          "reviewed_diff_fingerprint": "5b244e0930e28fb7dfd4cab8d71c7226441192dbcb616ffed82f529b2316e121",
+          "reason": "Static asset publication verified by verify-cloud-web-publication.mjs with zero private identifiers or CSP relaxations.",
+          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
+          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
           "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
         }
       ],
       "state": "APPROVED",
-      "stop_conditions": [
-        "No publication until validation and disclosure review pass. No merge or deployment."
-      ],
-      "title": "Prepare the integrated homepage and rollback study for owner review",
+      "stop_conditions": [],
+      "title": "Publish 20261218-darkmatter-consent web bundle (shared frontend 9f46624c)",
       "todo_ids": [
-        "code_01ma47jgtbndakd1"
+        "code_01ma54nz6bzagpwx"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797586232Z"
+      "updated_at": "1797616676Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Reviewed website only. Submit one new pull request after validation. No merge or deployment."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0c5de693b9a11e2cfd1540f339be907daabd42385b52aa05db124a6b02f28c3e",
-      "checks": [
-        {
-          "name": "Chromium",
-          "status": "passed"
-        },
-        {
-          "name": "Deno49",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "verify",
+      "artifact_hash": "sha256:2597331726631d2bd6d30f40be7facf315cb4e7f7d3f7c52f71694e9406b0cf0",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
+            "intent_id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
+            "intent_id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MA47N2GAMYAJBA7WBWM12PKB",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MA47N2GAMYAJBA7WBWM12PKB",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MA47N2GAMYAJBA7WBWM12PKB": {
-            "evidence_only": true,
-            "id": "branch_01MA47N2GAMYAJBA7WBWM12PKB",
-            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
-            "steps": [
-              {
-                "action": "implement",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "index.html",
-                  "tests/product_walkthrough_205_206_207_test.ts"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verify",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "decapod.html",
-                  "index.html",
-                  "llms.txt",
-                  "main.js",
-                  "products.html",
-                  "research/index.html",
-                  "research/rollback/brand/index.html",
-                  "research/rollback/brand/rollback-square-1080.png",
-                  "research/rollback/brand/rollback-trays-black.svg",
-                  "research/rollback/brand/rollback-trays-white.svg",
-                  "research/rollback/index.html",
-                  "research/rollback/recorded.json",
-                  "research/rollback/replay.html",
-                  "research/rollback/rollback-captioned.mp4",
-                  "research/rollback/rollback-captioned.vtt",
-                  "research/rollback/rollback-offline.zip",
-                  "research/rollback/rollback-social-1200x630.png",
-                  "sitemap.xml",
-                  "styles.css",
-                  "teea.html",
-                  "tests/native_runtime_assurance_187_test.ts",
-                  "tests/product_walkthrough_205_206_207_test.ts",
-                  "tests/rollback_brand_test.ts",
-                  "tests/rollback_share_test.ts",
-                  "tests/seo_discovery_201_test.ts",
-                  "tiai.html",
-                  "trwa.html",
-                  "All 49 Deno tests passed. Each website file is byte-identical to the independently tested 834cabc site, including the archive, replay and raw source. Chromium verification covered four widths, docs navigation, keyboard and touch, installer choices and downloads."
-                ],
-                "proof_refs": [
-                  "Deno49",
-                  "Chromium"
-                ],
-                "scope": [
-                  "Preserve the exact verified site and test sources on the current accepted main.",
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "All 49 Deno tests passed. Each website file is byte-identical to the independently tested 834cabc site, including the archive, replay and raw source. Chromium verification covered four widths, docs navigation, keyboard and touch, installer choices and downloads."
-      ],
-      "inspected_files": [
-        "index.html",
-        "tests/product_walkthrough_205_206_207_test.ts"
-      ],
-      "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
-      "modified_files": [
-        "decapod.html",
-        "index.html",
-        "llms.txt",
-        "main.js",
-        "products.html",
-        "research/index.html",
-        "research/rollback/brand/index.html",
-        "research/rollback/brand/rollback-square-1080.png",
-        "research/rollback/brand/rollback-trays-black.svg",
-        "research/rollback/brand/rollback-trays-white.svg",
-        "research/rollback/index.html",
-        "research/rollback/recorded.json",
-        "research/rollback/replay.html",
-        "research/rollback/rollback-captioned.mp4",
-        "research/rollback/rollback-captioned.vtt",
-        "research/rollback/rollback-offline.zip",
-        "research/rollback/rollback-social-1200x630.png",
-        "sitemap.xml",
-        "styles.css",
-        "teea.html",
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts",
-        "tests/rollback_brand_test.ts",
-        "tests/rollback_share_test.ts",
-        "tests/seo_discovery_201_test.ts",
-        "tiai.html",
-        "trwa.html"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
+      "modified_files": [],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Require a valid commit checkpoint, full Decapod readiness and independent site comparison before submission."
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "Preserve the exact verified site and test sources on the current accepted main.",
         "root"
       ],
-      "run_id": "branch_01MA47N2GAMYAJBA7WBWM12PKB",
+      "run_id": "branch_01MA54Q4WH2FRS676FFJ20H6C1",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01ma47jgtbndakd1",
+      "task_id": "code_01ma54nz6bzagpwx",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

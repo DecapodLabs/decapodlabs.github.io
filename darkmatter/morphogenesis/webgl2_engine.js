@@ -1,10 +1,3 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Hardware-Accelerated WebGL2 (GLSL ES 3.00) Multiscale 3D Specimen Engine (#135).
-// Supports TWO topology-driven visual directions:
-//   - Direction A: 'mineral_manifold' (Organic Mineral Filaments & Sculpted Tissue)
-//   - Direction B: 'crystalline_volume' (Crystalline Volumetric Architecture & Stratified Lattice)
-// Zero external runtime dependencies. Runs natively on macOS WKWebView and Chrome/Safari Metal/ANGLE.
-
 import {
   computeTopologyLayout,
   computeGovernanceTopologyLayout,
@@ -61,22 +54,22 @@ export const SUPERSTRUCTURE_ENGINE_CONTRACT = Object.freeze({
   ]),
 });
 
-// Structural Sensitivity Lens Palette (Dark & Light Cambridge Observatory Themes)
+
 export const SENSITIVITY_PALETTE = Object.freeze({
   fragility_cliff: Object.freeze({
     label: 'Fragility Cliff',
-    dark: Object.freeze([0.84, 0.39, 0.31, 0.96]),   // archival vermilion-brass beacon collar
-    light: Object.freeze([0.71, 0.27, 0.21, 0.96]),  // archival vermilion-bronze on vellum
+    dark: Object.freeze([0.84, 0.39, 0.31, 0.96]),
+    light: Object.freeze([0.71, 0.27, 0.21, 0.96]),
   }),
   rebound_trap: Object.freeze({
     label: 'Rebound Trap',
-    dark: Object.freeze([0.89, 0.60, 0.22, 0.96]),   // oxidized warning amber collar
-    light: Object.freeze([0.76, 0.45, 0.12, 0.96]),  // deep warning amber on vellum
+    dark: Object.freeze([0.89, 0.60, 0.22, 0.96]),
+    light: Object.freeze([0.76, 0.45, 0.12, 0.96]),
   }),
   super_linear_leverage: Object.freeze({
     label: 'Super-Linear Leverage',
-    dark: Object.freeze([0.27, 0.72, 0.58, 0.96]),   // Oxford verdigris-jade collar
-    light: Object.freeze([0.16, 0.52, 0.41, 0.96]),  // deep Oxford verdigris-jade on vellum
+    dark: Object.freeze([0.27, 0.72, 0.58, 0.96]),
+    light: Object.freeze([0.16, 0.52, 0.41, 0.96]),
   }),
   improvement: Object.freeze({
     label: 'Improvement',
@@ -90,7 +83,7 @@ export const SENSITIVITY_PALETTE = Object.freeze({
   }),
 });
 
-// Refined Cambridge Observatory & Museum Atlas Palette (Zero Neon / Cyberpunk)
+
 export const CAMBRIDGE_PALETTE = Object.freeze({
   dark: {
     voidHex: '#0b0d11',
@@ -105,10 +98,10 @@ export const CAMBRIDGE_PALETTE = Object.freeze({
     alabasterSlate: [0.608, 0.642, 0.688],
     brushedMineral: [0.425, 0.455, 0.502],
     titanium: [0.765, 0.804, 0.848],
-    brass: [0.808, 0.658, 0.365],       // #cea85d machined oxidized brass
-    sage: [0.306, 0.659, 0.522],        // #4ea885 botanical sage proof seal
-    vermilion: [0.785, 0.345, 0.345],   // #c85858 archival vermilion blocker
-    focus: [0.745, 0.816, 0.882],       // refined glacial silver-slate focus
+    brass: [0.808, 0.658, 0.365],
+    sage: [0.306, 0.659, 0.522],
+    vermilion: [0.785, 0.345, 0.345],
+    focus: [0.745, 0.816, 0.882],
   },
   light: {
     voidHex: '#f6f4ef',
@@ -123,14 +116,14 @@ export const CAMBRIDGE_PALETTE = Object.freeze({
     alabasterSlate: [0.26, 0.30, 0.35],
     brushedMineral: [0.40, 0.43, 0.47],
     titanium: [0.48, 0.53, 0.59],
-    brass: [0.625, 0.472, 0.205],       // #9f7834 antique observatory bronze
-    sage: [0.184, 0.490, 0.365],        // #2f7d5d muted botanical sage
-    vermilion: [0.675, 0.235, 0.235],   // #ac3c3c archival vermilion
-    focus: [0.220, 0.376, 0.529],       // Oxford slate-indigo focus
+    brass: [0.625, 0.472, 0.205],
+    sage: [0.184, 0.490, 0.365],
+    vermilion: [0.675, 0.235, 0.235],
+    focus: [0.220, 0.376, 0.529],
   },
 });
 
-// Calibrated Cook-Torrance GGX PBR Material Classes
+
 export const PBR_MATERIALS = Object.freeze({
   basalt_monolith: Object.freeze({ metallic: 0.08, roughness: 0.74 }),
   titanium_crown: Object.freeze({ metallic: 0.84, roughness: 0.26 }),
@@ -177,7 +170,7 @@ export const VOXEL_MEASURES = Object.freeze([
   { id: 'epistemic_risk', label: 'Epistemic Risk', desc: 'Derived density of stale, contradictory, cyclic, or flagged records per cell.' },
 ]);
 
-// Retained strictly as optional analytical overlay metadata (NEVER dictates 3D layout coordinates!).
+
 export const STRATUM_LEVELS = Object.freeze([
   { id: 'seed', index: 0, code: '01', title: 'SEED', y: -2.0, ringR: 2.55, color: [0.655, 0.565, 0.910], hex: '#a790e8' },
   { id: 'root', index: 1, code: '02', title: 'ROOT', y: -0.75, ringR: 3.15, color: [0.545, 0.620, 0.890], hex: '#8b9ee3' },
@@ -207,9 +200,9 @@ export const POLYHEDRON_TYPES = Object.freeze([
   'precision_sphere',
 ]);
 
-// ============================================================================
-// Pure 3D Vector & Column-Major 4x4 Matrix Math (Zero Dependencies)
-// ============================================================================
+
+
+
 
 export function vec3(x = 0, y = 0, z = 0) { return [x, y, z]; }
 export function vec3Add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
@@ -422,9 +415,9 @@ export function computeSemanticZoomWeights(zoomRatio) {
   return { level, scale6, zoomRatio: z, ecosystem, macro, meso, micro, symbols };
 }
 
-// ============================================================================
-// Procedural 3D Geometry Builders (Indexed Float32Array Positions + Normals)
-// ============================================================================
+
+
+
 
 function buildFlatMesh(triangles) {
   const positions = new Float32Array(triangles.length * 9);
@@ -487,7 +480,7 @@ export function buildBeveledCubeGeometry(sx = 0.92, sy = 0.92, sz = 0.92, bevel 
   addQuad(tris, [-sx, -iy, -iz], [-sx, -iy, iz], [-sx, iy, iz], [-sx, iy, -iz]);
   addQuad(tris, [-ix, sy, iz], [ix, sy, iz], [ix, sy, -iz], [-ix, sy, -iz]);
   addQuad(tris, [-ix, -sy, -iz], [ix, -sy, -iz], [ix, -sy, iz], [-ix, -sy, iz]);
-  // 12 edge chamfers
+
   addQuad(tris, [ix, -iy, sz], [sx, -iy, iz], [sx, iy, iz], [ix, iy, sz]);
   addQuad(tris, [-sx, -iy, iz], [-ix, -iy, sz], [-ix, iy, sz], [-sx, iy, iz]);
   addQuad(tris, [sx, -iy, -iz], [ix, -iy, -sz], [ix, iy, -sz], [sx, iy, -iz]);
@@ -500,7 +493,7 @@ export function buildBeveledCubeGeometry(sx = 0.92, sy = 0.92, sz = 0.92, bevel 
   addQuad(tris, [-ix, -iy, -sz], [ix, -iy, -sz], [ix, -sy, -iz], [-ix, -sy, -iz]);
   addQuad(tris, [sx, -iy, -iz], [sx, -iy, iz], [ix, -sy, iz], [ix, -sy, -iz]);
   addQuad(tris, [-sx, -iy, iz], [-sx, -iy, -iz], [-ix, -sy, -iz], [-ix, -sy, iz]);
-  // 8 corner triangular facets
+
   tris.push([[ix, iy, sz], [sx, iy, iz], [ix, sy, iz]]);
   tris.push([[-sx, iy, iz], [-ix, iy, sz], [-ix, sy, iz]]);
   tris.push([[sx, iy, -iz], [ix, iy, -sz], [ix, sy, -iz]]);
@@ -575,7 +568,7 @@ export function buildGeodesicIcosphereGeometry(subdivisions = 1) {
   return buildFlatMesh(faces.map(([a, b, c]) => [verts[a], verts[b], verts[c]]));
 }
 
-// Smooth vertex-normal geodesic sphere for organic Fresnel membranes (Direction A)
+
 export function buildSmoothGeodesicSphereGeometry(subdivisions = 3) {
   const { verts, faces } = createSubdividedIcosahedron(subdivisions);
   const positions = new Float32Array(verts.length * 3);
@@ -676,7 +669,7 @@ export function buildCylinderGeometry(radiusTop = 0.025, radiusBot = 0.025, segs
   };
 }
 
-// Layered beveled hexagonal lamina plate for stratified multi-file architectural modules
+
 export function buildLaminaPlateGeometry() {
   const tris = [];
   const sides = 6;
@@ -703,7 +696,7 @@ export function buildLaminaPlateGeometry() {
   return buildFlatMesh(tris);
 }
 
-// Delicate anodized hexagonal interface crown collar resting atop interface-exposing modules
+
 export function buildCrownCollarGeometry(innerR = 0.86, outerR = 1.12, halfH = 0.09) {
   const tris = [];
   const sides = 6;
@@ -727,8 +720,8 @@ export function buildCrownCollarGeometry(innerR = 0.86, outerR = 1.12, halfH = 0
   return buildFlatMesh(tris);
 }
 
-// Sculpted oxidized-brass beveled astrolabe spindle for Decapod Governance Tasks
-// (visually unmistakable from carved-stone Codebase monoliths & lamina stacks!)
+
+
 export function buildAstrolabeSpindleGeometry(sides = 8) {
   const tris = [];
   const ring = (r, y) => {
@@ -759,7 +752,7 @@ export function buildAstrolabeSpindleGeometry(sides = 8) {
   return buildFlatMesh(tris);
 }
 
-// Tilted concentric engraved brass gimbal ring for active custody / agent leases
+
 export function buildGimbalRingGeometry(majorR = 1.0, minorR = 0.032, tiltRad = 0.56, majorSegs = 40, minorSegs = 10) {
   const base = buildTorusGeometry(majorR, minorR, majorSegs, minorSegs);
   const c = Math.cos(tiltRad);
@@ -777,7 +770,7 @@ export function buildGimbalRingGeometry(majorR = 1.0, minorR = 0.032, tiltRad = 
   return base;
 }
 
-// Multi-tiered terraced architectural plinth base (anchors compounds cleanly into sculpted terrain)
+
 export function buildSteppedPlinthGeometry(sides = 8) {
   const tris = [];
   const ring = (r, y) => {
@@ -809,14 +802,14 @@ export function buildSteppedPlinthGeometry(sides = 8) {
   return buildFlatMesh(tris);
 }
 
-// Low-slung geodesic survey boundary dome for Intended Scope / Living Spec perimeters
+
 export function buildSurveyDomeGeometry(latSegs = 10, lonSegs = 32, heightScale = 0.42) {
   const pos = [];
   const norm = [];
   const idx = [];
   for (let la = 0; la <= latSegs; la++) {
     const v = la / latSegs;
-    const phi = v * (Math.PI * 0.5); // 0 (equator) .. pi/2 (apex)
+    const phi = v * (Math.PI * 0.5);
     const cp = Math.cos(phi);
     const sp = Math.sin(phi);
     for (let lo = 0; lo <= lonSegs; lo++) {
@@ -847,9 +840,9 @@ export function buildSurveyDomeGeometry(latSegs = 10, lonSegs = 32, heightScale 
   };
 }
 
-// Continuous Sculpted Architectural Topography Mesh (72x72 High / 56x56 Balanced / 40x40 Low)
-// Computes H(x, z) = sum_i w_i * exp(-d^2 / (2 * sigma_i^2)) directly from committed source bytes
-// & structural centrality with smooth analytic surface normals (0.0 drift from selection/hover/gov-only mutations!).
+
+
+
 export function buildTopologicalTerrainMesh(layoutList, {
   gridRes = 72,
   radius = 0,
@@ -973,7 +966,7 @@ export function buildTopologicalTerrainMesh(layoutList, {
       const r = Math.hypot(x, z);
       const rNorm = r / datumRadius;
 
-      // Smooth circular bevel taper at outer survey table rim (r in [0.76..1.00])
+
       let taper = 1.0;
       let dtaperDr = 0.0;
       if (rNorm > 0.76) {
@@ -981,7 +974,7 @@ export function buildTopologicalTerrainMesh(layoutList, {
         taper = 1.0 - (u * u * (3.0 - 2.0 * u));
         dtaperDr = (-(6.0 * u * (1.0 - u)) / (0.24 * datumRadius));
       }
-      // Subtle bevel drop outside datumRadius for crisp architectural table edge
+
       const rimDrop = rNorm > 0.96 ? -Math.min(0.26, (rNorm - 0.96) * 2.8) : 0.0;
 
       const hScaled = rawH[idx] * normScale;
@@ -1008,7 +1001,7 @@ export function buildTopologicalTerrainMesh(layoutList, {
     }
   }
 
-  // Indexed triangles clipped cleanly to circular survey disc (rNorm <= 1.035)
+
   const idxList = [];
   for (let iz = 0; iz < res - 1; iz++) {
     for (let ix = 0; ix < res - 1; ix++) {
@@ -1062,10 +1055,10 @@ export function sampleTerrainElevation(terrain, x, z) {
   return h0 * (1 - tz) + h1 * tz;
 }
 
-// Sculpted, topology-conformed 3D organic mineral cluster formation (replaces uniform oval bubbles!).
-// Deforms a high-resolution geodesic mineral shell radially via smooth RBF support toward actual
-// constituent node 3D positions & byte-masses: blades for chains, ridged outcrops for dense hubs,
-// carved annular rings for SCC cycles, and faceted shards for small clusters.
+
+
+
+
 export function buildIntrinsicClusterMesh(memberNodes, regionMeta = {}, subdivisions = 3) {
   const { verts, faces } = createSubdividedIcosahedron(subdivisions);
   const cov = regionMeta.covAxes || {
@@ -1101,13 +1094,13 @@ export function buildIntrinsicClusterMesh(memberNodes, regionMeta = {}, subdivis
 
   const deformed = new Array(verts.length);
   for (let i = 0; i < verts.length; i++) {
-    const d = verts[i]; // unit direction
+    const d = verts[i];
     let rad = baseMinR;
 
     if (pts.length === 0) {
       rad = Math.max(0.28, r0 * 0.72);
     } else {
-      // Smooth LogSumExp directional support over constituent node lobes
+
       let maxLobe = baseMinR;
       const lobes = new Float32Array(pts.length);
       for (let k = 0; k < pts.length; k++) {
@@ -1127,27 +1120,27 @@ export function buildIntrinsicClusterMesh(memberNodes, regionMeta = {}, subdivis
       }
       rad = Math.max(baseMinR, maxLobe + Math.log(Math.max(1e-6, sumExp / Math.max(1, pts.length * 0.38))) / beta);
 
-      // Keep silhouette tightly sculpted (never bloated soap bubble)
+
       const capR = Math.max(r0, r1, r2) * 1.18 + 0.16;
       if (rad > capR) rad = capR;
     }
 
-    // Topological shape character sculpting:
+
     const dA0 = d[0] * a0[0] + d[1] * a0[1] + d[2] * a0[2];
     const dA1 = d[0] * a1[0] + d[1] * a1[1] + d[2] * a1[2];
     const dA2 = d[0] * a2[0] + d[1] * a2[1] + d[2] * a2[2];
 
     if (isCycle) {
-      // Carved annular mineral ring: pinch along cycle plane normal a2, flare gently along ring equator
+
       const polarPinch = 1.0 - 0.50 * (dA2 * dA2);
       const equatorCrest = 1.0 + 0.10 * (1.0 - dA2 * dA2);
       rad *= Math.max(0.32, polarPinch * equatorCrest);
     } else if (isSmallShard) {
-      // Faceted crystalline mineral shard bevels
+
       const facet = 1.0 - 0.09 * Math.abs(Math.sin(dA0 * 3.0 + seed)) - 0.07 * Math.abs(Math.cos(dA1 * 3.0 - seed));
       rad *= Math.max(0.68, facet);
     } else {
-      // Sculpted geological ridge strata & anisotropic outcrop cresting
+
       const ridge = 0.048 * Math.sin(dA0 * 4.6 + seed) * Math.cos(dA1 * 3.7 - seed * 0.65)
         + 0.032 * Math.cos(dA2 * 5.2 + dA0 * 2.4 + seed * 0.3);
       rad *= (1.0 + ridge);
@@ -1157,7 +1150,7 @@ export function buildIntrinsicClusterMesh(memberNodes, regionMeta = {}, subdivis
     deformed[i] = [d[0] * rad, d[1] * rad, d[2] * rad];
   }
 
-  // Accumulate area-weighted outward smooth vertex normals
+
   const positions = new Float32Array(verts.length * 3);
   const normals = new Float32Array(verts.length * 3);
   for (let i = 0; i < verts.length; i++) {
@@ -1205,7 +1198,7 @@ export function buildIntrinsicClusterMesh(memberNodes, regionMeta = {}, subdivis
   };
 }
 
-// Pure deterministic 3D unfolding layout for Micro (Files) and Deep Micro (Symbols) around a module anchor.
+
 export function buildComponentDetail3DLayout(anchorPos, detailPayload, moduleScale = 0.10) {
   const filesOut = [];
   const symbolsOut = [];
@@ -1244,7 +1237,7 @@ export function buildComponentDetail3DLayout(anchorPos, detailPayload, moduleSca
       rotY: -theta,
     });
 
-    // Unfold declared symbols in a crisp crystalline halo around their owning file tablet
+
     const syms = Array.isArray(f.symbols) ? f.symbols.slice(0, 14) : [];
     const sn = syms.length;
     const symOrbit = Math.max(0.11, sx * 2.15 + Math.sqrt(sn) * 0.028);
@@ -1291,10 +1284,10 @@ export function buildComponentDetail3DLayout(anchorPos, detailPayload, moduleSca
   return { files: filesOut, symbols: symbolsOut, fileEdges: fileEdgesOut, symbolEdges: symbolEdgesOut };
 }
 
-// Smooth non-authoritative morph interpolation between two measured snapshots (disabled under reducedMotion).
+
 export function computeSnapshotMorphFrame(prevPlaced, nextPlaced, rawProgress, reducedMotion = false) {
   const t = reducedMotion ? 1.0 : Math.max(0, Math.min(1, Number(rawProgress) || 0));
-  // Cubic ease-out
+
   const ease = 1 - Math.pow(1 - t, 3);
   const nodes = new Map();
   const ghosts = [];
@@ -1311,7 +1304,7 @@ export function computeSnapshotMorphFrame(prevPlaced, nextPlaced, rawProgress, r
       const shimmer = ck === 'modified' ? Math.sin(t * Math.PI) : 0;
       nodes.set(cid, { pos, scaleFactor: 1.0, alphaFactor: 1.0, morphState: ck === 'modified' ? 'modified' : 'steady', shimmer });
     } else if (!prevRec && prevPlaced && prevPlaced.size > 0 && ease < 0.999) {
-      // Newly added module crystallizes cleanly in jade!
+
       nodes.set(cid, {
         pos: nextRec.pos,
         scaleFactor: 0.12 + 0.88 * ease,
@@ -1352,9 +1345,9 @@ export function buildAllAuthorityGeometries() {
   };
 }
 
-// ============================================================================
-// 3D Swept Bezier Tapered Filaments & Bundled Conduits
-// ============================================================================
+
+
+
 
 function evalCubicBezier(p0, c1, c2, p1, t) {
   const u = 1 - t;
@@ -1403,7 +1396,7 @@ export function buildSweptBezierTubesMesh(edgeDefs, { tubeSegs = 12, radialSegs 
       const uMid = Math.abs(t - 0.5) * 2.0;
       let rad = radius;
       if (taperDirection) {
-        // Organic directional taper: thicker at provider source (t=0) -> slender at consumer destination (t=1)
+
         const dirScale = 1.32 * (1.0 - t) + 0.52 * t;
         const waist = taperWaist ? (0.82 + 0.22 * Math.pow(uMid, 1.5)) : 1.0;
         rad = radius * dirScale * waist;
@@ -1443,7 +1436,7 @@ export function buildSweptBezierTubesMesh(edgeDefs, { tubeSegs = 12, radialSegs 
       const dir = evalCubicBezierTangent(p0, c1, c2, p1, tArrow);
       const aNorm = Math.abs(dir[1]) < 0.9 ? vec3Norm(vec3Cross(dir, [0, 1, 0])) : vec3Norm(vec3Cross(dir, [1, 0, 0]));
       const aBinorm = vec3Norm(vec3Cross(dir, aNorm));
-      const coneR = radius * 1.55; // Whisper-fine architectural arrow tip, never bulky spears
+      const coneR = radius * 1.55;
       const coneBase = vertexCursor;
 
       positions.push(tipPos[0], tipPos[1], tipPos[2]);
@@ -1530,9 +1523,9 @@ export function buildSweptBezierTubesMesh(edgeDefs, { tubeSegs = 12, radialSegs 
   };
 }
 
-// ============================================================================
-// Restrained Mineral Palette & Epistemic Classification
-// ============================================================================
+
+
+
 
 function hexToRgb01(hex) {
   const s = String(hex || '#7dd3fc').replace('#', '');
@@ -1562,24 +1555,24 @@ export function classifyProofPosture(entity) {
   return 'neutral';
 }
 
-// Refined Cambridge Observatory mineral materials (warm limestone, alabaster-slate, brushed mineral)
+
 export function authorityColorRgb(authority) {
   switch (authority) {
     case 'canonical_record':
-    case 'authoritative_operational': return [0.788, 0.773, 0.737]; // warm limestone (#c9c5bc)
-    case 'immutable_history': return [0.545, 0.576, 0.624];         // carved slate-stone
-    case 'artifact_ref': return [0.624, 0.651, 0.690];              // alabaster-slate (#9fa6b0)
-    case 'authored_input': return [0.788, 0.643, 0.361];            // warm oxidized brass (#c9a45c)
-    case 'assertion': return [0.718, 0.686, 0.612];                 // weathered parchment stone
-    case 'advisory_knowledge': return [0.478, 0.510, 0.557];        // brushed mineral graphite
-    case 'derived_cache': return [0.561, 0.592, 0.635];             // frosted mineral quartz
-    default: return [0.431, 0.459, 0.502];                          // brushed mineral (#6e7580)
+    case 'authoritative_operational': return [0.788, 0.773, 0.737];
+    case 'immutable_history': return [0.545, 0.576, 0.624];
+    case 'artifact_ref': return [0.624, 0.651, 0.690];
+    case 'authored_input': return [0.788, 0.643, 0.361];
+    case 'assertion': return [0.718, 0.686, 0.612];
+    case 'advisory_knowledge': return [0.478, 0.510, 0.557];
+    case 'derived_cache': return [0.561, 0.592, 0.635];
+    default: return [0.431, 0.459, 0.502];
   }
 }
 
 export function edgeStyleForBasis(basis, inCycle) {
   if (inCycle) {
-    // Restrained archival vermilion / burnt iron-oxide (#c45b5b)
+
     return { color: [0.769, 0.357, 0.357, 0.84], radius: 0.014, emissive: 0.28, style: 'solid' };
   }
   switch (basis) {
@@ -1600,11 +1593,11 @@ export function edgeStyleForBasis(basis, inCycle) {
   }
 }
 
-// ============================================================================
-// Topology-Driven 3D Layout Bridge & Volumetric / Decompose Builders
-// ============================================================================
 
-// Strictly topology-driven: NEVER reads selectedId or markerMap for coordinates!
+
+
+
+
 export function buildSpecimen3DLayout(scene, degreeMap, markerMap, selectedId, maxFocalPerStratum = 24) {
   void degreeMap;
   void markerMap;
@@ -1620,7 +1613,7 @@ export function buildSpecimen3DLayout(scene, degreeMap, markerMap, selectedId, m
     const st = STRATUM_LEVELS.find((s) => s.id === e.stratum) || STRATUM_LEVELS[2];
     const deg = node.degree;
     const isConnected = !node.isUnlinked;
-    // Finely proportioned jewel-like specimen sizes (never chunky toy blocks!)
+
     const scale = isConnected
       ? Math.max(0.044, Math.min(0.102, 0.046 + Math.log2(1 + deg) * 0.0135 + (e.key?.kind === 'source_component' ? 0.012 : 0)))
       : 0.025;
@@ -1652,9 +1645,9 @@ export function buildSpecimen3DLayout(scene, degreeMap, markerMap, selectedId, m
   return { placed, list, topology };
 }
 
-// Mathematical Foundation 4: Continuous 3D Gaussian Kernel Density Estimator rho(x)
-// Evaluates rho(x) = sum_i m_i * exp(-||x - x_i||^2 / (2 * sigma^2)) strictly over the
-// declared canonical measure (entity_density, committed_bytes, event_activity, proof_coverage, epistemic_risk).
+
+
+
 export function evaluateGaussianKDEField(samples, queryPoint, sigma = 0.68) {
   if (!Array.isArray(samples) || samples.length === 0 || !queryPoint) return 0;
   const invTwoSigSq = 1.0 / (2.0 * Math.max(0.08, sigma) * Math.max(0.08, sigma));
@@ -1671,12 +1664,12 @@ export function evaluateGaussianKDEField(samples, queryPoint, sigma = 0.68) {
   return acc;
 }
 
-// Spatial Focal Dissector: Exact Observed Causal Neighborhood Classifier
-// Strictly separates:
-//   - upstreamProviders: direct incoming providers (cool alabaster-cyan optical fibers)
-//   - downstream1Hop: direct 1-hop dependents (warm oxidized-brass fibers)
-//   - downstream2Hop: 2-hop transitive potential reach ONLY (delicate dashed silver hairlines;
-//     NEVER conflated with witnessed runtime causality!)
+
+
+
+
+
+
 export function computeFocalBlastRadius(edges, focusCanonicalId) {
   const upstreamProviders = new Set();
   const downstream1Hop = new Set();
@@ -1688,9 +1681,9 @@ export function computeFocalBlastRadius(edges, focusCanonicalId) {
     return { upstreamProviders, downstream1Hop, downstream2Hop, upstreamEdges, downstream1Edges, downstream2Edges };
   }
 
-  // In Darkmatter codebase & governance graphs, `from -> to` denotes `from` depends on / references `to`:
-  //   - `to` is an Upstream Provider of `from`
-  //   - `from` is a 1-Hop Downstream Dependent of `to`
+
+
+
   const dependentsOf = new Map();
   for (const ed of edges) {
     if (!ed || !ed.from_canonical_id || !ed.to_canonical_id) continue;
@@ -1706,7 +1699,7 @@ export function computeFocalBlastRadius(edges, focusCanonicalId) {
     }
   }
 
-  // 2-Hop Transitive Potential Reach: dependents of 1-hop dependents (strictly disjoint from focus, upstream, and 1-hop)
+
   const seen2Edge = new Set();
   for (const hop1 of downstream1Hop) {
     for (const ed of dependentsOf.get(hop1) || []) {
@@ -1731,7 +1724,7 @@ export function computeFocalBlastRadius(edges, focusCanonicalId) {
   };
 }
 
-// Topology-conforming 3D Volumetric Field driven by continuous Gaussian KDE rho(x)
+
 export function build3DVoxelLattice(scene, layoutList, measureId = 'entity_density') {
   const cells = new Map();
   const eventCounts = new Map();
@@ -1786,8 +1779,8 @@ export function build3DVoxelLattice(scene, layoutList, measureId = 'entity_densi
     cell.events += evCount;
   }
 
-  // Evaluate continuous Gaussian KDE rho(x) at every occupied cell and immediate halo neighbors
-  // (bounded for crisp 60fps performance even on 1,615-entity decapod!)
+
+
   const haloSeeds = Array.from(cells.values()).filter((c) => !c.isUnlinked).slice(0, 140);
   const offsets = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   for (const seed of haloSeeds) {
@@ -1849,7 +1842,7 @@ export function build3DVoxelLattice(scene, layoutList, measureId = 'entity_densi
   return out;
 }
 
-// Direction B: Topology-Conforming Micro-Voxel Architectural Sculpture
+
 export function buildTopologyCrystallineVoxels(topology, layoutPlaced, regionPickIds) {
   const voxels = [];
   if (!topology || !topology.regions) return voxels;
@@ -1881,7 +1874,7 @@ export function buildTopologyCrystallineVoxels(topology, layoutPlaced, regionPic
       }
     }
 
-    // Add subtle architectural plinth/crown micro-voxels around dense hubs so cores form sculpted faceted spires!
+
     const baseEntries = Array.from(cellMap.values());
     for (const cell of baseEntries) {
       const mass = Math.log2(1 + cell.count + cell.degreeSum * 0.28);
@@ -1924,7 +1917,7 @@ export function buildTopologyCrystallineVoxels(topology, layoutPlaced, regionPic
   return voxels;
 }
 
-// Compute 3D Glass Chamber Monoliths (supports both legacy stratum drilldown & topology regions)
+
 export function build3DDecomposeChambers(scene, layoutList, decomposePath = []) {
   const chambers = [];
   const entityPlacements = new Map();
@@ -2017,15 +2010,15 @@ export function build3DDecomposeChambers(scene, layoutList, decomposePath = []) 
   return { chambers, entityPlacements };
 }
 
-// ============================================================================
-// GLSL ES 3.00 Shaders (Cook-Torrance GGX PBR, ACES Filmic, 2048px PCF Shadows,
-// Contoured Topographic Terrain, Organic Membranes, Swept Conduits)
-// ============================================================================
+
+
+
+
 
 const SHADOW_DEPTH_FRAG = `#version 300 es
 precision highp float;
 void main() {
-  // Depth written automatically to DEPTH_COMPONENT24 attachment
+
 }
 `;
 
@@ -2150,9 +2143,9 @@ uniform float uIncompleteCoverage;
 uniform float uShadowEnabled;
 uniform vec2 uShadowTexel;
 uniform sampler2D uShadowMap;
-uniform vec4 uFocusSpot; // xyz = focus pos, w = active (>0)
+uniform vec4 uFocusSpot;
 uniform float uGovernanceTint;
-uniform float uAnalyticalMode; // 0=bytes, 1=brandes, 2=instability, 3=four_reality, 4=structural_sensitivity
+uniform float uAnalyticalMode;
 uniform float uWendlandEnabled;
 uniform float uWendlandSigma;
 uniform int uWendlandCount;
@@ -2227,19 +2220,19 @@ void main() {
   float hNorm = clamp(vElevation / max(0.25, uMaxElevation), 0.0, 1.0);
   float slope = clamp(1.0 - N.y, 0.0, 1.0);
 
-  // Carved basalt (dark) / museum limestone-vellum (light) elevation ramp
+
   vec3 albedoSrgb = mix(uTerrainLow, uTerrainHigh, pow(hNorm, 0.78));
   if (uAnalyticalMode > 0.5 && uAnalyticalMode < 1.5) {
-    // Brandes Bottleneck: sharp incandescent brass-gold peak illumination
+
     vec3 peakCol = uLightTheme > 0.5 ? vec3(0.74, 0.50, 0.14) : vec3(0.86, 0.64, 0.28);
     albedoSrgb = mix(albedoSrgb, peakCol, smoothstep(0.32, 0.96, hNorm) * 0.62);
   } else if (uAnalyticalMode >= 1.5 && uAnalyticalMode < 2.5) {
-    // Martin Instability: cool stable cobalt valleys to archival vermilion ridges
+
     vec3 stableCol = uLightTheme > 0.5 ? vec3(0.56, 0.68, 0.80) : vec3(0.12, 0.22, 0.36);
     vec3 unstableCol = uLightTheme > 0.5 ? vec3(0.78, 0.32, 0.24) : vec3(0.78, 0.28, 0.22);
     albedoSrgb = mix(albedoSrgb, mix(stableCol, unstableCol, smoothstep(0.24, 0.88, hNorm)), 0.44);
   } else if (uAnalyticalMode >= 2.5 && uAnalyticalMode < 3.5) {
-    // 4-Reality Epistemic: amber unproven ridges + subtle diagonal slate hatch on low knowledge boundary basins
+
     vec3 unprovenWash = uLightTheme > 0.5 ? vec3(0.78, 0.58, 0.26) : vec3(0.52, 0.36, 0.16);
     albedoSrgb = mix(albedoSrgb, unprovenWash, smoothstep(0.42, 0.94, hNorm) * 0.48);
     float hatchCoord = (vWorldPos.x + vWorldPos.z) * 5.0;
@@ -2248,7 +2241,7 @@ void main() {
     vec3 hatchCol = uLightTheme > 0.5 ? vec3(0.42, 0.46, 0.52) : vec3(0.30, 0.35, 0.42);
     albedoSrgb = mix(albedoSrgb, hatchCol, hatchLine * lowMask * 0.36);
   } else if (uAnalyticalMode >= 3.5) {
-    // Structural Sensitivity Lens: calm archival mineral base so Wendland C^2 sensitivity strata read cleanly
+
     vec3 baseWash = uLightTheme > 0.5 ? vec3(0.87, 0.85, 0.80) : vec3(0.09, 0.11, 0.14);
     albedoSrgb = mix(albedoSrgb, baseWash, 0.22);
   }
@@ -2256,13 +2249,13 @@ void main() {
     vec3 bronzeWash = uLightTheme > 0.5 ? vec3(0.86, 0.81, 0.71) : vec3(0.14, 0.12, 0.09);
     albedoSrgb = mix(albedoSrgb, bronzeWash, 0.28 + 0.16 * hNorm);
   }
-  // Subtle darker carved mineral along steeper slopes
+
   albedoSrgb *= (1.0 - slope * (uLightTheme > 0.5 ? 0.12 : 0.22));
 
-  // Derivative anti-aliased topographic elevation contours (major 0.40, minor 0.10)
+
   float contourMask = smoothstep(0.015, 0.065, vElevation) * smoothstep(0.99, 0.88, vRadiusNorm);
 
-  // Analytical Wendland C^2 fwidth() iso-contour strata (+0 draw calls, disclosed bandwidth sigma, OFF by default)
+
   if (uWendlandEnabled > 0.5 && uWendlandCount > 0) {
     float sigma = max(0.35, uWendlandSigma);
     float wSum = 0.0;
@@ -2324,7 +2317,7 @@ void main() {
   albedoSrgb = mix(albedoSrgb, minorCol, minorLine * (uLightTheme > 0.5 ? 0.42 : 0.28));
   albedoSrgb = mix(albedoSrgb, majorCol, majorLine * (uLightTheme > 0.5 ? 0.72 : 0.62));
 
-  // Engraved geodesic datum range rings & cardinal bearing ticks (opacity ~ 0.14..0.24)
+
   float rFw = max(fwidth(vRadiusNorm), 0.0025);
   float ring1 = 1.0 - smoothstep(0.0, rFw * 1.5, abs(vRadiusNorm - 0.36));
   float ring2 = 1.0 - smoothstep(0.0, rFw * 1.5, abs(vRadiusNorm - 0.64));
@@ -2344,7 +2337,7 @@ void main() {
   vec3 datumCol = uLightTheme > 0.5 ? vec3(0.38, 0.29, 0.16) : vec3(0.72, 0.59, 0.35);
   albedoSrgb = mix(albedoSrgb, datumCol, datumEtch);
 
-  // Epistemic Fog-of-War: hatched survey-boundary fringe when coverage is truncated/partial/missing
+
   if (uIncompleteCoverage > 0.5 && vRadiusNorm > 0.78) {
     float fringe = smoothstep(0.78, 0.84, vRadiusNorm) * smoothstep(0.985, 0.95, vRadiusNorm);
     float hatchCoord = (vWorldPos.x + vWorldPos.z) * 3.2;
@@ -2353,7 +2346,7 @@ void main() {
     albedoSrgb = mix(albedoSrgb, hatchCol, fringe * hatch * 0.34);
   }
 
-  // Subtle warm molten-brass elevation luminance beneath active focal module
+
   if (uFocusSpot.w > 0.5) {
     float fDist = length(vWorldPos.xz - uFocusSpot.xz);
     float glow = exp(-fDist * fDist * 1.35);
@@ -2361,7 +2354,7 @@ void main() {
     albedoSrgb = mix(albedoSrgb, warmBrass, glow * 0.22);
   }
 
-  // Cook-Torrance GGX Microfacet PBR (Carved Basalt / Limestone: metallic = 0.08, roughness = 0.74)
+
   vec3 albedo = srgbToLinear(albedoSrgb);
   float metallic = 0.08 + majorLine * 0.24 + bezel * 0.32;
   float roughness = clamp(0.74 - majorLine * 0.20 - bezel * 0.25, 0.22, 0.90);
@@ -2373,7 +2366,7 @@ void main() {
   float shadowFactor = mix(uLightTheme > 0.5 ? 0.32 : 0.14, 1.0, shadow);
 
   vec3 Lo = vec3(0.0);
-  // Key directional light (with real 9-tap PCF soft shadows!)
+
   {
     vec3 H = normalize(V + Lkey);
     float NdotH = max(dot(N, H), 0.0);
@@ -2386,7 +2379,7 @@ void main() {
     vec3 radiance = uLightTheme > 0.5 ? vec3(2.55, 2.48, 2.36) : vec3(2.75, 2.66, 2.52);
     Lo += (kD * albedo / PI + spec) * radiance * NdotL * shadowFactor;
   }
-  // Cool sky rim light
+
   {
     float NdotLr = max(dot(N, Lrim), 0.0);
     vec3 H = normalize(V + Lrim);
@@ -2398,30 +2391,30 @@ void main() {
     vec3 radiance = uLightTheme > 0.5 ? vec3(0.62, 0.66, 0.72) : vec3(0.74, 0.84, 0.98);
     Lo += (kD * albedo / PI + spec) * radiance * NdotLr;
   }
-  // Subtle warm ground fill
+
   {
     float NdotLf = max(dot(N, Lfill), 0.0);
     vec3 radiance = uLightTheme > 0.5 ? vec3(0.42, 0.40, 0.37) : vec3(0.32, 0.30, 0.28);
     Lo += (albedo / PI) * (1.0 - metallic) * radiance * NdotLf;
   }
 
-  // Hemisphere IBL ambient irradiance
+
   vec3 skyIbl = uLightTheme > 0.5 ? vec3(0.86, 0.84, 0.79) : vec3(0.14, 0.17, 0.22);
   vec3 gndIbl = uLightTheme > 0.5 ? vec3(0.52, 0.50, 0.46) : vec3(0.04, 0.05, 0.06);
   vec3 ambient = albedo * mix(gndIbl, skyIbl, N.y * 0.5 + 0.5) * (uLightTheme > 0.5 ? 0.56 : 0.72);
-  // Subtle ambient occlusion in deeper valleys & under cast shadows
+
   ambient *= (0.78 + 0.22 * hNorm) * mix(0.68, 1.0, shadow);
 
   vec3 hdr = ambient + Lo;
   vec3 mapped = linearToSrgb(acesFilmic(hdr));
 
-  // Crisp cross-section brass cut highlight
+
   if (uClipEnabled > 0.5) {
     float cutBand = 1.0 - smoothstep(0.0, 0.065, abs(vClipDist));
     mapped = mix(mapped, uLightTheme > 0.5 ? vec3(0.62, 0.42, 0.12) : vec3(0.84, 0.70, 0.42), cutBand * 0.92);
   }
 
-  // Atmospheric aerial perspective depth haze
+
   float camDist = length(uCamPos - vWorldPos);
   float fogAmt = 1.0 - exp(-max(0.0, camDist - 11.5) * uFogDensity);
   mapped = mix(mapped, uFogColor, clamp(fogAmt, 0.0, 0.48));
@@ -2464,7 +2457,7 @@ void main() {
 }
 `;
 
-// Instanced Lit 3D Polyhedra & Micro-Voxel Architecture Shader (PBR + Shadow Coord)
+
 const INSTANCED_LIT_VERT = `#version 300 es
 precision highp float;
 
@@ -2474,7 +2467,7 @@ layout(location = 2) in vec3 aInstPos;
 layout(location = 3) in vec3 aInstScale;
 layout(location = 4) in float aInstRotY;
 layout(location = 5) in vec4 aInstColor;
-layout(location = 6) in vec4 aInstMeta; // x=emissive, y=stratumIdx, z=selectedFlag, w=pickId
+layout(location = 6) in vec4 aInstMeta;
 
 uniform mat4 uViewProj;
 uniform mat4 uLightVP;
@@ -2516,7 +2509,7 @@ void main() {
 }
 `;
 
-// Sculpted Intrinsic Organic Mineral Cluster Shader (Topology-Conformed RBF Surface)
+
 const MEMBRANE_VERT = `#version 300 es
 precision highp float;
 
@@ -2562,8 +2555,8 @@ uniform vec4 uColor;
 uniform float uOpacityScale;
 uniform float uClipEnabled;
 uniform float uLightTheme;
-uniform float uCoreMode; // 0 = sculpted anisotropic mineral shell, 1 = inner mineral depth core
-uniform vec4 uFocalAperture; // xyz = focal center, w = aperture radius (>0 activates Dissect carving)
+uniform float uCoreMode;
+uniform vec4 uFocalAperture;
 
 out vec4 fragColor;
 
@@ -2578,13 +2571,13 @@ void main() {
       vec3 rayDir = rayVec / focusDist;
       vec3 toFrag = vWorldPos - uCamPos;
       float projT = dot(toFrag, rayDir);
-      // Carve obstructing outer mineral shells lying along the sightline in front of focal center
+
       if (projT > 0.05 && projT < focusDist + uFocalAperture.w * 0.20) {
         vec3 closest = uCamPos + rayDir * projT;
         float perpDist = length(vWorldPos - closest);
         float holeR = uFocalAperture.w * 0.86;
         if (perpDist < holeR) discard;
-        // Delicate engraved antique-brass aperture rim with subtle vernier ticks
+
         float rimDist = perpDist - holeR;
         if (rimDist < 0.14) {
           float angle = atan(vWorldPos.y - uFocalAperture.y, vWorldPos.x - uFocalAperture.x);
@@ -2602,12 +2595,12 @@ void main() {
   vec3 Lrim = normalize(vec3(-0.72, 0.38, -0.58));
 
   float ndv = clamp(dot(N, V), 0.0, 1.0);
-  // Crisp anisotropic mineral Fresnel (grazing contour highlights, crystal-clear interior)
+
   float fresnel = pow(1.0 - ndv, uCoreMode > 0.5 ? 2.1 : 2.85);
   float diff = max(dot(N, Lkey), 0.0);
   float rimDiff = max(dot(N, Lrim), 0.0);
 
-  // Subtle anisotropic brushed highlight along sculpted mineral ridges
+
   vec3 T = normalize(cross(N, vec3(0.0, 1.0, 0.01)));
   vec3 H = normalize(Lkey + V);
   float tDotH = dot(T, H);
@@ -2619,7 +2612,7 @@ void main() {
     ? mix(base * 0.44, vec3(0.32, 0.36, 0.42), 0.48)
     : mix(base, vec3(0.86, 0.84, 0.79), 0.54);
 
-  // Subtle geological mineral micro-band modulation (never plastic soap bubble!)
+
   float bandMod = 0.93 + 0.14 * vStrata;
   vec3 col = base * bandMod * (0.28 + 0.56 * diff + 0.24 * rimDiff);
   col += rimHighlight * fresnel * (uLightTheme > 0.5 ? 0.58 : 0.88);
@@ -2627,10 +2620,10 @@ void main() {
 
   float alpha;
   if (uCoreMode > 0.5) {
-    // Ultra-subtle inner depth mass: tapers cleanly toward edges
+
     alpha = uColor.a * uOpacityScale * (0.34 + 0.42 * ndv);
   } else {
-    // Low-opacity interior depth falloff + crisp mineral silhouette rim
+
     alpha = uColor.a * uOpacityScale * (0.065 + fresnel * 1.42 + anisoSpec * 0.18 + crispSpec * 0.26);
   }
 
@@ -2680,10 +2673,10 @@ uniform float uXRay;
 uniform float uLightTheme;
 uniform vec3 uFogColor;
 uniform float uFogDensity;
-uniform float uGlassMode; // 0 = PBR solid, 1 = frosted chamber, 2 = crystalline micro-voxel
+uniform float uGlassMode;
 uniform float uOpacityScale;
-uniform vec4 uFocalAperture; // xyz = focal center, w = aperture radius (>0 activates Dissect carving)
-uniform vec4 uPbrMaterial; // x = metallic, y = roughness, z = shadowReceive, w = unused
+uniform vec4 uFocalAperture;
+uniform vec4 uPbrMaterial;
 uniform float uShadowEnabled;
 uniform vec2 uShadowTexel;
 uniform sampler2D uShadowMap;
@@ -2806,7 +2799,7 @@ void main() {
   float shadowFactor = mix(uLightTheme > 0.5 ? 0.48 : 0.30, 1.0, shadow);
 
   vec3 Lo = vec3(0.0);
-  // 1. Directional Key Light (Cook-Torrance GGX + 9-Tap PCF Shadow)
+
   {
     vec3 H = normalize(V + Lkey);
     float D = distributionGGX(max(dot(N, H), 0.0), roughness);
@@ -2817,7 +2810,7 @@ void main() {
     vec3 radiance = uLightTheme > 0.5 ? vec3(2.80, 2.74, 2.64) : vec3(3.15, 3.04, 2.86);
     Lo += (kD * albedo / PI + spec) * radiance * NdotLKey * shadowFactor;
   }
-  // 2. Aerospace Cool Sky Rim Light
+
   {
     float NdotLr = max(dot(N, Lrim), 0.0);
     vec3 H = normalize(V + Lrim);
@@ -2829,14 +2822,14 @@ void main() {
     vec3 radiance = uLightTheme > 0.5 ? vec3(0.75, 0.80, 0.88) : vec3(1.05, 1.16, 1.32);
     Lo += (kD * albedo / PI + spec) * radiance * NdotLr;
   }
-  // 3. Calibrated Studio Bounce Fill
+
   {
     float NdotLf = max(dot(N, Lfill), 0.0);
     vec3 radiance = uLightTheme > 0.5 ? vec3(0.55, 0.52, 0.48) : vec3(0.42, 0.39, 0.36);
     Lo += (albedo / PI) * (1.0 - metallic) * radiance * NdotLf;
   }
 
-  // Subtle Hemisphere IBL (Irradiance + Analytic Machined Horizon Reflection)
+
   vec3 skyCol = uLightTheme > 0.5 ? vec3(0.95, 0.93, 0.88) : vec3(0.24, 0.28, 0.36);
   vec3 gndCol = uLightTheme > 0.5 ? vec3(0.58, 0.55, 0.50) : vec3(0.05, 0.06, 0.08);
   vec3 horizBand = uLightTheme > 0.5 ? vec3(1.02, 0.96, 0.86) : vec3(0.52, 0.46, 0.36);
@@ -2857,7 +2850,7 @@ void main() {
 
   vec3 lit = linearToSrgb(acesFilmic(hdr));
 
-  // Surgical brass-ivory cross-section cut rim + volumetric iso-contour rings under Slice X/Y/Z
+
   float cutBand = 0.0;
   if (uClipEnabled > 0.5) {
     cutBand = 1.0 - smoothstep(0.0, 0.065, abs(vClipDist));
@@ -2994,8 +2987,8 @@ void main() {
 }
 `;
 
-// Track II (#147) Counterfactual Ghost Tube Shader:
-// 45-degree diagonal hatch blueprint-slate wireframe for omitted edges on isolated hypothetical copies.
+
+
 const COUNTERFACTUAL_GHOST_FRAG = `#version 300 es
 precision highp float;
 
@@ -3018,7 +3011,7 @@ void main() {
   vec3 V = normalize(uCamPos - vWorldPos);
   float rim = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 1.75);
 
-  // 45-degree diagonal architectural blueprint hatch across world space
+
   float diag = (vWorldPos.x + vWorldPos.y + vWorldPos.z) * 14.0;
   float fw = max(fwidth(diag), 0.04);
   float band = 1.0 - smoothstep(0.18, 0.18 + fw * 1.4, abs(fract(diag) - 0.5));
@@ -3067,9 +3060,9 @@ void main() {
 }
 `;
 
-// ============================================================================
-// WebGL2 Scientific Engine Controller
-// ============================================================================
+
+
+
 
 function compileShader(gl, type, src) {
   const sh = gl.createShader(type);
@@ -3109,11 +3102,11 @@ function hashSeedNum(str) {
   return ((h >>> 0) % 1000) / 100.0;
 }
 
-// ============================================================================
-// Architectural Spacetime & Tomographic Cross-Section Geometry (#135 + #137)
-// Pure deterministic builders (zero invented/interpolated commits, explicit
-// physical discontinuity breaks on derived_ambiguous_split / missing_or_gap).
-// ============================================================================
+
+
+
+
+
 
 export const SPACETIME_EVENT_GRAMMAR = Object.freeze({
   birth: {
@@ -3174,8 +3167,8 @@ export const SPACETIME_EVENT_GRAMMAR = Object.freeze({
   },
 });
 
-// Beveled octagonal tomographic cross-section disc oriented perpendicular to X (Temporal Axis).
-// Scale [thickness, radius, radius] encodes interface density (X) and committed footprint (Y/Z).
+
+
 export function buildTomographicSliceGeometry(sides = 8, bevel = 0.24) {
   const positions = [];
   const normals = [];
@@ -3212,18 +3205,18 @@ export function buildTomographicSliceGeometry(sides = 8, bevel = 0.24) {
 
   for (let i = 0; i < sides; i++) {
     const j = (i + 1) % sides;
-    // +X cap
+
     pushTri(cPos, rPosCap[i], rPosCap[j]);
-    // +X bevel
+
     pushTri(rPosCap[i], rPosBev[i], rPosBev[j]);
     pushTri(rPosCap[i], rPosBev[j], rPosCap[j]);
-    // Perimeter wall
+
     pushTri(rPosBev[i], rNegBev[i], rNegBev[j]);
     pushTri(rPosBev[i], rNegBev[j], rPosBev[j]);
-    // -X bevel
+
     pushTri(rNegBev[i], rNegCap[i], rNegCap[j]);
     pushTri(rNegBev[i], rNegCap[j], rNegBev[j]);
-    // -X cap
+
     pushTri(cNeg, rNegCap[j], rNegCap[i]);
   }
 
@@ -3235,7 +3228,7 @@ export function buildTomographicSliceGeometry(sides = 8, bevel = 0.24) {
   };
 }
 
-// Fractured split-ring boundary cap oriented perpendicular to X (Temporal Axis) for open discontinuity gaps.
+
 export function buildFracturedCapGeometry(segments = 8) {
   const positions = [];
   const normals = [];
@@ -3253,7 +3246,7 @@ export function buildFracturedCapGeometry(segments = 8) {
   const outerR = 1.08;
   const halfT = 0.5;
   for (let i = 0; i < segments; i++) {
-    // Alternating arc teeth create a clear physical fractured boundary silhouette
+
     const a0 = (i / segments) * Math.PI * 2 + 0.08;
     const a1 = ((i + 0.62) / segments) * Math.PI * 2;
     const p = (x, r, ang) => [x, Math.cos(ang) * r, Math.sin(ang) * r];
@@ -3273,8 +3266,8 @@ export function buildFracturedCapGeometry(segments = 8) {
   };
 }
 
-// Maps ONLY actual observed commits onto normalized Temporal Axis parameter t in [0, 1].
-// Supports 'ordinal' (commit index spacing) and 'calendar' (exact commit unix timestamp spacing).
+
+
 export function computeSpacetimeAxisT(slices, scaleMode = 'ordinal', totalGovernedCommits = 0) {
   const list = Array.isArray(slices) ? slices : [];
   if (list.length === 0) return [];
@@ -3298,8 +3291,8 @@ export function computeSpacetimeAxisT(slices, scaleMode = 'ordinal', totalGovern
   const span = Math.max(1, maxV - minV);
   const norm = rawVals.map((v) => Math.max(0, Math.min(1, (v - minV) / span)));
 
-  // Enforce deterministic minimum non-overlapping separation while preserving strict monotonic order
-  // and pinning the final observed slice cleanly to t = 1.0 (Present anchor).
+
+
   const minGap = Math.min(0.115, 0.78 / Math.max(1, list.length - 1));
   const out = [...norm];
   out[0] = Math.min(out[0], 0.04);
@@ -3321,8 +3314,8 @@ export function computeSpacetimeAxisT(slices, scaleMode = 'ordinal', totalGovern
   return out;
 }
 
-// Pure deterministic 3D Spacetime Tomography layout anchored directly to the focused component's
-// exact spatial position `anchorPos` in the present Mineral Manifold.
+
+
 export function buildSpacetimeTomographyLayout(anchorPos, trajectory, options = {}) {
   const anchor = Array.isArray(anchorPos) && anchorPos.length === 3
     ? [Number(anchorPos[0]) || 0, Number(anchorPos[1]) || 0, Number(anchorPos[2]) || 0]
@@ -3339,7 +3332,7 @@ export function buildSpacetimeTomographyLayout(anchorPos, trajectory, options = 
     ? options.pinBIndex
     : -1;
 
-  // Temporal rail extends horizontally left-to-right (Past -> Present) and terminates AT anchorPos!
+
   const axisSpan = Math.max(5.6, Math.min(9.2, 4.6 + slices.length * 0.42));
   const axisStart = [anchor[0] - axisSpan, anchor[1], anchor[2]];
   const axisEnd = [anchor[0], anchor[1], anchor[2]];
@@ -3361,8 +3354,8 @@ export function buildSpacetimeTomographyLayout(anchorPos, trajectory, options = 
     const syms = Math.max(0, Number(sl?.metrics?.symbol_count || 0));
     const ifaces = Math.max(0, Number(sl?.metrics?.interface_count || 0));
 
-    // Physical cross-sectional footprint encodes committed_bytes + file_count;
-    // crystalline slab thickness encodes interface_count + symbol_count.
+
+
     const byteNorm = Math.sqrt(bytes / maxBytes);
     const fileBoost = Math.min(0.14, Math.log2(files + 1) * 0.045);
     const radius = sl.event_kind === 'removal'
@@ -3375,9 +3368,9 @@ export function buildSpacetimeTomographyLayout(anchorPos, trajectory, options = 
 
     const grammar = SPACETIME_EVENT_GRAMMAR[sl.event_kind] || SPACETIME_EVENT_GRAMMAR.structural_change;
 
-    // Build spatially separated dependent satellites:
-    //   - Upper/front arc: observed co-modified dependents (witnessed_in_commit === true)
-    //   - Lower/back arc:  potential static dependents (witnessed_in_commit === false)
+
+
+
     const obsList = Array.isArray(sl?.observed_dependents) ? sl.observed_dependents : [];
     const potList = Array.isArray(sl?.potential_dependents) ? sl.potential_dependents : [];
     const showDeps = idx === selectedIndex || idx === pinAIndex || idx === pinBIndex || sl.event_kind === 'interface_change';
@@ -3435,15 +3428,15 @@ export function buildSpacetimeTomographyLayout(anchorPos, trajectory, options = 
     };
   });
 
-  // Build consecutive envelope segments strictly honoring continuity invariants:
-  // ONLY 'verified_exact' and 'exact_git_rename' receive continuous swept mineral envelope ribs!
-  // 'derived_ambiguous_split', 'missing_or_gap', and 'pre_birth' produce EXPLICIT OPEN DISCONTINUITY GAPS!
+
+
+
   const segments = buildSpacetimeEnvelopeSegments(placedSlices, Number(trajectory?.unchanged_span_commits || 0));
 
-  // Multi-Component Co-Evolution Parallel Tracks ("Parallel Architectural Tracks"):
-  // - coTracks: top 3 witnessed co-modified neighbor components offset gently behind/above
-  //   with luminous antique-brass vertical co-change chords at the EXACT commits where they co-changed.
-  // - untouchedTracks: top 3 static importers with strictly 0 co-changes running flat in quiet slate below.
+
+
+
+
   const rawCoTracks = Array.isArray(trajectory?.co_evolution_tracks) ? trajectory.co_evolution_tracks.slice(0, 3) : [];
   const rawUntouchedTracks = Array.isArray(trajectory?.untouched_static_tracks) ? trajectory.untouched_static_tracks.slice(0, 3) : [];
 
@@ -3569,12 +3562,12 @@ export function buildSpacetimeEnvelopeSegments(placedSlices, unchangedSpanCommit
   return segments;
 }
 
-// ============================================================================
-// Multidimensional Builders: Directional Flow Vector Field, Revision-Bound
-// Governance Intersection Armatures, and Ecosystem Constellation Layout
-// ============================================================================
 
-// Sleek directional arrowhead/spear bead pointing along +X (rotated by rotY in shader).
+
+
+
+
+
 export function buildDirectionalArrowheadGeometry() {
   const tip = [1.45, 0, 0];
   const tail = [-0.95, 0, 0];
@@ -3614,9 +3607,9 @@ function flowProfileForBasis(basis, inCycle) {
   }
 }
 
-// Evidence-Grounded 3D Directional Vector Field:
-// Emits ZERO streamlines when edgeDefs is empty; every particle binds strictly to a real
-// canonical edgeId and moves along its cubic Bezier tangent. Freezes deterministically when reducedMotion is true.
+
+
+
 export function buildFlowVectorFieldParticles(edgeDefs, { particlesPerEdge = 3, timeSec = 0, reducedMotion = false, maxParticles = 720 } = {}) {
   if (!Array.isArray(edgeDefs) || edgeDefs.length === 0) return [];
   const perEdge = Math.max(1, Math.min(5, particlesPerEdge | 0));
@@ -3671,9 +3664,9 @@ export function buildFlowVectorFieldParticles(edgeDefs, { particlesPerEdge = 3, 
   return particles;
 }
 
-// Composable Revision-Bound Governance Intersection Builder:
-// Strictly validates overlay.revision_sha === revisionSha; rejects ANY revision-mismatched record.
-// NEVER mutates layoutPlaced coordinates (0.0 geometric drift!).
+
+
+
 export function buildGovernanceIntersectionGeometry(layoutPlaced, overlay, { revisionSha = '', blend = 0.75, theme = 'dark' } = {}) {
   const empty = { satellites: [], rings: [], arcs: [], tensionBraces: [], boundCount: 0, rejectedMismatch: false };
   if (!layoutPlaced || layoutPlaced.size === 0 || !overlay || !Array.isArray(overlay.bindings) || overlay.bindings.length === 0) {
@@ -3687,7 +3680,7 @@ export function buildGovernanceIntersectionGeometry(layoutPlaced, overlay, { rev
   const alphaBlend = Math.max(0.05, Math.min(1.0, Number.isFinite(blend) ? blend : 0.75));
   const pal = theme === 'light' ? CAMBRIDGE_PALETTE.light : CAMBRIDGE_PALETTE.dark;
 
-  // Map component IDs to placed module records without mutating them
+
   const byCompId = new Map();
   for (const [cid, rec] of layoutPlaced.entries()) {
     const compId = rec?.entity?.key?.id || '';
@@ -3707,7 +3700,7 @@ export function buildGovernanceIntersectionGeometry(layoutPlaced, overlay, { rev
     if (!b || !b.component_id) continue;
     const bRev = String(b.revision_sha || ovRev).trim().toLowerCase();
     if (cleanRev && bRev && cleanRev !== bRev && !cleanRev.startsWith(bRev) && !bRev.startsWith(cleanRev)) {
-      continue; // Strict per-record revision-match enforcement!
+      continue;
     }
     const match = byCompId.get(b.component_id);
     if (!match) continue;
@@ -3721,7 +3714,7 @@ export function buildGovernanceIntersectionGeometry(layoutPlaced, overlay, { rev
     const hasSpec = Array.isArray(b.linked_specs) && b.linked_specs.length > 0;
     const hasTasks = Array.isArray(b.linked_tasks) && b.linked_tasks.length > 0;
 
-    // Color grammar: Sage = verified proof, Oxidized Brass = active/intent/unverified, Archival Vermilion = blocked/conflict
+
     const satRgb = isBlocked ? pal.vermilion : (isVerified ? pal.sage : pal.brass);
     const orbitR = Math.max(0.18, rec.scale * 2.45);
     const liftY = Math.max(0.24, rec.scale * 2.95);
@@ -3745,7 +3738,7 @@ export function buildGovernanceIntersectionGeometry(layoutPlaced, overlay, { rev
       stratumIndex: rec.stratumIndex ?? 1.5,
     });
 
-    // Secondary living spec / task armature satellite if linked_specs or linked_tasks present
+
     if (hasSpec || hasTasks) {
       const specAngle = angle + Math.PI * 0.72;
       const specPos = [
@@ -3765,7 +3758,7 @@ export function buildGovernanceIntersectionGeometry(layoutPlaced, overlay, { rev
         emissive: 0.28 * alphaBlend,
         stratumIndex: rec.stratumIndex ?? 1.5,
       });
-      // Brass governance trajectory arc: Living Spec / Task -> Governed Module -> Proof Satellite
+
       arcs.push({
         from: specPos,
         to: satPos,
@@ -3783,7 +3776,7 @@ export function buildGovernanceIntersectionGeometry(layoutPlaced, overlay, { rev
       });
     }
 
-    // Radial brass/sage tether anchoring satellite strictly to the exact governed module
+
     arcs.push({
       from: anchor,
       to: satPos,
@@ -3800,7 +3793,7 @@ export function buildGovernanceIntersectionGeometry(layoutPlaced, overlay, { rev
       taperDirection: true,
     });
 
-    // Delicate engraved brass authority perimeter ring around governed module
+
     rings.push({
       componentId: b.component_id,
       pos: [anchor[0], anchor[1] - rec.scale * 0.25, anchor[2]],
@@ -3831,8 +3824,8 @@ export function buildGovernanceIntersectionGeometry(layoutPlaced, overlay, { rev
   return { satellites, rings, arcs, tensionBraces, boundCount, rejectedMismatch: false };
 }
 
-// 6-Level Ecosystem Scale Constellation Builder:
-// Positions each discovered repository in honest negative space as its own true miniature sculpted Mineral Manifold.
+
+
 export function buildEcosystemConstellationLayout(ecosystemData, selectedRepoId = '') {
   const repos = Array.isArray(ecosystemData?.repositories) ? ecosystemData.repositories : [];
   const crossEdges = Array.isArray(ecosystemData?.cross_repo_edges) ? ecosystemData.cross_repo_edges : [];
@@ -3890,24 +3883,24 @@ export function buildEcosystemConstellationLayout(ecosystemData, selectedRepoId 
   return { repos: placedRepos, crossEdges: placedCrossEdges, radius: Math.max(4.5, ringR + 2.4) };
 }
 
-// ============================================================================
-// Intrinsic Governance Geometry, Dual-Manifold Composition & Governance Spacetime
-// ============================================================================
+
+
+
 
 export const GOVERNANCE_WORKSTREAM_PALETTE = Object.freeze({
   dark: [
-    [0.788, 0.625, 0.345], // oxidized brass meridian
-    [0.725, 0.545, 0.295], // smoked amber
-    [0.655, 0.555, 0.375], // aged astrolabe bronze
-    [0.585, 0.615, 0.445], // antique verdigris-brass
-    [0.640, 0.575, 0.485], // warm parchment-brass
+    [0.788, 0.625, 0.345],
+    [0.725, 0.545, 0.295],
+    [0.655, 0.555, 0.375],
+    [0.585, 0.615, 0.445],
+    [0.640, 0.575, 0.485],
   ],
   light: [
-    [0.585, 0.435, 0.185], // deep antique brass
-    [0.535, 0.375, 0.165], // smoked umber-amber
-    [0.475, 0.385, 0.225], // burnished bronze
-    [0.325, 0.465, 0.345], // botanical bronze-sage
-    [0.465, 0.405, 0.315], // archival sepia-brass
+    [0.585, 0.435, 0.185],
+    [0.535, 0.375, 0.165],
+    [0.475, 0.385, 0.225],
+    [0.325, 0.465, 0.345],
+    [0.465, 0.405, 0.315],
   ],
 });
 
@@ -3923,10 +3916,10 @@ export const GOVERNANCE_STAGE_GRAMMAR = Object.freeze({
   completed: { label: 'Completed', rgb: [0.385, 0.725, 0.585], emissive: 0.34 },
 });
 
-// 4-Level Continuous Multiscale Governance Detail Layout:
-// Smoothly unfolds a focused task's actual attached workspaces/authoring bindings,
-// custody agents, linked decisions (CUST level) and checkpoints/claims/verification
-// proof artifacts with exact candidate_sha & proof_applicability (PROOF level).
+
+
+
+
 export function buildGovernanceTaskDetailLayout(anchorPos, entity, scene, trajectory = null, baseScale = 0.16) {
   const anchor = Array.isArray(anchorPos) ? [...anchorPos] : [0, 0, 0];
   const custodyItems = [];
@@ -3940,7 +3933,7 @@ export function buildGovernanceTaskDetailLayout(anchorPos, entity, scene, trajec
   const seenCust = new Set();
   const seenProof = new Set();
 
-  // 1. Custody bindings & decisions from trajectory and/or scene edges
+
   const rawCustody = [];
   for (const cb of trajectory?.custody_bindings || []) {
     const key = cb.binding_canonical_id || `${cb.role}:${cb.agent_id || cb.workspace_id}`;
@@ -4066,14 +4059,14 @@ export function buildGovernanceTaskDetailLayout(anchorPos, entity, scene, trajec
   };
 }
 
-// Pure Dual-Manifold Spatial Composition Builder:
-// Places BOTH independent manifolds simultaneously in one continuous 3D observatory space
-// WITHOUT mutating either codebaseLayout or governanceLayout (0.0 intrinsic drift!).
-//   - blend <= 0.12: Pure Codebase
-//   - blend >= 0.88: Pure Governance
-//   - 0.12 < blend < 0.88: Parallel Dual-Manifold strata (Codebase below at -1.65*sep,
-//     Governance brass astrolabe stratum above at +1.85*sep) connected ONLY by
-//     evidence-grounded vertical intersection filaments!
+
+
+
+
+
+
+
+
 export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
   blend = 0.55,
   overlay = null,
@@ -4123,7 +4116,7 @@ export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
     };
   }
 
-  // Smooth separation across 15%..85% with generous architectural clarity between strata
+
   const t = Math.max(0, Math.min(1, (b - 0.12) / 0.76));
   const sep = 0.86 + 0.14 * Math.sin(Math.PI * t);
   const codeYOffset = -1.65 * sep;
@@ -4131,12 +4124,12 @@ export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
   const codeAlpha = Math.max(0.45, Math.min(1.0, 1.12 - t * 0.45));
   const govAlpha = Math.max(0.48, Math.min(1.0, 0.55 + t * 0.45));
 
-  // Normalize Governance horizontal footprint smoothly to frame cleanly above Codebase
-  // WITHOUT ever mutating governanceLayout.positions!
+
+
   const codeR = Math.max(1.8, codebaseLayout?.bounds?.connectedRadius || 3.0);
   const govR = Math.max(1.2, governanceLayout?.bounds?.connectedRadius || 2.8);
   const xzFit = Math.max(0.55, Math.min(1.18, (codeR * 0.96) / govR));
-  const yFlatten = 0.52; // Preserve Governance potential psi(v) relief cleanly within upper stratum
+  const yFlatten = 0.52;
 
   const mapGovPos = (p) => [
     p[0] * xzFit,
@@ -4196,7 +4189,7 @@ export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
     });
   }
 
-  // Index Codebase placed components (shifted cleanly by codeYOffset in local read-only copy)
+
   const codeByCompId = new Map();
   const codeRepoScope = String(codebaseScene?.source?.repo_scope || '').trim().toLowerCase();
   const govRepoScope = String(governanceScene?.source?.repo_scope || '').trim().toLowerCase();
@@ -4224,7 +4217,7 @@ export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
     if (loc && !codeByCompId.has(loc)) codeByCompId.set(loc, entry);
   }
 
-  // Strictly validate revision match before accepting any overlay bindings
+
   const cleanRev = String(revisionSha || codebaseScene?.source?.observed_head_sha || '').trim().toLowerCase();
   const ovRev = String(overlay?.revision_sha || '').trim().toLowerCase();
   let rejectedMismatch = false;
@@ -4281,13 +4274,13 @@ export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
   };
 
   if (!crossRepoConflict) {
-    // Source A: Strictly revision-matched overlay bindings
+
     if (!rejectedMismatch && overlay && Array.isArray(overlay.bindings)) {
       for (const bind of overlay.bindings) {
         if (!bind || !bind.component_id) continue;
         const bRev = String(bind.revision_sha || ovRev).trim().toLowerCase();
         if (cleanRev && bRev && cleanRev !== bRev && !cleanRev.startsWith(bRev) && !bRev.startsWith(cleanRev)) {
-          continue; // Strict per-record revision match
+          continue;
         }
         const codeMatch = codeByCompId.get(bind.component_id);
         if (!codeMatch) continue;
@@ -4336,8 +4329,8 @@ export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
       }
     }
 
-    // Source B: Explicit/validated edges in governanceScene connecting a Governance entity
-    // directly to a same-repo source_component (rejecting weak inferred_ref without evidence_refs!).
+
+
     const govSceneEntities = new Map((governanceScene?.entities || []).map((e) => [e.canonical_id, e]));
     for (const ed of governanceScene?.edges || []) {
       if (!ed || !ed.from_canonical_id || !ed.to_canonical_id) continue;
@@ -4357,7 +4350,7 @@ export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
         continue;
       }
       if (govEnt.key?.repo_scope && srcEnt.key?.repo_scope && govEnt.key.repo_scope !== srcEnt.key.repo_scope) {
-        continue; // Cross-repo auto-link strictly forbidden
+        continue;
       }
       const codeMatch = codeByCompId.get(srcEnt.key?.id);
       const govMatch = govNodeMap.get(govEnt.canonical_id);
@@ -4391,8 +4384,8 @@ export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
     }
   }
 
-  // Prioritize & bound vertical intersection filaments so Dual-Manifold composition remains
-  // crisp and architectural (verified proof > blocked/stale > active task > living spec, max 36).
+
+
   const rolePriority = { verified_head_proof: 4, blocked_or_stale: 3, active_task_custody: 2, living_spec: 1 };
   filaments.sort((a, b) =>
     ((rolePriority[b.role] || 0) - (rolePriority[a.role] || 0))
@@ -4420,9 +4413,9 @@ export function buildDualManifoldComposition(codebaseLayout, governanceLayout, {
   };
 }
 
-// Unified Dual-Manifold Focal Dissector:
-// Slices cleanly through BOTH Codebase and Governance strata via exact vertical
-// intersection filaments when Dissect (D) is active!
+
+
+
 export function computeDualManifoldFocalBlast(codeEdges, govEdges, dualComposition, focusCanonicalId) {
   const result = {
     focusCanonicalId: focusCanonicalId || null,
@@ -4452,7 +4445,7 @@ export function computeDualManifoldFocalBlast(codeEdges, govEdges, dualCompositi
         result.govConnected.add(fil.govCanonicalId);
       }
     }
-    // Expand 1 hop inside Governance from governed tasks/specs (highlighting blockers/proofs!)
+
     const seedGov = new Set(result.govConnected);
     for (const ed of govEdges || []) {
       if (seedGov.has(ed.from_canonical_id)) {
@@ -4485,10 +4478,10 @@ export function computeDualManifoldFocalBlast(codeEdges, govEdges, dualCompositi
   return result;
 }
 
-// Governance Spacetime 3D Layout Builder:
-// Renders real observed Decapod governance milestones along a calibrated Governance
-// Stream Axis (stream_seq | event_time - explicitly distinct from Source Commit Time!)
-// with explicit missing_event_gap discontinuity breaks & clickable cross-world code anchors!
+
+
+
+
 export function buildGovernanceSpacetimeLayout(anchorPos, trajectory, {
   scaleMode = 'stream_seq',
   selectedIndex = -1,
@@ -4501,7 +4494,7 @@ export function buildGovernanceSpacetimeLayout(anchorPos, trajectory, {
   const startX = anchor[0] - axisSpan * 0.5;
   const endX = anchor[0] + axisSpan * 0.5;
 
-  // Compute calibrated temporal coordinates strictly in Governance Stream Domain
+
   const mode = scaleMode === 'event_time' ? 'event_time' : 'stream_seq';
   const seqs = milestones.map((m) => Number(m.stream_seq || 0));
   const hasPositiveSeqs = seqs.filter((s) => s > 0).length >= 2;
@@ -4544,7 +4537,7 @@ export function buildGovernanceSpacetimeLayout(anchorPos, trajectory, {
     };
   });
 
-  // Envelope segments: strictly BREAK continuity whenever missing_event_gap is present!
+
   const continuousSegments = [];
   const gapBreaks = [];
   for (let i = 1; i < placedMilestones.length; i++) {
@@ -4569,7 +4562,7 @@ export function buildGovernanceSpacetimeLayout(anchorPos, trajectory, {
     }
   }
 
-  // Clickable Cross-World Code Anchor Satellites below the Governance Stream Axis
+
   const intersections = Array.isArray(trajectory?.code_intersections) ? trajectory.code_intersections : [];
   const codeAnchors = intersections.map((ci, idx) => {
     const frac = intersections.length <= 1 ? 0.5 : (0.18 + 0.64 * (idx / (intersections.length - 1)));
@@ -4603,11 +4596,11 @@ export function buildGovernanceSpacetimeLayout(anchorPos, trajectory, {
   };
 }
 
-// Pure Dimension-Aware Observation Context Builder for Intrinsic Amnion:
-// Synthesizes the live state across all 6 scales and 5 composable dimensions into a crisp,
-// museum-clear 4-point Grounded Architectural Brief with 1-click grounded actions
-// (works instantaneously in Local, Read-Only, and Hosted Cloud modes without fabricating LLM output;
-// zero CLI commands, zero U+2014 em-dashes).
+
+
+
+
+
 export function buildAmnionObservationContext({
   scale = 'repository',
   repository = '',
@@ -4680,7 +4673,7 @@ export function buildAmnionObservationContext({
     }
   }
 
-  // 4-Point Grounded Brief (100% deterministic from observed telemetry, never fabricated)
+
   const st = subjectStats || {};
   let briefLabels = {
     position: 'Position',
@@ -4968,10 +4961,10 @@ export function buildAmnionObservationContext({
   };
 }
 
-// ============================================================================
-// Co-Located Unified Operational Battlespace, Topographic Propagation Waves,
-// and Command & Control Amnion Authority-Chain Builders (v4.4 Increment 4)
-// ============================================================================
+
+
+
+
 
 export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLayout, {
   blend = 0.55,
@@ -5048,7 +5041,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     terrainMesh ? sampleTerrainElevation(terrainMesh, x, z) : fallbackY
   );
 
-  // Strict repo & revision matching (NEVER cross-repo auto-link, NEVER accept mismatched overlay SHA!)
+
   const codeRepoScope = String(codebaseScene?.source?.repo_scope || '').trim().toLowerCase();
   const govRepoScope = String(governanceScene?.source?.repo_scope || '').trim().toLowerCase();
   const codeRepoName = String(codebaseScene?.source?.repository_name || '').trim().toLowerCase();
@@ -5067,7 +5060,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     rejectedMismatch = true;
   }
 
-  // Index Codebase compounds WITHOUT mutating codebaseLayout.positions
+
   const codeByCompId = new Map();
   const codeByCanonicalId = new Map();
   let maxCodeR = Math.max(2.6, codebaseLayout?.bounds?.connectedRadius || 3.2);
@@ -5094,7 +5087,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     if (loc && !codeByCompId.has(loc)) codeByCompId.set(loc, entry);
   }
 
-  // Index Governance records by raw ID, source location, and canonical ID
+
   const govByCanonicalId = new Map();
   const govByRawId = new Map();
   const govBySourceLoc = new Map();
@@ -5117,7 +5110,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     if (loc && !govBySourceLoc.has(loc)) govBySourceLoc.set(loc, rec);
   }
 
-  // Collect verified canonical bindings (code <-> governance)
+
   const bindings = [];
   const seenBind = new Set();
   const compoundOperationalStates = new Map();
@@ -5130,7 +5123,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
         componentId: codeEntry.componentId,
         intendedScope: false,
         observedModification: ep === 'modified' || ep === 'added',
-        proofState: 'unlinked', // 'verified' | 'stale' | 'blocked' | 'claimed_only' | 'unlinked'
+        proofState: 'unlinked',
         linkedTasks: [],
         linkedSpecs: [],
         candidateSha: cleanRev,
@@ -5142,7 +5135,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
 
   const proofRank = { unlinked: 0, claimed_only: 1, stale: 2, blocked: 3, verified: 4 };
   const promoteProofState = (opState, nextState) => {
-    // Blocked / stale NEVER get overridden by claimed_only, and verified only wins when head-bound
+
     if (nextState === 'blocked' && opState.proofState !== 'blocked') {
       opState.proofState = 'blocked';
       return;
@@ -5182,7 +5175,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
   };
 
   if (!crossRepoConflict) {
-    // Source A: Revision-matched overlay bindings
+
     if (!rejectedMismatch && overlay && Array.isArray(overlay.bindings)) {
       for (const bind of overlay.bindings) {
         if (!bind || !bind.component_id) continue;
@@ -5235,7 +5228,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
       }
     }
 
-    // Source B: Validated explicit edges in governanceScene connecting Governance -> same-repo source_component
+
     const govSceneEntities = new Map((governanceScene?.entities || []).map((e) => [e.canonical_id, e]));
     for (const ed of governanceScene?.edges || []) {
       if (!ed || !ed.from_canonical_id || !ed.to_canonical_id) continue;
@@ -5288,8 +5281,8 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     }
   }
 
-  // Group bound governance records by canonicalId so each bound Spec or Task materializes
-  // CO-LOCATED directly around its governed architectural compounds!
+
+
   const boundByGovCid = new Map();
   for (const bnd of bindings) {
     const cid = bnd.govRec.canonicalId;
@@ -5306,8 +5299,8 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
   const trajectoryArcs = [];
   const filaments = [];
 
-  // 1. Living Specs -> Surveyed Geodesic Perimeters hugging the exact terrain regions they govern!
-  // 2. Active Tasks & Custody -> Co-Located Multi-Axis Machined-Brass Gimbal Command Rings enveloping their compounds!
+
+
   let ringSeq = 0;
   for (const [govCid, bList] of boundByGovCid.entries()) {
     const govRec = bList[0].govRec;
@@ -5324,7 +5317,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     if (uniqueComps.length === 0) continue;
 
     if (isSpec) {
-      // Compute terrain-hugging bounding circle around governed architectural compounds
+
       let cx = 0, cz = 0;
       for (const c of uniqueComps) { cx += c.pos[0]; cz += c.pos[2]; }
       cx /= uniqueComps.length;
@@ -5345,7 +5338,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
         const py = groundY(px, pz, baseElev) + 0.045;
         ringPoints.push([px, py, pz]);
       }
-      // Beacon monument on the perimeter rim
+
       const bAng = (surveyPerimeters.length * 1.15) % (Math.PI * 2);
       const bx = cx + Math.cos(bAng) * radius;
       const bz = cz + Math.sin(bAng) * radius;
@@ -5374,7 +5367,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
       govNodes.push(nodeRec);
       govNodeMap.set(govCid, nodeRec);
     } else {
-      // Co-located Multi-Axis Machined-Brass Command Ring enveloping primary governed compound!
+
       const primary = uniqueComps[0];
       const scopeMass = Math.min(1.6, 0.85 + Math.log2(1 + uniqueComps.length + (govRec.degree || 0)) * 0.22);
       const ringRadius = Math.max(0.28, Math.min(0.88, primary.scale * 2.25 * scopeMass));
@@ -5424,7 +5417,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
       govNodes.push(nodeRec);
       govNodeMap.set(govCid, nodeRec);
 
-      // Sweeping low-altitude ballistic brass trajectory arcs linking multi-compound scope
+
       for (let ci = 1; ci < uniqueComps.length && ci < 5; ci++) {
         const targetComp = uniqueComps[ci];
         const from = center;
@@ -5446,7 +5439,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     }
   }
 
-  // 3. Verified Proof Seals / Fractured Stale Collars / Blocker Alert Collars locked onto compound crowns
+
   for (const op of compoundOperationalStates.values()) {
     const comp = codeByCanonicalId.get(op.canonicalId);
     if (!comp) continue;
@@ -5464,7 +5457,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     });
   }
 
-  // 4. Unanchored Governance Staging Apron (orderly outer perimeter sectors circling terrain!)
+
   const unanchored = [];
   for (const nd of governanceLayout?.nodes || []) {
     if (govNodeMap.has(nd.canonicalId)) continue;
@@ -5493,7 +5486,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
   const maxPerSector = 24;
   for (const sec of sectorDefs) {
     if (sec.items.length === 0) continue;
-    // Prioritize highest-degree / active / blocked items cleanly
+
     sec.items.sort((a, b) => (b.degree || 0) - (a.degree || 0) || (a.canonicalId < b.canonicalId ? -1 : 1));
     const shown = sec.items.slice(0, maxPerSector);
     const midAng = (sec.startAng + sec.endAng) * 0.5;
@@ -5533,7 +5526,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     });
   }
 
-  // 5. Low-Altitude Sweeping Ballistic Brass Trajectory Arcs & Archival-Vermilion Blocker Struts
+
   const govEdges = [];
   for (const ed of governanceLayout?.resolvedEdges || []) {
     const a = govNodeMap.get(ed.from_canonical_id);
@@ -5583,7 +5576,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     }
   }
 
-  // Build GPU-pickable evidence-grounded low-altitude co-located binding arcs (`filaments`)
+
   for (const bnd of bindings) {
     const govNode = govNodeMap.get(bnd.govRec.canonicalId);
     if (!govNode) continue;
@@ -5647,7 +5640,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
     govNodes,
     govNodeMap,
     govEdges,
-    govRegions: [], // No floating upper workstream blobs!
+    govRegions: [],
     filaments: boundedFilaments,
     totalEvidenceFilaments: filaments.length,
     rejectedMismatch,
@@ -5655,7 +5648,7 @@ export function buildUnifiedOperationalBattlespace(codebaseLayout, governanceLay
   };
 }
 
-// Calibrated Dashed Topographic Propagation Contour Waves (strictly bound to verified 1-hop / 2-hop static reach!)
+
 export function buildPropagationContourWaves(focalBlast, renderPosMap, terrainMesh = null, { theme = 'dark' } = {}) {
   const waves = [];
   if (!focalBlast || !focalBlast.focusCanonicalId || !renderPosMap) return waves;
@@ -5702,7 +5695,7 @@ export function buildPropagationContourWaves(focalBlast, renderPosMap, terrainMe
   return waves;
 }
 
-// Perceptible 3-Stage C2 Authority Chain (Darkmatter observes & facilitates; Decapod alone adjudicates!)
+
 export function buildAmnionAuthorityChain({
   runtimeCapabilities = null,
   governanceBinding = null,
@@ -5766,7 +5759,7 @@ export function buildAmnionAuthorityChain({
   };
 }
 
-// Inline Scoped Governed Intent Formulation Packet (zero CLI commands, zero fabricated authority!)
+
 export function buildScopedGovernedIntent({
   repository = '',
   repoScope = '',
@@ -5860,12 +5853,12 @@ export class WebGL2SpecimenEngine {
 
     this.state = {
       design: VISUAL_DESIGNS[opts.design] ? opts.design : 'mineral_manifold',
-      mode: 'mesh', // 'mesh' | 'voxel' | 'decompose'
+      mode: 'mesh',
       quality: 'high',
       theme: 'dark',
       xray: false,
       dissectActive: false,
-      stratumTint: false, // Optional overlay ONLY, never moves coordinates!
+      stratumTint: false,
       explode: 0.0,
       targetExplode: 0.0,
       sliceAxis: 'off',
@@ -6055,7 +6048,7 @@ export class WebGL2SpecimenEngine {
     this._morphActive = false;
     this._morphStartMs = 0;
     this._morphDurationMs = 380;
-    this._activeDetail = null; // { canonicalId, detail, layout }
+    this._activeDetail = null;
     this._selectedFilePath = null;
     this._selectedSymbolId = null;
     this._degreeMap = new Map();
@@ -6657,11 +6650,11 @@ export class WebGL2SpecimenEngine {
     this._activeHorizonSet = activeHorizonSet || null;
 
     if (isNewScene) {
-      // Compute pure topology-driven 3D layout ONCE per scene snapshot (zero non-topological drift!)
+
       this._cachedLayout = buildSpecimen3DLayout(scene);
-      // SO(3) Orthogonal Procrustes temporal alignment across revisions of the same repository:
-      // keeps persistent shared modules rock-steady (det(R) = +1, zero reflection flips!) while
-      // genuine topological growth emerges organically from its true attachment points.
+
+
+
       if (sameRepo && prevPlaced && prevPlaced.size >= 3 && this._cachedLayout.placed.size >= 3) {
         const prevPos = new Map();
         for (const [cid, rec] of prevPlaced.entries()) prevPos.set(cid, rec.pos);
@@ -6688,7 +6681,7 @@ export class WebGL2SpecimenEngine {
             const np = aligned.alignedPositions.get(nd.canonicalId);
             if (np) nd.pos = np;
           }
-          // Re-align macro/meso centroids, covAxes, and bundle controlPoints cleanly using the exact same SO(3) transform
+
           const R = aligned.rotation;
           const t = aligned.translation;
           const transformPt = (p) => [
@@ -7744,7 +7737,7 @@ export class WebGL2SpecimenEngine {
       else if (posture.includes('attention') || posture.includes('blocked')) postureRgb = pal.vermilion;
 
       const baseStone = stoneTones[idx % stoneTones.length];
-      // Build each repository's actual distinctive miniature Mineral Manifold silhouette lobes!
+
       for (const lobe of item.lobes) {
         const fakeMembers = [
           { pos: lobe.worldCentroid, degree: Math.max(2, lobe.module_count || 2), entity: { fields: { source_bytes: lobe.source_bytes || 4000 } } },
@@ -7773,7 +7766,7 @@ export class WebGL2SpecimenEngine {
           coreColor: [postureRgb[0] * 0.72, postureRgb[1] * 0.72, postureRgb[2] * 0.72, 0.16],
           pickId,
         });
-        // Delicate internal mineral filament connecting each architectural lobe to its repository core
+
         const dxL = lobe.worldCentroid[0] - item.pos[0];
         const dyL = lobe.worldCentroid[1] - item.pos[1];
         const dzL = lobe.worldCentroid[2] - item.pos[2];
@@ -7794,7 +7787,7 @@ export class WebGL2SpecimenEngine {
         }
       }
 
-      // Calm luminous core monolith at each repo center
+
       coreRows.push({
         pos: item.pos,
         scale: [0.22 * item.scale, 0.34 * item.scale, 0.22 * item.scale],
@@ -7806,7 +7799,7 @@ export class WebGL2SpecimenEngine {
         pickId,
       });
 
-      // Delicate engraved brass / sage / vermilion orbital posture collar
+
       ringRows.push({
         pos: [item.pos[0], item.pos[1] - 0.18 * item.scale, item.pos[2]],
         scale: [1.18 * item.scale, 1.18 * item.scale, 1.18 * item.scale],
@@ -7819,7 +7812,7 @@ export class WebGL2SpecimenEngine {
       });
     });
 
-    // ONLY verifiable observed cross-repo manifest dependencies!
+
     for (const ce of lay.crossEdges) {
       const midY = Math.max(ce.from[1], ce.to[1]) + 0.85;
       edgeDefs.push({
@@ -7839,7 +7832,7 @@ export class WebGL2SpecimenEngine {
       });
     }
 
-    // Build sculpted PBR Ecosystem Strategic Topography beneath all 4 repositories!
+
     const ecoSamples = [];
     for (const item of lay.repos || []) {
       ecoSamples.push({
@@ -7897,7 +7890,7 @@ export class WebGL2SpecimenEngine {
     const py = s0.y + vy * tClamped;
     const distPx = Math.hypot(cssX - px, cssY - py);
 
-    // Find nearest observed slice along screen projection (never synthesizing commits!)
+
     let bestIdx = 0;
     let bestDist = Infinity;
     for (let i = 0; i < lay.slices.length; i++) {
@@ -8034,7 +8027,7 @@ export class WebGL2SpecimenEngine {
     const isLight = this.state.theme === 'light';
     const pal = isLight ? CAMBRIDGE_PALETTE.light : CAMBRIDGE_PALETTE.dark;
 
-    // Detect incomplete/truncated/partial/missing scene coverage for Epistemic Fog-of-War fringe
+
     const covObj = this._scene?.coverage || this._scene?.source?.coverage || {};
     const covStatus = String(covObj.status || this._scene?.source?.coverage_status || '').toLowerCase();
     const coverageIncomplete = Boolean(
@@ -8046,7 +8039,7 @@ export class WebGL2SpecimenEngine {
       || (this._scene?.epistemic_flags || []).some((f) => String(f).includes('truncat') || String(f).includes('incomplete')),
     );
 
-    // 0. Continuous Sculpted Architectural Topography Mesh (72x72 High / 56x56 Balanced / 40x40 Low)
+
     const terrainActive = this.state.mode !== 'decompose';
     this.terrainMeshData = terrainActive
       ? buildTopologicalTerrainMesh(activeList, {
@@ -8062,7 +8055,7 @@ export class WebGL2SpecimenEngine {
       : null;
     this.terrainHandle = this._replaceTerrainHandle(this.terrainHandle, this.terrainMeshData);
 
-    // Compute terrain-grounded render positions WITHOUT ever mutating topology.positions!
+
     this._renderPosMap = new Map();
     const groundOffsetY = (x, z, fallbackY = 0) => (
       this.terrainMeshData ? sampleTerrainElevation(this.terrainMeshData, x, z) : fallbackY
@@ -8087,7 +8080,7 @@ export class WebGL2SpecimenEngine {
       if (!terrainActive) {
         this._renderPosMap.set(e.canonical_id, [...rec.pos]);
       } else if (rec.isUnlinked) {
-        // Seat unlinked observations cleanly along an inner survey perimeter arc rather than floating in void
+
         const frac = unlinkedTotal <= 1 ? 0 : unlinkedRingIdx / Math.max(1, unlinkedTotal);
         unlinkedRingIdx++;
         const ang = frac * Math.PI * 2 + 0.35;
@@ -8107,7 +8100,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // Co-Located Unified Operational Battlespace when in Codebase perspective with Governance ON (15%..85%)
+
     const dualActive = !isGovernanceScene
       && this.state.mode !== 'decompose'
       && Boolean(this.state.dimensions?.governance && this._dualGovLayout && this.state.governanceBlend > 0.12 && this.state.governanceBlend < 0.88);
@@ -8129,7 +8122,7 @@ export class WebGL2SpecimenEngine {
         : p
     );
 
-    // Register pick IDs for every Macro Region
+
     const regionPickIds = new Map();
     for (const reg of topology.regions || []) {
       const pickId = nextPickId++;
@@ -8143,7 +8136,7 @@ export class WebGL2SpecimenEngine {
       });
     }
 
-    // Build Sculpted Intrinsic Formations (Carved Stone for Codebase, Oxidized-Brass Meridians for Governance!)
+
     this._disposeSculptedClusters();
     this._disposeDualGovSculptedClusters();
     this.macroMembranes = [];
@@ -8158,11 +8151,11 @@ export class WebGL2SpecimenEngine {
     const paletteCore = isGovernanceScene
       ? (isLight ? GOVERNANCE_WORKSTREAM_PALETTE.light : GOVERNANCE_WORKSTREAM_PALETTE.dark)
       : [
-          [0.72, 0.70, 0.66], // warm carved limestone
-          [0.58, 0.63, 0.69], // alabaster slate
-          [0.55, 0.66, 0.64], // muted verdigris mineral
-          [0.64, 0.66, 0.70], // brushed pewter-stone
-          [0.69, 0.64, 0.56], // aged parchment mineral
+          [0.72, 0.70, 0.66],
+          [0.58, 0.63, 0.69],
+          [0.55, 0.66, 0.64],
+          [0.64, 0.66, 0.70],
+          [0.69, 0.64, 0.56],
         ];
 
     if (this.state.mode !== 'decompose') {
@@ -8183,12 +8176,12 @@ export class WebGL2SpecimenEngine {
             : [0.54, 0.57, 0.62];
         }
         if (hasSevereCycle && reg.isPrimaryCore) {
-          // Restrained archival vermilion mineral inflection
+
           tint = [tint[0] * 0.68 + 0.25, tint[1] * 0.72 + 0.08, tint[2] * 0.72 + 0.08];
         }
         const isSelReg = selectedRegionId === reg.id;
         if (isSelReg) {
-          tint = [0.788, 0.643, 0.361]; // warm oxidized brass selection highlight
+          tint = [0.788, 0.643, 0.361];
         }
         const sculptedGeom = buildIntrinsicClusterMesh(memberRecs, reg, 3);
         const handle = this._createSculptedClusterHandle(sculptedGeom);
@@ -8205,7 +8198,7 @@ export class WebGL2SpecimenEngine {
         });
       }
 
-      // Sculpted Meso Neighborhood Sub-formations (revealed cleanly at Meso zoom!)
+
       const mesoChamberRows = [];
       for (const nb of topology.neighborhoods || []) {
         if (nb.groupingBasis === 'unlinked_observations' || !nb.covAxes || nb.constituentCount < 3) continue;
@@ -8238,7 +8231,7 @@ export class WebGL2SpecimenEngine {
       }
       this._uploadInstances(this.mesoChamberInstanced, mesoChamberRows);
 
-      // Direction B retained for compatibility if explicitly requested via query param
+
       if (this.state.design === 'crystalline_volume') {
         const crystalRows = buildTopologyCrystallineVoxels(topology, activePlaced, regionPickIds);
         this._uploadInstances(this.crystalVoxelInstanced, crystalRows);
@@ -8250,7 +8243,7 @@ export class WebGL2SpecimenEngine {
       this._uploadInstances(this.crystalVoxelInstanced, []);
     }
 
-    // Focus / Lineage Highlight Sets
+
     const lineageNodes = new Set();
     const lineageEdges = new Set();
     if (focusId) {
@@ -8266,7 +8259,7 @@ export class WebGL2SpecimenEngine {
       for (const n of this._neighborsById.get(isolatedId) || []) isolatedNodes.add(n.otherID);
     }
 
-    // Spatial Focal Dissector ("Observatory Loupe") - works cleanly in Single & Dual-Manifold modes!
+
     const dualFocusTarget = dualActive && this.state.dissectActive && selectedId && (activePlaced.has(selectedId) || this._dualComposition.govNodeMap?.has(selectedId))
       ? selectedId
       : null;
@@ -8311,7 +8304,7 @@ export class WebGL2SpecimenEngine {
       this._focalAperture = [0, 0, 0, 0];
     }
 
-    // Index Governance active custody leases & blocker counts per task (purely for sculpted Governance forms!)
+
     const leasedTaskIds = new Set();
     const custodyCountByTask = new Map();
     const blockerEdges = [];
@@ -8348,10 +8341,10 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // Group entities by authority polyhedron type + build intrinsic forms:
-    //   - Codebase: carved-stone monoliths, stratified lamina stacks, interface crown collars
-    //   - Governance: oxidized-brass astrolabe spindles (tasks), concentric tilted brass lease gimbals,
-    //     ivory-brass octahedral decision seals, sage/fractured-amber/vermilion proof rings!
+
+
+
+
     const buckets = {};
     for (const type of POLYHEDRON_TYPES) buckets[type] = [];
     const laminaRows = [];
@@ -8368,7 +8361,7 @@ export class WebGL2SpecimenEngine {
     this._baseEntityDescriptors = [];
     const opStates = this._dualComposition?.compoundOperationalStates || null;
 
-    // Increment 6: Compute active Interactive Computational Reasoning visual overlay (0.0 horizontal XZ drift!)
+
     const basePosForReasoning = new Map();
     if (this._reasoningResult && !isGovernanceScene) {
       for (const rec of activeList) {
@@ -8404,7 +8397,7 @@ export class WebGL2SpecimenEngine {
       const basePos = getRenderPos(e.canonical_id, rec.pos);
       const rState = reasoningVis ? reasoningVis.byCanonical.get(e.canonical_id) : null;
       const liftY = rState ? rState.liftY : 0;
-      // Strictly invariant horizontal (x, z) coordinates: ONLY Y lifts onto the analytical pedestal!
+
       const ePos = liftY !== 0 ? [basePos[0], basePos[1] + liftY, basePos[2]] : basePos;
       if (rState) {
         const hDrift = Math.hypot(ePos[0] - basePos[0], ePos[2] - basePos[2]);
@@ -8462,21 +8455,21 @@ export class WebGL2SpecimenEngine {
       if (!inHorizon) alpha *= 0.22;
       if (this.state.mode === 'voxel' && !isSelected && !isHovered) alpha *= 0.36;
 
-      // Restrained Mineral Base (Codebase) vs Oxidized Brass & Ivory (Governance)
+
       let col = this.state.stratumTint ? [...rec.stratum.color] : [...rec.baseColor];
       let emis = rec.isUnlinked ? 0.04 : 0.12;
       if (isGovernanceScene && !this.state.stratumTint) {
         if (eKind === 'task') {
-          col = isLight ? [0.64, 0.49, 0.22] : [0.80, 0.65, 0.37]; // oxidized brass astrolabe
+          col = isLight ? [0.64, 0.49, 0.22] : [0.80, 0.65, 0.37];
           emis = 0.22;
         } else if (eKind === 'decision' || eKind === 'decision_session' || eKind === 'approval') {
-          col = isLight ? [0.76, 0.67, 0.45] : [0.91, 0.86, 0.71]; // ivory-and-brass authority seal
+          col = isLight ? [0.76, 0.67, 0.45] : [0.91, 0.86, 0.71];
           emis = 0.30;
         } else if (eKind === 'spec_doc' || eKind === 'living_spec' || eKind === 'obligation' || eKind === 'governance_artifact') {
-          col = isLight ? [0.46, 0.40, 0.62] : [0.64, 0.59, 0.80]; // quiet violet-slate living spec
+          col = isLight ? [0.46, 0.40, 0.62] : [0.64, 0.59, 0.80];
           emis = 0.20;
         } else if (eKind === 'authoring_binding' || eKind === 'agent') {
-          col = isLight ? [0.58, 0.46, 0.27] : [0.76, 0.62, 0.40]; // antique gimbal bronze
+          col = isLight ? [0.58, 0.46, 0.27] : [0.76, 0.62, 0.40];
           emis = 0.18;
         }
       }
@@ -8492,16 +8485,16 @@ export class WebGL2SpecimenEngine {
         || ['failed', 'denied', 'contradictory', 'blocked', 'mismatched_fence'].includes(epLow);
 
       if (rec.proofPosture === 'verified' || opSt?.proofState === 'verified') {
-        col = [...pal.sage]; // botanical sage ONLY when verified & head-bound
+        col = [...pal.sage];
         emis = 0.24;
       } else if (isGenuineCycleOrFault || opSt?.proofState === 'blocked') {
-        col = [...pal.vermilion]; // restrained archival vermilion
+        col = [...pal.vermilion];
         emis = 0.30;
       } else if ((rec.proofPosture === 'stale' || opSt?.proofState === 'stale') && !rec.isUnlinked && eKind !== 'agent') {
-        col = isLight ? [0.72, 0.44, 0.16] : [0.85, 0.56, 0.26]; // fractured amber stale proof
+        col = isLight ? [0.72, 0.44, 0.16] : [0.85, 0.56, 0.26];
         emis = 0.24;
       } else if (opSt?.observedModification && !isGovernanceScene) {
-        // Subtle warm molten-brass elevation luminance inside observed modified compound
+
         col = [
           col[0] * 0.52 + pal.brass[0] * 0.48,
           col[1] * 0.52 + pal.brass[1] * 0.48,
@@ -8510,7 +8503,7 @@ export class WebGL2SpecimenEngine {
         emis = 0.26;
       }
 
-      // Apply Composable Analytical Terrain Field Lens Coloring (#143) when active in Codebase mode
+
       const activeField = !isGovernanceScene ? (this.state.analyticalField || 'committed_bytes') : 'committed_bytes';
       const modProf = this._analyticalProfile
         ? (this._analyticalProfile.byCanonical.get(e.canonical_id) || this._analyticalProfile.byId.get(e.key?.id) || null)
@@ -8557,24 +8550,24 @@ export class WebGL2SpecimenEngine {
 
       if (activeBlast && !isSelected) {
         if (inDissectUpstream) {
-          col = [0.56, 0.84, 0.90]; // cool alabaster-cyan upstream provider
+          col = [0.56, 0.84, 0.90];
           emis = 0.34;
         } else if (inDissectDown1) {
-          col = [0.84, 0.68, 0.36]; // warm oxidized-brass direct 1-hop dependent
+          col = [0.84, 0.68, 0.36];
           emis = 0.36;
         } else if (inDissectDown2) {
-          col = [0.68, 0.74, 0.82]; // delicate silver 2-hop potential reach
+          col = [0.68, 0.74, 0.82];
           emis = 0.18;
         }
       }
 
       if (isSelected || isHovered) {
-        col = [0.895, 0.785, 0.542]; // burnished brass-ivory active focus
+        col = [0.895, 0.785, 0.542];
         emis = 0.50;
         alpha = 1.0;
       }
 
-      // Increment 6: Apply Reasoning Visual Illumination (Venn / Elevation Pedestal / Receding Background)
+
       if (rState) {
         if (rState.matched) {
           alpha = Math.max(alpha, rState.alpha);
@@ -8637,7 +8630,7 @@ export class WebGL2SpecimenEngine {
           selected: isSelected || isHovered || isElevatedPedestal,
           pickId,
         });
-        // Razor-sharp oxidized-brass / caustic collar crowning every elevated reasoning pedestal!
+
         if (isElevatedPedestal) {
           const cCol = rState.collarColor || (isLight ? [0.74, 0.56, 0.18] : [0.92, 0.80, 0.46]);
           reasoningCollarRows.push({
@@ -8654,7 +8647,7 @@ export class WebGL2SpecimenEngine {
       }
 
       if (isGovernanceScene && eKind === 'task' && !rec.isUnlinked) {
-        // Sculpted oxidized-brass beveled astrolabe spindle proportioned by degree/custody/checkpoints
+
         const custMult = 1.0 + Math.min(0.65, (custodyCountByTask.get(e.canonical_id) || 0) * 0.22 + Math.log2(1 + (rec.degree || 0)) * 0.14);
         spindleRows.push({
           pos: ePos,
@@ -8666,7 +8659,7 @@ export class WebGL2SpecimenEngine {
           selected: isSelected || isHovered,
           pickId,
         });
-        // Concentric engraved brass gimbal rings around tasks with active custody / agent leases!
+
         if (leasedTaskIds.has(e.canonical_id)) {
           const gR = s * 2.15;
           gimbalARows.push({
@@ -8691,7 +8684,7 @@ export class WebGL2SpecimenEngine {
           });
         }
       } else if (isGovernanceScene && (eKind === 'decision' || eKind === 'decision_session' || eKind === 'approval') && !rec.isUnlinked) {
-        // Faceted ivory-and-brass octahedral authority seal + precision outer brass collar
+
         buckets.octahedron.push({
           pos: ePos,
           scale: [s * 1.28, s * 1.48, s * 1.28],
@@ -8742,10 +8735,10 @@ export class WebGL2SpecimenEngine {
         });
       }
 
-      // Checkpoints & Proofs visual grammar in Governance:
-      //   - Botanical-sage sealed crystal ring ONLY when verified & head-bound
-      //   - Fractured amber cap for stale/candidate-mismatched
-      //   - Archival vermilion cross-ring for failed/contradictory
+
+
+
+
       if (isGovernanceScene && !rec.isUnlinked && (eKind === 'task_verification' || eKind === 'proof_event' || eKind === 'claim')) {
         if (rec.proofPosture === 'stale') {
           fracturedProofRows.push({
@@ -8787,7 +8780,7 @@ export class WebGL2SpecimenEngine {
         });
       }
 
-      // Whisper-quiet pinpoint 3D halos ONLY for verified proofs, active selection, or supervisory markers (NO Saturn spam!)
+
       const marker = this._markerMap.get(e.canonical_id);
       if (!rec.isUnlinked && rec.proofPosture === 'verified') {
         haloRows.push({
@@ -8836,7 +8829,7 @@ export class WebGL2SpecimenEngine {
     this._uploadInstances(this.plinthInstanced, plinthRows);
     this._uploadInstances(this.haloInstanced, haloRows);
 
-    // Increment 6: Build 3D Projection Geodesic Arcs (pi) & Engraved Brass Decompose Perimeter Rings
+
     let rProjArcCount = 0;
     let rPartRingCount = 0;
     this._reasoningPartitionCenters = [];
@@ -8990,7 +8983,7 @@ export class WebGL2SpecimenEngine {
     this._uploadInstances(this.gimbalRingBInstanced, gimbalBRows);
     this._uploadInstances(this.proofFracturedInstanced, fracturedProofRows);
 
-    // Archival-vermilion tension braces bridging directly from upstream blockers onto blocked/contested tasks!
+
     const blockerTubeDefs = blockerEdges.slice(0, 64).map((be) => ({
       from: be.from,
       to: be.to,
@@ -9009,7 +9002,7 @@ export class WebGL2SpecimenEngine {
       buildSweptBezierTubesMesh(blockerTubeDefs, { tubeSegs: 10, radialSegs: 6 }),
     );
 
-    // 4-Level Continuous Multiscale Governance Detail (CUST & PROOF orbits unfolded around focused task!)
+
     const govCustRows = [];
     const govProofRows = [];
     const govDetEdges = [];
@@ -9091,7 +9084,7 @@ export class WebGL2SpecimenEngine {
       buildSweptBezierTubesMesh(govDetEdges, { tubeSegs: 8, radialSegs: 5 }),
     );
 
-    // Build Micro (Committed Source Files) & Deep Micro (Declared Symbols) 3D instances when active!
+
     const fileRows = [];
     const symBuckets = {};
     for (const type of POLYHEDRON_TYPES) symBuckets[type] = [];
@@ -9132,7 +9125,7 @@ export class WebGL2SpecimenEngine {
           selected: isSelFile,
           pickId,
         });
-        // Fine radial tether from owning module to each committed file
+
         detailFileEdgeDefs.push({
           from: anchor,
           to: fItem.pos,
@@ -9231,7 +9224,7 @@ export class WebGL2SpecimenEngine {
       buildSweptBezierTubesMesh(detailSymEdgeDefs, { tubeSegs: 8, radialSegs: 5 }),
     );
 
-    // Volumetric Mode & Composable Volume Dimension Cells (topology-conforming)
+
     const voxelRows = [];
     if (this.state.mode === 'voxel' || this.state.dimensions?.volume) {
       const isComposedOverlay = this.state.mode !== 'voxel' && Boolean(this.state.dimensions?.volume);
@@ -9262,7 +9255,7 @@ export class WebGL2SpecimenEngine {
     }
     this._uploadInstances(this.voxelInstanced, voxelRows);
 
-    // Decompose Glass Chambers
+
     const chamberRows = [];
     if (this.state.mode === 'decompose') {
       for (const ch of this.chambers) {
@@ -9288,7 +9281,7 @@ export class WebGL2SpecimenEngine {
     }
     this._uploadInstances(this.chamberInstanced, chamberRows);
 
-    // 1. Macro Bundled 3D Tapered Conduits (Holten-style braided inter-region bundles!)
+
     const macroDefs = [];
     if (this.state.mode !== 'decompose') {
       for (const b of topology.macroBundles || []) {
@@ -9341,7 +9334,7 @@ export class WebGL2SpecimenEngine {
       buildSweptBezierTubesMesh(macroDefs, { tubeSegs: preset.tubeSegs, radialSegs: preset.radialSegs }),
     );
 
-    // 2. Meso / Micro Internal & Lineage Filaments (fine silky 3D strands!)
+
     const microDefs = [];
     const edges = topology.resolvedEdges || [];
     let ambientCount = 0;
@@ -9349,7 +9342,7 @@ export class WebGL2SpecimenEngine {
 
     for (let i = 0; i < edges.length; i++) {
       const ed = edges[i];
-      if (ed.from_canonical_id === ed.to_canonical_id) continue; // skip self-loops as tubes
+      if (ed.from_canonical_id === ed.to_canonical_id) continue;
       const a = activePlaced.get(ed.from_canonical_id);
       const b = activePlaced.get(ed.to_canonical_id);
       if (!a || !b) continue;
@@ -9431,7 +9424,7 @@ export class WebGL2SpecimenEngine {
       buildSweptBezierTubesMesh(microDefs, { tubeSegs: Math.max(8, preset.tubeSegs - 2), radialSegs: Math.max(5, preset.radialSegs - 2) }),
     );
 
-    // 2b. Spatial Focal Dissector Optical Fibers (works in Single AND Dual-Manifold modes!):
+
     const upFiberDefs = [];
     const down1FiberDefs = [];
     const down2FiberDefs = [];
@@ -9504,7 +9497,7 @@ export class WebGL2SpecimenEngine {
       buildSweptBezierTubesMesh(down2FiberDefs, { tubeSegs: 10, radialSegs: 5 }),
     );
 
-    // 2c. Calibrated Dashed Topographic Propagation Waves (strictly bound to verified 1-hop / 2-hop static reach!)
+
     const propWaveDefs = [];
     const waveSourceBlast = focalBlast
       ? { focusCanonicalId: dissectTargetId, downstream1Hop: focalBlast.downstream1Hop, downstream2Hop: focalBlast.downstream2Hop }
@@ -9515,7 +9508,7 @@ export class WebGL2SpecimenEngine {
       const propWaves = buildPropagationContourWaves(waveSourceBlast, this._renderPosMap, this.terrainMeshData, { theme: this.state.theme });
       for (const wv of propWaves) {
         for (let pi = 0; pi < wv.points.length - 1; pi++) {
-          if (pi % 2 === 1 && wv.hop === 2) continue; // crisp dashed 2-hop contour cadence
+          if (pi % 2 === 1 && wv.hop === 2) continue;
           propWaveDefs.push({
             from: wv.points[pi],
             to: wv.points[pi + 1],
@@ -9539,7 +9532,7 @@ export class WebGL2SpecimenEngine {
       buildSweptBezierTubesMesh(propWaveDefs, { tubeSegs: 4, radialSegs: 5 }),
     );
 
-    // 3. Internal Fibrous Structural Spines (connects high-degree hubs inside each region, part of anchored Structure!)
+
     const spineDefs = [];
     for (const reg of topology.regions || []) {
       if (reg.isUnlinked || (reg.constituentIds || []).length < 3) continue;
@@ -9573,7 +9566,7 @@ export class WebGL2SpecimenEngine {
       buildSweptBezierTubesMesh(spineDefs, { tubeSegs: 8, radialSegs: 5 }),
     );
 
-    // 4. Evidence-Grounded Flow Vector Field Edge Capture (ONLY real observed directed edges!)
+
     const flowDefs = [];
     for (const b of topology.macroBundles || []) {
       if (!b.representativeEdge?.edge_id || !b.controlPoints || b.controlPoints.length < 4) continue;
@@ -9614,7 +9607,7 @@ export class WebGL2SpecimenEngine {
     this._flowEdgeDefs = flowDefs;
     this._updateFlowVectorField();
 
-    // 5. Co-Located Unified Operational Battlespace (ZERO floating stacked graphs, ZERO vertical sky strings!)
+
     for (const key of Array.from(this.pickRegistry.keys())) {
       if (key >= 300000 && key < 400000) this.pickRegistry.delete(key);
     }
@@ -9623,7 +9616,7 @@ export class WebGL2SpecimenEngine {
       const dualBlast = this._dualFocalBlast;
       let nextDualNodePick = 300000;
 
-      // 5a. Surveyed Geodesic Perimeters & Ultra-Subtle Translucent Boundary Domes (deduplicated & staggered cleanly!)
+
       const surveyDomeRows = [];
       const surveyPerimTubeDefs = [];
       const commandSpindleRows = [];
@@ -9640,7 +9633,7 @@ export class WebGL2SpecimenEngine {
           meta: `living_spec · governs ${sp.componentIds.length} compounds`,
         });
         const inDual = !dualBlast || dualBlast.govConnected.has(sp.govCanonicalId);
-        // Only emit subtle geodesic dome for primary perimeter so central terrain & shadows remain crystal-clear
+
         if (spIdx === 0) {
           const domeAlpha = (inDual ? 0.065 : 0.02) * dc.govAlpha;
           surveyDomeRows.push({
@@ -9654,7 +9647,7 @@ export class WebGL2SpecimenEngine {
             pickId: 0,
           });
         }
-        // Precision thin engraved perimeter contour ring staggered cleanly radially
+
         const rScale = 1.0 + spIdx * 0.065;
         for (let i = 0; i < sp.ringPoints.length - 1; i++) {
           const p0 = sp.ringPoints[i];
@@ -9681,7 +9674,7 @@ export class WebGL2SpecimenEngine {
             taperDirection: false,
           });
         }
-        // Spec perimeter beacon monument seated cleanly on perimeter rim
+
         commandSpindleRows.push({
           pos: sp.beaconPos,
           scale: [0.074, 0.115, 0.074],
@@ -9699,7 +9692,7 @@ export class WebGL2SpecimenEngine {
         buildSweptBezierTubesMesh(surveyPerimTubeDefs, { tubeSegs: 4, radialSegs: 5 }),
       );
 
-      // 5b. Co-Located Multi-Axis Machined-Brass Gimbal Command Rings enveloping governed compounds!
+
       const cmdRingARows = [];
       const cmdRingBRows = [];
       for (const cr of dc.commandRings || []) {
@@ -9753,7 +9746,7 @@ export class WebGL2SpecimenEngine {
       this._uploadInstances(this.commandRingBInstanced, cmdRingBRows);
       this._uploadInstances(this.commandSpindleInstanced, commandSpindleRows);
 
-      // 5c. 4-State Compound Crown Seals (Botanical-Sage Verified vs Fractured Amber Stale vs Vermilion Blocked)
+
       const sealRows = [];
       const fracturedRows = [];
       for (const ps of dc.proofSeals || []) {
@@ -9784,7 +9777,7 @@ export class WebGL2SpecimenEngine {
       this._uploadInstances(this.proofSealInstanced, sealRows);
       this._uploadInstances(this.proofFracturedCollarInstanced, fracturedRows);
 
-      // 5d. Unanchored Governance Command Staging Apron (calibrated outer perimeter sectors!)
+
       const apronRows = [];
       for (const nd of dc.stagingApron || []) {
         const pid = nextDualNodePick++;
@@ -9851,7 +9844,7 @@ export class WebGL2SpecimenEngine {
         buildSweptBezierTubesMesh(apronArcDefs, { tubeSegs: 4, radialSegs: 5 }),
       );
 
-      // 5e. Archival-Vermilion Blocker Tension Struts & Sweeping Low-Altitude Ballistic Brass Trajectory Arcs
+
       const blockerDefs = (dc.blockerStruts || []).map((bs) => ({
         from: bs.from,
         c1: bs.c1,
@@ -9893,7 +9886,7 @@ export class WebGL2SpecimenEngine {
         buildSweptBezierTubesMesh(trajDefs, { tubeSegs: 12, radialSegs: 6 }),
       );
 
-      // 5f. GPU-Pickable Co-Located Evidence Binding Arcs (reserve visual arcs for tasks/proofs/blockers; living specs already have engraved survey perimeters!)
+
       let nextFilPick = 350000;
       const filamentDefs = [];
       for (const fil of dc.filaments || []) {
@@ -9909,7 +9902,7 @@ export class WebGL2SpecimenEngine {
           meta: `${fil.relationKind} · ${fil.applicability}${fil.candidateSha ? ` @ ${fil.candidateSha.slice(0, 8)}` : ''}`,
         });
         const inDual = !dualBlast || dualBlast.activeFilamentIds.has(fil.id);
-        // Suppress redundant living_spec spiderweb lines unless actively dissected so the terrain stays monumental & crisp!
+
         if (fil.role === 'living_spec' && (!dualBlast || !inDual)) continue;
         if (filamentDefs.length >= 16 && !inDual) continue;
         const col = [...fil.color];
@@ -9936,7 +9929,7 @@ export class WebGL2SpecimenEngine {
         buildSweptBezierTubesMesh(filamentDefs, { tubeSegs: 10, radialSegs: 6 }),
       );
 
-      // Clear legacy stacked buffers cleanly
+
       this._uploadInstances(this.dualGovSpindleInstanced, []);
       this._uploadInstances(this.dualGovSealInstanced, []);
       this._uploadInstances(this.dualGovGimbalInstanced, []);
@@ -9954,7 +9947,7 @@ export class WebGL2SpecimenEngine {
       this._uploadInstances(this.govRingInstanced, []);
       this.govArcTubeMesh = this._replaceTubeMesh(this.govArcTubeMesh, buildSweptBezierTubesMesh([]));
     } else {
-      // Clear Unified Battlespace & Dual buffers cleanly
+
       this._uploadInstances(this.surveyDomeInstanced, []);
       this._uploadInstances(this.commandRingAInstanced, []);
       this._uploadInstances(this.commandRingBInstanced, []);
@@ -9972,7 +9965,7 @@ export class WebGL2SpecimenEngine {
       this.dualGovTubeMesh = this._replaceTubeMesh(this.dualGovTubeMesh, buildSweptBezierTubesMesh([]));
       this.dualFilamentTubeMesh = this._replaceTubeMesh(this.dualFilamentTubeMesh, buildSweptBezierTubesMesh([]));
 
-      // Fallback revision-bound armatures when Governance dimension is ON without dual scene loaded
+
       if (!isGovernanceScene && this.state.dimensions?.governance && this._govOverlayData) {
         const revSha = this._govOverlayRevSha || this._scene?.source?.observed_head_sha || '';
         const govGeom = buildGovernanceIntersectionGeometry(activePlaced, this._govOverlayData, {
@@ -10190,7 +10183,7 @@ export class WebGL2SpecimenEngine {
     gl.polygonOffset(2.2, 4.0);
     gl.disable(gl.CULL_FACE);
 
-    // 1. Instanced Solid Casters
+
     const pInst = this.programs.shadowInst;
     gl.useProgram(pInst);
     gl.uniformMatrix4fv(gl.getUniformLocation(pInst, 'uLightVP'), false, this.lightVP);
@@ -10230,7 +10223,7 @@ export class WebGL2SpecimenEngine {
       drawInstShadow(this.govSatelliteInstanced);
     }
 
-    // 2. Swept Conduit & Arc Casters
+
     const pTube = this.programs.shadowTube;
     gl.useProgram(pTube);
     gl.uniformMatrix4fv(gl.getUniformLocation(pTube, 'uLightVP'), false, this.lightVP);
@@ -10254,7 +10247,7 @@ export class WebGL2SpecimenEngine {
       drawTubeShadow(this.blockerBraceTubeMesh);
     }
 
-    // 3. Terrain Self-Shadowing (back faces only so peaks cast crisp ridge shadows onto valleys)
+
     if (!isEco && !isSt && this.terrainHandle && this.terrainHandle.indexCount > 0) {
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.FRONT);
@@ -10354,13 +10347,13 @@ export class WebGL2SpecimenEngine {
       let emis = d.emissive;
       col[3] *= af;
       if (m && m.morphState === 'added' && m.shimmer > 0.01) {
-        // Crystallize cleanly in botanical jade
+
         col[0] = col[0] * (1 - m.shimmer) + 0.204 * m.shimmer;
         col[1] = col[1] * (1 - m.shimmer) + 0.855 * m.shimmer;
         col[2] = col[2] * (1 - m.shimmer) + 0.620 * m.shimmer;
         emis += m.shimmer * 0.42;
       } else if (m && m.morphState === 'modified' && m.shimmer > 0.01) {
-        // Shimmer softly in warm ochre
+
         col[0] = col[0] * (1 - m.shimmer * 0.6) + 0.905 * (m.shimmer * 0.6);
         col[1] = col[1] * (1 - m.shimmer * 0.6) + 0.690 * (m.shimmer * 0.6);
         col[2] = col[2] * (1 - m.shimmer * 0.6) + 0.280 * (m.shimmer * 0.6);
@@ -10416,7 +10409,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // Removed modules fade cleanly out during non-authoritative morph transition
+
     for (const g of morphFrame.ghosts || []) {
       const r = g.rec;
       const gs = r.scale * g.scaleFactor;
@@ -10489,8 +10482,8 @@ export class WebGL2SpecimenEngine {
     if (opts.frameCamera !== false && this.spacetimeState.layout) {
       const lay = this.spacetimeState.layout;
       const midX = (lay.axisStart[0] + lay.axisEnd[0]) * 0.5;
-      // Offset focus slightly right so the entire Anchor->Present trajectory sits centered in the open viewport
-      // to the left of the floating Provenance Inspector drawer!
+
+
       this.cam.targetFocus = [midX + lay.axisSpan * 0.18, anchorPos[1] + 0.06, anchorPos[2]];
       this.cam.targetYaw = 0.20;
       this.cam.targetPitch = 0.22;
@@ -10628,7 +10621,7 @@ export class WebGL2SpecimenEngine {
       if (key >= 400000) this.pickRegistry.delete(key);
     }
 
-    // 1. Calibrated Oxidized-Brass Governance Stream Axis Rail
+
     const railY = layout.anchorPos[1] - 0.86;
     const railStart = [layout.axisStart[0] - 0.35, railY, layout.anchorPos[2]];
     const railEnd = [layout.axisEnd[0] + 0.35, railY, layout.anchorPos[2]];
@@ -10648,7 +10641,7 @@ export class WebGL2SpecimenEngine {
       taperDirection: false,
     });
 
-    // 2. Sculpted Milestone Laminae + Fractured Event-Gap Caps
+
     for (const item of layout.milestones) {
       const pickId = nextStPickId++;
       this.pickRegistry.set(pickId, {
@@ -10698,7 +10691,7 @@ export class WebGL2SpecimenEngine {
         });
       }
 
-      // Vertical brass tick stem to Governance Stream Axis
+
       const tickTop = [item.pos[0], item.pos[1] - item.radius * 0.94, item.pos[2]];
       const tickBot = [item.pos[0], railY, item.pos[2]];
       envelopeEdges.push({
@@ -10716,7 +10709,7 @@ export class WebGL2SpecimenEngine {
       });
     }
 
-    // 3. Continuous Verified-Sequence Ribs (NEVER swept across missing_event_gap!)
+
     for (const seg of layout.continuousSegments) {
       envelopeEdges.push({
         from: seg.from,
@@ -10733,7 +10726,7 @@ export class WebGL2SpecimenEngine {
       });
     }
 
-    // Explicit dashed gap indicators for missing_event_gap breaks
+
     for (const gb of layout.gapBreaks) {
       gapEdges.push({
         from: gb.from,
@@ -10750,7 +10743,7 @@ export class WebGL2SpecimenEngine {
       });
     }
 
-    // 4. Clickable Cross-World Code Anchor Satellites below the Governance Stream Axis
+
     for (const ca of layout.codeAnchors) {
       const caPickId = nextStPickId++;
       this.pickRegistry.set(caPickId, {
@@ -10829,14 +10822,14 @@ export class WebGL2SpecimenEngine {
     const observedEdges = [];
     const potentialEdges = [];
 
-    // Reserve dedicated high pick ID range (400000+) for spacetime slices & dependent satellites
-    // so existing specimen pickRegistry IDs stay untouched!
+
+
     let nextStPickId = 400000;
     for (const key of Array.from(this.pickRegistry.keys())) {
       if (key >= 400000) this.pickRegistry.delete(key);
     }
 
-    // 1. Calibrated Temporal Axis Spine Rail (distinct from all 3 spatial axes)
+
     const railY = layout.anchorPos[1] - 0.92;
     const railStart = [layout.axisStart[0] - 0.35, railY, layout.anchorPos[2]];
     const railEnd = [layout.axisEnd[0] + 0.35, railY, layout.anchorPos[2]];
@@ -10857,7 +10850,7 @@ export class WebGL2SpecimenEngine {
       taperDirection: false,
     });
 
-    // 2. Sculpted Tomographic Cross-Section Slices + Vertical Rail Ticks + Dependent Satellites
+
     for (const item of layout.slices) {
       const pickId = nextStPickId++;
       this.pickRegistry.set(pickId, {
@@ -10882,7 +10875,7 @@ export class WebGL2SpecimenEngine {
         pickId,
       });
 
-      // Calibrated tick stem down to Temporal Axis rail
+
       const tickTop = [item.pos[0], item.pos[1] - item.radius * 0.94, item.pos[2]];
       const tickBot = [item.pos[0], railY, item.pos[2]];
       envelopeEdges.push({
@@ -10901,7 +10894,7 @@ export class WebGL2SpecimenEngine {
         taperDirection: false,
       });
 
-      // Sleek beveled rim halo for Selection / Pin A / Pin B (reserving fracturedCap EXCLUSIVELY for Discontinuity Breaks!)
+
       if (item.selected || item.isPinA || item.isPinB) {
         const ringCol = item.isPinA
           ? [0.133, 0.827, 0.933, 0.52]
@@ -10918,7 +10911,7 @@ export class WebGL2SpecimenEngine {
         });
       }
 
-      // Exact Git Rename chevron bezel marker
+
       if (item.slice.event_kind === 'exact_git_rename') {
         sliceRows.push({
           pos: [item.pos[0] - item.thickness * 0.9, item.pos[1], item.pos[2]],
@@ -10932,7 +10925,7 @@ export class WebGL2SpecimenEngine {
         });
       }
 
-      // Observed co-modified dependents (UPPER solid luminous cyan-gold strands!)
+
       for (const on of item.observedNodes) {
         const depPickId = nextStPickId++;
         this.pickRegistry.set(depPickId, {
@@ -10967,7 +10960,7 @@ export class WebGL2SpecimenEngine {
         });
       }
 
-      // Potential static dependents NOT modified in commit (LOWER dashed whisper-thin silver strands!)
+
       for (const pn of item.potentialNodes) {
         const depPickId = nextStPickId++;
         this.pickRegistry.set(depPickId, {
@@ -11003,8 +10996,8 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // 3. Swept Mineral Envelope Ribs (ONLY across verified_exact & exact_git_rename!)
-    // Explicit open physical discontinuity gap with fractured amber-rose boundary caps on split/gap!
+
+
     const ribCount = 6;
     for (const seg of layout.segments) {
       if (seg.hasSweptEnvelope) {
@@ -11039,8 +11032,8 @@ export class WebGL2SpecimenEngine {
           });
         }
       } else {
-        // EXPLICIT OPEN PHYSICAL DISCONTINUITY BREAK:
-        // Zero continuous swept envelope ribs! Render fractured amber-rose boundary caps on both sides!
+
+
         const gapCol = [0.984, 0.443, 0.522, 0.92];
         const leftCapX = seg.fromPos[0] + Math.min(0.24, (seg.toPos[0] - seg.fromPos[0]) * 0.24);
         const rightCapX = seg.toPos[0] - Math.min(0.24, (seg.toPos[0] - seg.fromPos[0]) * 0.24);
@@ -11067,7 +11060,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // 4. Overhead A/B Compare Caliper Bridge Arc when both Pin A and Pin B are active
+
     if (layout.pinAIndex >= 0 && layout.pinBIndex >= 0 && layout.pinAIndex !== layout.pinBIndex) {
       const a = layout.slices[layout.pinAIndex];
       const b = layout.slices[layout.pinBIndex];
@@ -11093,7 +11086,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // 5. Multi-Component Co-Evolution Parallel Mineral Rails & Luminous Antique-Brass Co-Change Chords!
+
     for (const tr of layout.coTracks || []) {
       const railCol = isLight ? [0.58, 0.44, 0.18, 0.72] : [0.82, 0.67, 0.38, 0.68];
       envelopeEdges.push({
@@ -11145,7 +11138,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // Quiet flat slate parallel rails for untouched static importers (0 co-changes, 0 chords!)
+
     for (const ut of layout.untouchedTracks || []) {
       const slateCol = isLight ? [0.44, 0.49, 0.56, 0.48] : [0.46, 0.52, 0.60, 0.44];
       potentialEdges.push({
@@ -11180,7 +11173,7 @@ export class WebGL2SpecimenEngine {
       this.spacetimePotentialDepTubeMesh,
       buildSweptBezierTubesMesh(potentialEdges, { tubeSegs: 10, radialSegs: 5 }),
     );
-    // Calibrated Chrono-Datum floor beneath Spacetime rail so slices cast crisp PBR shadows
+
     const stPreset = QUALITY_PRESETS[this.state.quality] || QUALITY_PRESETS.high;
     const chronoBaseY = railY - 0.16;
     const chronoR = Math.max(5.8, layout.axisSpan * 0.86);
@@ -11192,7 +11185,7 @@ export class WebGL2SpecimenEngine {
       coverageIncomplete: Boolean(this.spacetimeState?.trajectory?.coverage?.truncated),
       isGovernance: this.spacetimeState?.domain === 'governance',
     });
-    // Center chrono-datum cleanly beneath the spacetime trajectory midpoint
+
     const midX = (layout.axisStart[0] + layout.axisEnd[0]) * 0.5;
     const midZ = layout.anchorPos[2];
     const cp = this.chronoTerrainData.positions;
@@ -11275,7 +11268,7 @@ export class WebGL2SpecimenEngine {
     const isCryst = this.state.design === 'crystalline_volume';
     const isGovScene = this._scene?.source?.mode !== 'git_codebase_mesh';
 
-    // 0. Directional Shadow Map Depth Pass (2048x2048 High / 1024x1024 Balanced / Off Low)
+
     this._computeLightVP();
     if (this.shadowSize > 0 && this.shadowFbo && this.shadowDepthTex) {
       this._renderShadowPass();
@@ -11334,7 +11327,7 @@ export class WebGL2SpecimenEngine {
         this._paneAspectOverride = 0;
       }
 
-    // 1. Refined Cambridge Observatory / Light Museum Atlas Backdrop
+
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
@@ -11353,7 +11346,7 @@ export class WebGL2SpecimenEngine {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    // 1b. Ecosystem Constellation Scale (PBR Astrolabe Relief Topography & Verified Bridges)
+
     if (this.ecosystemState?.active && this.ecosystemState?.layout) {
       if (this.ecoTerrainHandle && this.ecoTerrainData) {
         const rEcoTerr = this._drawTerrain(this.ecoTerrainHandle, this.ecoTerrainData, {
@@ -11435,7 +11428,7 @@ export class WebGL2SpecimenEngine {
     const spacetimeActive = Boolean(this.spacetimeState?.active && this.spacetimeState?.layout);
     const bgGhost = spacetimeActive ? 0.08 : 1.0;
 
-    // 1c. Continuous Sculpted Architectural Topography Terrain (Cook-Torrance GGX PBR + fwidth() Contours + PCF Shadows!)
+
     if (!spacetimeActive && this.terrainHandle && this.terrainMeshData && this.state.mode !== 'decompose') {
       const focusRp = this.state.selectedCanonicalId ? this._renderPosMap.get(this.state.selectedCanonicalId) : null;
       const rTerr = this._drawTerrain(this.terrainHandle, this.terrainMeshData, {
@@ -11453,7 +11446,7 @@ export class WebGL2SpecimenEngine {
       triangles += rChrono.tris;
     }
 
-    // 2. Terraced Basalt Plinths, Carved Architectural Monoliths & Lamina Stacks (PBR Basalt/Limestone)
+
     gl.depthMask(!this.state.xray && !spacetimeActive);
     if (this.state.sliceAxis === 'off' && !this.state.xray && !spacetimeActive) {
       gl.enable(gl.CULL_FACE);
@@ -11493,7 +11486,7 @@ export class WebGL2SpecimenEngine {
       instances += this.laminaInstanced.instanceCount;
     }
 
-    // 2b. Anodized Titanium Interface Crowns (metallic 0.84, roughness 0.26)
+
     if (this.crownInstanced && this.crownInstanced.instanceCount > 0) {
       this._setLitUniforms(this.programs.instLit, 0.0, nodeOpacity, PBR_MATERIALS.titanium_crown, 1.0);
       gl.bindVertexArray(this.crownInstanced.vao);
@@ -11503,7 +11496,7 @@ export class WebGL2SpecimenEngine {
       instances += this.crownInstanced.instanceCount;
     }
 
-    // 2b1. Machined Oxidized Brass Governance Spindles & Proof Caps
+
     if ((this.astrolabeSpindleInstanced?.instanceCount > 0) || (this.proofFracturedInstanced?.instanceCount > 0)) {
       this._setLitUniforms(this.programs.instLit, 0.0, nodeOpacity, PBR_MATERIALS.machined_brass, 1.0);
       for (const extraH of [this.astrolabeSpindleInstanced, this.proofFracturedInstanced]) {
@@ -11516,7 +11509,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // 2b2. Active Custody / Agent Lease Concentric Engraved Brass Gimbal Rings
+
     if (!spacetimeActive) {
       gl.disable(gl.CULL_FACE);
       this._setLitUniforms(this.programs.instLit, 0.0, nodeOpacity, PBR_MATERIALS.machined_brass, 1.0);
@@ -11528,7 +11521,7 @@ export class WebGL2SpecimenEngine {
         triangles += gRing.triangleCount * gRing.instanceCount;
         instances += gRing.instanceCount;
       }
-      // 4-Level Governance CUST & PROOF Deep Zoom Detail Orbits
+
       if (this.state.mode === 'mesh' && this._activeGovDetail) {
         const custVis = Math.max(lod.micro, 0.85);
         if (custVis > 0.05 && this.govDetailCustodyInstanced?.instanceCount > 0) {
@@ -11552,7 +11545,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // 2c. Micro Zoom (Committed Source Files) & Deep Micro Zoom (Declared Symbols + Static References)
+
     if (this.state.mode === 'mesh' && this._activeDetail) {
       const fileVis = Math.max(lod.micro, this._selectedFilePath || this._selectedSymbolId ? 0.92 : 0.0);
       if (fileVis > 0.05 && this.fileInstanced && this.fileInstanced.instanceCount > 0) {
@@ -11580,7 +11573,7 @@ export class WebGL2SpecimenEngine {
       this._setLitUniforms(this.programs.instLit, 0.0, nodeOpacity);
     }
 
-    // 3. Pinpoint Verified / Selection / Supervisory Halos
+
     if (this.haloInstanced && this.haloInstanced.instanceCount > 0) {
       gl.disable(gl.CULL_FACE);
       gl.depthMask(true);
@@ -11591,7 +11584,7 @@ export class WebGL2SpecimenEngine {
       instances += this.haloInstanced.instanceCount;
     }
 
-    // 4. Braided 3D Silk Conduits (Macro Bundles + Meso/Micro Internal Filaments)
+
     gl.useProgram(this.programs.tubeLit);
     gl.disable(gl.CULL_FACE);
     if (this.macroTubeMesh && this.macroTubeMesh.indexCount > 0 && this.state.mode !== 'decompose') {
@@ -11625,7 +11618,7 @@ export class WebGL2SpecimenEngine {
       triangles += this.structuralSpineTubeMesh.triangleCount;
     }
 
-    // 4a. Spatial Focal Dissector Optical Fibers & Calibrated Topographic Propagation Waves
+
     if (this.state.dissectActive && !spacetimeActive) {
       gl.useProgram(this.programs.tubeLit);
       gl.disable(gl.CULL_FACE);
@@ -11640,7 +11633,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // 4b. Evidence-Grounded 3D Directional Flow Vector Field (Dimension 2: Flow)
+
     if (this.state.dimensions?.flow && !spacetimeActive && this._flowEdgeDefs.length > 0 && this.flowBeadInstanced) {
       this._updateFlowVectorField();
       if (this.flowBeadInstanced.instanceCount > 0) {
@@ -11657,7 +11650,7 @@ export class WebGL2SpecimenEngine {
       gl.useProgram(this.programs.tubeLit);
     }
 
-    // 4c. Governance Blocker Braces, Task Detail Tethers, & True Dual-Manifold Composition (Dimension 4)
+
     if (!spacetimeActive && this.blockerBraceTubeMesh && this.blockerBraceTubeMesh.indexCount > 0) {
       gl.useProgram(this.programs.tubeLit);
       gl.disable(gl.CULL_FACE);
@@ -11679,7 +11672,7 @@ export class WebGL2SpecimenEngine {
       triangles += this.govDetailTubeMesh.triangleCount;
     }
     if (this.state.dimensions?.governance && !spacetimeActive) {
-      // Co-Located Unified Operational Battlespace (Machined Brass Command Rings, Geodesic Perimeters, Proof Seals, Blocker Struts, Staging Apron!)
+
       if (this._dualComposition && this._dualComposition.mode === 'unified_battlespace') {
         gl.useProgram(this.programs.tubeLit);
         gl.disable(gl.CULL_FACE);
@@ -11701,7 +11694,7 @@ export class WebGL2SpecimenEngine {
         gl.useProgram(this.programs.instLit);
         gl.depthMask(true);
         gl.disable(gl.CULL_FACE);
-        // Machined Oxidized Brass Gimbal Command Rings & Custody Spindles (metallic=0.90, roughness=0.22)
+
         this._setLitUniforms(this.programs.instLit, 0.0, 1.0, PBR_MATERIALS.machined_brass, 1.0);
         for (const dInst of [this.commandRingAInstanced, this.commandRingBInstanced, this.commandSpindleInstanced, this.stagingApronInstanced]) {
           if (!dInst || dInst.instanceCount === 0) continue;
@@ -11711,7 +11704,7 @@ export class WebGL2SpecimenEngine {
           triangles += dInst.triangleCount * dInst.instanceCount;
           instances += dInst.instanceCount;
         }
-        // Botanical-Sage Crown Proof Seals & Fractured Amber Stale Collars (metallic=0.35, roughness=0.34)
+
         this._setLitUniforms(this.programs.instLit, 0.0, 1.0, PBR_MATERIALS.proof_seal, 1.0);
         for (const sInst of [this.proofSealInstanced, this.proofFracturedCollarInstanced]) {
           if (!sInst || sInst.instanceCount === 0) continue;
@@ -11721,7 +11714,7 @@ export class WebGL2SpecimenEngine {
           triangles += sInst.triangleCount * sInst.instanceCount;
           instances += sInst.instanceCount;
         }
-        // Low-Slung Translucent Geodesic Survey Domes hugging governed terrain regions
+
         if (this.surveyDomeInstanced && this.surveyDomeInstanced.instanceCount > 0) {
           gl.depthMask(false);
           gl.enable(gl.CULL_FACE);
@@ -11781,7 +11774,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // Increment 6: Interactive Computational Reasoning 3D Collars, Projection Arcs & Decompose Rings
+
     if (!spacetimeActive) {
       if (this.reasoningTubeMesh && this.reasoningTubeMesh.indexCount > 0) {
         gl.useProgram(this.programs.tubeLit);
@@ -11809,14 +11802,14 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // 5. Visual Direction Macro/Meso Sculptural Architecture
+
     if (this.state.mode === 'mesh') {
       gl.depthMask(false);
       gl.enable(gl.CULL_FACE);
 
       if (!isCryst) {
-        // When sculpted PBR topological terrain is active, keep translucent region hulls ultra-subtle
-        // so contoured basalt/limestone hills, terraced compounds, and cast shadows stay razor-crisp!
+
+
         const hasTerrain = Boolean(this.terrainHandle && this.terrainMeshData);
         const memGhost = (spacetimeActive ? 0.065 : 1.0) * (hasTerrain ? 0.14 : 1.0);
         const coreAlpha = lod.macro * 0.55 * memGhost;
@@ -11834,9 +11827,9 @@ export class WebGL2SpecimenEngine {
           drawCalls += rMeso.dc; triangles += rMeso.tris;
         }
       } else {
-        // DIRECTION B: Crystalline Volume - Topology-Conforming Frosted Micro-Voxel Sculptures + Nested Meso Glass Chambers
+
         if (this.crystalVoxelInstanced && this.crystalVoxelInstanced.instanceCount > 0) {
-          // Outer crystalline skin dissolves smoothly on zoom: 0.95 at Macro -> 0.34 at Meso -> 0.08 at Micro!
+
           const crystAlpha = 0.08 + 0.88 * lod.macro + 0.22 * lod.meso;
           gl.useProgram(this.programs.instLit);
           this._setLitUniforms(this.programs.instLit, 2.0, crystAlpha);
@@ -11862,7 +11855,7 @@ export class WebGL2SpecimenEngine {
           instances += this.mesoChamberInstanced.instanceCount;
         }
       }
-      // 5a. Composable Volumetric Scalar Field co-rendered around/through Mineral Manifold (Dimension 3: Volume)
+
       if (!spacetimeActive && this.state.dimensions?.volume && this.voxelInstanced && this.voxelInstanced.instanceCount > 0) {
         gl.useProgram(this.programs.instLit);
         this._setLitUniforms(this.programs.instLit, 2.0, 0.72);
@@ -11905,7 +11898,7 @@ export class WebGL2SpecimenEngine {
       instances += this.chamberInstanced.instanceCount;
     }
 
-    // 5b. 3D Architectural Spacetime & Tomographic Cross-Section Trajectory (#135 + #137)
+
     if (spacetimeActive) {
       gl.useProgram(this.programs.tubeLit);
       gl.disable(gl.CULL_FACE);
@@ -11933,7 +11926,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // 6. Active Cross-Section Cutting Plane Frame
+
     if (this.state.sliceAxis !== 'off') {
       gl.depthMask(false);
       gl.disable(gl.CULL_FACE);
@@ -11948,8 +11941,8 @@ export class WebGL2SpecimenEngine {
       drawCalls++; triangles += 2;
     }
 
-    // 6b. Track II (#147) Frontier Overlays: Surgical Fulcrum Collars, Sensitivity Collars,
-    // Bounded Stage Filaments, and Counterfactual Ghost Cut
+
+
     if (!spacetimeActive) {
       if (this.surgicalFulcrumInstanced && this.surgicalFulcrumInstanced.instanceCount > 0) {
         gl.useProgram(this.programs.instLit);
@@ -12026,7 +12019,7 @@ export class WebGL2SpecimenEngine {
         }
       }
     }
-    } // end renderPanes loop
+    }
 
     if (splitActive) {
       gl.disable(gl.SCISSOR_TEST);
@@ -12102,7 +12095,7 @@ export class WebGL2SpecimenEngine {
     const clipOn = this.state.sliceAxis !== 'off' ? 1.0 : 0.0;
     const lod = this.getSemanticLOD();
 
-    // 00. Ecosystem Constellation picking when at Ecosystem scale
+
     if (this.ecosystemState?.active) {
       gl.useProgram(this.programs.instPick);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.programs.instPick, 'uViewProj'), false, this.viewProj);
@@ -12142,7 +12135,7 @@ export class WebGL2SpecimenEngine {
       return;
     }
 
-    // 0. Spacetime Tomographic Slices & Dependent Satellites always win direct clicks when active!
+
     if (this.spacetimeState?.active) {
       gl.useProgram(this.programs.instPick);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.programs.instPick, 'uViewProj'), false, this.viewProj);
@@ -12162,7 +12155,7 @@ export class WebGL2SpecimenEngine {
       return;
     }
 
-    // 1. Entities always win direct clicks
+
     gl.useProgram(this.programs.instPick);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.programs.instPick, 'uViewProj'), false, this.viewProj);
     gl.uniform1f(gl.getUniformLocation(this.programs.instPick, 'uExplode'), this.state.explode);
@@ -12210,7 +12203,7 @@ export class WebGL2SpecimenEngine {
       }
     }
 
-    // 2. Macro & Micro Tubes (pickable bundles & relations)
+
     gl.useProgram(this.programs.tubePick);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.programs.tubePick, 'uViewProj'), false, this.viewProj);
     gl.uniform1f(gl.getUniformLocation(this.programs.tubePick, 'uExplode'), this.state.explode);
@@ -12222,7 +12215,7 @@ export class WebGL2SpecimenEngine {
       gl.drawElements(gl.TRIANGLES, tm.indexCount, gl.UNSIGNED_INT, 0);
     }
 
-    // 3. Macro Region Membranes / Crystalline Voxels / Voxels / Chambers (behind entities via polygon offset!)
+
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.polygonOffset(4.0, 4.0);
     if (this.state.mode === 'mesh' && lod.macro > 0.15) {
@@ -12381,10 +12374,10 @@ export class WebGL2SpecimenEngine {
     }
   }
 
-  /**
-   * Wipes all customer-derived CPU and GPU scene data while keeping the WebGL2
-   * context, compiled shader programs, FBOs, and instanced mesh VAOs alive and warm.
-   */
+
+
+
+
   clearSceneData() {
     if (this.gl) {
       const gl = this.gl;

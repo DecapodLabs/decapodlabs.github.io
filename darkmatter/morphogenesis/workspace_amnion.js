@@ -1,15 +1,8 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Darkmatter Spatial Computational Intelligence Workspace
-// Amnion Bounded Directive Interpreter & Context-Sensitive Suggestion Engine.
-// Maps natural-language engineering questions and spatial directives to
-// executable Slice Algebra, Coordinated Multi-View actions, and host-adapter Amnion context grounding.
-// Pure ES module. Zero external dependencies. Zero mutations to repository state.
-
 import { SliceEngine, SCALAR_FIELD_BY_ID, normalizeEvidenceReferences } from './workspace_substrate.js';
 
-// ============================================================================
-// Entity Matchers (Components, Communities, Edges, Epochs)
-// ============================================================================
+
+
+
 
 function findMentionedComponents(model, text) {
   if (!model || !text) return [];
@@ -44,7 +37,7 @@ function findMentionedComponents(model, text) {
     }
   }
 
-  // Sort by mention position when distinct, breaking ties by match specificity
+
   scored.sort((a, b) => (b.score - a.score) || (a.pos - b.pos));
   return scored;
 }
@@ -277,13 +270,13 @@ function detectTargetEpoch(model, text) {
   if (/\b(mid|middle|halfway)\b/.test(lower)) {
     return epochs[Math.floor(epochs.length / 2)];
   }
-  // Default to Genesis E01
+
   return epochs[0];
 }
 
-// ============================================================================
-// Context-Sensitive Quiet Suggestions
-// ============================================================================
+
+
+
 
 export function getSuggestedDirectives(store) {
   const model = store?.model;
@@ -313,7 +306,7 @@ export function getSuggestedDirectives(store) {
     ? selectedCodeDependency(model, currentSelection(store, model, store.activePaneId))
     : null;
 
-  // 1. Contextual suggestion based on active selection
+
   if (sel?.primitive_kind === 'component_node' && sel.metadata?.shortId) {
     const sid = sel.metadata.shortId;
     suggestions.push({
@@ -331,7 +324,7 @@ export function getSuggestedDirectives(store) {
     });
   }
 
-  // 2. Repo-grounded architecture, history, and verification prompts
+
   if (model.sccs.length > 0) {
     suggestions.push({
       label: `Find ${model.sccs.length} dependency cycle${model.sccs.length > 1 ? 's' : ''}`,
@@ -380,9 +373,9 @@ export function getSuggestedDirectives(store) {
   return suggestions.slice(0, 6);
 }
 
-// ============================================================================
-// Direct Decapod Todo Authoring Helpers
-// ============================================================================
+
+
+
 
 const ALLOWED_TODO_PRIORITIES = new Set(['critical', 'high', 'medium', 'low']);
 
@@ -564,9 +557,9 @@ export async function submitDecapodTodoFromAmnion(store, rawText, extraOpts = {}
   }
 }
 
-// ============================================================================
-// Main Bounded Directive Executor
-// ============================================================================
+
+
+
 
 export async function executeAmnionDirective(store, inputText) {
   const rawInput = String(inputText || '').trim();
@@ -592,17 +585,17 @@ export async function executeAmnionDirective(store, inputText) {
     return payload;
   };
 
-  // --------------------------------------------------------------------------
-  // 0. Direct Decapod Todo Authoring Directive (todo: / add todo / queue todo / create todo)
-  // --------------------------------------------------------------------------
+
+
+
   if (parseTodoDirective(rawInput)) {
     const todoReply = await submitDecapodTodoFromAmnion(store, rawInput);
     return finish(todoReply);
   }
 
-  // --------------------------------------------------------------------------
-  // Exact questions about the selected subject
-  // --------------------------------------------------------------------------
+
+
+
   const pane = store.getActivePane();
   const history = pane?.epochId ? historicalObservation(store, pane) : null;
   const historicalModel = history ? { ...model, headSha: history.revision,
@@ -627,9 +620,9 @@ export async function executeAmnionDirective(store, inputText) {
       model.edges.filter(edge => keys.has(edge.key))));
   }
 
-  // --------------------------------------------------------------------------
-  // 2. Hypothetical Counterfactual Severing
-  // --------------------------------------------------------------------------
+
+
+
   if (/\b(sever(?:ed)?|counterfactual|what if|hypothetical(?:ly)?|break cycle|(?:cut|omit|remove(?:d)?|broke)\s+(?:this|(?:the\s+)?(?:edge|dependency|relationship|selected)))\b/.test(lower)) {
     if (history) {
       const edge = resolveCounterfactualEdge(historicalModel, selectedHistory?.record, rawInput);
@@ -706,9 +699,9 @@ export async function executeAmnionDirective(store, inputText) {
     });
   }
 
-  // --------------------------------------------------------------------------
-  // 1. Reintegrate / Return to Full Architecture
-  // --------------------------------------------------------------------------
+
+
+
   if (/\b(reintegrate|reset|full architecture|return home|single pane|collapse view|overview)\b/.test(lower)) {
     store.reintegrate('mesh');
     return finish({
@@ -723,9 +716,9 @@ export async function executeAmnionDirective(store, inputText) {
     });
   }
 
-  // --------------------------------------------------------------------------
-  // 3. Set Algebra Composition (Union / Intersect / Subtract)
-  // --------------------------------------------------------------------------
+
+
+
   const hasExplicitSetOp = /\b(intersect|intersection|union|subtract|minus|without|combine|difference)\b|[∩∪\\]/.test(lower);
   const mentionsGov = /\b(governance|governed|gov|custody|bound)\b/.test(lower);
   const mentionsScc = /\b(scc|cycle|cycles|circular)\b/.test(lower);
@@ -738,7 +731,7 @@ export async function executeAmnionDirective(store, inputText) {
     else if (/\b(subtract|minus|without|except|difference)\b|\\/.test(lower)) op = 'subtract';
 
     const operands = [];
-    // Try splitting around operator keywords first for ordered subtraction (A without B)
+
     const splitRe = /\b(?:intersect(?:ed)?(?:\s+with)?|union(?:\s+with)?|subtract(?:ing)?|minus|without|except|and|with)\b|[∩∪\\]/i;
     const parts = rawInput.split(splitRe).map((s) => s.trim()).filter(Boolean);
     for (const part of parts) {
@@ -748,7 +741,7 @@ export async function executeAmnionDirective(store, inputText) {
       }
     }
 
-    // Fallback scan across the full sentence if fewer than 2 operands resolved
+
     if (operands.length < 2 && mentionsGov) {
       const s = SliceEngine.createGovernanceSlice(model);
       if (!operands.some((o) => o.id === s.id)) operands.push(s);
@@ -800,9 +793,9 @@ export async function executeAmnionDirective(store, inputText) {
     }
   }
 
-  // --------------------------------------------------------------------------
-  // 4. Historical Evolution & Genesis Comparison
-  // --------------------------------------------------------------------------
+
+
+
   if (/\b(genesis|history|evolve|evolution|epoch|timeline|spacetime|river|born)\b|\be0?\d{1,2}\b/i.test(lower)) {
     const epoch = detectTargetEpoch(model, rawInput);
     if (!epoch) {
@@ -832,7 +825,7 @@ export async function executeAmnionDirective(store, inputText) {
       actions.push(`Set pane_1 to Sculpted Mesh @ ${epoch.label}`, `Opened pane_2 as Spacetime River @ ${epoch.label}`);
     }
 
-    // Optionally also create the epoch-transformed slice if requested
+
     let deltaSlice = null;
     if (/\b(isolate|slice|born|transformed)\b/.test(lower)) {
       deltaSlice = SliceEngine.createEpochTransformedSlice(model, detail);
@@ -870,9 +863,9 @@ export async function executeAmnionDirective(store, inputText) {
     });
   }
 
-  // --------------------------------------------------------------------------
-  // 5. Isolate & Compare SCC Cycles
-  // --------------------------------------------------------------------------
+
+
+
   if (/\b(scc|cycle|cycles|circular|loop|feedback|mutual)\b/.test(lower)) {
     const sccSlice = SliceEngine.createSccSlice(model);
     if (sccSlice.componentIds.length === 0) {
@@ -919,9 +912,9 @@ export async function executeAmnionDirective(store, inputText) {
     });
   }
 
-  // --------------------------------------------------------------------------
-  // 6. Proof Posture & #180 Verification Gaps
-  // --------------------------------------------------------------------------
+
+
+
   if (/\b(proof|verify|verification|anneal|anomaly|governance|custody|gap|four reality|binding|unproven)\b/.test(lower)) {
     const actions = [];
     let sliceId = store.getActivePane()?.sliceId || 'slice_repo';
@@ -967,9 +960,9 @@ export async function executeAmnionDirective(store, inputText) {
     });
   }
 
-  // --------------------------------------------------------------------------
-  // 7. Scalar Field / Centrality / Instability / Churn / SDP
-  // --------------------------------------------------------------------------
+
+
+
   if (/\b(field|scalar|betweenness|instability|churn|centrality|sdp|contour|gradient|hotspot)\b/.test(lower)) {
     let fieldId = 'betweenness_cb';
     if (/\b(instability|sdp)\b/.test(lower)) fieldId = 'sdp_instability';
@@ -1020,9 +1013,9 @@ export async function executeAmnionDirective(store, inputText) {
     });
   }
 
-  // --------------------------------------------------------------------------
-  // 8. Source & Symbols Chamber
-  // --------------------------------------------------------------------------
+
+
+
   if (/\b(source|symbol|symbols|code|diff|file|inspect code|open file)\b/.test(lower)) {
     const mentioned = findMentionedComponents(model, rawInput);
     const activeSlice = store.getActiveSlice();
@@ -1080,9 +1073,9 @@ export async function executeAmnionDirective(store, inputText) {
     });
   }
 
-  // --------------------------------------------------------------------------
-  // 9. Explain Named Module OR Isolate 1-hop / 2-hop Neighborhood / Formation
-  // --------------------------------------------------------------------------
+
+
+
   const mentionedComps = findMentionedComponents(model, rawInput);
   const mentionedComm = findMentionedCommunity(model, rawInput);
   const wantsExplainNamed =
@@ -1127,7 +1120,7 @@ export async function executeAmnionDirective(store, inputText) {
     Boolean(mentionedComm);
 
   if (wantsIsolate) {
-    // Prefer explicit component match over community match unless user said "formation"/"community"
+
     if (mentionedComm && (/\b(formation|community|cluster|domain)\b/.test(lower) || mentionedComps.length === 0)) {
       const commSlice = SliceEngine.createCommunitySlice(model, mentionedComm.id);
       const wantCompare = /\b(compare|matrix|split)\b/.test(lower);
@@ -1196,9 +1189,9 @@ export async function executeAmnionDirective(store, inputText) {
     }
   }
 
-  // --------------------------------------------------------------------------
-  // 10. General Contextual Explanation via host adapter askAmnion (optional)
-  // --------------------------------------------------------------------------
+
+
+
   const activePane = store.getActivePane();
   const activeSlice = store.getActiveSlice();
   const activeEpoch = activePane?.epochId ? store.getEpochDetail(activePane.epochId) : null;
@@ -1271,8 +1264,8 @@ export async function executeAmnionDirective(store, inputText) {
   });
 }
 
-// #146: Minimal versioned Amnion investigation context envelope & explicit
-// local-UI vs inference vs governed-mutation boundary classification.
+
+
 export const AMNION_CONTEXT_ENVELOPE_SCHEMA = 'darkmatter.amnion.investigation_envelope.v1';
 
 export function classifyAmnionDirectiveBoundary({
@@ -1339,9 +1332,9 @@ export function buildAmnionInvestigationEnvelope({
   });
 }
 
-// ============================================================================
-// Wave 3B #256: Evidence-Anchored Task & Cross-Repo Initiative Loop
-// ============================================================================
+
+
+
 
 export const FLEET_INITIATIVE_DRAFT_SCHEMA = 'darkmatter.fleet_initiative_draft.v1';
 
@@ -1428,9 +1421,9 @@ export async function queueEvidenceFindingAsTask(store, finding) {
   });
 }
 
-// ============================================================================
-// Wave 4A #264/#265: Zero-Transcript Postmortem & Scorecard Remediation Handoffs
-// ============================================================================
+
+
+
 
 export const POSTMORTEM_HANDOFF_SCHEMA = 'decapod.postmortem.v1';
 
@@ -1474,9 +1467,9 @@ export function buildScorecardRemediationDrafts(scorecard, store = null) {
   return Object.freeze(drafts);
 }
 
-// ============================================================================
-// Wave 4B #267/#269: Counterfactual Sandbox & Formal Counterexample Handoffs
-// ============================================================================
+
+
+
 
 export const SANDBOX_REPORT_SCHEMA = 'decapod.simulation-report.v1';
 export const FORMAL_PROOF_SCHEMA = 'decapod.formal-proof.v1';
@@ -1519,4 +1512,3 @@ export function buildFormalCounterexampleTodoDrafts(strata, store = null) {
   }
   return Object.freeze(drafts);
 }
-

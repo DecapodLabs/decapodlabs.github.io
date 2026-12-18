@@ -1,10 +1,3 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Track II (#147) Frontier Analytical Medium:
-//   - Bounded multi-stage typed DAG program builder & static type checker (<= 8 stages, <= 32 AST nodes)
-//   - Counterfactual ghost-cut visual state encoder (-0.18 Y recessed plinth, amber shear-ring, 45-deg hatch tube)
-//   - Analytical Wendland C^2 compactly supported radial basis kernel packer (+0 draw calls in TERRAIN_FRAG)
-//   - Bounded <= 24 stage lineage filaments (zero animated particle streams)
-
 export const PROGRAM_SCHEMA_VERSION = 'darkmatter.reasoning_program.v1';
 export const PROGRAM_MAX_STAGES = 8;
 export const PROGRAM_MAX_AST_NODES = 32;
@@ -129,10 +122,10 @@ function inferExprType(stageID, expr, stageStratum, typeEnv) {
   return { kind: 'EntitySet', stratum: st, hypotheticalDerived: false };
 }
 
-/**
- * Validates and statically type-checks a multi-stage ReasoningProgram DAG client-side,
- * enforcing <= 8 stages, <= 32 AST nodes, Kahn acyclicity, stratum safety, and explicit narrow().
- */
+
+
+
+
 export function validateReasoningProgram(program) {
   if (!program || typeof program !== 'object') {
     return { ok: false, error: 'Program must be an object' };
@@ -215,7 +208,7 @@ export function validateReasoningProgram(program) {
       depsByStage.set(id, Array.from(deps).sort());
     }
 
-    // Kahn topological sort & acyclicity check
+
     const inDeg = new Map();
     const dependents = new Map();
     for (const id of stageByID.keys()) {
@@ -256,7 +249,7 @@ export function validateReasoningProgram(program) {
       throw new Error('Program contains a cyclic stage dependency');
     }
 
-    // Static type checking in topological order
+
     const typeEnv = new Map();
     for (const id of order) {
       const st = stageByID.get(id);
@@ -300,10 +293,10 @@ export function validateReasoningProgram(program) {
   }
 }
 
-/**
- * Compactly supported Wendland C^2 radial basis kernel:
- *   phi(r) = (1 - q)^4 * (4q + 1) for q = r / sigma in [0, 1), else 0.
- */
+
+
+
+
 export function wendlandC2(r, sigma = WENDLAND_DEFAULT_SIGMA) {
   const s = Math.max(1e-4, Number(sigma) || WENDLAND_DEFAULT_SIGMA);
   const q = Math.abs(Number(r) || 0) / s;
@@ -313,10 +306,10 @@ export function wendlandC2(r, sigma = WENDLAND_DEFAULT_SIGMA) {
   return u2 * u2 * (4.0 * q + 1.0);
 }
 
-/**
- * Packs top <= 16 weighted module coordinates into a uniform array for analytical
- * Wendland C^2 fwidth() iso-contour strata inside TERRAIN_FRAG (+0 draw calls).
- */
+
+
+
+
 export function buildWendlandKernelField(entries = [], sigma = WENDLAND_DEFAULT_SIGMA) {
   const s = Math.max(0.35, Math.min(4.0, Number(sigma) || WENDLAND_DEFAULT_SIGMA));
   const valid = [];
@@ -346,13 +339,13 @@ export function buildWendlandKernelField(entries = [], sigma = WENDLAND_DEFAULT_
   };
 }
 
-/**
- * Encodes counterfactual perturbation copy visual overlays:
- *   - 45-deg diagonal hatch blueprint-slate wireframe ghost tubes for removed edges
- *   - oxidized amber shear-ring collars on severed endpoints / isolated module
- *   - -0.18 Y recessed ghost plinths on affected/freed modules
- *   - mandatory epistemic banner contract
- */
+
+
+
+
+
+
+
 export function buildCounterfactualVisualOverlay(cfResult, renderPosMap) {
   if (!cfResult || typeof cfResult !== 'object') {
     return null;
@@ -427,10 +420,10 @@ export function buildCounterfactualVisualOverlay(cfResult, renderPosMap) {
   };
 }
 
-/**
- * Builds bounded (<= 24) static stage lineage filaments connecting consecutive DAG stages
- * through centroid anchors without any animated particle churn.
- */
+
+
+
+
 export function buildStageLineageFilaments(programResult, renderPosMap) {
   const stages = Array.isArray(programResult?.stages) ? programResult.stages : [];
   if (stages.length < 2 || !renderPosMap) return [];
@@ -472,9 +465,9 @@ export function buildStageLineageFilaments(programResult, renderPosMap) {
   return filaments;
 }
 
-/**
- * Builds a ready-to-run 4-stage MFAS Counterfactual DAG from surgical topology output.
- */
+
+
+
 export function buildMFASCounterfactualProgram(surgicalResult, stratum = 'code_graph') {
   const sccs = Array.isArray(surgicalResult?.mfas?.sccs) ? surgicalResult.mfas.sccs : [];
   if (sccs.length === 0 || !Array.isArray(sccs[0].cut_edges) || sccs[0].cut_edges.length === 0) {
@@ -512,9 +505,9 @@ export function buildMFASCounterfactualProgram(surgicalResult, stratum = 'code_g
   };
 }
 
-/**
- * Builds a ready-to-run 4-stage Articulation Fulcrum DAG from surgical topology output.
- */
+
+
+
 export function buildArticulationFulcrumProgram(surgicalResult, stratum = 'code_graph') {
   const aps = Array.isArray(surgicalResult?.articulation_and_bridges?.articulation_points)
     ? surgicalResult.articulation_and_bridges.articulation_points
@@ -543,10 +536,10 @@ export function buildArticulationFulcrumProgram(surgicalResult, stratum = 'code_
   };
 }
 
-/**
- * Builds a bounded 2-stage typed analytical DAG (`filter/scc -> design_space_eval`) that scopes
- * Pareto design-space evaluation to an observed architectural region or SCC core.
- */
+
+
+
+
 export function buildDesignSpaceEvalProgram({
   scopeMode = 'scc_core',
   selectedObjectives = ['after_scc_nodes', 'after_sdp_violations', 'after_hhi_in', 'affected_modules_count'],
@@ -594,11 +587,11 @@ export function buildDesignSpaceEvalProgram({
   };
 }
 
-/**
- * Deterministic client-side analytical DAG evaluator for Hosted Cloud & Preview parity.
- * Evaluates validated multi-stage DAGs strictly over isolated source-free projection copies,
- * propagating hypothetical_derived taint across downstream stages with zero repository mutation.
- */
+
+
+
+
+
 export function evaluateLocalReasoningProgram(scene, metricsPayload, program, evaluators = {}) {
   const validation = validateReasoningProgram(program);
   if (!validation.ok) {
