@@ -58,6 +58,10 @@ Publish the clean 64-file `20261214-darkmatter-webgl2-cloud-todos` Cloud web bun
 - **Accessible WebGL2 Fallback & Hardened Spatial Workspace (`darkmatter/morphogenesis/{workspace_mesh3d,workspace_shell,workspace_substrate,workspace_amnion,superstructure_controller}.js`, `{workspace,superstructure}.css`):** Upgrade the shared v5.0.0 frontend (`6662c182`) so browsers without WebGL2 render an accessible structured fallback with explicit diagnostics (`webgl2_unavailable`, `fallbackReason`), preserve read-only host posture in hosted Cloud sessions, harden the evidence substrate, and deliver updated Amnion handoff guidance and Decapod todo submission bindings (`submitDecapodTodoFromAmnion`).
 - **Admin Renewals Inventory & Operations Telemetry (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `admin/admin.{js,css}`, `metrics/{index.html,metrics.js}`):** Expose `#admin-renewal-inventory` (`Upcoming renewals`) inside Billing settings alongside refreshed owner-gated `/metrics/` views and coherent `?v=20261214-darkmatter-webgl2-cloud-todos` cache identity across all 64 manifested assets.
 
+## Homepage promise to engineers
+
+The opening paragraph pairs “Decapod gives agents metacognitive autonomy” with three observable behaviors. Agents check assumptions against project rules, correct mistakes, and verify the result. Keep the distinction between an agent revising its approach and the repository granting permission. The existing heading, Darkmatter invitation, workflow and installation controls remain in place.
+
 ## Prominent Metacognition Positioning, Darkmatter Homebrew/Amnion Flow, and Cohesive Sub-Site Monograph Craft (`20261214-metacog`)
 
 Elevate **Metacognition** as the unmistakable typographic and conceptual centerpiece across `decapodlabs.ai`, align all sub-sites (`decapod.html`, `products.html`, `trust/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`) with the homepage Obsidian & Gallery Paper aesthetic, remove all remaining `"Jira"` references, and state the exact local vs. team topology cleanly while keeping `darkmatter/` and all 64 `cloud-app-manifest.json` assets untouched:
