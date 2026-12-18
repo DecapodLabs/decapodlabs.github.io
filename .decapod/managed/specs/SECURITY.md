@@ -1,5 +1,9 @@
 # Security
 
+## Downloadable rollback experiment graphics
+
+The rollback download guide has no script, tracker, form, external request or user-derived URL. Its experiment symbols contain standalone geometry. The replay and offline evidence remain independent of the new guide.
+
 ## Repository history publication
 
 Publish only the approved 81 browser assets and their manifest. Keep sign-in state and read results out of the static site. A GitHub head identifies a revision. It cannot establish an authorization or make an older check applicable to a new commit. Missing access must remain visible.
@@ -246,8 +250,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -283,3 +287,7 @@ Public assurance sections on `/trust/`, `/decapod.html#security-assurance`, and 
 
 - `shared/legacy-handoff.js` filters incoming query parameters through a strict allowlist (`ALLOWED_QUERY_PARAMS`), preserves only validated `invitation_secret` fragments, and strips hostile OAuth token fragments (`access_token`, `refresh_token`, `provider_token`) before redirecting legacy `/cloud/`, `/pricing`, `/pricing/`, and `/signup/` routes to `/darkmatter/`.
 - All 39 manifested bundle assets (including `admin/darkmatter-superstructure-adapter.js`, `admin/darkmatter-ui.js`, `admin/darkmatter-cloud-parity.js`, `shared/legacy-handoff.js`, and all 11 `darkmatter/morphogenesis/*` modules including `reasoning_program.js`, `design_space.js`, and `split_comparator.js`) contain zero unsafe DOM sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`), zero `localStorage` or `serviceWorker` usage, zero third-party scripts or CDNs, zero U+2014 em-dashes, and pass the commercial confidentiality and private renderer source-locator gates in `tests/publication_provenance_test.ts`.
+
+## Public rollback share links
+
+The replay constructs links from the fixed public experiment and revision and the bounded identifier of the current fixture step. It sends the link to the clipboard or the platform share sheet only after the corresponding user action. The document declares a no-referrer policy, and the replay and its captions use origin-local assets.

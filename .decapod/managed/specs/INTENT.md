@@ -337,7 +337,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 238 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (195), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (9), `whole-system/` (2)
+- Tracked significant codebase files: 240 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (195), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -345,8 +345,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -423,3 +423,11 @@ To keep the `decapodlabs.ai` homepage focused on core positioning (Hero, Films, 
 ## Canonical Darkmatter v4.5.0 unified web application & CTA unification (#164, #131)
 
 Publishes the 39-file Darkmatter v4.5.0 unified Cloud web bundle (`asset_release: 20261211-darkmatter-v450-superstructure`, built cleanly from `9c9d9ce945260aad3da8d06b2821e20007a1082a`, `source_clean: true`) with `https://decapodlabs.ai/darkmatter/` as the single canonical indexable Decapod Cloud destination. Embeds all 11 single-source Darkmatter v4.5.0 WebGL2 Cook-Torrance GGX PBR Superstructure modules under `darkmatter/morphogenesis/*` (`darkmatter.superstructure.webgl2.pbr.v1`, `cook_torrance_ggx_pbr_superstructure`), adding `design_space.js`, `reasoning_program.js`, and `split_comparator.js` (`design_space_pareto_prism`, `structural_sensitivity_lens`, `counterfactual_sandbox`, `analytical_program_dag`, and `dual_scissor_split_comparator`) bridged through `admin/darkmatter-superstructure-adapter.js` and `admin/darkmatter-ui.js`. Retires standalone `/cloud/` and `/pricing` first-party marketing links across `index.html`, `products.html`, `decapod.html`, `clack/index.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `trust/index.html`, `offerings.html`, `sitemap.xml`, and `llms.txt` in favor of `https://decapodlabs.ai/darkmatter/`, converts legacy `/cloud/`, `/pricing`, `/pricing/`, and `/signup/` routes into parameter-preserving handoffs via `shared/legacy-handoff.js`, and strictly preserves Decapod Local's account-free `$0` `#quickstart` flow and `/trust/index.html` links on every page.
+
+## Public product entry and research discovery
+
+The homepage helps a working engineer identify Darkmatter's job, open its existing signed-out workspace, or follow the local quickstart. The four install choices remain available farther down the page. The Decapod introduction explains that the agent does the work and the repository retains its rules and evidence. The separate Research index presents a recorded repair, published reports, field studies and essays with their evidence limits visible alongside the links.
+
+## Share a rollback reproduction
+
+Readers can give a colleague the exact step from the scripted filesystem trial. The replay compares the original checks, denial and rechecking. The article and archived fixture let readers inspect the results and rerun the checks without an account.

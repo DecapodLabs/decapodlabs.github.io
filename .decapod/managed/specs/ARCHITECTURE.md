@@ -1,5 +1,9 @@
 # Architecture
 
+## Downloadable rollback experiment graphics
+
+The article links to a standalone download guide in `research/rollback/brand/index.html`. It uses native downloads and relative URLs. The two tray marks share path geometry with one opaque ink per file and transparent negative space. The guide reuses the approved square artwork and the study’s original wide card, clip and captions.
+
 ## Browser release `20261217-convergence`
 
 `cloud-app-manifest.json` pins 81 compiled static portal assets exported verbatim from clean upstream revision `eb22eadd474fb8b591d0fc09301bcccd118ddfca` (`asset_release: "20261217-convergence"`, `source_clean: true`) over the pinned shared v5.0.0 Morphogenesis frontend (`a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa`):
@@ -363,8 +367,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -463,3 +467,11 @@ The published signup bundle includes contributor proof review in the ready repos
 ## Darkmatter inbox availability
 
 The website serves the release-versioned, digest-bound Darkmatter package. Its governance inbox reports availability independently of returned decisions.
+
+## Website navigation and research index
+
+`index.html` owns the product introduction, Darkmatter film and install console. It reuses the existing install IDs and `main.js` method switcher. `research/index.html` serves a static collection with links to existing evidence and pages. The research copy and native share controls enhance the static canonical link when capabilities are available. They use the link's literal public URL and read no workspace or account state. `styles.css` lets the navigation on the homepage, Products, Decapod, Research and linked editorial entry pages wrap on narrow screens so its links remain visible.
+
+## Synthetic rollback replay and media
+
+`research/index.html` links to the standalone rollback study. The article keeps its verified archive, replay and raw JSON beside the static findings and reproduction instructions. The same-origin illustration supplies the share card and poster. The quiet player uses native controls, no preload and a WebVTT caption track. The hosted replay links approved steps through a fragment. Its static fallback preserves the findings and offline links.

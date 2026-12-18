@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b9ae32cf7fe7b57977f43259bf21b1a68e017a06",
+    "accepted_commit": "fb71f0569c6c2df2f2fd6b37042ba5eff11cc979",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -82,6 +82,49 @@
         "statement": "The generated site presents the v5 source-free workspace using the exact 17 Darkmatter shared asset bytes and preserves the existing public entry and auth handlers.",
         "status": "open"
       },
+      "history-recovery:4a1db9b3053dd93bf079c8907bdc800386a1a640": {
+        "actor": "codex-brand-recovery",
+        "assessment": {
+          "base_commit": "fb71f0569c6c2df2f2fd6b37042ba5eff11cc979",
+          "disposition": "unproven_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "4a1db9b3053dd93bf079c8907bdc800386a1a640",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 4a1db9b3053dd93bf079c8907bdc800386a1a640 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:fceeb0d35316e7aba11a63ca7174f3b3d877f6089e73993103192be3f33e3025",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "57de246b9b3afe9acd2f0553e7f21b025e3a37b7"
+            }
+          ],
+          "head_commit": "4a1db9b3053dd93bf079c8907bdc800386a1a640",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "834cabc3af1aa3d820c74f41cd57710a53441c48"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "fb71f0569c6c2df2f2fd6b37042ba5eff11cc979",
+        "destination_change": "change_01MA47N24CPS26JDDRW8YKRJ8K",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "A governance-only follow-up lacked a separate commit checkpoint. Retain this observation and verify the reviewed website again from current main with new checkpoints.",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "4a1db9b3053dd93bf079c8907bdc800386a1a640",
+        "source_governance_blob": "e1a5ae8d08d5888f215c79e0e712a6b373f7750c",
+        "source_tree": "57de246b9b3afe9acd2f0553e7f21b025e3a37b7"
+      },
       "trajectory:3848f0711f1c471f": "The site has no public GitHub Release yet. A scheduled mirror would need authentication with Contents read on private Clack. Neither repo has a listed repository-level Actions secret. The organization-level secret inventory returned 403 with the current GitHub session.",
       "trajectory:41b73ae67ec24f4a": "Live after-deploy screenshots pending PR merge to origin/main",
       "trajectory:7f7a21200f37746d": "Website origin/main and workspace HEAD were 4ca4f7f73aa7357528ea0502e93fdeda030683f2. The public DMG, checksum file and GitHub v0.9.14 release metadata all gave SHA-256 8df5da4613b7da022644f6fd41704c45d76140d2066217fd4275c6a49a85e480.",
@@ -90,29 +133,24 @@
     }
   },
   "change": {
-    "id": "change_01MA44JJ78RFJW84KGB7ET65AE",
-    "base_commit": "b9ae32cf7fe7b57977f43259bf21b1a68e017a06",
+    "id": "change_01MA47N24CPS26JDDRW8YKRJ8K",
+    "base_commit": "fb71f0569c6c2df2f2fd6b37042ba5eff11cc979",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "hero-visible": {
-      "statement": "The hero states the exact promise once and explains the checks without changing actions",
-      "falsifier": "Missing or duplicated wording, lost explanation or clipped links at desktop and mobile widths",
-      "status": "supported",
-      "proof_refs": [
-        "tests/product_walkthrough_205_206_207_test.ts"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "hero-publish",
-      "summary": "Publish the exact hero and guard its explanation and product terms after 41 tests and four browser layouts",
-      "input_digest": "sha256:4a9ec4ddf20b3ccae81f63b27ef56a4ab4108fbc8438066db2a15bc7d3713fd7"
+      "id": "review-homepage-and-replay",
+      "summary": "Submit the accepted homepage wording with product navigation and a synthetic rollback study for owner review",
+      "input_digest": "sha256:c7c69a4ac36ce73c9596385ccaaa93b3104a8dde21e76cc94f1deecb9c60172d",
+      "proof_refs": [
+        "tests/product_walkthrough_205_206_207_test.ts",
+        "tests/rollback_brand_test.ts",
+        "tests/rollback_share_test.ts"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MA44JJ78RFJW84KGB7ET65AE": {
+    "intent:change_01MA47N24CPS26JDDRW8YKRJ8K": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -122,14 +160,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
+      "id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the metacognitive autonomy hero sentence and guard future navigation changes",
-      "refined_intent": "Publish the metacognitive autonomy hero sentence and guard future navigation changes",
+      "raw_intent": "Prepare the integrated homepage and rollback study for owner review\n\nKeep the accepted metacognitive autonomy promise and its explanation once in the first visible hero paragraph with the reviewed site navigation, free local and hosted product boundaries, synthetic research replay and artwork. Retain all source evidence. Submit the reviewed integration for owner review in a new pull request after validation. No merge or deployment.",
+      "refined_intent": "Prepare the integrated homepage and rollback study for owner review\n\nKeep the accepted metacognitive autonomy promise and its explanation once in the first visible hero paragraph with the reviewed site navigation, free local and hosted product boundaries, synthetic research replay and artwork. Retain all source evidence. Submit the reviewed integration for owner review in a new pull request after validation. No merge or deployment.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -137,107 +175,106 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": null,
+        "file_touch_budget": 42,
         "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish Decapod gives agents metacognitive autonomy. once in the homepage hero followed by checking assumptions, correcting mistakes and verifying results. Preserve navigation and calls to action and verify desktop and mobile independently of navigation work.",
+      "intent": "Prepare the integrated homepage and rollback study for owner review\n\nKeep the accepted metacognitive autonomy promise and its explanation once in the first visible hero paragraph with the reviewed site navigation, free local and hosted product boundaries, synthetic research replay and artwork. Retain all source evidence. Submit the reviewed integration for owner review in a new pull request after validation. No merge or deployment.",
       "phases": [],
       "proof_hooks": [
-        "Deno walkthrough regression and desktop and mobile browser readback"
+        "decapod validate",
+        "Deno source checks including homepage regression, product boundary checks, independent Chromium at four widths, named downloads and trace byte readback"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The homepage remains static HTML with existing styles and scripts. The Deno checks read the existing public documents with no new runtime dependency.",
-          "reviewed_code_fingerprint": "a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e",
-          "reviewed_diff_fingerprint": "ebb23d836bae6db9fd8004d0c85000d82f97870f8d0b486124d899441bfc9977",
-          "spec_material_hash": "f7cdc52e0ef53fa8143c443140552d61df164e9bceab6a1f1e5aec55f0481c75"
+          "reason": "Reviewed homepage navigation, local and hosted product boundaries, script-free rollback downloads and public replay behavior for ARCHITECTURE.",
+          "reviewed_code_fingerprint": "66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75",
+          "reviewed_diff_fingerprint": "5b244e0930e28fb7dfd4cab8d71c7226441192dbcb616ffed82f529b2316e121",
+          "spec_material_hash": "e587a9073d259b49e283c8e2ce2c1b1f3c670d1cfee8fed8c2c1f402420afc42"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing hero paragraph and action links retain their DOM identifiers, ordering and destinations. Only the sentence describing autonomy changes.",
-          "reviewed_code_fingerprint": "a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e",
-          "reviewed_diff_fingerprint": "ebb23d836bae6db9fd8004d0c85000d82f97870f8d0b486124d899441bfc9977",
-          "spec_material_hash": "9e24cfcb413dff9798d3964ac6a2356846e3a7861ff74722428f1d6ad75092f4"
+          "reason": "Reviewed homepage navigation, local and hosted product boundaries, script-free rollback downloads and public replay behavior for INTERFACES.",
+          "reviewed_code_fingerprint": "66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75",
+          "reviewed_diff_fingerprint": "5b244e0930e28fb7dfd4cab8d71c7226441192dbcb616ffed82f529b2316e121",
+          "spec_material_hash": "7d78f138ea6e72c5e9a1355bd6fb43d74c4c914080f8b8da9bd221d335a2f90a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The homepage continues through the same static Pages publishing workflow. Asset processing, deployment triggers and rollback mechanisms remain unchanged.",
-          "reviewed_code_fingerprint": "a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e",
-          "reviewed_diff_fingerprint": "ebb23d836bae6db9fd8004d0c85000d82f97870f8d0b486124d899441bfc9977",
-          "spec_material_hash": "e92a011a794dcf69585c80039ac7f4c1b2c1b47ce27fc8437ae258733a224565"
+          "reason": "Reviewed homepage navigation, local and hosted product boundaries, script-free rollback downloads and public replay behavior for OPERATIONS.",
+          "reviewed_code_fingerprint": "66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75",
+          "reviewed_diff_fingerprint": "5b244e0930e28fb7dfd4cab8d71c7226441192dbcb616ffed82f529b2316e121",
+          "spec_material_hash": "e25a82136ff24675ebc02743726e74334343aa494adbe0fc2f1b1f70d9af17d3"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The sentence and local test assertions introduce no scripts, telemetry, forms, identity requests or data collection. Browser actions keep their existing destinations.",
-          "reviewed_code_fingerprint": "a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e",
-          "reviewed_diff_fingerprint": "ebb23d836bae6db9fd8004d0c85000d82f97870f8d0b486124d899441bfc9977",
-          "spec_material_hash": "5f0f0e11d637ca8d9dffd8b31722524c1dd9d5e4badbc79d21c5b994a021571e"
+          "reason": "Reviewed homepage navigation, local and hosted product boundaries, script-free rollback downloads and public replay behavior for SECURITY.",
+          "reviewed_code_fingerprint": "66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75",
+          "reviewed_diff_fingerprint": "5b244e0930e28fb7dfd4cab8d71c7226441192dbcb616ffed82f529b2316e121",
+          "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
         }
       ],
       "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "Publish the metacognitive autonomy hero sentence and guard future navigation changes",
+      "stop_conditions": [
+        "No publication until validation and disclosure review pass. No merge or deployment."
+      ],
+      "title": "Prepare the integrated homepage and rollback study for owner review",
       "todo_ids": [
-        "code_01ma44ftqbv4yd2c"
+        "code_01ma47jgtbndakd1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797583040Z"
+      "updated_at": "1797586232Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
-        "Preserve navigation and published product terms"
+        "Reviewed website only. Submit one new pull request after validation. No merge or deployment."
       ],
-      "artifact_hash": "sha256:102212180542a65202b2c6da8b43ee95af23ca44c49cd2859092988492f8b48e",
+      "artifact_hash": "sha256:0c5de693b9a11e2cfd1540f339be907daabd42385b52aa05db124a6b02f28c3e",
       "checks": [
         {
-          "name": "base-and-copy",
+          "name": "Chromium",
           "status": "passed"
         },
         {
-          "name": "browser",
-          "status": "passed"
-        },
-        {
-          "name": "site-tests",
+          "name": "Deno49",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
+            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
+            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA44JJPM56HK7QMT50RWER2D",
+            "detail": "trajectory:branch_01MA47N2GAMYAJBA7WBWM12PKB",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
+            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MA44JJPM56HK7QMT50RWER2D",
+            "detail": "trajectory:branch_01MA47N2GAMYAJBA7WBWM12PKB",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
+            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           }
@@ -246,22 +283,19 @@
         "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA44JJPM56HK7QMT50RWER2D": {
+          "branch_01MA47N2GAMYAJBA7WBWM12PKB": {
             "evidence_only": true,
-            "id": "branch_01MA44JJPM56HK7QMT50RWER2D",
-            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
+            "id": "branch_01MA47N2GAMYAJBA7WBWM12PKB",
+            "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implement",
                 "custody_event_id": "event:4",
                 "observations": [
                   "index.html",
-                  "tests/product_walkthrough_205_206_207_test.ts",
-                  "Reviewed 8a5bb144 against b9ae32cf and competing ce2b741"
+                  "tests/product_walkthrough_205_206_207_test.ts"
                 ],
-                "proof_refs": [
-                  "base-and-copy"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
@@ -269,20 +303,44 @@
                 "validation_findings": []
               },
               {
-                "action": "trajectory.record",
-                "command": "deno test --no-npm --no-remote --allow-read=. tests/",
+                "action": "verify",
                 "custody_event_id": "event:5",
                 "observations": [
+                  "decapod.html",
                   "index.html",
+                  "llms.txt",
+                  "main.js",
+                  "products.html",
+                  "research/index.html",
+                  "research/rollback/brand/index.html",
+                  "research/rollback/brand/rollback-square-1080.png",
+                  "research/rollback/brand/rollback-trays-black.svg",
+                  "research/rollback/brand/rollback-trays-white.svg",
+                  "research/rollback/index.html",
+                  "research/rollback/recorded.json",
+                  "research/rollback/replay.html",
+                  "research/rollback/rollback-captioned.mp4",
+                  "research/rollback/rollback-captioned.vtt",
+                  "research/rollback/rollback-offline.zip",
+                  "research/rollback/rollback-social-1200x630.png",
+                  "sitemap.xml",
+                  "styles.css",
+                  "teea.html",
+                  "tests/native_runtime_assurance_187_test.ts",
                   "tests/product_walkthrough_205_206_207_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  "New test failed before wording change. All 41 Deno tests passed after reconciling the product card expectations. Chromium rendered the sentence once with all four actions visible and zero overflow at 320,390,768,1440."
+                  "tests/rollback_brand_test.ts",
+                  "tests/rollback_share_test.ts",
+                  "tests/seo_discovery_201_test.ts",
+                  "tiai.html",
+                  "trwa.html",
+                  "All 49 Deno tests passed. Each website file is byte-identical to the independently tested 834cabc site, including the archive, replay and raw source. Chromium verification covered four widths, docs navigation, keyboard and touch, installer choices and downloads."
                 ],
                 "proof_refs": [
-                  "site-tests",
-                  "browser"
+                  "Deno49",
+                  "Chromium"
                 ],
                 "scope": [
+                  "Preserve the exact verified site and test sources on the current accepted main.",
                   "root"
                 ],
                 "sequence": 5,
@@ -292,34 +350,57 @@
           }
         }
       },
-      "declared_commands": [
-        "deno test --no-npm --no-remote --allow-read=. tests/"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "New test failed before wording change. All 41 Deno tests passed after reconciling the product card expectations. Chromium rendered the sentence once with all four actions visible and zero overflow at 320,390,768,1440.",
-        "Reviewed 8a5bb144 against b9ae32cf and competing ce2b741"
+        "All 49 Deno tests passed. Each website file is byte-identical to the independently tested 834cabc site, including the archive, replay and raw source. Chromium verification covered four widths, docs navigation, keyboard and touch, installer choices and downloads."
       ],
       "inspected_files": [
         "index.html",
         "tests/product_walkthrough_205_206_207_test.ts"
       ],
-      "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
+      "intent_id": "intent:change_01MA47N24CPS26JDDRW8YKRJ8K",
       "modified_files": [
-        ".decapod/managed/specs/INTENT.md",
+        "decapod.html",
         "index.html",
-        "tests/product_walkthrough_205_206_207_test.ts"
+        "llms.txt",
+        "main.js",
+        "products.html",
+        "research/index.html",
+        "research/rollback/brand/index.html",
+        "research/rollback/brand/rollback-square-1080.png",
+        "research/rollback/brand/rollback-trays-black.svg",
+        "research/rollback/brand/rollback-trays-white.svg",
+        "research/rollback/index.html",
+        "research/rollback/recorded.json",
+        "research/rollback/replay.html",
+        "research/rollback/rollback-captioned.mp4",
+        "research/rollback/rollback-captioned.vtt",
+        "research/rollback/rollback-offline.zip",
+        "research/rollback/rollback-social-1200x630.png",
+        "sitemap.xml",
+        "styles.css",
+        "teea.html",
+        "tests/native_runtime_assurance_187_test.ts",
+        "tests/product_walkthrough_205_206_207_test.ts",
+        "tests/rollback_brand_test.ts",
+        "tests/rollback_share_test.ts",
+        "tests/seo_discovery_201_test.ts",
+        "tiai.html",
+        "trwa.html"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Require a valid commit checkpoint, full Decapod readiness and independent site comparison before submission."
       ],
       "repo_scope": [
+        "Preserve the exact verified site and test sources on the current accepted main.",
         "root"
       ],
-      "run_id": "branch_01MA44JJPM56HK7QMT50RWER2D",
+      "run_id": "branch_01MA47N2GAMYAJBA7WBWM12PKB",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01ma44ftqbv4yd2c",
+      "task_id": "code_01ma47jgtbndakd1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

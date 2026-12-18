@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artwork for The last rollback | Decapod Labs</title>
+<meta name="description" content="Download one-color archive marks, social cards and a captioned replay for the synthetic rollback experiment.">
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; color: #221f1b; background: #faf5ea; font: 1rem/1.55 system-ui, sans-serif; }
+main { max-width: 47rem; margin: auto; padding: 2rem 1rem 4rem; }
+h1,h2 { font-family: Georgia, serif; line-height: 1.1; font-weight: normal; }
+h1 { font-size: clamp(2.5rem,8vw,4rem); margin-bottom: .3em; }
+h2 { font-size: 2rem; margin-top: 1.5em; }
+a { display: inline-block; color: inherit; text-underline-offset: .22em; padding-block: .65rem; }
+a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+section { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+figure { margin: 0; }
+img { display: block; width: 100%; height: auto; }
+.marks img { background: #fff; padding: 2rem; box-sizing: border-box; height: 13rem; object-fit: contain; }
+.marks figure + figure img { background: #191815; }
+@media (prefers-color-scheme: dark) {
+  body { color: #faf5ea; background: #191815; }
+  .marks figure + figure img { background: #000; }
+}
+</style>
+</head>
+<body>
+<main>
+<a href="../">← The last rollback</a>
+<h1>Experiment artwork</h1>
+<p>Two cleanup jobs each count on the other copy surviving. Use these graphics when discussing <a href="../replay.html">the synthetic replay</a>. Link back to the study so readers can check the result.</p>
+<h2 id="ink">One ink, two backgrounds</h2>
+<p>The return arrow points back to two archive trays. This symbol identifies the experiment. Keep it separate from the company logo.</p>
+<section class="marks" aria-labelledby="ink">
+<figure><img src="rollback-trays-black.svg" alt="Black return arrow above stacked trays on a white preview.">
+<figcaption><a download href="rollback-trays-black.svg">Black SVG for light surfaces</a></figcaption></figure>
+<figure><img src="rollback-trays-white.svg" alt="White return arrow above stacked trays on a dark preview.">
+<figcaption><a download href="rollback-trays-white.svg">White SVG for dark surfaces</a></figcaption></figure>
+</section>
+<p>Both files have transparent backgrounds. Use one solid ink for a sticker or shirt. Keep the square proportions and leave a tray’s height clear on all sides. For screens, use at least 32 × 32 pixels. Check a physical proof before printing.</p>
+<h2 id="cards">Cards for sharing</h2>
+<section aria-labelledby="cards">
+<figure><img src="../rollback-social-1200x630.png" width="1200" height="630" alt="The last rollback. Two archive trays, one outlined and one fading away.">
+<figcaption><a download href="../rollback-social-1200x630.png">Wide PNG · 1200 × 630</a></figcaption></figure>
+<figure><img src="rollback-square-1080.png" width="1080" height="1080" alt="The last rollback. A circular path connects a solid and a dashed archive tray.">
+<figcaption><a download href="rollback-square-1080.png">Square PNG · 1080 × 1080</a></figcaption></figure>
+</section>
+<h2>Captioned replay</h2>
+<p>Keep the captions with the silent clip. The cleanup decisions and restore checks come from a scripted filesystem trial.</p>
+<a download href="../rollback-captioned.mp4">Download the replay (MP4)</a><br>
+<a download href="../rollback-captioned.vtt">Download English captions (VTT)</a>
+</main>
+</body>
+</html>
