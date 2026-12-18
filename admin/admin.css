@@ -4424,3 +4424,263 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   :is(button, a):hover { background: var(--ds-bg-hover); }
   :focus-visible { outline: 2px solid var(--ds-accent-ink); outline-offset: 1px; }
 }
+
+
+/* Sleek Top-Right GitHub Account Avatar & Personal Preferences Popover */
+.dm-account-dock {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 42;
+}
+.dm-account-avatar-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 245, 232, 0.22);
+  background: rgba(18, 16, 24, 0.84);
+  color: #fff7eb;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: visible;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.dm-account-avatar-btn:hover {
+  transform: scale(1.04);
+  border-color: rgba(240, 91, 55, 0.72);
+  box-shadow: 0 8px 24px rgba(240, 91, 55, 0.22);
+}
+.dm-account-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.dm-account-avatar-fallback {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.dm-account-tier-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #9ca3af;
+  border: 2px solid #14121b;
+}
+.dm-account-tier-dot[data-access-tier="admin"] { background: #f05b37; }
+.dm-account-tier-dot[data-access-tier="contributor"] { background: #10b981; }
+.dm-account-tier-dot[data-access-tier="observer"] { background: #f59e0b; }
+.dm-account-popover {
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  left: auto;
+  margin: 0;
+  width: 268px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 245, 232, 0.14);
+  background: rgba(18, 16, 24, 0.96);
+  color: #fff7eb;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(18px);
+}
+.dm-account-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 245, 232, 0.09);
+}
+.dm-account-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dm-account-identity strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 245, 232, 0.82);
+}
+.dm-tier-pill[data-access-tier="admin"] { background: rgba(240, 91, 55, 0.18); color: #ffb49e; }
+.dm-tier-pill[data-access-tier="contributor"] { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+.dm-tier-pill[data-access-tier="observer"] { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+.dm-account-pref-group {
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+.dm-account-pref-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+.dm-pref-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.dm-pref-seg-btn {
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: background 120ms ease, opacity 120ms ease;
+}
+.dm-pref-seg-btn.is-active,
+.dm-pref-seg-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  opacity: 1;
+}
+.dm-account-pop-actions {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 245, 232, 0.09);
+  display: grid;
+  gap: 6px;
+}
+
+/* Live GitHub Repository Picker inside Add Repositories */
+.dm-onboard-picker-wrap {
+  margin-bottom: 12px;
+  display: grid;
+  gap: 8px;
+}
+.dm-onboard-picker-list {
+  max-height: 220px;
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.dm-onboard-picker-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 245, 232, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.dm-onboard-picker-item:hover {
+  background: rgba(240, 91, 55, 0.12);
+  border-color: rgba(240, 91, 55, 0.45);
+}
+
+/* Hands-free Amnion Speak button inside synced Darkmatter stage */
+.amnion-mic-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.amnion-mic-trigger.is-active {
+  background: rgba(240, 91, 55, 0.18);
+  border-color: rgba(240, 91, 55, 0.65);
+  color: #ffb49e;
+}
+.amnion-mic-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+.amnion-voice-whisper {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  opacity: 0.85;
+  padding: 0 6px;
+
+.dm-onboard-repo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.dm-onboard-seat-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dm-onboard-seat-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dm-onboard-seat-label {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.dm-onboard-overseer-card {
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.dm-pro-upsell-card {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
