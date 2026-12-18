@@ -599,6 +599,9 @@
       quoteRequestId: null,
       quoteKey: null,
       quoteGen: 0,
+      overseerQuote: null,
+      overseerQuoteRequestId: null,
+      overseerBusy: false,
       expiryTimer: null,
       busy: false,
       pollCancelled: false,
@@ -681,6 +684,7 @@
       } else if (hasUnifiedDarkmatterStage()) {
         topbar.hidden = true;
       }
+      renderAccountAvatarDock();
     }
 
     function performSignOut() {
@@ -688,6 +692,8 @@
       storeRemove("flow");
       storeRemove("session");
       storeRemove("onboarding_checkout_target");
+      storeRemove("pending_pro_overseer_step");
+      storeRemove("onboarding_draft_selection");
       session = null;
       clearAllSessionState(true, "user_sign_out");
       transitionBootState("unauthenticated_preview");
@@ -769,6 +775,17 @@
       publishLifecycleTelemetry();
     }
     var currentTheme = (d.initialTheme === "light" || d.initialTheme === "dark") ? d.initialTheme : "dark";
+    var themePreference = currentTheme;
+    var accessibleGitHubReposCache = [];
+    var accessibleGitHubReposLoadedEpoch = -1;
+    function resolveSystemTheme() {
+      try {
+        if (win && typeof win.matchMedia === "function" && win.matchMedia("(prefers-color-scheme: light)").matches) {
+          return "light";
+        }
+      } catch (_) {}
+      return "dark";
+    }
     var quoteDebounceMs = typeof d.quoteDebounceMs === "number" ? d.quoteDebounceMs : 220;
     var repoApprovalsMeta = new Map();
     var repoApprovalsByAccountId = new Map();
@@ -1080,7 +1097,9 @@
     }
 
     function applyTheme(nextTheme, persist) {
-      var normalized = nextTheme === "light" ? "light" : "dark";
+      var pref = (nextTheme === "light" || nextTheme === "dark" || nextTheme === "system") ? nextTheme : "dark";
+      themePreference = pref;
+      var normalized = pref === "system" ? resolveSystemTheme() : pref;
       currentTheme = normalized;
       if (doc && doc.body && typeof doc.body.setAttribute === "function") {
         doc.body.setAttribute("data-theme", normalized);
@@ -1104,11 +1123,23 @@
         if (lightBtn.classList) lightBtn.classList.toggle("is-active", normalized === "light");
         if (typeof lightBtn.setAttribute === "function") lightBtn.setAttribute("aria-pressed", normalized === "light" ? "true" : "false");
       }
+      var prefBtns = [
+        { el: byId("dm-pref-theme-dark"), val: "dark" },
+        { el: byId("dm-pref-theme-light"), val: "light" },
+        { el: byId("dm-pref-theme-system"), val: "system" }
+      ];
+      for (var pi = 0; pi < prefBtns.length; pi++) {
+        var pb = prefBtns[pi];
+        if (!pb.el) continue;
+        var active = pref === pb.val;
+        if (pb.el.classList) pb.el.classList.toggle("is-active", active);
+        if (typeof pb.el.setAttribute === "function") pb.el.setAttribute("aria-pressed", active ? "true" : "false");
+      }
       if (darkmatterHandle && typeof darkmatterHandle.setTheme === "function") {
         darkmatterHandle.setTheme(normalized);
       }
       if (persist !== false) {
-        try { storeSet("ui_theme", normalized); } catch (_) {}
+        try { storeSet("ui_theme", pref); } catch (_) {}
       }
     }
 
@@ -1201,7 +1232,7 @@
       sharingEligibility = next;
       if (refreshPickerOptions) refreshPickerOptions();
       if (sharingPrompt && sharingPrompt === pendingModalResolve) resolveConfirmModal(false);
-      if (darkmatterHandle && browserWorkspaceEnabled()) syncHostMenuActions();
+      if (browserWorkspaceEnabled()) syncHostMenuActions();
     }
 
     function refreshSharingEligibility() {
@@ -1750,6 +1781,10 @@
         sharing.title = action ? action.detail : "";
         sharing.onclick = action ? action.onSelect : null;
       }
+      var proUpsellSettings = byId("dm-pro-upsell-settings");
+      if (proUpsellSettings) {
+        proUpsellSettings.hidden = !canOfferTeamSharing();
+      }
       if (darkmatterHandle && typeof darkmatterHandle.updateAdapterData === "function") {
         darkmatterHandle.updateAdapterData({ hostMenuActions: actions });
       }
@@ -2067,6 +2102,15 @@
         var orgSlug = (orgMeta && orgMeta.slug) || ownerSlug || (githubSlug ? githubSlug.split("/")[0] : "workspace");
         var orgName = (orgMeta && orgMeta.name) || orgSlug;
         var existing = repoMap.get(pid) || {};
+        var resolvedSeatRole = (st && st.seat_role) || raw.seat_role || existing.seat_role || ((st && st.backend_authorized === true) || raw.backend_authorized === true ? "contributor" : "overseer");
+        var isOrgAdmin = Boolean((orgMeta && orgMeta.admin === true) || (!contributorOnlyMode && activeOrg && orgId === (activeOrg.cloud_org_id || activeOrg.id)));
+        var resolvedAccessTier = isOrgAdmin
+          ? "admin"
+          : (String(resolvedSeatRole).toLowerCase() === "contributor" || (st && st.backend_authorized === true) || raw.backend_authorized === true
+            ? "contributor"
+            : ((st && st.darkmatter_authorized === true) || raw.darkmatter_authorized === true || raw.seat_assigned === true
+              ? "observer"
+              : "free"));
         repoMap.set(pid, {
           id: pid,
           repo_id: pid,
@@ -2077,7 +2121,8 @@
           cloud_org_id: (orgMeta && orgMeta.cloud_org_id) || raw.cloud_org_id || existing.cloud_org_id || orgId,
           organization_slug: orgSlug,
           organization_name: orgName,
-          seat_role: (st && st.seat_role) || raw.seat_role || existing.seat_role || ((st && st.backend_authorized === true) || raw.backend_authorized === true ? "contributor" : "overseer"),
+          seat_role: resolvedSeatRole,
+          access_tier: resolvedAccessTier,
           branch: raw.default_branch || raw.branch || existing.branch || "main",
           head_sha: String(raw.head_sha || raw.commit_sha || existing.head_sha || ""),
           module_count: Number(raw.module_count || existing.module_count || 0),
@@ -2449,6 +2494,7 @@
             darkmatterHandle.updateAdapterData({
               adapter: nextAdapter,
               hostMenuActions: hostMenuActions,
+              onAddRepositories: function () { openOnboardingDrawer({ step: "verify" }); },
               mode: nextMode,
               repositories: repos,
               constellation: wantPreview ? undefined : constellationCatalog,
@@ -2464,7 +2510,8 @@
               theme: currentTheme,
               repositories: repos,
               selectedRepoId: shouldLandInConstellation ? null : chosenRepoId,
-              hostMenuActions: hostMenuActions
+              hostMenuActions: hostMenuActions,
+              onAddRepositories: function () { openOnboardingDrawer({ step: "verify" }); }
             });
           }
           if (typeof darkmatterHandle.setTheme === "function") {
@@ -2503,6 +2550,7 @@
             selectedRepoId: shouldLandInConstellation ? null : chosenRepoId,
             pollIntervalMs: darkmatterPollIntervalMs,
             hostMenuActions: buildHostMenuActions(),
+            onAddRepositories: function () { openOnboardingDrawer({ step: "verify" }); },
             onThemeChange: function (nextTheme) {
               if ((nextTheme === "light" || nextTheme === "dark") && nextTheme !== currentTheme) {
                 applyTheme(nextTheme, true);
@@ -3353,6 +3401,8 @@
 
     function clearWorkspaceUi() {
       loadedAdminPanels.clear();
+      accessibleGitHubReposCache = [];
+      accessibleGitHubReposLoadedEpoch = -1;
       activeOrgContext = null;
       orgProjects = [];
       repoSidebarFilterQuery = "";
@@ -3604,6 +3654,7 @@
           syncDarkmatterMount("preview");
         }
       }
+      renderAccountAvatarDock();
       var providers = profile ? profile.authProviders : { github: true, google: false };
       var ghBtn = byId("admin-auth-github");
       var googleBtn = byId("admin-auth-google");
@@ -4065,7 +4116,71 @@
       return flow.formatOrganizationDisplayName(org) || "Organization";
     }
 
+    function resolveActiveAccessTier() {
+      if (!contributorOnlyMode && (adminOrgs.length > 0 || (activeOrg && activeOrg.admin === true))) {
+        return { key: "admin", label: "Admin" };
+      }
+      var authRepos = buildAuthorizedDarkmatterRepositories();
+      if (authRepos.some(function (r) { return r && (String(r.seat_role || "").toLowerCase() === "contributor" || r.backend_authorized === true); })) {
+        return { key: "contributor", label: "Contributor" };
+      }
+      if (authRepos.length > 0) {
+        return { key: "observer", label: "Observer" };
+      }
+      return { key: "free", label: "Free" };
+    }
+
+    function renderAccountAvatarDock() {
+      var dock = byId("dm-account-dock");
+      if (!dock) return;
+      var signedIn = Boolean(
+        !skewBlocked &&
+        flowOk &&
+        profile &&
+        session &&
+        currentUser &&
+        flow.validateSessionRecord(session, profile.projectOrigin, nowSec())
+      );
+      dock.hidden = !signedIn;
+      if (!signedIn) {
+        hidePopoverIfOpen(byId("dm-account-popover"));
+        return;
+      }
+      var handle = extractGitHubHandle(currentUser);
+      var handleEl = byId("dm-account-handle");
+      if (handleEl) handleEl.textContent = handle;
+      var avatarImg = byId("dm-account-avatar-img");
+      var avatarFallback = byId("dm-account-avatar-fallback");
+      var rawAvatar = (currentUser && currentUser.user_metadata && typeof currentUser.user_metadata.avatar_url === "string")
+        ? currentUser.user_metadata.avatar_url.trim()
+        : "";
+      var safeAvatar = /^https:\/\/avatars\.githubusercontent\.com\/[A-Za-z0-9._/?=&%-]+$/.test(rawAvatar) ? rawAvatar : "";
+      if (avatarImg && avatarFallback) {
+        if (safeAvatar) {
+          avatarImg.src = safeAvatar;
+          avatarImg.alt = handle;
+          avatarImg.hidden = false;
+          avatarFallback.hidden = true;
+        } else {
+          avatarImg.hidden = true;
+          avatarFallback.hidden = false;
+          avatarFallback.textContent = String(handle || "U").replace(/^@/, "").charAt(0).toUpperCase() || "U";
+        }
+      }
+      var tier = resolveActiveAccessTier();
+      var tierPill = byId("dm-account-tier-pill");
+      if (tierPill) {
+        tierPill.textContent = tier.label;
+        if (typeof tierPill.setAttribute === "function") tierPill.setAttribute("data-access-tier", tier.key);
+      }
+      var tierDot = byId("dm-account-tier-dot");
+      if (tierDot && typeof tierDot.setAttribute === "function") {
+        tierDot.setAttribute("data-access-tier", tier.key);
+      }
+    }
+
     function renderAccountBar() {
+      renderAccountAvatarDock();
       var bar = byId("admin-account-bar");
       var heading = byId("admin-heading");
       var summary = byId("admin-account-summary");
@@ -5258,6 +5373,14 @@
         }
       }
       if (revokeWrap) revokeWrap.hidden = !active;
+      var enableOverageBtn = byId("admin-overages-enable-btn");
+      var updateOverageBtn = byId("admin-overages-update-cap-btn");
+      var overageCapInput = byId("admin-overage-cap-usd");
+      if (enableOverageBtn) enableOverageBtn.hidden = active;
+      if (updateOverageBtn) updateOverageBtn.hidden = !active;
+      if (overageCapInput && active && Number.isSafeInteger(capCents) && capCents > 0 && !overageCapInput.value) {
+        overageCapInput.value = String(Math.round(capCents / 100));
+      }
       if (receiptEl) {
         receiptEl.textContent = active && ovg.consent_receipt_id
           ? "Consent receipt: " + ovg.consent_receipt_id
@@ -9426,6 +9549,104 @@
         var el = byId("dm-onboard-step-" + steps[i]);
         if (el) el.hidden = steps[i] !== stepName;
       }
+      var badge = byId("dm-onboard-state-badge");
+      if (badge) {
+        if (stepName === "ready") {
+          badge.textContent = "Pro Active";
+          if (badge.classList) badge.classList.add("ds-badge-success");
+        } else if (stepName === "quote" || stepName === "polling") {
+          badge.textContent = "Pending Verification";
+          if (badge.classList) badge.classList.remove("ds-badge-success");
+        } else {
+          badge.textContent = "Local Only";
+          if (badge.classList) badge.classList.remove("ds-badge-success");
+        }
+      }
+    }
+
+    function saveOnboardingDraft() {
+      var actor = currentUser && currentUser.id;
+      if (!actor) return;
+      var input = byId("dm-onboard-repo-input");
+      var cadenceEl = byId("dm-onboard-cadence");
+      var rawSlugs = input && typeof input.value === "string" && input.value.trim()
+        ? input.value.trim()
+        : onboardingState.verifiedRepos.map(function (r) { return r.slug; }).join("\n");
+      if (!rawSlugs && !onboardingState.verifiedRepos.length) return;
+      storeSet("onboarding_draft_selection", {
+        actor: actor,
+        organizationId: onboardingState.organizationId || null,
+        rawSlugs: rawSlugs,
+        cadence: selectedPurchaseCadence(cadenceEl),
+        repos: onboardingState.verifiedRepos.map(function (r) {
+          return {
+            project_id: r.project_id,
+            slug: r.slug,
+            capacity: Number.isSafeInteger(r.capacity) ? r.capacity : 1,
+            overseer_capacity: Number.isSafeInteger(r.overseer_capacity) && r.overseer_capacity >= 0 ? r.overseer_capacity : 0
+          };
+        }),
+        savedAt: nowSec()
+      });
+    }
+
+    function readOnboardingDraft(actor) {
+      if (!actor) return null;
+      var draft = storeGet("onboarding_draft_selection", 8192);
+      if (!draft || draft.actor !== actor || !Number.isSafeInteger(draft.savedAt) ||
+          nowSec() - draft.savedAt < 0 || nowSec() - draft.savedAt >= 1800) return null;
+      return draft;
+    }
+
+    function restoreOnboardingDraft() {
+      var actor = currentUser && currentUser.id;
+      var draft = readOnboardingDraft(actor);
+      if (!draft) return false;
+      var input = byId("dm-onboard-repo-input");
+      if (input && typeof draft.rawSlugs === "string" && draft.rawSlugs) {
+        input.value = draft.rawSlugs;
+      }
+      var cadenceEl = byId("dm-onboard-cadence");
+      if (cadenceEl && (draft.cadence === "month" || draft.cadence === "year" || draft.cadence === "24_month")) {
+        cadenceEl.value = draft.cadence;
+      }
+      if (Array.isArray(draft.repos) && draft.repos.length) {
+        onboardingState.verifiedRepos = draft.repos.map(function (r) {
+          return {
+            project_id: r.project_id,
+            slug: r.slug,
+            capacity: Number.isSafeInteger(r.capacity) && r.capacity >= 0 ? Math.min(1000, r.capacity) : 1,
+            overseer_capacity: Number.isSafeInteger(r.overseer_capacity) && r.overseer_capacity >= 0 ? Math.min(1000, r.overseer_capacity) : 0
+          };
+        });
+        if (draft.organizationId) onboardingState.organizationId = draft.organizationId;
+      }
+      return true;
+    }
+
+    function readPendingOverseerStep(actor, orgId, projectId) {
+      if (!actor) return null;
+      var pending = storeGet("pending_pro_overseer_step", 4096);
+      if (!pending || pending.actor !== actor || !Number.isSafeInteger(pending.savedAt) ||
+          nowSec() - pending.savedAt < 0 || nowSec() - pending.savedAt >= 1800 ||
+          typeof pending.organizationId !== "string" || !pending.organizationId ||
+          !Array.isArray(pending.overseerAllocations) || !pending.overseerAllocations.length) return null;
+      if (orgId && pending.organizationId !== orgId) return null;
+      if (projectId && pending.projectId && pending.projectId !== projectId) return null;
+      return pending;
+    }
+
+    function totalOnboardingOverseerSeats() {
+      return onboardingState.verifiedRepos.reduce(function (sum, r) {
+        var n = Number.isSafeInteger(r.overseer_capacity) && r.overseer_capacity > 0 ? r.overseer_capacity : 0;
+        return sum + n;
+      }, 0);
+    }
+
+    function hasInvalidContributorSeats() {
+      return onboardingState.verifiedRepos.some(function (r) {
+        return !Number.isSafeInteger(r.capacity) || r.capacity < 1;
+      });
     }
 
     function setOnboardingStatus(msg, isError) {
@@ -9474,21 +9695,36 @@
       var totalSeats = 0;
       for (var i = 0; i < onboardingState.verifiedRepos.length; i++) {
         (function (row) {
-          totalSeats += row.capacity;
+          if (!Number.isSafeInteger(row.overseer_capacity) || row.overseer_capacity < 0) {
+            row.overseer_capacity = 0;
+          }
+          totalSeats += Math.max(0, row.capacity);
           var li = doc.createElement("li");
-          li.className = "exp-verified-row";
+          li.className = "exp-verified-row dm-onboard-repo-row";
           var nameSpan = doc.createElement("span");
           nameSpan.className = "ds-mono";
           nameSpan.textContent = row.slug;
+
+          var controls = doc.createElement("div");
+          controls.className = "dm-onboard-seat-controls";
+
+          var contribGroup = doc.createElement("div");
+          contribGroup.className = "dm-onboard-seat-group";
+          var contribLabel = doc.createElement("span");
+          contribLabel.className = "ds-hint dm-onboard-seat-label";
+          contribLabel.textContent = "Contributors";
           var stepper = doc.createElement("div");
           stepper.className = "exp-stepper";
+          if (typeof stepper.setAttribute === "function") stepper.setAttribute("data-seat-role", "contributor");
           var minus = doc.createElement("button");
           minus.type = "button";
           minus.textContent = "−";
-          var minCap = Math.max(1, Number(row.currentCapacity || 0));
+          var minCap = Number(row.currentCapacity || 0) > 0 ? Number(row.currentCapacity) : 0;
           minus.disabled = row.capacity <= minCap;
+          if (typeof minus.setAttribute === "function") minus.setAttribute("aria-label", "Decrease contributor seats for " + row.slug);
           minus.onclick = function () {
             row.capacity = Math.max(minCap, row.capacity - 1);
+            saveOnboardingDraft();
             renderOnboardingAllocations();
             quoteOnboardingRepos().catch(function () {});
           };
@@ -9498,16 +9734,61 @@
           var plus = doc.createElement("button");
           plus.type = "button";
           plus.textContent = "+";
+          if (typeof plus.setAttribute === "function") plus.setAttribute("aria-label", "Increase contributor seats for " + row.slug);
           plus.onclick = function () {
             row.capacity = Math.min(1000, row.capacity + 1);
+            saveOnboardingDraft();
             renderOnboardingAllocations();
             quoteOnboardingRepos().catch(function () {});
           };
           stepper.appendChild(minus);
           stepper.appendChild(count);
           stepper.appendChild(plus);
+          contribGroup.appendChild(contribLabel);
+          contribGroup.appendChild(stepper);
+
+          var obsGroup = doc.createElement("div");
+          obsGroup.className = "dm-onboard-seat-group";
+          var obsLabel = doc.createElement("span");
+          obsLabel.className = "ds-hint dm-onboard-seat-label";
+          obsLabel.textContent = "Observers";
+          var obsStepper = doc.createElement("div");
+          obsStepper.className = "exp-stepper";
+          if (typeof obsStepper.setAttribute === "function") obsStepper.setAttribute("data-seat-role", "overseer");
+          var obsMinus = doc.createElement("button");
+          obsMinus.type = "button";
+          obsMinus.textContent = "−";
+          obsMinus.disabled = row.overseer_capacity <= 0;
+          if (typeof obsMinus.setAttribute === "function") obsMinus.setAttribute("aria-label", "Decrease observer seats for " + row.slug);
+          obsMinus.onclick = function () {
+            row.overseer_capacity = Math.max(0, row.overseer_capacity - 1);
+            saveOnboardingDraft();
+            renderOnboardingAllocations();
+            quoteOnboardingRepos().catch(function () {});
+          };
+          var obsCount = doc.createElement("span");
+          obsCount.className = "ds-tabular";
+          obsCount.textContent = String(row.overseer_capacity);
+          var obsPlus = doc.createElement("button");
+          obsPlus.type = "button";
+          obsPlus.textContent = "+";
+          if (typeof obsPlus.setAttribute === "function") obsPlus.setAttribute("aria-label", "Increase observer seats for " + row.slug);
+          obsPlus.onclick = function () {
+            row.overseer_capacity = Math.min(1000, row.overseer_capacity + 1);
+            saveOnboardingDraft();
+            renderOnboardingAllocations();
+            quoteOnboardingRepos().catch(function () {});
+          };
+          obsStepper.appendChild(obsMinus);
+          obsStepper.appendChild(obsCount);
+          obsStepper.appendChild(obsPlus);
+          obsGroup.appendChild(obsLabel);
+          obsGroup.appendChild(obsStepper);
+
+          controls.appendChild(contribGroup);
+          controls.appendChild(obsGroup);
           li.appendChild(nameSpan);
-          li.appendChild(stepper);
+          li.appendChild(controls);
           listEl.appendChild(li);
         })(onboardingState.verifiedRepos[i]);
       }
@@ -9632,12 +9913,23 @@
       var cadenceEl = byId("dm-onboard-cadence");
       syncPrepaid24mSelectOption(cadenceEl);
       var totalEl = byId("dm-onboard-quote-total");
+      var breakdownEl = byId("dm-onboard-quote-breakdown");
       var detailsEl = byId("dm-onboard-quote-details");
+      var overseerNoteEl = byId("dm-onboard-overseer-note");
       var checkoutBtn = byId("dm-onboard-checkout-btn");
       var selfServeWrap = byId("dm-onboard-selfserve-wrap");
       if (onboardingState.step !== "quote") return null;
       invalidateOnboardingQuote();
+      if (breakdownEl) breakdownEl.textContent = "";
       if (detailsEl) detailsEl.textContent = "";
+      if (overseerNoteEl) { overseerNoteEl.hidden = true; overseerNoteEl.textContent = ""; }
+      if (hasInvalidContributorSeats()) {
+        if (totalEl) totalEl.textContent = "Invalid";
+        if (detailsEl) detailsEl.textContent = "At least 1 Contributor seat is required per repository.";
+        if (checkoutBtn) checkoutBtn.disabled = true;
+        setOnboardingStatus("At least 1 Contributor seat is required per repository before checkout.", true);
+        return null;
+      }
       var myGen = onboardingState.quoteGen;
       if (totalEl) totalEl.textContent = "Calculating…";
       if (checkoutBtn) checkoutBtn.disabled = true;
@@ -9695,7 +9987,15 @@
         var qCadence = quoted.cadence;
         var isZero = quoted.amount === 0;
         var suffix = qCadence === "24_month" ? " / 24 months" : (qCadence === "year" ? " / year" : " / month");
+        var renewalLabel = qCadence === "24_month"
+          ? "Single upfront 24-month prepaid charge; renews every 24 months unless canceled"
+          : (qCadence === "year" ? "Renews annually until canceled" : "Renews monthly until canceled");
         if (totalEl) totalEl.textContent = formatModalMoney(quoted.amount) + (quoted.kind === "increase" ? " today" : suffix);
+        if (breakdownEl) {
+          breakdownEl.textContent = formatModalMoney(quoted.unit_cents) + " x " + quoted.quantity + " Contributor " +
+            (quoted.quantity === 1 ? "seat" : "seats") + " = " + formatModalMoney(quoted.amount) + suffix +
+            " · " + renewalLabel + " · Applicable taxes calculated at Stripe Checkout.";
+        }
         if (detailsEl) {
           var recurring = quoted.quantity * quoted.unit_cents;
           var months = qCadence === "year" ? 12 : (qCadence === "24_month" ? 24 : 1);
@@ -9706,6 +10006,18 @@
             (quoted.kind === "increase" ? " · Prorated today. New recurring total " + formatModalMoney(recurring) + suffix : "") +
             (months > 1 ? " · " + formatModalMoney(recurring / months) + " monthly equivalent" : "") +
             " · Applicable taxes calculated at checkout.";
+        }
+        var queuedObservers = totalOnboardingOverseerSeats();
+        if (overseerNoteEl) {
+          if (queuedObservers > 0) {
+            overseerNoteEl.textContent = "Step 2 queued: +" + queuedObservers + " Observer " +
+              (queuedObservers === 1 ? "seat" : "seats") +
+              " will be quoted from the server and offered for 1-click Checkout immediately after Contributor settlement.";
+            overseerNoteEl.hidden = false;
+          } else {
+            overseerNoteEl.hidden = true;
+            overseerNoteEl.textContent = "";
+          }
         }
         if (checkoutBtn) {
           checkoutBtn.textContent = isZero ? "Activate workspace" : "Confirm & pay";
@@ -9777,7 +10089,12 @@
           : (activeOrg && activeOrg.scm_owner_slug && activeOrg.scm_owner_slug.toLowerCase() === targetOwnerLower
             ? activeOrg.id
             : (activeOrg && !activeOrg.scm_owner_slug ? activeOrg.id : null));
-        var initialSeats = (incomingOnboardingIntent && incomingOnboardingIntent.seats) || 1;
+        var initialSeats = onboardingState.initialSeats || (incomingOnboardingIntent && incomingOnboardingIntent.seats) || 1;
+        var initialOverseerSeats = Number.isSafeInteger(onboardingState.initialOverseerSeats) && onboardingState.initialOverseerSeats >= 0
+          ? onboardingState.initialOverseerSeats
+          : ((incomingOnboardingIntent && Number.isSafeInteger(incomingOnboardingIntent.overseerSeats) && incomingOnboardingIntent.overseerSeats >= 0)
+            ? incomingOnboardingIntent.overseerSeats : 0);
+        var savedDraft = readOnboardingDraft(currentUser && currentUser.id);
         for (var i = 0; i < parsed.slugs.length; i++) {
           var slugItem = parsed.slugs[i];
           var enrolled = await edgePost("repository-enroll", Object.assign({
@@ -9794,10 +10111,14 @@
               (resolvedOrgId && enrolled.organization_id !== resolvedOrgId) ||
               verified.some(function (repo) { return repo.project_id === enrolled.project_id; })) throw new Error("invalid_response");
           resolvedOrgId = enrolled.organization_id;
+          var matchedDraftRepo = savedDraft && Array.isArray(savedDraft.repos)
+            ? savedDraft.repos.find(function (dr) { return dr && (dr.project_id === enrolled.project_id || (dr.slug && dr.slug.toLowerCase() === slugItem.slug.toLowerCase())); })
+            : null;
           verified.push({
             project_id: enrolled.project_id,
             slug: slugItem.slug,
-            capacity: initialSeats
+            capacity: matchedDraftRepo && Number.isSafeInteger(matchedDraftRepo.capacity) && matchedDraftRepo.capacity >= 1 ? matchedDraftRepo.capacity : initialSeats,
+            overseer_capacity: matchedDraftRepo && Number.isSafeInteger(matchedDraftRepo.overseer_capacity) && matchedDraftRepo.overseer_capacity >= 0 ? matchedDraftRepo.overseer_capacity : initialOverseerSeats
           });
         }
         var orgBilling = await ensureOrgBillingState(resolvedOrgId, {
@@ -9817,17 +10138,19 @@
           vRepo.capacity = currCap > 0 ? Math.min(1000, currCap + initialSeats) : initialSeats;
         }
         onboardingState.verifiedRepos = verified;
+        saveOnboardingDraft();
         setOnboardingStatus("Verified " + verified.length + (verified.length === 1 ? " repository." : " repositories."), false);
         var cadenceEl = byId("dm-onboard-cadence");
         var activeCadence = resolveActiveBillingCadence(orgBilling.state);
+        var preferredCadence = onboardingState.initialBilling || (incomingOnboardingIntent && incomingOnboardingIntent.billing) || null;
         if (cadenceEl) {
           if (activeCadence) {
             cadenceEl.value = activeCadence;
             cadenceEl.disabled = true;
           } else {
             cadenceEl.disabled = false;
-            if (incomingOnboardingIntent && (incomingOnboardingIntent.billing === "year" || incomingOnboardingIntent.billing === "month")) {
-              cadenceEl.value = incomingOnboardingIntent.billing;
+            if (preferredCadence === "year" || preferredCadence === "month") {
+              cadenceEl.value = preferredCadence;
             }
           }
         }
@@ -9848,15 +10171,239 @@
       }
     }
 
-    function showOnboardingReady(summaryText, readOnly) {
+    async function loadPendingOverseerQuote(pending) {
+      var card = byId("dm-onboard-overseer-followup");
+      var totalEl = byId("dm-onboard-overseer-quote-total");
+      var detailsEl = byId("dm-onboard-overseer-quote-details");
+      var statusEl = byId("dm-onboard-overseer-status");
+      var btn = byId("dm-onboard-overseer-checkout-btn");
+      if (!card || !pending) return null;
+      card.hidden = false;
+      onboardingState.overseerQuote = null;
+      onboardingState.overseerQuoteRequestId = makeRequestId();
+      if (totalEl) totalEl.textContent = "Calculating…";
+      if (detailsEl) detailsEl.textContent = "";
+      if (statusEl) statusEl.textContent = "";
+      if (btn) btn.disabled = true;
+      var myEpoch = sessionEpoch;
+      var expectedQty = pending.overseerAllocations.reduce(function (sum, row) { return sum + row.capacity; }, 0);
+      try {
+        var quoted = await edgePost("billing-quote", {
+          request_id: onboardingState.overseerQuoteRequestId,
+          organization_id: pending.organizationId,
+          cadence: pending.cadence,
+          seat_role: "overseer",
+          overseer_allocations: pending.overseerAllocations
+        }, {
+          sessionEpoch: myEpoch,
+          signal: sessionAbortController ? sessionAbortController.signal : null
+        });
+        if (!onboardingDrawerOpen || myEpoch !== sessionEpoch) return null;
+        validateSeatQuote(quoted, pending.cadence, "overseer");
+        if ((quoted.pricing_version !== undefined && quoted.pricing_version !== "2026_11_18_v6") ||
+            (quoted.organization_id !== undefined && quoted.organization_id !== pending.organizationId) ||
+            quoted.quantity !== expectedQty ||
+            (quoted.kind !== "increase" && quoted.amount !== quoted.quantity * quoted.unit_cents)) {
+          throw new Error("quote_stale");
+        }
+        onboardingState.overseerQuote = Object.assign({}, quoted, { organization_id: pending.organizationId, project_id: pending.projectId });
+        var suffix = quoted.cadence === "24_month" ? " / 24 months" : (quoted.cadence === "year" ? " / year" : " / month");
+        var renewalLabel = quoted.cadence === "year" ? "Renews annually until canceled" : "Renews monthly until canceled";
+        if (totalEl) totalEl.textContent = formatModalMoney(quoted.amount) + suffix;
+        if (detailsEl) {
+          detailsEl.textContent = formatModalMoney(quoted.unit_cents) + " x " + quoted.quantity + " Observer " +
+            (quoted.quantity === 1 ? "seat" : "seats") + " = " + formatModalMoney(quoted.amount) + suffix +
+            " · " + renewalLabel + " · Applicable taxes calculated at Stripe Checkout.";
+        }
+        if (btn) btn.disabled = false;
+        return quoted;
+      } catch (err) {
+        if (!onboardingDrawerOpen || (err && err.name === "AbortError")) return null;
+        onboardingState.overseerQuote = null;
+        if (totalEl) totalEl.textContent = "Unavailable";
+        if (statusEl) statusEl.textContent = "Could not load the server-confirmed Observer quote. You can add Observer seats later in Billing.";
+        if (btn) btn.disabled = true;
+        return null;
+      }
+    }
+
+    async function submitPendingOverseerCheckout() {
+      var q = onboardingState.overseerQuote;
+      if (!onboardingDrawerOpen || onboardingState.overseerBusy || !q || !q.quote_id || !q.order_id) return;
+      var actor = currentUser && currentUser.id;
+      var myEpoch = sessionEpoch;
+      var btn = byId("dm-onboard-overseer-checkout-btn");
+      var statusEl = byId("dm-onboard-overseer-status");
+      onboardingState.overseerBusy = true;
+      if (btn) btn.disabled = true;
+      if (statusEl) statusEl.textContent = "Opening Observer checkout…";
+      try {
+        var res = await edgePost("billing-checkout", {
+          request_id: makeRequestId(),
+          organization_id: q.organization_id,
+          order_id: q.order_id,
+          quote_id: q.quote_id
+        }, {
+          sessionEpoch: myEpoch,
+          signal: sessionAbortController ? sessionAbortController.signal : null
+        });
+        if (!onboardingDrawerOpen || myEpoch !== sessionEpoch || !currentUser || currentUser.id !== actor) return;
+        if (res && res.checkout_url && !flow.isAllowedCheckoutUrl(res.checkout_url)) {
+          throw new Error("invalid_response");
+        }
+        if (res && flow.CONTINUATION_PATTERN.test(res.continuation || "")) {
+          storeSet("onboarding_checkout_target", {
+            actor: actor,
+            orderId: q.order_id,
+            projectId: q.project_id,
+            organizationId: q.organization_id,
+            seatRole: "overseer",
+            continuation: res.continuation,
+            savedAt: nowSec()
+          });
+        }
+        if (res && res.checkout_url) {
+          navigateFn(res.checkout_url);
+          return;
+        }
+        if (res && res.status === "paid") {
+          storeRemove("pending_pro_overseer_step");
+          var card = byId("dm-onboard-overseer-followup");
+          if (card) card.hidden = true;
+          setOnboardingStatus("Observer seats activated.", false);
+          return;
+        }
+        if (res && res.continuation) {
+          return await pollOnboardingContinuation(res.continuation, false);
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (statusEl) statusEl.textContent = "Could not start Observer checkout right now. Please try again.";
+      } finally {
+        onboardingState.overseerBusy = false;
+        if (btn) btn.disabled = !onboardingState.overseerQuote;
+      }
+    }
+
+    function showOnboardingReady(summaryText, readOnly, readyMeta) {
       var setupCard = byId("dm-onboard-init-card");
       if (setupCard) setupCard.hidden = readOnly === true;
+      var manageUsersBtn = byId("dm-onboard-manage-users-btn");
+      if (manageUsersBtn) manageUsersBtn.hidden = readOnly === true;
       var sumEl = byId("dm-onboard-ready-summary");
       if (sumEl) {
         sumEl.textContent = summaryText || "Your repositories are authorized on Darkmatter.";
       }
+      var badgeEl = byId("dm-onboard-ready-badge");
+      if (badgeEl) {
+        badgeEl.textContent = readOnly === true ? "Observer Active" : "Pro Active";
+      }
+      var followupCard = byId("dm-onboard-overseer-followup");
+      if (followupCard) followupCard.hidden = true;
       setOnboardingStatus("", false);
       setOnboardingStep("ready");
+      if (readOnly !== true) {
+        var meta = readyMeta || {};
+        var actor = currentUser && currentUser.id;
+        var orgId = meta.organizationId || onboardingState.organizationId || null;
+        var projectId = meta.projectId || null;
+        var pendingObs = readPendingOverseerStep(actor, orgId, projectId);
+        if (pendingObs) {
+          loadPendingOverseerQuote(pendingObs).catch(function () {});
+        }
+      }
+    }
+
+    function renderAccessibleGitHubRepoPicker(filterQuery) {
+      var wrap = byId("dm-onboard-picker-wrap");
+      var listEl = byId("dm-onboard-picker-list");
+      if (!wrap || !listEl) return;
+      var q = String(filterQuery || "").trim().toLowerCase();
+      var items = accessibleGitHubReposCache.filter(function (item) {
+        return !q || item.full_name.toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 24);
+      listEl.replaceChildren();
+      if (!accessibleGitHubReposCache.length) {
+        wrap.hidden = true;
+        return;
+      }
+      wrap.hidden = false;
+      if (!items.length) {
+        var emptyLi = doc.createElement("li");
+        emptyLi.className = "muted";
+        emptyLi.textContent = "No matching GitHub repositories.";
+        listEl.appendChild(emptyLi);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        (function (repoItem) {
+          var li = doc.createElement("li");
+          var btn = doc.createElement("button");
+          btn.type = "button";
+          btn.className = "dm-onboard-picker-item";
+          var slugSpan = doc.createElement("span");
+          slugSpan.className = "dm-onboard-picker-slug";
+          slugSpan.textContent = repoItem.full_name;
+          var permSpan = doc.createElement("span");
+          permSpan.className = "dm-onboard-picker-perm";
+          permSpan.textContent = repoItem.canManage ? "Admin" : "Read";
+          btn.appendChild(slugSpan);
+          btn.appendChild(permSpan);
+          btn.onclick = function () {
+            var inputEl = byId("dm-onboard-repo-input");
+            if (inputEl) inputEl.value = repoItem.full_name;
+            verifyOnboardingRepos().catch(function () {});
+          };
+          li.appendChild(btn);
+          listEl.appendChild(li);
+        })(items[i]);
+      }
+    }
+
+    async function loadAccessibleGitHubRepos() {
+      var wrap = byId("dm-onboard-picker-wrap");
+      if (!wrap) return;
+      if (!inMemoryProviderToken || typeof fetchFn !== "function") {
+        wrap.hidden = true;
+        return;
+      }
+      if (accessibleGitHubReposLoadedEpoch === sessionEpoch && accessibleGitHubReposCache.length > 0) {
+        var existingSearch = byId("dm-onboard-picker-search");
+        renderAccessibleGitHubRepoPicker(existingSearch ? existingSearch.value : "");
+        return;
+      }
+      var myEpoch = sessionEpoch;
+      try {
+        var resp = await fetchFn("https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member", {
+          method: "GET",
+          headers: {
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer " + inMemoryProviderToken
+          },
+          signal: sessionAbortController ? sessionAbortController.signal : undefined
+        });
+        if (!resp || !resp.ok || myEpoch !== sessionEpoch) return;
+        var data = await resp.json();
+        if (!Array.isArray(data) || myEpoch !== sessionEpoch) return;
+        var parsed = [];
+        for (var i = 0; i < data.length; i++) {
+          var r = data[i];
+          if (!r || typeof r.full_name !== "string") continue;
+          var slug = r.full_name.trim();
+          if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(slug)) continue;
+          var perms = r.permissions && typeof r.permissions === "object" ? r.permissions : {};
+          parsed.push({
+            full_name: slug,
+            canManage: Boolean(perms.admin === true || perms.maintain === true)
+          });
+        }
+        accessibleGitHubReposCache = parsed;
+        accessibleGitHubReposLoadedEpoch = myEpoch;
+        var searchEl = byId("dm-onboard-picker-search");
+        renderAccessibleGitHubRepoPicker(searchEl ? searchEl.value : "");
+      } catch (_) {
+        wrap.hidden = true;
+      }
     }
 
     async function activateSelfServeOnboarding() {
@@ -9933,9 +10480,28 @@
             actor: checkoutActor,
             orderId: checkoutOrder,
             projectId: checkoutProject.project_id,
+            organizationId: onboardingState.organizationId,
             continuation: res.continuation,
             savedAt: nowSec(),
           });
+        }
+        saveOnboardingDraft();
+        var queuedOverseerAllocs = onboardingState.verifiedRepos.filter(function (r) {
+          return Number.isSafeInteger(r.overseer_capacity) && r.overseer_capacity > 0;
+        }).map(function (r) {
+          return { project_id: r.project_id, capacity: r.overseer_capacity };
+        });
+        if (queuedOverseerAllocs.length) {
+          storeSet("pending_pro_overseer_step", {
+            actor: checkoutActor,
+            organizationId: onboardingState.organizationId,
+            projectId: checkoutProject ? checkoutProject.project_id : queuedOverseerAllocs[0].project_id,
+            cadence: onboardingState.quote.cadence,
+            overseerAllocations: queuedOverseerAllocs,
+            savedAt: nowSec()
+          });
+        } else {
+          storeRemove("pending_pro_overseer_step");
         }
         if (res && res.checkout_url) {
           navigateFn(res.checkout_url);
@@ -10050,7 +10616,7 @@
           isReady: function (receipt, state) {
             return expectsOverseer || (receipt && receipt.seat_role === "overseer")
               ? readOnlyReceipt(receipt)
-              : state === "ready";
+              : Boolean(state === "ready" && receipt && receipt.backend_authorized === true);
           },
           checkFn: async function () {
             if (expectsOverseer && !hasPairedOverseerTarget()) {
@@ -10097,15 +10663,19 @@
         if (!continuationIsCurrent()) return;
         if (endedWithoutConfirmation) {
           if (hasPairedOverseerTarget()) storeRemove("onboarding_checkout_target");
+          restoreOnboardingDraft();
           setOnboardingStep("verify");
           setOnboardingStatus(targetMismatch
             ? "Checkout could not confirm the selected repository. Review the order before continuing."
-            : "Checkout did not confirm payment. Review the order before trying again.", targetMismatch);
+            : "Checkout did not confirm payment. Your repository and seat selection were preserved; review the order before trying again.", targetMismatch);
           return;
         }
         if (outcome && outcome.outcome === "ready") {
           var res = outcome.result || {};
           var readOnly = readOnlyReceipt(res);
+          if (readOnly) {
+            storeRemove("pending_pro_overseer_step");
+          }
           if (expectedTarget && res.order_state === "paid" && (readOnly || res.backend_authorized === true) && res.organization_id) {
             onboardingState.verifiedReturnTarget = {
               actor: actor, epoch: mySessionEpoch, readOnly: readOnly, orderId: res.order_id,
@@ -10113,7 +10683,10 @@
             };
           }
           showOnboardingReady(readOnly ? "Read-only repository access is ready."
-            : (res.project_id ? ("Repository " + res.project_id + " is active and ready.") : "Your workspace is active and ready."), readOnly);
+            : (res.project_id ? ("Repository " + res.project_id + " is active and ready.") : "Your workspace is active and ready."), readOnly, {
+              organizationId: res.organization_id || (expectedTarget && expectedTarget.organizationId) || onboardingState.organizationId,
+              projectId: res.project_id || (expectedTarget && expectedTarget.projectId) || null
+            });
           return;
         }
         if (headingEl) headingEl.textContent = "Confirmation still in progress";
@@ -10140,6 +10713,15 @@
       onboardingState.pollCancelled = false;
       onboardingState.organizationId = activeOrg ? activeOrg.id : null;
       onboardingState.source = opts.source || (incomingOnboardingIntent && incomingOnboardingIntent.source) || null;
+      onboardingState.initialSeats = Number.isSafeInteger(opts.seats) && opts.seats >= 1
+        ? opts.seats
+        : ((incomingOnboardingIntent && Number.isSafeInteger(incomingOnboardingIntent.seats) && incomingOnboardingIntent.seats >= 1) ? incomingOnboardingIntent.seats : 1);
+      onboardingState.initialOverseerSeats = Number.isSafeInteger(opts.overseerSeats) && opts.overseerSeats >= 0
+        ? opts.overseerSeats
+        : ((incomingOnboardingIntent && Number.isSafeInteger(incomingOnboardingIntent.overseerSeats) && incomingOnboardingIntent.overseerSeats >= 0) ? incomingOnboardingIntent.overseerSeats : 0);
+      onboardingState.initialBilling = (opts.billing === "year" || opts.billing === "month")
+        ? opts.billing
+        : ((incomingOnboardingIntent && (incomingOnboardingIntent.billing === "year" || incomingOnboardingIntent.billing === "month")) ? incomingOnboardingIntent.billing : null);
       var cliBanner = byId("dm-onboard-cli-banner");
       var cliNote = byId("dm-onboard-cli-note");
       if (cliBanner && cliNote) {
@@ -10166,11 +10748,15 @@
       if ((opts.checkout === "returned" || opts.checkout === "canceled") && opts.continuation) {
         pollOnboardingContinuation(opts.continuation, opts.checkout === "canceled").catch(function () {});
       } else if (opts.checkout === "canceled") {
+        restoreOnboardingDraft();
         setOnboardingStep("verify");
         setOnboardingStatus("Checkout confirmation is unavailable. Review the order before trying again.", false);
       } else {
         setOnboardingStep(opts.step || "verify");
         setOnboardingStatus("", false);
+        if (!opts.step || opts.step === "verify") {
+          loadAccessibleGitHubRepos().catch(function () {});
+        }
       }
       publishLifecycleTelemetry();
       return true;
@@ -10755,11 +11341,16 @@
       } else if (checkoutParam === "canceled") {
         incomingCheckoutReturn = { checkout: "canceled", continuation: parsedContParam.continuation };
       } else if (parsedRepoParam.valid || intentParam === "onboard" || parsedSourceParam.source === "cli") {
+        var rawOverseerParam = query.get("overseer_seats") || query.get("observers") || "";
+        var parsedOverseerSeats = /^[0-9]{1,4}$/.test(rawOverseerParam.trim())
+          ? Math.min(1000, Math.max(0, Number(rawOverseerParam.trim())))
+          : 0;
         incomingOnboardingIntent = {
           step: "verify",
           repo: parsedRepoParam.valid ? parsedRepoParam.slug : "",
           source: parsedSourceParam.valid ? parsedSourceParam.source : null,
           seats: parsedSeatParam.valid ? parsedSeatParam.seats : 1,
+          overseerSeats: parsedOverseerSeats,
           billing: parsedBillingParam.valid ? parsedBillingParam.billing : "month"
         };
       }
@@ -11401,6 +11992,38 @@
       if (onboardCloseBtn) onboardCloseBtn.onclick = function () { closeOnboardingDrawer(); };
       var onboardVerifyBtn = byId("dm-onboard-verify-btn");
       if (onboardVerifyBtn) onboardVerifyBtn.onclick = function () { verifyOnboardingRepos().catch(function () {}); };
+      var onboardPickerSearch = byId("dm-onboard-picker-search");
+      if (onboardPickerSearch) {
+        onboardPickerSearch.oninput = function () {
+          renderAccessibleGitHubRepoPicker(onboardPickerSearch.value);
+        };
+      }
+      var onboardManageUsersBtn = byId("dm-onboard-manage-users-btn");
+      if (onboardManageUsersBtn) {
+        onboardManageUsersBtn.onclick = function () {
+          var verified = onboardingState.verifiedReturnTarget;
+          if (verified && (!currentUser || verified.actor !== currentUser.id || verified.epoch !== sessionEpoch)) verified = null;
+          var targetProjectId = (verified && verified.projectId) ||
+            (onboardingState.verifiedRepos && onboardingState.verifiedRepos[0] && onboardingState.verifiedRepos[0].project_id) ||
+            selectedRepoProjectId || null;
+          if (verified && verified.organizationId) {
+            requestedOrgLocator = verified.organizationId;
+          } else if (onboardingState.organizationId) {
+            requestedOrgLocator = onboardingState.organizationId;
+          }
+          closeOnboardingDrawer();
+          loadAuthenticatedAccount(sessionEpoch, { forceOrgVerify: true }).then(function () {
+            if (targetProjectId) {
+              openSettingsDrawer("repositories");
+              openAddUserModal(targetProjectId, "contributor");
+            } else {
+              openSettingsDrawer("people");
+            }
+          }).catch(function () {
+            openSettingsDrawer("people");
+          });
+        };
+      }
       var onboardGhBtn = byId("dm-onboard-gh-auth-btn");
       if (onboardGhBtn) onboardGhBtn.onclick = function () { beginAuth("github", "sign_in", true).catch(function () { setOnboardingStatus("Could not open GitHub authorization.", true); }); };
       var onboardBackBtn = byId("dm-onboard-back-btn");
@@ -11418,6 +12041,24 @@
       }
       var onboardCheckoutBtn = byId("dm-onboard-checkout-btn");
       if (onboardCheckoutBtn) onboardCheckoutBtn.onclick = function () { submitOnboardingCheckout().catch(function () {}); };
+      var onboardOverseerBtn = byId("dm-onboard-overseer-checkout-btn");
+      if (onboardOverseerBtn) onboardOverseerBtn.onclick = function () { submitPendingOverseerCheckout().catch(function () {}); };
+      var onboardOverseerSkipBtn = byId("dm-onboard-overseer-skip-btn");
+      if (onboardOverseerSkipBtn) {
+        onboardOverseerSkipBtn.onclick = function () {
+          storeRemove("pending_pro_overseer_step");
+          onboardingState.overseerQuote = null;
+          var card = byId("dm-onboard-overseer-followup");
+          if (card) card.hidden = true;
+        };
+      }
+      var proUpsellSettingsBtn = byId("dm-pro-upsell-settings-btn");
+      if (proUpsellSettingsBtn) {
+        proUpsellSettingsBtn.onclick = function () {
+          if (!canOfferTeamSharing()) return;
+          openOnboardingDrawer({ step: "verify", source: "web_upsell", embedInSettings: settingsDrawerOpen });
+        };
+      }
       var onboardSelfServeBtn = byId("dm-onboard-selfserve-btn");
       if (onboardSelfServeBtn) onboardSelfServeBtn.onclick = function () { activateSelfServeOnboarding().catch(function () {}); };
       var onboardPollRetry = byId("dm-onboard-poll-retry-btn");
@@ -11427,7 +12068,10 @@
         }
       };
       var onboardPollBack = byId("dm-onboard-poll-back-btn");
-      if (onboardPollBack) onboardPollBack.onclick = function () { setOnboardingStep("verify"); };
+      if (onboardPollBack) onboardPollBack.onclick = function () {
+        restoreOnboardingDraft();
+        setOnboardingStep("verify");
+      };
       var onboardEnterBtn = byId("dm-onboard-enter-btn");
       if (onboardEnterBtn) {
         onboardEnterBtn.onclick = function () {
@@ -11539,6 +12183,26 @@
       var themeLightBtn = byId("admin-theme-light-btn");
       if (themeLightBtn) {
         themeLightBtn.onclick = function () { applyTheme("light", true); };
+      }
+      var prefThemeDark = byId("dm-pref-theme-dark");
+      if (prefThemeDark) prefThemeDark.onclick = function () { applyTheme("dark", true); };
+      var prefThemeLight = byId("dm-pref-theme-light");
+      if (prefThemeLight) prefThemeLight.onclick = function () { applyTheme("light", true); };
+      var prefThemeSystem = byId("dm-pref-theme-system");
+      if (prefThemeSystem) prefThemeSystem.onclick = function () { applyTheme("system", true); };
+      var prefOpenSettings = byId("dm-pref-open-settings");
+      if (prefOpenSettings) {
+        prefOpenSettings.onclick = function () {
+          hidePopoverIfOpen(byId("dm-account-popover"));
+          openSettingsDrawer(contributorOnlyMode ? "preferences" : "repositories");
+        };
+      }
+      var prefSignOut = byId("dm-pref-signout");
+      if (prefSignOut) {
+        prefSignOut.onclick = function () {
+          hidePopoverIfOpen(byId("dm-account-popover"));
+          performSignOut();
+        };
       }
 
       var qaReposBtn = byId("overview-qa-repositories");
@@ -12324,6 +12988,82 @@
         });
       }
 
+      function parseAdminOverageCapCents() {
+        var capEl = byId("admin-overage-cap-usd");
+        var raw = capEl && typeof capEl.value === "string" ? capEl.value.trim() : "";
+        if (!/^[1-9][0-9]{0,5}$/.test(raw)) return null;
+        var usd = Number(raw);
+        if (!Number.isSafeInteger(usd) || usd < 1 || usd > 100000) return null;
+        return usd * 100;
+      }
+
+      var overagesEnableBtn = byId("admin-overages-enable-btn");
+      if (overagesEnableBtn) {
+        overagesEnableBtn.onclick = withOrgLock(async function (ctx) {
+          var statusEl = byId("admin-overage-save-status");
+          var termsEl = byId("admin-overage-terms-accept");
+          var capCents = parseAdminOverageCapCents();
+          if (capCents === null) {
+            if (statusEl) statusEl.textContent = "Enter a valid monthly spend cap in whole USD ($1 to $100,000).";
+            return;
+          }
+          if (!termsEl || termsEl.checked !== true) {
+            if (statusEl) statusEl.textContent = "Accept the V7 paid compute and storage overage terms before enabling.";
+            return;
+          }
+          var rev = limitsSnapshot && limitsSnapshot.paid_overages ? limitsSnapshot.paid_overages.revision : undefined;
+          try {
+            var updated = await edgePost("billing-overage-policy", Object.assign({
+              action: "enable",
+              organization_id: ctx.orgId,
+              monthly_spend_cap_cents: capCents,
+              accepted_terms: true,
+              terms_version: "v7_2026_11_18"
+            }, Number.isSafeInteger(rev) ? { expected_revision: rev } : {}), orgReqOpts(ctx));
+            if (!isActiveContext(ctx)) return;
+            renderResourceLimits(ctx, updated);
+            if (statusEl) statusEl.textContent = "Enabled paid overages with " + formatCents(capCents) + " monthly spend cap.";
+          } catch (error) {
+            if ((error && (error.name === "AbortError" || error.status === 401)) || isAdminRevocationError(error) || !isActiveContext(ctx)) throw error;
+            if (isRevisionConflictError(error)) {
+              await loadResourceLimits(ctx);
+              return;
+            }
+            if (statusEl) statusEl.textContent = "Could not enable paid overages.";
+          }
+        });
+      }
+
+      var overagesUpdateCapBtn = byId("admin-overages-update-cap-btn");
+      if (overagesUpdateCapBtn) {
+        overagesUpdateCapBtn.onclick = withOrgLock(async function (ctx) {
+          var statusEl = byId("admin-overage-save-status");
+          var capCents = parseAdminOverageCapCents();
+          if (capCents === null) {
+            if (statusEl) statusEl.textContent = "Enter a valid monthly spend cap in whole USD ($1 to $100,000).";
+            return;
+          }
+          var rev = limitsSnapshot && limitsSnapshot.paid_overages ? limitsSnapshot.paid_overages.revision : undefined;
+          try {
+            var updated = await edgePost("billing-overage-policy", Object.assign({
+              action: "update_cap",
+              organization_id: ctx.orgId,
+              monthly_spend_cap_cents: capCents
+            }, Number.isSafeInteger(rev) ? { expected_revision: rev } : {}), orgReqOpts(ctx));
+            if (!isActiveContext(ctx)) return;
+            renderResourceLimits(ctx, updated);
+            if (statusEl) statusEl.textContent = "Updated monthly spend cap to " + formatCents(capCents) + ".";
+          } catch (error) {
+            if ((error && (error.name === "AbortError" || error.status === 401)) || isAdminRevocationError(error) || !isActiveContext(ctx)) throw error;
+            if (isRevisionConflictError(error)) {
+              await loadResourceLimits(ctx);
+              return;
+            }
+            if (statusEl) statusEl.textContent = "Could not update monthly spend cap.";
+          }
+        });
+      }
+
       var overagesRevokeBtn = byId("admin-overages-revoke-btn");
       if (overagesRevokeBtn) {
         overagesRevokeBtn.onclick = withOrgLock(async function (ctx) {
@@ -12411,6 +13151,9 @@
         );
         flow.bindPromptCopy(
           byId("dm-onboard-init-copy-btn"), byId("dm-onboard-init-code"), byId("dm-onboard-init-copy-status"), "Command copied."
+        );
+        flow.bindPromptCopy(
+          byId("dm-onboard-cli-copy-btn"), byId("dm-onboard-cli-code"), byId("dm-onboard-cli-copy-status"), "Commands copied."
         );
       }
 
@@ -12605,10 +13348,11 @@
       bindWindowEvents();
 
       var savedTheme = storeGet("ui_theme", 32);
-      if (savedTheme === "light" || savedTheme === "dark") {
-        currentTheme = savedTheme;
+      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "system") {
+        applyTheme(savedTheme, false);
+      } else {
+        applyTheme(currentTheme, false);
       }
-      applyTheme(currentTheme, false);
       bindEvents();
       // ZERO-FLASH BOOT (#614): Keep auth-gate and settings drawers hidden until async session resolution completes!
       var bootGate = byId("admin-auth-gate");

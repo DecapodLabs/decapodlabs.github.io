@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#070b13">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261218-darkmatter-consent">
-<meta name="darkmatter-shared-source" content="9f46624cb7897cce2861b28ce92eb7531b240f55">
+<meta name="decapod-asset-release" content="20261218-pro-899">
+<meta name="darkmatter-shared-source" content="46113ec32c4daab01dc285cf5ba9832fcf105596">
 <meta name="darkmatter-public-preview" content="ratelimit-v0.3.1">
 <meta name="description" content="Explore repository architecture, dependencies, and revision history in Darkmatter. Connect a GitHub repository for shared team decisions and commit-bound checks, or install on Apple Silicon.">
 <meta property="og:type" content="website">
@@ -27,16 +27,16 @@
 <meta name="twitter:image:alt" content="Darkmatter v5 spatial architecture graph showing source modules, dependencies, and revision timeline">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261218-darkmatter-consent">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/9f46624cb7897cce2861b28ce92eb7531b240f55/superstructure.css?v=20261218-darkmatter-consent">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/9f46624cb7897cce2861b28ce92eb7531b240f55/workspace.css?v=20261218-darkmatter-consent">
-<link rel="stylesheet" href="/admin/admin.css?v=20261218-darkmatter-consent&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261218-darkmatter-consent">
-<script src="/cloud-flow.js?v=20261218-darkmatter-consent" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261218-darkmatter-consent" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261218-darkmatter-consent" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261218-darkmatter-consent"></script>
-<script src="/admin/admin.js?v=20261218-darkmatter-consent&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261218-pro-899">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/46113ec32c4daab01dc285cf5ba9832fcf105596/superstructure.css?v=20261218-pro-899">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/46113ec32c4daab01dc285cf5ba9832fcf105596/workspace.css?v=20261218-pro-899">
+<link rel="stylesheet" href="/admin/admin.css?v=20261218-pro-899&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261218-pro-899">
+<script src="/cloud-flow.js?v=20261218-pro-899" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261218-pro-899" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261218-pro-899" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261218-pro-899"></script>
+<script src="/admin/admin.js?v=20261218-pro-899&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark" data-team-offers="enabled">
@@ -216,6 +216,35 @@
       </section>
     </div>
 
+    <div class="dm-account-dock" id="dm-account-dock" hidden>
+      <button type="button" class="dm-account-avatar-btn" id="dm-account-avatar-btn" popovertarget="dm-account-popover" aria-label="Account and personal preferences">
+        <img class="dm-account-avatar-img" id="dm-account-avatar-img" alt="" width="30" height="30" hidden>
+        <span class="dm-account-avatar-fallback" id="dm-account-avatar-fallback" aria-hidden="true">U</span>
+        <span class="dm-account-tier-dot" id="dm-account-tier-dot" aria-hidden="true"></span>
+      </button>
+      <section class="dm-account-popover" id="dm-account-popover" popover aria-labelledby="dm-account-handle">
+        <header class="dm-account-pop-head">
+          <div class="dm-account-identity">
+            <strong id="dm-account-handle">Signed in</strong>
+            <span class="dm-tier-pill" id="dm-account-tier-pill" data-access-tier="free">Free</span>
+          </div>
+          <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" popovertarget="dm-account-popover" popovertargetaction="hide" aria-label="Close account menu">&times;</button>
+        </header>
+        <div class="dm-account-pref-group">
+          <span class="dm-account-pref-label">Appearance</span>
+          <div class="dm-pref-segment" role="group" aria-label="Appearance theme">
+            <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-dark" data-theme-choice="dark">Dark</button>
+            <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-light" data-theme-choice="light">Light</button>
+            <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-system" data-theme-choice="system">System</button>
+          </div>
+        </div>
+        <div class="dm-account-pop-actions">
+          <button type="button" class="ds-btn ds-btn-secondary" id="dm-pref-open-settings" style="width:100%">Settings, Roles &amp; Billing</button>
+          <button type="button" class="ds-btn ds-btn-ghost" id="dm-pref-signout" style="width:100%">Sign out</button>
+        </div>
+      </section>
+    </div>
+
     <!-- Identity Verification / Quarantine Step-Up Modal (starts hidden!) -->
     <div class="dm-modal-overlay" id="admin-identity-modal" hidden role="dialog" aria-modal="true" aria-labelledby="admin-identity-heading">
       <section class="ds-card dm-glass-card admin-narrow-card" id="admin-identity-panel" hidden>
@@ -250,7 +279,10 @@
       <aside class="ds-card dm-glass-drawer dm-onboarding-panel">
         <div class="dm-drawer-head">
           <div>
-            <p class="ds-eyebrow" id="dm-onboard-eyebrow">Workspace setup</p>
+            <div class="admin-title-badge-row">
+              <p class="ds-eyebrow" id="dm-onboard-eyebrow">Workspace setup</p>
+              <span class="ds-badge" id="dm-onboard-state-badge">Local Only</span>
+            </div>
             <h2 class="ds-section-title" id="dm-onboard-heading">Connect repositories</h2>
           </div>
           <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-onboard-close-btn" aria-label="Close onboarding">✕</button>
@@ -265,22 +297,28 @@
 
         <p class="ds-hint" id="dm-onboard-status" role="status" aria-live="polite"></p>
 
-        <!-- Step 1: Verify GitHub repositories -->
+        <!-- Step 1: Select or enter GitHub repositories -->
         <section id="dm-onboard-step-verify">
-          <p class="ds-copy" style="margin:0 0 12px">Enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) you administer to verify ownership and activate your workspace.</p>
+          <div class="dm-onboard-picker-wrap" id="dm-onboard-picker-wrap" hidden>
+            <p class="ds-copy" style="margin:0 0 8px">Select a repository you have GitHub access to. Selecting proceeds directly to review.</p>
+            <input type="search" id="dm-onboard-picker-search" class="ds-input" placeholder="Search your GitHub orgs &amp; repositories…" autocomplete="off" aria-label="Search accessible GitHub repositories">
+            <ul class="admin-list dm-onboard-picker-list" id="dm-onboard-picker-list" aria-label="Accessible GitHub repositories"></ul>
+          </div>
+          <p class="ds-copy" style="margin:8px 0 10px">Or enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) directly:</p>
           <div class="ds-field">
             <label for="dm-onboard-repo-input">GitHub repositories</label>
             <textarea id="dm-onboard-repo-input" class="ds-input ds-mono exp-textarea" rows="3" autocomplete="off" spellcheck="false" placeholder="owner/repository&#10;owner/second-repository" maxlength="2048"></textarea>
           </div>
           <div class="admin-actions">
-            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-verify-btn">Verify repositories</button>
-            <button type="button" class="ds-btn ds-btn-secondary" id="dm-onboard-gh-auth-btn" hidden>Grant GitHub repository access</button>
+            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-verify-btn">Continue</button>
+            <button type="button" class="ds-btn ds-btn-secondary" id="dm-onboard-gh-auth-btn" hidden>Connect GitHub repositories</button>
           </div>
         </section>
 
         <!-- Step 2: Review verified repositories, included capacity, and server quote -->
         <section id="dm-onboard-step-quote" hidden>
-          <p class="ds-hint">Your subscription covers access to the shared workspace we host for your team. Each seat covers one person per repository. Personal work stays free.</p>
+          <p class="ds-hint">Choose Contributor seats (at least 1 per repository) and optional Observer seats (0 or more). Each seat covers one person per repository. Personal work stays free.</p>
+          <p class="ds-hint" id="dm-onboard-boundary-note" style="margin-top:4px">Darkmatter Pro covers shared repository seats only. It stays separate from model/provider API spend and never enables metered model routing.</p>
           <div class="dm-onboard-section-head">
             <h3 class="billing-subhead">Verified repositories</h3>
             <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-onboard-back-btn">Change repositories</button>
@@ -313,7 +351,9 @@
               <span id="dm-onboard-quote-label">Total due today</span>
               <strong id="dm-onboard-quote-total" class="exp-quote-total ds-tabular">Calculating…</strong>
             </div>
+            <p class="ds-hint ds-tabular" id="dm-onboard-quote-breakdown" style="margin:6px 0 0"></p>
             <p class="ds-hint ds-tabular" id="dm-onboard-quote-details" style="margin:4px 0 0"></p>
+            <p class="ds-hint" id="dm-onboard-overseer-note" hidden style="margin:8px 0 0"></p>
           </div>
 
           <div class="admin-actions" id="dm-onboard-selfserve-wrap" hidden>
@@ -338,11 +378,42 @@
 
         <!-- Step 4: Active workspace + CLI resume confirmation -->
         <section id="dm-onboard-step-ready" hidden>
-          <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> Active</span>
+          <span class="ds-badge ds-badge-success" id="dm-onboard-ready-badge"><span class="ds-dot" aria-hidden="true"></span> Pro Active</span>
           <h3 class="ds-section-title" style="margin-top:10px">Your workspace is active</h3>
           <p class="ds-copy" id="dm-onboard-ready-summary" style="margin-top:6px"></p>
+
+          <div class="ds-card-subtle dm-onboard-overseer-card" id="dm-onboard-overseer-followup" hidden style="margin-top:12px">
+            <span class="admin-setup-eyebrow">Step 2: Observer seats</span>
+            <div class="exp-quote-row" style="margin-top:6px">
+              <span>Observer subtotal</span>
+              <strong id="dm-onboard-overseer-quote-total" class="exp-quote-total ds-tabular">Calculating…</strong>
+            </div>
+            <p class="ds-hint ds-tabular" id="dm-onboard-overseer-quote-details" style="margin:4px 0 0"></p>
+            <p class="ds-hint" id="dm-onboard-overseer-status" role="status" style="margin:6px 0 0"></p>
+            <div class="admin-actions" style="margin-top:10px">
+              <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="dm-onboard-overseer-checkout-btn" disabled>Confirm &amp; pay for Observer seats</button>
+              <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-onboard-overseer-skip-btn">Skip for now</button>
+            </div>
+          </div>
+
           <div class="repo-init-card" id="dm-onboard-init-card" style="margin-top:14px">
-            <p class="repo-init-copy" style="margin-top:0">Paste this prompt into your coding agent inside a local checkout:</p>
+            <p class="repo-init-copy" style="margin-top:0">Activate your local Darkmatter app and CLI:</p>
+            <div class="terminal-snippet-box dm-snippet-box" style="margin-bottom:10px">
+              <div class="dm-snippet-head">
+                <span class="dm-snippet-label">Local CLI setup</span>
+                <div class="dm-snippet-actions">
+                  <button type="button" class="dm-snippet-copy snippet-copy-btn" id="dm-onboard-cli-copy-btn" aria-label="Copy local Darkmatter setup commands">Copy</button>
+                </div>
+              </div>
+              <div class="dm-snippet-body">
+                <span class="dm-snippet-glyph" aria-hidden="true">$</span>
+                <pre class="ds-mono dm-snippet-pre"><code id="dm-onboard-cli-code">decapod init --backend darkmatter</code></pre>
+              </div>
+            </div>
+            <p class="ds-hint" id="dm-onboard-cli-copy-status" role="status"></p>
+            <p class="ds-hint" id="dm-onboard-local-handoff-note" style="margin:6px 0 12px">Return to Darkmatter. Run <code class="ds-mono">decapod init --backend darkmatter</code> in your checkout to authenticate and bind <code class="ds-mono">[repo].backend = "darkmatter"</code> in <code class="ds-mono">.decapod/config.toml</code>; local Darkmatter pulls automatically from the verified shared backend.</p>
+
+            <p class="repo-init-copy" style="margin-top:0">Or paste this prompt into your coding agent inside a local checkout:</p>
             <div class="terminal-snippet-box dm-snippet-box">
               <div class="dm-snippet-head">
                 <span class="dm-snippet-label">Agent prompt</span>
@@ -358,8 +429,10 @@
             <p class="ds-hint" id="dm-onboard-init-copy-status" role="status"></p>
             <p class="ds-hint" id="dm-onboard-cli-resume-note" style="margin-bottom:0">Return to your terminal. Any waiting <code class="ds-mono">decapod init</code> session resumes automatically.</p>
           </div>
+          <p class="ds-hint" id="dm-onboard-ready-boundary-note" style="margin-top:10px">Darkmatter Pro covers shared repository seats only. It stays separate from model/provider API spend and never enables metered model routing.</p>
           <div class="admin-actions">
-            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-enter-btn" style="width:100%">Enter Darkmatter</button>
+            <button type="button" class="ds-btn ds-btn-secondary" id="dm-onboard-manage-users-btn" style="width:100%">Manage users &amp; permissions</button>
+            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-enter-btn" style="width:100%">Enter Darkmatter web workspace</button>
           </div>
         </section>
       </aside>
@@ -392,6 +465,11 @@
             </div>
             <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm dm-drawer-connect-btn" id="admin-drawer-connect-org-btn">+ Connect org / repo</button>
             <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm dm-drawer-connect-btn" id="admin-drawer-team-sharing" aria-haspopup="dialog" hidden>Share with team</button>
+            <div class="ds-card-subtle dm-pro-upsell-card" id="dm-pro-upsell-settings" hidden>
+              <span class="ds-badge">Local Only</span>
+              <p class="ds-hint" style="margin:6px 0 8px">Share tasks, specs, and verification evidence across your team on Darkmatter Pro.</p>
+              <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="dm-pro-upsell-settings-btn" style="width:100%">Upgrade to Darkmatter Pro</button>
+            </div>
 
             <nav class="settings-nav" id="admin-tabs" role="tablist" aria-label="Settings sections">
               <div class="settings-nav-group">
@@ -727,6 +805,7 @@
                   <p class="ds-hint" id="admin-pending-order-summary" style="margin:0 0 10px"></p>
                   <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-cancel-order-btn">Cancel pending billing change</button>
                 </div>
+                <p class="ds-hint" id="admin-billing-boundary-note" style="margin-top:10px">Darkmatter Pro covers shared repository seats and optional compute overage caps only. It stays separate from model/provider API spend and never enables metered model routing.</p>
                 <p class="ds-hint" id="admin-billing-detail" role="status"></p>
               </article>
 
@@ -748,6 +827,26 @@
                 <div class="admin-actions" id="admin-overage-revoke-wrap" hidden style="margin-top:10px">
                   <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-overages-revoke-btn">Disable paid overages</button>
                 </div>
+                <details class="ds-disclosure" id="admin-overage-policy-disclosure" style="margin-top:12px">
+                  <summary><span>Compute &amp; storage overage spend cap</span></summary>
+                  <div class="ds-disclosure-body">
+                    <p class="ds-hint" style="margin:0 0 10px">Optional Darkmatter shared backend compute and storage overages stay off by default ($0 exposure) and are strictly separate from model/provider API spend.</p>
+                    <div class="admin-form-grid">
+                      <div class="ds-field">
+                        <label for="admin-overage-cap-usd">Monthly spend cap (USD)</label>
+                        <input id="admin-overage-cap-usd" class="ds-input ds-tabular" type="number" min="1" max="100000" step="1" placeholder="25">
+                      </div>
+                    </div>
+                    <label class="checkbox-row" style="margin-top:8px">
+                      <input type="checkbox" id="admin-overage-terms-accept">
+                      <span>I accept the V7 metered compute and storage overage schedule up to this monthly cap.</span>
+                    </label>
+                    <div class="admin-actions" style="margin-top:10px">
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-overages-enable-btn">Enable paid overages</button>
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-overages-update-cap-btn" hidden>Update spend cap</button>
+                    </div>
+                  </div>
+                </details>
                 <p class="ds-hint" id="admin-overage-save-status" role="status"></p>
 
                 <div class="ds-card-subtle capacity-plan-box" id="admin-capacity-plan-box" style="margin-top:14px">
