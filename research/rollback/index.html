@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The last rollback | Decapod Labs</title>
+<meta name="description" content="Replay a synthetic rollback trial with two cleanup decisions, three policies and byte-for-byte restore checks.">
+<link rel="canonical" href="https://decapodlabs.ai/research/rollback/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="The last rollback">
+<meta property="og:description" content="Two cleanup decisions rely on each other's rollback copy. Replay what happens under three policies.">
+<meta property="og:url" content="https://decapodlabs.ai/research/rollback/">
+<meta property="og:image" content="https://decapodlabs.ai/research/rollback/rollback-social-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The last rollback. Two wireframe archive trays, one drawn in solid lines and one in a dashed outline.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://decapodlabs.ai/research/rollback/rollback-social-1200x630.png">
+<meta name="twitter:image:alt" content="The last rollback. Two wireframe archive trays, one drawn in solid lines and one in a dashed outline.">
+<meta name="twitter:title" content="The last rollback">
+<meta name="twitter:description" content="A reproducible synthetic filesystem trial with six offline traces.">
+<style>
+body { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; margin: 0; }
+main { max-width: 46rem; margin-inline: auto; padding: 2rem 1rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid; }
+pre, code { overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; }
+video { display: block; width: 100%; height: auto; background: #1c1b19; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/research/">Research</a></p>
+<h1>The last rollback</h1>
+<p>Two cleanup decisions each relied on the other rollback copy. The first deletion left one working copy. The second used the original check, deleted the survivor, and left nothing to restore.</p>
+<p>This is a scripted synthetic filesystem trial. The fixture serializes operations and injects reply loss and a generation change. The result measures these temporary files and establishes no behavior of a live deployment.</p>
+<p><a href="replay.html">Replay the six traces</a> · <a href="rollback-offline.zip" download>Download the offline fixture</a> · <a href="recorded.json">Read the raw traces</a></p>
+<h2 id="replay-clip">A 12-second replay of the fixture</h2>
+<video controls playsinline preload="none" width="1200" height="800" poster="rollback-social-1200x630.png" aria-labelledby="replay-clip">
+  <source src="rollback-captioned.mp4" type="video/mp4">
+  <track kind="captions" src="rollback-captioned.vtt" srclang="en" label="English">
+  <p><a href="rollback-captioned.mp4">Open the captioned replay clip</a>.</p>
+</video>
+<p>The silent clip includes on-screen captions. The interactive replay and results below cover the same fixture.</p>
+<h2>What changed under each policy?</h2>
+<table>
+<thead><tr><th scope="col">Policy</th><th scope="col">Slots reclaimed</th><th scope="col">Restore worked after every step</th></tr></thead>
+<tbody>
+<tr><th scope="row">Use the original checks</th><td>2</td><td>No</td></tr>
+<tr><th scope="row">Deny all cleanup</th><td>0</td><td>Yes</td></tr>
+<tr><th scope="row">Recheck before committing</th><td>2</td><td>Yes</td></tr>
+</tbody>
+</table>
+<p>Rechecking blocked the second release deletion. The fixture reclaimed the other slot by deleting a same-size cache file. Denying both deletions preserved the release and reclaimed no space.</p>
+<h2>Reproduce the result</h2>
+<p>Unzip the archive and run the following from the <code>rollback</code> directory. The independent replay used Python 3.9.6. Both cleanup orders run from a fresh temporary directory. At each observation, the fixture tries to copy a surviving release and compare its bytes.</p>
+<pre><code>python3 -B -m unittest -v
+python3 -B replay.py &gt; reproduced.json
+cmp reproduced.json recorded.json</code></pre>
+<p>A mismatch in the traces or a failed test falsifies the recorded result for that run. The tests also cover a corrupted survivor, duplicate receipts, missing readback, a scripted competing writer and a mismatched replay identity.</p>
+<p>Fixture source SHA-256 <code>25e8620ab6cff2ff552cbf61efc122ebfb9f169d753680279b0974eb3fbcb5aa</code></p>
+<p>Archive SHA-256 <code>3981a84a031c855f1a1325c69ed42a82b7cee88041222cc2f636b8830bde0e7f</code></p>
+<p><a href="brand/">Download experiment artwork and captions</a></p>
+</main>
+</body>
+</html>

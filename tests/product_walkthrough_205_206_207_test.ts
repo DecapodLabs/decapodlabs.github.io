@@ -252,8 +252,8 @@ function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: st
   assert(dmCardIdx > 0 && decCardIdx > dmCardIdx && clackCardIdx > decCardIdx, 'products.html must order Darkmatter, Decapod, Clack');
 
   for (const required of [
-    'Use both locally for free. Pay only to share repository records with your team.',
-    'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
+    'Both are free to run locally.',
+    'Paid access is required for hosted Decapod.',
     'Decapod Local is free forever.',
     'href="https://decapodlabs.ai/darkmatter/"',
     'href="/decapod.html#proof"',
@@ -362,6 +362,15 @@ Deno.test('The homepage explains metacognitive autonomy once in the hero', async
     hero.includes(sentence + ' They check assumptions against project rules, correct mistakes, and verify the result.'),
     'keep the concrete explanation immediately after the hero statement',
   );
+});
+
+Deno.test('Hero promise stays in the lead paragraph with reachable research and install routes', async () => {
+  const html = await Deno.readTextFile('index.html');
+  const hero = html.match(/<section class="hero-stage"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const lead = hero.match(/<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+  assert(lead.includes('Decapod gives agents metacognitive autonomy. They check assumptions against project rules, correct mistakes, and verify the result.'), 'keep the promise in the first hero paragraph');
+  assert(Boolean(html.match(/<nav[^>]*aria-label="Site navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1]?.includes('href="/research/"')), 'research navigation');
+  assert(html.includes('id="installSource" href="https://crates.io/crates/decapod"'), 'installer source destination');
 });
 
 Deno.test('#205 Homepage navigation and Darkmatter destinations preserve canonical public links without autoplay', async () => {
@@ -711,6 +720,16 @@ Deno.test('#205/#206/#207 Negative controls fail cleanly when a required destina
       ),
     'products.html must order Darkmatter, Decapod, Clack',
     'reordered product cards',
+  );
+
+  assertThrows(
+    () =>
+      verifyLocalFreeVsPaidTeamSeparation(
+        indexHtml,
+        productsHtml.replace('The first purchase for each shared repository must include at least one Contributor.', ''),
+      ),
+    'first purchase for each shared repository',
+    'removed required Contributor seat terms',
   );
 
   assertThrows(

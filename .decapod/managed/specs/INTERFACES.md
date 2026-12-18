@@ -1,5 +1,13 @@
 # Interfaces
 
+## Homepage entry and install controls
+
+The first hero paragraph in `index.html` keeps the published autonomy statement immediately beside its explanation. The hero opens Darkmatter or the local quickstart. Products and Research are available through navigation. The installer keeps its source link beside the four method choices.
+
+## Downloadable rollback experiment graphics
+
+The rollback article offers two accessible tray SVGs, square and wide PNGs, a silent MP4 and a VTT track through its artwork link. The black SVG is for a light surface and the white SVG is for a dark one. All six downloads work without scripts.
+
 ## Darkmatter product card
 
 The Darkmatter card in `products.html` describes planned seats per person and repository. The first purchase for each shared repository includes a Contributor who can record work. Additional seats can be Contributors or read-only Observers. The page links to the workspace without initiating billing or connecting a repository.
@@ -400,8 +408,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -503,3 +511,15 @@ The published 64-file `decapod-cloud-web` bundle (`cloud-app-manifest.json`, `so
 
 - **Homepage interactive walkthrough & estimator (`index.html`, `main.js`, `styles.css`, `assets/public-pricing.json`):** `main.js` exposes `globalThis.DecapodSiteWalkthrough` (`validateSignalEvidence`, `evaluateSignalChoice`, `validateTwelveFramesEvidence`, `validatePublicPricing`, `calculateTeamEstimate`) using zero unsafe DOM sinks (`textContent`/`createElement`/`replaceChildren` only). `#explore-change` binds Signal evidence (`assets/decapod-two-agents-studio-v2-evidence.json`) and Twelve Frames evidence (`assets/darkmatter-v5.0.0-evidence.json`) fail-closed; `#teamPriceEstimator` reads `assets/public-pricing.json` (`schema: decapod.public-pricing.v1`, `$50`/mo, `$552`/yr, 8% annual discount, 1-repo default) and omits the estimate cleanly if authoritative price data is unavailable.
 - **Canonical discovery, link hygiene, and edge provenance gates (`scripts/check-site.ts`, `tests/seo_discovery_201_test.ts`, `tests/product_walkthrough_205_206_207_test.ts`, `products.html`, `llms.txt`, `sitemap.xml`):** `scripts/check-site.ts` validates 12 public HTML documents (unique IDs, local assets, fragment links, JSON-LD syntax, duplicate canonical titles/descriptions), `sitemap.xml` canonical alignment, `robots.txt` directives, and public pricing/evidence JSON files offline. `tests/seo_discovery_201_test.ts` enforces Darkmatter-first navigation, social metadata/assets, index-safe legacy stubs (`whole-system/index.html`, `research/engineering-attention.html`), and `#141` strict 4-tag edge search-discovery transform verification against `cloud-app-manifest.json`.
+
+## Public research and install routes
+
+- `GET /research/` returns a browsable canonical collection with Open Graph and Twitter metadata. The index and its public links render with JavaScript disabled. Its share buttons use only `https://decapodlabs.ai/research/`.
+- `/#quickstart` and `/#install` retain the install console and its four choices. `/decapod.html#proof` and `/decapod.html#research` still lead to the detailed source material. `/writing/` and `/research/engineering-attention.html` keep their existing destinations.
+- The signed-out application retains `/darkmatter/` and the independently published bundle. Site navigation, `sitemap.xml`, and `llms.txt` surface the new research collection.
+
+## Synthetic rollback article and public step links
+
+`GET /research/rollback/` serves the canonical article. The sitemap lists it once. The raw JSON and offline ZIP retain the independently reviewed bytes. The hosted replay keeps the three static policy outcomes when scripts are disabled.
+
+The hosted replay accepts a fragment with exactly `experiment=last-rollback`, `revision` equal to the recorded fixture build and `step` identifying an allowed order, policy and one-based step in that build. For example, `east-stale-4` opens the first failed restore in the east-first run. The link, clipboard, manual selection and Web Share use the same canonical URL. Opening another approved fragment or moving through browser history restores the requested step and its share link together. Empty fragments open the first step. Invalid or extra fields open the first step and show that the requested step was unavailable.

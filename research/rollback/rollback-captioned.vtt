@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Both checks start with two working release copies.
+
+00:00:03.000 --> 00:00:06.000
+The first cleanup commits. The replacement worker reconciles the missing reply.
+
+00:00:06.000 --> 00:00:09.000
+The second cleanup uses the original check. The last restore fails.
+
+00:00:09.000 --> 00:00:12.000
+Rechecking keeps the last copy and allows cache cleanup. Two slots are reclaimed.
