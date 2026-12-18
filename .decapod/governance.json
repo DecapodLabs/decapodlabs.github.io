@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "f5745ab669fb2964fb018b0f87928c58f2f9f9ba",
+    "accepted_commit": "b9ae32cf7fe7b57977f43259bf21b1a68e017a06",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -90,29 +90,29 @@
     }
   },
   "change": {
-    "id": "change_01MA332Y7VJYM5KFEHSSHAHJJ7",
-    "base_commit": "f5745ab669fb2964fb018b0f87928c58f2f9f9ba",
+    "id": "change_01MA44JJ78RFJW84KGB7ET65AE",
+    "base_commit": "b9ae32cf7fe7b57977f43259bf21b1a68e017a06",
     "target_base": "origin/main"
   },
   "claims": {
-    "free-and-planned-seats": {
-      "statement": "The product card shows free local work and planned read and write seats for each shared repository.",
-      "falsifier": "The copy implies paid local work, active checkout, or write access from a read-only seat.",
+    "hero-visible": {
+      "statement": "The hero states the exact promise once and explains the checks without changing actions",
+      "falsifier": "Missing or duplicated wording, lost explanation or clipped links at desktop and mobile widths",
       "status": "supported",
       "proof_refs": [
-        "products.html#productDarkmatterHeading"
+        "tests/product_walkthrough_205_206_207_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "product-card",
-      "summary": "Describe free local work and planned shared seats on the Darkmatter card.",
-      "input_digest": "sha256:4aa3a55d792fe5ebc6ef92a8b41d47b3da47366ecb86476fe930fde79c0afa3f"
+      "id": "hero-publish",
+      "summary": "Publish the exact hero and guard its explanation and product terms after 41 tests and four browser layouts",
+      "input_digest": "sha256:4a9ec4ddf20b3ccae81f63b27ef56a4ab4108fbc8438066db2a15bc7d3713fd7"
     }
   ],
   "intents": {
-    "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7": {
+    "intent:change_01MA44JJ78RFJW84KGB7ET65AE": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -122,14 +122,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+      "id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the free Darkmatter workflow and planned team seats\n\nExplain unlimited free solo use of local Decapod and free web and desktop Darkmatter on the product card. Describe the planned monthly Pro option, first Contributor per shared repository and optional read-only Observers. Leave payments, runtime code, navigation and checkout unchanged. Verify typography, responsive layout, governance and public readback.",
-      "refined_intent": "Publish the free Darkmatter workflow and planned team seats\n\nExplain unlimited free solo use of local Decapod and free web and desktop Darkmatter on the product card. Describe the planned monthly Pro option, first Contributor per shared repository and optional read-only Observers. Leave payments, runtime code, navigation and checkout unchanged. Verify typography, responsive layout, governance and public readback.",
+      "raw_intent": "Publish the metacognitive autonomy hero sentence and guard future navigation changes",
+      "refined_intent": "Publish the metacognitive autonomy hero sentence and guard future navigation changes",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -142,40 +142,73 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the free Darkmatter workflow and planned team seats\n\nExplain unlimited free solo use of local Decapod and free web and desktop Darkmatter on the product card. Describe the planned monthly Pro option, first Contributor per shared repository and optional read-only Observers. Leave payments, runtime code, navigation and checkout unchanged. Verify typography, responsive layout, governance and public readback.",
+      "intent": "Publish Decapod gives agents metacognitive autonomy. once in the homepage hero followed by checking assumptions, correcting mistakes and verifying results. Preserve navigation and calls to action and verify desktop and mobile independently of navigation work.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Deno walkthrough regression and desktop and mobile browser readback"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The homepage remains static HTML with existing styles and scripts. The Deno checks read the existing public documents with no new runtime dependency.",
+          "reviewed_code_fingerprint": "a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e",
+          "reviewed_diff_fingerprint": "ebb23d836bae6db9fd8004d0c85000d82f97870f8d0b486124d899441bfc9977",
+          "spec_material_hash": "f7cdc52e0ef53fa8143c443140552d61df164e9bceab6a1f1e5aec55f0481c75"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The product card describes both free clients and distinguishes the planned seat roles while keeping existing workspace links.",
-          "reviewed_code_fingerprint": "8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b",
-          "reviewed_diff_fingerprint": "f044e348252780604ce1a9878172ae53ad95fd5c5dbe674d2f03107ea9baf016",
+          "reason": "The existing hero paragraph and action links retain their DOM identifiers, ordering and destinations. Only the sentence describing autonomy changes.",
+          "reviewed_code_fingerprint": "a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e",
+          "reviewed_diff_fingerprint": "ebb23d836bae6db9fd8004d0c85000d82f97870f8d0b486124d899441bfc9977",
           "spec_material_hash": "9e24cfcb413dff9798d3964ac6a2356846e3a7861ff74722428f1d6ad75092f4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The homepage continues through the same static Pages publishing workflow. Asset processing, deployment triggers and rollback mechanisms remain unchanged.",
+          "reviewed_code_fingerprint": "a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e",
+          "reviewed_diff_fingerprint": "ebb23d836bae6db9fd8004d0c85000d82f97870f8d0b486124d899441bfc9977",
+          "spec_material_hash": "e92a011a794dcf69585c80039ac7f4c1b2c1b47ce27fc8437ae258733a224565"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The sentence and local test assertions introduce no scripts, telemetry, forms, identity requests or data collection. Browser actions keep their existing destinations.",
+          "reviewed_code_fingerprint": "a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e",
+          "reviewed_diff_fingerprint": "ebb23d836bae6db9fd8004d0c85000d82f97870f8d0b486124d899441bfc9977",
+          "spec_material_hash": "5f0f0e11d637ca8d9dffd8b31722524c1dd9d5e4badbc79d21c5b994a021571e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the free Darkmatter workflow and planned team seats",
+      "title": "Publish the metacognitive autonomy hero sentence and guard future navigation changes",
       "todo_ids": [
-        "cicd_01ma330h6t4f0b7z"
+        "code_01ma44ftqbv4yd2c"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797547789Z"
+      "updated_at": "1797583040Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Preserve navigation and published product terms"
       ],
-      "artifact_hash": "sha256:34cb4afdd04f9b10528f92255d384da3eab84208f88469d0e9f786aa2ee375ef",
+      "artifact_hash": "sha256:102212180542a65202b2c6da8b43ee95af23ca44c49cd2859092988492f8b48e",
       "checks": [
         {
-          "name": "chromium-card",
+          "name": "base-and-copy",
+          "status": "passed"
+        },
+        {
+          "name": "browser",
+          "status": "passed"
+        },
+        {
+          "name": "site-tests",
           "status": "passed"
         }
       ],
@@ -184,69 +217,98 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA332YGBG49YPFXR798PZ691",
+            "detail": "trajectory:branch_01MA44JJPM56HK7QMT50RWER2D",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA44JJPM56HK7QMT50RWER2D",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA332YGBG49YPFXR798PZ691": {
+          "branch_01MA44JJPM56HK7QMT50RWER2D": {
             "evidence_only": true,
-            "id": "branch_01MA332YGBG49YPFXR798PZ691",
-            "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+            "id": "branch_01MA44JJPM56HK7QMT50RWER2D",
+            "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "products.html",
-                  "products.html",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Chromium at 375 and 1440 CSS pixels rendered both seat roles, the first Contributor requirement, free clients and planned subscription without horizontal overflow."
+                  "index.html",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "Reviewed 8a5bb144 against b9ae32cf and competing ce2b741"
                 ],
                 "proof_refs": [
-                  "chromium-card"
+                  "base-and-copy"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "deno test --no-npm --no-remote --allow-read=. tests/",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "index.html",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  "New test failed before wording change. All 41 Deno tests passed after reconciling the product card expectations. Chromium rendered the sentence once with all four actions visible and zero overflow at 320,390,768,1440."
+                ],
+                "proof_refs": [
+                  "site-tests",
+                  "browser"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "deno test --no-npm --no-remote --allow-read=. tests/"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Chromium at 375 and 1440 CSS pixels rendered both seat roles, the first Contributor requirement, free clients and planned subscription without horizontal overflow."
+        "New test failed before wording change. All 41 Deno tests passed after reconciling the product card expectations. Chromium rendered the sentence once with all four actions visible and zero overflow at 320,390,768,1440.",
+        "Reviewed 8a5bb144 against b9ae32cf and competing ce2b741"
       ],
       "inspected_files": [
-        "products.html"
+        "index.html",
+        "tests/product_walkthrough_205_206_207_test.ts"
       ],
-      "intent_id": "intent:change_01MA332Y7VJYM5KFEHSSHAHJJ7",
+      "intent_id": "intent:change_01MA44JJ78RFJW84KGB7ET65AE",
       "modified_files": [
         ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "products.html"
+        "index.html",
+        "tests/product_walkthrough_205_206_207_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -254,10 +316,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA332YGBG49YPFXR798PZ691",
+      "run_id": "branch_01MA44JJPM56HK7QMT50RWER2D",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01ma330h6t4f0b7z",
+      "task_id": "code_01ma44ftqbv4yd2c",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

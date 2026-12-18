@@ -1,5 +1,9 @@
 # Intent
 
+## Homepage promise
+
+The first paragraph of the homepage hero in `index.html` says “Decapod gives agents metacognitive autonomy.” once. The next sentence explains how agents check assumptions against project rules, correct mistakes, and verify the result. Keep both sentences together when changing navigation. Preserve direct access to Darkmatter and the local quickstart on small and large screens. The walkthrough tests protect the statement and distinguish free local use from planned shared access.
+
 ## Darkmatter product card
 
 People comparing the web and desktop apps should see that both are free. Solo developers can use the full local Decapod workflow with their agents. The planned monthly subscription covers a shared database for each connected repository.
@@ -341,7 +345,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8ae6e5940ba3d4d9741f53f25c8604cbde72c6ac8af5f817a3cb05b10a2e193b`
+- Repository signal fingerprint: `a940633214bbb13cdd1ba89e31663e627bba086a87e1394dc7626b84c1db000e`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (9 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
