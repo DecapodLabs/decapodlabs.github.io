@@ -2,6 +2,8 @@
 
 ## Homepage promise
 
+Visitors first see Darkmatter and its tagline “Know your software.” on separate lines. Use the same wording and final period on the Products card. Keep Open Darkmatter and Start locally directly available alongside the explanation below.
+
 The first paragraph of the homepage hero in `index.html` says “Decapod gives agents metacognitive autonomy.” once. The next sentence explains how agents check assumptions against project rules, correct mistakes, and verify the result. Keep both sentences together when changing navigation. Preserve direct access to Darkmatter and the local quickstart on small and large screens. The walkthrough tests protect the statement and distinguish free local use from planned shared access.
 
 ## Darkmatter product card
@@ -349,7 +351,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515`
+- Repository signal fingerprint: `587e7464a338359d40771ed0a44842e4bac9197df48d1ccc1408575e4748e076`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (210 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

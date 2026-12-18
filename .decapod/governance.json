@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2057131731d8ef1e8193b28b2e92033a8a0f9fb9",
+    "accepted_commit": "1dbbe6df5d3f3eec1c98b1cb4f82d72e62be76fd",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -133,19 +133,30 @@
     }
   },
   "change": {
-    "id": "change_01MA54Q4QRXGWYE9GZB0172N00",
-    "base_commit": "2057131731d8ef1e8193b28b2e92033a8a0f9fb9",
+    "id": "change_01MA5R4VAX0PBCCDZ7463X5KFZ",
+    "base_commit": "1dbbe6df5d3f3eec1c98b1cb4f82d72e62be76fd",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "tagline-259": {
+      "statement": "The homepage and product card both present the Darkmatter tagline with its final period.",
+      "falsifier": "The homepage headline or product card omits Know your software. or a social title disagrees with the document title.",
+      "status": "open"
+    }
   },
   "checkpoints": [
     {
-      "id": "cp_site_dm1718",
-      "summary": "Publish verified 81-file 20261218-darkmatter-consent bundle (9f46624c shared frontend)",
-      "input_digest": "sha256:c61ebddfcecdb4db755e99c7ac73cabf57c9f06e4eecc25a9f57a9275259e806"
+      "id": "cp_darkmatter_tagline_259",
+      "summary": "Apply the Darkmatter tagline to the hero, Products card and preview titles",
+      "input_digest": "sha256:8ff6304f841782f43558e7a0257dea95e8abd6a101bd083bc74b4d9b45a8a870",
+      "proof_refs": [
+        "tests/product_walkthrough_205_206_207_test.ts",
+        "tests/seo_discovery_201_test.ts"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MA54Q4QRXGWYE9GZB0172N00": {
+    "intent:change_01MA5R4VAX0PBCCDZ7463X5KFZ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -155,14 +166,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
+      "id": "intent:change_01MA5R4VAX0PBCCDZ7463X5KFZ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Darkmatter 9f46624c (#17/#18) and retired GitHub modal bundle from Propodus #900 to decapodlabs.ai/darkmatter",
-      "refined_intent": "Publish Darkmatter 9f46624c (#17/#18) and retired GitHub modal bundle from Propodus #900 to decapodlabs.ai/darkmatter",
+      "raw_intent": "Publish the Darkmatter tagline Know your software. on decapodlabs.ai\n\nApply website issue 259 to the hero, product card and social titles. Preserve the existing navigation, product routes and install actions.",
+      "refined_intent": "Publish the Darkmatter tagline Know your software. on decapodlabs.ai\n\nApply website issue 259 to the hero, product card and social titles. Preserve the existing navigation, product routes and install actions.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -175,7 +186,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the verified 81-file 20261218-darkmatter-consent static portal bundle with Darkmatter #17/#18 unified Source navigation and tracked .decapod context while retiring the superseded GitHub modal.",
+      "intent": "Publish the Darkmatter tagline Know your software. on decapodlabs.ai\n\nApply website issue 259 to the hero, product card and social titles. Preserve the existing navigation, product routes and install actions.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -183,91 +194,149 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 20261218-darkmatter-consent 81-file bundle and 9f46624c shared frontend publication.",
-          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
-          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
+          "reason": "The site is still static HTML and CSS with the existing links and bundle boundaries.",
+          "reviewed_code_fingerprint": "587e7464a338359d40771ed0a44842e4bac9197df48d1ccc1408575e4748e076",
+          "reviewed_diff_fingerprint": "36f60b957a0f1474837ee4073cd1f01f364fb36863b485956a06c99e300e0d61",
           "spec_material_hash": "4c729ca46cc7790374be2d5323a91b6137be300357d4b7d57ca2d11bd78ab362"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented cloud-app-manifest.json and darkmatter/admin HTML versioned asset pins.",
-          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
-          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
-          "spec_material_hash": "3acd06b64f2081017d7e83b9715f4aca489b01714ecb248ff23df8b52263bb65"
+          "reason": "Defines the two lines, title metadata, responsive intent and existing navigation.",
+          "reviewed_code_fingerprint": "587e7464a338359d40771ed0a44842e4bac9197df48d1ccc1408575e4748e076",
+          "reviewed_diff_fingerprint": "36f60b957a0f1474837ee4073cd1f01f364fb36863b485956a06c99e300e0d61",
+          "spec_material_hash": "bb30bd341544b8e54af461d25077f6ee22e5f98ab0cb209fe94aa03962761887"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "GitHub Pages static publication workflow unchanged.",
-          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
-          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
+          "reason": "The GitHub Pages build and release process is unchanged.",
+          "reviewed_code_fingerprint": "587e7464a338359d40771ed0a44842e4bac9197df48d1ccc1408575e4748e076",
+          "reviewed_diff_fingerprint": "36f60b957a0f1474837ee4073cd1f01f364fb36863b485956a06c99e300e0d61",
           "spec_material_hash": "e25a82136ff24675ebc02743726e74334343aa494adbe0fc2f1b1f70d9af17d3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static asset publication verified by verify-cloud-web-publication.mjs with zero private identifiers or CSP relaxations.",
-          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
-          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
+          "reason": "Only static text, typography and regression assertions changed. No new data or permissions.",
+          "reviewed_code_fingerprint": "587e7464a338359d40771ed0a44842e4bac9197df48d1ccc1408575e4748e076",
+          "reviewed_diff_fingerprint": "36f60b957a0f1474837ee4073cd1f01f364fb36863b485956a06c99e300e0d61",
           "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish 20261218-darkmatter-consent web bundle (shared frontend 9f46624c)",
+      "title": "Publish the Darkmatter tagline Know your software. on decapodlabs.ai",
       "todo_ids": [
-        "code_01ma54nz6bzagpwx"
+        "code_01ma5r35g99jea6b"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797616676Z"
+      "updated_at": "1797637036Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2597331726631d2bd6d30f40be7facf315cb4e7f7d3f7c52f71694e9406b0cf0",
-      "checks": [],
+      "artifact_hash": "sha256:acc8bdd1a7cd82ecb4b8029a361e3d8046e1c1f5ae0c2395a9af7b6d81c539e7",
+      "checks": [
+        {
+          "name": "legacy_bundle_test",
+          "status": "failed"
+        },
+        {
+          "name": "tagline_and_discovery",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
+            "intent_id": "intent:change_01MA5R4VAX0PBCCDZ7463X5KFZ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
+            "intent_id": "intent:change_01MA5R4VAX0PBCCDZ7463X5KFZ",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MA5R4VE29FB8031VWHYTBSXQ",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MA5R4VAX0PBCCDZ7463X5KFZ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MA5R4VE29FB8031VWHYTBSXQ": {
+            "evidence_only": true,
+            "id": "branch_01MA5R4VE29FB8031VWHYTBSXQ",
+            "intent_id": "intent:change_01MA5R4VAX0PBCCDZ7463X5KFZ",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "index.html",
+                  "products.html",
+                  "index.html",
+                  "products.html",
+                  "styles.css",
+                  "sitemap.xml",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "Matching website and test hashes. Deno ran 18 focused checks successfully. Full suite 49 of 50. Existing manifest asset_release expectation also fails on main. Verified all 81 current file hashes separately."
+                ],
+                "proof_refs": [
+                  "tagline_and_discovery",
+                  "legacy_bundle_test"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
-      "modified_files": [],
+      "evidence": [
+        "Matching website and test hashes. Deno ran 18 focused checks successfully. Full suite 49 of 50. Existing manifest asset_release expectation also fails on main. Verified all 81 current file hashes separately."
+      ],
+      "inspected_files": [
+        "index.html",
+        "products.html"
+      ],
+      "intent_id": "intent:change_01MA5R4VAX0PBCCDZ7463X5KFZ",
+      "modified_files": [
+        "index.html",
+        "products.html",
+        "sitemap.xml",
+        "styles.css",
+        "tests/product_walkthrough_205_206_207_test.ts"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA54Q4WH2FRS676FFJ20H6C1",
+      "run_id": "branch_01MA5R4VE29FB8031VWHYTBSXQ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01ma54nz6bzagpwx",
+      "task_id": "code_01ma5r35g99jea6b",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

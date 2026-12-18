@@ -2,6 +2,8 @@
 
 ## Homepage entry and install controls
 
+The homepage has one primary heading with the product name on the first line and “Know your software.” on the second. Preserve this order at 320px and on wide screens, with natural reflow when the user enlarges text. Keep the tagline in the document title and Open Graph and Twitter titles.
+
 The first hero paragraph in `index.html` keeps the published autonomy statement immediately beside its explanation. The hero opens Darkmatter or the local quickstart. Products and Research are available through navigation. The installer keeps its source link beside the four method choices.
 
 ## Downloadable rollback experiment graphics
@@ -413,7 +415,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515`
+- Repository signal fingerprint: `587e7464a338359d40771ed0a44842e4bac9197df48d1ccc1408575e4748e076`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (210 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

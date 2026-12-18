@@ -353,6 +353,24 @@ function verifyNoPublicPricingLeaks(indexHtml: string, productsHtml: string, llm
   );
 }
 
+Deno.test('#259 Darkmatter carries the same tagline from link previews to the product card', async () => {
+  const [home, products] = await Promise.all([
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('products.html'),
+  ]);
+  const tagline = 'Know your software.';
+  const heading = home.match(/<h1\b[^>]*id="heroHeading"[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '';
+  const lines = heading.split(/<br\s*\/?>/).map(line => line.replace(/<[^>]+>/g, '').trim());
+  assert(lines.length === 2 && lines[0] === 'Darkmatter' && lines[1] === tagline, 'product and tagline on separate lines');
+  const title = home.match(/<title>([^<]+)<\/title>/)?.[1] ?? '';
+  assert(title.includes('Darkmatter') && title.includes(tagline), 'title names Darkmatter and its tagline');
+  for (const key of ['property="og:title"', 'name="twitter:title"']) {
+    assert(home.includes(`<meta ${key} content="${title}">`), `stale preview title for ${key}`);
+  }
+  const card = products.match(/<article[^>]*id="darkmatter"[^>]*>([\s\S]*?)<\/article>/)?.[1] ?? '';
+  assert(card.includes(tagline), 'Darkmatter product card missing tagline');
+});
+
 Deno.test('The homepage explains metacognitive autonomy once in the hero', async () => {
   const html = await Deno.readTextFile('index.html');
   const sentence = 'Decapod gives agents metacognitive autonomy.';

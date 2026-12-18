@@ -613,8 +613,7 @@ pre code {
 
 .hero-display {
   margin: 0;
-  max-width: 14ch;
-  font-size: clamp(50px, 7.6vw, 96px);
+  font-size: clamp(1.625rem, calc(10vw - 4.8px), 6rem);
   font-weight: 720;
   letter-spacing: -0.054em;
   line-height: 0.94;
@@ -3547,7 +3546,6 @@ pre code {
     font-size: 12px;
   }
 
-  .hero-display,
   .decapod-cover-title,
   .products-header h1,
   .trust-hero h1 {
