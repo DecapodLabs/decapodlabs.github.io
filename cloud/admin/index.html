@@ -7,24 +7,24 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261217-convergence">
-<meta name="darkmatter-shared-source" content="a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa">
+<meta name="decapod-asset-release" content="20261218-darkmatter-consent">
+<meta name="darkmatter-shared-source" content="9f46624cb7897cce2861b28ce92eb7531b240f55">
 <meta name="description" content="Explore a sample repository in Darkmatter, connect your own with GitHub, or install the spatial workspace on Apple Silicon.">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261217-convergence">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa/superstructure.css?v=20261217-convergence">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa/workspace.css?v=20261217-convergence">
-<link rel="stylesheet" href="/admin/admin.css?v=20261217-convergence&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261217-convergence">
-<script src="/cloud-flow.js?v=20261217-convergence" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261217-convergence" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261217-convergence" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261217-convergence"></script>
-<script src="/admin/admin.js?v=20261217-convergence&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261218-darkmatter-consent">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/9f46624cb7897cce2861b28ce92eb7531b240f55/superstructure.css?v=20261218-darkmatter-consent">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/9f46624cb7897cce2861b28ce92eb7531b240f55/workspace.css?v=20261218-darkmatter-consent">
+<link rel="stylesheet" href="/admin/admin.css?v=20261218-darkmatter-consent&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261218-darkmatter-consent">
+<script src="/cloud-flow.js?v=20261218-darkmatter-consent" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261218-darkmatter-consent" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261218-darkmatter-consent" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261218-darkmatter-consent"></script>
+<script src="/admin/admin.js?v=20261218-darkmatter-consent&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
-<body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark">
+<body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark" data-team-offers="enabled">
 <a class="ds-skip" href="#main">Skip to content</a>
 
 <!-- Persistent Full-Viewport WebGL2 PBR Superstructure Stage (never unmounted on drawer/refresh/poll) -->
@@ -200,6 +200,7 @@
 
         <!-- Step 2: Review verified repositories, included capacity, and server quote -->
         <section id="dm-onboard-step-quote" hidden>
+          <p class="ds-hint">Your subscription covers access to the shared workspace we host for your team. Each seat covers one person per repository. Personal work stays free.</p>
           <div class="dm-onboard-section-head">
             <h3 class="billing-subhead">Verified repositories</h3>
             <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-onboard-back-btn">Change repositories</button>
@@ -260,7 +261,7 @@
           <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> Active</span>
           <h3 class="ds-section-title" style="margin-top:10px">Your workspace is active</h3>
           <p class="ds-copy" id="dm-onboard-ready-summary" style="margin-top:6px"></p>
-          <div class="repo-init-card" style="margin-top:14px">
+          <div class="repo-init-card" id="dm-onboard-init-card" style="margin-top:14px">
             <p class="repo-init-copy" style="margin-top:0">Paste this prompt into your coding agent inside a local checkout:</p>
             <div class="terminal-snippet-box dm-snippet-box">
               <div class="dm-snippet-head">
@@ -310,6 +311,7 @@
               <select id="admin-drawer-org-select" class="ds-select"></select>
             </div>
             <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm dm-drawer-connect-btn" id="admin-drawer-connect-org-btn">+ Connect org / repo</button>
+            <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm dm-drawer-connect-btn" id="admin-drawer-team-sharing" aria-haspopup="dialog" hidden>Share with team</button>
 
             <nav class="settings-nav" id="admin-tabs" role="tablist" aria-label="Settings sections">
               <div class="settings-nav-group">
@@ -375,6 +377,12 @@
                 </div>
                 <p class="ds-hint" id="control-plane-status" role="status" aria-live="polite" style="margin-top:10px"></p>
                 <ul class="ds-list" id="control-plane-domains-list" style="margin-top:10px"></ul>
+              </article>
+              <article class="ds-card" id="control-plane-noninteractive-section" style="margin-top:14px">
+                <h3 class="ds-section-title">Non-Interactive Auth &amp; GitHub SSH-Key Login</h3>
+                <p class="ds-hint" id="control-plane-noninteractive-summary" style="margin:4px 0 10px">Per-user admin-approved grants scoped strictly to live seats and assigned repositories (zero static keys, grants_readiness = false).</p>
+                <ul class="ds-list" id="control-plane-noninteractive-grants-list"></ul>
+                <ul class="ds-list" id="control-plane-ssh-keys-list" style="margin-top:8px"></ul>
               </article>
               <article class="ds-card" id="control-plane-audit-section" hidden style="margin-top:14px">
                 <h3 class="ds-section-title">Control-Plane Mutation Audit Receipts</h3>

@@ -1,9 +1,3 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Deterministic Non-Customer Signed-Out Preview Adapter (darkmatter.superstructure.host.v1).
-// Supplies a rich multi-region architectural reference specimen rendered through the
-// exact WebGL2 Cook-Torrance GGX PBR Superstructure engine with zero network fetches
-// and zero customer data.
-
 import { evaluateReasoningLocal, formatExprFormula, formatPlainEnglishQuestion } from './reasoning_algebra.js';
 import { SPATIAL_QUESTIONS } from './spatial_query.js';
 
@@ -736,9 +730,9 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
       };
     },
 
-    // --- v5 Spatial Workspace: deterministic source-free epoch metadata ---
-    // Preview never exposes file source, patches, or symbols (sourceFree); the
-    // workspace discloses those capabilities as unavailable on this surface.
+
+
+
     async fetchEpochIndex({ repoId } = {}) {
       const rid = resolveRepoId(repoId);
       const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
@@ -2047,7 +2041,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
       };
     },
 
-    // --- Wave 3B Reference Previews (#254, #255, #256, #257) ---
+
     async fetchSecurityLens({ repoId = '', purl = '', cve = '' } = {}) {
       const rid = resolveRepoId(repoId);
       const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
@@ -2641,7 +2635,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
       };
     },
 
-    // --- Wave 4A: War-Room (#264), Scorecards & Briefings (#265), Curated Marketplace (#266) ---
+
     async fetchWarRoomSessions({ repoId } = {}) {
       const rid = resolveRepoId(repoId);
       const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
@@ -2886,7 +2880,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
       const rid = resolveRepoId(repoId);
       const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
       const anchorA = { repo_id: rid, commit_sha: head.sha, hash_alg: 'sha1', branch: 'main', tag: 'v0.5.0-ref' };
-      const anchorB = { repo_id: 'edge-billing-worker', commit_sha: '338758a0ec0b5409070adeb2313539dbbcfac5a9', hash_alg: 'sha1', branch: 'main', tag: 'v0.4.0-ref' };
+      const anchorB = { repo_id: 'edge-billing-worker', commit_sha: 'ffee74303065813204c9de5fb5b7fc9ac7a392dc', hash_alg: 'sha1', branch: 'main', tag: 'v0.4.0-ref' };
       return {
         schema_version: 'decapod.scorecard.v1',
         generated_at: head.timestamp,
@@ -3019,11 +3013,11 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
         verified_ratio_label: '16/18',
         risk_register: [
           { severity: 'medium', repo_id: rid, dimension_id: 'security_pq_cbom', summary: '1 classical HNDL primitive awaiting FIPS 203 migration', anchor: { repo_id: rid, commit_sha: head.sha, hash_alg: 'sha1', branch: 'main' } },
-          { severity: 'medium', repo_id: 'edge-billing-worker', dimension_id: 'governance_custody', summary: 'unobserved (0/0) governance evidence; holding group ceiling at unobserved', anchor: { repo_id: 'edge-billing-worker', commit_sha: '338758a0ec0b5409070adeb2313539dbbcfac5a9', hash_alg: 'sha1', branch: 'main' } },
+          { severity: 'medium', repo_id: 'edge-billing-worker', dimension_id: 'governance_custody', summary: 'unobserved (0/0) governance evidence; holding group ceiling at unobserved', anchor: { repo_id: 'edge-billing-worker', commit_sha: 'ffee74303065813204c9de5fb5b7fc9ac7a392dc', hash_alg: 'sha1', branch: 'main' } },
         ],
         revision_provenance: [
           { repo_id: rid, name: 'Reference Core Service', commit_sha: head.sha, hash_alg: 'sha1', branch: 'main', tag: 'v0.5.0-ref', overall_tier: 'gold', exact_ratio_label: '16/18' },
-          { repo_id: 'edge-billing-worker', name: 'Edge Billing Worker', commit_sha: '338758a0ec0b5409070adeb2313539dbbcfac5a9', hash_alg: 'sha1', branch: 'main', tag: 'v0.4.0-ref', overall_tier: 'unobserved', exact_ratio_label: 'unobserved (0/0)' },
+          { repo_id: 'edge-billing-worker', name: 'Edge Billing Worker', commit_sha: 'ffee74303065813204c9de5fb5b7fc9ac7a392dc', hash_alg: 'sha1', branch: 'main', tag: 'v0.4.0-ref', overall_tier: 'unobserved', exact_ratio_label: 'unobserved (0/0)' },
         ],
         markdown: `# Executive Technical & Maturity Briefing\n\n- Fleet Maturity Ceiling: unobserved\n- Verified Checks Denominator: 16/18\n- Governance Disclosure: grants_readiness=false | zero_source_code_clutter=true | zero_employee_surveillance=true\n`,
         print_html: '<!doctype html><html><body><h1>Executive Technical &amp; Maturity Briefing</h1><p>Fleet Ceiling: unobserved | Checks: 16/18</p></body></html>',
@@ -3100,7 +3094,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
       };
     },
 
-    // --- Wave 4B Deterministic Preview Adapters (#267 Sandbox, #268 Diligence/Air-Gap/Partner, #269 Formal/PQ/Outcomes) ---
+
     async fetchSandboxOverview({ repoId = '' } = {}) {
       const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
       const rid = resolveRepoId(repoId);
@@ -3745,7 +3739,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
       };
     },
 
-    // --- Role-Aware Control & Access Plane Preview (#294) ---
+
     async fetchControlPlaneManifest({ repoId = '', role = 'org_admin', aal = 'aal1' } = {}) {
       const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
       const rid = resolveRepoId(repoId);

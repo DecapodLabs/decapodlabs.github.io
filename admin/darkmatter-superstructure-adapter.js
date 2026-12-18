@@ -9,12 +9,12 @@
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
-import { openGitHubRepository } from './darkmatter-repository.js?v=20261217-convergence';
+import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261218-darkmatter-consent';
 import {
   compareTrackedContext,
   corroborateTrackedWithDatabase,
   resolveTrackedAssociations,
-} from './darkmatter-git-evidence.js?v=20261217-convergence';
+} from './darkmatter-git-evidence.js?v=20261218-darkmatter-consent';
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
@@ -479,6 +479,7 @@ export const CANONICAL_CONTROL_PLANE_DOMAIN_SCHEMA = 'darkmatter.control_plane_d
 export const CANONICAL_CONTROL_PLANE_MUTATION_SCHEMA = 'darkmatter.control_plane_mutation.v1';
 export const CANONICAL_CONTROL_PLANE_RECEIPT_SCHEMA = 'darkmatter.control_plane_receipt.v1';
 export const CANONICAL_AGENT_EFFECTIVE_CONFIG_SCHEMA = 'decapod.effective-config.v1';
+export const CANONICAL_NONINTERACTIVE_AUTH_SCHEMA = 'darkmatter.noninteractive_auth.v1';
 export const CONTROL_PLANE_DOMAIN_LABELS = Object.freeze({
   org_seats_billing: 'Organization, Seats & Billing',
   repo_enrollment: 'Repository Enrollment & Placement',
@@ -805,6 +806,416 @@ export function bindSdlcSnapshotToManifold(manifold, sdlcSnapshot) {
       degraded_reads: degradedReads,
       degraded_extensions: degradedExtensions,
       anchored_head_observations: observations.filter((o) => headCommit && String(o.commit_sha || '').toLowerCase() === headCommit).length,
+    },
+  });
+}
+
+function withoutSourceComments(text) {
+  return text.replace(
+    /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|`[^`]*`|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
+    (matched, quoted) => quoted || matched.replace(/[^\r\n]/g, ' '),
+  );
+}
+
+function observedGoImports(text) {
+  const packageLine = /^\s*package[ \t]+[a-z_]\w*[ \t]*(?:\r?\n|;)/i.exec(text);
+  if (!packageLine) return [];
+  let rest = text.slice(packageLine[0].length).trimStart();
+  const imports = [];
+  for (;;) {
+    const declaration = /^import[ \t]*(?:\(([\s\S]*?)\)|([^\r\n;]+))[ \t]*(?:\r?\n|;|$)/.exec(rest);
+    if (!declaration) return imports;
+    for (const entry of (declaration[1] || declaration[2] || '').split(/[\r\n;]/)) {
+      const path = /^[ \t]*(?:(?:[a-z_]\w*|\.)[ \t]+)?"([a-z\d][a-z\d._~/-]*)"[ \t]*$/i.exec(entry);
+      if (path) imports.push(path[1]);
+    }
+    rest = rest.slice(declaration[0].length).trimStart();
+  }
+}
+
+async function observeGoModule(entry, paths, signal) {
+  if (!paths.has('go.mod')) return null;
+  const { head, reader } = entry;
+  const file = await reader.file(head.sha, head.tree, 'go.mod', { signal });
+  if (file?.status !== 'observed' || file.truncated) return null;
+  const text = withoutSourceComments(file.content);
+  const declared = /^[ \t]*module[ \t]+(?:"([a-z\d][a-z\d._~/-]*)"|([a-z\d][a-z\d._~/-]*))[ \t]*$/im.exec(text);
+  const main = declared?.[1] || declared?.[2];
+  if (!main) return null;
+  const prefix = main + '/';
+  const nestedModules = new Set();
+  const packageFiles = new Map();
+  // A nested go.mod or a requirement on a longer matching module prevents
+  // assignment to the root module's directory.
+  const shadows = new Set(
+    Array.from(text.matchAll(/^[ \t]*(?:require[ \t]+)?([a-z\d][a-z\d._~/-]*)[ \t]+v\d[^\s]*[ \t]*$/gim))
+      .map((match) => match[1])
+      .filter((module) => module.startsWith(prefix)),
+  );
+  for (const path of paths) {
+    if (path.endsWith('/go.mod')) nestedModules.add(path.slice(0, -'/go.mod'.length));
+    if (path.endsWith('.go') && !path.endsWith('_test.go')) {
+      const directory = path.split('/').slice(0, -1).join('/');
+      const members = packageFiles.get(directory) || [];
+      members.push(path);
+      packageFiles.set(directory, members);
+    }
+  }
+  const isNested = path => Array.from(nestedModules).some((root) => path === root || path.startsWith(root + '/'));
+  return {
+    targets(from, requested) {
+      if (isNested(from) || !requested.startsWith(prefix) ||
+          Array.from(shadows).some((module) => requested === module || requested.startsWith(module + '/'))) return [];
+      const directory = requested.slice(prefix.length);
+      if (isNested(directory)) return [];
+      return packageFiles.get(directory) || [];
+    },
+  };
+}
+
+function compareEncodedPath(left, right) {
+  const encoder = new TextEncoder();
+  const a = encoder.encode(left);
+  const b = encoder.encode(right);
+  let index = 0;
+  while (index < a.length && index < b.length && a[index] === b[index]) index++;
+  return index < a.length && index < b.length ? a[index] - b[index] : a.length - b.length;
+}
+
+export function createBrowserGitHubAdapter(workspace, getCatalog, getHostMenuActions) {
+  const caps = { surface: 'browser_github', transientRepository: true, browserSourceAvailable: true, read_only: true };
+  const historyByReader = new WeakMap();
+
+  async function resolve({ repoId, rev, signal } = {}) {
+    const entry = repoId ? workspace.resource(repoId) : null;
+    if (!entry) return null;
+    if (!rev || rev === 'HEAD' || rev === entry.head.sha) return entry;
+    return { ...entry, head: await entry.reader.revision(rev, signal) };
+  }
+
+  async function readHistory(scope = {}) {
+    const entry = await resolve({ ...scope, rev: scope.pinnedHead || scope.rev });
+    if (!entry) return null;
+    const current = historyByReader.get(entry.reader);
+    if (current?.sha === entry.head.sha) return await current.pending;
+    const pending = entry.reader.history(entry.head.sha, 1, scope.signal);
+    const record = { sha: entry.head.sha, pending };
+    historyByReader.set(entry.reader, record);
+    try {
+      return await pending;
+    } catch (error) {
+      if (historyByReader.get(entry.reader) === record) historyByReader.delete(entry.reader);
+      throw error;
+    }
+  }
+
+  const epochId = (sha) => 'epoch_gh_' + sha;
+  const historyCoverage = Object.freeze({
+    status: 'partial',
+    basis: 'browser_github',
+    contribution_status: 'unavailable',
+    disclosure: 'Recent GitHub commits. Hosted governance history is unavailable in this workspace.',
+  });
+
+  async function readSource(scope) {
+    const entry = await resolve(scope);
+    if (!entry || !scope.path) return null;
+    const { head, reader } = entry;
+    return await reader.file(head.sha, head.tree, scope.path, {
+      line: scope.line || 1,
+      signal: scope.signal,
+    });
+  }
+
+  async function readTree(entry, signal) {
+    const entries = [];
+    const pending = [''];
+    let partial = false;
+    let scanned = 0;
+    while (pending.length && entries.length < 2000 && scanned < 64) {
+      scanned++;
+      const path = pending.shift();
+      const page = await entry.reader.tree(entry.head.tree, { path, signal, limit: 200 });
+      partial ||= page.truncated || page.nextOffset != null;
+      entries.push(...page.entries);
+      if (pending.length + entries.length > 2000) {
+        partial = true;
+        break;
+      }
+      for (const item of page.entries) {
+        if (item.type === 'tree') pending.push(item.path);
+      }
+    }
+    return { entries, partial: partial || pending.length > 0 };
+  }
+
+  async function fetchCodebaseMesh(scope = {}) {
+    const entry = await resolve(scope);
+    if (!entry) return null;
+    const { entries, partial } = await readTree(entry, scope.signal);
+    const files = entries.filter((item) => item.type === 'blob');
+    const components = new Map();
+    const languages = new Set();
+    for (const file of files) {
+      const id = componentIdForGitHubPath(file.path, null);
+      if (!components.has(id)) {
+        components.set(id, {
+          id,
+          canonical_id: 'source_component::' + id,
+          label: id,
+          layer: 'domain',
+          file_count: 0,
+          source_bytes: 0,
+        });
+      }
+      const component = components.get(id);
+      component.file_count++;
+      component.source_bytes += file.size;
+      const language = /\.(?:[cm]?js|jsx)$/.test(file.path) ? 'JavaScript' :
+        /\.(?:[cm]?ts|tsx)$/.test(file.path) ? 'TypeScript' :
+        ({ go: 'Go', rs: 'Rust', py: 'Python', rb: 'Ruby', java: 'Java' })[file.path.split('.').at(-1)];
+      if (language) languages.add(language);
+    }
+
+    const edges = new Map();
+    const paths = new Set(files.map((file) => file.path));
+    const module = await observeGoModule(entry, paths, scope.signal);
+    const candidates = files.filter((file) => file.size <= 32768 &&
+      (/\.[cm]?[jt]sx?$/.test(file.path) || (module && file.path.endsWith('.go'))));
+    let analyzed = 0;
+    for (const file of candidates.slice(0, 24)) {
+      const { reader, head } = entry;
+      const source = await reader.file(head.sha, head.tree, file.path, { signal: scope.signal });
+      if (source?.status !== 'observed' || source.truncated) continue;
+      analyzed++;
+
+      const statements = withoutSourceComments(source.content);
+      const go = file.path.endsWith('.go');
+      const imports = go ? observedGoImports(statements) : Array.from(
+        statements.matchAll(/^\s*import\s+(?:[^;\n]+?\sfrom\s+)?["'](\.[^"']+)["']/gm),
+        (match) => match[1],
+      );
+      for (const requested of imports) {
+        let targets;
+        if (go) {
+          targets = module.targets(file.path, requested);
+        } else {
+          const parts = file.path.split('/').slice(0, -1);
+          let local = true;
+          for (const step of requested.split('/')) {
+            if (step === '.' || !step) continue;
+            if (step === '..') {
+              if (!parts.length) { local = false; break; }
+              parts.pop();
+            } else {
+              parts.push(step);
+            }
+          }
+          if (!local) continue;
+          const stem = parts.join('/');
+          const possible = [stem, stem + '.js', stem + '.ts', stem + '/index.js', stem + '/index.ts'];
+          targets = possible.filter((path) => paths.has(path));
+          if (targets.length !== 1) continue;
+        }
+        const componentTargets = new Set(targets.map((path) => componentIdForGitHubPath(path, null)));
+        if (componentTargets.size !== 1) continue;
+        const from = componentIdForGitHubPath(file.path, null);
+        const to = componentTargets.values().next().value;
+        if (from === to) continue;
+        const edgeKey = JSON.stringify([from, to]);
+        if (edges.has(edgeKey)) continue;
+        edges.set(edgeKey, {
+          id: edgeKey,
+          from,
+          to,
+          from_canonical_id: 'source_component::' + from,
+          to_canonical_id: 'source_component::' + to,
+          edge_kind: 'import',
+          file_path: file.path,
+          ...(targets.length === 1 ? { target_file: targets[0] } : {}),
+          recorded: true,
+        });
+      }
+    }
+    const { head } = entry;
+    return {
+      schema_version: 'darkmatter.codebase_mesh.v1',
+      repository: entry.repo.slug,
+      repo_scope: entry.repo.slug,
+      default_branch: head.branch || entry.head.branch,
+      revision: { sha: head.sha, short_sha: head.sha.slice(0, 7), tree_sha: head.tree, timestamp: head.date, subject: head.title },
+      components: Array.from(components.values()),
+      edges: Array.from(edges.values()),
+      tech_stack: Array.from(languages).sort(),
+      coverage: {
+        partial_coverage: true,
+        tree_partial: partial,
+        source_unavailable: false,
+        analyzed_source_files: analyzed,
+        edge_status: 'partial',
+        edge_inventory_complete: false,
+      },
+    };
+  }
+
+  return Object.freeze({
+    id: 'browser_github',
+    contractVersion: SUPERSTRUCTURE_HOST_CONTRACT,
+    ...caps,
+    getCapabilities: () => caps,
+    getHostMenuActions,
+    fetchRepositories: async () => ({ repositories: getCatalog().repositories }),
+    fetchConstellation: async () => getCatalog(),
+    fetchEcosystem: async () => getCatalog(),
+    fetchCodebaseMesh,
+    async fetchCodebaseHistory(scope = {}) {
+      const entry = await resolve(scope);
+      const result = entry ? await readHistory(scope) : null;
+      if (!result) return null;
+      const commits = [...result.rows].reverse().map((row, index) => ({
+        sha: row.sha, short_sha: row.sha.slice(0, 7), tree_sha: row.tree, timestamp: row.date, subject: row.title, index,
+      }));
+      return {
+        repository: entry.repo.slug,
+        commits,
+        revisions: commits,
+        overview_samples: commits,
+        pinned_head_sha: result.rows[0]?.sha || '',
+        default_branch: entry.head.branch,
+        partial_coverage: result.next != null,
+      };
+    },
+    async fetchEpochIndex(scope = {}) {
+      const entry = await resolve(scope);
+      const result = entry ? await readHistory(scope) : null;
+      if (!result) return null;
+      const epochs = [...result.rows].reverse().map((row, index) => ({
+        epoch_id: epochId(row.sha),
+        index,
+        label: row.title || row.sha.slice(0, 7),
+        sha: row.sha,
+        from_sha: row.sha,
+        to_sha: row.sha,
+        tree_sha: row.tree,
+        predecessor_sha: row.parents[0] || null,
+        short_sha: row.sha.slice(0, 7),
+        date_start: row.date,
+        date_end: row.date,
+        commit_count: 1,
+        epistemic_class: 'browser_github',
+      }));
+      const contributions = [];
+      for (const row of result.rows.slice(0, 4)) {
+        try {
+          const detail = await entry.reader.commit(row.sha, scope.signal);
+          if (detail.tree !== row.tree || !detail.files?.length) continue;
+          const files = detail.files.slice(0, 128);
+          const paths = Array.from(new Set(files.flatMap((file) =>
+            [file.filename, file.previous_filename].filter(Boolean))));
+          contributions.push({
+            id: epochId(row.sha),
+            source_rev: row.sha,
+            source_short: row.sha.slice(0, 7),
+            source_clock: row.date,
+            title: row.title,
+            tree_sha: row.tree,
+            parent_sha: detail.parents[0] || '',
+            commit_count: 1,
+            additions: files.reduce((sum, file) => sum + file.additions, 0),
+            deletions: files.reduce((sum, file) => sum + file.deletions, 0),
+            files_changed: paths,
+            files_changed_count: paths.length,
+            component_ids: Array.from(new Set(paths.map((path) => componentIdForGitHubPath(path, null)))),
+            checkpoint_count: 0,
+            epistemic_class: 'unlinked_observed',
+          });
+        } catch (error) {
+          if (error?.name === 'AbortError') throw error;
+        }
+      }
+      return {
+        schema_version: 'darkmatter.workspace.epochs.v1',
+        repository: entry.repo.slug,
+        head_sha: result.rows[0]?.sha || '',
+        total_indexed_commits: epochs.length,
+        epoch_count: epochs.length,
+        epochs,
+        contributions,
+        coverage: {
+          ...historyCoverage,
+          contribution_status: contributions.length ? 'observed' : 'unavailable',
+        },
+      };
+    },
+    async fetchEpochDetail(scope = {}) {
+      const history = await readHistory(scope);
+      const row = history?.rows.find((commit) => epochId(commit.sha) === scope.epochId);
+      if (!row || (scope.toSha && scope.toSha !== row.sha) || (scope.fromSha && scope.fromSha !== row.sha)) {
+        return { error: 'This revision is outside the observed history window.', epoch_id: scope.epochId };
+      }
+      const mesh = await fetchCodebaseMesh({ ...scope, rev: row.sha });
+      if (!mesh || mesh.revision.tree_sha !== row.tree) return null;
+      const componentStates = Object.fromEntries(mesh.components.map((component) => [component.id, {
+        canonical_id: component.canonical_id,
+        status: 'observed_at_epoch',
+        files_at_epoch: component.file_count,
+      }]));
+      return {
+        epoch_id: scope.epochId,
+        sha: row.sha,
+        to_sha: row.sha,
+        tree_sha: row.tree,
+        architecture_transformation: { component_states: componentStates },
+        coverage: historyCoverage,
+      };
+    },
+    fetchFileSource: readSource,
+    async fetchTrackedContext({ repoId, sha, treeSha, signal } = {}) {
+      const entry = repoId && workspace.resource(repoId);
+      if (!entry || !sha || !treeSha) return null;
+      const context = await entry.reader.evidence({ sha, tree: treeSha }, signal).readContext();
+      if (workspace.resource(repoId)?.reader !== entry.reader) return null;
+      return { status: context.status, reason: context.reason, commit_sha: sha, tree_sha: treeSha, context };
+    },
+    async fetchCommitDiff(scope = {}) {
+      const entry = await resolve({ ...scope, rev: scope.sha });
+      if (!entry) return null;
+      return await entry.reader.diff(entry.head.sha, {
+        path: scope.path, parentSha: scope.parentSha, treeSha: entry.head.tree,
+        offset: scope.offset, signal: scope.signal,
+      });
+    },
+    async fetchFileSymbols(scope = {}) {
+      const source = await readSource(scope);
+      if (source?.status !== 'observed') return source;
+      return { ...source, symbols: extractSymbolsFromSource(scope.path, source.content) };
+    },
+    async fetchComponentDetail(scope = {}) {
+      const entry = await resolve(scope);
+      if (!entry) return null;
+      const { entries, partial } = await readTree(entry, scope.signal);
+      const after = scope.inventory ? String(scope.after || '') : '';
+      const files = entries.filter((item) => item.type === 'blob' &&
+        componentIdForGitHubPath(item.path, null) === stripCompPrefixGlobal(scope.compId) &&
+        (!scope.exactPath || scope.exactPath === item.path) &&
+        (!after || compareEncodedPath(item.path, after) > 0));
+      if (scope.inventory) files.sort((a, b) => compareEncodedPath(a.path, b.path));
+      const limit = scope.inventory ? 128 : 200;
+      const page = files.slice(0, limit).map((file) => ({ ...file, file_path: file.path }));
+      return {
+        schema_version: 'darkmatter.workspace.component_detail.v1',
+        repository: entry.repo.slug,
+        repo_scope: entry.repo.slug,
+        component_id: scope.compId,
+        revision: { sha: entry.head.sha, tree_sha: entry.head.tree },
+        files: page,
+        truncated: partial || files.length > limit,
+        ...(scope.inventory ? {
+          inventory: true,
+          after,
+          next_path: files.length > limit ? page.at(-1).file_path : null,
+        } : {}),
+      };
     },
   });
 }
@@ -6567,6 +6978,61 @@ export function createCloudSourceFreeAdapter(options = {}) {
     }
   }
 
+  async function fetchNonInteractiveAuthPosture(opts = {}) {
+    if (frozen) throw makeAbortError();
+    const ctx = getAuthContext() || {};
+    const orgId = String(opts.organizationId || ctx.organizationId || '').trim();
+    if (!orgId || !edgePost) {
+      return {
+        schema_version: CANONICAL_NONINTERACTIVE_AUTH_SCHEMA,
+        status: 'unavailable',
+        grants: [],
+        ssh_keys: [],
+        grants_readiness: false,
+        capability_unavailable: true,
+      };
+    }
+    const myEpoch = requestEpoch;
+    const combined = combineSignals(activeAbortController ? activeAbortController.signal : null, opts.signal || null);
+    const reqOpts = combined.signal ? { signal: combined.signal } : {};
+    try {
+      const [grantsRes, keysRes] = await Promise.all([
+        edgePost('noninteractive-auth', { version: 1, action: 'list_grants', organization_id: orgId }, reqOpts),
+        edgePost('noninteractive-auth', { version: 1, action: 'list_ssh_keys', organization_id: orgId }, reqOpts),
+      ]);
+      if (frozen || myEpoch !== requestEpoch) throw makeAbortError();
+      return {
+        schema_version: CANONICAL_NONINTERACTIVE_AUTH_SCHEMA,
+        status: 'ok',
+        organization_id: orgId,
+        grants: Array.isArray(grantsRes && grantsRes.items) ? grantsRes.items : [],
+        ssh_keys: Array.isArray(keysRes && keysRes.items) ? keysRes.items : [],
+        zero_secret_verified: true,
+        grants_readiness: false,
+      };
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      const status = Number((err && err.status) || 0);
+      if (status === 401) {
+        onAuthRevoked({ status: 401, code: String((err && err.code) || 'AUTH_REVOKED') });
+        throw err;
+      }
+      if (status === 404 || status === 501) {
+        return {
+          schema_version: CANONICAL_NONINTERACTIVE_AUTH_SCHEMA,
+          status: 'unavailable',
+          grants: [],
+          ssh_keys: [],
+          grants_readiness: false,
+          capability_unavailable: true,
+        };
+      }
+      throw err;
+    } finally {
+      combined.cleanup();
+    }
+  }
+
   async function mutateControlPlane(mutationReq = {}, opts = {}) {
     if (frozen) throw makeAbortError();
     const ctx = getAuthContext() || {};
@@ -6936,6 +7402,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     postControlPlaneDomainAction,
     submitControlPlaneDomainMutation: postControlPlaneDomainAction,
     fetchControlPlaneAuditLog,
+    fetchNonInteractiveAuthPosture,
     mutateControlPlane,
     bindControlPlaneDrawer,
     bindSdlcSnapshotToManifold,
@@ -7464,6 +7931,8 @@ export async function loadSharedSuperstructureBundle(options = {}) {
         ? (previewOptions) => createPublicRatelimitPreview(previewOptions, versionSuffix)
         : previewMod.createPreviewAdapter,
       createCloudSourceFreeAdapter,
+      createBrowserGitHubWorkspace,
+      createBrowserGitHubAdapter,
       bindSdlcSnapshotToManifold,
       validateSuperstructureEngineContract,
       computeDataFingerprint,

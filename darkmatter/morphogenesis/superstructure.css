@@ -1,8 +1,3 @@
-/* Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential. */
-/* Unified Scoped Superstructure Design System (#149 + #151). */
-/* Scoped strictly under .dm-superstructure-root for Native Desktop & Hosted Cloud parity. */
-/* Zero external fonts/CDNs, zero em-dashes, WCAG AA Dark & Light contrast. */
-
 .dm-superstructure-root {
   --void: #090c12;
   --void-2: #0f141e;
@@ -126,7 +121,7 @@
   border: 0;
 }
 
-/* Full-Viewport Persistent 3D Stage */
+
 .dm-superstructure-root .dm-stage {
   position: relative;
   width: 100%;
@@ -167,7 +162,7 @@
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-/* Minimal 5-Element Floating Header Bars */
+
 .dm-superstructure-root .dm-float-tl,
 .dm-superstructure-root .dm-float-tr {
   position: absolute;
@@ -203,7 +198,7 @@
   opacity: 1 !important;
 }
 
-/* Quiet Hairline Pill Buttons */
+
 .dm-superstructure-root .dm-hair-btn {
   display: inline-flex;
   align-items: center;
@@ -398,7 +393,7 @@
   color: var(--ink-dim);
 }
 
-/* Popovers (Repo Menu & Discreet 6-Section Application Menu) */
+
 .dm-superstructure-root .dm-popover {
   position: absolute;
   top: calc(100% + 8px);
@@ -502,7 +497,7 @@
   color: var(--ink-muted);
 }
 
-/* Application Menu Controls */
+
 .dm-superstructure-root .dm-inst-row {
   display: flex;
   align-items: center;
@@ -776,7 +771,7 @@
   color: var(--ink);
 }
 
-/* Inline Contextual Object Popover (Shown on Canvas Click) */
+
 .dm-superstructure-root .dm-object-popover {
   position: absolute;
   z-index: 26;
@@ -826,7 +821,7 @@
   gap: 5px;
 }
 
-/* Contextual Bottom-Center Timeline Bar (Hidden by Default) */
+
 .dm-superstructure-root .dm-timeline-bar {
   position: absolute;
   left: 50%;
@@ -903,7 +898,7 @@
   white-space: nowrap;
 }
 
-/* Contextual Spatial Reasoning Ribbon (Hidden by Default) */
+
 .dm-superstructure-root .dm-reasoning-ribbon {
   position: absolute;
   top: 58px;
@@ -1079,7 +1074,7 @@
   background: var(--glass);
 }
 
-/* Structural Differential Strip & Breadcrumb (Hidden by Default) */
+
 .dm-superstructure-root .dm-struct-diff-strip,
 .dm-superstructure-root .dm-breadcrumb,
 .dm-superstructure-root .dm-gpu-banner {
@@ -1124,7 +1119,7 @@
 .dm-superstructure-root .dm-sdiff-v--warn { color: var(--amber); }
 .dm-superstructure-root .dm-sdiff-v--err { color: var(--rose); }
 
-/* Spacetime Bar (Hidden by Default) */
+
 .dm-superstructure-root .dm-spacetime-bar {
   position: absolute;
   left: 50%;
@@ -1156,7 +1151,7 @@
   box-shadow: var(--shadow-lg);
 }
 
-/* Hover Tooltip */
+
 .dm-superstructure-root .dm-hover-tip {
   position: absolute;
   z-index: 25;
@@ -1171,7 +1166,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* Accessible Structure View */
+
 .dm-superstructure-root .dm-structure-view {
   position: absolute;
   inset: 58px 14px 14px 14px;
@@ -1206,7 +1201,7 @@
   gap: 4px;
 }
 
-/* Slide-Over Right Drawer (Hidden by Default, On-Demand Only) */
+
 .dm-superstructure-root .dm-drawer {
   position: absolute;
   top: 14px;
@@ -1374,7 +1369,7 @@
   color: #163f63;
 }
 
-/* Museum-Grade Embedded Amnion Panel Styling (Scoped for Dark & Light Themes) */
+
 .dm-superstructure-root .dm-amnion-panel {
   flex: 1 0 260px;
   min-height: 260px;
@@ -1747,7 +1742,7 @@
   margin: 6px 0 0 0;
 }
 
-/* Inspector & Spatial Q&A Cards */
+
 .dm-superstructure-root .dm-card {
   padding: 10px 11px;
   border-radius: 9px;
@@ -1874,7 +1869,7 @@
   resize: vertical;
 }
 
-/* Unified Quick Jump & Command Palette Modal */
+
 .dm-superstructure-root .dm-modal-backdrop {
   position: absolute;
   inset: 0;
@@ -1994,7 +1989,7 @@
   flex: 0 0 auto;
 }
 
-/* Narrow Viewport (1024x768) Zero-Overlap Guarantees */
+
 @media (max-width: 1080px) {
   .dm-superstructure-root .dm-float-tl {
     top: 10px;
@@ -2034,7 +2029,7 @@
   }
 }
 
-/* v4.5 Computational Design Space & Frontier Contextual Surfaces (Scoped) */
+
 .dm-superstructure-root .dm-frontier-primary-btn {
   width: 100%;
   justify-content: center;
@@ -2178,7 +2173,7 @@
   font-size: 11px;
 }
 
-/* --- #25 Epistemic Capsule Captions (Scoped Superstructure Popover & Inspector) --- */
+
 
 .dm-superstructure-root .dm-epistemic-pill {
   display: inline-flex;

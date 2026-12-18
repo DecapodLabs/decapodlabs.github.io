@@ -1,10 +1,3 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Track II (#147) Single-Context WebGL2 Dual-Scissor Split-Lens Comparator:
-//   - Zero duplicate WebGL2 contexts (preserves macOS WKWebView Metal memory budget)
-//   - Modes: 'off' | 'revision_ab' | 'observed_vs_counterfactual'
-//   - Synchronized camera projection across Left & Right scissor viewports
-//   - Reversible pointer-to-pane coordinate mapping & selection propagation
-
 import { COUNTERFACTUAL_BANNER_TEXT, COUNTERFACTUAL_EPISTEMIC_CLASS } from './reasoning_program.js';
 
 export const SPLIT_MODES = Object.freeze({
@@ -23,10 +16,10 @@ export function clampSplitRatio(ratio) {
   return Math.max(SPLIT_MIN_RATIO, Math.min(SPLIT_MAX_RATIO, r));
 }
 
-/**
- * Computes exact pixel scissor/viewport rectangles for Left and Right lenses inside
- * a single WebGL2 framebuffer (origin bottom-left for gl.viewport/gl.scissor).
- */
+
+
+
+
 export function computeDualScissorRects(fbWidth, fbHeight, splitRatio = SPLIT_DEFAULT_RATIO) {
   const w = Math.max(2, Math.floor(Number(fbWidth) || 2));
   const h = Math.max(2, Math.floor(Number(fbHeight) || 2));
@@ -56,10 +49,10 @@ export function computeDualScissorRects(fbWidth, fbHeight, splitRatio = SPLIT_DE
   };
 }
 
-/**
- * Maps a CSS canvas pointer event (cssX, cssY) to the corresponding split pane
- * and pane-local coordinates for reversible selection propagation across both lenses.
- */
+
+
+
+
 export function mapSplitPointerHit(cssX, cssY, cssW, cssH, splitRatio = SPLIT_DEFAULT_RATIO) {
   const w = Math.max(2, Number(cssW) || 2);
   const h = Math.max(2, Number(cssH) || 2);
@@ -89,9 +82,9 @@ export function mapSplitPointerHit(cssX, cssY, cssW, cssH, splitRatio = SPLIT_DE
   };
 }
 
-/**
- * Returns immutable pane metadata and mandatory epistemic headers for the active split mode.
- */
+
+
+
 export function getSplitPaneContracts(mode, meta = {}) {
   const m = String(mode || SPLIT_MODES.OFF).trim().toLowerCase();
   if (m === SPLIT_MODES.OBSERVED_VS_COUNTERFACTUAL) {
@@ -153,10 +146,10 @@ export function getSplitPaneContracts(mode, meta = {}) {
   };
 }
 
-/**
- * Stateful split-lens controller managing mode, divider ratio, synchronized selection,
- * and reversible toggle back to single-lens view.
- */
+
+
+
+
 export class SplitLensController {
   constructor() {
     this.mode = SPLIT_MODES.OFF;

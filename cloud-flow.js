@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261217-convergence";
+  var ASSET_RELEASE = "20261218-darkmatter-consent";
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([
@@ -853,7 +853,8 @@
         onIntentSync(msg);
         return;
       }
-      if (msg.type === "checkout_started" || msg.type === "checkout_returned" || msg.type === "fulfillment_status") {
+      if (msg.type === "checkout_started" || msg.type === "checkout_returned" || msg.type === "fulfillment_status" ||
+          msg.type === "account_history_invalidated") {
         onCheckoutEvent(msg);
       }
     };
@@ -892,6 +893,13 @@
         });
       },
       broadcastCheckoutEvent: function (eventType, payload) {
+        // A history-only signal must never invoke legacy repository access recovery.
+        if (eventType === "account_history_invalidated") {
+          if (payload && typeof payload.projectOrigin === "string") {
+            safePost({ type: eventType, projectOrigin: payload.projectOrigin });
+          }
+          return;
+        }
         if (!["checkout_started", "checkout_returned", "fulfillment_status"].includes(eventType)) return;
         var p = payload && typeof payload === "object" ? payload : {};
         safePost({
@@ -1274,7 +1282,7 @@
       }
       if (isCancelled()) return { outcome: "cancelled", attempts: attempt };
       var state = classifyAccessState(result);
-      if (state === "ready") {
+      if (typeof opts.isReady === "function" ? opts.isReady(result, state) === true : state === "ready") {
         return { outcome: "ready", attempts: attempt, result: result };
       }
       if (state === "organization_already_enrolled" || state === "admin_approval_required") {

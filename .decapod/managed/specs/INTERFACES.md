@@ -12,6 +12,11 @@ The rollback article offers two accessible tray SVGs, square and wide PNGs, a si
 
 The Darkmatter card in `products.html` describes planned seats per person and repository. The first purchase for each shared repository includes a Contributor who can record work. Additional seats can be Contributors or read-only Observers. The page links to the workspace without initiating billing or connecting a repository.
 
+## Browser release `20261218-darkmatter-consent` Portal & Manifest Contract
+
+- `cloud-app-manifest.json` records `asset_release: "20261218-darkmatter-consent"`, `source_revision: "856964cc99f64d135f3b0a76a1aa3243a309f85d"`, `source_clean: true`, and SHA-256 digests for all 81 published static portal assets.
+- `darkmatter/index.html`, `admin/index.html`, and `cloud/admin/index.html` stamp `<meta name="darkmatter-shared-source" content="9f46624cb7897cce2861b28ce92eb7531b240f55">` and load versioned CSS/JS assets from `/darkmatter/morphogenesis/9f46624cb7897cce2861b28ce92eb7531b240f55/`.
+
 ## Browser release `20261217-convergence` Portal & Manifest Contract
 
 - **`GET /darkmatter/` (`darkmatter/index.html`) & legacy aliases (`admin/index.html`, `cloud/admin/index.html`)**: Serve `<meta name="decapod-asset-release" content="20261217-convergence">` and `<meta name="darkmatter-shared-source" content="a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa">`, load `/admin/admin.js?v=20261217-convergence&amp;preview=film-dock`, `/admin/darkmatter-repository.js?v=20261217-convergence`, `/admin/darkmatter-git-evidence.js?v=20261217-convergence`, `/admin/darkmatter-cloud-parity.js?v=20261217-convergence`, `/admin/darkmatter-ui.js?v=20261217-convergence`, and `/admin/darkmatter-superstructure-adapter.js?v=20261217-convergence`, while preserving Open Graph/Twitter metadata, `no-referrer`, and zero inline `<script>` tags.
@@ -408,8 +413,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66e1067e93a3f0f5dda7bd6071c3d591e11a5383075dc37bd047920509b55c75`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (195 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (210 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

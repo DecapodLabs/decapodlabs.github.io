@@ -1,11 +1,3 @@
-// Darkmatter Computational Intelligence Superstructure (#142 / #143 / #144 / #146)
-// Pure zero-dependency ESM module:
-//   - Formal Spatial Context Envelope (darkmatter.spatial_context.v1)
-//   - Deterministic Spatial Query Algebra (pick, region, neighborhood, dissect, slice, compare_ab, four_reality)
-//   - Request-Epoch Staleness Guard (eliminates stale async response races)
-//   - Composable Analytical Terrain Field Registry & 4-Reality Profile Mapper
-//   - Historical Freeze & Incremental Live Update Guard (#144)
-
 export const SPATIAL_CONTEXT_ENVELOPE_VERSION = 'darkmatter.spatial_context.v1';
 
 export const ANALYTICAL_FIELDS = Object.freeze([
@@ -91,10 +83,10 @@ export const FOUR_REALITY_PALETTE = Object.freeze({
   unobserved_knowledge_boundary: Object.freeze({ label: 'Knowledge Boundary', dark: [0.42, 0.46, 0.52], light: [0.48, 0.51, 0.56], relief: 0.36 }),
 });
 
-/**
- * Monotonic request-epoch staleness guard (#142 / #144).
- * Ensures out-of-order async responses after repo/rev/selection changes are discarded cleanly.
- */
+
+
+
+
 export function createEpochGuard() {
   let epoch = 0;
   let discarded = 0;
@@ -121,10 +113,10 @@ export function createEpochGuard() {
   };
 }
 
-/**
- * Constructs a canonical darkmatter.spatial_context.v1 envelope.
- * Camera coordinates are strictly marked presentation_context_only and NEVER confer authority.
- */
+
+
+
+
 export function buildSpatialContextEnvelope(state = {}) {
   const cam = state.camera || {};
   return {
@@ -153,11 +145,11 @@ export function buildSpatialContextEnvelope(state = {}) {
   };
 }
 
-/**
- * Deterministic Spatial Query Algebra (#142).
- * Supports: pick | region | neighborhood | dissect | slice | compare_ab | four_reality.
- * Returns reproducible canonical subject/edge/coverage records independent of viewport framing.
- */
+
+
+
+
+
 export function executeSpatialQuery(state = {}, req = {}) {
   const kind = String(req.kind || 'pick');
   const envelope = buildSpatialContextEnvelope(state);
@@ -296,10 +288,10 @@ export function executeSpatialQuery(state = {}, req = {}) {
   };
 }
 
-/**
- * Extracts per-module quantitative metrics, 4-reality epistemic states, and SDP violation edge keys
- * for driving the composable WebGL2 analytical terrain fields (#143).
- */
+
+
+
+
 export function computeModuleAnalyticalProfile(metricsPayload, stratum = 'code_graph') {
   const byId = new Map();
   const byCanonical = new Map();
@@ -327,8 +319,8 @@ export function computeModuleAnalyticalProfile(metricsPayload, stratum = 'code_g
 
   const fourRealityByEntity = new Map();
   const fr = metricsPayload.four_reality || {};
-  // Lowest to highest precedence (later entries overwrite earlier entries), matching reasoning.go:832-847:
-  // verified_current > proven_stale > intended_unobserved > unobserved_knowledge_boundary > potential_untouched > observed_unproven
+
+
   const priorityOrder = [
     'observed_unproven',
     'potential_untouched',
@@ -393,10 +385,10 @@ export function computeModuleAnalyticalProfile(metricsPayload, stratum = 'code_g
   };
 }
 
-/**
- * Formats crisp unit-labeled A/B Structural Differential telemetry chips (#143).
- * Emits null-never-zero placeholders ("n/a") when a denominator is undefined.
- */
+
+
+
+
 export function formatStructuralDiffChips(diff, stratum = 'code_graph') {
   if (!diff) return [];
   const fmtInt = (v) => (v > 0 ? `+${v}` : String(v));
@@ -415,11 +407,11 @@ export function formatStructuralDiffChips(diff, stratum = 'code_graph') {
   ];
 }
 
-/**
- * Incremental Live Update & Historical Freeze Guard (#144).
- * Ensures viewing a historical commit or actively drafting an Amnion intent freezes geometry
- * and input focus while live background watermarks accumulate safely without disruption.
- */
+
+
+
+
+
 export function buildHistoricalFreezeGuard(state = {}) {
   const perspective = String(state.perspective || 'codebase');
   const pinnedHead = String(state.pinnedHeadSha || '').trim();

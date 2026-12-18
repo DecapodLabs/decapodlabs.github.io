@@ -1,9 +1,3 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Unified Shared Superstructure Controller (#149 + #151).
-// Pure ES module with zero direct host HTTP fetches, zero root-absolute imports,
-// zero auto-boot, persistent single-canvas WebGL2 lifecycle, minimal 5-element
-// default chrome, inline contextual object popover, and 6-section Application Menu.
-
 import {
   CAPSULE_CAPTION_SCHEMA,
   EPISTEMIC_TIER_GRAMMAR,
@@ -109,7 +103,7 @@ export { mountWorkspace, WORKSPACE_SHELL_CONTRACT };
 
 export const SUPERSTRUCTURE_HOST_CONTRACT_VERSION = 'darkmatter.superstructure.host.v1';
 
-// v5.0.0: 11 Superstructure files + 6 spatial workspace files (workspace_*.js, workspace.css).
+
 export const SHARED_FRONTEND_FILE_COUNT = 17;
 
 export const DEFAULT_VISIBLE_CHROME_IDS = Object.freeze([
@@ -134,13 +128,13 @@ const REQUIRED_HANDLE_METHODS = Object.freeze([
   'getStateSnapshot',
 ]);
 
-/**
- * Fail-closed Desktop/Cloud release conformance validator (#151).
- * Rejects older or counterfeit renderer builds (e.g., a v4.3 Mineral Manifold stub
- * relabeled VERSION = "4.4.0" with modern adapter callbacks) unless the exact
- * SUPERSTRUCTURE_ENGINE_CONTRACT, required capabilities, and optional manifest
- * digests and lifecycle handle contract are all satisfied.
- */
+
+
+
+
+
+
+
 export function validateSuperstructureConformance(candidate = {}) {
   const errors = [];
   if (!candidate || typeof candidate !== 'object') {
@@ -453,7 +447,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     : null;
   const prefersReducedMotion = Boolean(motionMql && motionMql.matches);
 
-  // --- Mount Persistent DOM Shell ONCE per Lifecycle ---
+
   clearNode(rootEl);
   const rootContainer = el('div', 'dm-superstructure-root');
   rootContainer.setAttribute('data-superstructure-version', SUPERSTRUCTURE_VERSION);
@@ -463,7 +457,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   stageEl.setAttribute('aria-label', 'Darkmatter Superstructure 3D Canvas');
   rootContainer.appendChild(stageEl);
 
-  // Element 1 (Always Visible): Full-Viewport Persistent WebGL2 + 2D Overlay Canvases
+
   const glCanvas = el('canvas', 'dm-gl-canvas');
   glCanvas.id = 'dm-gl-canvas';
   glCanvas.setAttribute('aria-hidden', 'true');
@@ -481,13 +475,13 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
 
   const ctx = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
 
-  // Top-Left Minimal Bar: ONLY Element 2 (Repo/Ecosystem Selector) + Element 3 (Search/Command Trigger)
+
   const topLeftBar = el('header', 'dm-float-tl');
   topLeftBar.setAttribute('role', 'banner');
   topLeftBar.setAttribute('aria-label', 'Repository Selector and Command Search');
   stageEl.appendChild(topLeftBar);
 
-  // Element 2: Repo / Ecosystem Selector
+
   const repoWrap = el('div', 'dm-repo-wrap');
   const repoBtn = el('button', 'dm-hair-btn dm-repo-btn');
   repoBtn.type = 'button';
@@ -517,7 +511,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   repoWrap.appendChild(repoMenu);
   topLeftBar.appendChild(repoWrap);
 
-  // Element 3: Compact Search / Command Palette Trigger
+
   const quickJumpBtn = el('button', 'dm-hair-btn');
   quickJumpBtn.type = 'button';
   quickJumpBtn.id = 'dm-quickjump-btn';
@@ -528,7 +522,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   quickJumpBtn.appendChild(el('span', 'dm-kbd', '⌘K'));
   topLeftBar.appendChild(quickJumpBtn);
 
-  // Unmistakable Offline Fixture Disclosure Pill (hidden in real projection & preview modes)
+
   const fixtureBanner = el('div', 'dm-fixture-banner');
   fixtureBanner.id = 'dm-fixture-banner';
   fixtureBanner.setAttribute('role', 'status');
@@ -538,13 +532,13 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   fixtureBanner.appendChild(el('span', 'dm-fixture-text', 'Demonstration data · NOT live repository truth'));
   stageEl.appendChild(fixtureBanner);
 
-  // Top-Right Minimal Bar: ONLY Element 4 (Amnion Trigger) + Element 5 (Discreet Application Menu)
+
   const topRightBar = el('div', 'dm-float-tr');
   topRightBar.setAttribute('role', 'region');
   topRightBar.setAttribute('aria-label', 'Amnion and Application Menu');
   stageEl.appendChild(topRightBar);
 
-  // Element 4: Contextual Amnion Trigger
+
   const amnionBtn = el('button', 'dm-hair-btn');
   amnionBtn.type = 'button';
   amnionBtn.id = 'dm-amnion-btn';
@@ -563,7 +557,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   amnionBtn.appendChild(amnionBadge);
   topRightBar.appendChild(amnionBtn);
 
-  // Element 5: ONE Discreet Application Menu
+
   const appMenuWrap = el('div', 'dm-app-menu-wrap');
   const appMenuBtn = el('button', 'dm-hair-btn');
   appMenuBtn.type = 'button';
@@ -577,7 +571,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   appMenuBtn.appendChild(el('span', '', 'Menu'));
   appMenuWrap.appendChild(appMenuBtn);
 
-  // Discreet 6-Section Application Menu Popover (HIDDEN BY DEFAULT)
+
   const appMenuPopover = el('section', 'dm-popover dm-app-menu-popover');
   appMenuPopover.id = 'dm-app-menu-popover';
   appMenuPopover.hidden = true;
@@ -585,8 +579,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   appMenuWrap.appendChild(appMenuPopover);
   topRightBar.appendChild(appMenuWrap);
 
-  // --- Build 6 Clean Progressive-Disclosure Sections in Application Menu ---
-  // Section 1: Perspective & Dimensions
+
+
   const sec1 = el('div', 'dm-menu-section');
   sec1.appendChild(el('div', 'dm-inst-section-lbl', 'Perspective & Dimensions'));
   const perspSeg = el('div', 'dm-inst-seg');
@@ -684,7 +678,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   sec1.appendChild(fitRow);
   appMenuPopover.appendChild(sec1);
 
-  // Section 2: Timeline & History
+
   const sec2 = el('div', 'dm-menu-section');
   sec2.appendChild(el('div', 'dm-inst-section-lbl', 'Timeline & History'));
   const tlRow = el('div', 'dm-inst-row');
@@ -701,7 +695,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   sec2.appendChild(tlRow);
   appMenuPopover.appendChild(sec2);
 
-  // Section 3: Analytical Instruments
+
   const sec3 = el('div', 'dm-menu-section');
   sec3.appendChild(el('div', 'dm-inst-section-lbl', 'Analytical Instruments'));
   const reasonRow = el('div', 'dm-inst-row');
@@ -818,7 +812,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   sec3.appendChild(voxelMeasureRow);
   appMenuPopover.appendChild(sec3);
 
-  // Section 4: Computational Design Space (v4.5 Frontier) & Saved Investigations
+
   const sec4 = el('div', 'dm-menu-section dm-menu-section--frontier');
   sec4.id = 'dm-menu-design-space-section';
   sec4.appendChild(el('div', 'dm-inst-section-lbl', 'Computational Design Space'));
@@ -876,7 +870,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   sec4.appendChild(coverageRow);
   appMenuPopover.appendChild(sec4);
 
-  // Section 5: Appearance & Rendering
+
   const sec5 = el('div', 'dm-menu-section');
   sec5.appendChild(el('div', 'dm-inst-section-lbl', 'Appearance & Rendering'));
   const modeSeg = el('div', 'dm-inst-seg dm-segmented');
@@ -964,7 +958,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   sec5.appendChild(instMeta);
   appMenuPopover.appendChild(sec5);
 
-  // Section 6: Environment & Account
+
   const sec6 = el('div', 'dm-menu-section');
   sec6.appendChild(el('div', 'dm-inst-section-lbl', 'Environment & Account'));
   const envCard = el('div', 'dm-env-card');
@@ -993,9 +987,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   sec6.appendChild(envLinks);
   appMenuPopover.appendChild(sec6);
 
-  // --- Contextual Overlays (ALL HIDDEN BY DEFAULT!) ---
 
-  // Inline Contextual Object Popover (Hidden until canvas selection)
+
+
   const objectPopover = el('section', 'dm-object-popover');
   objectPopover.id = 'dm-object-popover';
   objectPopover.hidden = true;
@@ -1003,7 +997,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   objectPopover.setAttribute('aria-label', 'Selected Object Quick Actions');
   stageEl.appendChild(objectPopover);
 
-  // Contextual Structural Differential Strip (Hidden until A/B compare active)
+
   const structDiffStrip = el('div', 'dm-struct-diff-strip');
   structDiffStrip.id = 'dm-struct-diff-strip';
   structDiffStrip.hidden = true;
@@ -1011,7 +1005,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   structDiffStrip.setAttribute('aria-label', 'A/B Quantitative Structural Differential');
   stageEl.appendChild(structDiffStrip);
 
-  // Contextual Spatial Reasoning Ribbon (Hidden by default)
+
   const reasoningRibbon = el('section', 'dm-reasoning-ribbon');
   reasoningRibbon.id = 'dm-reasoning-ribbon';
   reasoningRibbon.hidden = true;
@@ -1216,7 +1210,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   rrSavedPopover.appendChild(rrSavedListEl);
   reasoningRibbon.appendChild(rrSavedPopover);
 
-  // Contextual Spacetime Bar & Cloud Overlay (Hidden by default)
+
   const spacetimeBar = el('div', 'dm-spacetime-bar');
   spacetimeBar.id = 'dm-spacetime-bar';
   spacetimeBar.hidden = true;
@@ -1242,7 +1236,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   stCloudOverlay.hidden = true;
   stageEl.appendChild(stCloudOverlay);
 
-  // Contextual Bottom-Center Temporal Scrubber (HIDDEN BY DEFAULT!)
+
   const commitWhisper = el('div', 'dm-commit-whisper');
   commitWhisper.id = 'dm-commit-whisper';
   commitWhisper.hidden = true;
@@ -1296,7 +1290,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   timelineBar.appendChild(timelineCloseBtn);
   stageEl.appendChild(timelineBar);
 
-  // Stage auxiliary overlays (ALL HIDDEN BY DEFAULT)
+
   const gpuBanner = el('div', 'dm-gpu-banner');
   gpuBanner.id = 'dm-gpu-banner'; gpuBanner.hidden = true;
   stageEl.appendChild(gpuBanner);
@@ -1325,7 +1319,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   structureView.appendChild(structureBody);
   stageEl.appendChild(structureView);
 
-  // Slide-Over Right Drawer (HIDDEN BY DEFAULT, ON-DEMAND ONLY)
+
   const drawerEl = el('aside', 'dm-drawer');
   drawerEl.id = 'dm-drawer'; drawerEl.hidden = true;
   drawerEl.setAttribute('aria-label', 'Inspector, Re-entry Delta, and Amnion');
@@ -1359,7 +1353,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   drawerEl.appendChild(paneAmnion);
   stageEl.appendChild(drawerEl);
 
-  // Modal Backdrop (HIDDEN BY DEFAULT)
+
   const modalBackdrop = el('div', 'dm-modal-backdrop');
   modalBackdrop.id = 'dm-modal-backdrop'; modalBackdrop.hidden = true;
   const modalDialog = el('div', 'dm-modal');
@@ -1379,10 +1373,10 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
 
   rootEl.appendChild(rootContainer);
 
-  // --- v5 Spatial Workspace (#185 promoted into #151): primary surface ---
-  // Real browsers (WebGL2 + ResizeObserver) render the adapter-injected spatial
-  // workspace as the primary surface over the Superstructure observatory. Hosts may
-  // force either surface with initialOptions.workspace = true | false.
+
+
+
+
   const workspacePrimary = initialOptions.workspace !== undefined
     ? Boolean(initialOptions.workspace)
     : Boolean(opts.autoBoot && win && typeof win.WebGL2RenderingContext === 'function' && typeof win.ResizeObserver === 'function');
@@ -1403,9 +1397,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     else stageEl.removeAttribute('aria-hidden');
   }
 
-  // Tenant isolation: the workspace is bound to exactly one adapter. Any adapter
-  // identity change (sign-in, org switch, sign-out revocation) destroys the previous
-  // workspace (DOM, caches, session investigations) before remounting on the new one.
+
+
+
   function mountWorkspaceSurface(nextAdapter, repoId, extraOpts = {}) {
     if (!workspaceHost) return;
     if (workspaceHandle) {
@@ -1446,7 +1440,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     syncWorkspaceStageVisibility();
   }
 
-  // --- Controller State ---
+
   const initialPersp = (opts.perspective || urlParams.get('perspective')) === 'governance' ? 'governance' : 'codebase';
   const initialTheme = (opts.theme || urlParams.get('theme')) === 'light' ? 'light' : 'dark';
   const initialQuality = QUALITY_PRESETS[opts.quality || urlParams.get('quality')] ? (opts.quality || urlParams.get('quality')) : 'high';
@@ -1994,7 +1988,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     paneAmnion.hidden = app.drawerTab !== 'amnion';
   }
 
-  // --- Scene Indexing & GPU Sync ---
+
   function rebuildSceneIndices() {
     app.entityByID.clear();
     app.degreeMap.clear();
@@ -2088,7 +2082,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     }
   }
 
-  // --- Inline Contextual Object Popover (#149) ---
+
   function computeObjectScreenPosition(canonicalId) {
     if (app.gpuEngine?.supported && app.gpuEngine._renderPosMap?.has(canonicalId)) {
       const p = app.gpuEngine._renderPosMap.get(canonicalId);
@@ -2256,7 +2250,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     requestDraw();
   }
 
-  // --- URL Hash Sync (Opt-In for Desktop) ---
+
   function syncUrlHash() {
     if (!opts.syncUrlHash || !win?.history?.replaceState || !win?.location) return;
     const base = win.location.pathname + win.location.search;
@@ -2287,7 +2281,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     }
   }
 
-  // --- Spatial Reasoning & Durable Investigations ---
+
   function setRibbonStatus(msg) {
     app.rrStatusText = msg || '';
     if (!app.rrStatusText) {
@@ -2785,7 +2779,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     return false;
   }
 
-  // --- Data Loading via SuperstructureHostAdapter ---
+
   function renderRepoMenu() {
     clearNode(repoMenu);
     const ecoBtn = el('button', 'dm-menu-item' + (app.ecosystem.active ? ' is-selected' : ''));
@@ -3185,7 +3179,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     app.scene = sc;
     rebuildSceneIndices();
 
-    // Preserve active selection & isolation across benign refreshes (never destructively recreate viewerState!).
+
     if (!preserveSelection) {
       app.viewerState.selectedCanonicalID = null;
       app.viewerState.isolatedCanonicalID = null;
@@ -3258,7 +3252,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     liveBtn.textContent = app.viewerState.streamScrubActive ? 'Pinned' : 'Live';
   }
 
-  // --- Timeline Playback & Stepping ---
+
   function stopPlayback() {
     app.codebasePlaying = false;
     if (app.codebasePlayTimer) {
@@ -3301,7 +3295,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     await loadCodebaseMeshAtRev(samples[nextIdx].sha, app.codebaseCompare, { refitCamera: false });
   }
 
-  // --- Ecosystem & Spacetime ---
+
   async function enterEcosystemScale() {
     if (typeof activeAdapter.fetchEcosystem !== 'function') return null;
     app.ecosystem.loading = true;
@@ -3403,7 +3397,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     requestDraw();
   }
 
-  // --- Dimensions, Perspective, Mode, Scale Vernier ---
+
   async function toggleDimension(dimName, forcedVal) {
     if (dimName === 'structure') return;
     const nextVal = forcedVal !== undefined ? Boolean(forcedVal) : !app.dimensions[dimName];
@@ -3516,7 +3510,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     syncGpuSceneState();
   }
 
-  // --- Drawer Panes (Inspect, Re-entry Δ, Amnion) ---
+
   function renderStructureView() {
     if (structureView.hidden) return;
     clearNode(structureBody);
@@ -3957,7 +3951,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     }
   }
 
-  // --- v4.5 Computational Design Space & Frontier Engine (Desktop + Cloud Parity) ---
+
   function getDesignSpaceCandidateId(cand) {
     return String(cand?.id || cand?.candidate_id || '');
   }
@@ -4215,7 +4209,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         }
       }
 
-      // Cloud / Preview parity: evaluate over available historical revisions when >= 2 exist
+
       if (commits.length >= 2 && typeof activeAdapter.fetchCodebaseMesh === 'function') {
         const fromSha = resolvedFrom || commits[commits.length - 1]?.sha;
         const toSha = resolvedTo || commits[0]?.sha;
@@ -4846,7 +4840,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     else if (app.drawerTab === 'amnion') ensureAmnionMounted();
   }
 
-  // --- Unified Quick Jump & Command Palette (#149) ---
+
   function openQuickJump() {
     openModal('Search & Commands', (body) => {
       const input = el('input', 'dm-search-input');
@@ -4995,7 +4989,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     });
   }
 
-  // --- Rendering Loop, Canvas Resize & 2D Overlay ---
+
   function performResize() {
     if (unmounted) return;
     const rect = typeof rootEl.getBoundingClientRect === 'function' ? rootEl.getBoundingClientRect() : { width: 1280, height: 780 };
@@ -5094,7 +5088,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         syncTelemetryMeta();
       }
     } else if (app.scene) {
-      // Clean 2D Fallback Renderer
+
       ctx.fillStyle = isLight ? '#f5f2eb' : '#090c12';
       ctx.fillRect(0, 0, w, h);
       app.hitTargets = [];
@@ -5115,7 +5109,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       });
     }
 
-    // Active Spatial Lasso Polygon Overlay
+
     if (app.lassoDragging && app.lassoPoints.length > 1) {
       ctx.beginPath();
       ctx.moveTo(app.lassoPoints[0][0], app.lassoPoints[0][1]);
@@ -5157,7 +5151,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     return null;
   }
 
-  // --- Live Event Stream Subscription ---
+
   function handleLiveBackgroundWatermark(watermark = '') {
     if (watermark && watermark === app.lastSseWatermark) return { applied: false, frozen: false };
     if (watermark) app.lastSseWatermark = watermark;
@@ -5250,7 +5244,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     subscribeAdapterEvents();
   }
 
-  // --- Wire UI Events (All Bound to mountAbort.signal for Zero-Leak Unmount) ---
+
   addListener(repoBtn, 'click', (ev) => {
     ev.stopPropagation();
     const opening = repoMenu.hidden;
@@ -5379,7 +5373,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   });
   addListener(cloudBtn, 'click', () => openBoundaryModal());
 
-  // Reasoning Ribbon Controls
+
   addListener(rrUndoBtn, 'click', () => {
     app.reasoningHistory = undoExpr(app.reasoningHistory);
     if (app.reasoningHistory.present) applyReasoningExpr(app.reasoningHistory.present, { recordHistory: false });
@@ -5432,7 +5426,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     });
   }
 
-  // Timeline Bar Controls
+
   addListener(cbPrevBtn, 'click', () => stepCodebaseCommit(-1));
   addListener(cbNextBtn, 'click', () => stepCodebaseCommit(1));
   addListener(cbPlayBtn, 'click', () => togglePlayback());
@@ -5481,7 +5475,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     pushActiveSceneToGpu(false);
   });
 
-  // Spacetime Bar Controls
+
   addListener(stScaleOrdinalBtn, 'click', () => {
     app.spacetime.scaleMode = 'ordinal';
     stScaleOrdinalBtn.classList.add('is-active');
@@ -5496,13 +5490,13 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   });
   addListener(stReturnBtn, 'click', () => closeSpacetime({ restoreCamera: true }));
 
-  // Structure View Filter
+
   addListener(structureFilter, 'input', () => {
     app.structureQuery = structureFilter.value || '';
     renderStructureView();
   });
 
-  // Drawer & Modal Controls
+
   addListener(drawerClose, 'click', () => closeDrawer());
   for (const b of drawerTabBtns) {
     addListener(b, 'click', () => {
@@ -5516,7 +5510,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     if (ev.target === modalBackdrop) closeModal();
   });
 
-  // Canvas Pointer & Wheel Interactions
+
   addListener(canvas, 'pointerdown', (ev) => {
     closePopovers();
     const rect = canvas.getBoundingClientRect();
@@ -5597,7 +5591,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       } else if (ev.altKey && app.reasoningRibbonVisible) {
         composeOperandIntoReasoning(createAtom('entity', { ids: [cid] }), 'intersect');
       } else {
-        // #149: Canvas click selects and opens compact inline contextual popover (NOT slamming open the drawer!)
+
         selectCanonicalID(cid, { openInspector: false, showPopover: true, flyCamera: false, screenPos: { x: mx, y: my } });
       }
     }
@@ -5609,7 +5603,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     adjustZoom(factor);
   }, { passive: false });
 
-  // Keyboard Shortcuts (disabled while primary v5 workspace owns the viewport)
+
   addListener(win, 'keydown', (ev) => {
     if (workspaceHandle && workspaceHost && !workspaceHost.hidden) return;
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
@@ -5680,7 +5674,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     else if (ev.key === '-') adjustZoom(1 / 1.25);
   });
 
-  // ResizeObserver(rootEl) + Coalesced RAF
+
   let resizeObserver = null;
   if (typeof win?.ResizeObserver === 'function') {
     resizeObserver = new win.ResizeObserver(() => scheduleResize());
@@ -5693,7 +5687,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     });
   }
 
-  // --- Boot Sequence ---
+
   async function bootCurrentAdapter({ refitCamera = true } = {}) {
     if (unmounted) return;
     app.capabilities = normalizeCapabilities(activeAdapter);
@@ -5730,7 +5724,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     }
   }
 
-  // --- Public Handle Lifecycle API ---
+
   function updateAdapterData(patch = {}) {
     if (unmounted || !patch || typeof patch !== 'object') return;
     if (Array.isArray(patch.hostMenuActions)) {
@@ -5906,9 +5900,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     }
     app.observationIntegrityInput = null;
     app.observationIntegrity = null;
-    // 0. Revoke the workspace surface first: no previous-tenant data survives.
+
     if (workspaceHost) mountWorkspaceSurface(null, '');
-    // 1. Immediately abort all in-flight fetches & invalidate all epochs
+
     dataAbort.abort(reason);
     dataAbort = new AbortController();
     app.meshEpoch.invalidate();
@@ -5916,14 +5910,14 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     app.spatialQueryEpoch.invalidate();
     app.reasoningEpoch.invalidate();
 
-    // 2. Stop live subscriptions & timers
+
     if (typeof unsubscribeEvents === 'function') {
       try { unsubscribeEvents(); } catch (_) {}
       unsubscribeEvents = null;
     }
     stopPlayback();
 
-    // 3. Wipe every customer cache, scene, selection, draft, and investigation
+
     app.repositories = [];
     app.selectedRepoId = '';
     app.health = null;
@@ -6013,7 +6007,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     app.viewerState = createViewerState(null);
     app.viewerState.reducedMotion = keepReducedMotion;
 
-    // 4. Wipe DOM content & unmount customer Amnion panel
+
     if (app.amnionPanel && typeof app.amnionPanel.unmount === 'function') {
       try { app.amnionPanel.unmount(); } catch (_) {}
     }
@@ -6030,7 +6024,7 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     clearNode(structureBody);
     clearNode(modalBody);
 
-    // 5. Close all popovers, drawers, contextual bars, and strip hashes
+
     closePopovers();
     hideObjectPopover();
     closeDrawer();
@@ -6044,12 +6038,12 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     reasoningRibbon.hidden = true;
     stripProtectedUrlHash();
 
-    // 6. Wipe GPU scene data while keeping WebGL2 context & programs alive and warm!
+
     if (app.gpuEngine && typeof app.gpuEngine.clearSceneData === 'function') {
       app.gpuEngine.clearSceneData();
     }
 
-    // 7. Seamlessly switch to nextAdapter (e.g., PreviewAdapter) on the EXACT SAME canvas!
+
     if (nextAdapter) {
       activeAdapter = nextAdapter;
       app.capabilities = normalizeCapabilities(activeAdapter);

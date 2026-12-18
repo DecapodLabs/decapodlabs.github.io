@@ -462,18 +462,29 @@
     var currentUser = null;
     var accountSnapshot = null;
     var accountSnapshotBootEpoch = 0;
+    var requestedTeamOptions = false;
+    var sharingActor = null;
+    var sharingEligibility = "unknown";
+    var sharingRefresh = null;
+    var sharingPrompt = null;
+    var teamSharingDisclosureOpen = false;
+    var sharingSessionInvalidated = false;
     var inMemoryProviderToken = null;
     var inMemoryProviderTokenHasRepoScope = false;
     var pendingStepupProvider = null;
 
     var githubAccountId = null;
+    var githubProviderSubject = null;
     var githubTokenExpires = 0;
-    function setProviderToken(token, hasRepoScope, expiresAt, accountId) {
+    function setProviderToken(token, expiresAt, user) {
+      var accountId = user.id;
+      githubProviderSubject = githubSubject(user);
+      if (!githubProviderSubject) return;
       githubAccountId = accountId;
       githubTokenExpires = expiresAt;
       if (typeof token !== "string" || !token) return;
       inMemoryProviderToken = token;
-      inMemoryProviderTokenHasRepoScope = Boolean(hasRepoScope);
+      inMemoryProviderTokenHasRepoScope = true;
       governanceConsentRenewal = null;
       if (profile && profile.projectOrigin) {
         storeSet("gh_source_session", {
@@ -481,6 +492,7 @@
           origin: profile.projectOrigin,
           token: token,
           github_account_id: accountId,
+          github_subject: githubProviderSubject,
           has_repo_scope: inMemoryProviderTokenHasRepoScope,
           expires_at: Number.isSafeInteger(expiresAt) ? expiresAt : ((session && session.expires_at) || (nowSec() + 3600))
         });
@@ -489,6 +501,7 @@
 
     function clearProviderToken() {
       githubAccountId = null;
+      githubProviderSubject = null;
       githubTokenExpires = 0;
       inMemoryProviderToken = null;
       inMemoryProviderTokenHasRepoScope = false;
@@ -503,19 +516,21 @@
       }
     }
 
-    function restoreProviderToken() {
+    function restoreProviderToken(user) {
       if (!session || !profile || !profile.projectOrigin) {
         clearProviderToken();
         return;
       }
       var saved = storeGet("gh_source_session", 4096);
-      if (!saved || saved.version !== 1 || saved.origin !== profile.projectOrigin ||
+      if (!saved || saved.version !== 1 || saved.origin !== profile.projectOrigin || saved.has_repo_scope !== true ||
+          saved.github_account_id !== user.id || !saved.github_subject || saved.github_subject !== githubSubject(user) ||
           typeof saved.token !== "string" || !saved.token ||
           !Number.isSafeInteger(saved.expires_at) || saved.expires_at <= nowSec() + 15) {
         storeRemove("gh_source_session");
         return;
       }
-      githubAccountId = saved.github_account_id || null;
+      githubAccountId = saved.github_account_id;
+      githubProviderSubject = saved.github_subject;
       githubTokenExpires = saved.expires_at;
       inMemoryProviderToken = saved.token;
       inMemoryProviderTokenHasRepoScope = Boolean(saved.has_repo_scope);
@@ -542,6 +557,7 @@
     var activeTab = initialHasDarkmatterDom ? "darkmatter" : "repositories";
     var settingsDrawerOpen = false;
     var onboardingDrawerOpen = false;
+    var pickerPreviousInput = null;
     var userSelectedTab = false;
     var selectedRepoProjectId = null;
     var contributorOnlyMode = false;
@@ -570,6 +586,7 @@
     var repoSidebarFilterQuery = "";
     var constellationPollTimer = null;
     var constellationLandingDoneEpoch = -1;
+    var verificationReturnAccount = null;
     var constellationPollIntervalMs = typeof d.constellationPollIntervalMs === "number" ? d.constellationPollIntervalMs : 25000;
     var incomingOnboardingIntent = null;
     var incomingCheckoutReturn = null;
@@ -581,9 +598,13 @@
       quoteRequestId: null,
       quoteKey: null,
       quoteGen: 0,
+      expiryTimer: null,
       busy: false,
       pollCancelled: false,
+      pollGeneration: 0,
       continuation: null,
+      checkCanceledSession: false,
+      verifiedReturnTarget: null,
       source: null
     };
     var lifecycle = {
@@ -665,6 +686,7 @@
       requestedOrgLocator = null;
       storeRemove("flow");
       storeRemove("session");
+      storeRemove("onboarding_checkout_target");
       session = null;
       clearAllSessionState(true, "user_sign_out");
       transitionBootState("unauthenticated_preview");
@@ -814,11 +836,21 @@
           onSkew: function () {
             skewBlocked = true;
             skewReason = "multi_tab_release_skew";
+            if (teamSharingDisclosureOpen) return;
             handleExpiredOrRevokedSession("A newer release of Darkmatter is active in another tab. Reload to continue safely.", false);
           },
           onAuthInvalidated: function (msg) {
             if (msg && msg.projectOrigin && profile && msg.projectOrigin !== profile.projectOrigin) return;
+            if (teamSharingDisclosureOpen) {
+              sharingSessionInvalidated = true;
+              return;
+            }
             handleExpiredOrRevokedSession("Signed out in another tab. Authenticate again to continue.", false);
+          },
+          onCheckoutEvent: function (msg) {
+            if (!msg || !profile || msg.projectOrigin !== profile.projectOrigin ||
+                (msg.type !== "account_history_invalidated" && !(msg.type === "fulfillment_status" && msg.state === "ready"))) return;
+            refreshSharingEligibility();
           }
         })
       : { announceReady: function () {}, broadcastAuthInvalidated: function () {}, close: function () {} };
@@ -1115,22 +1147,11 @@
         session: sessionEpoch, until: until, token: allowed ? inMemoryProviderToken : null };
     }
 
-    function syncGitView(mountEl) {
-      var store = darkmatterHandle && darkmatterHandle.workspace && darkmatterHandle.workspace.store;
-      if (darkmatterMountedMode !== "cloud" || !store || typeof store.subscribe !== "function" ||
-          typeof window === "undefined" || doc !== window.document) return disposeGitView();
-      if (gitView && gitView.store === store) return gitView.sync();
+    function syncGitView() {
+      // Superseded GitHub modal retired now that Darkmatter #17/#18 unified
+      // #estate-rev, Source Git controls, and tracked .decapod context into
+      // workspace_shell.js / workspace_planar.js backed by cloudAdapter.
       disposeGitView();
-      var epoch = gitViewEpoch;
-      import("/admin/darkmatter-repository.js?v=20261217-convergence").then(function (module) {
-        if (epoch !== gitViewEpoch || darkmatterMountedMode !== "cloud") return;
-        gitView = module.mountGitRepository({ root: mountEl, store: store, getScope: selectedGitScope });
-        if (gitView) gitView.store = store;
-      }).catch(function () {
-        if (epoch !== gitViewEpoch) return;
-        var label = mountEl.querySelector("#estate-rev");
-        if (label) label.title = "Published architecture. GitHub unavailable.";
-      });
     }
 
     function unmountDarkmatter() {
@@ -1147,6 +1168,484 @@
       darkmatterHandle = null;
       darkmatterContextKey = null;
       darkmatterMountedMode = null;
+    }
+
+    var browserWorkspace = null;
+    var browserAdapter = null;
+    var browserPicker = null;
+    var refreshPickerOptions = null;
+
+    function browserWorkspaceEnabled() {
+      return Boolean(hasUnifiedDarkmatterStage() && session && currentUser && accountSnapshot &&
+        accountSnapshot.account_id === currentUser.id && accountSnapshot.free_explorer === true);
+    }
+
+    // This decision controls presentation only. Access and setup use the normal repository gates.
+    function applySharingHistory(snapshot) {
+      if (!currentUser || !snapshot || snapshot.account_id !== currentUser.id) return;
+      if (sharingActor !== currentUser.id) {
+        sharingActor = currentUser.id;
+        sharingEligibility = "unknown";
+        sharingRefresh = null;
+      }
+      if (sharingEligibility === "paid") return;
+      var next = snapshot.status === "registered" && snapshot.identity_state === "verified" &&
+        snapshot.free_explorer === true ? snapshot.marketing_eligibility : "unknown";
+      if (next !== "paid" && next !== "eligible") next = "unknown";
+      if (next === "eligible" && sharingRefresh) return;
+      if (sharingEligibility === next) {
+        if (refreshPickerOptions) refreshPickerOptions();
+        return;
+      }
+      sharingEligibility = next;
+      if (refreshPickerOptions) refreshPickerOptions();
+      if (sharingPrompt && sharingPrompt === pendingModalResolve) resolveConfirmModal(false);
+      if (darkmatterHandle && browserWorkspaceEnabled()) syncHostMenuActions();
+    }
+
+    function refreshSharingEligibility() {
+      if (skewBlocked || !browserWorkspaceEnabled() || sharingEligibility !== "eligible" || sharingRefresh) return;
+      var actor = currentUser.id;
+      var epoch = sessionEpoch;
+      // A sibling tab can invalidate a pitch. It cannot establish payment or permission.
+      applySharingHistory({ account_id: actor });
+      var request = edgePost("account-register", { operation: "account" }, {
+        sessionEpoch: epoch, signal: sessionAbortController ? sessionAbortController.signal : null
+      });
+      sharingRefresh = request;
+      request.then(function (fresh) {
+        if (request !== sharingRefresh || epoch !== sessionEpoch || !currentUser || actor !== currentUser.id) return;
+        sharingRefresh = null;
+        applySharingHistory(fresh);
+      }).catch(function () {
+        if (request === sharingRefresh) sharingRefresh = null;
+      });
+    }
+
+    function canOfferTeamSharing() {
+      return browserWorkspaceEnabled() && doc.body.getAttribute("data-team-offers") === "enabled" &&
+        sharingActor === currentUser.id &&
+        sharingEligibility === "eligible" && !buildAuthorizedDarkmatterRepositories().length &&
+        !(Array.isArray(accountSnapshot.project_details) && accountSnapshot.project_details.some(function (entry) {
+          return entry && (entry.darkmatter_authorized === true || entry.backend_authorized === true);
+        }));
+    }
+
+    async function reviewTeamSharing() {
+      if (!browserWorkspaceEnabled() || onboardingDrawerOpen) return;
+      var epoch = sessionEpoch;
+      var actor = currentUser.id;
+      var trigger = doc.activeElement;
+      var offer = canOfferTeamSharing();
+      var review = requestConfirm("Share with team",
+        (offer ? "Personal work is free. Darkmatter Pro covers access to your team’s hosted workspace. " : "") +
+        "Teammates and their agents can review the same tasks, decisions, and verification history. " +
+        "In the sample project, the UTC check failed on revision A and passed on revision B. A check that never ran has no result. " +
+        "Review repository access before connecting. Opening setup shares no work.",
+        "Review access");
+      var prompt = pendingModalResolve;
+      sharingPrompt = prompt;
+      var cancel = byId("admin-confirm-cancel-btn");
+      if (prompt && cancel && typeof cancel.focus === "function") cancel.focus();
+      var proceed = await review;
+      if (sharingPrompt === prompt) sharingPrompt = null;
+      if (epoch !== sessionEpoch || !browserWorkspaceEnabled() || currentUser.id !== actor ||
+          pendingModalResolve || onboardingDrawerOpen) return;
+      if (!proceed || offer !== canOfferTeamSharing()) {
+        var back = trigger && trigger !== doc.body && trigger.isConnected ? trigger :
+          (byId("dm-open-browser-repositories") || byId("btn-brand") || byId("dm-open-onboarding-btn"));
+        if (back && typeof back.focus === "function") back.focus();
+        return;
+      }
+      reviewRepositoryAccess();
+    }
+
+    function reviewRepositoryAccess(slug) {
+      if (openOnboardingDrawer({ step: "verify", repo: slug, embedInSettings: settingsDrawerOpen })) {
+        var input = byId("dm-onboard-repo-input");
+        if (input && typeof input.focus === "function") input.focus();
+      }
+    }
+
+    function browserRepositoryId(id) {
+      return typeof id === "string" && /^github:[1-9][0-9]*$/.test(id);
+    }
+
+    function browserRepositories() {
+      if (!browserWorkspaceEnabled() || !browserWorkspace) return [];
+      return browserWorkspace.entries().filter(function (repo) { return repo.state === "ready"; }).map(function (repo) {
+        var owner = repo.slug.split("/")[0];
+        return {
+          id: repo.id, repo_id: repo.id, project_id: repo.id, label: repo.label, name: repo.label,
+          github_slug: repo.slug, organization_id: "github:" + owner.toLowerCase(),
+          organization_name: owner, organization_slug: owner, browser_only: true
+        };
+      });
+    }
+
+    function browserWorkspaceCatalog() {
+      var catalog = buildAllAccessibleConstellationCatalog();
+      var repos = browserRepositories();
+      var owners = new Map();
+      for (var i = 0; i < repos.length; i++) {
+        var repo = repos[i];
+        if (!owners.has(repo.organization_id)) {
+          owners.set(repo.organization_id, {
+            id: repo.organization_id, slug: repo.organization_slug, name: repo.organization_name, repo_count: 0
+          });
+        }
+        owners.get(repo.organization_id).repo_count++;
+      }
+      return {
+        organizations: catalog.organizations.concat(Array.from(owners.values())),
+        repositories: catalog.repositories.concat(repos)
+      };
+    }
+
+    function ensureBrowserWorkspace(runtime) {
+      if (!browserWorkspace && runtime && typeof runtime.createBrowserGitHubWorkspace === "function" &&
+          typeof runtime.createBrowserGitHubAdapter === "function") {
+        browserWorkspace = runtime.createBrowserGitHubWorkspace(function () {
+          return browserWorkspaceEnabled() && inMemoryProviderTokenHasRepoScope && githubAccountId === currentUser.id &&
+            Date.now() < Math.min(session.expires_at, githubTokenExpires) * 1000
+            ? { id: currentUser.id, token: inMemoryProviderToken }
+            : null;
+        }, fetchFn);
+        browserAdapter = runtime.createBrowserGitHubAdapter(browserWorkspace, browserWorkspaceCatalog, buildHostMenuActions);
+      }
+    }
+
+    function clearBrowserWorkspace() {
+      if (browserPicker) {
+        browserPicker.close();
+        browserPicker.remove();
+        browserPicker = null;
+      }
+      if (browserWorkspace) browserWorkspace.clear();
+      if (browserRepositoryId(selectedRepoProjectId)) selectedRepoProjectId = null;
+    }
+
+    function syncBrowserPickerButton(mountEl) {
+      var trigger = byId("dm-open-browser-repositories");
+      if (!browserWorkspaceEnabled()) {
+        if (trigger) trigger.remove();
+        return;
+      }
+      if (trigger || !mountEl || typeof mountEl.querySelector !== "function") return;
+      var hostMenu = mountEl.querySelector("#btn-host-menu");
+      if (!hostMenu || typeof hostMenu.after !== "function") return;
+      trigger = doc.createElement("button");
+      trigger.id = "dm-open-browser-repositories";
+      trigger.type = "button";
+      trigger.className = "crumb-btn";
+      trigger.textContent = "Open GitHub repositories";
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.onclick = openBrowserRepositoryPicker;
+      hostMenu.after(trigger);
+    }
+
+    function openBrowserRepositoryPicker() {
+      if (!browserWorkspaceEnabled()) return;
+      ensureBrowserWorkspace(getSuperstructureRuntime());
+      if (!browserWorkspace || browserPicker) return;
+      var dialog = doc.createElement("dialog");
+      browserPicker = dialog;
+      dialog.id = "dm-browser-repository-picker";
+      dialog.className = "git-browser";
+      dialog.setAttribute("aria-label", "Open GitHub repositories");
+      var heading = doc.createElement("h2");
+      heading.textContent = "Open GitHub repositories";
+      var status = doc.createElement("p");
+      status.setAttribute("role", "status");
+      var opened = doc.createElement("ul");
+      var available = doc.createElement("ul");
+      opened.className = "picker-opened";
+      opened.setAttribute("aria-label", "Open repositories");
+      var catalogTitle = doc.createElement("h3");
+      catalogTitle.textContent = "Your GitHub repositories";
+      available.className = "picker-catalog";
+      available.setAttribute("aria-label", catalogTitle.textContent);
+      var options = doc.createElement("div");
+      options.className = "picker-options";
+      var sharingRepo = null;
+      var learn = null;
+      var sample = null;
+      var actions = doc.createElement("div");
+      actions.className = "picker-actions";
+      var controller = new AbortController();
+      var unsubscribe;
+
+      function action(label, apply) {
+        var button = doc.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.onclick = apply;
+        return button;
+      }
+
+      function clearOptions() {
+        sharingRepo = learn = sample = null;
+        showOptions();
+      }
+
+      function showOptions() {
+        if (browserPicker !== dialog) return;
+        var focused = options.contains(doc.activeElement);
+        options.replaceChildren();
+        learn = sample = null;
+        var local = doc.createElement("a");
+        local.href = "https://decapodlabs.ai/products.html#darkmatter";
+        local.target = "_blank";
+        local.rel = "noopener noreferrer";
+        local.textContent = "Install Darkmatter locally (free, unlimited)";
+        options.appendChild(local);
+        if (sharingRepo && canOfferTeamSharing()) {
+          var selected = sharingRepo;
+          var tools = doc.createElement("div");
+          tools.className = "git-tools";
+          sample = doc.createElement("p");
+          sample.hidden = true;
+          sample.id = "dm-sharing-example";
+          sample.textContent = "In a sample project, a teammate and their agent can see why the team chose UTC and how the check failed on revision A and passed on B. " +
+            "Personal work is free. Darkmatter Pro covers access to your team’s hosted workspace.";
+          learn = action("Paid team sharing · Learn more", function () {
+            sample.hidden = !sample.hidden;
+            learn.setAttribute("aria-expanded", String(!sample.hidden));
+          });
+          learn.setAttribute("aria-controls", sample.id);
+          learn.setAttribute("aria-expanded", "false");
+          tools.append(learn, action("Review upgrade", function () {
+            if (browserPicker !== dialog || !dialog.open || sharingRepo !== selected || !canOfferTeamSharing()) return;
+            var input = byId("dm-onboard-repo-input");
+            if (!input || onboardingDrawerOpen) return;
+            pickerPreviousInput = input.value;
+            dialog.close();
+            reviewRepositoryAccess(selected.slug);
+          }));
+          options.append(tools, sample);
+        }
+        if (focused) local.focus();
+      }
+      function refreshSharing() {
+        if (!canOfferTeamSharing()) sharingRepo = null;
+        refresh();
+        showOptions();
+      }
+      refreshPickerOptions = refreshSharing;
+      dialog.addEventListener("cancel", function (event) {
+        if (sample && !sample.hidden) {
+          event.preventDefault();
+          learn.click();
+          learn.focus();
+        }
+      });
+
+      var contextPanel = doc.createElement("section");
+      contextPanel.hidden = true;
+      var reading = null;
+
+      function clearContext() {
+        if (reading) reading.abort();
+        reading = null;
+        contextPanel.replaceChildren();
+        contextPanel.hidden = true;
+      }
+
+      async function inspectContext(entry, resource) {
+        clearContext();
+        reading = new AbortController();
+        var signal = reading.signal;
+        var result = doc.createElement("p");
+        result.setAttribute("role", "status");
+        result.textContent = "Reading recorded checks…";
+        var revisions = doc.createElement("select");
+        revisions.setAttribute("aria-label", "Git revision for " + entry.label);
+        var title = doc.createElement("h3");
+        title.textContent = entry.label + " · Tracked context";
+        title.tabIndex = -1;
+        contextPanel.append(title, revisions, result);
+        contextPanel.hidden = false;
+        title.focus();
+        var request = 0;
+        function current() {
+          return !signal.aborted && browserPicker === dialog && dialog.open &&
+            browserWorkspace.resource(entry.id)?.reader === resource.reader;
+        }
+        async function show(row) {
+          var sequence = ++request;
+          result.textContent = "Reading recorded checks…";
+          try {
+            var reply = await browserAdapter.fetchTrackedContext({
+              repoId: entry.id, sha: row.sha, treeSha: row.tree, signal: signal
+            });
+            if (!current() || sequence !== request) return;
+            var context = reply && reply.context;
+            if (!context || context.status !== "observed") {
+              result.textContent = "No verified record available for this revision.";
+              return;
+            }
+            var checks = context.trajectory.checks.map(function (check) {
+              return check.name + " (" + check.status + ")";
+            });
+            result.textContent = "Recorded in Git at " + row.sha + ". " +
+              [context.trajectory.task_id, context.plan.state, checks.join(", ") || "No checks recorded"]
+                .filter(Boolean).join(" · ") + ". Current readiness is unknown.";
+          } catch (_) {
+            if (current() && sequence === request) result.textContent = "Could not verify this revision.";
+          }
+        }
+        try {
+          var history = await resource.reader.history(resource.head.sha, 1, signal);
+          if (!current()) return;
+          history.rows.forEach(function (row) {
+            var option = doc.createElement("option");
+            option.textContent = row.sha.slice(0, 12) + " · " + row.title;
+            revisions.appendChild(option);
+          });
+          revisions.onchange = function () { show(history.rows[revisions.selectedIndex]); };
+        } catch (_) {
+          if (!current()) return;
+          revisions.hidden = true;
+        }
+        await show(resource.head);
+      }
+
+      function refresh() {
+        var entries = browserWorkspace.entries();
+        if (sharingRepo && !entries.some(function (entry) { return entry.id === sharingRepo.id; })) clearOptions();
+        clearContext();
+        opened.replaceChildren();
+        for (var repo of entries) {
+          (function (entry) {
+            var line = doc.createElement("li");
+            line.append(entry.label + (entry.state === "pending" ? " (loading) " : " "));
+            var remove = action("Close", async function () {
+              browserWorkspace.remove(entry.id);
+              if (selectedRepoProjectId === entry.id) {
+                selectedRepoProjectId = null;
+                if (darkmatterHandle && typeof darkmatterHandle.clearProtectedState === "function") {
+                  await darkmatterHandle.clearProtectedState({ reason: "browser_repository_closed" });
+                }
+              }
+              syncDarkmatterMount();
+            });
+            remove.setAttribute("aria-label", "Close " + entry.label);
+            line.appendChild(remove);
+            var resource = browserWorkspace.resource?.(entry.id);
+            if (resource?.head?.tracked) {
+              var inspect = action("Tracked context", function () { inspectContext(entry, resource); });
+              inspect.setAttribute("aria-label", "Tracked context for " + entry.label);
+              line.appendChild(inspect);
+            }
+            if (entry.state === "ready" && canOfferTeamSharing()) {
+              var share = action("Share with team", function () {
+                if (!canOfferTeamSharing() || !browserWorkspace.entries().some(function (item) { return item.id === entry.id; })) return;
+                sharingRepo = entry;
+                showOptions();
+                if (learn) learn.focus();
+              });
+              share.setAttribute("aria-label", "Share " + entry.label + " with team");
+              line.appendChild(share);
+            }
+            opened.appendChild(line);
+          })(repo);
+        }
+        heading.textContent = "Open GitHub repositories (" + entries.length + ")";
+      }
+
+      function describe(error) {
+        var text = {
+          governed: "GitHub returned an invalid Decapod directory.",
+          session: "Authorize GitHub repository access to choose a repository. You can continue for free.",
+          rate: "GitHub’s rate limit was reached. Try again later.",
+          access: "GitHub denied access to this repository.",
+          not_found: "GitHub could not find this repository.",
+          size: "This repository exceeds the browser read limit."
+        };
+        return text[error && error.code] || "GitHub could not load the repository. Try again.";
+      }
+
+      async function load(page) {
+        clearOptions();
+        status.textContent = "Loading repositories from GitHub…";
+        var more;
+        try {
+          var result = await browserWorkspace.list({ page: page, signal: controller.signal });
+          if (controller.signal.aborted) return;
+          status.textContent = result.repositories.length ? "" : "No repositories available.";
+          var moreOld = actions.querySelector("[data-more-repositories]");
+          if (moreOld) moreOld.remove();
+          for (var item of result.repositories) {
+            (function (repo) {
+              var line = doc.createElement("li");
+              line.appendChild(action(repo.label, async function () {
+                clearOptions();
+                status.textContent = "";
+                try {
+                  var openedRepo = await browserWorkspace.open(repo);
+                  if (!browserWorkspaceEnabled() || !browserWorkspace.entries().some(function (entry) { return entry.id === openedRepo.id; })) return;
+                  selectedRepoProjectId = openedRepo.id;
+                  syncDarkmatterMount();
+                  var shellStore = darkmatterHandle && darkmatterHandle.workspace && darkmatterHandle.workspace.store;
+                  if (shellStore && typeof shellStore.loadRepo === "function" && shellStore.repoKey !== openedRepo.id) {
+                    await shellStore.loadRepo(openedRepo.id);
+                  } else if (!shellStore && darkmatterHandle && typeof darkmatterHandle.setRepository === "function") {
+                    await darkmatterHandle.setRepository(openedRepo.id);
+                  }
+                } catch (error) {
+                  if (controller.signal.aborted || error.name === "AbortError") return;
+                  status.textContent = describe(error);
+                  clearOptions();
+                }
+              }));
+              available.appendChild(line);
+            })(item);
+          }
+          if (result.next) {
+            more = action("More repositories", function () {
+              more.disabled = true;
+              load(result.next);
+            });
+            more.dataset.moreRepositories = "true";
+            actions.appendChild(more);
+          }
+        } catch (error) {
+          if (!controller.signal.aborted) {
+            status.textContent = describe(error);
+            status.dataset.needsGitHub = error && error.code === "session" ? "true" : "false";
+            retry.textContent = status.dataset.needsGitHub === "true" ? "Authorize GitHub repositories" : "Retry";
+          }
+        }
+      }
+
+      var retry = action("Retry", function () {
+        if (status.dataset.needsGitHub === "true") {
+          beginAuth("github", "sign_in", true).catch(function () {});
+          return;
+        }
+        available.replaceChildren();
+        load(1);
+      });
+      actions.appendChild(retry);
+      actions.appendChild(action("Close", function () { dialog.close(); }));
+      dialog.addEventListener("close", function () {
+        clearContext();
+        controller.abort();
+        if (unsubscribe) unsubscribe();
+        if (refreshPickerOptions === refreshSharing) refreshPickerOptions = null;
+        if (browserPicker === dialog) browserPicker = null;
+        dialog.remove();
+        if (!onboardingDrawerOpen && browserWorkspaceEnabled() && !browserPicker) {
+          var trigger = byId("dm-open-browser-repositories") || byId("btn-host-menu");
+          if (trigger) trigger.focus();
+        }
+      }, { once: true });
+      dialog.append(heading, status, opened, contextPanel, options, catalogTitle, available, actions);
+      doc.body.appendChild(dialog);
+      unsubscribe = browserWorkspace.subscribe(refresh);
+      refresh();
+      dialog.showModal();
+      load(1);
     }
 
     function buildHostMenuActions() {
@@ -1172,6 +1671,19 @@
               });
             })(adminOrgs[oi]);
           }
+        }
+        if (browserWorkspaceEnabled()) {
+          actions.push({
+            id: "open_browser_repositories",
+            label: "Open GitHub repositories",
+            onSelect: openBrowserRepositoryPicker
+          });
+          actions.push({
+            id: "team_sharing",
+            label: "Share with team",
+            detail: canOfferTeamSharing() ? "Paid feature · Learn more" : "Review access",
+            onSelect: reviewTeamSharing
+          });
         }
         actions.push({
           id: "connect_repositories",
@@ -1229,6 +1741,14 @@
 
     function syncHostMenuActions() {
       var actions = buildHostMenuActions();
+      var sharing = byId("admin-drawer-team-sharing");
+      if (sharing) {
+        var action = actions.find(function (entry) { return entry.id === "team_sharing"; });
+        sharing.hidden = !action;
+        sharing.textContent = action ? action.label : "";
+        sharing.title = action ? action.detail : "";
+        sharing.onclick = action ? action.onSelect : null;
+      }
       if (darkmatterHandle && typeof darkmatterHandle.updateAdapterData === "function") {
         darkmatterHandle.updateAdapterData({ hostMenuActions: actions });
       }
@@ -1370,6 +1890,7 @@
       unbindWindowEvents();
       if (win && typeof win.addEventListener === "function") {
         addManagedWindowListener(win, "pagehide", function (ev) {
+          clearBrowserWorkspace();
           clearAllTimers();
           resetPreviewHoverState();
           onboardingState.pollCancelled = true;
@@ -1386,16 +1907,22 @@
             busy = false;
             bindEvents();
             syncAuthGateUi();
+            if (browserWorkspaceEnabled() && profile &&
+                flow.validateSessionRecord(session, profile.projectOrigin, nowSec())) {
+              syncDarkmatterMount();
+            }
           }
         });
       }
     }
 
     function clearProtectedCanvasState(reason) {
+      clearBrowserWorkspace();
       disposeGitView();
       var safeReason = reason || "session_cleared";
       stopConstellationLivePoller();
       constellationLandingDoneEpoch = -1;
+      verificationReturnAccount = null;
       observationPipeline.purgeAll();
       if (cloudAdapter && typeof cloudAdapter.resetProtectedState === "function") {
         try { cloudAdapter.resetProtectedState(safeReason); } catch (_) {}
@@ -1418,6 +1945,7 @@
     }
 
     function persistLastAuthorizedContext() {
+      if (browserRepositoryId(selectedRepoProjectId)) return;
       if (!currentUser || !currentUser.id) return;
       if (!activeOrg || !activeOrg.cloud_org_id) {
         if (!selectedRepoProjectId) return;
@@ -1603,6 +2131,7 @@
         }).then(function (fresh) {
           if (myEpoch !== sessionEpoch || !session || !fresh || fresh.account_id !== currentUser.id) return;
           accountSnapshot = fresh;
+          applySharingHistory(fresh);
           adminOrgs = flow.listAdminOrganizations(fresh.organizations);
           var constellation = buildAllAccessibleConstellationCatalog();
           if (darkmatterHandle && typeof darkmatterHandle.updateAdapterData === "function") {
@@ -1613,6 +2142,8 @@
     }
 
     async function resolveDarkmatterOrganizationId(repoId, requestOptions) {
+      // A browser repository never participates in hosted organization discovery.
+      if (browserRepositoryId(repoId)) return "";
       var project = orgProjects.find(function (entry) {
         return entry && entry.project_id === repoId;
       });
@@ -1780,8 +2311,9 @@
 
       updateDarkmatterSeatHelperBar();
 
-      var repos = wantPreview ? [] : buildAuthorizedDarkmatterRepositories();
-      var constellationCatalog = wantPreview ? { organizations: [], repositories: [] } : buildAllAccessibleConstellationCatalog();
+      if (!wantPreview && browserWorkspaceEnabled()) ensureBrowserWorkspace(runtime);
+      var repos = wantPreview ? [] : buildAuthorizedDarkmatterRepositories().concat(browserRepositories());
+      var constellationCatalog = wantPreview ? { organizations: [], repositories: [] } : browserWorkspaceCatalog();
       var chosenRepoId = selectedRepoProjectId && repos.some(function (r) { return r.id === selectedRepoProjectId; })
         ? selectedRepoProjectId
         : (repos[0] ? repos[0].id : (constellationCatalog.repositories[0] ? constellationCatalog.repositories[0].id : ""));
@@ -1791,7 +2323,8 @@
         explicitRepoDeepLink = Boolean(locSearch.get("repo") || locSearch.get("project"));
       } catch (_) {}
       var savedAuthCtx = !wantPreview ? storeGet("last_authorized_context", 4096) : null;
-      var hasRestoredRepoChoice = Boolean(savedAuthCtx && savedAuthCtx.project_id && savedAuthCtx.project_id === chosenRepoId);
+      var returningToSource = Boolean(verificationReturnAccount && savedAuthCtx &&
+        savedAuthCtx.user_id === verificationReturnAccount && savedAuthCtx.project_id === chosenRepoId);
       var isInitialCloudMount = !darkmatterHandle || darkmatterMountedMode === "preview";
       var isInitialPreviewMount = !darkmatterHandle || darkmatterMountedMode === "cloud";
       var shouldLandInPreviewConstellation = Boolean(
@@ -1802,13 +2335,14 @@
       );
       var shouldLandInConstellation = Boolean(
         shouldLandInPreviewConstellation ||
+        (!wantPreview && browserWorkspaceEnabled() && !chosenRepoId && !explicitRepoDeepLink) ||
         (
           !wantPreview &&
           isInitialCloudMount &&
           hasUnifiedDarkmatterStage() &&
           !explicitRepoDeepLink &&
-          !hasRestoredRepoChoice &&
-          constellationCatalog.repositories.length >= 2 &&
+          !returningToSource &&
+          !pendingGovernanceDeepLink &&
           constellationLandingDoneEpoch !== sessionEpoch
         )
       );
@@ -1895,9 +2429,11 @@
           });
         }
 
-        var nextAdapter = wantPreview ? previewAdapter : cloudAdapter;
-        var nextMode = wantPreview ? "preview" : "cloud";
-        if (!wantPreview) {
+        var wantBrowser = !wantPreview && browserAdapter && browserWorkspaceEnabled() &&
+          (!chosenRepoId || browserRepositoryId(chosenRepoId));
+        var nextAdapter = wantPreview ? previewAdapter : (wantBrowser ? browserAdapter : cloudAdapter);
+        var nextMode = wantPreview ? "preview" : (wantBrowser ? "browser_github" : "cloud");
+        if (!wantPreview && !browserWorkspaceEnabled()) {
           startConstellationLivePoller();
         } else {
           stopConstellationLivePoller();
@@ -1944,6 +2480,7 @@
           darkmatterMountedMode = nextMode;
           darkmatterContextKey = nextContextKey;
           syncGitView(mountEl);
+          syncBrowserPickerButton(mountEl);
           syncLegacyTopbarVisibility();
           publishLifecycleTelemetry();
           return;
@@ -1971,7 +2508,13 @@
               }
             },
             onSelectRepo: function (repoId, repoMeta) {
+              var previous = selectedRepoProjectId;
               selectedRepoProjectId = repoId || null;
+              if (previous !== selectedRepoProjectId &&
+                  browserRepositoryId(previous) !== browserRepositoryId(selectedRepoProjectId)) {
+                syncDarkmatterMount();
+                return true;
+              }
               var targetOrgId = (repoMeta && (repoMeta.cloud_org_id || repoMeta.organization_id)) || "";
               if (!targetOrgId && repoId && constellationCatalog && Array.isArray(constellationCatalog.repositories)) {
                 var catMatch = constellationCatalog.repositories.find(function (r) {
@@ -2018,6 +2561,7 @@
         darkmatterMountedMode = nextMode;
         darkmatterContextKey = sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : nextMode);
         syncGitView(mountEl);
+        syncBrowserPickerButton(mountEl);
         lifecycle.canvasMountCount++;
         lifecycle.glContextCount = (darkmatterHandle && darkmatterHandle.diagnostics && typeof darkmatterHandle.diagnostics.glContextCount === "number")
           ? darkmatterHandle.diagnostics.glContextCount
@@ -2944,6 +3488,7 @@
       var onboardDrawer = byId("dm-onboarding-drawer");
       if (onboardDrawer) onboardDrawer.hidden = true;
       onboardingDrawerOpen = false;
+      pickerPreviousInput = null;
       var identityModal = byId("admin-identity-modal");
       if (identityModal) identityModal.hidden = true;
       var ids = ["admin-account-bar", "admin-identity-panel", "admin-denied-panel", "admin-workspace"];
@@ -2956,10 +3501,12 @@
     }
 
     function clearAllSessionState(keepBanner, clearReason) {
+      invalidateOnboardingQuote();
       sessionEpoch++;
       workspaceScopeEpoch++;
       renderGeneration++;
       devicesGeneration++;
+      requestedTeamOptions = false;
       accountSnapshotBootEpoch = 0;
       onboardingState.pollCancelled = true;
       abortAllInFlight();
@@ -2969,6 +3516,10 @@
       clearProviderToken();
       pendingStepupProvider = null;
       currentUser = null;
+      sharingRefresh = null;
+      sharingActor = null;
+      sharingEligibility = "unknown";
+      sharingPrompt = null;
       accountSnapshot = null;
       activeOrg = null;
       adminOrgs = [];
@@ -3250,18 +3801,62 @@
       }
     }
 
+    function githubSubject(user) {
+      var identities = user.identities.filter(function (item) { return item && item.provider === "github"; });
+      if (identities.length !== 1 || identities[0].user_id !== user.id) return null;
+      var identity = identities[0];
+      var subject = identity.id ?? identity.provider_id ?? identity.identity_data?.sub;
+      if (typeof subject !== "string" || !/^[1-9][0-9]{0,19}$/.test(subject)) return null;
+      return subject;
+    }
+
+    async function ensureAuthProfile(mySessionEpoch) {
+      if (!profile) {
+        var discovery = typeof flow.discoverRuntimeStatus === "function"
+          ? await flow.discoverRuntimeStatus(fetchFn, { storage: storage, useCache: true })
+          : { status: "ok", profile: await flow.discoverRuntimeConfig(fetchFn), correlationId: null, retryAfterSec: null };
+        if (mySessionEpoch !== sessionEpoch) return false;
+        if (discovery && discovery.coalesced === true) {
+          lifecycle.coalescedRequestCount++;
+          publishLifecycleTelemetry();
+        }
+        profile = discovery && discovery.profile ? discovery.profile : null;
+        if (!profile) {
+          var dStatus = discovery && discovery.status ? discovery.status : "unavailable";
+          if (dStatus === "incompatible") {
+            skewBlocked = true;
+            skewReason = discovery.reason || "api_contract_mismatch";
+          }
+          transitionBootState("recoverable_unavailable");
+          syncAuthGateUi();
+          var dRef = discovery && discovery.correlationId ? (" Ref: " + discovery.correlationId) : "";
+          setStatus(
+            dStatus === "incompatible"
+              ? "Please reload this page to continue with the latest release." + (dRef ? " " + dRef : "")
+              : "Darkmatter is currently unavailable. Please reload shortly." + (dRef ? " " + dRef : ""),
+            true
+          );
+          return false;
+        }
+      }
+      return true;
+    }
+
     async function beginAuth(provider, kind, repoVerification, consentPreparation) {
       if (skewBlocked || !flowOk) throw new Error("client_version_skew");
-      if (!profile) throw new Error("service_unavailable");
       if (busy) throw new Error("auth_pending");
       if (!["github", "google"].includes(provider)) throw new Error("invalid_provider");
-      if (kind === "sign_in" && profile.authProviders && profile.authProviders[provider] === false) {
-        throw new Error("provider_disabled");
-      }
-
       busy = true;
       syncAuthGateUi();
       try {
+        var authEpoch = sessionEpoch;
+        if (!await ensureAuthProfile(authEpoch)) {
+          if (authEpoch !== sessionEpoch) return;
+          throw new Error("service_unavailable");
+        }
+        if (kind === "sign_in" && profile.authProviders && profile.authProviders[provider] === false) {
+          throw new Error("provider_disabled");
+        }
         var verifier = flow.randomSecret();
         var nonce = flow.randomSecret();
         var challenge = await flow.sha256Base64Url(verifier);
@@ -3284,9 +3879,12 @@
           post_auth_path: canonicalCallbackPath,
           requested_org: requestedOrgLocator,
           route_mode: routeMode,
-          requested_repo_scope: Boolean(provider === "github"),
+          requested_repo_scope: provider === "github" && Boolean(repoVerification || kind === "link"),
           onboarding_intent: incomingOnboardingIntent ? Object.assign({}, incomingOnboardingIntent) : null
         };
+        if (requestedTeamOptions && kind === "sign_in" && !repoVerification) {
+          flowRecord.feature = "team-sharing";
+        }
 
         if (kind === "link") {
           var linkBearer = requireToken();
@@ -3327,7 +3925,12 @@
         if (repoVerification) {
           var activeBearer = requireToken();
           var current = await fetchUser(activeBearer);
+          if (currentUser && (currentUser.id !== current.id || githubSubject(currentUser) !== githubSubject(current))) {
+            throw new Error("auth_account_changed");
+          }
           flowRecord.verification_account_id = current.id;
+          flowRecord.verification_github_subject = githubSubject(current);
+          if (!flowRecord.verification_github_subject) throw new Error("auth_account_changed");
           if (consentPreparation) {
             flowRecord.governance_preparation = {
               requestId: consentPreparation.requestId,
@@ -3356,7 +3959,6 @@
           provider: provider,
           returnTo: returnTarget.href,
           codeChallenge: challenge,
-          scopes: provider === "github" ? "repo" : undefined,
           expectedOrigin: origin
         });
         navigateFn(authUrl);
@@ -3514,7 +4116,14 @@
       }
       var drawerConnectBtn = byId("admin-drawer-connect-org-btn");
       if (drawerConnectBtn) {
-        drawerConnectBtn.hidden = Boolean(contributorOnlyMode);
+        drawerConnectBtn.hidden = Boolean(contributorOnlyMode && !browserWorkspaceEnabled());
+        if (browserWorkspaceEnabled()) drawerConnectBtn.textContent = "Open GitHub repositories";
+      }
+      var browserOpen = byId("dm-open-onboarding-btn");
+      if (browserOpen) {
+        var browserOpenLabel = browserWorkspaceEnabled() ? "Open GitHub repositories" : "Connect repositories";
+        browserOpen.textContent = browserOpenLabel;
+        browserOpen.setAttribute("aria-label", browserOpenLabel);
       }
       var topbar = byId("admin-topbar");
       if (topbar) topbar.hidden = shouldHideLegacyTopbar();
@@ -6559,6 +7168,9 @@
       var aalBadge = byId("control-plane-aal-badge");
       var revEl = byId("control-plane-revocation-epoch");
       var domainsListEl = byId("control-plane-domains-list");
+      var niSummaryEl = byId("control-plane-noninteractive-summary");
+      var niGrantsListEl = byId("control-plane-noninteractive-grants-list");
+      var niSshKeysListEl = byId("control-plane-ssh-keys-list");
       var auditSectionEl = byId("control-plane-audit-section");
       var auditListEl = byId("control-plane-audit-list");
       var refreshBtn = byId("control-plane-refresh-btn");
@@ -6608,6 +7220,70 @@
               dNodes.push(dli);
             }
             domainsListEl.replaceChildren.apply(domainsListEl, dNodes);
+          }
+
+          var iamDom = (domains && domains.inbound_workforce_iam && typeof domains.inbound_workforce_iam === "object") ? domains.inbound_workforce_iam : {};
+          var brokerDom = (domains && domains.outbound_identity_broker && typeof domains.outbound_identity_broker === "object") ? domains.outbound_identity_broker : {};
+          if (niSummaryEl) {
+            if (isAdmin) {
+              var activeGrants = Number(iamDom.active_noninteractive_grants || 0);
+              var activeKeys = Number(iamDom.active_ssh_public_keys || 0);
+              var activeSessions = Number(brokerDom.active_noninteractive_sessions || 0);
+              niSummaryEl.textContent = "Org Admin AAL2 posture: " + String(activeGrants) + " active per-user grant(s), " + String(activeKeys) + " verified SSH public key(s), " + String(activeSessions) + " active non-interactive session(s). Zero plaintext secrets exposed.";
+            } else {
+              var ownGrantsCount = Array.isArray(iamDom.own_noninteractive_grants) ? iamDom.own_noninteractive_grants.length : 0;
+              var ownKeysCount = Array.isArray(iamDom.own_ssh_public_keys) ? iamDom.own_ssh_public_keys.length : 0;
+              var ownSessCount = Number(brokerDom.own_active_noninteractive_sessions || 0);
+              niSummaryEl.textContent = "Seat-scoped self posture: " + String(ownGrantsCount) + " grant(s), " + String(ownKeysCount) + " enrolled SSH public key(s), " + String(ownSessCount) + " active session(s).";
+            }
+          }
+          if (niGrantsListEl || niSshKeysListEl) {
+            var niGrantsRes = await edgePost("noninteractive-auth", {
+              version: 1,
+              action: "list_grants",
+              organization_id: ctx.orgId
+            }, orgReqOpts(ctx)).catch(function () { return { items: Array.isArray(iamDom.own_noninteractive_grants) ? iamDom.own_noninteractive_grants : [] }; });
+            var niKeysRes = await edgePost("noninteractive-auth", {
+              version: 1,
+              action: "list_ssh_keys",
+              organization_id: ctx.orgId
+            }, orgReqOpts(ctx)).catch(function () { return { items: Array.isArray(iamDom.own_ssh_public_keys) ? iamDom.own_ssh_public_keys : [] }; });
+            if (!isActiveContext(ctx)) return;
+            if (niGrantsListEl) {
+              var gItems = Array.isArray(niGrantsRes && niGrantsRes.items) ? niGrantsRes.items : [];
+              var gNodes = [];
+              for (var gi = 0; gi < gItems.length; gi++) {
+                var gItem = gItems[gi];
+                if (!gItem || typeof gItem !== "object") continue;
+                var gli = doc.createElement("li");
+                var gst = doc.createElement("strong");
+                gst.textContent = String(gItem.user_id || gItem.grant_id || "grant");
+                var gsp = doc.createElement("span");
+                var gScopes = Array.isArray(gItem.allowed_scopes) ? gItem.allowed_scopes.join(",") : "read";
+                gsp.textContent = " · ceiling: " + String(gItem.seat_role_ceiling || "overseer") + " · scopes: " + gScopes + " · " + (gItem.active ? "active" : "revoked");
+                gli.appendChild(gst);
+                gli.appendChild(gsp);
+                gNodes.push(gli);
+              }
+              niGrantsListEl.replaceChildren.apply(niGrantsListEl, gNodes);
+            }
+            if (niSshKeysListEl) {
+              var kItems = Array.isArray(niKeysRes && niKeysRes.items) ? niKeysRes.items : [];
+              var kNodes = [];
+              for (var ki = 0; ki < kItems.length; ki++) {
+                var kItem = kItems[ki];
+                if (!kItem || typeof kItem !== "object") continue;
+                var kli = doc.createElement("li");
+                var kst = doc.createElement("strong");
+                kst.textContent = String(kItem.key_algorithm || "ssh-ed25519");
+                var ksp = doc.createElement("span");
+                ksp.textContent = " · " + String(kItem.fingerprint_sha256 || "") + " · " + String(kItem.status || "active");
+                kli.appendChild(kst);
+                kli.appendChild(ksp);
+                kNodes.push(kli);
+              }
+              niSshKeysListEl.replaceChildren.apply(niSshKeysListEl, kNodes);
+            }
           }
 
           if (auditSectionEl) auditSectionEl.hidden = !isAdmin;
@@ -7626,7 +8302,7 @@
       }
     }
 
-    function activateContributorView(accountData) {
+    function activateContributorView(accountData, preferredProjectId) {
       resetOrgAbortController();
       renderGeneration++;
       userSelectedTab = false;
@@ -7654,7 +8330,9 @@
         };
       });
       var savedContributorCtx = storeGet("last_authorized_context", 2048);
-      if (savedContributorCtx && currentUser && savedContributorCtx.user_id === currentUser.id &&
+      if (preferredProjectId) {
+        selectedRepoProjectId = preferredProjectId;
+      } else if (savedContributorCtx && currentUser && savedContributorCtx.user_id === currentUser.id &&
           typeof savedContributorCtx.project_id === "string" &&
           orgProjects.some(function (p) { return p && p.project_id === savedContributorCtx.project_id; })) {
         selectedRepoProjectId = savedContributorCtx.project_id;
@@ -8530,13 +9208,14 @@
         }
 
         setExpStatus("Confirming…", false);
+        var submittedQuote = expState.quote;
         var checkoutRes = await edgePost("billing-checkout", {
           request_id: makeRequestId(),
           organization_id: ctx.orgId,
-          order_id: expState.quote.order_id,
-          quote_id: expState.quote.quote_id
+          order_id: submittedQuote.order_id,
+          quote_id: submittedQuote.quote_id
         }, orgReqOpts(ctx));
-        if (!isActiveContext(ctx)) return;
+        if (!isActiveContext(ctx) || !expState.open || expState.quote !== submittedQuote) return;
 
         if (checkoutRes && checkoutRes.checkout_url && !flow.isAllowedCheckoutUrl(checkoutRes.checkout_url)) {
           throw new Error("invalid_response");
@@ -8563,6 +9242,14 @@
           }
         }
         if (checkoutRes && checkoutRes.checkout_url) {
+          if (checkoutRes.status !== "paid" && checkoutRes.continuation && submittedQuote.seat_role === "overseer" &&
+              expState.mode === "add_user" && expState.seatRole === "overseer" && expState.projectId) {
+            storeSet("onboarding_checkout_target", {
+              actor: ctx.actor, orderId: submittedQuote.order_id, projectId: expState.projectId,
+              organizationId: ctx.cloudOrgId, seatRole: "overseer",
+              continuation: checkoutRes.continuation, savedAt: nowSec()
+            });
+          }
           navigateFn(checkoutRes.checkout_url);
           return;
         }
@@ -8599,6 +9286,7 @@
           var refreshedAcct = await edgePost("account-register", { operation: "account" }, orgReqOpts(ctx));
           if (!isActiveContext(ctx)) return;
           accountSnapshot = refreshedAcct;
+          applySharingHistory(refreshedAcct);
           if (firstNew && firstNew.project_id) {
             selectedRepoProjectId = firstNew.project_id;
           }
@@ -8641,7 +9329,7 @@
     }
 
     async function processPendingPostCheckoutActions(ctx) {
-      if (!isActiveContext(ctx)) return;
+      if (requestedTeamOptions || !isActiveContext(ctx)) return;
       var pendingUsers = storeGet("pending_user_approvals", 4096);
       if (pendingUsers && pendingUsers.cloudOrgId === ctx.cloudOrgId && pendingUsers.actor === ctx.actor &&
           pendingUsers.orderId && pendingUsers.continuation && Number.isSafeInteger(pendingUsers.savedAt) && (nowSec() - pendingUsers.savedAt) < 1800 &&
@@ -8659,7 +9347,7 @@
             return;
           }
           storeRemove("pending_user_approvals");
-          selectedRepoProjectId = pendingUsers.projectId;
+          if (pendingUsers.seatRole !== "overseer") selectedRepoProjectId = pendingUsers.projectId;
           await approveHandlesBatch(ctx, pendingUsers.projectId, pendingUsers.handles, pendingUsers.seatRole);
           if (!isActiveContext(ctx)) return;
           await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
@@ -8687,6 +9375,7 @@
     }
 
     function setOnboardingStep(stepName) {
+      if (stepName !== "quote") invalidateOnboardingQuote();
       onboardingState.step = stepName;
       var steps = ["verify", "quote", "polling", "ready"];
       for (var i = 0; i < steps.length; i++) {
@@ -8702,14 +9391,32 @@
       if (el.classList) el.classList.toggle("is-error", Boolean(isError && msg));
     }
 
-    function closeOnboardingDrawer() {
-      onboardingState.pollCancelled = true;
-      onboardingDrawerOpen = false;
+    function invalidateOnboardingQuote() {
+      if (onboardingState.expiryTimer !== null) clearTimeoutFn(onboardingState.expiryTimer);
+      onboardingState.expiryTimer = null;
+      onboardingState.quoteGen++;
+      onboardingState.quote = null;
+      var button = byId("dm-onboard-checkout-btn");
+      if (button) button.disabled = true;
       resetPrepaid24mConsentUI("dm-onboard");
+    }
+
+    function closeOnboardingDrawer() {
+      invalidateOnboardingQuote();
+      onboardingState.pollCancelled = true;
+      onboardingState.verifiedReturnTarget = null;
+      onboardingDrawerOpen = false;
       var drawer = byId("dm-onboarding-drawer");
       if (drawer) drawer.hidden = true;
       if (embeddedSettingsSubview && embeddedSettingsSubview.kind === "onboarding") {
         restoreEmbeddedSettingsSubview();
+      }
+      if (pickerPreviousInput !== null) {
+        var input = byId("dm-onboard-repo-input");
+        if (input) input.value = pickerPreviousInput;
+        pickerPreviousInput = null;
+        var trigger = byId("dm-open-browser-repositories") || byId("btn-host-menu");
+        if (trigger && browserWorkspaceEnabled()) trigger.focus();
       }
       setOnboardingStatus("", false);
       publishLifecycleTelemetry();
@@ -8768,15 +9475,7 @@
       }
     }
 
-    async function quoteOnboardingRepos() {
-      if (!onboardingDrawerOpen || !onboardingState.organizationId || !onboardingState.verifiedRepos.length) return null;
-      var cadenceEl = byId("dm-onboard-cadence");
-      syncPrepaid24mSelectOption(cadenceEl);
-      var cadence = selectedPurchaseCadence(cadenceEl);
-      var totalEl = byId("dm-onboard-quote-total");
-      var detailsEl = byId("dm-onboard-quote-details");
-      var checkoutBtn = byId("dm-onboard-checkout-btn");
-      var selfServeWrap = byId("dm-onboard-selfserve-wrap");
+    function onboardingPayload(cadence) {
       var allocations;
       var reservations = [];
       if (activeOrg && onboardingState.organizationId === activeOrg.id && Array.isArray(lastCapacities) && lastCapacities.length > 0) {
@@ -8793,19 +9492,102 @@
           return { project_id: r.project_id, capacity: r.capacity };
         });
       }
-      var totalRequestedSeats = allocations.reduce(function (acc, item) { return acc + (Number(item.capacity) || 1); }, 0);
-      syncPrepaid24mConsentUI("dm-onboard", cadence, "contributor", totalRequestedSeats, checkoutBtn, false);
-      var payload = Object.assign({
+      return Object.assign({
         organization_id: onboardingState.organizationId,
         cadence: cadence,
         allocations: allocations
       }, reservations.length ? { reservations: reservations } : {});
-      var key = JSON.stringify(payload);
+    }
+
+    function onboardingKey(payload) {
+      return JSON.stringify([sessionEpoch, currentUser && currentUser.id, activeOrg && activeOrg.id, payload]);
+    }
+
+    function quoteRows(rows, id) {
+      if (!Array.isArray(rows)) throw new Error("invalid_response");
+      var seen = new Set();
+      return JSON.stringify(rows.map(function (row) {
+        if (!row || typeof row[id] !== "string" || !row[id] || seen.has(row[id]) ||
+            !Number.isSafeInteger(row.capacity) || row.capacity < 1 ||
+            (row.seat_role !== undefined && row.seat_role !== "contributor")) throw new Error("invalid_response");
+        seen.add(row[id]);
+        return JSON.stringify([row[id], row.capacity]);
+      }).sort());
+    }
+
+    function quoteRemainingMs(q) {
+      var expiration = Date.parse(q.quote_expires_at === undefined ? q.expires_at : q.quote_expires_at);
+      if (q.expires_at !== undefined) expiration = Math.min(expiration, Date.parse(q.expires_at));
+      return expiration - (d.nowSec ? nowSec() * 1000 : Date.now());
+    }
+
+    function validateOnboardingQuote(q, payload) {
+      validateSeatQuote(q, payload.cadence, "contributor");
+      // billing_order_view echoes the org-scoped request ID. Some responses also identify the payer.
+      if (q.status !== "quoted" || q.currency !== "usd" || q.seat_role !== "contributor" ||
+          q.cancel_requested || q.upgrade_target_account_id || q.upgrade_target_project_id ||
+          (q.request_id !== undefined && q.request_id !== onboardingState.quoteRequestId) ||
+          (q.organization_id !== undefined && q.organization_id !== payload.organization_id) ||
+          (!q.request_id && !q.organization_id) ||
+          !(quoteRemainingMs(q) > 0) ||
+          (q.overseer_quantity !== undefined && q.overseer_quantity !== 0) ||
+          (q.pricing_version !== undefined && q.pricing_version !== "2026_11_18_v6") ||
+          quoteRows(q.allocations, "project_id") !== quoteRows(payload.allocations, "project_id") ||
+          quoteRows(q.reservations || [], "reservation_id") !== quoteRows(payload.reservations || [], "reservation_id") ||
+          (q.overseer_allocations && q.overseer_allocations.length)) throw new Error("quote_stale");
+      var quantity = payload.allocations.concat(payload.reservations || []).reduce(function (n, r) { return n + r.capacity; }, 0);
+      var prepaid = q.cadence === "24_month";
+      if (prepaid && (q.prepaid_24m_commitment !== true || q.term_months !== 24 ||
+          q.monthly_equivalent_unit_cents !== PREPAID_24M_BASE_TERMS.contributor.monthlyEquivalentCents ||
+          q.savings_basis_points !== 1720)) throw new Error("quote_stale");
+      var list = q.cadence === "year" ? 60000 : 5000;
+      var points = q.volume_points === undefined ? 0 : q.volume_points;
+      var discount = points + (q.segment === "strategic" ? 10 : 0) + (q.cadence === "year" ? 8 : 0);
+      var unit = prepaid ? PREPAID_24M_BASE_TERMS.contributor.unitCents : list * (100 - discount) / 100;
+      if (!Number.isSafeInteger(quantity) || q.quantity !== quantity || q.unit_cents !== unit ||
+          !Number.isSafeInteger(quantity * unit) ||
+          (!prepaid && (!Number.isSafeInteger(points) || points < 0 || points > 12 || points % 2 ||
+            (q.segment !== undefined && !["standard", "strategic"].includes(q.segment)) ||
+            (q.list_unit_cents !== undefined && q.list_unit_cents !== list) ||
+            (q.total_discount_pct !== undefined && q.total_discount_pct !== discount))) ||
+          (q.kind !== undefined && !["initial", "renewal", "increase"].includes(q.kind)) ||
+          (q.kind === "increase" ? !activeOrg || activeOrg.id !== payload.organization_id ||
+            !billingStateSnapshot || !(billingStateSnapshot.quantity > 0 && billingStateSnapshot.quantity < quantity) :
+            q.amount !== quantity * unit)) throw new Error("quote_stale");
+      return prepaid ? "17.2" : String(discount);
+    }
+
+    function onboardingQuoteCurrent() {
+      if (!onboardingDrawerOpen || onboardingState.step !== "quote" || !onboardingState.quote) return false;
+      var payload = onboardingPayload(selectedPurchaseCadence(byId("dm-onboard-cadence")));
+      try {
+        if (onboardingKey(payload) !== onboardingState.quoteKey) return false;
+        validateOnboardingQuote(onboardingState.quote, payload);
+        return true;
+      } catch (_) { return false; }
+    }
+
+    async function quoteOnboardingRepos() {
+      if (!onboardingDrawerOpen || !onboardingState.organizationId || !onboardingState.verifiedRepos.length) return null;
+      var cadenceEl = byId("dm-onboard-cadence");
+      syncPrepaid24mSelectOption(cadenceEl);
+      var cadence = selectedPurchaseCadence(cadenceEl);
+      var totalEl = byId("dm-onboard-quote-total");
+      var detailsEl = byId("dm-onboard-quote-details");
+      var checkoutBtn = byId("dm-onboard-checkout-btn");
+      var selfServeWrap = byId("dm-onboard-selfserve-wrap");
+      if (onboardingState.step !== "quote") return null;
+      invalidateOnboardingQuote();
+      if (detailsEl) detailsEl.textContent = "";
+      var payload = onboardingPayload(cadence);
+      var totalRequestedSeats = payload.allocations.concat(payload.reservations || []).reduce(function (n, r) { return n + r.capacity; }, 0);
+      syncPrepaid24mConsentUI("dm-onboard", cadence, "contributor", totalRequestedSeats, checkoutBtn, false);
+      var key = onboardingKey(payload);
       if (onboardingState.quoteKey !== key || !onboardingState.quoteRequestId) {
         onboardingState.quoteKey = key;
         onboardingState.quoteRequestId = makeRequestId();
       }
-      var myGen = ++onboardingState.quoteGen;
+      var myGen = onboardingState.quoteGen;
       if (totalEl) totalEl.textContent = "Calculating…";
       if (checkoutBtn) checkoutBtn.disabled = true;
       if (selfServeWrap) selfServeWrap.hidden = true;
@@ -8824,51 +9606,46 @@
           sessionEpoch: sessionEpoch,
           signal: sessionAbortController ? sessionAbortController.signal : null
         };
-        var quoted;
-        try {
-          quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
-        } catch (qErr) {
-          if (qErr && (qErr.status === 409 || qErr.message === "order_pending" || qErr.message === "order_conflict") &&
-              activeOrg && onboardingState.organizationId === activeOrg.id &&
-              pendingBillingOrder && pendingBillingOrder.order_id &&
-              (pendingBillingOrder.status === "quoted" || pendingBillingOrder.status === "prepared")) {
-            await edgePost("billing-manage", {
-              action: "order_cancel",
-              organization_id: onboardingState.organizationId,
-              order_id: pendingBillingOrder.order_id
-            }, onboardReqOpts);
-            onboardingState.quoteRequestId = makeRequestId();
-            quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
-          } else {
-            throw qErr;
-          }
-        }
+        var quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
         if (!onboardingDrawerOpen || myGen !== onboardingState.quoteGen) return null;
+        if (onboardingKey(onboardingPayload(selectedPurchaseCadence(cadenceEl))) !== key) throw new Error("quote_stale");
+        var discount = validateOnboardingQuote(quoted, payload);
         onboardingState.quote = quoted;
-        var qCadence = (quoted.cadence === "24_month" || quoted.cadence === "2_year")
-          ? "24_month"
-          : (quoted.cadence === "year" ? "year" : "month");
-        var isZero = Number.isSafeInteger(quoted.amount) && quoted.amount === 0;
-        if (totalEl) {
-          var suffix = qCadence === "24_month" ? " / 24 months" : (qCadence === "year" ? " / year" : " / month");
-          totalEl.textContent = Number.isSafeInteger(quoted.amount)
-            ? (isZero ? "$0" : (formatModalMoney(quoted.amount) + suffix))
-            : "Quoted";
-        }
+        setOnboardingStatus("Review the payer, repositories and total before confirming.", false);
+        onboardingState.expiryTimer = setTimeoutFn(function () {
+          if (myGen !== onboardingState.quoteGen || onboardingState.quote !== quoted) return;
+          invalidateOnboardingQuote();
+          onboardingState.quoteRequestId = null;
+          if (totalEl) totalEl.textContent = "Expired";
+          if (detailsEl) detailsEl.textContent = "Review your selection for a fresh quote.";
+        }, quoteRemainingMs(quoted));
+        var qCadence = quoted.cadence;
+        var isZero = quoted.amount === 0;
+        var suffix = qCadence === "24_month" ? " / 24 months" : (qCadence === "year" ? " / year" : " / month");
+        if (totalEl) totalEl.textContent = formatModalMoney(quoted.amount) + (quoted.kind === "increase" ? " today" : suffix);
         if (detailsEl) {
-          detailsEl.textContent = (quoted.quantity || allocations.length) + " contributor " +
-            ((quoted.quantity || allocations.length) === 1 ? "seat" : "seats") +
+          var recurring = quoted.quantity * quoted.unit_cents;
+          var months = qCadence === "year" ? 12 : (qCadence === "24_month" ? 24 : 1);
+          detailsEl.textContent = quoted.quantity + " contributor " + (quoted.quantity === 1 ? "seat" : "seats") +
+            " · One seat per person per repository. Payer " + payload.organization_id +
+            " · USD " + formatModalMoney(quoted.unit_cents) + " per seat for the term" +
+            (discount !== "0" ? " (" + discount + "% off)" : "") +
+            (quoted.kind === "increase" ? " · Prorated today. New recurring total " + formatModalMoney(recurring) + suffix : "") +
+            (months > 1 ? " · " + formatModalMoney(recurring / months) + " monthly equivalent" : "") +
             " · Applicable taxes calculated at checkout.";
         }
         if (checkoutBtn) {
           checkoutBtn.textContent = isZero ? "Activate workspace" : "Confirm & pay";
         }
-        syncPrepaid24mConsentUI("dm-onboard", qCadence, "contributor", quoted.quantity || totalRequestedSeats, checkoutBtn, Boolean(quoted.quote_id));
+        syncPrepaid24mConsentUI("dm-onboard", qCadence, "contributor", quoted.quantity, checkoutBtn, true);
         return quoted;
       } catch (err) {
-        if (err && err.name === "AbortError") return null;
+        if (myGen !== onboardingState.quoteGen || !onboardingDrawerOpen || (err && err.name === "AbortError")) return null;
+        invalidateOnboardingQuote();
         if (totalEl) totalEl.textContent = "Unavailable";
-        setOnboardingStatus("Could not calculate quote right now. Please try again.", true);
+        setOnboardingStatus(err && (err.message === "order_pending" || err.message === "order_conflict")
+          ? "Review the pending order in Billing before requesting another quote."
+          : "The quote could not be verified. Review your selection and try again.", true);
         return null;
       }
     }
@@ -8936,11 +9713,12 @@
             signal: sessionAbortController ? sessionAbortController.signal : null
           });
           if (!onboardingDrawerOpen) return;
-          if (enrolled && enrolled.organization_id && !resolvedOrgId) {
-            resolvedOrgId = enrolled.organization_id;
-          }
+          if (!enrolled || !enrolled.organization_id || !enrolled.project_id ||
+              (resolvedOrgId && enrolled.organization_id !== resolvedOrgId) ||
+              verified.some(function (repo) { return repo.project_id === enrolled.project_id; })) throw new Error("invalid_response");
+          resolvedOrgId = enrolled.organization_id;
           verified.push({
-            project_id: (enrolled && enrolled.project_id) || slugItem.slug,
+            project_id: enrolled.project_id,
             slug: slugItem.slug,
             capacity: initialSeats
           });
@@ -8969,7 +9747,9 @@
       }
     }
 
-    function showOnboardingReady(summaryText) {
+    function showOnboardingReady(summaryText, readOnly) {
+      var setupCard = byId("dm-onboard-init-card");
+      if (setupCard) setupCard.hidden = readOnly === true;
       var sumEl = byId("dm-onboard-ready-summary");
       if (sumEl) {
         sumEl.textContent = summaryText || "Your repositories are authorized on Darkmatter.";
@@ -9012,11 +9792,23 @@
 
     async function submitOnboardingCheckout() {
       if (!onboardingDrawerOpen || onboardingState.busy || !onboardingState.quote || !onboardingState.quote.quote_id) return;
+      if (!onboardingQuoteCurrent()) {
+        invalidateOnboardingQuote();
+        setOnboardingStatus("This quote has changed or expired. Review your selection again.", true);
+        return;
+      }
       if (!hasPrepaid24mConsent("dm-onboard", onboardingState.quote.cadence)) {
         setOnboardingStatus("Confirm the 24-month upfront prepaid non-installment terms before continuing.", true);
         return;
       }
       onboardingState.busy = true;
+      onboardingState.verifiedReturnTarget = null;
+      var checkoutActor = currentUser && currentUser.id;
+      var checkoutEpoch = sessionEpoch;
+      var checkoutOrder = onboardingState.quote.order_id;
+      var checkoutProject = onboardingState.verifiedRepos.find(function (repo) {
+        return repo.project_id === selectedRepoProjectId;
+      }) || (onboardingState.verifiedRepos.length === 1 ? onboardingState.verifiedRepos[0] : null);
       var btn = byId("dm-onboard-checkout-btn");
       if (btn) btn.disabled = true;
       setOnboardingStatus("Confirming…", false);
@@ -9024,17 +9816,27 @@
         var res = await edgePost("billing-checkout", {
           request_id: makeRequestId(),
           organization_id: onboardingState.organizationId,
-          order_id: onboardingState.quote.order_id,
+          order_id: checkoutOrder,
           quote_id: onboardingState.quote.quote_id
         }, {
           sessionEpoch: sessionEpoch,
           signal: sessionAbortController ? sessionAbortController.signal : null
         });
-        if (!onboardingDrawerOpen) return;
+        if (!onboardingDrawerOpen || checkoutEpoch !== sessionEpoch || !currentUser || checkoutActor !== currentUser.id) return;
+        if (res && res.checkout_url && !flow.isAllowedCheckoutUrl(res.checkout_url)) {
+          throw new Error("invalid_response");
+        }
+        if (checkoutProject && checkoutProject.project_id && res &&
+            flow.CONTINUATION_PATTERN.test(res.continuation || "")) {
+          storeSet("onboarding_checkout_target", {
+            actor: checkoutActor,
+            orderId: checkoutOrder,
+            projectId: checkoutProject.project_id,
+            continuation: res.continuation,
+            savedAt: nowSec(),
+          });
+        }
         if (res && res.checkout_url) {
-          if (!flow.isAllowedCheckoutUrl(res.checkout_url)) {
-            throw new Error("invalid_response");
-          }
           navigateFn(res.checkout_url);
           return;
         }
@@ -9050,14 +9852,74 @@
         setOnboardingStatus("Could not complete checkout right now. Please try again.", true);
       } finally {
         onboardingState.busy = false;
-        if (btn) btn.disabled = !onboardingState.quote;
+        if (btn) btn.disabled = !onboardingQuoteCurrent();
       }
     }
 
-    async function pollOnboardingContinuation(continuationRef) {
+    function readCheckoutTarget(actor) {
+      var target = storeGet("onboarding_checkout_target", 1024);
+      if (!target || target.actor !== actor || !Number.isSafeInteger(target.savedAt) ||
+          nowSec() - target.savedAt < 0 || nowSec() - target.savedAt >= 1800 ||
+          typeof target.projectId !== "string" || !target.projectId ||
+          typeof target.orderId !== "string" || !target.orderId) return null;
+      return target;
+    }
+
+    async function pollOnboardingContinuation(continuationRef, checkCanceledSession) {
       if (!continuationRef) return;
       onboardingState.continuation = continuationRef;
       onboardingState.pollCancelled = false;
+      onboardingState.checkCanceledSession = checkCanceledSession === true;
+      onboardingState.verifiedReturnTarget = null;
+      var myPollGeneration = ++onboardingState.pollGeneration;
+      var mySessionEpoch = sessionEpoch;
+      var actor = currentUser && currentUser.id;
+      var expectedTarget = readCheckoutTarget(actor);
+      if (expectedTarget && expectedTarget.continuation !== continuationRef) expectedTarget = null;
+      var expectsOverseer = expectedTarget && expectedTarget.seatRole === "overseer";
+      function hasPairedOverseerTarget() {
+        var currentTarget = expectsOverseer && readCheckoutTarget(actor);
+        return currentTarget && currentTarget.seatRole === "overseer" &&
+          currentTarget.continuation === continuationRef && currentTarget.orderId === expectedTarget.orderId &&
+          currentTarget.projectId === expectedTarget.projectId && currentTarget.organizationId === expectedTarget.organizationId;
+      }
+      function readOnlyReceipt(receipt) {
+        return Boolean(expectsOverseer && receipt && receipt.order_state === "paid" &&
+          receipt.continuation === continuationRef && receipt.order_id === expectedTarget.orderId &&
+          receipt.project_id === expectedTarget.projectId &&
+          receipt.organization_id && receipt.organization_id === expectedTarget.organizationId &&
+          receipt.seat_role === "overseer" && receipt.darkmatter_read_only_ready === true &&
+          receipt.backend_authorized === false);
+      }
+      var notifiedPayment = false;
+      function observeCheckoutPayment(receipt) {
+        if (notifiedPayment || !receipt) return;
+        var observed = receipt.payment_verified === true && receipt.status === "payment_pending" &&
+          (receipt.order_state === "checkout" || receipt.order_state === "confirmed");
+        if ((!observed && receipt.order_state !== "paid") ||
+            !Number.isSafeInteger(receipt.amount) || receipt.amount <= 0 ||
+            receipt.continuation !== continuationRef || !receipt.organization_id ||
+            !receipt.order_id || !receipt.project_id || !expectedTarget) return;
+        var target = readCheckoutTarget(actor);
+        if (!target || target.continuation !== continuationRef || target.orderId !== receipt.order_id ||
+            target.projectId !== receipt.project_id || (target.organizationId && target.organizationId !== receipt.organization_id) ||
+            (target.seatRole || "contributor") !== receipt.seat_role) return;
+        // A paid invoice can precede a seat assignment. Invalidate presentation only.
+        notifiedPayment = true;
+        refreshSharingEligibility();
+        if (typeof coherenceChannel.broadcastCheckoutEvent === "function") {
+          coherenceChannel.broadcastCheckoutEvent("account_history_invalidated", {
+            projectOrigin: profile.projectOrigin
+          });
+        }
+      }
+      var endedWithoutConfirmation = false;
+      var targetMismatch = false;
+      function continuationIsCurrent() {
+        return mySessionEpoch === sessionEpoch && !onboardingState.pollCancelled &&
+          currentUser && currentUser.id === actor && onboardingDrawerOpen &&
+          onboardingState.pollGeneration === myPollGeneration && onboardingState.continuation === continuationRef;
+      }
       setOnboardingStep("polling");
       var headingEl = byId("dm-onboard-poll-heading");
       var msgEl = byId("dm-onboard-poll-message");
@@ -9077,26 +9939,74 @@
           maxAttempts: 12,
           intervalMs: sleepFn ? 0 : 2500,
           sleepFn: sleepFn || undefined,
-          isCancelled: function () { return onboardingState.pollCancelled || !onboardingDrawerOpen; },
-          checkFn: function () {
-            return edgePost("billing-manage", {
+          isCancelled: function () { return endedWithoutConfirmation || !continuationIsCurrent(); },
+          isReady: function (receipt, state) {
+            return expectsOverseer || (receipt && receipt.seat_role === "overseer")
+              ? readOnlyReceipt(receipt)
+              : state === "ready";
+          },
+          checkFn: async function () {
+            if (expectsOverseer && !hasPairedOverseerTarget()) {
+              targetMismatch = true;
+              endedWithoutConfirmation = true;
+              return null;
+            }
+            var payload = {
               action: "continuation",
               continuation: continuationRef
-            }, {
-              sessionEpoch: sessionEpoch,
+            };
+            if (expectedTarget) payload.project_id = expectedTarget.projectId;
+            if (expectsOverseer) payload.organization_id = expectedTarget.organizationId;
+            if (onboardingState.checkCanceledSession) payload.check_session = true;
+            var receipt = await edgePost("billing-manage", payload, {
+              sessionEpoch: mySessionEpoch,
               signal: sessionAbortController ? sessionAbortController.signal : null
             });
+            if (!continuationIsCurrent()) return receipt;
+            var unpairedOverseer = receipt && receipt.seat_role === "overseer" && !hasPairedOverseerTarget();
+            if (unpairedOverseer || (expectedTarget && receipt && (receipt.order_id !== expectedTarget.orderId ||
+                receipt.project_id !== expectedTarget.projectId ||
+                (expectsOverseer && (receipt.seat_role !== "overseer" ||
+                  receipt.organization_id !== expectedTarget.organizationId))))) {
+              targetMismatch = true;
+              endedWithoutConfirmation = true;
+              return receipt;
+            }
+            observeCheckoutPayment(receipt);
+            if (payload.check_session && receipt) {
+              onboardingState.checkCanceledSession = false;
+              endedWithoutConfirmation = ["checkout_canceled", "checkout_expired", "order_closed"].includes(receipt.status);
+            }
+            return receipt;
           },
           onUpdate: function (u) {
             if (detailEl && u && u.phase === "waiting") {
-              detailEl.textContent = "Payment confirmation is still completing. Your workspace will activate automatically.";
+              detailEl.textContent = expectsOverseer
+                ? "Waiting for confirmed payment and a current repository assignment."
+                : "Payment confirmation is still completing. Your workspace will activate automatically.";
             }
           }
         });
-        if (onboardingState.pollCancelled || !onboardingDrawerOpen) return;
+        if (!continuationIsCurrent()) return;
+        if (endedWithoutConfirmation) {
+          if (hasPairedOverseerTarget()) storeRemove("onboarding_checkout_target");
+          setOnboardingStep("verify");
+          setOnboardingStatus(targetMismatch
+            ? "Checkout could not confirm the selected repository. Review the order before continuing."
+            : "Checkout did not confirm payment. Review the order before trying again.", targetMismatch);
+          return;
+        }
         if (outcome && outcome.outcome === "ready") {
           var res = outcome.result || {};
-          showOnboardingReady(res.project_id ? ("Repository " + res.project_id + " is active and ready.") : "Your workspace is active and ready.");
+          var readOnly = readOnlyReceipt(res);
+          if (expectedTarget && res.order_state === "paid" && (readOnly || res.backend_authorized === true) && res.organization_id) {
+            onboardingState.verifiedReturnTarget = {
+              actor: actor, epoch: mySessionEpoch, readOnly: readOnly, orderId: res.order_id,
+              projectId: res.project_id, organizationId: res.organization_id, continuation: continuationRef
+            };
+          }
+          showOnboardingReady(readOnly ? "Read-only repository access is ready."
+            : (res.project_id ? ("Repository " + res.project_id + " is active and ready.") : "Your workspace is active and ready."), readOnly);
           return;
         }
         if (headingEl) headingEl.textContent = "Confirmation still in progress";
@@ -9104,7 +10014,7 @@
         if (retryBtn) retryBtn.hidden = false;
         if (backBtn) backBtn.hidden = false;
       } catch (err) {
-        if (err && err.name === "AbortError") return;
+        if ((err && err.name === "AbortError") || !continuationIsCurrent()) return;
         if (headingEl) headingEl.textContent = "Could not confirm workspace";
         if (msgEl) msgEl.textContent = "Check status again or return to repository setup.";
         if (retryBtn) retryBtn.hidden = false;
@@ -9146,11 +10056,11 @@
         embedInSettingsSubview("onboarding", drawer, "Connect organization / repository");
       }
       drawer.hidden = false;
-      if (opts.checkout === "returned" && opts.continuation) {
-        pollOnboardingContinuation(opts.continuation).catch(function () {});
+      if ((opts.checkout === "returned" || opts.checkout === "canceled") && opts.continuation) {
+        pollOnboardingContinuation(opts.continuation, opts.checkout === "canceled").catch(function () {});
       } else if (opts.checkout === "canceled") {
         setOnboardingStep("verify");
-        setOnboardingStatus("Checkout was canceled. No charges were made; review your repositories to try again.", false);
+        setOnboardingStatus("Checkout confirmation is unavailable. Review the order before trying again.", false);
       } else {
         setOnboardingStep(opts.step || "verify");
         setOnboardingStatus("", false);
@@ -9425,7 +10335,7 @@
         sessionEpoch: mySessionEpoch,
         signal: sessionAbortController ? sessionAbortController.signal : null
       };
-      transitionBootState("resolving_repo_context");
+      if (!opts.readOnlyCheckoutTarget) transitionBootState("resolving_repo_context");
       var bearer = requireToken();
       var fetchedUser;
       if (opts.prefetchedUser && flow.UUID_PATTERN.test(opts.prefetchedUser.id || "") && Array.isArray(opts.prefetchedUser.identities)) {
@@ -9440,19 +10350,25 @@
       if (previousUserId && fetchedUser && fetchedUser.id && previousUserId !== fetchedUser.id) {
         workspaceScopeEpoch++;
         storeRemove("last_authorized_context");
+        storeRemove("onboarding_checkout_target");
         clearProtectedCanvasState("account_switched");
         if (!hasUnifiedDarkmatterStage()) unmountDarkmatter();
         clearWorkspaceUi();
         activeOrg = null;
       }
       currentUser = fetchedUser;
-      if (githubAccountId && githubAccountId !== currentUser.id) clearProviderToken();
+      if (githubAccountId && (githubAccountId !== currentUser.id || githubProviderSubject !== githubSubject(currentUser))) {
+        clearProviderToken();
+        clearBrowserWorkspace();
+      }
+      if (!inMemoryProviderToken) restoreProviderToken(currentUser);
       var result = await edgePost("account-register", { operation: "account" }, reqOpts);
       if (mySessionEpoch !== sessionEpoch || !session) return;
       if (result.account_id !== currentUser.id) {
         throw new Error("auth_account_changed");
       }
       accountSnapshot = result;
+      applySharingHistory(result);
       accountSnapshotBootEpoch = mySessionEpoch;
       adminOrgs = flow.listAdminOrganizations(result.organizations);
 
@@ -9470,7 +10386,51 @@
         return;
       }
 
-      var invite = storeGet("invitation", 4096);
+      if (opts.readOnlyCheckoutTarget) {
+        var target = opts.readOnlyCheckoutTarget;
+        if (target !== onboardingState.verifiedReturnTarget || !onboardingDrawerOpen ||
+            target.actor !== currentUser.id || target.epoch !== sessionEpoch) return;
+        var targetOrg = (Array.isArray(result.organizations) ? result.organizations : []).find(function (org) {
+          return org && org.cloud_org_id === target.organizationId;
+        });
+        var details = Array.isArray(result.project_details) ? result.project_details : [];
+        var scopedOrder = readCheckoutTarget(target.actor);
+        var stillAuthorized = scopedOrder && scopedOrder.continuation === target.continuation &&
+          scopedOrder.orderId === target.orderId && scopedOrder.seatRole === "overseer" &&
+          scopedOrder.projectId === target.projectId && scopedOrder.organizationId === target.organizationId &&
+          targetOrg && result.identity_state === "verified" && details.some(function (repo) {
+          return repo && repo.project_id === target.projectId && repo.organization_id === targetOrg.id &&
+            repo.seat_role === "overseer" && repo.seat_assigned === true &&
+            repo.darkmatter_authorized === true && repo.backend_authorized === false;
+        });
+        if (!stillAuthorized) {
+          onboardingState.verifiedReturnTarget = null;
+          setOnboardingStep("polling");
+          setOnboardingStatus("Read-only repository access could not be confirmed.", false);
+          var retry = byId("dm-onboard-poll-retry-btn");
+          if (retry) retry.hidden = false;
+          return;
+        }
+        // This checkout opens the existing read-only workspace only after the
+        // fresh account snapshot confirms the same repository and assignment.
+        closeOnboardingDrawer();
+        activateContributorView(result, target.projectId);
+        syncDarkmatterMount();
+        if (darkmatterHandle && typeof darkmatterHandle.setRepository === "function") {
+          Promise.resolve(darkmatterHandle.setRepository(target.projectId)).catch(function () {});
+        }
+        storeRemove("onboarding_checkout_target");
+        return;
+      }
+
+      var savedReturn = requestedTeamOptions ? null : readCheckoutTarget(currentUser.id);
+      if (!incomingCheckoutReturn && !incomingOnboardingIntent && !requestedOrgLocator && !onboardingDrawerOpen &&
+          savedReturn && savedReturn.seatRole === "overseer" && typeof savedReturn.continuation === "string") {
+        // Hosted invoices can return to this tab without checkout query parameters.
+        incomingCheckoutReturn = { checkout: "returned", continuation: savedReturn.continuation };
+      }
+
+      var invite = requestedTeamOptions ? null : storeGet("invitation", 4096);
       if (invite && flow.UUID_PATTERN.test(invite.id || "") && typeof invite.secret === "string") {
         try {
           var invOp = invite.isAdmin === true ? "accept_admin_invite" : "accept_invite";
@@ -9485,6 +10445,7 @@
             result = await edgePost("account-register", { operation: "account" }, reqOpts);
             if (mySessionEpoch !== sessionEpoch || !session) return;
             accountSnapshot = result;
+            applySharingHistory(result);
             accountSnapshotBootEpoch = mySessionEpoch;
             adminOrgs = flow.listAdminOrganizations(result.organizations);
           }
@@ -9531,6 +10492,26 @@
         var accessibleProjects = Array.isArray(result.projects) ? result.projects : [];
         if (verifiedMemberOrgs.length > 0 && accessibleProjects.length > 0) {
           activateContributorView(result);
+          if (incomingCheckoutReturn && savedReturn && savedReturn.seatRole === "overseer" &&
+              incomingCheckoutReturn.continuation === savedReturn.continuation) {
+            var readOnlyReturn = incomingCheckoutReturn;
+            incomingCheckoutReturn = null;
+            openOnboardingDrawer(readOnlyReturn);
+          }
+          return;
+        }
+        if (browserWorkspaceEnabled() && !incomingCheckoutReturn && !incomingOnboardingIntent) {
+          activeOrg = null;
+          contributorOnlyMode = true;
+          setConsoleRoleVisibility(true);
+          var workspace = byId("admin-workspace");
+          if (workspace) workspace.hidden = false;
+          var deniedPanel = byId("admin-denied-panel");
+          if (deniedPanel) deniedPanel.hidden = true;
+          renderAccountBar();
+          transitionBootState("ready");
+          selectTab("darkmatter");
+          setStatus("", false);
           return;
         }
         if (hasUnifiedDarkmatterStage() && byId("dm-onboarding-drawer")) {
@@ -9567,6 +10548,60 @@
       }
 
       await activateOrganization(adminOrgs[0], mySessionEpoch, opts);
+    }
+
+    function teamSeatExample() {
+      var details = doc.createElement("details");
+      details.className = "dm-team-example";
+      var summary = doc.createElement("summary");
+      summary.textContent = "Estimate team seats";
+      var note = doc.createElement("p");
+      note.textContent = "Each seat covers one person on one shared repository. This estimate assumes the same team on each repository. Contributors can read and write. Observers can read.";
+      details.append(summary, note);
+
+      function countField(title, initial, minimum) {
+        var label = doc.createElement("label");
+        label.textContent = title;
+        var input = doc.createElement("input");
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.autocomplete = "off";
+        input.className = "ds-input";
+        input.min = String(minimum);
+        input.step = "1";
+        input.value = String(initial);
+        input.oninput = calculate;
+        label.append(input);
+        details.append(label);
+        return input;
+      }
+
+      var repos = countField("Repositories", 1, 1);
+      var contributors = countField("Contributors per repository", 1, 1);
+      var observers = countField("Observers per repository", 2, 0);
+      var output = doc.createElement("output");
+      output.setAttribute("aria-live", "polite");
+      var limit = doc.createElement("p");
+      limit.textContent = "This estimate creates no order. Review monthly or annual pricing before you pay. Personal work stays free.";
+      details.append(output, limit);
+
+      function calculate() {
+        var values = [repos, contributors, observers].map(function (field) {
+          return /^\d+$/.test(field.value) ? Number(field.value) : NaN;
+        });
+        var authorSeats = values[0] * values[1];
+        var readerSeats = values[0] * values[2];
+        var total = authorSeats + readerSeats;
+        if (!values.every(Number.isSafeInteger) || !values[0] || !values[1] || !Number.isSafeInteger(total)) {
+          output.textContent = "Enter whole numbers within range. Include at least one repository and one Contributor.";
+          return;
+        }
+        output.textContent = total + (total === 1 ? " seat" : " seats") + " total · " +
+          authorSeats + (authorSeats === 1 ? " Contributor seat · " : " Contributor seats · ") +
+          readerSeats + (readerSeats === 1 ? " read-only seat" : " read-only seats");
+      }
+      calculate();
+      return details;
     }
 
     async function processIncomingUrlAndSession(expectedSessionEpoch) {
@@ -9611,7 +10646,7 @@
       if (checkoutParam === "returned" && parsedContParam.valid) {
         incomingCheckoutReturn = { checkout: "returned", continuation: parsedContParam.continuation };
       } else if (checkoutParam === "canceled") {
-        incomingCheckoutReturn = { checkout: "canceled" };
+        incomingCheckoutReturn = { checkout: "canceled", continuation: parsedContParam.continuation };
       } else if (parsedRepoParam.valid || intentParam === "onboard" || parsedSourceParam.source === "cli") {
         incomingOnboardingIntent = {
           step: "verify",
@@ -9629,7 +10664,7 @@
           projectId: govProjParam,
           savedAt: nowSec()
         });
-      } else {
+      } else if (!requestedTeamOptions) {
         var savedGovReq = storeGet("pending_governance_request", 2048);
         if (savedGovReq && flow.UUID_PATTERN.test(savedGovReq.requestId || "") &&
             typeof savedGovReq.projectId === "string" && savedGovReq.projectId.length > 0 && savedGovReq.projectId.length <= 1024 &&
@@ -9674,7 +10709,7 @@
         setBanner(null);
       }
 
-      if (!incomingOnboardingIntent && pendingFlowBeforeScrub && pendingFlowBeforeScrub.onboarding_intent) {
+      if (!requestedTeamOptions && !incomingOnboardingIntent && pendingFlowBeforeScrub && pendingFlowBeforeScrub.onboarding_intent) {
         incomingOnboardingIntent = pendingFlowBeforeScrub.onboarding_intent;
       }
 
@@ -9695,34 +10730,11 @@
         winHistory.replaceState(null, "", cleanPath);
       }
 
-      if (!profile) {
-        var discovery = typeof flow.discoverRuntimeStatus === "function"
-          ? await flow.discoverRuntimeStatus(fetchFn, { storage: storage, useCache: true })
-          : { status: "ok", profile: await flow.discoverRuntimeConfig(fetchFn), correlationId: null, retryAfterSec: null };
-        if (mySessionEpoch !== sessionEpoch) return;
-        if (discovery && discovery.coalesced === true) {
-          lifecycle.coalescedRequestCount++;
-          publishLifecycleTelemetry();
-        }
-        profile = discovery && discovery.profile ? discovery.profile : null;
-        if (!profile) {
-          var dStatus = discovery && discovery.status ? discovery.status : "unavailable";
-          if (dStatus === "incompatible") {
-            skewBlocked = true;
-            skewReason = discovery.reason || "api_contract_mismatch";
-          }
-          transitionBootState("recoverable_unavailable");
-          syncAuthGateUi();
-          var dRef = discovery && discovery.correlationId ? (" Ref: " + discovery.correlationId) : "";
-          setStatus(
-            dStatus === "incompatible"
-              ? "Please reload this page to continue with the latest release." + (dRef ? " " + dRef : "")
-              : "Darkmatter is currently unavailable. Please reload shortly." + (dRef ? " " + dRef : ""),
-            true
-          );
-          return;
-        }
-      }
+      // Anonymous previews must not probe the hosted control plane. Only an existing
+      // session, OAuth return or explicit team setup needs a profile at this point.
+      var hasCallback = pendingFlowBeforeScrub && (query.has("code") || query.has("error") || fragment.has("error"));
+      var canResume = flow.validateSessionRecord(storeGet("session"), null, nowSec());
+      if (!hostileFragment && (canResume || hasCallback) && !await ensureAuthProfile(mySessionEpoch)) return;
       syncPrepaid24mSelectors();
 
       if (invId && invSecret && flow.UUID_PATTERN.test(invId) && flow.PKCE_HASH_PATTERN.test(invSecret)) {
@@ -9731,10 +10743,16 @@
         storeSet("invitation", { id: adminInvId, secret: invSecret, isAdmin: true });
       }
 
+      if (sharingSessionInvalidated) {
+        sharingSessionInvalidated = false;
+        storeRemove("flow");
+        storeRemove("session");
+        storeRemove("last_authorized_context");
+      }
       var storedSession = storeGet("session");
-      session = flow.validateSessionRecord(storedSession, profile.projectOrigin, nowSec()) ? storedSession : null;
+      session = profile && flow.validateSessionRecord(storedSession, profile.projectOrigin, nowSec()) ? storedSession : null;
       if (!session && storedSession) storeRemove("session");
-      restoreProviderToken();
+
 
       if (hostileFragment) {
         session = null;
@@ -9754,6 +10772,7 @@
           var acct = await edgePost("account-register", { operation: "account" }, reqOpts);
           if (mySessionEpoch !== sessionEpoch || !session) return;
           accountSnapshot = acct;
+          applySharingHistory(acct);
           adminOrgs = flow.listAdminOrganizations(acct.organizations);
           showDeniedPanel(
             requestedObsoleteBootstrap ? "Obsolete workspace" : "Invalid organization link",
@@ -9775,7 +10794,7 @@
       var prefetchedUser = null;
       if (query.has("code") || query.has("error") || fragment.has("error")) {
         var pendingFlow = storeGet("flow", 8192);
-        var validFlow = pendingFlow &&
+        var validFlow = profile && pendingFlow &&
           pendingFlow.version === 1 &&
           (pendingFlow.contract_version === undefined || pendingFlow.contract_version === flow.CONTRACT_VERSION) &&
           pendingFlow.project === profile.projectOrigin &&
@@ -9843,7 +10862,8 @@
         var confirmed = await fetchUser(exchanged.access_token, reqOpts);
         if (mySessionEpoch !== sessionEpoch) return;
         if ((pendingFlow.kind === "link" && confirmed.id !== pendingFlow.account_id) ||
-            (pendingFlow.verification_account_id && confirmed.id !== pendingFlow.verification_account_id)) {
+            (pendingFlow.verification_account_id && (confirmed.id !== pendingFlow.verification_account_id || !pendingFlow.verification_github_subject ||
+              githubSubject(confirmed) !== pendingFlow.verification_github_subject))) {
           storeRemove("flow");
           throw new Error("auth_account_changed");
         }
@@ -9856,6 +10876,13 @@
             throw new Error("unexpected_provider_attach");
           }
         }
+        requestedTeamOptions = pendingFlow.kind === "sign_in" &&
+          pendingFlow.feature === "team-sharing" && !pendingFlow.verification_account_id &&
+          currentUrl.pathname === "/darkmatter/" && !rawHash && Array.from(query.keys()).length === 2;
+        if (requestedTeamOptions) {
+          incomingOnboardingIntent = null;
+          pendingGovernanceDeepLink = null;
+        }
         session = {
           access_token: exchanged.access_token,
           expires_at: nowSec() + exchanged.expires_in,
@@ -9864,14 +10891,13 @@
         };
         storeSet("session", session);
         storeRemove("flow");
+        verificationReturnAccount = pendingFlow.verification_account_id || null;
         prefetchedUser = confirmed;
         clearProviderToken();
-        if (pendingFlow.provider === "github" && typeof exchanged.provider_token === "string" && exchanged.provider_token) {
-          var grantedRepoScope = Boolean(
-            pendingFlow.requested_repo_scope !== false &&
-            (pendingFlow.provider === "github" || pendingFlow.kind === "link" || pendingFlow.verification_account_id)
-          );
-          setProviderToken(exchanged.provider_token, grantedRepoScope, session.expires_at, confirmed.id);
+        if (pendingFlow.provider === "github" && pendingFlow.requested_repo_scope === true &&
+            (pendingFlow.verification_account_id || pendingFlow.kind === "link") &&
+            typeof exchanged.provider_token === "string" && exchanged.provider_token) {
+          setProviderToken(exchanged.provider_token, session.expires_at, confirmed);
         }
         var preparation = pendingFlow.governance_preparation;
         if (pendingFlow.verification_account_id && preparation && pendingGovernanceDeepLink &&
@@ -9920,12 +10946,14 @@
       if (!session) {
         transitionBootState("unauthenticated_preview");
         syncAuthGateUi();
+        var signInTrigger = requestedTeamOptions && doc.querySelector && doc.querySelector(".dm-preview-access-trigger");
+        if (signInTrigger) signInTrigger.focus();
         return;
       }
       syncAuthGateUi();
       var gateEl = byId("admin-auth-gate");
       if (gateEl) gateEl.hidden = true;
-      var savedPendingOnboarding = storeGet("pending_onboarding", 4096);
+      var savedPendingOnboarding = requestedTeamOptions ? null : storeGet("pending_onboarding", 4096);
       if (savedPendingOnboarding && Number.isSafeInteger(savedPendingOnboarding.savedAt) && (nowSec() - savedPendingOnboarding.savedAt) < 1800) {
         storeRemove("pending_onboarding");
         if (!incomingOnboardingIntent) {
@@ -9939,6 +10967,20 @@
         }
       }
       await loadAuthenticatedAccount(mySessionEpoch, { prefetchedUser: prefetchedUser });
+      if (requestedTeamOptions && mySessionEpoch === sessionEpoch) {
+        requestedTeamOptions = false;
+        if (!incomingCheckoutReturn && accountSnapshotBootEpoch === mySessionEpoch &&
+            accountSnapshot && accountSnapshot.identity_state === "verified" &&
+            flow.hasVerifiedProvider(currentUser, "github")) {
+          if (lifecycle.bootState === "ready" && !onboardingDrawerOpen && hasUnifiedDarkmatterStage()) {
+            openOnboardingDrawer({ step: "verify" });
+          }
+          if (onboardingDrawerOpen && onboardingState.step === "verify") {
+            var repoInput = byId("dm-onboard-repo-input");
+            if (repoInput) repoInput.focus();
+          }
+        }
+      }
     }
 
     function bindEvents() {
@@ -10219,7 +11261,13 @@
       }
       var openOnboardingBtn = byId("dm-open-onboarding-btn");
       if (openOnboardingBtn) {
-        openOnboardingBtn.onclick = function () { openOnboardingDrawer({ step: "verify" }); };
+        openOnboardingBtn.onclick = function () {
+          if (browserWorkspaceEnabled()) {
+            openBrowserRepositoryPicker();
+          } else {
+            openOnboardingDrawer({ step: "verify" });
+          }
+        };
       }
       var deniedConnectBtn = byId("admin-denied-connect-btn");
       if (deniedConnectBtn) {
@@ -10258,7 +11306,7 @@
           var q = onboardingState.quote;
           var cadence = selectedPurchaseCadence(byId("dm-onboard-cadence"));
           var qty = q && q.quantity ? q.quantity : Math.max(1, onboardingState.verifiedRepos.length);
-          syncPrepaid24mConsentUI("dm-onboard", cadence, "contributor", qty, byId("dm-onboard-checkout-btn"), Boolean(q && q.quote_id && !onboardingState.busy));
+          syncPrepaid24mConsentUI("dm-onboard", cadence, "contributor", qty, byId("dm-onboard-checkout-btn"), onboardingQuoteCurrent() && !onboardingState.busy);
         };
       }
       var onboardCheckoutBtn = byId("dm-onboard-checkout-btn");
@@ -10266,17 +11314,42 @@
       var onboardSelfServeBtn = byId("dm-onboard-selfserve-btn");
       if (onboardSelfServeBtn) onboardSelfServeBtn.onclick = function () { activateSelfServeOnboarding().catch(function () {}); };
       var onboardPollRetry = byId("dm-onboard-poll-retry-btn");
-      if (onboardPollRetry) onboardPollRetry.onclick = function () { if (onboardingState.continuation) pollOnboardingContinuation(onboardingState.continuation).catch(function () {}); };
+      if (onboardPollRetry) onboardPollRetry.onclick = function () {
+        if (onboardingState.continuation) {
+          pollOnboardingContinuation(onboardingState.continuation, onboardingState.checkCanceledSession).catch(function () {});
+        }
+      };
       var onboardPollBack = byId("dm-onboard-poll-back-btn");
       if (onboardPollBack) onboardPollBack.onclick = function () { setOnboardingStep("verify"); };
       var onboardEnterBtn = byId("dm-onboard-enter-btn");
       if (onboardEnterBtn) {
         onboardEnterBtn.onclick = function () {
-          if (onboardingState.organizationId) {
+          var verified = onboardingState.verifiedReturnTarget;
+          if (verified && (!currentUser || verified.actor !== currentUser.id || verified.epoch !== sessionEpoch)) verified = null;
+          if (verified && verified.readOnly) {
+            onboardEnterBtn.disabled = true;
+            loadAuthenticatedAccount(sessionEpoch, { readOnlyCheckoutTarget: verified }).catch(function () {
+              if (onboardingState.verifiedReturnTarget === verified) {
+                setOnboardingStatus("Read-only repository access could not be confirmed. Try again.", false);
+              }
+            }).finally(function () { onboardEnterBtn.disabled = false; });
+            return;
+          }
+          if (verified) {
+            requestedOrgLocator = verified.organizationId;
+          } else if (onboardingState.organizationId) {
             requestedOrgLocator = onboardingState.organizationId;
           }
           closeOnboardingDrawer();
-          loadAuthenticatedAccount(sessionEpoch, { forceOrgVerify: true }).catch(function () {});
+          loadAuthenticatedAccount(sessionEpoch, { forceOrgVerify: true }).then(function () {
+            if (verified && currentUser && verified.actor === currentUser.id && verified.epoch === sessionEpoch &&
+                buildAuthorizedDarkmatterRepositories().some(function (repo) { return repo.id === verified.projectId; })) {
+              selectRepository(verified.projectId, false);
+              syncDarkmatterMount();
+              var savedCheckout = storeGet("onboarding_checkout_target", 1024);
+              if (savedCheckout && savedCheckout.continuation === verified.continuation) storeRemove("onboarding_checkout_target");
+            }
+          }).catch(function () {});
         };
       }
       var settingsDrawerBackdrop = byId("admin-settings-drawer");
@@ -10307,6 +11380,15 @@
       }
       if (doc && typeof doc.addEventListener === "function") {
         addManagedListener(doc, "keydown", function (event) {
+          if (event && event.key === "Tab" && sharingPrompt && sharingPrompt === pendingModalResolve) {
+            var other = doc.activeElement === byId("admin-confirm-cancel-btn")
+              ? byId("admin-confirm-proceed-btn") : byId("admin-confirm-cancel-btn");
+            if (other && typeof other.focus === "function") {
+              event.preventDefault();
+              other.focus();
+            }
+            return;
+          }
           if (!event || event.key !== "Escape") return;
           var cModal = byId("admin-confirm-modal");
           if (cModal && !cModal.hidden) {
@@ -10374,7 +11456,12 @@
       var googleBtn = byId("admin-auth-google");
       if (googleBtn) googleBtn.onclick = function () { beginAuth("google", "sign_in", false).catch(function () { showAuthProviderError("Could not start Google sign-in."); }); };
       var cancelBtn = byId("admin-cancel-auth-btn");
-      if (cancelBtn) cancelBtn.onclick = function () { storeRemove("flow"); syncAuthGateUi(); setStatus("Sign-in canceled.", false); };
+      if (cancelBtn) cancelBtn.onclick = function () {
+        requestedTeamOptions = false;
+        storeRemove("flow");
+        syncAuthGateUi();
+        setStatus("Sign-in canceled.", false);
+      };
 
       var signOutBtn = byId("admin-sign-out-btn");
       if (signOutBtn) {
@@ -10416,7 +11503,12 @@
       var drawerConnectBtn = byId("admin-drawer-connect-org-btn");
       if (drawerConnectBtn) {
         drawerConnectBtn.onclick = function () {
-          openOnboardingDrawer({ step: "verify", embedInSettings: true });
+          if (browserWorkspaceEnabled()) {
+            closeSettingsDrawer();
+            openBrowserRepositoryPicker();
+          } else {
+            openOnboardingDrawer({ step: "verify", embedInSettings: true });
+          }
         };
       }
       var drawerSignOutBtn = byId("admin-drawer-signout-btn");
@@ -11322,6 +12414,51 @@
       }
     }
 
+    function renderTeamSharingDisclosure(host, launchUrl) {
+      var panel = doc.createElement("section");
+      panel.className = "ds-card dm-glass-card admin-narrow-card dm-centered-overlay";
+      panel.setAttribute("aria-labelledby", "team-sharing-title");
+
+      var title = doc.createElement("h1");
+      title.id = "team-sharing-title";
+      title.className = "ds-title";
+      title.tabIndex = -1;
+      title.textContent = "Share with your team";
+
+      var description = doc.createElement("p");
+      description.className = "ds-copy";
+      description.textContent = "Personal work is free. With Darkmatter Pro, you pay for access to your team’s hosted workspace. Teammates and their agents can see the same tasks, decisions, and verification history.";
+
+      var sampleTitle = doc.createElement("h2");
+      sampleTitle.className = "ds-section-title";
+      sampleTitle.textContent = "Sample project";
+
+      var example = doc.createElement("p");
+      example.className = "ds-copy";
+      example.textContent = "A teammate finds the decision to use UTC for imported timestamps and sees that the timezone test passed on Revision B.";
+
+      var next = doc.createElement("button");
+      next.id = "team-sharing-options";
+      next.type = "button";
+      next.className = "ds-btn ds-btn-primary";
+      next.style.minHeight = "44px";
+      next.textContent = "View team options";
+      var workspace = Array.from(host.childNodes);
+      next.onclick = function () {
+        if (winLocation.href !== launchUrl && winLocation.href !== siteOrigin() + "/darkmatter/") return;
+        next.onclick = null;
+        host.replaceChildren.apply(host, workspace);
+        teamSharingDisclosureOpen = false;
+        requestedTeamOptions = true;
+        return init();
+      };
+
+      [title, description, sampleTitle, example, teamSeatExample(), next].forEach(function (child) { panel.appendChild(child); });
+      teamSharingDisclosureOpen = true;
+      host.replaceChildren(panel);
+      title.focus();
+    }
+
     async function init() {
       if (flowOk) {
         var coherence = flow.checkPageCoherence({
@@ -11345,6 +12482,15 @@
         if (ghBtn) ghBtn.disabled = true;
         if (googleBtn) googleBtn.disabled = true;
         setStatus("A newer version of this page is required (" + (skewReason || "mismatch") + "). Reload to continue.", true);
+        return;
+      }
+
+      var teamSharingUrl = siteOrigin() + "/darkmatter/#feature=team-sharing";
+      if (!requestedTeamOptions && winLocation.href === teamSharingUrl) {
+        if (winHistory && typeof winHistory.replaceState === "function") {
+          winHistory.replaceState(null, "", "/darkmatter/");
+        }
+        renderTeamSharingDisclosure(byId("admin-app"), teamSharingUrl);
         return;
       }
 
@@ -11372,6 +12518,7 @@
       } catch (error) {
         if (error && error.name === "AbortError") return;
         if (mySessionEpoch !== sessionEpoch) return;
+        requestedTeamOptions = false;
         transitionBootState("recoverable_unavailable");
         try { syncAuthGateUi(); } catch (_) {}
         var initRef = formatSupportRef(error, null);
@@ -11429,7 +12576,7 @@
         var btn = byId("admin-sign-out-btn");
         if (btn && typeof btn.onclick === "function") btn.onclick();
       },
-      close: function () { clearAllTimers(); resetPreviewHoverState(); onboardingState.pollCancelled = true; unbindEvents(); unbindWindowEvents(); unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
+      close: function () { invalidateOnboardingQuote(); clearBrowserWorkspace(); clearAllTimers(); resetPreviewHoverState(); onboardingState.pollCancelled = true; unbindEvents(); unbindWindowEvents(); unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
       setTheme: function (nextTheme) { applyTheme(nextTheme, true); },
       getState: function () {
         return {

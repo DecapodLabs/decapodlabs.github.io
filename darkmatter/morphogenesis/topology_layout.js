@@ -1,9 +1,3 @@
-// Copyright (c) DecapodLabs. All rights reserved. Proprietary and confidential.
-// Deterministic Topology-Driven Multiscale 3D Specimen Layout Engine (#135).
-// Pure ES module, zero external dependencies.
-// Derives 100% of 3D specimen form from observed typed connectivity and explicit
-// containment, NEVER from hardcoded schema rings, selection, hover, or status markers.
-
 export const TOPOLOGY_LAYOUT_VERSION = 'darkmatter.topology-layout.v1';
 
 export const EDGE_BASIS_WEIGHTS = Object.freeze({
@@ -108,7 +102,7 @@ function deriveHonestLabel(memberIds, entityById, degreeMap, groupingBasis, subC
   const members = memberIds.map((id) => entityById.get(id)).filter(Boolean);
   if (members.length === 0) return 'Empty Territory';
 
-  // If this region aggregates multiple small disconnected components, label honestly from dominant kinds
+
   if (groupingBasis === 'disconnected_component' && subComponentCount > 1) {
     const kindCounts = new Map();
     for (const m of members) {
@@ -123,7 +117,7 @@ function deriveHonestLabel(memberIds, entityById, degreeMap, groupingBasis, subC
     return 'Detached Clusters';
   }
 
-  // Prefer highest-degree source_component or living_spec hub if present
+
   const sortedByDeg = [...members].sort((a, b) => {
     const da = degreeMap.get(a.canonical_id) || 0;
     const db = degreeMap.get(b.canonical_id) || 0;
@@ -141,7 +135,7 @@ function deriveHonestLabel(memberIds, entityById, degreeMap, groupingBasis, subC
     return cmpAscii(a.canonical_id, b.canonical_id);
   });
 
-  // Check if members share a strong source path prefix
+
   const prefixCounts = new Map();
   for (const m of members) {
     if (m.key?.kind === 'source_component') {
@@ -166,9 +160,9 @@ function deriveHonestLabel(memberIds, entityById, degreeMap, groupingBasis, subC
   return cleanLabelText(hub?.key?.id || members[0].canonical_id, 24);
 }
 
-// ============================================================================
-// Exact Iterative Tarjan Strongly Connected Components (Cycles)
-// ============================================================================
+
+
+
 
 function computeTarjanSCCs(sortedIds, outAdj) {
   let index = 0;
@@ -233,11 +227,11 @@ function computeTarjanSCCs(sortedIds, outAdj) {
   return sccs;
 }
 
-// ============================================================================
-// Mathematical Foundation 1: Exact Condensation-DAG Topological Potential phi(v)
-// Separates acyclic gradient (upstream providers -> downstream consumers) from
-// cyclic curl (multi-node Tarjan SCCs sit on flat equipotential toroidal rings).
-// ============================================================================
+
+
+
+
+
 
 export function computeCondensationDAGPotential(sortedIds, outAdj, inAdj, sccs) {
   const sccIdOf = new Map();
@@ -268,7 +262,7 @@ export function computeCondensationDAGPotential(sortedIds, outAdj, inAdj, sccs) 
     }
   }
 
-  // Kahn topological order on guaranteed-acyclic condensation DAG
+
   const inDeg = new Map();
   const queue = [];
   for (const u of dagNodes) {
@@ -288,7 +282,7 @@ export function computeCondensationDAGPotential(sortedIds, outAdj, inAdj, sccs) 
       if (nd === 0) queue.push(v);
     }
   }
-  // Safety fallback if any edge survived
+
   if (topoOrder.length < dagNodes.length) {
     const seen = new Set(topoOrder);
     for (const u of dagNodes) if (!seen.has(u)) topoOrder.push(u);
@@ -327,12 +321,12 @@ export function computeCondensationDAGPotential(sortedIds, outAdj, inAdj, sccs) 
   return { potentials, condensationLayers: maxLayer + 1 };
 }
 
-// ============================================================================
-// Mathematical Foundation 2: Symmetric Normalized Laplacian (L_sym) Spectral 3D
-// Computes lowest 3 non-trivial eigenvectors of L_sym = I - D^{-1/2} A D^{-1/2}
-// via shifted power iteration on M = I + D^{-1/2} A D^{-1/2} + Gram-Schmidt
-// orthogonalization against v0 = D^{1/2} 1. 100% deterministic & permutation-invariant.
-// ============================================================================
+
+
+
+
+
+
 
 export function computeNormalizedLaplacianSpectral3D(nodeIds, weightedAdj, seedKey = 'lsym') {
   const sortedIds = Array.from(nodeIds || []).sort(cmpAscii);
@@ -390,7 +384,7 @@ export function computeNormalizedLaplacianSpectral3D(nodeIds, weightedAdj, seedK
     return true;
   };
   const applyM = (x, y) => {
-    // y = (I + D^{-1/2} A D^{-1/2}) x on connected support; isolated nodes stay 0
+
     for (let i = 0; i < n; i++) y[i] = deg[i] > 1e-9 ? x[i] : 0;
     for (let e = 0; e < edges.length; e++) {
       const i = edges[e][0], j = edges[e][1], w = edges[e][2];
@@ -446,8 +440,8 @@ export function computeNormalizedLaplacianSpectral3D(nodeIds, weightedAdj, seedK
       orth();
       if (!normalize(v)) break;
     }
-    // Canonical permutation-invariant sign disambiguation:
-    // align sign with first node in canonical sorted order that has non-trivial magnitude.
+
+
     for (let i = 0; i < n; i++) {
       if (Math.abs(v[i]) > 1e-5) {
         if (v[i] < 0) {
@@ -470,7 +464,7 @@ export function computeNormalizedLaplacianSpectral3D(nodeIds, weightedAdj, seedK
       Number.isFinite(z) ? z : 0,
     ]);
   }
-  // Normalize RMS radius to ~1.0 over connected support (isolated nodes remain [0, 0, 0])
+
   let sumSq = 0;
   for (const p of out.values()) sumSq += p[0] * p[0] + p[1] * p[1] + p[2] * p[2];
   const rms = connectedCount > 0 ? (Math.sqrt(sumSq / connectedCount) || 1) : 1;
@@ -480,11 +474,11 @@ export function computeNormalizedLaplacianSpectral3D(nodeIds, weightedAdj, seedK
   return out;
 }
 
-// ============================================================================
-// Mathematical Foundation 3: Exact SO(3) Orthogonal Procrustes Temporal Alignment
-// Minimizes sum || R * (q_i - mu_n) + mu_p - p_i ||^2 subject to R^T R = I, det(R) = +1.
-// Prevents reflection flips and keeps persistent modules rock-steady across commits!
-// ============================================================================
+
+
+
+
+
 
 function mat3Mul(A, B) {
   const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
@@ -597,7 +591,7 @@ function symmetric3x3Jacobi(S) {
   if (!isFiniteMat3(sortedV)) {
     return { values: [0, 0, 0], vectors: I3 };
   }
-  // Enforce right-handed eigenvector basis det(V) = +1
+
   if (mat3Det(sortedV) < 0) {
     sortedV[0][2] = -sortedV[0][2];
     sortedV[1][2] = -sortedV[1][2];
@@ -669,7 +663,7 @@ export function alignLayoutProcrustes(prevPositions, nextPositions, sharedCanoni
     return { alignedPositions: aligned, rotation: I3, translation: t, detR: 1, sharedCount: shared.length, beforeRMS, afterRMS: rms, residualRMS: rms };
   }
 
-  // Cross-covariance M = sum (p_i - muP) (q_i - muN)^T, seeking R * (q - muN) ~= (p - muP)
+
   const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   for (const id of shared) {
     const p = prevMap.get(id);
@@ -687,10 +681,10 @@ export function alignLayoutProcrustes(prevPositions, nextPositions, sharedCanoni
 
   let R;
   if (!Number.isFinite(sigmas[0]) || sigmas[0] <= 1e-8) {
-    // Degenerate zero-covariance point cloud: preserve orientation via identity R = I3 (never 90-deg X rotation)
+
     R = I3;
   } else {
-    // Build U columns: u_k = (M v_k) / sigma_k when sigma_k > eps; complete orthogonally otherwise
+
     const vCol = (k) => [V[0][k], V[1][k], V[2][k]];
     const colsU = [];
     for (let k = 0; k < 3; k++) {
@@ -701,7 +695,7 @@ export function alignLayoutProcrustes(prevPositions, nextPositions, sharedCanoni
         colsU.push(null);
       }
     }
-    // Gram-Schmidt orthonormalize valid columns & complete missing columns deterministically
+
     let u0 = colsU[0] ? vecNorm(colsU[0], [1, 0, 0]) : [1, 0, 0];
     let u1 = colsU[1];
     if (u1) {
@@ -730,7 +724,7 @@ export function alignLayoutProcrustes(prevPositions, nextPositions, sharedCanoni
     ];
     const Vt = mat3Transpose(V);
     R = mat3Mul(U, Vt);
-    // Strictly enforce SO(3): det(R) === +1 (flip smallest singular axis on reflection)
+
     if (mat3Det(R) < 0) {
       U[0][2] = -U[0][2];
       U[1][2] = -U[1][2];
@@ -783,15 +777,15 @@ export function alignLayoutProcrustes(prevPositions, nextPositions, sharedCanoni
   };
 }
 
-// ============================================================================
-// Deterministic Weighted Modularity Community Partitioning (Louvain-like)
-// ============================================================================
+
+
+
 
 function partitionWeightedCommunities(compIds, weightedAdj, targetMin = 2, targetMax = 7) {
   const n = compIds.length;
   if (n < 12) return [compIds];
 
-  // Compute total undirected edge weight 2m
+
   const nodeStrength = new Map();
   let twoM = 0;
   for (const id of compIds) {
@@ -803,7 +797,7 @@ function partitionWeightedCommunities(compIds, weightedAdj, targetMin = 2, targe
   }
   if (twoM <= 1e-9) return [compIds];
 
-  // Deterministic initial community: every node starts in its own community keyed by canonical_id
+
   const commOf = new Map();
   const commTot = new Map();
   for (const id of compIds) {
@@ -811,7 +805,7 @@ function partitionWeightedCommunities(compIds, weightedAdj, targetMin = 2, targe
     commTot.set(id, nodeStrength.get(id) || 0);
   }
 
-  // Resolution parameter tuned to yield 3..6 clean architectural regions on real 50..120 node cores
+
   const gamma = n > 60 ? 1.15 : 1.05;
 
   for (let pass = 0; pass < 14; pass++) {
@@ -850,7 +844,7 @@ function partitionWeightedCommunities(compIds, weightedAdj, targetMin = 2, targe
     if (moved === 0) break;
   }
 
-  // Gather communities
+
   const buckets = new Map();
   for (const id of compIds) {
     const c = commOf.get(id);
@@ -859,7 +853,7 @@ function partitionWeightedCommunities(compIds, weightedAdj, targetMin = 2, targe
   }
   let groups = Array.from(buckets.values()).map((g) => g.sort(cmpAscii));
 
-  // Merge tiny fragments (< 4 nodes) or excess communities (> targetMax) into strongest-connected neighbor
+
   const findGroupIdx = (id) => groups.findIndex((g) => g.includes(id));
   while (groups.length > targetMin) {
     groups.sort((a, b) => (b.length - a.length) || cmpAscii(a[0], b[0]));
@@ -889,7 +883,7 @@ function partitionWeightedCommunities(compIds, weightedAdj, targetMin = 2, targe
   }
   void findGroupIdx;
 
-  // If modularity left everything in 1 giant community (> 28 nodes), perform 1 deterministic Fiedler spectral bisection
+
   if (groups.length === 1 && n >= 24) {
     const bisected = spectralBisectComponent(compIds, weightedAdj);
     if (bisected.length === 2 && bisected[0].length >= 5 && bisected[1].length >= 5) {
@@ -913,7 +907,7 @@ function spectralBisectComponent(compIds, weightedAdj) {
     }
     deg[i] = Math.max(1e-6, s);
   }
-  // Power iteration for 2nd eigenvector of normalized adjacency (orthogonal to sqrt(deg))
+
   const v0 = new Float64Array(n);
   let n0 = 0;
   for (let i = 0; i < n; i++) { v0[i] = Math.sqrt(deg[i]); n0 += v0[i] * v0[i]; }
@@ -923,7 +917,7 @@ function spectralBisectComponent(compIds, weightedAdj) {
   let v = new Float64Array(n);
   for (let i = 0; i < n; i++) v[i] = hashUnit(sortedIds[i] + ':fiedler') - 0.5;
   for (let iter = 0; iter < 64; iter++) {
-    // Project out v0
+
     let dot = 0;
     for (let i = 0; i < n; i++) dot += v[i] * v0[i];
     for (let i = 0; i < n; i++) v[i] -= dot * v0[i];
@@ -945,7 +939,7 @@ function spectralBisectComponent(compIds, weightedAdj) {
     for (let i = 0; i < n; i++) v[i] = next[i] / norm;
   }
 
-  // Sign-canonicalize by first non-zero entry in canonical sorted order
+
   for (let i = 0; i < n; i++) {
     if (Math.abs(v[i]) > 1e-12) {
       if (v[i] < 0) {
@@ -962,9 +956,9 @@ function spectralBisectComponent(compIds, weightedAdj) {
   ];
 }
 
-// ============================================================================
-// 3D Covariance PCA (Principal Axes + Bounding Ellipsoid Radii)
-// ============================================================================
+
+
+
 
 export function compute3DCovarianceAxes(points, minRadius = 0.35) {
   if (!points || points.length === 0) {
@@ -980,7 +974,7 @@ export function compute3DCovarianceAxes(points, minRadius = 0.35) {
   const n = points.length;
   cx /= n; cy /= n; cz /= n;
 
-  // 3x3 symmetric covariance matrix
+
   let c00 = 0, c01 = 0, c02 = 0, c11 = 0, c12 = 0, c22 = 0;
   for (const p of points) {
     const dx = p[0] - cx, dy = p[1] - cy, dz = p[2] - cz;
@@ -997,7 +991,7 @@ export function compute3DCovarianceAxes(points, minRadius = 0.35) {
     m[2] * v[0] + m[4] * v[1] + m[5] * v[2],
   ];
 
-  // Deterministic power iteration with Hotelling deflation for top 2 eigenvectors
+
   const M1 = [c00 + 1e-5, c01, c02, c11 + 2e-5, c12, c22 + 3e-5];
   let e0 = vecNorm([1.0, 0.37, 0.19]);
   for (let k = 0; k < 24; k++) e0 = vecNorm(matMul(M1, e0), [1, 0, 0]);
@@ -1020,7 +1014,7 @@ export function compute3DCovarianceAxes(points, minRadius = 0.35) {
   }
   const e2 = vecNorm(vecCross(e0, e1), [0, 0, 1]);
 
-  // Compute actual max extent along each principal axis (plus gentle organic skin padding)
+
   let r0 = 0, r1 = 0, r2 = 0;
   for (const p of points) {
     const d = [p[0] - cx, p[1] - cy, p[2] - cz];
@@ -1040,9 +1034,9 @@ export function compute3DCovarianceAxes(points, minRadius = 0.35) {
   };
 }
 
-// ============================================================================
-// Deterministic Bounded 3D Stress-Majorization (Kamada-Kawai / SMACOF)
-// ============================================================================
+
+
+
 
 function computeShortestPathMatrix(ids, adjMap) {
   const n = ids.length;
@@ -1081,7 +1075,7 @@ function layoutSubgraphStress3D(ids, adjMap, directedFlow, sccByNode, targetRadi
     return pos;
   }
 
-  // Group SCC members for sculptural tilted 3D ring formation
+
   const sccGroups = new Map();
   for (const id of ids) {
     const scc = sccByNode.get(id);
@@ -1091,7 +1085,7 @@ function layoutSubgraphStress3D(ids, adjMap, directedFlow, sccByNode, targetRadi
     }
   }
 
-  // Pure single-cycle subgraph (every node belongs to the same SCC >= 3)
+
   if (sccGroups.size === 1) {
     const [sccId, members] = Array.from(sccGroups.entries())[0];
     if (members.length === n) {
@@ -1114,7 +1108,7 @@ function layoutSubgraphStress3D(ids, adjMap, directedFlow, sccByNode, targetRadi
     }
   }
 
-  // Deterministic anchor-seeded initial 3D coordinates biased gently by directed topological flow
+
   const coords = new Array(n);
   const degreeLocal = new Float64Array(n);
   const idSet = new Set(ids);
@@ -1134,7 +1128,7 @@ function layoutSubgraphStress3D(ids, adjMap, directedFlow, sccByNode, targetRadi
     ];
   }
 
-  // Exact graph shortest-path 3D stress majorization for <= 140 nodes (fast & topology-faithful!)
+
   if (n <= 140) {
     const spDist = computeShortestPathMatrix(ids, adjMap);
     let maxFiniteD = 1;
@@ -1173,7 +1167,7 @@ function layoutSubgraphStress3D(ids, adjMap, directedFlow, sccByNode, targetRadi
           }
           wSum += wij;
         }
-        // Subtle directed topological flow alignment along X-Y diagonal (never schema stratum!)
+
         const flow = directedFlow.get(ids[i]) || 0;
         const flowPull = 0.08 * wSum;
         sx += flowPull * (flow * targetRadius * 0.68);
@@ -1189,7 +1183,7 @@ function layoutSubgraphStress3D(ids, adjMap, directedFlow, sccByNode, targetRadi
       for (let i = 0; i < n; i++) coords[i] = next[i];
     }
   } else {
-    // Fast bounded spring-repulsion for very large subgraphs (>140 nodes)
+
     const idxOf = new Map(ids.map((id, i) => [id, i]));
     for (let iter = 0; iter < 24; iter++) {
       const forces = Array.from({ length: n }, () => [0, 0, 0]);
@@ -1215,7 +1209,7 @@ function layoutSubgraphStress3D(ids, adjMap, directedFlow, sccByNode, targetRadi
     }
   }
 
-  // Sculpt any internal SCC cycles (>= 3 nodes) into unmistakable tilted 3D rings around their centroid
+
   const idxOf = new Map(ids.map((id, i) => [id, i]));
   for (const [sccId, members] of sccGroups.entries()) {
     if (members.length < 3) continue;
@@ -1242,7 +1236,7 @@ function layoutSubgraphStress3D(ids, adjMap, directedFlow, sccByNode, targetRadi
     });
   }
 
-  // Center and gently fit inside targetRadius while preserving true aspect ratio (chains stay elongated!)
+
   let cx = 0, cy = 0, cz = 0;
   for (const p of coords) { cx += p[0]; cy += p[1]; cz += p[2]; }
   cx /= n; cy /= n; cz /= n;
@@ -1263,16 +1257,16 @@ function layoutSubgraphStress3D(ids, adjMap, directedFlow, sccByNode, targetRadi
   return pos;
 }
 
-// ============================================================================
-// Main Entrypoint: computeTopologyLayout(scene)
-// ============================================================================
+
+
+
 
 export function computeTopologyLayout(scene) {
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const rawEntities = Array.isArray(scene?.entities) ? scene.entities : [];
   const rawEdges = Array.isArray(scene?.edges) ? scene.edges : [];
 
-  // 1. Strict Canonicalization (order-independent, zero non-topological inputs)
+
   const entityMap = new Map();
   for (const e of rawEntities) {
     if (!e || !e.canonical_id) continue;
@@ -1329,7 +1323,7 @@ export function computeTopologyLayout(scene) {
     degreeMap.set(ed.to_canonical_id, (degreeMap.get(ed.to_canonical_id) || 0) + 1);
   }
 
-  // Deterministic sorted adjacency lists
+
   for (const id of sortedIds) {
     outAdj.get(id).sort(cmpAscii);
     inAdj.get(id).sort(cmpAscii);
@@ -1356,7 +1350,7 @@ export function computeTopologyLayout(scene) {
       };
   }
 
-  // 2. Exact Connected Components (Undirected BFS)
+
   const visited = new Set();
   const components = [];
   for (const id of sortedIds) {
@@ -1384,19 +1378,19 @@ export function computeTopologyLayout(scene) {
   }
   components.sort((a, b) => (b.members.length - a.members.length) || cmpAscii(a.id, b.id));
 
-  // 3. Exact Tarjan Strongly Connected Components (Directed Cycles)
+
   const sccs = computeTarjanSCCs(sortedIds, outAdj);
   const sccByNode = new Map();
   for (const scc of sccs) {
     for (const id of scc.members) sccByNode.set(id, scc);
   }
 
-  // 4. Exact Condensation-DAG Topological Potential phi(v) in [-1, +1]
-  // Acyclic gradient separates foundational providers from downstream consumers while
-  // multi-node Tarjan SCCs share an equipotential flat plane for toroidal cycle clarity.
+
+
+
   const { potentials: directedFlow, condensationLayers } = computeCondensationDAGPotential(sortedIds, outAdj, inAdj, sccs);
 
-  // 5. Form Honest Macro Regions (Modularity Communities + Disconnected Islands + Unlinked Constellation)
+
   const unlinkedIds = [];
   const connectedComps = [];
   for (const c of components) {
@@ -1406,7 +1400,7 @@ export function computeTopologyLayout(scene) {
 
   const rawRegions = [];
 
-  // Partition large connected components (>= 14 nodes) via weighted modularity
+
   const smallComps = [];
   let directIslandCount = 0;
   for (const comp of connectedComps) {
@@ -1422,7 +1416,7 @@ export function computeTopologyLayout(scene) {
         });
       }
     } else if (comp.members.length >= 5 && directIslandCount < 6) {
-      // Medium disconnected archipelago islands become distinct Macro Regions!
+
       directIslandCount++;
       rawRegions.push({
         groupingBasis: 'disconnected_component',
@@ -1436,9 +1430,9 @@ export function computeTopologyLayout(scene) {
     }
   }
 
-  // Small disconnected components (2..4 nodes, or overflow medium islands):
-  // Keep each separate when <= 6 total (clean synthetic graphs!), otherwise group by dominant domain kind
-  // while keeping each internal mini-component intact as its own subComponent (never falsely bridged!).
+
+
+
   if (smallComps.length > 0 && smallComps.length <= 6) {
     for (const comp of smallComps) {
       rawRegions.push({
@@ -1484,7 +1478,7 @@ export function computeTopologyLayout(scene) {
     });
   }
 
-  // Assign deterministic stable anchor IDs & metadata to every Macro Region
+
   const regions = rawRegions.map((rr) => {
     const membersSortedByHub = [...rr.memberIds].sort((a, b) => {
       const da = degreeMap.get(a) || 0;
@@ -1519,7 +1513,7 @@ export function computeTopologyLayout(scene) {
     };
   });
 
-  // Sort regions deterministically (primary core first, then connected islands by size/anchor, unlinked last)
+
   regions.sort((a, b) => {
     if (a.isUnlinked !== b.isUnlinked) return a.isUnlinked ? 1 : -1;
     if (a.isPrimaryCore !== b.isPrimaryCore) return a.isPrimaryCore ? -1 : 1;
@@ -1534,7 +1528,7 @@ export function computeTopologyLayout(scene) {
     for (const id of reg.constituentIds) regionOfNode.set(id, reg.id);
   }
 
-  // Count internal/external edges & basis breakdown per region + build inter-region adjacency
+
   const interRegionWeights = new Map();
   for (const ed of resolvedEdges) {
     const rA = regionOfNode.get(ed.from_canonical_id);
@@ -1555,12 +1549,12 @@ export function computeTopologyLayout(scene) {
     }
   }
 
-  // 6. Macro 3D Territory Placement (Spectral + Anchor-Stabilized Stress + Disconnected Separation)
+
   const coreRegions = regions.filter((r) => r.isPrimaryCore && !r.isUnlinked);
   const islandRegions = regions.filter((r) => !r.isPrimaryCore && !r.isUnlinked);
   const unlinkedRegion = regions.find((r) => r.isUnlinked) || null;
 
-  // 6a. Place primary core regions via L_sym Spectral Init + Exact Weighted SMACOF Stress Majorization
+
   let macroStressEnergy = 0;
   if (coreRegions.length === 1) {
     coreRegions[0].centroid = [0, 0.08, 0];
@@ -1581,7 +1575,7 @@ export function computeTopologyLayout(scene) {
       }
     }
 
-    // Initialize from orthogonalized L_sym spectral eigenvectors blended gently with anchor stability
+
     const spectralInit = computeNormalizedLaplacianSpectral3D(coreIds, regAdj, 'macro_lsym');
     const anchorPos = coreRegions.map((r) => {
       const sp = spectralInit.get(r.id) || [0, 0, 0];
@@ -1594,7 +1588,7 @@ export function computeTopologyLayout(scene) {
     });
     const cur = anchorPos.map((p) => [...p]);
 
-    // Geodesic shortest-path distances between Macro communities for exact weighted SMACOF majorization
+
     const geoDist = computeShortestPathMatrix(coreIds, regAdj);
     const idealMat = new Float64Array(m * m);
     const weightMat = new Float64Array(m * m);
@@ -1613,7 +1607,7 @@ export function computeTopologyLayout(scene) {
       }
     }
 
-    // Bounded exact SMACOF Guttman updates + smooth non-overlap separation + soft anchor regularization
+
     for (let iter = 0; iter < 48; iter++) {
       const next = new Array(m);
       for (let i = 0; i < m; i++) {
@@ -1651,7 +1645,7 @@ export function computeTopologyLayout(scene) {
       for (let i = 0; i < m; i++) cur[i] = next[i];
     }
 
-    // Compute exact final SMACOF weighted stress energy for diagnostics
+
     let stress = 0;
     for (let i = 0; i < m; i++) {
       for (let j = i + 1; j < m; j++) {
@@ -1662,7 +1656,7 @@ export function computeTopologyLayout(scene) {
     }
     macroStressEnergy = Math.round(stress * 10000) / 10000;
 
-    // Center primary core cleanly around origin
+
     let mx = 0, my = 0, mz = 0;
     for (const p of cur) { mx += p[0]; my += p[1]; mz += p[2]; }
     mx /= m; my /= m; mz /= m;
@@ -1671,22 +1665,22 @@ export function computeTopologyLayout(scene) {
     }
   }
 
-  // Measure core bounding radius so disconnected islands sit cleanly separated (>= 1.6x avg radius)
+
   let coreExtent = 0;
   for (const r of coreRegions) {
     const ext = vecLen(r.centroid) + r.radius;
     if (ext > coreExtent) coreExtent = ext;
   }
 
-  // 6b. Place disconnected archipelago islands in crisp 3D negative space around the core
-  // Deterministic anchor-hash angular bearings keep unrelated islands completely stable under local edits!
+
+
   if (islandRegions.length > 0) {
     if (coreRegions.length === 0) {
       if (islandRegions.length === 1) {
-        // Single connected component (e.g. Genesis anchor!) centers cleanly at origin
+
         islandRegions[0].centroid = [0, 0.06, 0];
       } else {
-        // Purely disconnected graph (e.g. 2 disconnected cliques!) -> place cleanly separated around origin
+
         const avgR = islandRegions.reduce((s, r) => s + r.radius, 0) / islandRegions.length;
         const orbitR = islandRegions.length === 2
           ? Math.max(1.85, avgR * 1.95)
@@ -1699,7 +1693,7 @@ export function computeTopologyLayout(scene) {
       }
     } else {
       const baseOrbit = Math.max(2.15, coreExtent + 0.72);
-      // Place each island deterministically from its anchor hash, then resolve island-island collisions
+
       const islPos = islandRegions.map((reg, idx) => {
         const ang = hashUnit(reg.anchorId + ':az') * Math.PI * 2;
         const tierBoost = reg.subComponents.length > 1 ? 0.46 : (idx % 2 === 0 ? 0.0 : 0.28);
@@ -1719,7 +1713,7 @@ export function computeTopologyLayout(scene) {
               islPos[j][0] += d[0] * push; islPos[j][1] += d[1] * push * 0.5; islPos[j][2] += d[2] * push;
             }
           }
-          // Keep outside core perimeter
+
           const distCore = vecLen(islPos[i]);
           const minCore = coreExtent + islandRegions[i].radius * 1.08 + 0.42;
           if (distCore < minCore && distCore > 1e-5) {
@@ -1734,7 +1728,7 @@ export function computeTopologyLayout(scene) {
     }
   }
 
-  // 7. Nested Meso Neighborhoods + Micro Entity 3D Coordinates
+
   const positions = new Map();
   const neighborhoods = [];
   const neighborhoodOfNode = new Map();
@@ -1743,17 +1737,17 @@ export function computeTopologyLayout(scene) {
     if (reg.isUnlinked) continue;
 
     if (reg.subComponents.length > 1) {
-      // Satellite territory containing multiple intact disconnected mini-components (never falsely bridged!)
+
       const subs = [...reg.subComponents].sort((a, b) => (b.length - a.length) || cmpAscii(a[0], b[0]));
       const subCount = subs.length;
       const spreadR = Math.max(0.75, reg.radius * 0.92);
 
-      // Group mini-components into clean Meso Neighborhoods (up to 6 neighborhoods per satellite territory)
+
       const nbBucketCount = Math.min(6, Math.max(2, Math.ceil(subCount / 14)));
       const nbBuckets = Array.from({ length: nbBucketCount }, () => []);
 
       subs.forEach((compMembers, cIdx) => {
-        // Fibonacci golden-sphere distribution inside the satellite territory
+
         const y = 1 - (2 * (cIdx + 0.5)) / Math.max(1, subCount);
         const rSlice = Math.sqrt(Math.max(0, 1 - y * y));
         const phi = cIdx * 2.3999632297 + hashUnit(reg.anchorId + ':sat') * Math.PI * 2;
@@ -1792,7 +1786,7 @@ export function computeTopologyLayout(scene) {
         for (const id of bIds) neighborhoodOfNode.set(id, nbId);
       });
     } else {
-      // Single coherent community or disconnected island: full 3D stress majorization + local Meso sub-clusters
+
       const localPos = layoutSubgraphStress3D(
         reg.constituentIds,
         weightedAdj,
@@ -1810,7 +1804,7 @@ export function computeTopologyLayout(scene) {
         ]);
       }
 
-      // Partition into Meso Neighborhoods (3..12 entities around local hubs / SCCs)
+
       const nbGroups = buildMesoNeighborhoods(reg.constituentIds, weightedAdj, sccByNode, degreeMap);
       nbGroups.forEach((grp) => {
         const nbAnchor = [...grp.members].sort((a, b) => ((degreeMap.get(b) || 0) - (degreeMap.get(a) || 0)) || cmpAscii(a, b))[0];
@@ -1833,7 +1827,7 @@ export function computeTopologyLayout(scene) {
     }
   }
 
-  // Measure connected specimen outer radius for unlinked constellation placement
+
   let connectedMaxR = 2.0;
   for (const [id, p] of positions.entries()) {
     void id;
@@ -1841,12 +1835,12 @@ export function computeTopologyLayout(scene) {
     if (r > connectedMaxR) connectedMaxR = r;
   }
 
-  // 7b. Place degree-0 Unlinked Observations in an honest, spacious peripheral constellation ribbon
+
   if (unlinkedRegion) {
     const uIds = unlinkedRegion.constituentIds;
     const innerR = Math.max(2.95, connectedMaxR + 0.68);
     const outerR = innerR + 0.78;
-    // Sub-group by kind so unlinked agents, federation nodes, tasks, risk zones form legible quiet arcs
+
     const byKind = new Map();
     for (const id of uIds) {
       const k = entityMap.get(id)?.key?.kind || 'other';
@@ -1884,12 +1878,12 @@ export function computeTopologyLayout(scene) {
       });
       for (const id of kIds) neighborhoodOfNode.set(id, nbId);
     }
-    // Anchor unlinked region callout cleanly on the front-right rim of the peripheral constellation
+
     unlinkedRegion.centroid = [innerR * 0.78, -0.65, innerR * 0.62];
     unlinkedRegion.radius = outerR;
   }
 
-  // 8. Recompute exact 3D PCA Covariance Axes for every Macro Region from final node positions
+
   for (const reg of regions) {
     const pts = reg.constituentIds.map((id) => positions.get(id)).filter(Boolean);
     const cov = compute3DCovarianceAxes(pts, 0.36);
@@ -1900,7 +1894,7 @@ export function computeTopologyLayout(scene) {
     }
   }
 
-  // 9. Compute Holten-Style 3D Hierarchical Edge Bundles (Macro Inter-Region + Meso Inter-Neighborhood)
+
   const macroBundleMap = new Map();
   const mesoBundleMap = new Map();
 
@@ -2013,7 +2007,7 @@ export function computeTopologyLayout(scene) {
       const cnt = Math.max(1, b.edgeIds.length);
       const avgFrom = [b.sumFrom[0] / cnt, b.sumFrom[1] / cnt, b.sumFrom[2] / cnt];
       const avgTo = [b.sumTo[0] / cnt, b.sumTo[1] / cnt, b.sumTo[2] / cnt];
-      // Anchor smoothly between region centroid and actual incident endpoint average
+
       const p0 = rA ? vecAdd(vecScale(rA.centroid, 0.55), vecScale(avgFrom, 0.45)) : avgFrom;
       const p1 = rB ? vecAdd(vecScale(rB.centroid, 0.55), vecScale(avgTo, 0.45)) : avgTo;
       return finalizeBundle(b, p0, p1);
@@ -2033,7 +2027,7 @@ export function computeTopologyLayout(scene) {
       return finalizeBundle(b, p0, p1);
     });
 
-  // 10. Assemble Final Node Descriptors
+
   const nodes = sortedEntities.map((entity) => {
     const cid = entity.canonical_id;
     const pos = positions.get(cid) || [0, 0, 0];
@@ -2059,7 +2053,7 @@ export function computeTopologyLayout(scene) {
     };
   });
 
-  // Compute overall studio framing bounds
+
   let allMaxR = connectedMaxR;
   for (const p of positions.values()) {
     const r = Math.hypot(p[0], p[1], p[2]);
@@ -2106,7 +2100,7 @@ function buildMesoNeighborhoods(memberIds, weightedAdj, sccByNode, degreeMap) {
   const assigned = new Set();
   const groups = [];
 
-  // 1. Keep any internal SCC (>= 3 members inside this region) intact as its own cycle neighborhood
+
   const localSccs = new Map();
   for (const id of memberIds) {
     const scc = sccByNode.get(id);
@@ -2123,7 +2117,7 @@ function buildMesoNeighborhoods(memberIds, weightedAdj, sccByNode, degreeMap) {
     }
   }
 
-  // 2. Seed neighborhoods around highest-degree remaining local hubs
+
   const remaining = memberIds.filter((id) => !assigned.has(id)).sort((a, b) => {
     const da = degreeMap.get(a) || 0;
     const db = degreeMap.get(b) || 0;
@@ -2134,7 +2128,7 @@ function buildMesoNeighborhoods(memberIds, weightedAdj, sccByNode, degreeMap) {
   const seeds = [];
   for (const cand of remaining) {
     if (seeds.length >= targetCount) break;
-    // Prefer seeds not directly adjacent to existing seeds when possible
+
     const adjToSeed = (weightedAdj.get(cand) || []).some((nb) => seeds.includes(nb.to));
     if (!adjToSeed || seeds.length === 0) seeds.push(cand);
   }
@@ -2145,7 +2139,7 @@ function buildMesoNeighborhoods(memberIds, weightedAdj, sccByNode, degreeMap) {
 
   if (seeds.length === 0) return groups;
 
-  // Deterministic multi-source BFS assignment from seeds
+
   const owner = new Map();
   const queue = [];
   for (const s of seeds) {
@@ -2179,13 +2173,13 @@ function buildMesoNeighborhoods(memberIds, weightedAdj, sccByNode, degreeMap) {
   return groups;
 }
 
-// ============================================================================
-// Intrinsic Governance Manifold Topology Engine (Independent of Codebase Edits)
-// ============================================================================
-// Runs the exact same L_sym Spectral + Weighted SMACOF + Condensation-DAG
-// Governance Potential psi(v) + SO(3) Procrustes pipeline strictly over
-// canonical Decapod governance entities (excluding source_component nodes so
-// code-only edits produce 0.0 geometric drift on Governance).
+
+
+
+
+
+
+
 
 export const GOVERNANCE_EXCLUDED_KINDS = Object.freeze(new Set(['source_component']));
 
@@ -2215,7 +2209,7 @@ export function computeGovernanceTopologyLayout(scene, { prevPositions = null } 
   const govScene = filterGovernanceOnlyScene(scene);
   const layout = computeTopologyLayout(govScene);
 
-  // Optional SO(3) Procrustes alignment against previous Governance snapshot
+
   let procrustes = null;
   if (prevPositions && prevPositions.size >= 3 && layout.positions.size >= 3) {
     const aligned = alignLayoutProcrustes(prevPositions, layout.positions);
@@ -2266,8 +2260,8 @@ export function computeGovernanceTopologyLayout(scene, { prevPositions = null } 
     }
   }
 
-  // Expose Condensation-DAG Governance Potential psi(v) explicitly & summarize workstreams
-  // (purely observational metadata; never modifies coordinates!).
+
+
   const governancePotential = new Map(layout.potentials || []);
   let minPsi = Infinity;
   let maxPsi = -Infinity;

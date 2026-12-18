@@ -1,11 +1,3 @@
-// Darkmatter Increment 6: Interactive Computational Reasoning Algebra (#142-#146, #11, #14)
-// Pure zero-dependency ESM module mirroring internal/manifold/reasoning.go:
-//   - Immutable bounded AST builder (7 atoms, 6 composable operators, depth <= 8, nodes <= 16)
-//   - Undo / Redo expression history stack
-//   - Instant 60 FPS deterministic local evaluator + Amnion natural-language interpreter
-//   - 3D Volumetric Spatial Lasso polygon hit-tester
-//   - Invariant-XZ (+0.32 Y pedestal lift) visual state encoder (0.0 horizontal drift)
-
 export const REASONING_SCHEMA_VERSION = 'darkmatter.reasoning_result.v1';
 export const REASONING_MAX_DEPTH = 8;
 export const REASONING_MAX_NODES = 16;
@@ -101,9 +93,9 @@ export function formatFourRealityName(st) {
   }
 }
 
-/**
- * Immutable atom factory supporting all 7 canonical reasoning atoms.
- */
+
+
+
 export function createAtom(op, params = {}) {
   const kind = String(op || '').trim().toLowerCase();
   switch (kind) {
@@ -310,9 +302,9 @@ export function validateReasoningExpr(expr) {
   return { ok: true, nodes: totalNodes, depth: maxDepth, error: '' };
 }
 
-/**
- * Composes immutable reasoning expressions across all 6 operators.
- */
+
+
+
 export function composeExpr(op, leftOrChildren, rightOrOpts = null) {
   const kind = String(op || '').trim().toLowerCase();
   if (kind === 'project') {
@@ -334,9 +326,9 @@ export function composeExpr(op, leftOrChildren, rightOrOpts = null) {
   throw new Error(`Unsupported composition operator: ${op}`);
 }
 
-/**
- * Immutable Undo / Redo history stack for spatial AST composition.
- */
+
+
+
 export function createReasoningHistory(initialExpr = null) {
   const norm = initialExpr ? normalizeReasoningExpr(initialExpr) : null;
   return {
@@ -388,7 +380,7 @@ export function serializeReasoningExpr(expr) {
 }
 
 function stableHexDigest(input) {
-  // Deterministic 64-hex local digest (two independent 64-bit mixes); replaced by exact SHA-256 on server sync.
+
   let h1 = 0x811c9dc5n;
   let h2 = 0x9e3779b9n;
   let h3 = 0xcbf29ce484222325n;
@@ -515,9 +507,9 @@ function countNonTrivialSCCs(n, outAdj) {
   return sccs;
 }
 
-/**
- * Pure deterministic local evaluator mirroring internal/manifold/reasoning.go for 60 FPS interactivity.
- */
+
+
+
 export function evaluateReasoningLocal(state = {}, rawExpr, defaultStratum = 'code_graph') {
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const norm = normalizeReasoningExpr(rawExpr);
@@ -573,7 +565,7 @@ export function evaluateReasoningLocal(state = {}, rawExpr, defaultStratum = 'co
     return '';
   };
 
-  // Index region members from topology regions (support both constituentIds and constituents)
+
   const regionMembers = new Map();
   for (const reg of regions) {
     if (!reg || !reg.id) continue;
@@ -583,7 +575,7 @@ export function evaluateReasoningLocal(state = {}, rawExpr, defaultStratum = 'co
     if (reg.label) regionMembers.set(String(reg.label).toLowerCase(), members);
   }
 
-  // Index quantitative metrics per stratum
+
   const indexStratumMods = (stObj) => {
     const map = new Map();
     const sdp = new Set();
@@ -602,14 +594,14 @@ export function evaluateReasoningLocal(state = {}, rawExpr, defaultStratum = 'co
   const codeIdx = indexStratumMods(metrics?.code_graph);
   const fullIdx = indexStratumMods(metrics?.full_graph);
 
-  // Index revision-bound governance overlay
+
   const bindingByCanon = new Map();
   for (const b of overlay?.bindings || []) {
     const cid = resolveCanon(b.component_id) || String(b.component_id || '').trim();
     if (cid) bindingByCanon.set(cid, b);
   }
 
-  // Index 4-Reality sets
+
   const frSets = new Map();
   for (const stName of VALID_FOUR_REALITY) {
     const set = new Set();
@@ -620,7 +612,7 @@ export function evaluateReasoningLocal(state = {}, rawExpr, defaultStratum = 'co
     }
     frSets.set(stName, set);
   }
-  // Fallback when metrics payload has not loaded yet: infer observed_unproven vs verified_current/proven_stale from overlay/entity
+
   if (!metrics?.four_reality) {
     for (const cid of allPresent) {
       const b = bindingByCanon.get(cid);
@@ -650,8 +642,8 @@ export function evaluateReasoningLocal(state = {}, rawExpr, defaultStratum = 'co
     else frPrimary.set(cid, 'observed_unproven');
   }
 
-  // Adjacency: edge from -> to means from depends on to
-  // upstream (providers): from -> to; downstream (dependents): to -> from
+
+
   const upCode = new Map();
   const downCode = new Map();
   const upFull = new Map();
@@ -1316,9 +1308,9 @@ export function evaluateReasoningLocal(state = {}, rawExpr, defaultStratum = 'co
   };
 }
 
-/**
- * Exact 2D ray-casting point-in-polygon check for 3D Volumetric Spatial Lasso.
- */
+
+
+
 export function pointInPolygon(px, py, polygon) {
   if (!Array.isArray(polygon) || polygon.length < 3) return false;
   let inside = false;
@@ -1334,10 +1326,10 @@ export function pointInPolygon(px, py, polygon) {
   return inside;
 }
 
-/**
- * Evaluates a 2D HUD lasso polygon against projected 3D compound screen points.
- * Returns canonical sorted IDs and an immutable entity(lasso_ids[]) AST atom.
- */
+
+
+
+
 export function evaluateSpatialLasso(polygon, projectedNodes = []) {
   if (!Array.isArray(polygon) || polygon.length < 3) {
     return { ids: [], count: 0, expr: null };
@@ -1358,10 +1350,10 @@ export function evaluateSpatialLasso(polygon, projectedNodes = []) {
   };
 }
 
-/**
- * Computes exact per-entity 3D visual encoding for an active ReasoningResult.
- * Strictly guarantees 0.0 horizontal (x, z) coordinate drift: ONLY Y receives +0.32 analytical pedestal lift!
- */
+
+
+
+
 export function computeReasoningVisualState(reasoningResult, entities = [], basePositions = null, isLight = false) {
   const byCanonical = new Map();
   if (!reasoningResult || !Array.isArray(reasoningResult.result_ids)) {
@@ -1649,12 +1641,12 @@ function peelParetoFronts(arms, objectives) {
   return frontier;
 }
 
-/**
- * Pure deterministic local evaluator for darkmatter.comparative_experiment.v1.
- * Mirrors internal/investigations/experiment.go with fail-closed validation,
- * exact Venn conservation, sensitivity scoring, Pareto front peeling,
- * stale_against_head flagging, and explicit epistemic boundaries.
- */
+
+
+
+
+
+
 export function evaluateComparativeExperimentLocal({
   experimentId = '',
   title = 'Comparative spatial reasoning experiment',
