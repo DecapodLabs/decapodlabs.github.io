@@ -254,13 +254,26 @@ function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: st
   for (const required of [
     'Use both locally for free. Pay only to share repository records with your team.',
     'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
-    'Share with your team.</strong> Paid seats give teammates and their agents access to a shared record for each connected repository.',
     'Decapod Local is free forever.',
     'href="https://decapodlabs.ai/darkmatter/"',
     'href="/decapod.html#proof"',
     'href="/trust/index.html"',
   ]) {
     assert(productsHtml.includes(required), `products.html missing free-local vs paid-team or destination requirement: ${required}`);
+  }
+
+  const darkmatterCard = productsHtml.slice(dmCardIdx, decCardIdx);
+  for (const required of [
+    'Use it free on the web or desktop.',
+    'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
+    'locally for free with your agents, without an account or a cloud connection.',
+    '<strong>Darkmatter Pro</strong> is a planned monthly subscription for teams.',
+    'Each shared repository gets a hosted Decapod database',
+    'The first purchase for each shared repository must include at least one Contributor.',
+    '<strong>Observer</strong> gives you read-only access to shared work.',
+    'Each person needs a seat for each repository they share.',
+  ]) {
+    assert(darkmatterCard.includes(required), `products.html Darkmatter card missing access or seat terms: ${required}`);
   }
 }
 
@@ -339,6 +352,17 @@ function verifyNoPublicPricingLeaks(indexHtml: string, productsHtml: string, llm
     'pricing.html must remain a canonical noindex handoff to Darkmatter',
   );
 }
+
+Deno.test('The homepage explains metacognitive autonomy once in the hero', async () => {
+  const html = await Deno.readTextFile('index.html');
+  const sentence = 'Decapod gives agents metacognitive autonomy.';
+  const hero = html.match(/<section class="hero-stage"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  assert(html.split(sentence).length === 2, 'expected one homepage statement');
+  assert(
+    hero.includes(sentence + ' They check assumptions against project rules, correct mistakes, and verify the result.'),
+    'keep the concrete explanation immediately after the hero statement',
+  );
+});
 
 Deno.test('#205 Homepage navigation and Darkmatter destinations preserve canonical public links without autoplay', async () => {
   const indexHtml = await Deno.readTextFile('index.html');
