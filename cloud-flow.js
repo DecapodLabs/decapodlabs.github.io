@@ -1215,6 +1215,66 @@
       };
     }
 
+    if (rawCode === "assignments_exceed_future_capacity") {
+      return {
+        kind: "capacity_conflict",
+        code: rawCode,
+        title: "Assigned seats exceed requested capacity",
+        message: "This change would leave fewer seats than currently assigned members. Keep existing repository seats or revoke unused assignments before trying again.",
+        retryable: false,
+        retryAfterSec: null,
+        allowDuplicateSubmit: false,
+        preserveUsageView: true,
+        preserveCheckoutContinuation: false,
+        requiresRefreshReconcile: true
+      };
+    }
+
+    if (rawCode === "order_pending" || rawCode === "order_conflict") {
+      return {
+        kind: "order_pending",
+        code: rawCode,
+        title: "Pending billing order",
+        message: "Another billing update is already in progress for this organization. Review or cancel the pending order in Billing before trying again.",
+        retryable: false,
+        retryAfterSec: null,
+        allowDuplicateSubmit: false,
+        preserveUsageView: true,
+        preserveCheckoutContinuation: true,
+        requiresRefreshReconcile: true
+      };
+    }
+
+    if (rawCode === "quote_expired" || rawCode === "quote_stale" || rawCode === "quote_mismatch") {
+      return {
+        kind: "quote_stale",
+        code: rawCode,
+        title: "Quote expired",
+        message: "That quote expired or no longer matches your current selection. Refresh the quote and try again.",
+        retryable: true,
+        retryAfterSec: null,
+        allowDuplicateSubmit: false,
+        preserveUsageView: true,
+        preserveCheckoutContinuation: false,
+        requiresRefreshReconcile: false
+      };
+    }
+
+    if (rawCode === "billing_amendment_pending") {
+      return {
+        kind: "amendment_pending",
+        code: rawCode,
+        title: "Subscription update in progress",
+        message: "A subscription change is currently settling. Refresh Billing status in a moment before making another change.",
+        retryable: true,
+        retryAfterSec: retryAfterSec,
+        allowDuplicateSubmit: false,
+        preserveUsageView: true,
+        preserveCheckoutContinuation: true,
+        requiresRefreshReconcile: true
+      };
+    }
+
     return {
       kind: "action_failed",
       code: rawCode || "unknown",

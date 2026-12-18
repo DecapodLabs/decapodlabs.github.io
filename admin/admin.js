@@ -544,6 +544,7 @@
     var projectStates = new Map();
     var lastCapacities = [];
     var billingStateSnapshot = null;
+    var billingStateOrgId = null;
     var billingReady = false;
     var billingSectionLoaded = false;
     var pendingBillingOrder = null;
@@ -3360,6 +3361,7 @@
       projectStates = new Map();
       lastCapacities = [];
       billingStateSnapshot = null;
+      billingStateOrgId = null;
       billingReady = false;
       billingSectionLoaded = false;
       pendingBillingOrder = null;
@@ -6309,6 +6311,7 @@
         }, orgReqOpts(ctx));
         if (!isActiveContext(ctx)) return;
         billingStateSnapshot = state;
+        billingStateOrgId = ctx.orgId;
         billingReady = true;
         lastCapacities = Array.isArray(state.capacities) ? state.capacities : [];
         pendingBillingOrder = state.pending_order || null;
@@ -6436,6 +6439,7 @@
           return;
         }
         billingStateSnapshot = null;
+        billingStateOrgId = null;
         billingReady = false;
         lastCapacities = [];
         pendingBillingOrder = null;
@@ -8468,10 +8472,45 @@
       }).format(Number(cents || 0) / 100);
     }
 
-    function buildOrgAllocationsWithOverrides(overridesMap) {
+    function resolveActiveBillingCadence(state) {
+      if (!state || typeof state !== "object") return null;
+      var rawCadence = state.cadence === "2_year" ? "24_month" : state.cadence;
+      if (rawCadence !== "month" && rawCadence !== "year" && rawCadence !== "24_month") return null;
+      var hasSeats = Number(state.quantity || 0) > 0 || Number(state.overseer_quantity || 0) > 0;
+      if (!hasSeats) return null;
+      if (state.status === "unpaid" || state.status === "canceled" || state.status === "expired") return null;
+      return rawCadence;
+    }
+
+    async function ensureOrgBillingState(orgId, reqOpts, forceRefresh) {
+      if (!orgId) return { state: null, capacities: [] };
+      if (!forceRefresh && billingReady && billingStateSnapshot && billingStateOrgId === orgId) {
+        return { state: billingStateSnapshot, capacities: lastCapacities };
+      }
+      var state = await edgePost("billing-manage", {
+        action: "status",
+        organization_id: orgId
+      }, reqOpts || {
+        sessionEpoch: sessionEpoch,
+        signal: sessionAbortController ? sessionAbortController.signal : null
+      });
+      var caps = state && Array.isArray(state.capacities) ? state.capacities : [];
+      if (activeOrg && activeOrg.id === orgId) {
+        billingStateSnapshot = state;
+        billingStateOrgId = orgId;
+        billingReady = true;
+        lastCapacities = caps;
+        pendingBillingOrder = (state && state.pending_order) || null;
+      }
+      return { state: state, capacities: caps };
+    }
+
+    function buildOrgAllocationsWithOverrides(overridesMap, billingSnap, capacitiesList) {
+      var caps = Array.isArray(capacitiesList) ? capacitiesList : lastCapacities;
+      var snap = billingSnap !== undefined ? billingSnap : billingStateSnapshot;
       var merged = new Map();
-      for (var i = 0; i < lastCapacities.length; i++) {
-        var cap = lastCapacities[i];
+      for (var i = 0; i < caps.length; i++) {
+        var cap = caps[i];
         if (!cap || !cap.project_id || !Number.isSafeInteger(cap.capacity) || cap.capacity <= 0) continue;
         merged.set(cap.project_id.toLowerCase(), {
           project_id: cap.project_id,
@@ -8487,8 +8526,8 @@
           capacity: Math.min(1000, nextCap)
         });
       });
-      var reservations = billingStateSnapshot && Array.isArray(billingStateSnapshot.reservations)
-        ? billingStateSnapshot.reservations
+      var reservations = snap && Array.isArray(snap.reservations)
+        ? snap.reservations
             .filter(function (r) { return r && r.status === "available" && r.reservation_id && Number.isSafeInteger(r.capacity) && r.capacity > 0; })
             .map(function (r) { return { reservation_id: r.reservation_id, capacity: r.capacity }; })
         : [];
@@ -8505,17 +8544,19 @@
       if (el.classList) el.classList.toggle("is-error", Boolean(isError && msg));
     }
 
-    function buildOrgOverseerAllocationsWithOverrides(overridesMap) {
+    function buildOrgOverseerAllocationsWithOverrides(overridesMap, capacitiesList) {
+      var caps = Array.isArray(capacitiesList) ? capacitiesList : lastCapacities;
       var merged = new Map();
-      for (var i = 0; i < lastCapacities.length; i++) {
-        var c = lastCapacities[i];
+      for (var i = 0; i < caps.length; i++) {
+        var c = caps[i];
         if (c && c.project_id && Number(c.overseer_capacity) >= 1) {
           merged.set(c.project_id, { project_id: c.project_id, capacity: Number(c.overseer_capacity) });
         }
       }
       overridesMap.forEach(function (cap, projId) {
         if (projId && Number.isSafeInteger(cap) && cap >= 1) {
-          merged.set(projId, { project_id: projId, capacity: cap });
+          var prev = merged.get(projId);
+          merged.set(projId, { project_id: projId, capacity: Math.max(prev ? prev.capacity : 1, cap) });
         }
       });
       return Array.from(merged.values());
@@ -8689,43 +8730,6 @@
     async function requestExpansionQuote(overridesMap, deltaSeats, deltaSummary, quoteOpts) {
       if (!activeOrg || !expState.open) return null;
       var seatRole = (quoteOpts && quoteOpts.seatRole === "overseer") ? "overseer" : "contributor";
-      var built = seatRole === "overseer"
-        ? { allocations: [], reservations: [], overseer_allocations: buildOrgOverseerAllocationsWithOverrides(overridesMap) }
-        : buildOrgAllocationsWithOverrides(overridesMap);
-      if (seatRole === "overseer" ? !built.overseer_allocations.length : !built.allocations.length) return null;
-      var cadenceEl = byId("admin-exp-cadence");
-      syncPrepaid24mSelectOption(cadenceEl);
-      var existingCadence = billingStateSnapshot && (billingStateSnapshot.cadence === "year" || billingStateSnapshot.cadence === "month" || billingStateSnapshot.cadence === "24_month")
-        ? billingStateSnapshot.cadence
-        : null;
-      var hasActiveSub = Boolean(existingCadence && billingStateSnapshot && (Number(billingStateSnapshot.quantity || 0) > 0 || Number(billingStateSnapshot.overseer_quantity || 0) > 0));
-      var cadenceWrap = byId("admin-exp-cadence-wrap");
-      if (cadenceWrap) cadenceWrap.hidden = hasActiveSub;
-      if (existingCadence && cadenceEl) {
-        cadenceEl.value = existingCadence;
-      }
-      var cadence = hasActiveSub
-        ? existingCadence
-        : selectedPurchaseCadence(cadenceEl);
-
-      var payload = seatRole === "overseer"
-        ? {
-            organization_id: activeOrg.id,
-            cadence: cadence,
-            seat_role: "overseer",
-            overseer_allocations: built.overseer_allocations
-          }
-        : Object.assign({
-            organization_id: activeOrg.id,
-            cadence: cadence,
-            allocations: built.allocations
-          }, built.reservations.length ? { reservations: built.reservations } : {});
-      var key = JSON.stringify(payload);
-      if (expState.quoteKey !== key || !expState.quoteRequestId) {
-        expState.quoteKey = key;
-        expState.quoteRequestId = makeRequestId();
-      }
-
       var myQuoteGen = ++expState.quoteGen;
       var mySessionEpoch = sessionEpoch;
       var myRenderGen = renderGeneration;
@@ -8753,7 +8757,6 @@
         capEl.textContent = "";
       }
       if (submitBtn) submitBtn.disabled = true;
-      syncPrepaid24mConsentUI("admin-exp", cadence, seatRole, deltaSeats || 1, submitBtn, false);
       setExpStatus("", false);
 
       try {
@@ -8761,11 +8764,50 @@
           sessionEpoch: mySessionEpoch,
           signal: orgAbortController ? orgAbortController.signal : null
         };
+        var orgBilling = await ensureOrgBillingState(activeOrg.id, reqOpts);
+        if (!expState.open || myQuoteGen !== expState.quoteGen || mySessionEpoch !== sessionEpoch || myRenderGen !== renderGeneration) {
+          return null;
+        }
+        var built = seatRole === "overseer"
+          ? { allocations: [], reservations: [], overseer_allocations: buildOrgOverseerAllocationsWithOverrides(overridesMap, orgBilling.capacities) }
+          : buildOrgAllocationsWithOverrides(overridesMap, orgBilling.state, orgBilling.capacities);
+        if (seatRole === "overseer" ? !built.overseer_allocations.length : !built.allocations.length) return null;
+        var cadenceEl = byId("admin-exp-cadence");
+        syncPrepaid24mSelectOption(cadenceEl);
+        var existingCadence = resolveActiveBillingCadence(orgBilling.state);
+        var hasActiveSub = Boolean(existingCadence);
+        var cadenceWrap = byId("admin-exp-cadence-wrap");
+        if (cadenceWrap) cadenceWrap.hidden = hasActiveSub;
+        if (existingCadence && cadenceEl) {
+          cadenceEl.value = existingCadence;
+        }
+        var cadence = hasActiveSub
+          ? existingCadence
+          : selectedPurchaseCadence(cadenceEl);
+        syncPrepaid24mConsentUI("admin-exp", cadence, seatRole, deltaSeats || 1, submitBtn, false);
+
+        var payload = seatRole === "overseer"
+          ? {
+              organization_id: activeOrg.id,
+              cadence: cadence,
+              seat_role: "overseer",
+              overseer_allocations: built.overseer_allocations
+            }
+          : Object.assign({
+              organization_id: activeOrg.id,
+              cadence: cadence,
+              allocations: built.allocations
+            }, built.reservations.length ? { reservations: built.reservations } : {});
+        var key = JSON.stringify(payload);
+        if (expState.quoteKey !== key || !expState.quoteRequestId) {
+          expState.quoteKey = key;
+          expState.quoteRequestId = makeRequestId();
+        }
         var quoted;
         try {
           quoted = await edgePost("billing-quote", Object.assign({ request_id: expState.quoteRequestId }, payload), reqOpts);
         } catch (err) {
-          if (err && (err.status === 409 || err.message === "order_pending" || err.message === "order_conflict") &&
+          if (err && (err.message === "order_pending" || err.message === "order_conflict") &&
               pendingBillingOrder && pendingBillingOrder.order_id &&
               (pendingBillingOrder.status === "quoted" || pendingBillingOrder.status === "prepared")) {
             await edgePost("billing-manage", {
@@ -9055,7 +9097,9 @@
             if (!expState.open) return;
             projId = (enrolled && enrolled.project_id) || item.slug;
           }
-          var existingCapEntry = lastCapacities.find(function (c) { return c.project_id === projId; });
+          var orgBilling = await ensureOrgBillingState(activeOrg.id, reqOpts);
+          if (!expState.open) return;
+          var existingCapEntry = orgBilling.capacities.find(function (c) { return c.project_id === projId; });
           var currCap = Number(existingCapEntry && existingCapEntry.capacity || 0);
           verified.push({
             project_id: projId,
@@ -9441,9 +9485,10 @@
           var minus = doc.createElement("button");
           minus.type = "button";
           minus.textContent = "−";
-          minus.disabled = row.capacity <= 1;
+          var minCap = Math.max(1, Number(row.currentCapacity || 0));
+          minus.disabled = row.capacity <= minCap;
           minus.onclick = function () {
-            row.capacity = Math.max(1, row.capacity - 1);
+            row.capacity = Math.max(minCap, row.capacity - 1);
             renderOnboardingAllocations();
             quoteOnboardingRepos().catch(function () {});
           };
@@ -9475,28 +9520,32 @@
       }
     }
 
-    function onboardingPayload(cadence) {
-      var allocations;
-      var reservations = [];
-      if (activeOrg && onboardingState.organizationId === activeOrg.id && Array.isArray(lastCapacities) && lastCapacities.length > 0) {
-        var onboardOverrides = new Map();
-        for (var ovIdx = 0; ovIdx < onboardingState.verifiedRepos.length; ovIdx++) {
-          var vr = onboardingState.verifiedRepos[ovIdx];
-          onboardOverrides.set(vr.project_id, vr.capacity);
-        }
-        var builtOnboard = buildOrgAllocationsWithOverrides(onboardOverrides);
-        allocations = builtOnboard.allocations;
-        reservations = builtOnboard.reservations;
-      } else {
-        allocations = onboardingState.verifiedRepos.map(function (r) {
-          return { project_id: r.project_id, capacity: r.capacity };
-        });
+    function onboardingBillingSnapshot() {
+      if (onboardingState.billingState && onboardingState.billingOrgId === onboardingState.organizationId) {
+        return {
+          state: onboardingState.billingState,
+          capacities: Array.isArray(onboardingState.capacities) ? onboardingState.capacities : []
+        };
       }
+      if (billingReady && billingStateSnapshot && billingStateOrgId === onboardingState.organizationId) {
+        return { state: billingStateSnapshot, capacities: lastCapacities };
+      }
+      return { state: null, capacities: [] };
+    }
+
+    function onboardingPayload(cadence) {
+      var snap = onboardingBillingSnapshot();
+      var onboardOverrides = new Map();
+      for (var ovIdx = 0; ovIdx < onboardingState.verifiedRepos.length; ovIdx++) {
+        var vr = onboardingState.verifiedRepos[ovIdx];
+        onboardOverrides.set(vr.project_id, vr.capacity);
+      }
+      var builtOnboard = buildOrgAllocationsWithOverrides(onboardOverrides, snap.state, snap.capacities);
       return Object.assign({
         organization_id: onboardingState.organizationId,
         cadence: cadence,
-        allocations: allocations
-      }, reservations.length ? { reservations: reservations } : {});
+        allocations: builtOnboard.allocations
+      }, builtOnboard.reservations.length ? { reservations: builtOnboard.reservations } : {});
     }
 
     function onboardingKey(payload) {
@@ -9536,6 +9585,16 @@
           quoteRows(q.reservations || [], "reservation_id") !== quoteRows(payload.reservations || [], "reservation_id") ||
           (q.overseer_allocations && q.overseer_allocations.length)) throw new Error("quote_stale");
       var quantity = payload.allocations.concat(payload.reservations || []).reduce(function (n, r) { return n + r.capacity; }, 0);
+      var orgSnap = onboardingBillingSnapshot().state;
+      var isOperatorManaged = Boolean(orgSnap && orgSnap.operator_seat_conversion_available === true);
+      var isZeroRateQuote = isOperatorManaged && q.amount === 0 && q.unit_cents === 0 &&
+        (q.list_unit_cents === undefined || q.list_unit_cents === 0) &&
+        (q.total_discount_pct === undefined || q.total_discount_pct === 0);
+      if (isZeroRateQuote) {
+        if (!Number.isSafeInteger(quantity) || q.quantity !== quantity ||
+            (q.kind !== undefined && !["initial", "renewal", "increase"].includes(q.kind))) throw new Error("quote_stale");
+        return "0";
+      }
       var prepaid = q.cadence === "24_month";
       if (prepaid && (q.prepaid_24m_commitment !== true || q.term_months !== 24 ||
           q.monthly_equivalent_unit_cents !== PREPAID_24M_BASE_TERMS.contributor.monthlyEquivalentCents ||
@@ -9551,15 +9610,16 @@
             (q.list_unit_cents !== undefined && q.list_unit_cents !== list) ||
             (q.total_discount_pct !== undefined && q.total_discount_pct !== discount))) ||
           (q.kind !== undefined && !["initial", "renewal", "increase"].includes(q.kind)) ||
-          (q.kind === "increase" ? !activeOrg || activeOrg.id !== payload.organization_id ||
-            !billingStateSnapshot || !(billingStateSnapshot.quantity > 0 && billingStateSnapshot.quantity < quantity) :
+          (q.kind === "increase" ? !orgSnap || !(orgSnap.quantity > 0 && orgSnap.quantity < quantity) :
             q.amount !== quantity * unit)) throw new Error("quote_stale");
       return prepaid ? "17.2" : String(discount);
     }
 
     function onboardingQuoteCurrent() {
       if (!onboardingDrawerOpen || onboardingState.step !== "quote" || !onboardingState.quote) return false;
-      var payload = onboardingPayload(selectedPurchaseCadence(byId("dm-onboard-cadence")));
+      var activeCadence = resolveActiveBillingCadence(onboardingBillingSnapshot().state);
+      var cadence = activeCadence || selectedPurchaseCadence(byId("dm-onboard-cadence"));
+      var payload = onboardingPayload(cadence);
       try {
         if (onboardingKey(payload) !== onboardingState.quoteKey) return false;
         validateOnboardingQuote(onboardingState.quote, payload);
@@ -9571,7 +9631,6 @@
       if (!onboardingDrawerOpen || !onboardingState.organizationId || !onboardingState.verifiedRepos.length) return null;
       var cadenceEl = byId("dm-onboard-cadence");
       syncPrepaid24mSelectOption(cadenceEl);
-      var cadence = selectedPurchaseCadence(cadenceEl);
       var totalEl = byId("dm-onboard-quote-total");
       var detailsEl = byId("dm-onboard-quote-details");
       var checkoutBtn = byId("dm-onboard-checkout-btn");
@@ -9579,14 +9638,6 @@
       if (onboardingState.step !== "quote") return null;
       invalidateOnboardingQuote();
       if (detailsEl) detailsEl.textContent = "";
-      var payload = onboardingPayload(cadence);
-      var totalRequestedSeats = payload.allocations.concat(payload.reservations || []).reduce(function (n, r) { return n + r.capacity; }, 0);
-      syncPrepaid24mConsentUI("dm-onboard", cadence, "contributor", totalRequestedSeats, checkoutBtn, false);
-      var key = onboardingKey(payload);
-      if (onboardingState.quoteKey !== key || !onboardingState.quoteRequestId) {
-        onboardingState.quoteKey = key;
-        onboardingState.quoteRequestId = makeRequestId();
-      }
       var myGen = onboardingState.quoteGen;
       if (totalEl) totalEl.textContent = "Calculating…";
       if (checkoutBtn) checkoutBtn.disabled = true;
@@ -9606,9 +9657,31 @@
           sessionEpoch: sessionEpoch,
           signal: sessionAbortController ? sessionAbortController.signal : null
         };
+        if (onboardingState.billingOrgId !== onboardingState.organizationId || !onboardingState.billingState) {
+          var fetchedBilling = await ensureOrgBillingState(onboardingState.organizationId, onboardReqOpts);
+          if (!onboardingDrawerOpen || myGen !== onboardingState.quoteGen) return null;
+          onboardingState.billingOrgId = onboardingState.organizationId;
+          onboardingState.billingState = fetchedBilling.state;
+          onboardingState.capacities = fetchedBilling.capacities;
+        }
+        var activeCadence = resolveActiveBillingCadence(onboardingState.billingState);
+        if (cadenceEl) {
+          if (activeCadence) cadenceEl.value = activeCadence;
+          cadenceEl.disabled = Boolean(activeCadence);
+        }
+        var cadence = activeCadence || selectedPurchaseCadence(cadenceEl);
+        var payload = onboardingPayload(cadence);
+        var totalRequestedSeats = payload.allocations.concat(payload.reservations || []).reduce(function (n, r) { return n + r.capacity; }, 0);
+        syncPrepaid24mConsentUI("dm-onboard", cadence, "contributor", totalRequestedSeats, checkoutBtn, false);
+        var key = onboardingKey(payload);
+        if (onboardingState.quoteKey !== key || !onboardingState.quoteRequestId) {
+          onboardingState.quoteKey = key;
+          onboardingState.quoteRequestId = makeRequestId();
+        }
         var quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
         if (!onboardingDrawerOpen || myGen !== onboardingState.quoteGen) return null;
-        if (onboardingKey(onboardingPayload(selectedPurchaseCadence(cadenceEl))) !== key) throw new Error("quote_stale");
+        var postCadence = resolveActiveBillingCadence(onboardingBillingSnapshot().state) || selectedPurchaseCadence(cadenceEl);
+        if (onboardingKey(onboardingPayload(postCadence)) !== key) throw new Error("quote_stale");
         var discount = validateOnboardingQuote(quoted, payload);
         onboardingState.quote = quoted;
         setOnboardingStatus("Review the payer, repositories and total before confirming.", false);
@@ -9643,9 +9716,13 @@
         if (myGen !== onboardingState.quoteGen || !onboardingDrawerOpen || (err && err.name === "AbortError")) return null;
         invalidateOnboardingQuote();
         if (totalEl) totalEl.textContent = "Unavailable";
-        setOnboardingStatus(err && (err.message === "order_pending" || err.message === "order_conflict")
-          ? "Review the pending order in Billing before requesting another quote."
-          : "The quote could not be verified. Review your selection and try again.", true);
+        var qTransition = classifyErr(err, { afterSubmit: false });
+        setOnboardingStatus(
+          qTransition.kind !== "action_failed"
+            ? qTransition.message
+            : "The quote could not be verified. Review your selection and try again.",
+          true
+        );
         return null;
       }
     }
@@ -9723,12 +9800,36 @@
             capacity: initialSeats
           });
         }
+        var orgBilling = await ensureOrgBillingState(resolvedOrgId, {
+          sessionEpoch: sessionEpoch,
+          signal: sessionAbortController ? sessionAbortController.signal : null
+        });
+        if (!onboardingDrawerOpen) return;
         onboardingState.organizationId = resolvedOrgId;
+        onboardingState.billingOrgId = resolvedOrgId;
+        onboardingState.billingState = orgBilling.state;
+        onboardingState.capacities = orgBilling.capacities;
+        for (var vi = 0; vi < verified.length; vi++) {
+          var vRepo = verified[vi];
+          var capMatch = orgBilling.capacities.find(function (c) { return c && c.project_id === vRepo.project_id; });
+          var currCap = Number(capMatch && capMatch.capacity || 0);
+          vRepo.currentCapacity = currCap;
+          vRepo.capacity = currCap > 0 ? Math.min(1000, currCap + initialSeats) : initialSeats;
+        }
         onboardingState.verifiedRepos = verified;
         setOnboardingStatus("Verified " + verified.length + (verified.length === 1 ? " repository." : " repositories."), false);
         var cadenceEl = byId("dm-onboard-cadence");
-        if (cadenceEl && incomingOnboardingIntent && (incomingOnboardingIntent.billing === "year" || incomingOnboardingIntent.billing === "month")) {
-          cadenceEl.value = incomingOnboardingIntent.billing;
+        var activeCadence = resolveActiveBillingCadence(orgBilling.state);
+        if (cadenceEl) {
+          if (activeCadence) {
+            cadenceEl.value = activeCadence;
+            cadenceEl.disabled = true;
+          } else {
+            cadenceEl.disabled = false;
+            if (incomingOnboardingIntent && (incomingOnboardingIntent.billing === "year" || incomingOnboardingIntent.billing === "month")) {
+              cadenceEl.value = incomingOnboardingIntent.billing;
+            }
+          }
         }
         renderOnboardingAllocations();
         setOnboardingStep("quote");
@@ -9849,7 +9950,13 @@
         showOnboardingReady("Activated " + onboardingState.verifiedRepos.map(function (r) { return r.slug; }).join(", ") + ".");
       } catch (err) {
         if (err && err.name === "AbortError") return;
-        setOnboardingStatus("Could not complete checkout right now. Please try again.", true);
+        var ckTransition = classifyErr(err, { afterSubmit: true });
+        setOnboardingStatus(
+          ckTransition.kind !== "action_failed"
+            ? ckTransition.message
+            : "Could not complete checkout right now. Please try again.",
+          true
+        );
       } finally {
         onboardingState.busy = false;
         if (btn) btn.disabled = !onboardingQuoteCurrent();
