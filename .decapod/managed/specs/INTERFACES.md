@@ -1,5 +1,10 @@
 # Interfaces
 
+## Portal Bundle `20261218-seat-relinquish-735` (`source_revision: e45151d9`, Darkmatter `747c6223`)
+
+- **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261218-seat-relinquish-735"`, `source_revision: "e45151d9ec8c82baed34e3c482d1e3bf099589f3"`, `source_clean: true`, and exact SHA-256 digests for all 81 published files.
+- **`GET /darkmatter/` & `/admin/`**: Stamp `<meta name="darkmatter-shared-source" content="747c6223e6e4dc50683e607cdab35f06b02ca713">` and load versioned shared assets from `/darkmatter/morphogenesis/747c6223e6e4dc50683e607cdab35f06b02ca713/`.
+
 ## Portal Bundle `20261218-seat-relinquish-735` (`source_revision: 0f65d623`, Darkmatter `354b1be8`)
 
 - **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261218-seat-relinquish-735"`, `source_revision: "0f65d623a94c764ae69e59d12a7f2a564ae968f2"`, `source_clean: true`, and exact SHA-256 digests for all 81 published files.
@@ -425,8 +430,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (270 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2366d1686a9eefc87dca6e7e093af2b99edf0720def1dfd8d2b8d601e34aeca2`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
