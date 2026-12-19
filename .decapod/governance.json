@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2057131731d8ef1e8193b28b2e92033a8a0f9fb9",
+    "accepted_commit": "1970e0021f11702a5509e1772912f14175f05428",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -133,19 +133,29 @@
     }
   },
   "change": {
-    "id": "change_01MA54Q4QRXGWYE9GZB0172N00",
-    "base_commit": "2057131731d8ef1e8193b28b2e92033a8a0f9fb9",
+    "id": "change_01MA77S6C5WSGZ9FCT5HCVJZH8",
+    "base_commit": "1970e0021f11702a5509e1772912f14175f05428",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "claim-site-pricing-step1": {
+      "statement": "Authorized Step-1 public pricing specification transition updates scripts/check-site.ts to admit authoritative Darkmatter Pro catalog pricing while preserving guards against retired #cloud, public-pricing.json, and stale $100/$1,104 leaks.",
+      "falsifier": "scripts/check-site.ts fails under accepted-base Pass 1 or candidate Pass 2, or weakens guards on retired #cloud, public-pricing.json, or #explore-change.",
+      "status": "supported",
+      "proof_refs": [
+        "scripts/check-site.ts and decapod validate"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "cp_site_dm1718",
-      "summary": "Publish verified 81-file 20261218-darkmatter-consent bundle (9f46624c shared frontend)",
-      "input_digest": "sha256:c61ebddfcecdb4db755e99c7ac73cabf57c9f06e4eecc25a9f57a9275259e806"
+      "id": "chk-site-pricing-step1",
+      "summary": "Authorized Step-1 public pricing specification transition in scripts/check-site.ts (#265).",
+      "input_digest": "sha256:d74b9c984b634e0c299bdbf57c1ce3b9168e16f1158bb3d8ab93bb276049aa46"
     }
   ],
   "intents": {
-    "intent:change_01MA54Q4QRXGWYE9GZB0172N00": {
+    "intent:change_01MA77S6C5WSGZ9FCT5HCVJZH8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -155,14 +165,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
+      "id": "intent:change_01MA77S6C5WSGZ9FCT5HCVJZH8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Darkmatter 9f46624c (#17/#18) and retired GitHub modal bundle from Propodus #900 to decapodlabs.ai/darkmatter",
-      "refined_intent": "Publish Darkmatter 9f46624c (#17/#18) and retired GitHub modal bundle from Propodus #900 to decapodlabs.ai/darkmatter",
+      "raw_intent": "Step-1 authorized specification transition: admit public /#pricing catalog terms in check-site.ts (#265 / propodus#930)",
+      "refined_intent": "Step-1 authorized specification transition: admit public /#pricing catalog terms in check-site.ts (#265 / propodus#930)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -175,99 +185,102 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the verified 81-file 20261218-darkmatter-consent static portal bundle with Darkmatter #17/#18 unified Source navigation and tracked .decapod context while retiring the superseded GitHub modal.",
+      "intent": "Step-1 authorized specification transition: admit public /#pricing catalog terms in check-site.ts (#265 / propodus#930)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 20261218-darkmatter-consent 81-file bundle and 9f46624c shared frontend publication.",
-          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
-          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
-          "spec_material_hash": "4c729ca46cc7790374be2d5323a91b6137be300357d4b7d57ca2d11bd78ab362"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented cloud-app-manifest.json and darkmatter/admin HTML versioned asset pins.",
-          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
-          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
-          "spec_material_hash": "3acd06b64f2081017d7e83b9715f4aca489b01714ecb248ff23df8b52263bb65"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "GitHub Pages static publication workflow unchanged.",
-          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
-          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
-          "spec_material_hash": "e25a82136ff24675ebc02743726e74334343aa494adbe0fc2f1b1f70d9af17d3"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static asset publication verified by verify-cloud-web-publication.mjs with zero private identifiers or CSP relaxations.",
-          "reviewed_code_fingerprint": "3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515",
-          "reviewed_diff_fingerprint": "6a09e1a9c7a43977bde9b77169b6d82af6ae0131954a8bcc93ea0343b9297c3d",
-          "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish 20261218-darkmatter-consent web bundle (shared frontend 9f46624c)",
+      "title": "Step-1 authorized specification transition: admit public /#pricing catalog terms in check-site.ts (#265 / propodus#930)",
       "todo_ids": [
-        "code_01ma54nz6bzagpwx"
+        "cicd_01ma77r6pfxyrab0"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797616676Z"
+      "updated_at": "1797686874Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2597331726631d2bd6d30f40be7facf315cb4e7f7d3f7c52f71694e9406b0cf0",
+      "artifact_hash": "sha256:bf2642160ed457506a865c5e79f49fe8da5e6ba0c23ae6479f4f7418a5e2759d",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
+            "intent_id": "intent:change_01MA77S6C5WSGZ9FCT5HCVJZH8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
+            "intent_id": "intent:change_01MA77S6C5WSGZ9FCT5HCVJZH8",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MA77S6GA9RGXZ4QE5APK055V",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MA77S6C5WSGZ9FCT5HCVJZH8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MA77S6GA9RGXZ4QE5APK055V": {
+            "evidence_only": true,
+            "id": "branch_01MA77S6GA9RGXZ4QE5APK055V",
+            "intent_id": "intent:change_01MA77S6C5WSGZ9FCT5HCVJZH8",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "scripts/check-site.ts",
+                  "scripts/check-site.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MA54Q4QRXGWYE9GZB0172N00",
-      "modified_files": [],
+      "inspected_files": [
+        "scripts/check-site.ts"
+      ],
+      "intent_id": "intent:change_01MA77S6C5WSGZ9FCT5HCVJZH8",
+      "modified_files": [
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "scripts/check-site.ts"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA54Q4WH2FRS676FFJ20H6C1",
+      "run_id": "branch_01MA77S6GA9RGXZ4QE5APK055V",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01ma54nz6bzagpwx",
+      "task_id": "cicd_01ma77r6pfxyrab0",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

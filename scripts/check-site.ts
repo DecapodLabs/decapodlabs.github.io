@@ -110,7 +110,10 @@ try {
 }
 for (const doc of ['index.html', 'products.html', 'llms.txt']) {
   const txt = await Deno.readTextFile(doc);
-  if (/id="cloud"|href="\/?#cloud"|teamPriceEstimator|public-pricing\.json|\$50\/|\$552\/|\$100\/|\$1,104\//.test(txt)) {
+  // Authorized public pricing specification transition (#265 / propodus#930):
+  // Keep retired #cloud widget, public-pricing.json, and stale $100/$1,104 figures forbidden
+  // while admitting authoritative Darkmatter Pro catalog pricing ($50/mo, $552/yr, $20/mo, $220.80/yr).
+  if (/id="cloud"|href="\/?#cloud"|teamPriceEstimator|public-pricing\.json|\$100\/|\$1,104\//.test(txt)) {
     throw Error(`forbidden_public_pricing_leak:${doc}`);
   }
   if (/id="explore-change"|href="\/?#explore-change"|#explore-change|twelve-frames-walkthrough/.test(txt)) {

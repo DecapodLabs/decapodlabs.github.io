@@ -378,6 +378,10 @@ The proof ledger binds visible terminal states to ordered byte offsets and the s
   - Unaffiliated, non-admin, ambiguous, and malformed `<org>` routes render no organization data and dispatch zero org-scoped API requests; switching organizations increments `renderGeneration`, wipes prior-org DOM state before loading, and drops stale out-of-order responses; `401` clears session state to the auth gate and `403 admin_required` immediately closes the active admin workspace. Stripe Billing Portal redirects are accepted only on HTTPS `billing.stripe.com`, `checkout.stripe.com`, or `invoice.stripe.com`.
 - **Cloud Bundle Manifest Pin (`cloud-app-manifest.json`)**: `asset_release = "20261216-darkmatter-ux-pass11"`, `source_revision = "2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21"`, `darkmatter-shared-source = "a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa"`, `file_count = 79`.
 
+## Static Site Check Pricing Transition (`scripts/check-site.ts`, #265 Step 1)
+
+`scripts/check-site.ts` retains guards against retired `#cloud`, `teamPriceEstimator`, `public-pricing.json`, `#explore-change`, and stale `$100/` / `$1,104/` references while admitting authoritative Darkmatter Pro catalog pricing for the Step-2 `#265`–`#269` commercial uplift.
+
 <!-- decapod:capability-overlay:public-api:start -->
 
 Generated capability obligations: `public-api` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -413,8 +417,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (210 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (240 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

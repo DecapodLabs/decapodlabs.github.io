@@ -322,6 +322,10 @@ Visitors can find Clack immediately after Rework in the Decapod Labs header on d
 
 Publishes the clean upstream `35d5340a2e89af0a5fcfd55894516293cf8ca2e5` Cloud web bundle (`asset_release: 20261215-darkmatter-ux-pass10`, 79 verified files) embedding shared Darkmatter v5.0.0 frontend `5710d105aa431cea12a74ffbff55cdf61188234b` (Waves 2B-4B spatial planes + Pass 10 Holodeck convergence). Signed-out visitors continue landing directly in the 10-org / 16-repo `All Workspaces` + `Mesh` Galaxy Constellation with interactive Demo cohesion banner and crisp top-bar clearance before the centered Play + Sign-in dock, fullscreen Cmd+K modal suppression of floating preview chrome, encircled rotating close buttons across all popovers/drawers, and capability-gated Wave 2B-4B cockpit & Cloud adapter parity without dead buttons or confidentiality leaks.
 
+## Public Pricing Specification Transition (#265 / propodus#930 Step 1)
+
+Transitions `scripts/check-site.ts` from the retired no-public-price rule to admit authoritative Darkmatter Pro catalog pricing (`$50/mo`, `$552/yr`, `$20/mo`, `$220.80/yr`) on public pages while continuing to block retired `#cloud`, `teamPriceEstimator`, `public-pricing.json`, and stale `$100/` / `$1,104/` references.
+
 <!-- decapod:declared-capabilities:start -->
 
 ## Declared Capability Surfaces
@@ -341,7 +345,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 255 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (210), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
+- Tracked significant codebase files: 285 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (240), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -349,8 +353,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (210 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (240 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
