@@ -172,6 +172,11 @@
       "id": "chk-site-pricing-step1-ops",
       "summary": "Document Step-1 proof contract digest reconciliation in OPERATIONS.md.",
       "input_digest": "sha256:eca0950e55d54807b422292b195d2e93eca84bab07a5d6eff73807d03af44f91"
+    },
+    {
+      "id": "chk-site-pricing-step1-reviews-3",
+      "summary": "Re-bind canonical spec reviews with OPERATIONS.md updated.",
+      "input_digest": "sha256:fdf8a8e3782d9013d34839ae74a887f16fef60702b89f2ffd077807b45e6fdb7"
     }
   ],
   "intents": {
@@ -229,12 +234,12 @@
           "spec_material_hash": "6d8f4c048bb85df801e2e827b8d47349d6aeba661b906c8ff829570c268f9f63"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment or operational changes.",
+          "reason": "Documented reconciled [proof.required_profile].reviewed_sources_digest in .decapod/config.toml for #265 Step-1.",
           "reviewed_code_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
           "reviewed_diff_fingerprint": "c4b0ac647adec5ae3d6d6242bf795539279f9920d878cc0d2cd83613e002466b",
-          "spec_material_hash": "e25a82136ff24675ebc02743726e74334343aa494adbe0fc2f1b1f70d9af17d3"
+          "spec_material_hash": "74f9e09ff42a5b5d602ffac9cce07df9b009076212dbaea67dd7cc1f1b16aa73"
         },
         {
           "disposition": "unchanged_with_reason",
@@ -253,7 +258,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797687200Z"
+      "updated_at": "1797687321Z"
     },
     "trajectory": {
       "active_boundaries": [
