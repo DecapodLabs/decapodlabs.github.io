@@ -152,6 +152,11 @@
       "id": "chk-site-pricing-step1",
       "summary": "Authorized Step-1 public pricing specification transition in scripts/check-site.ts (#265).",
       "input_digest": "sha256:d74b9c984b634e0c299bdbf57c1ce3b9168e16f1158bb3d8ab93bb276049aa46"
+    },
+    {
+      "id": "chk-site-pricing-step1-reviews",
+      "summary": "Bind canonical spec reviews for #265 Step-1.",
+      "input_digest": "sha256:a354fac53024b8371766ab124248572067c68b916adbfb393a05630f0a18ec52"
     }
   ],
   "intents": {
@@ -191,6 +196,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Static verifier transition only; no site architecture changes.",
+          "reviewed_code_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
+          "reviewed_diff_fingerprint": "7351dac2561a8fa508527143cc7fd33018ac7e5d700766a4a77b4b6197f9b0b4",
+          "spec_material_hash": "4c729ca46cc7790374be2d5323a91b6137be300357d4b7d57ca2d11bd78ab362"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented Step-1 public pricing specification transition in scripts/check-site.ts (#265).",
+          "reviewed_code_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
+          "reviewed_diff_fingerprint": "7351dac2561a8fa508527143cc7fd33018ac7e5d700766a4a77b4b6197f9b0b4",
+          "spec_material_hash": "6d8f4c048bb85df801e2e827b8d47349d6aeba661b906c8ff829570c268f9f63"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment or operational changes.",
+          "reviewed_code_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
+          "reviewed_diff_fingerprint": "7351dac2561a8fa508527143cc7fd33018ac7e5d700766a4a77b4b6197f9b0b4",
+          "spec_material_hash": "e25a82136ff24675ebc02743726e74334343aa494adbe0fc2f1b1f70d9af17d3"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserved all privacy, fragment, and retired-surface guards.",
+          "reviewed_code_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
+          "reviewed_diff_fingerprint": "7351dac2561a8fa508527143cc7fd33018ac7e5d700766a4a77b4b6197f9b0b4",
+          "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Step-1 authorized specification transition: admit public /#pricing catalog terms in check-site.ts (#265 / propodus#930)",
@@ -199,7 +238,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797686874Z"
+      "updated_at": "1797686889Z"
     },
     "trajectory": {
       "active_boundaries": [
