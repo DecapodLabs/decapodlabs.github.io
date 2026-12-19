@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<title>Assurance &amp; Release Scope · Decapod Labs</title>
+<meta name="description" content="Release scopes, native runtime qualification status, enforcement boundaries, public engineering proposals, and the 14 Decapod kernel capabilities.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Assurance &amp; Release Scope · Decapod Labs">
+<meta property="og:description" content="Release scopes, native runtime qualification status, enforcement boundaries, public engineering proposals, and the 14 Decapod kernel capabilities.">
+<meta property="og:url" content="https://decapodlabs.ai/assurance/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Labs: Assurance, release scope, and qualification boundaries.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Assurance &amp; Release Scope · Decapod Labs">
+<meta name="twitter:description" content="Release scopes, native runtime qualification status, enforcement boundaries, public engineering proposals, and the 14 Decapod kernel capabilities.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Labs: Assurance, release scope, and qualification boundaries.">
+<link rel="canonical" href="https://decapodlabs.ai/assurance/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261219-uplift">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://decapodlabs.ai/assurance/#webpage",
+  "name": "Assurance & Release Scope · Decapod Labs",
+  "url": "https://decapodlabs.ai/assurance/",
+  "description": "Release scopes, native runtime qualification status, enforcement boundaries, public engineering proposals, and the 14 Decapod kernel capabilities.",
+  "inLanguage": "en-US",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
+</head>
+<body class="products-page assurance-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Local-first governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="/#pricing">Pricing</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="main" class="products-main">
+  <section class="products-cover">
+    <div class="wrap">
+      <header class="products-header">
+        <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>ASSURANCE &amp; RELEASE SCOPE</p>
+        <h1>Release scope, qualification &amp; enforcement boundaries</h1>
+        <p class="products-lead">Exact release scopes, integration-form qualification status, host execution and credential boundaries, public engineering proposals, and the complete 14-capability Decapod kernel inventory.</p>
+      </header>
+    </div>
+  </section>
+
+  <div class="wrap products-body-wrap">
+    <section class="arch-modes assurance-section" id="integration-forms" aria-labelledby="archModesHeading">
+      <div class="arch-modes-head">
+        <div>
+          <p class="eyebrow">ONE KERNEL, TWO INTEGRATION FORMS</p>
+          <h2 id="archModesHeading">Standalone today. Released Rust API, partial native qualification.</h2>
+        </div>
+        <p>Both forms share one Rust kernel and the same four primitives (Intent, Custody, Trajectory, Proof) with zero parallel semantics. Governing state stays inside your repository under your existing <code>decapod init</code> path.</p>
+      </div>
+
+      <div class="arch-compare-matrix">
+        <article class="arch-mode-cell">
+          <span class="arch-badge arch-badge-current">Supported today · v0.196.1</span>
+          <h3>Standalone CLI &amp; RPC executable</h3>
+          <div class="arch-topology" aria-label="Current flow: coding agent calls standalone decapod binary via CLI, RPC, MCP, or A2A against repository-owned .decapod state and Git">
+            <span class="arch-node">Your agent</span>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <span class="arch-node arch-node-kernel">decapod binary (CLI · RPC · MCP · A2A)</span>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <span class="arch-node arch-node-repo">.decapod/ + Git</span>
+          </div>
+          <p>Today, Decapod ships as an independently installed, daemonless executable (<code>cargo binstall decapod &amp;&amp; decapod init</code>) invoked over CLI, structured RPC, or optional MCP and A2A adapters. Each call returns a structured result and exits cleanly while governing state persists in <code>.decapod/</code>.</p>
+        </article>
+
+        <article class="arch-mode-cell is-muted">
+          <span class="arch-badge arch-badge-intended">Released API · qualification partial</span>
+          <h3>Embedded Rust library &amp; reference host</h3>
+          <div class="arch-topology" aria-label="Embedded native flow: host binary links the Decapod Rust library crate in-process against repository-owned .decapod state and Git">
+            <span class="arch-node arch-node-kernel">Host binary (decapod Rust crate in-process)</span>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <span class="arch-node arch-node-repo">.decapod/ + Git</span>
+          </div>
+          <p>The released <code>decapod</code> Rust crate (<code>v0.183.0</code> and later) exposes an embedded library API (<code>LibraryRpcRequest</code>, <code>execute_library_rpc</code>, <code>evaluate_prompt_library</code>) exercised by our reference host <a href="https://github.com/DecapodLabs/pincher/releases/tag/v0.3.1" target="_blank" rel="noopener noreferrer">Pincher v0.3.1 ↗</a> (pinned to <code>decapod = "=0.180.4"</code>). Native linkage alone is not proof of authority, mandatory interception, or canonical completion: combined native qualification (<a href="https://github.com/DecapodLabs/decapod/issues/2235" target="_blank" rel="noopener noreferrer">Decapod #2235 ↗</a>, <a href="https://github.com/DecapodLabs/decapod/issues/2214" target="_blank" rel="noopener noreferrer">#2214 ↗</a>) remains open, and no upstream third-party agent vendor ships native embedding.</p>
+        </article>
+      </div>
+
+      <p class="arch-proposals">
+        Public engineering proposals:
+        <a href="https://github.com/DecapodLabs/decapod/discussions/1556" target="_blank" rel="noopener noreferrer">Discussion #1556 ↗</a>,
+        <a href="https://github.com/DecapodLabs/decapod/discussions/2205" target="_blank" rel="noopener noreferrer">Discussion #2205 ↗</a>, and
+        <a href="https://github.com/openai/codex/issues/65305" target="_blank" rel="noopener noreferrer">Codex RFC #65305 ↗</a>
+        (not upstream vendor commitments or endorsements).
+        Inspect exact release scopes, reference-host status, and verified/partial/blocked/unsupported profiles in the <a href="/decapod.html#native-runtime-matrix">qualification matrix →</a>.
+      </p>
+    </section>
+
+    <section class="boundary-columns assurance-section" id="enforcement-limits" aria-label="Operational boundaries and credential separation">
+      <article class="boundary-col">
+        <p class="eyebrow">LOCAL AND TEAM ACCESS</p>
+        <h2>One engineer or a whole team</h2>
+        <ul>
+          <li><strong>Parallel work.</strong> Agents claim tasks, work in isolated Git worktrees, and record handoffs so another agent can continue.</li>
+          <li><strong>Free local use.</strong> Run <code>decapod init</code> in your repository. Install Darkmatter with <code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code> and tell Amnion to <code>initialize decapod</code>. One engineer can use multiple agents without an account.</li>
+          <li><strong>Paid team sharing.</strong> Connect a repository in <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a> with <a href="/#pricing">Darkmatter Pro</a> so authorized teammates and their agents can work from the same decisions, task ownership, and verification records across machines.</li>
+        </ul>
+      </article>
+
+      <article class="boundary-col">
+        <p class="eyebrow">HOST EXECUTION, CREDENTIALS &amp; ENFORCEMENT</p>
+        <h2>No model credentials. Clear host and enforcement limits.</h2>
+        <ul>
+          <li><strong>Your agent reasons and acts.</strong> Decapod checks project rules and returns evidence to the agent. The host controls execution and access. The kernel cannot grant privileges the host denies.</li>
+          <li><strong>No model-provider OAuth tokens:</strong> Local governance runs offline with zero signup and requires no model-provider API keys or OAuth tokens. Optional <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a> authorization and any explicitly configured SCM or CI credentials stay separate (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</li>
+          <li><strong>Honest enforcement limits:</strong> Neither instruction files nor in-process library linkage establish universal mandatory interception. Independently enforced operation profiles (<code>oci_confined</code>, <code>host_mediated</code>) vs. voluntary adapters and unsupported direct tools are documented in the <a href="/decapod.html#security-assurance">assurance matrix →</a>.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="capabilities-section assurance-capabilities" id="capabilities" aria-labelledby="assuranceCapabilitiesHeading">
+      <div class="capabilities-heading">
+        <div>
+          <p class="eyebrow">CLOSED-LOOP METACOGNITION · 14 CAPABILITIES</p>
+          <h2 id="assuranceCapabilitiesHeading">Complete kernel capability inventory</h2>
+        </div>
+        <p>Fourteen repo-native capabilities your coding agents call via CLI or RPC to orient, reflect, coordinate, and verify.</p>
+      </div>
+
+      <div class="capability-matrix-top">
+        <a class="capability-cell is-featured" href="https://decapodlabs.ai/decapod/quickstart.html">
+          <span class="capability-index">01 / TASKS + CUSTODY</span>
+          <h3>Tasks with ownership.</h3>
+          <p>Agent-facing task ownership, leases, collision avoidance, handoff, and recorded outcomes without replacing your external issue tracker.</p>
+          <span class="capability-link">Task lifecycle <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell is-featured is-constitution" href="https://decapodlabs.ai/decapod/concepts/constitution.html">
+          <span class="capability-index">02 / CONSTITUTION</span>
+          <h3>The global Constitution.</h3>
+          <p>Sensible defaults for agent decisions, backed by curated engineering golden paths, research, architecture, and software-business knowledge. Embedded in the kernel, agent-queryable, and open to community PRs.</p>
+          <span class="capability-link">Explore the Constitution <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+
+      <div class="capability-matrix">
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/concepts/intent.html">
+          <span class="capability-index">03 / INTENT</span>
+          <h3>Intent &amp; living specs.</h3>
+          <p>Keep the original request and the agent’s interpretation in reviewable, versioned specifications right beside the source.</p>
+          <span class="capability-link">Intent &amp; decisions <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell is-metacognition" href="https://decapodlabs.ai/decapod/concepts/convergence.html">
+          <span class="capability-index">04 / METACOGNITION</span>
+          <h3>How agents correct course.</h3>
+          <p>An agent can ask which requirement applies and what the evidence supports. It uses the answer to revise its approach and check the next change.</p>
+          <span class="capability-link">Closed-loop metacognition <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/concepts/workspaces.html">
+          <span class="capability-index">05 / WORKSPACES</span>
+          <h3>Worktree isolation.</h3>
+          <p>Give work its own branch and isolated Git worktree, with optional container boundaries so primary branches stay clean.</p>
+          <span class="capability-link">Workspace model <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/workflows/multi-agent.html">
+          <span class="capability-index">06 / CONCURRENCY</span>
+          <h3>Cross-agent coordination.</h3>
+          <p>Codex, Claude Code, Cursor, Antigravity, and other agents coordinate in one project through task claims, custody, and handoffs across solo runs and teams.</p>
+          <span class="capability-link">Multi-agent workflows <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/concepts/agent-first.html">
+          <span class="capability-index">07 / MEMORY</span>
+          <h3>Durable state &amp; memory.</h3>
+          <p>Retrieve project knowledge and recorded decisions across sessions and handoffs. Trace constraints and findings back to the project record.</p>
+          <span class="capability-link">Persistent context <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/concepts/workspaces.html">
+          <span class="capability-index">08 / BOUNDARIES</span>
+          <h3>Scoped authority.</h3>
+          <p>Make repository rules, ownership, and delegated execution boundaries explicit before edits or commands run.</p>
+          <span class="capability-link">Bounded execution <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/concepts/proof.html">
+          <span class="capability-index">09 / VALIDATION</span>
+          <h3>Validation &amp; recovery.</h3>
+          <p>Run required checks, inspect structured failure guidance, repair supported problems cleanly, and revalidate on the same work branch.</p>
+          <span class="capability-link">Proof &amp; validation <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/concepts/proof.html">
+          <span class="capability-index">10 / EVIDENCE</span>
+          <h3>Commit-bound proof.</h3>
+          <p>Tie validation evidence to the exact candidate repository state, base commit, and checks that produced it.</p>
+          <span class="capability-link">Proof contracts <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/workflows/single-agent.html">
+          <span class="capability-index">11 / DELIVERY</span>
+          <h3>Governed publication.</h3>
+          <p>Keep PR creation and merge gates bounded until required checks, living specs, checkpoints, and repository policy are satisfied.</p>
+          <span class="capability-link">Delivery workflow <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/reference/artifacts.html">
+          <span class="capability-index">12 / HISTORY</span>
+          <h3>Epistemic custody.</h3>
+          <p>Preserve the chain from original intent and assumptions to work, decisions, receipts, and completion.</p>
+          <span class="capability-link">Artifact inventory <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/mental-model.html">
+          <span class="capability-index">13 / RUNTIME</span>
+          <h3>Local-first. Daemonless.</h3>
+          <p>Runs locally with no daemon, no signup, and no model-provider OAuth tokens. Each call returns structured results and exits cleanly.</p>
+          <span class="capability-link">Mental model <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="capability-cell" href="https://decapodlabs.ai/decapod/concepts/agent-first.html">
+          <span class="capability-index">14 / INTERFACE</span>
+          <h3>Agent-invoked CLI &amp; RPC.</h3>
+          <p>Keep your coding agents. They invoke one surface for orientation, claims, reflection, spec refreshes, and validation.</p>
+          <span class="capability-link">Agent API <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Features</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/specs/">Open Specifications →</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/assurance/" aria-current="page">Assurance →</a></li>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="/contact/">Contact →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

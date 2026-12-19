@@ -1,5 +1,14 @@
 # Intent
 
+## Coordinated Commercial Uplift & Darkmatter Pro Publication (`#265`, `#266`, `#267`, `#268`, `#269`)
+
+Make Decapod and Darkmatter straightforward to discover, understand, install, evaluate, and adopt while preserving all three strategic pillars (**Accountable Execution**, **Fleet Coherence**, and **Know Your Software**) and keeping the single visible hero sentence `"Decapod gives agents metacognitive autonomy."` intact:
+- **Public Pricing & Free Local vs. Paid Shared Boundary (`#265`, `index.html#pricing`, `products.html`):** Publish the authoritative Darkmatter Pro catalog directly on the homepage (`Free Local` vs. `Darkmatter Pro` Contributor `$50/mo` or `$552/yr` with 8% annual savings, Observer / Operator `$20/mo` or `$220.80/yr` with 8% annual savings, per person per repository, first shared repo requiring at least one Contributor, plus free bounded guided onboarding for the first shared repository and 24-Month Prepaid 17.2% upfront terms when enabled) while keeping retired `#cloud`, `teamPriceEstimator`, `public-pricing.json`, and stale `$100/$1,104` figures blocked.
+- **Navigation, Hero Clarity & Discovery (`#266`, `index.html`, `products.html`, `styles.css`):** Present the Products dropdown (`Darkmatter`, `Decapod`, `Clack`), direct `Pricing` navigation (`/#pricing`), clear `Install Free Locally` / `Get Darkmatter Pro` / `Open Darkmatter` hero CTAs, and verified public proof points (`16,500+ crates.io downloads`, distinct from installs or users).
+- **Assurance Qualification & Dedicated Route (`#267`, `assurance/index.html`, `index.html`):** Preserve material assurance qualifications adjacent to homepage claims while moving detailed standalone CLI / released Rust API / reference-host and host-execution-boundary disclosures to `/assurance/`, indexed in `sitemap.xml` and verified by `scripts/check-site.ts` and `tests/native_runtime_assurance_187_test.ts`.
+- **Contact & Support Channels (`#268`, `contact/index.html`):** Provide a dedicated `/contact/` route with verified public channels (GitHub Discussions, GitHub Issues, Darkmatter workspace, and GitHub Security Advisories) without unverified email addresses, founder claims, or calendar links.
+- **Compiled Portal Checkout & Settings Naming (`#269`, `cloud-app-manifest.json`, `admin/*`, `darkmatter/*`):** Consume the freshly compiled `20261218-seat-relinquish-735` portal bundle (`source_revision: f959d27ca952a8d232e8c055685cdbe8e4c42f48`, `source_clean: true`, 81/81 SHA-256 verified) unifying `24-Month Prepaid`, `Observer / Operator`, and Settings Darkmatter Pro pricing across `/admin/` and `/darkmatter/`.
+
 ## Homepage promise
 
 The first paragraph of the homepage hero in `index.html` says “Decapod gives agents metacognitive autonomy.” once. The next sentence explains how agents check assumptions against project rules, correct mistakes, and verify the result. Keep both sentences together when changing navigation. Preserve direct access to Darkmatter and the local quickstart on small and large screens. The walkthrough tests protect the statement and distinguish free local use from planned shared access.
@@ -341,7 +350,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 255 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (210), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
+- Tracked significant codebase files: 300 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (255), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -349,8 +358,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (210 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d07946cb3406a516e44802e15bedf3f0930a06f6c4d9b68d12e4ca41b3894af0`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (255 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

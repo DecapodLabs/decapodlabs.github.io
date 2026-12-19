@@ -1,5 +1,11 @@
 # Operations
 
+## Commercial Uplift & Portal Bundle Publication (`#265`-`#269`)
+
+- Reconcile `.decapod/config.toml` `reviewed_sources_digest` for the extended `scripts/check-site.ts` static-source verifier (which now checks `/assurance/`, `/contact/`, the single-sentence hero contract, and authoritative Darkmatter Pro catalog pricing while keeping `#cloud`, `teamPriceEstimator`, `public-pricing.json`, and stale `$100/$1,104` blocked).
+- Export the clean 81-file `20261218-seat-relinquish-735` portal bundle (`source_revision: f959d27ca952a8d232e8c055685cdbe8e4c42f48`, `source_clean: true`, 81/81 SHA-256 verified) while retaining prior `darkmatter/morphogenesis/<rev>/` directories for active clients.
+- Verify all 49 Deno tests (`deno test --allow-read --allow-env tests/`) and `scripts/check-site.ts`, pass `decapod validate`, merge to `main`, wait for GitHub Pages deployment, and perform live HTTP/DOM readback across `/`, `/assurance/`, `/contact/`, `/products.html`, `/darkmatter/`, `/admin/`, and `/pricing`.
+
 ## Downloadable rollback experiment graphics
 
 Run the read-only Deno suite including `tests/rollback_brand_test.ts` and check the two transparent marks on contrasting surfaces. Confirm the ZIP and JSON digests against the recorded trial before delivery.
@@ -115,8 +121,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (210 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d07946cb3406a516e44802e15bedf3f0930a06f6c4d9b68d12e4ca41b3894af0`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (255 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

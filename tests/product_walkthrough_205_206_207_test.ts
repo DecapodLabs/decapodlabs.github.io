@@ -190,8 +190,9 @@ function verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml: string) {
     'href="/#architecture">Architecture</a>',
     'href="/#features">Features</a>',
     'href="/products.html" class="nav-dropdown-trigger"',
+    'href="https://decapodlabs.ai/darkmatter/"',
     'href="https://decapodlabs.ai/docs/">Docs</a>',
-    'href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>',
+    'href="/#pricing">Pricing</a>',
     'href="https://github.com/DecapodLabs/decapod"',
   ]) {
     assert(header!.includes(required), `index.html <header> missing navigation destination: ${required}`);
@@ -200,8 +201,9 @@ function verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml: string) {
   const hero = indexHtml.match(/<section\b[^>]*class="hero-stage"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert(hero, 'index.html has hero section');
   for (const required of [
+    'href="#quickstart">Install Free Locally <span aria-hidden="true">→</span></a>',
+    'href="#pricing">Get Darkmatter Pro <span aria-hidden="true">→</span></a>',
     'href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>',
-    'href="https://decapodlabs.ai/decapod/quickstart.html">Start locally <span aria-hidden="true">→</span></a>',
   ]) {
     assert(hero!.includes(required), `index.html hero missing CTA destination: ${required}`);
   }
@@ -238,9 +240,9 @@ function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: st
     'Run Decapod and Darkmatter <strong>free locally</strong> with multiple agents.',
     'Paid team access lets people and their agents share the same repository record.',
     'Free local use.',
-    'One engineer can use multiple agents without an account.',
-    'Paid team sharing.',
-    'Connect a repository in <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>',
+    'Unlimited local repositories and multiple agents offline with no account or signup.',
+    'Darkmatter Pro for shared team custody.',
+    'href="/#pricing">Darkmatter Pro</a>',
   ]) {
     assert(indexHtml.includes(required), `index.html missing free-local vs paid-team separation: ${required}`);
   }
@@ -267,11 +269,10 @@ function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: st
     'Use it free on the web or desktop.',
     'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
     'locally for free with your agents, without an account or a cloud connection.',
-    '<strong>Darkmatter Pro</strong> is a planned monthly subscription for teams.',
-    'Each shared repository gets a hosted Decapod database',
+    '<strong>Darkmatter Pro</strong> is available today for teams sharing a repository:',
     'The first purchase for each shared repository must include at least one Contributor.',
-    '<strong>Observer</strong> gives you read-only access to shared work.',
-    'Each person needs a seat for each repository they share.',
+    '<strong>Observer / Operator</strong> gives read-only organizational visibility into shared work.',
+    'href="/#pricing">see Pricing →</a>',
   ]) {
     assert(darkmatterCard.includes(required), `products.html Darkmatter card missing access or seat terms: ${required}`);
   }
@@ -333,16 +334,21 @@ function verifyRetainedEvidenceLinkAndRetiredWalkthroughGuards(indexHtml: string
 }
 
 function verifyNoPublicPricingLeaks(indexHtml: string, productsHtml: string, llmsTxt: string, pricingHtml: string) {
-  // Matches any currency-per-period list price (e.g. $NN/mo, $NN/month, $NNN/yr, $X,XXX/year)
-  // without embedding deprecated figures in test source.
-  const publicPricePattern = /\$\d[\d,]*\/(?:mo(?:nth)?|yr|year)\b/i;
+  // Authorized public pricing specification transition (#265 / propodus#930):
+  // Keep retired #cloud widget, teamPriceEstimator, public-pricing.json, and non-catalog price leaks forbidden,
+  // while positively verifying authoritative Darkmatter Pro catalog pricing on index.html/#pricing.
+  const staleOrUnauthorizedPricePattern = /\$(?:12|100|1,104)\/(?:mo(?:nth)?|yr|year)\b/i;
 
   for (const [doc, text] of [['index.html', indexHtml], ['products.html', productsHtml], ['llms.txt', llmsTxt]] as const) {
     assert(
       !/id="cloud"|href="\/?#cloud"|teamPriceEstimator|public-pricing\.json/.test(text),
       `retired pricing marker leaked into ${doc}`,
     );
-    assert(!publicPricePattern.test(text), `forbidden public price figure leaked into ${doc}`);
+    assert(!staleOrUnauthorizedPricePattern.test(text), `forbidden public price figure leaked into ${doc}`);
+  }
+
+  for (const req of ['id="pricing"', '$50/mo', '$552/yr', '$20/mo', '$220.80/yr', 'Observer / Operator', 'Contributor', 'Free guided setup']) {
+    assert(indexHtml.includes(req), `index.html #pricing missing authoritative catalog term: ${req}`);
   }
 
   assert(
@@ -677,7 +683,7 @@ Deno.test('#205/#206/#207 Negative controls fail cleanly when a required destina
   ]);
 
   assertThrows(
-    () => verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml.replace('href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>', '')),
+    () => verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml.replace('href="https://decapodlabs.ai/darkmatter/">', 'href="/removed">')),
     'https://decapodlabs.ai/darkmatter/',
     'removed header Darkmatter nav link',
   );
