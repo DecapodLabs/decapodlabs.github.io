@@ -9,12 +9,12 @@
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
-import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261218-pro-899';
+import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261218-shared-access-735';
 import {
   compareTrackedContext,
   corroborateTrackedWithDatabase,
   resolveTrackedAssociations,
-} from './darkmatter-git-evidence.js?v=20261218-pro-899';
+} from './darkmatter-git-evidence.js?v=20261218-shared-access-735';
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
@@ -7343,6 +7343,37 @@ export function createCloudSourceFreeAdapter(options = {}) {
       return typeof ctx.submitGovernanceDecision === 'function'
         ? ctx.submitGovernanceDecision(item, action, reason)
         : Promise.reject(new Error('governance_submit_unavailable'));
+    },
+    fetchSharedAccessStatus: async ({ repoId, repository = '', signal } = {}) => {
+      const ctx = getAuthContext() || {};
+      if (typeof ctx.fetchSharedAccessStatus === 'function') {
+        return ctx.fetchSharedAccessStatus({ repoId, repository, signal });
+      }
+      return {
+        ok: true,
+        repository: String(repository || repoId || '').trim(),
+        role: ctx.role || 'observer',
+        isAdmin: Boolean(ctx.isAdmin),
+        orgFunded: Boolean(ctx.orgFunded),
+        priorPurchaser: Boolean(ctx.priorPurchaser),
+        promotionalSuppressed: Boolean(ctx.promotionalSuppressed),
+        requestStatus: 'idle',
+        requestAvailable: typeof ctx.requestContributorAccess === 'function',
+      };
+    },
+    requestContributorAccess: async ({ repoId, repository, requestedRole = 'contributor', organization = '', account = '', signal } = {}) => {
+      const ctx = getAuthContext() || {};
+      if (typeof ctx.requestContributorAccess === 'function') {
+        return ctx.requestContributorAccess({ repoId, repository, requestedRole, organization, account, signal });
+      }
+      return { ok: false, status: 'unavailable', message: 'Access requests are unavailable right now.' };
+    },
+    openSeatManagement: async ({ repoId, signal } = {}) => {
+      const ctx = getAuthContext() || {};
+      if (typeof ctx.openSeatManagement === 'function') {
+        return ctx.openSeatManagement({ repoId, signal });
+      }
+      return { ok: false };
     },
     fetchHealth,
     fetchRepositories,
