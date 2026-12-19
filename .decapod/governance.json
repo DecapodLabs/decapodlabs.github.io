@@ -157,6 +157,11 @@
       "id": "chk-site-pricing-step1-reviews",
       "summary": "Bind canonical spec reviews for #265 Step-1.",
       "input_digest": "sha256:a354fac53024b8371766ab124248572067c68b916adbfb393a05630f0a18ec52"
+    },
+    {
+      "id": "chk-site-pricing-step1-digest",
+      "summary": "Reconcile reviewed_sources_digest for Step-1 check-site.ts transition and v0.196.1 projections.",
+      "input_digest": "sha256:6feeb57972b7c1436c37ca04bd81d432bdd074bd2de6cb6e9a853b7515770e41"
     }
   ],
   "intents": {
