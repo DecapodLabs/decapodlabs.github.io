@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261218-pro-899";
+  var ASSET_RELEASE = "20261218-shared-access-735";
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([

@@ -1221,8 +1221,10 @@
         sharingRefresh = null;
       }
       if (sharingEligibility === "paid") return;
-      var next = snapshot.status === "registered" && snapshot.identity_state === "verified" &&
-        snapshot.free_explorer === true ? snapshot.marketing_eligibility : "unknown";
+      var next = (snapshot.has_verified_paid_purchase === true || snapshot.marketing_eligibility === "paid")
+        ? "paid"
+        : (snapshot.status === "registered" && snapshot.identity_state === "verified" &&
+          snapshot.free_explorer === true ? snapshot.marketing_eligibility : "unknown");
       if (next !== "paid" && next !== "eligible") next = "unknown";
       if (next === "eligible" && sharingRefresh) return;
       if (sharingEligibility === next) {
@@ -2423,6 +2425,80 @@
                 },
                 submitGovernanceDecision: function (item, decisionAction, rawReason) {
                   return submitGovernanceDecision(item, decisionAction, rawReason, null);
+                },
+                isAdmin: Boolean(!contributorOnlyMode && activeOrg),
+                priorPurchaser: sharingEligibility === "paid",
+                promotionalSuppressed: sharingEligibility === "paid",
+                fetchSharedAccessStatus: async function (opts) {
+                  var targetRepo = String((opts && (opts.repository || opts.repoId)) || "").trim();
+                  var targetOrgId = activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "";
+                  var details = Array.isArray(accountSnapshot && accountSnapshot.project_details)
+                    ? accountSnapshot.project_details
+                    : [];
+                  var matched = details.find(function (p) {
+                    return p && (p.project_id === targetRepo || p.scm_slug === targetRepo);
+                  }) || null;
+                  var isContributor = Boolean(matched && matched.seat_role === "contributor" && matched.backend_authorized === true);
+                  var isObserver = Boolean(matched && matched.seat_role === "overseer");
+                  var reqState = { status: isContributor ? "active" : "idle", request_id: "" };
+                  if (isObserver && targetRepo && !isContributor) {
+                    try {
+                      var st = await edgePost("contributor-approvals", {
+                        operation: "request_status",
+                        organization_id: (matched && matched.organization_id) || targetOrgId || undefined,
+                        project_id: (matched && matched.project_id) || targetRepo
+                      }, { sessionEpoch: sessionEpoch, signal: opts && opts.signal ? opts.signal : null });
+                      if (st && typeof st.status === "string") reqState = st;
+                    } catch (_) {}
+                  }
+                  return {
+                    ok: true,
+                    repository: (matched && (matched.scm_slug || matched.project_id)) || targetRepo,
+                    organization: (matched && matched.organization_id) || targetOrgId,
+                    account: currentUser ? currentUser.id : "",
+                    role: isContributor ? "contributor" : (isObserver ? "observer" : "free"),
+                    roleVerified: Boolean(matched && (isContributor || isObserver)),
+                    source: "cloud",
+                    isAdmin: Boolean(!contributorOnlyMode && activeOrg),
+                    orgFunded: isObserver,
+                    priorPurchaser: sharingEligibility === "paid",
+                    promotionalSuppressed: sharingEligibility === "paid",
+                    requestStatus: reqState.status || "idle",
+                    requestId: reqState.request_id || "",
+                    requestAvailable: isObserver && !isContributor,
+                    requestDestination: "organization admin approval queue"
+                  };
+                },
+                requestContributorAccess: async function (opts) {
+                  var targetRepo = String((opts && (opts.repository || opts.repoId)) || "").trim();
+                  var targetOrgId = String((opts && opts.organization) || (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "")).trim();
+                  var details = Array.isArray(accountSnapshot && accountSnapshot.project_details)
+                    ? accountSnapshot.project_details
+                    : [];
+                  var matched = details.find(function (p) {
+                    return p && (p.project_id === targetRepo || p.scm_slug === targetRepo);
+                  }) || null;
+                  var projectId = (matched && matched.project_id) || targetRepo;
+                  var orgId = (matched && matched.organization_id) || targetOrgId;
+                  if (!projectId) {
+                    return { ok: false, status: "error", message: "Repository could not be resolved." };
+                  }
+                  var payload = {
+                    operation: "request",
+                    project_id: projectId,
+                    requested_role: "contributor"
+                  };
+                  if (orgId) payload.organization_id = orgId;
+                  return edgePost("contributor-approvals", payload, {
+                    sessionEpoch: sessionEpoch,
+                    signal: opts && opts.signal ? opts.signal : null
+                  });
+                },
+                openSeatManagement: function () {
+                  if (typeof openAdminDrawer === "function") {
+                    openAdminDrawer("billing");
+                  }
+                  return { ok: true };
                 }
               };
             },
@@ -5968,6 +6044,83 @@
           });
           row.appendChild(revoke);
           list.appendChild(row);
+        });
+        var accessRequests = Array.isArray(body.access_requests) ? body.access_requests : [];
+        accessRequests.forEach(function (reqEntry) {
+          if (!reqEntry || !flow.UUID_PATTERN.test(reqEntry.request_id || "") || typeof reqEntry.requester_github_login !== "string") return;
+          var reqRow = doc.createElement("li");
+          reqRow.setAttribute("data-access-request-id", reqEntry.request_id);
+          reqRow.setAttribute("data-access-request-status", String(reqEntry.status || "pending"));
+          var reqLabel = doc.createElement("span");
+          var availSeats = Number.isFinite(Number(reqEntry.available_contributor_seats))
+            ? Number(reqEntry.available_contributor_seats)
+            : Math.max(0, Number(body.capacity || 0) - Number(body.assigned || 0) - Number(body.reserved || 0));
+          var deltaLabel = availSeats > 0
+            ? (availSeats + " open Contributor seat" + (availSeats === 1 ? "" : "s") + " ($0.00/mo)")
+            : "0 open Contributor seats (+$30.00/mo upgrade quote required)";
+          var reqTime = reqEntry.requested_at ? (" · " + String(reqEntry.requested_at).slice(0, 16).replace("T", " ")) : "";
+          reqLabel.textContent = "@" + reqEntry.requester_github_login +
+            " · " + resolveProjectLabel(reqEntry.project_id || projectId) +
+            " · Observer -> Contributor · " + String(reqEntry.status || "pending") +
+            reqTime + " · " + deltaLabel;
+          reqRow.appendChild(reqLabel);
+          if (reqEntry.status === "pending" || reqEntry.status === "provisioning") {
+            var approveReqBtn = doc.createElement("button");
+            approveReqBtn.type = "button";
+            approveReqBtn.className = "ds-btn ds-btn-primary ds-btn-sm";
+            approveReqBtn.textContent = reqEntry.status === "provisioning" ? "Retry" : "Approve";
+            approveReqBtn.setAttribute("data-approve-request-id", reqEntry.request_id);
+            approveReqBtn.onclick = withOrgLock(async function (activeCtx) {
+              if (select.value !== projectId) return;
+              var approvePayload = {
+                operation: "approve_request",
+                organization_id: activeCtx.orgId,
+                project_id: projectId,
+                request_id: reqEntry.request_id
+              };
+              if (Number.isSafeInteger(reqEntry.entitlement_revision)) {
+                approvePayload.expected_revision = reqEntry.entitlement_revision;
+              }
+              var res = await edgePost("contributor-approvals", approvePayload, orgReqOpts(activeCtx));
+              if (!isActiveContext(activeCtx) || select.value !== projectId) return;
+              var statusEl = byId("admin-contributor-status");
+              if (res && res.status === "capacity_blocked") {
+                if (statusEl) {
+                  statusEl.textContent = "No open Contributor seat available (+$30.00/mo upgrade). Review an authoritative billing quote and add a Contributor seat, then select Retry.";
+                }
+              } else {
+                if (statusEl) statusEl.textContent = "Assigned Contributor seat to @" + reqEntry.requester_github_login + ".";
+              }
+              await Promise.all([loadBillingSection(activeCtx), loadContributorApprovals(activeCtx)]);
+            });
+            reqRow.appendChild(approveReqBtn);
+
+            var declineReqBtn = doc.createElement("button");
+            declineReqBtn.type = "button";
+            declineReqBtn.className = "ds-btn ds-btn-danger ds-btn-sm";
+            declineReqBtn.textContent = "Decline";
+            declineReqBtn.setAttribute("data-decline-request-id", reqEntry.request_id);
+            declineReqBtn.onclick = withOrgLock(async function (activeCtx) {
+              if (select.value !== projectId) return;
+              var confirmed = await requestConfirm(
+                "Decline Contributor request",
+                "Decline Contributor access request for @" + reqEntry.requester_github_login + " on " + resolveProjectLabel(projectId) + "? Their read-only Observer access remains unchanged."
+              );
+              if (!confirmed || !isActiveContext(activeCtx) || select.value !== projectId) return;
+              await edgePost("contributor-approvals", {
+                operation: "decline",
+                organization_id: activeCtx.orgId,
+                project_id: projectId,
+                request_id: reqEntry.request_id
+              }, orgReqOpts(activeCtx));
+              if (!isActiveContext(activeCtx) || select.value !== projectId) return;
+              var statusEl = byId("admin-contributor-status");
+              if (statusEl) statusEl.textContent = "Contributor access request declined.";
+              await loadContributorApprovals(activeCtx);
+            });
+            reqRow.appendChild(declineReqBtn);
+          }
+          list.appendChild(reqRow);
         });
         revokedApprovalsByProject.set(projectId, revokedRows);
         renderAuditSection();
