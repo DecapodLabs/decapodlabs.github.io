@@ -1539,6 +1539,16 @@
   color: var(--ds-success);
 }
 
+.exp-seat-math.is-warning {
+  color: var(--ds-warning, #f59e0b);
+}
+
+.exp-relinquish-policy {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ds-fg-secondary);
+}
+
 .exp-verified-list {
   display: grid;
   gap: 8px;
