@@ -63,6 +63,10 @@ Commit authored specs, native projections, reviewed source inventory and governa
 
 The accepted custody policy requires the native prepared Linux container, including a private database snapshot mounted into tmpfs. `.decapod/config.toml` enables `[governance.db_maintenance] enabled = true` (default safe allowlist permitting diagnostics and snapshot `backup`, keeping `owner_repair_enabled = false`) so `decapod workspace ensure --container` can create the private tmpfs snapshot cleanly under Decapod v0.191.0+. Keep `target/` ignored before creating that snapshot. Install the official Linux ARM64 Deno 2.9.8 at the accepted static-source program path; preserve the declared command, arguments, empty environment and timeout. Native proof measures the actual execution binary rather than borrowing a host result. Run validation and publication in the same container custody; export receipts, never import its mutable private database into the host. Existing GitHub credentials are forwarded only through the process environment and remain outside Git. Stop the owned container and remove its snapshot after delivery.
 
+## Public Pricing Specification Transition Proof Contract (#265 Step 1)
+
+Reconciles `[proof.required_profile].reviewed_sources_digest` to `sha256:68d92fac05a2fbc79e3db9374d0032377ef92845a3b33ce11e90f72e07e74800` in `.decapod/config.toml` after updating `scripts/check-site.ts` to admit authoritative Darkmatter Pro catalog pricing while preserving all retired `#cloud`, `public-pricing.json`, and `#explore-change` guards.
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.

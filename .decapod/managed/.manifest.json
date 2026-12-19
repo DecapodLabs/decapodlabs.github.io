@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1797687191Z",
+  "generated_at": "1797687311Z",
   "repo_signal_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
   "declared_capabilities": [
     "authentication",
@@ -13,7 +13,7 @@
   ],
   "capability_definition_version": "1.0.0",
   "config_input_hash": "b35afdc22da0a47b2fc0f51289b4e4b5e1b9d2b22ffd12560a2ef5879d1446ea",
-  "spec_input_hash": "d87145e7df8f3471ceae3a072dafbaf32f0e53f07815ed77ca22080f27f7a06a",
+  "spec_input_hash": "ade51769cf0c9ad7004f1792faff10c49c6fcb9f794c3064354e410dc6263bbf",
   "decapod_release": "0.196.1",
   "entrypoints": [
     {
@@ -81,7 +81,7 @@
     {
       "path": ".decapod/managed/specs/OPERATIONS.md",
       "template_hash": "d16cee7adc03c58bf03d22a34bc690f0a976d24abb23b1cbd9729ca6a1c7c596",
-      "content_hash": "6ad064668cdc171c3c9165953d9c3f01a170520e48718d2c9344c302fe16b4c2",
+      "content_hash": "28755ed3f2e4b7f51295202b6b6cabda4a1e9e9119474929ba50d5dfcf63611d",
       "fingerprint": ""
     },
     {

@@ -167,6 +167,11 @@
       "id": "chk-site-pricing-step1-reviews-2",
       "summary": "Re-bind canonical spec reviews after digest reconciliation.",
       "input_digest": "sha256:d23900ff5b6e6512028bf0df028a3f0fc87fcb9590aa8f8c9be303d7db64d7f6"
+    },
+    {
+      "id": "chk-site-pricing-step1-ops",
+      "summary": "Document Step-1 proof contract digest reconciliation in OPERATIONS.md.",
+      "input_digest": "sha256:eca0950e55d54807b422292b195d2e93eca84bab07a5d6eff73807d03af44f91"
     }
   ],
   "intents": {
