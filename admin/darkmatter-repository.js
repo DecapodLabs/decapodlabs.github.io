@@ -1,5 +1,5 @@
 // Browser-direct GitHub observations are independent of the published mesh and database.
-import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261218-topbar-settings-735';
+import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261218-seat-relinquish-735';
 
 const SHA = /^[a-f0-9]{40}$/;
 const PAGE = 30;

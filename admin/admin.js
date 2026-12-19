@@ -5249,6 +5249,7 @@
         "admin-assign-seat-btn", "admin-revoke-seat-btn", "admin-more-billing-members-btn",
         "admin-billing-portal-btn", "admin-cancel-order-btn", "admin-bind-reservation-btn",
         "admin-save-policy-btn", "admin-open-add-user-btn", "admin-open-add-overseer-btn", "admin-open-add-repo-btn",
+        "admin-open-relinquish-seats-btn", "admin-billing-relinquish-seats-btn", "admin-repo-relinquish-seats-btn",
         "admin-empty-add-repo-btn", "admin-billing-add-repo-btn", "admin-repo-add-capacity-btn"
       ];
       for (var k = 0; k < billingIds.length; k++) {
@@ -8717,6 +8718,9 @@
       expState.repoLabel = "";
       expState.handles = [];
       expState.neededSeats = 0;
+      expState.currentSeats = 0;
+      expState.targetSeats = 0;
+      expState.renewalDateText = "";
       expState.verifiedRepos = [];
       expState.quote = null;
       expState.quoteRequestId = null;
@@ -8744,6 +8748,18 @@
       }
       var quoteBox = byId("admin-exp-quote-box");
       if (quoteBox) quoteBox.hidden = true;
+      var relinquishPane = byId("admin-exp-relinquish-pane");
+      if (relinquishPane) relinquishPane.hidden = true;
+      var relinquishMath = byId("admin-exp-relinquish-math");
+      if (relinquishMath) {
+        relinquishMath.textContent = "";
+        if (relinquishMath.classList) {
+          relinquishMath.classList.remove("is-covered");
+          relinquishMath.classList.remove("is-warning");
+        }
+      }
+      var relinquishPolicy = byId("admin-exp-relinquish-policy");
+      if (relinquishPolicy) relinquishPolicy.textContent = "";
       resetPrepaid24mConsentUI("admin-exp");
       var ghAuthBtn = byId("admin-exp-gh-auth-btn");
       if (ghAuthBtn) ghAuthBtn.hidden = true;
@@ -8894,6 +8910,70 @@
         }
       });
       return Array.from(merged.values());
+    }
+
+    function buildOrgAllocationsForReduction(projectId, targetCap, billingSnap, capacitiesList) {
+      var caps = Array.isArray(capacitiesList) ? capacitiesList : lastCapacities;
+      var snap = billingSnap !== undefined ? billingSnap : billingStateSnapshot;
+      var merged = new Map();
+      for (var i = 0; i < caps.length; i++) {
+        var cap = caps[i];
+        if (!cap || !cap.project_id || !Number.isSafeInteger(cap.capacity) || cap.capacity <= 0) continue;
+        merged.set(cap.project_id.toLowerCase(), {
+          project_id: cap.project_id,
+          capacity: cap.capacity
+        });
+      }
+      var key = String(projectId || "").toLowerCase();
+      var prev = merged.get(key);
+      if (Number.isSafeInteger(targetCap) && targetCap >= 1) {
+        merged.set(key, {
+          project_id: prev ? prev.project_id : projectId,
+          capacity: Math.min(1000, targetCap)
+        });
+      }
+      var reservations = snap && Array.isArray(snap.reservations)
+        ? snap.reservations
+            .filter(function (r) { return r && r.status === "available" && r.reservation_id && Number.isSafeInteger(r.capacity) && r.capacity > 0; })
+            .map(function (r) { return { reservation_id: r.reservation_id, capacity: r.capacity }; })
+        : [];
+      return {
+        allocations: Array.from(merged.values()),
+        reservations: reservations
+      };
+    }
+
+    function buildOrgOverseerAllocationsForReduction(projectId, targetCap, capacitiesList) {
+      var caps = Array.isArray(capacitiesList) ? capacitiesList : lastCapacities;
+      var merged = new Map();
+      for (var i = 0; i < caps.length; i++) {
+        var c = caps[i];
+        if (c && c.project_id && Number(c.overseer_capacity) >= 1) {
+          merged.set(c.project_id.toLowerCase(), { project_id: c.project_id, capacity: Number(c.overseer_capacity) });
+        }
+      }
+      var key = String(projectId || "").toLowerCase();
+      var prev = merged.get(key);
+      if (Number.isSafeInteger(targetCap) && targetCap <= 0) {
+        merged.delete(key);
+      } else if (Number.isSafeInteger(targetCap) && targetCap >= 1) {
+        merged.set(key, {
+          project_id: prev ? prev.project_id : projectId,
+          capacity: Math.min(1000, targetCap)
+        });
+      }
+      return Array.from(merged.values());
+    }
+
+    function formatRelinquishRenewalDate(state) {
+      var raw = state && state.paid_until ? String(state.paid_until) : "";
+      if (raw) {
+        var parsed = Date.parse(raw);
+        if (!Number.isNaN(parsed)) {
+          return new Date(parsed).toISOString().slice(0, 10) + " (UTC)";
+        }
+      }
+      return "the end of your current billing period";
     }
 
     function validateSeatQuote(quote, cadence, role) {
@@ -9207,7 +9287,7 @@
       var seatRole = (roleSel && roleSel.value === "overseer") ? "overseer" : "contributor";
       expState.seatRole = seatRole;
       var title = byId("admin-exp-title");
-      if (title) title.textContent = seatRole === "overseer" ? "Add Overseer" : "Add Contributor";
+      if (title) title.textContent = seatRole === "overseer" ? "Add Observer / Operator" : "Add Contributor";
       if (roleHint) {
         roleHint.textContent = seatRole === "overseer"
           ? "Explore architecture, trace history and investigate governance in Darkmatter. No agent execution or repository changes."
@@ -9477,6 +9557,7 @@
       var eyebrow = byId("admin-exp-eyebrow");
       var usersPane = byId("admin-exp-users-pane");
       var reposPane = byId("admin-exp-repos-pane");
+      var relinquishPane = byId("admin-exp-relinquish-pane");
       var usersSub = byId("admin-exp-users-sub");
       var role = byId("admin-exp-seat-role");
       if (role) role.value = seatRole === "overseer" ? "overseer" : "contributor";
@@ -9484,9 +9565,10 @@
       if (usersSub) usersSub.textContent = "One seat per person on this repository. We’ll use open seats first.";
       if (usersPane) usersPane.hidden = false;
       if (reposPane) reposPane.hidden = true;
+      if (relinquishPane) relinquishPane.hidden = true;
       if (modal) {
         if (settingsDrawerOpen) {
-          var roleTitle = seatRole === "overseer" ? "Add Overseer" : "Add Contributor";
+          var roleTitle = seatRole === "overseer" ? "Add Observer / Operator" : "Add Contributor";
           embedInSettingsSubview("expansion", modal, (expState.repoLabel ? expState.repoLabel + " / " : "") + roleTitle);
         }
         modal.hidden = false;
@@ -9506,12 +9588,14 @@
       var title = byId("admin-exp-title");
       var usersPane = byId("admin-exp-users-pane");
       var reposPane = byId("admin-exp-repos-pane");
+      var relinquishPane = byId("admin-exp-relinquish-pane");
       var reposInput = byId("admin-exp-repos-input");
       var submitBtn = byId("admin-exp-submit-btn");
       if (eyebrow) eyebrow.textContent = orgDisplayName(activeOrg);
       if (title) title.textContent = "Add repositories";
       if (usersPane) usersPane.hidden = true;
       if (reposPane) reposPane.hidden = false;
+      if (relinquishPane) relinquishPane.hidden = true;
       if (reposInput && typeof prefillSlugs === "string") reposInput.value = prefillSlugs;
       if (submitBtn) {
         submitBtn.textContent = "Confirm & pay";
@@ -9524,6 +9608,424 @@
         modal.hidden = false;
       }
       syncPrepaid24mSelectors();
+    }
+
+    function relinquishRepoMetrics(projectId, seatRole) {
+      var capEntry = lastCapacities.find(function (c) { return c && c.project_id === projectId; });
+      var meta = repoApprovalsMeta.get(projectId) || { capacity: 0, assigned: 0, reserved: 0, overseer_capacity: 0, overseer_assigned: 0, overseer_reserved: 0 };
+      var isOverseer = seatRole === "overseer";
+      var currentCap = isOverseer
+        ? Math.max(Number(capEntry && capEntry.overseer_capacity || 0), Number(meta.overseer_capacity || 0))
+        : Math.max(Number(capEntry && capEntry.capacity || 0), Number(meta.capacity || 0));
+      var assigned = isOverseer
+        ? Math.max(Number(capEntry && capEntry.overseer_assigned || 0), Number(meta.overseer_assigned || 0))
+        : Math.max(Number(capEntry && capEntry.assigned || 0), Number(meta.assigned || 0));
+      var reserved = isOverseer ? Number(meta.overseer_reserved || 0) : Number(meta.reserved || 0);
+      var minRoleFloor = isOverseer ? 0 : 1;
+      var effectiveFloor = Math.max(minRoleFloor, assigned + reserved);
+      return {
+        isOverseer: isOverseer,
+        currentCap: currentCap,
+        assigned: assigned + reserved,
+        minRoleFloor: minRoleFloor,
+        effectiveFloor: effectiveFloor
+      };
+    }
+
+    function syncRelinquishSeatsTargetDefault() {
+      var repoSel = byId("admin-exp-relinquish-repo");
+      var roleSel = byId("admin-exp-relinquish-role");
+      var targetInput = byId("admin-exp-relinquish-target");
+      if (!repoSel || !roleSel || !targetInput) return;
+      var projId = repoSel.value;
+      var seatRole = roleSel.value === "overseer" ? "overseer" : "contributor";
+      var m = relinquishRepoMetrics(projId, seatRole);
+      var maxTarget = Math.max(0, m.currentCap - 1);
+      var suggested = m.currentCap > m.effectiveFloor ? Math.max(m.effectiveFloor, m.currentCap - 1) : Math.max(m.minRoleFloor, maxTarget);
+      targetInput.min = String(m.minRoleFloor);
+      targetInput.max = String(Math.max(m.minRoleFloor, m.currentCap));
+      targetInput.value = String(suggested);
+    }
+
+    async function requestRelinquishQuote(projectId, seatRole, currentCap, targetCap, renewalDateText) {
+      if (!activeOrg || !expState.open || expState.mode !== "relinquish_seats") return null;
+      var myQuoteGen = ++expState.quoteGen;
+      var mySessionEpoch = sessionEpoch;
+      var myRenderGen = renderGeneration;
+      expState.quoteBusy = true;
+      expState.quote = null;
+
+      var roleLabel = seatRole === "overseer" ? "Observer / Operator" : "Contributor";
+      var repoLabel = resolveProjectLabel(projectId);
+      var seatWord = targetCap === 1 ? "seat" : "seats";
+      var deltaSummary = currentCap + " -> " + targetCap + " " + roleLabel + " " + seatWord + " on " + repoLabel;
+
+      var quoteBox = byId("admin-exp-quote-box");
+      var deltaEl = byId("admin-exp-quote-delta");
+      var totalEl = byId("admin-exp-quote-total");
+      var renewalEl = byId("admin-exp-renewal");
+      var capEl = byId("admin-exp-quote-capacity");
+      var cadenceWrap = byId("admin-exp-cadence-wrap");
+      var submitBtn = byId("admin-exp-submit-btn");
+      if (quoteBox) quoteBox.hidden = false;
+      if (cadenceWrap) cadenceWrap.hidden = true;
+      resetPrepaid24mConsentUI("admin-exp");
+      if (deltaEl) deltaEl.textContent = deltaSummary;
+      if (totalEl) totalEl.textContent = "Calculating…";
+      if (renewalEl) renewalEl.textContent = "";
+      if (capEl) {
+        capEl.textContent = "Dropping a seat keeps current access through " + renewalDateText +
+          " with no mid-cycle charge and reduces that seat's price from the next full billing period.";
+      }
+      if (submitBtn) {
+        submitBtn.textContent = "Confirm seat reduction";
+        submitBtn.disabled = true;
+      }
+      setExpStatus("", false);
+
+      try {
+        var reqOpts = {
+          sessionEpoch: mySessionEpoch,
+          signal: orgAbortController ? orgAbortController.signal : null
+        };
+        var orgBilling = await ensureOrgBillingState(activeOrg.id, reqOpts);
+        if (!expState.open || expState.mode !== "relinquish_seats" || myQuoteGen !== expState.quoteGen || mySessionEpoch !== sessionEpoch || myRenderGen !== renderGeneration) {
+          return null;
+        }
+        var activeRenewalDate = formatRelinquishRenewalDate(orgBilling.state);
+        expState.renewalDateText = activeRenewalDate;
+        var cadence = resolveActiveBillingCadence(orgBilling.state) || "month";
+        var payload;
+        if (seatRole === "overseer") {
+          var ovAllocs = buildOrgOverseerAllocationsForReduction(projectId, targetCap, orgBilling.capacities);
+          payload = {
+            organization_id: activeOrg.id,
+            cadence: cadence,
+            seat_role: "overseer",
+            overseer_allocations: ovAllocs
+          };
+        } else {
+          var built = buildOrgAllocationsForReduction(projectId, targetCap, orgBilling.state, orgBilling.capacities);
+          payload = Object.assign({
+            organization_id: activeOrg.id,
+            cadence: cadence,
+            seat_role: "contributor",
+            allocations: built.allocations
+          }, built.reservations.length ? { reservations: built.reservations } : {});
+        }
+        var key = "relinquish:" + JSON.stringify(payload);
+        if (expState.quoteKey !== key || !expState.quoteRequestId) {
+          expState.quoteKey = key;
+          expState.quoteRequestId = makeRequestId();
+        }
+        var quoted;
+        try {
+          quoted = await edgePost("billing-quote", Object.assign({ request_id: expState.quoteRequestId }, payload), reqOpts);
+        } catch (err) {
+          if (err && (err.message === "order_pending" || err.message === "order_conflict") &&
+              pendingBillingOrder && pendingBillingOrder.order_id &&
+              (pendingBillingOrder.status === "quoted" || pendingBillingOrder.status === "prepared")) {
+            await edgePost("billing-manage", {
+              action: "order_cancel",
+              organization_id: activeOrg.id,
+              order_id: pendingBillingOrder.order_id
+            }, reqOpts);
+            expState.quoteRequestId = makeRequestId();
+            quoted = await edgePost("billing-quote", Object.assign({ request_id: expState.quoteRequestId }, payload), reqOpts);
+          } else {
+            throw err;
+          }
+        }
+        if (!expState.open || expState.mode !== "relinquish_seats" || myQuoteGen !== expState.quoteGen || mySessionEpoch !== sessionEpoch || myRenderGen !== renderGeneration) {
+          return null;
+        }
+        validateSeatQuote(quoted, cadence, seatRole);
+        expState.quote = quoted;
+        var droppedCount = Math.max(1, currentCap - targetCap);
+        var savingsCents = droppedCount * Number(quoted.unit_cents || 0);
+        if (totalEl) totalEl.textContent = "$0 due today";
+        if (renewalEl) {
+          renewalEl.textContent = "$0 due today · Next full billing period: " + formatModalMoney(quoted.amount) +
+            ", saving " + formatModalMoney(savingsCents) + ".";
+        }
+        if (capEl) {
+          capEl.textContent = "Dropping a seat keeps current access through " + activeRenewalDate +
+            " with no mid-cycle charge and reduces that seat's price from the next full billing period.";
+        }
+        if (submitBtn) {
+          submitBtn.textContent = "Confirm seat reduction";
+          submitBtn.disabled = !quoted.quote_id || expState.submitBusy;
+        }
+        return quoted;
+      } catch (error) {
+        if ((error && error.name === "AbortError") || !expState.open || myQuoteGen !== expState.quoteGen) return null;
+        var quoteTransition = classifyErr(error, { afterSubmit: false });
+        lastTransitionState = quoteTransition;
+        if (totalEl) totalEl.textContent = "Unavailable";
+        setExpStatus(
+          quoteTransition.kind !== "action_failed"
+            ? quoteTransition.message
+            : "Could not calculate seat reduction quote right now. Check your selection and try again.",
+          true
+        );
+        return null;
+      } finally {
+        if (myQuoteGen === expState.quoteGen) expState.quoteBusy = false;
+      }
+    }
+
+    function recomputeRelinquishSeatsPlan(immediate) {
+      if (!expState.open || expState.mode !== "relinquish_seats") return Promise.resolve();
+      var repoSel = byId("admin-exp-relinquish-repo");
+      var roleSel = byId("admin-exp-relinquish-role");
+      var targetInput = byId("admin-exp-relinquish-target");
+      var mathEl = byId("admin-exp-relinquish-math");
+      var policyEl = byId("admin-exp-relinquish-policy");
+      var quoteBox = byId("admin-exp-quote-box");
+      var submitBtn = byId("admin-exp-submit-btn");
+
+      var projectId = repoSel ? repoSel.value : "";
+      var seatRole = (roleSel && roleSel.value === "overseer") ? "overseer" : "contributor";
+      expState.projectId = projectId;
+      expState.repoLabel = resolveProjectLabel(projectId);
+      expState.seatRole = seatRole;
+      expState.quoteGen++;
+      expState.quoteBusy = false;
+      expState.quote = null;
+      clearExpQuoteTimer();
+      setExpStatus("", false);
+
+      var renewalDateText = formatRelinquishRenewalDate(billingStateSnapshot);
+      expState.renewalDateText = renewalDateText;
+      if (policyEl) {
+        policyEl.textContent = "Dropping a seat keeps current access through " + renewalDateText +
+          " with no mid-cycle charge and reduces that seat's price from the next full billing period.";
+      }
+
+      if (!projectId) {
+        if (mathEl) mathEl.textContent = "Select a repository to reduce paid seats.";
+        if (quoteBox) quoteBox.hidden = true;
+        if (submitBtn) {
+          submitBtn.textContent = "Confirm seat reduction";
+          submitBtn.disabled = true;
+        }
+        return Promise.resolve();
+      }
+
+      var m = relinquishRepoMetrics(projectId, seatRole);
+      var roleLabel = m.isOverseer ? "Observer / Operator" : "Contributor";
+      var rawTarget = targetInput ? String(targetInput.value || "").trim() : "";
+      var parsedTarget = rawTarget === "" ? NaN : Number(rawTarget);
+      expState.currentSeats = m.currentCap;
+      expState.targetSeats = Number.isSafeInteger(parsedTarget) ? parsedTarget : 0;
+
+      if (m.currentCap <= m.minRoleFloor) {
+        if (mathEl) {
+          mathEl.textContent = m.isOverseer
+            ? ("No paid Observer / Operator seats to relinquish on " + expState.repoLabel + ".")
+            : ("This repository has " + m.currentCap + " paid Contributor seat. Keep at least 1 Contributor seat on an active repository, or drop the repository from Repositories.");
+          if (mathEl.classList) {
+            mathEl.classList.remove("is-covered");
+            mathEl.classList.add("is-warning");
+          }
+        }
+        if (quoteBox) quoteBox.hidden = true;
+        if (submitBtn) {
+          submitBtn.textContent = "Confirm seat reduction";
+          submitBtn.disabled = true;
+        }
+        return Promise.resolve();
+      }
+
+      if (!Number.isSafeInteger(parsedTarget) || parsedTarget < 0 || parsedTarget >= m.currentCap) {
+        if (mathEl) {
+          mathEl.textContent = "Choose a target lower than your current " + m.currentCap + " paid " + roleLabel +
+            (m.currentCap === 1 ? " seat." : " seats.");
+          if (mathEl.classList) {
+            mathEl.classList.remove("is-covered");
+            mathEl.classList.add("is-warning");
+          }
+        }
+        if (quoteBox) quoteBox.hidden = true;
+        if (submitBtn) {
+          submitBtn.textContent = "Confirm seat reduction";
+          submitBtn.disabled = true;
+        }
+        return Promise.resolve();
+      }
+
+      if (!m.isOverseer && parsedTarget < 1) {
+        if (mathEl) {
+          mathEl.textContent = "Keep at least 1 Contributor seat on an active repository, or drop the repository instead.";
+          if (mathEl.classList) {
+            mathEl.classList.remove("is-covered");
+            mathEl.classList.add("is-warning");
+          }
+        }
+        if (quoteBox) quoteBox.hidden = true;
+        if (submitBtn) {
+          submitBtn.textContent = "Confirm seat reduction";
+          submitBtn.disabled = true;
+        }
+        return Promise.resolve();
+      }
+
+      if (parsedTarget < m.assigned) {
+        var excess = m.assigned - parsedTarget;
+        if (mathEl) {
+          mathEl.textContent = "Revoke or unassign " + excess + " excess " + roleLabel +
+            (excess === 1 ? " user" : " users") + " first (" + m.assigned + " currently assigned on " + expState.repoLabel + ").";
+          if (mathEl.classList) {
+            mathEl.classList.remove("is-covered");
+            mathEl.classList.add("is-warning");
+          }
+        }
+        if (quoteBox) quoteBox.hidden = true;
+        if (submitBtn) {
+          submitBtn.textContent = "Confirm seat reduction";
+          submitBtn.disabled = true;
+        }
+        return Promise.resolve();
+      }
+
+      if (mathEl) {
+        mathEl.textContent = m.currentCap + " -> " + parsedTarget + " " + roleLabel +
+          (parsedTarget === 1 ? " seat" : " seats") + " on " + expState.repoLabel +
+          " (" + m.assigned + " currently assigned).";
+        if (mathEl.classList) {
+          mathEl.classList.remove("is-warning");
+          mathEl.classList.add("is-covered");
+        }
+      }
+
+      if (immediate || quoteDebounceMs <= 0) {
+        return requestRelinquishQuote(projectId, seatRole, m.currentCap, parsedTarget, renewalDateText);
+      }
+      if (quoteBox) quoteBox.hidden = false;
+      var totalEl = byId("admin-exp-quote-total");
+      if (totalEl) totalEl.textContent = "Calculating…";
+      if (submitBtn) submitBtn.disabled = true;
+      return new Promise(function (resolve) {
+        expQuoteTimer = setTimeoutFn(function () {
+          expQuoteTimer = null;
+          requestRelinquishQuote(projectId, seatRole, m.currentCap, parsedTarget, renewalDateText).then(resolve, function () { resolve(null); });
+        }, quoteDebounceMs);
+      });
+    }
+
+    function openRelinquishSeatsModal(projectId, seatRole) {
+      if (!activeOrg || contributorOnlyMode) return;
+      closeExpansionModal();
+      expState.open = true;
+      expState.mode = "relinquish_seats";
+
+      var modal = byId("admin-expansion-modal");
+      var eyebrow = byId("admin-exp-eyebrow");
+      var title = byId("admin-exp-title");
+      var usersPane = byId("admin-exp-users-pane");
+      var reposPane = byId("admin-exp-repos-pane");
+      var relinquishPane = byId("admin-exp-relinquish-pane");
+      var repoSel = byId("admin-exp-relinquish-repo");
+      var roleSel = byId("admin-exp-relinquish-role");
+      var submitBtn = byId("admin-exp-submit-btn");
+
+      var repoIds = [];
+      var seenRepos = new Set();
+      for (var i = 0; i < lastCapacities.length; i++) {
+        var cap = lastCapacities[i];
+        if (cap && cap.project_id && !seenRepos.has(cap.project_id)) {
+          seenRepos.add(cap.project_id);
+          repoIds.push(cap.project_id);
+        }
+      }
+      for (var j = 0; j < orgProjects.length; j++) {
+        var proj = orgProjects[j];
+        if (proj && proj.project_id && !seenRepos.has(proj.project_id)) {
+          seenRepos.add(proj.project_id);
+          repoIds.push(proj.project_id);
+        }
+      }
+      if (repoSel) {
+        repoSel.replaceChildren();
+        for (var k = 0; k < repoIds.length; k++) {
+          var opt = doc.createElement("option");
+          opt.value = repoIds[k];
+          opt.textContent = resolveProjectLabel(repoIds[k]);
+          repoSel.appendChild(opt);
+        }
+        var chosenRepo = (projectId && seenRepos.has(projectId))
+          ? projectId
+          : (selectedRepoProjectId && seenRepos.has(selectedRepoProjectId) ? selectedRepoProjectId : (repoIds[0] || ""));
+        repoSel.value = chosenRepo;
+      }
+
+      if (roleSel) {
+        if (seatRole === "overseer" || seatRole === "contributor") {
+          roleSel.value = seatRole;
+        } else {
+          var activeRepoId = repoSel ? repoSel.value : "";
+          var contribMetrics = relinquishRepoMetrics(activeRepoId, "contributor");
+          var overseerMetrics = relinquishRepoMetrics(activeRepoId, "overseer");
+          roleSel.value = (contribMetrics.currentCap <= 1 && overseerMetrics.currentCap > 0) ? "overseer" : "contributor";
+        }
+      }
+
+      if (eyebrow) eyebrow.textContent = orgDisplayName(activeOrg);
+      if (title) title.textContent = "Relinquish seats";
+      if (usersPane) usersPane.hidden = true;
+      if (reposPane) reposPane.hidden = true;
+      if (relinquishPane) relinquishPane.hidden = false;
+      if (submitBtn) {
+        submitBtn.textContent = "Confirm seat reduction";
+        submitBtn.disabled = true;
+      }
+      if (modal) {
+        if (settingsDrawerOpen) {
+          embedInSettingsSubview("expansion", modal, orgDisplayName(activeOrg) + " / Relinquish seats");
+        }
+        modal.hidden = false;
+      }
+      syncRelinquishSeatsTargetDefault();
+      if (!billingReady || !lastCapacities.length) {
+        var myEpoch = sessionEpoch;
+        var myGen = renderGeneration;
+        var myOrgId = activeOrg.id;
+        ensureOrgBillingState(myOrgId, {
+          sessionEpoch: myEpoch,
+          signal: orgAbortController ? orgAbortController.signal : null
+        }, true).then(function () {
+          if (!expState.open || expState.mode !== "relinquish_seats" || myEpoch !== sessionEpoch || myGen !== renderGeneration) return;
+          if (repoSel && lastCapacities.length) {
+            var existingVals = new Set();
+            for (var c = 0; c < repoSel.children.length; c++) {
+              if (repoSel.children[c]) existingVals.add(repoSel.children[c].value);
+            }
+            for (var n = 0; n < lastCapacities.length; n++) {
+              var capItem = lastCapacities[n];
+              if (capItem && capItem.project_id && !existingVals.has(capItem.project_id)) {
+                var newOpt = doc.createElement("option");
+                newOpt.value = capItem.project_id;
+                newOpt.textContent = resolveProjectLabel(capItem.project_id);
+                repoSel.appendChild(newOpt);
+                existingVals.add(capItem.project_id);
+              }
+            }
+            if (!repoSel.value && lastCapacities[0] && lastCapacities[0].project_id) {
+              repoSel.value = lastCapacities[0].project_id;
+            }
+          }
+          if (roleSel && seatRole !== "overseer" && seatRole !== "contributor") {
+            var activeId = repoSel ? repoSel.value : "";
+            var cMet = relinquishRepoMetrics(activeId, "contributor");
+            var oMet = relinquishRepoMetrics(activeId, "overseer");
+            roleSel.value = (cMet.currentCap <= 1 && oMet.currentCap > 0) ? "overseer" : "contributor";
+          }
+          syncRelinquishSeatsTargetDefault();
+          recomputeRelinquishSeatsPlan(true).catch(function () {});
+        }).catch(function () {});
+      } else {
+        recomputeRelinquishSeatsPlan(true);
+      }
     }
 
     async function approveHandlesBatch(ctx, projectId, handles, seatRole) {
@@ -9629,6 +10131,26 @@
             });
           }
           navigateFn(checkoutRes.checkout_url);
+          return;
+        }
+
+        if (expState.mode === "relinquish_seats" && checkoutRes && (checkoutRes.status === "scheduled" || checkoutRes.status === "paid" || checkoutRes.status === "bound") && !checkoutRes.checkout_url) {
+          var relRoleLabel = expState.seatRole === "overseer" ? "Observer / Operator" : "Contributor";
+          var relCurrent = expState.currentSeats;
+          var relTarget = expState.targetSeats;
+          var relRepoLabel = expState.repoLabel;
+          var relRenewalDate = expState.renewalDateText || formatRelinquishRenewalDate(billingStateSnapshot);
+          closeExpansionModal();
+          await Promise.all([
+            loadBillingSection(ctx),
+            loadOrganizationProjects(ctx),
+            loadContributorApprovals(ctx)
+          ]);
+          if (isActiveContext(ctx)) {
+            setStatus("Scheduled seat reduction (" + relCurrent + " -> " + relTarget + " " + relRoleLabel +
+              (relTarget === 1 ? " seat" : " seats") + " on " + relRepoLabel +
+              ") for your next full billing period. Current access continues through " + relRenewalDate + " with no mid-cycle charge.", false);
+          }
           return;
         }
 
@@ -12455,6 +12977,10 @@
           if (addObsBtn && typeof addObsBtn.click === "function") addObsBtn.click();
         };
       }
+      var openRelinquishBtn = byId("admin-open-relinquish-seats-btn");
+      if (openRelinquishBtn) {
+        openRelinquishBtn.onclick = function () { openRelinquishSeatsModal(selectedRepoProjectId); };
+      }
       var observerReqBtn = byId("admin-observer-request-btn");
       if (observerReqBtn) {
         observerReqBtn.onclick = async function () {
@@ -13451,6 +13977,37 @@
       if (emptyAddRepoBtn) emptyAddRepoBtn.onclick = function () { openAddRepoModal(); };
       var billingAddRepoBtn = byId("admin-billing-add-repo-btn");
       if (billingAddRepoBtn) billingAddRepoBtn.onclick = function () { openAddRepoModal(); };
+      var billingRelinquishBtn = byId("admin-billing-relinquish-seats-btn");
+      if (billingRelinquishBtn) billingRelinquishBtn.onclick = function () { openRelinquishSeatsModal(selectedRepoProjectId); };
+      var repoRelinquishBtn = byId("admin-repo-relinquish-seats-btn");
+      if (repoRelinquishBtn) repoRelinquishBtn.onclick = function () { openRelinquishSeatsModal(selectedRepoProjectId); };
+      var expRelinquishRepoSel = byId("admin-exp-relinquish-repo");
+      if (expRelinquishRepoSel) {
+        expRelinquishRepoSel.onchange = function () {
+          if (expState.mode === "relinquish_seats") {
+            syncRelinquishSeatsTargetDefault();
+            recomputeRelinquishSeatsPlan(true).catch(function () {});
+          }
+        };
+      }
+      var expRelinquishRoleSel = byId("admin-exp-relinquish-role");
+      if (expRelinquishRoleSel) {
+        expRelinquishRoleSel.onchange = function () {
+          if (expState.mode === "relinquish_seats") {
+            syncRelinquishSeatsTargetDefault();
+            recomputeRelinquishSeatsPlan(true).catch(function () {});
+          }
+        };
+      }
+      var expRelinquishTargetInput = byId("admin-exp-relinquish-target");
+      if (expRelinquishTargetInput) {
+        expRelinquishTargetInput.oninput = function () {
+          if (expState.mode === "relinquish_seats") recomputeRelinquishSeatsPlan(false).catch(function () {});
+        };
+        expRelinquishTargetInput.onchange = function () {
+          if (expState.mode === "relinquish_seats") recomputeRelinquishSeatsPlan(true).catch(function () {});
+        };
+      }
       var expCloseBtn = byId("admin-exp-close-btn");
       if (expCloseBtn) expCloseBtn.onclick = function () { closeExpansionModal(); };
       var expCancelBtn = byId("admin-exp-cancel-btn");
@@ -13687,6 +14244,8 @@
       openAddUserModal: openAddUserModal,
       openAddRepoModal: openAddRepoModal,
       recomputeAddUserPlan: recomputeAddUserPlan,
+      openRelinquishSeatsModal: openRelinquishSeatsModal,
+      recomputeRelinquishSeatsPlan: recomputeRelinquishSeatsPlan,
       verifyModalRepos: verifyModalRepos,
       submitExpansionModal: submitExpansionModal,
       closeExpansionModal: closeExpansionModal,

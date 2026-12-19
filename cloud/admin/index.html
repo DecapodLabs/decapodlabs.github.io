@@ -7,21 +7,21 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261218-topbar-settings-735">
+<meta name="decapod-asset-release" content="20261218-seat-relinquish-735">
 <meta name="darkmatter-shared-source" content="cff308c3c259428b24b4dd91ace96f2da73d48dc">
 <meta name="description" content="Explore a sample repository in Darkmatter, connect your own with GitHub, or install the spatial workspace on Apple Silicon.">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261218-topbar-settings-735">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/cff308c3c259428b24b4dd91ace96f2da73d48dc/superstructure.css?v=20261218-topbar-settings-735">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/cff308c3c259428b24b4dd91ace96f2da73d48dc/workspace.css?v=20261218-topbar-settings-735">
-<link rel="stylesheet" href="/admin/admin.css?v=20261218-topbar-settings-735&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261218-topbar-settings-735">
-<script src="/cloud-flow.js?v=20261218-topbar-settings-735" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261218-topbar-settings-735" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261218-topbar-settings-735" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261218-topbar-settings-735"></script>
-<script src="/admin/admin.js?v=20261218-topbar-settings-735&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261218-seat-relinquish-735">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/cff308c3c259428b24b4dd91ace96f2da73d48dc/superstructure.css?v=20261218-seat-relinquish-735">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/cff308c3c259428b24b4dd91ace96f2da73d48dc/workspace.css?v=20261218-seat-relinquish-735">
+<link rel="stylesheet" href="/admin/admin.css?v=20261218-seat-relinquish-735&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261218-seat-relinquish-735">
+<script src="/cloud-flow.js?v=20261218-seat-relinquish-735" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261218-seat-relinquish-735" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261218-seat-relinquish-735" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261218-seat-relinquish-735"></script>
+<script src="/admin/admin.js?v=20261218-seat-relinquish-735&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark" data-team-offers="enabled">
@@ -563,7 +563,8 @@
                   </div>
                   <div class="admin-actions" style="margin-top:0">
                     <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-seats-add-contributor-btn">+ Add Contributor</button>
-                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-seats-add-observer-btn">+ Add Observer</button>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-seats-add-observer-btn">+ Add Observer / Operator</button>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-open-relinquish-seats-btn">Relinquish seats</button>
                   </div>
                 </div>
                 <ul class="admin-list" id="admin-seats-requests-list" aria-label="Pending contributor access requests" style="margin-top:12px"></ul>
@@ -617,7 +618,8 @@
                       </div>
                       <div class="repo-detail-header-actions">
                         <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-open-add-user-btn">Add Contributor</button>
-                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-open-add-overseer-btn">Add Overseer</button>
+                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-open-add-overseer-btn">Add Observer / Operator</button>
+                        <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-repo-relinquish-seats-btn">Relinquish seats</button>
                       </div>
                     </div>
 
@@ -711,8 +713,8 @@
                             <div class="ds-field">
                               <label for="admin-assign-seat-role">Seat role</label>
                               <select id="admin-assign-seat-role" class="ds-select">
-                                <option value="contributor">Contributor ($50/mo)</option>
-                                <option value="overseer">Overseer ($20/mo)</option>
+                                <option value="contributor">Contributor ($50/mo or $552/year)</option>
+                                <option value="overseer">Observer / Operator ($20/mo or $220.80/year)</option>
                               </select>
                             </div>
                           </div>
@@ -761,6 +763,7 @@
                   </div>
                   <div class="admin-actions" style="margin-top:0">
                     <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-billing-add-repo-btn">+ Add repository</button>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-billing-relinquish-seats-btn">Relinquish seats</button>
                     <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-billing-portal-btn">Manage Subscription ↗</button>
                   </div>
                 </div>
@@ -1251,7 +1254,7 @@
             <label for="admin-exp-seat-role">Seat role</label>
             <select id="admin-exp-seat-role" class="ds-select">
               <option value="contributor">Contributor · $50/mo or $552/year</option>
-              <option value="overseer">Overseer · $20/mo or $220.80/year</option>
+              <option value="overseer">Observer / Operator · $20/mo or $220.80/year</option>
             </select>
           </div>
           <p class="ds-hint exp-role-hint" id="admin-exp-role-hint" style="margin:0 0 10px">Contributors include pooled organization storage, transfer, and write allowances.</p>
@@ -1273,6 +1276,27 @@
             <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-exp-gh-auth-btn" hidden>Authorize GitHub access</button>
           </div>
           <ul class="admin-list exp-verified-list" id="admin-exp-verified-list" style="margin-top:12px" hidden></ul>
+        </div>
+
+        <div id="admin-exp-relinquish-pane" hidden>
+          <p class="ds-hint" id="admin-exp-relinquish-sub" style="margin:0 0 10px">Reduce paid seats for your next billing period with no mid-cycle charge.</p>
+          <div class="ds-field" style="margin-bottom:10px">
+            <label for="admin-exp-relinquish-repo">Repository</label>
+            <select id="admin-exp-relinquish-repo" class="ds-select"></select>
+          </div>
+          <div class="ds-field" style="margin-bottom:10px">
+            <label for="admin-exp-relinquish-role">Seat role</label>
+            <select id="admin-exp-relinquish-role" class="ds-select">
+              <option value="contributor">Contributor · $50/mo or $552/year</option>
+              <option value="overseer">Observer / Operator · $20/mo or $220.80/year</option>
+            </select>
+          </div>
+          <div class="ds-field" style="margin-bottom:10px">
+            <label for="admin-exp-relinquish-target">Target seat count</label>
+            <input id="admin-exp-relinquish-target" class="ds-input ds-tabular" type="number" min="0" max="1000" step="1" value="0">
+          </div>
+          <p class="ds-hint exp-seat-math" id="admin-exp-relinquish-math" role="status"></p>
+          <p class="ds-hint exp-relinquish-policy" id="admin-exp-relinquish-policy" style="margin:6px 0 0"></p>
         </div>
 
         <div class="exp-quote-box" id="admin-exp-quote-box" aria-live="polite" hidden>
