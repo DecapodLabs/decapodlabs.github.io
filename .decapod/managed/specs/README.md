@@ -8,7 +8,7 @@ INTENT describes the current public contract; ARCHITECTURE and INTERFACES descri
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 315 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (270), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
+- Tracked significant codebase files: 330 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (285), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -16,7 +16,7 @@ INTENT describes the current public contract; ARCHITECTURE and INTERFACES descri
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (270 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2366d1686a9eefc87dca6e7e093af2b99edf0720def1dfd8d2b8d601e34aeca2`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

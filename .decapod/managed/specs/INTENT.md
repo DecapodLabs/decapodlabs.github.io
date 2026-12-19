@@ -1,5 +1,9 @@
 # Intent
 
+## Portal Bundle Publication for Darkmatter `747c6223` Precision UX Craft Pass (`propodus#955`, `e45151d9`)
+
+Publish the freshly compiled 81-file `20261218-seat-relinquish-735` portal bundle (`source_revision: e45151d9ec8c82baed34e3c482d1e3bf099589f3`, `source_clean: true`, shared frontend `747c6223e6e4dc50683e607cdab35f06b02ca713`) bringing Darkmatter `#88-#93` semantic control-state tokens, balanced Account/Appearance/Settings modal CSS, WCAG AA contrast (`--on-accent`, `--accent-text`), universal `:focus-visible`, topbar fallback clearance, and narrow-viewport polish live to `https://decapodlabs.ai/darkmatter/` and `/admin/`.
+
 ## Portal Bundle Refresh for Darkmatter `354b1be8` (`propodus#954`, `0f65d623`)
 
 Publish the freshly compiled 81-file `20261218-seat-relinquish-735` portal bundle (`source_revision: 0f65d623a94c764ae69e59d12a7f2a564ae968f2`, `source_clean: true`, shared frontend `354b1be8a5d84632cf5922c1a49d928961a4da71`) bringing the unified Darkmatter Pro CTA/pricing/activation (`darkmatter#85`) and estate-level Amnion voice/chat (`darkmatter#83`) into live `https://decapodlabs.ai/darkmatter/` and `/admin/` while preserving all static marketing pages, pricing, `/assurance/`, `/contact/`, and prior revision-addressed morphogenesis directories.
@@ -354,7 +358,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 315 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (270), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
+- Tracked significant codebase files: 330 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (285), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -362,8 +366,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (270 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2366d1686a9eefc87dca6e7e093af2b99edf0720def1dfd8d2b8d601e34aeca2`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
