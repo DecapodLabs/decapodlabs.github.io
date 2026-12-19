@@ -162,6 +162,11 @@
       "id": "chk-site-uplift-reviews",
       "summary": "Bind canonical spec reviews for #265-#269 commercial uplift.",
       "input_digest": "sha256:1ea46453c6e4ee7e43156b944d988ac7011f2d998487105dc73b6cc11c496dd3"
+    },
+    {
+      "id": "chk-site-uplift-digest",
+      "summary": "Reconcile reviewed_sources_digest for extended scripts/check-site.ts (#265-#269).",
+      "input_digest": "sha256:6018922ba509b5c80c19dcd112d9f2fd8192f8d9f350e3acd23e91fa669f22ab"
     }
   ],
   "intents": {
