@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1970e0021f11702a5509e1772912f14175f05428",
+    "accepted_commit": "961873fb0fc45d6fc07fede98ee16d7645b83156",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -133,49 +133,34 @@
     }
   },
   "change": {
-    "id": "change_01MA77A8SVCF3A8DMDX3B41384",
-    "base_commit": "1970e0021f11702a5509e1772912f14175f05428",
+    "id": "change_01MA7E5RRDKJ0RK9P2ARAS07WF",
+    "base_commit": "961873fb0fc45d6fc07fede98ee16d7645b83156",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-site-uplift-265-269": {
-      "statement": "All 49 website Deno tests and scripts/check-site.ts pass with #265-#269 uplift and 81/81 SHA-256 verified Propodus #945 portal bundle.",
-      "falsifier": "Any Deno test failure, broken fragment/asset link, missing hero metacognitive autonomy sentence, or manifest SHA-256 mismatch.",
+    "claim-site-portal-954": {
+      "statement": "All 49 website Deno tests, scripts/check-site.ts, and 81/81 manifest SHA-256 digests pass for Propodus #954 (0f65d623a94c764ae69e59d12a7f2a564ae968f2) / Darkmatter 354b1be8.",
+      "falsifier": "Any Deno test failure, check-site failure, or manifest SHA-256 mismatch.",
       "status": "supported",
       "proof_refs": [
-        "deno_tests_49_of_49_and_check_site"
+        "deno_49_and_check_site_954"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-site-uplift-impl",
-      "summary": "Implement commercial uplift (#265-#268) and publish Propodus #945 portal bundle (#269).",
-      "input_digest": "sha256:7604212c356c0876f4518170b36f2371f4d72c5779b7483fc60a6f982f94b36d"
+      "id": "chk-site-portal-954",
+      "summary": "Publish compiled portal bundle from Propodus #954 (0f65d623a94c764ae69e59d12a7f2a564ae968f2) / Darkmatter 354b1be8.",
+      "input_digest": "sha256:904c13639c5905c79fe3e3bfcf1e673b67c2a4dcab131da14e674fc3693eda75"
     },
     {
-      "id": "chk-site-uplift-merge-270",
-      "summary": "Synchronize origin/main (#270 Step-1 pricing transition) with #265-#269 uplift.",
-      "input_digest": "sha256:22430ae45b1514fd2e01d90982305d2f7e43bb5095d51c627d1b20fa927c7e2a"
-    },
-    {
-      "id": "chk-site-uplift-reviews",
-      "summary": "Bind canonical spec reviews for #265-#269 commercial uplift.",
-      "input_digest": "sha256:1ea46453c6e4ee7e43156b944d988ac7011f2d998487105dc73b6cc11c496dd3"
-    },
-    {
-      "id": "chk-site-uplift-digest",
-      "summary": "Reconcile reviewed_sources_digest for extended scripts/check-site.ts (#265-#269).",
-      "input_digest": "sha256:6018922ba509b5c80c19dcd112d9f2fd8192f8d9f350e3acd23e91fa669f22ab"
-    },
-    {
-      "id": "chk-site-uplift-reviews-2",
-      "summary": "Re-bind canonical spec reviews after reconciling reviewed_sources_digest.",
-      "input_digest": "sha256:fd65200fe4edf50138e2910d785fd97d50c9c34364692adbe17f50091a644300"
+      "id": "chk-site-portal-954-reviews",
+      "summary": "Bind canonical spec reviews for Propodus #954 portal bundle.",
+      "input_digest": "sha256:fc764758c0bcf8cf8187114ec8c6116a57638b516640e49e684dce8fec5cecc5"
     }
   ],
   "intents": {
-    "intent:change_01MA77A8SVCF3A8DMDX3B41384": {
+    "intent:change_01MA7E5RRDKJ0RK9P2ARAS07WF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -185,14 +170,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA77A8SVCF3A8DMDX3B41384",
+      "id": "intent:change_01MA7E5RRDKJ0RK9P2ARAS07WF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Complete coordinated commercial uplift across decapodlabs.ai (#265, #266, #267, #268, #269)",
-      "refined_intent": "Complete coordinated commercial uplift across decapodlabs.ai (#265, #266, #267, #268, #269)",
+      "raw_intent": "Publish Propodus #954 portal bundle (Darkmatter 354b1be8 #78 Pro upsell & #76 estate voice/chat)",
+      "refined_intent": "Publish Propodus #954 portal bundle (Darkmatter 354b1be8 #78 Pro upsell & #76 estate voice/chat)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -205,7 +190,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish authoritative Darkmatter Pro pricing (#265), navigation/hero discovery uplift (#266), dedicated /assurance/ route (#267), dedicated /contact/ route (#268), and freshly compiled Propodus #945 portal bundle (#269) while preserving the three strategic pillars and exact single visible hero metacognitive autonomy sentence.",
+      "intent": "Publish the 81-file compiled portal bundle from merged Propodus #954 (0f65d623a94c764ae69e59d12a7f2a564ae968f2) carrying Darkmatter 354b1be8 (#78 Pro upsell & #76 estate voice/chat) to decapodlabs.ai.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -215,51 +200,51 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Static GitHub Pages site and compiled portal bundle architecture unchanged.",
-          "reviewed_code_fingerprint": "d07946cb3406a516e44802e15bedf3f0930a06f6c4d9b68d12e4ca41b3894af0",
-          "reviewed_diff_fingerprint": "6eda0c7f440d5d44c21d2f1fa65d8a1c852a9588f523b73ba5217ee8103db204",
+          "reason": "Compiled portal bundle refresh only; no architecture changes.",
+          "reviewed_code_fingerprint": "32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d",
+          "reviewed_diff_fingerprint": "f585ff21a99c3de681cdbc3d5846d0d2fcd66ed7f51b8d1a082b7815258efba9",
           "spec_material_hash": "4c729ca46cc7790374be2d5323a91b6137be300357d4b7d57ca2d11bd78ab362"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #265-#269 routes, pricing catalog, /assurance/, /contact/, and 20261218-seat-relinquish-735 portal bundle (f959d27c).",
-          "reviewed_code_fingerprint": "d07946cb3406a516e44802e15bedf3f0930a06f6c4d9b68d12e4ca41b3894af0",
-          "reviewed_diff_fingerprint": "6eda0c7f440d5d44c21d2f1fa65d8a1c852a9588f523b73ba5217ee8103db204",
-          "spec_material_hash": "10aaf393bfbfc452bff9ec6c5ddcd8b8441d60a12870450f7a81666b9087abad"
+          "reason": "Documented Propodus #954 (0f65d623a94c764ae69e59d12a7f2a564ae968f2) and Darkmatter 354b1be8 portal manifest contract.",
+          "reviewed_code_fingerprint": "32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d",
+          "reviewed_diff_fingerprint": "f585ff21a99c3de681cdbc3d5846d0d2fcd66ed7f51b8d1a082b7815258efba9",
+          "spec_material_hash": "9b0566c7a350a44b31c39c75e1df4f1ae286cc356ece3b78d3a2710ced9432a6"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented scripts/check-site.ts proof contract extension, reviewed_sources_digest reconciliation, and 20261218-seat-relinquish-735 portal bundle publication.",
-          "reviewed_code_fingerprint": "d07946cb3406a516e44802e15bedf3f0930a06f6c4d9b68d12e4ca41b3894af0",
-          "reviewed_diff_fingerprint": "6eda0c7f440d5d44c21d2f1fa65d8a1c852a9588f523b73ba5217ee8103db204",
+          "reason": "Standard portal bundle publication procedure; no operational changes.",
+          "reviewed_code_fingerprint": "32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d",
+          "reviewed_diff_fingerprint": "f585ff21a99c3de681cdbc3d5846d0d2fcd66ed7f51b8d1a082b7815258efba9",
           "spec_material_hash": "d1cc51c4d92157856f20b1a482087b4dccfa459b23f161da78438119bdbdf5f6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved zero third-party analytics, zero U+2014 em-dashes, commercial confidentiality gate, and no-leak boundaries.",
-          "reviewed_code_fingerprint": "d07946cb3406a516e44802e15bedf3f0930a06f6c4d9b68d12e4ca41b3894af0",
-          "reviewed_diff_fingerprint": "6eda0c7f440d5d44c21d2f1fa65d8a1c852a9588f523b73ba5217ee8103db204",
+          "reason": "Verified zero U+2014 em-dashes, zero unsafe DOM sinks, and commercial confidentiality gate pass.",
+          "reviewed_code_fingerprint": "32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d",
+          "reviewed_diff_fingerprint": "f585ff21a99c3de681cdbc3d5846d0d2fcd66ed7f51b8d1a082b7815258efba9",
           "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Coordinated commercial uplift and Darkmatter Pro publication (#265-#269)",
+      "title": "Publish Propodus #954 portal bundle (Darkmatter 354b1be8)",
       "todo_ids": [
-        "cicd_01ma77929rnhdp5b"
+        "code_01ma7e4tb35d8bcc"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797689683Z"
+      "updated_at": "1797693587Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:23a3d783c76b438c7352bd97a35e7c92d29d7929f9abe324be39fa29fc292f59",
+      "artifact_hash": "sha256:a56bb7fa16fd6f6f558a805a566a6ac9f8d902583f11a733797a76728e505c2b",
       "checks": [
         {
           "name": "check_site",
@@ -275,20 +260,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA77A8SVCF3A8DMDX3B41384",
+            "intent_id": "intent:change_01MA7E5RRDKJ0RK9P2ARAS07WF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA77A8SVCF3A8DMDX3B41384",
+            "intent_id": "intent:change_01MA7E5RRDKJ0RK9P2ARAS07WF",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA77A8ZCZH0PQ3MFAQ2ZR9JF",
+            "detail": "trajectory:branch_01MA7E5RVTVE2JS8ZSPCBYMV5D",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA77A8SVCF3A8DMDX3B41384",
+            "intent_id": "intent:change_01MA7E5RRDKJ0RK9P2ARAS07WF",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -297,29 +282,23 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA77A8ZCZH0PQ3MFAQ2ZR9JF": {
+          "branch_01MA7E5RVTVE2JS8ZSPCBYMV5D": {
             "evidence_only": true,
-            "id": "branch_01MA77A8ZCZH0PQ3MFAQ2ZR9JF",
-            "intent_id": "intent:change_01MA77A8SVCF3A8DMDX3B41384",
+            "id": "branch_01MA7E5RVTVE2JS8ZSPCBYMV5D",
+            "intent_id": "intent:change_01MA7E5RRDKJ0RK9P2ARAS07WF",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "products.html",
-                  "scripts/check-site.ts",
-                  "index.html",
-                  "products.html",
-                  "assurance/index.html",
-                  "contact/index.html",
-                  "styles.css",
-                  "sitemap.xml",
-                  "scripts/check-site.ts",
                   "cloud-app-manifest.json",
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "admin/index.html",
+                  "darkmatter/morphogenesis/workspace_shell.js",
+                  "darkmatter/morphogenesis/workspace_amnion.js",
                   ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md"
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
                 "proof_refs": [
                   "deno_tests_49",
@@ -339,23 +318,17 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "index.html",
-        "products.html",
-        "scripts/check-site.ts"
+        "cloud-app-manifest.json"
       ],
-      "intent_id": "intent:change_01MA77A8SVCF3A8DMDX3B41384",
+      "intent_id": "intent:change_01MA7E5RRDKJ0RK9P2ARAS07WF",
       "modified_files": [
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        "assurance/index.html",
+        "admin/index.html",
         "cloud-app-manifest.json",
-        "contact/index.html",
-        "index.html",
-        "products.html",
-        "scripts/check-site.ts",
-        "sitemap.xml",
-        "styles.css"
+        "darkmatter/index.html",
+        "darkmatter/morphogenesis/workspace_amnion.js",
+        "darkmatter/morphogenesis/workspace_shell.js"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -363,10 +336,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA77A8ZCZH0PQ3MFAQ2ZR9JF",
+      "run_id": "branch_01MA7E5RVTVE2JS8ZSPCBYMV5D",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01ma77929rnhdp5b",
+      "task_id": "code_01ma7e4tb35d8bcc",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
