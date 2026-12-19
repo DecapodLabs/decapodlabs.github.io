@@ -1,5 +1,9 @@
 # Intent
 
+## Portal Bundle Refresh for Darkmatter `354b1be8` (`propodus#954`, `0f65d623`)
+
+Publish the freshly compiled 81-file `20261218-seat-relinquish-735` portal bundle (`source_revision: 0f65d623a94c764ae69e59d12a7f2a564ae968f2`, `source_clean: true`, shared frontend `354b1be8a5d84632cf5922c1a49d928961a4da71`) bringing the unified Darkmatter Pro CTA/pricing/activation (`darkmatter#85`) and estate-level Amnion voice/chat (`darkmatter#83`) into live `https://decapodlabs.ai/darkmatter/` and `/admin/` while preserving all static marketing pages, pricing, `/assurance/`, `/contact/`, and prior revision-addressed morphogenesis directories.
+
 ## Coordinated Commercial Uplift & Darkmatter Pro Publication (`#265`, `#266`, `#267`, `#268`, `#269`)
 
 Make Decapod and Darkmatter straightforward to discover, understand, install, evaluate, and adopt while preserving all three strategic pillars (**Accountable Execution**, **Fleet Coherence**, and **Know Your Software**) and keeping the single visible hero sentence `"Decapod gives agents metacognitive autonomy."` intact:
@@ -350,7 +354,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 300 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (255), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
+- Tracked significant codebase files: 315 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (270), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -358,8 +362,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d07946cb3406a516e44802e15bedf3f0930a06f6c4d9b68d12e4ca41b3894af0`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (255 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (270 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,5 +1,10 @@
 # Interfaces
 
+## Portal Bundle `20261218-seat-relinquish-735` (`source_revision: 0f65d623`, Darkmatter `354b1be8`)
+
+- **`GET /cloud-app-manifest.json`**: Pins `asset_release: "20261218-seat-relinquish-735"`, `source_revision: "0f65d623a94c764ae69e59d12a7f2a564ae968f2"`, `source_clean: true`, and exact SHA-256 digests for all 81 published files.
+- **`GET /darkmatter/` & `/admin/`**: Stamp `<meta name="darkmatter-shared-source" content="354b1be8a5d84632cf5922c1a49d928961a4da71">` and load versioned shared assets from `/darkmatter/morphogenesis/354b1be8a5d84632cf5922c1a49d928961a4da71/`.
+
 ## Commercial Uplift Routes, Pricing & Portal Bundle (`#265`-`#269`)
 
 - **`GET /` (`index.html`)**: Preserves the single visible hero sentence `"Decapod gives agents metacognitive autonomy."`, adds the `Products` dropdown (`Darkmatter`, `Decapod`, `Clack`) and `Pricing` (`/#pricing`) header links, publishes the `#pricing` section with authoritative Darkmatter Pro catalog figures (`$50/mo`, `$552/yr`, `$20/mo`, `$220.80/yr`, `Contributor`, `Observer / Operator`, `Free Local`, `Free guided setup`, and `24-Month Prepaid` 17.2% upfront disclosure), and links `/assurance/` and `/contact/`.
@@ -420,8 +425,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d07946cb3406a516e44802e15bedf3f0930a06f6c4d9b68d12e4ca41b3894af0`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (255 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (270 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
