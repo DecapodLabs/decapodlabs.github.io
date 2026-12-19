@@ -162,6 +162,11 @@
       "id": "chk-site-pricing-step1-digest",
       "summary": "Reconcile reviewed_sources_digest for Step-1 check-site.ts transition and v0.196.1 projections.",
       "input_digest": "sha256:6feeb57972b7c1436c37ca04bd81d432bdd074bd2de6cb6e9a853b7515770e41"
+    },
+    {
+      "id": "chk-site-pricing-step1-reviews-2",
+      "summary": "Re-bind canonical spec reviews after digest reconciliation.",
+      "input_digest": "sha256:d23900ff5b6e6512028bf0df028a3f0fc87fcb9590aa8f8c9be303d7db64d7f6"
     }
   ],
   "intents": {
@@ -205,9 +210,9 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Static verifier transition only; no site architecture changes.",
+          "reason": "Static verifier transition and digest reconciliation only.",
           "reviewed_code_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
-          "reviewed_diff_fingerprint": "7351dac2561a8fa508527143cc7fd33018ac7e5d700766a4a77b4b6197f9b0b4",
+          "reviewed_diff_fingerprint": "c4b0ac647adec5ae3d6d6242bf795539279f9920d878cc0d2cd83613e002466b",
           "spec_material_hash": "4c729ca46cc7790374be2d5323a91b6137be300357d4b7d57ca2d11bd78ab362"
         },
         {
@@ -215,7 +220,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented Step-1 public pricing specification transition in scripts/check-site.ts (#265).",
           "reviewed_code_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
-          "reviewed_diff_fingerprint": "7351dac2561a8fa508527143cc7fd33018ac7e5d700766a4a77b4b6197f9b0b4",
+          "reviewed_diff_fingerprint": "c4b0ac647adec5ae3d6d6242bf795539279f9920d878cc0d2cd83613e002466b",
           "spec_material_hash": "6d8f4c048bb85df801e2e827b8d47349d6aeba661b906c8ff829570c268f9f63"
         },
         {
@@ -223,7 +228,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No deployment or operational changes.",
           "reviewed_code_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
-          "reviewed_diff_fingerprint": "7351dac2561a8fa508527143cc7fd33018ac7e5d700766a4a77b4b6197f9b0b4",
+          "reviewed_diff_fingerprint": "c4b0ac647adec5ae3d6d6242bf795539279f9920d878cc0d2cd83613e002466b",
           "spec_material_hash": "e25a82136ff24675ebc02743726e74334343aa494adbe0fc2f1b1f70d9af17d3"
         },
         {
@@ -231,7 +236,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserved all privacy, fragment, and retired-surface guards.",
           "reviewed_code_fingerprint": "eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70",
-          "reviewed_diff_fingerprint": "7351dac2561a8fa508527143cc7fd33018ac7e5d700766a4a77b4b6197f9b0b4",
+          "reviewed_diff_fingerprint": "c4b0ac647adec5ae3d6d6242bf795539279f9920d878cc0d2cd83613e002466b",
           "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
         }
       ],
@@ -243,7 +248,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797686889Z"
+      "updated_at": "1797687200Z"
     },
     "trajectory": {
       "active_boundaries": [
