@@ -9008,7 +9008,7 @@
         if (!existing && doc && typeof doc.createElement === "function") {
           var opt = doc.createElement("option");
           opt.value = "24_month";
-          opt.textContent = "2-Year Prepaid (Save 17.2%)";
+          opt.textContent = "24-Month Prepaid (Save 17.2%)";
           if (typeof opt.setAttribute === "function") opt.setAttribute("data-prepaid-24m-option", "true");
           selectEl.appendChild(opt);
         }
@@ -9049,7 +9049,7 @@
 
     function formatPrepaid24mDisclosure(seatRole, quantity) {
       var roleKey = seatRole === "overseer" ? "overseer" : "contributor";
-      var roleLabel = roleKey === "overseer" ? "Overseer" : "Contributor";
+      var roleLabel = roleKey === "overseer" ? "Observer / Operator" : "Contributor";
       var base = PREPAID_24M_BASE_TERMS[roleKey];
       var qty = Number.isSafeInteger(quantity) && quantity > 0 ? quantity : 1;
       var totalUpfront = formatModalMoney(base.unitCents * qty);
@@ -9058,9 +9058,9 @@
       var qtyNote = qty > 1
         ? (qty + " seats (" + totalUpfront + " upfront total, " + unitUpfront + "/seat) · ")
         : ("Upfront " + unitUpfront + " · ");
-      return "2-Year Prepaid (" + roleLabel + ") · " + qtyNote
+      return "24-Month Prepaid (" + roleLabel + ") · " + qtyNote
         + monthlyEq + "/month equivalent · Save " + base.savingsPct + " vs 24 monthly payments. "
-        + "Single 24-month upfront payment before applicable tax, not monthly installments.";
+        + "Single upfront 24-Month Prepaid charge before applicable tax (renews every 24 months unless canceled), not monthly installments.";
     }
 
     function syncPrepaid24mConsentUI(prefix, cadence, seatRole, quantity, submitBtn, canSubmitWithoutConsent) {
@@ -10083,7 +10083,7 @@
           return;
         }
         if (!hasPrepaid24mConsent("admin-exp", expState.quote.cadence)) {
-          setExpStatus("Confirm the 24-month upfront prepaid non-installment terms before continuing.", true);
+          setExpStatus("Confirm the 24-Month Prepaid non-installment terms before continuing.", true);
           return;
         }
 
@@ -10721,7 +10721,7 @@
         var isZero = quoted.amount === 0;
         var suffix = qCadence === "24_month" ? " / 24 months" : (qCadence === "year" ? " / year" : " / month");
         var renewalLabel = qCadence === "24_month"
-          ? "Single upfront 24-month prepaid charge; renews every 24 months unless canceled"
+          ? "Single upfront 24-Month Prepaid charge; renews every 24 months unless canceled"
           : (qCadence === "year" ? "Renews annually until canceled" : "Renews monthly until canceled");
         if (totalEl) totalEl.textContent = formatModalMoney(quoted.amount) + (quoted.kind === "increase" ? " today" : suffix);
         if (breakdownEl) {
@@ -11179,7 +11179,7 @@
         return;
       }
       if (!hasPrepaid24mConsent("dm-onboard", onboardingState.quote.cadence)) {
-        setOnboardingStatus("Confirm the 24-month upfront prepaid non-installment terms before continuing.", true);
+        setOnboardingStatus("Confirm the 24-Month Prepaid non-installment terms before continuing.", true);
         return;
       }
       onboardingState.busy = true;

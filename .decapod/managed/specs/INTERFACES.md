@@ -1,5 +1,12 @@
 # Interfaces
 
+## Commercial Uplift Routes, Pricing & Portal Bundle (`#265`-`#269`)
+
+- **`GET /` (`index.html`)**: Preserves the single visible hero sentence `"Decapod gives agents metacognitive autonomy."`, adds the `Products` dropdown (`Darkmatter`, `Decapod`, `Clack`) and `Pricing` (`/#pricing`) header links, publishes the `#pricing` section with authoritative Darkmatter Pro catalog figures (`$50/mo`, `$552/yr`, `$20/mo`, `$220.80/yr`, `Contributor`, `Observer / Operator`, `Free Local`, `Free guided setup`, and `24-Month Prepaid` 17.2% upfront disclosure), and links `/assurance/` and `/contact/`.
+- **`GET /assurance/` (`assurance/index.html`)**: Dedicated qualification and assurance disclosure route carrying the standalone CLI (`v0.183.0`), released embedded Rust API, reference-host limits, host execution boundary, credential separation, and enforcement boundary details linked from `index.html` and `products.html`.
+- **`GET /contact/` (`contact/index.html`)**: Dedicated public contact and support route linking verified GitHub Discussions, GitHub Issues, Darkmatter (`/darkmatter/`), and GitHub Security Advisories without unverified emails or calendar links.
+- **`GET /cloud-app-manifest.json` & `/darkmatter/` / `/admin/`**: Publishes the 81-file `20261218-seat-relinquish-735` compiled portal bundle (`source_revision: f959d27ca952a8d232e8c055685cdbe8e4c42f48`, `source_clean: true`) unifying `24-Month Prepaid`, `Observer / Operator`, and `#dm-pro-upsell-settings` pricing across `/admin/` and `/darkmatter/`.
+
 ## Homepage entry and install controls
 
 The first hero paragraph in `index.html` keeps the published autonomy statement immediately beside its explanation. The hero opens Darkmatter or the local quickstart. Products and Research are available through navigation. The installer keeps its source link beside the four method choices.
@@ -378,10 +385,6 @@ The proof ledger binds visible terminal states to ordered byte offsets and the s
   - Unaffiliated, non-admin, ambiguous, and malformed `<org>` routes render no organization data and dispatch zero org-scoped API requests; switching organizations increments `renderGeneration`, wipes prior-org DOM state before loading, and drops stale out-of-order responses; `401` clears session state to the auth gate and `403 admin_required` immediately closes the active admin workspace. Stripe Billing Portal redirects are accepted only on HTTPS `billing.stripe.com`, `checkout.stripe.com`, or `invoice.stripe.com`.
 - **Cloud Bundle Manifest Pin (`cloud-app-manifest.json`)**: `asset_release = "20261216-darkmatter-ux-pass11"`, `source_revision = "2581cf0c9e281f3a6f850b1f9424d1e21c6ebc21"`, `darkmatter-shared-source = "a80599b8d4d25abcf0cb5b1da181cbf7e5c952aa"`, `file_count = 79`.
 
-## Static Site Check Pricing Transition (`scripts/check-site.ts`, #265 Step 1)
-
-`scripts/check-site.ts` retains guards against retired `#cloud`, `teamPriceEstimator`, `public-pricing.json`, `#explore-change`, and stale `$100/` / `$1,104/` references while admitting authoritative Darkmatter Pro catalog pricing for the Step-2 `#265`–`#269` commercial uplift.
-
 <!-- decapod:capability-overlay:public-api:start -->
 
 Generated capability obligations: `public-api` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -417,8 +420,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (240 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d07946cb3406a516e44802e15bedf3f0930a06f6c4d9b68d12e4ca41b3894af0`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (255 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

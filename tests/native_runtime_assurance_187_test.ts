@@ -39,8 +39,9 @@ function verifyHomepageNavInstallAndIds(home: string) {
   const header = home.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
   assert(header, 'index.html has <header> navigation');
   assert(
-    header!.includes('href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>'),
-    'Darkmatter top-level nav entry preserved in <header>',
+    header!.includes('href="/#pricing">Pricing</a>') &&
+      header!.includes('href="https://decapodlabs.ai/darkmatter/"'),
+    'Pricing and Darkmatter navigation entries preserved in <header>',
   );
   const install = home.match(/<div\b[^>]*\bid="quickstart"[^>]*>[\s\S]*?<code\b[^>]*id="installCommand"[^>]*>([^<]+)<\/code>/);
   assert(install?.[1] === 'cargo binstall decapod &amp;&amp; decapod init',
@@ -67,20 +68,20 @@ function verifyHomepageLocalVsTeamSeparation(home: string) {
     'LOCAL AND TEAM ACCESS',
     'Free local use.',
     'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
-    'One engineer can use multiple agents without an account.',
-    'Paid team sharing.',
-    'Connect a repository in <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>',
+    'Unlimited local repositories and multiple agents offline with no account or signup.',
+    'Darkmatter Pro for shared team custody.',
+    'href="/#pricing">Darkmatter Pro</a>',
   ]) {
     assert(arch!.includes(required), `index.html#architecture missing local/team separation text: ${required}`);
   }
 }
 
-function verifyHomepageArchitectureRuntimeDisclosures(home: string) {
-  const arch = home.match(/<section\b[^>]*\bid="architecture"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  assert(arch, 'index.html has #architecture section');
-
+function verifyAssuranceRuntimeDisclosures(assurance: string, home: string) {
+  assert(home.includes('href="/assurance/"'), 'index.html links to /assurance/ for release scope and qualification details');
+  assert(!home.includes('partial native qualification'), 'index.html moves detailed native qualification caveats to /assurance/');
+  assert(!home.includes('openai/codex/issues/65305'), 'index.html moves Codex RFC #65305 to /assurance/');
   for (const required of [
-    'Supported today · v0.183.0',
+    'Supported today · v0.196.1',
     'Released API · qualification partial',
     'LibraryRpcRequest',
     'execute_library_rpc',
@@ -91,16 +92,17 @@ function verifyHomepageArchitectureRuntimeDisclosures(home: string) {
     'DecapodLabs/decapod/issues/2214',
     'Native linkage alone is not proof of authority',
     'no upstream third-party agent vendor ships native embedding',
+    'DecapodLabs/decapod/discussions/1556',
+    'DecapodLabs/decapod/discussions/2205',
+    'openai/codex/issues/65305',
     '/decapod.html#native-runtime-matrix',
   ]) {
-    assert(arch!.includes(required), `index.html#architecture missing native runtime disclosure: ${required}`);
+    assert(assurance.includes(required), `assurance/index.html missing native runtime disclosure: ${required}`);
   }
 }
 
-function verifyHomepageHostAndEnforcementBoundaries(home: string) {
-  const arch = home.match(/<section\b[^>]*\bid="architecture"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  assert(arch, 'index.html has #architecture section');
-
+function verifyAssuranceHostAndEnforcementBoundaries(assurance: string, home: string) {
+  assert(home.includes('Neither instruction files nor library linkage alone establish universal mandatory interception'), 'index.html retains material enforcement limitation adjacent to architecture claims');
   for (const required of [
     'HOST EXECUTION, CREDENTIALS &amp; ENFORCEMENT',
     'The host controls execution and access. The kernel cannot grant privileges the host denies.',
@@ -112,7 +114,7 @@ function verifyHomepageHostAndEnforcementBoundaries(home: string) {
     'host_mediated',
     '/decapod.html#security-assurance',
   ]) {
-    assert(arch!.includes(required), `index.html#architecture missing host/enforcement boundary disclosure: ${required}`);
+    assert(assurance.includes(required), `assurance/index.html missing host/enforcement boundary disclosure: ${required}`);
   }
 }
 
@@ -273,14 +275,20 @@ Deno.test('#187 Homepage separates free local use from paid team sharing without
   verifyHomepageLocalVsTeamSeparation(home);
 });
 
-Deno.test('#187 Homepage #architecture discloses standalone CLI, released Rust API, reference-host limits, and matrix link', async () => {
-  const home = await Deno.readTextFile('index.html');
-  verifyHomepageArchitectureRuntimeDisclosures(home);
+Deno.test('#187 / #267 Assurance page discloses standalone CLI, released Rust API, reference-host limits, and matrix link while homepage keeps material qualification', async () => {
+  const [home, assurance] = await Promise.all([
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('assurance/index.html'),
+  ]);
+  verifyAssuranceRuntimeDisclosures(assurance, home);
 });
 
-Deno.test('#187 Homepage #architecture discloses host execution boundary, credential separation, and enforcement limits', async () => {
-  const home = await Deno.readTextFile('index.html');
-  verifyHomepageHostAndEnforcementBoundaries(home);
+Deno.test('#187 / #267 Assurance page discloses host execution boundary, credential separation, and enforcement limits', async () => {
+  const [home, assurance] = await Promise.all([
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('assurance/index.html'),
+  ]);
+  verifyAssuranceHostAndEnforcementBoundaries(assurance, home);
 });
 
 Deno.test('#187 Stylesheet preserves accessible assurance status pills and readback pre styling', async () => {
@@ -308,16 +316,17 @@ Deno.test('#187 Cross-surface docs, Trust Contract, proof redirect, and llms.txt
 });
 
 Deno.test('#187 Negative controls fail cleanly when required destinations, disclosures, or boundaries are removed', async () => {
-  const [home, product] = await Promise.all([
+  const [home, assurance, product] = await Promise.all([
     Deno.readTextFile('index.html'),
+    Deno.readTextFile('assurance/index.html'),
     Deno.readTextFile('decapod.html'),
   ]);
 
-  // Removing Darkmatter nav destination fails cleanly.
+  // Removing Pricing nav destination fails cleanly.
   assertThrows(
-    () => verifyHomepageNavInstallAndIds(home.replace('href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>', '')),
-    'Darkmatter top-level nav entry preserved',
-    'removed Darkmatter nav link',
+    () => verifyHomepageNavInstallAndIds(home.replace('href="/#pricing">Pricing</a>', '')),
+    'Pricing and Darkmatter navigation entries preserved',
+    'removed Pricing nav link',
   );
 
   // Re-introducing retired #cloud section fails cleanly.
@@ -329,7 +338,7 @@ Deno.test('#187 Negative controls fail cleanly when required destinations, discl
 
   // Removing qualification matrix link fails cleanly.
   assertThrows(
-    () => verifyHomepageArchitectureRuntimeDisclosures(home.replace('/decapod.html#native-runtime-matrix', '/removed')),
+    () => verifyAssuranceRuntimeDisclosures(assurance.replace('/decapod.html#native-runtime-matrix', '/removed'), home),
     '/decapod.html#native-runtime-matrix',
     'removed #native-runtime-matrix link',
   );
@@ -337,8 +346,9 @@ Deno.test('#187 Negative controls fail cleanly when required destinations, discl
   // Removing host execution boundary disclosure fails cleanly.
   assertThrows(
     () =>
-      verifyHomepageHostAndEnforcementBoundaries(
-        home.replace('The host controls execution and access. The kernel cannot grant privileges the host denies.', ''),
+      verifyAssuranceHostAndEnforcementBoundaries(
+        assurance.replace('The host controls execution and access. The kernel cannot grant privileges the host denies.', ''),
+        home,
       ),
     'The host controls execution and access.',
     'removed host execution boundary disclosure',
@@ -346,7 +356,7 @@ Deno.test('#187 Negative controls fail cleanly when required destinations, discl
 
   // Removing security assurance destination fails cleanly.
   assertThrows(
-    () => verifyHomepageHostAndEnforcementBoundaries(home.replace('/decapod.html#security-assurance', '/removed')),
+    () => verifyAssuranceHostAndEnforcementBoundaries(assurance.replace('/decapod.html#security-assurance', '/removed'), home),
     '/decapod.html#security-assurance',
     'removed #security-assurance link',
   );

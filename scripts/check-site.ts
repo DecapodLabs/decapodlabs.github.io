@@ -37,6 +37,8 @@ async function documentIds(path: string): Promise<string[]> {
 const checkedDocs = [
   'index.html',
   'products.html',
+  'assurance/index.html',
+  'contact/index.html',
   'decapod.html',
   'clack/index.html',
   'trust/index.html',
@@ -101,7 +103,10 @@ if (!robots.includes('Sitemap: https://decapodlabs.ai/sitemap.xml') || !robots.i
   throw Error('invalid_robots_policy');
 }
 
-// Verify public marketing pages and assets do not expose pricing figures, #cloud pricing estimator, or removed #explore-change walkthrough.
+// Authorized public pricing specification transition (#265 / propodus#930):
+// Keep retired #cloud widget, public-pricing.json, stale $100/$1,104 figures, and #explore-change forbidden,
+// while positively verifying authoritative Darkmatter Pro catalog pricing, hero single-sentence contract,
+// and /assurance/ + /contact/ routes.
 try {
   await Deno.stat('assets/public-pricing.json');
   throw Error('unexpected_public_pricing_asset');
@@ -110,14 +115,21 @@ try {
 }
 for (const doc of ['index.html', 'products.html', 'llms.txt']) {
   const txt = await Deno.readTextFile(doc);
-  // Authorized public pricing specification transition (#265 / propodus#930):
-  // Keep retired #cloud widget, public-pricing.json, and stale $100/$1,104 figures forbidden
-  // while admitting authoritative Darkmatter Pro catalog pricing ($50/mo, $552/yr, $20/mo, $220.80/yr).
   if (/id="cloud"|href="\/?#cloud"|teamPriceEstimator|public-pricing\.json|\$100\/|\$1,104\//.test(txt)) {
     throw Error(`forbidden_public_pricing_leak:${doc}`);
   }
   if (/id="explore-change"|href="\/?#explore-change"|#explore-change|twelve-frames-walkthrough/.test(txt)) {
     throw Error(`forbidden_explore_change_reference:${doc}`);
+  }
+}
+const homeHtml = await Deno.readTextFile('index.html');
+const metacogMatches = homeHtml.match(/Decapod gives agents metacognitive autonomy\./g) || [];
+if (metacogMatches.length !== 1) {
+  throw Error(`hero_metacog_sentence_count_mismatch:${metacogMatches.length}`);
+}
+for (const req of ['id="pricing"', '$50/mo', '$552/yr', '$20/mo', '$220.80/yr', 'Observer / Operator', 'Contributor', 'Free Local', 'Free guided setup', 'Accountable Execution', 'Fleet Coherence', 'Know Your Software', 'href="/assurance/"', 'href="/contact/"']) {
+  if (!homeHtml.includes(req)) {
+    throw Error(`missing_commercial_uplift_contract:${req}`);
   }
 }
 const signalEv = JSON.parse(await Deno.readTextFile('assets/decapod-two-agents-studio-v2-evidence.json'));
