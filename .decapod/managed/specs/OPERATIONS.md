@@ -63,6 +63,10 @@ Commit authored specs, native projections, reviewed source inventory and governa
 
 The accepted custody policy requires the native prepared Linux container, including a private database snapshot mounted into tmpfs. `.decapod/config.toml` enables `[governance.db_maintenance] enabled = true` (default safe allowlist permitting diagnostics and snapshot `backup`, keeping `owner_repair_enabled = false`) so `decapod workspace ensure --container` can create the private tmpfs snapshot cleanly under Decapod v0.191.0+. Keep `target/` ignored before creating that snapshot. Install the official Linux ARM64 Deno 2.9.8 at the accepted static-source program path; preserve the declared command, arguments, empty environment and timeout. Native proof measures the actual execution binary rather than borrowing a host result. Run validation and publication in the same container custody; export receipts, never import its mutable private database into the host. Existing GitHub credentials are forwarded only through the process environment and remain outside Git. Stop the owned container and remove its snapshot after delivery.
 
+## Public Pricing Specification Transition Proof Contract (#265 Step 1)
+
+Reconciles `[proof.required_profile].reviewed_sources_digest` to `sha256:68d92fac05a2fbc79e3db9374d0032377ef92845a3b33ce11e90f72e07e74800` in `.decapod/config.toml` after updating `scripts/check-site.ts` to admit authoritative Darkmatter Pro catalog pricing while preserving all retired `#cloud`, `public-pricing.json`, and `#explore-change` guards.
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -115,8 +119,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3122c264eaf838d5d00edc5debd98419b77805cb63b402dcea673497400de515`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (210 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `eba837091936fdfa2b5cf164c20ba75396946f5bdae28b83d012d1306823eb70`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (240 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
