@@ -152,6 +152,11 @@
       "id": "chk-site-portal-954",
       "summary": "Publish compiled portal bundle from Propodus #954 (0f65d623a94c764ae69e59d12a7f2a564ae968f2) / Darkmatter 354b1be8.",
       "input_digest": "sha256:904c13639c5905c79fe3e3bfcf1e673b67c2a4dcab131da14e674fc3693eda75"
+    },
+    {
+      "id": "chk-site-portal-954-reviews",
+      "summary": "Bind canonical spec reviews for Propodus #954 portal bundle.",
+      "input_digest": "sha256:fc764758c0bcf8cf8187114ec8c6116a57638b516640e49e684dce8fec5cecc5"
     }
   ],
   "intents": {
@@ -191,6 +196,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Compiled portal bundle refresh only; no architecture changes.",
+          "reviewed_code_fingerprint": "32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d",
+          "reviewed_diff_fingerprint": "f585ff21a99c3de681cdbc3d5846d0d2fcd66ed7f51b8d1a082b7815258efba9",
+          "spec_material_hash": "4c729ca46cc7790374be2d5323a91b6137be300357d4b7d57ca2d11bd78ab362"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented Propodus #954 (0f65d623a94c764ae69e59d12a7f2a564ae968f2) and Darkmatter 354b1be8 portal manifest contract.",
+          "reviewed_code_fingerprint": "32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d",
+          "reviewed_diff_fingerprint": "f585ff21a99c3de681cdbc3d5846d0d2fcd66ed7f51b8d1a082b7815258efba9",
+          "spec_material_hash": "9b0566c7a350a44b31c39c75e1df4f1ae286cc356ece3b78d3a2710ced9432a6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Standard portal bundle publication procedure; no operational changes.",
+          "reviewed_code_fingerprint": "32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d",
+          "reviewed_diff_fingerprint": "f585ff21a99c3de681cdbc3d5846d0d2fcd66ed7f51b8d1a082b7815258efba9",
+          "spec_material_hash": "d1cc51c4d92157856f20b1a482087b4dccfa459b23f161da78438119bdbdf5f6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified zero U+2014 em-dashes, zero unsafe DOM sinks, and commercial confidentiality gate pass.",
+          "reviewed_code_fingerprint": "32ae650361f26cdd3bf7324bb86de08a76604957a3f48e1f8a73f539d521db7d",
+          "reviewed_diff_fingerprint": "f585ff21a99c3de681cdbc3d5846d0d2fcd66ed7f51b8d1a082b7815258efba9",
+          "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish Propodus #954 portal bundle (Darkmatter 354b1be8)",
@@ -199,7 +238,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797693574Z"
+      "updated_at": "1797693587Z"
     },
     "trajectory": {
       "active_boundaries": [
