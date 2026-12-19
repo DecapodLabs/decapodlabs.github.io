@@ -1,7 +1,7 @@
 {
   "schema_version": "darkmatter.shared_frontend.manifest.v1",
   "darkmatter_version": "5.0.0",
-  "source_commit": "e52ab077d02ff03f516c0f976a94e2cbdb9ecb56",
+  "source_commit": "cff308c3c259428b24b4dd91ace96f2da73d48dc",
   "engine_contract": {
     "schema_version": "darkmatter.superstructure.engine.v1",
     "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
@@ -104,8 +104,8 @@
       "bytes": 67176
     },
     "workspace_shell.js": {
-      "sha256": "ec786cddcf6d15a04c7bd6519ca33c16fac882d6e7caa7e3680c2f3628e4293d",
-      "bytes": 625756
+      "sha256": "9c4db01407c87210689b898e395768b95301846f3d14e59573b15744c333c3c0",
+      "bytes": 631502
     },
     "workspace.css": {
       "sha256": "c9d83686c5a9a5115f443f95c15f51c84cf7f6189a1db97708e4680020a945e9",

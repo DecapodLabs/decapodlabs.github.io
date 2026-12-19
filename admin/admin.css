@@ -3357,8 +3357,8 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 .dm-preview-demo-dock {
   position: fixed;
   z-index: 35;
-  inset: calc(var(--dm-preview-film-top, 0.75rem) + 2.85rem) auto auto 50%;
-  transform: translateX(-50%);
+  inset: var(--dm-preview-dock-edge, 0.75rem) calc(var(--dm-preview-dock-edge, 0.75rem) + 6.4rem) auto auto;
+  transform: none;
   pointer-events: auto;
 }
 
@@ -3415,9 +3415,11 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 }
 
 .dm-preview-demo-panel {
-  inset-block-start: calc(var(--dm-preview-film-top, 0.75rem) + 4.9rem);
+  inset-block-start: calc(var(--dm-preview-dock-edge, 0.75rem) + 2.85rem);
+  inset-inline-end: var(--dm-preview-dock-edge, 0.75rem);
+  inset-inline-start: auto;
   inline-size: min(31rem, calc(100vw - 2 * var(--dm-preview-dock-edge)));
-  max-block-size: calc(100dvh - var(--dm-preview-film-top, 0.75rem) - 6.2rem);
+  max-block-size: calc(100dvh - var(--dm-preview-dock-edge, 0.75rem) - 4.4rem);
   padding: 1.05rem 1.15rem 1rem;
   overflow: auto;
 }
