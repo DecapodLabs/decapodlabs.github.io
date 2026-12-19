@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070b13">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261218-shared-access-735">
+<meta name="decapod-asset-release" content="20261218-topbar-settings-735">
 <meta name="darkmatter-shared-source" content="e52ab077d02ff03f516c0f976a94e2cbdb9ecb56">
 <meta name="darkmatter-public-preview" content="ratelimit-v0.3.1">
 <meta name="description" content="Explore repository architecture, dependencies, and revision history in Darkmatter. Connect a GitHub repository for shared team decisions and commit-bound checks, or install on Apple Silicon.">
@@ -27,16 +27,16 @@
 <meta name="twitter:image:alt" content="Darkmatter v5 spatial architecture graph showing source modules, dependencies, and revision timeline">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261218-shared-access-735">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/e52ab077d02ff03f516c0f976a94e2cbdb9ecb56/superstructure.css?v=20261218-shared-access-735">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/e52ab077d02ff03f516c0f976a94e2cbdb9ecb56/workspace.css?v=20261218-shared-access-735">
-<link rel="stylesheet" href="/admin/admin.css?v=20261218-shared-access-735&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261218-shared-access-735">
-<script src="/cloud-flow.js?v=20261218-shared-access-735" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261218-shared-access-735" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261218-shared-access-735" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261218-shared-access-735"></script>
-<script src="/admin/admin.js?v=20261218-shared-access-735&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261218-topbar-settings-735">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/e52ab077d02ff03f516c0f976a94e2cbdb9ecb56/superstructure.css?v=20261218-topbar-settings-735">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/e52ab077d02ff03f516c0f976a94e2cbdb9ecb56/workspace.css?v=20261218-topbar-settings-735">
+<link rel="stylesheet" href="/admin/admin.css?v=20261218-topbar-settings-735&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261218-topbar-settings-735">
+<script src="/cloud-flow.js?v=20261218-topbar-settings-735" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261218-topbar-settings-735" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261218-topbar-settings-735" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261218-topbar-settings-735"></script>
+<script src="/admin/admin.js?v=20261218-topbar-settings-735&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Spatial Computational Intelligence</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark" data-team-offers="enabled">
@@ -225,21 +225,28 @@
       <section class="dm-account-popover" id="dm-account-popover" popover aria-labelledby="dm-account-handle">
         <header class="dm-account-pop-head">
           <div class="dm-account-identity">
-            <strong id="dm-account-handle">Signed in</strong>
-            <span class="dm-tier-pill" id="dm-account-tier-pill" data-access-tier="free">Free</span>
+            <span class="dm-account-pop-avatar" aria-hidden="true">
+              <img id="dm-account-pop-avatar-img" alt="" width="32" height="32" hidden>
+              <span id="dm-account-pop-avatar-fallback">U</span>
+            </span>
+            <div class="dm-account-identity-meta">
+              <strong id="dm-account-handle">Signed in</strong>
+              <span class="dm-tier-pill" id="dm-account-tier-pill" data-access-tier="free">Free</span>
+            </div>
           </div>
           <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" popovertarget="dm-account-popover" popovertargetaction="hide" aria-label="Close account menu">&times;</button>
         </header>
         <div class="dm-account-pref-group">
           <span class="dm-account-pref-label">Appearance</span>
           <div class="dm-pref-segment" role="group" aria-label="Appearance theme">
-            <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-dark" data-theme-choice="dark">Dark</button>
             <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-light" data-theme-choice="light">Light</button>
+            <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-dark" data-theme-choice="dark">Dark</button>
             <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-system" data-theme-choice="system">System</button>
           </div>
         </div>
         <div class="dm-account-pop-actions">
-          <button type="button" class="ds-btn ds-btn-secondary" id="dm-pref-open-settings" style="width:100%">Settings, Roles &amp; Billing</button>
+          <button type="button" class="ds-btn ds-btn-primary" id="dm-pref-open-settings" style="width:100%">Settings</button>
+          <button type="button" class="ds-btn ds-btn-secondary" id="dm-pref-open-shortcuts" style="width:100%">Keyboard shortcuts</button>
           <button type="button" class="ds-btn ds-btn-ghost" id="dm-pref-signout" style="width:100%">Sign out</button>
         </div>
       </section>
@@ -473,21 +480,24 @@
 
             <nav class="settings-nav" id="admin-tabs" role="tablist" aria-label="Settings sections">
               <div class="settings-nav-group">
-                <div class="settings-nav-label">Personal</div>
+                <div class="settings-nav-label">Account</div>
                 <button type="button" role="tab" class="settings-nav-item" id="tab-btn-preferences" aria-selected="false" aria-controls="tab-panel-preferences" data-tab="preferences">
-                  <span>Preferences</span>
+                  <span>Account &amp; Preferences</span>
                 </button>
                 <button type="button" role="tab" class="settings-nav-item" id="tab-btn-control-plane" aria-selected="false" aria-controls="drawer-control-plane" data-tab="control-plane">
                   <span>Control Plane</span>
                 </button>
               </div>
               <div class="settings-nav-group" id="admin-settings-org-nav">
-                <div class="settings-nav-label">Management</div>
+                <div class="settings-nav-label">Workspace</div>
                 <button type="button" role="tab" class="settings-nav-item is-active" id="tab-btn-repositories" aria-selected="true" aria-controls="tab-panel-repositories" data-tab="repositories">
-                  <span>Repositories</span>
+                  <span>Organizations &amp; Repos</span>
+                </button>
+                <button type="button" role="tab" class="settings-nav-item" id="tab-btn-seats" aria-selected="false" aria-controls="tab-panel-seats" data-tab="seats">
+                  <span>Seats &amp; Access</span>
                 </button>
                 <button type="button" role="tab" class="settings-nav-item" id="tab-btn-billing" aria-selected="false" aria-controls="tab-panel-billing" data-tab="billing">
-                  <span>Billing &amp; Usage</span>
+                  <span>Billing &amp; Pro</span>
                 </button>
                 <button type="button" role="tab" class="settings-nav-item" id="tab-btn-settings" aria-selected="false" aria-controls="tab-panel-settings" data-tab="settings">
                   <span>Organization</span>
@@ -549,23 +559,94 @@
               </article>
             </section>
 
-            <!-- SETTINGS TAB: PERSONAL PREFERENCES (All users) -->
+            <!-- SETTINGS TAB: ACCOUNT & PREFERENCES (All users) -->
             <section role="tabpanel" class="admin-panel" id="tab-panel-preferences" aria-labelledby="tab-btn-preferences" hidden>
               <article class="ds-card">
-                <h2 class="ds-section-title">Appearance</h2>
-                <p class="ds-subtitle">Choose a restrained monochromatic appearance for Darkmatter and Settings.</p>
-                <div class="theme-segment" role="group" aria-label="Appearance theme" style="margin-top:14px">
-                  <button type="button" class="theme-segment-btn is-active" id="admin-theme-dark-btn" aria-pressed="true">Dark</button>
-                  <button type="button" class="theme-segment-btn" id="admin-theme-light-btn" aria-pressed="false">Light</button>
+                <div class="admin-pref-profile-row">
+                  <div class="admin-pref-profile-identity">
+                    <span class="admin-pref-avatar" aria-hidden="true">
+                      <img id="admin-pref-avatar-img" alt="" width="42" height="42" hidden>
+                      <span id="admin-pref-avatar-fallback">U</span>
+                    </span>
+                    <div>
+                      <div class="admin-title-badge-row">
+                        <h2 class="ds-section-title" id="admin-pref-account-summary">GitHub</h2>
+                        <span class="dm-tier-pill" id="admin-pref-tier-pill" data-access-tier="free">Free</span>
+                      </div>
+                      <p class="ds-subtitle" id="admin-pref-role-summary" style="margin:2px 0 0">Repository viewer</p>
+                    </div>
+                  </div>
+                  <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-pref-signout-btn">Sign out</button>
                 </div>
               </article>
 
               <article class="ds-card">
-                <h2 class="ds-section-title">Account</h2>
-                <dl class="ds-dl" style="margin-top:10px">
-                  <div><dt>Signed in as</dt><dd id="admin-pref-account-summary">GitHub</dd></div>
-                  <div><dt>Access role</dt><dd id="admin-pref-role-summary">Repository viewer</dd></div>
-                </dl>
+                <h2 class="ds-section-title">Appearance</h2>
+                <p class="ds-subtitle">Choose Light, Dark, or follow your operating system preference across Darkmatter and Settings.</p>
+                <div class="theme-segment" role="group" aria-label="Appearance theme" style="margin-top:14px">
+                  <button type="button" class="theme-segment-btn" id="admin-theme-light-btn" aria-pressed="false">Light</button>
+                  <button type="button" class="theme-segment-btn is-active" id="admin-theme-dark-btn" aria-pressed="true">Dark</button>
+                  <button type="button" class="theme-segment-btn" id="admin-theme-system-btn" aria-pressed="false">System</button>
+                </div>
+              </article>
+
+              <article class="ds-card" id="admin-shortcuts-card" tabindex="-1">
+                <h2 class="ds-section-title">Keyboard shortcuts</h2>
+                <p class="ds-subtitle">Navigate the spatial workspace and inspect proof trails without leaving the keyboard.</p>
+                <div class="admin-shortcuts-grid">
+                  <div class="admin-shortcut-item"><span>Command palette &amp; search</span><kbd class="admin-kbd">⌘K</kbd></div>
+                  <div class="admin-shortcut-item"><span>Reset camera framing</span><kbd class="admin-kbd">R</kbd></div>
+                  <div class="admin-shortcut-item"><span>Toggle view guide</span><kbd class="admin-kbd">I</kbd></div>
+                  <div class="admin-shortcut-item"><span>Switch workspace lenses</span><kbd class="admin-kbd">1-4</kbd></div>
+                  <div class="admin-shortcut-item"><span>Close drawer or popover</span><kbd class="admin-kbd">Esc</kbd></div>
+                  <div class="admin-shortcut-item"><span>Focus Amnion agent prompt</span><kbd class="admin-kbd">Alt+Space</kbd></div>
+                </div>
+              </article>
+            </section>
+
+            <!-- SETTINGS TAB: SEATS & ACCESS REQUESTS (#905) -->
+            <section role="tabpanel" class="admin-panel" id="tab-panel-seats" aria-labelledby="tab-btn-seats" hidden>
+              <article class="ds-card" id="admin-observer-access-card">
+                <div class="section-head-row">
+                  <div>
+                    <p class="ds-eyebrow">Role &amp; Access</p>
+                    <h2 class="ds-section-title">Seats &amp; Access Requests</h2>
+                    <p class="ds-subtitle" id="admin-observer-role-summary">Inspect Contributor and Observer seat assignments or request Contributor access for your repository.</p>
+                  </div>
+                  <div class="admin-actions" style="margin-top:0">
+                    <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-observer-request-btn" hidden>Request Contributor access</button>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-seats-open-repos-btn">Manage in Repositories</button>
+                  </div>
+                </div>
+                <p class="ds-hint" id="admin-observer-request-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+                <div class="admin-seats-summary-grid" id="admin-seats-summary-grid">
+                  <div class="admin-seats-metric">
+                    <span class="admin-seats-metric-label">Your access tier</span>
+                    <strong class="admin-seats-metric-value" id="admin-seats-your-tier">Free</strong>
+                  </div>
+                  <div class="admin-seats-metric">
+                    <span class="admin-seats-metric-label">Active seat capacity</span>
+                    <strong class="admin-seats-metric-value ds-tabular" id="admin-seats-capacity-summary">0</strong>
+                  </div>
+                  <div class="admin-seats-metric">
+                    <span class="admin-seats-metric-label">Pending access requests</span>
+                    <strong class="admin-seats-metric-value ds-tabular" id="admin-seats-pending-count">0</strong>
+                  </div>
+                </div>
+              </article>
+
+              <article class="ds-card" id="admin-seats-approvals-card" style="margin-top:14px">
+                <div class="section-head-row">
+                  <div>
+                    <h3 class="ds-section-title">Admin Contributor Approval Queue</h3>
+                    <p class="ds-subtitle" id="admin-seats-approvals-status">Pending Observer-to-Contributor upgrade requests for the selected repository.</p>
+                  </div>
+                  <div class="admin-actions" style="margin-top:0">
+                    <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-seats-add-contributor-btn">+ Add Contributor</button>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-seats-add-observer-btn">+ Add Observer</button>
+                  </div>
+                </div>
+                <ul class="admin-list" id="admin-seats-requests-list" aria-label="Pending contributor access requests" style="margin-top:12px"></ul>
               </article>
             </section>
 

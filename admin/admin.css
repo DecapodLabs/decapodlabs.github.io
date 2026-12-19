@@ -4427,11 +4427,38 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
 
 
 /* Sleek Top-Right GitHub Account Avatar & Personal Preferences Popover */
+body.dm-unified-app #admin-open-settings-btn,
+body.dm-unified-app #admin-theme-toggle-btn {
+  display: none;
+}
+
+/* Zero-overlap top-right bar docking: offset Darkmatter .pill-top-right left of .dm-account-dock and hide duplicate host avatar */
+body.dm-has-account-dock .workspace-app .pill-top-right,
+body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .pill-top-right {
+  right: 60px;
+}
+body.dm-has-account-dock .workspace-app .pill-top-right #btn-host-menu,
+body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .pill-top-right #btn-host-menu {
+  display: none !important;
+}
+body.dm-has-account-dock .workspace-app .view-guide-popover,
+body.dm-has-account-dock .workspace-app #popover-view-guide,
+body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .view-guide-popover,
+body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app #popover-view-guide {
+  right: 60px;
+  top: 58px;
+}
+
 .dm-account-dock {
   position: fixed;
   top: 14px;
   right: 16px;
-  z-index: 42;
+  z-index: 44;
+  display: inline-flex;
+  align-items: center;
+}
+.dm-account-dock[hidden] {
+  display: none;
 }
 .dm-account-avatar-btn {
   position: relative;
@@ -4440,15 +4467,22 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   padding: 0;
   border-radius: 50%;
   border: 1.5px solid rgba(255, 245, 232, 0.22);
-  background: rgba(18, 16, 24, 0.84);
+  background: rgba(18, 16, 24, 0.86);
   color: #fff7eb;
   display: inline-grid;
   place-items: center;
   cursor: pointer;
   overflow: visible;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
   transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+body.dm-unified-app[data-theme="light"] .dm-account-avatar-btn {
+  border-color: rgba(20, 27, 41, 0.18);
+  background: rgba(250, 248, 243, 0.92);
+  color: #141b29;
+  box-shadow: 0 4px 16px rgba(20, 27, 41, 0.12);
 }
 .dm-account-avatar-btn:hover {
   transform: scale(1.04);
@@ -4477,8 +4511,12 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   background: #9ca3af;
   border: 2px solid #14121b;
 }
+body.dm-unified-app[data-theme="light"] .dm-account-tier-dot {
+  border-color: #faf8f3;
+}
 .dm-account-tier-dot[data-access-tier="admin"] { background: #f05b37; }
-.dm-account-tier-dot[data-access-tier="contributor"] { background: #10b981; }
+.dm-account-tier-dot[data-access-tier="contributor"],
+.dm-account-tier-dot[data-access-tier="pro"] { background: #10b981; }
 .dm-account-tier-dot[data-access-tier="observer"] { background: #f59e0b; }
 .dm-account-popover {
   position: fixed;
@@ -4486,27 +4524,67 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   right: 16px;
   left: auto;
   margin: 0;
-  width: 268px;
+  width: 280px;
   padding: 14px;
   border-radius: 14px;
   border: 1px solid rgba(255, 245, 232, 0.14);
-  background: rgba(18, 16, 24, 0.96);
+  background: rgba(16, 18, 28, 0.96);
   color: #fff7eb;
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+body.dm-unified-app[data-theme="light"] .dm-account-popover {
+  border-color: rgba(20, 27, 41, 0.14);
+  background: rgba(252, 250, 246, 0.97);
+  color: #141b29;
+  box-shadow: 0 18px 44px rgba(20, 27, 41, 0.16);
 }
 .dm-account-pop-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 10px;
+  gap: 10px;
+  padding-bottom: 12px;
   border-bottom: 1px solid rgba(255, 245, 232, 0.09);
+}
+body.dm-unified-app[data-theme="light"] .dm-account-pop-head {
+  border-bottom-color: rgba(20, 27, 41, 0.09);
 }
 .dm-account-identity {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
+}
+.dm-account-pop-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 245, 232, 0.16);
+  font-size: 12px;
+  font-weight: 600;
+}
+body.dm-unified-app[data-theme="light"] .dm-account-pop-avatar {
+  background: rgba(20, 27, 41, 0.06);
+  border-color: rgba(20, 27, 41, 0.12);
+}
+.dm-account-pop-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.dm-account-identity-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   min-width: 0;
 }
 .dm-account-identity strong {
@@ -4515,6 +4593,7 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 168px;
 }
 .dm-tier-pill {
   display: inline-flex;
@@ -4528,9 +4607,18 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 245, 232, 0.82);
 }
+body.dm-unified-app[data-theme="light"] .dm-tier-pill {
+  background: rgba(20, 27, 41, 0.07);
+  color: rgba(20, 27, 41, 0.78);
+}
 .dm-tier-pill[data-access-tier="admin"] { background: rgba(240, 91, 55, 0.18); color: #ffb49e; }
-.dm-tier-pill[data-access-tier="contributor"] { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+.dm-tier-pill[data-access-tier="contributor"],
+.dm-tier-pill[data-access-tier="pro"] { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
 .dm-tier-pill[data-access-tier="observer"] { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+body.dm-unified-app[data-theme="light"] .dm-tier-pill[data-access-tier="admin"] { background: rgba(240, 91, 55, 0.12); color: #b93818; }
+body.dm-unified-app[data-theme="light"] .dm-tier-pill[data-access-tier="contributor"],
+body.dm-unified-app[data-theme="light"] .dm-tier-pill[data-access-tier="pro"] { background: rgba(16, 185, 129, 0.14); color: #047857; }
+body.dm-unified-app[data-theme="light"] .dm-tier-pill[data-access-tier="observer"] { background: rgba(245, 158, 11, 0.16); color: #92400e; }
 .dm-account-pref-group {
   margin-top: 12px;
   display: grid;
@@ -4551,21 +4639,30 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.05);
 }
+body.dm-unified-app[data-theme="light"] .dm-pref-segment {
+  background: rgba(20, 27, 41, 0.06);
+}
 .dm-pref-seg-btn {
   border: 0;
   border-radius: 7px;
-  padding: 5px 0;
+  padding: 6px 0;
   background: transparent;
   color: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   opacity: 0.72;
-  transition: background 120ms ease, opacity 120ms ease;
+  transition: background 120ms ease, opacity 120ms ease, box-shadow 120ms ease;
 }
 .dm-pref-seg-btn.is-active,
 .dm-pref-seg-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
+  opacity: 1;
+}
+body.dm-unified-app[data-theme="light"] .dm-pref-seg-btn.is-active,
+body.dm-unified-app[data-theme="light"] .dm-pref-seg-btn:hover {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(20, 27, 41, 0.1);
   opacity: 1;
 }
 .dm-account-pop-actions {
@@ -4574,6 +4671,128 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   border-top: 1px solid rgba(255, 245, 232, 0.09);
   display: grid;
   gap: 6px;
+}
+body.dm-unified-app[data-theme="light"] .dm-account-pop-actions {
+  border-top-color: rgba(20, 27, 41, 0.09);
+}
+
+/* Overhauled Settings Workspace: Profile, 3-Way Appearance, Shortcuts, Seats & Access */
+.theme-segment {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(84px, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--ds-bg-subtle);
+  border: 1px solid var(--ds-border);
+}
+.admin-pref-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.admin-pref-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.admin-pref-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ds-bg-subtle);
+  border: 1px solid var(--ds-border-strong);
+  font-size: 15px;
+  font-weight: 600;
+}
+.admin-pref-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.admin-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+.admin-shortcut-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ds-bg-subtle);
+  border: 1px solid var(--ds-border);
+  font-size: 12.5px;
+}
+.admin-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ds-fg);
+}
+.admin-seats-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.admin-seats-metric {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--ds-bg-subtle);
+  border: 1px solid var(--ds-border);
+  display: grid;
+  gap: 4px;
+}
+.admin-seats-metric-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ds-fg-muted);
+}
+.admin-seats-metric-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ds-fg);
+}
+
+@media (max-width: 720px) {
+  .dm-account-dock {
+    top: 10px;
+    right: 10px;
+  }
+  body.dm-has-account-dock .workspace-app .pill-top-right,
+  body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .pill-top-right {
+    right: 52px;
+    top: 10px;
+  }
+  body.dm-has-account-dock .workspace-app .view-guide-popover,
+  body.dm-has-account-dock .workspace-app #popover-view-guide,
+  body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .view-guide-popover,
+  body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app #popover-view-guide {
+    right: 10px;
+    top: 52px;
+  }
 }
 
 /* Live GitHub Repository Picker inside Add Repositories */

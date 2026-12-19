@@ -8,7 +8,7 @@
     request_pressure: "Request traffic"
   };
 
-  var TAB_NAMES = ["darkmatter", "preferences", "control-plane", "overview", "repositories", "people", "billing", "usage", "settings", "audit"];
+  var TAB_NAMES = ["darkmatter", "preferences", "control-plane", "overview", "repositories", "seats", "people", "billing", "usage", "settings", "audit"];
   var USAGE_STALE_SECONDS = 900;
 
   var LIFECYCLE_STATES = Object.freeze([
@@ -1115,13 +1115,21 @@
       }
       var darkBtn = byId("admin-theme-dark-btn");
       var lightBtn = byId("admin-theme-light-btn");
+      var systemBtn = byId("admin-theme-system-btn");
       if (darkBtn) {
-        if (darkBtn.classList) darkBtn.classList.toggle("is-active", normalized === "dark");
-        if (typeof darkBtn.setAttribute === "function") darkBtn.setAttribute("aria-pressed", normalized === "dark" ? "true" : "false");
+        var darkActive = systemBtn ? (pref === "dark") : (normalized === "dark");
+        if (darkBtn.classList) darkBtn.classList.toggle("is-active", darkActive);
+        if (typeof darkBtn.setAttribute === "function") darkBtn.setAttribute("aria-pressed", darkActive ? "true" : "false");
       }
       if (lightBtn) {
-        if (lightBtn.classList) lightBtn.classList.toggle("is-active", normalized === "light");
-        if (typeof lightBtn.setAttribute === "function") lightBtn.setAttribute("aria-pressed", normalized === "light" ? "true" : "false");
+        var lightActive = systemBtn ? (pref === "light") : (normalized === "light");
+        if (lightBtn.classList) lightBtn.classList.toggle("is-active", lightActive);
+        if (typeof lightBtn.setAttribute === "function") lightBtn.setAttribute("aria-pressed", lightActive ? "true" : "false");
+      }
+      if (systemBtn) {
+        var systemActive = pref === "system";
+        if (systemBtn.classList) systemBtn.classList.toggle("is-active", systemActive);
+        if (typeof systemBtn.setAttribute === "function") systemBtn.setAttribute("aria-pressed", systemActive ? "true" : "false");
       }
       var prefBtns = [
         { el: byId("dm-pref-theme-dark"), val: "dark" },
@@ -3405,7 +3413,7 @@
         else if (embeddedSettingsSubview.kind === "expansion") closeExpansionModal();
         else restoreEmbeddedSettingsSubview();
       }
-      if (contributorOnlyMode && name !== "darkmatter" && name !== "preferences" && name !== "control-plane" && (byId("dm-stage-host") || byId("admin-darkmatter-mount"))) {
+      if (contributorOnlyMode && name !== "darkmatter" && name !== "preferences" && name !== "control-plane" && name !== "seats" && (byId("dm-stage-host") || byId("admin-darkmatter-mount"))) {
         name = "darkmatter";
       }
       if (isUserClick === true) {
@@ -4218,6 +4226,9 @@
         flow.validateSessionRecord(session, profile.projectOrigin, nowSec())
       );
       dock.hidden = !signedIn;
+      if (doc && doc.body && doc.body.classList) {
+        doc.body.classList.toggle("dm-has-account-dock", signedIn);
+      }
       if (!signedIn) {
         hidePopoverIfOpen(byId("dm-account-popover"));
         return;
@@ -4227,28 +4238,46 @@
       if (handleEl) handleEl.textContent = handle;
       var avatarImg = byId("dm-account-avatar-img");
       var avatarFallback = byId("dm-account-avatar-fallback");
+      var popAvatarImg = byId("dm-account-pop-avatar-img");
+      var popAvatarFallback = byId("dm-account-pop-avatar-fallback");
+      var prefAvatarImg = byId("admin-pref-avatar-img");
+      var prefAvatarFallback = byId("admin-pref-avatar-fallback");
       var rawAvatar = (currentUser && currentUser.user_metadata && typeof currentUser.user_metadata.avatar_url === "string")
         ? currentUser.user_metadata.avatar_url.trim()
         : "";
       var safeAvatar = /^https:\/\/avatars\.githubusercontent\.com\/[A-Za-z0-9._/?=&%-]+$/.test(rawAvatar) ? rawAvatar : "";
-      if (avatarImg && avatarFallback) {
+      var fallbackInitial = String(handle || "U").replace(/^@/, "").charAt(0).toUpperCase() || "U";
+      function applyAvatarSlot(imgEl, fbEl) {
+        if (!imgEl || !fbEl) return;
         if (safeAvatar) {
-          avatarImg.src = safeAvatar;
-          avatarImg.alt = handle;
-          avatarImg.hidden = false;
-          avatarFallback.hidden = true;
+          imgEl.src = safeAvatar;
+          imgEl.alt = handle;
+          imgEl.hidden = false;
+          fbEl.hidden = true;
         } else {
-          avatarImg.hidden = true;
-          avatarFallback.hidden = false;
-          avatarFallback.textContent = String(handle || "U").replace(/^@/, "").charAt(0).toUpperCase() || "U";
+          imgEl.hidden = true;
+          fbEl.hidden = false;
+          fbEl.textContent = fallbackInitial;
         }
       }
+      applyAvatarSlot(avatarImg, avatarFallback);
+      applyAvatarSlot(popAvatarImg, popAvatarFallback);
+      applyAvatarSlot(prefAvatarImg, prefAvatarFallback);
       var tier = resolveActiveAccessTier();
       var tierPill = byId("dm-account-tier-pill");
       if (tierPill) {
         tierPill.textContent = tier.label;
         if (typeof tierPill.setAttribute === "function") tierPill.setAttribute("data-access-tier", tier.key);
       }
+      var prefTierPill = byId("admin-pref-tier-pill");
+      if (prefTierPill) {
+        prefTierPill.textContent = tier.label;
+        if (typeof prefTierPill.setAttribute === "function") prefTierPill.setAttribute("data-access-tier", tier.key);
+      }
+      var seatsTierEl = byId("admin-seats-your-tier");
+      if (seatsTierEl) seatsTierEl.textContent = tier.label;
+      var obsReqBtn = byId("admin-observer-request-btn");
+      if (obsReqBtn) obsReqBtn.hidden = tier.key !== "observer";
       var tierDot = byId("dm-account-tier-dot");
       if (tierDot && typeof tierDot.setAttribute === "function") {
         tierDot.setAttribute("data-access-tier", tier.key);
@@ -6122,6 +6151,35 @@
           }
           list.appendChild(reqRow);
         });
+        var seatsPendingCountEl = byId("admin-seats-pending-count");
+        if (seatsPendingCountEl) seatsPendingCountEl.textContent = String(accessRequests.length);
+        var seatsCapEl = byId("admin-seats-capacity-summary");
+        if (seatsCapEl) seatsCapEl.textContent = String(Number(body.capacity || 0));
+        var seatsReqList = byId("admin-seats-requests-list");
+        if (seatsReqList) {
+          seatsReqList.replaceChildren();
+          if (accessRequests.length === 0) {
+            var emptyReqLi = doc.createElement("li");
+            emptyReqLi.textContent = "No pending Contributor access requests for this repository.";
+            seatsReqList.appendChild(emptyReqLi);
+          } else {
+            accessRequests.forEach(function (reqEntry) {
+              if (!reqEntry || !flow.UUID_PATTERN.test(reqEntry.request_id || "") || typeof reqEntry.requester_github_login !== "string") return;
+              var mirrorLi = doc.createElement("li");
+              mirrorLi.setAttribute("data-seats-request-id", reqEntry.request_id);
+              var mirrorLbl = doc.createElement("span");
+              mirrorLbl.textContent = "@" + reqEntry.requester_github_login + " · Requested Contributor · " + String(reqEntry.status || "pending");
+              mirrorLi.appendChild(mirrorLbl);
+              var openRepoBtn = doc.createElement("button");
+              openRepoBtn.type = "button";
+              openRepoBtn.className = "ds-btn ds-btn-secondary ds-btn-sm";
+              openRepoBtn.textContent = "Review in Repositories";
+              openRepoBtn.onclick = function () { selectTab("repositories", true); };
+              mirrorLi.appendChild(openRepoBtn);
+              seatsReqList.appendChild(mirrorLi);
+            });
+          }
+        }
         revokedApprovalsByProject.set(projectId, revokedRows);
         renderAuditSection();
         if (learnedNewLogins) {
@@ -12337,6 +12395,14 @@
       if (themeLightBtn) {
         themeLightBtn.onclick = function () { applyTheme("light", true); };
       }
+      var themeSystemBtn = byId("admin-theme-system-btn");
+      if (themeSystemBtn) {
+        themeSystemBtn.onclick = function () { applyTheme("system", true); };
+      }
+      var prefSignOutSettingsBtn = byId("admin-pref-signout-btn");
+      if (prefSignOutSettingsBtn) {
+        prefSignOutSettingsBtn.onclick = function () { performSignOut(); };
+      }
       var prefThemeDark = byId("dm-pref-theme-dark");
       if (prefThemeDark) prefThemeDark.onclick = function () { applyTheme("dark", true); };
       var prefThemeLight = byId("dm-pref-theme-light");
@@ -12350,11 +12416,74 @@
           openSettingsDrawer(contributorOnlyMode ? "preferences" : "repositories");
         };
       }
+      var prefOpenShortcuts = byId("dm-pref-open-shortcuts");
+      if (prefOpenShortcuts) {
+        prefOpenShortcuts.onclick = function () {
+          hidePopoverIfOpen(byId("dm-account-popover"));
+          openSettingsDrawer("preferences");
+          var shortcutsCard = byId("admin-shortcuts-card");
+          if (shortcutsCard && typeof shortcutsCard.scrollIntoView === "function") {
+            try { shortcutsCard.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+          }
+          if (shortcutsCard && typeof shortcutsCard.focus === "function") {
+            try { shortcutsCard.focus(); } catch (_) {}
+          }
+        };
+      }
       var prefSignOut = byId("dm-pref-signout");
       if (prefSignOut) {
         prefSignOut.onclick = function () {
           hidePopoverIfOpen(byId("dm-account-popover"));
           performSignOut();
+        };
+      }
+      var seatsOpenReposBtn = byId("admin-seats-open-repos-btn");
+      if (seatsOpenReposBtn) {
+        seatsOpenReposBtn.onclick = function () { selectTab("repositories", true); };
+      }
+      var seatsAddContribBtn = byId("admin-seats-add-contributor-btn");
+      if (seatsAddContribBtn) {
+        seatsAddContribBtn.onclick = function () {
+          var addUserBtn = byId("admin-open-add-user-btn");
+          if (addUserBtn && typeof addUserBtn.click === "function") addUserBtn.click();
+        };
+      }
+      var seatsAddObsBtn = byId("admin-seats-add-observer-btn");
+      if (seatsAddObsBtn) {
+        seatsAddObsBtn.onclick = function () {
+          var addObsBtn = byId("admin-open-add-overseer-btn");
+          if (addObsBtn && typeof addObsBtn.click === "function") addObsBtn.click();
+        };
+      }
+      var observerReqBtn = byId("admin-observer-request-btn");
+      if (observerReqBtn) {
+        observerReqBtn.onclick = async function () {
+          var statusEl = byId("admin-observer-request-status");
+          var authRepos = buildAuthorizedDarkmatterRepositories();
+          var targetRepo = authRepos.find(function (r) { return r && String(r.seat_role || "").toLowerCase() === "overseer"; }) || authRepos[0];
+          if (!targetRepo || !targetRepo.project_id) {
+            if (statusEl) statusEl.textContent = "No Observer repository selected.";
+            return;
+          }
+          observerReqBtn.disabled = true;
+          if (statusEl) statusEl.textContent = "Submitting Contributor access request...";
+          try {
+            var res = await edgePost("contributor-approvals", {
+              operation: "request",
+              organization_id: targetRepo.organization_id || (activeOrg && (activeOrg.cloud_org_id || activeOrg.id)) || undefined,
+              project_id: targetRepo.project_id,
+              requested_role: "contributor"
+            }, { sessionEpoch: sessionEpoch });
+            if (statusEl) {
+              statusEl.textContent = (res && res.status === "pending")
+                ? "Contributor access request submitted for organization admin review."
+                : ("Request status: " + String((res && res.status) || "submitted"));
+            }
+          } catch (_) {
+            if (statusEl) statusEl.textContent = "Unable to submit Contributor access request right now.";
+          } finally {
+            observerReqBtn.disabled = false;
+          }
         };
       }
 
@@ -13506,6 +13635,18 @@
       } else {
         applyTheme(currentTheme, false);
       }
+      try {
+        if (win && typeof win.matchMedia === "function") {
+          var colorSchemeMql = win.matchMedia("(prefers-color-scheme: light)");
+          if (colorSchemeMql && typeof colorSchemeMql.addEventListener === "function") {
+            colorSchemeMql.addEventListener("change", function () {
+              if (themePreference === "system") {
+                applyTheme("system", false);
+              }
+            });
+          }
+        }
+      } catch (_) {}
       bindEvents();
       // ZERO-FLASH BOOT (#614): Keep auth-gate and settings drawers hidden until async session resolution completes!
       var bootGate = byId("admin-auth-gate");
