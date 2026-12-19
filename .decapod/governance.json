@@ -152,6 +152,11 @@
       "id": "chk-site-uplift-impl",
       "summary": "Implement commercial uplift (#265-#268) and publish Propodus #945 portal bundle (#269).",
       "input_digest": "sha256:7604212c356c0876f4518170b36f2371f4d72c5779b7483fc60a6f982f94b36d"
+    },
+    {
+      "id": "chk-site-uplift-merge-270",
+      "summary": "Synchronize origin/main (#270 Step-1 pricing transition) with #265-#269 uplift.",
+      "input_digest": "sha256:22430ae45b1514fd2e01d90982305d2f7e43bb5095d51c627d1b20fa927c7e2a"
     }
   ],
   "intents": {
