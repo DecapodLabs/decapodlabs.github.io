@@ -3850,8 +3850,16 @@ pre code {
 @media (max-width: 800px) {
   .memoria { padding-block: 28px 48px; background-position: center; }
   .memoria-layout { grid-template-columns: 1fr; text-align: center; gap: 20px; }
-  .memoria picture { grid-row: 1; width: min(100%, 390px); margin: auto; }
+  .memoria .orbit { grid-row: 1; width: min(100%, 390px); margin: auto; }
   .memoria p { margin: 16px auto 24px; }
   .memoria .hero-actions { justify-content: center; }
 }
 .memoria .hero-text-link { color: #d3d2df; }
+
+.orbit { min-width: 0; }
+.orbit-stage { position: relative; }
+.orbit-stage canvas { width: 100%; display: block; }
+.orbit-stage svg { position: absolute; inset: 0; width: 100%; pointer-events: none; }
+#orbit-hit { pointer-events: fill; cursor: pointer; }
+#orbit-link:is(:hover, :focus-visible) path#orbit-hit { fill: black; }
+#orbit-link:focus-visible #orbit-hit { stroke: white; }
