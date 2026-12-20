@@ -25,7 +25,7 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261219-uplift">
+<link rel="stylesheet" href="styles.css?v=20261220-memoria">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
@@ -158,6 +158,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="#memoria"><strong>Memoria</strong><span>Your second brain, stored in Git</span></a>
           <a href="https://decapodlabs.ai/darkmatter/">
             <strong>Darkmatter</strong>
             <span>Spatial workspace &amp; change provenance</span>
@@ -181,6 +182,23 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 </header>
 
 <main id="main">
+<section class="memoria" id="memoria" aria-labelledby="memoria-title">
+  <div class="wrap memoria-layout">
+    <div>
+      <div class="hero-kicker"><span class="hero-kicker-dot"></span>New from Decapod Labs</div>
+      <h2 id="memoria-title">Memoria<span>Never forget.</span></h2>
+      <p>Your second brain, stored in a private Git repo. Save a link with one agent and find it with another, even if all you remember is what it meant to you.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/DecapodLabs/memoria">Get Memoria on GitHub <span aria-hidden="true">→</span></a>
+        <a class="hero-text-link" href="https://github.com/DecapodLabs/memoria/tree/main/docs">Read the docs <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/memoria.png">
+      <img src="assets/memoria.gif" width="440" height="194" alt="">
+    </picture>
+  </div>
+</section>
 <section class="hero-stage" aria-labelledby="heroHeading">
   <div class="wrap hero-inner">
     <h1 id="heroHeading" class="hero-display">Scale autonomous engineering <span class="hero-accent">without losing control.</span></h1>
