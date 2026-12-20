@@ -118,6 +118,70 @@
         w / 106 + ")",
     );
   }
+  draw(frame);
+  stage.previousElementSibling.hidden = true;
+  stage.hidden = false;
+  // Work in the lettering's moving coordinate system, before glyph displacement.
+  const ink = word.firstElementChild;
+  const letters = Array.from(ink.children, (node) => {
+    const box = node.getBBox();
+    return { node, cx: box.x + box.width / 2, cy: 4, x: 0, y: 0, vx: 0, vy: 0 };
+  });
+  let pointer = null, raf = 0, last = 0;
+  function dance(now) {
+    raf = 0;
+    const dt = Math.min((now - last) / 1000, .032);
+    last = now;
+    const active = visible && !document.hidden && !motion.matches;
+    const p = active && pointer && hit.matches(":hover")
+      ? pointer.matrixTransform(ink.getScreenCTM().inverse())
+      : null;
+    let moving = false;
+    for (const l of letters) {
+      const dx = l.cx - (p?.x ?? 0), dy = l.cy - (p?.y ?? 0);
+      const r = Math.hypot(dx, dy);
+      const power = p ? Math.max(0, 1 - r / 26) ** 2 : 0;
+      // A tangential kick curls the wave as it crosses the word.
+      const tx = power * 3 * Math.tanh(dx / 6);
+      const ty = power * 7 *
+        Math.tanh((dy + .48 * dx + (dy >= 0 ? 2 : -2)) / 3);
+      l.vx += (520 * (tx - l.x) - 21 * l.vx) * dt;
+      l.vy += (520 * (ty - l.y) - 21 * l.vy) * dt;
+      l.x += l.vx * dt;
+      l.y += l.vy * dt;
+      if (!active || (!power && Math.hypot(l.x, l.y, l.vx, l.vy) < .025)) {
+        l.x =
+          l.y =
+          l.vx =
+          l.vy =
+            0;
+        l.node.removeAttribute("transform");
+      } else {
+        moving = true;
+        l.node.setAttribute(
+          "transform",
+          "translate(" + l.x + " " + l.y + ") rotate(" +
+            (l.x * 4 + l.vy * .045) + " " + l.cx + " 4)",
+        );
+      }
+    }
+    if (active && (moving || pointer)) raf = requestAnimationFrame(dance);
+  }
+  function point(e) {
+    pointer = e && e.pointerType !== "touch" && !motion.matches
+      ? new DOMPoint(e.clientX, e.clientY)
+      : null;
+    if (!raf && pointer) {
+      last = performance.now();
+      raf = requestAnimationFrame(dance);
+    }
+  }
+  hit.addEventListener("pointermove", point);
+  hit.addEventListener("pointerenter", point);
+  for (const event of ["pointerleave", "pointercancel"]) {
+    hit.addEventListener(event, () => point(null));
+  }
+  motion.addEventListener("change", () => point(null));
   function sync() {
     clearInterval(timer);
     if (motion.matches) {
@@ -130,9 +194,6 @@
       }, 89);
     }
   }
-  draw(frame);
-  stage.previousElementSibling.hidden = true;
-  stage.hidden = false;
   motion.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   new IntersectionObserver(([entry]) => {
