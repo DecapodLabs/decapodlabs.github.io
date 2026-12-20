@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="description" content="Alex H. Raber on how much orchestration software we can remove as coding agents become more capable.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Let the Agent Work. | Decapod Labs">
+<meta property="og:description" content="Alex H. Raber on how much orchestration software we can remove as coding agents become more capable.">
+<meta property="og:url" content="https://decapodlabs.ai/ltaw/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:secure_url" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://decapodlabs.ai/ltaw/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261217-editorial">
+<link rel="stylesheet" href="/tecr.css?v=20261214-metacog">
+<title>Let the Agent Work. | Decapod Labs</title>
+
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Labs. Metacognition for coding agents.">
+<meta name="twitter:title" content="Let the Agent Work. | Decapod Labs">
+<meta name="twitter:description" content="Alex H. Raber on how much orchestration software we can remove as coding agents become more capable.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Labs. Metacognition for coding agents.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://decapodlabs.ai/ltaw/#article",
+  "headline": "Let the Agent Work.",
+  "description": "Alex H. Raber on how much orchestration software we can remove as coding agents become more capable.",
+  "datePublished": "2026-12-20",
+  "inLanguage": "en-US",
+  "url": "https://decapodlabs.ai/ltaw/",
+  "image": "https://decapodlabs.ai/assets/social-preview.png",
+  "author": {
+    "@type": "Person",
+    "name": "Alex H. Raber"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  },
+  "isPartOf": {
+    "@id": "https://decapodlabs.ai/decapod.html#research-collection"
+  }
+}
+</script>
+</head>
+<body class="tecr-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="main">
+  <article class="letter" aria-labelledby="letter-title">
+    <div class="letter-masthead">
+      <div class="letter-masthead-inner">
+      <a class="writing-back-link" href="/decapod.html#research">← Research</a>
+      <header class="letter-header">
+        <p class="letter-kicker">Decapod Labs Thesis · Essay</p>
+        <h1 id="letter-title">Let the Agent Work.</h1>
+        <p class="letter-date"><time datetime="2026-12-20">December 20, 2026</time> · Alex H. Raber · 1 min read</p>
+      </header>
+      </div>
+    </div>
+    <div class="letter-inner">
+      <div class="letter-body">
+        <p>I routinely have dozens of agents from different vendors working concurrently in the same repository. Occasionally, they're modifying the same file. Sometimes they're modifying the same function.</p>
+        <p>I have very little interest in telling them how to do that.</p>
+        <p>Recently, after implementing five <a href="https://github.com/DecapodLabs/decapod/discussions/2205">integration requirements</a> for someone building an autonomous software factory, I suggested he remove the orchestration software from his environment entirely and tell me what he was missing.</p>
+        <p>I'm genuinely interested in the answer.</p>
+        <p>I think much of our industry has made a fundamental architectural error in conflating transient model deficiencies with enduring systems requirements. We're spending an extraordinary amount of engineering capital institutionalizing the very limitations that frontier research is working to eliminate.</p>
+        <p>When a model learns to do something I've previously had to engineer around, I want to delete that code. I've spent enough of my career maintaining infrastructure to appreciate the compounding economic consequences of doing otherwise.</p>
+        <p>That applies to Decapod, too.</p>
+        <p>One of the more interesting consequences of building Decapod has been watching the architectural limitations of other systems bring their authors to my doorstep. Increasingly, we agree on the problem. Where we tend to disagree is how much software ought to exist by the time we've solved it.</p>
+        <p>I built Decapod as a first-class agent primitive because I expect the intelligence to improve considerably over the lifetime of the software I'm building with it.</p>
+        <p>I'd like to give it every opportunity to make my job easier.</p>
+        <p>Let the agent work.</p>
+      </div>
+      <footer class="letter-closing">
+        <p class="letter-signoff">God Bless You,<br>
+        Alex H. Raber<br>
+        Founder, Decapod Labs</p>
+      </footer>
+      <aside class="letter-next" aria-label="Continue exploring Decapod">
+        <p class="letter-next-kicker">Continue Reading</p>
+        <p>Explore the governance kernel, recorded autonomous proof, and companion founder essays.</p>
+        <div class="letter-next-actions">
+          <a class="btn btn-dark" href="/decapod.html#proof">Case Study &amp; Proof</a>
+          <a class="btn btn-outline" href="/products.html">Explore Products</a>
+          <a class="btn btn-outline" href="https://decapodlabs.ai/decapod/">Documentation →</a>
+        </div>
+        <nav class="letter-essay-nav" aria-label="Related essays">
+          <a class="letter-essay-link" href="/trwa.html">
+            <span>Previous essay</span>
+            <strong>The Right to Walk Away.</strong>
+          </a>
+          <a class="letter-essay-link" href="/teea.html">
+            <span>Earlier essay</span>
+            <strong>The Economics of Engineering Attention.</strong>
+          </a>
+        </nav>
+      </aside>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Capabilities</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+          <li><a href="/decapod.html#proof">Proof &amp; Evaluation</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/ltaw/" aria-current="page">Let the Agent Work</a></li>
+          <li><a href="/tiai.html">Layer 3</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
