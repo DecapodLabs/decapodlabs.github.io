@@ -3862,4 +3862,10 @@ pre code {
 .orbit-stage svg { position: absolute; inset: 0; width: 100%; pointer-events: none; }
 #orbit-hit { pointer-events: fill; cursor: pointer; }
 #orbit-link:is(:hover, :focus-visible) path#orbit-hit { fill: black; }
-#orbit-link:focus-visible #orbit-hit { stroke: white; }
+/* Draw focus on the moving contour instead of the SVG bounding box. */
+#orbit-link { outline: none; -webkit-tap-highlight-color: transparent; }
+#orbit-link:focus-visible #orbit-hit {
+  stroke: white;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
