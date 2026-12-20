@@ -1,6 +1,133 @@
 (function (root) {
   "use strict";
 
+  // Local Darkmatter sign-in handoff (Migration 129 identity contract).
+  // The local desktop client starts GitHub OAuth with a redirect back to this
+  // hosted page carrying dm_local=<loopback port>.<state token>. When GitHub
+  // sign-in returns here with that marker, forward the one-time code (or the
+  // OAuth error) to the Darkmatter process on this machine and stop: no hosted
+  // PKCE exchange, no storage, no other boot work. A malformed marker is
+  // ignored and the hosted page continues normally.
+  var LOCAL_AUTH_HANDOFF_MARKER = /^(\d{2,5})\.([A-Za-z0-9_-]{32,128})$/;
+  var LOCAL_AUTH_HANDOFF_CODE = /^[A-Za-z0-9_-]{8,256}$/;
+
+  function stripControlChars(value) {
+    var out = "";
+    for (var i = 0; i < value.length; i++) {
+      var c = value.charCodeAt(i);
+      out += (c < 32 || c === 127) ? " " : value.charAt(i);
+    }
+    return out;
+  }
+
+  function computeLocalAuthHandoff(search) {
+    if (typeof search !== "string" || search.length > 8192) return null;
+    var params;
+    try {
+      params = new URLSearchParams(search.charAt(0) === "?" ? search.slice(1) : search);
+    } catch (_) {
+      return null;
+    }
+    var markers = params.getAll("dm_local");
+    if (markers.length !== 1) return null;
+    var match = LOCAL_AUTH_HANDOFF_MARKER.exec(markers[0]);
+    if (!match) return null;
+    var port = Number(match[1]);
+    if (!Number.isSafeInteger(port) || port < 1024 || port > 65535 || String(port) !== match[1]) return null;
+    var codes = params.getAll("code");
+    var errors = params.getAll("error");
+    var out = new URLSearchParams();
+    if (codes.length === 1 && errors.length === 0) {
+      if (!LOCAL_AUTH_HANDOFF_CODE.test(codes[0])) return null;
+      out.set("code", codes[0]);
+    } else if (errors.length === 1 && codes.length === 0) {
+      var descriptions = params.getAll("error_description");
+      if (descriptions.length > 1) return null;
+      var err = stripControlChars(errors[0]).trim().slice(0, 100);
+      if (!err) return null;
+      out.set("error", err);
+      if (descriptions.length === 1) {
+        out.set("error_description", stripControlChars(descriptions[0]).slice(0, 300));
+      }
+    } else {
+      return null;
+    }
+    out.set("state", match[2]);
+    return "http://127.0.0.1:" + port + "/api/v1/cloud/auth/callback?" + out.toString();
+  }
+
+  function renderLocalAuthHandoffNotice(doc) {
+    try {
+      if (!doc || typeof doc.createElement !== "function") return;
+      var host = (typeof doc.getElementById === "function" && doc.getElementById("admin-app")) || doc.body;
+      if (!host) return;
+      var notice = doc.createElement("p");
+      notice.setAttribute("role", "status");
+      notice.className = "local-auth-handoff";
+      notice.textContent = "Returning to Darkmatter on this Mac...";
+      host.textContent = "";
+      host.appendChild(notice);
+    } catch (_) { /* navigation proceeds regardless */ }
+  }
+
+  function runLocalAuthHandoff(loc, doc) {
+    if (!loc || typeof loc.replace !== "function") return false;
+    var target = null;
+    try {
+      target = computeLocalAuthHandoff(String(loc.search || ""));
+    } catch (_) {
+      target = null;
+    }
+    if (!target) return false;
+    renderLocalAuthHandoffNotice(doc);
+    loc.replace(target);
+    return true;
+  }
+
+  if (typeof document !== "undefined" && typeof location !== "undefined" && root.location === location &&
+      runLocalAuthHandoff(location, document)) {
+    root.DecapodAdminApp = Object.freeze({ computeLocalAuthHandoff: computeLocalAuthHandoff, localAuthHandoff: true });
+    return;
+  }
+
+  // Hosted Darkmatter GitHub profile sync (best effort, Migration 129).
+  var HOSTED_PROFILE_SYNC_INTERVAL_MS = 24 * 60 * 60 * 1000;
+  var HOSTED_PROFILE_SYNC_MAX_IMPORTED = 500;
+  var HOSTED_PROFILE_SYNC_SLUG = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
+
+  function hostedProfileSyncSlug(value) {
+    if (typeof value !== "string") return null;
+    var slug = value.trim().replace(/^github\.com\//i, "").replace(/^github:/i, "");
+    if (!HOSTED_PROFILE_SYNC_SLUG.test(slug)) return null;
+    var parts = slug.split("/");
+    if (parts[0] === "." || parts[0] === ".." || parts[1] === "." || parts[1] === "..") return null;
+    return slug;
+  }
+
+  function collectHostedImportedRepositories(projectDetails) {
+    var list = Array.isArray(projectDetails) ? projectDetails : [];
+    var seen = new Set();
+    var out = [];
+    for (var i = 0; i < list.length && out.length < HOSTED_PROFILE_SYNC_MAX_IMPORTED; i++) {
+      var p = list[i];
+      if (!p || typeof p !== "object") continue;
+      var slug = hostedProfileSyncSlug(p.github_slug) || hostedProfileSyncSlug(p.scm_slug) ||
+        hostedProfileSyncSlug(p.repository) || hostedProfileSyncSlug(p.project_id);
+      if (!slug || seen.has(slug.toLowerCase())) continue;
+      seen.add(slug.toLowerCase());
+      out.push(slug);
+    }
+    return out;
+  }
+
+  function hostedProfileSyncDue(record, accountId, nowMs) {
+    if (typeof accountId !== "string" || !accountId) return false;
+    if (!record || typeof record !== "object" || record.account_id !== accountId) return true;
+    var at = Number(record.at);
+    if (!Number.isFinite(at)) return true;
+    return nowMs - at >= HOSTED_PROFILE_SYNC_INTERVAL_MS || nowMs < at;
+  }
+
   var CATEGORY_LABELS = {
     network_transfer: "Network transfer",
     compute_operations: "Compute & operations",
@@ -472,6 +599,10 @@
     var inMemoryProviderToken = null;
     var inMemoryProviderTokenHasRepoScope = false;
     var pendingStepupProvider = null;
+    // GitHub provider token from the latest hosted PKCE exchange, held in
+    // memory only for one best-effort profile sync, then dropped.
+    var pendingProfileSyncProviderToken = null;
+    var profileSyncAfterSignIn = false;
 
     var githubAccountId = null;
     var githubProviderSubject = null;
@@ -3637,6 +3768,8 @@
     }
 
     function clearAllSessionState(keepBanner, clearReason) {
+      pendingProfileSyncProviderToken = null;
+      profileSyncAfterSignIn = false;
       invalidateOnboardingQuote();
       sessionEpoch++;
       workspaceScopeEpoch++;
@@ -3891,6 +4024,41 @@
           handleExpiredOrRevokedSession("Your session expired. Sign in again to continue.", true);
         }
         throw err;
+      }
+    }
+
+    // Runs once after a fresh hosted GitHub sign-in (PKCE exchange). Best
+    // effort: never blocks boot, never surfaces raw errors, never logs or
+    // stores the provider token. At most once per browser session per 24h.
+    function syncHostedDarkmatterProfile(user, accountData) {
+      if (!profileSyncAfterSignIn) return null;
+      profileSyncAfterSignIn = false;
+      var providerToken = pendingProfileSyncProviderToken || inMemoryProviderToken || null;
+      pendingProfileSyncProviderToken = null;
+      try {
+        if (skewBlocked || !flowOk || !profile || !session || !fetchFn || !user ||
+            !flow.hasVerifiedProvider(user, "github")) return null;
+        var nowMs = nowSec() * 1000;
+        if (!hostedProfileSyncDue(storeGet("dm_profile_sync", 512), user.id, nowMs)) return null;
+        storeSet("dm_profile_sync", { account_id: user.id, at: nowMs });
+        var bearer = session.access_token;
+        var body = {
+          version: 1,
+          surface: "hosted_web",
+          imported_repositories: collectHostedImportedRepositories(accountData && accountData.project_details)
+        };
+        if (typeof providerToken === "string" && providerToken && providerToken.length <= 512 && !/\s/.test(providerToken)) {
+          body.github_token = providerToken;
+        }
+        return apiRequest(
+          profile.apiOrigin + flow.CANONICAL_ONBOARDING_PREFIX + "/darkmatter-profile-sync",
+          body,
+          bearer,
+          "POST",
+          { sessionEpoch: sessionEpoch }
+        ).catch(function () { return null; });
+      } catch (_) {
+        return null;
       }
     }
 
@@ -11794,6 +11962,7 @@
         throw new Error("auth_account_changed");
       }
       accountSnapshot = result;
+      syncHostedDarkmatterProfile(currentUser, result);
       applySharingHistory(result);
       accountSnapshotBootEpoch = mySessionEpoch;
       adminOrgs = flow.listAdminOrganizations(result.organizations);
@@ -12325,6 +12494,11 @@
         verificationReturnAccount = pendingFlow.verification_account_id || null;
         prefetchedUser = confirmed;
         clearProviderToken();
+        pendingProfileSyncProviderToken = pendingFlow.provider === "github" &&
+          typeof exchanged.provider_token === "string" && exchanged.provider_token
+          ? exchanged.provider_token
+          : null;
+        profileSyncAfterSignIn = pendingFlow.provider === "github";
         if (pendingFlow.provider === "github" && pendingFlow.requested_repo_scope === true &&
             (pendingFlow.verification_account_id || pendingFlow.kind === "link") &&
             typeof exchanged.provider_token === "string" && exchanged.provider_token) {
@@ -14553,6 +14727,10 @@
 
   root.DecapodAdminApp = Object.freeze({
     LIFECYCLE_STATES: LIFECYCLE_STATES,
+    computeLocalAuthHandoff: computeLocalAuthHandoff,
+    runLocalAuthHandoff: runLocalAuthHandoff,
+    collectHostedImportedRepositories: collectHostedImportedRepositories,
+    hostedProfileSyncDue: hostedProfileSyncDue,
     createObservationPipeline: createObservationPipeline,
     createAdminController: createAdminController,
     normalizeCloudManifoldPayload: normalizeCloudManifoldPayloadPure

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1a4059a9f3e46c4b61068876216cb14dfecfd7d1",
+    "accepted_commit": "20a7e722500c819e70f8c38cc3d89f5293fa3979",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -133,34 +133,19 @@
     }
   },
   "change": {
-    "id": "change_01MA7NQGD6KA34KC4C4B3S0RWG",
-    "base_commit": "1a4059a9f3e46c4b61068876216cb14dfecfd7d1",
+    "id": "change_01MA96DWHHJ5GM3Q81T3V36NNA",
+    "base_commit": "20a7e722500c819e70f8c38cc3d89f5293fa3979",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "claim-site-portal-955": {
-      "statement": "All 49 website Deno tests, scripts/check-site.ts, and 81/81 manifest SHA-256 digests pass for Propodus #955 (e45151d9ec8c82baed34e3c482d1e3bf099589f3) / Darkmatter 747c6223.",
-      "falsifier": "Any Deno test failure, check-site failure, or manifest SHA-256 mismatch.",
-      "status": "supported",
-      "proof_refs": [
-        "deno_49_and_check_site_955"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "chk-site-portal-955",
-      "summary": "Publish compiled portal bundle from Propodus #955 (e45151d9ec8c82baed34e3c482d1e3bf099589f3) / Darkmatter 747c6223.",
-      "input_digest": "sha256:9efe5121ec7076669165107230cbb0c29e64285be0730678d8c2004ee069616f"
-    },
-    {
-      "id": "chk-site-portal-955-reviews",
-      "summary": "Bind canonical spec reviews for Propodus #955 portal bundle.",
-      "input_digest": "sha256:5c51170eff70a4c64223b013c0496b8e923ef5f2264a9c80db8ab19d0113c759"
+      "id": "cp-site-dm-handoff",
+      "summary": "Publish hosted portal bundle from 255f3fe1 with dm_local handoff and darkmatter@147ceba7 shared frontend.",
+      "input_digest": "sha256:ef3aa1324328d3007971ac9cd23ecc260b60db6ba64d74d23eb07d1a90da0b3d"
     }
   ],
   "intents": {
-    "intent:change_01MA7NQGD6KA34KC4C4B3S0RWG": {
+    "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -170,14 +155,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA7NQGD6KA34KC4C4B3S0RWG",
+      "id": "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Propodus #955 portal bundle (Darkmatter 747c6223 #88-#93 precision UX craft pass)",
-      "refined_intent": "Publish Propodus #955 portal bundle (Darkmatter 747c6223 #88-#93 precision UX craft pass)",
+      "raw_intent": "Publish hosted Darkmatter dm_local GitHub OAuth handoff and darkmatter@147ceba workspace_shell.js sync",
+      "refined_intent": "Publish hosted Darkmatter dm_local GitHub OAuth handoff and darkmatter@147ceba workspace_shell.js sync",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -190,7 +175,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the 81-file compiled portal bundle from merged Propodus #955 (e45151d9ec8c82baed34e3c482d1e3bf099589f3) carrying Darkmatter 747c6223 (#88-#93 precision UX craft pass) to decapodlabs.ai.",
+      "intent": "Publish hosted Darkmatter dm_local GitHub OAuth handoff and darkmatter@147ceba workspace_shell.js sync",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -200,144 +185,89 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compiled portal bundle refresh only; no architecture changes.",
-          "reviewed_code_fingerprint": "2366d1686a9eefc87dca6e7e093af2b99edf0720def1dfd8d2b8d601e34aeca2",
-          "reviewed_diff_fingerprint": "9b65a95917f2754dc942d54e4921f17107270b94d54a81dde160024e2cd1193c",
+          "reason": "Published hosted portal bundle refresh only; architecture, security, and operations contracts remain unchanged.",
+          "reviewed_code_fingerprint": "2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed",
+          "reviewed_diff_fingerprint": "e33f71bd0314c88009b5a5fd557a89beccad6f3af5cd7c3bf624f553d6b8305e",
           "spec_material_hash": "4c729ca46cc7790374be2d5323a91b6137be300357d4b7d57ca2d11bd78ab362"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented Propodus #955 (e45151d9ec8c82baed34e3c482d1e3bf099589f3) and Darkmatter 747c6223 portal manifest contract.",
-          "reviewed_code_fingerprint": "2366d1686a9eefc87dca6e7e093af2b99edf0720def1dfd8d2b8d601e34aeca2",
-          "reviewed_diff_fingerprint": "9b65a95917f2754dc942d54e4921f17107270b94d54a81dde160024e2cd1193c",
-          "spec_material_hash": "2cdeb6b4b7c0b975527b3684a5e2ede0e2ae856fb2eb8c525933c3b2fa75a148"
+          "reason": "Documented published hosted Darkmatter bundle (255f3fe1) with computeLocalAuthHandoff and darkmatter@147ceba7 shared-frontend assets.",
+          "reviewed_code_fingerprint": "2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed",
+          "reviewed_diff_fingerprint": "e33f71bd0314c88009b5a5fd557a89beccad6f3af5cd7c3bf624f553d6b8305e",
+          "spec_material_hash": "0abc9cf524f4768198f1599650eaf7a8583bfe31a5f4519223618e8fb00ae4d0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Standard portal bundle publication procedure; no operational changes.",
-          "reviewed_code_fingerprint": "2366d1686a9eefc87dca6e7e093af2b99edf0720def1dfd8d2b8d601e34aeca2",
-          "reviewed_diff_fingerprint": "9b65a95917f2754dc942d54e4921f17107270b94d54a81dde160024e2cd1193c",
+          "reason": "Published hosted portal bundle refresh only; architecture, security, and operations contracts remain unchanged.",
+          "reviewed_code_fingerprint": "2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed",
+          "reviewed_diff_fingerprint": "e33f71bd0314c88009b5a5fd557a89beccad6f3af5cd7c3bf624f553d6b8305e",
           "spec_material_hash": "d1cc51c4d92157856f20b1a482087b4dccfa459b23f161da78438119bdbdf5f6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified zero U+2014 em-dashes, zero unsafe DOM sinks, and commercial confidentiality gate pass.",
-          "reviewed_code_fingerprint": "2366d1686a9eefc87dca6e7e093af2b99edf0720def1dfd8d2b8d601e34aeca2",
-          "reviewed_diff_fingerprint": "9b65a95917f2754dc942d54e4921f17107270b94d54a81dde160024e2cd1193c",
+          "reason": "Published hosted portal bundle refresh only; architecture, security, and operations contracts remain unchanged.",
+          "reviewed_code_fingerprint": "2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed",
+          "reviewed_diff_fingerprint": "e33f71bd0314c88009b5a5fd557a89beccad6f3af5cd7c3bf624f553d6b8305e",
           "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Propodus #955 portal bundle (Darkmatter 747c6223 #88-#93)",
+      "title": "Publish hosted Darkmatter dm_local GitHub OAuth handoff and darkmatter@147ceba workspace_shell.js sync",
       "todo_ids": [
-        "cicd_01ma7nph8qend68n"
+        "secu_01ma96cmva7gqy48"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797701512Z"
+      "updated_at": "1797754146Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d247b4f559d601ef20121397a841314465ee166dbedb84e4e0b51e6df632b17a",
-      "checks": [
-        {
-          "name": "check_site",
-          "status": "passed"
-        },
-        {
-          "name": "deno_tests_49",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:066770cad64715eab074c4caae3d91509ef00b6aac9f41fe2bceddc00c8e67dc",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA7NQGD6KA34KC4C4B3S0RWG",
+            "intent_id": "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA7NQGD6KA34KC4C4B3S0RWG",
+            "intent_id": "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MA7NQGGPHYVDRMQNZ4X261YZ",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MA7NQGD6KA34KC4C4B3S0RWG",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MA7NQGGPHYVDRMQNZ4X261YZ": {
-            "evidence_only": true,
-            "id": "branch_01MA7NQGGPHYVDRMQNZ4X261YZ",
-            "intent_id": "intent:change_01MA7NQGD6KA34KC4C4B3S0RWG",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "admin/index.html",
-                  "darkmatter/morphogenesis/workspace.css",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md"
-                ],
-                "proof_refs": [
-                  "deno_tests_49",
-                  "check_site"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "cloud-app-manifest.json"
-      ],
-      "intent_id": "intent:change_01MA7NQGD6KA34KC4C4B3S0RWG",
-      "modified_files": [
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "admin/index.html",
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "darkmatter/morphogenesis/workspace.css"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA7NQGGPHYVDRMQNZ4X261YZ",
+      "run_id": "branch_01MA96DWMRMSKEBG23BJSQR3H2",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01ma7nph8qend68n",
+      "task_id": "secu_01ma96cmva7gqy48",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

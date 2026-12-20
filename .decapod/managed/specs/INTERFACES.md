@@ -430,7 +430,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2366d1686a9eefc87dca6e7e093af2b99edf0720def1dfd8d2b8d601e34aeca2`
+- Repository signal fingerprint: `2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed`
 - Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -545,3 +545,8 @@ The published 64-file `decapod-cloud-web` bundle (`cloud-app-manifest.json`, `so
 `GET /research/rollback/` serves the canonical article. The sitemap lists it once. The raw JSON and offline ZIP retain the independently reviewed bytes. The hosted replay keeps the three static policy outcomes when scripts are disabled.
 
 The hosted replay accepts a fragment with exactly `experiment=last-rollback`, `revision` equal to the recorded fixture build and `step` identifying an allowed order, policy and one-based step in that build. For example, `east-stale-4` opens the first failed restore in the east-first run. The link, clipboard, manual selection and Web Share use the same canonical URL. Opening another approved fragment or moving through browser history restores the requested step and its share link together. Empty fragments open the first step. Invalid or extra fields open the first step and show that the requested step was unavailable.
+
+## Hosted Darkmatter local-auth handoff and shared-frontend bundle (`255f3fe1`)
+
+- **Published cloud bundle (`cloud-app-manifest.json`, `admin/admin.js`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Built cleanly from upstream revision `255f3fe10261290beceeeb10d94f420b671c033b` (`81` files, `source_clean: true`), carrying `computeLocalAuthHandoff(search)` in `admin/admin.js` to forward validated `?dm_local=<port>.<state>&code=...` local desktop OAuth callbacks back to `http://127.0.0.1:<port>/api/v1/cloud/auth/callback` before hosted PKCE exchange, plus hosted profile sync after GitHub sign-in.
+- **Shared-frontend pin (`darkmatter/morphogenesis/147ceba7be48e36568bd92708ca7dab5c64e5dca/`):** Updates the versioned Darkmatter shared-frontend assets and `darkmatter-superstructure-manifest.json` to `147ceba7be48e36568bd92708ca7dab5c64e5dca`, including the `syncAccountSurfaces()` recursion fix in `workspace_shell.js`.
