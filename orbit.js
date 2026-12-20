@@ -133,22 +133,34 @@
     const dt = Math.min((now - last) / 1000, .032);
     last = now;
     const active = visible && !document.hidden && !motion.matches;
-    const p = active && pointer && hit.matches(":hover")
-      ? pointer.matrixTransform(ink.getScreenCTM().inverse())
-      : null;
+    const matrix = active && pointer ? ink.getScreenCTM() : null;
+    const p = matrix ? pointer.matrixTransform(matrix.inverse()) : null;
+    // Keep a visible opening under the pointer even as the word scales down.
+    const radius = matrix
+      ? Math.min(39, Math.max(26, 52 / Math.hypot(matrix.a, matrix.b)))
+      : 0;
     let moving = false;
     for (const l of letters) {
       const dx = l.cx - (p?.x ?? 0), dy = l.cy - (p?.y ?? 0);
       const r = Math.hypot(dx, dy);
-      const power = p ? Math.max(0, 1 - r / 26) ** 2 : 0;
-      // A tangential kick curls the wave as it crosses the word.
-      const tx = power * 3 * Math.tanh(dx / 6);
-      const ty = power * 7 *
-        Math.tanh((dy + .48 * dx + (dy >= 0 ? 2 : -2)) / 3);
-      l.vx += (520 * (tx - l.x) - 21 * l.vx) * dt;
-      l.vy += (520 * (ty - l.y) - 21 * l.vy) * dt;
-      l.x += l.vx * dt;
-      l.y += l.vy * dt;
+      const power = p ? Math.max(0, 1 - r / radius) : 0;
+      // Bend the displacement around the cursor. Hold the escape direction
+      // near dead center so a rotating letter doesn't flip back and forth.
+      if (power && (l.direction == null || r > 5)) {
+        l.direction = Math.atan2(dy, dx) + .38;
+        if (r < 5) l.direction = dy < 0 ? -1.9 : 1.24;
+      }
+      const push = Math.min(21, radius * .68) * power;
+      const tx = push * Math.cos(l.direction ?? 0);
+      const ty = push * Math.sin(l.direction ?? 0);
+      if (!power) l.direction = null;
+      for (let time = dt; time > 0; time -= 1 / 120) {
+        const step = Math.min(time, 1 / 120);
+        l.vx += (780 * (tx - l.x) - 27 * l.vx) * step;
+        l.vy += (780 * (ty - l.y) - 27 * l.vy) * step;
+        l.x += l.vx * step;
+        l.y += l.vy * step;
+      }
       if (!active || (!power && Math.hypot(l.x, l.y, l.vx, l.vy) < .025)) {
         l.x =
           l.y =
@@ -161,7 +173,7 @@
         l.node.setAttribute(
           "transform",
           "translate(" + l.x + " " + l.y + ") rotate(" +
-            (l.x * 4 + l.vy * .045) + " " + l.cx + " 4)",
+            (l.x * 1.2 + l.vy * .038) + " " + l.cx + " 4)",
         );
       }
     }
@@ -176,10 +188,10 @@
       raf = requestAnimationFrame(dance);
     }
   }
-  hit.addEventListener("pointermove", point);
-  hit.addEventListener("pointerenter", point);
+  stage.addEventListener("pointermove", point);
+  stage.addEventListener("pointerenter", point);
   for (const event of ["pointerleave", "pointercancel"]) {
-    hit.addEventListener(event, () => point(null));
+    stage.addEventListener(event, () => point(null));
   }
   motion.addEventListener("change", () => point(null));
   function sync() {
