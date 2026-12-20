@@ -123,6 +123,41 @@
   stage.hidden = false;
   // Work in the lettering's moving coordinate system, before glyph displacement.
   const ink = word.firstElementChild;
+  // All glyphs share the same paint coordinates, including the diamond on the i.
+  const link = stage.querySelector("#orbit-link");
+  const dot = ink.querySelector('[fill="white"]');
+  const ember = stage.querySelector("#orbit-ember");
+  let glowFrame = 0;
+  function lightWord() {
+    cancelAnimationFrame(glowFrame);
+    const lit = link.matches(":hover, :focus-visible");
+    const paint = lit ? "url(#orbit-ember)" : "white";
+    ink.setAttribute("stroke", paint);
+    dot.setAttribute("fill", paint);
+    ember.removeAttribute("gradientTransform");
+    if (!lit || motion.matches || document.hidden) return;
+
+    let start = performance.now(), duration = 0, from = 0, to = 0;
+    function drift(now) {
+      if (now - start >= duration) {
+        start = now;
+        duration = 950 + Math.random() * 850;
+        from = to;
+        to = (from > 0 ? -1 : 1) * (21 + Math.random() * 19);
+      }
+      const phase = Math.max(0, now - start) / duration;
+      const x = from + (to - from) * (1 - Math.cos(Math.PI * phase)) / 2;
+      ember.setAttribute("gradientTransform", "translate(" + x + " 0)");
+      glowFrame = requestAnimationFrame(drift);
+    }
+    glowFrame = requestAnimationFrame(drift);
+  }
+  for (const event of ["pointerenter", "pointerleave", "focus", "blur"]) {
+    link.addEventListener(event, lightWord);
+  }
+  motion.addEventListener("change", lightWord);
+  document.addEventListener("visibilitychange", lightWord);
+  lightWord();
   const letters = Array.from(ink.children, (node) => {
     const box = node.getBBox();
     return { node, cx: box.x + box.width / 2, cy: 4, x: 0, y: 0, vx: 0, vy: 0 };
