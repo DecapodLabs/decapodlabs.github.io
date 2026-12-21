@@ -187,6 +187,11 @@
       "id": "chk_web_file_08",
       "summary": "Update GEMINI.md for Memoria Homebrew v0.1.0 docs portal publication",
       "input_digest": "sha256:0a2cf00762638a0bc027e985ac8f5a47df8cfa8b9fb93d7b73c0c401c781b7ed"
+    },
+    {
+      "id": "chk_web_file_09",
+      "summary": "Update docs/memoria/installation/index.html for Memoria Homebrew v0.1.0 docs portal publication",
+      "input_digest": "sha256:80265229048407e52fcadcd019f6b23d912e9ebdd7d0fae40e70c3fd7a80e1d9"
     }
   ],
   "intents": {
