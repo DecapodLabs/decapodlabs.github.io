@@ -3,7 +3,7 @@
   "product": "decapod-cloud-web",
   "asset_release": "20261221-snapshot-session",
   "contract_version": 1,
-  "source_revision": "c5ae94190fe75018e42ceb335e01e99dcf6b55b2",
+  "source_revision": "32446f9a49839ede6ecea3b0c64759468e192e06",
   "source_clean": true,
   "files": {
     "cloud-flow.js": "64c1c1dab5864db7d6877806c1de97947fc89bb032afed0f726f1815c15db179",
