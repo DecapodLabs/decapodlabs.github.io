@@ -16,6 +16,7 @@ This index covers public product information, research, and documentation. Authe
 - [Cross-task evolving context](https://decapodlabs.ai/decapod.html#evolving-context): Verified three-agent Decapod v0.183.0 CLI/RPC example showing source-bound knowledge, supersession, isolated task custody, and explicit separation of advisory links from decisions, obligations, and commit-bound proof (`local verified`; shared cross-machine Cloud context `not demonstrated` / `planned`).
 - [Documentation](https://decapodlabs.ai/docs/): Guides for Decapod, Memoria, and Darkmatter.
 - [Decapod documentation](https://decapodlabs.ai/docs/decapod/): Setup, workflows, concepts, and command references.
+- [Decapod chapter index](https://decapodlabs.ai/docs/decapod/llms.txt): All guides and references for agent navigation.
 - [Quickstart](https://decapodlabs.ai/docs/decapod/quickstart/): Install Decapod and initialize a repository.
 - [Closed-Loop Metacognitive Governance](https://decapodlabs.ai/docs/decapod/concepts/convergence/): How Decapod operationalizes decision-time reflection, orientation, and proof for coding agents.
 - [Mental model](https://decapodlabs.ai/docs/decapod/mental-model/): The relationship between agents, repository state, and metacognitive governance.

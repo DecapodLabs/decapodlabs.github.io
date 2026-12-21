@@ -111,24 +111,30 @@
       
     </nav>
     <div class="docs-prose">
-      <h1 id="decapod">Decapod</h1>
-<p>Decapod helps coding agents work in your repository. You describe a change. Your agent claims the task, works in an isolated Git worktree, and checks the resulting commit against the repository’s rules. You can review what changed, which checks ran, and what still needs a decision.</p>
-<h2 id="start-in-your-repository">Start in your repository<a class="docs-anchor" href="#start-in-your-repository" aria-label="Link to Start in your repository">#</a></h2>
-<p>With Rust and Cargo installed, run these commands from the root of a Git repository.</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cargo install decapod --locked
-decapod init</code></pre></div>
-<p>If you already use <code>cargo-binstall</code>, you can install with <code>cargo binstall decapod</code> instead. The <a href="/docs/decapod/quickstart/">quickstart</a> covers the SQLite prerequisite, setup prompts, and your first validated change.</p>
-<p>Open Codex, Claude Code, Cursor, or Antigravity in the initialized repository. The instructions created by <code>decapod init</code> tell the agent when to call Decapod. Try a small task you can verify.</p>
+      <span class="docs-legacy-anchor" id="metacognition-for-coding-agents" aria-hidden="true"></span>
+<h1 id="decapod">Decapod</h1>
+<p>Decapod is a local-first governance kernel for coding agents. You describe a change. Your agent claims the task, works in an isolated Git worktree, and checks the candidate commit against the repository’s rules. You can follow the work in <a href="/darkmatter/">Darkmatter</a> and review the evidence before publication.</p>
+<h2 id="quick-install">Quick install<a class="docs-anchor" href="#quick-install" aria-label="Link to Quick install">#</a></h2>
+<p>Run these commands once from the root of your Git repository with Rust, Cargo, and <code>cargo-binstall</code> installed.</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cargo binstall decapod &amp;&amp; decapod init</code></pre></div>
+<p>To build from source instead, run <code>cargo install decapod --locked</code> followed by <code>decapod init</code>. The <a href="/docs/decapod/quickstart/">quickstart</a> covers the SQLite prerequisite, setup prompts, and your first governed result. There’s also a <a href="/docs/decapod/reference/nix/">Nix guide</a>.</p>
+<p>Open Codex, Claude Code, Cursor, or Antigravity in the initialized repository. Decapod generates <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>CODEX.md</code>, and <code>GEMINI.md</code> to tell your agent when to check a decision, create a workspace, and validate a commit. Try a task you can verify.</p>
 <blockquote class="docs-dialogue"><p><strong>You:</strong> Find a broken link in the README, fix it, and show me how you checked the destination.</p></blockquote>
-<h2 id="choose-a-workflow">Choose a workflow<a class="docs-anchor" href="#choose-a-workflow" aria-label="Link to Choose a workflow">#</a></h2>
-<ul><li><a href="/docs/decapod/workflows/single-agent/">Work with one agent</a> and hand a task to another agent without losing the repository record.</li><li><a href="/docs/decapod/workflows/multi-agent/">Run agents in parallel</a> and keep their edits apart with <a href="/docs/decapod/workflows/workspace-isolation/">isolated worktrees</a>.</li><li><a href="/docs/decapod/workflows/external-trackers/">Connect an external tracker</a> to keep an issue linked to the work.</li></ul>
-<h2 id="understand-the-result">Understand the result<a class="docs-anchor" href="#understand-the-result" aria-label="Link to Understand the result">#</a></h2>
-<p>The <a href="/docs/decapod/introduction/">introduction</a> and <a href="/docs/decapod/mental-model/">mental model</a> explain which decisions belong to you, the agent, and Decapod. Before editing, an agent uses <code>decapod infer orientation</code> to recover project context and <code>decapod govern plan reflect</code> to <a href="/docs/decapod/concepts/convergence/">check assumptions</a>.</p>
-<p>When the agent runs <code>decapod validate</code>, the result applies to a specific commit. A later commit needs fresh evidence. Read about <a href="/docs/decapod/concepts/proof/">proof and validation</a>, <a href="/decapod.html#proof">inspect recorded runs</a>, or <a href="/docs/decapod/reference/errors/">look up a failed check</a>.</p>
-<h2 id="local-and-shared-projects">Local and shared projects<a class="docs-anchor" href="#local-and-shared-projects" aria-label="Link to Local and shared projects">#</a></h2>
-<p>Local mode uses Git and SQLite on your machine. One engineer can use several agents offline without an account. See <a href="/docs/decapod/configuration/">configuration</a> for repository defaults.</p>
-<p>For a team working across machines, <a href="/docs/darkmatter/">Darkmatter</a> manages shared access, repository enrollment, and seats. Review <a href="/docs/decapod/reference/propodus/">what stays local</a> and <a href="/docs/decapod/reference/cloud-projects/">how to set up a shared project</a> before choosing the hosted backend.</p>
-<p>For individual commands and settings, use the <a href="/docs/decapod/reference/cli/">CLI reference</a> and <a href="/docs/decapod/reference/config-toml/">config.toml reference</a>.</p>
+<h2 id="choose-your-path">Choose your path<a class="docs-anchor" href="#choose-your-path" aria-label="Link to Choose your path">#</a></h2>
+<ul><li><a href="/docs/decapod/workflows/single-agent/">Start locally</a> and hand a task to another agent without losing the repository record.</li><li><a href="/docs/decapod/reference/propodus/">Coordinate a team</a> with shared task ownership and repository-bound sessions across machines.</li><li><a href="/decapod.html#proof">Inspect recorded runs</a> to see which checks passed for a commit and when earlier evidence became stale.</li></ul>
+<span class="docs-legacy-anchor" id="decapod-why-metacognition" aria-hidden="true"></span>
+<h2 id="why-metacognition">Why metacognition?<a class="docs-anchor" href="#why-metacognition" aria-label="Link to Why metacognition?">#</a></h2>
+<p>An agent can generate code quickly and still miss a decision from an earlier session. Decapod gives coding agents, including custom clients, a way to check their assumptions before editing and review evidence before shipping.</p>
+<ol><li>The agent runs <code>decapod infer orientation</code> to recover the task and project context. The embedded <a href="/docs/decapod/concepts/constitution/">Constitution</a> and agent-maintained living specifications describe the project’s rules and intended behavior.</li><li>The agent uses <code>decapod govern plan reflect</code> to <a href="/docs/decapod/concepts/convergence/">check the plan</a>. It records decisions, changes, and checks in the repository’s <a href="/docs/decapod/reference/governance-artifacts/">governance record</a> so another agent can follow the work.</li><li>The agent runs <code>decapod validate</code> on the candidate commit. A later commit needs fresh evidence. The <a href="/docs/decapod/concepts/proof/">proof guide</a> explains validation receipts, stale evidence, and recovery.</li></ol>
+<span class="docs-legacy-anchor" id="decapod-offerings-heading" aria-hidden="true"></span>
+<h2 id="decapod-local-and-darkmatter">Decapod Local and Darkmatter<a class="docs-anchor" href="#decapod-local-and-darkmatter" aria-label="Link to Decapod Local and Darkmatter">#</a></h2>
+<h3 id="decapod-local">Decapod Local<a class="docs-anchor" href="#decapod-local" aria-label="Link to Decapod Local">#</a></h3>
+<p>One engineer can use Decapod and Darkmatter locally for free with multiple agents. The default <code>backend = &quot;local&quot;</code> uses SQLite and Git, works offline, and requires no account. Local projects include the Constitution, governed plans, isolated worktrees, and proof gates.</p>
+<span class="docs-legacy-anchor" id="darkmatterknow-your-software" aria-hidden="true"></span>
+<h3 id="darkmatter">Darkmatter<a class="docs-anchor" href="#darkmatter" aria-label="Link to Darkmatter">#</a></h3>
+<p>Choose paid team sharing when people and agents on separate machines need the same repository record. With <code>backend = &quot;darkmatter&quot;</code>, Darkmatter manages shared task custody and repository access. Manage organization seats, enrollment, billing, and access policies in <a href="/darkmatter/">Darkmatter</a>. See <a href="/docs/decapod/reference/cloud-projects/">shared project setup</a> or <a href="/docs/darkmatter/">explore a codebase</a>.</p>
+<h2 id="core-documentation">Core documentation<a class="docs-anchor" href="#core-documentation" aria-label="Link to Core documentation">#</a></h2>
+<ul><li><a href="/docs/decapod/introduction/">Introduction</a> and <a href="/docs/decapod/mental-model/">mental model</a> explain the responsibilities of the human, agent, kernel, and repository, including the limits of validation.</li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-agent workflows</a> cover leases, <code>todo fleet</code>, and <a href="/docs/decapod/workflows/workspace-isolation/">workspace isolation</a>. <a href="/docs/decapod/workflows/external-trackers/">External trackers</a> connect issues to tasks.</li><li><a href="/docs/decapod/reference/cli/">CLI reference</a>, <a href="/docs/decapod/configuration/">configuration</a>, and <a href="/docs/decapod/reference/config-toml/">config.toml</a> cover command contracts, <code>.decapod/config.toml</code>, and upgrades from earlier versions.</li><li><a href="/docs/decapod/reference/errors/">Errors and recovery</a> explains what to do when a check fails.</li></ul>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/decapodlabs.github.io</code></span>
@@ -142,7 +148,7 @@ decapod init</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#start-in-your-repository">Start in your repository</a></li><li class="is-h2"><a href="#choose-a-workflow">Choose a workflow</a></li><li class="is-h2"><a href="#understand-the-result">Understand the result</a></li><li class="is-h2"><a href="#local-and-shared-projects">Local and shared projects</a></li>
+    <li class="is-h2"><a href="#quick-install">Quick install</a></li><li class="is-h2"><a href="#choose-your-path">Choose your path</a></li><li class="is-h2"><a href="#why-metacognition">Why metacognition?</a></li><li class="is-h2"><a href="#decapod-local-and-darkmatter">Decapod Local and Darkmatter</a></li><li class="is-h3"><a href="#decapod-local">Decapod Local</a></li><li class="is-h3"><a href="#darkmatter">Darkmatter</a></li><li class="is-h2"><a href="#core-documentation">Core documentation</a></li>
   </ul>
 </aside>
 </main>

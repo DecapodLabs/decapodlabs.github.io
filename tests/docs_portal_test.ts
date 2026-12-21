@@ -93,6 +93,7 @@ Deno.test("Decapod chapters render as articles with working routes and fragments
     JSON.parse(await Deno.readTextFile("docs/search-index.json"));
   const chapters = entries.filter((entry) => entry.product === "decapod");
   const pages = new Map<string, string>();
+  const agentIndex = await Deno.readTextFile("docs/decapod/llms.txt");
   const origin = "https://decapodlabs.ai";
   for (const { url, text } of chapters) {
     const html = await Deno.readTextFile(url.slice(1) + "index.html");
@@ -102,6 +103,9 @@ Deno.test("Decapod chapters render as articles with working routes and fragments
     if (!html.includes("<h1 ") || /&lt;(div|section|span|img|a)\s/.test(html) ||
         /<(div|section|span|img|a)\s/.test(text)) {
       throw new Error(`Missing title or visible book markup in ${url}`);
+    }
+    if (!agentIndex.includes(`](${origin}${url})`)) {
+      throw new Error(`Missing chapter in Decapod agent index: ${url}`);
     }
     pages.set(url, html);
   }
@@ -121,6 +125,11 @@ Deno.test("Decapod chapters render as articles with working routes and fragments
   }
   for (const [path, expected] of [
     ["", '<a href="/docs/decapod/quickstart/">quickstart</a>'],
+    ["", 'id="decapod-why-metacognition"'],
+    ["", 'id="decapod-offerings-heading"'],
+    ["", 'cargo binstall decapod &amp;&amp; decapod init'],
+    ["introduction/", 'id="human--agent--kernel--repository"'],
+    ["workflows/single-agent/", 'id="single-agent--handoff-workflow"'],
     ["quickstart/", 'id="1-installation-human"'],
     ["quickstart/", '<ol start="3">'],
     ["concepts/overrides/", '<h2 id="policy-as-code">'],
@@ -129,5 +138,24 @@ Deno.test("Decapod chapters render as articles with working routes and fragments
     if (!pages.get("/docs/decapod/" + path)?.includes(expected)) {
       throw new Error(`Missing ${expected} on Decapod ${path || "overview"}`);
     }
+  }
+});
+
+Deno.test("the portal retains the published Decapod book and its examples", async () => {
+  const manifest = JSON.parse(await Deno.readTextFile("scripts/decapod-book.json"));
+  let chapters = 0;
+  let examples = 0;
+  for (const section of manifest.sections) {
+    for (const { slug } of section.pages) {
+      if (slug === "reference/nix") continue; // Additional guide outside the old sitemap.
+      const route = manifest.route_base + (slug ? slug + "/" : "");
+      const html = await Deno.readTextFile(route.slice(1) + "index.html");
+      examples += html.match(/<pre><code>/g)?.length ?? 0;
+      chapters++;
+    }
+  }
+  // Baseline from the published /decapod/sitemap.xml and /decapod/print.html.
+  if (chapters < 31 || examples < 55) {
+    throw new Error(`Incomplete Decapod book: ${chapters} chapters, ${examples} examples`);
   }
 });

@@ -183,6 +183,14 @@
       "id": "docs-config-projection",
       "summary": "Include validation-generated config fingerprint for reviewed docs inventory",
       "input_digest": "sha256:83befe5a4279140c26549eafb248b6ea7d865d4425f93abf9e234c89ea73b5dd"
+    },
+    {
+      "id": "published-context",
+      "summary": "Retain legacy homepage context, all published heading IDs, examples, full chapter prose search and agent index after direct comparison to decapodlabs.ai/decapod/",
+      "input_digest": "sha256:7c73c804893a26c731865894f09134e3526a1caf5cb37c0cdb80f4c78e6a5994",
+      "proof_refs": [
+        "tests/docs_portal_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -236,10 +244,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1f32f9cb642dbd079e30020fc84cbbbac0259654c38bc06931b3d222a27e23b4",
+      "artifact_hash": "sha256:75aff72a0253ed7610325703bca4eba862e5785086f41a16a805cd7b52fd34f3",
       "checks": [
         {
           "name": "11-deno-tests",
+          "status": "passed"
+        },
+        {
+          "name": "12-deno-tests",
           "status": "passed"
         },
         {
@@ -260,6 +272,10 @@
         },
         {
           "name": "portal-discovery-privacy",
+          "status": "passed"
+        },
+        {
+          "name": "published-31-pages-226-headings-55-examples",
           "status": "passed"
         },
         {
@@ -302,10 +318,17 @@
             "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MACG0B5P0PYY3KZ6GVG4FWYP",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACG0B5P0PYY3KZ6GVG4FWYP": {
@@ -367,6 +390,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "scripts/decapod-overview.md",
+                  "docs/decapod/llms.txt"
+                ],
+                "proof_refs": [
+                  "published-31-pages-226-headings-55-examples",
+                  "12-deno-tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -383,6 +423,7 @@
       "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
       "modified_files": [
         ".decapod/config.toml",
+        "docs/decapod/llms.txt",
         "docs/search-index.json",
         "scripts/build-docs.ts",
         "scripts/decapod-book.json",

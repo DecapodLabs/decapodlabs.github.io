@@ -2,7 +2,7 @@
 
 ## Decapod book migration
 
-The Decapod guide at /docs/decapod/ exposes 32 routes including /docs/decapod/reference/nix/. Quickstart keeps the installation and handoff fragments. CLI links with #task-tracking resolve alongside #task-tracking-alias-t. The overview edit link points to this site and chapter edits point to Decapod master. tests/docs_portal_test.ts verifies local chapter links and search coverage.
+The Decapod guide at /docs/decapod/ exposes 32 routes including /docs/decapod/reference/nix/. The 31 pages from the old sitemap retain their heading fragments, including the custom landing page IDs and repeated hyphens. /docs/decapod/llms.txt lists the unified chapter URLs and search covers the complete chapter prose. Quickstart keeps the installation and handoff fragments. CLI links with #task-tracking resolve alongside #task-tracking-alias-t. The overview edit link points to this site and chapter edits point to Decapod master. tests/docs_portal_test.ts verifies local chapter links and search coverage.
 
 ## Observed-Behavior Memoria Guide Refresh (`GET /docs/memoria/`, `#142`–`#144`, `#288`)
 
@@ -454,7 +454,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cd561e2a1975652ed6763e20bc88155f258146a41d711cbc81f340ed3b1320be`
+- Repository signal fingerprint: `292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

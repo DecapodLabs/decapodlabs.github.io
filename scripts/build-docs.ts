@@ -249,7 +249,7 @@ function renderMarkdown(
     // mdBook compatibility anchors are data. Never pass source HTML through.
     if (/^<div aria-hidden="true">(?:<span id="[a-z0-9-]+"><\/span>)+<\/div>$/.test(line)) {
       for (const [, id] of line.matchAll(/id="([a-z0-9-]+)"/g)) {
-        out.push(`<span id="${uniqueId(id)}" aria-hidden="true"></span>`);
+        out.push(`<span class="docs-legacy-anchor" id="${uniqueId(id)}" aria-hidden="true"></span>`);
       }
       i++;
       continue;
@@ -297,10 +297,21 @@ function renderMarkdown(
       if (level === 2 || level === 3) {
         headings.push({ level, text: plain, id });
       }
-      // Retain short links to CLI sections whose titles now include an alias.
-      if (routeBase === "/docs/decapod/" && / \(alias: [^)]+\)$/.test(plain)) {
-        const alias = slugify(plain.split(" (alias:")[0]);
-        out.push(`<span id="${uniqueId(alias)}" aria-hidden="true"></span>`);
+      if (routeBase === "/docs/decapod/") {
+        // Preserve published mdBook fragments as well as the portal's existing IDs.
+        const aliases: Record<string, string> = {
+          decapod: "metacognition-for-coding-agents",
+          "why-metacognition": "decapod-why-metacognition",
+          "decapod-local-and-darkmatter": "decapod-offerings-heading",
+          darkmatter: "darkmatterknow-your-software",
+        };
+        const legacy = plain.toLowerCase().replace(/[^a-z0-9 -]/g, "").replaceAll(" ", "-");
+        const short = slugify(plain.split(" (alias:")[0]);
+        for (const alias of new Set([aliases[id], legacy, short])) {
+          if (alias && !usedIds.has(alias)) {
+            out.push(`<span class="docs-legacy-anchor" id="${uniqueId(alias)}" aria-hidden="true"></span>`);
+          }
+        }
       }
       const rendered = renderInline(rawText, routeBase, fileToRoute, currentFileDir, imageMap);
       const anchor = level >= 2 && level <= 3
@@ -721,11 +732,18 @@ ${manifest.sections.map((sec) => `
       description,
       url: route,
       headings: headings.map((h) => h.text),
-      text: plainText.slice(0, 2800),
+      text: book ? plainText : plainText.slice(0, 2800),
       snippet: plainText.slice(0, 180),
     });
   }
 
+  if (manifest.product === "decapod") {
+    const chapters = flatPages.map(({ page, route }) =>
+      `- [${page.title}](${SITE_ORIGIN}${route})${page.description ? ": " + page.description : ""}`
+    );
+    await Deno.writeTextFile("docs/decapod/llms.txt",
+      `# Decapod documentation\n\n> ${manifest.description}\n\n${chapters.join("\n")}\n`);
+  }
   return { manifest, pageCount: flatPages.length };
 }
 

@@ -1,38 +1,48 @@
 # Decapod
 
-Decapod helps coding agents work in your repository. You describe a change. Your agent claims the task, works in an isolated Git worktree, and checks the resulting commit against the repository’s rules. You can review what changed, which checks ran, and what still needs a decision.
+Decapod is a local-first governance kernel for coding agents. You describe a change. Your agent claims the task, works in an isolated Git worktree, and checks the candidate commit against the repository’s rules. You can follow the work in [Darkmatter](/darkmatter/) and review the evidence before publication.
 
-## Start in your repository
+## Quick install
 
-With Rust and Cargo installed, run these commands from the root of a Git repository.
+Run these commands once from the root of your Git repository with Rust, Cargo, and `cargo-binstall` installed.
 
 ```sh
-cargo install decapod --locked
-decapod init
+cargo binstall decapod && decapod init
 ```
 
-If you already use `cargo-binstall`, you can install with `cargo binstall decapod` instead. The [quickstart](quickstart.md) covers the SQLite prerequisite, setup prompts, and your first validated change.
+To build from source instead, run `cargo install decapod --locked` followed by `decapod init`. The [quickstart](quickstart.md) covers the SQLite prerequisite, setup prompts, and your first governed result. There’s also a [Nix guide](reference/nix.md).
 
-Open Codex, Claude Code, Cursor, or Antigravity in the initialized repository. The instructions created by `decapod init` tell the agent when to call Decapod. Try a small task you can verify.
+Open Codex, Claude Code, Cursor, or Antigravity in the initialized repository. Decapod generates `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, and `GEMINI.md` to tell your agent when to check a decision, create a workspace, and validate a commit. Try a task you can verify.
 
 > **You:** Find a broken link in the README, fix it, and show me how you checked the destination.
 
-## Choose a workflow
+## Choose your path
 
-- [Work with one agent](workflows/single-agent.md) and hand a task to another agent without losing the repository record.
-- [Run agents in parallel](workflows/multi-agent.md) and keep their edits apart with [isolated worktrees](workflows/workspace-isolation.md).
-- [Connect an external tracker](workflows/external-trackers.md) to keep an issue linked to the work.
+- [Start locally](workflows/single-agent.md) and hand a task to another agent without losing the repository record.
+- [Coordinate a team](reference/propodus.md) with shared task ownership and repository-bound sessions across machines.
+- [Inspect recorded runs](/decapod.html#proof) to see which checks passed for a commit and when earlier evidence became stale.
 
-## Understand the result
+## Why metacognition?
 
-The [introduction](introduction.md) and [mental model](mental-model.md) explain which decisions belong to you, the agent, and Decapod. Before editing, an agent uses `decapod infer orientation` to recover project context and `decapod govern plan reflect` to [check assumptions](concepts/convergence.md).
+An agent can generate code quickly and still miss a decision from an earlier session. Decapod gives coding agents, including custom clients, a way to check their assumptions before editing and review evidence before shipping.
 
-When the agent runs `decapod validate`, the result applies to a specific commit. A later commit needs fresh evidence. Read about [proof and validation](concepts/proof.md), [inspect recorded runs](/decapod.html#proof), or [look up a failed check](reference/errors.md).
+1. The agent runs `decapod infer orientation` to recover the task and project context. The embedded [Constitution](concepts/constitution.md) and agent-maintained living specifications describe the project’s rules and intended behavior.
+2. The agent uses `decapod govern plan reflect` to [check the plan](concepts/convergence.md). It records decisions, changes, and checks in the repository’s [governance record](reference/governance-artifacts.md) so another agent can follow the work.
+3. The agent runs `decapod validate` on the candidate commit. A later commit needs fresh evidence. The [proof guide](concepts/proof.md) explains validation receipts, stale evidence, and recovery.
 
-## Local and shared projects
+## Decapod Local and Darkmatter
 
-Local mode uses Git and SQLite on your machine. One engineer can use several agents offline without an account. See [configuration](configuration.md) for repository defaults.
+### Decapod Local
 
-For a team working across machines, [Darkmatter](/docs/darkmatter/) manages shared access, repository enrollment, and seats. Review [what stays local](reference/propodus.md) and [how to set up a shared project](reference/cloud-projects.md) before choosing the hosted backend.
+One engineer can use Decapod and Darkmatter locally for free with multiple agents. The default `backend = "local"` uses SQLite and Git, works offline, and requires no account. Local projects include the Constitution, governed plans, isolated worktrees, and proof gates.
 
-For individual commands and settings, use the [CLI reference](reference/cli.md) and [config.toml reference](reference/config-toml.md).
+### Darkmatter
+
+Choose paid team sharing when people and agents on separate machines need the same repository record. With `backend = "darkmatter"`, Darkmatter manages shared task custody and repository access. Manage organization seats, enrollment, billing, and access policies in [Darkmatter](/darkmatter/). See [shared project setup](reference/cloud-projects.md) or [explore a codebase](/docs/darkmatter/).
+
+## Core documentation
+
+- [Introduction](introduction.md) and [mental model](mental-model.md) explain the responsibilities of the human, agent, kernel, and repository, including the limits of validation.
+- [Multi-agent workflows](workflows/multi-agent.md) cover leases, `todo fleet`, and [workspace isolation](workflows/workspace-isolation.md). [External trackers](workflows/external-trackers.md) connect issues to tasks.
+- [CLI reference](reference/cli.md), [configuration](configuration.md), and [config.toml](reference/config-toml.md) cover command contracts, `.decapod/config.toml`, and upgrades from earlier versions.
+- [Errors and recovery](reference/errors.md) explains what to do when a check fails.

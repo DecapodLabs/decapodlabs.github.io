@@ -118,11 +118,11 @@
 <ul><li><code>v</code> -&gt; <code>validate</code></li><li><code>i</code> -&gt; <code>init</code></li><li><code>t</code> -&gt; <code>todo</code></li><li><code>w</code> -&gt; <code>workspace</code></li><li><code>g</code> -&gt; <code>govern</code></li><li><code>s</code> -&gt; <code>session</code></li><li><code>d</code> -&gt; <code>docs</code></li></ul>
 <hr>
 <h2 id="core-operations">Core Operations<a class="docs-anchor" href="#core-operations" aria-label="Link to Core Operations">#</a></h2>
-<span id="validate" aria-hidden="true"></span>
+<span class="docs-legacy-anchor" id="validate" aria-hidden="true"></span>
 <h3 id="validate-alias-v"><code>validate</code> (alias: <code>v</code>)<a class="docs-anchor" href="#validate-alias-v" aria-label="Link to validate (alias: v)">#</a></h3>
 <p>Perform methodology compliance checks.</p>
 <ul><li><code>--store &lt;repo|user&gt;</code>: The task store to validate.</li><li><code>--format &lt;text|json&gt;</code>: Output formatting.</li><li><code>--verbose</code>: Enable detailed per-gate timing.</li></ul>
-<span id="init" aria-hidden="true"></span>
+<span class="docs-legacy-anchor" id="init" aria-hidden="true"></span>
 <h3 id="init-alias-i"><code>init</code> (alias: <code>i</code>)<a class="docs-anchor" href="#init-alias-i" aria-label="Link to init (alias: i)">#</a></h3>
 <p>Bootstrap or manage the Decapod lifecycle.</p>
 <ul><li><code>--backend local|cloud</code>: Select the logical backend: <code>local</code> (<strong>Decapod Local</strong>, default, free and offline) or <code>cloud</code> (<strong>Darkmatter</strong>, account required). Cloud starts or resumes managed sign-in through Dactyl and reports pending/account-action/denied outcomes as non-success. Setup readiness requires current server authorization.</li><li><code>--restart-cloud-signin</code>: Explicitly start a new flow after an interrupted one-time exchange or rejected credential; use with <code>--backend darkmatter</code>.</li><li><code>--proof</code>: Prepare configuration without cloud sign-in or a readiness claim.</li><li><code>with</code>: Apply explicit options (non-interactive).</li><li><code>clean</code>: Remove all Decapod state from the directory.</li><li><code>--refresh</code>: Re-open the interactive initialization questionnaire for an existing project, preserving current values as defaults and keeping the refresh non-destructive. In non-interactive environments it preserves the current configuration without prompting.</li></ul>
@@ -151,7 +151,7 @@ decapod data db recover --preserve-original-at &lt;unused-sibling-archive-path&g
 <p><code>verify</code> is read-only and reports Dactyl v0.10.0 integrity metadata. <code>backup</code> uses Dactyl's online SQLite backup, so a WAL source is captured without copying live <code>-wal</code>/<code>-shm</code> files into the destination. <code>recover</code> performs the verified logical dump/reload only when explicitly requested; it preserves the original, atomically publishes the replacement, rolls back on failure when possible, and reports rollback failure distinctly. Recovery returns DELETE journal mode while retaining application data and relevant SQLite metadata.</p>
 <p>Do not run recovery while writers or same-process Dactyl connections are open. The Decapod sidecar lock bounds contention between cooperating Decapod processes, but it cannot coordinate arbitrary external SQLite writers or unreliable filesystems/mounted storage. No command repairs a store automatically, including startup, validation, event append, or connection creation. JSON diagnostics distinguish <code>healthy</code>, <code>unavailable</code>, <code>locked</code>, <code>corrupt</code>, <code>unsupported</code>, <code>recovery_failed</code>, and <code>recovery_rollback_failed</code>; inspect <code>failure_code</code> for Dactyl's precise code.</p>
 <hr>
-<span id="workspace-management" aria-hidden="true"></span>
+<span class="docs-legacy-anchor" id="workspace-management" aria-hidden="true"></span>
 <h2 id="workspace-management-alias-w">Workspace Management (alias: <code>w</code>)<a class="docs-anchor" href="#workspace-management-alias-w" aria-label="Link to Workspace Management (alias: w)">#</a></h2>
 <h3 id="workspace-ensure"><code>workspace ensure</code><a class="docs-anchor" href="#workspace-ensure" aria-label="Link to workspace ensure">#</a></h3>
 <p>Create or enter an isolated task worktree.</p>
@@ -161,7 +161,7 @@ decapod data db recover --preserve-original-at &lt;unused-sibling-archive-path&g
 <h3 id="workspace-publish"><code>workspace publish</code><a class="docs-anchor" href="#workspace-publish" aria-label="Link to workspace publish">#</a></h3>
 <p>Prepare and bundle changes from an isolated workspace for promotion (PR/merge). The promotion push is fast-forward-only. Decapod never force-pushes a governed workspace branch. A non-fast-forward rejection is a blocker: reconcile the remote divergence, rerun validation, and retry publication rather than rewriting shared history.</p>
 <hr>
-<span id="task-tracking" aria-hidden="true"></span>
+<span class="docs-legacy-anchor" id="task-tracking" aria-hidden="true"></span>
 <h2 id="task-tracking-alias-t">Task Tracking (alias: <code>t</code>)<a class="docs-anchor" href="#task-tracking-alias-t" aria-label="Link to Task Tracking (alias: t)">#</a></h2>
 <h3 id="todo-list"><code>todo list</code><a class="docs-anchor" href="#todo-list" aria-label="Link to todo list">#</a></h3>
 <p>List tasks from the backlog.</p>
@@ -173,7 +173,8 @@ decapod data db recover --preserve-original-at &lt;unused-sibling-archive-path&g
 <p>Complete a work unit and generate proof artifacts.</p>
 <ul><li><code>--id &lt;task-id&gt;</code>: The task to close.</li><li><code>--validated</code>: Capture a cryptographic proof baseline of the changes.</li></ul>
 <hr>
-<span id="governance-subsystems" aria-hidden="true"></span>
+<span class="docs-legacy-anchor" id="governance--subsystems-alias-g" aria-hidden="true"></span>
+<span class="docs-legacy-anchor" id="governance-subsystems" aria-hidden="true"></span>
 <h2 id="governance-subsystems-alias-g">Governance &amp; Subsystems (alias: <code>g</code>)<a class="docs-anchor" href="#governance-subsystems-alias-g" aria-label="Link to Governance &amp; Subsystems (alias: g)">#</a></h2>
 <h3 id="govern-policy"><code>govern policy</code><a class="docs-anchor" href="#govern-policy" aria-label="Link to govern policy">#</a></h3>
 <p>Classification and approval for high-risk actions.</p>
