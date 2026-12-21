@@ -152,6 +152,11 @@
       "id": "browser-init",
       "summary": "Prepare the verified browser session release",
       "input_digest": "sha256:3b81a272c85fe216d7a5ddf8621d0b9f4eab9b00eb4a12f56f34fd047bb2853a"
+    },
+    {
+      "id": "site-session-checked",
+      "summary": "Verify the browser release against the existing public routes",
+      "input_digest": "sha256:bf3463fb9d8133049f36714791dd9f95631a69e84907132969521fcaeb30eb8e"
     }
   ],
   "intents": {
@@ -191,6 +196,32 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The browser adapter now fences snapshots and conflicting pages.",
+          "reviewed_code_fingerprint": "03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc",
+          "reviewed_diff_fingerprint": "108f14a376c9a541bd9835bd98c26ae9468e225e83bc01b44bf4ad99cea50a81",
+          "spec_material_hash": "59534e1e3e36fdc96cfc27ce13d5574c37918119415ca3e225568260668d75a1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Release keeps the public paths and version 1 browser contract.",
+          "reviewed_code_fingerprint": "03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc",
+          "reviewed_diff_fingerprint": "108f14a376c9a541bd9835bd98c26ae9468e225e83bc01b44bf4ad99cea50a81",
+          "spec_material_hash": "591d20f0dd48da38cb1e422d35c19a38ee3481c840a5a6d96c63544619887105"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The site serves verified static assets with the same origin and credential boundaries.",
+          "reviewed_code_fingerprint": "03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc",
+          "reviewed_diff_fingerprint": "108f14a376c9a541bd9835bd98c26ae9468e225e83bc01b44bf4ad99cea50a81",
+          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Publish verified browser snapshot session refresh with the existing signed-out guide",
@@ -199,14 +230,19 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797882750Z"
+      "updated_at": "1797882904Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:871a85d7ac4466c69ea1652193e357cd77f777f210fad7fd3e08487726d3cf8e",
-      "checks": [],
+      "artifact_hash": "sha256:59102efccec7bb2b934c52e29dca74a9237a229201fa923a7fa7389de9a0ae57",
+      "checks": [
+        {
+          "name": "static-source",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -221,19 +257,83 @@
             "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAD2J5YXRJGAX4FMTYPTMR4M",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAD2J5YXRJGAX4FMTYPTMR4M": {
+            "evidence_only": true,
+            "id": "branch_01MAD2J5YXRJGAX4FMTYPTMR4M",
+            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "cloud-flow.js",
+                  "cloud/index.html",
+                  "pricing.html",
+                  "pricing/index.html",
+                  "pricing.js",
+                  "signup/index.html",
+                  "cloud/admin/index.html",
+                  "admin/index.html",
+                  "darkmatter/index.html",
+                  "admin/darkmatter-superstructure-adapter.js",
+                  "admin/darkmatter-repository.js",
+                  "metrics/index.html",
+                  "404.html",
+                  "cloud-app-manifest.json",
+                  "All 81 public assets match the accepted release. The prior manifest has the same paths."
+                ],
+                "proof_refs": [
+                  "static-source"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts"
+      ],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "All 81 public assets match the accepted release. The prior manifest has the same paths."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
-      "modified_files": [],
+      "modified_files": [
+        "404.html",
+        "admin/darkmatter-repository.js",
+        "admin/darkmatter-superstructure-adapter.js",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/admin/index.html",
+        "cloud/index.html",
+        "darkmatter/index.html",
+        "metrics/index.html",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
+        "signup/index.html"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
