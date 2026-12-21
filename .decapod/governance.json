@@ -162,6 +162,11 @@
       "id": "chk_web_file_03",
       "summary": "Update .decapod/managed/specs/INTERFACES.md for Memoria Homebrew v0.1.0 docs portal publication",
       "input_digest": "sha256:fa07ec50b6e9a4a04a399081a1378201db84af447d72d182516b1146d2d49383"
+    },
+    {
+      "id": "chk_web_file_04",
+      "summary": "Update .gitignore for Memoria Homebrew v0.1.0 docs portal publication",
+      "input_digest": "sha256:51255f503bd818eb7b81ea700cf7756322cce9a604e9d612ca5830bd82817614"
     }
   ],
   "intents": {
