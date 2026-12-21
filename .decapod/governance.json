@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "20a7e722500c819e70f8c38cc3d89f5293fa3979",
+    "accepted_commit": "4fccdb98ff1313a79fe00b61e8a48c967e1d57bf",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -133,19 +133,31 @@
     }
   },
   "change": {
-    "id": "change_01MA96DWHHJ5GM3Q81T3V36NNA",
-    "base_commit": "20a7e722500c819e70f8c38cc3d89f5293fa3979",
+    "id": "change_01MAB3D92BJZX5CQ06PW6J5MTS",
+    "base_commit": "4fccdb98ff1313a79fe00b61e8a48c967e1d57bf",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "memoria-recall-and-stripe-support-link": {
+      "statement": "index.html preserves commit d394c63bfc0b50240e96502978bb87fae3f7a37b verbatim, adding the Memoria recall line ('You just have to remember enough to ask the question.') and one-time Stripe support link ('https://buy.stripe.com/9B65kD9ws16ogDxb7483C00') alongside 'Read the docs' while passing static-source and decapod validate checks.",
+      "falsifier": "index.html differs from d394c63bfc0b50240e96502978bb87fae3f7a37b:index.html, scripts/check-site.ts fails, or decapod validate fails.",
+      "status": "open"
+    }
   },
   "checkpoints": [
     {
-      "id": "cp-site-dm-handoff",
-      "summary": "Publish hosted portal bundle from 255f3fe1 with dm_local handoff and darkmatter@147ceba7 shared frontend.",
-      "input_digest": "sha256:ef3aa1324328d3007971ac9cd23ecc260b60db6ba64d74d23eb07d1a90da0b3d"
+      "id": "cp-memoria-support-d394c63",
+      "summary": "Integrate d394c63 verbatim into index.html with Memoria recall line and one-time Stripe support link, updated living specs, and refreshed Decapod release-bound surfaces.",
+      "input_digest": "sha256:8f8ef16794a8646860b2a6814ef50dc40a5398f0f564339daeb56f4ea087234d"
+    },
+    {
+      "id": "cp-memoria-support-claim",
+      "summary": "Record falsifiable claim for Memoria recall line and one-time Stripe support link.",
+      "input_digest": "sha256:adffef7f50e135ac27911d54793c137409aaa4e2d3618f379746d1d445e495e9"
     }
   ],
   "intents": {
-    "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA": {
+    "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -155,14 +167,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA",
+      "id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish hosted Darkmatter dm_local GitHub OAuth handoff and darkmatter@147ceba workspace_shell.js sync",
-      "refined_intent": "Publish hosted Darkmatter dm_local GitHub OAuth handoff and darkmatter@147ceba workspace_shell.js sync",
+      "raw_intent": "Publish Memoria recall line and one-time Stripe support link on index.html (d394c63)",
+      "refined_intent": "Publish Memoria recall line and one-time Stripe support link on index.html (d394c63)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -175,99 +187,111 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish hosted Darkmatter dm_local GitHub OAuth handoff and darkmatter@147ceba workspace_shell.js sync",
+      "intent": "Publish Memoria recall line and one-time Stripe support link on index.html (d394c63)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Published hosted portal bundle refresh only; architecture, security, and operations contracts remain unchanged.",
-          "reviewed_code_fingerprint": "2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed",
-          "reviewed_diff_fingerprint": "e33f71bd0314c88009b5a5fd557a89beccad6f3af5cd7c3bf624f553d6b8305e",
-          "spec_material_hash": "4c729ca46cc7790374be2d5323a91b6137be300357d4b7d57ca2d11bd78ab362"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented published hosted Darkmatter bundle (255f3fe1) with computeLocalAuthHandoff and darkmatter@147ceba7 shared-frontend assets.",
-          "reviewed_code_fingerprint": "2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed",
-          "reviewed_diff_fingerprint": "e33f71bd0314c88009b5a5fd557a89beccad6f3af5cd7c3bf624f553d6b8305e",
-          "spec_material_hash": "0abc9cf524f4768198f1599650eaf7a8583bfe31a5f4519223618e8fb00ae4d0"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Published hosted portal bundle refresh only; architecture, security, and operations contracts remain unchanged.",
-          "reviewed_code_fingerprint": "2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed",
-          "reviewed_diff_fingerprint": "e33f71bd0314c88009b5a5fd557a89beccad6f3af5cd7c3bf624f553d6b8305e",
-          "spec_material_hash": "d1cc51c4d92157856f20b1a482087b4dccfa459b23f161da78438119bdbdf5f6"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Published hosted portal bundle refresh only; architecture, security, and operations contracts remain unchanged.",
-          "reviewed_code_fingerprint": "2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed",
-          "reviewed_diff_fingerprint": "e33f71bd0314c88009b5a5fd557a89beccad6f3af5cd7c3bf624f553d6b8305e",
-          "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish hosted Darkmatter dm_local GitHub OAuth handoff and darkmatter@147ceba workspace_shell.js sync",
+      "title": "Publish Memoria recall line and one-time Stripe support link on index.html (d394c63)",
       "todo_ids": [
-        "secu_01ma96cmva7gqy48"
+        "code_01mab3c2csty4fnr"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797754146Z"
+      "updated_at": "1797816583Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:066770cad64715eab074c4caae3d91509ef00b6aac9f41fe2bceddc00c8e67dc",
+      "artifact_hash": "sha256:37720841940b432cbccd561e0369d736dac0e19a9b66f958e9607809cc0f74c7",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA",
+            "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA",
+            "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAB3D973XKH87197PH7ZA2P1",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAB3D973XKH87197PH7ZA2P1": {
+            "evidence_only": true,
+            "id": "branch_01MAB3D973XKH87197PH7ZA2P1",
+            "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/OVERRIDE.md",
+                  "index.html",
+                  "index.html",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Cherry-picked d394c63bfc0b50240e96502978bb87fae3f7a37b verbatim into isolated worktree (cmp exact byte match) and updated living specs + refreshed spec manifest."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MA96DWHHJ5GM3Q81T3V36NNA",
-      "modified_files": [],
+      "evidence": [
+        "Cherry-picked d394c63bfc0b50240e96502978bb87fae3f7a37b verbatim into isolated worktree (cmp exact byte match) and updated living specs + refreshed spec manifest."
+      ],
+      "inspected_files": [
+        ".decapod/OVERRIDE.md",
+        ".decapod/config.toml",
+        "index.html"
+      ],
+      "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "index.html"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA96DWMRMSKEBG23BJSQR3H2",
+      "run_id": "branch_01MAB3D973XKH87197PH7ZA2P1",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "secu_01ma96cmva7gqy48",
+      "task_id": "code_01mab3c2csty4fnr",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
