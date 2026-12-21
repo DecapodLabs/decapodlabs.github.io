@@ -192,6 +192,11 @@
       "id": "chk_web_file_09",
       "summary": "Update docs/memoria/installation/index.html for Memoria Homebrew v0.1.0 docs portal publication",
       "input_digest": "sha256:80265229048407e52fcadcd019f6b23d912e9ebdd7d0fae40e70c3fd7a80e1d9"
+    },
+    {
+      "id": "chk_web_file_10",
+      "summary": "Update docs/memoria/limitations-and-troubleshooting/index.html for Memoria Homebrew v0.1.0 docs portal publication",
+      "input_digest": "sha256:59810c3ab712a652ad8b0db6448aa45cd953dcd547ff5b1bf94d37f34cd2e134"
     }
   ],
   "intents": {
