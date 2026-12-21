@@ -157,6 +157,11 @@
       "id": "site-session-checked",
       "summary": "Verify the browser release against the existing public routes",
       "input_digest": "sha256:bf3463fb9d8133049f36714791dd9f95631a69e84907132969521fcaeb30eb8e"
+    },
+    {
+      "id": "site-session-integrated",
+      "summary": "Verify the browser release against the existing public routes",
+      "input_digest": "sha256:a69f7057914669d6cb1da9632adab868a9abb27cbd63a4bdefe7ce411bc2b5a0"
     }
   ],
   "intents": {
@@ -200,25 +205,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The browser adapter now fences snapshots and conflicting pages.",
+          "reason": "Rechecked after source revision update. The browser adapter now fences snapshots and conflicting pages.",
           "reviewed_code_fingerprint": "03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc",
-          "reviewed_diff_fingerprint": "108f14a376c9a541bd9835bd98c26ae9468e225e83bc01b44bf4ad99cea50a81",
+          "reviewed_diff_fingerprint": "0ebda112c27fef6a4cfc68653feb7e1a16169594e724d44f8f7596b6847cb099",
           "spec_material_hash": "59534e1e3e36fdc96cfc27ce13d5574c37918119415ca3e225568260668d75a1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Release keeps the public paths and version 1 browser contract.",
+          "reason": "Rechecked after source revision update. Release keeps the public paths and version 1 browser contract.",
           "reviewed_code_fingerprint": "03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc",
-          "reviewed_diff_fingerprint": "108f14a376c9a541bd9835bd98c26ae9468e225e83bc01b44bf4ad99cea50a81",
+          "reviewed_diff_fingerprint": "0ebda112c27fef6a4cfc68653feb7e1a16169594e724d44f8f7596b6847cb099",
           "spec_material_hash": "591d20f0dd48da38cb1e422d35c19a38ee3481c840a5a6d96c63544619887105"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The site serves verified static assets with the same origin and credential boundaries.",
+          "reason": "Rechecked after source revision update. The site serves verified static assets with the same origin and credential boundaries.",
           "reviewed_code_fingerprint": "03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc",
-          "reviewed_diff_fingerprint": "108f14a376c9a541bd9835bd98c26ae9468e225e83bc01b44bf4ad99cea50a81",
+          "reviewed_diff_fingerprint": "0ebda112c27fef6a4cfc68653feb7e1a16169594e724d44f8f7596b6847cb099",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
@@ -230,13 +235,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797882904Z"
+      "updated_at": "1797884490Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:59102efccec7bb2b934c52e29dca74a9237a229201fa923a7fa7389de9a0ae57",
+      "artifact_hash": "sha256:3d9539a7a7b195bdc51ca0b7204fca8cc5fbca7a8c119b960b2ab7694ace7aa0",
       "checks": [
         {
           "name": "static-source",
@@ -264,10 +269,17 @@
             "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAD2J5YXRJGAX4FMTYPTMR4M",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD2J5YXRJGAX4FMTYPTMR4M": {
@@ -304,6 +316,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "No asset digest changed after source integration. The release manifest now records the integrated source revision."
+                ],
+                "proof_refs": [
+                  "static-source"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -314,7 +343,8 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "All 81 public assets match the accepted release. The prior manifest has the same paths."
+        "All 81 public assets match the accepted release. The prior manifest has the same paths.",
+        "No asset digest changed after source integration. The release manifest now records the integrated source revision."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
