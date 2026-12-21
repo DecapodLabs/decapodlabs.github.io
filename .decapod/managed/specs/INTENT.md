@@ -1,5 +1,9 @@
 # Intent
 
+## Context governance at handoff (#264)
+
+Explain the context governor role within local-first governance. Use a one-hotfix waiver and a changed candidate to teach the difference between past decisions, current authorization and revision-specific proof. Treat selective use of knowledge as a design principle without claiming measured gains.
+
 ## Unified Product-Oriented Documentation Portal (`#288`)
 
 Publish a unified, product-oriented documentation portal at `https://decapodlabs.ai/docs/` with canonical product routes `/docs/memoria/`, `/docs/decapod/`, and `/docs/darkmatter/` while preserving legacy `/decapod/` URLs and the established Obsidian & Gallery Paper visual language (`styles.css`, self-hosted Geist & Geist Mono fonts, zero third-party CDNs or analytics):

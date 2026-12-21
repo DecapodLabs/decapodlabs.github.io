@@ -58,7 +58,7 @@ Public, vendor-neutral open specifications for `DecapodLabs/decapod` and `Decapo
 ## Products
 
 - [Darkmatter](https://decapodlabs.ai/darkmatter/): Canonical spatial workspace and unified customer application for exploring shipped changes, module dependencies, and shared team governance provenance. Explore changes locally or in the public browser sample, or connect optional Decapod Cloud for shared repository records.
-- [Decapod](https://decapodlabs.ai/decapod.html): Independently usable open-source local-first governance kernel, thesis, proof, and research.
+- [Decapod](https://decapodlabs.ai/decapod.html): Independently usable open-source local-first governance kernel for coding agents. As a context governor, Decapod helps an incoming agent check whether a release exception still applies and which commit passed verification.
 - [Clack for macOS](https://decapodlabs.ai/clack/): Standalone native macOS coding workspace (macOS 14+ Apple silicon), its current download, and release information.
 
 ## Optional
