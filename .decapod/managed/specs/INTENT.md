@@ -1,5 +1,9 @@
 # Intent
 
+## Snapshot session refresh
+
+Signed-in readers should never see a previous session’s frozen snapshot after switching accounts. Preserve the signed-out visitor guide and the existing pricing and signup routes.
+
 ## Decapod book migration
 
 Readers should be able to install Decapod, hand off a task and check the result without leaving the unified guide. Website navigation, the sitemap and agent discovery point at the same chapter URLs. Preserve bookmarks to earlier Quickstart sections. The upstream project remains responsible for its historical site.
@@ -394,7 +398,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610`
+- Repository signal fingerprint: `03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
