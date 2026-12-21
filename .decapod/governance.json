@@ -172,6 +172,11 @@
       "id": "chk_web_file_05",
       "summary": "Update AGENTS.md for Memoria Homebrew v0.1.0 docs portal publication",
       "input_digest": "sha256:d6872c27d6f4384736ddeabf8da9220335e1e95de964e2016b31fd00d873be0d"
+    },
+    {
+      "id": "chk_web_file_06",
+      "summary": "Update CLAUDE.md for Memoria Homebrew v0.1.0 docs portal publication",
+      "input_digest": "sha256:93739b583b4ce409622e7ff11f31481cef954e843d11a5aa2f027e939f74f505"
     }
   ],
   "intents": {
