@@ -191,6 +191,11 @@
       "proof_refs": [
         "tests/docs_portal_test.ts"
       ]
+    },
+    {
+      "id": "docs-main-sync",
+      "summary": "Retain upstream context governance copy alongside unified documentation links",
+      "input_digest": "sha256:8a1f4161e32e526171e905f5653efb393cf908fddb9dd3f5b7916e8f72be8dfd"
     }
   ],
   "intents": {

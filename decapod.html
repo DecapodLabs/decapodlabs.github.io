@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080a">
 <title>Decapod · Thesis, Proof &amp; Research | Decapod Labs</title>
-<meta name="description" content="Decapod is the local-first governance kernel for coding agents. Explore its architecture, a recorded repair, verification limits, and research.">
+<meta name="description" content="Decapod is a local-first governance kernel for coding agents. See how it governs context at handoff, from current permissions to proof for a specific commit.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Decapod Labs">
 <meta property="og:title" content="Decapod · Thesis, Proof &amp; Research | Decapod Labs">
-<meta property="og:description" content="Decapod is the local-first governance kernel for coding agents. Explore its architecture, a recorded repair, verification limits, and research.">
+<meta property="og:description" content="Decapod is a local-first governance kernel for coding agents. See how it governs context at handoff, from current permissions to proof for a specific commit.">
 <meta property="og:url" content="https://decapodlabs.ai/decapod.html">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Decapod · Thesis, Proof &amp; Research | Decapod Labs">
-<meta name="twitter:description" content="Decapod is the local-first governance kernel for coding agents. Explore its architecture, a recorded repair, verification limits, and research.">
+<meta name="twitter:description" content="Decapod is a local-first governance kernel for coding agents. See how it governs context at handoff, from current permissions to proof for a specific commit.">
 <meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Decapod Labs: Metacognition for coding agents. Persistent state, boundaries, and proof.">
 <link rel="canonical" href="https://decapodlabs.ai/decapod.html">
@@ -40,7 +40,7 @@
       "url": "https://decapodlabs.ai/decapod.html",
       "downloadUrl": "https://crates.io/crates/decapod",
       "softwareHelp": "https://decapodlabs.ai/docs/",
-      "description": "Local-first, daemonless governance kernel for coding agents preserving intent, work ownership, trajectory, and commit-bound proof.",
+      "description": "Decapod is a local-first governance kernel for coding agents. See how it governs context at handoff, from current permissions to proof for a specific commit.",
       "publisher": {
         "@type": "Organization",
         "name": "Decapod Labs",
@@ -225,8 +225,13 @@
           <p class="kicker">01 · THESIS</p>
           <h2 id="thesisHeading">What carries over<br><span>when the agent changes?</span></h2>
         </div>
-        <p>Suppose a release shipped under a one-time exception. The next agent needs to know why it was allowed, when the exception ended, and which check applies today. The decision record explains the past. Current authority governs the next action. <a class="text-link" href="/tiai.html">Read Layer 3 →</a></p>
+        <p>Decapod acts as a <strong>context governor</strong>. The design principle is simple. An agent should have access to an extraordinary amount of knowledge and need very little of it at any given moment. <a class="text-link" href="/tiai.html">Read Layer 3 →</a></p>
       </div>
+
+      <h3>Can we ship this revision?</h3>
+      <p>Yesterday, a release manager waived a browser test for one hotfix. Today, a different agent takes over. It checks the decision against the current release rules. The waiver covered only that hotfix, so the browser test is due again.</p>
+      <p>The last green report names commit A. A fix landed afterward, and the release now points to commit B. Before shipping, the agent runs the required checks on B and verifies that the new report names B.</p>
+      <p>On your machine, use your own coding agent and a compatible harness to check the local record. A second agent can pick up the same repository. A team using Darkmatter Pro can share custody of a connected repository. Across repositories, check each release against its own rules and revision. What a host enforces depends on its integration.</p>
 
       <div class="research-grid">
         <article class="research-card">

@@ -4,6 +4,10 @@
 
 The Decapod guide at /docs/decapod/ exposes 32 routes including /docs/decapod/reference/nix/. The 31 pages from the old sitemap retain their heading fragments, including the custom landing page IDs and repeated hyphens. /docs/decapod/llms.txt lists the unified chapter URLs and search covers the complete chapter prose. Quickstart keeps the installation and handoff fragments. CLI links with #task-tracking resolve alongside #task-tracking-alias-t. The overview edit link points to this site and chapter edits point to Decapod master. tests/docs_portal_test.ts verifies local chapter links and search coverage.
 
+## Context governance at handoff (#264)
+
+The public link /decapod.html#thesisHeading takes a reader from the homepage to the handoff example. Preserve this fragment and distinguish local agent access from shared repository custody and host-specific enforcement.
+
 ## Observed-Behavior Memoria Guide Refresh (`GET /docs/memoria/`, `#142`–`#144`, `#288`)
 
 - Rebuilt `docs/memoria/**` and `docs/search-index.json` (53 indexed pages across Memoria 14, Decapod 31, Darkmatter 8) from `DecapodLabs/memoria` `main`, reconciling `docs/memoria/installation/` and `docs/memoria/limitations-and-troubleshooting/` with the live verified `decapodlabs/tap/memoria` Homebrew formula (`brew install decapodlabs/tap/memoria`), `memoria-ai v0.1.0` crates.io package, `v0.1.0` GitHub Release binaries, and live private-template recall proof.
