@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>First Investigation · Darkmatter Docs | Decapod Labs</title>
+<meta name="description" content="Follow a visible change from the demo to its repository, commit, and verification evidence—including how incomplete proof appears.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="First Investigation · Darkmatter Docs | Decapod Labs">
+<meta property="og:description" content="Follow a visible change from the demo to its repository, commit, and verification evidence—including how incomplete proof appears.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/darkmatter/first-investigation/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="First Investigation · Darkmatter Docs | Decapod Labs">
+<meta name="twitter:description" content="Follow a visible change from the demo to its repository, commit, and verification evidence—including how incomplete proof appears.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/darkmatter/first-investigation/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"First Investigation","description":"Follow a visible change from the demo to its repository, commit, and verification evidence—including how incomplete proof appears.","url":"https://decapodlabs.ai/docs/darkmatter/first-investigation/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="darkmatter">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab is-active" href="/docs/darkmatter/" aria-current="page">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Darkmatter navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Darkmatter</span><span class="docs-badge docs-badge-accent">macOS + Web + TUI</span></p>
+    <p class="docs-sidebar-tagline">Map your codebase in 3D. Rewind a change. See what your agents proved.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li><li><a href="/docs/darkmatter/first-investigation/" aria-current="page">First Investigation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Using Darkmatter</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/views-and-navigation/">Views &amp; 3D Navigation</a></li><li><a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><a href="/docs/darkmatter/teams-and-darkmatter-pro/">Local vs. Darkmatter Pro Teams</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/architecture/">Architecture</a></li><li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <span aria-hidden="true">/</span><span>Start Here</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="first-investigation-what-shipped-and-how-can-i-verify-it">First Investigation: What Shipped, and How Can I Verify It?</h1>
+<p>This walkthrough takes you from the public demo to one concrete answer to <strong>&quot;What shipped, and how can I verify it?&quot;</strong>—following a visible change down to its repository, commit, and verification record, seeing how incomplete evidence appears, and then switching to a single local repository of your own.</p>
+<p>All examples below use Darkmatter's built-in public fixtures (<code>Observatory Core (Preview)</code> and the deterministic <code>--fixture</code> dataset). No account or private repository is required.</p>
+<hr>
+<h2 id="step-1-open-the-demo">Step 1: Open the Demo<a class="docs-anchor" href="#step-1-open-the-demo" aria-label="Link to Step 1: Open the Demo">#</a></h2>
+<p>Choose either entry point:</p>
+<ul><li><strong>In your browser:</strong> Open <a href="https://decapodlabs.ai/darkmatter/" target="_blank" rel="noopener noreferrer">decapodlabs.ai/darkmatter/</a> (no sign-in required). The signed-out preview loads the <strong>Preview · Reference Architecture (Non-Customer)</strong> dataset, starting with <strong>Observatory Core (Preview)</strong> (<code>12</code> modules, <code>18</code> links, and one circular dependency) alongside <strong>Telemetry Mesh (Preview)</strong>.</li><li><strong>Locally with the Mac app or CLI:</strong> Launch the built-in deterministic fixture:</li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter --fixture</code></pre></div>
+<p>Or inspect the same deterministic fixture in your terminal: ``<code>bash darkmatter tui --fixture </code>``</p>
+<p>Both modes watermark the session clearly (<code>Preview · Reference Architecture</code> in the browser preview; <code>OFFLINE FIXTURE</code> in <code>--fixture</code> mode) so demonstration data is never confused with live repository truth.</p>
+<hr>
+<h2 id="step-2-follow-one-visible-change-to-its-repository-and-commit">Step 2: Follow One Visible Change to Its Repository and Commit<a class="docs-anchor" href="#step-2-follow-one-visible-change-to-its-repository-and-commit" aria-label="Link to Step 2: Follow One Visible Change to Its Repository and Commit">#</a></h2>
+<p>In <strong>Observatory Core (Preview)</strong>:</p>
+<ol><li><strong>Spot the anomaly in Mesh (<code>1</code>):</strong> Look at the two highlighted modules in the <code>domain</code> layer: <code>domain/graph</code> and <code>domain/metrics</code>. Follow the directed edge from <code>domain/graph</code> to <code>domain/metrics</code>, then follow the return edge from <code>domain/metrics</code> back to <code>domain/graph</code>.</li><li><strong>Confirm the reciprocal dependency in Matrix (<code>2</code>):</strong> Press <code>2</code> (or select <strong>Matrix</strong>). Two highlighted cells sit symmetrically across the diagonal for <code>domain/graph</code> and <code>domain/metrics</code>—confirming a circular import within a strongly connected component.</li><li><strong>Pinpoint the exact commit in Spacetime (<code>3</code>):</strong> Press <code>3</code> (or select <strong>Spacetime</strong>) and step backward through the reference commits:</li></ol>
+<ul><li>At revision <code>1000001</code> (<code>chore(preview): initialize reference kernel and storage boundaries</code>) and <code>2000002</code> (<code>feat(preview): add domain scheduler and verification contract</code>), no cycle exists between <code>domain/graph</code> and <code>domain/metrics</code>.</li><li>At revision <code>3000003</code> (<code>feat(preview): wire HTTP interface gateway and projection cache</code>), the reciprocal dependency between <code>domain/graph</code> and <code>domain/metrics</code> first appears and remains present through HEAD <code>5000005</code> (<code>feat(preview): verify reference architecture proofs across all layers</code>).</li></ul>
+<ol><li><strong>Inspect the files in Source:</strong> Click a module or commit to open <strong>Source</strong>, where you can inspect the exact files, imports, and patch context for the selected revision.</li><li><strong>Check the evidence in Custody:</strong> Open <strong>Custody</strong> (or run <code>darkmatter tui --fixture</code> and switch to <strong>Proofs</strong> with <code>6</code>) to see which task, agent, and verification checks apply to that exact revision.</li></ol>
+<p>In the local deterministic fixture (<code>darkmatter --fixture</code> / <code>darkmatter tui --fixture</code>), you can inspect the same chain in <strong>Custody</strong> and the <strong>TUI</strong>:</p>
+<ul><li><strong>Repository &amp; branch:</strong> <code>DecapodLabs/demo-cockpit</code> on <code>agent/agent-orion/code_01dm_reconc04-policy-envelope</code> (HEAD <code>8f4c2a1d3493</code>, baseline <code>refs/heads/main</code> at <code>842cb988339a</code>).</li><li><strong>Completed, verified work:</strong> Task <code>arch_01dm_topo01</code> (<em>Enforce multi-shard tenant-affine routing with fail-closed generation fences</em>) shows <code>status: done</code> and <code>verification_state: verified</code> backed by revision-bound proof records.</li></ul>
+<hr>
+<h2 id="step-3-how-incomplete-evidence-appears">Step 3: How Incomplete Evidence Appears<a class="docs-anchor" href="#step-3-how-incomplete-evidence-appears" aria-label="Link to Step 3: How Incomplete Evidence Appears">#</a></h2>
+<p>Darkmatter never hides missing proof or upgrades a claim into a verified outcome. When evidence is partial, stale, or absent, it surfaces explicitly:</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Condition</th><th>How Darkmatter Shows It</th></tr></thead><tbody><tr><td><strong>Claimed without passing proof</strong></td><td>Tasks marked done without passing revision-bound verification appear as <code>claimed_unverified</code> (never <code>verified</code>).</td></tr><tr><td><strong>Stale or later-commit proof</strong></td><td>A passing check on a later commit never retroactively marks an earlier unverified commit as verified.</td></tr><tr><td><strong>Missing verification records</strong></td><td>When a repository or fixture omits verification tables (for example, the adapter fixture intentionally omits <code>task_verification</code>), Darkmatter reports <code>Status: missing</code> explicitly rather than showing a green check.</td></tr><tr><td><strong>Unobserved scorecard dimensions</strong></td><td>Dimensions without backing evidence render as <code>unobserved (0/0)</code> rather than fabricating a passing ratio.</td></tr><tr><td><strong>Incomplete scan limits</strong></td><td>If repository analysis hits a file or byte limit, Darkmatter discloses the partial scan; a missing dependency edge is never presented as proof that two modules are independent.</td></tr><tr><td><strong>Contradicted or missing causal telemetry</strong></td><td>Read-only causal backtraces abstain honestly as <code>CauseUnknown</code> when telemetry is missing or contradicted by exact-HEAD proof.</td></tr></tbody></table></div>
+<hr>
+<h2 id="step-4-how-the-demo-differs-from-opening-one-local-repository">Step 4: How the Demo Differs from Opening One Local Repository<a class="docs-anchor" href="#step-4-how-the-demo-differs-from-opening-one-local-repository" aria-label="Link to Step 4: How the Demo Differs from Opening One Local Repository">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Dimension</th><th>Public Demo (<code>decapodlabs.ai/darkmatter/</code> or <code>--fixture</code>)</th><th>One Local Repository (<code>darkmatter --repo .</code>)</th></tr></thead><tbody><tr><td><strong>Data source</strong></td><td>Built-in non-customer reference architecture (<code>Preview</code>) or deterministic <code>OFFLINE FIXTURE</code>.</td><td>Your live local Git history and local <code>.decapod/data/decapod.db</code> (if Decapod is initialized).</td></tr><tr><td><strong>Account required</strong></td><td>None.</td><td>None.</td></tr><tr><td><strong>Repository mutations</strong></td><td>Zero (strictly read-only fixture).</td><td>Zero by default for inspection; pass <code>--read-only</code> to also disable local Amnion/Pincher actions.</td></tr><tr><td><strong>Amnion interaction</strong></td><td>Read-only reference queries against the preview dataset.</td><td>Full local Amnion bridge (<code>C</code> / <code>⌘C</code> / <code>V</code> / <code>⌘V</code> / <code>⌘A</code>) scoped to your checkout, unless <code>--read-only</code> is set.</td></tr><tr><td><strong>Switching to your own repo</strong></td><td>Click <strong>Continue with GitHub</strong> in the browser, or install locally and run <code>darkmatter --repo /path/to/repo</code>.</td><td>Already pointed at your checkout; use <code>--repos</code> or <code>--scan</code> to add additional local repositories.</td></tr></tbody></table></div>
+<p>To run the same investigation on your own repository right now:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cd /path/to/your-repo
+darkmatter --repo . --read-only</code></pre></div>
+<p>Or in your terminal:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter tui --repo .</code></pre></div>
+<hr>
+<h2 id="underlying-governance-record-in-progress-capabilities">Underlying Governance Record &amp; In-Progress Capabilities<a class="docs-anchor" href="#underlying-governance-record-in-progress-capabilities" aria-label="Link to Underlying Governance Record &amp; In-Progress Capabilities">#</a></h2>
+<h3 id="where-the-underlying-proof-comes-from">Where the Underlying Proof Comes From<a class="docs-anchor" href="#where-the-underlying-proof-comes-from" aria-label="Link to Where the Underlying Proof Comes From">#</a></h3>
+<p>Darkmatter visualizes Git structure alongside Decapod's commit-bound custody and verification records. To trace how an individual change's intent, governance plan, checkpoints, and validation proof are recorded in the repository itself, read the <strong><a href="/docs/decapod/">Decapod documentation</a></strong> and its historical investigation walkthrough (<a href="https://github.com/DecapodLabs/decapod/issues/2619" target="_blank" rel="noopener noreferrer">DecapodLabs/decapod#2619</a>).</p>
+<h3 id="shipped-controls-vs-tracked-upcoming-work">Shipped Controls vs. Tracked Upcoming Work<a class="docs-anchor" href="#shipped-controls-vs-tracked-upcoming-work" aria-label="Link to Shipped Controls vs. Tracked Upcoming Work">#</a></h3>
+<p>All controls documented in this walkthrough—<strong>Mesh (<code>1</code>)</strong>, <strong>Matrix (<code>2</code>)</strong>, <strong>Spacetime (<code>3</code>)</strong>, <strong>Source</strong>, <strong>Custody</strong>, <strong>TUI (<code>darkmatter tui</code>)</strong>, and <strong>Amnion (<code>C</code>, <code>⌘C</code>, <code>V</code>, <code>⌘V</code>, <code>⌘A</code>, <code>⌘K</code>)</strong>—are verified and available on <code>main</code> today.</p>
+<p>Several deeper estate-scale investigation capabilities are actively in progress and tracked publicly rather than claimed as shipped:</p>
+<ul><li><strong>High-volume fleet activity &amp; coordination overhead qualification</strong> (<a href="https://github.com/DecapodLabs/darkmatter/issues/81" target="_blank" rel="noopener noreferrer">DecapodLabs/darkmatter#81</a>): distinguishing attributable productive execution from retries, reverts, merge commits, and missing telemetry across multi-thousand-commit days without inferring productivity from commit volume.</li><li><strong>Ask Amnion &quot;what shipped&quot; cross-estate briefing</strong> (<a href="https://github.com/DecapodLabs/darkmatter/issues/97" target="_blank" rel="noopener noreferrer">DecapodLabs/darkmatter#97</a>): grouping results by intended outcome and exact revision (<code>proposed</code>, <code>pushed</code>, <code>verified</code>, <code>merged</code>, <code>deployed</code>, <code>reverted</code>, <code>unknown</code>), showing deployment only with deployment evidence, and separating human decisions from agent-recoverable failures.</li><li><strong>Hosted demo first-time visitor orientation</strong> (<a href="https://github.com/DecapodLabs/decapodlabs.github.io/issues/274" target="_blank" rel="noopener noreferrer">DecapodLabs/decapodlabs.github.io#274</a>): contextual framing on the hosted demo surface to clarify the estate demonstration versus single-repository onboarding without reducing estate-scale fidelity.</li></ul>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/darkmatter</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/darkmatter/edit/main/docs/first-investigation.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/darkmatter/getting-started/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Installation &amp; Quick Start</span></a>
+  <a class="docs-pager-card is-next" href="/docs/darkmatter/views-and-navigation/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Views &amp; 3D Navigation</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#step-1-open-the-demo">Step 1: Open the Demo</a></li><li class="is-h2"><a href="#step-2-follow-one-visible-change-to-its-repository-and-commit">Step 2: Follow One Visible Change to Its Repository and Commit</a></li><li class="is-h2"><a href="#step-3-how-incomplete-evidence-appears">Step 3: How Incomplete Evidence Appears</a></li><li class="is-h2"><a href="#step-4-how-the-demo-differs-from-opening-one-local-repository">Step 4: How the Demo Differs from Opening One Local Repository</a></li><li class="is-h2"><a href="#underlying-governance-record-in-progress-capabilities">Underlying Governance Record &amp; In-Progress Capabilities</a></li><li class="is-h3"><a href="#where-the-underlying-proof-comes-from">Where the Underlying Proof Comes From</a></li><li class="is-h3"><a href="#shipped-controls-vs-tracked-upcoming-work">Shipped Controls vs. Tracked Upcoming Work</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # Interfaces
 
+## Observed-Behavior Memoria Guide Refresh (`GET /docs/memoria/`, `#142`–`#144`, `#288`)
+
+- Rebuilt `docs/memoria/**` and `docs/search-index.json` (53 indexed pages across Memoria 14, Decapod 31, Darkmatter 8) from `DecapodLabs/memoria` observed clean-room standalone binary behavior (`--version`, `--store`, `init`, `setup`, `remember`, `recall`, `revise`, `provenance`, `recover-store`, `verify-append`), leading with one copyable request (`Set up Memoria for me and save the latest xkcd.`) and removing internal issue narration.
+
 ## Unified Product Documentation Portal (`GET /docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, `#288`)
 
 - **Canonical routes:** `GET /docs/` (Unified Docs Hub), `GET /docs/memoria/` (13 guides consumed from `DecapodLabs/memoria/docs/docs.json`), `GET /docs/decapod/` (31 chapters consumed from `DecapodLabs/decapod/docs/docs.json` over `docs/book/src/`), and `GET /docs/darkmatter/` (6 guides + images consumed from `DecapodLabs/darkmatter/docs/docs.json`), totaling 50 indexed pages in `/docs/search-index.json`. Legacy `/decapod/` continues to resolve without breaking existing URLs.

@@ -111,90 +111,53 @@
       <span aria-hidden="true">/</span><span>Start Here</span>
     </nav>
     <div class="docs-prose">
-      <h1 id="first-task-save-your-first-xkcd-comic-recall-it-from-another-agent">First Task: Save Your First xkcd Comic &amp; Recall It From Another Agent</h1>
-<p>Try Memoria in two minutes before installing anything locally. This walkthrough proves the core promise of Memoria: <strong>one agent saves something you care about into your private Git repository, and a completely different agent recalls it later—even after the web page changes.</strong></p>
+      <h1 id="first-task-save-the-latest-xkcd-recall-it-from-another-agent">First Task: Save the Latest xkcd &amp; Recall It From Another Agent</h1>
+<p>This walkthrough demonstrates Memoria's core promise from a clean state: <strong>one natural-language request sets up your store and saves what you care about, and a completely different agent recalls it later with zero shared chat history, cache, or web access.</strong></p>
 <hr>
-<h2 id="the-3-step-walkthrough">The 3-Step Walkthrough<a class="docs-anchor" href="#the-3-step-walkthrough" aria-label="Link to The 3-Step Walkthrough">#</a></h2>
-<ol><li>Click the green <strong>Install Memoria</strong> button in the README. Create your own repository from the template and confirm <strong>Private</strong> before saving anything.</li><li>Tell an agent with web access and permission to write to that repository, “Fetch the latest xkcd comic and save it to <code>&lt;github-org&gt;/memoria</code>.”</li><li>In a fresh conversation with a different agent that can read the repository, ask, “Check <code>&lt;github-org&gt;/memoria</code>. What was that xkcd comic I saved about?”</li></ol>
-<p><code>&lt;github-org&gt;</code> is your GitHub username or organization. You own the library. Either agent can act as librarian. Both Memoria and Decapod are daemonless tools invoked by agents. Memoria works independently—no background service, cloud account, or Decapod setup is required to run this workflow.</p>
+<h2 id="step-1-one-request-to-save">Step 1: One Request to Save<a class="docs-anchor" href="#step-1-one-request-to-save" aria-label="Link to Step 1: One Request to Save">#</a></h2>
+<p>In your first agent session (with web access and either a local shell or write permission to your private GitHub repository), send:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>Set up Memoria for me and save the latest xkcd.</code></pre></div>
+<h3 id="what-your-agent-does-automatically">What Your Agent Does Automatically<a class="docs-anchor" href="#what-your-agent-does-automatically" aria-label="Link to What Your Agent Does Automatically">#</a></h3>
+<ol><li><strong>Checks environment and store (<code>memoria setup</code>):</strong> Detects whether you already have a Memoria store, verifies privacy (blocking writes to public <code>DecapodLabs/memoria</code>), and reports any missing authorization.</li><li><strong>Initializes or provisions your private store:</strong></li></ol>
+<ul><li><strong>Local-only:</strong> Runs <code>memoria init &lt;path&gt;</code> (preserves any existing files, requires no GitHub account).</li><li><strong>Private GitHub repository:</strong> Runs <code>memoria setup --provision-private</code> when <code>gh</code> is authenticated, or hands you the one-click <a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">private template link</a> if browser consent is required.</li></ul>
+<ol><li><strong>Saves grounded evidence (<code>memoria --store &lt;path&gt; remember</code>):</strong> Stores the numbered comic permalink (<code>https://xkcd.com/&lt;num&gt;/</code>), title, readable text/alt-text, timestamp, and labels (<code>xkcd</code>, <code>comic</code>). Text longer than 240 UTF-8 bytes is automatically split into linked atomic records, and retries are deduplicated.</li><li><strong>Reports exact durability state:</strong></li></ol>
+<ul><li><strong><code>durable</code></strong> — verified on your private remote default branch (<code>main</code>); fresh readers can see it immediately.</li><li><strong><code>local</code></strong> — committed to local <code>HEAD</code> with no remote push (fully readable locally and in offline clones).</li><li><strong><code>pending</code></strong> — committed to a pending branch or open PR; not yet visible on remote <code>main</code> until merged.</li></ul>
+<h3 id="observed-clean-room-output-v010">Observed Clean-Room Output (<code>v0.1.0</code>)<a class="docs-anchor" href="#observed-clean-room-output-v010" aria-label="Link to Observed Clean-Room Output (v0.1.0)">#</a></h3>
+<p>Captured from a standalone <code>memoria</code> binary running with <code>PATH=/usr/bin:/bin</code> (no Cargo, no Decapod, no sibling checkout) against live <strong>xkcd #3339 (&quot;Monthly&quot;)</strong>:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>json</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>{
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;durability_state&quot;: &quot;local&quot;,
+  &quot;node_ids&quot;: [1],
+  &quot;chunks&quot;: 1,
+  &quot;provenance&quot;: &quot;https://xkcd.com/3339/&quot;,
+  &quot;source&quot;: &quot;xkcd #3339 (https://xkcd.com/3339/)&quot;,
+  &quot;retry_safe&quot;: true,
+  &quot;human_decision_required&quot;: false
+}</code></pre></div>
 <hr>
-<h2 id="what-good-output-looks-like-fixed-example">What Good Output Looks Like (Fixed Example)<a class="docs-anchor" href="#what-good-output-looks-like-fixed-example" aria-label="Link to What Good Output Looks Like (Fixed Example)">#</a></h2>
-<p>Because xkcd's homepage changes every few days, the example below uses a fixed classic comic (<strong>xkcd #327</strong>) so you can see the exact fields to expect without depending on today's comic.</p>
-<h3 id="step-2-first-agent-writer-response">Step 2 — First Agent (Writer) Response<a class="docs-anchor" href="#step-2-first-agent-writer-response" aria-label="Link to Step 2 — First Agent (Writer) Response">#</a></h3>
-<p>Your first agent should return:</p>
-<ul><li>A <strong>durable note reference</strong> (the Memoria note ID and the committed Git SHA or branch/PR reference)</li><li>The <strong>numbered comic permalink</strong> (not just <code>https://xkcd.com/</code>, which moves when a new comic is published)</li><li>The <strong>title</strong> and a <strong>concise description</strong> grounded in the comic's readable text/alt-text</li><li>The <strong>publish state</strong>—clearly stating whether the save is already visible on the default branch (<code>main</code>) or waiting in a <strong>pending PR</strong></li></ul>
-<p>Example reply when committed directly to <code>main</code>:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>Saved xkcd #327 (&quot;Exploits of a Mom&quot;) to `&lt;github-org&gt;/memoria` on `main`.
-
-- Note ID: 327
-- Commit: 9f3c2a1b... (default branch `main` — visible to fresh readers now)
-- Permalink: https://xkcd.com/327/
-- Captured: 2026-12-20T18:00:00Z
-- Summary: A parent names their child &quot;Robert'); DROP TABLE Students;--&quot;
-  to illustrate SQL injection against unsanitized school database inputs.</code></pre></div>
-<blockquote><p><strong>Pending PR vs. Default Branch (<code>main</code>):</strong> If <code>&lt;github-org&gt;/memoria</code> has branch protection enabled (or your agent writes to a feature/pending branch such as <code>refs/heads/memoria/...</code>), the agent should report a <strong>pending PR</strong> (for example, <code>pr_awaiting_review</code> or <code>pr_awaiting_checks</code>). A pending PR is <strong>not yet visible</strong> to a fresh reader checking the default branch (<code>main</code>) until the PR is merged. See <a href="https://github.com/DecapodLabs/memoria/issues/127" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#127</a> for protected-branch and private PR publication tracking.</p></blockquote>
-<h3 id="step-3-second-agent-fresh-reader-response">Step 3 — Second Agent (Fresh Reader) Response<a class="docs-anchor" href="#step-3-second-agent-fresh-reader-response" aria-label="Link to Step 3 — Second Agent (Fresh Reader) Response">#</a></h3>
-<p>In a brand-new conversation with a different agent (no shared chat history, no web lookup needed), the second agent reads <code>&lt;github-org&gt;/memoria</code> on <code>main</code>, cites the saved entry, and answers from it—even if xkcd's homepage has moved on to newer comics:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>From `&lt;github-org&gt;/memoria` (`main`, commit `9f3c2a1b...`, note ID `327`):
-
-- Comic: xkcd #327 — &quot;Exploits of a Mom&quot; (https://xkcd.com/327/)
-- Captured: 2026-12-20T18:00:00Z
-- About: A joke about SQL injection in which a student's name contains
-  a `DROP TABLE Students` payload that wipes the school's database when
-  inputs are not sanitized.</code></pre></div>
-<hr>
-<h2 id="capabilities-permissions-edge-cases-in-plain-language">Capabilities, Permissions &amp; Edge Cases in Plain Language<a class="docs-anchor" href="#capabilities-permissions-edge-cases-in-plain-language" aria-label="Link to Capabilities, Permissions &amp; Edge Cases in Plain Language">#</a></h2>
-<p>Different AI clients (mobile apps, web chat, desktop IDEs, terminal agents) have different permissions. Here is what each step actually needs:</p>
-<div class="docs-table-wrap"><table><thead><tr><th>Action</th><th>Required Capability</th><th>What Happens If It Is Missing</th></tr></thead><tbody><tr><td><strong>Fetch the latest xkcd comic</strong></td><td><strong>Web access</strong> in the writing agent</td><td>The agent cannot fetch the page. It must tell you it cannot read the URL rather than guessing or inventing a summary.</td></tr><tr><td><strong>Save to <code>&lt;github-org&gt;/memoria</code></strong></td><td><strong>Write permission</strong> to your private GitHub repo (or a local checkout with push access)</td><td>A read-only client or denied write cannot publish to <code>main</code>. The agent must report the denied write and never claim the note was saved.</td></tr><tr><td><strong>Publish on protected <code>main</code></strong></td><td><strong>PR merge permission</strong> (or manual merge by you)</td><td>The write stays on a pending branch / open PR. A fresh reader on <code>main</code> will not see it until merged.</td></tr><tr><td><strong>Recall in a fresh conversation</strong></td><td><strong>Read permission</strong> to the exact <code>&lt;github-org&gt;/memoria</code> repo</td><td>If pointed at the wrong repo, the agent finds no matching note and abstains. If read access is revoked, it fails cleanly and never discloses inaccessible data.</td></tr></tbody></table></div>
-<h3 id="five-edge-cases-you-should-expect-memoria-and-your-agent-to-handle-honestly">Five Edge Cases You Should Expect Memoria and Your Agent to Handle Honestly<a class="docs-anchor" href="#five-edge-cases-you-should-expect-memoria-and-your-agent-to-handle-honestly" aria-label="Link to Five Edge Cases You Should Expect Memoria and Your Agent to Handle Honestly">#</a></h3>
-<ol><li><strong>Bookmark without readable content:</strong> If a page is paywalled, offline, or returns no readable body, save only the URL and note that content was unreadable. <strong>Never invent a summary.</strong></li><li><strong>Denied write:</strong> If the agent lacks push/write access (or tries to push to public <code>DecapodLabs/memoria</code>), the write is refused and the remote default branch remains unchanged.</li><li><strong>Pending PR:</strong> A comic saved on a pending branch or open PR is isolated from <code>main</code>. A fresh reader checking <code>main</code> will not see it until the PR merges.</li><li><strong>Wrong repository:</strong> Pointing the second agent at another repository returns no matching comic (<code>abstain</code> / <code>insufficient_evidence</code>) instead of guessing.</li><li><strong>Revoked read access:</strong> If read access to <code>&lt;github-org&gt;/memoria</code> is revoked, recall fails cleanly without disclosing cached or inaccessible contents.</li></ol>
-<hr>
-<h2 id="what-is-automatically-verified-vs-real-client-capabilities">What Is Automatically Verified vs. Real Client Capabilities<a class="docs-anchor" href="#what-is-automatically-verified-vs-real-client-capabilities" aria-label="Link to What Is Automatically Verified vs. Real Client Capabilities">#</a></h2>
-<p>We separate deterministic automated verification from device-specific client behavior:</p>
-<ul><li><strong>Verified automatically in CI (<code>tests/xkcd_quickstart_131.rs</code>):</strong></li></ul>
-<p>Every commit runs an offline Rust integration suite (<a href="https://github.com/DecapodLabs/memoria/issues/131" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#131</a>) using a synthetic xkcd feed whose <code>&quot;latest&quot;</code> comic advances from comic <code>N</code> to <code>N+1</code>:</p>
-<ul><li>Reader A saves comic <code>N</code> into an isolated template-like store, verifies idempotent retries do not create duplicate nodes, and publishes to <code>main</code>.</li><li>The synthetic homepage switches to comic <code>N+1</code>.</li><li>Fresh Reader B receives only a clean offline checkout of <code>main</code> (no network, no shared chat history) and recalls comic <code>N</code> with exact citation (note ID, commit SHA, canonical URL, title, timestamp).</li><li>Saving comic <code>N+1</code> afterwards remains distinct from comic <code>N</code>.</li><li>All five edge cases above (unreadable bookmark without fabricated summary, denied write, pending PR invisible on <code>main</code> until merged, wrong repository, and revoked read access) are asserted directly.</li><li><strong>Not claimed as verified by this fixture:</strong></li></ul>
-<p>This automated suite does <strong>not</strong> run on a physical iOS/Android phone or proprietary mobile app UI. Whether a specific mobile or web AI client can execute shell commands, fetch URLs, or push to a private GitHub repository depends on that client's own tool and GitHub connector permissions.</p>
-<hr>
-<h2 id="tested-local-cli-fallback">Tested Local CLI Fallback<a class="docs-anchor" href="#tested-local-cli-fallback" aria-label="Link to Tested Local CLI Fallback">#</a></h2>
-<p>If your chat client cannot run tools or push to <code>&lt;github-org&gt;/memoria</code> directly, you can run the exact same workflow locally with the Memoria CLI after building once (<code>cargo build --release --locked</code>):</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># 1. Validate the canonical comic URL offline (SSRF safety check; no network fetch)
-memoria check-url &quot;https://xkcd.com/327/&quot;
-
-# 2. Capture the comic into a pending branch
-BASE=$(git rev-parse HEAD)
-memoria capture &lt;&lt;EOF
-{
-  &quot;version&quot;: 2,
-  &quot;base&quot;: &quot;${BASE}&quot;,
-  &quot;branch&quot;: &quot;xkcd-327&quot;,
-  &quot;sources&quot;: { &quot;1&quot;: &quot;https://xkcd.com/327/&quot; },
-  &quot;times&quot;: { &quot;1&quot;: &quot;2026-12-20T18:00:00Z&quot; },
-  &quot;labels&quot;: { &quot;1&quot;: &quot;xkcd&quot; },
-  &quot;nodes&quot;: [{
-    &quot;id&quot;: 327,
-    &quot;payload&quot;: &quot;xkcd #327: Exploits of a Mom — SQL injection joke about unsanitized student name input.&quot;,
-    &quot;source&quot;: 1,
-    &quot;time&quot;: 1,
-    &quot;metadata&quot;: { &quot;importance&quot;: 2, &quot;confidence&quot;: 3, &quot;durability&quot;: 3 },
-    &quot;context&quot;: {
-      &quot;provenance&quot;: &quot;Captured from xkcd #327 canonical page&quot;,
-      &quot;labels&quot;: [1],
-      &quot;edges&quot;: []
+<h2 id="step-2-independent-recall-from-a-fresh-agent">Step 2: Independent Recall From a Fresh Agent<a class="docs-anchor" href="#step-2-independent-recall-from-a-fresh-agent" aria-label="Link to Step 2: Independent Recall From a Fresh Agent">#</a></h2>
+<p>Later—after xkcd's homepage has moved on to newer comics—open a completely different agent session with <strong>no shared chat history, no local cache, and no live web access</strong>, and ask:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>What was that comic I saved?</code></pre></div>
+<h3 id="what-the-second-agent-does">What the Second Agent Does<a class="docs-anchor" href="#what-the-second-agent-does" aria-label="Link to What the Second Agent Does">#</a></h3>
+<p>Runs <code>memoria --store &lt;path&gt; recall What was that comic I saved</code> against the committed revision.</p>
+<h3 id="observed-clean-room-output-v010-2">Observed Clean-Room Output (<code>v0.1.0</code>)<a class="docs-anchor" href="#observed-clean-room-output-v010-2" aria-label="Link to Observed Clean-Room Output (v0.1.0)">#</a></h3>
+<p>From a brand-new <code>git clone</code> in an isolated directory with <code>PATH=/usr/bin:/bin</code> and zero network access:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>json</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>{
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;offline&quot;: true,
+  &quot;matches&quot;: [
+    {
+      &quot;node_id&quot;: 1,
+      &quot;provenance&quot;: &quot;https://xkcd.com/3339/&quot;,
+      &quot;source&quot;: &quot;xkcd #3339 (https://xkcd.com/3339/)&quot;,
+      &quot;labels&quot;: [&quot;xkcd&quot;, &quot;comic&quot;],
+      &quot;text&quot;: &quot;xkcd #3339: Monthly: I don't see why they say to do a test restore from backup so often. A lot of the time it doesn't work and we lose everything!&quot;
     }
-  }]
-}
-EOF
-
-# 3. Sync and publish to your private remote's default branch
-memoria sync
-
-# 4. In a fresh clone (second agent, offline), recall with grounded citations
-memoria evidence HEAD &quot;xkcd comic&quot; 1797825600
-memoria lookup HEAD xkcd 0</code></pre></div>
+  ]
+}</code></pre></div>
 <hr>
-<h2 id="next-steps">Next Steps<a class="docs-anchor" href="#next-steps" aria-label="Link to Next Steps">#</a></h2>
-<ul><li>Ready to set up your local checkout and agent instructions? Continue to the <a href="/docs/memoria/getting-started/">5-Minute Getting Started Guide</a> or <a href="/docs/memoria/installation/">Installation &amp; Setup</a>.</li><li>Curious how Memoria keeps your library independent of any single AI vendor? Read <a href="/docs/memoria/interchangeable-librarian/">The Interchangeable Librarian</a>.</li><li>Want to see how Memoria handles private repos, redaction, and branch protection? See <a href="/docs/memoria/isolation-and-privacy/">Isolation, Privacy &amp; Git Repos</a>.</li></ul>
+<h2 id="client-capabilities-honest-boundaries">Client Capabilities &amp; Honest Boundaries<a class="docs-anchor" href="#client-capabilities-honest-boundaries" aria-label="Link to Client Capabilities &amp; Honest Boundaries">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Client Capability</th><th>What Works</th><th>What Happens If Missing</th></tr></thead><tbody><tr><td><strong>Shell + standalone <code>memoria</code> binary</strong></td><td>Full offline <code>init</code>, <code>setup</code>, <code>remember</code>, <code>recall</code>, <code>revise</code>, <code>provenance</code>, <code>recover-store</code>, <code>sync</code></td><td>If <code>memoria</code> is not installed yet, see <a href="/docs/memoria/installation/">Installation &amp; Setup</a>.</td></tr><tr><td><strong>Authenticated <code>gh</code> CLI</strong></td><td>Automatic private repo provisioning (<code>memoria setup --provision-private</code>) and protected-branch PR fallback</td><td>Agent provides the one-click private GitHub template URL or initializes a local-only store.</td></tr><tr><td><strong>Web access (writer only)</strong></td><td>Fetches the numbered comic URL and readable alt-text</td><td>Writer abstains and states it cannot read the URL instead of inventing a summary.</td></tr><tr><td><strong>Read-only fresh client (reader)</strong></td><td>Clones or reads committed <code>main</code> and runs offline <code>memoria recall</code></td><td>If access is revoked or the store has no matching note, Memoria returns <code>&quot;status&quot;: &quot;abstained&quot;</code> and never guesses.</td></tr></tbody></table></div>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/memoria</code></span>
@@ -208,7 +171,7 @@ memoria lookup HEAD xkcd 0</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#the-3-step-walkthrough">The 3-Step Walkthrough</a></li><li class="is-h2"><a href="#what-good-output-looks-like-fixed-example">What Good Output Looks Like (Fixed Example)</a></li><li class="is-h3"><a href="#step-2-first-agent-writer-response">Step 2 — First Agent (Writer) Response</a></li><li class="is-h3"><a href="#step-3-second-agent-fresh-reader-response">Step 3 — Second Agent (Fresh Reader) Response</a></li><li class="is-h2"><a href="#capabilities-permissions-edge-cases-in-plain-language">Capabilities, Permissions &amp; Edge Cases in Plain Language</a></li><li class="is-h3"><a href="#five-edge-cases-you-should-expect-memoria-and-your-agent-to-handle-honestly">Five Edge Cases You Should Expect Memoria and Your Agent to Handle Honestly</a></li><li class="is-h2"><a href="#what-is-automatically-verified-vs-real-client-capabilities">What Is Automatically Verified vs. Real Client Capabilities</a></li><li class="is-h2"><a href="#tested-local-cli-fallback">Tested Local CLI Fallback</a></li><li class="is-h2"><a href="#next-steps">Next Steps</a></li>
+    <li class="is-h2"><a href="#step-1-one-request-to-save">Step 1: One Request to Save</a></li><li class="is-h3"><a href="#what-your-agent-does-automatically">What Your Agent Does Automatically</a></li><li class="is-h3"><a href="#observed-clean-room-output-v010">Observed Clean-Room Output (v0.1.0)</a></li><li class="is-h2"><a href="#step-2-independent-recall-from-a-fresh-agent">Step 2: Independent Recall From a Fresh Agent</a></li><li class="is-h3"><a href="#what-the-second-agent-does">What the Second Agent Does</a></li><li class="is-h3"><a href="#observed-clean-room-output-v010-2">Observed Clean-Room Output (v0.1.0)</a></li><li class="is-h2"><a href="#client-capabilities-honest-boundaries">Client Capabilities &amp; Honest Boundaries</a></li>
   </ul>
 </aside>
 </main>

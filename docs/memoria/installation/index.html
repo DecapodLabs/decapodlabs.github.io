@@ -112,49 +112,39 @@
     </nav>
     <div class="docs-prose">
       <h1 id="installation-setup">Installation &amp; Setup</h1>
-<p>Memoria is a single, self-contained Rust binary with zero external database dependencies (<code>serde</code> and <code>serde_json</code> only).</p>
-<p>This page clearly separates <strong>what is available today</strong> from <strong>distribution channels currently planned</strong>.</p>
+<p>Memoria compiles to a single standalone Rust binary with zero external database dependencies (<code>serde</code> and <code>serde_json</code> only) and zero requirement for Decapod on core operations.</p>
 <hr>
-<h2 id="availability-matrix">Availability Matrix<a class="docs-anchor" href="#availability-matrix" aria-label="Link to Availability Matrix">#</a></h2>
-<div class="docs-table-wrap"><table><thead><tr><th>Method</th><th>Status</th><th>How to Use</th></tr></thead><tbody><tr><td><strong>Private GitHub Template</strong></td><td><strong>Available</strong></td><td>One-click private repo creation from <code>DecapodLabs/memoria</code>, then build locally with Cargo.</td></tr><tr><td><strong>Build from Source (Cargo)</strong></td><td><strong>Available</strong></td><td><code>cargo build --release --locked</code> or <code>cargo run --locked -- &lt;cmd&gt;</code> inside your clone.</td></tr><tr><td><strong>Local-Only Directory</strong></td><td><strong>Available</strong></td><td>Initialize or clone locally with no Git remote; 100% offline.</td></tr><tr><td><strong>Prebuilt Standalone Binaries (GitHub Releases)</strong></td><td><strong>Planned</strong></td><td>Tracked in <a href="https://github.com/DecapodLabs/memoria/issues/128" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#128</a>. No release tags published yet.</td></tr><tr><td><strong>Crates.io (<code>cargo install memoria</code>)</strong></td><td><strong>Planned</strong></td><td>Tracked in <a href="https://github.com/DecapodLabs/memoria/issues/128" target="_blank" rel="noopener noreferrer">#128</a>. <code>Cargo.toml</code> currently sets <code>publish = false</code>.</td></tr><tr><td><strong>Homebrew (<code>brew install decapodlabs/tap/memoria</code>)</strong></td><td><strong>Planned</strong></td><td>Tracked in <a href="https://github.com/DecapodLabs/memoria/issues/128" target="_blank" rel="noopener noreferrer">#128</a>. Not yet in <code>DecapodLabs/homebrew-tap</code>.</td></tr><tr><td><strong>Nix Flake / Package</strong></td><td><strong>Planned</strong></td><td>Tracked in <a href="https://github.com/DecapodLabs/memoria/issues/128" target="_blank" rel="noopener noreferrer">#128</a>. No <code>flake.nix</code> in repository yet.</td></tr></tbody></table></div>
+<h2 id="verified-availability-matrix">Verified Availability Matrix<a class="docs-anchor" href="#verified-availability-matrix" aria-label="Link to Verified Availability Matrix">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Channel</th><th>Status</th><th>Observed Details</th></tr></thead><tbody><tr><td><strong>Standalone binary (build from source)</strong></td><td><strong>Available &amp; Verified</strong></td><td><code>cargo build --release --locked</code> produces <code>target/release/memoria</code>. Verified offline under <code>PATH=/usr/bin:/bin</code> with no Cargo, Decapod, or sibling checkout.</td></tr><tr><td><strong>Private GitHub Template</strong></td><td><strong>Available &amp; Verified</strong></td><td>One-click <a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">private template</a> or <code>memoria setup --provision-private</code> (when <code>gh</code> is authenticated).</td></tr><tr><td><strong>Local-Only Store (<code>memoria init</code>)</strong></td><td><strong>Available &amp; Verified</strong></td><td><code>memoria init &lt;path&gt;</code> initializes or validates a local Git store without clobbering existing files. Zero GitHub account required.</td></tr><tr><td><strong>Nix Flake (<code>flake.nix</code>)</strong></td><td><strong>In-Repo (Ready for Nix hosts)</strong></td><td>Reproducible <code>flake.nix</code> included at repository root (<code>nix build</code> / <code>nix run</code>).</td></tr><tr><td><strong>Homebrew Formula (<code>packaging/homebrew/memoria.rb</code>)</strong></td><td><strong>In-Repo (Pending Tap Release)</strong></td><td>Ready-to-publish formula included in <code>packaging/homebrew/memoria.rb</code>; not yet published to <code>decapodlabs/homebrew-tap</code>.</td></tr><tr><td><strong>Prebuilt GitHub Release Tarballs</strong></td><td><strong>Planned</strong></td><td>Awaits first versioned release tag publication.</td></tr><tr><td><strong>Crates.io (<code>cargo install</code>)</strong></td><td><strong>Planned (Alias Needed)</strong></td><td>Registry audit confirmed the crate name <code>memoria</code> is already occupied on crates.io by an unrelated 2023 memory-profiler crate; <code>memoria-core</code> is available. <code>Cargo.toml</code> keeps <code>publish = false</code> until release credentials and final package naming are approved.</td></tr></tbody></table></div>
 <hr>
-<h2 id="option-1-private-github-template-recommended">Option 1: Private GitHub Template (Recommended)<a class="docs-anchor" href="#option-1-private-github-template-recommended" aria-label="Link to Option 1: Private GitHub Template (Recommended)">#</a></h2>
-<p>This is the fastest way to get a private, multi-device, Git-backed knowledge repository with built-in upstream upgrade support.</p>
-<ol><li><strong>Create your private repository:</strong></li></ol>
-<p><a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">Create Private Memoria Repository →</a></p>
-<ol><li><strong>Clone it locally:</strong></li></ol>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone git@github.com:&lt;your-username&gt;/memoria.git
-cd memoria</code></pre></div>
-<ol><li><strong>Build the release binary:</strong></li></ol>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cargo build --release --locked</code></pre></div>
-<ol><li><strong>Optionally put <code>memoria</code> on your <code>PATH</code>:</strong></li></ol>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>mkdir -p ~/.local/bin
-cp target/release/memoria ~/.local/bin/memoria</code></pre></div>
-<ol><li><strong>Verify installation:</strong></li></ol>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria discover</code></pre></div>
-<blockquote><p><strong>Privacy check:</strong> Confirm your repository shows the <strong>Private</strong> badge on GitHub. Memoria also includes a built-in safety block in <code>src/config.rs</code> that refuses to push personal notes to the public <code>DecapodLabs/memoria</code> repository.</p></blockquote>
+<h2 id="two-independent-setup-paths">Two Independent Setup Paths<a class="docs-anchor" href="#two-independent-setup-paths" aria-label="Link to Two Independent Setup Paths">#</a></h2>
+<h3 id="path-a-local-only-directory-zero-account-100-offline">Path A: Local-Only Directory (Zero Account, 100% Offline)<a class="docs-anchor" href="#path-a-local-only-directory-zero-account-100-offline" aria-label="Link to Path A: Local-Only Directory (Zero Account, 100% Offline)">#</a></h3>
+<p>Once the <code>memoria</code> binary is on your <code>PATH</code>:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria --version
+memoria init ~/my-memoria
+memoria --store ~/my-memoria setup</code></pre></div>
+<ul><li>Preserves any existing files in <code>~/my-memoria</code>.</li><li>Creates a local Git repository with an initial commit so <code>remember</code> and <code>recall</code> work immediately.</li><li>Zero network traffic; <code>memoria sync</code> reconciles local branches cleanly and reports <code>&quot;sync_state&quot;: &quot;local_only&quot;</code>.</li></ul>
+<h3 id="path-b-private-github-repository-multi-device-sync">Path B: Private GitHub Repository (Multi-Device Sync)<a class="docs-anchor" href="#path-b-private-github-repository-multi-device-sync" aria-label="Link to Path B: Private GitHub Repository (Multi-Device Sync)">#</a></h3>
+<p>If you want encrypted-in-transit sync across devices through your own private GitHub repository:</p>
+<ol><li><strong>With GitHub CLI (<code>gh</code>) authenticated:</strong></li></ol>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria setup --provision-private --name memoria</code></pre></div>
+<ol><li><strong>Or in your browser:</strong></li></ol>
+<p><a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">Create Private Memoria Repository →</a>, then clone locally: ``<code>bash git clone git@github.com:&lt;your-username&gt;/memoria.git memoria --store ./memoria setup </code>``</p>
+<blockquote><p><strong>Privacy guardrail:</strong> Memoria refuses to write or push personal notes when <code>origin</code> points to the public <code>DecapodLabs/memoria</code> repository.</p></blockquote>
 <hr>
-<h2 id="option-2-local-only-directory-no-github-required">Option 2: Local-Only Directory (No GitHub Required)<a class="docs-anchor" href="#option-2-local-only-directory-no-github-required" aria-label="Link to Option 2: Local-Only Directory (No GitHub Required)">#</a></h2>
-<p>If you want a completely air-gapped or local-only knowledge graph—no GitHub account, no cloud remote—you can run Memoria in any local Git repository:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone https://github.com/DecapodLabs/memoria.git ~/my-memoria
-cd ~/my-memoria
-git remote remove origin
-cargo build --release --locked</code></pre></div>
-<p>Removing <code>origin</code> guarantees nothing leaves your machine. All capture, search, ranking, resurfacing, evidence, archival, export, and Glacier commands work 100% offline. When <code>memoria sync</code> runs without a remote, it reconciles local <code>refs/heads/memoria/*</code> branches and cleanly reports <code>no_remote</code> / <code>local_only</code>.</p>
+<h2 id="building-the-standalone-binary-from-source">Building the Standalone Binary From Source<a class="docs-anchor" href="#building-the-standalone-binary-from-source" aria-label="Link to Building the Standalone Binary From Source">#</a></h2>
+<p>If you are building from source on macOS or Linux (requires Git and Rust 2021 edition):</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone https://github.com/DecapodLabs/memoria.git /tmp/memoria-src
+cd /tmp/memoria-src
+cargo build --release --locked
+mkdir -p ~/.local/bin
+cp target/release/memoria ~/.local/bin/memoria
+memoria --version</code></pre></div>
+<p>After copying <code>memoria</code> into <code>~/.local/bin/memoria</code>, you can delete <code>/tmp/memoria-src</code>—the binary has zero runtime dependency on Cargo, Rust, or the source checkout.</p>
 <hr>
-<h2 id="option-3-run-directly-via-cargo">Option 3: Run Directly via Cargo<a class="docs-anchor" href="#option-3-run-directly-via-cargo" aria-label="Link to Option 3: Run Directly via Cargo">#</a></h2>
-<p>If you prefer not to copy the binary into <code>PATH</code>, every command works directly through Cargo:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cargo run --locked -- discover
-cargo run --locked -- status HEAD</code></pre></div>
-<hr>
-<h2 id="private-github-template-vs-local-only-directory">Private GitHub Template vs. Local-Only Directory<a class="docs-anchor" href="#private-github-template-vs-local-only-directory" aria-label="Link to Private GitHub Template vs. Local-Only Directory">#</a></h2>
-<div class="docs-table-wrap"><table><thead><tr><th>Aspect</th><th>Private GitHub Template</th><th>Local-Only Directory</th></tr></thead><tbody><tr><td><strong>Multi-device sync</strong></td><td>Built in via <code>memoria sync</code> (Git push/fetch + protected-branch PR fallback)</td><td>Manual copy or your own local backup drive</td></tr><tr><td><strong>Off-machine backup</strong></td><td>Automatic whenever you sync to your private remote</td><td>Managed by your local backup tool (Time Machine, restic, etc.)</td></tr><tr><td><strong>Privacy boundary</strong></td><td>Private GitHub repository (protected by your GitHub account &amp; SSH keys)</td><td>Strictly local filesystem; zero network traffic</td></tr><tr><td><strong>Upstream Memoria upgrades</strong></td><td>Supported via <code>memoria update-check</code> / <code>memoria update</code> or GitHub Action <code>memoria-update.yml</code></td><td>Pull upstream manually when desired</td></tr><tr><td><strong>Works offline</strong></td><td>Yes—capture and search work offline; sync when back online</td><td>Always offline</td></tr></tbody></table></div>
-<hr>
-<h2 id="keeping-your-private-template-repo-up-to-date">Keeping Your Private Template Repo Up to Date<a class="docs-anchor" href="#keeping-your-private-template-repo-up-to-date" aria-label="Link to Keeping Your Private Template Repo Up to Date">#</a></h2>
-<p>When Memoria releases engine improvements, your private template repository does <strong>not</strong> use Git submodules. Instead, Memoria provides safe, verified upgrades that guarantee your <code>note-data/</code>, <code>config.toml</code>, and <code>memoria.json</code> remain byte-for-byte untouched:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria update-check
-memoria update --approve &lt;upstream-commit-sha&gt;</code></pre></div>
-<p><em>(Governed template upgrades delegate verification to <code>decapod &gt;= 0.196.4</code>; see <a href="/docs/memoria/sync-backup-and-migration/#upgrading-a-private-template-repository">Sync, Backup, Recovery &amp; Migration</a> and <a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a>.)</em></p>
+<h2 id="global-store-selection">Global Store Selection<a class="docs-anchor" href="#global-store-selection" aria-label="Link to Global Store Selection">#</a></h2>
+<p>Run <code>memoria</code> from any directory without <code>cd</code>:</p>
+<ul><li>Flag: <code>memoria --store /path/to/memoria &lt;command&gt;</code> (alias: <code>--repo &lt;path&gt;</code>)</li><li>Environment variable: <code>MEMORIA_STORE=/path/to/memoria memoria &lt;command&gt;</code></li></ul>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/memoria</code></span>
@@ -168,7 +158,7 @@ memoria update --approve &lt;upstream-commit-sha&gt;</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#availability-matrix">Availability Matrix</a></li><li class="is-h2"><a href="#option-1-private-github-template-recommended">Option 1: Private GitHub Template (Recommended)</a></li><li class="is-h2"><a href="#option-2-local-only-directory-no-github-required">Option 2: Local-Only Directory (No GitHub Required)</a></li><li class="is-h2"><a href="#option-3-run-directly-via-cargo">Option 3: Run Directly via Cargo</a></li><li class="is-h2"><a href="#private-github-template-vs-local-only-directory">Private GitHub Template vs. Local-Only Directory</a></li><li class="is-h2"><a href="#keeping-your-private-template-repo-up-to-date">Keeping Your Private Template Repo Up to Date</a></li>
+    <li class="is-h2"><a href="#verified-availability-matrix">Verified Availability Matrix</a></li><li class="is-h2"><a href="#two-independent-setup-paths">Two Independent Setup Paths</a></li><li class="is-h3"><a href="#path-a-local-only-directory-zero-account-100-offline">Path A: Local-Only Directory (Zero Account, 100% Offline)</a></li><li class="is-h3"><a href="#path-b-private-github-repository-multi-device-sync">Path B: Private GitHub Repository (Multi-Device Sync)</a></li><li class="is-h2"><a href="#building-the-standalone-binary-from-source">Building the Standalone Binary From Source</a></li><li class="is-h2"><a href="#global-store-selection">Global Store Selection</a></li>
   </ul>
 </aside>
 </main>
