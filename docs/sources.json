@@ -15,16 +15,18 @@
     },
     {
       "id": "decapod",
+      "fallback_manifest": "scripts/decapod-book.json",
       "repo": "DecapodLabs/decapod",
       "branch": "master",
       "manifest": "docs/docs.json",
       "route": "/docs/decapod/",
       "status": "published",
       "summary": "Repo-native governance kernel for AI coding agents: isolated workspaces, living specs, and commit-specific proof gates.",
-      "fallback_url": "https://decapodlabs.ai/decapod/"
+      "fallback_url": "https://github.com/DecapodLabs/decapod"
     },
     {
       "id": "darkmatter",
+      "badge": "macOS + Web + TUI",
       "repo": "DecapodLabs/darkmatter",
       "branch": "main",
       "manifest": "docs/docs.json",

@@ -1,4 +1,4 @@
-// Verifies the unified documentation portal at /docs/ and /docs/memoria/.
+// Verifies the unified documentation portal and its product guides.
 
 Deno.test("unified docs hub and Memoria routes exist with canonical metadata and accessibility baseline", async () => {
   const requiredPages = [
@@ -84,6 +84,50 @@ Deno.test("scoped search index covers Memoria, Decapod, and Darkmatter pages and
     const info = await Deno.stat(localFile);
     if (!info.isFile || info.size === 0) {
       throw new Error(`Search index points to missing file: ${localFile}`);
+    }
+  }
+});
+
+Deno.test("Decapod chapters render as articles with working routes and fragments", async () => {
+  const entries: Array<{ product: string; url: string; text: string }> =
+    JSON.parse(await Deno.readTextFile("docs/search-index.json"));
+  const chapters = entries.filter((entry) => entry.product === "decapod");
+  const pages = new Map<string, string>();
+  const origin = "https://decapodlabs.ai";
+  for (const { url, text } of chapters) {
+    const html = await Deno.readTextFile(url.slice(1) + "index.html");
+    if (pages.has(url) || !html.includes(`rel="canonical" href="${origin}${url}"`)) {
+      throw new Error(`Duplicate or noncanonical chapter ${url}`);
+    }
+    if (!html.includes("<h1 ") || /&lt;(div|section|span|img|a)\s/.test(html) ||
+        /<(div|section|span|img|a)\s/.test(text)) {
+      throw new Error(`Missing title or visible book markup in ${url}`);
+    }
+    pages.set(url, html);
+  }
+  for (const [url, html] of pages) {
+    for (const [, href] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+      const target = new URL(href, origin + url);
+      if (target.origin !== origin) continue;
+      if (target.pathname.endsWith(".md") || target.pathname.startsWith("/decapod/")) {
+        throw new Error(`Unconverted book link ${href} in ${url}`);
+      }
+      if (!target.pathname.startsWith("/docs/decapod/")) continue;
+      const page = pages.get(target.pathname);
+      if (!page || (target.hash && !page.includes(`id="${target.hash.slice(1)}"`))) {
+        throw new Error(`Broken chapter link ${href} in ${url}`);
+      }
+    }
+  }
+  for (const [path, expected] of [
+    ["", '<a href="/docs/decapod/quickstart/">quickstart</a>'],
+    ["quickstart/", 'id="1-installation-human"'],
+    ["quickstart/", '<ol start="3">'],
+    ["concepts/overrides/", '<h2 id="policy-as-code">'],
+    ["reference/cli/", 'id="task-tracking"'],
+  ]) {
+    if (!pages.get("/docs/decapod/" + path)?.includes(expected)) {
+      throw new Error(`Missing ${expected} on Decapod ${path || "overview"}`);
     }
   }
 });

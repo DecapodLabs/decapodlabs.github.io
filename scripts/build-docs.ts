@@ -18,6 +18,8 @@ interface SourceProduct {
   repo: string;
   branch: string;
   manifest: string;
+  fallback_manifest?: string;
+  badge?: string;
   route: string;
   status: string;
   summary: string;
@@ -114,7 +116,8 @@ function slugify(text: string): string {
 
 function stripMarkdown(md: string): string {
   return md
-    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/^<div aria-hidden="true">(?:<span id="[a-z0-9-]+"><\/span>)+<\/div>$/gm, "")
+    .replace(/^ *(`{3,})[^\n]*\n[\s\S]*?^ *\1 *$/gm, " ")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
@@ -140,6 +143,10 @@ function rewriteLink(
     return href;
   }
   const [rawPath, hash] = href.split("#");
+  if (routeBase === "/docs/decapod/" && /^\.\.\/\.\.\/\.\.\/[\w/-]+\.md$/.test(rawPath)) {
+    // Supporting documents live under docs/ outside the published book.
+    return "https://github.com/DecapodLabs/decapod/blob/master/docs/" + href.slice(9);
+  }
   const normalized = normalizeRelativePath(currentFileDir, rawPath);
   if (fileToRoute.has(normalized)) {
     return fileToRoute.get(normalized)! + (hash ? `#${hash}` : "");
@@ -180,6 +187,8 @@ function renderInline(
   });
 
   s = escapeHtml(s);
+
+  s = s.replace(/&lt;(https?:\/\/[^\s<>]+?)&gt;/g, "[$1]($1)");
 
   // Images ![alt](src)
   s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
@@ -237,14 +246,24 @@ function renderMarkdown(
       continue;
     }
 
+    // mdBook compatibility anchors are data. Never pass source HTML through.
+    if (/^<div aria-hidden="true">(?:<span id="[a-z0-9-]+"><\/span>)+<\/div>$/.test(line)) {
+      for (const [, id] of line.matchAll(/id="([a-z0-9-]+)"/g)) {
+        out.push(`<span id="${uniqueId(id)}" aria-hidden="true"></span>`);
+      }
+      i++;
+      continue;
+    }
+
     // Fenced code block (supports optional indentation, e.g. under list items)
-    const fence = line.match(/^\s*```(\S*)\s*$/);
+    const fence = line.match(/^\s*(`{3,})(\S*)\s*$/);
     if (fence) {
       const indentLen = line.indexOf("```");
-      const lang = fence[1] || "text";
+      const lang = fence[2] || "text";
       const codeLines: string[] = [];
       i++;
-      while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) {
+      const closingFence = new RegExp("^\\s*`{" + fence[1].length + ",}\\s*$");
+      while (i < lines.length && !closingFence.test(lines[i])) {
         const rawCodeLine = lines[i];
         codeLines.push(
           indentLen > 0 && rawCodeLine.startsWith(" ".repeat(indentLen))
@@ -277,6 +296,11 @@ function renderMarkdown(
       const id = uniqueId(slugify(plain));
       if (level === 2 || level === 3) {
         headings.push({ level, text: plain, id });
+      }
+      // Retain short links to CLI sections whose titles now include an alias.
+      if (routeBase === "/docs/decapod/" && / \(alias: [^)]+\)$/.test(plain)) {
+        const alias = slugify(plain.split(" (alias:")[0]);
+        out.push(`<span id="${uniqueId(alias)}" aria-hidden="true"></span>`);
       }
       const rendered = renderInline(rawText, routeBase, fileToRoute, currentFileDir, imageMap);
       const anchor = level >= 2 && level <= 3
@@ -330,33 +354,26 @@ function renderMarkdown(
       continue;
     }
 
-    // Unordered list
-    if (/^\s*[-*+]\s+/.test(line)) {
+    // Keep wrapped lines in the item and preserve numbering across code examples.
+    const marker = /^(\s*)([-*+]|\d+\.)\s+(.+)$/;
+    const first = line.match(marker);
+    if (first) {
+      const ordered = first[2].endsWith(".");
+      const tag = ordered ? "ol" : "ul";
+      const start = ordered && first[2] !== "1." ? ` start="${parseInt(first[2])}"` : "";
       const items: string[] = [];
-      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^\s*[-*+]\s+/, ""));
+      while (i < lines.length) {
+        const item = lines[i].match(marker);
+        if (!item || item[2].endsWith(".") !== ordered || item[1] !== first[1]) break;
         i++;
+        const body = [item[3]];
+        while (i < lines.length && /^\s+\S/.test(lines[i]) && !marker.test(lines[i]) &&
+               !lines[i].trimStart().startsWith("```")) {
+          body.push(lines[i++].trim());
+        }
+        items.push(`<li>${renderInline(body.join(" "), routeBase, fileToRoute, currentFileDir, imageMap)}</li>`);
       }
-      out.push(
-        `<ul>${
-          items.map((it) => `<li>${renderInline(it, routeBase, fileToRoute, currentFileDir, imageMap)}</li>`).join("")
-        }</ul>`,
-      );
-      continue;
-    }
-
-    // Ordered list
-    if (/^\s*\d+\.\s+/.test(line)) {
-      const items: string[] = [];
-      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
-        i++;
-      }
-      out.push(
-        `<ol>${
-          items.map((it) => `<li>${renderInline(it, routeBase, fileToRoute, currentFileDir, imageMap)}</li>`).join("")
-        }</ol>`,
-      );
+      out.push(`<${tag}${start}>${items.join("")}</${tag}>`);
       continue;
     }
 
@@ -365,11 +382,10 @@ function renderMarkdown(
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !lines[i].startsWith("#") &&
-      !lines[i].startsWith("```") &&
+      !/^#{1,4}\s+\S/.test(lines[i]) &&
+      !/^\s*```\S*\s*$/.test(lines[i]) &&
       !lines[i].startsWith(">") &&
-      !/^\s*[-*+]\s+/.test(lines[i]) &&
-      !/^\s*\d+\.\s+/.test(lines[i]) &&
+      !marker.test(lines[i]) &&
       !/^(-{3,}|\*{3,}|_{3,})\s*$/.test(lines[i].trim())
     ) {
       paraLines.push(lines[i].trim());
@@ -541,9 +557,9 @@ async function fileExists(path: string): Promise<boolean> {
 async function buildProduct(
   source: SourceProduct,
   repoDir: string,
+  manifestPath: string,
   searchIndex: SearchEntry[],
 ): Promise<{ manifest: ProductManifest; pageCount: number }> {
-  const manifestPath = `${repoDir}/${source.manifest}`;
   const manifest: ProductManifest = JSON.parse(await Deno.readTextFile(manifestPath));
   const flatPages: Array<{ section: string; page: ManifestPage; route: string }> = [];
   const fileToRoute = new Map<string, string>();
@@ -555,6 +571,16 @@ async function buildProduct(
         : manifest.route_base;
       flatPages.push({ section: section.title, page, route });
       fileToRoute.set(page.file, route);
+    }
+  }
+
+  const book = manifest.product === "decapod" && manifest.docs_root === "docs/book/src";
+  if (manifestPath === source.fallback_manifest) {
+    const summary = await Deno.readTextFile(`${repoDir}/${manifest.docs_root}/SUMMARY.md`);
+    for (const [, file] of summary.matchAll(/\]\(([^)]+\.md)\)/g)) {
+      if (!fileToRoute.has(file)) {
+        throw new Error(`Missing chapter ${file} in ${manifestPath}`);
+      }
     }
   }
 
@@ -579,7 +605,9 @@ async function buildProduct(
   for (let idx = 0; idx < flatPages.length; idx++) {
     const { section, page, route } = flatPages[idx];
     const mdPath = `${repoDir}/${manifest.docs_root}/${page.file}`;
-    const rawMd = await Deno.readTextFile(mdPath);
+    // The book cover is theme-specific HTML. Keep the guide in the portal's own format.
+    const overview = book && !page.slug;
+    const rawMd = await Deno.readTextFile(overview ? "scripts/decapod-overview.md" : mdPath);
     const currentFileDir = page.file.includes("/") ? page.file.slice(0, page.file.lastIndexOf("/")) : "";
     const { html: contentHtml, headings } = renderMarkdown(
       rawMd,
@@ -591,14 +619,17 @@ async function buildProduct(
 
     const prev = idx > 0 ? flatPages[idx - 1] : null;
     const next = idx + 1 < flatPages.length ? flatPages[idx + 1] : null;
-    const editUrl = `${manifest.repo}/edit/${manifest.default_branch}/${manifest.docs_root}/${page.file}`;
+    const owner = overview ? "DecapodLabs/decapodlabs.github.io" : source.repo;
+    const editUrl = overview
+      ? `https://github.com/${owner}/edit/main/scripts/decapod-overview.md`
+      : `${manifest.repo}/edit/${manifest.default_branch}/${manifest.docs_root}/${page.file}`;
 
     const sidebarHtml = `<aside id="docs-sidebar" class="docs-sidebar" aria-label="${escapeHtml(manifest.title)} navigation">
   <div class="docs-sidebar-head">
     <p class="docs-sidebar-title"><span>${escapeHtml(manifest.title)}</span>${manifest.badge ? `<span class="docs-badge docs-badge-accent">${escapeHtml(manifest.badge)}</span>` : ""}</p>
     <p class="docs-sidebar-tagline">${escapeHtml(manifest.tagline)}</p>
   </div>
-  ${manifest.sections.map((sec) => `
+${manifest.sections.map((sec) => `
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">${escapeHtml(sec.title)}</p>
     <ul class="docs-nav-list">
@@ -640,7 +671,7 @@ async function buildProduct(
       ${contentHtml}
     </div>
     <div class="docs-article-meta">
-      <span>Owned by <code>${escapeHtml(source.repo)}</code></span>
+      <span>Owned by <code>${escapeHtml(owner)}</code></span>
       <a class="docs-edit-link" href="${escapeHtml(editUrl)}" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
     </div>
     ${pagerHtml}
@@ -742,16 +773,22 @@ async function main() {
   const searchIndex: SearchEntry[] = [];
   const builtProducts = new Map<string, { manifest: ProductManifest; pageCount: number }>();
 
+  const previous: SearchEntry[] = await fileExists("docs/search-index.json")
+    ? JSON.parse(await Deno.readTextFile("docs/search-index.json"))
+    : [];
   for (const product of config.products) {
     const repoDir = sourceOverrides.get(product.id);
-    if (repoDir && await fileExists(`${repoDir}/${product.manifest}`)) {
-      const built = await buildProduct(product, repoDir, searchIndex);
+    const upstream = repoDir && `${repoDir}/${product.manifest}`;
+    const manifest = upstream && await fileExists(upstream) ? upstream : product.fallback_manifest;
+    if (repoDir && manifest) {
+      const built = await buildProduct(product, repoDir, manifest, searchIndex);
       builtProducts.set(product.id, built);
       console.log(`Built ${product.id}: ${built.pageCount} pages from ${repoDir}`);
     } else if (!await fileExists(`docs/${product.id}/index.html`)) {
       await writeBridgePage(product);
       console.log(`Generated bridge page for ${product.id} (no local manifest provided)`);
     } else {
+      searchIndex.push(...previous.filter((entry) => entry.product === product.id));
       console.log(`Preserved existing docs/${product.id}/ output`);
     }
   }
@@ -760,9 +797,10 @@ async function main() {
   const cardsHtml = config.products.map((p) => {
     const built = builtProducts.get(p.id);
     const title = built ? built.manifest.title : p.id.charAt(0).toUpperCase() + p.id.slice(1);
-    const badge = built?.manifest.badge || (p.id === "memoria" ? "v0.1.0" : "Docs");
+    const badge = built?.manifest.badge || p.badge || (p.id === "memoria" ? "v0.1.0" : "Docs");
     const featured = p.id === "memoria" ? " is-featured" : "";
-    const pagesNote = built ? `${built.pageCount} guides` : "Product docs";
+    const count = built?.pageCount ?? searchIndex.filter((entry) => entry.product === p.id).length;
+    const pagesNote = count ? `${count} guides` : "Product docs";
     return `<a class="docs-product-card${featured}" href="${p.route}">
       <div class="docs-card-top">
         <span class="docs-badge docs-badge-accent">${escapeHtml(badge)}</span>

@@ -1,12 +1,16 @@
 # Interfaces
 
+## Decapod book migration
+
+The Decapod guide at /docs/decapod/ exposes 32 routes including /docs/decapod/reference/nix/. Quickstart keeps the installation and handoff fragments. CLI links with #task-tracking resolve alongside #task-tracking-alias-t. The overview edit link points to this site and chapter edits point to Decapod master. tests/docs_portal_test.ts verifies local chapter links and search coverage.
+
 ## Observed-Behavior Memoria Guide Refresh (`GET /docs/memoria/`, `#142`–`#144`, `#288`)
 
 - Rebuilt `docs/memoria/**` and `docs/search-index.json` (53 indexed pages across Memoria 14, Decapod 31, Darkmatter 8) from `DecapodLabs/memoria` `main`, reconciling `docs/memoria/installation/` and `docs/memoria/limitations-and-troubleshooting/` with the live verified `decapodlabs/tap/memoria` Homebrew formula (`brew install decapodlabs/tap/memoria`), `memoria-ai v0.1.0` crates.io package, `v0.1.0` GitHub Release binaries, and live private-template recall proof.
 
 ## Unified Product Documentation Portal (`GET /docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, `#288`)
 
-- **Canonical routes:** `GET /docs/` (Unified Docs Hub), `GET /docs/memoria/` (13 guides consumed from `DecapodLabs/memoria/docs/docs.json`), `GET /docs/decapod/` (31 chapters consumed from `DecapodLabs/decapod/docs/docs.json` over `docs/book/src/`), and `GET /docs/darkmatter/` (6 guides + images consumed from `DecapodLabs/darkmatter/docs/docs.json`), totaling 50 indexed pages in `/docs/search-index.json`. Legacy `/decapod/` continues to resolve without breaking existing URLs.
+- **Canonical routes:** `GET /docs/` (Unified Docs Hub), `GET /docs/memoria/` (14 guides consumed from `DecapodLabs/memoria/docs/docs.json`), `GET /docs/decapod/` (32 guides from the book and portal overview), and `GET /docs/darkmatter/` (8 guides + images consumed from `DecapodLabs/darkmatter/docs/docs.json`), totaling 54 indexed pages in `/docs/search-index.json`. Legacy `/decapod/` continues to resolve without breaking existing URLs.
 - **Reproducible build pipeline (`scripts/build-docs.ts`, `docs/sources.json`, `.github/workflows/docs-publish.yml`):** Zero-dependency Deno 2.9.8 static generator consuming repository-owned `docs/docs.json` manifests and Markdown sources from each product repo (`--source <product>=<path>`), rendering accessible Obsidian/Gallery Paper HTML with self-hosted Geist/Geist Mono fonts, product switcher, scoped offline search (`/docs/search-index.json`, `docs/docs.js`), copyable code blocks, conversational dialogue callouts, deep-link heading anchors, mobile menu drawer, and direct Edit-on-GitHub links to the owning repository.
 - **Verification (`tests/docs_portal_test.ts`, `scripts/check-site.ts`):** Enforces canonical metadata, accessibility baseline, zero external CDNs/analytics, zero links to `.decapod/managed/specs`, and valid search-index routes.
 - **Homepage integration (`index.html`):** Updates the Memoria spotlight `Read the docs` link to `/docs/memoria/`.
@@ -450,7 +454,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112`
+- Repository signal fingerprint: `cd561e2a1975652ed6763e20bc88155f258146a41d711cbc81f340ed3b1320be`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

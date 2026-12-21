@@ -16,7 +16,6 @@
   <url><loc>https://decapodlabs.ai/teea.html</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://decapodlabs.ai/tbop.html</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://decapodlabs.ai/tecr.html</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://decapodlabs.ai/decapod/</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://decapodlabs.ai/docs/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://decapodlabs.ai/docs/memoria/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://decapodlabs.ai/docs/memoria/getting-started/</loc><lastmod>2026-12-20</lastmod></url>
@@ -31,7 +30,38 @@
   <url><loc>https://decapodlabs.ai/docs/memoria/cli-reference/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://decapodlabs.ai/docs/memoria/architecture-and-security/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://decapodlabs.ai/docs/memoria/limitations-and-troubleshooting/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://decapodlabs.ai/docs/decapod/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/introduction/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/quickstart/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/mental-model/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/configuration/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/workflows/single-agent/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/workflows/multi-agent/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/workflows/external-trackers/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/workflows/workspace-isolation/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/agent-first/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/convergence/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/interoperability/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/intent/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/workspaces/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/proof/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/faq/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/constitution/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/constitution-history/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/overrides/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/concepts/mcp/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/config-toml/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/nix/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/cli/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/propodus/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/cloud-projects/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/cloud-todo-recovery/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/supabase-validation/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/gatekeeper-context/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/governance-artifacts/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/errors/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/reference/artifacts/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://decapodlabs.ai/docs/decapod/contributing/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://decapodlabs.ai/docs/darkmatter/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://decapodlabs.ai/specs/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://decapodlabs.ai/specs/extension-sdk/</loc><lastmod>2026-12-15</lastmod></url>

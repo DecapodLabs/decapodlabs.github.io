@@ -74,14 +74,14 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">CLI</span></p>
     <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
   </div>
-  
+
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+      <li><a href="/docs/decapod/">Overview</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -99,7 +99,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Reference</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/nix/">Nix Packaging</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
     </ul>
   </div>
 </aside>
@@ -119,7 +119,7 @@
 <h2 id="workspace-lifecycle">Workspace Lifecycle<a class="docs-anchor" href="#workspace-lifecycle" aria-label="Link to Workspace Lifecycle">#</a></h2>
 <ul><li><strong>Acquisition:</strong> Triggered by <code>decapod workspace ensure</code>. Decapod calculates the necessary isolation level based on project config.</li><li><strong>Entry:</strong> The agent <code>cd</code>s into the workspace and inspects orientation (<code>decapod infer orientation</code>, <code>decapod action status</code>). When accepted <code>[security]</code> policy requires mandatory mediation, authored changes must pass through <code>decapod action write</code> / <code>decapod action exec</code> (or <code>action.admit</code> -&gt; <code>action.execute_confined</code> -&gt; <code>action.reconcile</code>) so reconciled causal witnesses participate in <code>decapod validate</code>.</li><li><strong>Promotion:</strong> Once work is verified, <code>decapod workspace publish</code> bundles the changes for merging back into the root repository.</li><li><strong>Eviction:</strong> Completed or abandoned workspaces are automatically cleaned up to save disk space and maintain repository hygiene.</li></ul>
 <h2 id="why-it-matters">Why it Matters<a class="docs-anchor" href="#why-it-matters" aria-label="Link to Why it Matters">#</a></h2>
-<p>Without workspace isolation and causal execution witnesses, multi-agent systems are prone to environment drift, race conditions, and unverified self-reported mutations. Decapod separates branch/worktree separation, host-mediated writes, and rootless OCI container isolation explicitly so assurance claims match the actual boundary enforced (see <a href="../../../security-assurance-matrix.md">Security Guarantee Matrix</a>).</p>
+<p>Without workspace isolation and causal execution witnesses, multi-agent systems are prone to environment drift, race conditions, and unverified self-reported mutations. Decapod separates branch/worktree separation, host-mediated writes, and rootless OCI container isolation explicitly so assurance claims match the actual boundary enforced (see <a href="https://github.com/DecapodLabs/decapod/blob/master/docs/security-assurance-matrix.md" target="_blank" rel="noopener noreferrer">Security Guarantee Matrix</a>).</p>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/decapod</code></span>

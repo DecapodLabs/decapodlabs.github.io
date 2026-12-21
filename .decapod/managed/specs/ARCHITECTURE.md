@@ -1,5 +1,9 @@
 # Architecture
 
+## Decapod book migration
+
+When Decapod master lacks docs/docs.json, scripts/build-docs.ts uses scripts/decapod-book.json and checks the chapter list against docs/book/src/SUMMARY.md. The portal supplies scripts/decapod-overview.md in place of the theme-specific cover. Chapters stay in the kernel repository. The renderer preserves named anchors without injecting raw HTML, respects nested fences and wrapped list items, and keeps other products in search during partial builds.
+
 ## Unified Documentation Publisher & Static Portal (`#288`)
 
 `scripts/build-docs.ts` is a zero-dependency Deno 2.9.8 static generator that reads `docs/sources.json` and product-owned `docs/docs.json` manifests (`--source <product>=<path>`) to emit static HTML under `docs/`, `docs/memoria/`, `docs/decapod/`, and `docs/darkmatter/`, along with `docs/search-index.json`.
@@ -390,7 +394,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112`
+- Repository signal fingerprint: `cd561e2a1975652ed6763e20bc88155f258146a41d711cbc81f340ed3b1320be`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

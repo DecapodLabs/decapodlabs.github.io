@@ -74,14 +74,14 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">CLI</span></p>
     <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
   </div>
-  
+
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+      <li><a href="/docs/decapod/">Overview</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -99,7 +99,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Reference</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/nix/">Nix Packaging</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
     </ul>
   </div>
 </aside>
@@ -119,24 +119,15 @@
 <p>Decapod derives the machine evidence. Resolved context reports the directive ID, <code>.decapod/OVERRIDE.md</code> source path, whole-file source hash, directive-body hash and byte count, and repository-project precedence. Users do not author those fields.</p>
 <h3 id="example-override">Example Override<a class="docs-anchor" href="#example-override" aria-label="Link to Example Override">#</a></h3>
 <p>If a registered testing directive defines a different coverage expectation than your repository has accepted, capture the reviewed variation explicitly:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>``markdown</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>### methodology/TESTING
+<div class="docs-code-block"><div class="docs-code-head"><span>markdown</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>### methodology/TESTING
 ````markdown
 For this repository, we target a minimum of 80% line coverage. Critical paths in `src/decapod/core/` still require 100%.
-````
-`````
-
-## When to use Overrides
-
-- **Custom Style Guides:** Mandate specific linting rules or naming conventions.
-- **Tighter Security:** Block agents from touching specific directories or files.
-- **Workflow Adjustments:** Add mandatory manual review steps for specific subsystems.
-- **Platform Specifics:** Define how Decapod should interact with your specific CI/CD pipeline.
-## Policy as Code
-
-Because overrides are committed to the repository, they serve as &quot;Policy as Code&quot;. They are versioned, auditable, and provide a clear, shared understanding of the rules for both humans and agents.
-
-On upgrade, `decapod init` renders the current scaffold and moves each valid legacy body byte-for-byte inside its fenced source area. If an authored body already contains a four-backtick run, Decapod chooses a longer outer fence. Empty retired generated sections are ignored, while a non-empty retired or unknown Decapod directive fails visibly so policy is not discarded. `decapod init` and `decapod validate` reject ambiguous binding authority rather than applying only part of it.
-</code></pre></div>
+````</code></pre></div>
+<h2 id="when-to-use-overrides">When to use Overrides<a class="docs-anchor" href="#when-to-use-overrides" aria-label="Link to When to use Overrides">#</a></h2>
+<ul><li><strong>Custom Style Guides:</strong> Mandate specific linting rules or naming conventions.</li><li><strong>Tighter Security:</strong> Block agents from touching specific directories or files.</li><li><strong>Workflow Adjustments:</strong> Add mandatory manual review steps for specific subsystems.</li><li><strong>Platform Specifics:</strong> Define how Decapod should interact with your specific CI/CD pipeline.</li></ul>
+<h2 id="policy-as-code">Policy as Code<a class="docs-anchor" href="#policy-as-code" aria-label="Link to Policy as Code">#</a></h2>
+<p>Because overrides are committed to the repository, they serve as &quot;Policy as Code&quot;. They are versioned, auditable, and provide a clear, shared understanding of the rules for both humans and agents.</p>
+<p>On upgrade, <code>decapod init</code> renders the current scaffold and moves each valid legacy body byte-for-byte inside its fenced source area. If an authored body already contains a four-backtick run, Decapod chooses a longer outer fence. Empty retired generated sections are ignored, while a non-empty retired or unknown Decapod directive fails visibly so policy is not discarded. <code>decapod init</code> and <code>decapod validate</code> reject ambiguous binding authority rather than applying only part of it.</p>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/decapod</code></span>
@@ -150,7 +141,7 @@ On upgrade, `decapod init` renders the current scaffold and moves each valid leg
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#the-overridemd-substrate">The OVERRIDE.md Substrate</a></li><li class="is-h3"><a href="#example-override">Example Override</a></li>
+    <li class="is-h2"><a href="#the-overridemd-substrate">The OVERRIDE.md Substrate</a></li><li class="is-h3"><a href="#example-override">Example Override</a></li><li class="is-h2"><a href="#when-to-use-overrides">When to use Overrides</a></li><li class="is-h2"><a href="#policy-as-code">Policy as Code</a></li>
   </ul>
 </aside>
 </main>
