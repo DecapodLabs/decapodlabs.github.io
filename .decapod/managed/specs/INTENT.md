@@ -1,5 +1,9 @@
 # Intent
 
+## Decapod book migration
+
+Readers should be able to install Decapod, hand off a task and check the result without leaving the unified guide. Website navigation, the sitemap and agent discovery point at the same chapter URLs. Preserve bookmarks to earlier Quickstart sections. The upstream project remains responsible for its historical site.
+
 ## Context governance at handoff (#264)
 
 Explain the context governor role within local-first governance. Use a one-hotfix waiver and a changed candidate to teach the difference between past decisions, current authorization and revision-specific proof. Treat selective use of knowledge as a design principle without claiming measured gains.
@@ -7,7 +11,7 @@ Explain the context governor role within local-first governance. Use a one-hotfi
 ## Unified Product-Oriented Documentation Portal (`#288`)
 
 Publish a unified, product-oriented documentation portal at `https://decapodlabs.ai/docs/` with canonical product routes `/docs/memoria/`, `/docs/decapod/`, and `/docs/darkmatter/` while preserving legacy `/decapod/` URLs and the established Obsidian & Gallery Paper visual language (`styles.css`, self-hosted Geist & Geist Mono fonts, zero third-party CDNs or analytics):
-- **Repository-Owned Documentation Sources (`docs/sources.json`, `scripts/build-docs.ts`, `.github/workflows/docs-publish.yml`):** Each product repository (`DecapodLabs/memoria`, `DecapodLabs/decapod`, `DecapodLabs/darkmatter`) owns its Markdown sources and `docs/docs.json` manifest; `decapodlabs.github.io` consumes and builds them reproducibly without duplicating Markdown content.
+- **Repository-Owned Documentation Sources (`docs/sources.json`, `scripts/build-docs.ts`, `.github/workflows/docs-publish.yml`):** Each product repository (`DecapodLabs/memoria`, `DecapodLabs/decapod`, `DecapodLabs/darkmatter`) owns its chapter sources and can provide a `docs/docs.json` manifest; `decapodlabs.github.io` consumes and builds them reproducibly without duplicating Markdown content.
 - **Immediate Memoria Publication (`/docs/memoria/`):** Ship all 13 human-first, source-verified Memoria guides (60-second overview, 5-minute getting started, available vs. planned installation matrix, interchangeable librarian, conversational capture/recall, temporal/provenance/dependency tracking, isolation/privacy, practical examples, sync/backup/migration, optional Decapod integration, CLI reference, architecture/security, and limitations/troubleshooting) with zero links to `.decapod/managed/specs`.
 - **Unified Reading & Discovery Experience (`docs/docs.css`, `docs/docs.js`, `docs/search-index.json`, `sitemap.xml`, `index.html`):** Provide product switching, scoped offline search, deep-linking heading anchors, copyable code blocks, conversational dialogue callouts, accessible mobile navigation, and direct Edit-on-GitHub links to the owning repository.
 
@@ -390,7 +394,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112`
+- Repository signal fingerprint: `292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -3,7 +3,7 @@
 ## Unified Documentation Build & Publication (`.github/workflows/docs-publish.yml`, `#288`)
 
 - Reconcile `.decapod/config.toml` `reviewed_sources_digest` and `reviewed_commands_digest` for `scripts/build-docs.ts` and `.github/workflows/docs-publish.yml` (`source_coverage` entry `ci_only = true`).
-- Run `deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts --source memoria=...` to rebuild `/docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, and `/docs/search-index.json` deterministically from product-owned `docs/docs.json` manifests.
+- Run `deno run --no-remote --no-npm --allow-read --allow-write=docs scripts/build-docs.ts --source decapod=../decapod` to refresh the guide, chapter index and shared search. Sources omitted from a partial build retain their published search entries. The scheduled publisher supplies all three repositories. If the kernel has no docs/docs.json, the fallback chapter list must cover every link in docs/book/src/SUMMARY.md. Add newly published chapters to scripts/decapod-book.json and sitemap.xml before regenerating.
 - Verify `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts`, pass `decapod validate`, merge to `main`, and verify live HTTP readback on `https://decapodlabs.ai/docs/` and `https://decapodlabs.ai/docs/memoria/`.
 
 ## Commercial Uplift & Portal Bundle Publication (`#265`-`#269`)
@@ -127,7 +127,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112`
+- Repository signal fingerprint: `292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

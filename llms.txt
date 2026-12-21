@@ -14,14 +14,15 @@ This index covers public product information, research, and documentation. Authe
 - [Products](https://decapodlabs.ai/products.html): Hub for Darkmatter (spatial computational intelligence workspace and unified Cloud entry), Decapod (open-source local-first governance kernel), and Clack (native macOS multi-agent workspace).
 - [Decapod](https://decapodlabs.ai/decapod.html): Dedicated Decapod product page consolidating Thesis, observed autonomous Proof & v0.173.0 causal execution assurance matrix, verified cross-task Evolving Context (`#evolving-context`, Decapod v0.183.0), and Research & founder essays.
 - [Cross-task evolving context](https://decapodlabs.ai/decapod.html#evolving-context): Verified three-agent Decapod v0.183.0 CLI/RPC example showing source-bound knowledge, supersession, isolated task custody, and explicit separation of advisory links from decisions, obligations, and commit-bound proof (`local verified`; shared cross-machine Cloud context `not demonstrated` / `planned`).
-- [Documentation](https://decapodlabs.ai/docs/): Redirects to the public Decapod documentation and chapter index at `https://decapodlabs.ai/decapod/`.
-- [Documentation agent index](https://decapodlabs.ai/decapod/llms.txt): Full chapter-level Markdown navigation index generated from the Decapod mdBook.
-- [Quickstart](https://decapodlabs.ai/decapod/quickstart.html): Install Decapod and initialize a repository.
-- [Closed-Loop Metacognitive Governance](https://decapodlabs.ai/decapod/concepts/convergence.html): How Decapod operationalizes decision-time reflection, orientation, and proof for coding agents.
-- [Mental model](https://decapodlabs.ai/decapod/mental-model.html): The relationship between agents, repository state, and metacognitive governance.
-- [Agent-first architecture](https://decapodlabs.ai/decapod/concepts/agent-first.html): How coding agents invoke the kernel.
-- [CLI reference](https://decapodlabs.ai/decapod/reference/cli.html): Public command reference; consult the installed binary for version-matched contracts.
-- [Errors and recovery](https://decapodlabs.ai/decapod/reference/errors.html): Interpret failures and supported recovery paths.
+- [Documentation](https://decapodlabs.ai/docs/): Guides for Decapod, Memoria, and Darkmatter.
+- [Decapod documentation](https://decapodlabs.ai/docs/decapod/): Setup, workflows, concepts, and command references.
+- [Decapod chapter index](https://decapodlabs.ai/docs/decapod/llms.txt): All guides and references for agent navigation.
+- [Quickstart](https://decapodlabs.ai/docs/decapod/quickstart/): Install Decapod and initialize a repository.
+- [Closed-Loop Metacognitive Governance](https://decapodlabs.ai/docs/decapod/concepts/convergence/): How Decapod operationalizes decision-time reflection, orientation, and proof for coding agents.
+- [Mental model](https://decapodlabs.ai/docs/decapod/mental-model/): The relationship between agents, repository state, and metacognitive governance.
+- [Agent-first architecture](https://decapodlabs.ai/docs/decapod/concepts/agent-first/): How coding agents invoke the kernel.
+- [CLI reference](https://decapodlabs.ai/docs/decapod/reference/cli/): Public command reference; consult the installed binary for version-matched contracts.
+- [Errors and recovery](https://decapodlabs.ai/docs/decapod/reference/errors/): Interpret failures and supported recovery paths.
 
 ## Open specifications
 
@@ -47,7 +48,7 @@ Public, vendor-neutral open specifications for `DecapodLabs/decapod` and `Decapo
 ## Evaluation and boundaries
 
 - [Logical engineering-state contract (v0.183.0)](https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json): Release-bound semantic inventory of local SQLite engineering-state entities, 23 typed directed multigraph relationships across 5 canonical paths, and explicit `specified_pending_hosted_parity` status for read-side Cloud observation.
-- [Proof concepts](https://decapodlabs.ai/decapod/concepts/proof.html): Evidence and validation boundaries.
+- [Proof concepts](https://decapodlabs.ai/docs/decapod/concepts/proof/): Evidence and validation boundaries.
 - [Security assurance matrix](https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md): Five-level execution boundary qualification, causal execution witnesses, policy anti-downgrade, durable egress taint, and explicit non-guarantees for Decapod v0.183.0 and Dactyl v0.26.0 (building on the v0.173.0 / Dactyl v0.23.0 baseline).
 - [Trust and egress inventory](https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/trust-and-egress-inventory.md): Complete sink-level inventory of local-first defaults and declared hosted endpoints.
 - [Versioned agent-host results](https://github.com/DecapodLabs/decapod/blob/a2d7266db2c63fea15f86c2de75a84f2cb55e8f3/docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md) records executed host trials and partial outcomes. [Cloud acceptance](https://github.com/DecapodLabs/decapod/issues/1809) tracks hosted qualification.

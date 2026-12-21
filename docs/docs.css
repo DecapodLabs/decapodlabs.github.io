@@ -368,6 +368,11 @@ body.docs-page {
   text-decoration: underline;
 }
 
+.docs-legacy-anchor {
+  display: block;
+  scroll-margin-top: calc(var(--docs-top-offset) + 20px);
+}
+
 .docs-prose h1 {
   font-size: clamp(1.85rem, 3.6vw, 2.5rem);
   line-height: 1.14;

@@ -1,4 +1,4 @@
-// Verifies the unified documentation portal at /docs/ and /docs/memoria/.
+// Verifies the unified documentation portal and its product guides.
 
 Deno.test("unified docs hub and Memoria routes exist with canonical metadata and accessibility baseline", async () => {
   const requiredPages = [
@@ -85,5 +85,77 @@ Deno.test("scoped search index covers Memoria, Decapod, and Darkmatter pages and
     if (!info.isFile || info.size === 0) {
       throw new Error(`Search index points to missing file: ${localFile}`);
     }
+  }
+});
+
+Deno.test("Decapod chapters render as articles with working routes and fragments", async () => {
+  const entries: Array<{ product: string; url: string; text: string }> =
+    JSON.parse(await Deno.readTextFile("docs/search-index.json"));
+  const chapters = entries.filter((entry) => entry.product === "decapod");
+  const pages = new Map<string, string>();
+  const agentIndex = await Deno.readTextFile("docs/decapod/llms.txt");
+  const origin = "https://decapodlabs.ai";
+  for (const { url, text } of chapters) {
+    const html = await Deno.readTextFile(url.slice(1) + "index.html");
+    if (pages.has(url) || !html.includes(`rel="canonical" href="${origin}${url}"`)) {
+      throw new Error(`Duplicate or noncanonical chapter ${url}`);
+    }
+    if (!html.includes("<h1 ") || /&lt;(div|section|span|img|a)\s/.test(html) ||
+        /<(div|section|span|img|a)\s/.test(text)) {
+      throw new Error(`Missing title or visible book markup in ${url}`);
+    }
+    if (!agentIndex.includes(`](${origin}${url})`)) {
+      throw new Error(`Missing chapter in Decapod agent index: ${url}`);
+    }
+    pages.set(url, html);
+  }
+  for (const [url, html] of pages) {
+    for (const [, href] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+      const target = new URL(href, origin + url);
+      if (target.origin !== origin) continue;
+      if (target.pathname.endsWith(".md") || target.pathname.startsWith("/decapod/")) {
+        throw new Error(`Unconverted book link ${href} in ${url}`);
+      }
+      if (!target.pathname.startsWith("/docs/decapod/")) continue;
+      const page = pages.get(target.pathname);
+      if (!page || (target.hash && !page.includes(`id="${target.hash.slice(1)}"`))) {
+        throw new Error(`Broken chapter link ${href} in ${url}`);
+      }
+    }
+  }
+  for (const [path, expected] of [
+    ["", '<a href="/docs/decapod/quickstart/">quickstart</a>'],
+    ["", 'id="decapod-why-metacognition"'],
+    ["", 'id="decapod-offerings-heading"'],
+    ["", 'cargo binstall decapod &amp;&amp; decapod init'],
+    ["introduction/", 'id="human--agent--kernel--repository"'],
+    ["workflows/single-agent/", 'id="single-agent--handoff-workflow"'],
+    ["quickstart/", 'id="1-installation-human"'],
+    ["quickstart/", '<ol start="3">'],
+    ["concepts/overrides/", '<h2 id="policy-as-code">'],
+    ["reference/cli/", 'id="task-tracking"'],
+  ]) {
+    if (!pages.get("/docs/decapod/" + path)?.includes(expected)) {
+      throw new Error(`Missing ${expected} on Decapod ${path || "overview"}`);
+    }
+  }
+});
+
+Deno.test("the portal retains the published Decapod book and its examples", async () => {
+  const manifest = JSON.parse(await Deno.readTextFile("scripts/decapod-book.json"));
+  let chapters = 0;
+  let examples = 0;
+  for (const section of manifest.sections) {
+    for (const { slug } of section.pages) {
+      if (slug === "reference/nix") continue; // Additional guide outside the old sitemap.
+      const route = manifest.route_base + (slug ? slug + "/" : "");
+      const html = await Deno.readTextFile(route.slice(1) + "index.html");
+      examples += html.match(/<pre><code>/g)?.length ?? 0;
+      chapters++;
+    }
+  }
+  // Baseline from the published /decapod/sitemap.xml and /decapod/print.html.
+  if (chapters < 31 || examples < 55) {
+    throw new Error(`Incomplete Decapod book: ${chapters} chapters, ${examples} examples`);
   }
 });

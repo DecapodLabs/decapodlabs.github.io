@@ -105,7 +105,6 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   const noindexRedirects = [
     { path: 'offerings.html', canonical: 'https://decapodlabs.ai/darkmatter/' },
     { path: 'proof.html', canonical: 'https://decapodlabs.ai/decapod.html#proof' },
-    { path: 'docs/index.html', canonical: 'https://decapodlabs.ai/decapod/' },
     { path: 'research/engineering-attention.html', canonical: 'https://decapodlabs.ai/teea.html' },
     { path: 'writing/index.html', canonical: 'https://decapodlabs.ai/decapod.html#research' },
     { path: 'whole-system/index.html', canonical: 'https://decapodlabs.ai/darkmatter/' },
@@ -129,6 +128,8 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
     'https://decapodlabs.ai/decapod.html',
     'https://decapodlabs.ai/clack/',
     'https://decapodlabs.ai/trust/',
+    'https://decapodlabs.ai/docs/',
+    'https://decapodlabs.ai/docs/decapod/',
   ]) {
     assert(sitemap.includes(`<loc>${requiredUrl}</loc>`), `sitemap.xml missing canonical URL ${requiredUrl}`);
   }
@@ -136,7 +137,7 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
     assert(!sitemap.includes(excluded), `sitemap.xml must exclude legacy/private path ${excluded}`);
   }
   assert(robots.includes('Sitemap: https://decapodlabs.ai/sitemap.xml'), 'robots.txt declares root sitemap');
-  assert(robots.includes('Sitemap: https://decapodlabs.ai/decapod/sitemap.xml'), 'robots.txt declares docs sitemap');
+  assert(llms.includes('https://decapodlabs.ai/docs/decapod/quickstart/'), 'llms.txt points to the unified quickstart');
   assert(!robots.includes('Disallow: /darkmatter'), 'robots.txt must not block canonical /darkmatter/');
   assert(!llms.includes('#explore-change'), 'llms.txt omits removed #explore-change walkthrough');
   assert(llms.includes('/#darkmatter-film') && llms.includes('/#architecture') && llms.includes('/#features'), 'llms.txt indexes Darkmatter film, architecture, and features');

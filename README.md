@@ -6,7 +6,7 @@ This is the official Decapod Labs website, covering agentic metacognition, the l
 
 **https://decapodlabs.ai/**
 
-It is separate from the [Decapod documentation](https://decapodlabs.ai/decapod/), and it does not replace the open-source kernel at [DecapodLabs/decapod](https://github.com/DecapodLabs/decapod).
+The [Decapod guide](https://decapodlabs.ai/docs/decapod/) uses the shared portal. To refresh it from a sibling checkout, run `deno run --no-remote --no-npm --allow-read --allow-write=docs scripts/build-docs.ts --source decapod=../decapod`. The publisher prefers the product's `docs/docs.json`. For the existing book, `scripts/decapod-book.json` maps chapters under `docs/book/src` to portal routes and `scripts/decapod-overview.md` replaces the theme-specific cover. Edit chapters in [Decapod](https://github.com/DecapodLabs/decapod/tree/master/docs/book/src) and regenerate the HTML and search index together.
 
 ## Publication
 

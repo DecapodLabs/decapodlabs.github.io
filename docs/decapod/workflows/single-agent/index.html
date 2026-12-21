@@ -74,14 +74,14 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">CLI</span></p>
     <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
   </div>
-  
+
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+      <li><a href="/docs/decapod/">Overview</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -99,7 +99,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Reference</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/nix/">Nix Packaging</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
     </ul>
   </div>
 </aside>
@@ -111,7 +111,8 @@
       <span aria-hidden="true">/</span><span>Workflows</span>
     </nav>
     <div class="docs-prose">
-      <h1 id="single-agent-handoff-workflow">Single-Agent &amp; Handoff Workflow</h1>
+      <span class="docs-legacy-anchor" id="single-agent--handoff-workflow" aria-hidden="true"></span>
+<h1 id="single-agent-handoff-workflow">Single-Agent &amp; Handoff Workflow</h1>
 <p>Even with a single engineer driving the work, Decapod prevents context loss, silent scope drift, and unverified completion claims across agent handoffs.</p>
 <p>It also lets you switch coding agents mid-task without losing recorded constraints or proof state (see <a href="/docs/decapod/concepts/agent-first/">Agent-First Architecture</a> and <a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a>).</p>
 <h2 id="the-decision-time-loop">The Decision-Time Loop<a class="docs-anchor" href="#the-decision-time-loop" aria-label="Link to The Decision-Time Loop">#</a></h2>
@@ -120,26 +121,26 @@
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>printf '%s' '&lt;incoming prompt&gt;' | decapod eval --stdin --format json
 decapod docs ingest
 decapod session acquire</code></pre></div>
-<ol><li><strong>Task Claim &amp; Workspace Isolation:</strong></li></ol>
+<ol start="2"><li><strong>Task Claim &amp; Workspace Isolation:</strong></li></ol>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod todo claim --id &lt;task-id&gt; --lease-seconds 3600
 decapod workspace ensure --branch agent/&lt;agent-id&gt;/&lt;task-id&gt;-&lt;topic&gt;
 cd &lt;reported-worktree-path&gt;</code></pre></div>
-<ol><li><strong>Orientation &amp; Bounded Reflection:</strong> Before editing source files, the agent gathers constraints, plan state, and optional reflection checks:</li></ol>
+<ol start="3"><li><strong>Orientation &amp; Bounded Reflection:</strong> Before editing source files, the agent gathers constraints, plan state, and optional reflection checks:</li></ol>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod infer orientation --task-id &lt;task-id&gt;
 decapod rpc --op context.resolve
 # Optional at risky or forbidden-path boundaries:
 decapod infer orientation --task-id &lt;task-id&gt; --reflection '&lt;request-json&gt;'</code></pre></div>
 <p>When engineering tradeoffs or doctrine apply, the agent queries the embedded <a href="/docs/decapod/concepts/constitution/">Constitution</a> (<code>decapod constitution get core/DECAPOD</code>).</p>
-<ol><li><strong>Implementation, Trajectory &amp; Checkpoint:</strong> Inside the worktree, the agent updates code and living specs (<code>.decapod/managed/specs/*</code>), records trajectory evidence, reviews changed contracts, and checkpoints staged material before committing:</li></ol>
+<ol start="4"><li><strong>Implementation, Trajectory &amp; Checkpoint:</strong> Inside the worktree, the agent updates code and living specs (<code>.decapod/managed/specs/*</code>), records trajectory evidence, reviews changed contracts, and checkpoints staged material before committing:</li></ol>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod govern trajectory record --run-id &lt;run-id&gt; --modified-file &lt;path&gt; --check &quot;unit=passed&quot;
 decapod govern plan review-spec --path .decapod/managed/specs/ARCHITECTURE.md --disposition updated --reason &quot;...&quot;
 git add &lt;authored-paths&gt;
 decapod govern artifacts checkpoint --id &lt;checkpoint-id&gt; --summary &quot;What changed and was verified&quot;
 git add .decapod/governance.json
 git commit -m &quot;Describe the governed change&quot;</code></pre></div>
-<ol><li><strong>Exact-Commit Validation &amp; Failure Recovery:</strong></li></ol>
+<ol start="5"><li><strong>Exact-Commit Validation &amp; Failure Recovery:</strong></li></ol>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod validate</code></pre></div>
-<ol><li><strong>Publication &amp; Completion:</strong> Only after required gates pass for the exact candidate commit:</li></ol>
+<ol start="6"><li><strong>Publication &amp; Completion:</strong> Only after required gates pass for the exact candidate commit:</li></ol>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod workspace publish
 decapod todo done --id &lt;task-id&gt; --validated</code></pre></div>
 <h2 id="concrete-journey-switching-between-two-agents-on-one-repo">Concrete journey: switching between two agents on one repo<a class="docs-anchor" href="#concrete-journey-switching-between-two-agents-on-one-repo" aria-label="Link to Concrete journey: switching between two agents on one repo">#</a></h2>
