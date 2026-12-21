@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Views &amp; 3D Navigation · Darkmatter Docs | Decapod Labs</title>
+<meta name="description" content="Fly through Mesh, Matrix, Spacetime, Source, and Custody with keyboard and trackpad controls.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Views &amp; 3D Navigation · Darkmatter Docs | Decapod Labs">
+<meta property="og:description" content="Fly through Mesh, Matrix, Spacetime, Source, and Custody with keyboard and trackpad controls.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/darkmatter/views-and-navigation/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Views &amp; 3D Navigation · Darkmatter Docs | Decapod Labs">
+<meta name="twitter:description" content="Fly through Mesh, Matrix, Spacetime, Source, and Custody with keyboard and trackpad controls.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/darkmatter/views-and-navigation/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Views & 3D Navigation","description":"Fly through Mesh, Matrix, Spacetime, Source, and Custody with keyboard and trackpad controls.","url":"https://decapodlabs.ai/docs/darkmatter/views-and-navigation/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="darkmatter">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab is-active" href="/docs/darkmatter/" aria-current="page">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Darkmatter navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Darkmatter</span><span class="docs-badge docs-badge-accent">macOS + Web + TUI</span></p>
+    <p class="docs-sidebar-tagline">Map your codebase in 3D. Rewind a change. See what your agents proved.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Using Darkmatter</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/views-and-navigation/" aria-current="page">Views &amp; 3D Navigation</a></li><li><a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><a href="/docs/darkmatter/teams-and-darkmatter-pro/">Local vs. Darkmatter Pro Teams</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <span aria-hidden="true">/</span><span>Using Darkmatter</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="views-3d-navigation">Views &amp; 3D Navigation</h1>
+<p>Darkmatter pairs spatial 3D exploration with exact matrix, timeline, patch, and custody views so you can move from high-level architecture down to a single commit and its proof status.</p>
+<hr>
+<h2 id="flying-through-the-3d-mesh">Flying Through the 3D Mesh<a class="docs-anchor" href="#flying-through-the-3d-mesh" aria-label="Link to Flying Through the 3D Mesh">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Action</th><th>Control</th></tr></thead><tbody><tr><td>Pan camera</td><td><code>W</code>, <code>A</code>, <code>S</code>, <code>D</code></td></tr><tr><td>Orbit camera</td><td><code>Q</code> / <code>E</code> (or two-finger horizontal scroll)</td></tr><tr><td>Zoom in / out</td><td><code>↑</code> / <code>↓</code> (or two-finger vertical scroll)</td></tr><tr><td>Faster / precision movement</td><td>Hold <code>Shift</code> (fast) or <code>Z</code> (precision)</td></tr><tr><td>Frame whole view</td><td><code>R</code></td></tr><tr><td>Reset to starting camera</td><td><code>Shift + R</code></td></tr><tr><td>Highlight &amp; cycle targets near center</td><td><code>]</code> / <code>[</code></td></tr><tr><td>Open highlighted repo or inspect component</td><td><code>Enter</code></td></tr><tr><td>Dismiss overlay or target</td><td><code>Esc</code></td></tr><tr><td>Ask Amnion (on canvas)</td><td><code>⌘A</code> (in text fields, <code>⌘A</code> selects all text)</td></tr><tr><td>Keyboard guide &amp; build ID</td><td><code>?</code></td></tr><tr><td>Leave full-screen (Mac app)</td><td><code>Control + Command + F</code></td></tr></tbody></table></div>
+<p>Adjust flight speed and reading speed for your session in <strong>Settings</strong>.</p>
+<hr>
+<h2 id="matrix-2-and-spacetime-3">Matrix (<code>2</code>) and Spacetime (<code>3</code>)<a class="docs-anchor" href="#matrix-2-and-spacetime-3" aria-label="Link to Matrix (2) and Spacetime (3)">#</a></h2>
+<ul><li><strong>Matrix (<code>2</code>):</strong> Reveals reciprocal dependencies immediately—two red cells on opposite sides of the diagonal indicate a circular import between two modules.</li><li><strong>Spacetime (<code>3</code>):</strong> Steps backward and forward through commits so you can see the exact revision where a dependency or cycle first appeared.</li></ul>
+<p><img src="/docs/darkmatter/assets/matrix.png" alt="Matrix highlighting reciprocal imports between graph and metrics" loading="lazy"></p>
+<p><img src="/docs/darkmatter/assets/spacetime.png" alt="Spacetime displaying successive revisions of the Observatory Core dependency graph" loading="lazy"></p>
+<hr>
+<h2 id="source-custody-honest-scan-limits">Source, Custody &amp; Honest Scan Limits<a class="docs-anchor" href="#source-custody-honest-scan-limits" aria-label="Link to Source, Custody &amp; Honest Scan Limits">#</a></h2>
+<ul><li><strong>Source:</strong> Inspect the exact import, file tree, and patch that introduced a change.</li><li><strong>Custody:</strong> See which Decapod task, agent, and verification checks apply to that commit. A passing check on a later commit never retroactively marks an earlier unverified commit as verified.</li><li><strong>Incomplete-scan disclosure:</strong> Darkmatter explicitly tells you when an analysis hit a file or byte limit. If a scan was partial, a missing edge alone is never presented as proof that two modules are independent.</li></ul>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/darkmatter</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/darkmatter/edit/main/docs/views-and-navigation.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/darkmatter/getting-started/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Installation &amp; Quick Start</span></a>
+  <a class="docs-pager-card is-next" href="/docs/darkmatter/amnion-and-tui/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Amnion &amp; Terminal Workspace (TUI)</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#flying-through-the-3d-mesh">Flying Through the 3D Mesh</a></li><li class="is-h2"><a href="#matrix-2-and-spacetime-3">Matrix (2) and Spacetime (3)</a></li><li class="is-h2"><a href="#source-custody-honest-scan-limits">Source, Custody &amp; Honest Scan Limits</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

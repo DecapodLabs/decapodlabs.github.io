@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Quickstart · Decapod Docs | Decapod Labs</title>
+<meta name="description" content="Install Decapod, initialize a repository, and run your first governed agent workflow.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Quickstart · Decapod Docs | Decapod Labs">
+<meta property="og:description" content="Install Decapod, initialize a repository, and run your first governed agent workflow.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/decapod/quickstart/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quickstart · Decapod Docs | Decapod Labs">
+<meta name="twitter:description" content="Install Decapod, initialize a repository, and run your first governed agent workflow.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/decapod/quickstart/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Quickstart","description":"Install Decapod, initialize a repository, and run your first governed agent workflow.","url":"https://decapodlabs.ai/docs/decapod/quickstart/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="decapod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/" aria-current="page">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a></li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Coordination</a></li><li><a href="/docs/decapod/workflows/external-trackers/">External Trackers</a></li><li><a href="/docs/decapod/workflows/workspace-isolation/">Workspace Isolation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/concepts/agent-first/">Agent-First Architecture</a></li><li><a href="/docs/decapod/concepts/convergence/">Closed-Loop Metacognitive Governance</a></li><li><a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a></li><li><a href="/docs/decapod/concepts/intent/">Intent</a></li><li><a href="/docs/decapod/concepts/workspaces/">Workspaces</a></li><li><a href="/docs/decapod/concepts/proof/">Proof</a></li><li><a href="/docs/decapod/concepts/faq/">Common Questions</a></li><li><a href="/docs/decapod/concepts/constitution/">Constitution</a></li><li><a href="/docs/decapod/concepts/constitution-history/">Constitution Provenance</a></li><li><a href="/docs/decapod/concepts/overrides/">Overrides</a></li><li><a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/decapod/">Decapod</a>
+      <span aria-hidden="true">/</span><span>Start Here</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="quickstart">Quickstart</h1>
+<p>Initialize Decapod's metacognitive governance kernel in your repo once, then let Codex, Claude Code, Cursor, or Antigravity ship proof-gated commits.</p>
+<blockquote><p><strong>Who runs what:</strong> A <strong>human operator</strong> installs <code>decapod</code> and runs <code>decapod init</code> once per repository. After initialization, <strong>your coding agent</strong> (Codex, Claude Code, Cursor, Antigravity, or a custom agent client) invokes the remaining commands automatically via the generated repository entrypoints (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>CODEX.md</code>, <code>GEMINI.md</code>).</p></blockquote>
+<hr>
+<p>&lt;div aria-hidden=&quot;true&quot;&gt;&lt;span id=&quot;1-installation-human&quot;&gt;&lt;/span&gt;&lt;/div&gt;</p>
+<h2 id="1-install-the-binary-human">1. Install the binary (Human)<a class="docs-anchor" href="#1-install-the-binary-human" aria-label="Link to 1. Install the binary (Human)">#</a></h2>
+<p>Choose either prebuilt binary installation or building from source:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Fastest when cargo-binstall is installed (requires Rust/Cargo + cargo-binstall):
+cargo binstall decapod
+
+# Or compile directly from crates.io with locked dependencies:
+cargo install decapod --locked</code></pre></div>
+<p><strong>Local SQLite prerequisite:</strong> Default local mode (<code>backend = &quot;local&quot;</code>) uses a host SQLite shared library via Dactyl. If <code>decapod</code> reports <code>LOCAL_SQLITE_RUNTIME_REQUIRED</code>, install your OS SQLite runtime or set <code>DACTYL_SQLITE_LIBRARY</code>; see <a href="/docs/decapod/reference/errors/#local-dactyl-sqlite-prerequisite">Local Dactyl SQLite prerequisite</a>. Cloud-backed repositories do not require local SQLite.</p>
+<hr>
+<p>&lt;div aria-hidden=&quot;true&quot;&gt;&lt;span id=&quot;2-repository-initialization-human-once-per-repo&quot;&gt;&lt;/span&gt;&lt;/div&gt;</p>
+<h2 id="2-initialize-once-per-repository-human">2. Initialize once per repository (Human)<a class="docs-anchor" href="#2-initialize-once-per-repository-human" aria-label="Link to 2. Initialize once per repository (Human)">#</a></h2>
+<p>Run <code>decapod init</code> from your repository root:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Free local mode (SQLite in .decapod/data/decapod.db, offline, no signup):
+decapod init
+
+# Or Darkmatter (hosted team task coordination and repository-bound custody):
+decapod init --backend darkmatter</code></pre></div>
+<p>Interactive terminal setup steps through <strong>Project → Preferences → Review</strong> to generate <code>.decapod/config.toml</code>, <code>.decapod/governance.json</code>, living spec templates under <code>.decapod/managed/specs/</code>, and agent entrypoints. Scripted setups use <code>decapod init with</code> or <code>--proof</code> (for config-only preparation without signing in or claiming readiness). Existing repo upgrades and legacy JSONL imports are documented in <a href="/docs/decapod/configuration/#legacy-upgrades-and-config-backups">Configuration: Legacy Upgrades</a>.</p>
+<p>For <strong>Darkmatter</strong> teams:</p>
+<ul><li>Start a personal or team workspace and manage repository enrollment, seats, billing, and access policies in <a href="https://decapodlabs.ai/darkmatter/" target="_blank" rel="noopener noreferrer">Darkmatter</a>, and review <a href="/docs/decapod/reference/cloud-projects/">Cloud project routing</a>. Existing authorized contributors reuse their identity and repository access without a new signup or purchase.</li><li>Each teammate signs in per machine with <code>decapod cloud login</code>; credentials stay private, and missing authorization (<code>action_required</code> or <code>repository_denied</code>) fails closed without falling back to local SQLite (see <a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a>).</li></ul>
+<hr>
+<p>&lt;div aria-hidden=&quot;true&quot;&gt;&lt;span id=&quot;3-prompt-gate--contract-ingestion-agent-invoked&quot;&gt;&lt;/span&gt;&lt;span id=&quot;4-agent-session-custody-agent-invoked&quot;&gt;&lt;/span&gt;&lt;span id=&quot;5-claiming-a-task-agent-invoked&quot;&gt;&lt;/span&gt;&lt;span id=&quot;6-entering-an-isolated-workspace-agent-invoked&quot;&gt;&lt;/span&gt;&lt;span id=&quot;7-decision-time-orientation--reflection-agent-invoked&quot;&gt;&lt;/span&gt;&lt;/div&gt;</p>
+<h2 id="3-hand-off-to-your-coding-agent">3. Hand off to your coding agent<a class="docs-anchor" href="#3-hand-off-to-your-coding-agent" aria-label="Link to 3. Hand off to your coding agent">#</a></h2>
+<p>Once <code>decapod init</code> succeeds, open your coding agent in the repository and ask for the engineering outcome you want in ordinary language, for example:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>Fix the failing retry-backoff test.</code></pre></div>
+<p>(Or, for a UI/UX task: <code>Improve the terminal interface.</code>)</p>
+<p>You do <strong>not</strong> need to append <code>&quot;Read AGENTS.md, claim a task, write tests, update docs, commit, push, merge&quot;</code> or operate Decapod commands manually. Your repository entrypoints tell the agent how to identify concrete improvements, perform the implementation, add or update meaningful tests, keep affected documentation and living specs aligned, repair failures, and deliver through the repository's configured endpoint. By default, the agent stops at PR review; it advances autonomously only where explicitly configured in <a href="/docs/decapod/configuration/#standing-project-delegation">Standing Project Delegation</a>.</p>
+<p>At decision and commit boundaries, your agent invokes the kernel:</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Stage</th><th>Agent command</th><th>Purpose</th></tr></thead><tbody><tr><td>Prompt &amp; contract gate</td><td>`printf '%s' '&lt;prompt&gt;' \</td><td>decapod eval --stdin --format json<code> &amp; </code>decapod docs ingest`</td><td>Screen untrusted input (<code>&quot;status&quot;: &quot;allow&quot;</code>) and load current binary contracts</td></tr><tr><td>Session &amp; task claim</td><td><code>decapod session acquire</code> &amp; <code>decapod todo claim --id &lt;task-id&gt;</code></td><td>Attribute custody and lease exclusive work ownership</td></tr><tr><td>Worktree isolation</td><td><code>decapod workspace ensure --branch agent/&lt;agent&gt;/&lt;task-id&gt;-&lt;topic&gt;</code></td><td>Keep <code>main</code>/<code>master</code> untouched (<code>--container</code> when <code>container_workspaces = true</code>)</td></tr><tr><td>Orientation</td><td><code>decapod infer orientation --task-id &lt;task-id&gt;</code> &amp; <code>decapod rpc --op context.resolve</code></td><td>Load task constraints, living specs, and optional bounded reflection</td></tr><tr><td>Validation &amp; proof</td><td><code>decapod govern artifacts checkpoint ...</code> &amp; <code>decapod validate</code></td><td>Bind exact candidate <code>HEAD</code> to configured proof checks</td></tr></tbody></table></div>
+<p>See <a href="/docs/decapod/workflows/single-agent/">Single-Agent &amp; Handoff Workflow</a> and the <a href="/docs/decapod/reference/cli/">CLI Reference</a> for full flag contracts and mid-task agent handoffs.</p>
+<hr>
+<p>&lt;div aria-hidden=&quot;true&quot;&gt;&lt;span id=&quot;8-checkpoints-validation-and-proof-agent-invoked&quot;&gt;&lt;/span&gt;&lt;/div&gt;</p>
+<h2 id="4-first-governed-result-walkthrough">4. First Governed Result Walkthrough<a class="docs-anchor" href="#4-first-governed-result-walkthrough" aria-label="Link to 4. First Governed Result Walkthrough">#</a></h2>
+<p>Here is what one currently supported, verifiable Decapod run produces in your repository, grounded in recorded runs on the <a href="https://decapodlabs.ai/proof.html" target="_blank" rel="noopener noreferrer">Proof page</a>, cross-host entrypoint observations in <a href="https://github.com/DecapodLabs/decapod/issues/880" target="_blank" rel="noopener noreferrer"><code>#880</code></a>, and the end-to-end fixture in <code>tests/workunit_verified_proof_1660.rs</code> (target outcome-only defaults for full duty derivation, outcome-relevant test controls, and unattended push-through-merge are tracked in <a href="https://github.com/DecapodLabs/decapod/issues/1981" target="_blank" rel="noopener noreferrer"><code>#1981</code></a>, <a href="https://github.com/DecapodLabs/decapod/issues/1982" target="_blank" rel="noopener noreferrer"><code>#1982</code></a>, and <a href="https://github.com/DecapodLabs/decapod/issues/1983" target="_blank" rel="noopener noreferrer"><code>#1983</code></a> as target/in-progress):</p>
+<ol><li><strong>Isolated branch &amp; active custody:</strong> After claiming <code>&lt;task-id&gt;</code>, your agent works strictly inside <code>.decapod/workspaces/&lt;worktree&gt;</code> on branch <code>agent/&lt;agent-id&gt;/&lt;task-id&gt;-&lt;topic&gt;</code>, leaving the root checkout untouched.</li><li><strong>Authored intent &amp; staged checkpoint:</strong> Before committing edits, the agent updates code, tests, affected guidance, and <code>.decapod/managed/specs/</code> (<code>INTENT.md</code>, <code>ARCHITECTURE.md</code>, <code>INTERFACES.md</code>), records checks in <code>.decapod/governance.json</code> (<code>decapod govern trajectory record</code>), and runs:</li></ol>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git add &lt;authored-paths&gt;
+decapod govern artifacts checkpoint --id &lt;checkpoint-id&gt; --summary &quot;Implement fix and update specs&quot;
+git add .decapod/governance.json
+git commit -m &quot;Implement governed change&quot;</code></pre></div>
+<ol><li><strong>Validation binds to the exact <code>HEAD</code> commit:</strong> The agent runs:</li></ol>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod validate</code></pre></div>
+<ul><li>If a configured build, test, spec, or policy gate fails, <code>decapod validate</code> exits nonzero with typed blockers and remediation steps so the agent can repair the failure and revalidate before claiming completion.</li><li><strong>Stale-evidence invalidation:</strong> If the agent fixes code and creates a new commit, any earlier green receipt for the previous commit immediately becomes <code>stale</code> and cannot admit <code>VERIFIED</code> completion or PR creation. The agent must run <code>decapod validate</code> again on the revised <code>HEAD</code>.</li></ul>
+<ol><li><strong>Visible proof in the final result:</strong> Once <code>decapod validate</code> passes for the exact current commit against the accepted target branch, the agent publishes or advances to the authorized endpoint (<code>decapod workspace publish</code> and <code>decapod todo done --id &lt;task-id&gt; --validated</code>) and reports the verifiable result:</li></ol>
+<ul><li>Requested behavior and isolated branch/worktree (<code>agent/&lt;agent-id&gt;/&lt;task-id&gt;-&lt;topic&gt;</code>)</li><li>What changed across code, tests, affected documentation, and living specs</li><li>Which required checks actually ran and passed against exact candidate <code>HEAD</code></li><li>Current accepted target branch, PR or merge state (<code>PR opened</code> vs <code>merged</code>), and any unresolved work or authority boundary</li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod workspace publish
+decapod todo done --id &lt;task-id&gt; --validated</code></pre></div>
+<p><strong>Boundary of what proof establishes:</strong> <code>decapod validate</code> proves that the configured repository gates, specs, custody checks, and tests actually executed and passed against the exact candidate <code>HEAD</code> commit (not fabricated <code>record-proof</code> claims). It does <strong>not</strong> guarantee semantic correctness beyond the configured checks and human review, nor physical confinement of unrestricted host tools. See <a href="/docs/decapod/concepts/proof/">Proof &amp; Verification Gates</a>.</p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/decapod</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/quickstart.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/decapod/introduction/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Introduction</span></a>
+  <a class="docs-pager-card is-next" href="/docs/decapod/mental-model/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Mental Model</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#1-install-the-binary-human">1. Install the binary (Human)</a></li><li class="is-h2"><a href="#2-initialize-once-per-repository-human">2. Initialize once per repository (Human)</a></li><li class="is-h2"><a href="#3-hand-off-to-your-coding-agent">3. Hand off to your coding agent</a></li><li class="is-h2"><a href="#4-first-governed-result-walkthrough">4. First Governed Result Walkthrough</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

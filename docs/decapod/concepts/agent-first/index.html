@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Agent-First Architecture · Decapod Docs | Decapod Labs</title>
+<meta name="description" content="Design principles for machine-operable repository governance.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Agent-First Architecture · Decapod Docs | Decapod Labs">
+<meta property="og:description" content="Design principles for machine-operable repository governance.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/decapod/concepts/agent-first/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent-First Architecture · Decapod Docs | Decapod Labs">
+<meta name="twitter:description" content="Design principles for machine-operable repository governance.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/decapod/concepts/agent-first/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Agent-First Architecture","description":"Design principles for machine-operable repository governance.","url":"https://decapodlabs.ai/docs/decapod/concepts/agent-first/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="decapod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a></li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Coordination</a></li><li><a href="/docs/decapod/workflows/external-trackers/">External Trackers</a></li><li><a href="/docs/decapod/workflows/workspace-isolation/">Workspace Isolation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/concepts/agent-first/" aria-current="page">Agent-First Architecture</a></li><li><a href="/docs/decapod/concepts/convergence/">Closed-Loop Metacognitive Governance</a></li><li><a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a></li><li><a href="/docs/decapod/concepts/intent/">Intent</a></li><li><a href="/docs/decapod/concepts/workspaces/">Workspaces</a></li><li><a href="/docs/decapod/concepts/proof/">Proof</a></li><li><a href="/docs/decapod/concepts/faq/">Common Questions</a></li><li><a href="/docs/decapod/concepts/constitution/">Constitution</a></li><li><a href="/docs/decapod/concepts/constitution-history/">Constitution Provenance</a></li><li><a href="/docs/decapod/concepts/overrides/">Overrides</a></li><li><a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/decapod/">Decapod</a>
+      <span aria-hidden="true">/</span><span>Concepts</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="agent-first-architecture">Agent-First Architecture</h1>
+<p>Decapod's agent-first architecture gives coding agents CLI, structured RPC, and bounded MCP/A2A adapters for metacognitive orientation and commit proof.</p>
+<p>The human supplies engineering intent and judgment through their chosen editor or agent client; <strong>the coding agent invokes Decapod</strong> at decision, coordination, and verification boundaries while performing the work. Because the contract lives at the repository boundary rather than inside a vendor-specific runtime, <strong>Codex, Claude Code, Cursor, Antigravity, and custom CLI agents</strong> can operate on the same repository through the same kernel interface (see <a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a>).</p>
+<h2 id="closed-loop-execution-proof-backed-acceptance">Closed-loop execution, proof-backed acceptance<a class="docs-anchor" href="#closed-loop-execution-proof-backed-acceptance" aria-label="Link to Closed-loop execution, proof-backed acceptance">#</a></h2>
+<p>Decapod's agent-facing API turns a rejected boundary or missing obligation into usable feedback for the next iteration. The agent preserves the accepted intent from the original request and subsequent instructions, updates its work, and designs the evidence needed to substantiate the result. This is <strong>closed-loop metacognitive agent governance</strong>.</p>
+<p>Validation has a separate role. Required gates execute the agent-developed proof plan under Decapod's governance expectations, bind results to the candidate state, and determine whether the required evidence exists. A well-formed plan or an agent's confidence cannot substitute for executed proof.</p>
+<p><a href="/docs/decapod/concepts/convergence/">Closed-loop model</a> · <a href="/docs/decapod/reference/errors/">Error and recovery contract</a> · <a href="/docs/decapod/concepts/proof/">Proof</a></p>
+<h2 id="from-one-agent-to-the-next">From one agent to the next<a class="docs-anchor" href="#from-one-agent-to-the-next" aria-label="Link to From one agent to the next">#</a></h2>
+<p>Decapod keeps the governing record outside the transient model context. An interrupted or replaced agent can inspect the recorded intent, task and workspace custody, prior checks, failed attempts, and remaining obligations. The agent must re-evaluate freshness and authority rather than blindly replaying old operations.</p>
+<p><strong>“Continue PR #1234”</strong> names the <a href="/docs/decapod/concepts/convergence/#cold-context-continuation">cold-context continuation experiment</a>: a new agent reconstructs the work from recorded state, corrects a genuine failure, obtains fresh exact-candidate proof, and updates the same PR without a transcript handoff. The underlying custody and recovery primitives exist; independent end-to-end demonstration is still being established.</p>
+<h2 id="the-agentic-lifecycle">The Agentic Lifecycle<a class="docs-anchor" href="#the-agentic-lifecycle" aria-label="Link to The Agentic Lifecycle">#</a></h2>
+<p>Decapod structures agent work into an explicit, resumable decision-time lifecycle:</p>
+<ol><li><strong>Prompt Gate &amp; Ingestion:</strong> The agent checks untrusted input (<code>decapod eval --stdin --format json</code>), reads embedded command contracts (<code>decapod docs ingest</code>), and acquires a local or cloud-backed session (<code>decapod session acquire</code>).</li><li><strong>Task Claiming &amp; Isolation:</strong> The agent claims a <code>todo</code> with an explicit lease (<code>decapod todo claim --id &lt;id&gt; --lease-seconds 3600</code>) and creates an isolated worktree (<code>decapod workspace ensure --branch ...</code>) so overlapping work stays visible and isolated (see <a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a> and <a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Workflow</a>).</li><li><strong>Decision-Time Orientation &amp; Reflection:</strong> Inside the worktree, the agent calls <code>decapod infer orientation --task-id &lt;id&gt;</code> and <code>decapod rpc --op context.resolve</code> to load plan constraints, living specs, and task scope. At consequential boundaries, it may pass <code>--reflection '&lt;json&gt;'</code> or invoke <code>decapod rpc --op mentor.obligations</code> for bounded three-round challenge checks, and query the embedded <a href="/docs/decapod/concepts/constitution/">Constitution</a> for engineering reference context.</li><li><strong>Implementation &amp; Trajectory Custody:</strong> The agent edits code and living specifications (<code>.decapod/managed/specs/*</code>) inside its isolated workspace, records trajectory observations (<code>decapod govern trajectory record</code>), reviews changed contracts (<code>decapod govern plan review-spec</code>), and checkpoints staged material (<code>decapod govern artifacts checkpoint</code>) before committing.</li><li><strong>Validation &amp; Exact-Commit Recovery:</strong> The agent runs <code>decapod validate</code> on the committed candidate. Failures return typed blockers and recovery guidance rather than passing silently; the agent repairs the branch, commits a new checkpoint, and re-runs <code>decapod validate</code> on the exact revised commit (see <a href="/docs/decapod/concepts/proof/">Proof</a>).</li><li><strong>Publication &amp; Completion:</strong> Passing gates permit <code>decapod workspace publish</code> and <code>decapod todo done --id &lt;id&gt; --validated</code> (see <a href="/docs/decapod/reference/artifacts/">Artifacts Reference</a>).</li></ol>
+<h2 id="key-agent-first-concepts">Key Agent-First Concepts<a class="docs-anchor" href="#key-agent-first-concepts" aria-label="Link to Key Agent-First Concepts">#</a></h2>
+<h3 id="1-deterministic-context-capsules">1. Deterministic Context Capsules<a class="docs-anchor" href="#1-deterministic-context-capsules" aria-label="Link to 1. Deterministic Context Capsules">#</a></h3>
+<p>Models degrade when flooded with stale or irrelevant prose. Decapod's <strong>Context Capsules</strong> (<code>decapod govern capsule query</code>, <code>decapod rpc --op context.resolve</code>) select bounded, provenance-tagged slices of doctrine and project state so different agent tools start from the same constraints.</p>
+<h3 id="2-living-specifications">2. Living Specifications<a class="docs-anchor" href="#2-living-specifications" aria-label="Link to 2. Living Specifications">#</a></h3>
+<p>Living specifications (<code>.decapod/managed/specs/*</code>) are the acting agent's explicit interpretation of the repository. The agent authors and maintains their semantic prose; Decapod requires and validates them (<code>decapod rpc --op specs.refresh</code> or <code>decapod validate --refresh-specs</code> refreshes supported fingerprints and manifests without inventing authored claims; see <a href="/docs/decapod/concepts/intent/">Intent</a>).</p>
+<p>An incorrect specification surfaces a misunderstanding before publication. A stale specification means governed work remains incomplete.</p>
+<h3 id="3-aptitude-federated-knowledge">3. Aptitude &amp; Federated Knowledge<a class="docs-anchor" href="#3-aptitude-federated-knowledge" aria-label="Link to 3. Aptitude &amp; Federated Knowledge">#</a></h3>
+<p>Agents can preserve learned repository conventions and procedural observations across sessions using <code>decapod data aptitude</code> and <code>decapod data federation</code>, while task custody and unresolved obligations persist in <code>todo</code> and <code>.decapod/governance.json</code>.</p>
+<h3 id="4-structured-rpc-and-bounded-protocol-adapters-mcp-a2a">4. Structured RPC and Bounded Protocol Adapters (MCP &amp; A2A)<a class="docs-anchor" href="#4-structured-rpc-and-bounded-protocol-adapters-mcp-a2a" aria-label="Link to 4. Structured RPC and Bounded Protocol Adapters (MCP &amp; A2A)">#</a></h3>
+<p>Decapod exposes a CLI, a Decapod-specific structured RPC interface (<code>decapod rpc --op &lt;op&gt;</code>), a bounded daemonless stdio <strong>Model Context Protocol (MCP)</strong> adapter (<code>decapod mcp serve|schema|config</code>, read-only by default with separately guarded <code>--allow-mutations</code>), and a bounded <strong>A2A</strong> Agent Card, handoff validator, and opt-in loopback HTTP adapter (<code>decapod a2a card|handoff|serve|send</code>). These remain narrow transport adapter boundaries over the local governance kernel: adapter discovery never proves code delivery, never imports remote authority, and never replaces <code>decapod validate</code> (see <a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a> and <a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a>).</p>
+<h2 id="decision-time-negative-cases">Decision-Time Negative Cases<a class="docs-anchor" href="#decision-time-negative-cases" aria-label="Link to Decision-Time Negative Cases">#</a></h2>
+<p>Agent-first governance fails closed rather than smoothing over broken preconditions:</p>
+<ul><li><strong>Unregistered or malformed RPC:</strong> Unknown ops return <code>unknown_op</code> without initializing project state; malformed or duplicate-key JSON parameters are rejected before dispatch (<code>tests/interop_conformance.rs</code>).</li><li><strong>Missing session or expired claim:</strong> Mutating commands refuse unauthenticated or expired custody rather than silently reassigning ownership (<code>decapod todo renew</code> or <code>decapod todo handoff</code> is required).</li><li><strong>Reflection stagnation or blocked escalation:</strong> Repeating an unchanged forbidden-path proposal or asking a routine discoverable question returns <code>reflect</code> / <code>blocked</code> rather than manufacturing human approval (<code>tests/infer_precision.rs</code>).</li><li><strong>Stale proof or Cloud denial:</strong> Editing files invalidates prior validation; in <code>backend = &quot;darkmatter&quot;</code> mode, <code>repository_denied</code> or <code>action_required</code> halts without falling back to local SQLite (<code>tests/cloud_managed_session.rs</code>).</li></ul>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/decapod</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/concepts/agent-first.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/decapod/workflows/workspace-isolation/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Workspace Isolation</span></a>
+  <a class="docs-pager-card is-next" href="/docs/decapod/concepts/convergence/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Closed-Loop Metacognitive Governance</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#closed-loop-execution-proof-backed-acceptance">Closed-loop execution, proof-backed acceptance</a></li><li class="is-h2"><a href="#from-one-agent-to-the-next">From one agent to the next</a></li><li class="is-h2"><a href="#the-agentic-lifecycle">The Agentic Lifecycle</a></li><li class="is-h2"><a href="#key-agent-first-concepts">Key Agent-First Concepts</a></li><li class="is-h3"><a href="#1-deterministic-context-capsules">1. Deterministic Context Capsules</a></li><li class="is-h3"><a href="#2-living-specifications">2. Living Specifications</a></li><li class="is-h3"><a href="#3-aptitude-federated-knowledge">3. Aptitude &amp; Federated Knowledge</a></li><li class="is-h3"><a href="#4-structured-rpc-and-bounded-protocol-adapters-mcp-a2a">4. Structured RPC and Bounded Protocol Adapters (MCP &amp; A2A)</a></li><li class="is-h2"><a href="#decision-time-negative-cases">Decision-Time Negative Cases</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

@@ -61,12 +61,20 @@ Deno.test("Memoria pages include edit-on-GitHub links, copyable code blocks, and
   }
 });
 
-Deno.test("scoped search index covers Memoria pages and resolves valid local routes", async () => {
+Deno.test("scoped search index covers Memoria, Decapod, and Darkmatter pages and resolves valid local routes", async () => {
   const raw = await Deno.readTextFile("docs/search-index.json");
   const entries = JSON.parse(raw) as Array<{ product: string; url: string; title: string }>;
   const memoriaEntries = entries.filter((e) => e.product === "memoria");
+  const decapodEntries = entries.filter((e) => e.product === "decapod");
+  const darkmatterEntries = entries.filter((e) => e.product === "darkmatter");
   if (memoriaEntries.length < 13) {
     throw new Error(`Expected >= 13 Memoria search entries, got ${memoriaEntries.length}`);
+  }
+  if (decapodEntries.length < 31) {
+    throw new Error(`Expected >= 31 Decapod search entries, got ${decapodEntries.length}`);
+  }
+  if (darkmatterEntries.length < 6) {
+    throw new Error(`Expected >= 6 Darkmatter search entries, got ${darkmatterEntries.length}`);
   }
   for (const entry of entries) {
     if (!entry.url.startsWith("/docs/")) {

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>CLI Reference · Decapod Docs | Decapod Labs</title>
+<meta name="description" content="Command-line reference for the decapod binary.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="CLI Reference · Decapod Docs | Decapod Labs">
+<meta property="og:description" content="Command-line reference for the decapod binary.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/decapod/reference/cli/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CLI Reference · Decapod Docs | Decapod Labs">
+<meta name="twitter:description" content="Command-line reference for the decapod binary.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/decapod/reference/cli/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CLI Reference","description":"Command-line reference for the decapod binary.","url":"https://decapodlabs.ai/docs/decapod/reference/cli/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="decapod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a></li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Coordination</a></li><li><a href="/docs/decapod/workflows/external-trackers/">External Trackers</a></li><li><a href="/docs/decapod/workflows/workspace-isolation/">Workspace Isolation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/concepts/agent-first/">Agent-First Architecture</a></li><li><a href="/docs/decapod/concepts/convergence/">Closed-Loop Metacognitive Governance</a></li><li><a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a></li><li><a href="/docs/decapod/concepts/intent/">Intent</a></li><li><a href="/docs/decapod/concepts/workspaces/">Workspaces</a></li><li><a href="/docs/decapod/concepts/proof/">Proof</a></li><li><a href="/docs/decapod/concepts/faq/">Common Questions</a></li><li><a href="/docs/decapod/concepts/constitution/">Constitution</a></li><li><a href="/docs/decapod/concepts/constitution-history/">Constitution Provenance</a></li><li><a href="/docs/decapod/concepts/overrides/">Overrides</a></li><li><a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/" aria-current="page">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/decapod/">Decapod</a>
+      <span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="cli-reference">CLI Reference</h1>
+<p>Decapod provides a unified CLI that supports both human-friendly text output and machine-readable JSON.</p>
+<h2 id="command-aliases">Command Aliases<a class="docs-anchor" href="#command-aliases" aria-label="Link to Command Aliases">#</a></h2>
+<p>Decapod provides short aliases for common subcommands:</p>
+<ul><li><code>v</code> -&gt; <code>validate</code></li><li><code>i</code> -&gt; <code>init</code></li><li><code>t</code> -&gt; <code>todo</code></li><li><code>w</code> -&gt; <code>workspace</code></li><li><code>g</code> -&gt; <code>govern</code></li><li><code>s</code> -&gt; <code>session</code></li><li><code>d</code> -&gt; <code>docs</code></li></ul>
+<hr>
+<h2 id="core-operations">Core Operations<a class="docs-anchor" href="#core-operations" aria-label="Link to Core Operations">#</a></h2>
+<h3 id="validate-alias-v"><code>validate</code> (alias: <code>v</code>)<a class="docs-anchor" href="#validate-alias-v" aria-label="Link to validate (alias: v)">#</a></h3>
+<p>Perform methodology compliance checks.</p>
+<ul><li><code>--store &lt;repo|user&gt;</code>: The task store to validate.</li><li><code>--format &lt;text|json&gt;</code>: Output formatting.</li><li><code>--verbose</code>: Enable detailed per-gate timing.</li></ul>
+<h3 id="init-alias-i"><code>init</code> (alias: <code>i</code>)<a class="docs-anchor" href="#init-alias-i" aria-label="Link to init (alias: i)">#</a></h3>
+<p>Bootstrap or manage the Decapod lifecycle.</p>
+<ul><li><code>--backend local|cloud</code>: Select the logical backend: <code>local</code> (<strong>Decapod Local</strong>, default, free and offline) or <code>cloud</code> (<strong>Darkmatter</strong>, account required). Cloud starts or resumes</li></ul>
+<p>managed sign-in through Dactyl and reports pending/account-action/denied outcomes as non-success. Setup readiness requires current server authorization.</p>
+<ul><li><code>--restart-cloud-signin</code>: Explicitly start a new flow after an interrupted</li></ul>
+<p>one-time exchange or rejected credential; use with <code>--backend darkmatter</code>.</p>
+<ul><li><code>--proof</code>: Prepare configuration without cloud sign-in or a readiness claim.</li><li><code>with</code>: Apply explicit options (non-interactive).</li><li><code>clean</code>: Remove all Decapod state from the directory.</li><li><code>--refresh</code>: Re-open the interactive initialization questionnaire for an</li></ul>
+<p>existing project, preserving current values as defaults and keeping the refresh non-destructive. In non-interactive environments it preserves the current configuration without prompting.</p>
+<h3 id="integration"><code>integration</code><a class="docs-anchor" href="#integration" aria-label="Link to integration">#</a></h3>
+<p>Preview, reversibly remove, or restore Decapod's repository integration without deleting project state:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod integration preview [--dir &lt;path&gt;] [--format text|json]
+decapod integration remove --authorize [--dir &lt;path&gt;] [--format text|json]
+decapod integration restore [--dir &lt;path&gt;] [--manifest &lt;path&gt;] [--format text|json]</code></pre></div>
+<ul><li><code>preview</code>: Read-only inspection that performs zero filesystem, Git, SQLite,</li></ul>
+<p>session, or network mutations and reports <code>generated</code>, <code>edited</code>, <code>authored</code>, <code>unknown</code>, and <code>active</code> resources separately.</p>
+<ul><li><code>remove</code>: Requires explicit <code>--authorize</code>. Removes only positively owned,</li></ul>
+<p>unchanged generated integration (entrypoints, hooks installed by Decapod, <code>.gitignore</code> rules, untouched scaffolds) while preserving edited/shared/unknown entries, authored instructions/overrides/specs, <code>.decapod/data/</code>, <code>.decapod/governance.json</code>, <code>*.bak</code> backups, global config, and credentials. Refuses uncertain ownership, symlink replacement, and active-custody conflicts. Records <code>.decapod/integration-restore-manifest.json</code> atomically before removal. Permanent state deletion (<code>--purge-state</code>) and protected governance removal (<code>--remove-protected-governance</code>) remain separate explicit authority boundaries.</p>
+<ul><li><code>restore</code>: Losslessly restores removed generated files and <code>.gitignore</code> rules</li></ul>
+<p>from <code>.decapod/integration-restore-manifest.json</code> while refusing to overwrite symlinks or conflicting newly authored files.</p>
+<h3 id="capabilities"><code>capabilities</code><a class="docs-anchor" href="#capabilities" aria-label="Link to capabilities">#</a></h3>
+<p>Discover the features supported by the current Decapod binary.</p>
+<h3 id="mcp"><code>mcp</code><a class="docs-anchor" href="#mcp" aria-label="Link to mcp">#</a></h3>
+<p>Bounded local stdio MCP JSON-RPC 2.0 adapter and schema/config exporter (see <a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a>):</p>
+<ul><li><code>decapod mcp serve [--one-shot] [--max-requests &lt;N&gt;] [--max-frame-bytes &lt;N&gt;] [--tool-list-bytes &lt;N&gt;] [--framing auto|jsonl|content-length] [--allow-mutations]</code>: Run the daemonless stdio MCP adapter (<code>2025-03-26</code>, <code>2024-11-05</code>; read-only by default; <code>--allow-mutations</code> still enforces active session and <code>.decapod/workspaces/*</code> custody). Use <code>--tool-list-bytes</code> to set a smaller byte budget per tool discovery page.</li><li>MCP hosts can request specific schemas with the experimental</li></ul>
+<p><code>decapodlabs.ai/toolNames</code> metadata on <code>tools/list</code>. The server validates exact names and applies the same byte and cursor limits for each page.</p>
+<ul><li><code>decapod mcp schema [--format json|text]</code>: Export the deterministic 6-tool / 4-resource catalog.</li><li><code>decapod mcp config [--root &lt;DIR&gt;] [--executable &lt;PATH&gt;]</code>: Generate a conflict-safe host MCP server configuration entry.</li></ul>
+<h3 id="a2a"><code>a2a</code><a class="docs-anchor" href="#a2a" aria-label="Link to a2a">#</a></h3>
+<p>Bounded A2A Agent Card, fail-closed handoff validator, and opt-in authenticated loopback HTTP adapter (not a hosted A2A task server; see <a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a>):</p>
+<ul><li><code>decapod a2a card [--format json|text]</code>: Emit the Agent Card advertising only executable local governance skills.</li><li><code>decapod a2a handoff (--input &lt;FILE&gt; | --json &lt;JSON&gt;)</code>: Validate a bounded task/handoff envelope against local repository ground truth (<code>imported_authority_granted: false</code>).</li><li><code>decapod a2a serve</code> / <code>decapod a2a send</code>: Opt-in authenticated loopback HTTP handoff exchange bounded by <code>--max-requests</code> (<code>INV-DAEMONLESS</code>).</li></ul>
+<h3 id="cloud"><code>cloud</code><a class="docs-anchor" href="#cloud" aria-label="Link to cloud">#</a></h3>
+<p>Optional <strong>Darkmatter</strong> credential and project operations. These commands do not enable cloud storage or change the <strong>Decapod Local</strong> (<code>local</code>) SQLite default.</p>
+<ul><li><code>cloud login</code>: the agent starts or resumes the repository's saved sign-in</li></ul>
+<p>flow and checks current repository access. The human runs init once.</p>
+<ul><li><code>cloud login --restart</code>: the agent explicitly starts a fresh sign-in after</li></ul>
+<p>an expired, revoked, or uncertain exchange, preserving the interrupted task and its operation ID. An uncertain exchange is never replayed.</p>
+<ul><li><code>cloud status</code>: inspect private phase, credential presence, and expiry without</li></ul>
+<p>network I/O or printing a token. <code>server_readiness</code> remains <code>not_checked</code>. See <a href="/docs/decapod/reference/propodus/">Darkmatter sign-in and task access</a> for live confirmation.</p>
+<h3 id="local-database-maintenance">Local database maintenance<a class="docs-anchor" href="#local-database-maintenance" aria-label="Link to Local database maintenance">#</a></h3>
+<p>These commands apply only to the canonical local <code>.decapod/data/decapod.db</code> store and are explicit operator workflows:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod data db verify
+decapod data db backup --destination &lt;unused-database-path&gt;
+decapod data db recover --preserve-original-at &lt;unused-sibling-archive-path&gt;</code></pre></div>
+<p><code>verify</code> is read-only and reports Dactyl v0.10.0 integrity metadata. <code>backup</code> uses Dactyl's online SQLite backup, so a WAL source is captured without copying live <code>-wal</code>/<code>-shm</code> files into the destination. <code>recover</code> performs the verified logical dump/reload only when explicitly requested; it preserves the original, atomically publishes the replacement, rolls back on failure when possible, and reports rollback failure distinctly. Recovery returns DELETE journal mode while retaining application data and relevant SQLite metadata.</p>
+<p>Do not run recovery while writers or same-process Dactyl connections are open. The Decapod sidecar lock bounds contention between cooperating Decapod processes, but it cannot coordinate arbitrary external SQLite writers or unreliable filesystems/mounted storage. No command repairs a store automatically, including startup, validation, event append, or connection creation. JSON diagnostics distinguish <code>healthy</code>, <code>unavailable</code>, <code>locked</code>, <code>corrupt</code>, <code>unsupported</code>, <code>recovery_failed</code>, and <code>recovery_rollback_failed</code>; inspect <code>failure_code</code> for Dactyl's precise code.</p>
+<hr>
+<h2 id="workspace-management-alias-w">Workspace Management (alias: <code>w</code>)<a class="docs-anchor" href="#workspace-management-alias-w" aria-label="Link to Workspace Management (alias: w)">#</a></h2>
+<h3 id="workspace-ensure"><code>workspace ensure</code><a class="docs-anchor" href="#workspace-ensure" aria-label="Link to workspace ensure">#</a></h3>
+<p>Create or enter an isolated task worktree.</p>
+<ul><li><code>--branch &lt;name&gt;</code>: Provide a custom branch name.</li><li><code>--container</code>: Wrap the workspace in a Docker container.</li></ul>
+<h3 id="workspace-status"><code>workspace status</code><a class="docs-anchor" href="#workspace-status" aria-label="Link to workspace status">#</a></h3>
+<p>Display active workspaces, their owners, and their current state.</p>
+<h3 id="workspace-publish"><code>workspace publish</code><a class="docs-anchor" href="#workspace-publish" aria-label="Link to workspace publish">#</a></h3>
+<p>Prepare and bundle changes from an isolated workspace for promotion (PR/merge). The promotion push is fast-forward-only. Decapod never force-pushes a governed workspace branch. A non-fast-forward rejection is a blocker: reconcile the remote divergence, rerun validation, and retry publication rather than rewriting shared history.</p>
+<hr>
+<h2 id="task-tracking-alias-t">Task Tracking (alias: <code>t</code>)<a class="docs-anchor" href="#task-tracking-alias-t" aria-label="Link to Task Tracking (alias: t)">#</a></h2>
+<h3 id="todo-list"><code>todo list</code><a class="docs-anchor" href="#todo-list" aria-label="Link to todo list">#</a></h3>
+<p>List tasks from the backlog.</p>
+<ul><li><code>--status &lt;open|claimed|done|archived&gt;</code>: Filter by state.</li><li><code>--category &lt;name&gt;</code>: Filter by task category.</li></ul>
+<h3 id="todo-claim"><code>todo claim</code><a class="docs-anchor" href="#todo-claim" aria-label="Link to todo claim">#</a></h3>
+<p>Lock a task for active implementation.</p>
+<ul><li><code>--id &lt;task-id&gt;</code>: The specific ULID of the task.</li><li><code>--mode &lt;exclusive|shared&gt;</code>: Set the locking mode.</li></ul>
+<h3 id="todo-done"><code>todo done</code><a class="docs-anchor" href="#todo-done" aria-label="Link to todo done">#</a></h3>
+<p>Complete a work unit and generate proof artifacts.</p>
+<ul><li><code>--id &lt;task-id&gt;</code>: The task to close.</li><li><code>--validated</code>: Capture a cryptographic proof baseline of the changes.</li></ul>
+<hr>
+<h2 id="governance-subsystems-alias-g">Governance &amp; Subsystems (alias: <code>g</code>)<a class="docs-anchor" href="#governance-subsystems-alias-g" aria-label="Link to Governance &amp; Subsystems (alias: g)">#</a></h2>
+<h3 id="govern-policy"><code>govern policy</code><a class="docs-anchor" href="#govern-policy" aria-label="Link to govern policy">#</a></h3>
+<p>Classification and approval for high-risk actions.</p>
+<h3 id="govern-health"><code>govern health</code><a class="docs-anchor" href="#govern-health" aria-label="Link to govern health">#</a></h3>
+<p>Claims, proofs, and system-wide integrity status.</p>
+<h3 id="govern-artifacts"><code>govern artifacts</code><a class="docs-anchor" href="#govern-artifacts" aria-label="Link to govern artifacts">#</a></h3>
+<p>Manage the single <code>.decapod/governance.json</code> document through logical sections: Populate in dependency order: stable PR identity, intent/scope plan, current claims and planned checks, work/evidence trajectory, validation, then staged-material checkpoints. Record meaningful boundaries throughout the work, not only at completion.</p>
+<ul><li><code>migrate</code>: losslessly import legacy split files; reads never migrate implicitly.</li><li><code>begin-pr --id &lt;change&gt; --base-branch &lt;branch&gt;</code>: start an explicit PR boundary</li></ul>
+<p>after verifying discarded evidence is recoverable from Git.</p>
+<ul><li><code>claim --id &lt;id&gt; --statement &lt;text&gt; --falsifier &lt;text&gt; --status &lt;status&gt;</code>:</li></ul>
+<p>record a current-PR claim; status is <code>open</code>, <code>supported</code>, <code>refuted</code>, or <code>blocked</code>. Repeat <code>--proof-ref &lt;ref&gt;</code> for evidence; support requires proof.</p>
+<ul><li><code>resolve-obligation --id &lt;id&gt; --resolution &lt;text&gt; --proof-ref &lt;ref&gt;</code>:</li></ul>
+<p>explicitly retire a carried obligation with one or more proof references.</p>
+<ul><li><code>checkpoint --id &lt;unique-id&gt; --summary &lt;text&gt; [--proof-ref &lt;ref&gt;]</code>: bind staged</li></ul>
+<p>authored material and logical governance inputs. Stage the updated governance document afterward and commit both.</p>
+<ul><li><code>status</code>: read current normalized state without creating runtime state.</li><li><code>verify-checkpoints --base-branch &lt;ref&gt; [--head-ref HEAD]</code>: read-only verification</li></ul>
+<p>of exact-material checkpoints across the full commit graph.</p>
+<ul><li><code>reconcile-merge</code>: reconcile a Git-merged <code>.decapod/governance.json</code> journal from</li></ul>
+<p>immutable commit ancestry (<code>HEAD</code>, <code>MERGE_HEAD</code>, <code>merge-base --all</code>) without turning failed or missing proof into a passing result.</p>
+<ul><li><code>inventory [--base-branch &lt;branch&gt;]</code>: inspect logical sections, semantic</li></ul>
+<p>currency, and PR participation. <code>--repair</code> initializes absent empty claims; <code>--claims-note &lt;text&gt;</code> records a current-PR checkpoint; <code>--compact</code> preserves legacy semantics while normalizing storage. Existing evidence is not overwritten.</p>
+<p>Research claims are separate from Health Engine claims in <code>.decapod/data/decapod.db</code>.</p>
+<h3 id="govern-capsule-query"><code>govern capsule query</code><a class="docs-anchor" href="#govern-capsule-query" aria-label="Link to govern capsule query">#</a></h3>
+<p>Perform a deterministic query over the embedded constitution.</p>
+<ul><li><code>--topic &lt;name&gt;</code>: The subject of inquiry.</li><li><code>--scope &lt;scope&gt;</code>: The context boundary (e.g., &quot;interfaces&quot;).</li></ul>
+<h3 id="setup-laya"><code>setup laya</code><a class="docs-anchor" href="#setup-laya" aria-label="Link to setup laya">#</a></h3>
+<p>Explicitly install/verify the pinned external cache and register private native runtime pins. Supports <code>--cache-directory</code>, <code>--runtime</code>, <code>--cpu-runtime</code>, <code>--offline</code> and <code>--check-updates</code>. See the <a href="../../../laya-readiness.md">assessment contract</a>.</p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/decapod</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/reference/cli.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/decapod/reference/config-toml/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Config (config.toml)</span></a>
+  <a class="docs-pager-card is-next" href="/docs/decapod/reference/propodus/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Darkmatter Boundary</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#command-aliases">Command Aliases</a></li><li class="is-h2"><a href="#core-operations">Core Operations</a></li><li class="is-h3"><a href="#validate-alias-v">validate (alias: v)</a></li><li class="is-h3"><a href="#init-alias-i">init (alias: i)</a></li><li class="is-h3"><a href="#integration">integration</a></li><li class="is-h3"><a href="#capabilities">capabilities</a></li><li class="is-h3"><a href="#mcp">mcp</a></li><li class="is-h3"><a href="#a2a">a2a</a></li><li class="is-h3"><a href="#cloud">cloud</a></li><li class="is-h3"><a href="#local-database-maintenance">Local database maintenance</a></li><li class="is-h2"><a href="#workspace-management-alias-w">Workspace Management (alias: w)</a></li><li class="is-h3"><a href="#workspace-ensure">workspace ensure</a></li><li class="is-h3"><a href="#workspace-status">workspace status</a></li><li class="is-h3"><a href="#workspace-publish">workspace publish</a></li><li class="is-h2"><a href="#task-tracking-alias-t">Task Tracking (alias: t)</a></li><li class="is-h3"><a href="#todo-list">todo list</a></li><li class="is-h3"><a href="#todo-claim">todo claim</a></li><li class="is-h3"><a href="#todo-done">todo done</a></li><li class="is-h2"><a href="#governance-subsystems-alias-g">Governance &amp; Subsystems (alias: g)</a></li><li class="is-h3"><a href="#govern-policy">govern policy</a></li><li class="is-h3"><a href="#govern-health">govern health</a></li><li class="is-h3"><a href="#govern-artifacts">govern artifacts</a></li><li class="is-h3"><a href="#govern-capsule-query">govern capsule query</a></li><li class="is-h3"><a href="#setup-laya">setup laya</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

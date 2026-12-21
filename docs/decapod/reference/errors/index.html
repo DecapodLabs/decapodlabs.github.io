@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Error Codes · Decapod Docs | Decapod Labs</title>
+<meta name="description" content="Typed Decapod error codes and recovery instructions.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Error Codes · Decapod Docs | Decapod Labs">
+<meta property="og:description" content="Typed Decapod error codes and recovery instructions.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/decapod/reference/errors/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Error Codes · Decapod Docs | Decapod Labs">
+<meta name="twitter:description" content="Typed Decapod error codes and recovery instructions.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/decapod/reference/errors/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Error Codes","description":"Typed Decapod error codes and recovery instructions.","url":"https://decapodlabs.ai/docs/decapod/reference/errors/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="decapod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a></li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Coordination</a></li><li><a href="/docs/decapod/workflows/external-trackers/">External Trackers</a></li><li><a href="/docs/decapod/workflows/workspace-isolation/">Workspace Isolation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/concepts/agent-first/">Agent-First Architecture</a></li><li><a href="/docs/decapod/concepts/convergence/">Closed-Loop Metacognitive Governance</a></li><li><a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a></li><li><a href="/docs/decapod/concepts/intent/">Intent</a></li><li><a href="/docs/decapod/concepts/workspaces/">Workspaces</a></li><li><a href="/docs/decapod/concepts/proof/">Proof</a></li><li><a href="/docs/decapod/concepts/faq/">Common Questions</a></li><li><a href="/docs/decapod/concepts/constitution/">Constitution</a></li><li><a href="/docs/decapod/concepts/constitution-history/">Constitution Provenance</a></li><li><a href="/docs/decapod/concepts/overrides/">Overrides</a></li><li><a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/" aria-current="page">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/decapod/">Decapod</a>
+      <span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="error-handling">Error Handling</h1>
+<p>Decapod uses Rust's <code>Result&lt;T, DecapodError&gt;</code> contract internally. Commands return errors to the process boundary, where Decapod prints a human-readable message on stderr and exits unsuccessfully. The error variant is useful for the message and recovery guidance; it does not currently select a distinct process exit status.</p>
+<h2 id="governance-feedback-and-corrective-execution">Governance feedback and corrective execution<a class="docs-anchor" href="#governance-feedback-and-corrective-execution" aria-label="Link to Governance feedback and corrective execution">#</a></h2>
+<p>Decapod's errors carry two responsibilities. They report a failed operation or unsatisfied requirement to the caller, and, where supported, describe what the agent must address before attempting the next governed transition. An agent uses this feedback to revise implementation, evidence, or scope and then retries.</p>
+<p>This is part of the <strong>closed-loop metacognitive execution model</strong>. A useful governed failure identifies the applicable constraint and, where supported, a corrective operation. The agent must apply the correction to its work and revalidate applicable proof obligations against the exact candidate. The correction may remain relevant after an agent swap because the source records persist. The <a href="/docs/decapod/concepts/convergence/">convergence model</a> distinguishes feedback from the independent validation boundary.</p>
+<p>Not every CLI error is a stable machine-readable payload. The CLI prints descriptive errors on stderr; structured command surfaces should be used when integrations need fields rather than prose. A nonzero status never constitutes acceptance.</p>
+<h2 id="process-exit-status">Process Exit Status<a class="docs-anchor" href="#process-exit-status" aria-label="Link to Process Exit Status">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Status</th><th>Meaning</th><th>Description</th></tr></thead><tbody><tr><td>0</td><td>Success</td><td>The operation completed successfully.</td></tr><tr><td>1</td><td>Decapod operation failure</td><td>A domain, validation, configuration, session, I/O, or storage error was returned. <code>decapod validate</code> also uses status 1 when a gate fails.</td></tr><tr><td>2</td><td>CLI syntax failure</td><td>Clap rejected an unknown command, argument, or option before Decapod ran the operation.</td></tr><tr><td>127</td><td>Shell command not found</td><td>This is normally emitted by the calling shell when <code>decapod</code> or another command is absent; Decapod does not use 127 for its Rust errors.</td></tr></tbody></table></div>
+<p>Do not infer a unique status from <code>DecapodError::Config</code>, <code>NotFound</code>, or <code>SessionError</code>: all of those domain errors currently use status 1. Scripts that need to distinguish failures should inspect the command output or use a structured command surface rather than depend on the error text as a stable API.</p>
+<h2 id="idiomatic-rust-error-handling">Idiomatic Rust Error Handling<a class="docs-anchor" href="#idiomatic-rust-error-handling" aria-label="Link to Idiomatic Rust Error Handling">#</a></h2>
+<p>Functions that can fail return <code>Result</code> and use <code>?</code> to propagate errors. Use <code>map_err</code> when a lower-level error needs to be translated into Decapod's domain error type or given application context:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>rust,ignore</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>fn load_config(path: &amp;Path) -&gt; Result&lt;Config, DecapodError&gt; {
+    let text = std::fs::read_to_string(path)?;
+    toml::from_str(&amp;text).map_err(|error| DecapodError::Config(error.to_string()))
+}
+
+fn run(path: &amp;Path) -&gt; Result&lt;(), DecapodError&gt; {
+    let config = load_config(path)?;
+    validate_config(&amp;config)
+        .map_err(|message| DecapodError::ValidationError(message))?;
+    Ok(())
+}</code></pre></div>
+<p>The <code>?</code> operator preserves the original error when a <code>From</code> conversion exists (for example, <code>std::io::Error</code> becomes <code>DecapodError::IoError</code>). <code>map_err</code> is appropriate when the caller needs a different domain variant or additional context. Avoid <code>unwrap</code> and <code>expect</code> for user input, files, environment variables, or external commands; reserve them for proven invariants and test fixtures.</p>
+<p>At the CLI boundary, <code>src/main.rs</code> matches the result from <code>decapod::run()</code>, prints the error with its <code>Display</code> implementation, and exits with status 1. That keeps error propagation explicit without exposing Rust's debug-style enum representation to command-line users.</p>
+<h2 id="error-variants-and-recovery">Error Variants and Recovery<a class="docs-anchor" href="#error-variants-and-recovery" aria-label="Link to Error Variants and Recovery">#</a></h2>
+<p><code>DecapodError</code> currently contains these variants:</p>
+<ul><li><code>StorageError</code>: inspect the Dactyl route, host-runtime availability, schema, and lock state.</li><li><code>IoError</code>: check the referenced path, permissions, and external process.</li><li><code>DatabaseInitializationError</code>: inspect repository initialization and schema setup.</li><li><code>PathError</code>: correct the repository, workspace, or artifact path.</li><li><code>EnvVarError</code>: check the required environment variable and its encoding.</li><li><code>ValidationError</code>: follow the reported gate and remediation command.</li><li><code>NotFound</code>: verify the requested task, workspace, document, or artifact ID/path.</li><li><code>NotImplemented</code>: use a supported command or defer the operation.</li><li><code>Config</code>: correct <code>.decapod/config.toml</code> or the relevant environment setting.</li><li><code>ContextPackError</code>: inspect the context pack and its integrity metadata.</li><li><code>SessionError</code>: run <code>decapod session acquire</code>, then retry the operation.</li></ul>
+<h3 id="local-dactyl-sqlite-prerequisite">Local Dactyl SQLite prerequisite<a class="docs-anchor" href="#local-dactyl-sqlite-prerequisite" aria-label="Link to Local Dactyl SQLite prerequisite">#</a></h3>
+<p><code>LOCAL_SQLITE_RUNTIME_REQUIRED</code> is a targeted agent remediation, not a repository corruption report. It means the project selected <code>backend=local</code> and Dactyl could not load a host SQLite shared library. Install the operating system SQLite runtime or set <code>DACTYL_SQLITE_LIBRARY</code> once in the current shell to an absolute library path. Decapod persists a discovered path in the user-level <code>~/.config/decapod/runtime.toml</code>, so the setting is reused across projects on that machine; cloud-backed commands do not require this runtime.</p>
+<p>The wrapped SQLite, I/O, and environment errors remain available through the standard <code>std::error::Error::source</code> chain, so callers can log the underlying cause without parsing the display string.</p>
+<h3 id="local-database-maintenance-diagnostics">Local database maintenance diagnostics<a class="docs-anchor" href="#local-database-maintenance-diagnostics" aria-label="Link to Local database maintenance diagnostics">#</a></h3>
+<p><code>data db verify</code>, <code>backup</code>, and <code>recover</code> emit JSON before returning a failure. The <code>diagnostic_status</code> field is the stable operator classification:</p>
+<ul><li><code>healthy</code>: Dactyl completed the requested operation and its verification.</li><li><code>unavailable</code>: the SQLite runtime or storage is unavailable.</li><li><code>locked</code>: bounded coordination or SQLite lock contention prevented progress.</li><li><code>corrupt</code>: Dactyl found a malformed database or failed integrity verification;</li></ul>
+<p><code>failure_code</code> distinguishes details such as <code>malformed_database</code> and <code>corrupt_database</code>.</p>
+<ul><li><code>unsupported</code>: the selected Dactyl capability or access mode is unsupported.</li><li><code>recovery_failed</code>: recovery failed after it was explicitly requested.</li><li><code>recovery_rollback_failed</code>: recovery and rollback both failed and require</li></ul>
+<p>human review.</p>
+<p><code>automatic_repair</code> is always <code>false</code>. A failed diagnostic does not trigger REINDEX, dump/reload, replacement, or any other repair. Recovery is an operator-only command and requires writer quiescence; Dactyl owns WAL/SHM handling, atomic replacement, rollback, and DELETE journal-mode activation.</p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/decapod</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/reference/errors.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/decapod/reference/governance-artifacts/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Governance Artifact Inventory</span></a>
+  <a class="docs-pager-card is-next" href="/docs/decapod/reference/artifacts/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Artifacts</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#governance-feedback-and-corrective-execution">Governance feedback and corrective execution</a></li><li class="is-h2"><a href="#process-exit-status">Process Exit Status</a></li><li class="is-h2"><a href="#idiomatic-rust-error-handling">Idiomatic Rust Error Handling</a></li><li class="is-h2"><a href="#error-variants-and-recovery">Error Variants and Recovery</a></li><li class="is-h3"><a href="#local-dactyl-sqlite-prerequisite">Local Dactyl SQLite prerequisite</a></li><li class="is-h3"><a href="#local-database-maintenance-diagnostics">Local database maintenance diagnostics</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

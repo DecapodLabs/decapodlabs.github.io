@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Workspaces · Decapod Docs | Decapod Labs</title>
+<meta name="description" content="Detached filesystem execution and root isolation.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Workspaces · Decapod Docs | Decapod Labs">
+<meta property="og:description" content="Detached filesystem execution and root isolation.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/decapod/concepts/workspaces/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Workspaces · Decapod Docs | Decapod Labs">
+<meta name="twitter:description" content="Detached filesystem execution and root isolation.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/decapod/concepts/workspaces/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Workspaces","description":"Detached filesystem execution and root isolation.","url":"https://decapodlabs.ai/docs/decapod/concepts/workspaces/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="decapod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a></li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Coordination</a></li><li><a href="/docs/decapod/workflows/external-trackers/">External Trackers</a></li><li><a href="/docs/decapod/workflows/workspace-isolation/">Workspace Isolation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/concepts/agent-first/">Agent-First Architecture</a></li><li><a href="/docs/decapod/concepts/convergence/">Closed-Loop Metacognitive Governance</a></li><li><a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a></li><li><a href="/docs/decapod/concepts/intent/">Intent</a></li><li><a href="/docs/decapod/concepts/workspaces/" aria-current="page">Workspaces</a></li><li><a href="/docs/decapod/concepts/proof/">Proof</a></li><li><a href="/docs/decapod/concepts/faq/">Common Questions</a></li><li><a href="/docs/decapod/concepts/constitution/">Constitution</a></li><li><a href="/docs/decapod/concepts/constitution-history/">Constitution Provenance</a></li><li><a href="/docs/decapod/concepts/overrides/">Overrides</a></li><li><a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/decapod/">Decapod</a>
+      <span aria-hidden="true">/</span><span>Concepts</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="workspaces">Workspaces</h1>
+<p>Decapod workspaces are isolated execution environments that ensure agentic work is performed safely and reproducibly.</p>
+<h2 id="the-isolation-hierarchy">The Isolation Hierarchy<a class="docs-anchor" href="#the-isolation-hierarchy" aria-label="Link to The Isolation Hierarchy">#</a></h2>
+<p>Decapod provides three levels of isolation:</p>
+<ol><li><strong>Branch Isolation:</strong> Every task is performed on a dedicated git branch, preventing accidental mutations to <code>main</code>.</li><li><strong>Filesystem Isolation:</strong> Decapod uses <strong>Git Worktrees</strong> to create unique directory structures for every task. This allows multiple agents to work on the same repository concurrently without filesystem collisions.</li><li><strong>Confined Execution &amp; OCI Isolation:</strong> By enabling <code>container_workspaces</code> and configuring <code>[security] enforcement_profile</code> (<code>host_mediated</code> or <code>oci_confined</code>) in <code>.decapod/config.toml</code>, Decapod pairs worktree isolation with kernel-mediated execution and causal execution witnesses (<code>decapod action write</code>, <code>decapod action exec</code>). Under <code>oci_confined</code>, confined actions run inside rootless OCI containers (<code>--network=none</code>, <code>--cap-drop=ALL</code>, <code>--read-only</code>, <code>--security-opt=no-new-privileges</code>) with live runtime inspection (<code>observed_oci_isolation</code>). Under <code>host_mediated</code>, workspace writes are kernel-witnessed (<code>observed_host_mediated</code>) without claiming OS or container sandboxing against unconfined host processes.</li></ol>
+<h2 id="workspace-lifecycle">Workspace Lifecycle<a class="docs-anchor" href="#workspace-lifecycle" aria-label="Link to Workspace Lifecycle">#</a></h2>
+<ul><li><strong>Acquisition:</strong> Triggered by <code>decapod workspace ensure</code>. Decapod calculates the necessary isolation level based on project config.</li><li><strong>Entry:</strong> The agent <code>cd</code>s into the workspace and inspects orientation (<code>decapod infer orientation</code>, <code>decapod action status</code>). When accepted <code>[security]</code> policy requires mandatory mediation, authored changes must pass through <code>decapod action write</code> / <code>decapod action exec</code> (or <code>action.admit</code> -&gt; <code>action.execute_confined</code> -&gt; <code>action.reconcile</code>) so reconciled causal witnesses participate in <code>decapod validate</code>.</li><li><strong>Promotion:</strong> Once work is verified, <code>decapod workspace publish</code> bundles the changes for merging back into the root repository.</li><li><strong>Eviction:</strong> Completed or abandoned workspaces are automatically cleaned up to save disk space and maintain repository hygiene.</li></ul>
+<h2 id="why-it-matters">Why it Matters<a class="docs-anchor" href="#why-it-matters" aria-label="Link to Why it Matters">#</a></h2>
+<p>Without workspace isolation and causal execution witnesses, multi-agent systems are prone to environment drift, race conditions, and unverified self-reported mutations. Decapod separates branch/worktree separation, host-mediated writes, and rootless OCI container isolation explicitly so assurance claims match the actual boundary enforced (see <a href="../../../security-assurance-matrix.md">Security Guarantee Matrix</a>).</p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/decapod</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/concepts/workspaces.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/decapod/concepts/intent/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Intent</span></a>
+  <a class="docs-pager-card is-next" href="/docs/decapod/concepts/proof/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Proof</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#the-isolation-hierarchy">The Isolation Hierarchy</a></li><li class="is-h2"><a href="#workspace-lifecycle">Workspace Lifecycle</a></li><li class="is-h2"><a href="#why-it-matters">Why it Matters</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>
