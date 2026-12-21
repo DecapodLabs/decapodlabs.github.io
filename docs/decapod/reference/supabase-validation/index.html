@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Supabase Consumer Validation · Decapod Docs | Decapod Labs</title>
+<meta name="description" content="Validation contracts for hosted Supabase consumers.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Supabase Consumer Validation · Decapod Docs | Decapod Labs">
+<meta property="og:description" content="Validation contracts for hosted Supabase consumers.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/decapod/reference/supabase-validation/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Supabase Consumer Validation · Decapod Docs | Decapod Labs">
+<meta name="twitter:description" content="Validation contracts for hosted Supabase consumers.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/decapod/reference/supabase-validation/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Supabase Consumer Validation","description":"Validation contracts for hosted Supabase consumers.","url":"https://decapodlabs.ai/docs/decapod/reference/supabase-validation/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="decapod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a></li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Coordination</a></li><li><a href="/docs/decapod/workflows/external-trackers/">External Trackers</a></li><li><a href="/docs/decapod/workflows/workspace-isolation/">Workspace Isolation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/concepts/agent-first/">Agent-First Architecture</a></li><li><a href="/docs/decapod/concepts/convergence/">Closed-Loop Metacognitive Governance</a></li><li><a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a></li><li><a href="/docs/decapod/concepts/intent/">Intent</a></li><li><a href="/docs/decapod/concepts/workspaces/">Workspaces</a></li><li><a href="/docs/decapod/concepts/proof/">Proof</a></li><li><a href="/docs/decapod/concepts/faq/">Common Questions</a></li><li><a href="/docs/decapod/concepts/constitution/">Constitution</a></li><li><a href="/docs/decapod/concepts/constitution-history/">Constitution Provenance</a></li><li><a href="/docs/decapod/concepts/overrides/">Overrides</a></li><li><a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/" aria-current="page">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/decapod/">Decapod</a>
+      <span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="supabase-consumer-validation">Supabase consumer validation</h1>
+<p>Ordinary project users select only <code>repo.backend = &quot;local&quot; | &quot;darkmatter&quot;</code> (<strong>Decapod Local</strong> or <strong>Darkmatter</strong>). The managed cloud flow goes through Dactyl public discovery, sign-in, account completion, and native data transport. Setup does not require a deployment URL, physical driver selector, copied credential, or project-level provider configuration. See <a href="/docs/decapod/reference/propodus/">Darkmatter sign-in and task access</a> for the human flow, headless continuation, private custody, and explicit recovery.</p>
+<h2 id="package-and-implementation-prerequisites">Package and implementation prerequisites<a class="docs-anchor" href="#package-and-implementation-prerequisites" aria-label="Link to Package and implementation prerequisites">#</a></h2>
+<p>The client consumes the public connector and session APIs from the <code>dactyl-db</code> registry release pinned in the manifest. The release dependency test checks the exact version, registry source, and checksum in <code>Cargo.lock</code>. It also audits every locked <code>quinn-proto</code> entry against the 0.11.19 minimum, including inactive entries. <a href="https://github.com/DecapodLabs/decapod/blob/master/Cargo.toml" target="_blank" rel="noopener noreferrer">Release manifest</a> · <a href="https://github.com/DecapodLabs/decapod/blob/master/tests/release_dependency_policy.rs" target="_blank" rel="noopener noreferrer">Dependency policy tests</a></p>
+<p>Use the Rust version declared in the Decapod manifest. HTTP/3 is disabled. Required dependency, compilation and product checks still have to pass on the exact candidate. No governed source-overlay recipe is configured for integration diagnostics before those checks pass; no such diagnostic result is claimed. The release handoff is tracked by <a href="https://github.com/DecapodLabs/decapod/issues/1380" target="_blank" rel="noopener noreferrer">#1380</a>. Do not replace a missing registry artifact with a committed Git/path override or remove the release dependency checks.</p>
+<p>The 0.16 adoption retained the SDK resource budgets introduced in 0.15. Oversized SQL, parameter/result cells, row sets or wire responses return bounded errors. The managed connector and session interfaces retain their existing authority and mutation recovery limits. <a href="https://github.com/DecapodLabs/decapod/issues/1667" target="_blank" rel="noopener noreferrer">Dactyl 0.16 adoption</a></p>
+<p>Standard builds enable <code>supabase-cloud</code>; a build without that capability fails closed when the managed cloud backend is selected. Local SQLite remains independent. The logical cloud factory delegates its physical route to Dactyl. Historical Neon and Supabase adapters remain explicit library and conformance surfaces. Their legacy environment configuration does not select the ordinary managed CLI route or supply its credentials.</p>
+<p>The managed CLI fixture origin is available only with explicit <code>DECAPOD_TEST_MODE=1</code> and <code>DECAPOD_CLOUD_TEST_ORIGIN</code> set to a literal-loopback HTTP origin. It is a disposable test seam, never project policy or a hosted operator configuration channel. Tests isolate HOME and both XDG directories; synthetic credentials are written through the private custody API.</p>
+<h2 id="proof-ownership">Proof ownership<a class="docs-anchor" href="#proof-ownership" aria-label="Link to Proof ownership">#</a></h2>
+<p><code>tests/cloud_managed_session.rs</code> drives the actual binary through discovery, bootstrap, exchanges, refresh, account completion, and an authorized task read. It covers resumable headless invocation, exact binding, serialization, lost responses, explicit denial, unresolved entitlement, and secret redaction. Cloud command failures cannot initialize SQLite; unsupported repository datastore commands fail before local startup. File-only control surfaces and local-backend behavior remain separate.</p>
+<p>The service owns schema, grants, membership, payment/seat readiness, and authorization. Dactyl carries validated transport; Decapod carries the target repository and opaque current bearer. A printed handoff, issued credential, health response, or payment alone does not establish repository access. Initialization checks service completion and an existing authenticated, read-only task statement. Every later data request is authorized again.</p>
+<p>The legacy production-command profiles below are currently unavailable with the managed CLI. Explicitly selecting them fails with <code>MANAGED_CLI_FIXTURE_UNAVAILABLE</code> before fixture reads, CLI execution or network access; their endpoint/token environment variables cannot select the managed origin or establish private custody. The retained fixtures, commands and assertions describe the real-service acceptance contract that a separately reviewed managed fixture must restore, not a runnable or completed proof. The legacy explicit <code>PropodusClient</code> test in <code>propodus_live</code> still targets its declared endpoint and does not establish managed CLI behavior. Native RPC and managed-account hosted acceptance remain independent requirements; loopback fixtures and the expected preflight failure do not satisfy them.</p>
+<h2 id="ownership-and-permissions">Ownership and permissions<a class="docs-anchor" href="#ownership-and-permissions" aria-label="Link to Ownership and permissions">#</a></h2>
+<p>Git continues to hold governance plans, claims, trajectory, validation, specs, and proof artifacts. Supported shared operational tasks and matching events use the configured backend. There is no SQLite-file upload or synchronization.</p>
+<p>The authenticated service resolves the principal, organization, group/team membership, repository identity and effective permission. Client-supplied scope is a request target, never a grant. Decapod exercises public allowed and denied outcomes instead of copying the service's authorization rules.</p>
+<p>The conformance profile covers the reviewed todo task/event schema. It does not establish arbitrary Decapod catalog or schema portability. A compatible service implements the current reviewed task SQL and ordered three-operation batches: task mutation, matching event, final task read. It must commit both state and event or neither. It must gate event insertion on the preceding mutation affecting one row; a matching timestamp by itself is insufficient. Concurrent claims have one winner. Stale or missing transitions return a conflict/zero count and cannot append success events. A response lost after commit is ambiguous: observe task state before deciding whether to retry. This client contract does not add or claim mutation idempotency.</p>
+<h2 id="separate-evidence-profiles">Separate evidence profiles<a class="docs-anchor" href="#separate-evidence-profiles" aria-label="Link to Separate evidence profiles">#</a></h2>
+<ul><li>Default SQLite/Neon regression and cloud boundary tests need no hosted</li></ul>
+<p>credentials. Local HTTP fixtures establish client composition and error handling only. They are not PostgreSQL, RLS, or hosted Supabase evidence.</p>
+<ul><li><code>cloud_supabase_boundary</code> with <code>supabase-cloud</code> checks actual CLI dispatch,</li></ul>
+<p>bearer/context placement, normalized rows, safe failure diagnostics, no local fallback, and no credential forwarding across redirects. Actual CLI add/claim/release/done requests must use one ordered task-write, event-write, task-read batch with the same explicit ID and timestamp. Zero or non-singleton task/event counts must fail even when the response contains a task row. Get/show check keyed reads and explicit missing results. These scripted HTTP responses prove client composition only, never service atomicity or policy.</p>
+<ul><li><code>supabase_service::local_postgres_service_contract</code> is ignored by default.</li></ul>
+<p>An external service test runner must start actual PostgreSQL, apply a fresh schema, provision authenticated principals and grants, create a protected fixture, run the test, verify its receipt against the real event ledger, then deterministically destroy only its disposable database/roles.</p>
+<ul><li><code>supabase_service::protected_hosted_supabase_service_contract</code> is separately</li></ul>
+<p>ignored. Run it only in an operator-approved protected environment with <code>DECAPOD_SUPABASE_HOSTED_PROOF=1</code>, HTTPS and disposable/namespaced data. The external fixture owner must guarantee cleanup on failure as well as success. No hosted endpoint, credential, or completed hosted result ships with this branch.</p>
+<p>Invoke the local service test with:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>DECAPOD_SUPABASE_FIXTURE=/protected/temporary/fixture.json \
+  cargo test --locked --features supabase-cloud --test supabase_service \
+  local_postgres_service_contract -- --ignored --nocapture</code></pre></div>
+<p>The hosted command uses the other test name and hosted opt-in. Missing inputs cause an explicit failure when an ignored test is selected; an unselected ignored test is unavailable evidence, not a pass. A fixture declaration does not prove its backend: the test runner's actual PostgreSQL observations and cleanup result must accompany the client receipt.</p>
+<h2 id="protected-fixture-contract">Protected fixture contract<a class="docs-anchor" href="#protected-fixture-contract" aria-label="Link to Protected fixture contract">#</a></h2>
+<p>The fixture file is created outside Git with restrictive permissions. Do not print it, attach it to CI artifacts, or include it in logs. Its schema is:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>json</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>{
+  &quot;profile&quot;: &quot;local-postgres&quot;,
+  &quot;endpoint&quot;: &quot;http://127.0.0.1:PORT&quot;,
+  &quot;repository&quot;: &quot;fixture-owner/disposable-repo&quot;,
+  &quot;allowed_tokens&quot;: [&quot;FIRST_USER_SESSION&quot;, &quot;SECOND_USER_SESSION&quot;],
+  &quot;denials&quot;: [
+    {
+      &quot;case&quot;: &quot;cross_org&quot;,
+      &quot;token&quot;: &quot;DENIED_USER_SESSION&quot;,
+      &quot;repository&quot;: &quot;fixture-owner/disposable-repo&quot;,
+      &quot;expected_error&quot;: &quot;repository_not_authorized&quot;
+    }
+  ],
+  &quot;disposable&quot;: true,
+  &quot;receipt_path&quot;: &quot;/protected/temporary/client-receipt.json&quot;
+}</code></pre></div>
+<p>Required denial cases are <code>cross_org</code>, <code>wrong_group</code>, <code>wrong_team</code>, <code>unauthorized_user</code>, <code>insufficient_access</code>, <code>revoked_access</code>, and <code>expired_session</code>. Each must be provisioned by the service's public permission contract. Insufficient-access fixtures may read but must deny add/claim/release/done; other cases must also deny list/get/show. <code>expected_error</code> is a safe public error category. The two allowed tokens must belong to independently authenticated users with access to the same fresh repository slice, not two copies of one bearer.</p>
+<p>The client proof creates one task, checks shared list/get/show and missing rows, races two CLI claim processes, rejects a stale claim, releases/reclaims and completes. Missing-task transitions and non-owner release/completion must fail. Repeated transitions after completion must fail, and a subsequent read by the other principal must still match the completed row. Denials must reveal no task data and must leave task state and event counts unchanged. Its non-secret receipt declares expected version 5 and exactly these events: <code>task.add</code>, <code>task.claim</code>, <code>task.release</code>, <code>task.claim</code>, <code>task.done</code>. The service test runner verifies the ledger and adds separate deliberate-failure rollback, equal-timestamp stale-CAS, type/count, fresh-schema and permission proof. Those are service-side assertions, not conclusions inferred from a successful client response.</p>
+<h2 id="postgresql-and-supavisor-connection-modes-1378-1369">PostgreSQL and Supavisor Connection Modes (<code>#1378</code>, <code>#1369</code>)<a class="docs-anchor" href="#postgresql-and-supavisor-connection-modes-1378-1369" aria-label="Link to PostgreSQL and Supavisor Connection Modes (#1378, #1369)">#</a></h2>
+<p>Darkmatter clients talk exclusively to Propodus HTTP Edge/PostgREST endpoints (<code>CloudConnector</code> / <code>dactyl-db</code>) over HTTPS or literal loopback and never embed direct PostgreSQL credentials or open <code>psql</code>/TCP database sockets from the CLI. Backend schema migrations, RLS policy enforcement, and PostgREST pool execution on Supabase/PostgreSQL 17 span three distinct connection topologies:</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Connection Mode</th><th>Typical Endpoint / Port</th><th>Session &amp; Prepared Statements</th><th>RLS / GUC Lifetime &amp; Decapod Contract</th></tr></thead><tbody><tr><td><strong>Direct connection</strong></td><td><code>db.&lt;project-ref&gt;.supabase.co:5432</code></td><td>Dedicated PG backend session; prepared statements and session-level <code>SET</code> persist across transactions.</td><td>Used only by privileged schema owner/DDL migration runners (Propodus <code>Migrate</code>, <code>ProvisionAuthBridge</code>) and <code>TestPostgresNativeManagedProjectConsumer</code> admin fixtures, never by Decapod CLI clients.</td></tr><tr><td><strong>Supavisor session pooler</strong></td><td><code>aws-0-&lt;region&gt;.pooler.supabase.com:5432</code></td><td>Session-pinned backend; preserves session GUCs (<code>set_config(..., false)</code>) and prepared statements until client disconnect.</td><td>Compatible with migrations and long-lived server tools when IPv4 egress is required; not required by Decapod CLI HTTP transport.</td></tr><tr><td><strong>Supavisor transaction pooler</strong></td><td><code>aws-0-&lt;region&gt;.pooler.supabase.com:6543</code></td><td>Backend returned to pool after each transaction (<code>COMMIT</code>/<code>ROLLBACK</code>); session-level <code>SET</code>, <code>LISTEN</code>, advisory locks across statements, and server-side prepared statements are invalid across pooled transactions.</td><td>PostgREST / Edge runtime requires simple-query / disabled prepared statements (<code>PGRST_DB_PREPARED_STATEMENTS=false</code>) and transaction-local GUCs (<code>SELECT set_config(..., true)</code> cleared on <code>COMMIT</code>, verified against PostgreSQL 17.11) so tenant/user RLS claims cannot leak across pooled clients.</td></tr></tbody></table></div>
+<h3 id="hosted-vs-local-disposable-verification-boundary">Hosted vs. Local Disposable Verification Boundary<a class="docs-anchor" href="#hosted-vs-local-disposable-verification-boundary" aria-label="Link to Hosted vs. Local Disposable Verification Boundary">#</a></h3>
+<ul><li><code>local_postgres_service_contract</code> and <code>protected_hosted_supabase_service_contract</code></li></ul>
+<p>in <code>tests/supabase_service.rs</code> remain <code>#[ignore]</code> and fail closed with <code>MANAGED_CLI_FIXTURE_UNAVAILABLE</code> via <code>require_managed_cli_fixture()</code> because legacy ambient-token fixtures cannot bind DPoP/device-gateway custody.</p>
+<ul><li>Any hosted Supabase check must remain read-only on free/customer projects</li></ul>
+<p>(<code>$0/mo</code>, zero <code>BYPASSRLS</code>, zero billing or customer org mutation) unless an isolated disposable project fixture is explicitly provisioned and torn down by its external owner.</p>
+<ul><li><code>local_native_managed_project_contract</code> and <code>local_native_managed_project_revocation</code></li></ul>
+<p>verify real <code>DECAPOD_NATIVE_PROJECT_FIXTURE</code> client/project selection, task/event CAS, and member revocation end-to-end against a disposable local PostgreSQL 17</p>
+<ul><li>PostgREST (<code>PGRST_DB_PREPARED_STATEMENTS=false</code>) service boundary.</li></ul>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/decapod</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/reference/supabase-validation.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/decapod/reference/cloud-todo-recovery/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Cloud Todo Recovery</span></a>
+  <a class="docs-pager-card is-next" href="/docs/decapod/reference/gatekeeper-context/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Gatekeeper Source Context</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#package-and-implementation-prerequisites">Package and implementation prerequisites</a></li><li class="is-h2"><a href="#proof-ownership">Proof ownership</a></li><li class="is-h2"><a href="#ownership-and-permissions">Ownership and permissions</a></li><li class="is-h2"><a href="#separate-evidence-profiles">Separate evidence profiles</a></li><li class="is-h2"><a href="#protected-fixture-contract">Protected fixture contract</a></li><li class="is-h2"><a href="#postgresql-and-supavisor-connection-modes-1378-1369">PostgreSQL and Supavisor Connection Modes (#1378, #1369)</a></li><li class="is-h3"><a href="#hosted-vs-local-disposable-verification-boundary">Hosted vs. Local Disposable Verification Boundary</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

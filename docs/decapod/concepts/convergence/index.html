@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Closed-Loop Metacognitive Governance · Decapod Docs | Decapod Labs</title>
+<meta name="description" content="How intent, bounded reflection, and proof gates converge work.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Closed-Loop Metacognitive Governance · Decapod Docs | Decapod Labs">
+<meta property="og:description" content="How intent, bounded reflection, and proof gates converge work.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/decapod/concepts/convergence/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Closed-Loop Metacognitive Governance · Decapod Docs | Decapod Labs">
+<meta name="twitter:description" content="How intent, bounded reflection, and proof gates converge work.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/decapod/concepts/convergence/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Closed-Loop Metacognitive Governance","description":"How intent, bounded reflection, and proof gates converge work.","url":"https://decapodlabs.ai/docs/decapod/concepts/convergence/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="decapod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a></li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Coordination</a></li><li><a href="/docs/decapod/workflows/external-trackers/">External Trackers</a></li><li><a href="/docs/decapod/workflows/workspace-isolation/">Workspace Isolation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/concepts/agent-first/">Agent-First Architecture</a></li><li><a href="/docs/decapod/concepts/convergence/" aria-current="page">Closed-Loop Metacognitive Governance</a></li><li><a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a></li><li><a href="/docs/decapod/concepts/intent/">Intent</a></li><li><a href="/docs/decapod/concepts/workspaces/">Workspaces</a></li><li><a href="/docs/decapod/concepts/proof/">Proof</a></li><li><a href="/docs/decapod/concepts/faq/">Common Questions</a></li><li><a href="/docs/decapod/concepts/constitution/">Constitution</a></li><li><a href="/docs/decapod/concepts/constitution-history/">Constitution Provenance</a></li><li><a href="/docs/decapod/concepts/overrides/">Overrides</a></li><li><a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/decapod/">Decapod</a>
+      <span aria-hidden="true">/</span><span>Concepts</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="closed-loop-metacognitive-governance">Closed-Loop Metacognitive Governance</h1>
+<p>Closed-loop metacognitive governance turns AI coding agent intent, reflection, trajectory feedback, and exact-commit validation into durable repo state.</p>
+<p><strong>The agent supplies intelligence. Decapod governs convergence. Validation demands proof.</strong></p>
+<p>A coding agent must interpret an evolving request, act on a real repository, detect when its work no longer satisfies its commitments, and correct course. Decapod makes that process observable and governable through repository-native state and agent-facing feedback. The model has <strong>two coupled mechanisms</strong> with different authority.</p>
+<h2 id="1-inside-the-loop-govern-the-trajectory">1. Inside the loop: govern the trajectory<a class="docs-anchor" href="#1-inside-the-loop-govern-the-trajectory" aria-label="Link to 1. Inside the loop: govern the trajectory">#</a></h2>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>original prompt + accepted subsequent instructions
+                       ↓
+            agent interprets intent
+                       ↓
+         scopes tasks and proof obligations
+                       ↓
+             implements the work
+                       ↓
+   Decapod evaluates governed state and transitions
+                       ↓
+         feedback → revise → retry ↺</code></pre></div>
+<p>Decapod is called at consequential decision and state-transition boundaries. An invocation may approve the requested operation, reject it, or describe the missing precondition and supported remedy. The agent interprets the feedback and changes its work accordingly. It does not need a human to rephrase a routine error as a new prompt.</p>
+<p>The <strong>recorded intent baseline evolves through accepted instructions</strong>. The agent records its interpretation of the original request and subsequent clarifications in governed state. A Git commit can establish when that interpretation was recorded; it cannot authenticate who originally spoke, or prove that the agent understood them. Until independently sourced request provenance is available, the distinction remains explicit. Task custody, scope and recorded decisions survive sessions and agent tools. See <a href="/docs/decapod/concepts/intent/">intent provenance</a> and tracking issue <a href="https://github.com/DecapodLabs/decapod/issues/1761" target="_blank" rel="noopener noreferrer">#1761</a>.</p>
+<p>The loop is <strong>metacognitive</strong> because the agent repeatedly evaluates its own plan and implementation against explicit expectations and feedback. Decapod supplies the constraints and durable state that make those comparisons consequential. It does not expose or claim to control every private thought or token generated by a model.</p>
+<h2 id="2-at-the-validation-boundary-execute-proof-obligations">2. At the validation boundary: execute proof obligations<a class="docs-anchor" href="#2-at-the-validation-boundary-execute-proof-obligations" aria-label="Link to 2. At the validation boundary: execute proof obligations">#</a></h2>
+<p>As part of fulfilling the request, the agent also <strong>designs falsifiable checks</strong> that can demonstrate whether the outcome meets the accepted intent. Decapod requires the relevant claims, checks, and evidence to become explicit, under the Constitution and project policy.</p>
+<p>The <strong>validation boundary</strong> runs the required gates against the identified artifact, under the applicable configured rules. It evaluates the evidence and determines whether completion or publication requirements are satisfied.</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>agent-authored implementation + proof obligations
+                       ↓
+        required validation gates execute
+                       ↓
+      current evidence for the exact artifact
+                       ↓
+         admissible / blocked / unresolved</code></pre></div>
+<p>The gates are distinct from the agent's conversational confidence. A proposed test is not an executed test. A completed task is not an accepted artifact. A prior successful check is not automatically proof for a changed commit. <strong>An agent may write a flawed requirement and a test that faithfully passes against the wrong behavior.</strong> Green checks prove only what their covered obligations and accepted validation policy actually establish; fidelity to unexpressed human intent remains <code>not_proven</code>. See <a href="https://github.com/DecapodLabs/decapod/issues/1762" target="_blank" rel="noopener noreferrer">independent falsifier work</a>.</p>
+<p>A rejected validation result can return to the agent as another feedback event; the agent must revise and resubmit its actual work. <strong>Iteration is the mechanism of convergence. Validation is the test of that convergence.</strong></p>
+<h2 id="one-instruction-contract-across-the-lifecycle">One instruction contract across the lifecycle<a class="docs-anchor" href="#one-instruction-contract-across-the-lifecycle" aria-label="Link to One instruction contract across the lifecycle">#</a></h2>
+<p>The kernel already distinguishes governance rule <strong>authority</strong> (Constitution, project override, task constraints, kernel invariant), <strong>phase</strong> (pre-execution, during execution, validation, publication), <strong>severity</strong> (advisory, warning, error, critical), and <strong>verdict</strong> (pass, fail, unverifiable, stale). Each rule carries evidence and, where available, an actionable remediation contract. These are orthogonal dimensions, not competing kinds of validation.</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Boundary</th><th>What Decapod examines</th><th>Consequence</th></tr></thead><tbody><tr><td>Preparation</td><td>Recorded intent, unanswered questions, contradictions, accepted plan, applicable rules</td><td>Unresolved instructions cannot approve the plan; provenance is retained</td></tr><tr><td>Implementation</td><td>Scope, custody, worktree, task/phase status, required evidence, recorded trajectory</td><td>Invalid Decapod transitions are refused with corrective feedback</td></tr><tr><td>Validation</td><td>Applicable constitutional and project rules, test/build/security checks where configured, artifact provenance, current proof, stale or missing evidence</td><td>All required gates contribute to the actual verdict; passing tests alone are insufficient</td></tr><tr><td>Publication</td><td>Exact candidate and accepted target, current governance document, required receipts, policy and remote admission</td><td>Stale or incomplete proof cannot authorize governed publication</td></tr></tbody></table></div>
+<p><strong>The same recorded instruction obligations are checked at each boundary.</strong> When the plan changes, earlier acceptance and affected proof may become stale. Native validation remains broader than test completion; a model assertion, a generated specification, or a green badge cannot replace the applicable source-bound evidence.</p>
+<p>The intent record lives within the existing <code>.decapod/governance.json</code> alongside its plan, claims, trajectory and validation records. Its <code>raw_intent</code> is the recorded origin and <code>refined_intent</code> is the agent's interpretation. They are deliberately different. The same intent ID cannot silently rewrite the recorded origin; later human instructions require explicit identity and provenance. Git establishes the recorded history, while actual human identity needs an authenticated host where required.</p>
+<h2 id="where-enforcement-actually-lives">Where enforcement actually lives<a class="docs-anchor" href="#where-enforcement-actually-lives" aria-label="Link to Where enforcement actually lives">#</a></h2>
+<p>Decapod can refuse a <strong>Decapod-mediated</strong> operation or publication transition when a prerequisite is unsatisfied; actionable errors return control to the agent for repair. The kernel is daemonless and does not intercept an unrestricted process editing files or directly calling Git/GitHub. Such bypasses require explicit host hooks, OS permissions, or remote branch protection and must not be described as kernel-forced compliance.</p>
+<p>An <code>APPROVED</code> plan is a declared execution-contract state, and the CLI alone does not authenticate a human approver. The required distinction is between agent/caller plan acceptance, genuine human decision evidence when policy demands it, executed validation, PR publication, and remote admission/merge. A PR's existence is not proof of admission, much less semantic correctness. See <a href="https://github.com/DecapodLabs/decapod/issues/1763" target="_blank" rel="noopener noreferrer">enforcement boundary hardening</a>.</p>
+<h2 id="cold-context-continuation">Cold-context continuation<a class="docs-anchor" href="#cold-context-continuation" aria-label="Link to Cold-context continuation">#</a></h2>
+<p>Consider the user instruction <strong>“Continue PR #1234.”</strong> It is a product-level acceptance test for Decapod's durable state model, not a special syntax that the kernel currently guarantees.</p>
+<p>An agent with no access to the earlier chat should be able to consult the repository and actual Git/forge state to reconstruct the <strong>recorded</strong> original and later instructions, task ownership, permitted scope, plan, workunit/trajectory, earlier failed checks and attempted corrections, outstanding proof obligations, and current PR head/base. It must verify what remains applicable <em>now</em>, select a permissible repair, and execute fresh validation before claiming the PR is ready. Merely retrieving a summary or repeating the previous agent's “done” claim would fail that test.</p>
+<p>This design unites three existing concerns:</p>
+<ol><li><strong>Durability:</strong> Request, custody, trajectory, rules, and evidence survive outside the model context in established canonical storage.</li><li><strong>Corrective feedback:</strong> A rejected Decapod-mediated transition should identify the specific applicable obligation and supported next action so the agent can repair rather than repeat an equivalent failed attempt.</li><li><strong>Adjudication:</strong> Required validation and publication checks judge the exact candidate against the current governing conditions. An agent cannot turn previous good intentions into fresh proof.</li></ol>
+<p>The kernel supplies durable records and source-backed guidance at supported boundaries. It does not automatically intercept every inference call, direct shell command, or private model thought. A new agent cannot recover information that was never recorded. The end-to-end cold-agent PR continuation is being tested under <a href="https://github.com/DecapodLabs/decapod/issues/1367" target="_blank" rel="noopener noreferrer">#1367</a> and <a href="https://github.com/DecapodLabs/decapod/issues/1758" target="_blank" rel="noopener noreferrer">#1758</a>; do not label that complete until an independently observed real-agent run succeeds.</p>
+<h2 id="assurance-and-claim-discipline">Assurance and claim discipline<a class="docs-anchor" href="#assurance-and-claim-discipline" aria-label="Link to Assurance and claim discipline">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Claim</th><th>Evidence required</th></tr></thead><tbody><tr><td><strong>Proven</strong></td><td>Accepted implementation, reproducible negative and positive checks, and evidence bound to the actual candidate</td></tr><tr><td><strong>Partial</strong></td><td>Working mechanism with a named unverified seam, missing external observation, or bounded coverage</td></tr><tr><td><strong>Target</strong></td><td>A desired autonomous workflow or integration awaiting falsifiable end-to-end evidence</td></tr></tbody></table></div>
+<p>A check may prove an operation executed without proving a human's unexpressed intention. A valid repository journal may preserve recorded context without establishing that a new agent used it correctly. An actual admitted PR is a stronger result than an agent's completion message.</p>
+<h2 id="why-the-sequence-matters">Why the sequence matters<a class="docs-anchor" href="#why-the-sequence-matters" aria-label="Link to Why the sequence matters">#</a></h2>
+<p>An agent can take several individually authorized steps and still produce an unsatisfactory result. A trustworthy outcome needs more than isolated permission checks: it needs a recorded trajectory from intent to implementation, clear proof expectations, and validation of the final candidate.</p>
+<p>Decapod governs <strong>recorded work and state transitions</strong>, with defined policy and evidence boundaries. It does not claim to infer every internal reasoning step. Likewise, validation establishes what the configured proofs actually demonstrate; it cannot establish semantic correctness that the proof obligations fail to express. When the intent remains ambiguous or evidence is inadequate, the correct outcome is <em>not proven</em>, with an explicit blocker or a decision gate.</p>
+<h2 id="in-practice">In practice<a class="docs-anchor" href="#in-practice" aria-label="Link to In practice">#</a></h2>
+<p>A user asks an agent to change an API, then clarifies a backward-compatibility requirement. The agent records both the request and the clarification, scopes the change, and proposes checks that demonstrate the new behavior <strong>and</strong> compatibility. Decapod rejects unsupported transitions or missing obligations and gives the agent actionable feedback. The agent amends its work and proof design, then submits the candidate to validation. Required gates execute the checks. The resulting evidence is associated with the exact repository state; a failing or missing gate leaves completion unresolved.</p>
+<p>This is <strong>closed-loop metacognitive agent governance with proof-backed checks on recorded intent convergence</strong>. Verification of the exact artifact is concrete; confidence about the human's intended meaning must remain bounded by the available independent evidence.</p>
+<p><a href="/docs/decapod/concepts/agent-first/">Agent-first architecture</a> · <a href="/docs/decapod/concepts/proof/">Proof</a> · <a href="/docs/decapod/reference/errors/">Error handling</a> · <a href="/docs/decapod/mental-model/">Mental model</a></p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/decapod</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/concepts/convergence.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/decapod/concepts/agent-first/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Agent-First Architecture</span></a>
+  <a class="docs-pager-card is-next" href="/docs/decapod/concepts/interoperability/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">BYOA &amp; Interoperability</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#1-inside-the-loop-govern-the-trajectory">1. Inside the loop: govern the trajectory</a></li><li class="is-h2"><a href="#2-at-the-validation-boundary-execute-proof-obligations">2. At the validation boundary: execute proof obligations</a></li><li class="is-h2"><a href="#one-instruction-contract-across-the-lifecycle">One instruction contract across the lifecycle</a></li><li class="is-h2"><a href="#where-enforcement-actually-lives">Where enforcement actually lives</a></li><li class="is-h2"><a href="#cold-context-continuation">Cold-context continuation</a></li><li class="is-h2"><a href="#assurance-and-claim-discipline">Assurance and claim discipline</a></li><li class="is-h2"><a href="#why-the-sequence-matters">Why the sequence matters</a></li><li class="is-h2"><a href="#in-practice">In practice</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

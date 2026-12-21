@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Config (config.toml) · Decapod Docs | Decapod Labs</title>
+<meta name="description" content="Complete reference for .decapod/config.toml.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Config (config.toml) · Decapod Docs | Decapod Labs">
+<meta property="og:description" content="Complete reference for .decapod/config.toml.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/decapod/reference/config-toml/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Config (config.toml) · Decapod Docs | Decapod Labs">
+<meta name="twitter:description" content="Complete reference for .decapod/config.toml.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/decapod/reference/config-toml/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Config (config.toml)","description":"Complete reference for .decapod/config.toml.","url":"https://decapodlabs.ai/docs/decapod/reference/config-toml/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="decapod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.197</span></p>
+    <p class="docs-sidebar-tagline">Metacognition for AI coding agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a></li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Coordination</a></li><li><a href="/docs/decapod/workflows/external-trackers/">External Trackers</a></li><li><a href="/docs/decapod/workflows/workspace-isolation/">Workspace Isolation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/concepts/agent-first/">Agent-First Architecture</a></li><li><a href="/docs/decapod/concepts/convergence/">Closed-Loop Metacognitive Governance</a></li><li><a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a></li><li><a href="/docs/decapod/concepts/intent/">Intent</a></li><li><a href="/docs/decapod/concepts/workspaces/">Workspaces</a></li><li><a href="/docs/decapod/concepts/proof/">Proof</a></li><li><a href="/docs/decapod/concepts/faq/">Common Questions</a></li><li><a href="/docs/decapod/concepts/constitution/">Constitution</a></li><li><a href="/docs/decapod/concepts/constitution-history/">Constitution Provenance</a></li><li><a href="/docs/decapod/concepts/overrides/">Overrides</a></li><li><a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/reference/config-toml/" aria-current="page">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/decapod/">Decapod</a>
+      <span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="configuration-reference">Configuration Reference</h1>
+<p>Decapod project policy is defined in <code>.decapod/config.toml</code>. This file should be committed to source control and is the primary mechanism for humans to communicate global rules to agents.</p>
+<h2 id="the-init-section">The <code>[init]</code> Section<a class="docs-anchor" href="#the-init-section" aria-label="Link to The [init] Section">#</a></h2>
+<p>Governs the behavior of the <code>decapod init</code> command.</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Key</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>specs</code></td><td>bool</td><td><code>true</code></td><td>If true, scaffolds living documentation under <code>.decapod/managed/specs/</code>.</td></tr><tr><td><code>diagram_style</code></td><td>enum</td><td><code>&quot;ascii&quot;</code></td><td>Preferred style for generated architecture diagrams (<code>&quot;ascii&quot;</code> or <code>&quot;mermaid&quot;</code>).</td></tr><tr><td><code>entrypoints</code></td><td>list</td><td><code>[...]</code></td><td>The agent entrypoint files to maintain (e.g., <code>AGENTS.md</code>, <code>CLAUDE.md</code>).</td></tr></tbody></table></div>
+<h2 id="the-repo-section">The <code>[repo]</code> Section<a class="docs-anchor" href="#the-repo-section" aria-label="Link to The [repo] Section">#</a></h2>
+<p>Defines the operational policy and metadata for the repository.</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Key</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>product_name</code></td><td>string</td><td><code>None</code></td><td>The canonical name of the software product.</td></tr><tr><td><code>product_summary</code></td><td>string</td><td><code>None</code></td><td>A high-level description of the product's purpose.</td></tr><tr><td><code>architecture_direction</code></td><td>string</td><td><code>None</code></td><td>The intended architectural style (e.g., &quot;monolithic&quot;, &quot;event-driven&quot;).</td></tr><tr><td><code>product_type</code></td><td>string</td><td><code>None</code></td><td>Categorization (e.g., &quot;cli&quot;, &quot;library&quot;, &quot;service&quot;).</td></tr><tr><td><code>done_criteria</code></td><td>string</td><td><code>None</code></td><td>The global definition of &quot;done&quot; that all work must satisfy.</td></tr><tr><td><code>primary_languages</code></td><td>list</td><td><code>[]</code></td><td>The primary programming languages used in the repository.</td></tr><tr><td><code>detected_surfaces</code></td><td>list</td><td><code>[]</code></td><td>Entrypoints and interfaces detected in the repo (e.g., &quot;cargo&quot;, &quot;npm&quot;).</td></tr><tr><td><code>external_tracker</code></td><td>bool</td><td><code>false</code></td><td>Whether Decapod should expect and validate external issue references.</td></tr><tr><td><code>container_workspaces</code></td><td>bool</td><td><code>true</code></td><td>If true, Decapod will strongly encourage/enforce Docker isolation for worktrees.</td></tr><tr><td><code>backend</code></td><td>enum</td><td><code>&quot;local&quot;</code></td><td>Storage backend for the project todo path (<code>&quot;local&quot;</code> for Decapod Local, or <code>&quot;darkmatter&quot;</code> for Darkmatter, with <code>&quot;cloud&quot;</code> accepted for compatibility). Darkmatter uses the binary-owned service endpoint and GitHub origin identity.</td></tr></tbody></table></div>
+<p>Cloud service details are intentionally not project configuration. Decapod owns the Darkmatter deployment defaults in the binary, derives <code>repo_id</code> from the GitHub <code>origin</code>, and keeps credentials machine-local. Explicit overrides use <code>DECAPOD_CLOUD_API_URL</code> (<code>DECAPOD_PROPODUS_API_URL</code> is a deprecated compatibility alias).</p>
+<h2 id="schema-versioning">Schema Versioning<a class="docs-anchor" href="#schema-versioning" aria-label="Link to Schema Versioning">#</a></h2>
+<p>Decapod uses a <code>schema_version</code> key at the root to ensure forward and backward compatibility as the governance kernel evolves.</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>toml</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>schema_version = &quot;1.0.0&quot;
+
+[init]
+specs = true
+diagram_style = &quot;mermaid&quot;
+
+[repo]
+product_name = &quot;decapod&quot;
+container_workspaces = true
+done_criteria = &quot;Validate passes and all unit tests are green.&quot;</code></pre></div>
+<h2 id="exceptional-rbac-operations">Exceptional RBAC operations<a class="docs-anchor" href="#exceptional-rbac-operations" aria-label="Link to Exceptional RBAC operations">#</a></h2>
+<p>The main repository's <code>.decapod/config.toml</code> owns exceptional permissions; candidate worktrees cannot grant them by editing their own config. Defaults deny all exceptional operations. Example:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>toml</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>[governance.rbac]
+journal_repair_roles = [&quot;maintainer&quot;]
+validation_bypass_roles = [] # set to [&quot;maintainer&quot;] only for reviewed exceptions
+
+[governance.rbac.actor_roles]
+operator = [&quot;maintainer&quot;]</code></pre></div>
+<p>Callers must hold an explicitly pre-established authenticated session for the configured local actor role label (privileged or reserved identities never auto-acquire sessions). These are <strong>cooperative local role labels</strong>, not cryptographic authentication; the local developer trusts their own workspace, and a process that can edit the main configuration or assert another actor label remains inside the local trust boundary. Protect the config with human review and file-system access controls. For repository policy transitions, humans decide out-of-band (signed Ed25519 receipt, live maintainer GitHub PR approval, or Darkmatter decision) and requesting agents consume the verified receipt via <code>decapod govern policy consume</code>.</p>
+<p>In Darkmatter mode, these local role labels never authorize remote operations. The cloud backend authenticates the session bearer and resolves repository roles using server-owned grants. Contributor, maintainer, owner, and expiring contractor delegation are backend policy, not self-selected agent names. Decapod Local operation is free, works offline, and does not require a cloud account.</p>
+<p><code>decapod todo journal checkpoint --accept-historical-gap TASK_A --accept-historical-gap TASK_B --reason &quot;reviewed historical range&quot;</code> requires <code>todo.journal.repair</code> permission. The entire batch, each bounded acceptance event and its subsequent transition checkpoints commit together. Non-selected historical gaps and unrelated divergences still block recovery.</p>
+<p>Plain <code>decapod validate</code> always runs required validation. Only an explicitly granted <code>validate.bypass</code> permission allows <code>decapod validate --bypass-validation --bypass-reason &quot;reviewed exception&quot;</code>. This writes an audit event and returns <code>status=bypassed</code> with <code>proof_ready=false</code> and <code>publication_ready=false</code>. It does not create a passing validation receipt, satisfy <code>qa verify</code>, bypass CI, or authorize publication. The publisher and proof verifier still require real evidence.</p>
+<h2 id="laya-post-proof-readiness">Laya post-proof readiness<a class="docs-anchor" href="#laya-post-proof-readiness" aria-label="Link to Laya post-proof readiness">#</a></h2>
+<p><code>[laya] mode = &quot;disabled&quot;</code> is the default. Enabled modes use the reviewed <code>model_manifest_digest</code> and assess only after current deterministic proof. Set <code>mode = &quot;advisory&quot;</code> to record an assessment without adding a readiness condition. An unavailable runtime produces an <code>unavailable</code> receipt and leaves current proof intact. Set <code>mode = &quot;required&quot;</code> to add a valid affirmative assessment to the readiness conditions. Accepted required policy governs candidate branches. Per-run assessment receipt identifiers are excluded from verification replay hashes. Receipt decisions, material, configuration, and governance bindings remain significant.</p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/decapod</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/reference/config-toml.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/decapod/concepts/mcp/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Model Context Protocol (MCP)</span></a>
+  <a class="docs-pager-card is-next" href="/docs/decapod/reference/cli/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">CLI Reference</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#the-init-section">The [init] Section</a></li><li class="is-h2"><a href="#the-repo-section">The [repo] Section</a></li><li class="is-h2"><a href="#schema-versioning">Schema Versioning</a></li><li class="is-h2"><a href="#exceptional-rbac-operations">Exceptional RBAC operations</a></li><li class="is-h2"><a href="#laya-post-proof-readiness">Laya post-proof readiness</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6f9206374d98011b03dbe468030992479a0a064e",
+    "accepted_commit": "7d36825e83004fb85f2dbcf642a1b0e38cf012af",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,49 +143,19 @@
     }
   },
   "change": {
-    "id": "change_01MAB9E9ABBT1HYVHX578RB1DM",
-    "base_commit": "6f9206374d98011b03dbe468030992479a0a064e",
+    "id": "change_01MABAWWQR743MTDY9E682BS5E",
+    "base_commit": "7d36825e83004fb85f2dbcf642a1b0e38cf012af",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "docs-portal-288",
-      "summary": "Publish unified docs portal and Memoria documentation (#288)",
-      "input_digest": "sha256:6f34921b9d2b977ceae44e26b692de911d1f4fb683b9545a0b7f29f8ee5f8c4e"
-    },
-    {
-      "id": "docs-portal-288-contract",
-      "summary": "Stage docs-publish workflow under docs/workflows/ to preserve accepted_repository_contract (#288)",
-      "input_digest": "sha256:19b2beab530da71f45b60fff69323ec305adcf54d363ba4ff50b560739b79877"
-    },
-    {
-      "id": "docs-portal-288-reconciled",
-      "summary": "Reconcile reviewed_sources_digest and reviewed_commands_digest for docs publisher (#288)",
-      "input_digest": "sha256:57ab96cea682c84246476daaa45dad345a8eebc9f4dab55d44fb615de8158b08"
-    },
-    {
-      "id": "docs-portal-288-specs",
-      "summary": "Author INTENT.md and ARCHITECTURE.md updates for unified docs portal (#288)",
-      "input_digest": "sha256:f6dd826f3f754fab66080e857f517487d333eddcd76784fb23e8560432f4f4c1"
-    },
-    {
-      "id": "docs-portal-288-reviewed",
-      "summary": "Record explicit spec reviews for ARCHITECTURE and INTERFACES (#288)",
-      "input_digest": "sha256:9138d186f32baf4db80754ead5df52b2dcae5465c0a184c2c66feeda184fee1e"
-    },
-    {
-      "id": "docs-portal-288-reviewed-all",
-      "summary": "Record explicit spec reviews for SECURITY and OPERATIONS (#288)",
-      "input_digest": "sha256:4ebc64a53ac0b9e81c03b22c321922455da0d6ff8ea9d7f164b2b3ea1c5b3885"
-    },
-    {
-      "id": "docs-portal-288-ops-sec",
-      "summary": "Author OPERATIONS.md and SECURITY.md updates and record reviews (#288)",
-      "input_digest": "sha256:d514f40f34fc6bca547882f77719405f4d8427f546b7465880fad07717b29dba"
+      "id": "docs-portal-288-all-products",
+      "summary": "Publish full 50-page unified documentation for Memoria, Decapod, and Darkmatter (#288)",
+      "input_digest": "sha256:f7167cd067f3e646fabb82d22fea8f9455356f5717fe4d930bc1b8722cb29beb"
     }
   ],
   "intents": {
-    "intent:change_01MAB9E9ABBT1HYVHX578RB1DM": {
+    "intent:change_01MABAWWQR743MTDY9E682BS5E": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -195,14 +165,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAB9E9ABBT1HYVHX578RB1DM",
+      "id": "intent:change_01MABAWWQR743MTDY9E682BS5E",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Build unified docs portal and publish Memoria (#288)",
-      "refined_intent": "Build unified docs portal and publish Memoria (#288)",
+      "raw_intent": "Publish full unified docs for Memoria, Decapod, and Darkmatter (#288)",
+      "refined_intent": "Publish full unified docs for Memoria, Decapod, and Darkmatter (#288)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -215,7 +185,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Build unified docs portal and publish Memoria (#288)",
+      "intent": "Publish full unified docs for Memoria, Decapod, and Darkmatter (#288)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -223,66 +193,66 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with scripts/build-docs.ts, docs-publish.yml, and verification tests (#288)",
-          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
-          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
+          "reason": "Builder architecture unchanged; renders all three product manifests via scripts/build-docs.ts (#288)",
+          "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
+          "reviewed_diff_fingerprint": "040454bfe9d0cfa0f3b2812784aa7db5fffba8c6b22bc5cc13beb151a055cf41",
           "spec_material_hash": "379981c7dc96475f31069f0e60651d807d9175bbc4e4cb9bd34ec6de127d357e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with /docs/, /docs/memoria/, /docs/decapod/, /docs/darkmatter/ routes and search-index.json (#288)",
-          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
-          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
-          "spec_material_hash": "01766fef34ad9c6d8180046369633015fa13cf68a2f49c5fbc931b52e6a8292c"
+          "reason": "Updated INTERFACES.md for full 3-product 50-page unified docs publication (Memoria 13, Decapod 31, Darkmatter 6) (#288)",
+          "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
+          "reviewed_diff_fingerprint": "040454bfe9d0cfa0f3b2812784aa7db5fffba8c6b22bc5cc13beb151a055cf41",
+          "spec_material_hash": "ac74b58cf42258ff59c4797c041a7a212da617032706e83c1b781f5ec71bafc9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with docs-publish.yml and build-docs.ts release procedure (#288)",
-          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
-          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
+          "reason": "Build and release workflow unchanged; generated static HTML updated for Decapod and Darkmatter (#288)",
+          "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
+          "reviewed_diff_fingerprint": "040454bfe9d0cfa0f3b2812784aa7db5fffba8c6b22bc5cc13beb151a055cf41",
           "spec_material_hash": "03a8ae6ad66b625ab29324e626e3449635810afc647459d63a6f6f095240637a"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with unified docs portal static privacy and escaping boundary (#288)",
-          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
-          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
+          "reason": "Static privacy boundary unchanged; verified zero third-party trackers across all 50 generated docs pages (#288)",
+          "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
+          "reviewed_diff_fingerprint": "040454bfe9d0cfa0f3b2812784aa7db5fffba8c6b22bc5cc13beb151a055cf41",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Build unified docs portal and publish Memoria (#288)",
+      "title": "Publish full unified docs for Memoria, Decapod, and Darkmatter (#288)",
       "todo_ids": [
-        "docs_01mab9cd1rd3v9rv"
+        "docs_01mabaw311mbc7y0"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797823997Z"
+      "updated_at": "1797824638Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e53bf97f2f7f2e43c12c402983f04c706084f031bf31a5d81985f467912b98d5",
+      "artifact_hash": "sha256:cf211560f5d2b4bfc01cc407a52d64ee1ee9d6732c924b20062f793e2d8eb159",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAB9E9ABBT1HYVHX578RB1DM",
+            "intent_id": "intent:change_01MABAWWQR743MTDY9E682BS5E",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAB9E9ABBT1HYVHX578RB1DM",
+            "intent_id": "intent:change_01MABAWWQR743MTDY9E682BS5E",
             "kind": "refined",
             "sequence": 3
           }
@@ -296,7 +266,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MAB9E9ABBT1HYVHX578RB1DM",
+      "intent_id": "intent:change_01MABAWWQR743MTDY9E682BS5E",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -304,10 +274,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAB9E9DQHDAWVARYCB8QQC91",
+      "run_id": "branch_01MABAWWTYWPQAXN495ZDNMTVZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mab9cd1rd3v9rv",
+      "task_id": "docs_01mabaw311mbc7y0",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

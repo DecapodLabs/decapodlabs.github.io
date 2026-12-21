@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Local vs. Darkmatter Pro Teams · Darkmatter Docs | Decapod Labs</title>
+<meta name="description" content="How local Git/Decapod work differs from shared team repositories with Observer and Contributor seats.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Local vs. Darkmatter Pro Teams · Darkmatter Docs | Decapod Labs">
+<meta property="og:description" content="How local Git/Decapod work differs from shared team repositories with Observer and Contributor seats.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/darkmatter/teams-and-darkmatter-pro/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Local vs. Darkmatter Pro Teams · Darkmatter Docs | Decapod Labs">
+<meta name="twitter:description" content="How local Git/Decapod work differs from shared team repositories with Observer and Contributor seats.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/darkmatter/teams-and-darkmatter-pro/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Local vs. Darkmatter Pro Teams","description":"How local Git/Decapod work differs from shared team repositories with Observer and Contributor seats.","url":"https://decapodlabs.ai/docs/darkmatter/teams-and-darkmatter-pro/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="darkmatter">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab is-active" href="/docs/darkmatter/" aria-current="page">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Darkmatter navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Darkmatter</span><span class="docs-badge docs-badge-accent">macOS + Web + TUI</span></p>
+    <p class="docs-sidebar-tagline">Map your codebase in 3D. Rewind a change. See what your agents proved.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Using Darkmatter</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/views-and-navigation/">Views &amp; 3D Navigation</a></li><li><a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><a href="/docs/darkmatter/teams-and-darkmatter-pro/" aria-current="page">Local vs. Darkmatter Pro Teams</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <span aria-hidden="true">/</span><span>Using Darkmatter</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="local-vs-darkmatter-pro-teams">Local vs. Darkmatter Pro Teams</h1>
+<p>Darkmatter works for solo engineers completely free and offline—and scales cleanly to teams when multiple people and agents share a repository.</p>
+<hr>
+<h2 id="free-local-mode">Free Local Mode<a class="docs-anchor" href="#free-local-mode" aria-label="Link to Free Local Mode">#</a></h2>
+<p>When you run Darkmatter against a local checkout:</p>
+<ul><li>Git provides your commits, diffs, and dependency graph.</li><li>Decapod stores your local task custody, decisions, and verification records inside <code>.decapod/data/decapod.db</code> on your machine.</li><li>Pushing a Git branch keeps your local SQLite database, credentials, and work records strictly out of version control.</li></ul>
+<hr>
+<h2 id="shared-team-repositories-with-darkmatter-pro">Shared Team Repositories with Darkmatter Pro<a class="docs-anchor" href="#shared-team-repositories-with-darkmatter-pro" aria-label="Link to Shared Team Repositories with Darkmatter Pro">#</a></h2>
+<p>When an agent traces a dependency cycle, records why it exists, and verifies a fix on your laptop, pushing the commit doesn't automatically share your local Decapod investigation database with teammates.</p>
+<p><strong>Darkmatter Pro</strong> gives your team and its Decapod-powered agents one shared knowledge and custody plane per repository so the next engineer—or the next agent—immediately sees:</p>
+<ul><li>What decisions were made and why.</li><li>Which exact revision passed verification.</li><li>What blockers or follow-up tasks remain open.</li></ul>
+<h3 id="seat-roles">Seat Roles<a class="docs-anchor" href="#seat-roles" aria-label="Link to Seat Roles">#</a></h3>
+<div class="docs-table-wrap"><table><thead><tr><th>Role</th><th>Capabilities</th></tr></thead><tbody><tr><td><strong>Observer / Operator</strong></td><td>Read-only access to the shared repository's topology, decisions, custody, and proof history.</td></tr><tr><td><strong>Contributor</strong></td><td>Full read access plus authority to record tasks, decisions, and verification evidence on the shared repository.</td></tr></tbody></table></div>
+<p>Local Git and Decapod work remains free with no account required. Paid seats apply only to shared team repositories.</p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/darkmatter</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/darkmatter/edit/main/docs/teams-and-darkmatter-pro.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/darkmatter/amnion-and-tui/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Amnion &amp; Terminal Workspace (TUI)</span></a>
+  <a class="docs-pager-card is-next" href="/docs/darkmatter/cli-and-troubleshooting/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">CLI Reference &amp; Troubleshooting</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#free-local-mode">Free Local Mode</a></li><li class="is-h2"><a href="#shared-team-repositories-with-darkmatter-pro">Shared Team Repositories with Darkmatter Pro</a></li><li class="is-h3"><a href="#seat-roles">Seat Roles</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

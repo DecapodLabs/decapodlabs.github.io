@@ -2,7 +2,7 @@
 
 ## Unified Product Documentation Portal (`GET /docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, `#288`)
 
-- **Canonical routes:** `GET /docs/` (Unified Docs Hub), `GET /docs/memoria/` (+ 12 guide routes consumed from `DecapodLabs/memoria/docs/docs.json`), `GET /docs/decapod/`, and `GET /docs/darkmatter/`. Legacy `/decapod/` continues to resolve without breaking existing URLs.
+- **Canonical routes:** `GET /docs/` (Unified Docs Hub), `GET /docs/memoria/` (13 guides consumed from `DecapodLabs/memoria/docs/docs.json`), `GET /docs/decapod/` (31 chapters consumed from `DecapodLabs/decapod/docs/docs.json` over `docs/book/src/`), and `GET /docs/darkmatter/` (6 guides + images consumed from `DecapodLabs/darkmatter/docs/docs.json`), totaling 50 indexed pages in `/docs/search-index.json`. Legacy `/decapod/` continues to resolve without breaking existing URLs.
 - **Reproducible build pipeline (`scripts/build-docs.ts`, `docs/sources.json`, `.github/workflows/docs-publish.yml`):** Zero-dependency Deno 2.9.8 static generator consuming repository-owned `docs/docs.json` manifests and Markdown sources from each product repo (`--source <product>=<path>`), rendering accessible Obsidian/Gallery Paper HTML with self-hosted Geist/Geist Mono fonts, product switcher, scoped offline search (`/docs/search-index.json`, `docs/docs.js`), copyable code blocks, conversational dialogue callouts, deep-link heading anchors, mobile menu drawer, and direct Edit-on-GitHub links to the owning repository.
 - **Verification (`tests/docs_portal_test.ts`, `scripts/check-site.ts`):** Enforces canonical metadata, accessibility baseline, zero external CDNs/analytics, zero links to `.decapod/managed/specs`, and valid search-index routes.
 - **Homepage integration (`index.html`):** Updates the Memoria spotlight `Read the docs` link to `/docs/memoria/`.
@@ -446,7 +446,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17`
+- Repository signal fingerprint: `a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
