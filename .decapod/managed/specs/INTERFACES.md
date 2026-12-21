@@ -566,3 +566,9 @@ The hosted replay accepts a fragment with exactly `experiment=last-rollback`, `r
 
 - **Published cloud bundle (`cloud-app-manifest.json`, `admin/admin.js`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Built cleanly from upstream revision `255f3fe10261290beceeeb10d94f420b671c033b` (`81` files, `source_clean: true`), carrying `computeLocalAuthHandoff(search)` in `admin/admin.js` to forward validated `?dm_local=<port>.<state>&code=...` local desktop OAuth callbacks back to `http://127.0.0.1:<port>/api/v1/cloud/auth/callback` before hosted PKCE exchange, plus hosted profile sync after GitHub sign-in.
 - **Shared-frontend pin (`darkmatter/morphogenesis/147ceba7be48e36568bd92708ca7dab5c64e5dca/`):** Updates the versioned Darkmatter shared-frontend assets and `darkmatter-superstructure-manifest.json` to `147ceba7be48e36568bd92708ca7dab5c64e5dca`, including the `syncAccountSurfaces()` recursion fix in `workspace_shell.js`.
+
+## Unified documentation portal — Memoria xkcd quickstart publication (`#288`, `DecapodLabs/memoria#129–#131`)
+
+- **Published Memoria docs (`docs/memoria/`, `docs/search-index.json`):** Rebuilt `/docs/memoria/` (14 pages, including `/docs/memoria/xkcd-quickstart/`) from pinned `DecapodLabs/memoria` `main` (`ea1789f6e7b05e66fb662cc3e67b62c6822618cf`, PR `#140`).
+- **Placeholder & search preservation:** `scripts/build-docs.ts` HTML-escapes literal angle-bracket placeholders (`<github-org>/memoria`) so both DOM rendering and `docs.js` clipboard copy preserve literal `<github-org>/memoria`.
+- **Direct landing link:** `/docs/memoria/index.html` links directly to `/docs/memoria/xkcd-quickstart/` in the hero/body, sidebar, and next-page pager, with zero links to `.decapod/managed/specs`.

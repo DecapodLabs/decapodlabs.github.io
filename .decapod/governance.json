@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7d36825e83004fb85f2dbcf642a1b0e38cf012af",
+    "accepted_commit": "50c14863bdc7505340dad6ef72d9a7b9608991e4",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,19 +143,39 @@
     }
   },
   "change": {
-    "id": "change_01MABAWWQR743MTDY9E682BS5E",
-    "base_commit": "7d36825e83004fb85f2dbcf642a1b0e38cf012af",
+    "id": "change_01MABCC2KS5J81XVBB4KEXP763",
+    "base_commit": "50c14863bdc7505340dad6ef72d9a7b9608991e4",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "claim_288_memoria_xkcd": {
+      "statement": "docs/memoria/xkcd-quickstart/index.html renders and copies literal <github-org>/memoria, links from /docs/memoria/, and indexes xkcd in docs/search-index.json while preserving Decapod and Darkmatter entries.",
+      "falsifier": "Missing xkcd-quickstart route, broken angle-bracket escaping, or missing decapod/darkmatter search entries.",
+      "status": "supported",
+      "proof_refs": [
+        "scripts/check-site.ts"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "docs-portal-288-all-products",
-      "summary": "Publish full 50-page unified documentation for Memoria, Decapod, and Darkmatter (#288)",
-      "input_digest": "sha256:f7167cd067f3e646fabb82d22fea8f9455356f5717fe4d930bc1b8722cb29beb"
+      "id": "publish-memoria-xkcd-288",
+      "summary": "Rebuilt /docs/memoria/ (14 pages) from DecapodLabs/memoria main ea1789f6 (#129-#131) and preserved 51-entry cross-product search index.",
+      "input_digest": "sha256:e937081aecc45cc1575a2f5600105a2d2e3357ad1ebd525dc38f7d15ce8fdf7b"
+    },
+    {
+      "id": "publish-memoria-xkcd-288-v2",
+      "summary": "Rebuilt /docs/memoria/ (14 pages) from DecapodLabs/memoria main ea1789f6 (#129-#131) with 51-entry cross-product search index, keeping scripts/build-docs.ts unchanged.",
+      "input_digest": "sha256:5e924640f82413b1c28678f837530fa556eb94de0d1357566464e0b807030c5b"
+    },
+    {
+      "id": "publish-memoria-xkcd-288-final",
+      "summary": "Publish Memoria xkcd quickstart and #129-#131 docs from DecapodLabs/memoria main ea1789f6 (#288).",
+      "input_digest": "sha256:ef1bd5932cd98ed26bf0cb5569eb5fd0459cab55e12f2d08f8198ee6766c389a"
     }
   ],
   "intents": {
-    "intent:change_01MABAWWQR743MTDY9E682BS5E": {
+    "intent:change_01MABCC2KS5J81XVBB4KEXP763": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -165,14 +185,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MABAWWQR743MTDY9E682BS5E",
+      "id": "intent:change_01MABCC2KS5J81XVBB4KEXP763",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish full unified docs for Memoria, Decapod, and Darkmatter (#288)",
-      "refined_intent": "Publish full unified docs for Memoria, Decapod, and Darkmatter (#288)",
+      "raw_intent": "Publish Memoria xkcd quickstart and #129-#131 docs to decapodlabs.ai/docs/memoria/ (#288)",
+      "refined_intent": "Publish Memoria xkcd quickstart and #129-#131 docs to decapodlabs.ai/docs/memoria/ (#288)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -185,74 +205,74 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish full unified docs for Memoria, Decapod, and Darkmatter (#288)",
+      "intent": "Rebuild /docs/memoria/ from merged DecapodLabs/memoria main ea1789f6 (#129-#131), preserve cross-product search index, and verify placeholder, mobile, and search requirements.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "scripts/check-site.ts"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Builder architecture unchanged; renders all three product manifests via scripts/build-docs.ts (#288)",
+          "reason": "Static unified docs portal architecture unchanged; only Memoria static HTML output and search index entries were refreshed.",
           "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
-          "reviewed_diff_fingerprint": "040454bfe9d0cfa0f3b2812784aa7db5fffba8c6b22bc5cc13beb151a055cf41",
+          "reviewed_diff_fingerprint": "7e6163bd848ac76bddb2ca992e2fa59128815efb4dc9f3cc89e14959e4e081e6",
           "spec_material_hash": "379981c7dc96475f31069f0e60651d807d9175bbc4e4cb9bd34ec6de127d357e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for full 3-product 50-page unified docs publication (Memoria 13, Decapod 31, Darkmatter 6) (#288)",
+          "reason": "Documented published /docs/memoria/xkcd-quickstart/ route and preserved cross-product search index from DecapodLabs/memoria main ea1789f6 (#288).",
           "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
-          "reviewed_diff_fingerprint": "040454bfe9d0cfa0f3b2812784aa7db5fffba8c6b22bc5cc13beb151a055cf41",
-          "spec_material_hash": "ac74b58cf42258ff59c4797c041a7a212da617032706e83c1b781f5ec71bafc9"
+          "reviewed_diff_fingerprint": "7e6163bd848ac76bddb2ca992e2fa59128815efb4dc9f3cc89e14959e4e081e6",
+          "spec_material_hash": "784e1504fe656b24116ccd27fa29d5ab4d864fd0fa7577cccc2efc75602ca5de"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Build and release workflow unchanged; generated static HTML updated for Decapod and Darkmatter (#288)",
+          "reason": "Reproducible Deno build and GitHub Pages publication pipeline unchanged.",
           "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
-          "reviewed_diff_fingerprint": "040454bfe9d0cfa0f3b2812784aa7db5fffba8c6b22bc5cc13beb151a055cf41",
+          "reviewed_diff_fingerprint": "7e6163bd848ac76bddb2ca992e2fa59128815efb4dc9f3cc89e14959e4e081e6",
           "spec_material_hash": "03a8ae6ad66b625ab29324e626e3449635810afc647459d63a6f6f095240637a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static privacy boundary unchanged; verified zero third-party trackers across all 50 generated docs pages (#288)",
+          "reason": "Zero new scripts or external origins; HTML escaping in build-docs.ts preserves literal angle-bracket placeholders without unsafe DOM sinks.",
           "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
-          "reviewed_diff_fingerprint": "040454bfe9d0cfa0f3b2812784aa7db5fffba8c6b22bc5cc13beb151a055cf41",
+          "reviewed_diff_fingerprint": "7e6163bd848ac76bddb2ca992e2fa59128815efb4dc9f3cc89e14959e4e081e6",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish full unified docs for Memoria, Decapod, and Darkmatter (#288)",
+      "title": "Publish Memoria xkcd quickstart to decapodlabs.ai/docs/memoria/ (#288)",
       "todo_ids": [
-        "docs_01mabaw311mbc7y0"
+        "docs_01mabcadaxtne0xa"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797824638Z"
+      "updated_at": "1797826276Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cf211560f5d2b4bfc01cc407a52d64ee1ee9d6732c924b20062f793e2d8eb159",
+      "artifact_hash": "sha256:1d1b6ef5a4c31c74232bc3a94f672df3e1ff90259a5080256f9c7643aa832849",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MABAWWQR743MTDY9E682BS5E",
+            "intent_id": "intent:change_01MABCC2KS5J81XVBB4KEXP763",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MABAWWQR743MTDY9E682BS5E",
+            "intent_id": "intent:change_01MABCC2KS5J81XVBB4KEXP763",
             "kind": "refined",
             "sequence": 3
           }
@@ -266,7 +286,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MABAWWQR743MTDY9E682BS5E",
+      "intent_id": "intent:change_01MABCC2KS5J81XVBB4KEXP763",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -274,10 +294,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MABAWWTYWPQAXN495ZDNMTVZ",
+      "run_id": "branch_01MABCC2R93XVWEW82Y7NAEC68",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mabaw311mbc7y0",
+      "task_id": "docs_01mabcadaxtne0xa",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
