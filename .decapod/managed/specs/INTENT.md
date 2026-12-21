@@ -1,5 +1,12 @@
 # Intent
 
+## First-Time Visitor Orientation & Optional `#97` Investigation Publication (`#274`, `propodus@fe311628`)
+
+Publish the freshly compiled 81-file `20261218-seat-relinquish-735` portal bundle (`source_revision: fe311628b24c1ab2c75a66c8867cb89b680f6796`, `source_clean: true`, 81/81 SHA-256 verified) bringing signed-out first-time visitor orientation and an optional read-only `#97` concrete investigation route to `https://decapodlabs.ai/darkmatter/` without reducing estate-scale fidelity, removing nodes/evidence, or adding mandatory tours, modals, or signup gates:
+- **Concise Non-Blocking Orientation Cue (`darkmatter/index.html`, `admin/admin.css`, `admin/admin.js`):** Add a dismissible, non-blocking `#dm-preview-orientation-bar` distinguishing the live publicly authorized 16-repo open-source engineering estate from single-repository onboarding (`"Explore 16 real open-source repos. Your own workspace starts with a single repository."`), refine `#dm-preview-demo-popover` ("View your own") copy to match the controlling founder clarification, and reflow mobile preview docks (`<= 640px`) without overlap.
+- **Optional Read-Only `#97` Investigation (`#dm-preview-investigation-popover`):** Provide a deliberate, zero-sign-in entry to a read-only investigation (`"What shipped, what remains unverified, and where do you need me?"`) backed strictly by the published Decapod Local evidence JSON (`/assets/decapod-two-agents-studio-v2-evidence.json`, `decapod.two-agents-film.evidence.v1`), clearly identified as recorded example data separate from the 16 live open-source repositories and from signed-in state, distinguishing verified head `cf8a1c57` (196 checks), unverified merge commit `0183b1e8` with no deployment evidence, and human promotion authority, with explicit return to the full estate overview and direct transition to single-repository onboarding.
+- **Automated Regression vs. Human Comprehension Boundary (`tests/darkmatter_ux_274_test.ts`):** Verify DOM contracts, 16-repo estate preservation, zero em-dashes/unsafe sinks, and real-browser desktop/mobile transitions while distinguishing automated verification from human comprehension studies (which require actual participants).
+
 ## Memoria Homepage Recall Copy & One-Time Stripe Support Link (`d394c63`)
 
 Refine the Memoria spotlight section (`#memoria-title`) on `index.html` to communicate cross-client recall directly and offer an explicit one-time Stripe support link alongside the documentation link while keeping all other homepage sections, navigation, Darkmatter portal assets, and static site invariants untouched:
@@ -364,7 +371,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 331 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (285), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
+- Tracked significant codebase files: 332 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (285), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (12), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -372,8 +379,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81a19eec92f0c320bf7b41296e91786f3391331bf96ee4c76810ad04be94641c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (12 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

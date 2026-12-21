@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4fccdb98ff1313a79fe00b61e8a48c967e1d57bf",
+    "accepted_commit": "3fc5eb7260dd0bb4a224f1db212be9e2cce53cc4",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -62,6 +62,11 @@
       "claim:founder-essays-149-150": {
         "falsifier": "A missing alias, diverging body or signature, wrong date, wrong order, or card style and grid mismatch at desktop or mobile width.",
         "statement": "TRWA and TEEA use the approved text, dated shared essay template, canonical discovery and compatibility routes. All four research cards share the TBOP/TECR treatment and are ordered newest first.",
+        "status": "open"
+      },
+      "claim:memoria-recall-and-stripe-support-link": {
+        "falsifier": "index.html differs from d394c63bfc0b50240e96502978bb87fae3f7a37b:index.html, scripts/check-site.ts fails, or decapod validate fails.",
+        "statement": "index.html preserves commit d394c63bfc0b50240e96502978bb87fae3f7a37b verbatim, adding the Memoria recall line ('You just have to remember enough to ask the question.') and one-time Stripe support link ('https://buy.stripe.com/9B65kD9ws16ogDxb7483C00') alongside 'Read the docs' while passing static-source and decapod validate checks.",
         "status": "open"
       },
       "claim:pass2-site-publication-64": {
@@ -133,31 +138,31 @@
     }
   },
   "change": {
-    "id": "change_01MAB3D92BJZX5CQ06PW6J5MTS",
-    "base_commit": "4fccdb98ff1313a79fe00b61e8a48c967e1d57bf",
+    "id": "change_01MAB6DJ08KMBB2Q6AF5VG946D",
+    "base_commit": "3fc5eb7260dd0bb4a224f1db212be9e2cce53cc4",
     "target_base": "origin/main"
   },
   "claims": {
-    "memoria-recall-and-stripe-support-link": {
-      "statement": "index.html preserves commit d394c63bfc0b50240e96502978bb87fae3f7a37b verbatim, adding the Memoria recall line ('You just have to remember enough to ask the question.') and one-time Stripe support link ('https://buy.stripe.com/9B65kD9ws16ogDxb7483C00') alongside 'Read the docs' while passing static-source and decapod validate checks.",
-      "falsifier": "index.html differs from d394c63bfc0b50240e96502978bb87fae3f7a37b:index.html, scripts/check-site.ts fails, or decapod validate fails.",
+    "darkmatter-ux-274-published-bundle-and-browser-proof": {
+      "statement": "Published 81-file Darkmatter portal bundle from DecapodLabs/propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796 (source_clean: true) adds non-blocking signed-out orientation framing and an optional read-only #97 concrete investigation route backed by decapod.two-agents-film.evidence.v1 while preserving full 16-repo estate fidelity, auth, billing, enrollment, Stripe links, and passing publication_provenance_test.ts, darkmatter_ux_274_test.ts, real-browser desktop/mobile Chrome CDP checks, and decapod validate.",
+      "falsifier": "Any failure in tests/publication_provenance_test.ts, tests/darkmatter_ux_274_test.ts, scripts/check-site.ts, real-browser desktop/mobile checks, or decapod validate.",
       "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-memoria-support-d394c63",
-      "summary": "Integrate d394c63 verbatim into index.html with Memoria recall line and one-time Stripe support link, updated living specs, and refreshed Decapod release-bound surfaces.",
-      "input_digest": "sha256:8f8ef16794a8646860b2a6814ef50dc40a5398f0f564339daeb56f4ea087234d"
+      "id": "cp-web-darkmatter-ux-274",
+      "summary": "Publish propodus@fe311628 signed-out Darkmatter orientation + optional #97 investigation route and add #274 regression tests.",
+      "input_digest": "sha256:10b31728a2edb226514fce9bc7ffcd390ba4b5d7308889539fdc9858e17becc7"
     },
     {
-      "id": "cp-memoria-support-claim",
-      "summary": "Record falsifiable claim for Memoria recall line and one-time Stripe support link.",
-      "input_digest": "sha256:adffef7f50e135ac27911d54793c137409aaa4e2d3618f379746d1d445e495e9"
+      "id": "cp-web-darkmatter-ux-274-spec-reviews",
+      "summary": "Bind current-content canonical spec reviews for #274 portal bundle publication.",
+      "input_digest": "sha256:67cf64b7efe516b7a326fa280984c7985356049198b230d94b42f8d42953ec73"
     }
   ],
   "intents": {
-    "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS": {
+    "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -167,14 +172,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
+      "id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Memoria recall line and one-time Stripe support link on index.html (d394c63)",
-      "refined_intent": "Publish Memoria recall line and one-time Stripe support link on index.html (d394c63)",
+      "raw_intent": "Darkmatter UX #274: Publish visitor orientation + #97 investigation route and real-browser desktop/mobile tests",
+      "refined_intent": "Darkmatter UX #274: Publish visitor orientation + #97 investigation route and real-browser desktop/mobile tests",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -187,47 +192,81 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish Memoria recall line and one-time Stripe support link on index.html (d394c63)",
+      "intent": "Darkmatter UX #274: Publish visitor orientation + #97 investigation route and real-browser desktop/mobile tests",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented propodus@fe311628 single-source 81-file bundle publication, non-blocking pointer-events orientation layer, and read-only evidence verification.",
+          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
+          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
+          "spec_material_hash": "aa5ada043115fb6fc58b26e6f98d43ad60714ecb51d492a047e184fa6134aa45"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #dm-preview-orientation-bar, #dm-preview-investigation-popover, and updated cloud-app-manifest.json source_revision.",
+          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
+          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
+          "spec_material_hash": "54b2193e0faa43190d4988cf449dec9a79b905842b71be81783f50c9ef4fd1e4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Static GitHub Pages delivery and portal build/publication workflow are unchanged.",
+          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
+          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
+          "spec_material_hash": "d1cc51c4d92157856f20b1a482087b4dccfa459b23f161da78438119bdbdf5f6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Auth, PKCE, billing, enrollment, CSP, and zero-unsafe-DOM-sink boundaries are preserved unchanged.",
+          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
+          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
+          "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Memoria recall line and one-time Stripe support link on index.html (d394c63)",
+      "title": "Darkmatter UX #274: Publish visitor orientation + #97 investigation route and real-browser desktop/mobile tests",
       "todo_ids": [
-        "code_01mab3c2csty4fnr"
+        "test_01mab6bs9bgv2jgr"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797816583Z"
+      "updated_at": "1797820275Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:37720841940b432cbccd561e0369d736dac0e19a9b66f958e9607809cc0f74c7",
+      "artifact_hash": "sha256:275dff5c851ae9c21e7f6954ab748dfbaefc1887a9a52d7d6f5cdf3dfe96e3c0",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
+            "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
+            "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAB3D973XKH87197PH7ZA2P1",
+            "detail": "trajectory:branch_01MAB6DJ8JJ5RPRY96N5ZKPWZ7",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
+            "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -236,23 +275,29 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAB3D973XKH87197PH7ZA2P1": {
+          "branch_01MAB6DJ8JJ5RPRY96N5ZKPWZ7": {
             "evidence_only": true,
-            "id": "branch_01MAB3D973XKH87197PH7ZA2P1",
-            "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
+            "id": "branch_01MAB6DJ8JJ5RPRY96N5ZKPWZ7",
+            "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".decapod/config.toml",
-                  ".decapod/OVERRIDE.md",
-                  "index.html",
-                  "index.html",
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "admin/admin.css",
+                  "admin/admin.js",
+                  "tests/publication_provenance_test.ts",
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "admin/admin.css",
+                  "admin/admin.js",
+                  "tests/darkmatter_ux_274_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "Cherry-picked d394c63bfc0b50240e96502978bb87fae3f7a37b verbatim into isolated worktree (cmp exact byte match) and updated living specs + refreshed spec manifest."
+                  "Exported clean 81-file bundle from propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796; passed publication_provenance_test.ts (6/6), darkmatter_ux_274_test.ts (1/1), and headless Chrome CDP desktop (1440x900) + mobile (390x844) interactive checks and screenshots. Automated checks verified DOM/interaction only; human comprehension requires actual participants."
                 ],
                 "proof_refs": [],
                 "scope": [
@@ -268,19 +313,25 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Cherry-picked d394c63bfc0b50240e96502978bb87fae3f7a37b verbatim into isolated worktree (cmp exact byte match) and updated living specs + refreshed spec manifest."
+        "Exported clean 81-file bundle from propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796; passed publication_provenance_test.ts (6/6), darkmatter_ux_274_test.ts (1/1), and headless Chrome CDP desktop (1440x900) + mobile (390x844) interactive checks and screenshots. Automated checks verified DOM/interaction only; human comprehension requires actual participants."
       ],
       "inspected_files": [
-        ".decapod/OVERRIDE.md",
-        ".decapod/config.toml",
-        "index.html"
+        "admin/admin.css",
+        "admin/admin.js",
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MAB3D92BJZX5CQ06PW6J5MTS",
+      "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "index.html"
+        "admin/admin.css",
+        "admin/admin.js",
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "tests/darkmatter_ux_274_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -288,10 +339,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAB3D973XKH87197PH7ZA2P1",
+      "run_id": "branch_01MAB6DJ8JJ5RPRY96N5ZKPWZ7",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mab3c2csty4fnr",
+      "task_id": "test_01mab6bs9bgv2jgr",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

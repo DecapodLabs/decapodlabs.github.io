@@ -1,5 +1,10 @@
 # Interfaces
 
+## Darkmatter Signed-Out Orientation & Optional `#97` Investigation (`GET /darkmatter/`, `#274`, `propodus@fe311628`)
+
+- **`GET /darkmatter/` (`darkmatter/index.html`, `admin/admin.css`, `admin/admin.js`):** Exposes dismissible `#dm-preview-orientation-bar`, optional read-only `#dm-preview-investigation-popover` (linking `/assets/decapod-two-agents-studio-v2-evidence.json` and `/decapod.html#proof`, with `#dm-preview-investigation-return-btn` and `#dm-preview-investigation-own-btn`), and `#dm-preview-demo-investigate-btn` inside `#dm-preview-demo-popover`, while preserving `#dm-preview-demo-dock`, `#dm-preview-film-dock`, `#admin-auth-gate`, and all 16 live open-source estate snapshots (`darkmatter/preview/*.json`).
+- **`GET /cloud-app-manifest.json`:** Pins `asset_release: "20261218-seat-relinquish-735"`, `source_revision: "fe311628b24c1ab2c75a66c8867cb89b680f6796"`, `source_clean: true`, and exact SHA-256 digests across all 81 published files verified by `tests/publication_provenance_test.ts` and `tests/darkmatter_ux_274_test.ts`.
+
 ## Memoria Homepage Spotlight & Support Action (`GET /`, `index.html`, `d394c63`)
 
 - **`GET /` (`index.html`, `#memoria-title`):** Renders the Memoria spotlight paragraphs (`"Your second brain, stored in a private Git repo. Save a link in one chat client and find it months later in another."` and `"You just have to remember enough to ask the question."`) above `.hero-actions` containing `Read the docs` (`https://github.com/DecapodLabs/memoria/tree/main/docs`) and `Support Memoria` (`https://buy.stripe.com/9B65kD9ws16ogDxb7483C00`). All existing document IDs, navigation links, stylesheets, and compiled Darkmatter portal assets remain unchanged.
@@ -434,8 +439,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81a19eec92f0c320bf7b41296e91786f3391331bf96ee4c76810ad04be94641c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (12 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

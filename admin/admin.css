@@ -3340,7 +3340,8 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 
 #dm-preview-access-popover,
 .dm-preview-film-player,
-.dm-preview-demo-panel {
+.dm-preview-demo-panel,
+.dm-preview-investigation-panel {
   position: fixed;
   inset-block-start: calc(var(--dm-preview-film-top, 0.75rem) + 3.05rem);
   inset-block-end: auto;
@@ -3360,7 +3361,8 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 
 #dm-preview-access-popover:not(:popover-open),
 .dm-preview-film-player:not(:popover-open),
-.dm-preview-demo-panel:not(:popover-open) {
+.dm-preview-demo-panel:not(:popover-open),
+.dm-preview-investigation-panel:not(:popover-open) {
   display: none;
 }
 
@@ -3656,13 +3658,257 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   text-underline-offset: 0.2em;
 }
 
+.dm-preview-inline-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--dm-preview-accent);
+  font: 500 0.7rem/1.42 var(--ds-font-sans);
+  cursor: pointer;
+}
+
+.dm-preview-inline-link:hover,
+.dm-preview-inline-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.dm-preview-inline-link:focus-visible {
+  outline: 2px solid var(--dm-preview-accent);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+
+.dm-preview-orientation {
+  position: fixed;
+  z-index: 33;
+  inset-block-start: calc(var(--dm-preview-film-top, 0.75rem) + 3.1rem);
+  inset-inline: 0.75rem;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.dm-preview-orientation[hidden] {
+  display: none;
+}
+
+.dm-preview-orientation-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 0.6rem;
+  max-inline-size: min(56rem, 100%);
+  padding: 0.34rem 0.65rem 0.34rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--dm-preview-border) 88%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dm-preview-surface) 82%, transparent);
+  color: var(--dm-preview-ink);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  pointer-events: auto;
+  font: 400 0.72rem/1.3 var(--ds-font-sans);
+}
+
+.dm-preview-orientation-badge {
+  padding: 0.14rem 0.46rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dm-preview-accent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dm-preview-accent) 34%, transparent);
+  color: var(--dm-preview-accent);
+  font: 600 0.63rem/1.1 var(--ds-font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dm-preview-orientation-copy {
+  color: color-mix(in srgb, var(--dm-preview-ink) 86%, transparent);
+}
+
+.dm-preview-orientation-action {
+  border: 1px solid color-mix(in srgb, var(--dm-preview-accent) 38%, var(--dm-preview-border));
+  border-radius: 999px;
+  padding: 0.18rem 0.58rem;
+  background: color-mix(in srgb, var(--dm-preview-accent) 12%, transparent);
+  color: var(--dm-preview-ink);
+  font: 500 0.7rem/1.2 var(--ds-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.dm-preview-orientation-action:hover,
+.dm-preview-orientation-action:focus-visible {
+  border-color: var(--dm-preview-accent);
+  background: color-mix(in srgb, var(--dm-preview-accent) 22%, transparent);
+}
+
+.dm-preview-orientation-action:focus-visible,
+.dm-preview-orientation-dismiss:focus-visible {
+  outline: 2px solid var(--dm-preview-accent);
+  outline-offset: 2px;
+}
+
+.dm-preview-orientation-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: color-mix(in srgb, var(--dm-preview-ink) 68%, transparent);
+  font-size: 0.92rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dm-preview-orientation-dismiss:hover {
+  border-color: var(--dm-preview-border);
+  color: var(--dm-preview-ink);
+}
+
+.dm-preview-investigation-panel {
+  inline-size: min(36rem, calc(100vw - 2 * var(--dm-preview-dock-edge, 0.75rem)));
+  max-block-size: calc(100dvh - var(--dm-preview-film-top, 0.75rem) - 4.4rem);
+  padding: 1.05rem 1.15rem 1rem;
+  overflow: auto;
+}
+
+.dm-preview-investigation-notice {
+  margin: 0 0 0.65rem;
+  padding: 0.52rem 0.68rem;
+  border-radius: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--dm-preview-accent) 30%, var(--dm-preview-border));
+  background: color-mix(in srgb, var(--dm-preview-accent) 7%, transparent);
+  font: 400 0.74rem/1.45 var(--ds-font-sans);
+  color: color-mix(in srgb, var(--dm-preview-ink) 84%, transparent);
+}
+
+.dm-preview-investigation-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 0.75rem;
+  font: 500 0.67rem/1.3 var(--ds-font-mono);
+  color: color-mix(in srgb, var(--dm-preview-ink) 68%, transparent);
+}
+
+.dm-preview-investigation-list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.dm-preview-investigation-item {
+  padding: 0.62rem 0.74rem;
+  border-radius: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--dm-preview-border) 78%, transparent);
+  background: color-mix(in srgb, var(--dm-preview-ink) 3.5%, transparent);
+}
+
+.dm-preview-investigation-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.32rem;
+}
+
+.dm-preview-investigation-item-head strong {
+  font: 600 0.78rem/1.25 var(--ds-font-sans);
+  color: var(--dm-preview-ink);
+}
+
+.dm-preview-investigation-item p {
+  margin: 0;
+  font: 400 0.74rem/1.45 var(--ds-font-sans);
+  color: color-mix(in srgb, var(--dm-preview-ink) 78%, transparent);
+}
+
+.dm-preview-investigation-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.38rem !important;
+}
+
+.dm-preview-investigation-links a {
+  color: var(--dm-preview-accent);
+  font: 500 0.71rem/1.3 var(--ds-font-sans);
+  text-decoration: none;
+}
+
+.dm-preview-investigation-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.dm-preview-status-badge {
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  font: 600 0.63rem/1.1 var(--ds-font-mono);
+  white-space: nowrap;
+}
+
+.dm-preview-status-badge.is-verified {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  color: #34d399;
+}
+
+.dm-preview-status-badge.is-unverified {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #fbbf24;
+}
+
+.dm-preview-status-badge.is-decision {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #38bdf8;
+}
+
+.dm-preview-investigation-status {
+  margin: 0 0 0.75rem;
+  font: 400 0.69rem/1.35 var(--ds-font-mono);
+  color: color-mix(in srgb, var(--dm-preview-ink) 64%, transparent);
+}
+
+.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-demo-popover, #dm-preview-investigation-popover):popover-open) .dm-preview-orientation {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .dm-landing:has(#dm-preview-demo-dock:not([hidden])) .dm-floating-banner {
   top: calc(var(--dm-preview-film-top, 0.75rem) + 5rem);
 }
 
-.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover):popover-open) .dm-preview-demo-dock {
+.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-investigation-popover):popover-open) .dm-preview-demo-dock {
   opacity: 0;
   pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .dm-preview-demo-dock {
+    inset: calc(var(--dm-preview-dock-edge, 0.75rem) + 3.1rem) var(--dm-preview-dock-edge, 0.75rem) auto auto;
+  }
+  .dm-preview-orientation {
+    inset-block-start: calc(var(--dm-preview-film-top, 0.75rem) + 5.75rem);
+  }
+  .dm-preview-orientation-pill {
+    border-radius: 0.85rem;
+    padding: 0.42rem 0.65rem;
+    text-align: center;
+  }
 }
 
 #dm-preview-access-popover {
@@ -3777,6 +4023,7 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 
   .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, .workspace-app #drawer-control-plane, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-preview-film,
   .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, .workspace-app #drawer-control-plane, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-preview-demo-dock,
+  .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, .workspace-app #drawer-control-plane, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-preview-orientation,
   .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, .workspace-app #drawer-control-plane, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-access-shelf {
     visibility: hidden;
   }

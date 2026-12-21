@@ -1,5 +1,11 @@
 # Architecture
 
+## Signed-Out Darkmatter Orientation & Optional `#97` Investigation Bundle (`#274`, `propodus@fe311628`)
+
+`cloud-app-manifest.json` pins the 81 compiled static portal assets exported cleanly via `portal/build-cloud-web.mjs` from `DecapodLabs/propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796` (`source_clean: true`, shared Morphogenesis frontend `147ceba7be48e36568bd92708ca7dab5c64e5dca`), preserving single-source hosted frontend ownership:
+- **Non-Blocking Estate Framing (`darkmatter/index.html`, `admin/admin.css`):** `#dm-preview-orientation-bar` wraps a centered pill in a `pointer-events: none` container below the Play/Sign in controls so pointer drags, wheel zoom, and node inspection on the full 16-repo WebGL2 galaxy constellation remain unobstructed, and automatically hides when signed in, dismissed, or when any preview popover or workspace drawer opens.
+- **Read-Only Recorded Evidence Verification (`admin/admin.js`, `tests/darkmatter_ux_274_test.ts`):** `#dm-preview-investigation-popover` opens only on deliberate click/keyboard activation, verifies `/assets/decapod-two-agents-studio-v2-evidence.json` read-only (`credentials: "omit"`, `cache: "no-store"`, `textContent` only), enforces mutual exclusion across all signed-out popovers, and keeps auth, billing, enrollment, Stripe links, and governance semantics unchanged.
+
 ## Memoria Homepage Spotlight & Hosted Support Link (`index.html`, `d394c63`)
 
 The Memoria section (`#memoria-title`) in `index.html` remains purely static HTML styled by the existing `.hero-actions` and `.hero-text-link` primitives with zero client-side JavaScript dependencies or third-party embeds. The updated copy separates the storage/cross-client summary paragraph (`"Your second brain, stored in a private Git repo. Save a link in one chat client and find it months later in another."`) from the standalone recall line (`"You just have to remember enough to ask the question."`), and pairs the external GitHub docs link (`https://github.com/DecapodLabs/memoria/tree/main/docs`) with an external one-time Stripe Payment Link (`https://buy.stripe.com/9B65kD9ws16ogDxb7483C00`). Payment collection stays completely outside the static GitHub Pages origin, preserving offline static verification (`scripts/check-site.ts`), compiled portal provenance (`cloud-app-manifest.json`), and zero-script payment isolation.
@@ -377,8 +383,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81a19eec92f0c320bf7b41296e91786f3391331bf96ee4c76810ad04be94641c`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (12 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

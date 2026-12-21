@@ -3862,6 +3862,12 @@
       var demoPanel = byId("dm-preview-demo-popover");
       if (demoDock) demoDock.hidden = signedIn;
       if (signedIn) hidePopoverIfOpen(demoPanel);
+      var orientationBar = byId("dm-preview-orientation-bar");
+      var investigationPanel = byId("dm-preview-investigation-popover");
+      if (orientationBar) {
+        orientationBar.hidden = signedIn || orientationBar.getAttribute("data-dismissed") === "true";
+      }
+      if (signedIn) hidePopoverIfOpen(investigationPanel);
       if (gate) gate.hidden = signedIn;
       var cancelBtn = byId("admin-cancel-auth-btn");
       if (cancelBtn) cancelBtn.hidden = skewBlocked || !storeGet("flow", 8192);
@@ -12606,6 +12612,78 @@
       var filmFrame = byId("dm-preview-film-frame");
       var demoDock = byId("dm-preview-demo-dock");
       var demoPopover = byId("dm-preview-demo-popover");
+      var orientationBar = byId("dm-preview-orientation-bar");
+      var orientationDismissBtn = byId("dm-preview-orientation-dismiss");
+      var investigationTrigger = byId("dm-preview-investigation-trigger");
+      var investigationPopover = byId("dm-preview-investigation-popover");
+      var investigationStatus = byId("dm-preview-investigation-status");
+      var investigationReturnBtn = byId("dm-preview-investigation-return-btn");
+      var investigationOwnBtn = byId("dm-preview-investigation-own-btn");
+      var demoInvestigateBtn = byId("dm-preview-demo-investigate-btn");
+      var investigationEvidenceLoaded = false;
+
+      function verifyInvestigationEvidenceOnce() {
+        if (investigationEvidenceLoaded || !investigationStatus || typeof fetchFn !== "function") return;
+        investigationEvidenceLoaded = true;
+        investigationStatus.textContent = "Verifying published evidence record...";
+        fetchFn("/assets/decapod-two-agents-studio-v2-evidence.json", {
+          method: "GET",
+          credentials: "omit",
+          cache: "no-store"
+        }).then(function (res) {
+          if (!res || !res.ok) throw new Error("http_" + (res ? res.status : "error"));
+          return res.json();
+        }).then(function (data) {
+          var schema = data && typeof data.schema === "string" ? data.schema : "";
+          if (schema === "decapod.two-agents-film.evidence.v1") {
+            investigationStatus.textContent = "Verified against published evidence JSON (decapod.two-agents-film.evidence.v1).";
+          } else {
+            investigationStatus.textContent = "Published evidence JSON schema differed from expected record; showing static summary only.";
+          }
+        }).catch(function () {
+          investigationEvidenceLoaded = false;
+          investigationStatus.textContent = "Published evidence JSON unavailable offline; showing static summary only.";
+        });
+      }
+
+      if (orientationDismissBtn && orientationBar) {
+        orientationDismissBtn.onclick = function () {
+          orientationBar.setAttribute("data-dismissed", "true");
+          orientationBar.hidden = true;
+        };
+      }
+
+      if (investigationPopover) {
+        addManagedListener(investigationPopover, "toggle", function (event) {
+          if (event && event.newState === "open") {
+            clearAllHoverTimers();
+            resetPreviewHoverState();
+            hidePopoverIfOpen(filmPlayer);
+            hidePopoverIfOpen(demoPopover);
+            hidePopoverIfOpen(accessPanel);
+            verifyInvestigationEvidenceOnce();
+          }
+        });
+        if (investigationReturnBtn) {
+          investigationReturnBtn.onclick = function () {
+            hidePopoverIfOpen(investigationPopover);
+            if (investigationTrigger && !orientationBar.hidden && typeof investigationTrigger.focus === "function") {
+              try { investigationTrigger.focus(); } catch (_) {}
+            }
+          };
+        }
+        if (investigationOwnBtn) {
+          investigationOwnBtn.onclick = function () {
+            hidePopoverIfOpen(investigationPopover);
+            if (demoPopover && typeof demoPopover.showPopover === "function") {
+              demoPinnedByClick = true;
+              try { demoPopover.showPopover(); } catch (_) {}
+            } else if (accessPanel && typeof accessPanel.showPopover === "function") {
+              try { accessPanel.showPopover(); } catch (_) {}
+            }
+          };
+        }
+      }
 
       if (filmPlayer && filmFrame) {
         function scheduleFilmHoverClose() {
@@ -12633,6 +12711,7 @@
             demoPointerInside = false;
             hidePopoverIfOpen(demoPopover);
             hidePopoverIfOpen(accessPanel);
+            hidePopoverIfOpen(investigationPopover);
             var player = doc.createElement("iframe");
             player.title = "Darkmatter film";
             player.referrerPolicy = "strict-origin";
@@ -12718,6 +12797,7 @@
             filmPointerInside = false;
             hidePopoverIfOpen(filmPlayer);
             hidePopoverIfOpen(accessPanel);
+            hidePopoverIfOpen(investigationPopover);
           }
         });
         if (demoDock && typeof demoDock.addEventListener === "function") {
@@ -12802,6 +12882,17 @@
             }
           };
         }
+        if (demoInvestigateBtn && investigationPopover) {
+          demoInvestigateBtn.onclick = function () {
+            clearAllHoverTimers();
+            demoPinnedByClick = false;
+            demoPointerInside = false;
+            hidePopoverIfOpen(demoPopover);
+            if (typeof investigationPopover.showPopover === "function") {
+              try { investigationPopover.showPopover(); } catch (_) {}
+            }
+          };
+        }
       }
 
       if (accessPanel) {
@@ -12818,6 +12909,7 @@
             resetPreviewHoverState();
             hidePopoverIfOpen(filmPlayer);
             hidePopoverIfOpen(demoPopover);
+            hidePopoverIfOpen(investigationPopover);
           }
         });
       }
@@ -12826,13 +12918,14 @@
         addManagedListener(doc, "keydown", function (event) {
           if (!event) return;
           var control = event.target && event.target.closest && event.target.closest(
-            "#btn-brand, #btn-estate, #btn-role-perspective, #btn-cockpits-menu, .dm-preview-film, #dm-preview-film-popover, #dm-preview-demo-dock, #dm-preview-demo-popover, #admin-auth-gate"
+            "#btn-brand, #btn-estate, #btn-role-perspective, #btn-cockpits-menu, .dm-preview-film, #dm-preview-film-popover, #dm-preview-demo-dock, #dm-preview-demo-popover, #dm-preview-orientation-bar, #dm-preview-investigation-popover, #admin-auth-gate"
           );
           if (event.key === " " && control) event.stopPropagation();
           if (event.key === "Escape" && (
               isPopoverOpen(accessPanel) ||
               isPopoverOpen(filmPlayer) ||
-              isPopoverOpen(demoPopover)
+              isPopoverOpen(demoPopover) ||
+              isPopoverOpen(investigationPopover)
           )) {
             event.stopPropagation();
           }
