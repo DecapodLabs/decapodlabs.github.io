@@ -6,21 +6,21 @@
 <meta name="theme-color" content="#07080a">
 <meta name="referrer" content="no-referrer">
 <title>CLI Reference &amp; Troubleshooting · Darkmatter Docs | Decapod Labs</title>
-<meta name="description" content="CLI flags, component verification, updates, and troubleshooting.">
+<meta name="description" content="CLI flags, subcommands, component verification, updates, and troubleshooting.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Decapod Labs">
 <meta property="og:title" content="CLI Reference &amp; Troubleshooting · Darkmatter Docs | Decapod Labs">
-<meta property="og:description" content="CLI flags, component verification, updates, and troubleshooting.">
+<meta property="og:description" content="CLI flags, subcommands, component verification, updates, and troubleshooting.">
 <meta property="og:url" content="https://decapodlabs.ai/docs/darkmatter/cli-and-troubleshooting/">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CLI Reference &amp; Troubleshooting · Darkmatter Docs | Decapod Labs">
-<meta name="twitter:description" content="CLI flags, component verification, updates, and troubleshooting.">
+<meta name="twitter:description" content="CLI flags, subcommands, component verification, updates, and troubleshooting.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/darkmatter/cli-and-troubleshooting/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/styles.css?v=20261214-metacog">
 <link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CLI Reference & Troubleshooting","description":"CLI flags, component verification, updates, and troubleshooting.","url":"https://decapodlabs.ai/docs/darkmatter/cli-and-troubleshooting/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CLI Reference & Troubleshooting","description":"CLI flags, subcommands, component verification, updates, and troubleshooting.","url":"https://decapodlabs.ai/docs/darkmatter/cli-and-troubleshooting/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="darkmatter">
 <a class="skip" href="#main">Skip to content</a>
@@ -81,7 +81,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li>
+      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li><li><a href="/docs/darkmatter/first-investigation/">First Investigation</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -93,7 +93,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Reference</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/cli-and-troubleshooting/" aria-current="page">CLI Reference &amp; Troubleshooting</a></li>
+      <li><a href="/docs/darkmatter/architecture/">Architecture</a></li><li><a href="/docs/darkmatter/cli-and-troubleshooting/" aria-current="page">CLI Reference &amp; Troubleshooting</a></li>
     </ul>
   </div>
 </aside>
@@ -106,8 +106,17 @@
     </nav>
     <div class="docs-prose">
       <h1 id="cli-reference-troubleshooting">CLI Reference &amp; Troubleshooting</h1>
-<h2 id="cli-commands-flags">CLI Commands &amp; Flags<a class="docs-anchor" href="#cli-commands-flags" aria-label="Link to CLI Commands &amp; Flags">#</a></h2>
-<div class="docs-table-wrap"><table><thead><tr><th>Command</th><th>Description</th></tr></thead><tbody><tr><td><code>darkmatter</code></td><td>Launch the native Mac app (scans <code>~/src</code> by default).</td></tr><tr><td><code>darkmatter --repo &lt;path&gt;</code></td><td>Open Darkmatter scoped to a specific local repository checkout.</td></tr><tr><td><code>darkmatter --repo &lt;path&gt; --read-only</code></td><td>Inspect a repository without enabling local agent actions.</td></tr><tr><td><code>darkmatter --fixture</code></td><td>Launch Darkmatter with the synthetic Observatory Core sample project.</td></tr><tr><td><code>darkmatter tui --repo &lt;path&gt;</code></td><td>Open the read-only terminal workspace for a local repository.</td></tr><tr><td><code>darkmatter tui --fixture</code></td><td>Open the read-only terminal workspace with sample data.</td></tr><tr><td><code>darkmatter --version</code></td><td>Print the installed Darkmatter version.</td></tr><tr><td><code>darkmatter components --json</code></td><td>Print JSON availability and verification status for bundled <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code>.</td></tr></tbody></table></div>
+<h2 id="primary-cli-flags">Primary CLI Flags<a class="docs-anchor" href="#primary-cli-flags" aria-label="Link to Primary CLI Flags">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Flag</th><th>Description</th></tr></thead><tbody><tr><td><code>--repo &lt;path&gt;</code></td><td>Focus a specific local repository checkout.</td></tr><tr><td><code>--repos &lt;csv&gt;</code></td><td>Comma-separated list of local repository paths to inspect together.</td></tr><tr><td><code>--scan &lt;dir&gt;</code></td><td>Scan immediate child directories for <code>.decapod/data/decapod.db</code> (defaults to the saved Mac project folder or <code>~/src</code>).</td></tr><tr><td><code>--scan-dirs &lt;csv&gt;</code></td><td>Comma-separated directories to scan (env: <code>DARKMATTER_SCAN_DIRS</code>).</td></tr><tr><td><code>--fixture</code></td><td>Serve the built-in deterministic demonstration fixture (watermarked <code>OFFLINE FIXTURE</code>).</td></tr><tr><td><code>--snapshot &lt;file&gt;</code></td><td>Replay a saved read-only JSON snapshot file (env: <code>DARKMATTER_SNAPSHOT</code>).</td></tr><tr><td><code>--read-only</code></td><td>Disable the scoped local Amnion/Pincher action boundary and serve strictly read-only observation.</td></tr><tr><td><code>--air-gap</code></td><td>Enforce Sovereign Air-Gap mode (zero external network egress, disables online cloud connectors and update checks; env: <code>DARKMATTER_AIR_GAP</code>).</td></tr><tr><td><code>--air-gap-bundle &lt;path&gt;</code></td><td>Path to an offline sync archive/manifest for SHA-256 verification in air-gap mode (env: <code>DARKMATTER_AIR_GAP_BUNDLE</code>).</td></tr><tr><td><code>--sovereign-region &lt;id&gt;</code></td><td>Explicit regional residency badge for Sovereign Air-Gap mode (env: <code>DARKMATTER_SOVEREIGN_REGION</code>).</td></tr><tr><td><code>--group &lt;file&gt;</code></td><td>Path to a <code>decapod.federation.group.v1</code> JSON manifest for Company Constellation view (env: <code>DARKMATTER_GROUP_MANIFEST</code>).</td></tr><tr><td><code>--remote-view-config &lt;file&gt;</code></td><td>Path to a <code>darkmatter.remote_view.v1</code> JSON config enabling opt-in fail-closed remote authenticated read-only view.</td></tr><tr><td><code>--addr &lt;host:port&gt;</code></td><td>Loopback listen address (default <code>127.0.0.1:3000</code>). Non-loopback binds are refused unless enabled by <code>--remote-view-config</code>.</td></tr><tr><td><code>--port &lt;n&gt;</code></td><td>Loopback port override (binds <code>127.0.0.1:&lt;n&gt;</code>).</td></tr><tr><td><code>--browser</code></td><td>Open the loopback URL in the default browser instead of the native macOS desktop window.</td></tr><tr><td><code>--no-open</code></td><td>Serve loopback HTTP only without launching the native desktop window or browser.</td></tr><tr><td><code>--export-projection</code></td><td>Compute a composable structural projection bundle JSON for accepted HEAD to stdout and exit (strictly read-only, no server).</td></tr><tr><td><code>--rev &lt;sha&gt;</code></td><td>Target accepted Git revision for <code>--export-projection</code> (defaults to accepted default-branch HEAD).</td></tr><tr><td><code>--version</code></td><td>Print the installed Darkmatter version and bundled component provenance, then exit.</td></tr></tbody></table></div>
+<hr>
+<h2 id="subcommands">Subcommands<a class="docs-anchor" href="#subcommands" aria-label="Link to Subcommands">#</a></h2>
+<h3 id="darkmatter-components-json"><code>darkmatter components [--json]</code><a class="docs-anchor" href="#darkmatter-components-json" aria-label="Link to darkmatter components [--json]">#</a></h3>
+<p>Inspect bundled <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code> availability, versions, licenses, and SHA-256 verification status.</p>
+<h3 id="darkmatter-amnion-repo-path"><code>darkmatter amnion [--repo &lt;path&gt;]</code><a class="docs-anchor" href="#darkmatter-amnion-repo-path" aria-label="Link to darkmatter amnion [--repo &lt;path ]">#</a></h3>
+<p>Launch the bundled Amnion terminal interface scoped to a local repository checkout.</p>
+<h3 id="darkmatter-tui-flags"><code>darkmatter tui [flags]</code><a class="docs-anchor" href="#darkmatter-tui-flags" aria-label="Link to darkmatter tui [flags]">#</a></h3>
+<p>Open the read-only terminal workspace. Accepts at most one source flag (<code>--repo &lt;path&gt;</code>, <code>--fixture</code>, or <code>--snapshot &lt;file&gt;</code>), plus:</p>
+<ul><li><code>--view &lt;name|1-6&gt;</code> — Initial view (<code>overview</code>, <code>capsules</code>, <code>agents</code>, <code>blockers</code>, <code>specs</code>, or <code>proofs</code>).</li><li><code>--once</code> — Render a single deterministic frame to stdout and exit.</li><li><code>--width &lt;n&gt;</code> / <code>--height &lt;n&gt;</code> — Override terminal dimensions for deterministic rendering.</li></ul>
 <hr>
 <h2 id="troubleshooting">Troubleshooting<a class="docs-anchor" href="#troubleshooting" aria-label="Link to Troubleshooting">#</a></h2>
 <h3 id="missing-or-unverified-bundled-components">Missing or unverified bundled components<a class="docs-anchor" href="#missing-or-unverified-bundled-components" aria-label="Link to Missing or unverified bundled components">#</a></h3>
@@ -115,6 +124,10 @@
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew upgrade decapodlabs/tap/darkmatter</code></pre></div>
 <h3 id="wrong-project-directory-scanned-on-launch">Wrong project directory scanned on launch<a class="docs-anchor" href="#wrong-project-directory-scanned-on-launch" aria-label="Link to Wrong project directory scanned on launch">#</a></h3>
 <p>Click the top-right gear icon (or press <code>⌘,</code>), choose <strong>Choose project folder…</strong>, and select your preferred source directory—or launch explicitly with <code>darkmatter --repo /path/to/repo</code>.</p>
+<h3 id="loopback-bind-refused">Loopback bind refused<a class="docs-anchor" href="#loopback-bind-refused" aria-label="Link to Loopback bind refused">#</a></h3>
+<p>Darkmatter binds strictly to <code>127.0.0.1</code>, <code>localhost</code>, or <code>::1</code> by default. Pass <code>--addr 127.0.0.1:&lt;port&gt;</code> or <code>--port &lt;port&gt;</code>, or configure an explicit <code>--remote-view-config</code> if you intend to expose an authenticated read-only view.</p>
+<h3 id="air-gapped-or-custom-launches-skip-updates">Air-gapped or custom launches skip updates<a class="docs-anchor" href="#air-gapped-or-custom-launches-skip-updates" aria-label="Link to Air-gapped or custom launches skip updates">#</a></h3>
+<p>Automatic update checks are intentionally disabled when running with <code>--air-gap</code>, custom builds, or fixed-port launches. Upgrade manually with <code>brew upgrade decapodlabs/tap/darkmatter</code>.</p>
 <h3 id="reporting-a-bug">Reporting a Bug<a class="docs-anchor" href="#reporting-a-bug" aria-label="Link to Reporting a Bug">#</a></h3>
 <p>Open an issue at <a href="https://github.com/DecapodLabs/darkmatter/issues/new" target="_blank" rel="noopener noreferrer">DecapodLabs/darkmatter/issues</a> with:</p>
 <ul><li>Your <code>darkmatter --version</code> output</li><li>Active view (<code>Mesh</code>, <code>Matrix</code>, <code>Spacetime</code>, <code>Source</code>, <code>Custody</code>, or <code>TUI</code>)</li><li>Window/viewport size</li><li>A minimal reproduction (using <code>--fixture</code> when possible)</li></ul>
@@ -124,14 +137,14 @@
       <a class="docs-edit-link" href="https://github.com/DecapodLabs/darkmatter/edit/main/docs/cli-and-troubleshooting.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
     </div>
     <nav class="docs-pager" aria-label="Page navigation">
-  <a class="docs-pager-card" href="/docs/darkmatter/teams-and-darkmatter-pro/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Local vs. Darkmatter Pro Teams</span></a>
+  <a class="docs-pager-card" href="/docs/darkmatter/architecture/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Architecture</span></a>
   
 </nav>
   </article>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#cli-commands-flags">CLI Commands &amp; Flags</a></li><li class="is-h2"><a href="#troubleshooting">Troubleshooting</a></li><li class="is-h3"><a href="#missing-or-unverified-bundled-components">Missing or unverified bundled components</a></li><li class="is-h3"><a href="#wrong-project-directory-scanned-on-launch">Wrong project directory scanned on launch</a></li><li class="is-h3"><a href="#reporting-a-bug">Reporting a Bug</a></li>
+    <li class="is-h2"><a href="#primary-cli-flags">Primary CLI Flags</a></li><li class="is-h2"><a href="#subcommands">Subcommands</a></li><li class="is-h3"><a href="#darkmatter-components-json">darkmatter components [--json]</a></li><li class="is-h3"><a href="#darkmatter-amnion-repo-path">darkmatter amnion [--repo &lt;path ]</a></li><li class="is-h3"><a href="#darkmatter-tui-flags">darkmatter tui [flags]</a></li><li class="is-h2"><a href="#troubleshooting">Troubleshooting</a></li><li class="is-h3"><a href="#missing-or-unverified-bundled-components">Missing or unverified bundled components</a></li><li class="is-h3"><a href="#wrong-project-directory-scanned-on-launch">Wrong project directory scanned on launch</a></li><li class="is-h3"><a href="#loopback-bind-refused">Loopback bind refused</a></li><li class="is-h3"><a href="#air-gapped-or-custom-launches-skip-updates">Air-gapped or custom launches skip updates</a></li><li class="is-h3"><a href="#reporting-a-bug">Reporting a Bug</a></li>
   </ul>
 </aside>
 </main>

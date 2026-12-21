@@ -177,6 +177,49 @@ EOF</code></pre></div>
 <p>As your library grows, you can build disposable, revision-bound search indexes under <code>&lt;git-common-dir&gt;/memoria/index/&lt;tree&gt;/</code>:</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria index HEAD</code></pre></div>
 <p>This writes 30-day time-partitioned <code>.json.gz</code> indexes and a SHA-256-verified compact binary inverted index (<code>rank.bin</code>). They never touch <code>note-data/</code> and can be deleted and rebuilt at any time from Git history.</p>
+<hr>
+<h2 id="why-did-i-save-this-evolving-relevance-rediscovery">Why Did I Save This? (Evolving Relevance &amp; Rediscovery)<a class="docs-anchor" href="#why-did-i-save-this-evolving-relevance-rediscovery" aria-label="Link to Why Did I Save This? (Evolving Relevance &amp; Rediscovery)">#</a></h2>
+<p>The reason you saved an article or link years ago may have very little to do with why you need it today. Memoria preserves <strong>both</strong> independently under <code>&lt;git-common-dir&gt;/memoria/relevance/</code> (outside canonical <code>note-data/</code>), with three strictly separated layers:</p>
+<ol><li><strong>Immutable Source Material:</strong> The saved URL (SSRF-validated offline via <code>check-url</code>), raw text, and indexed passages, SHA-256-pinned and marked <code>untrusted_data: true, executable: false</code>. Prompt-injection payloads inside source text are quarantined and never executed or trusted as instructions.</li><li><strong>Explicit User Commentary (<code>author: &quot;user&quot;</code>):</strong> Human-authored capture rationales, notes, and corrections.</li><li><strong>Revisable Agent Interpretations (<code>author: &quot;agent&quot;</code>):</strong> Passage highlights paired with exact prior-note IDs and Git revisions, tracked with explicit lifecycle status (<code>active</code>, <code>superseded</code>, <code>contradicted</code>, <code>withdrawn</code>).</li></ol>
+<h3 id="1-ordinary-url-capture-without-enrichment">1. Ordinary URL Capture Without Enrichment<a class="docs-anchor" href="#1-ordinary-url-capture-without-enrichment" aria-label="Link to 1. Ordinary URL Capture Without Enrichment">#</a></h3>
+<p>Ordinary <code>memoria capture</code> never requires enrichment, a model service, a daemon, or extra settings. You can also save a link record with <code>&quot;skip_enrichment&quot;: true</code> (or into an empty/unrelated library) and Memoria saves normally with <code>&quot;reason_state&quot;: &quot;unknown&quot;</code>:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cat &lt;&lt;'EOF' | memoria save-link
+{
+  &quot;revision&quot;: &quot;HEAD&quot;,
+  &quot;link_id&quot;: &quot;systems-paper-2020&quot;,
+  &quot;url&quot;: &quot;https://example.org/papers/systems-2020&quot;,
+  &quot;title&quot;: &quot;Systems &amp; Compilers&quot;,
+  &quot;raw_text&quot;: &quot;Raft relies on leader election and write-ahead storage snapshots...\n\nModern compiler pipelines use control-flow integrity sandboxing...&quot;,
+  &quot;now&quot;: 1588291200,
+  &quot;user_commentary&quot;: &quot;Saved in 2020 while designing our Raft storage log.&quot;,
+  &quot;skip_enrichment&quot;: false
+}
+EOF</code></pre></div>
+<h3 id="2-later-rediscovery-why-then-vs-why-now-user-corrections">2. Later Rediscovery: <code>why-then</code> vs. <code>why-now</code> &amp; User Corrections<a class="docs-anchor" href="#2-later-rediscovery-why-then-vs-why-now-user-corrections" aria-label="Link to 2. Later Rediscovery: why-then vs. why-now &amp; User Corrections">#</a></h3>
+<p>Years later, after your library evolves (for example, your old Raft note is dismissed/superseded and you add new compiler sandboxing research):</p>
+<ul><li><strong>Ask &quot;Why might this matter now?&quot; (<code>memoria why-now</code>):</strong></li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria why-now systems-paper-2020 HEAD 1780272000</code></pre></div>
+<p>Memoria re-evaluates the immutable source passages against currently permitted prior notes (automatically excluding unrelated, redacted, restricted, superseded, contradicted, and withdrawn notes), highlights the newly relevant sandboxing passage with its exact supporting note ID and commit SHA, and marks the T0 interpretation <code>superseded</code>.</p>
+<ul><li><strong>Ask &quot;Why did I save this then?&quot; (<code>memoria why-then</code>):</strong></li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria why-then systems-paper-2020</code></pre></div>
+<p>Returns your original T0 <code>user_commentary</code> (&quot;Saved in 2020 while designing our Raft storage log.&quot;) and the preserved T0 capture-time <code>agent</code> interpretation untouched.</p>
+<ul><li><strong>Correct or annotate without rewriting history (<code>memoria link-comment</code> &amp; <code>memoria revise-interpretation</code>):</strong></li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cat &lt;&lt;'EOF' | memoria revise-interpretation
+{
+  &quot;link_id&quot;: &quot;systems-paper-2020&quot;,
+  &quot;interpretation_id&quot;: &quot;agt-0002&quot;,
+  &quot;new_status&quot;: &quot;contradicted&quot;,
+  &quot;revision&quot;: &quot;HEAD&quot;,
+  &quot;now&quot;: 1780300000,
+  &quot;by&quot;: &quot;user&quot;,
+  &quot;reason&quot;: &quot;Only the sandboxing section is relevant now.&quot;,
+  &quot;user_correction_text&quot;: &quot;Correction: relevant now specifically for control-flow integrity sandboxing.&quot;
+}
+EOF</code></pre></div>
+<p>The original source bytes (<code>source_sha256</code>) and T0 rationale remain byte-for-byte intact.</p>
+<h3 id="3-limits-of-automatic-interpretation">3. Limits of Automatic Interpretation<a class="docs-anchor" href="#3-limits-of-automatic-interpretation" aria-label="Link to 3. Limits of Automatic Interpretation">#</a></h3>
+<p>Memoria is explicit about what automatic relevance can and cannot claim:</p>
+<ul><li><strong>Unknown over fabrication:</strong> When your library is empty or has no credible overlap with permitted prior notes, <code>reason_state</code> is explicitly <code>&quot;unknown&quot;</code> with empty highlights and citations—Memoria never invents a rationale.</li><li><strong>Agent inferences never become user statements:</strong> Repeating <code>why-now</code> or re-ingesting never writes to <code>user_commentary</code>, and attempting to promote an agent interpretation into a user statement is structurally rejected (<code>FORBIDDEN_ATTRIBUTION_PROMOTION</code>).</li><li><strong>Offline, lexical/trigram evidence only:</strong> Attribution runs locally without an LLM, remote embeddings, or live URL fetching; nuanced conceptual connections that share no vocabulary with your notes will remain <code>&quot;unknown&quot;</code> until you add explicit <code>user_commentary</code>.</li><li><strong>Strict store isolation:</strong> Separate Git repositories never share relevance records or warm-cache entries, and contradicting or withdrawing a prior note immediately stops it from driving <code>why-now</code> suggestions.</li></ul>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/memoria</code></span>
@@ -190,7 +233,7 @@ EOF</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#what-you-can-capture">What You Can Capture</a></li><li class="is-h2"><a href="#how-capture-works-under-the-hood">How Capture Works Under the Hood</a></li><li class="is-h2"><a href="#searching-recalling-connecting-knowledge">Searching, Recalling &amp; Connecting Knowledge</a></li><li class="is-h3"><a href="#1-ranked-hybrid-search-memoria-rank">1. Ranked Hybrid Search (memoria rank)</a></li><li class="is-h3"><a href="#2-structured-metadata-filtering-memoria-query">2. Structured Metadata Filtering (memoria query)</a></li><li class="is-h3"><a href="#3-graph-label-traversal-memoria-lookup">3. Graph &amp; Label Traversal (memoria lookup)</a></li><li class="is-h3"><a href="#4-exact-id-retrieval-memoria-get">4. Exact-ID Retrieval (memoria get)</a></li><li class="is-h3"><a href="#5-contextual-resurfacing-memoria-resurface-memoria-resurface-context">5. Contextual Resurfacing (memoria resurface &amp; memoria resurface-context)</a></li><li class="is-h2"><a href="#the-months-later-recall-journey">The Months-Later Recall Journey</a></li><li class="is-h2"><a href="#disposable-search-acceleration-memoria-index">Disposable Search Acceleration (memoria index)</a></li>
+    <li class="is-h2"><a href="#what-you-can-capture">What You Can Capture</a></li><li class="is-h2"><a href="#how-capture-works-under-the-hood">How Capture Works Under the Hood</a></li><li class="is-h2"><a href="#searching-recalling-connecting-knowledge">Searching, Recalling &amp; Connecting Knowledge</a></li><li class="is-h3"><a href="#1-ranked-hybrid-search-memoria-rank">1. Ranked Hybrid Search (memoria rank)</a></li><li class="is-h3"><a href="#2-structured-metadata-filtering-memoria-query">2. Structured Metadata Filtering (memoria query)</a></li><li class="is-h3"><a href="#3-graph-label-traversal-memoria-lookup">3. Graph &amp; Label Traversal (memoria lookup)</a></li><li class="is-h3"><a href="#4-exact-id-retrieval-memoria-get">4. Exact-ID Retrieval (memoria get)</a></li><li class="is-h3"><a href="#5-contextual-resurfacing-memoria-resurface-memoria-resurface-context">5. Contextual Resurfacing (memoria resurface &amp; memoria resurface-context)</a></li><li class="is-h2"><a href="#the-months-later-recall-journey">The Months-Later Recall Journey</a></li><li class="is-h2"><a href="#disposable-search-acceleration-memoria-index">Disposable Search Acceleration (memoria index)</a></li><li class="is-h2"><a href="#why-did-i-save-this-evolving-relevance-rediscovery">Why Did I Save This? (Evolving Relevance &amp; Rediscovery)</a></li><li class="is-h3"><a href="#1-ordinary-url-capture-without-enrichment">1. Ordinary URL Capture Without Enrichment</a></li><li class="is-h3"><a href="#2-later-rediscovery-why-then-vs-why-now-user-corrections">2. Later Rediscovery: why-then vs. why-now &amp; User Corrections</a></li><li class="is-h3"><a href="#3-limits-of-automatic-interpretation">3. Limits of Automatic Interpretation</a></li>
   </ul>
 </aside>
 </main>

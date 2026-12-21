@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Architecture · Darkmatter Docs | Decapod Labs</title>
+<meta name="description" content="Loopback Go server, embedded browser workspace, read-only SQLite projection, and bundled runtime verification.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Architecture · Darkmatter Docs | Decapod Labs">
+<meta property="og:description" content="Loopback Go server, embedded browser workspace, read-only SQLite projection, and bundled runtime verification.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/darkmatter/architecture/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Architecture · Darkmatter Docs | Decapod Labs">
+<meta name="twitter:description" content="Loopback Go server, embedded browser workspace, read-only SQLite projection, and bundled runtime verification.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/darkmatter/architecture/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Architecture","description":"Loopback Go server, embedded browser workspace, read-only SQLite projection, and bundled runtime verification.","url":"https://decapodlabs.ai/docs/darkmatter/architecture/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="darkmatter">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab is-active" href="/docs/darkmatter/" aria-current="page">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Darkmatter navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Darkmatter</span><span class="docs-badge docs-badge-accent">macOS + Web + TUI</span></p>
+    <p class="docs-sidebar-tagline">Map your codebase in 3D. Rewind a change. See what your agents proved.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li><li><a href="/docs/darkmatter/first-investigation/">First Investigation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Using Darkmatter</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/views-and-navigation/">Views &amp; 3D Navigation</a></li><li><a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><a href="/docs/darkmatter/teams-and-darkmatter-pro/">Local vs. Darkmatter Pro Teams</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/darkmatter/architecture/" aria-current="page">Architecture</a></li><li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="architecture">Architecture</h1>
+<p>Darkmatter is a pure-Go loopback server that embeds its browser workspace directly into the binary and inspects Git repositories and Decapod custody databases strictly read-only.</p>
+<hr>
+<h2 id="system-overview">System Overview<a class="docs-anchor" href="#system-overview" aria-label="Link to System Overview">#</a></h2>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>+----------------------------------------------------------------------+
+|  Darkmatter Binary (cmd/darkmatter)                                  |
+|                                                                      |
+|  +------------------------+      +--------------------------------+  |
+|  | Loopback HTTP Server   | ---&gt; | Embedded Browser Workspace     |  |
+|  | (internal/server)      |      | (web/embed.go,                 |  |
+|  | 127.0.0.1:&lt;port&gt;       |      |  web/morphogenesis/)           |  |
+|  +-----------+------------+      | Mesh · Matrix · Spacetime ·    |  |
+|              |                   | Source · Custody · Amnion      |  |
+|              v                   +--------------------------------+  |
+|  +------------------------+                                          |
+|  | Snapshot &amp; Manifold    |      +--------------------------------+  |
+|  | - internal/manifold    | ---&gt; | Read-Only Terminal UI          |  |
+|  | - internal/localgit    |      | (internal/tui)                 |  |
+|  | - internal/sqliteadapter      | Overview · Capsules · Agents · |  |
+|  | - internal/snapshot    |      | Blockers · Specs · Proofs      |  |
+|  +-----------+------------+      +--------------------------------+  |
+|              |                                                       |
+|              v (optional, disabled in --read-only / --fixture)       |
+|  +----------------------------------------------------------------+  |
+|  | Bundled Runtime &amp; Amnion Bridge                                |  |
+|  | (internal/bundle, internal/amnionbridge)                       |  |
+|  | SHA-256 verified Pincher · Amnion · Decapod                    |  |
+|  +----------------------------------------------------------------+  |
++----------------------------------------------------------------------+
+         |                                      |
+         v (read-only)                          v (opt-in account)
+  Local Git checkout &amp;                  Decapod Cloud / Darkmatter Pro
+  .decapod/data/decapod.db              (internal/cloudaccount)</code></pre></div>
+<hr>
+<h2 id="core-components">Core Components<a class="docs-anchor" href="#core-components" aria-label="Link to Core Components">#</a></h2>
+<h3 id="1-cli-loopback-server-cmddarkmatter-internalserver">1. CLI &amp; Loopback Server (<code>cmd/darkmatter</code>, <code>internal/server</code>)<a class="docs-anchor" href="#1-cli-loopback-server-cmddarkmatter-internalserver" aria-label="Link to 1. CLI &amp; Loopback Server (cmd/darkmatter, internal/server)">#</a></h3>
+<ul><li>Binds strictly to loopback (<code>127.0.0.1</code>, <code>localhost</code>, or <code>::1</code>) by default and refuses non-loopback addresses unless an explicit, fail-closed <code>--remote-view-config</code> is supplied.</li><li>Serves the embedded browser workspace, structural projections, read-only snapshots, and (when enabled) the local Amnion bridge.</li><li>Supports sovereign air-gap execution (<code>--air-gap</code>, <code>--air-gap-bundle</code>, <code>--sovereign-region</code>), disabling online cloud connectors and external update checks.</li></ul>
+<h3 id="2-embedded-browser-workspace-webembedgo-webmorphogenesis">2. Embedded Browser Workspace (<code>web/embed.go</code>, <code>web/morphogenesis/</code>)<a class="docs-anchor" href="#2-embedded-browser-workspace-webembedgo-webmorphogenesis" aria-label="Link to 2. Embedded Browser Workspace (web/embed.go, web/morphogenesis/)">#</a></h3>
+<ul><li>Built with vanilla ES modules and embedded directly into the Go binary—no runtime Node.js or external CDN dependencies are required to run locally.</li><li>Renders the WebGL2 3D <strong>Mesh</strong>, <strong>Matrix</strong>, <strong>Spacetime</strong>, <strong>Source</strong>, and <strong>Custody</strong> views alongside the <strong>Amnion</strong> prompt/voice overlay.</li><li>Preserves selected revision identity across views so switching between topology, source, and custody never silently mixes evidence from different commits.</li></ul>
+<h3 id="3-structural-analysis-git-manifold-internalmanifold-internallocalgit">3. Structural Analysis &amp; Git Manifold (<code>internal/manifold</code>, <code>internal/localgit</code>)<a class="docs-anchor" href="#3-structural-analysis-git-manifold-internalmanifold-internallocalgit" aria-label="Link to 3. Structural Analysis &amp; Git Manifold (internal/manifold, internal/localgit)">#</a></h3>
+<ul><li>Parses local Git history, module layouts, and import edges across revisions to build the dependency graph and Spacetime strata.</li><li>Exports deterministic, composable structural projection bundles via <code>darkmatter --export-projection --repo &lt;path&gt; [--rev &lt;sha&gt;]</code> without starting a server.</li><li>Discloses scan boundaries honestly whenever a repository exceeds file or byte limits.</li></ul>
+<h3 id="4-read-only-custody-snapshot-projections-internalsqliteadapter-internalsnapshot-internalscene">4. Read-Only Custody &amp; Snapshot Projections (<code>internal/sqliteadapter</code>, <code>internal/snapshot</code>, <code>internal/scene</code>)<a class="docs-anchor" href="#4-read-only-custody-snapshot-projections-internalsqliteadapter-internalsnapshot-internalscene" aria-label="Link to 4. Read-Only Custody &amp; Snapshot Projections (internal/sqliteadapter, internal/snapshot, internal/scene)">#</a></h3>
+<ul><li>Reads local Decapod SQLite databases (<code>.decapod/data/decapod.db</code>) strictly read-only—zero repository writes during inspection.</li><li>Powers both the browser workspace and the terminal UI (<code>internal/tui</code>) from the same snapshot contract, including deterministic <code>--fixture</code> and <code>--snapshot</code> replay modes.</li></ul>
+<h3 id="5-bundled-runtime-amnion-bridge-internalbundle-internalamnionbridge">5. Bundled Runtime &amp; Amnion Bridge (<code>internal/bundle</code>, <code>internal/amnionbridge</code>)<a class="docs-anchor" href="#5-bundled-runtime-amnion-bridge-internalbundle-internalamnionbridge" aria-label="Link to 5. Bundled Runtime &amp; Amnion Bridge (internal/bundle, internal/amnionbridge)">#</a></h3>
+<ul><li>Verifies bundled <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code> binaries against embedded SHA-256 digests (<code>darkmatter components --json</code>).</li><li>Automatically disables the local action boundary whenever Darkmatter runs with <code>--read-only</code>, <code>--fixture</code>, <code>--snapshot</code>, or <code>--remote-view-config</code>.</li></ul>
+<h3 id="6-local-vs-hosted-permission-boundary-internalcloudaccount">6. Local vs. Hosted Permission Boundary (<code>internal/cloudaccount</code>)<a class="docs-anchor" href="#6-local-vs-hosted-permission-boundary-internalcloudaccount" aria-label="Link to 6. Local vs. Hosted Permission Boundary (internal/cloudaccount)">#</a></h3>
+<ul><li>Solo local inspection requires no sign-in and keeps <code>.decapod/data/decapod.db</code> strictly on your machine.</li><li>When signed in to Darkmatter Pro / Decapod Cloud, repository access and Observer vs. Contributor permissions are enforced at the service boundary.</li></ul>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/darkmatter</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/darkmatter/edit/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/darkmatter/teams-and-darkmatter-pro/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Local vs. Darkmatter Pro Teams</span></a>
+  <a class="docs-pager-card is-next" href="/docs/darkmatter/cli-and-troubleshooting/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">CLI Reference &amp; Troubleshooting</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#system-overview">System Overview</a></li><li class="is-h2"><a href="#core-components">Core Components</a></li><li class="is-h3"><a href="#1-cli-loopback-server-cmddarkmatter-internalserver">1. CLI &amp; Loopback Server (cmd/darkmatter, internal/server)</a></li><li class="is-h3"><a href="#2-embedded-browser-workspace-webembedgo-webmorphogenesis">2. Embedded Browser Workspace (web/embed.go, web/morphogenesis/)</a></li><li class="is-h3"><a href="#3-structural-analysis-git-manifold-internalmanifold-internallocalgit">3. Structural Analysis &amp; Git Manifold (internal/manifold, internal/localgit)</a></li><li class="is-h3"><a href="#4-read-only-custody-snapshot-projections-internalsqliteadapter-internalsnapshot-internalscene">4. Read-Only Custody &amp; Snapshot Projections (internal/sqliteadapter, internal/snapshot, internal/scene)</a></li><li class="is-h3"><a href="#5-bundled-runtime-amnion-bridge-internalbundle-internalamnionbridge">5. Bundled Runtime &amp; Amnion Bridge (internal/bundle, internal/amnionbridge)</a></li><li class="is-h3"><a href="#6-local-vs-hosted-permission-boundary-internalcloudaccount">6. Local vs. Hosted Permission Boundary (internal/cloudaccount)</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

@@ -112,47 +112,48 @@
     </nav>
     <div class="docs-prose">
       <h1 id="5-minute-getting-started">5-Minute Getting Started</h1>
-<p>Go from zero to a working, private, agent-operated knowledge graph in five minutes.</p>
-<blockquote><p><strong>New to Memoria? Start with the 2-minute first task before installing anything locally:</strong> Follow <a href="/docs/memoria/xkcd-quickstart/">First Task: Save Your First xkcd Comic &amp; Recall It From Another Agent</a> to create your private <code>&lt;github-org&gt;/memoria</code> repository, save a comic with one agent, and recall it from a different agent in a fresh conversation.</p></blockquote>
+<p>Use Memoria in everyday conversation—without memorizing schemas, Git commands, or folder layouts.</p>
 <hr>
-<h2 id="prerequisites">Prerequisites<a class="docs-anchor" href="#prerequisites" aria-label="Link to Prerequisites">#</a></h2>
-<ul><li><strong>Git</strong> (any modern version with <code>git fast-import</code> and <code>git cat-file</code>)</li><li><strong>Rust toolchain</strong> (<code>cargo</code> / <code>rustc</code>, Rust 2021 edition) to build the <code>memoria</code> binary from source</li><li><strong>Any terminal-capable AI agent</strong> (Claude Code, Codex, Gemini CLI, etc.)—or run <code>memoria</code> commands directly yourself</li></ul>
-<p><em>(Prebuilt standalone binaries, <code>cargo install memoria</code>, Homebrew, and Nix packages are planned in <a href="https://github.com/DecapodLabs/memoria/issues/128" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#128</a>; see <a href="/docs/memoria/installation/">Installation &amp; Setup</a> for the full matrix.)</em></p>
+<h2 id="everyday-requests-your-agent-can-run-directly">Everyday Requests Your Agent Can Run Directly<a class="docs-anchor" href="#everyday-requests-your-agent-can-run-directly" aria-label="Link to Everyday Requests Your Agent Can Run Directly">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>What You Say</th><th>Underlying Memoria Command</th><th>What Happens</th></tr></thead><tbody><tr><td><em>&quot;Set up Memoria for me.&quot;</em></td><td><code>memoria setup</code> / <code>memoria init</code></td><td>Verifies store, privacy, and capabilities; initializes local store or provisions private GitHub repo.</td></tr><tr><td><em>&quot;Remember this...&quot;</em></td><td><code>memoria remember</code></td><td>Splits text &gt;240 UTF-8 bytes into linked atomic records, records provenance &amp; time, deduplicates retries, syncs if configured.</td></tr><tr><td><em>&quot;What was that thing I saved?&quot;</em></td><td><code>memoria recall &lt;query&gt;</code></td><td>Searches offline across text, hybrid trigrams, and labels; returns grounded citations or abstains honestly.</td></tr><tr><td><em>&quot;Actually, that changed.&quot;</em></td><td><code>memoria revise</code></td><td>Records the updated claim with an explicit <code>supersedes</code> edge while keeping full history and lineage.</td></tr><tr><td><em>&quot;Where did I see that? Why did I save it?&quot;</em></td><td><code>memoria provenance &lt;id-or-query&gt;</code></td><td>Returns recorded source, timestamp, and provenance with <code>inferred: false</code>—never inventing reasons that weren't saved.</td></tr><tr><td><em>&quot;Sync my library.&quot;</em></td><td><code>memoria sync</code></td><td>Fetches, reconciles, drains pending branches, pushes fast-forward to your private remote (or opens a verified private PR on protected branches).</td></tr><tr><td><em>&quot;Recover my notes.&quot;</em></td><td><code>memoria recover-store</code></td><td>Verifies canonical <code>note-data/</code> integrity in isolation and rebuilds disposable search indexes without rewriting Git history.</td></tr></tbody></table></div>
 <hr>
-<h2 id="minute-1-create-your-private-library">Minute 1: Create Your Private Library<a class="docs-anchor" href="#minute-1-create-your-private-library" aria-label="Link to Minute 1: Create Your Private Library">#</a></h2>
-<p>Click the template link below to create your own <strong>private</strong> GitHub repository from <code>DecapodLabs/memoria</code>:</p>
-<p><a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">Create Private Memoria Repository →</a></p>
-<ul><li>Keep <strong>Private</strong> selected. Your personal notes, conversations, and research belong in a private repository—never a public fork.</li><li>Want to keep everything strictly on your laptop with no GitHub account at all? Skip this step and see <a href="/docs/memoria/installation/#local-only-directory-no-github-required">Local-Only Directory Setup</a>.</li></ul>
+<h2 id="minute-1-verify-or-initialize-your-store">Minute 1: Verify or Initialize Your Store<a class="docs-anchor" href="#minute-1-verify-or-initialize-your-store" aria-label="Link to Minute 1: Verify or Initialize Your Store">#</a></h2>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria --version
+memoria init ~/memoria</code></pre></div>
+<p>Or run <code>memoria setup</code> inside an existing private Memoria clone to verify privacy and note count.</p>
 <hr>
-<h2 id="minute-2-clone-and-build-once">Minute 2: Clone and Build Once<a class="docs-anchor" href="#minute-2-clone-and-build-once" aria-label="Link to Minute 2: Clone and Build Once">#</a></h2>
-<p>Clone your new private repository and build the release binary:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone git@github.com:&lt;your-username&gt;/memoria.git
-cd memoria
-cargo build --release --locked</code></pre></div>
-<p>Verify that Memoria is ready:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>./target/release/memoria discover</code></pre></div>
-<p>You'll see a JSON capability manifest listing every command, limit, and configuration rule. (You can also add <code>./target/release</code> to your <code>PATH</code> or copy <code>./target/release/memoria</code> to <code>~/.local/bin/memoria</code>.)</p>
+<h2 id="minute-2-save-your-first-note">Minute 2: Save Your First Note<a class="docs-anchor" href="#minute-2-save-your-first-note" aria-label="Link to Minute 2: Save Your First Note">#</a></h2>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cat &lt;&lt;'EOF' | memoria --store ~/memoria remember
+{
+  &quot;title&quot;: &quot;Postgres Monday write stalls&quot;,
+  &quot;text&quot;: &quot;Long-running analytics queries hold MVCC snapshots open, stalling autovacuum and slowing Monday morning writes.&quot;,
+  &quot;source&quot;: &quot;Database postmortem notes&quot;,
+  &quot;labels&quot;: [&quot;postgres&quot;, &quot;database&quot;, &quot;monday-reports&quot;],
+  &quot;sync&quot;: true
+}
+EOF</code></pre></div>
+<p>Memoria automatically resolves <code>HEAD</code>, chunks longer text if needed, writes cleanly via <code>git fast-import</code>, drains the pending branch onto <code>main</code>, and returns <code>&quot;durability_state&quot;: &quot;local&quot;</code> (or <code>&quot;durable&quot;</code> once pushed to a private remote).</p>
 <hr>
-<h2 id="minute-3-introduce-your-agent-to-your-library">Minute 3: Introduce Your Agent to Your Library<a class="docs-anchor" href="#minute-3-introduce-your-agent-to-your-library" aria-label="Link to Minute 3: Introduce Your Agent to Your Library">#</a></h2>
-<p>Open your preferred AI agent inside your <code>memoria</code> directory and paste this one-liner (or add it to your agent's personal instructions):</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>Use my github memoria repo for important knowledge you think I'll want to retain over time.</code></pre></div>
-<p>Because Memoria exposes a self-describing <code>memoria discover</code> command and clean JSON stdin/stdout contracts, any terminal-capable agent can immediately learn how to capture, search, link, and sync your notes without a custom plugin or background server.</p>
+<h2 id="minute-3-recall-it-offline">Minute 3: Recall It Offline<a class="docs-anchor" href="#minute-3-recall-it-offline" aria-label="Link to Minute 3: Recall It Offline">#</a></h2>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria --store ~/memoria recall database writes slow monday</code></pre></div>
+<p>Returns grounded matches with <code>node_id</code>, <code>revision</code>, <code>source</code>, <code>provenance</code>, <code>time</code>, and <code>evidence</code>.</p>
 <hr>
-<h2 id="minute-4-capture-something-real">Minute 4: Capture Something Real<a class="docs-anchor" href="#minute-4-capture-something-real" aria-label="Link to Minute 4: Capture Something Real">#</a></h2>
-<p>Start talking to your agent naturally about something you just read, decided, or noticed:</p>
-<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;I just talked to Sarah about our home solar quotes. SunGrid quoted $24k with a 25-year inverter warranty, while BrightRoof quoted $21k but only a 10-year inverter warranty. Sarah warned that replacing a string inverter around year 12 usually costs $3k–$4k. Save that so we don't forget when we revisit this in the fall.&quot;</p>
-<p><strong>Your Agent:</strong> Runs <code>memoria capture</code> to store atomic, linked notes under labels like <code>home</code>, <code>solar</code>, and <code>quotes</code>, recording today's timestamp, Sarah as the source, and the cost/warranty tradeoff. Then runs <code>memoria sync</code> (if configured) to push to your private Git remote.</p></blockquote>
-<p>Under the hood, Memoria writes a Git commit directly via <code>git fast-import</code> onto a pending branch (<code>refs/heads/memoria/&lt;branch&gt;</code>) without dirtying your working tree, and <code>memoria sync</code> reconciles and fast-forwards your private <code>main</code> branch.</p>
+<h2 id="minute-4-revise-when-facts-change">Minute 4: Revise When Facts Change<a class="docs-anchor" href="#minute-4-revise-when-facts-change" aria-label="Link to Minute 4: Revise When Facts Change">#</a></h2>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cat &lt;&lt;'EOF' | memoria --store ~/memoria revise
+{
+  &quot;query&quot;: &quot;Postgres Monday write stalls&quot;,
+  &quot;new_text&quot;: &quot;Moved Monday analytics to a dedicated read replica with hot_standby_feedback disabled.&quot;,
+  &quot;reason&quot;: &quot;Eliminated primary autovacuum stalls&quot;,
+  &quot;labels&quot;: [&quot;postgres&quot;, &quot;database&quot;],
+  &quot;sync&quot;: true
+}
+EOF</code></pre></div>
+<p>The new note links to the original via <code>supersedes</code> so both the updated truth and the historical decision remain auditable.</p>
 <hr>
-<h2 id="minute-5-recall-it-months-laterwithout-remembering-the-exact-words">Minute 5: Recall It Months Later—Without Remembering the Exact Words<a class="docs-anchor" href="#minute-5-recall-it-months-laterwithout-remembering-the-exact-words" aria-label="Link to Minute 5: Recall It Months Later—Without Remembering the Exact Words">#</a></h2>
-<p>Fast-forward six months. It's October. You don't remember the company names (&quot;SunGrid&quot;, &quot;BrightRoof&quot;) or the term &quot;string inverter&quot;:</p>
-<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Hey, earlier this year someone warned us about a hidden cost in the cheaper roof panel bid. What was the catch?&quot;</p>
-<p><strong>Your Agent:</strong></p>
-<ol><li>Runs <code>memoria rank</code> (local BM25 + trigram-hybrid search) and <code>memoria evidence</code> across your graph.</li><li>Follows connected labels and graph hops (<code>memoria lookup</code>) to gather the full quote comparison.</li><li>Replies: &quot;In March, Sarah warned that the cheaper $21k BrightRoof solar quote only includes a 10-year inverter warranty, and replacing a string inverter around year 12 typically costs $3k–$4k—making it roughly the same total cost as SunGrid's $24k quote with a 25-year warranty.&quot;</li></ol></blockquote>
-<p>No folder hunting. No remembering exact keywords. No digging through six months of chat logs.</p>
-<hr>
-<h2 id="whats-next">What's Next?<a class="docs-anchor" href="#whats-next" aria-label="Link to What's Next?">#</a></h2>
-<ul><li>Learn how the <a href="/docs/memoria/interchangeable-librarian/">Interchangeable Librarian</a> lets you switch AI tools freely.</li><li>Explore <a href="/docs/memoria/capturing-and-recalling/">Capturing, Searching &amp; Recalling</a> to see bookmarks, messages, resurfacing, and hybrid search in action.</li><li>Set up <a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a> across multiple devices.</li></ul>
+<h2 id="minute-5-check-provenance-verify-recovery">Minute 5: Check Provenance &amp; Verify Recovery<a class="docs-anchor" href="#minute-5-check-provenance-verify-recovery" aria-label="Link to Minute 5: Check Provenance &amp; Verify Recovery">#</a></h2>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria --store ~/memoria provenance 1
+memoria --store ~/memoria recover-store</code></pre></div>
+<p><code>provenance</code> reports only recorded source/provenance/time (<code>&quot;inferred&quot;: false</code>), and <code>recover-store</code> verifies the canonical <code>note-data/</code> tree in isolation and refreshes disposable indexes.</p>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/memoria</code></span>
@@ -166,7 +167,7 @@ cargo build --release --locked</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#prerequisites">Prerequisites</a></li><li class="is-h2"><a href="#minute-1-create-your-private-library">Minute 1: Create Your Private Library</a></li><li class="is-h2"><a href="#minute-2-clone-and-build-once">Minute 2: Clone and Build Once</a></li><li class="is-h2"><a href="#minute-3-introduce-your-agent-to-your-library">Minute 3: Introduce Your Agent to Your Library</a></li><li class="is-h2"><a href="#minute-4-capture-something-real">Minute 4: Capture Something Real</a></li><li class="is-h2"><a href="#minute-5-recall-it-months-laterwithout-remembering-the-exact-words">Minute 5: Recall It Months Later—Without Remembering the Exact Words</a></li><li class="is-h2"><a href="#whats-next">What's Next?</a></li>
+    <li class="is-h2"><a href="#everyday-requests-your-agent-can-run-directly">Everyday Requests Your Agent Can Run Directly</a></li><li class="is-h2"><a href="#minute-1-verify-or-initialize-your-store">Minute 1: Verify or Initialize Your Store</a></li><li class="is-h2"><a href="#minute-2-save-your-first-note">Minute 2: Save Your First Note</a></li><li class="is-h2"><a href="#minute-3-recall-it-offline">Minute 3: Recall It Offline</a></li><li class="is-h2"><a href="#minute-4-revise-when-facts-change">Minute 4: Revise When Facts Change</a></li><li class="is-h2"><a href="#minute-5-check-provenance-verify-recovery">Minute 5: Check Provenance &amp; Verify Recovery</a></li>
   </ul>
 </aside>
 </main>

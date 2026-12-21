@@ -81,7 +81,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li>
+      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li><li><a href="/docs/darkmatter/first-investigation/">First Investigation</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -93,7 +93,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Reference</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
+      <li><a href="/docs/darkmatter/architecture/">Architecture</a></li><li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
     </ul>
   </div>
 </aside>
@@ -109,23 +109,23 @@
 <p>Darkmatter pairs spatial 3D exploration with exact matrix, timeline, patch, and custody views so you can move from high-level architecture down to a single commit and its proof status.</p>
 <hr>
 <h2 id="flying-through-the-3d-mesh">Flying Through the 3D Mesh<a class="docs-anchor" href="#flying-through-the-3d-mesh" aria-label="Link to Flying Through the 3D Mesh">#</a></h2>
-<div class="docs-table-wrap"><table><thead><tr><th>Action</th><th>Control</th></tr></thead><tbody><tr><td>Pan camera</td><td><code>W</code>, <code>A</code>, <code>S</code>, <code>D</code></td></tr><tr><td>Orbit camera</td><td><code>Q</code> / <code>E</code> (or two-finger horizontal scroll)</td></tr><tr><td>Zoom in / out</td><td><code>↑</code> / <code>↓</code> (or two-finger vertical scroll)</td></tr><tr><td>Faster / precision movement</td><td>Hold <code>Shift</code> (fast) or <code>Z</code> (precision)</td></tr><tr><td>Frame whole view</td><td><code>R</code></td></tr><tr><td>Reset to starting camera</td><td><code>Shift + R</code></td></tr><tr><td>Highlight &amp; cycle targets near center</td><td><code>]</code> / <code>[</code></td></tr><tr><td>Open highlighted repo or inspect component</td><td><code>Enter</code></td></tr><tr><td>Dismiss overlay or target</td><td><code>Esc</code></td></tr><tr><td>Ask Amnion (on canvas)</td><td><code>⌘A</code> (in text fields, <code>⌘A</code> selects all text)</td></tr><tr><td>Keyboard guide &amp; build ID</td><td><code>?</code></td></tr><tr><td>Leave full-screen (Mac app)</td><td><code>Control + Command + F</code></td></tr></tbody></table></div>
+<div class="docs-table-wrap"><table><thead><tr><th>Action</th><th>Control</th></tr></thead><tbody><tr><td>Pan camera (up, left, down, right)</td><td><code>W</code>, <code>A</code>, <code>S</code>, <code>D</code> (or <code>Shift + Drag</code>)</td></tr><tr><td>Orbit camera</td><td><code>Q</code> / <code>E</code>, <code>Drag</code>, or two-finger horizontal scroll</td></tr><tr><td>Zoom in / out</td><td><code>↑</code> / <code>↓</code>, <code>+</code> / <code>-</code>, or two-finger vertical scroll (<code>Shift + Scroll</code> for fine zoom)</td></tr><tr><td>Faster / precision movement</td><td>Hold <code>Shift</code> (fast) or <code>Z</code> (precision)</td></tr><tr><td>Reset 3D camera framing</td><td><code>R</code></td></tr><tr><td>Return to starting camera position</td><td><code>Shift + R</code></td></tr><tr><td>Jump to curated 3D camera angles</td><td><code>Shift + 1</code>–<code>5</code></td></tr><tr><td>Browse targets from center outward</td><td><code>[</code> / <code>]</code></td></tr><tr><td>Select target / dismiss overlay</td><td><code>Enter</code> / <code>Esc</code></td></tr><tr><td>Quick-jump to any module or workspace</td><td><code>/</code></td></tr><tr><td>Switch active view</td><td><code>1</code>–<code>6</code></td></tr><tr><td>Toggle View Layers &amp; Filters</td><td><code>Shift + V</code></td></tr><tr><td>Cycle label presence (<code>Full</code> / <code>Compact</code> / <code>Hover</code> / <code>Off</code>)</td><td><code>L</code></td></tr><tr><td>Toggle architecture outline</td><td><code>O</code></td></tr><tr><td>Isolate orgs / repos (constellation)</td><td><code>F</code></td></tr><tr><td>Inspect selected module in 3D</td><td><code>⌥ + Arrows</code></td></tr><tr><td>Show view guide &amp; legend</td><td><code>I</code></td></tr><tr><td>Toggle dark / light theme</td><td><code>T</code></td></tr><tr><td>Keyboard shortcuts &amp; build ID</td><td><code>?</code></td></tr><tr><td>Leave full-screen (Mac app)</td><td><code>Control + Command + F</code></td></tr></tbody></table></div>
 <p>Adjust flight speed and reading speed for your session in <strong>Settings</strong>.</p>
 <hr>
 <h2 id="matrix-2-and-spacetime-3">Matrix (<code>2</code>) and Spacetime (<code>3</code>)<a class="docs-anchor" href="#matrix-2-and-spacetime-3" aria-label="Link to Matrix (2) and Spacetime (3)">#</a></h2>
-<ul><li><strong>Matrix (<code>2</code>):</strong> Reveals reciprocal dependencies immediately—two red cells on opposite sides of the diagonal indicate a circular import between two modules.</li><li><strong>Spacetime (<code>3</code>):</strong> Steps backward and forward through commits so you can see the exact revision where a dependency or cycle first appeared.</li></ul>
+<ul><li><strong>Matrix (<code>2</code>):</strong> Reveals reciprocal dependencies immediately—two highlighted cells on opposite sides of the diagonal indicate a circular import between two modules within a strongly connected component.</li><li><strong>Spacetime (<code>3</code>):</strong> Steps backward and forward through commits so you can see the exact revision where a dependency or cycle first appeared.</li></ul>
 <p><img src="/docs/darkmatter/assets/matrix.png" alt="Matrix highlighting reciprocal imports between graph and metrics" loading="lazy"></p>
 <p><img src="/docs/darkmatter/assets/spacetime.png" alt="Spacetime displaying successive revisions of the Observatory Core dependency graph" loading="lazy"></p>
 <hr>
 <h2 id="source-custody-honest-scan-limits">Source, Custody &amp; Honest Scan Limits<a class="docs-anchor" href="#source-custody-honest-scan-limits" aria-label="Link to Source, Custody &amp; Honest Scan Limits">#</a></h2>
-<ul><li><strong>Source:</strong> Inspect the exact import, file tree, and patch that introduced a change.</li><li><strong>Custody:</strong> See which Decapod task, agent, and verification checks apply to that commit. A passing check on a later commit never retroactively marks an earlier unverified commit as verified.</li><li><strong>Incomplete-scan disclosure:</strong> Darkmatter explicitly tells you when an analysis hit a file or byte limit. If a scan was partial, a missing edge alone is never presented as proof that two modules are independent.</li></ul>
+<ul><li><strong>Source:</strong> Inspect the exact import, file tree, and patch that introduced a change at the selected revision.</li><li><strong>Custody:</strong> See which Decapod task, agent, and verification checks apply to that commit. A passing check on a later commit never retroactively marks an earlier unverified commit as verified, and external CI or runtime observations never establish Decapod proof on their own.</li><li><strong>Incomplete-scan disclosure:</strong> Darkmatter explicitly tells you when an analysis hit a file or byte limit. If a scan was partial, a missing edge alone is never presented as proof that two modules are independent.</li></ul>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/darkmatter</code></span>
       <a class="docs-edit-link" href="https://github.com/DecapodLabs/darkmatter/edit/main/docs/views-and-navigation.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
     </div>
     <nav class="docs-pager" aria-label="Page navigation">
-  <a class="docs-pager-card" href="/docs/darkmatter/getting-started/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Installation &amp; Quick Start</span></a>
+  <a class="docs-pager-card" href="/docs/darkmatter/first-investigation/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">First Investigation</span></a>
   <a class="docs-pager-card is-next" href="/docs/darkmatter/amnion-and-tui/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Amnion &amp; Terminal Workspace (TUI)</span></a>
 </nav>
   </article>

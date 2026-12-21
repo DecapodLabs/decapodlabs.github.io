@@ -81,7 +81,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li>
+      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li><li><a href="/docs/darkmatter/first-investigation/">First Investigation</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -93,7 +93,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Reference</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
+      <li><a href="/docs/darkmatter/architecture/">Architecture</a></li><li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
     </ul>
   </div>
 </aside>
@@ -108,15 +108,18 @@
       <h1 id="amnion-terminal-workspace-tui">Amnion &amp; Terminal Workspace (TUI)</h1>
 <p>Investigate your codebase conversationally with <strong>Amnion</strong> or stay entirely in your terminal with <code>darkmatter tui</code>.</p>
 <hr>
-<h2 id="asking-amnion-a">Asking Amnion (<code>⌘A</code>)<a class="docs-anchor" href="#asking-amnion-a" aria-label="Link to Asking Amnion (⌘A)">#</a></h2>
-<p>Press <code>⌘A</code> while focused on the canvas to open Amnion:</p>
-<ul><li><strong>Dictate &amp; review:</strong> Choose <strong>Dictate</strong>, review the transcribed question before sending, and press <strong>Run</strong>.</li><li><strong>Listen back:</strong> Choose <strong>Play both</strong> to hear your question followed by Amnion's answer summary. Press <strong>Stop</strong> at any time to interrupt playback.</li><li><strong>Privacy boundary:</strong></li><li>The native <strong>Mac app</strong> requires <strong>on-device speech recognition</strong> and a local voice for playback.</li><li>In a <strong>browser</strong>, speech recognition may route through the browser's speech service and asks for your permission first.</li></ul>
+<h2 id="asking-amnion">Asking Amnion<a class="docs-anchor" href="#asking-amnion" aria-label="Link to Asking Amnion">#</a></h2>
+<p>Amnion supports keyboard-first text prompts, voice dictation, and threaded agent streams directly from the workspace canvas:</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Action</th><th>Control</th></tr></thead><tbody><tr><td>Quick Amnion prompt (minified; <code>⤢</code> expands; Thread 0 by default)</td><td><code>C</code></td></tr><tr><td>Open full Amnion chat interface</td><td><code>⌘C</code></td></tr><tr><td>Open Amnion from the canvas (in text fields, <code>⌘A</code> still selects all text)</td><td><code>⌘A</code> or <code>⌘K</code></td></tr><tr><td>Voice input (hold push-to-talk or tap latch; configurable in Settings)</td><td><code>V</code></td></tr><tr><td>Live Call (continuous voice + ONNX neural playback)</td><td><code>⌘V</code></td></tr><tr><td>Target threaded agent stream <code>#1</code>–<code>#9</code> (<code>⌘0</code> returns to Thread 0)</td><td><code>⌘1</code>–<code>⌘9</code> / <code>⌘0</code></td></tr><tr><td>Cycle threaded agent streams (<code>#1 → #2 → … → Thread 0</code>)</td><td><code>⌘Space</code></td></tr></tbody></table></div>
+<ul><li><strong>Dictate &amp; review:</strong> Choose <strong>Dictate</strong>, review the transcribed question before sending, and press <strong>Run</strong>.</li><li><strong>Listen back:</strong> Choose <strong>Play both</strong> to hear your question followed by Amnion's answer summary, or <strong>Read reply</strong> for the answer alone. Press <strong>Stop</strong> at any time to interrupt playback.</li><li><strong>Privacy boundary:</strong></li><li>The native <strong>Mac app</strong> requires <strong>on-device speech recognition</strong> and a local voice for playback.</li><li>In a <strong>browser</strong>, speech recognition may route through the browser's speech service and asks for your permission first.</li><li><strong>Standalone Amnion CLI:</strong> You can also launch the bundled Amnion terminal interface directly for a local repository:</li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter amnion --repo .</code></pre></div>
 <hr>
 <h2 id="terminal-workspace-darkmatter-tui">Terminal Workspace (<code>darkmatter tui</code>)<a class="docs-anchor" href="#terminal-workspace-darkmatter-tui" aria-label="Link to Terminal Workspace (darkmatter tui)">#</a></h2>
 <p>Open a fast, read-only terminal workspace for any repository:</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter tui --repo .</code></pre></div>
-<p>Or try the built-in sample dataset:</p>
+<p>Or try the built-in deterministic sample dataset:</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter tui --fixture</code></pre></div>
+<p>You can also replay a saved JSON snapshot (<code>darkmatter tui --snapshot &lt;file&gt;</code>) or render a single deterministic frame to stdout (<code>darkmatter tui --fixture --once --view proofs --width 120 --height 40</code>).</p>
 <p>On wide terminals, the TUI displays a record list and evidence inspector side by side; on narrow windows, the inspector opens cleanly over the list.</p>
 <h3 id="tui-keyboard-controls">TUI Keyboard Controls<a class="docs-anchor" href="#tui-keyboard-controls" aria-label="Link to TUI Keyboard Controls">#</a></h3>
 <div class="docs-table-wrap"><table><thead><tr><th>Action</th><th>Keys</th></tr></thead><tbody><tr><td>Switch tabs (<code>Overview</code>, <code>Capsules</code>, <code>Agents</code>, <code>Blockers</code>, <code>Specs</code>, <code>Proofs</code>)</td><td><code>←</code> <code>→</code> or <code>1</code>–<code>6</code></td></tr><tr><td>Move selection</td><td><code>↑</code> <code>↓</code></td></tr><tr><td>Filter current list</td><td><code>/</code> then type</td></tr><tr><td>Inspect evidence / return to list</td><td><code>Enter</code> / <code>Esc</code></td></tr><tr><td>Refresh or quit</td><td><code>r</code> / <code>q</code></td></tr></tbody></table></div>
@@ -133,7 +136,7 @@
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#asking-amnion-a">Asking Amnion (⌘A)</a></li><li class="is-h2"><a href="#terminal-workspace-darkmatter-tui">Terminal Workspace (darkmatter tui)</a></li><li class="is-h3"><a href="#tui-keyboard-controls">TUI Keyboard Controls</a></li>
+    <li class="is-h2"><a href="#asking-amnion">Asking Amnion</a></li><li class="is-h2"><a href="#terminal-workspace-darkmatter-tui">Terminal Workspace (darkmatter tui)</a></li><li class="is-h3"><a href="#tui-keyboard-controls">TUI Keyboard Controls</a></li>
   </ul>
 </aside>
 </main>

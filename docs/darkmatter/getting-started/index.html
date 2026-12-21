@@ -81,7 +81,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/" aria-current="page">Installation &amp; Quick Start</a></li>
+      <li><a href="/docs/darkmatter/">Overview</a></li><li><a href="/docs/darkmatter/getting-started/" aria-current="page">Installation &amp; Quick Start</a></li><li><a href="/docs/darkmatter/first-investigation/">First Investigation</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -93,7 +93,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Reference</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
+      <li><a href="/docs/darkmatter/architecture/">Architecture</a></li><li><a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li>
     </ul>
   </div>
 </aside>
@@ -112,15 +112,18 @@
 <p><strong>Requirements:</strong> Mac · Apple silicon · macOS 14+</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew install decapodlabs/tap/darkmatter
 darkmatter</code></pre></div>
-<ul><li>By default, <code>darkmatter</code> scans <code>~/src</code> for repositories.</li><li>To change the scanned folder, click the top-right gear or press <code>⌘,</code> and choose <strong>Choose project folder…</strong>.</li><li>To open a specific repository directly:</li></ul>
+<ul><li>By default, <code>darkmatter</code> scans <code>~/src</code> (or your saved Mac project folder) for repositories.</li><li>To change the scanned folder, click the top-right gear or press <code>⌘,</code> and choose <strong>Choose project folder…</strong>.</li><li>To open a specific repository directly:</li></ul>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter --repo .</code></pre></div>
 <ul><li>To inspect a repository without enabling local agent actions:</li></ul>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter --repo . --read-only</code></pre></div>
-<ul><li>To explore the synthetic <strong>Observatory Core</strong> sample project without touching your own repos:</li></ul>
+<ul><li>To explore the built-in deterministic sample project without touching your own repos:</li></ul>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter --fixture</code></pre></div>
+<ul><li>To open the loopback workspace in your default browser instead of the native macOS window:</li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter --repo . --browser</code></pre></div>
+<p>Ready to trace your first change from the demo down to its commit and proof? Continue to <strong><a href="/docs/darkmatter/first-investigation/">First Investigation</a></strong>.</p>
 <hr>
 <h2 id="open-in-your-browser">Open in Your Browser<a class="docs-anchor" href="#open-in-your-browser" aria-label="Link to Open in Your Browser">#</a></h2>
-<p>Prefer zero installation? Open <a href="https://decapodlabs.ai/darkmatter/" target="_blank" rel="noopener noreferrer">decapodlabs.ai/darkmatter/</a> directly in your browser. You can explore the signed-out public open-source estate immediately or choose <strong>Continue with GitHub</strong> to inspect your own repositories.</p>
+<p>Prefer zero installation? Open <a href="https://decapodlabs.ai/darkmatter/" target="_blank" rel="noopener noreferrer">decapodlabs.ai/darkmatter/</a> directly in your browser. You can explore the signed-out public reference preview immediately—no sign-in required—or choose <strong>Continue with GitHub</strong> to inspect your own repositories.</p>
 <hr>
 <h2 id="verify-bundled-components">Verify Bundled Components<a class="docs-anchor" href="#verify-bundled-components" aria-label="Link to Verify Bundled Components">#</a></h2>
 <p>Confirm your installation and verify that bundled components (<code>Pincher</code>, <code>Amnion</code>, <code>Decapod</code>) report <code>available</code> and <code>verified</code>:</p>
@@ -130,7 +133,7 @@ darkmatter components --json</code></pre></div>
 <hr>
 <h2 id="automatic-manual-updates">Automatic &amp; Manual Updates<a class="docs-anchor" href="#automatic-manual-updates" aria-label="Link to Automatic &amp; Manual Updates">#</a></h2>
 <p>Starting with <code>5.2.6</code>, the Apple silicon Homebrew app checks for compatible releases at launch and hourly:</p>
-<ul><li>When an update is ready, open <strong>ⓘ</strong> for the changelog and press <code>⌘+R</code> to install and restart (finish unsaved drafts first).</li><li>Use <strong>Darkmatter → Check for Updates</strong> for a manual check or disable <strong>Fetch Updates Automatically</strong>. Air-gapped, custom, and fixed-port launches automatically skip update checks.</li><li>To upgrade manually via Homebrew:</li></ul>
+<ul><li>When an update is ready, open <strong>ⓘ</strong> for the changelog and press <code>⌘+R</code> to install and restart (finish unsaved drafts first).</li><li>Use <strong>Darkmatter → Check for Updates</strong> for a manual check or disable <strong>Fetch Updates Automatically</strong>. Air-gapped (<code>--air-gap</code>), custom, and fixed-port launches automatically skip update checks.</li><li>To upgrade manually via Homebrew:</li></ul>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew upgrade decapodlabs/tap/darkmatter</code></pre></div>
     </div>
     <div class="docs-article-meta">
@@ -139,7 +142,7 @@ darkmatter components --json</code></pre></div>
     </div>
     <nav class="docs-pager" aria-label="Page navigation">
   <a class="docs-pager-card" href="/docs/darkmatter/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Overview</span></a>
-  <a class="docs-pager-card is-next" href="/docs/darkmatter/views-and-navigation/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Views &amp; 3D Navigation</span></a>
+  <a class="docs-pager-card is-next" href="/docs/darkmatter/first-investigation/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">First Investigation</span></a>
 </nav>
   </article>
   <aside class="docs-toc" aria-label="On this page">
