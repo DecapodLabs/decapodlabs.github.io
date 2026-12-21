@@ -1,5 +1,11 @@
 # Operations
 
+## Unified Documentation Build & Publication (`.github/workflows/docs-publish.yml`, `#288`)
+
+- Reconcile `.decapod/config.toml` `reviewed_sources_digest` and `reviewed_commands_digest` for `scripts/build-docs.ts` and `.github/workflows/docs-publish.yml` (`source_coverage` entry `ci_only = true`).
+- Run `deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts --source memoria=...` to rebuild `/docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, and `/docs/search-index.json` deterministically from product-owned `docs/docs.json` manifests.
+- Verify `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts`, pass `decapod validate`, merge to `main`, and verify live HTTP readback on `https://decapodlabs.ai/docs/` and `https://decapodlabs.ai/docs/memoria/`.
+
 ## Commercial Uplift & Portal Bundle Publication (`#265`-`#269`)
 
 - Reconcile `.decapod/config.toml` `reviewed_sources_digest` for the extended `scripts/check-site.ts` static-source verifier (which now checks `/assurance/`, `/contact/`, the single-sentence hero contract, and authoritative Darkmatter Pro catalog pricing while keeping `#cloud`, `teamPriceEstimator`, `public-pricing.json`, and stale `$100/$1,104` blocked).

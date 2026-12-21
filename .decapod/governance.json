@@ -177,6 +177,11 @@
       "id": "docs-portal-288-reviewed-all",
       "summary": "Record explicit spec reviews for SECURITY and OPERATIONS (#288)",
       "input_digest": "sha256:4ebc64a53ac0b9e81c03b22c321922455da0d6ff8ea9d7f164b2b3ea1c5b3885"
+    },
+    {
+      "id": "docs-portal-288-ops-sec",
+      "summary": "Author OPERATIONS.md and SECURITY.md updates and record reviews (#288)",
+      "input_digest": "sha256:d514f40f34fc6bca547882f77719405f4d8427f546b7465880fad07717b29dba"
     }
   ],
   "intents": {
@@ -234,20 +239,20 @@
           "spec_material_hash": "01766fef34ad9c6d8180046369633015fa13cf68a2f49c5fbc931b52e6a8292c"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified static GitHub Pages serving and reproducible Deno build pipeline without new runtime services (#288)",
+          "reason": "Updated OPERATIONS.md with docs-publish.yml and build-docs.ts release procedure (#288)",
           "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
           "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
-          "spec_material_hash": "d1cc51c4d92157856f20b1a482087b4dccfa459b23f161da78438119bdbdf5f6"
+          "spec_material_hash": "03a8ae6ad66b625ab29324e626e3449635810afc647459d63a6f6f095240637a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified zero third-party CDNs, analytics, or external scripts in unified docs portal via trust_privacy_contract_test.ts and docs_portal_test.ts (#288)",
+          "reason": "Updated SECURITY.md with unified docs portal static privacy and escaping boundary (#288)",
           "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
           "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
-          "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
+          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
@@ -258,7 +263,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797823937Z"
+      "updated_at": "1797823997Z"
     },
     "trajectory": {
       "active_boundaries": [

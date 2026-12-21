@@ -1,5 +1,9 @@
 # Security
 
+## Unified Documentation Portal Privacy & Static Boundary (`#288`)
+
+All generated pages under `/docs/` (`docs/index.html`, `docs/memoria/**`, `docs/decapod/`, `docs/darkmatter/`) enforce `<meta name="referrer" content="no-referrer">`, self-hosted Geist/Geist Mono fonts, zero third-party CDNs/analytics/beacons, zero inline scripts, and same-origin offline search against `/docs/search-index.json` (`docs/docs.js`). Markdown rendering in `scripts/build-docs.ts` HTML-escapes untrusted text and links, and `tests/docs_portal_test.ts` + `tests/trust_privacy_contract_test.ts` verify zero external trackers and zero links to `.decapod/managed/specs`.
+
 ## Downloadable rollback experiment graphics
 
 The rollback download guide has no script, tracker, form, external request or user-derived URL. Its experiment symbols contain standalone geometry. The replay and offline evidence remain independent of the new guide.
