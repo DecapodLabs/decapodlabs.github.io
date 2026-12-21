@@ -11,3 +11,6 @@
 !.decapod/managed/.manifest.json
 __pycache__/
 target/
+.decapod/memoria/.local
+.decapod/memoria/.local/*
+.decapod/memoria/*.lock

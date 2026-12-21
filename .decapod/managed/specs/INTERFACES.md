@@ -2,7 +2,7 @@
 
 ## Observed-Behavior Memoria Guide Refresh (`GET /docs/memoria/`, `#142`–`#144`, `#288`)
 
-- Rebuilt `docs/memoria/**` and `docs/search-index.json` (53 indexed pages across Memoria 14, Decapod 31, Darkmatter 8) from `DecapodLabs/memoria` `main`, reconciling `docs/memoria/installation/` and `docs/memoria/limitations-and-troubleshooting/` with the live verified `memoria-ai v0.1.0` crates.io package (`cargo install memoria-ai --locked` installing executable `memoria`), `v0.1.0` GitHub Release binaries, and live private-template end-to-end recall proof.
+- Rebuilt `docs/memoria/**` and `docs/search-index.json` (53 indexed pages across Memoria 14, Decapod 31, Darkmatter 8) from `DecapodLabs/memoria` `main`, reconciling `docs/memoria/installation/` and `docs/memoria/limitations-and-troubleshooting/` with the live verified `decapodlabs/tap/memoria` Homebrew formula (`brew install decapodlabs/tap/memoria`), `memoria-ai v0.1.0` crates.io package, `v0.1.0` GitHub Release binaries, and live private-template recall proof.
 
 ## Unified Product Documentation Portal (`GET /docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, `#288`)
 
