@@ -137,11 +137,23 @@
     "base_commit": "4fccdb98ff1313a79fe00b61e8a48c967e1d57bf",
     "target_base": "origin/main"
   },
+  "claims": {
+    "memoria-recall-and-stripe-support-link": {
+      "statement": "index.html preserves commit d394c63bfc0b50240e96502978bb87fae3f7a37b verbatim, adding the Memoria recall line ('You just have to remember enough to ask the question.') and one-time Stripe support link ('https://buy.stripe.com/9B65kD9ws16ogDxb7483C00') alongside 'Read the docs' while passing static-source and decapod validate checks.",
+      "falsifier": "index.html differs from d394c63bfc0b50240e96502978bb87fae3f7a37b:index.html, scripts/check-site.ts fails, or decapod validate fails.",
+      "status": "open"
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-memoria-support-d394c63",
       "summary": "Integrate d394c63 verbatim into index.html with Memoria recall line and one-time Stripe support link, updated living specs, and refreshed Decapod release-bound surfaces.",
       "input_digest": "sha256:8f8ef16794a8646860b2a6814ef50dc40a5398f0f564339daeb56f4ea087234d"
+    },
+    {
+      "id": "cp-memoria-support-claim",
+      "summary": "Record falsifiable claim for Memoria recall line and one-time Stripe support link.",
+      "input_digest": "sha256:adffef7f50e135ac27911d54793c137409aaa4e2d3618f379746d1d445e495e9"
     }
   ],
   "intents": {
