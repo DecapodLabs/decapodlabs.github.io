@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#070b13">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261221-snapshot-session">
-<meta name="darkmatter-shared-source" content="147ceba7be48e36568bd92708ca7dab5c64e5dca">
+<meta name="decapod-asset-release" content="20261221-commercial-readiness-980">
+<meta name="darkmatter-shared-source" content="d6d064a02d7ab9a16b2845af2701d7da8556c7bb">
 <meta name="darkmatter-public-preview" content="ratelimit-v0.3.1">
 <meta name="description" content="Explore repository architecture, dependencies, and revision history in Darkmatter. Connect a GitHub repository for shared team decisions and commit-bound checks, or install on Apple Silicon.">
 <meta property="og:type" content="website">
@@ -27,16 +27,16 @@
 <meta name="twitter:image:alt" content="Darkmatter v5 spatial architecture graph showing source modules, dependencies, and revision timeline">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261221-snapshot-session">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/147ceba7be48e36568bd92708ca7dab5c64e5dca/superstructure.css?v=20261221-snapshot-session">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/147ceba7be48e36568bd92708ca7dab5c64e5dca/workspace.css?v=20261221-snapshot-session">
-<link rel="stylesheet" href="/admin/admin.css?v=20261221-snapshot-session&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261221-snapshot-session">
-<script src="/cloud-flow.js?v=20261221-snapshot-session" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261221-snapshot-session" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261221-snapshot-session" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261221-snapshot-session"></script>
-<script src="/admin/admin.js?v=20261221-snapshot-session&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261221-commercial-readiness-980">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/d6d064a02d7ab9a16b2845af2701d7da8556c7bb/superstructure.css?v=20261221-commercial-readiness-980">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/d6d064a02d7ab9a16b2845af2701d7da8556c7bb/workspace.css?v=20261221-commercial-readiness-980">
+<link rel="stylesheet" href="/admin/admin.css?v=20261221-commercial-readiness-980&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261221-commercial-readiness-980">
+<script src="/cloud-flow.js?v=20261221-commercial-readiness-980" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261221-commercial-readiness-980" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261221-commercial-readiness-980" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261221-commercial-readiness-980"></script>
+<script src="/admin/admin.js?v=20261221-commercial-readiness-980&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Know your software.</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark" data-team-offers="enabled">
@@ -200,7 +200,7 @@
             <strong>1. Verified at exact head <code>cf8a1c57</code></strong>
             <span class="dm-preview-status-badge is-verified">Verified · 196 checks</span>
           </div>
-          <p>Added <code>Cache-Control: no-store</code> to <code>app/health.cjs</code> so stale HTTP 200 health responses are not cached. Regression test <code>test/health-contract.test.cjs#L13-L17</code> failed on <code>4b74e392</code> and passed on <code>cf8a1c57</code>, following the controlling repository decision against stale health signals.</p>
+          <p>Added <code>Cache-Control: no-store</code> to <code>app/health.cjs</code> so stale HTTP 200 health responses are not cached. Regression test <code>test/health-contract.test.cjs</code> failed on <code>4b74e392</code> and passed on <code>cf8a1c57</code>, following the controlling repository decision against stale health signals.</p>
           <p class="dm-preview-investigation-links">
             <a href="/assets/decapod-two-agents-studio-v2-evidence.json" target="_blank" rel="noopener noreferrer">Inspect evidence JSON</a>
             <a href="/decapod.html#proof">View full proof record</a>
@@ -230,7 +230,7 @@
 
     <div class="dm-access-shelf" id="admin-auth-gate" hidden>
       <button type="button" class="dm-preview-access-trigger" popovertarget="dm-preview-access-popover">Sign in</button>
-      <section class="dm-access-panel" id="dm-preview-access-popover" popover aria-labelledby="admin-auth-heading">
+      <section class="dm-access-panel" id="dm-preview-access-popover" popover tabindex="-1" aria-labelledby="admin-auth-heading">
         <div class="dm-access-intro">
           <h1 id="admin-auth-heading">Darkmatter</h1>
           <p class="dm-access-tagline">Know your software.</p>
@@ -244,6 +244,7 @@
           </button>
           <button type="button" class="ds-btn dm-access-secondary" id="admin-auth-google" hidden>Continue with Google</button>
           <button type="button" class="ds-btn dm-access-secondary" id="admin-cancel-auth-btn" hidden>Cancel sign-in</button>
+          <button type="button" class="ds-btn dm-access-secondary" id="dm-preview-access-return-demo-btn">Return to estate demo</button>
         </div>
         <p class="dm-access-note" id="admin-auth-provider-note" role="status"></p>
 
@@ -382,7 +383,8 @@
 
         <!-- Step 2: Review verified repositories, included capacity, and server quote -->
         <section id="dm-onboard-step-quote" hidden>
-          <p class="ds-hint">Choose Contributor seats (at least 1 per repository) and optional Observer seats (0 or more). Each seat covers one person per repository. Personal work stays free.</p>
+          <div class="ds-banner" id="dm-onboard-reauth-notice" role="status" aria-live="polite" hidden></div>
+          <p class="ds-hint" id="dm-onboard-role-guide">Choose Contributor seats (agent and team write &amp; execution access) and/or Observer seats (read-only shared inspection). Select at least 1 seat total to quote; organization administrators do not need a seat for console management.</p>
           <p class="ds-hint" id="dm-onboard-boundary-note" style="margin-top:4px">Darkmatter Pro covers shared repository seats only. It stays separate from model/provider API spend and never enables metered model routing.</p>
           <div class="dm-onboard-section-head">
             <h3 class="billing-subhead">Verified repositories</h3>
@@ -392,7 +394,7 @@
 
           <div class="ds-card-subtle dm-onboard-capacity-card">
             <span class="admin-setup-eyebrow">Included shared capacity</span>
-            <p class="ds-hint ds-tabular" id="dm-onboard-capacity-summary" style="margin:6px 0 0">400 MiB storage · 4 GiB transfer · 400,000 writes · 800 MiB write volume per seat. Paid overages disabled.</p>
+            <p class="ds-hint ds-tabular" id="dm-onboard-capacity-summary" style="margin:6px 0 0">400 MiB storage · 4 GiB transfer · 400,000 writes · 800 MiB write volume per seat. Plan default: paid overages off until enabled in Billing.</p>
           </div>
 
           <div class="ds-field" style="margin-top:12px">
@@ -435,6 +437,19 @@
           <h3 class="ds-section-title" id="dm-onboard-poll-heading">Confirming your workspace…</h3>
           <p class="ds-copy" id="dm-onboard-poll-message" style="margin-top:6px"></p>
           <p class="ds-hint" id="dm-onboard-poll-detail" role="status"></p>
+          <div class="ds-card-subtle" id="dm-onboard-poll-support-box" hidden style="margin-top:12px">
+            <div class="section-head-row">
+              <div>
+                <span class="admin-setup-eyebrow">Support diagnostic receipt (redacted)</span>
+                <p class="ds-hint" id="dm-onboard-poll-support-category" style="margin:4px 0 0"></p>
+                <p class="ds-hint ds-mono" id="dm-onboard-poll-support-ref" style="margin:2px 0 0"></p>
+              </div>
+              <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="dm-onboard-poll-support-copy-btn">Copy receipt</button>
+            </div>
+            <p class="ds-hint" id="dm-onboard-poll-support-action" style="margin:6px 0 0"></p>
+            <pre class="admin-support-receipt-pre" id="dm-onboard-poll-support-text"></pre>
+            <p class="ds-hint" id="dm-onboard-poll-support-copy-status" role="status" style="margin:4px 0 0"></p>
+          </div>
           <div class="admin-actions">
             <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-poll-retry-btn" hidden>Check status</button>
             <button type="button" class="ds-btn ds-btn-secondary" id="dm-onboard-poll-back-btn" hidden>Back to setup</button>
@@ -449,6 +464,7 @@
 
           <div class="ds-card-subtle dm-onboard-overseer-card" id="dm-onboard-overseer-followup" hidden style="margin-top:12px">
             <span class="admin-setup-eyebrow">Step 2: Observer seats</span>
+            <p class="ds-hint" id="dm-onboard-overseer-breakdown" style="margin:6px 0 0"></p>
             <div class="exp-quote-row" style="margin-top:6px">
               <span>Observer subtotal</span>
               <strong id="dm-onboard-overseer-quote-total" class="exp-quote-total ds-tabular">Calculating…</strong>
@@ -532,7 +548,7 @@
             <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm dm-drawer-connect-btn" id="admin-drawer-team-sharing" aria-haspopup="dialog" hidden>Share with team</button>
             <div class="ds-card-subtle dm-pro-upsell-card" id="dm-pro-upsell-settings" hidden>
               <span class="ds-badge">Local Only</span>
-              <p class="ds-hint" style="margin:6px 0 8px">Share tasks, specs, and verification evidence across your team on Darkmatter Pro. Starts at $50/mo ($552/yr) per Contributor and $20/mo ($220.80/yr) per Observer / Operator, per repository.</p>
+              <p class="ds-hint" style="margin:6px 0 8px">Share tasks, specs, and verification evidence across your team on Darkmatter Pro. Starts at $50/mo ($552/yr) per Contributor and $20/mo ($220.80/yr) per Observer, per repository.</p>
               <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="dm-pro-upsell-settings-btn" style="width:100%">Upgrade to Darkmatter Pro</button>
             </div>
 
@@ -545,14 +561,14 @@
                 <button type="button" role="tab" class="settings-nav-item" id="tab-btn-control-plane" aria-selected="false" aria-controls="drawer-control-plane" data-tab="control-plane">
                   <span>Control Plane</span>
                 </button>
+                <button type="button" role="tab" class="settings-nav-item" id="tab-btn-seats" aria-selected="false" aria-controls="tab-panel-seats" data-tab="seats">
+                  <span>Seats &amp; Access</span>
+                </button>
               </div>
               <div class="settings-nav-group" id="admin-settings-org-nav">
                 <div class="settings-nav-label">Workspace</div>
                 <button type="button" role="tab" class="settings-nav-item is-active" id="tab-btn-repositories" aria-selected="true" aria-controls="tab-panel-repositories" data-tab="repositories">
                   <span>Organizations &amp; Repos</span>
-                </button>
-                <button type="button" role="tab" class="settings-nav-item" id="tab-btn-seats" aria-selected="false" aria-controls="tab-panel-seats" data-tab="seats">
-                  <span>Seats &amp; Access</span>
                 </button>
                 <button type="button" role="tab" class="settings-nav-item" id="tab-btn-billing" aria-selected="false" aria-controls="tab-panel-billing" data-tab="billing">
                   <span>Billing &amp; Pro</span>
@@ -576,7 +592,7 @@
           </aside>
 
           <div class="settings-content">
-            <!-- Cohesive Inline Subview Host (embeds Connect org/repo, Add repository, Add Contributor/Overseer inside Settings) -->
+            <!-- Cohesive Inline Subview Host (embeds Connect org/repo, Add repository, Add Contributor/Observer inside Settings) -->
             <div class="settings-inline-subview" id="admin-settings-subview-host" hidden>
               <div class="settings-subview-bar">
                 <button type="button" class="settings-subview-back" id="admin-settings-subview-back-btn">← Back</button>
@@ -660,6 +676,19 @@
                   <div class="admin-shortcut-item"><span>Focus Amnion agent prompt</span><kbd class="admin-kbd">Alt+Space</kbd></div>
                 </div>
               </article>
+
+              <article class="ds-card" id="admin-account-support-receipt-card">
+                <div class="section-head-row">
+                  <div>
+                    <h2 class="ds-section-title">Support diagnostic receipt</h2>
+                    <p class="ds-subtitle" id="admin-account-support-receipt-summary">Redacted account and access receipt with zero personal data, URLs, tokens, or payment details.</p>
+                  </div>
+                  <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-account-support-copy-btn">Copy receipt</button>
+                </div>
+                <p class="ds-hint" id="admin-account-support-receipt-action" style="margin:6px 0 0"></p>
+                <pre class="admin-support-receipt-pre" id="admin-account-support-receipt-text"></pre>
+                <p class="ds-hint" id="admin-account-support-copy-status" role="status" style="margin:4px 0 0"></p>
+              </article>
             </section>
 
             <!-- SETTINGS TAB: SEATS & ACCESS REQUESTS (#905) -->
@@ -701,7 +730,7 @@
                   </div>
                   <div class="admin-actions" style="margin-top:0">
                     <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-seats-add-contributor-btn">+ Add Contributor</button>
-                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-seats-add-observer-btn">+ Add Observer / Operator</button>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-seats-add-observer-btn">+ Add Observer</button>
                     <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-open-relinquish-seats-btn">Relinquish seats</button>
                   </div>
                 </div>
@@ -711,6 +740,18 @@
 
             <!-- TAB 1: REPOSITORIES -->
             <section role="tabpanel" class="admin-panel" id="tab-panel-repositories" aria-labelledby="tab-btn-repositories" hidden>
+              <article class="ds-card ds-card-subtle" id="admin-pending-batch-banner" hidden style="margin-bottom:14px">
+                <div class="section-head-row">
+                  <div>
+                    <h3 class="ds-section-title">Pending seat assignments</h3>
+                    <p class="ds-hint" id="admin-pending-batch-summary" role="status" aria-live="polite" style="margin:4px 0 0"></p>
+                  </div>
+                  <div class="admin-actions" style="margin-top:0">
+                    <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-pending-batch-retry-btn">Retry unresolved handles</button>
+                  </div>
+                </div>
+                <ul class="admin-list" id="admin-pending-batch-results" aria-label="Pending batch assignment outcomes" style="margin-top:10px"></ul>
+              </article>
               <div class="repo-console-grid">
                 <aside class="ds-card repo-sidebar-card" aria-label="Organization repositories">
                   <div class="repo-sidebar-head">
@@ -756,12 +797,33 @@
                       </div>
                       <div class="repo-detail-header-actions">
                         <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-open-add-user-btn">Add Contributor</button>
-                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-open-add-overseer-btn">Add Observer / Operator</button>
+                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-open-add-overseer-btn">Add Observer</button>
                         <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="admin-repo-relinquish-seats-btn">Relinquish seats</button>
                       </div>
                     </div>
 
                     <div class="repo-capacity-strip ds-tabular" id="admin-repo-detail-capacity"></div>
+
+                    <div class="repo-telemetry-bar" id="admin-repo-telemetry-bar" hidden>
+                      <div>
+                        <span class="ds-badge" id="admin-repo-telemetry-badge">Telemetry unknown</span>
+                        <span class="ds-hint ds-tabular" id="admin-repo-telemetry-verified" style="margin-left:8px">Last verified: unavailable</span>
+                      </div>
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-repo-telemetry-refresh-btn">Refresh</button>
+                    </div>
+
+                    <section class="ds-card-subtle" id="admin-repo-first-sync-panel" hidden style="margin-top:12px">
+                      <div class="section-head-row">
+                        <div>
+                          <span class="ds-badge" id="dm-first-sync-badge">Awaiting first sync</span>
+                          <h3 class="billing-subhead" id="dm-first-sync-heading" style="margin:6px 0 2px">Paid workspace ready - waiting for first agent sync</h3>
+                        </div>
+                        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="dm-first-sync-refresh-btn">Verify / Refresh</button>
+                      </div>
+                      <p class="ds-hint" id="dm-first-sync-message" style="margin:4px 0 8px"></p>
+                      <pre class="admin-support-receipt-pre" id="dm-first-sync-cli-cmd" hidden></pre>
+                      <p class="ds-hint ds-mono" id="dm-first-sync-evidence" hidden style="margin:8px 0 0"></p>
+                    </section>
 
                     <section class="repo-init-card" id="admin-repo-init-card" hidden aria-labelledby="admin-repo-init-heading">
                       <div class="repo-init-head">
@@ -852,7 +914,7 @@
                               <label for="admin-assign-seat-role">Seat role</label>
                               <select id="admin-assign-seat-role" class="ds-select">
                                 <option value="contributor">Contributor ($50/mo or $552/year)</option>
-                                <option value="overseer">Observer / Operator ($20/mo or $220.80/year)</option>
+                                <option value="overseer">Observer ($20/mo or $220.80/year)</option>
                               </select>
                             </div>
                           </div>
@@ -895,7 +957,7 @@
                   <div>
                     <div class="admin-title-badge-row">
                       <h2 class="ds-section-title">Plan &amp; billing</h2>
-                      <span class="ds-badge ds-badge-success"><span class="ds-dot" aria-hidden="true"></span> $0 surprise overages</span>
+                      <span class="ds-badge" id="admin-billing-overage-badge" role="status" aria-live="polite" aria-label="Spend protection status: unknown while checking organization policy">Checking spend protection…</span>
                     </div>
                     <p class="ds-subtitle" id="admin-billing-status">Checking subscription status…</p>
                   </div>
@@ -910,7 +972,7 @@
                   <div><dt>Plan cadence</dt><dd id="admin-billing-cadence">None</dd></div>
                   <div><dt>Active seat capacity</dt><dd id="admin-billing-seats">0</dd></div>
                   <div><dt>Current period through</dt><dd id="admin-billing-renewal">Not set</dd></div>
-                  <div><dt>Paid resource overages</dt><dd>Disabled ($0 exposure)</dd></div>
+                  <div><dt>Paid resource overages</dt><dd id="admin-billing-overages-meta" aria-live="polite">Checking organization policy…</dd></div>
                 </dl>
 
                 <section id="admin-renewal-inventory" hidden aria-labelledby="admin-renewal-heading" style="margin-top:16px">
@@ -943,10 +1005,48 @@
                   </div>
                 </div>
 
+                <div class="ds-card-subtle" id="admin-billing-overseer-resume-card" hidden style="margin-top:16px">
+                  <span class="admin-setup-eyebrow">Outstanding Observer seats</span>
+                  <p class="ds-hint" id="admin-billing-overseer-resume-summary" role="status" style="margin:6px 0 8px"></p>
+                  <ul class="admin-list" id="admin-billing-overseer-resume-list" aria-label="Purchased and outstanding seats by repository" style="margin:0 0 10px"></ul>
+                  <div class="admin-actions" style="margin-top:0">
+                    <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-billing-resume-overseer-btn">Resume Observer seats</button>
+                  </div>
+                </div>
+
                 <div class="ds-card-subtle" id="admin-pending-order-box" hidden style="margin-top:16px">
                   <p class="ds-hint" id="admin-pending-order-summary" style="margin:0 0 10px"></p>
                   <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-cancel-order-btn">Cancel pending billing change</button>
                 </div>
+                <div class="ds-card-subtle" id="admin-billing-lifecycle-card" hidden style="margin-top:16px">
+                  <div class="section-head-row">
+                    <div>
+                      <span class="ds-badge" id="admin-billing-lifecycle-badge">Active</span>
+                      <h3 class="billing-subhead" id="admin-billing-lifecycle-heading" style="margin:6px 0 2px">Subscription lifecycle</h3>
+                    </div>
+                    <div class="admin-actions" style="margin-top:0">
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-billing-undo-cancel-btn" hidden>Undo cancellation</button>
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-billing-resubscribe-btn" hidden>Resubscribe organization</button>
+                    </div>
+                  </div>
+                  <p class="ds-hint" id="admin-billing-lifecycle-summary" role="status" style="margin:6px 0 4px"></p>
+                  <p class="ds-hint" id="admin-billing-next-invoice-note" style="margin:2px 0 4px"></p>
+                  <p class="ds-hint" id="admin-billing-retention-note" style="margin:4px 0 0"></p>
+                </div>
+
+                <div class="ds-card-subtle" id="admin-support-receipt-card" style="margin-top:16px">
+                  <div class="section-head-row">
+                    <div>
+                      <span class="admin-setup-eyebrow">Support diagnostic receipt (redacted)</span>
+                      <p class="ds-hint" id="admin-support-receipt-summary" style="margin:4px 0 0"></p>
+                    </div>
+                    <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-support-receipt-copy-btn">Copy receipt</button>
+                  </div>
+                  <p class="ds-hint" id="admin-support-receipt-action" style="margin:6px 0 0"></p>
+                  <pre class="admin-support-receipt-pre" id="admin-support-receipt-text"></pre>
+                  <p class="ds-hint" id="admin-support-receipt-copy-status" role="status" style="margin:4px 0 0"></p>
+                </div>
+
                 <p class="ds-hint" id="admin-billing-boundary-note" style="margin-top:10px">Darkmatter Pro covers shared repository seats and optional compute overage caps only. It stays separate from model/provider API spend and never enables metered model routing.</p>
                 <p class="ds-hint" id="admin-billing-detail" role="status"></p>
               </article>
@@ -958,7 +1058,7 @@
                       <h2 class="ds-section-title">Included capacity &amp; usage</h2>
                       <span class="ds-badge" id="admin-usage-state-badge">Checking metrics…</span>
                     </div>
-                    <p class="ds-subtitle" id="admin-overage-status">Included capacity protection active · Paid overages disabled ($0 exposure)</p>
+                    <p class="ds-subtitle" id="admin-overage-status" role="status" aria-live="polite" data-overage-state="unknown" aria-label="Spend protection status unknown until organization policy loads">Spend protection status unknown · Checking organization policy…</p>
                     <p class="ds-hint" id="admin-overage-receipt" style="margin:4px 0 0"></p>
                   </div>
                   <div class="admin-actions" style="margin-top:0">
@@ -967,25 +1067,25 @@
                 </div>
 
                 <div class="admin-actions" id="admin-overage-revoke-wrap" hidden style="margin-top:10px">
-                  <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-overages-revoke-btn">Disable paid overages</button>
+                  <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-overages-revoke-btn" disabled aria-disabled="true">Disable paid overages</button>
                 </div>
                 <details class="ds-disclosure" id="admin-overage-policy-disclosure" style="margin-top:12px">
                   <summary><span>Compute &amp; storage overage spend cap</span></summary>
                   <div class="ds-disclosure-body">
-                    <p class="ds-hint" style="margin:0 0 10px">Optional Darkmatter shared backend compute and storage overages stay off by default ($0 exposure) and are strictly separate from model/provider API spend.</p>
+                    <p class="ds-hint" style="margin:0 0 10px">Plan default for new organizations: optional Darkmatter shared backend compute and storage overages start off until an admin opts in. Active organization policy is shown above once loaded, and stays separate from model/provider API spend.</p>
                     <div class="admin-form-grid">
                       <div class="ds-field">
                         <label for="admin-overage-cap-usd">Monthly spend cap (USD)</label>
-                        <input id="admin-overage-cap-usd" class="ds-input ds-tabular" type="number" min="1" max="100000" step="1" placeholder="25">
+                        <input id="admin-overage-cap-usd" class="ds-input ds-tabular" type="number" min="1" max="100000" step="1" placeholder="25" disabled aria-disabled="true">
                       </div>
                     </div>
                     <label class="checkbox-row" style="margin-top:8px">
-                      <input type="checkbox" id="admin-overage-terms-accept">
+                      <input type="checkbox" id="admin-overage-terms-accept" disabled aria-disabled="true">
                       <span>I accept the V7 metered compute and storage overage schedule up to this monthly cap.</span>
                     </label>
                     <div class="admin-actions" style="margin-top:10px">
-                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-overages-enable-btn">Enable paid overages</button>
-                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-overages-update-cap-btn" hidden>Update spend cap</button>
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-overages-enable-btn" disabled aria-disabled="true">Enable paid overages</button>
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-overages-update-cap-btn" hidden disabled aria-disabled="true">Update spend cap</button>
                     </div>
                   </div>
                 </details>
@@ -995,7 +1095,7 @@
                   <div class="capacity-plan-head">
                     <div>
                       <span class="admin-setup-eyebrow">Pooled seat capacity &amp; overage planning</span>
-                      <p class="ds-hint ds-tabular" id="admin-capacity-pool-summary" style="margin:4px 0 0">Each Contributor seat ($50/mo) adds 400 MiB storage · 4 GiB/mo transfer · 400,000 writes/mo · 800 MiB/mo write volume pooled across your organization. Overseer seats ($20/mo) share your pool.</p>
+                      <p class="ds-hint ds-tabular" id="admin-capacity-pool-summary" style="margin:4px 0 0">Each Contributor seat ($50/mo) adds 400 MiB storage · 4 GiB/mo transfer · 400,000 writes/mo · 800 MiB/mo write volume pooled across your organization. Observer seats ($20/mo) share your pool.</p>
                     </div>
                     <div class="capacity-plan-actions">
                       <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-capacity-scale-btn">+ Add seats / repo</button>
@@ -1004,8 +1104,8 @@
                   </div>
                   <div class="capacity-plan-grid">
                     <div class="capacity-plan-item">
-                      <strong>No surprise bills</strong>
-                      <span>Paid overages are off by default ($0 automatic overages). Alerts trigger at 80% and 95%.</span>
+                      <strong>Plan default vs account policy</strong>
+                      <span>New organizations start with paid overages off by default. Check the spend protection status above for this organization's verified policy. Alerts trigger at 80% and 95%.</span>
                     </div>
                     <div class="capacity-plan-item">
                       <strong>Planning for growth</strong>
@@ -1360,7 +1460,7 @@
             <section role="tabpanel" class="admin-panel" id="tab-panel-audit" aria-labelledby="tab-btn-audit" hidden>
               <article class="ds-card">
                 <h2 class="ds-section-title">Revoked repository access</h2>
-                <p class="ds-subtitle" id="admin-audit-revoked-approvals-status">Historical contributor and overseer seat revocations across your repositories.</p>
+                <p class="ds-subtitle" id="admin-audit-revoked-approvals-status">Historical Contributor and Observer seat revocations across your repositories.</p>
                 <ul class="admin-list" id="admin-audit-revoked-approvals-list" aria-label="Revoked repository access history" style="margin-top:12px"></ul>
               </article>
 
@@ -1392,7 +1492,7 @@
             <label for="admin-exp-seat-role">Seat role</label>
             <select id="admin-exp-seat-role" class="ds-select">
               <option value="contributor">Contributor · $50/mo or $552/year</option>
-              <option value="overseer">Observer / Operator · $20/mo or $220.80/year</option>
+              <option value="overseer">Observer · $20/mo or $220.80/year</option>
             </select>
           </div>
           <p class="ds-hint exp-role-hint" id="admin-exp-role-hint" style="margin:0 0 10px">Contributors include pooled organization storage, transfer, and write allowances.</p>
@@ -1401,9 +1501,14 @@
             <textarea id="admin-exp-users-input" class="ds-input ds-mono exp-textarea" rows="3" autocomplete="off" spellcheck="false" placeholder="alice&#10;bob" maxlength="1024"></textarea>
           </div>
           <p class="ds-hint exp-seat-math" id="admin-exp-seat-math" role="status"></p>
+          <ul class="admin-list" id="admin-exp-batch-results" hidden aria-label="Seat assignment results" style="margin-top:10px"></ul>
+          <div class="admin-actions" id="admin-exp-batch-retry-wrap" hidden style="margin-top:10px">
+            <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-exp-retry-unresolved-btn">Retry unresolved handles</button>
+          </div>
         </div>
 
         <div id="admin-exp-repos-pane" hidden>
+          <div class="ds-banner" id="admin-exp-reauth-notice" role="status" aria-live="polite" hidden></div>
           <p class="ds-hint" style="margin:0 0 10px">Enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) in this organization and click Verify. Your purchasing admin account is automatically provisioned into the first Contributor seat on each newly funded repository.</p>
           <div class="ds-field">
             <label for="admin-exp-repos-input">GitHub repositories</label>
@@ -1426,7 +1531,7 @@
             <label for="admin-exp-relinquish-role">Seat role</label>
             <select id="admin-exp-relinquish-role" class="ds-select">
               <option value="contributor">Contributor · $50/mo or $552/year</option>
-              <option value="overseer">Observer / Operator · $20/mo or $220.80/year</option>
+              <option value="overseer">Observer · $20/mo or $220.80/year</option>
             </select>
           </div>
           <div class="ds-field" style="margin-bottom:10px">

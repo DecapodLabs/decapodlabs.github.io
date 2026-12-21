@@ -9,12 +9,12 @@
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
-import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261221-snapshot-session';
+import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261221-commercial-readiness-980';
 import {
   compareTrackedContext,
   corroborateTrackedWithDatabase,
   resolveTrackedAssociations,
-} from './darkmatter-git-evidence.js?v=20261221-snapshot-session';
+} from './darkmatter-git-evidence.js?v=20261221-commercial-readiness-980';
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
@@ -2141,23 +2141,82 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const ctx = getAuthContext() || {};
     const repos = Array.isArray(ctx.repositories) ? ctx.repositories : [];
     const dm = typeof globalThis !== 'undefined' ? globalThis.Darkmatter : null;
-    const normalizeSnap = (raw) => (dm && typeof dm.normalizeSnapshot === 'function' ? dm.normalizeSnapshot(raw) : (raw || {}));
-    const classifyPosture = (entry) => (dm && typeof dm.classifyRepoPosture === 'function' ? dm.classifyRepoPosture(entry) : 'quiet_verified');
+    const computeTotals = (entries) => (
+      dm && typeof dm.computeHorizonTotals === 'function'
+        ? dm.computeHorizonTotals(entries)
+        : {
+            repositories_total: entries.length,
+            telemetry_live_count: entries.filter((r) => r.telemetry_status === 'live').length,
+            telemetry_partial_count: entries.filter((r) => r.telemetry_status === 'partial').length,
+            telemetry_stale_count: entries.filter((r) => r.telemetry_status === 'stale').length,
+            telemetry_unavailable_count: entries.filter((r) => r.telemetry_status === 'unavailable').length,
+            has_unknown_telemetry: entries.some((r) => r.telemetry_status && r.telemetry_status !== 'live'),
+            last_verified_at: null,
+            refresh_available: true,
+            quiet_verified_count: entries.filter((r) => r.posture === 'quiet_verified').length,
+            active_verified_count: entries.filter((r) => r.posture === 'active_verified').length,
+            busy_unproven_count: entries.filter((r) => r.posture === 'busy_unproven').length,
+            attention_required_count: entries.filter((r) => r.posture === 'attention_required').length,
+            total_verified_done: entries.some((r) => r.tasks_verified_done == null)
+              ? null
+              : entries.reduce((acc, r) => acc + (r.tasks_verified_done || 0), 0),
+            total_claimed_unverified: entries.some((r) => r.tasks_claimed_done == null)
+              ? null
+              : entries.reduce((acc, r) => acc + (r.tasks_claimed_done || 0), 0),
+            total_active_leases: entries.some((r) => r.tasks_active_leased == null)
+              ? null
+              : entries.reduce((acc, r) => acc + (r.tasks_active_leased || 0), 0),
+            total_stale_leases: entries.some((r) => r.tasks_stale_leased == null)
+              ? null
+              : entries.reduce((acc, r) => acc + (r.tasks_stale_leased || 0), 0),
+            total_human_attention: entries.some((r) => r.human_attention_count == null)
+              ? null
+              : entries.reduce((acc, r) => acc + (r.human_attention_count || 0), 0),
+          }
+    );
+    const deriveEntry = (repo, rawSnap, lastVerifiedAt) => {
+      if (dm && typeof dm.deriveHorizonEntry === 'function') {
+        return dm.deriveHorizonEntry(repo, rawSnap, { lastVerifiedAt });
+      }
+      const snap = dm && typeof dm.normalizeSnapshot === 'function' ? dm.normalizeSnapshot(rawSnap) : (rawSnap || {});
+      const sum = snap.summary || {};
+      const src = snap.source || {};
+      const attention = Array.isArray(snap.attention) ? snap.attention : [];
+      const freshness = typeof src.freshness === 'string' && src.freshness.trim() ? src.freshness.trim() : 'unavailable';
+      const entry = {
+        id: repo.id,
+        label: repo.label || repo.name || repo.id,
+        name: repo.name || repo.label || repo.id,
+        mode: src.mode || 'cloud',
+        freshness,
+        telemetry_status: snap.telemetry_status || (freshness === 'live' ? 'live' : 'unavailable'),
+        last_verified_at: snap.last_verified_at || lastVerifiedAt || null,
+        refresh_available: true,
+        active_agents: sum.active_agents ?? null,
+        tasks_open: sum.tasks_open ?? null,
+        tasks_in_progress: sum.tasks_in_progress ?? null,
+        tasks_blocked: sum.tasks_blocked ?? null,
+        tasks_done: sum.tasks_done ?? null,
+        tasks_verified_done: sum.tasks_verified_done ?? null,
+        tasks_claimed_done: sum.tasks_claimed_done ?? null,
+        tasks_active_leased: sum.tasks_active_leased ?? (sum.tasks_active_lease ?? null),
+        tasks_stale_leased: sum.tasks_stale_leased ?? (sum.tasks_stale_lease ?? null),
+        attention_count: freshness === 'unavailable' ? null : attention.length,
+        human_attention_count: freshness === 'unavailable'
+          ? null
+          : attention.filter((a) => a && a.requires_human_action && a.category !== 'claimed_unverified_gap').length,
+        event_count: sum.event_count ?? null,
+        watermark: src.watermark ?? null,
+      };
+      entry.posture = dm && typeof dm.classifyRepoPosture === 'function'
+        ? dm.classifyRepoPosture(entry)
+        : (entry.telemetry_status === 'live' ? 'quiet_verified' : 'telemetry_unavailable');
+      return entry;
+    };
     if (repos.length === 0) {
       return {
         repositories: [],
-        totals: {
-          repositories_total: 0,
-          quiet_verified_count: 0,
-          active_verified_count: 0,
-          busy_unproven_count: 0,
-          attention_required_count: 0,
-          total_verified_done: 0,
-          total_claimed_unverified: 0,
-          total_active_leases: 0,
-          total_stale_leases: 0,
-          total_human_attention: 0,
-        },
+        totals: computeTotals([]),
       };
     }
     const results = new Array(repos.length);
@@ -2167,45 +2226,18 @@ export function createCloudSourceFreeAdapter(options = {}) {
       while (nextIdx < repos.length) {
         const idx = nextIdx++;
         const repo = repos[idx];
+        const orgId = String(repo.organization_id || ctx.organizationId || '');
+        const priorSnap = orgId ? snapshotCache.get(scopeKey(orgId, repo.id)) : null;
+        const priorVerified = priorSnap && (priorSnap.last_verified_at || priorSnap.generated_at) ? (priorSnap.last_verified_at || priorSnap.generated_at) : null;
         try {
           const rawSnap = await fetchSnapshot(repo.id, { signal: fetchOpts.signal });
-          const snap = normalizeSnap(rawSnap);
-          const sum = snap.summary || {};
-          const src = snap.source || {};
-          const attention = Array.isArray(snap.attention) ? snap.attention : [];
-          const entry = {
-            id: repo.id,
-            label: repo.label || repo.name || repo.id,
-            name: repo.name || repo.label || repo.id,
-            mode: src.mode || 'cloud',
-            freshness: src.freshness || 'live',
-            active_agents: Number(sum.active_agents || 0),
-            tasks_open: Number(sum.tasks_open || 0),
-            tasks_in_progress: Number(sum.tasks_in_progress || 0),
-            tasks_blocked: Number(sum.tasks_blocked || 0),
-            tasks_done: Number(sum.tasks_done || 0),
-            tasks_verified_done: sum.tasks_verified_done ?? null,
-            tasks_claimed_done: sum.tasks_claimed_done ?? null,
-            tasks_active_leased: sum.tasks_active_leased ?? (sum.tasks_active_lease ?? 0),
-            tasks_stale_leased: sum.tasks_stale_leased ?? (sum.tasks_stale_lease ?? 0),
-            attention_count: attention.length,
-            human_attention_count: attention.filter((a) => a && a.requires_human_action && a.category !== 'claimed_unverified_gap').length,
-            event_count: Number(sum.event_count || 0),
-            watermark: src.watermark || '0',
-          };
-          entry.posture = classifyPosture(entry);
-          results[idx] = entry;
+          results[idx] = deriveEntry(repo, rawSnap, priorVerified);
         } catch (err) {
           if (err && err.name === 'AbortError') throw err;
-          results[idx] = {
-            id: repo.id,
-            label: repo.label || repo.name || repo.id,
-            name: repo.name || repo.label || repo.id,
-            mode: 'cloud',
-            freshness: 'disconnected',
-            posture: 'quiet_verified',
-            watermark: '0',
-          };
+          results[idx] = deriveEntry(repo, {
+            unavailable: true,
+            source: { mode: 'cloud', repository: repo.label || repo.name || repo.id, freshness: 'unavailable', read_only: true },
+          }, priorVerified);
         }
       }
     };
@@ -2214,26 +2246,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const entries = results.filter(Boolean);
     return {
       repositories: entries,
-      totals: {
-        repositories_total: entries.length,
-        quiet_verified_count: entries.filter((r) => r.posture === 'quiet_verified').length,
-        active_verified_count: entries.filter((r) => r.posture === 'active_verified').length,
-        busy_unproven_count: entries.filter((r) => r.posture === 'busy_unproven').length,
-        attention_required_count: entries.filter((r) => r.posture === 'attention_required').length,
-        total_verified_done: entries.some((r) => r.tasks_verified_done == null)
-          ? null
-          : entries.reduce((acc, r) => acc + (r.tasks_verified_done || 0), 0),
-        total_claimed_unverified: entries.some((r) => r.tasks_claimed_done == null)
-          ? null
-          : entries.reduce((acc, r) => acc + (r.tasks_claimed_done || 0), 0),
-        total_active_leases: entries.some((r) => r.tasks_active_leased == null)
-          ? null
-          : entries.reduce((acc, r) => acc + (r.tasks_active_leased || 0), 0),
-        total_stale_leases: entries.some((r) => r.tasks_stale_leased == null)
-          ? null
-          : entries.reduce((acc, r) => acc + (r.tasks_stale_leased || 0), 0),
-        total_human_attention: entries.reduce((acc, r) => acc + (r.human_attention_count || 0), 0),
-      },
+      totals: computeTotals(entries),
     };
   }
 
@@ -5049,6 +5062,16 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return {
       schema_version: 'darkmatter.governance_scene.v1',
       source: Object.assign({ repo_scope: String(repoId || ''), mode: 'cloud', read_only: true }, norm.source || {}),
+      telemetry_status: norm.telemetry_status || 'unavailable',
+      last_verified_at: norm.last_verified_at || null,
+      workspace_state: dm && typeof dm.classifyWorkspaceEmptyState === 'function'
+        ? dm.classifyWorkspaceEmptyState({
+            snapshot: norm,
+            repository: String((norm.source && norm.source.repository) || repoId || ''),
+            paidAssigned: true,
+            enrolled: true,
+          })
+        : null,
       observation_clocks: norm.observation_clocks || null,
       pagination: norm.pagination || null,
       entities,
@@ -5273,12 +5296,17 @@ export function createCloudSourceFreeAdapter(options = {}) {
         head_short_sha: headSha ? headSha.slice(0, 8) : 'unpub',
         module_count: comps.length || Number(r.gravity_mass || (cat && cat.module_count) || 0),
         edge_count: mfEdges.length || Number((cat && cat.edge_count) || 0),
-        tasks_open: Number(r.tasks_open || (cat && cat.tasks_open) || 0),
-        active_agent_count: Number(r.active_agents || (cat && cat.active_agent_count) || 0),
-        event_count: Number(r.event_count || (cat && cat.event_count) || 0),
-        updated_at: String((cat && cat.updated_at) || ''),
+        tasks_open: r.tasks_open !== undefined ? r.tasks_open : (cat && cat.tasks_open !== undefined ? cat.tasks_open : null),
+        active_agent_count: r.active_agents !== undefined ? r.active_agents : (cat && cat.active_agent_count !== undefined ? cat.active_agent_count : null),
+        event_count: r.event_count !== undefined ? r.event_count : (cat && cat.event_count !== undefined ? cat.event_count : null),
+        updated_at: String(r.last_verified_at || (cat && cat.updated_at) || ''),
+        last_verified_at: r.last_verified_at || null,
+        freshness: r.freshness || 'unavailable',
+        telemetry_status: r.telemetry_status || 'unavailable',
+        telemetry_label: r.telemetry_label || '',
+        refresh_available: true,
         governed_commit_count: revs.length,
-        governance_posture: r.posture || (cat && cat.governance_posture) || 'quiet_verified',
+        governance_posture: r.posture || (cat && cat.governance_posture) || 'telemetry_unavailable',
         projection_status: mf ? 'observed_projection' : 'projection_unpublished',
         region_silhouettes: [],
       };
