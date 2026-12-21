@@ -152,6 +152,11 @@
       "id": "docs-portal-288",
       "summary": "Publish unified docs portal and Memoria documentation (#288)",
       "input_digest": "sha256:6f34921b9d2b977ceae44e26b692de911d1f4fb683b9545a0b7f29f8ee5f8c4e"
+    },
+    {
+      "id": "docs-portal-288-contract",
+      "summary": "Stage docs-publish workflow under docs/workflows/ to preserve accepted_repository_contract (#288)",
+      "input_digest": "sha256:19b2beab530da71f45b60fff69323ec305adcf54d363ba4ff50b560739b79877"
     }
   ],
   "intents": {
