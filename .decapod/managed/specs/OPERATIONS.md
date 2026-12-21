@@ -3,7 +3,7 @@
 ## Unified Documentation Build & Publication (`.github/workflows/docs-publish.yml`, `#288`)
 
 - Reconcile `.decapod/config.toml` `reviewed_sources_digest` and `reviewed_commands_digest` for `scripts/build-docs.ts` and `.github/workflows/docs-publish.yml` (`source_coverage` entry `ci_only = true`).
-- Run `deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts --source memoria=...` to rebuild `/docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, and `/docs/search-index.json` deterministically from product-owned `docs/docs.json` manifests.
+- Run `deno run --no-remote --no-npm --allow-read --allow-write=docs scripts/build-docs.ts --source decapod=../decapod` to refresh the guide, chapter index and shared search. Sources omitted from a partial build retain their published search entries. The scheduled publisher supplies all three repositories. If the kernel has no docs/docs.json, the fallback chapter list must cover every link in docs/book/src/SUMMARY.md. Add newly published chapters to scripts/decapod-book.json and sitemap.xml before regenerating.
 - Verify `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts`, pass `decapod validate`, merge to `main`, and verify live HTTP readback on `https://decapodlabs.ai/docs/` and `https://decapodlabs.ai/docs/memoria/`.
 
 ## Commercial Uplift & Portal Bundle Publication (`#265`-`#269`)

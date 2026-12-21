@@ -196,6 +196,11 @@
       "id": "docs-main-sync",
       "summary": "Retain upstream context governance copy alongside unified documentation links",
       "input_digest": "sha256:8a1f4161e32e526171e905f5653efb393cf908fddb9dd3f5b7916e8f72be8dfd"
+    },
+    {
+      "id": "docs-review",
+      "summary": "Record current content reviews for the integrated documentation publisher and partial rebuild procedure",
+      "input_digest": "sha256:808b65965b85eab384e6564abfe101741b4e0b0e38c35b2539a42d430421b539"
     }
   ],
   "intents": {
@@ -235,6 +240,40 @@
         "deno test --allow-read=. tests/docs_portal_test.ts"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed scripts/build-docs.ts and docs/sources.json against the book checkout. The fallback maps the existing Markdown to static routes without importing theme HTML and preserves sibling search results.",
+          "reviewed_code_fingerprint": "292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610",
+          "reviewed_diff_fingerprint": "97f63d33dd1ba300f751161ad6263e3d06e2f7e756b76ed2f80e0031a04ed452",
+          "spec_material_hash": "cc5a639b57093e5f9d26b9ee9c7e4ae88f1fe3dfd2b921c1d72d3776f4dc8144"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Compared the 31 published pages and all 226 heading targets with docs/decapod. The unified routes also include Nix, the chapter index and working Quickstart fragments.",
+          "reviewed_code_fingerprint": "292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610",
+          "reviewed_diff_fingerprint": "97f63d33dd1ba300f751161ad6263e3d06e2f7e756b76ed2f80e0031a04ed452",
+          "spec_material_hash": "a071fab5acf2f504c2cffdc9f18f2ab144fb5f6150c1e5e566e7b39508193909"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Verified partial regeneration from the sibling Decapod checkout, including the SUMMARY coverage guard. The reviewed source fingerprint covers the changed builder and both local inputs. The publisher and required command contract remain intact.",
+          "reviewed_code_fingerprint": "292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610",
+          "reviewed_diff_fingerprint": "97f63d33dd1ba300f751161ad6263e3d06e2f7e756b76ed2f80e0031a04ed452",
+          "spec_material_hash": "70f47e10f0f9134d7217eb20459c031608b0b3e16b2e89f9c57ebfed84af9629"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The renderer in scripts/build-docs.ts escapes chapter markup and rebuilds only restricted anchor IDs. Search continues to read same-origin JSON. The privacy tests confirmed the existing static boundary and no third-party telemetry.",
+          "reviewed_code_fingerprint": "292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610",
+          "reviewed_diff_fingerprint": "97f63d33dd1ba300f751161ad6263e3d06e2f7e756b76ed2f80e0031a04ed452",
+          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Carry Decapod book into unified docs and repair navigation and rendering",
@@ -243,7 +282,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797865638Z"
+      "updated_at": "1797871815Z"
     },
     "trajectory": {
       "active_boundaries": [
