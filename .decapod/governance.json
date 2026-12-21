@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "d186dac3f38285781811af1ac43c28c95292a8d4",
+    "accepted_commit": "38eafadbbe51f461516b43b394adaca976313e08",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,19 +143,19 @@
     }
   },
   "change": {
-    "id": "change_01MABMTHWM0YWYQ4N5F5F48X3D",
-    "base_commit": "d186dac3f38285781811af1ac43c28c95292a8d4",
+    "id": "change_01MACEZFDXFKQJH5BNFE5TVXXF",
+    "base_commit": "38eafadbbe51f461516b43b394adaca976313e08",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_memoria_v010_docs",
-      "summary": "Rebuilt docs/memoria/ from DecapodLabs/memoria main with verified memoria-ai v0.1.0 crates.io + GitHub Release v0.1.0 availability; 6/6 Deno portal & trust tests + check-site passed",
-      "input_digest": "sha256:63974341e1de42cc06b647b4a8137625dfcb8edfd4582b7805f2a1168e944856"
+      "id": "chk_web_file_01",
+      "summary": "Update .decapod/managed/.manifest.json for Memoria Homebrew v0.1.0 docs portal publication",
+      "input_digest": "sha256:112384ce77b99e08e45f03d49f539b547adb0579f1cd82801b743a2cf24b9025"
     }
   ],
   "intents": {
-    "intent:change_01MABMTHWM0YWYQ4N5F5F48X3D": {
+    "intent:change_01MACEZFDXFKQJH5BNFE5TVXXF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -165,14 +165,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MABMTHWM0YWYQ4N5F5F48X3D",
+      "id": "intent:change_01MACEZFDXFKQJH5BNFE5TVXXF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Republish memoria docs after crates.io v0.1.0 release",
-      "refined_intent": "Republish memoria docs after crates.io v0.1.0 release",
+      "raw_intent": "Publish Memoria Homebrew v0.1.0 docs on decapodlabs.ai (checkpointed per file)",
+      "refined_intent": "Publish Memoria Homebrew v0.1.0 docs on decapodlabs.ai (checkpointed per file)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -185,7 +185,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Republish memoria docs after crates.io v0.1.0 release",
+      "intent": "Publish Memoria Homebrew v0.1.0 docs on decapodlabs.ai (checkpointed per file)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -197,23 +197,23 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Static docs rebuild preserves existing portal architecture",
           "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
-          "reviewed_diff_fingerprint": "406063f5b916476b762bcb42aeeeb755bde8b1efb752ed34ff37f441e4becad2",
+          "reviewed_diff_fingerprint": "7581454dae437f4c3bf96517ed7dcb86e0f21b8dd502f882451c252c9316b7d5",
           "spec_material_hash": "379981c7dc96475f31069f0e60651d807d9175bbc4e4cb9bd34ec6de127d357e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled /docs/memoria/installation/ and limitations pages with live memoria-ai v0.1.0 crates.io and GitHub Release v0.1.0 publication",
+          "reason": "Reconciled /docs/memoria/installation/ with live verified decapodlabs/tap/memoria Homebrew formula and GitHub Release v0.1.0",
           "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
-          "reviewed_diff_fingerprint": "406063f5b916476b762bcb42aeeeb755bde8b1efb752ed34ff37f441e4becad2",
-          "spec_material_hash": "8e635bb96f2a9b6f19231f428fbeb6d83bfe0b5dce4a4400cf3d7e8f2f74c2c4"
+          "reviewed_diff_fingerprint": "7581454dae437f4c3bf96517ed7dcb86e0f21b8dd502f882451c252c9316b7d5",
+          "spec_material_hash": "f0152b11cde0bf9cf4b7309a0a16e8b57557b20952fae4cce36cde8dbddd9c74"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No deployment workflow changes",
           "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
-          "reviewed_diff_fingerprint": "406063f5b916476b762bcb42aeeeb755bde8b1efb752ed34ff37f441e4becad2",
+          "reviewed_diff_fingerprint": "7581454dae437f4c3bf96517ed7dcb86e0f21b8dd502f882451c252c9316b7d5",
           "spec_material_hash": "03a8ae6ad66b625ab29324e626e3449635810afc647459d63a6f6f095240637a"
         },
         {
@@ -221,38 +221,38 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Static HTML docs rebuild preserves zero-analytics trust contract",
           "reviewed_code_fingerprint": "a02da43f4f6f7b7bf3a807866eeaf1358a58ac92f6dca6e07adcdc5156dc7112",
-          "reviewed_diff_fingerprint": "406063f5b916476b762bcb42aeeeb755bde8b1efb752ed34ff37f441e4becad2",
+          "reviewed_diff_fingerprint": "7581454dae437f4c3bf96517ed7dcb86e0f21b8dd502f882451c252c9316b7d5",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Republish memoria docs after crates.io v0.1.0 release",
+      "title": "Publish Memoria Homebrew v0.1.0 docs on decapodlabs.ai (checkpointed per file)",
       "todo_ids": [
-        "docs_01mabmsrp60zn665"
+        "docs_01macexnwby7a2cw"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797835907Z"
+      "updated_at": "1797862212Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:dd8801b7e3e68c1fa99603007a15dbabb89bf3e5df4838d0367ca1f28795653d",
+      "artifact_hash": "sha256:d1142635dffaa7b194f9b31ca02db07a0d31a7c5a747511bcd609fae86c391a3",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MABMTHWM0YWYQ4N5F5F48X3D",
+            "intent_id": "intent:change_01MACEZFDXFKQJH5BNFE5TVXXF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MABMTHWM0YWYQ4N5F5F48X3D",
+            "intent_id": "intent:change_01MACEZFDXFKQJH5BNFE5TVXXF",
             "kind": "refined",
             "sequence": 3
           }
@@ -266,7 +266,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MABMTHWM0YWYQ4N5F5F48X3D",
+      "intent_id": "intent:change_01MACEZFDXFKQJH5BNFE5TVXXF",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -274,10 +274,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MABMTJ08332P5NK13CX4GVMP",
+      "run_id": "branch_01MACEZFMKN0G9ANDJBP9NNKVY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mabmsrp60zn665",
+      "task_id": "docs_01macexnwby7a2cw",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
