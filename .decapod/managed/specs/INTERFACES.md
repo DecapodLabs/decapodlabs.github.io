@@ -573,6 +573,6 @@ The hosted replay accepts a fragment with exactly `experiment=last-rollback`, `r
 
 ## Unified documentation portal — Memoria xkcd quickstart publication (`#288`, `DecapodLabs/memoria#129–#131`)
 
-- **Published Memoria docs (`docs/memoria/`, `docs/search-index.json`):** Rebuilt `/docs/memoria/` (14 pages, including `/docs/memoria/xkcd-quickstart/`) from pinned `DecapodLabs/memoria` `main` (`ea1789f6e7b05e66fb662cc3e67b62c6822618cf`, PR `#140`).
+- **Published Memoria docs (`docs/memoria/`, `docs/search-index.json`):** Rebuilt `/docs/memoria/` (14 pages, including `/docs/memoria/xkcd-quickstart/`) from pinned `DecapodLabs/memoria` `main` (`bf2998c9b55b7aba93139169f40d3db79891c6ce`, PRs `#140`, `#141`, `#145` — covering `#129`–`#133`).
 - **Placeholder & search preservation:** `scripts/build-docs.ts` HTML-escapes literal angle-bracket placeholders (`<github-org>/memoria`) so both DOM rendering and `docs.js` clipboard copy preserve literal `<github-org>/memoria`.
 - **Direct landing link:** `/docs/memoria/index.html` links directly to `/docs/memoria/xkcd-quickstart/` in the hero/body, sidebar, and next-page pager, with zero links to `.decapod/managed/specs`.
